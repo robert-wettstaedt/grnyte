@@ -2,8 +2,11 @@ import adapterAuto from '@sveltejs/adapter-auto'
 import adapterNode from '@sveltejs/adapter-node'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 import { execSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { loadEnv } from 'vite'
+import { syncEngine } from './vite.sync-engine.ts'
 
-const versionName = (() => {
+const commit = (() => {
   const sha = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GIT_COMMIT_SHA
   if (sha) return sha
   try {
@@ -12,6 +15,14 @@ const versionName = (() => {
     return process.env.npm_package_version ?? 'dev'
   }
 })()
+
+// Read as `vite.config.ts` reads it. A same-commit build on the other engine must be a new version, or open tabs
+// never reload into it (`state/pwa/serviceWorker.ts`).
+const engine = syncEngine(
+  loadEnv(process.env.NODE_ENV ?? 'development', fileURLToPath(new URL('.', import.meta.url)), 'PUBLIC_')
+    .PUBLIC_SYNC_ENGINE,
+)
+const versionName = `${commit}-${engine}`
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {

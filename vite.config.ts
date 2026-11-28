@@ -23,6 +23,7 @@ const NODE_ENVIRONMENT_TESTS = [
   'src/lib/powersync/twins.test.ts',
   'src/lib/entities/event/cases/coverage.test.ts',
   'src/lib/zero/tenancy.test.ts',
+  'svelte.config.test.ts',
   'vite.sync-engine.test.ts',
 ]
 
