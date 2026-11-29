@@ -77,7 +77,7 @@ export function callForm<T>(form: unknown, data: Record<string, unknown>): Promi
 /** A live `auth.sessions` row for `authUserId`, as GoTrue writes at sign-in; its id. */
 export async function newSession(authUserId: string): Promise<string> {
   const [row] = await db.execute<{ id: string }>(
-    sql`insert into auth.sessions (user_id) values (${authUserId}) returning id`,
+    sql`insert into auth.sessions (id, user_id, created_at) values (gen_random_uuid(), ${authUserId}, now()) returning id`,
   )
   return row.id
 }

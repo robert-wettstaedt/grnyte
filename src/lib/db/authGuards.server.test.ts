@@ -76,8 +76,8 @@ afterAll(() => sql.end())
 
 describe.skipIf(!reachable)('guard_auth_identity', () => {
   /** A confirmed account at example.org with a `google` identity added as a fixture. */
-  async function withGoogle(tx: Tx, { password = null as null | string } = {}) {
-    const email = address('ana', 'example.org')
+  async function withGoogle(tx: Tx, { local = 'ana', password = null as null | string } = {}) {
+    const email = address(local, 'example.org')
     const userId = await account(tx, email, true, password)
     const identityId = await insertIdentity(tx, userId, 'google', email, { asFixture: true })
     const unlink = () => outcome(tx, (sp) => sp`delete from auth.identities where id = ${identityId}`)
@@ -226,7 +226,7 @@ describe.skipIf(!reachable)('guard_auth_identity', () => {
 
   it('lets one statement delete several such accounts', () =>
     rolledBack(async (tx) => {
-      const ids = [(await withGoogle(tx)).userId, (await withGoogle(tx)).userId]
+      const ids = [(await withGoogle(tx)).userId, (await withGoogle(tx, { local: 'bea' })).userId]
       expect(await outcome(tx, (sp) => sp`delete from auth.users where id = any(${ids}::uuid[])`)).toBe('ok')
     }))
 

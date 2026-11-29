@@ -187,8 +187,8 @@ describe.skipIf(!reachable)('signUp through the admin API', () => {
       insert into auth.users (id, email, email_confirmed_at, encrypted_password)
       values (gen_random_uuid(), ${NEW}, now(), 'hash') returning id`
     await sql`
-      insert into auth.identities (user_id, provider, provider_id, identity_data, email)
-      values (${id}, 'email', ${id}, ${sql.json({ email: NEW })}, ${NEW})`
+      insert into auth.identities (user_id, provider, provider_id, identity_data)
+      values (${id}, 'email', ${id}, ${sql.json({ email: NEW })})`
     adminAnswer = { code: 'email_exists', status: 422 }
 
     expect((await submit(FIELDS)).result).toEqual(SUCCESS)

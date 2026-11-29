@@ -48,6 +48,9 @@ alter table auth.users add column if not exists email_confirmed_at timestamptz;
 alter table auth.users add column if not exists encrypted_password text;
 alter table auth.users add column if not exists raw_app_meta_data jsonb not null default '{}';
 alter table auth.users add column if not exists email_change text;
+-- GoTrue's own uniqueness, so two fixture accounts sharing an address fail here as they do locally.
+alter table auth.users add column if not exists is_sso_user boolean not null default false;
+create unique index if not exists users_email_partial_key on auth.users (email) where is_sso_user = false;
 
 create table if not exists auth.identities (
   id uuid primary key default gen_random_uuid(),
@@ -55,16 +58,18 @@ create table if not exists auth.identities (
   provider text not null,
   provider_id text not null,
   identity_data jsonb not null default '{}',
-  email text,
+  -- Generated, and the session id and created_at undefaulted, as in GoTrue: a fixture that relies
+  -- on either behaves here as it does against the dev stack.
+  email text generated always as (lower(identity_data ->> 'email')) stored,
   created_at timestamptz,
   updated_at timestamptz,
   last_sign_in_at timestamptz
 );
 
 create table if not exists auth.sessions (
-  id uuid primary key default gen_random_uuid(),
+  id uuid primary key,
   user_id uuid not null references auth.users on delete cascade,
-  created_at timestamptz not null default now(),
+  created_at timestamptz,
   updated_at timestamptz,
   refreshed_at timestamp,
   user_agent text,

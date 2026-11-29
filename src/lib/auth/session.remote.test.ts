@@ -49,8 +49,8 @@ describe.skipIf(!reachable)('signed-in devices', () => {
   const browserSession = async (user: SeedUser) =>
     (
       await sql<{ id: string }[]>`
-        insert into auth.sessions (user_id, ip, user_agent, refreshed_at)
-        values (${user.authId}, '203.0.113.7', 'Mozilla/5.0 Probe', now() at time zone 'UTC') returning id`
+        insert into auth.sessions (id, user_id, created_at, ip, user_agent, refreshed_at)
+        values (gen_random_uuid(), ${user.authId}, now(), '203.0.113.7', 'Mozilla/5.0 Probe', now() at time zone 'UTC') returning id`
     )[0].id
   const exists = async (id: string) => (await sql`select 1 from auth.sessions where id = ${id}`).length === 1
   const own = () => getRequestEvent().locals.claims?.session_id ?? ''

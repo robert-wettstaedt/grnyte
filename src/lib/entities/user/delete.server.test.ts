@@ -271,7 +271,7 @@ describe.skipIf(!reachable)('deleteAccount', () => {
   it('leaves no marker when the deletion fails after the marker insert', async () => {
     await confirm()
     await failing('auth.sessions', 'DELETE', 'user_id', async () => {
-      await sql`insert into auth.sessions (user_id) values (${person.authId})`
+      await sql`insert into auth.sessions (id, user_id, created_at) values (gen_random_uuid(), ${person.authId}, now())`
       return deleteAccount(account(), caller())
     })
 
