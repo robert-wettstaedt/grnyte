@@ -219,7 +219,7 @@
     })
 
     return cameraTarget({
-      blocks: explore.blocks,
+      blocks: explore.framedBlocks,
       id: Number(page.params.id),
       padding,
       parkingLocations: explore.parkingLocations,
@@ -278,7 +278,6 @@
     parkingLocations={explore.parkingLocations}
     lineStrings={explore.lineStrings}
     routeCountByBlock={explore.routeCountByBlock}
-    countsUnknown={explore.countsUnknown}
     gradeCountByBlock={explore.gradeCountByBlock}
     {selectedBlockId}
     focus={effectiveFocus}

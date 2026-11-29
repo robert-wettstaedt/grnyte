@@ -7,10 +7,6 @@ export function pickerMapProps(data: MapData): Omit<MapData, 'areas'> {
     get blocks() {
       return data.blocks
     },
-    // Zero always knows its counts; PowerSync's may still be arriving.
-    get countsUnknown() {
-      return data.countsUnknown ?? false
-    },
     get gradeCountByBlock() {
       return data.gradeCountByBlock
     },

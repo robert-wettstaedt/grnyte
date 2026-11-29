@@ -108,7 +108,7 @@ export function areaMapList(opts?: { enabled?: () => boolean }) {
     // Sorted here: SQLite orders names by bytes, every other list by the reader's language.
     (rows: MapAreaRow[]) => sortByName(rows, (row) => row.nid).map(toMapArea),
     () => 'map',
-    opts,
+    { ...opts, shared: true },
   )
 }
 

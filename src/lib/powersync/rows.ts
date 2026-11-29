@@ -29,6 +29,11 @@ export function ms(text: unknown): null | number {
   return typeof text === 'string' ? Date.parse(text.replace(/(\.\d{3})\d+/, '$1')) : null
 }
 
+/** Whether two results hold the same rows, compared as {@link changedRows} compares them. */
+export function sameRows<Row>(a: readonly Row[], b: readonly Row[]): boolean {
+  return a.length === b.length && a.every((row, index) => JSON.stringify(row) === JSON.stringify(b[index]))
+}
+
 const convert = { bool: (value: unknown) => value === 1, json, ms, plain: (value: unknown) => value }
 
 /**

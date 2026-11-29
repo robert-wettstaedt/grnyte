@@ -4,8 +4,9 @@
    set once a signal updates >5 times per flush, costing >1s on the initial /explore load. */
 import { debouncedQuery } from '$lib/components/EntitySearch/search.svelte'
 import { areaMapList } from '$lib/entities/area/resources.powersync.svelte'
+import { userAscentList } from '$lib/entities/ascent/resources.powersync.svelte'
 import { blockList, blockMapList } from '$lib/entities/block/resources.powersync.svelte'
-import { routeMapList } from '$lib/entities/route/resources.powersync.svelte'
+import { routeMapList, routesByIds } from '$lib/entities/route/resources.powersync.svelte'
 import { streamConfirmed } from '$lib/powersync/db.svelte'
 import { downloadRefused } from '$lib/state/engine.powersync'
 import { isOnline } from '$lib/state/online.svelte'
@@ -18,6 +19,7 @@ import type { MapData } from '../types'
 import { isParsedFilterActive, parseRouteFilter, type ParsedRouteFilter } from './filter'
 import { filteredRouteList } from './filteredRoutes.svelte'
 import { narrowBlocks, type OpenEntity } from './narrow'
+import { createSummaryCounts } from './summaryCounts.svelte'
 
 /**
  * What a location picker draws: the unfiltered /explore dataset, plus the box around one area's
@@ -61,9 +63,10 @@ export function createExploreMapData(
 
   const blocksResult = blockMapList(reads)
   const areasResult = areaMapList(reads)
-  // Slim rows (no related trees): the map reads id/blockFk/gradeFk per route.
+  const summaries = createSummaryCounts(filters, userId, blocksResult, { routesByIds, userAscentList })
+  // Slim rows (no related trees), only for a filter the summaries cannot answer.
   const routes = filteredRouteList(
-    routeMapList(() => filters().filter, reads),
+    routeMapList(() => filters().filter, { enabled: () => !held && !summaries.fromSummary }),
     filters,
     userId,
   )
@@ -105,6 +108,7 @@ export function createExploreMapData(
   // feed) keep stable references. That keeps the map's per-layer effects granular: an
   // update touches only the affected layer instead of rebuilding (and flashing) them all.
   const routeCountByBlock = $derived.by(() => {
+    if (summaries.counts) return summaries.counts.routeCountByBlock
     const counts = new Map<number, number>()
     for (const route of routes.data) {
       if (route.blockFk != null) counts.set(route.blockFk, (counts.get(route.blockFk) ?? 0) + 1)
@@ -113,6 +117,7 @@ export function createExploreMapData(
   })
 
   const gradeCountByBlock = $derived.by(() => {
+    if (summaries.counts) return summaries.counts.gradeCountByBlock
     const counts = new Map<number, Map<number, number>>()
     for (const route of routes.data) {
       if (route.blockFk == null || route.gradeFk == null) continue
@@ -126,8 +131,15 @@ export function createExploreMapData(
     return counts
   })
 
+  const matchPhase = $derived(summaries.fromSummary ? summaries.phase : routes.phase)
+  // A filter's counts not known yet: drawn now, the open entity (kept by any filter) would claim no routes.
+  const countsPending = $derived(
+    isParsedFilterActive(filters()) && ['loading', 'unavailable'].includes(matchPhase.kind),
+  )
+
   let previousBlocks: typeof blocksResult.data | undefined
-  const blocks = $derived.by(() => {
+  // What the camera frames the open entity from: it needs the block's place, not its count.
+  const framedBlocks = $derived.by(() => {
     return (previousBlocks = narrowBlocks({
       areas: areasResult.data,
       blocks: blocksResult.data,
@@ -139,22 +151,23 @@ export function createExploreMapData(
       search: narrowSearch.text,
     }))
   })
+  const noBlocks: typeof blocksResult.data = []
+  const blocks = $derived(
+    // The areas group the markers: blocks drawn before them would show every outer area, then regroup. On a first
+    // sync the areas read can answer empty from before the rows landed, so wait for rows, not the phase.
+    areasResult.data.length === 0 || countsPending ? noBlocks : framedBlocks,
+  )
   const parkingLocations = $derived(areasResult.data.flatMap((area) => area.parkingLocations))
   const lineStrings = $derived(areasResult.data.flatMap((area) => area.geoPaths))
 
   // True while nothing is renderable yet, or while a filter hides every block until routes land.
-  const isLoading = $derived.by(() => {
-    const loading = (phase: QueryPhase) => phase.kind === 'loading'
-    return (
-      [blocksResult.phase, areasResult.phase].some(loading) ||
-      (isParsedFilterActive(filters()) && loading(routes.phase))
-    )
-  })
-  // Offline with routes never synced is `unavailable`: no count is known there either.
-  const countsUnknown = $derived(['loading', 'unavailable'].includes(routes.phase.kind))
+  const isLoading = $derived(
+    matchPhase.kind === 'loading' || blocksResult.phase.kind === 'loading' || areasResult.phase.kind === 'loading',
+  )
 
   const matches = $derived.by((): MatchTest => {
     if (!isParsedFilterActive(filters())) return null
+    if (summaries.fromSummary) return summaries.kept
     const ids = new Set(routes.data.map((route) => route.id))
     return (route) => ids.has(route.id)
   })
@@ -178,12 +191,12 @@ export function createExploreMapData(
     get blocks() {
       return blocks
     },
-    get countsUnknown() {
-      return countsUnknown
-    },
     /** What the filter sheet counts and draws its grade bars from; `matchPhase` says what may be said. */
     get filterCounts() {
       return filterCounts
+    },
+    get framedBlocks() {
+      return framedBlocks
     },
     // Unconfirmed on purpose: marker counts follow the rows on hand, a number settling beats a blank.
     get gradeCountByBlock() {
@@ -200,7 +213,7 @@ export function createExploreMapData(
       return matches
     },
     get matchPhase() {
-      return routes.phase
+      return matchPhase
     },
     get parkingLocations() {
       return parkingLocations
@@ -209,8 +222,8 @@ export function createExploreMapData(
       return routeCountByBlock
     },
   } satisfies MapData & {
-    countsUnknown: boolean
     filterCounts: { countByGrade: Map<number, number>; total: number }
+    framedBlocks: typeof blocks
     isLoading: boolean
     matches: MatchTest
     matchPhase: QueryPhase
