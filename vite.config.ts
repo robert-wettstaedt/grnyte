@@ -27,8 +27,12 @@ const NODE_ENVIRONMENT_TESTS = [
   'vite.sync-engine.test.ts',
 ]
 
-/** Server tests that count rows across a whole table: they run alone, after everything else. */
-const SERIAL_TESTS = ['src/lib/auth/server/events.server.test.ts', 'src/lib/zero/server/syncMutate.server.test.ts']
+/** Server tests that count rows across a whole table or lock one: they run alone, after everything else. */
+const SERIAL_TESTS = [
+  'src/lib/auth/server/events.server.test.ts',
+  'src/lib/zero/readSlots.remote.test.ts',
+  'src/lib/zero/server/syncMutate.server.test.ts',
+]
 
 /** ngrok's free static domains, which local Apple sign-in tests need for an https callback. */
 const NGROK_HOSTS = ['.ngrok-free.app', '.ngrok-free.dev']
