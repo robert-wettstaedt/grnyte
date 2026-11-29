@@ -24,3 +24,5 @@ x-paths:
   - src/lib/state/global.svelte.ts
   - src/lib/map/explore/exploreData.powersync.svelte.ts
   - src/lib/map/explore/exploreData.powersync.svelte.test.ts
+  - src/lib/components/Dialog/Dialog.svelte
+  - src/lib/components/Dialog/Dialog.svelte.test.ts
