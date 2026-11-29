@@ -3,7 +3,7 @@ import { isOnline } from '$lib/state/online.svelte'
 import { holdWhileArriving, resolvePhase, type QueryPhase, type QueryResource } from '$lib/zero/resource.svelte'
 import { type Context, type InferResultType, type InitialQueryBuilder, type QueryBuilder } from '@tanstack/db'
 import { useLiveQuery } from '@tanstack/svelte-db'
-import { getPowerSync, powerSyncStatus, streamConfirmed } from './db.svelte'
+import { getPowerSync, powerSyncOpen, powerSyncStatus, streamConfirmed } from './db.svelte'
 import { changedRows } from './rows'
 import { matchesText } from './text'
 
@@ -65,9 +65,10 @@ export function psResource<TContext extends Context, TOut>(
   // queued row's nid swap), so a failed query is built again, twice per query at most; drop once upstream fixes it.
   let builds = $state(0)
   const built = () => builds
-  const live = useLiveQuery((q) => (enabled() ? query(q) : undefined), [...deps, enabled, built]) as Live<
-    InferResultType<TContext>
-  > & { isError: boolean }
+  const live = useLiveQuery(
+    (q) => (enabled() && powerSyncOpen() ? query(q) : undefined),
+    [...deps, enabled, built],
+  ) as Live<InferResultType<TContext>> & { isError: boolean }
   const queryKey = $derived(JSON.stringify([on, ...deps.map((dep) => dep())]))
   let rebuilt = { count: 0, queryKey: '' }
   $effect(() => {
@@ -106,7 +107,7 @@ export function sqlResource<Row, TOut>(
   $effect(() => {
     // New parameters answer nothing until their own first result: the old rows are another query's.
     live = { data: [], isReady: false }
-    if (!on) return
+    if (!on || !powerSyncOpen()) return
     const [statement, values] = JSON.parse(key) as [string, (null | number | string)[]]
     // Every write to a table the statement reads re-runs it; only a changed result reaches the screen.
     const watched = getPowerSync()
@@ -204,30 +205,40 @@ function resourceOf<TRows, TOut>(
   const queryKey = $derived(JSON.stringify(deps.map((dep) => dep())))
   let latched: string | undefined
 
+  // fallow-ignore-next-line complexity -- psResource's phase moved unchanged; the CRAP estimate rose only because its holder is no longer exported
+  const livePhase = (): QueryPhase => {
+    if (!enabled()) return { kind: 'loading' }
+    const online = isOnline()
+    // Offline, a synced stream's first read from disk is still coming, not missing: no "Not downloaded" flash.
+    if (!online && everSynced && !live.isReady) return { kind: 'loading' }
+    const settled = live.isReady && (online ? streams.every(streamConfirmed) : everSynced)
+    if (settled) latched = queryKey
+    const answered = live.isReady && (settled || latched === queryKey)
+    // The selection when it is a list or nothing: a filter applied there can leave nothing of rows the query matched.
+    const shown = Array.isArray(data) || data === undefined ? data : (live.data as unknown)
+    const rawEmpty = shown == null || (Array.isArray(shown) && shown.length === 0)
+    return resolvePhase({
+      excluded: false,
+      online,
+      rawEmpty,
+      settled: answered,
+      // Nothing yet and nothing confirmed is loading, as Zero's is: arriving would render a screen with no row.
+      status: live.isReady && everSynced && (answered || !rawEmpty) ? 'ready' : 'loading',
+    })
+  }
+  let shownWhileOpen: undefined | { data: TOut; phase?: QueryPhase }
+
   const resource: QueryResource<TOut> = {
     get data() {
+      if (!powerSyncOpen()) return shownWhileOpen == null ? data : shownWhileOpen.data
+      shownWhileOpen = { ...shownWhileOpen, data }
       return data
     },
-    // fallow-ignore-next-line complexity -- psResource's phase moved unchanged; the CRAP estimate rose only because its holder is no longer exported
-    get phase(): QueryPhase {
-      if (!enabled()) return { kind: 'loading' }
-      const online = isOnline()
-      // Offline, a synced stream's first read from disk is still coming, not missing: no "Not downloaded" flash.
-      if (!online && everSynced && !live.isReady) return { kind: 'loading' }
-      const settled = live.isReady && (online ? streams.every(streamConfirmed) : everSynced)
-      if (settled) latched = queryKey
-      const answered = live.isReady && (settled || latched === queryKey)
-      // The selection when it is a list or nothing: a filter applied there can leave nothing of rows the query matched.
-      const shown = Array.isArray(data) || data === undefined ? data : (live.data as unknown)
-      const rawEmpty = shown == null || (Array.isArray(shown) && shown.length === 0)
-      return resolvePhase({
-        excluded: false,
-        online,
-        rawEmpty,
-        settled: answered,
-        // Nothing yet and nothing confirmed is loading, as Zero's is: arriving would render a screen with no row.
-        status: live.isReady && everSynced && (answered || !rawEmpty) ? 'ready' : 'loading',
-      })
+    get phase() {
+      if (!powerSyncOpen()) return shownWhileOpen?.phase ?? { kind: 'loading' }
+      const phase = livePhase()
+      shownWhileOpen = { data, phase }
+      return phase
     },
   }
   holdWhileArriving(resource)

@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-11-29
+x-paths:
+  - src/lib/powersync/db.svelte.ts
+  - src/lib/powersync/resource.svelte.ts
+  - src/lib/powersync/resource.svelte.test.ts
