@@ -561,6 +561,13 @@
       "when": 1795858228956,
       "tag": "0154_ascent_uuid",
       "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1795981045946,
+      "tag": "0155_events_feed_index",
+      "breakpoints": true
     }
   ]
 }
