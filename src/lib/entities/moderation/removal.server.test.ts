@@ -162,7 +162,8 @@ async function adasRows() {
 }
 
 const decided = (kind: string, id: number | string) =>
-  sql`select 1 from public.moderation_decisions where object_type = ${kind} and object_id = ${String(id)}`
+  sql`select 1 from public.moderation_decisions
+    where region_fk = ${regionId} and object_type = ${kind} and object_id = ${String(id)}`
 
 describe.skipIf(!reachable)('every delete mutator', () => {
   // Leaves first, so each container still stands when its own removal runs.
@@ -465,7 +466,8 @@ describe.skipIf(!reachable)('a restore of content removed for breaking the rules
 
       expect(await sql`select 1 from ${sql(tableOf[kind])} where id = ${id} and deleted_at is not null`).toHaveLength(1)
       expect(
-        await sql`select 1 from public.moderation_decisions where object_type = ${kind} and object_id = ${String(id)} and reversed_at is null`,
+        await sql`select 1 from public.moderation_decisions
+          where region_fk = ${regionId} and object_type = ${kind} and object_id = ${String(id)} and reversed_at is null`,
       ).toHaveLength(1)
     },
   )

@@ -39,27 +39,23 @@ let usable = false
  */
 let people: { authUserFk: string; id: number }[] = []
 
+// No catch: with a database configured, a broken setup fails this file instead of skipping it green.
 if (db != null) {
-  try {
-    await db.execute(sql`select public.event_promotion_threshold(0)`)
-    const rows = await db.execute(sql`
-      with created_auth as (
-        insert into auth.users (id, email)
-        select gen_random_uuid(), '__promotion_' || g || '_' || gen_random_uuid() || '@grnyte.test'
-        from generate_series(1, 8) g
-        returning id
-      )
-      insert into public.users (auth_user_fk, username)
-      select id, '__promotion_' || id from created_auth
-      returning id, auth_user_fk`)
-    people = rows.map((row) => ({
-      authUserFk: (row as { auth_user_fk: string }).auth_user_fk,
-      id: Number((row as { id: number }).id),
-    }))
-    usable = people.length >= 4
-  } catch {
-    usable = false
-  }
+  const rows = await db.execute(sql`
+    with created_auth as (
+      insert into auth.users (id, email)
+      select gen_random_uuid(), '__promotion_' || g || '_' || gen_random_uuid() || '@grnyte.test'
+      from generate_series(1, 8) g
+      returning id
+    )
+    insert into public.users (auth_user_fk, username)
+    select id, '__promotion_' || id from created_auth
+    returning id, auth_user_fk`)
+  people = rows.map((row) => ({
+    authUserFk: (row as { auth_user_fk: string }).auth_user_fk,
+    id: Number((row as { id: number }).id),
+  }))
+  usable = true
 }
 
 /** Readers react; the first `commenters` of them comment instead of tapping. Never the actor. */

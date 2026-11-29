@@ -8,29 +8,31 @@
  *
  * Skipped when DATABASE_URL is unreachable, so `npm test` still passes without a local stack.
  */
-import { reachable, sql } from '$lib/db/testDb'
+import { sql } from '$lib/db/testDb'
 import { queries } from '$lib/zero/queries'
 import { afterAll, describe, expect, it } from 'vitest'
 import { EVENT_OBJECT_COLUMNS } from './dto'
 import { eventRow } from './fixture'
 import { toEvent, type EventRow } from './mapper'
-import { eventQueryContext, zero } from './testContext'
+import { seedEventRegion, zero } from './testContext'
 
-const ctx = await eventQueryContext()
-const usable = reachable && ctx != null
+const seeded = await seedEventRegion('mapper')
 
 afterAll(async () => {
+  await seeded?.drop()
   await sql.end()
 })
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mirrors tenancy.test.ts
 const run = (args: any): Promise<EventRow[]> =>
-  zero.run(queries.listEvents.fn({ args, ctx: ctx! }) as never) as Promise<EventRow[]>
+  zero.run(
+    queries.listEvents.fn({ args: { regionFk: seeded!.regionId, ...args }, ctx: seeded!.ctx }) as never,
+  ) as Promise<EventRow[]>
 
 /** No membership needed: the crumb is only drawn for a reader who spans more than one region. */
 const NO_REGIONS = [] as Parameters<typeof toEvent>[1]
 
-describe.skipIf(!usable)('toEvent', () => {
+describe.skipIf(seeded == null)('toEvent', () => {
   it('resolves an entity for every row, with no skeleton and no tombstone', async () => {
     const rows = await run({ limit: 200 })
     const mapped = rows.map((row) => toEvent(row, NO_REGIONS))
@@ -48,14 +50,10 @@ describe.skipIf(!usable)('toEvent', () => {
     const [deleted] = await sql<{ id: number }[]>`
       select e.id from public.events e
       join public.routes r on r.id = e.route_fk
-      where r.deleted_at is not null limit 1`
-
-    if (deleted == null) return // nothing soft-deleted in this database
+      where e.region_fk = ${seeded!.regionId} and r.deleted_at is not null limit 1`
 
     const [row] = await run({ ids: [deleted.id], limit: 1 })
-    // The ctx user and the soft-deleted route are picked by unrelated queries, so the event may
-    // sit in a region this reader is not in, in which case the query rightly returns nothing.
-    if (row == null) return
+    expect(row).toBeDefined()
 
     const event = toEvent(row, NO_REGIONS)
 
@@ -70,7 +68,7 @@ describe.skipIf(!usable)('toEvent', () => {
 
   it('gives an ascent its route row, not a zeroed one', async () => {
     const [row] = await run({ category: 'ascent', limit: 1 })
-    if (row == null) return
+    expect(row).toBeDefined()
 
     const event = toEvent(row, NO_REGIONS)
 

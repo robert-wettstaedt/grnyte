@@ -64,7 +64,8 @@ const report = (kind: string, id: number | string) =>
   boClient.push('reports.file', { ground: 'spam', id: String(id), kind })
 
 const open = (kind: string, id: number | string) =>
-  sql`select 1 from public.content_reports where object_type = ${kind} and object_id = ${String(id)}`
+  sql`select 1 from public.content_reports
+    where region_fk = ${regionId} and object_type = ${kind} and object_id = ${String(id)}`
 
 const outcome = async (kind: string, id: number | string) => {
   const rows = await sql<{ metadata: string }[]>`

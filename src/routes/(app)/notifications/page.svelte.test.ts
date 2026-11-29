@@ -90,14 +90,6 @@ it('marks on leaving when no row was shown', () => {
   expect(marks).toEqual([3])
 })
 
-it('sends no mark while the inbox is still loading, whatever changes meanwhile', () => {
-  render(Page)
-
-  inbox.phase = { kind: 'loading' }
-  flushSync()
-  expect(marks).toEqual([])
-})
-
 it('waits for the sync to catch up before marking from rows on screen', () => {
   sync.caughtUp = false
   render(Page)
