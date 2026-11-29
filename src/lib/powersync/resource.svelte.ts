@@ -1,9 +1,8 @@
 import { page } from '$app/state'
 import { isOnline } from '$lib/state/online.svelte'
 import { holdWhileArriving, resolvePhase, type QueryPhase, type QueryResource } from '$lib/zero/resource.svelte'
-import { eq, type Context, type InferResultType, type InitialQueryBuilder, type QueryBuilder } from '@tanstack/db'
+import { type Context, type InferResultType, type InitialQueryBuilder, type QueryBuilder } from '@tanstack/db'
 import { useLiveQuery } from '@tanstack/svelte-db'
-import { collections } from './collections'
 import { getPowerSync, powerSyncStatus, streamConfirmed } from './db.svelte'
 import { changedRows } from './rows'
 import { matchesText } from './text'
@@ -185,27 +184,6 @@ export function treeList<F extends TextFilter, T extends { id: number }>(
     { enabled: () => narrowed && on && ids !== '' },
   )
   return narrowedList(() => narrowed, all, hits, found)
-}
-
-/**
- * Resolve once the row with integer id `nid` is in the local store, or after `timeoutMs`. A server write reaches
- * the device only after replication, so navigating to a new row first awaits this rather than flashing "not found".
- */
-export function waitForSynced(table: 'areas' | 'blocks' | 'routes', nid: number, timeoutMs = 5000): Promise<void> {
-  let found = () => {}
-  const settled = new Promise<void>((resolve) => (found = resolve))
-  const timer = setTimeout(found, timeoutMs)
-  // The initial state can answer before `subscribeChanges` returns, so it is torn down after `settled`, not inside.
-  const subscription = (collections()[table] as ReturnType<typeof collections>['blocks']).subscribeChanges(
-    (changes) => {
-      if (changes.some((change) => change.type !== 'delete')) found()
-    },
-    { includeInitialState: true, where: (row) => eq(row.nid, nid) },
-  )
-  return settled.then(() => {
-    clearTimeout(timer)
-    subscription.unsubscribe()
-  })
 }
 
 function resourceOf<TRows, TOut>(

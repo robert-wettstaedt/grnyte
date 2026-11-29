@@ -73,7 +73,8 @@ let releasingOnHide = false
 /** PowerSync's database workers, ended as the page leaves: a close is async and Safari freezes the page first. */
 const databaseWorkers: Worker[] = []
 // WebKit holds the end of a `fetch` sync stream until more bytes come: the next keepalive, 20 s later.
-const CONNECT = { connectionMethod: SyncStreamConnectionMethod.WEB_SOCKET }
+// Checkpoint requests let a write wait for its own result (`catchUp`); the whole sync then depends on that endpoint.
+const CONNECT = { checkpointMode: 'requests' as const, connectionMethod: SyncStreamConnectionMethod.WEB_SOCKET }
 /** Restarts the open account's sync: a fresh stream always delivers a checkpoint, a frozen one may never. */
 let restartSync = () => {}
 let staleReturn = () => {}
@@ -291,10 +292,40 @@ function confirmStreams(next: SyncStatus): void {
   }
 }
 
+const CATCH_UP_LIMIT_MS = 5_000
+/** A failing checkpoint fails every write's wait alike, so once per page is enough. */
+let catchUpLogged = false
+
+/** Resolves once the open database holds everything the server committed before this call, readable by screens,
+ *  or after `CATCH_UP_LIMIT_MS`. */
+export async function catchUp(): Promise<void> {
+  const opened = db
+  // A sign-out mid-write closed it, or the sync is down: waiting would only add the limit to every save.
+  if (opened == null || !opened.currentStatus.connected) return
+  const ended = new AbortController()
+  const caughtUp = (async () => {
+    const checkpoint = await opened.requestCheckpoint()
+    await checkpoint.waitForSync({ signal: ended.signal })
+    await copiedIn(opened, ended.signal)
+  })().catch((error: unknown) => {
+    // Aborted means the limit ended the wait: a slow sync, not a failure.
+    if (catchUpLogged || ended.signal.aborted) return
+    catchUpLogged = true
+    // A held upload error (a queued write stuck on a failing upload) fails every wait until an upload succeeds.
+    console.error('[powersync] a write did not wait for its sync; screens catch up as data arrives', error)
+  })
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const limit = new Promise<void>((resolve) => (timer = setTimeout(resolve, CATCH_UP_LIMIT_MS)))
+  await Promise.race([caughtUp, limit])
+  clearTimeout(timer)
+  ended.abort()
+}
+
 /** Resolves once no collection has changes left to take in. Each copies through a temp table it empties, so
  *  synced rows are not yet readable while one holds a row. Under the write lock: temp tables are per connection. */
-async function copiedIn(opened: PowerSyncDatabase): Promise<void> {
+async function copiedIn(opened: PowerSyncDatabase, signal?: AbortSignal): Promise<void> {
   for (let wait = 50; ; wait = Math.min(wait * 2, 1000)) {
+    if (signal?.aborted) return
     const names = trackedTables()
     const pending = await opened.writeLock(async (tx) => {
       const tables = await tx.getAll<{ name: string }>(

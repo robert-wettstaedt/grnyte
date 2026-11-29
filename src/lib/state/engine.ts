@@ -14,12 +14,20 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
 // The app's one engine seam: the PowerSync build swaps this module for `engine.powersync.ts`.
 
+/** This device's own sync, as the sync health page shows it. */
+export type DeviceSync = { connected: boolean; error?: string; lastSyncedAt?: Date }
+
 /** Clears local data on sign-out beyond Zero's own stores, which `wipe.ts` drops in both builds. */
 export async function clearLocal(): Promise<void> {}
 
 /** Reactive. The sync connection, as the status bar reads it. */
 export function connection(): ConnectionName {
   return getZ().connectionState.name
+}
+
+/** Only the PowerSync build has a device sync state. */
+export function deviceSync(): DeviceSync | undefined {
+  return undefined
 }
 
 /** Forgets a refused queued write. Zero queues nothing, so there is none. */

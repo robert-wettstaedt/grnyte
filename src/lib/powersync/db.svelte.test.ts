@@ -11,6 +11,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // The engine and IndexedDB are the external dependencies faked; the shell is read through its exports only.
 const engine = vi.hoisted(() => ({
   changes: [] as { file: string; live: boolean; onChange: () => void; tables: string[]; throttleMs?: number }[],
+  /** What a checkpoint request throws, if anything. */
+  checkpointRefused: undefined as Error | undefined,
+  /** Checkpoints requested, and what lets the latest one sync. */
+  checkpoints: 0,
   /** Whether clearing a database fails. */
   clearFails: false,
   /** The file each connect was made on, beside `connectOptions`. */
@@ -21,6 +25,8 @@ const engine = vi.hoisted(() => ({
   files: [] as string[],
   /** Each database's status listeners, by file, until disposed. */
   listeners: new Map<string, (status: object) => void>(),
+  /** Write-lock acquisitions, each one poll of the collections' tracking tables. */
+  lockPolls: 0,
   /** Rows the collections have not taken in yet, across their tracking tables. */
   pending: 0,
   /** Refused writes in `write_outcomes`, and the statements the shell ran. */
@@ -29,6 +35,7 @@ const engine = vi.hoisted(() => ({
   ready: Promise.resolve(),
   refused: [] as { args: string; id: string; message: string; name: string }[],
   status: { connected: false } as object,
+  syncCheckpoint: () => {},
   /** Whether the signed-in user's row is in the local database. */
   userRow: false,
 }))
@@ -71,9 +78,16 @@ vi.mock('@powersync/web', async (original) => ({
       engine.listeners.set(this.file, listener.statusChanged)
       return () => engine.listeners.delete(this.file)
     }
+    requestCheckpoint = async () => {
+      engine.checkpoints++
+      if (engine.checkpointRefused != null) throw engine.checkpointRefused
+      const synced = new Promise<void>((resolve) => (engine.syncCheckpoint = resolve))
+      return { hasSynced: false, waitForSync: () => synced }
+    }
     waitForReady = () => engine.ready
     // The connection's temp tables: this tab's, plus one a closed tab left on the shared connection.
     writeLock = <T>(run: (tx: object) => Promise<T>) =>
+      ++engine.lockPolls &&
       run({
         get: async (sql: string) => ({ n: sql.includes('__orphan') ? 5 : engine.pending }),
         getAll: async (_sql: string, names: string[]) =>
@@ -131,6 +145,8 @@ describe('the PowerSync shell', () => {
     vi.useFakeTimers()
     Object.assign(engine, {
       changes: [],
+      checkpointRefused: undefined,
+      checkpoints: 0,
       clearFails: false,
       connectFiles: [],
       connectOptions: [],
@@ -138,11 +154,13 @@ describe('the PowerSync shell', () => {
       executed: [],
       files: [],
       listeners: new Map(),
+      lockPolls: 0,
       pending: 0,
       queued: 0,
       ready: Promise.resolve(),
       refused: [],
       status: synced([], false),
+      syncCheckpoint: () => {},
       userRow: false,
     })
     localStorage.clear()
@@ -244,7 +262,7 @@ describe('the PowerSync shell', () => {
     expect(other.terminate).not.toHaveBeenCalled()
   })
 
-  it('streams over WebSocket, on the first connect and on the restart after a stale return', async () => {
+  it('streams over WebSocket with checkpoint requests, on the first connect and on the restart after a stale return', async () => {
     const { initPowerSync } = await import('./db.svelte')
     const visibility = vi.spyOn(document, 'visibilityState', 'get')
 
@@ -267,6 +285,8 @@ describe('the PowerSync shell', () => {
       SyncStreamConnectionMethod.WEB_SOCKET,
       SyncStreamConnectionMethod.WEB_SOCKET,
     ])
+    // Without it every write's catch-up ends at once, with every test still green.
+    expect(mine().map((o) => o?.checkpointMode)).toEqual(['requests', 'requests'])
   })
 
   it('tells its one listener about a stale return, and nothing of a short one', async () => {
@@ -430,6 +450,81 @@ describe('the PowerSync shell', () => {
     engine.pending = 0
     await vi.advanceTimersByTimeAsync(1_000)
     expect(streamConfirmed('essentials')).toBe(true)
+  })
+
+  it("finishes a write's catch-up only once its checkpoint synced and the collections took the rows in", async () => {
+    const { catchUp, getPowerSync, initPowerSync, registerCollections } = await import('./db.svelte')
+    initPowerSync(session('a'), async () => 'token', settings)
+    registerCollections(getPowerSync(), () => ['__grades_tracking_1'])
+    let done = false
+    void catchUp().then(() => (done = true))
+
+    await vi.advanceTimersByTimeAsync(100)
+    expect(engine.checkpoints).toBe(1)
+    expect(done).toBe(false)
+
+    engine.pending = 2
+    engine.syncCheckpoint()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(done).toBe(false)
+
+    engine.pending = 0
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(done).toBe(true)
+  })
+
+  it('gives up a catch-up after five seconds when the checkpoint never syncs', async () => {
+    const { catchUp, initPowerSync } = await import('./db.svelte')
+    initPowerSync(session('a'), async () => 'token', settings)
+    let done = false
+    void catchUp().then(() => (done = true))
+
+    await vi.advanceTimersByTimeAsync(4_900)
+    expect(done).toBe(false)
+    await vi.advanceTimersByTimeAsync(200)
+    expect(done).toBe(true)
+  })
+
+  it('stops looking at the collections once a catch-up gave up', async () => {
+    const { catchUp, getPowerSync, initPowerSync, registerCollections } = await import('./db.svelte')
+    initPowerSync(session('a'), async () => 'token', settings)
+    registerCollections(getPowerSync(), () => ['__grades_tracking_1'])
+    engine.pending = 3
+    const done = catchUp()
+    await settle()
+    engine.syncCheckpoint()
+
+    await vi.advanceTimersByTimeAsync(5_100)
+    await done
+    const polls = engine.lockPolls
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(engine.lockPolls).toBe(polls)
+  })
+
+  it('ends a catch-up the service refused at once, and says so once per page', async () => {
+    const { catchUp, initPowerSync } = await import('./db.svelte')
+    initPowerSync(session('a'), async () => 'token', settings)
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    engine.checkpointRefused = new Error('Received 500 - when getting from /sync/checkpoint-request')
+
+    await expect(catchUp()).resolves.toBeUndefined()
+    await expect(catchUp()).resolves.toBeUndefined()
+    expect(logged).toHaveBeenCalledOnce()
+  })
+
+  it('does not wait for a sync that is not connected', async () => {
+    const { catchUp, initPowerSync } = await import('./db.svelte')
+    initPowerSync(session('a'), async () => 'token', settings)
+    engine.status = offline()
+
+    await expect(catchUp()).resolves.toBeUndefined()
+    expect(engine.checkpoints).toBe(0)
+  })
+
+  it('ends a catch-up quietly when a sign-out closed the database mid-write', async () => {
+    const { catchUp } = await import('./db.svelte')
+
+    await expect(catchUp()).resolves.toBeUndefined()
   })
 
   it('deletes every account file on sign-out, including ones this page never opened', async () => {

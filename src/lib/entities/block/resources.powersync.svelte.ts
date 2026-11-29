@@ -2,7 +2,7 @@ import { areaChain } from '$lib/entities/area/resources.powersync.svelte'
 import { toDisplayName } from '$lib/entities/displayName'
 import { byNameOrder, sortByName } from '$lib/i18n/collator'
 import { collections } from '$lib/powersync/collections'
-import { psResource, sqlResource, treeList, waitForSynced } from '$lib/powersync/resource.svelte'
+import { psResource, sqlResource, treeList } from '$lib/powersync/resource.svelte'
 import { json, toZeroRow, unwrapParents } from '$lib/powersync/rows'
 import { MAP_SQL } from '$lib/powersync/sql'
 import { holdWhileDeleting } from '$lib/zero/deleting.svelte'
@@ -241,7 +241,7 @@ export function toMapBlock(row: MapBlockRow) {
   })
 }
 
-/** Resolve once the block row for `id` has synced, or after `timeoutMs`. See {@link waitForSynced}. */
-export function waitForBlock(id: number, timeoutMs = 5000): Promise<void> {
-  return waitForSynced('blocks', id, timeoutMs)
+/** Nothing to wait for: a PowerSync write resolves only once its result is on the device (`catchUp`). */
+export function waitForBlock(_id: number, _timeoutMs?: number): Promise<void> {
+  return Promise.resolve()
 }

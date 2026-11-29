@@ -1,5 +1,5 @@
 import { randomId } from '$lib/forms/randomId'
-import { getPowerSync, noteQueued } from '$lib/powersync/db.svelte'
+import { catchUp, getPowerSync, noteQueued } from '$lib/powersync/db.svelte'
 import { answerOf, enqueue, settle, type QueueEntry } from '$lib/powersync/queue'
 import { queueable } from '$lib/powersync/queueable'
 import type { MutationResult } from '$lib/remote/mutation'
@@ -91,6 +91,8 @@ export async function write<T = void>(mutation: Mutation, opts?: WriteOptions<T>
     throw isOnline() ? refusal() : offlineRejection
   }
   if (!answer.ok) throw refusal(answer.json?.message, answer.json?.field)
+  // Applied on the server; the next screen reads the device, so wait until the device holds it too.
+  await catchUp()
   refreshReads()
   return answered(answer.json?.data as T, opts)
 }

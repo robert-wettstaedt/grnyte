@@ -57,8 +57,7 @@
 
     try {
       await acceptMyInvitation(invitation.id)
-      // A full page navigation, not `goto`: the Zero client is session scoped and preloads
-      // userRegions at init, so a client-side navigation would sync nothing of the new region.
+      // A document load, not `goto`: the session's region list is set up when it starts.
       location.href = resolve('/explore')
     } catch (cause) {
       joining = undefined

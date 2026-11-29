@@ -1,6 +1,6 @@
 import { byNameOrder, sortByName } from '$lib/i18n/collator'
 import { collections } from '$lib/powersync/collections'
-import { psResource, sqlResource, treeList, waitForSynced } from '$lib/powersync/resource.svelte'
+import { psResource, sqlResource, treeList } from '$lib/powersync/resource.svelte'
 import { json, toZeroRow, unwrapParents } from '$lib/powersync/rows'
 import { ANY_AREA_SQL, AREA_MAP_SQL } from '$lib/powersync/sql'
 import { holdWhileDeleting } from '$lib/zero/deleting.svelte'
@@ -132,9 +132,9 @@ export function toMapArea(row: MapAreaRow) {
   })
 }
 
-/** Resolve once the area row for `id` has synced, or after `timeoutMs`. See {@link waitForSynced}. */
-export function waitForArea(id: number, timeoutMs = 5000): Promise<void> {
-  return waitForSynced('areas', id, timeoutMs)
+/** Nothing to wait for: a PowerSync write resolves only once its result is on the device (`catchUp`). */
+export function waitForArea(_id: number, _timeoutMs?: number): Promise<void> {
+  return Promise.resolve()
 }
 
 /** Areas with `depth + 1` levels of parents and their parking, as Zero's area queries nested them. */

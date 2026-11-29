@@ -24,10 +24,17 @@ vi.mock('$lib/zero/read.remote', () => ({
     return proxy
   },
 }))
+/** The status the next database opens with. */
+const device = vi.hoisted(() => ({ status: {} as object }))
 vi.mock('@powersync/web', async (original) => ({
   ...(await original<object>()),
   PowerSyncDatabase: class {
-    currentStatus = { connected: true, hasSynced: false, statusForPriority: () => ({ hasSynced: false }) }
+    currentStatus = {
+      connected: true,
+      hasSynced: false,
+      statusForPriority: () => ({ hasSynced: false }),
+      ...device.status,
+    }
     close = async () => {}
     connect = async () => {}
     disconnect = async () => {}
@@ -66,6 +73,7 @@ beforeEach(() => {
   vi.resetModules()
   vi.useFakeTimers()
   Object.assign(exit, { leaving: false, to: [] })
+  device.status = {}
   remote.error = undefined
   reload.mockReset()
   sent.mockReset().mockImplementation(async () => Response.json({ data: null }))
@@ -268,5 +276,27 @@ describe('after a start', () => {
     await vi.advanceTimersByTimeAsync(5_000)
     await result
     expect(exit.to).toEqual([])
+  })
+})
+
+describe('the device sync state', () => {
+  it('says when this device last synced and what its sync holds, never the token', async () => {
+    const lastSyncedAt = new Date('2026-11-29T12:00:00Z')
+    const refused = Object.assign(new Error('Received 500 - when getting from /sync/checkpoint-request'), {
+      cause: { headers: { authorization: 'Bearer secret-token' } },
+      token: 'secret-token',
+    })
+    device.status = { dataFlowStatus: { downloadError: refused }, lastSyncedAt }
+    const { module, start } = await engine(A)
+    await start(session(A))
+    await settle()
+
+    const state = module.deviceSync()
+    expect(state).toEqual({
+      connected: true,
+      error: 'Received 500 - when getting from /sync/checkpoint-request',
+      lastSyncedAt,
+    })
+    expect(JSON.stringify(state)).not.toContain('secret-token')
   })
 })

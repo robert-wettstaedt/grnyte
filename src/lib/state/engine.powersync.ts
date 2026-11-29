@@ -51,6 +51,15 @@ export function connection(): ConnectionName {
   return syncConnection()
 }
 
+/** Reactive. This device's own sync, for admins: the service can report healthy while it fails here. The error's
+ *  message only; the object may carry request details. */
+export function deviceSync(): { connected: boolean; error?: string; lastSyncedAt?: Date } {
+  const status = powerSyncStatus()
+  const held = status?.dataFlowStatus.downloadError ?? status?.dataFlowStatus.uploadError
+  // The SDK's own flag: `connection()` reads connected while the local store is not loaded yet.
+  return { connected: status?.connected === true, error: held?.message, lastSyncedAt: status?.lastSyncedAt }
+}
+
 /** PowerSync retries a refused download for ever rather than parking, so a held error is the signal. */
 export function downloadRefused(): boolean {
   return powerSyncStatus()?.dataFlowStatus.downloadError != null
