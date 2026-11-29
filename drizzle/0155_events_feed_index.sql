@@ -1,0 +1,1 @@
+CREATE INDEX "events_created_at_id_idx" ON "events" USING btree ("created_at" DESC NULLS LAST,"id" DESC NULLS LAST);

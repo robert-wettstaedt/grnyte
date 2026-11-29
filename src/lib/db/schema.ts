@@ -1601,6 +1601,9 @@ export const events = table(
     // indexes cannot serve that as an index scan, so it degrades to a bitmap scan plus a sort on
     // the table that will grow fastest here.
     index('events_region_fk_created_at_idx').on(table.regionFk, table.createdAt.desc()),
+    // Server ZQL reads cast every number filter to double precision, so no index on region_fk serves them;
+    // this one matches Zero's sort (DESC NULLS LAST) so a windowed list stops after its limit.
+    index('events_created_at_id_idx').on(table.createdAt.desc().nullsLast(), table.id.desc().nullsLast()),
     index('events_actor_fk_idx').on(table.actorFk),
     // Partial, because `events_one_object` guarantees five of these six are NULL in every row.
     // A full btree would store an entry per row in all six, roughly 6x the bytes for nothing:
