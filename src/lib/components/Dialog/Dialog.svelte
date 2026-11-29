@@ -4,7 +4,7 @@
   import { m } from '$lib/paraglide/messages'
   import type { DialogRootProps } from '@skeletonlabs/skeleton-svelte'
   import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte'
-  import type { Snippet } from 'svelte'
+  import { untrack, type Snippet } from 'svelte'
   import type { HTMLButtonAttributes } from 'svelte/elements'
 
   type Action = () => Promise<unknown> | void
@@ -33,13 +33,21 @@
     ...props
   }: Props = $props()
 
+  // A caller without `open` still gets a dialog that closes after its action, not one left to its row's unmount.
+  let ownOpen = $state(untrack(() => props.defaultOpen ?? false))
+  const open = $derived(props.open ?? ownOpen)
+  const setOpen = (details: { open: boolean }) => {
+    ownOpen = details.open
+    props.onOpenChange?.(details)
+  }
+
   let running = $state<'main' | 'secondary'>()
   const run = async (which: 'main' | 'secondary', action: Action) => {
     if (running != null) return
     running = which
     try {
       await action()
-      props.onOpenChange?.({ open: false })
+      setOpen({ open: false })
     } finally {
       running = undefined
     }
@@ -61,7 +69,7 @@
   </button>
 {/snippet}
 
-<Dialog {...props}>
+<Dialog {...props} {open} onOpenChange={setOpen}>
   {#if trigger != null}
     <Dialog.Trigger element={trigger} />
   {/if}
