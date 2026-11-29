@@ -34,7 +34,15 @@ const fakeDatabase = () => ({
   query: () => ({
     watch: () => {
       const listeners = new Set<{ onData?: (rows: unknown[]) => void }>()
-      const watch = { closed: false, emit: (rows: unknown[]) => listeners.forEach((each) => each.onData?.(rows)) }
+      // What a later mount of a shared watch reads at once, as `WatchedQuery.state`.
+      const state = { data: [] as unknown[], isLoading: true }
+      const watch = {
+        closed: false,
+        emit: (rows: unknown[]) => {
+          Object.assign(state, { data: rows, isLoading: false })
+          listeners.forEach((each) => each.onData?.(rows))
+        },
+      }
       watches.push(watch)
       return {
         close: async () => void (watch.closed = true),
@@ -42,6 +50,7 @@ const fakeDatabase = () => ({
           listeners.add(listener)
           return () => listeners.delete(listener)
         },
+        state,
       }
     },
   }),
@@ -515,6 +524,26 @@ describe('a PowerSync SQL resource', () => {
     expect(resource.phase).toEqual({ empty: true, kind: 'answered' })
   })
 
+  // The restarted watch's first read usually finds the rows already on screen: handing on new arrays redraws them all.
+  it('keeps the same rows when the read after confirmation finds them unchanged', () => {
+    cleanup = $effect.root(() => {
+      // Mapping, as the map's selects do: a new input array means new output objects.
+      resource = sqlResource(
+        () => 'select 1 as found from areas limit 1',
+        () => [],
+        (rows: unknown[]) => rows.map((row) => ({ ...(row as object) })),
+        () => 'map',
+      )
+    })
+    flushSync()
+    emit([{ found: 1 }])
+    const before = resource.data
+    confirm()
+    emit([{ found: 1 }])
+    expect(resource.phase).toEqual({ empty: false, kind: 'answered' })
+    expect(resource.data).toBe(before)
+  })
+
   it('keeps rows on disk arriving through confirmation until the read after it answers', () => {
     build()
     emit([{ found: 1 }])
@@ -565,5 +594,88 @@ describe('a PowerSync SQL resource', () => {
     flushSync()
     expect(resource.phase).toEqual({ kind: 'loading' })
     expect(resource.data).toEqual([])
+  })
+})
+
+describe('a shared PowerSync SQL resource', () => {
+  const stops: (() => void)[] = []
+  const mount = () => {
+    let resource!: ReturnType<typeof sqlResource<{ id: number }, { id: number }[]>>
+    stops.push(
+      $effect.root(() => {
+        resource = sqlResource(
+          () => 'select id from blocks',
+          () => [],
+          (rows: { id: number }[]) => rows,
+          () => 'map',
+          { shared: true },
+        )
+      }),
+    )
+    flushSync()
+    return resource
+  }
+  const open = () => watches.filter((watch) => !watch.closed)
+
+  beforeEach(() => {
+    Object.assign(env, { account: 0, confirmed: true, everSynced: true, online: true, open: true })
+    watches.length = 0
+    // Fresh databases: shared watches live per database.
+    databases.length = 0
+  })
+  afterEach(() => stops.splice(0).forEach((stop) => stop()))
+
+  it('answers a second mount at once from the watch the first left open', () => {
+    const first = mount()
+    watches[0].emit([{ id: 1 }])
+    flushSync()
+    expect(first.data).toEqual([{ id: 1 }])
+    stops.pop()!()
+    expect(watches[0].closed).toBe(false)
+
+    const second = mount()
+    expect(second.data).toEqual([{ id: 1 }])
+    expect(second.phase.kind).toBe('answered')
+    expect(watches).toHaveLength(1)
+  })
+
+  it('follows the open watch after the second mount', () => {
+    mount()
+    watches[0].emit([{ id: 1 }])
+    const second = mount()
+    watches[0].emit([{ id: 1 }, { id: 2 }])
+    flushSync()
+    expect(second.data).toEqual([{ id: 1 }, { id: 2 }])
+  })
+
+  it("opens a new watch on another account's database, so one account never sees another", () => {
+    mount()
+    watches[0].emit([{ id: 1 }])
+    stops.pop()!()
+    env.account = 1
+    const next = mount()
+    expect(next.data).toEqual([])
+    expect(watches).toHaveLength(2)
+  })
+
+  // Opened before its stream was confirmed, a shared watch read before the sync landed: no mount may answer from it.
+  it('reopens a watch opened before confirmation, and a later mount waits for the read after it', () => {
+    env.confirmed = false
+    const first = mount()
+    watches[0].emit([])
+    flushSync()
+    env.confirmed = true
+    flushSync()
+    expect(first.phase.kind).toBe('loading')
+    expect(watches[0].closed).toBe(true)
+    expect(open()).toHaveLength(1)
+
+    stops.pop()!()
+    const second = mount()
+    expect(second.phase.kind).toBe('loading')
+    open()[0].emit([{ id: 1 }])
+    flushSync()
+    expect(second.data).toEqual([{ id: 1 }])
+    expect(second.phase.kind).toBe('answered')
   })
 })

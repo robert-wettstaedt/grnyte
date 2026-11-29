@@ -5,13 +5,15 @@ import { type Context, type InferResultType, type InitialQueryBuilder, type Quer
 import { useLiveQuery } from '@tanstack/svelte-db'
 import { untrack } from 'svelte'
 import { getPowerSync, powerSyncOpen, powerSyncStatus, streamConfirmed } from './db.svelte'
-import { changedRows } from './rows'
+import { changedRows, sameRows } from './rows'
 import { matchesText } from './text'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the builder's ref types do not survive a helper
 type AnyQuery = any
 type Live<T> = { data: T; isReady: boolean; stale?: boolean }
 type TextFilter = { content?: string; limit?: number; references?: string }
+
+type WatchListener<Row> = Parameters<ReturnType<typeof openWatch<Row>>['registerListener']>[0]
 
 /**
  * A list a text match or a cap narrows: `hits` matches the bare rows in JS and returns the ids in order, `found`
@@ -99,41 +101,53 @@ export function sqlResource<Row, TOut>(
   parameters: () => (null | number | string)[],
   select: (rows: Row[]) => TOut,
   streams: () => string | string[],
-  opts?: { enabled?: () => boolean },
+  /** Shared, the watch stays open for the database's life: only for fixed parameters, or every value leaves one open. */
+  opts?: { enabled?: () => boolean; shared?: boolean },
 ): QueryResource<TOut> {
-  let live = $state.raw<Live<Row[]>>({ data: [], isReady: false })
+  // The rows apart from the flags: a read that finds the rows on hand unchanged flips only the flags, so nothing that
+  // maps the rows runs again (confirmation restarts every watch, and its first read mostly finds the same rows).
+  let rows = $state.raw<Row[]>([])
+  let live = $state.raw<Omit<Live<Row[]>, 'data'>>({ isReady: false })
   // Strings, so an equal but rebuilt filter keeps its watch: a derived array compares by identity.
   const key = $derived(JSON.stringify([sql(), parameters()]))
   const on = $derived(opts?.enabled?.() !== false)
   const streamsConfirmed = $derived([streams()].flat().every(streamConfirmed))
   let last: undefined | { database?: ReturnType<typeof getPowerSync>; key: string }
+  // A restart on the same database and statement keeps its rows, marked stale; anything else starts empty.
+  const restart = (same: boolean) => {
+    if (!same) rows = []
+    live = same ? { ...untrack(() => live), stale: true } : { isReady: false }
+  }
+  const receive = (data: readonly Row[], stale: boolean) => {
+    if (
+      !sameRows(
+        untrack(() => rows),
+        data,
+      )
+    )
+      rows = [...data]
+    live = { isReady: true, stale }
+  }
   $effect(() => {
     const stale = !streamsConfirmed
     const database = on && powerSyncOpen() ? getPowerSync() : undefined
     // New parameters, or another account's database, answer nothing until their own first result.
-    const same = database != null && database === last?.database && key === last.key
-    live = same ? { ...untrack(() => live), stale: true } : { data: [], isReady: false }
+    restart(database != null && database === last?.database && key === last.key)
     last = { database, key }
     if (database == null) return
-    const [statement, values] = JSON.parse(key) as [string, (null | number | string)[]]
-    // Every write to a table the statement reads re-runs it; only a changed result reaches the screen.
-    const watched = database
-      .query<Row>({ parameters: values, sql: statement })
-      .watch({ comparator: changedRows<Row>() })
-    const stop = watched.registerListener({
-      onData: (data) => {
-        live = { data: [...data], isReady: true, stale }
-      },
+    const { listen, release } = watchFor<Row>(database, key, stale, opts?.shared)
+    const stop = listen({
+      onData: (data) => receive(data, stale),
       onError: (error) => console.error('PowerSync watched query failed', error),
     })
     return () => {
       stop()
-      void watched.close()
+      release()
     }
   })
   const current = {
     get data() {
-      return live.data
+      return rows
     },
     get isReady() {
       return live.isReady
@@ -144,6 +158,30 @@ export function sqlResource<Row, TOut>(
   }
   return resourceOf(current, [sql, parameters], select, streams, opts)
 }
+
+/** A statement keyed as `JSON.stringify([sql, parameters])`, watched: every write to a table it reads re-runs it, and
+ *  only a changed result reaches the listeners. */
+function openWatch<Row>(database: ReturnType<typeof getPowerSync>, key: string) {
+  const [statement, values] = JSON.parse(key) as [string, (null | number | string)[]]
+  return database.query<Row>({ parameters: values, sql: statement }).watch({ comparator: changedRows<Row>() })
+}
+
+/** A watch of the mount's own: closed with it. */
+function ownWatch<Row>(database: ReturnType<typeof getPowerSync>, key: string) {
+  const watched = openWatch<Row>(database, key)
+  return {
+    listen: (listener: WatchListener<Row>) => watched.registerListener(listener),
+    release: () => void watched.close(),
+  }
+}
+
+function watchFor<Row>(database: ReturnType<typeof getPowerSync>, key: string, stale: boolean, shared?: boolean) {
+  return shared === true ? sharedWatch<Row>(database, key, stale) : ownWatch<Row>(database, key)
+}
+
+// Per database, so sign-out's new database starts with none; PowerSync closes them with the old one. `stale`: opened
+// before its streams were confirmed, so it read before the sync landed.
+const sharedWatches = new WeakMap<object, Map<string, { stale: boolean; watched: ReturnType<typeof openWatch> }>>()
 
 /**
  * A TanStack list whose rows carry related rows, narrowed by a text match or a cap as {@link narrowedList} reads
@@ -253,4 +291,22 @@ function resourceOf<TRows, TOut>(
   }
   holdWhileArriving(resource)
   return resource
+}
+
+function sharedWatch<Row>(database: ReturnType<typeof getPowerSync>, key: string, stale: boolean) {
+  const watches = sharedWatches.get(database) ?? sharedWatches.set(database, new Map()).get(database)!
+  let entry = watches.get(key)
+  // Confirmation reopens one opened before it, as it restarts an own watch: a new watch reads again.
+  if (entry == null || (entry.stale && !stale)) {
+    void entry?.watched.close()
+    watches.set(key, (entry = { stale, watched: openWatch<Row>(database, key) }))
+  }
+  // The map holds every statement's rows, so the caller's row type is asserted here.
+  const watched = entry.watched as ReturnType<typeof openWatch<Row>>
+  // Left open for the next mount, which answers at once from what it last read.
+  const listen = (listener: WatchListener<Row>) => {
+    if (!watched.state.isLoading) void listener.onData?.(watched.state.data)
+    return watched.registerListener(listener)
+  }
+  return { listen, release: () => {} }
 }

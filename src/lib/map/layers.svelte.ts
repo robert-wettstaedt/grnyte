@@ -59,18 +59,13 @@ export function bboxTileUrl(template: string, z: number, x: number, y: number): 
   return fillBbox(template, `${minX},${maxY - size},${minX + size},${maxY}`)
 }
 
-export function buildBlockFeatures(
-  geoBlocks: BlockDetail[],
-  routeCountByBlock: Map<number, number>,
-  countsUnknown = false,
-): Feature[] {
+export function buildBlockFeatures(geoBlocks: BlockDetail[], routeCountByBlock: Map<number, number>): Feature[] {
   const features: Feature[] = []
 
   for (const block of geoBlocks) {
     const geo = block.geolocation!
     const feature = new Feature({
       blockId: block.id,
-      countUnknown: countsUnknown,
       estimated: geo.estimated,
       geometry: new Point(fromLonLat([geo.long, geo.lat])),
       name: block.name,
@@ -147,7 +142,7 @@ export function buildPathFeatures(uniqueLineStrings: string[]): Feature[] {
 
 // One rect per area or sector around its blocks, with a donut of its routes by grade. The area tier
 // draws zoomed out, then the sector rects (types.ts has the zooms), then the block markers.
-export function buildTierFeatures(tier: TierEntry[], look: TierLook, countsUnknown = false): Feature[] {
+export function buildTierFeatures(tier: TierEntry[], look: TierLook): Feature[] {
   return tier.map(({ area, bounds, gradeCounts, routeCount }) => {
     const [minLat, minLng, maxLat, maxLng] = bounds
     const extent = [...fromLonLat([minLng, minLat]), ...fromLonLat([maxLng, maxLat])]
@@ -157,7 +152,7 @@ export function buildTierFeatures(tier: TierEntry[], look: TierLook, countsUnkno
     feature.set('areaId', area.id)
     feature.setStyle([
       new Style({ fill: new Fill({ color: look.fill }), stroke: new Stroke({ color: look.stroke, width: 1 }) }),
-      ...createDonutMarkerStyles(area.name, countsUnknown ? null : routeCount, gradeCounts, look.donut),
+      ...createDonutMarkerStyles(area.name, routeCount, gradeCounts, look.donut),
     ])
     return feature
   })
@@ -307,7 +302,6 @@ export function createTierLayer(minZoom: number | undefined, maxZoom: number): V
 function countLabel(feature: FeatureLike): string | undefined {
   // An estimated pin shows "?": the block is somewhere around here, expect to search for it.
   if (feature.get('estimated')) return '?'
-  if (feature.get('countUnknown')) return ''
   const routeCount = feature.get('routeCount') as number
   return routeCount > 0 ? String(routeCount) : undefined
 }
@@ -317,7 +311,7 @@ function countLabel(feature: FeatureLike): string | undefined {
 // regenerate) and anchored at the polygon's interior point.
 function createDonutMarkerStyles(
   name: string,
-  count: null | number,
+  count: number,
   gradeCounts: Map<number, number>,
   donutSize: number,
 ): Style[] {

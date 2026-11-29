@@ -156,7 +156,7 @@ export function blockMapList(opts?: { enabled?: () => boolean }) {
     // Sorted here: SQLite orders names by bytes, every other list by the reader's language.
     (rows: MapBlockRow[]) => sortByName(rows, (row) => row.nid).map(toMapBlock),
     () => 'map',
-    opts,
+    { ...opts, shared: true },
   )
 }
 

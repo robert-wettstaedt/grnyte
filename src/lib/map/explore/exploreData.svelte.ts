@@ -16,7 +16,7 @@ import type { MapData } from '../types'
 import { isParsedFilterActive, parseRouteFilter, type ParsedRouteFilter } from './filter'
 import { filteredRouteList } from './filteredRoutes.svelte'
 import { narrowBlocks, type OpenEntity } from './narrow'
-import { answersFromSummary, countsFromSummary, inGradeRange, withoutRoutes } from './summary'
+import { createSummaryCounts } from './summaryCounts.svelte'
 
 /**
  * What a location picker draws: the unfiltered /explore dataset, plus the box around one area's
@@ -36,8 +36,6 @@ export function createAreaPickerMapData(areaId: () => number, userId: () => numb
   }
 }
 
-const ANSWERED: QueryPhase = { empty: false, kind: 'answered' }
-
 /**
  * The /explore map dataset: all blocks/areas/parking/paths plus the per-block
  * route & grade counts that feed the donut markers. Shared so the parking
@@ -49,34 +47,19 @@ export function createExploreMapData(
   search: () => string = () => '',
   open: () => OpenEntity = () => null,
 ) {
-  const fromSummary = $derived(answersFromSummary(filters()))
   // Joined on the device from the guidebook's flat rows, so a field device hydrates nothing twice.
   const blocksResult = blockMapList()
   const areasResult = areaMapList()
+  const summaries = createSummaryCounts(filters, userId, blocksResult, { routesByIds, userAscentList })
   // Slim rows (no related trees): the map reads id/blockFk/gradeFk per route.
   // A field device keeps every route anyway; without this second query holding them, reopening the
   // app re-sends all of them (measured 7.0 MB against 3.5 MB at region 32's size).
-  const routesLocal = $derived(!fromSummary || isFieldDevice())
+  const routesLocal = $derived(!summaries.fromSummary || isFieldDevice())
   const routes = filteredRouteList(
     routeMapList(() => filters().filter, { enabled: () => routesLocal }),
     filters,
     userId,
   )
-  const todo = $derived(fromSummary && filters().ascentStatus === 'todo')
-  const ascents = userAscentList(userId, () => todo)
-  const sentSet = $derived(
-    new Set(ascents.data.filter((ascent) => ascent.type !== 'attempt').map((ascent) => ascent.routeFk)),
-  )
-  const sentIds = $derived([...sentSet])
-  const sent = routesByIds(() => sentIds, { enabled: () => todo })
-  const summary = $derived.by(() => {
-    if (!fromSummary) return undefined
-    const counts = countsFromSummary(blocksResult.data, filters().filter)
-    return todo ? withoutRoutes(counts, sent.data, filters().filter) : counts
-  })
-  // Whether a route counts under the summaries: the filter's grade range, less the reader's sends.
-  const keptBySummary = (route: { gradeFk: number | undefined; id: number }) =>
-    inGradeRange(filters().filter, route.gradeFk) && !(todo && sentSet.has(route.id))
 
   // Route names and descriptions, as the search dropdown matches them, through the map's filter. A field
   // device answers from its own rows; `ttl: 'none'` stops a term syncing once the reader moves past it.
@@ -120,7 +103,7 @@ export function createExploreMapData(
   // feed) keep stable references. That keeps the map's per-layer effects granular: an
   // update touches only the affected layer instead of rebuilding (and flashing) them all.
   const routeCountByBlock = $derived.by(() => {
-    if (summary) return summary.routeCountByBlock
+    if (summaries.counts) return summaries.counts.routeCountByBlock
     const counts = new Map<number, number>()
     for (const route of routes.data) {
       if (route.blockFk != null) counts.set(route.blockFk, (counts.get(route.blockFk) ?? 0) + 1)
@@ -129,7 +112,7 @@ export function createExploreMapData(
   })
 
   const gradeCountByBlock = $derived.by(() => {
-    if (summary) return summary.gradeCountByBlock
+    if (summaries.counts) return summaries.counts.gradeCountByBlock
     const counts = new Map<number, Map<number, number>>()
     for (const route of routes.data) {
       if (route.blockFk == null || route.gradeFk == null) continue
@@ -159,27 +142,19 @@ export function createExploreMapData(
   const parkingLocations = $derived(areasResult.data.flatMap((area) => area.parkingLocations))
   const lineStrings = $derived(areasResult.data.flatMap((area) => area.geoPaths))
 
+  const matchPhase = $derived(summaries.fromSummary ? summaries.phase : routes.phase)
   // True only while nothing is renderable yet: local-first preloads flip the
   // source queries to `ready` fast, so this is the cold-load case (no markers).
-  const summaryPhase = $derived.by((): QueryPhase => {
-    // a disabled query never answers: no reader, or no sends, is nothing to wait for
-    if (todo && userId() != null && ascents.phase.kind !== 'answered') return ascents.phase
-    if (todo && sentIds.length > 0 && sent.phase.kind !== 'answered') return sent.phase
-    return blocksResult.phase.kind === 'answered' ? ANSWERED : blocksResult.phase
-  })
   const isLoading = $derived(
-    (fromSummary ? summaryPhase : routes.phase).kind === 'loading' ||
-      blocksResult.phase.kind === 'loading' ||
-      areasResult.phase.kind === 'loading',
+    matchPhase.kind === 'loading' || blocksResult.phase.kind === 'loading' || areasResult.phase.kind === 'loading',
   )
 
   const matches = $derived.by((): MatchTest => {
     if (!isParsedFilterActive(filters())) return null
-    if (fromSummary) return keptBySummary
+    if (summaries.fromSummary) return summaries.kept
     const ids = new Set(routes.data.map((route) => route.id))
     return (route) => ids.has(route.id)
   })
-  const matchPhase = $derived(fromSummary ? summaryPhase : routes.phase)
   // Every route has a block, so the map's per-block counts are also the filter sheet's totals.
   const filterCounts = $derived.by(() => {
     let total = 0
@@ -201,13 +176,13 @@ export function createExploreMapData(
     get blocks() {
       return blocks
     },
-    // Zero always knows its counts; the PowerSync twin's may still be arriving.
-    get countsUnknown() {
-      return false
-    },
     /** What the filter sheet counts and draws its grade bars from; `matchPhase` says what may be said. */
     get filterCounts() {
       return filterCounts
+    },
+    // Zero draws every block it frames: its counts never trail its blocks.
+    get framedBlocks() {
+      return blocks
     },
     // Unconfirmed on purpose: marker counts follow the rows on hand, a number settling beats a blank.
     get gradeCountByBlock() {
@@ -234,6 +209,7 @@ export function createExploreMapData(
     },
   } satisfies MapData & {
     filterCounts: { countByGrade: Map<number, number>; total: number }
+    framedBlocks: typeof blocks
     isLoading: boolean
     matches: MatchTest
     matchPhase: QueryPhase
