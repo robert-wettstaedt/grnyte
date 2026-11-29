@@ -187,8 +187,8 @@ changed secret needs the push above _and_ a redeploy before it takes effect.
 
 ## What stays out
 
-`ci.yml` keeps its dummy `foobar` values and holds **no secrets at all**. It runs on every push to
-every branch and on every pull request, which is the largest log surface in the repository and the
+`ci.yml` keeps its dummy `foobar` values and holds **no secrets at all**. It runs on every pull request
+and every push to main and develop, which is the largest log surface in the repository and the
 worst place to put a token that reaches a whole project.
 
 Its only real ones were the VAPID pair, and it does not need them: `push.server.test.ts` gates on
