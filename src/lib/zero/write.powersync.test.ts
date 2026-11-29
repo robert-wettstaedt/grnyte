@@ -11,7 +11,16 @@ vi.mock('./read.remote', () => ({ readQuery: vi.fn() }))
 const db = { file: 'account' }
 const queue = vi.hoisted(() => ({ answerOf: vi.fn(), enqueue: vi.fn(), settle: vi.fn() }))
 vi.mock('$lib/powersync/queue', () => queue)
-vi.mock('$lib/powersync/db.svelte', () => ({ getPowerSync: () => db, noteQueued: async () => {} }))
+/** The device's catch-up after an applied write: done at once, or held until the test lets it finish. */
+const sync = vi.hoisted(() => ({ calls: 0, finish: () => {}, held: false }))
+vi.mock('$lib/powersync/db.svelte', () => ({
+  catchUp: () => {
+    sync.calls++
+    return sync.held ? new Promise<void>((resolve) => (sync.finish = resolve)) : Promise.resolve()
+  },
+  getPowerSync: () => db,
+  noteQueued: async () => {},
+}))
 vi.mock('$lib/powersync/queueable', () => ({ queueable: { 'ascents.create': { name: 'ascent entry' } } }))
 const { queueable } = await import('$lib/powersync/queueable')
 
@@ -39,6 +48,7 @@ const save = () => write(mutators.favorites.set(favorite))
 
 beforeEach(() => {
   vi.useFakeTimers()
+  Object.assign(sync, { calls: 0, held: false })
   sent = []
   answers = [reply(200, { data: null })]
   token.mockReset().mockResolvedValue({ token: 'token-a', userId: 'user-a' })
@@ -56,6 +66,31 @@ afterEach(() => {
 })
 
 describe('a write', () => {
+  it('reports an applied write only once the device holds its result', async () => {
+    sync.held = true
+    let done = false
+    void save().then(() => (done = true))
+
+    await vi.advanceTimersByTimeAsync(0)
+    expect(sync.calls).toBe(1)
+    expect(done).toBe(false)
+    sync.finish()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(done).toBe(true)
+  })
+
+  it('reports a refusal or a failed send at once, without waiting on the device', async () => {
+    sync.held = true
+    answers = [reply(400, { message: 'routes_notFound' })]
+    await expect(save()).rejects.toBeDefined()
+    answers = [unreachable]
+    const failed = expect(save()).rejects.toBeDefined()
+    await vi.runAllTimersAsync()
+    await failed
+
+    expect(sync.calls).toBe(0)
+  })
+
   it('is one request naming the mutator, its arguments and an id, with the token and no cookies', async () => {
     await save()
 
@@ -449,6 +484,8 @@ describe('a write that joins the queue', () => {
     expect(await log()).toEqual({ data: { id: 7 }, redirectTo: undefined })
     expect(queue.answerOf).toHaveBeenCalledWith(db, 'w1', 10_000)
     expect(queue.settle).toHaveBeenCalledWith(db, 'w1')
+    // Its optimistic row is already on the device: nothing to wait for.
+    expect(sync.calls).toBe(0)
   })
 
   it('throws a refusal that arrives in time, in our words', async () => {

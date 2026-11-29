@@ -14,6 +14,7 @@
 #     public.content_reports, public.region_counters, public.user_counters;
 services:
   powersync:
+    # Clients sync through its alpha `/sync/checkpoint-request`: run the AGENTS.md upgrade check before bumping it.
     image: journeyapps/powersync-service:1.27.2
     command: ['start', '-r', 'unified']
     ports:

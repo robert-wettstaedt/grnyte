@@ -51,11 +51,7 @@
 
   const goBack = () => back(resolve('/settings'))
 
-  /**
-   * A document load rather than `goto`. The Zero client is session scoped and preloaded
-   * `userRegions` at init, so a client-side navigation would land on a map that has never heard of
-   * the region. Same reason the invite-accept screen reloads.
-   */
+  // A document load, not `goto`: the session's region list is set up when it starts.
   const submit = async (values: z.input<typeof regionCreateSchema>) => {
     welcomeAtSubmit = welcome
     const created = await createRegion(values)

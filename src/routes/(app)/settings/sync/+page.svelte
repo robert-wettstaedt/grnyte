@@ -8,10 +8,12 @@
   import { formatUploadedAt } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
+  import { deviceSync } from '$lib/state/engine'
   import { motion } from '$lib/state/motion.svelte'
   import { back } from '$lib/state/navigation.svelte'
   import { notifyError } from '$lib/state/toast/toast'
   import { slide } from 'svelte/transition'
+  import DeviceSyncCard from './DeviceSyncCard.svelte'
   import { syncHealth, type SyncHealth } from './syncHealth.remote'
 
   const query = syncHealth()
@@ -64,6 +66,8 @@
     },
     { failed: h.reasons.includes('errors'), label: m.settings_syncErrors(), value: String(h.errorCount ?? 0) },
   ]
+
+  const device = $derived(deviceSync())
 </script>
 
 <svelte:head>
@@ -86,7 +90,7 @@
 <div class="container mx-auto max-w-3xl space-y-4 px-4 py-8 pb-24 md:pb-8">
   <p class="text-surface-600-400 text-sm">{m.settings_syncHealthHint()}</p>
 
-  <QueryState resource={health}>
+  <QueryState class="gap-4" resource={health}>
     {#snippet ready(h)}
       <div class="divide-surface-200-800 border-surface-200-800 divide-y overflow-hidden rounded-xl border">
         <div class="flex items-center justify-between gap-3 p-4">
@@ -115,6 +119,11 @@
           </p>
         {/if}
       </div>
+
+      <!-- Inside the answered branch: only an admin's query answers, and nothing is inserted above shown content. -->
+      {#if device != null}
+        <DeviceSyncCard {device} />
+      {/if}
     {/snippet}
   </QueryState>
 </div>

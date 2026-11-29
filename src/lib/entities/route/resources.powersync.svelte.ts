@@ -1,6 +1,6 @@
 import { areaToken } from '$lib/entities/area/areaIds'
 import { sortByName } from '$lib/i18n/collator'
-import { narrowedList, sqlResource, waitForSynced } from '$lib/powersync/resource.svelte'
+import { narrowedList, sqlResource } from '$lib/powersync/resource.svelte'
 import { json, toZeroRow } from '$lib/powersync/rows'
 import { ROUTE_LIST_SQL, ROUTE_MAP_SQL, ROUTES_BY_ID_SQL } from '$lib/powersync/sql'
 import { matchesText } from '$lib/powersync/text'
@@ -163,9 +163,9 @@ export function routesByIds(ids: () => number[], opts?: { enabled?: () => boolea
   )
 }
 
-/** Resolve once the route row for `id` has synced, or after `timeoutMs`. See {@link waitForSynced}. */
-export function waitForRoute(id: number, timeoutMs = 5000): Promise<void> {
-  return waitForSynced('routes', id, timeoutMs)
+/** Nothing to wait for: a PowerSync write resolves only once its result is on the device (`catchUp`). */
+export function waitForRoute(_id: number, _timeoutMs?: number): Promise<void> {
+  return Promise.resolve()
 }
 
 function routeRows<T extends { id: number }>(

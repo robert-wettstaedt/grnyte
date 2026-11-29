@@ -1,0 +1,26 @@
+schema: spec-driven
+created: 2026-11-29
+x-issue: 1204
+x-paths:
+  - src/lib/zero/write.powersync.ts
+  - src/lib/zero/write.powersync.test.ts
+  - src/lib/powersync/db.svelte.ts
+  - src/lib/powersync/db.svelte.test.ts
+  - src/routes/(app)/regions/new/+page.svelte
+  - src/routes/(app)/settings/+page.svelte
+  - deployment/docker-compose.zero.yml
+  - deployment/docker-compose.powersync.local.yml
+  - AGENTS.md
+  - src/lib/state/engine.ts
+  - src/lib/state/engine.powersync.ts
+  - src/lib/state/engine.powersync.svelte.test.ts
+  - src/routes/(app)/settings/sync/**
+  - messages/en.json
+  - messages/de.json
+  - src/lib/powersync/resource.svelte.ts
+  - src/lib/entities/area/resources.powersync.svelte.ts
+  - src/lib/entities/block/resources.powersync.svelte.ts
+  - src/lib/entities/route/resources.powersync.svelte.ts
+  - src/lib/state/global.svelte.ts
+  - src/lib/map/explore/exploreData.powersync.svelte.ts
+  - src/lib/map/explore/exploreData.powersync.svelte.test.ts

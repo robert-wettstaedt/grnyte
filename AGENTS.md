@@ -108,6 +108,10 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
 - Joining `auth.users` and `public.users` needs `alias(authUsers, 'auth_user')`
   (`drizzle-orm/pg-core`), or it throws `42P09` at runtime with nothing catching it earlier
   (`adminRecipients.server.ts`).
+- A PowerSync service or `@powersync/web` upgrade: every client syncs through the alpha `/sync/checkpoint-request`,
+  and a broken one stops all syncing. Before it reaches production, check on the local stack that the app connects,
+  reconnects after a reload and an offline/online toggle, a queued ascent uploads and confirms, and the service log
+  shows `POST /sync/checkpoint-request` answered 200.
 - Deploys are not atomic for open tabs. These break them silently:
   - Moving a `.remote.ts` file or renaming a remote export (the endpoint id hashes the path).
   - Changing `manifest.id` in `vite.config.ts` (pinned to `/`; changing it orphans installed apps).
