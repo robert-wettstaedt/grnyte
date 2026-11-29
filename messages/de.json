@@ -1674,6 +1674,8 @@
   "map_filtersOn": "Filter aktiv",
   "map_keyboardPannable": "Karte. Mit den Pfeiltasten verschieben.",
   "map_layers": "Ebenen",
+  "map_layersInView": "Im Bild",
+  "map_layersOutOfView": "Nicht im Bild",
   "map_loading": "Karte wird geladen…",
   "map_locationBlocked": "Dein Browser blockiert den Standortzugriff. Erlaube ihn für diese Seite in den Browser-Einstellungen und versuch es erneut.",
   "map_locationTimeout": "Die Standortbestimmung hat zu lange gedauert. Versuche es erneut, am besten draußen mit freiem Blick zum Himmel.",

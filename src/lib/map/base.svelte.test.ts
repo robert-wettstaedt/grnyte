@@ -5,6 +5,7 @@
  */
 import { mergeMapLayers, type MapLayer } from '$lib/entities/region/settings'
 import TileLayer from 'ol/layer/Tile.js'
+import { transformExtent } from 'ol/proj.js'
 import type OSM from 'ol/source/OSM'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createBaseMap } from './base.svelte'
@@ -163,6 +164,9 @@ const LAYER: MapLayer = {
   url: 'https://example.invalid/wms',
 }
 
+/** Zoom 12 over Innsbruck. */
+const VIEW = { extent: transformExtent([11.3, 47.2, 11.5, 47.3], 'EPSG:4326', 'EPSG:3857'), zoom: 12 }
+
 describe('createRegionLayers', () => {
   it("builds one tile layer for an overlay two of the user's regions both store", () => {
     // Two would mean twice the tile requests and, on a translucent overlay, a compounded opacity.
@@ -224,7 +228,7 @@ describe('buildLayerEntries', () => {
     const overlays = overlaysOf([LAYER, { ...LAYER, name: 'Relief', params: { LAYERS: 'hillshade' } }])
     const osm = new TileLayer({ properties: { layerKey: OSM_LAYER_KEY, layerName: 'OpenStreetMap' } })
 
-    const entries = buildLayerEntries([osm, ...overlays, ...markers, ...markers])
+    const entries = buildLayerEntries([osm, ...overlays, ...markers, ...markers], VIEW)
 
     // Two rows both labelled "Relief": they are different overlays, and collapsing them by label
     // would leave one of them drawing with no way to turn it off.
@@ -233,6 +237,38 @@ describe('buildLayerEntries', () => {
   })
 
   it('skips a layer with no toggle key, such as the vector layers OL adds itself', () => {
-    expect(buildLayerEntries([new TileLayer({})])).toEqual([])
+    expect(buildLayerEntries([new TileLayer({})], VIEW)).toEqual([])
+  })
+
+  it('counts a layer with no coverage as in view', () => {
+    const [entry] = buildLayerEntries(overlaysOf([LAYER]), VIEW)
+
+    expect(entry.inView).toBe(true)
+  })
+
+  it('counts a layer whose coverage lies outside the view as out of view', () => {
+    const [entry] = buildLayerEntries(overlaysOf([{ ...LAYER, bounds: [9, 47, 10, 48] }]), VIEW)
+
+    expect(entry.inView).toBe(false)
+  })
+
+  it('counts a covered layer as in view only once zoomed past its minimum zoom', () => {
+    const covering = overlaysOf([{ ...LAYER, bounds: [11, 47, 12, 48], minZoom: 12 }])
+
+    expect(buildLayerEntries(covering, VIEW)[0].inView).toBe(false)
+    expect(buildLayerEntries(covering, { ...VIEW, zoom: 12.5 })[0].inView).toBe(true)
+  })
+
+  it('sorts a switched-off layer by where it covers, not by its toggle', () => {
+    const [layer] = overlaysOf([{ ...LAYER, bounds: [11, 47, 12, 48] }])
+    layer.setVisible(false)
+
+    expect(buildLayerEntries([layer], VIEW)[0].inView).toBe(true)
+  })
+
+  it('keeps the markers in view however far out the map is', () => {
+    const markers = new TileLayer({ minZoom: 14, properties: { layerKey: MARKERS_LAYER_KEY, layerName: 'Markers' } })
+
+    expect(buildLayerEntries([markers], VIEW)[0].inView).toBe(true)
   })
 })
