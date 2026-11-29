@@ -17,6 +17,9 @@ const RETRY_MS = 5000
 /** A request on a dead connection may never end, and nothing else is asked while one runs. */
 const ASK_LIMIT_MS = 15_000
 
+/** Server reads one document has out at once. A refresh of a whole screen queues the rest, newest first. */
+const IN_FLIGHT = 4
+
 /** Arguments that only move the window over one list: the rows of the old window still belong to it. */
 const WINDOW = new Set(['limit', 'upTo'])
 
@@ -44,6 +47,7 @@ class ServerRead {
   #asks = 0
   #proxy: ReturnType<typeof readQuery> | undefined
   #read: () => ReturnType<typeof readQuery>
+  #release: (() => void) | undefined
   #retry: ReturnType<typeof setTimeout> | undefined
 
   constructor(request: Request, enabled: boolean) {
@@ -63,6 +67,7 @@ class ServerRead {
       return () => {
         live.delete(this)
         clearTimeout(this.#retry)
+        this.#release?.()
       }
     })
     this.view = { ensureSubscribed }
@@ -93,17 +98,14 @@ class ServerRead {
   async #ask(): Promise<void> {
     clearTimeout(this.#retry)
     if (!isOnline() || userId == null) return
-    this.#proxy ??= this.#read()
-    const proxy = this.#proxy
-    const mine = ++this.#asks
-    const request = proxy.refresh().then(() => {
-      // Past the limit too, unless a newer request is out.
-      if (mine === this.#asks) this.#take(proxy)
-    })
+    const release = await takeSlot()
+    this.#release = release
     try {
-      await withinLimit(request)
-    } catch (cause) {
-      await this.#failed(cause)
+      // The wait can outlast the reason to ask.
+      if (isOnline() && userId != null && live.has(this)) await this.#send()
+    } finally {
+      release()
+      this.#release = undefined
     }
   }
 
@@ -122,6 +124,21 @@ class ServerRead {
   /** An error is put before everything else a screen could show, so it is only for a read that has nothing. */
   #mayFail(): boolean {
     return this.type !== 'complete' && !this.#again && isOnline() && live.has(this)
+  }
+
+  async #send(): Promise<void> {
+    this.#proxy ??= this.#read()
+    const proxy = this.#proxy
+    const mine = ++this.#asks
+    const request = proxy.refresh().then(() => {
+      // Past the limit too, unless a newer request is out.
+      if (mine === this.#asks) this.#take(proxy)
+    })
+    try {
+      await withinLimit(request)
+    } catch (cause) {
+      await this.#failed(cause)
+    }
   }
 
   // shortcut: an answer past the limit may settle a newer request in Kit first; when reads outlive 15 s, abort them.
@@ -179,6 +196,32 @@ export const syncCaughtUp = (): boolean => true
 
 /** A time-to-live is Zero's; a fetch has none. */
 export const ttlSource = (_ttl: TTL): QuerySource => defaultSource
+
+let flying = 0
+/** Grants waiting for a slot; the newest is served first, since the screen on display registered last. */
+const queued: (() => void)[] = []
+
+/** A slot for one request, and its release, which hands the slot to the newest waiting read. */
+function takeSlot(): Promise<() => void> {
+  return new Promise((resolve) => {
+    const grant = () => {
+      let held = true
+      resolve(() => {
+        if (!held) return
+        held = false
+        const next = queued.pop()
+        if (next == null) flying--
+        else next()
+      })
+    }
+    if (flying < IN_FLIGHT) {
+      flying++
+      grant()
+    } else {
+      queued.push(grant)
+    }
+  })
+}
 
 async function withinLimit(asked: Promise<void>): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined
