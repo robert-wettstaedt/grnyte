@@ -37,7 +37,7 @@ export interface PowerSyncSettings {
 }
 
 let settings: PowerSyncSettings = { endpoint: '', upload: async () => {} }
-let db: PowerSyncDatabase | undefined
+let db = $state.raw<PowerSyncDatabase | undefined>(undefined)
 let userId: string | undefined
 let cleared = Promise.resolve()
 /** Stops the open database's status listener, so nothing it reports reaches the next account. */
@@ -206,6 +206,11 @@ export function onMarkerMove(table: MarkerTable, callback: () => void): void {
 /** One listener, not a list: the engine start that sets it runs again on every token refresh. */
 export function onStaleReturn(callback: () => void): void {
   staleReturn = callback
+}
+
+/** Reactive. Whether an account's database is open; false from the moment a close begins. */
+export function powerSyncOpen(): boolean {
+  return db != null
 }
 
 export function powerSyncStatus(): SyncStatus | undefined {

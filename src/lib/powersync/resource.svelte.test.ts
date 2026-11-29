@@ -1,7 +1,7 @@
 import { routeAscentList } from '$lib/entities/ascent/resources.powersync.svelte'
 import { blockTree } from '$lib/entities/block/resources.powersync.svelte'
 import { collections } from '$lib/powersync/collections'
-import { psResource } from '$lib/powersync/resource.svelte'
+import { psResource, sqlResource } from '$lib/powersync/resource.svelte'
 import { pillSurface, quietly } from '$lib/state/pill.svelte'
 import { BasicIndex, createCollection, eq, type SyncConfig } from '@tanstack/db'
 import { flushSync } from 'svelte'
@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 type Row = Record<string, unknown> & { id: string }
 
 // Reactive, so a stream confirming or the network dropping wakes the pill's effect as the real signals do.
-const env = $state({ confirmed: false, everSynced: true, online: true })
+const env = $state({ confirmed: false, everSynced: true, online: true, open: true })
 
 vi.mock('$lib/state/online.svelte', async (original) => ({
   ...(await original<object>()),
@@ -18,6 +18,7 @@ vi.mock('$lib/state/online.svelte', async (original) => ({
 }))
 vi.mock('$lib/powersync/db.svelte', async (original) => ({
   ...(await original<object>()),
+  powerSyncOpen: () => env.open,
   powerSyncStatus: () => ({ forStream: () => ({ subscription: { hasSynced: env.everSynced } }) }),
   streamConfirmed: () => env.confirmed,
 }))
@@ -26,7 +27,13 @@ vi.mock('$lib/state/pill.svelte', async (original) => {
   const surface = new actual.PillSurface()
   return { ...actual, pillSurface: () => surface }
 })
-vi.mock('$lib/powersync/collections', () => ({ collections: () => fake.collections }))
+// As the real one: no open database, no collections.
+vi.mock('$lib/powersync/collections', () => ({
+  collections: () => {
+    if (!env.open) throw new Error('PowerSync is not initialized: initPowerSync(session) must run first')
+    return fake.collections
+  },
+}))
 
 /** A synced table whose rows and readiness a test sets by hand, as PowerSync's collection would deliver them. */
 function fakeTable(name: string) {
@@ -114,7 +121,7 @@ describe('a PowerSync resource over faked TanStack collections', () => {
   }
 
   beforeEach(() => {
-    Object.assign(env, { confirmed: false, everSynced: true, online: true })
+    Object.assign(env, { confirmed: false, everSynced: true, online: true, open: true })
     id.current = 1
     fake = fakeTables()
   })
@@ -213,6 +220,48 @@ describe('a PowerSync resource over faked TanStack collections', () => {
     await settle()
     expect(phase().kind).toBe('arriving')
     expect(pillSurface()?.content).toBeUndefined()
+  })
+
+  it('keeps its rows and answer while the database closes, though a dep changes', async () => {
+    fake.seed(synced)
+    build()
+    fake.ready()
+    env.confirmed = true
+    await settle()
+    const shown = resource.data
+    expect(shown).toBeDefined()
+
+    // A sign-out: the handle goes first, then the cleared rows change what the reads depend on.
+    env.open = false
+    env.confirmed = false
+    id.current = 2
+    await settle()
+    expect(phase()).toEqual({ empty: false, kind: 'answered' })
+    expect(resource.data).toBe(shown)
+  })
+
+  it('is loading, not answered empty, before any database opens', async () => {
+    env.open = false
+    env.confirmed = true
+    build()
+    fake.ready()
+    await settle()
+    expect(phase()).toEqual({ kind: 'loading' })
+  })
+
+  it('watches no statement while no database is open', () => {
+    env.open = false
+    let read!: ReturnType<typeof sqlResource>
+    cleanup = $effect.root(() => {
+      read = sqlResource(
+        () => 'select 1',
+        () => [],
+        (rows) => rows,
+        () => 'guidebook',
+      )
+    })
+    flushSync()
+    expect(read.phase).toEqual({ kind: 'loading' })
   })
 
   it('builds no query at all while disabled', async () => {
