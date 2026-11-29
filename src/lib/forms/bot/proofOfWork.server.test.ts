@@ -12,7 +12,7 @@ const nonces: string[] = []
 const encode = (payload: unknown) => Buffer.from(JSON.stringify(payload)).toString('base64')
 
 async function solved(): Promise<{ challenge: Challenge; encoded: string }> {
-  const challenge = await issueChallenge()
+  const challenge = await issueChallenge(1)
   nonces.push(challenge.parameters.nonce)
   const solution = await solveChallenge({ challenge, deriveKey })
   return { challenge, encoded: encode({ challenge, solution }) }
@@ -30,6 +30,13 @@ describe('issueChallenge', () => {
   it('issues a fresh challenge every time', async () => {
     const [a, b] = await Promise.all([issueChallenge(), issueChallenge()])
     expect(a.parameters.nonce).not.toBe(b.parameters.nonce)
+  })
+
+  // Every other solve here and in the fixture passes a cheap counter; this is the one paying full price.
+  it('makes an issued challenge cost 1500 to 3000 derivations', async () => {
+    const solution = await solveChallenge({ challenge: await issueChallenge(), deriveKey })
+    expect(solution?.counter).toBeGreaterThanOrEqual(1_500)
+    expect(solution?.counter).toBeLessThanOrEqual(3_000)
   })
 })
 
@@ -60,7 +67,7 @@ describe.skipIf(!reachable)('spendProofOfWork', () => {
   })
 
   it('refuses a genuine solve whose expiry was pushed out after signing', async () => {
-    const challenge = await issueChallenge()
+    const challenge = await issueChallenge(1)
     nonces.push(challenge.parameters.nonce)
     const solution = await solveChallenge({ challenge, deriveKey })
     const { expiresAt = 0 } = challenge.parameters

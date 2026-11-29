@@ -18,11 +18,12 @@ const secrets = {
   hmacSignatureSecret: labelledKey('altcha-challenge-signature'),
 }
 
-export function issueChallenge(): Promise<Challenge> {
+/** `counter` is for tests that need a cheap solve; the challenge routes never pass one. */
+export function issueChallenge(counter = randomInt(COUNTER_MIN, COUNTER_MAX + 1)): Promise<Challenge> {
   return createChallenge({
     algorithm: ALGORITHM,
     cost: COST,
-    counter: randomInt(COUNTER_MIN, COUNTER_MAX + 1),
+    counter,
     deriveKey,
     expiresAt: new Date(Date.now() + CHALLENGE_TTL_MS),
     ...secrets,

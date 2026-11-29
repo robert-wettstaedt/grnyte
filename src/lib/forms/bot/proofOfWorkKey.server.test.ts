@@ -9,7 +9,7 @@ const nonces: string[] = []
 
 async function solvedUnder(key: string): Promise<string> {
   const { issueChallenge } = await withKey(key)
-  const challenge = await issueChallenge()
+  const challenge = await issueChallenge(1)
   nonces.push(challenge.parameters.nonce)
   const solution = await solveChallenge({ challenge, deriveKey })
   return Buffer.from(JSON.stringify({ challenge, solution })).toString('base64')
