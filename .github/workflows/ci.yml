@@ -45,8 +45,15 @@ env:
   PUBLIC_ZERO_URL: foobar
 
 jobs:
+  # Split by file across runners, each with its own Postgres: free on a public repo, and the suite is
+  # per-file setup bound, so more machines beat more workers.
   test:
+    name: test (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
 
     # Plain Postgres, not the full Supabase stack: our migrations only reference Supabase-managed
     # objects (auth schema, the anon/authenticated roles, auth.uid/jwt, a storage bucket), which
@@ -98,13 +105,22 @@ jobs:
           npm run migrate
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ci/seed.sql
 
-      # Ahead of the tests: `src/sw.size.test.ts` asserts a ceiling on the emitted
-      # `build/client/sw.js` and skips itself where that file does not exist.
+      # No build here: `src/sw.size.test.ts` skips itself without one, and the `build` job runs it.
+      - name: Run tests
+        run: npx vitest run --shard=${{ matrix.shard }}/3
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-node
+      - *install
       - name: Build
         run: npm run build
 
-      - name: Run tests
-        run: npm test
+      # A ceiling on the emitted `build/client/sw.js`, so it needs the build above.
+      - name: Check the service worker size
+        run: npx vitest run src/sw.size.test.ts
 
   # Every test that writes through `zeroClient` lives here; this sends it through /api/sync/mutate.
   write-route:
