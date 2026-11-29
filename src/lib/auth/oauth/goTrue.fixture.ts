@@ -99,7 +99,9 @@ export async function confirmedAccount(made: string[], email: string) {
     insert into auth.users (id, email, email_confirmed_at) values (gen_random_uuid(), ${email}, now()) returning id`
   made.push(id)
   const session = async () => {
-    const [row] = await sql<{ id: string }[]>`insert into auth.sessions (user_id) values (${id}) returning id`
+    const [row] = await sql<
+      { id: string }[]
+    >`insert into auth.sessions (id, user_id, created_at) values (gen_random_uuid(), ${id}, now()) returning id`
     const verified = await verifyAccessToken(await accessToken({ app_metadata: {}, id }, row.id))
     if (!verified.ok) throw new Error(`token did not verify: ${verified.reason}`)
     return verified.token

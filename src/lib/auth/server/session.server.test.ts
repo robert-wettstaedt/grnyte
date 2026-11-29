@@ -19,7 +19,7 @@ afterAll(async () => {
 const newSession = async (createdAt = 'now()') =>
   (
     await sql<{ id: string }[]>`
-      insert into auth.sessions (user_id, created_at) values (${user.authId}, ${sql.unsafe(createdAt)}) returning id`
+      insert into auth.sessions (id, user_id, created_at) values (gen_random_uuid(), ${user.authId}, ${sql.unsafe(createdAt)}) returning id`
   )[0].id
 
 const failingDb = { execute: () => Promise.reject(new Error('pooler down')) } as never

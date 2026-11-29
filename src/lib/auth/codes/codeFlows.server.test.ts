@@ -113,7 +113,7 @@ describe.skipIf(!gotrueReachable)('mailed codes on GoTrue', { timeout: 20_000 },
     expect(answer).toEqual({ next: 'choosePassword' })
 
     const [{ id }] = await sql<{ id: string }[]>`select id from auth.users where email = ${email}`
-    await sql`insert into auth.sessions (id, user_id) values (gen_random_uuid(), ${id})`
+    await sql`insert into auth.sessions (id, user_id, created_at) values (gen_random_uuid(), ${id}, now())`
     await choosePassword(client, OWNER)
     expect(await sql`select 1 from auth.sessions where user_id = ${id}`).toHaveLength(1)
     expect(await signsIn(email, STRANGER)).toBe(false)
@@ -264,7 +264,7 @@ describe.skipIf(!gotrueReachable)('mailed codes on GoTrue', { timeout: 20_000 },
     const email = address('change')
     const target = address('changeto')
     const { id, locals } = await signedIn(email)
-    await sql`insert into auth.sessions (id, user_id) values (gen_random_uuid(), ${id})`
+    await sql`insert into auth.sessions (id, user_id, created_at) values (gen_random_uuid(), ${id}, now())`
     const before = await mailCount(email)
     const confirm = (code: string, to: string) => withLocals(locals, () => confirmEmailChangeCode({ code, email: to }))
 
@@ -301,7 +301,7 @@ describe.skipIf(!gotrueReachable)('mailed codes on GoTrue', { timeout: 20_000 },
     const email = address('appchange')
     const target = address('appchangeto')
     const { id, locals } = await signedIn(email)
-    await sql`insert into auth.sessions (id, user_id) values (gen_random_uuid(), ${id})`
+    await sql`insert into auth.sessions (id, user_id, created_at) values (gen_random_uuid(), ${id}, now())`
     const before = await mailCount(email)
     const confirm = async (code: string, to: string) =>
       V1['email/confirm'].response.parse(
