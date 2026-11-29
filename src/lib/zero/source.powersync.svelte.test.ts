@@ -124,6 +124,23 @@ describe('a server read', () => {
     ])
   })
 
+  it('retries a first read the server refused as busy, and shows its rows once answered', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    try {
+      answers = [refused(503), rows(1)]
+      const { resource } = shown(() => ({}))
+      await settle()
+      expect(resource.phase).toEqual({ kind: 'error' })
+
+      await vi.advanceTimersByTimeAsync(5000)
+      await settle()
+
+      expect(resource.phase).toEqual({ empty: false, kind: 'answered' })
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
+
   it('is an error when the first read fails', async () => {
     answers = [refused(500)]
     const { resource } = shown(() => ({}))
@@ -195,25 +212,29 @@ describe('a request that changes', () => {
   it.each([
     ['on the network', unreachable],
     ['on the server', refused(503)],
-  ])('stays arriving with its rows when the new answer fails %s, and is asked again after 5 s', async (_, failure) => {
-    let limit = $state(1)
-    answers = [rows(1), failure, rows(1, 2)]
-    const { resource } = shown(() => ({ limit }))
-    await settle()
-    limit = 2
-    flushSync()
-    await settle()
-    expect(resource.data).toEqual([1])
-    expect(resource.phase).toEqual({ kind: 'arriving' })
+  ])(
+    'stays arriving with its rows when the new answer fails %s, and is asked again within 5 to 6 s',
+    async (_, failure) => {
+      let limit = $state(1)
+      answers = [rows(1), failure, rows(1, 2)]
+      const { resource } = shown(() => ({ limit }))
+      await settle()
+      limit = 2
+      flushSync()
+      await settle()
+      expect(resource.data).toEqual([1])
+      expect(resource.phase).toEqual({ kind: 'arriving' })
 
-    await vi.advanceTimersByTimeAsync(4999)
-    expect(asked).toHaveLength(2)
-    await vi.advanceTimersByTimeAsync(1)
-    await settle()
+      await vi.advanceTimersByTimeAsync(4999)
+      expect(asked).toHaveLength(2)
+      // Up to a fifth later at random.
+      await vi.advanceTimersByTimeAsync(1001)
+      await settle()
 
-    expect(asked).toHaveLength(3)
-    expect(resource.data).toEqual([1, 2])
-  })
+      expect(asked).toHaveLength(3)
+      expect(resource.data).toEqual([1, 2])
+    },
+  )
 
   it.each([409, 429])(
     'keeps its rows when the new answer is refused with %s, and the clock asks no more',
@@ -320,7 +341,8 @@ describe('fetching again', () => {
     const { resource } = shown(() => ({}))
     await settle()
     refreshReads()
-    await vi.advanceTimersByTimeAsync(15_000)
+    // The limit, then the cooldown a read without an answer starts.
+    await vi.advanceTimersByTimeAsync(20_000)
     await settle()
 
     expect(resource.data).toEqual([1])
@@ -345,7 +367,8 @@ describe('fetching again', () => {
     const { resource } = shown(() => ({}))
     await settle()
     refreshReads()
-    await vi.advanceTimersByTimeAsync(15_000)
+    // The limit, then the cooldown a read without an answer starts.
+    await vi.advanceTimersByTimeAsync(20_000)
     flushSync()
 
     expect(asked).toHaveLength(2)
@@ -361,6 +384,25 @@ describe('fetching again', () => {
 
     expect(resource.data).toEqual([1])
     expect(resource.phase).toEqual({ empty: false, kind: 'answered' })
+  })
+
+  it('asks again after a refresh the server refused as busy, and shows the newer rows', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    try {
+      answers = [rows(1), refused(503), rows(1, 2)]
+      const { resource } = shown(() => ({}))
+      await settle()
+      refreshReads()
+      await settle()
+
+      await vi.advanceTimersByTimeAsync(5000)
+      await settle()
+
+      expect(asked).toHaveLength(3)
+      expect(resource.data).toEqual([1, 2])
+    } finally {
+      vi.restoreAllMocks()
+    }
   })
 
   it('asks again after a write succeeded, and not after a refused one', async () => {
@@ -384,14 +426,60 @@ describe('fetching again', () => {
     vi.unstubAllGlobals()
   })
 
-  it('recovers a read that failed', async () => {
+  it('recovers a read that failed, once the cooldown its failure started has passed', async () => {
     answers = [refused(500), rows(1)]
     const { resource } = shown(() => ({}))
     await settle()
     refreshReads()
     await settle()
+    expect(asked).toHaveLength(1)
+
+    await vi.advanceTimersByTimeAsync(5000)
+    await settle()
 
     expect(resource.phase).toEqual({ empty: false, kind: 'answered' })
+  })
+
+  it('holds every read off for 5 s after one fails on the server', async () => {
+    answers = [rows(1), refused(503), rows(2)]
+    shown(() => ({ limit: 1 }))
+    await settle()
+    refreshReads()
+    await settle()
+    expect(asked).toHaveLength(2)
+
+    shown(() => ({ limit: 2 }))
+    await settle()
+    expect(asked).toHaveLength(2)
+
+    await vi.advanceTimersByTimeAsync(5000)
+    await settle()
+
+    expect(asked.map(({ args }) => args.limit)).toContain(2)
+  })
+
+  it('waits twice as long before each further retry', async () => {
+    // No jitter: the first retry at 5 s, the next 10 s after it.
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    try {
+      let limit = $state(1)
+      answers = [rows(1), refused(503)]
+      shown(() => ({ limit }))
+      await settle()
+      limit = 2
+      flushSync()
+      await settle()
+      expect(asked).toHaveLength(2)
+
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(asked).toHaveLength(3)
+      await vi.advanceTimersByTimeAsync(9999)
+      expect(asked).toHaveLength(3)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(asked).toHaveLength(4)
+    } finally {
+      vi.restoreAllMocks()
+    }
   })
 
   it('leaves a read no resource uses any more alone', async () => {
@@ -416,11 +504,25 @@ describe('reads in flight', () => {
 
     expect(limits()).toEqual([1, 2, 3, 4])
 
-    // The four requests never end, so the limit frees their slots.
-    await vi.advanceTimersByTimeAsync(15_000)
+    // The four requests never end: the limit frees their slots, then the cooldown their timeouts started passes.
+    await vi.advanceTimersByTimeAsync(20_000)
     await settle()
 
     expect(limits()).toEqual([1, 2, 3, 4, 6, 5])
+  })
+
+  it('hold a queued read through a cooldown that started while it waited', async () => {
+    answers = [refused(503)]
+    for (const limit of [1, 2, 3, 4, 5]) shown(() => ({ limit }))
+    await settle()
+    expect(limits()).toEqual([1, 2, 3, 4])
+
+    await vi.advanceTimersByTimeAsync(4999)
+    expect(limits()).toEqual([1, 2, 3, 4])
+    await vi.advanceTimersByTimeAsync(1)
+    await settle()
+
+    expect(limits()).toEqual([1, 2, 3, 4, 5])
   })
 
   it('free a slot when the read holding it leaves the screen', async () => {

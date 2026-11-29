@@ -11,13 +11,18 @@ import type { QuerySource } from './resource.svelte'
 type QueryName = keyof typeof queries
 type Request = Parameters<QuerySource['createQuery']>[0]
 
-/** How long after a failed read that still shows carried rows the server is asked again. */
+/** How long after a failed read that still shows carried rows the server is asked again, doubling per failure. */
 const RETRY_MS = 5000
+
+const MAX_RETRY_MS = 60_000
+
+/** After a read fails on the server or gets no answer, nothing in the document is asked for this long. */
+const COOLDOWN_MS = 5000
 
 /** A request on a dead connection may never end, and nothing else is asked while one runs. */
 const ASK_LIMIT_MS = 15_000
 
-/** Server reads one document has out at once. A refresh of a whole screen queues the rest, newest first. */
+/** Server reads one document waits on at once: one gone from the screen, or past `ASK_LIMIT_MS`, frees its slot. */
 const IN_FLIGHT = 4
 
 /** Arguments that only move the window over one list: the rows of the old window still belong to it. */
@@ -28,6 +33,12 @@ let userId: string | undefined
 /** The device leaves once, however many reads are refused for it. */
 let leaving = false
 let checkStored: () => Promise<Checked> = async () => 'unreadable'
+/** When the document may ask the server again, after a failure that said it is struggling. */
+let coolUntil = 0
+/** Requests out now, at most `IN_FLIGHT`. */
+let flying = 0
+/** Grants waiting for a slot; the newest is served first, since the screen on display registered last. */
+const queued: (() => void)[] = []
 
 /** One server read, shared by every resource that asks the same. */
 class ServerRead {
@@ -45,6 +56,8 @@ class ServerRead {
   #again = false
   #asking = false
   #asks = 0
+  /** Failures since the last answer, which space this read's retries out. */
+  #failures = 0
   #proxy: ReturnType<typeof readQuery> | undefined
   #read: () => ReturnType<typeof readQuery>
   #release: (() => void) | undefined
@@ -68,6 +81,7 @@ class ServerRead {
         live.delete(this)
         clearTimeout(this.#retry)
         this.#release?.()
+        this.#release = undefined
       }
     })
     this.view = { ensureSubscribed }
@@ -101,29 +115,36 @@ class ServerRead {
     const release = await takeSlot()
     this.#release = release
     try {
-      // The wait can outlast the reason to ask.
-      if (isOnline() && userId != null && live.has(this)) await this.#send()
+      // After the slot, so a read granted from the queue cannot slip past a cooldown started meanwhile.
+      await cooled()
+      // The waits can outlast the reason to ask, and a read that left and came back lost its slot.
+      if (isOnline() && userId != null && live.has(this) && this.#release === release) await this.#send()
     } finally {
       release()
       this.#release = undefined
     }
   }
 
-  async #failed(cause: unknown): Promise<void> {
-    if ((await signedOut(cause)) || !this.#mayFail()) return
-    const status = (cause as undefined | { status?: number })?.status
-    if (!hasRows(this.data)) {
-      this.type = 'error'
-      return
-    }
-    // The server said no: only the next refresh asks again.
-    if (status != null && status < 500) return
-    this.#retry = setTimeout(() => void this.refresh(), RETRY_MS)
+  /** No newer ask is out and the read is still on screen online: only then does a failure show or retry. */
+  #current(): boolean {
+    return !this.#again && isOnline() && live.has(this)
   }
 
-  /** An error is put before everything else a screen could show, so it is only for a read that has nothing. */
-  #mayFail(): boolean {
-    return this.type !== 'complete' && !this.#again && isOnline() && live.has(this)
+  async #failed(cause: unknown): Promise<void> {
+    if (await signedOut(cause)) return
+    const status = (cause as undefined | { status?: number })?.status
+    // No answer or a 5xx: the server is struggling, so the whole document holds off, not just this read.
+    const struggling = status == null || status >= 500
+    if (struggling) coolUntil = Math.max(coolUntil, Date.now() + COOLDOWN_MS)
+    if (!this.#current()) return
+    // An error is put before everything else a screen could show, so it is only for a read that has nothing.
+    if (this.type !== 'complete' && !hasRows(this.data)) this.type = 'error'
+    // The server said no: only the next refresh asks again. Struggling, even an answered read retries.
+    if (!struggling) return
+    // Up to a fifth longer at random, so reads that failed together do not retry together.
+    const delay = Math.min(RETRY_MS * 2 ** this.#failures, MAX_RETRY_MS) * (1 + Math.random() / 5)
+    this.#failures++
+    this.#retry = setTimeout(() => void this.refresh(), delay)
   }
 
   async #send(): Promise<void> {
@@ -151,6 +172,7 @@ class ServerRead {
       throw Object.assign(new Error('redirected'), { status: 401 })
     this.data = proxy.current
     this.type = 'complete'
+    this.#failures = 0
   }
 }
 
@@ -158,6 +180,8 @@ class ServerRead {
 export function setReadUser(id: string | undefined, check: () => Promise<Checked>): void {
   checkStored = check
   userId = id
+  // A new reader inherits no other's cooldown.
+  coolUntil = 0
 }
 
 /** Whether a refusal says this device is signed out, which leaves instead of showing it. */
@@ -179,9 +203,14 @@ let wanted: 'all' | Set<string> | undefined
  */
 export function refreshReads(names?: readonly QueryName[]): void {
   if (wanted == null) queueMicrotask(flushRefresh)
-  if (names == null) wanted = 'all'
+  if (names == null) {
+    wanted = 'all'
+    return
+  }
+  if (wanted === 'all') return
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- nothing reads it reactively
-  else if (wanted !== 'all') wanted = new Set([...(wanted ?? []), ...names])
+  wanted ??= new Set()
+  for (const name of names) wanted.add(name)
 }
 
 function flushRefresh(): void {
@@ -211,9 +240,11 @@ export const syncCaughtUp = (): boolean => true
 /** A time-to-live is Zero's; a fetch has none. */
 export const ttlSource = (_ttl: TTL): QuerySource => defaultSource
 
-let flying = 0
-/** Grants waiting for a slot; the newest is served first, since the screen on display registered last. */
-const queued: (() => void)[] = []
+/** Waits out the document's cooldown, if one is running. */
+async function cooled(): Promise<void> {
+  // A failure while waiting moves the deadline.
+  while (coolUntil > Date.now()) await new Promise((resolve) => setTimeout(resolve, coolUntil - Date.now()))
+}
 
 /** A slot for one request, and its release, which hands the slot to the newest waiting read. */
 function takeSlot(): Promise<() => void> {
