@@ -44,6 +44,7 @@ it('shows no device section to someone the health query refused', async () => {
   Object.assign(remote, { current: undefined, error: { body: { message: 'form_noPermission' }, status: 403 } })
   render(Page)
 
-  await new Promise((done) => setTimeout(done, 50))
+  // The refusal on screen first, so the absence below is of a rendered page, not a pending one.
+  expect(await screen.findByRole('alert')).toBeTruthy()
   expect(screen.queryByText('This device')).toBeNull()
 })

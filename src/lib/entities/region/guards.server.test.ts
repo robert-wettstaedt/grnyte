@@ -16,10 +16,17 @@
  */
 import { db } from '$lib/db/db.server'
 import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
+import { formError } from '$lib/forms/schemas'
 import { LOCK } from '$lib/remote/lock.server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { assertMemberChangeAllowed, assertNotOwner, findActiveMember, resolveRestore } from './guards.server'
 import { stallsOnLock } from './testLock'
+
+/** The refusal itself: a fixture error or another guard firing first would keep a bare `rejects.toThrow()` green. */
+const refusal = (status: number, key: Parameters<typeof formError>[0]) => ({
+  body: { message: formError(key) },
+  status,
+})
 
 const REGION = '__guards_region__'
 const OTHER_REGION = '__guards_other__'
@@ -127,9 +134,13 @@ describe.skipIf(!reachable)('assertMemberChangeAllowed', () => {
     // An accidental self-demotion locks you out of the screen you did it on.
     await sql`update public.region_members set role = 'region_admin' where region_fk = ${regionId} and user_fk = ${users.second.userId}`
 
-    await expect(change('admin', 'admin', 'region_user')).rejects.toThrow()
-    await expect(change('admin', 'admin', 'region_admin')).rejects.toThrow()
-    await expect(change('member', 'member', null)).rejects.toThrow()
+    await expect(change('admin', 'admin', 'region_user')).rejects.toMatchObject(
+      refusal(403, 'region_cannotChangeOwnRole'),
+    )
+    await expect(change('admin', 'admin', 'region_admin')).rejects.toMatchObject(
+      refusal(403, 'region_cannotChangeOwnRole'),
+    )
+    await expect(change('member', 'member', null)).rejects.toMatchObject(refusal(403, 'region_cannotChangeOwnRole'))
   })
 
   it('lets a plain member be changed or removed freely', async () => {
@@ -145,11 +156,15 @@ describe.skipIf(!reachable)('findActiveMember', () => {
 
   it('refuses a deactivated membership rather than treating it as live', async () => {
     await sql`update public.region_members set is_active = false where region_fk = ${regionId} and user_fk = ${users.member.userId}`
-    await expect(findActiveMember(db, regionId, users.member.userId)).rejects.toThrow()
+    await expect(findActiveMember(db, regionId, users.member.userId)).rejects.toMatchObject(
+      refusal(404, 'region_memberNotFound'),
+    )
   })
 
   it('refuses a membership of a different region', async () => {
-    await expect(findActiveMember(db, regionId, users.outsider.userId)).rejects.toThrow()
+    await expect(findActiveMember(db, regionId, users.outsider.userId)).rejects.toMatchObject(
+      refusal(404, 'region_memberNotFound'),
+    )
   })
 })
 
@@ -157,18 +172,24 @@ describe.skipIf(!reachable)('resolveRestore', () => {
   it('refuses to restore somebody who was never removed', async () => {
     // The whole point: without proof of a removal this is an admin-only "add any user to my
     // region" primitive, skipping the invitation flow and the seat limit entirely.
-    await expect(resolveRestore(db, regionId, users.outsider.userId)).rejects.toThrow()
+    await expect(resolveRestore(db, regionId, users.outsider.userId)).rejects.toMatchObject(
+      refusal(404, 'region_nothingToRestore'),
+    )
   })
 
   it('refuses a removal logged against a different region', async () => {
     await logRemoval(otherRegionId, users.outsider.userId)
-    await expect(resolveRestore(db, regionId, users.outsider.userId)).rejects.toThrow()
+    await expect(resolveRestore(db, regionId, users.outsider.userId)).rejects.toMatchObject(
+      refusal(404, 'region_nothingToRestore'),
+    )
   })
 
   it('refuses a revoked invitation wearing the same verb, which is what metadata is for', async () => {
     await logRemoval(regionId, users.outsider.userId, 'outsider@grnyte.rocks')
 
-    await expect(resolveRestore(db, regionId, users.outsider.userId)).rejects.toThrow()
+    await expect(resolveRestore(db, regionId, users.outsider.userId)).rejects.toMatchObject(
+      refusal(404, 'region_nothingToRestore'),
+    )
   })
 
   it('allows the restore once the removal is on record, and derives auth_user_fk itself', async () => {
@@ -197,7 +218,9 @@ describe.skipIf(!reachable)('resolveRestore', () => {
     await sql`delete from public.region_members where region_fk = ${regionId} and user_fk = ${users.member.userId}`
     await sql`insert into public.events (verb, subject_fk, region_fk, actor_fk) values ('leave', ${users.member.userId}, ${regionId}, ${users.member.userId})`
 
-    await expect(resolveRestore(db, regionId, users.member.userId)).rejects.toMatchObject({ status: 404 })
+    await expect(resolveRestore(db, regionId, users.member.userId)).rejects.toMatchObject(
+      refusal(404, 'region_nothingToRestore'),
+    )
   })
 
   it('takes the inviter from the stored acceptance, null for a founder', async () => {
@@ -215,7 +238,9 @@ describe.skipIf(!reachable)('resolveRestore', () => {
 
 describe.skipIf(!reachable)('assertNotOwner', () => {
   it('refuses the owner and nobody else', async () => {
-    await expect(assertNotOwner(db, regionId, users.admin.userId)).rejects.toMatchObject({ status: 409 })
+    await expect(assertNotOwner(db, regionId, users.admin.userId)).rejects.toMatchObject(
+      refusal(409, 'region_ownerMustHandOver'),
+    )
     await expect(assertNotOwner(db, regionId, users.second.userId)).resolves.toBeUndefined()
   })
 

@@ -46,6 +46,6 @@ describe('renderLegal', () => {
   // `$&` in a string replacement would re-insert the matched token instead of the value; a function
   // replacement never expands dollar sequences, whatever a deployment puts in an address.
   it('does not expand dollar sequences from a substituted value', () => {
-    expect(renderLegal('<p>{maxRegions}</p>')).not.toContain('{maxRegions}')
+    expect(renderLegal('<p>{mail}</p>', { mail: 'a$&b$$c$`d@example.org' })).toBe('<p>a$&b$$c$`d@example.org</p>')
   })
 })

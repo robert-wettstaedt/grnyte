@@ -8,40 +8,19 @@
  *
  * Skipped when DATABASE_URL is unreachable, so `npm test` still passes without a local stack.
  */
-import { reachable, sql } from '$lib/db/testDb'
+import { sql } from '$lib/db/testDb'
 import { queries } from '$lib/zero/queries'
 import { afterAll, describe, expect, it } from 'vitest'
-import { eventQueryContext, zero } from './testContext'
+import { seedEventRegion, zero } from './testContext'
 import { REFINABLE } from './verbs'
 
-const ctx = await eventQueryContext()
-
-/**
- * A region `event.server.test.ts` does not touch, and the ONLY region these tests read.
- *
- * Vitest runs files in parallel, and that file inserts and deletes events on the first live route
- * between every case. These tests read the whole log, so a row appearing or vanishing mid-assertion
- * reads as a failure with nothing wrong. Both files pick deterministically, so pinning
- * this one to a different region removes the overlap rather than tolerating it.
- */
-let region = 0
-
-if (reachable) {
-  const [busy] = await sql<{ regionFk: number }[]>`
-    select region_fk as "regionFk" from public.routes where deleted_at is null order by id limit 1`
-  // By events carrying change rows, not by events: a seeded volume region has thousands of
-  // change-less `create` events, which pushed every diff out of the window these cases read.
-  const [own] = await sql<{ regionFk: number }[]>`
-    select e.region_fk as "regionFk" from public.events e
-    where e.region_fk is distinct from ${busy?.regionFk ?? 0}
-      and exists (select 1 from public.changes c where c.event_fk = e.id)
-    group by e.region_fk order by count(*) desc limit 1`
-  region = own?.regionFk ?? 0
-}
-
-const usable = reachable && ctx != null && region !== 0
+/** The ONLY region these tests read, and their own: no other suite writes into it mid-assertion. */
+const seeded = await seedEventRegion('queries')
+const ctx = seeded?.ctx
+const region = seeded?.regionId ?? 0
 
 afterAll(async () => {
+  await seeded?.drop()
   await sql.end()
 })
 
@@ -54,7 +33,7 @@ const run = (args: any): Promise<Row[]> =>
 /** Above any plausible row count, so a limit never truncates a set an assertion compares. */
 const ALL_ROWS = 5000
 
-describe.skipIf(!usable)('listEvents', () => {
+describe.skipIf(seeded == null)('listEvents', () => {
   it('brings the object back nested, so nothing has to hydrate it', async () => {
     const rows = await run({ limit: 200 })
     expect(rows.length).toBeGreaterThan(0)
@@ -72,8 +51,7 @@ describe.skipIf(!usable)('listEvents', () => {
   it('resolves the second and third hop an ascent card needs', async () => {
     const [ascentEvent] = await run({ category: 'ascent', limit: 1 })
 
-    if (ascentEvent == null) return // no ascent events in this database
-
+    expect(ascentEvent).toBeDefined()
     // The wave that used to arrive separately, and the reason a tombstone could flash.
     expect(ascentEvent.ascent).not.toBeNull()
     expect(ascentEvent.ascent.route).not.toBeNull()
@@ -120,14 +98,11 @@ describe.skipIf(!usable)('listEvents', () => {
 
   it('scopes a log to events about an entity AND events whose changes name it', async () => {
     const [event] = (await run({ category: 'update', limit: ALL_ROWS })).filter((row) => row.routeFk != null)
-    if (event?.routeFk == null) return
+    expect(event?.routeFk).toBeTypeOf('number')
 
     const scoped = await run({ limit: ALL_ROWS, scope: { id: event.routeFk, type: 'route' } })
 
-    // Not asserted non-empty. `event.server.test.ts` borrows a live route and deletes every event
-    // on it between cases, so the row picked above can legitimately vanish mid-test. What is
-    // always true, and what this is here for, is that nothing OUTSIDE the scope comes back.
-    if (scoped.length === 0) return
+    expect(scoped.length).toBeGreaterThan(0)
     // Every row either IS about the route, or holds a change that names it. Nothing else.
     for (const row of scoped) {
       const named =
@@ -148,13 +123,9 @@ describe.skipIf(!usable)('listEvents', () => {
    * removes it again.
    */
   it('finds an event whose object is something else, because a change on it names the entity', async () => {
-    const [route] = await sql<{ id: number }[]>`
-      select id from public.routes where region_fk = ${region} and deleted_at is null order by id limit 1`
-    const [area] = await sql<{ id: number }[]>`
-      select id from public.areas where region_fk = ${region} order by id limit 1`
-    const [member] = await sql<{ id: number }[]>`
-      select user_fk as id from public.region_members where region_fk = ${region} and is_active limit 1`
-    if (route == null || area == null || member == null) return
+    const route = { id: seeded!.routeId }
+    const area = { id: seeded!.areaId }
+    const member = { id: seeded!.memberId }
 
     const [event] = await sql<{ id: number }[]>`
       insert into public.events (region_fk, actor_fk, verb, area_fk)
@@ -175,11 +146,8 @@ describe.skipIf(!usable)('listEvents', () => {
   })
 
   it('reads a bulk import as its head in an unscoped list, and as every event in a scoped one', async () => {
-    const [route] = await sql<{ id: number }[]>`
-      select id from public.routes where region_fk = ${region} and deleted_at is null order by id limit 1`
-    const [member] = await sql<{ id: number }[]>`
-      select user_fk as id from public.region_members where region_fk = ${region} and is_active limit 1`
-    if (route == null || member == null) return
+    const route = { id: seeded!.routeId }
+    const member = { id: seeded!.memberId }
 
     const batch = `queries-test-${Date.now()}`
     const rows = await sql<{ id: number }[]>`
@@ -206,7 +174,7 @@ describe.skipIf(!usable)('listEvents', () => {
     // Five of the six object columns are integers and Zero compares by value AND type, so an
     // uncoerced string matches nothing: every area, block and route log comes back empty.
     const [event] = (await run({ limit: ALL_ROWS })).filter((row) => row.routeFk != null)
-    if (event?.routeFk == null) return
+    expect(event?.routeFk).toBeTypeOf('number')
 
     const asText = await run({ limit: ALL_ROWS, scope: { id: String(event.routeFk), type: 'route' } })
     const asNumber = await run({ limit: ALL_ROWS, scope: { id: event.routeFk, type: 'route' } })
@@ -219,7 +187,7 @@ describe.skipIf(!usable)('listEvents', () => {
     const rows = await run({ limit: 200 })
     const withFile = rows.find((row) => row.fileFk != null)
 
-    if (withFile == null) return // no upload events in this database
+    expect(withFile?.fileFk).toBe(seeded!.fileId)
 
     const scoped = await run({ limit: 200, scope: { id: withFile.fileFk, type: 'file' } })
 
@@ -235,7 +203,7 @@ describe.skipIf(!usable)('listEvents', () => {
   it('cuts the two windows on the sort key, so neither loses nor repeats a row', async () => {
     const rows = await run({ limit: 200 })
 
-    if (rows.length < 3) return
+    expect(rows.length).toBeGreaterThanOrEqual(3)
 
     // The row the reader acknowledged, taken from the middle so both windows hold something.
     const index = Math.floor(rows.length / 2)
