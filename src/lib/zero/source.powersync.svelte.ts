@@ -170,10 +170,24 @@ async function signedOut(cause: unknown): Promise<boolean> {
 // eslint-disable-next-line svelte/prefer-svelte-reactivity -- nothing reads it reactively
 const live = new Set<ServerRead>()
 
-/** Every server read on screen, or those of `names`, asked again: after an own write, on return, back online, and
- *  when a change marker moves. */
+/** What the next flush asks again: `all` once any caller named none. */
+let wanted: 'all' | Set<string> | undefined
+
+/**
+ * Every server read on screen, or those of `names`, asked again: after an own write, on return, back online, and
+ * when a change marker moves. Calls in one tick are one flush, so a write and the marker it moves ask once.
+ */
 export function refreshReads(names?: readonly QueryName[]): void {
-  for (const read of live) if (names == null || names.includes(read.name as QueryName)) void read.refresh()
+  if (wanted == null) queueMicrotask(flushRefresh)
+  if (names == null) wanted = 'all'
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- nothing reads it reactively
+  else if (wanted !== 'all') wanted = new Set([...(wanted ?? []), ...names])
+}
+
+function flushRefresh(): void {
+  const names = wanted
+  wanted = undefined
+  for (const read of live) if (names === 'all' || names?.has(read.name)) void read.refresh()
 }
 
 /** The PowerSync build's source for a resource without a PowerSync twin: its query, run by the app server. */

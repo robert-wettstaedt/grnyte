@@ -474,6 +474,19 @@ describe('fetching again by name', () => {
     expect(names().sort()).toEqual(['listEvents', 'listNotifications'])
   })
 
+  it('asks once for refreshes in one tick, every read when one of them named none', async () => {
+    shown(() => ({}))
+    inbox()
+    await settle()
+    asked = []
+    // A write refreshes everything and moves the events marker in the same tick.
+    refreshReads()
+    refreshReads(['listEvents'])
+    await settle()
+
+    expect(names().sort()).toEqual(['listEvents', 'listNotifications'])
+  })
+
   it('leaves a read of that name no resource uses any more alone', async () => {
     const { stop } = shown(() => ({}))
     await settle()
