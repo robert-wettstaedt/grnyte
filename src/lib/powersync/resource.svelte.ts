@@ -234,6 +234,8 @@ function resourceOf<TRows, TOut>(
     get phase(): QueryPhase {
       if (!enabled()) return { kind: 'loading' }
       const online = isOnline()
+      // Offline, a synced stream's first read from disk is still coming, not missing: no "Not downloaded" flash.
+      if (!online && everSynced && !live.isReady) return { kind: 'loading' }
       const settled = live.isReady && (online ? streams.every(streamConfirmed) : everSynced)
       if (settled) latched = queryKey
       const answered = live.isReady && (settled || latched === queryKey)

@@ -161,6 +161,13 @@ describe('a PowerSync resource over faked TanStack collections', () => {
     expect(phase()).toEqual({ empty: false, kind: 'answered' })
   })
 
+  it('is loading offline while a synced stream is still being read from disk', () => {
+    env.online = false
+    fake.seed(synced)
+    build()
+    expect(phase()).toEqual({ kind: 'loading' })
+  })
+
   it('is unavailable offline when the stream never synced', async () => {
     env.online = false
     env.everSynced = false
