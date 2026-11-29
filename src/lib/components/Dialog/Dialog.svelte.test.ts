@@ -67,3 +67,11 @@ it('keeps a confirm that is not destructive in the neutral colour', () => {
 
   expect(screen.getByRole('button', { name: 'Save' }).className).not.toContain('error')
 })
+
+it('closes itself once the confirm resolves, when the caller does not hold `open`', async () => {
+  render(Dialog, { defaultOpen: true, onsave: () => Promise.resolve(), saveText: 'Delete', title: 'Delete ascent' })
+
+  await fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+  await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+})
