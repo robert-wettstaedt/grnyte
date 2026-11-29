@@ -406,6 +406,37 @@ describe('fetching again', () => {
   })
 })
 
+describe('reads in flight', () => {
+  const limits = () => asked.map(({ args }) => args.limit)
+
+  it('are at most four, and the newest waiting read goes next', async () => {
+    answers = [pending]
+    for (const limit of [1, 2, 3, 4, 5, 6]) shown(() => ({ limit }))
+    await settle()
+
+    expect(limits()).toEqual([1, 2, 3, 4])
+
+    // The four requests never end, so the limit frees their slots.
+    await vi.advanceTimersByTimeAsync(15_000)
+    await settle()
+
+    expect(limits()).toEqual([1, 2, 3, 4, 6, 5])
+  })
+
+  it('free a slot when the read holding it leaves the screen', async () => {
+    answers = [pending]
+    const held = [1, 2, 3, 4].map((limit) => shown(() => ({ limit })))
+    shown(() => ({ limit: 5 }))
+    await settle()
+    expect(limits()).toEqual([1, 2, 3, 4])
+
+    held[0].stop()
+    await settle()
+
+    expect(limits()).toEqual([1, 2, 3, 4, 5])
+  })
+})
+
 describe('fetching again by name', () => {
   function inbox() {
     const stop = $effect.root(() => {
