@@ -1,94 +1,93 @@
 import type { IconProps } from '@lucide/svelte'
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpDown,
-  AtSign,
-  Award,
-  Bell,
-  Bold,
-  Bookmark,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  CircleAlert,
-  Clock,
-  CloudOff,
-  Code,
-  Copy,
-  Crown,
-  Ellipsis,
-  Eye,
-  EyeOff,
-  FileText,
-  Flag,
-  FolderInput,
-  Gauge,
-  GripHorizontal,
-  GripVertical,
-  History,
-  Hourglass,
-  Image,
-  ImageOff,
-  Info,
-  Italic,
-  KeyRound,
-  Layers,
-  Link,
-  Link2Off,
-  List,
-  ListFilter,
-  LocateFixed,
-  Lock,
-  LogOut,
-  Mail,
-  Map,
-  MapPin,
-  MapPinSearch,
-  MapPinX,
-  Maximize2,
-  Merge,
-  MessageCircle,
-  Minimize2,
-  Minus,
-  MonitorSmartphone,
-  Mountain,
-  Navigation,
-  Pause,
-  Pickaxe,
-  Play,
-  Plus,
-  Redo2,
-  RefreshCw,
-  RotateCcw,
-  Route,
-  Search,
-  Send,
-  Settings,
-  Share,
-  Smartphone,
-  SmilePlus,
-  SquareParking,
-  SquarePen,
-  Star,
-  StepBack,
-  StepForward,
-  Stone,
-  TentTree,
-  Trash2,
-  TrendingUp,
-  TriangleAlert,
-  Undo2,
-  User,
-  UserCheck,
-  Users,
-  UsersRound,
-  Volume1,
-  VolumeX,
-  WifiOff,
-  X,
-} from '@lucide/svelte'
+// Deep paths: the barrel loads every icon, about 6 s per cold test worker.
+import ArrowLeft from '@lucide/svelte/icons/arrow-left'
+import ArrowRight from '@lucide/svelte/icons/arrow-right'
+import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down'
+import AtSign from '@lucide/svelte/icons/at-sign'
+import Award from '@lucide/svelte/icons/award'
+import Bell from '@lucide/svelte/icons/bell'
+import Bold from '@lucide/svelte/icons/bold'
+import Bookmark from '@lucide/svelte/icons/bookmark'
+import Check from '@lucide/svelte/icons/check'
+import ChevronDown from '@lucide/svelte/icons/chevron-down'
+import ChevronLeft from '@lucide/svelte/icons/chevron-left'
+import ChevronRight from '@lucide/svelte/icons/chevron-right'
+import CircleAlert from '@lucide/svelte/icons/circle-alert'
+import Clock from '@lucide/svelte/icons/clock'
+import CloudOff from '@lucide/svelte/icons/cloud-off'
+import Code from '@lucide/svelte/icons/code'
+import Copy from '@lucide/svelte/icons/copy'
+import Crown from '@lucide/svelte/icons/crown'
+import Ellipsis from '@lucide/svelte/icons/ellipsis'
+import Eye from '@lucide/svelte/icons/eye'
+import EyeOff from '@lucide/svelte/icons/eye-off'
+import FileText from '@lucide/svelte/icons/file-text'
+import Flag from '@lucide/svelte/icons/flag'
+import FolderInput from '@lucide/svelte/icons/folder-input'
+import Gauge from '@lucide/svelte/icons/gauge'
+import GripHorizontal from '@lucide/svelte/icons/grip-horizontal'
+import GripVertical from '@lucide/svelte/icons/grip-vertical'
+import History from '@lucide/svelte/icons/history'
+import Hourglass from '@lucide/svelte/icons/hourglass'
+import Image from '@lucide/svelte/icons/image'
+import ImageOff from '@lucide/svelte/icons/image-off'
+import Info from '@lucide/svelte/icons/info'
+import Italic from '@lucide/svelte/icons/italic'
+import KeyRound from '@lucide/svelte/icons/key-round'
+import Layers from '@lucide/svelte/icons/layers'
+import Link from '@lucide/svelte/icons/link'
+import Link2Off from '@lucide/svelte/icons/link-2-off'
+import List from '@lucide/svelte/icons/list'
+import ListFilter from '@lucide/svelte/icons/list-filter'
+import LocateFixed from '@lucide/svelte/icons/locate-fixed'
+import Lock from '@lucide/svelte/icons/lock'
+import LogOut from '@lucide/svelte/icons/log-out'
+import Mail from '@lucide/svelte/icons/mail'
+import Map from '@lucide/svelte/icons/map'
+import MapPin from '@lucide/svelte/icons/map-pin'
+import MapPinSearch from '@lucide/svelte/icons/map-pin-search'
+import MapPinX from '@lucide/svelte/icons/map-pin-x'
+import Maximize2 from '@lucide/svelte/icons/maximize-2'
+import Merge from '@lucide/svelte/icons/merge'
+import MessageCircle from '@lucide/svelte/icons/message-circle'
+import Minimize2 from '@lucide/svelte/icons/minimize-2'
+import Minus from '@lucide/svelte/icons/minus'
+import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone'
+import Mountain from '@lucide/svelte/icons/mountain'
+import Navigation from '@lucide/svelte/icons/navigation'
+import Pause from '@lucide/svelte/icons/pause'
+import Pickaxe from '@lucide/svelte/icons/pickaxe'
+import Play from '@lucide/svelte/icons/play'
+import Plus from '@lucide/svelte/icons/plus'
+import Redo2 from '@lucide/svelte/icons/redo-2'
+import RefreshCw from '@lucide/svelte/icons/refresh-cw'
+import RotateCcw from '@lucide/svelte/icons/rotate-ccw'
+import Route from '@lucide/svelte/icons/route'
+import Search from '@lucide/svelte/icons/search'
+import Send from '@lucide/svelte/icons/send'
+import Settings from '@lucide/svelte/icons/settings'
+import Share from '@lucide/svelte/icons/share'
+import Smartphone from '@lucide/svelte/icons/smartphone'
+import SmilePlus from '@lucide/svelte/icons/smile-plus'
+import SquareParking from '@lucide/svelte/icons/square-parking'
+import SquarePen from '@lucide/svelte/icons/square-pen'
+import Star from '@lucide/svelte/icons/star'
+import StepBack from '@lucide/svelte/icons/step-back'
+import StepForward from '@lucide/svelte/icons/step-forward'
+import Stone from '@lucide/svelte/icons/stone'
+import TentTree from '@lucide/svelte/icons/tent-tree'
+import Trash2 from '@lucide/svelte/icons/trash-2'
+import TrendingUp from '@lucide/svelte/icons/trending-up'
+import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
+import Undo2 from '@lucide/svelte/icons/undo-2'
+import User from '@lucide/svelte/icons/user'
+import UserCheck from '@lucide/svelte/icons/user-check'
+import Users from '@lucide/svelte/icons/users'
+import UsersRound from '@lucide/svelte/icons/users-round'
+import Volume1 from '@lucide/svelte/icons/volume-1'
+import VolumeX from '@lucide/svelte/icons/volume-x'
+import WifiOff from '@lucide/svelte/icons/wifi-off'
+import X from '@lucide/svelte/icons/x'
 import type { Component } from 'svelte'
 
 /**
