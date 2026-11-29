@@ -47,6 +47,23 @@ describe('stringifyError', () => {
     expect(result).toContain('code: CONNECTION_CLOSED')
   })
 
+  it('shortens a failed ZQL statement to its head and root table, dropping the parameters', () => {
+    const statement = `SELECT\n    COALESCE(json_agg(row_to_json("zql_root")), '[]'::json)::text AS "zql_result"\n    FROM (SELECT ${'x, '.repeat(5000)}\n    FROM "events" AS "events_0" WHERE "events_0"."region_fk" = $1)`
+    const query = new Error(`Failed query: ${statement}\nparams: [32,33],953a9108-user-id`, {
+      cause: Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' }),
+    })
+    const result = stringifyError(query)
+
+    expect(result.length).toBeLessThan(5000)
+    expect(result).toContain('Failed query: SELECT COALESCE(json_agg')
+    expect(result).toContain('[root: events]')
+    expect(result).toContain('code: 57014')
+    expect(result).not.toContain('953a9108')
+    // Neither the message nor the stack, which repeats it, carries the statement whole.
+    expect(result.split('x, ').length).toBeLessThan(100)
+    expect(result).toMatch(/\n\s+at /)
+  })
+
   it('stops on a cyclic cause chain', () => {
     const a = new Error('a')
     const b = new Error('b', { cause: a })

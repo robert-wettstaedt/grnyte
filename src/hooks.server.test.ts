@@ -55,6 +55,16 @@ describe('handleError', () => {
     expect(insert).not.toHaveBeenCalled()
   })
 
+  it('logs every missing route to the console without folding it', async () => {
+    const log = vi.mocked(console.error)
+    const missing = () =>
+      handleError({ error: new Error('Not found'), event: event('/scan'), message: '', status: 404 })
+    await missing()
+    await missing()
+
+    expect(log).toHaveBeenCalledTimes(2)
+  })
+
   it('ignores wrong methods', async () => {
     const error = new Error('POST method not allowed. No form actions exist for this page')
     await handleError({ error, event: event('/'), message: '', status: 405 })
@@ -65,9 +75,32 @@ describe('handleError', () => {
   it('never lets a failing write mask the error it reports', async () => {
     values.mockReturnValueOnce(Promise.reject(new Error('db is down')))
 
-    await expect(handleError({ error: new Error('boom'), event: event(), message: '', status: 500 })).resolves.toEqual({
+    const result = handleError({ error: new Error('boom'), event: event('/routes/2'), message: '', status: 500 })
+    await expect(result).resolves.toEqual({
       message: 'Something went wrong',
     })
+    expect(values).toHaveBeenCalledOnce()
+  })
+
+  it('logs a repeat of the same failure once a minute, with how many it stood for', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const fail = () =>
+        handleError({ error: new Error('timeout'), event: event('/explore'), message: '', status: 500 })
+      await fail()
+      await fail()
+      await fail()
+      expect(values).toHaveBeenCalledOnce()
+
+      vi.setSystemTime(Date.now() + 60_000)
+      await fail()
+      expect(values).toHaveBeenCalledTimes(2)
+      expect(values).toHaveBeenLastCalledWith(
+        expect.objectContaining({ error: expect.stringContaining('2 more like this since the last one logged') }),
+      )
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

@@ -6,19 +6,18 @@ export const MAX_ERROR_LENGTH = 10_000
  *  chain can be cyclic. */
 const MAX_CAUSE_DEPTH = 4
 
+/** How much of a failed statement is kept: enough to tell queries apart, not the 60 KB a ZQL read compiles to. */
+const QUERY_HEAD = 200
+
+/** A stack frame line, as V8 and JavaScriptCore print one. */
+const FRAME = /^\s+at /
+
+/** Drizzle's "Failed query: <sql>\nparams: <values>" message. */
+const FAILED_QUERY = /^Failed query: ([\s\S]*?)(?:\nparams: [\s\S]*)?$/
+
 /** Flattens anything throwable into a loggable string, keeping the stack when there is one. */
 export function stringifyError(error: unknown, depth = 0): string {
-  if (error instanceof Error) {
-    // Without the cause a drizzle `DrizzleQueryError` logs only "Failed query: <sql>", and the
-    // driver error naming the actual failure (SQLSTATE, CONNECTION_CLOSED, CONNECT_TIMEOUT) is lost.
-    const code = 'code' in error && (typeof error.code === 'string' || typeof error.code === 'number') ? error.code : ''
-    const cause =
-      error.cause != null && depth < MAX_CAUSE_DEPTH ? `Caused by: ${stringifyError(error.cause, depth + 1)}` : ''
-
-    return [error.name, code === '' ? '' : `code: ${code}`, error.message, error.stack, cause]
-      .filter(Boolean)
-      .join('\n')
-  }
+  if (error instanceof Error) return describeError(error, depth)
 
   // Never serialised. A thrown object can carry a request body, an entity mid-edit or a route's
   // coordinates, and an error log is not where any of that belongs; its shape identifies the throw
@@ -31,3 +30,42 @@ export function stringifyError(error: unknown, depth = 0): string {
 
   return `${typeof error} thrown: ${String(error)}`
 }
+
+function describeError(error: Error, depth: number): string {
+  // Without the cause a drizzle `DrizzleQueryError` logs only "Failed query: <sql>", and the
+  // driver error naming the actual failure (SQLSTATE, CONNECTION_CLOSED, CONNECT_TIMEOUT) is lost.
+  const code = 'code' in error && (typeof error.code === 'string' || typeof error.code === 'number') ? error.code : ''
+  const cause =
+    error.cause != null && depth < MAX_CAUSE_DEPTH ? `Caused by: ${stringifyError(error.cause, depth + 1)}` : ''
+  const query = shortQuery(error.message)
+  // The stack repeats the message, so a shortened one keeps only the frames.
+  const stack = query == null ? error.stack : framesOf(error.stack)
+
+  return [error.name, code === '' ? '' : `code: ${code}`, query ?? error.message, stack, cause]
+    .filter(Boolean)
+    .join('\n')
+}
+
+/** A failed statement as its head and root table. The parameters go: they can carry user data. */
+function shortQuery(message: string): string | undefined {
+  const match = FAILED_QUERY.exec(message)
+  if (match == null) return undefined
+  const text = match[1].replace(/\s+/g, ' ').trim()
+  // A ZQL read names its root table as `"<table>" AS "<table>_0"`, far past the head.
+  const root = /FROM "(\w+)" AS "\1_0"/.exec(text)?.[1]
+  const head = text.length > QUERY_HEAD ? `${text.slice(0, QUERY_HEAD)}…` : text
+  return `Failed query: ${head}${root == null ? '' : ` [root: ${root}]`}`
+}
+
+const framesOf = (stack: string | undefined) =>
+  stack
+    ?.split('\n')
+    .filter((line) => FRAME.test(line))
+    .join('\n')
+
+/** A logged error without its stack frames: what stays the same each time the same failure repeats. */
+export const withoutFrames = (text: string) =>
+  text
+    .split('\n')
+    .filter((line) => !FRAME.test(line))
+    .join('\n')
