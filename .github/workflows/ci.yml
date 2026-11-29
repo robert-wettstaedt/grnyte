@@ -4,14 +4,45 @@ permissions:
   contents: read
 
 on:
+  # Feature branches run through `pull_request` only: `push` on every branch ran each PR commit twice.
   push:
-    branches:
-      - '**' # This will trigger the workflow on push to any branch
+    branches: [main, develop]
   pull_request:
     # labeled/unlabeled rerun the gates when `baseline-reviewed` is added or removed.
     types: [opened, synchronize, reopened, labeled, unlabeled]
     branches:
       - '**'
+
+# A new PR commit cancels the run it replaced; pushes to main/develop each get their own group.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  NEXTCLOUD_URL: http://foobar
+  PUBLIC_TOPO_EMAIL: foobar
+  PUBLIC_REPORT_EMAIL: foobar
+  PUBLIC_ORIGIN: https://ci.example.com
+  PUBLIC_STATUS_URL: https://status.ci.example.com
+  RESEND_SENDER_EMAIL: foobar
+  RESEND_API_KEY: foobar
+  PUBLIC_APPLICATION_NAME: foobar
+  # Deliberately not a URL. The build prerenders /offline, and the auth hook bails out of
+  # building a Supabase client while prerendering; a valid value here would hide it if
+  # that guard ever goes away.
+  PUBLIC_SUPABASE_URL: foobar
+  PUBLIC_SUPABASE_PUBLISHABLE_KEY: foobar
+  SUPABASE_SECRET_KEY: foobar
+  SUPABASE_JWT_SECRET: ci-dummy-jwt-secret-at-least-32-characters-long
+  DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+  NEXTCLOUD_USER_NAME: foobar
+  NEXTCLOUD_USER_PASSWORD: foobar
+  BUNNY_STREAM_API_KEY: foobar
+  BUNNY_STREAM_READ_ONLY_KEY: foobar
+  PUBLIC_BUNNY_STREAM_LIBRARY_ID: foobar
+  PUBLIC_BUNNY_STREAM_HOSTNAME: foobar
+  CRON_API_KEY: foobar
+  PUBLIC_ZERO_URL: foobar
 
 jobs:
   test:
@@ -20,7 +51,7 @@ jobs:
     # Plain Postgres, not the full Supabase stack: our migrations only reference Supabase-managed
     # objects (auth schema, the anon/authenticated roles, auth.uid/jwt, a storage bucket), which
     # ci/shim.sql recreates in ~50 lines. See ci/shim.sql for the why.
-    services:
+    services: &postgres
       postgres:
         image: postgres:16
         env:
@@ -33,99 +64,91 @@ jobs:
           --health-timeout 5s
           --health-retries 5
 
-    env:
-      NEXTCLOUD_URL: http://foobar
-      PUBLIC_TOPO_EMAIL: foobar
-      PUBLIC_REPORT_EMAIL: foobar
-      PUBLIC_ORIGIN: https://ci.example.com
-      PUBLIC_STATUS_URL: https://status.ci.example.com
-      RESEND_SENDER_EMAIL: foobar
-      RESEND_API_KEY: foobar
-      PUBLIC_APPLICATION_NAME: foobar
-      # Deliberately not a URL. The build prerenders /offline, and the auth hook bails out of
-      # building a Supabase client while prerendering; a valid value here would hide it if
-      # that guard ever goes away.
-      PUBLIC_SUPABASE_URL: foobar
-      PUBLIC_SUPABASE_PUBLISHABLE_KEY: foobar
-      SUPABASE_SECRET_KEY: foobar
-      SUPABASE_JWT_SECRET: ci-dummy-jwt-secret-at-least-32-characters-long
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
-      NEXTCLOUD_USER_NAME: foobar
-      NEXTCLOUD_USER_PASSWORD: foobar
-      BUNNY_STREAM_API_KEY: foobar
-      BUNNY_STREAM_READ_ONLY_KEY: foobar
-      PUBLIC_BUNNY_STREAM_LIBRARY_ID: foobar
-      PUBLIC_BUNNY_STREAM_HOSTNAME: foobar
-      CRON_API_KEY: foobar
-      PUBLIC_ZERO_URL: foobar
-
     steps:
-      # Full history: the fallow baseline growth gate compares against an earlier commit.
-      - name: Checkout code
+      - &checkout
+        name: Checkout code
         uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
 
-      - name: Set up Node.js
+      - &setup-node
+        name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version: '24'
+          cache: npm
 
-      - name: Install dependencies
-        run: npm install
+      - &install
+        name: Install dependencies
+        run: npm ci
 
       # A valid P-256 pair, deliberately not *the* pair. `push.server.test.ts` gates on both
       # variables being non-empty and hands them to `web-push`, which signs a VAPID JWT against a
-      # local HTTPS server the test stands up itself. Nothing at the other end is a real push service
-      # that would check the key against a subscription, so what is asserted is validity; the
-      # identity of the pair is never consulted.
-      #
-      # Generating one per run is what lets this workflow hold no secrets at all, which matters here
-      # more than anywhere: it runs on every push to every branch and on every pull request. The
-      # deployed pair lives in Bitwarden, where its identity does matter, because rotating it
-      # invalidates every existing subscription.
-      - name: Generate a throwaway VAPID pair
+      # local HTTPS server the test stands up itself. Generating one per run is what lets this
+      # workflow hold no secrets at all; the deployed pair lives in Bitwarden.
+      - &vapid
+        name: Generate a throwaway VAPID pair
         run: node -e "const k=require('web-push').generateVAPIDKeys();console.log('PUBLIC_VAPID_KEY='+k.publicKey);console.log('PRIVATE_VAPID_KEY='+k.privateKey)" >> "$GITHUB_ENV"
 
       # Recreate the Supabase surface, then migrate + seed so the DB-backed suites run instead of
       # self-skipping. The two Nextcloud backfills no-op on the empty `files` table without ever
-      # reaching storage, which the dummy NEXTCLOUD_* above could not satisfy. psql ships on the
-      # ubuntu runner.
-      - name: Prepare test database
+      # reaching storage, which the dummy NEXTCLOUD_* above could not satisfy.
+      - &prepare-db
+        name: Prepare test database
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ci/shim.sql
           npm run migrate
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ci/seed.sql
 
-      # Ahead of the tests, for two reasons. CI did not build at all until now, so a build that fails
-      # only reached anybody at deploy time. And `src/sw.size.test.ts` asserts a ceiling on the
-      # emitted `build/client/sw.js`, which it can only do where that file exists - without this it
-      # skipped itself on every clean checkout and the regression it exists to catch (a transitive
-      # import putting 300 KB of Zod into the service worker) would have shipped exactly as quietly
-      # as it did the first time. Every variable the build reads is in the `env` block above.
+      # Ahead of the tests: `src/sw.size.test.ts` asserts a ceiling on the emitted
+      # `build/client/sw.js` and skips itself where that file does not exist.
       - name: Build
         run: npm run build
 
       - name: Run tests
         run: npm test
 
-      # Every test that writes through `zeroClient` lives here; this sends it through /api/sync/mutate.
+  # Every test that writes through `zeroClient` lives here; this sends it through /api/sync/mutate.
+  write-route:
+    runs-on: ubuntu-latest
+    services: *postgres
+    steps:
+      - *checkout
+      - *setup-node
+      - *install
+      - *vapid
+      - *prepare-db
       - name: Run the writing tests through the write route
         run: npx vitest run --project server src/lib/entities src/lib/remote
         env:
           MUTATE_ROUTE: sync
 
-      - name: Run checks
-        run: npm run check
-
-      # After the tests, some of which read the Zero build's output.
+  build-powersync:
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-node
+      - *install
       - name: Build (PowerSync engine)
         run: npm run build
         env:
           PUBLIC_SYNC_ENGINE: powersync
 
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # Full history: the fallow baseline growth gate compares against an earlier commit.
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - *setup-node
+      - *install
+
+      # Also generates the Paraglide output the fallow steps below read.
+      - name: Run checks
+        run: npm run check
+
       # Baselines may only shrink: compare against the PR target, else the commit before this push, else
-      # (a new branch, a force-push) the merge-base with develop, whose baselines passed review, or main.
+      # (no usable BEFORE) the merge-base with develop, whose baselines passed review, or main.
       # fallow refuses a base equal to HEAD, so that case skips the gate.
       # fallow keys findings by path, so a file move reads as growth. A `baseline-reviewed` PR label skips
       # only the growth check, in PR runs only, on every push until removed: remove it after review.
@@ -147,13 +170,13 @@ jobs:
           elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             # A force-push leaves BEFORE off this history, and its old base reads every file move since as growth.
             if ! git merge-base --is-ancestor "$BEFORE" HEAD; then
-              echo "::notice::force-push: the pull_request run checks baseline growth against the target"
+              echo "::notice::force-push: skipping the baseline growth check"
               echo "flags=" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             base="$BEFORE"
           else
-            # No usable BEFORE: CI's checkout lacks a force-pushed-away tip, and a new branch has none.
+            # No usable BEFORE: CI's checkout lacks a force-pushed-away tip.
             base="$(git merge-base origin/develop HEAD 2>/dev/null || git merge-base origin/main HEAD)"
           fi
           if [ "$(git rev-parse "$base")" = "$(git rev-parse HEAD)" ]; then
