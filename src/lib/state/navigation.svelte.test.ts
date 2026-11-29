@@ -99,6 +99,14 @@ describe('closeMedia', () => {
     vi.restoreAllMocks()
   })
 
+  it('dismisses a sheet to a screen not behind it by replacing, without a reload', async () => {
+    const { goto, navigation } = await walk('/explore', '/blocks/12', '/blocks/13')
+
+    await navigation.dismiss('/explore')
+
+    expect(goto).toHaveBeenLastCalledWith('/explore', { invalidateAll: false, replaceState: true })
+  })
+
   it('pops back to the screen the viewer was opened on', async () => {
     const { back, goto, navigation } = await walk('/routes/1', '/routes/1?media=a')
 

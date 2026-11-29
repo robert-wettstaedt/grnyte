@@ -25,7 +25,7 @@
   import { m } from '$lib/paraglide/messages.js'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { prefersStill } from '$lib/state/motion.svelte'
-  import { exit } from '$lib/state/navigation.svelte'
+  import { dismiss } from '$lib/state/navigation.svelte'
   import { expectingMore, summaryOf } from '$lib/zero/resource.svelte'
   import { untrack } from 'svelte'
   import Panel from '../../../../Modal/Panel.svelte'
@@ -206,8 +206,8 @@
   {/if}
 </div>
 
-<!-- `exit`, not a goto: a dismissed sheet must not be somewhere the back button can return to. -->
-<Panel bind:open onclose={() => exit(blockHref)}>
+<!-- `dismiss`, not a goto: a dismissed sheet must not be somewhere the back button can return to. -->
+<Panel bind:open onclose={() => dismiss(blockHref)}>
   <QueryState notFound={m.topo_notFound()} resource={topos}>
     {#snippet ready()}
       <!-- The topos are a relation of the block row, so `ready` can arrive before this one has. -->

@@ -62,6 +62,12 @@ export function closeMedia() {
   trail.backUnless((entry) => /[?&]media=/.test(entry), url.pathname + url.search)
 }
 
+/** Close a sheet or panel for `destination` as `exit` does, without a reload: nothing was finished, and a
+ *  reload re-sends every server read Kit still caches. */
+export function dismiss(destination: string): Promise<void> {
+  return trail.exit(destination, { reload: false })
+}
+
 /**
  * Leave a finished task for `destination`, retiring the screen it was performed on so back can
  * never return to it. Pops when `destination` is what a back press would already reach, otherwise

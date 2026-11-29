@@ -16,8 +16,9 @@ export interface Trail {
   /** Go back, unless the entry behind is one to `avoid`: then to `up`, replacing this entry. */
   backUnless: (avoid: (entry: string) => boolean, up: string) => void
   canGoBack: () => boolean
-  /** Leave a finished task for `destination`, retiring the screen it was performed on. */
-  exit: (destination: string) => Promise<void>
+  /** Leave a finished task for `destination`, retiring the screen it was performed on. `reload: false` for a
+   *  screen merely dismissed: a reload also re-sends every server read Kit still caches, live or not. */
+  exit: (destination: string, options?: { reload?: boolean }) => Promise<void>
   record: (event: TrailEvent) => void
 }
 
@@ -65,11 +66,11 @@ export function createTrail(navigator: TrailNavigator): Trail {
 
     canGoBack: () => index > 0,
 
-    exit(destination) {
+    exit(destination, { reload = true } = {}) {
       const behind = previous()
 
       if (behind == null || entryKey(behind) !== entryKey(destination)) {
-        return navigator.replace(destination, { invalidateAll: true })
+        return navigator.replace(destination, { invalidateAll: reload })
       }
 
       // No `invalidateAll` on this branch: it re-runs the loads of the page being LEFT, and the

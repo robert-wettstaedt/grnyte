@@ -14,7 +14,7 @@
   import { BLOCK_LABEL_ZOOM, type MapCameraClaim, type MapFocus } from '$lib/map/types'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
-  import { exit, replaceUrl } from '$lib/state/navigation.svelte'
+  import { dismiss, replaceUrl } from '$lib/state/navigation.svelte'
   import { createPillSurface } from '$lib/state/pill.svelte'
   import { applyUpdateOnClick } from '$lib/state/pwa/updateReady.svelte'
   import {
@@ -50,7 +50,7 @@
   const AREA_ROUTES_ROUTE: RouteId = '/(app)/(shell)/(explore)/(map)/areas/[id]/routes'
 
   // From the route, so a sheet page's first render lands in the Modal, not the inline slot. The sheet's own close
-  // overrides it until `exit()` reaches /explore, whose new page re-derives it.
+  // overrides it until `dismiss()` reaches /explore, whose new page re-derives it.
   let open = $derived(page.route.id !== EXPLORE_ROUTE)
   let mapViewState = $state<null | { center: [number, number]; zoom: number }>(null)
   let restoredFocus = $state<MapFocus | null>(null)
@@ -347,12 +347,12 @@
 <!-- Close back to the explore URL we came from (its filters + committed `?q=`), so
      closing a detail doesn't drop the filters; the search text rides back via the
      persisted live query. -->
-<!-- `exit`, not a goto: a dismissed sheet must not be somewhere the back button can return to. -->
+<!-- `dismiss`, not a goto: a dismissed sheet must not be somewhere the back button can return to. -->
 <!-- Only a close the reader made: a back to /explore also closes the sheet, and exiting again would pop a second entry. -->
 <Modal
   bind:open
   onclose={() => {
-    if (page.route.id !== EXPLORE_ROUTE) exit(exploreReturn)
+    if (page.route.id !== EXPLORE_ROUTE) dismiss(exploreReturn)
   }}
 >
   {@render children?.()}

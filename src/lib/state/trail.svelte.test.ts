@@ -53,6 +53,18 @@ describe('exit', () => {
     expect(calls).toEqual([{ href: '/routes/99', invalidateAll: true, type: 'replace' }])
   })
 
+  it('replaces without a reload when told the screen was only dismissed', async () => {
+    const { calls, trail } = harness()
+    trail.record({ href: '/explore', type: 'enter' })
+    trail.record({ href: '/blocks/12', type: 'push' })
+    trail.record({ href: '/blocks/13', type: 'push' })
+
+    await trail.exit('/explore', { reload: false })
+
+    // A reload makes Kit re-send every server read it still caches, live or not.
+    expect(calls).toEqual([{ href: '/explore', invalidateAll: false, type: 'replace' }])
+  })
+
   it('replaces, never pops, when nothing of the app is behind the reader', async () => {
     const { calls, trail } = harness()
     trail.record({ href: '/routes/5/ascents/add', type: 'enter' })
