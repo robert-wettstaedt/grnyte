@@ -3,6 +3,7 @@ import type { BlockDetail } from '$lib/entities/block/dto'
 import type { Geolocation } from '$lib/entities/geolocation/dto'
 import { buildGradeDonutSvg } from '$lib/entities/grade/donut'
 import { fillBbox, mapLayerKey, type MapLayer } from '$lib/entities/region/settings'
+import { intersects } from 'ol/extent.js'
 import Feature, { type FeatureLike } from 'ol/Feature.js'
 import Polyline from 'ol/format/Polyline'
 import { LineString, Polygon } from 'ol/geom'
@@ -26,7 +27,14 @@ import { createXYZ } from 'ol/tilegrid.js'
 // module would pull the whole library into StaticMap and so into every feed card.
 import type { TierEntry } from './data.svelte'
 import { APPROACH_COLOR } from './tiles'
-import { BLOCK_LABEL_ZOOM, BLOCK_ZOOM, MARKERS_LAYER_KEY, OSM_LAYER_KEY, type LayerEntry } from './types'
+import {
+  BLOCK_LABEL_ZOOM,
+  BLOCK_ZOOM,
+  MARKERS_LAYER_KEY,
+  OSM_LAYER_KEY,
+  type LayerEntry,
+  type LayerView,
+} from './types'
 
 // The data layers are created once (empty) and kept stable; only their features are
 // rebuilt when the corresponding data changes (see Map.svelte). Recreating a layer
@@ -78,7 +86,7 @@ export function buildBlockFeatures(
  * The toggle rows for the layers sheet, one per distinct `layerKey`. The marker layers share
  * one key and so collapse into a single row; two overlays that merely share a NAME do not.
  */
-export function buildLayerEntries(layers: BaseLayer[]): LayerEntry[] {
+export function buildLayerEntries(layers: BaseLayer[], view: LayerView): LayerEntry[] {
   const entries: LayerEntry[] = []
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local dedupe, not reactive state
   const seen = new Set<string>()
@@ -93,6 +101,7 @@ export function buildLayerEntries(layers: BaseLayer[]): LayerEntry[] {
     seen.add(key)
     entries.push({
       icon: layerIcon(key),
+      inView: key === MARKERS_LAYER_KEY || drawsIn(layer, view),
       key,
       label: layer.get('layerName') as string,
       visible: layer.getVisible(),
@@ -332,6 +341,13 @@ function createDonutMarkerStyles(
       }),
     }),
   ]
+}
+
+/** `minZoom` is exclusive, as OL draws it. The toggle is ignored: a switched-off layer sorts by place. */
+function drawsIn(layer: BaseLayer, view: LayerView): boolean {
+  const extent = layer.getExtent()
+
+  return view.zoom > layer.getMinZoom() && (extent == null || intersects(extent, view.extent))
 }
 
 function layerIcon(key: string): IconName {

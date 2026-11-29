@@ -2,6 +2,7 @@ import type { IconName } from '$lib/components/Icon/icons'
 import type { AreaDetail } from '$lib/entities/area/dto'
 import type { BlockDetail } from '$lib/entities/block/dto'
 import type { Geolocation } from '$lib/entities/geolocation/dto'
+import type { Extent } from 'ol/extent.js'
 
 export interface BlocksMapProps {
   /** Every area of the reader's regions, so a crowded region's far view can reach its root. */
@@ -51,11 +52,17 @@ export type Bounds = [number, number, number, number]
 
 export interface LayerEntry {
   icon: IconName
+  inView: boolean
   /** What the toggle acts on. Not the label: two regions may name one overlay differently, and two
    *  distinct overlays may share a name. */
   key: string
   label: string
   visible: boolean
+}
+
+export interface LayerView {
+  extent: Extent
+  zoom: number
 }
 
 /** The marker layers toggle as one group. */

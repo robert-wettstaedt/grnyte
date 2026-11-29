@@ -36,6 +36,7 @@
     createTierLayer,
     SECTOR_TIER_LOOK,
   } from './layers.svelte'
+  import LayerSections from './LayerSections.svelte'
   import { isMapPanKey } from './map'
   import {
     BLOCK_LABEL_ZOOM,
@@ -173,9 +174,6 @@
     parkingLayer = parking
     pathLayer = path
 
-    // Toggle panel: the base layers (OSM + WMS) plus the single "Markers" group.
-    layerEntries = buildLayerEntries(mapInstance.getLayers().getArray())
-
     return () => {
       for (const layer of dataLayers) {
         mapInstance.removeLayer(layer)
@@ -271,6 +269,18 @@
       markersVisible = newVisible
     }
     layerEntries = layerEntries.map((entry) => (entry.key === key ? { ...entry, visible: newVisible } : entry))
+  }
+
+  // Sorted once per opening: a tile must not jump sections while the map moves under the sheet.
+  const handleToggleLayersSheet = () => {
+    if (!isLayersSheetOpen && map != null) {
+      const view = map.getView()
+      layerEntries = buildLayerEntries(map.getLayers().getArray(), {
+        extent: view.calculateExtent(map.getSize()),
+        zoom: view.getZoom() ?? 0,
+      })
+    }
+    isLayersSheetOpen = !isLayersSheetOpen
   }
 
   // The fill alone is near-white in light mode and vanishes over a pale tile.
@@ -548,7 +558,7 @@
       <Modal
         bind:open={isLayersSheetOpen}
         popoverProps={{ positioning: { placement: 'left' } }}
-        snapPoints={[0.4]}
+        snapPoints={[0.4, 0.9]}
         title={m.map_layers()}
       >
         {#snippet trigger(props)}
@@ -561,47 +571,13 @@
               CONTROL_CLASS,
               isLayersSheetOpen ? 'preset-filled-primary-500' : 'preset-filled-surface-100-900',
             ]}
-            onclick={() => (isLayersSheetOpen = !isLayersSheetOpen)}
+            onclick={handleToggleLayersSheet}
           >
             <Icon name="layers" size={16} />
           </button>
         {/snippet}
 
-        <div class="mt-4 flex flex-wrap justify-around gap-2">
-          {#each layerEntries as entry (entry.key)}
-            <button
-              type="button"
-              aria-label={entry.label}
-              aria-pressed={entry.visible}
-              class="flex w-25 flex-col items-center justify-center gap-1"
-              onclick={() => handleToggleLayer(entry.key)}
-            >
-              <div
-                class={[
-                  'color-primary-500 flex h-25 w-25 items-center justify-center rounded-lg transition-colors',
-                  entry.visible ? 'preset-filled-primary-500' : 'border-surface-500/30 border',
-                ]}
-              >
-                <Icon
-                  name={entry.icon}
-                  size={60}
-                  class={['transition-colors', !entry.visible && 'text-surface-500/30']}
-                />
-              </div>
-              <!-- A layer several regions name differently reads as "A / B", so the full text has
-                   to stay reachable where there is a pointer to hover with. -->
-              <span
-                class={[
-                  'w-25 truncate overflow-hidden text-xs text-ellipsis transition-colors',
-                  entry.visible ? 'text-primary-500' : 'text-surface-500',
-                ]}
-                title={entry.label}
-              >
-                {entry.label}
-              </span>
-            </button>
-          {/each}
-        </div>
+        <LayerSections entries={layerEntries} onToggle={handleToggleLayer} />
       </Modal>
     {/if}
 
