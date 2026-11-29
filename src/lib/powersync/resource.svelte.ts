@@ -3,13 +3,14 @@ import { isOnline } from '$lib/state/online.svelte'
 import { holdWhileArriving, resolvePhase, type QueryPhase, type QueryResource } from '$lib/zero/resource.svelte'
 import { type Context, type InferResultType, type InitialQueryBuilder, type QueryBuilder } from '@tanstack/db'
 import { useLiveQuery } from '@tanstack/svelte-db'
+import { untrack } from 'svelte'
 import { getPowerSync, powerSyncOpen, powerSyncStatus, streamConfirmed } from './db.svelte'
 import { changedRows } from './rows'
 import { matchesText } from './text'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the builder's ref types do not survive a helper
 type AnyQuery = any
-type Live<T> = { data: T; isReady: boolean }
+type Live<T> = { data: T; isReady: boolean; stale?: boolean }
 type TextFilter = { content?: string; limit?: number; references?: string }
 
 /**
@@ -104,18 +105,24 @@ export function sqlResource<Row, TOut>(
   // Strings, so an equal but rebuilt filter keeps its watch: a derived array compares by identity.
   const key = $derived(JSON.stringify([sql(), parameters()]))
   const on = $derived(opts?.enabled?.() !== false)
+  const streamsConfirmed = $derived([streams()].flat().every(streamConfirmed))
+  let last: undefined | { database?: ReturnType<typeof getPowerSync>; key: string }
   $effect(() => {
-    // New parameters answer nothing until their own first result: the old rows are another query's.
-    live = { data: [], isReady: false }
-    if (!on || !powerSyncOpen()) return
+    const stale = !streamsConfirmed
+    const database = on && powerSyncOpen() ? getPowerSync() : undefined
+    // New parameters, or another account's database, answer nothing until their own first result.
+    const same = database != null && database === last?.database && key === last.key
+    live = same ? { ...untrack(() => live), stale: true } : { data: [], isReady: false }
+    last = { database, key }
+    if (database == null) return
     const [statement, values] = JSON.parse(key) as [string, (null | number | string)[]]
     // Every write to a table the statement reads re-runs it; only a changed result reaches the screen.
-    const watched = getPowerSync()
+    const watched = database
       .query<Row>({ parameters: values, sql: statement })
       .watch({ comparator: changedRows<Row>() })
     const stop = watched.registerListener({
       onData: (data) => {
-        live = { data: [...data], isReady: true }
+        live = { data: [...data], isReady: true, stale }
       },
       onError: (error) => console.error('PowerSync watched query failed', error),
     })
@@ -130,6 +137,9 @@ export function sqlResource<Row, TOut>(
     },
     get isReady() {
       return live.isReady
+    },
+    get stale() {
+      return live.stale
     },
   }
   return resourceOf(current, [sql, parameters], select, streams, opts)
@@ -211,7 +221,7 @@ function resourceOf<TRows, TOut>(
     const online = isOnline()
     // Offline, a synced stream's first read from disk is still coming, not missing: no "Not downloaded" flash.
     if (!online && everSynced && !live.isReady) return { kind: 'loading' }
-    const settled = live.isReady && (online ? streams.every(streamConfirmed) : everSynced)
+    const settled = live.isReady && (online ? !live.stale && streams.every(streamConfirmed) : everSynced)
     if (settled) latched = queryKey
     const answered = live.isReady && (settled || latched === queryKey)
     // The selection when it is a list or nothing: a filter applied there can leave nothing of rows the query matched.

@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 type Row = Record<string, unknown> & { id: string }
 
 // Reactive, so a stream confirming or the network dropping wakes the pill's effect as the real signals do.
-const env = $state({ confirmed: false, everSynced: true, online: true, open: true })
+const env = $state({ account: 0, confirmed: false, everSynced: true, online: true, open: true })
 
 vi.mock('$lib/state/online.svelte', async (original) => ({
   ...(await original<object>()),
@@ -18,10 +18,34 @@ vi.mock('$lib/state/online.svelte', async (original) => ({
 }))
 vi.mock('$lib/powersync/db.svelte', async (original) => ({
   ...(await original<object>()),
-  powerSyncOpen: () => env.open,
+  getPowerSync: () => {
+    if (!env.open) throw new Error('PowerSync is not initialized')
+    return (databases[env.account] ??= fakeDatabase())
+  },
+  // Reads the account too, as the real one reads `db`: another account's database re-runs what depends on it.
+  powerSyncOpen: () => env.open && env.account >= 0,
   powerSyncStatus: () => ({ forStream: () => ({ subscription: { hasSynced: env.everSynced } }) }),
   streamConfirmed: () => env.confirmed,
 }))
+
+const watches: { closed: boolean; emit: (rows: unknown[]) => void }[] = []
+const databases: ReturnType<typeof fakeDatabase>[] = []
+const fakeDatabase = () => ({
+  query: () => ({
+    watch: () => {
+      const listeners = new Set<{ onData?: (rows: unknown[]) => void }>()
+      const watch = { closed: false, emit: (rows: unknown[]) => listeners.forEach((each) => each.onData?.(rows)) }
+      watches.push(watch)
+      return {
+        close: async () => void (watch.closed = true),
+        registerListener: (listener: { onData?: (rows: unknown[]) => void }) => {
+          listeners.add(listener)
+          return () => listeners.delete(listener)
+        },
+      }
+    },
+  }),
+})
 vi.mock('$lib/state/pill.svelte', async (original) => {
   const actual = await original<typeof import('$lib/state/pill.svelte')>()
   const surface = new actual.PillSurface()
@@ -121,7 +145,7 @@ describe('a PowerSync resource over faked TanStack collections', () => {
   }
 
   beforeEach(() => {
-    Object.assign(env, { confirmed: false, everSynced: true, online: true, open: true })
+    Object.assign(env, { account: 0, confirmed: false, everSynced: true, online: true, open: true })
     id.current = 1
     fake = fakeTables()
   })
@@ -366,7 +390,7 @@ describe('a PowerSync resource whose related rows hang on a key that changes', (
   // A queued ascent shows with a negative `nid` until the server's copy replaces it. A page mounting while that row's
   // files still load must answer: TanStack DB 0.15.1 aborted the demand and the route's count never showed.
   it('answers after a row it relates by `nid` is replaced by the server copy mid-load', async () => {
-    Object.assign(env, { confirmed: true, everSynced: true, online: true })
+    Object.assign(env, { account: 0, confirmed: true, everSynced: true, online: true, open: true })
     const tables = onDemandTables()
     fake = tables as unknown as ReturnType<typeof fakeTables>
     const queued = { created_by: 3, id: 'a-u', nid: -5, route_fk: 1 }
@@ -436,5 +460,110 @@ describe('a PowerSync resource whose related rows hang on a key that changes', (
     route.id = 2
     await settle()
     expect(load).toHaveBeenCalledTimes(6)
+  })
+})
+
+describe('a PowerSync SQL resource', () => {
+  let cleanup: () => void
+  let resource: ReturnType<typeof sqlResource<unknown, unknown[]>>
+
+  const build = () => {
+    cleanup = $effect.root(() => {
+      resource = sqlResource(
+        () => 'select 1 as found from areas limit 1',
+        () => [],
+        (rows: unknown[]) => rows,
+        () => 'map',
+      )
+    })
+    flushSync()
+  }
+  const latest = () => watches.filter((watch) => !watch.closed).at(-1)!
+  const emit = (rows: unknown[]) => {
+    latest().emit(rows)
+    flushSync()
+  }
+  const confirm = () => {
+    env.confirmed = true
+    flushSync()
+  }
+
+  beforeEach(() => {
+    Object.assign(env, { account: 0, confirmed: false, everSynced: true, online: true, open: true })
+    watches.length = 0
+  })
+
+  afterEach(() => cleanup())
+
+  it('does not answer empty from a read taken before its stream was confirmed', () => {
+    build()
+    emit([])
+    confirm()
+    expect(resource.phase).toEqual({ kind: 'loading' })
+
+    emit([{ found: 1 }])
+    expect(resource.phase).toEqual({ empty: false, kind: 'answered' })
+    expect(resource.data).toEqual([{ found: 1 }])
+  })
+
+  // A stream that synced no rows writes nothing, so only a new read can deliver the empty answer.
+  it('answers empty for a region with nothing in it, one read after confirmation', () => {
+    build()
+    emit([])
+    confirm()
+    emit([])
+    expect(resource.phase).toEqual({ empty: true, kind: 'answered' })
+  })
+
+  it('keeps rows on disk arriving through confirmation until the read after it answers', () => {
+    build()
+    emit([{ found: 1 }])
+    expect(resource.phase).toEqual({ kind: 'arriving' })
+
+    confirm()
+    expect(resource.phase).toEqual({ kind: 'arriving' })
+    expect(resource.data).toEqual([{ found: 1 }])
+
+    emit([{ found: 1 }])
+    expect(resource.phase).toEqual({ empty: false, kind: 'answered' })
+  })
+
+  it('answers on its first read when mounted after confirmation, with one watch', () => {
+    env.confirmed = true
+    build()
+    emit([])
+    expect(resource.phase).toEqual({ empty: true, kind: 'answered' })
+    expect(watches).toHaveLength(1)
+  })
+
+  it('answers offline from the first read once the stream ever synced', () => {
+    env.online = false
+    build()
+    emit([])
+    expect(resource.phase).toEqual({ empty: true, kind: 'answered' })
+  })
+
+  // A sign-out closes the database, dropping every confirmation, while the page is still on screen.
+  it('keeps its answer while the database closes under it', () => {
+    env.confirmed = true
+    build()
+    emit([{ found: 1 }])
+
+    Object.assign(env, { confirmed: false, open: false })
+    flushSync()
+    expect(resource.phase).toEqual({ empty: false, kind: 'answered' })
+    expect(resource.data).toEqual([{ found: 1 }])
+  })
+
+  // An account switch that skips the reload closes one database and opens the next in the same tick.
+  it("shows none of the last account's rows once another account's database opens", () => {
+    env.confirmed = true
+    build()
+    emit([{ found: 1 }])
+
+    Object.assign(env, { account: 1, confirmed: false })
+    flushSync()
+    expect(resource.phase).toEqual({ kind: 'loading' })
+    expect(resource.data).toEqual([])
   })
 })
