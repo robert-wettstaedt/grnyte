@@ -127,7 +127,7 @@ describe.skipIf(!reachable)('undo loses nothing', () => {
     const [area] = await sql<{ id: number }[]>`
       insert into public.areas (name, description, region_fk, created_by, parent_fk, walking_paths, geo_paths)
       values ('__fidelity_area__', '__fidelity_notes__', ${regionId}, ${maintainer.userId},
-              ${parentAreaId}, ${sql.array(['__walk__'])}, ${sql.json(['__geo__'])})
+              ${parentAreaId}, ${['__walk__']}, ${sql.json(['__geo__'])})
       returning id`
 
     await sql`
