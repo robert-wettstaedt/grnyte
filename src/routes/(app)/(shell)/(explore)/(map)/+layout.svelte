@@ -65,6 +65,8 @@
   let readerClaimSeq = $state(0)
 
   beforeNavigate((navigation) => {
+    // A document on its way out (a sign-out elsewhere) stays on screen until the next one loads.
+    if (navigation.willUnload) return
     if (navigation.from?.route.id !== navigation.to?.route.id) {
       sheetState.title = ''
       sheetState.subtitle = null
