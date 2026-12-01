@@ -1,0 +1,21 @@
+schema: spec-driven
+created: 2026-12-01
+x-issue: 1214
+x-paths:
+  - drizzle/0156_*.sql
+  - src/lib/db/schema.ts
+  - src/lib/db/serverOnly.ts
+  - src/lib/zero/zero-schema.gen.ts
+  - src/lib/powersync/schema.ts
+  - src/lib/powersync/streams.server.test.ts
+  - src/lib/powersync/streams.local.server.test.ts
+  - src/lib/powersync/syncFlags.server.test.ts
+  - deployment/powersync/sync-config.yaml
+  - deployment/docker-compose.powersync.local.yml
+  - deployment/RESTORE.md
+  - .github/workflows/backup-db.yml
+  - src/routes/api/tasks/cleanup/+server.ts
+  - src/lib/db/scripts/guidebook/guidebookApply.ts
+  - src/lib/entities/user/delete.server.ts
+  - vite.config.ts
+  - CONTEXT.md
