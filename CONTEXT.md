@@ -254,6 +254,30 @@ threads, `listComments`; notifications: the inbox and the unread count), held wh
 on return. A comment moves the events marker through `events.comment_count`; an emoji or a comment edit moves none,
 so others' show on the next fetch.
 
+**feed-visible event**
+An event the unfiltered feed can show: not a bulk import's tail (`batch IS NULL OR batch_size IS NOT NULL`).
+
+**feed window**
+The newest 100 feed-visible events of one region and category (ascents, other edits), flagged `events.feed_recent`
+and mirrored onto their changes and root emoji. The `feed` stream syncs it. Postgres keeps it, because a stream
+query has no `ORDER BY` or `LIMIT`.
+
+**latest event**
+The event an area's, block's or route's log lists first: about the entity, or naming it in a change.
+`sync_internal.latest_events` points at it, and `events.latest` (mirrored onto its changes) syncs it with the feed.
+
+**refloat**
+The fold continuing an open event: it rewrites `created_at` to now, so an older event returns to the top of the feed.
+
+**user key** / **rebuild key**
+Work for the sync flag worker (`sync_internal.sync_flag_queue`, drizzle/0156). A user's write marks only its own new
+row and queues user keys; pg_cron's worker recomputes everything else within seconds. Rebuild keys come from
+`enqueue_region` and bulk writers, go after every user key, and may take up to an hour.
+
+**bulk writer**
+A transaction that touches thousands of objects (the guidebook import, account deletion). It sets
+`sync_internal.bulk`, so its keys are rebuild keys and never delay other members' updates.
+
 ## Events
 
 How the feed stores what happened. It replaced the `activities` audit log: nothing reads that
