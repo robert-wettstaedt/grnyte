@@ -15,6 +15,7 @@ import {
   type SeedUser,
 } from '$lib/db/testDb'
 import type { RequestedStream } from '@powersync/service-sync-rules'
+import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { syncedTables, SyncedWorld, type Held } from './evaluate.server'
 
@@ -314,5 +315,54 @@ describe.skipIf(!reachable)('synced reads never cross the region boundary', () =
       await sql`update public.region_members set is_active = true where region_fk = ${regionA}`
       await replicate()
     }
+  })
+
+  it('holds only the region row where the active role may not read it', async () => {
+    // RLS answers `app_admin` no region row (`authorize_in_region('region.read')`), its own membership included.
+    await sql`
+      insert into public.region_members (region_fk, role, is_active, auth_user_fk, user_fk)
+      values (${regionA}, 'app_admin', true, ${users.outsider.authId}, ${users.outsider.userId})`
+    try {
+      await replicate()
+      const rows = await holdings(users.outsider.authId)
+      const held = regionsByTable(rows)
+      const userIds = rows.filter((row) => row.table === 'users').map((row) => Number(row.data.id))
+
+      expect(Object.keys(held).filter((table) => held[table].includes(regionA))).toEqual(['regions'])
+      expect(userIds).not.toContain(users.insider.userId)
+    } finally {
+      await sql`delete from public.region_members where region_fk = ${regionA} and user_fk = ${users.outsider.userId}`
+      await replicate()
+    }
+  })
+
+  it('gives every role granted region.read the whole region', async () => {
+    const granted = await sql<{ role: string }[]>`
+      select role from public.role_permissions where permission = 'region.read' order by role::text`
+    try {
+      for (const { role } of granted) {
+        await sql`update public.region_members set role = ${role} where region_fk = ${regionA}`
+        await replicate()
+        const held = regionsByTable(await holdings(users.insider.authId))
+
+        expect(held, role).toEqual(
+          Object.fromEntries([...REGION_TABLES, 'regions'].sort().map((table) => [table, [regionA]])),
+        )
+      }
+    } finally {
+      await sql`update public.region_members set role = 'region_user' where region_fk = ${regionA}`
+      await replicate()
+    }
+  })
+
+  it('names exactly the roles role_permissions grants region.read, wherever a stream reads a region', async () => {
+    const config = readFileSync('deployment/powersync/sync-config.yaml', 'utf8')
+    const lists = [...config.matchAll(/role IN '(\[[^']*\])'/g)].map((match) => JSON.parse(match[1]))
+    const granted = await sql<{ role: string }[]>`
+      select role from public.role_permissions where permission = 'region.read' order by role::text`
+
+    // Every membership lookup but the one whose policy admits any active role (`regions`).
+    expect(lists).toHaveLength(config.match(/FROM region_members WHERE auth_user_fk = auth\.user_id\(\)/g)!.length - 1)
+    for (const list of lists) expect(list).toEqual(granted.map((row) => row.role))
   })
 })
