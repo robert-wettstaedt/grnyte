@@ -25,6 +25,7 @@ project that is part migrated, so the schemas have to go first. This step has ne
 ```bash
 psql "$TARGET" -c 'drop schema if exists public cascade' \
                -c 'drop schema if exists drizzle cascade' \
+               -c 'drop schema if exists sync_internal cascade' \
                -c 'create schema public'
 ```
 
@@ -57,7 +58,7 @@ they all fail unless the role exists first. `drizzle/0122_app_writer_role.sql` i
 memberships `set local role app_writer` needs, and it is idempotent.
 
 ```bash
-psql "$TARGET" -c 'create schema drizzle' -f drizzle/0122_app_writer_role.sql
+psql "$TARGET" -c 'create schema drizzle' -c 'create schema sync_internal' -f drizzle/0122_app_writer_role.sql
 ```
 
 ### 2. auth and storage rows, data only
@@ -89,13 +90,25 @@ pg_restore --no-owner --data-only --schema=auth --table=identities \
 ### 4. public and drizzle, schema and data
 
 ```bash
-pg_restore --no-owner --schema=public --schema=drizzle -d "$TARGET" grnyte-YYYYMMDD.dump
+pg_restore --no-owner --schema=public --schema=drizzle --schema=sync_internal -d "$TARGET" grnyte-YYYYMMDD.dump
 ```
+
+One run, so `sync_internal.latest_events`' foreign key to `public.events` is created after the events. Without
+`sync_internal` every event insert fails on the missing queue (drizzle/0156).
 
 ### 5. The cron jobs
 
 ```bash
 psql "$TARGET" -f grnyte-YYYYMMDD.cron.sql
+```
+
+### 6. The sync flags
+
+The queue's rows are not worth restoring. Rebuild both tables and every flag from the restored events; the
+worker drains it within the hour.
+
+```bash
+psql "$TARGET" -c 'select sync_internal.enqueue_region(id) from public.regions'
 ```
 
 ## Reading the errors
