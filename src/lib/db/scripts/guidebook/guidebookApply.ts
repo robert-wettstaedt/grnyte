@@ -67,6 +67,8 @@ interface RouteNow {
 export async function applyOps(tx: Tx, db: Db, ops: Ops, ctx: ApplyContext) {
   const { actor, batch, region } = ctx
   const { fail, warn } = ctx.preflight
+  // Its sync flag keys wait behind other members' (CONTEXT.md "bulk writer"); lasts until the transaction ends.
+  await tx`select set_config('sync_internal.bulk', 'on', true)`
   const of = <T extends Op['op']>(op: T) => ops.ops.filter((o): o is Extract<Op, { op: T }> => o.op === op)
   const ids = (refs: (null | undefined | { id: null | number } | { key: string })[]) =>
     refs.flatMap((r) => (r != null && 'id' in r && r.id != null ? [r.id] : []))
