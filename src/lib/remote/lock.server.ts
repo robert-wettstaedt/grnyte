@@ -6,6 +6,8 @@ import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 export const LOCK = {
   regionMembers: 'region_members',
   regionOwner: 'region_owner',
+  /** Taken only in SQL, as `pg_try_advisory_xact_lock(hashtext('sync_flags'), 0)` (drizzle/0156). */
+  syncFlags: 'sync_flags',
   topoFile: 'topo_file',
 } as const
 

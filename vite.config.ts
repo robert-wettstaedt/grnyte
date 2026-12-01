@@ -30,6 +30,7 @@ const NODE_ENVIRONMENT_TESTS = [
 /** Server tests that count rows across a whole table or lock one: they run alone, after everything else. */
 const SERIAL_TESTS = [
   'src/lib/auth/server/events.server.test.ts',
+  'src/lib/powersync/syncFlags.server.test.ts',
   'src/lib/zero/readSlots.remote.test.ts',
   'src/lib/zero/server/syncMutate.server.test.ts',
 ]

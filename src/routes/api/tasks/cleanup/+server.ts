@@ -5,6 +5,7 @@ import { reportBunnyOrphans } from '$lib/entities/file/cleanup.server'
 import { reconcileReadiness } from '$lib/entities/file/readiness.server'
 import { BUNNY_MAX_AGE_MS, STAGING_MAX_AGE_MS, sweepBunny, sweepStaging } from '$lib/entities/file/sweep.server'
 import { DECISION_MAX_AGE_MS, sweepDecisions } from '$lib/entities/moderation/retention.server'
+import { alertOnStuckSyncQueue } from '$lib/entities/notification/errorAlert.server'
 import {
   NOTIFICATION_READ_MAX_AGE_MS,
   NOTIFICATION_UNREAD_MAX_AGE_MS,
@@ -21,7 +22,7 @@ import { APPLIED_WRITE_MAX_AGE_MS, sweepAppliedWrites } from '$lib/zero/server/s
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, url }) => {
   if (!isCronAuthorized(request)) {
     return new Response('Unauthorized', { status: 401 })
   }
@@ -43,6 +44,7 @@ export const POST: RequestHandler = async ({ request }) => {
     authLogRows,
     handoffRows,
     writeRows,
+    syncQueueStuck,
   ] = await Promise.all([
     sweepStaging(new Date(now - STAGING_MAX_AGE_MS)),
     sweepBunny(new Date(now - BUNNY_MAX_AGE_MS)),
@@ -58,6 +60,7 @@ export const POST: RequestHandler = async ({ request }) => {
     sweepAuthLogs(new Date(now - AUTH_LOG_MAX_AGE_MS), new Date(now - CODE_ATTEMPT_MAX_AGE_MS)),
     sweepAppAuthFlows(new Date(now - APP_AUTH_FLOW_GRACE_MS)),
     sweepAppliedWrites(new Date(now - APPLIED_WRITE_MAX_AGE_MS)),
+    alertOnStuckSyncQueue(url.origin),
     // Alongside the deletes, not ahead of them: it walks the whole Bunny library, and its own
     // failure must never cost a retention delete this job promises.
     reportBunnyOrphans(new Date(now - BUNNY_MAX_AGE_MS)),
@@ -80,5 +83,6 @@ export const POST: RequestHandler = async ({ request }) => {
     readiness: readinessRows,
     reports: reportRows,
     staging,
+    syncQueueStuck,
   })
 }

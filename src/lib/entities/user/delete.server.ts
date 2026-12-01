@@ -113,6 +113,8 @@ export async function deleteAccountData(
   { authUserFk, id }: Pick<Account, 'authUserFk' | 'id'>,
   soleRegions: number[],
 ): Promise<FileStorageTarget[]> {
+  // Its sync flag keys wait behind other members' (CONTEXT.md "bulk writer"); lasts until the transaction ends.
+  await tx.execute(sql`select set_config('sync_internal.bulk', 'on', true)`)
   const targets: FileStorageTarget[] = []
   for (const regionFk of soleRegions) {
     targets.push(...(await deleteRegionRows(tx, regionFk)))

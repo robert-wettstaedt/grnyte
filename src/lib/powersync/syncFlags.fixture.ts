@@ -15,16 +15,19 @@ export interface Crag {
 }
 
 /** The pool, or one connection or transaction of it. */
-type Db = typeof sql
+export type Db = typeof sql
 
-/** Runs `inside` in a transaction and holds its commit until `commit` is called. */
-export function holdOpen<T>(inside: (tx: Db) => Promise<T>): { commit: () => Promise<void>; opened: Promise<T> } {
+/** Runs `inside` in a transaction (`begin`'s, else the pool's) and holds its commit until `commit` is called. */
+export function holdOpen<T, Tx = Db>(
+  inside: (tx: Tx) => Promise<T>,
+  begin: (body: (tx: Tx) => Promise<void>) => Promise<unknown> = (body) => sql.begin((tx) => body(tx as unknown as Tx)),
+): { commit: () => Promise<void>; opened: Promise<T> } {
   let release = () => {}
   const gate = new Promise<void>((resolve) => (release = resolve))
   let open = (_: T) => {}
   const opened = new Promise<T>((resolve) => (open = resolve))
-  const done = sql.begin(async (tx) => {
-    open(await inside(tx as unknown as Db))
+  const done = begin(async (tx) => {
+    open(await inside(tx))
     await gate
   })
   const failed = done.then(() => {
