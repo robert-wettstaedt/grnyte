@@ -3,7 +3,7 @@
 import { pinnedTx } from '$lib/db/pinned.server'
 import { clientErrorLogs } from '$lib/db/schema'
 import { m } from '$lib/paraglide/messages'
-import { and, asc, isNull, lte, notLike } from 'drizzle-orm'
+import { and, asc, isNull, lte, notLike, sql } from 'drizzle-orm'
 import { alertAppAdmins } from './adminAlert.server'
 
 /** How many messages the alert names. The errors page holds the rest. */
@@ -58,41 +58,71 @@ export async function alertOnNewErrors(origin: string): Promise<number> {
     }
 
     const messages = [...new Set(fresh.map((row) => row.error ?? ''))]
-
-    const excerpt = messages
-      .slice(0, NAMED)
-      .map((message) => message.split('\n')[0].slice(0, EXCERPT))
-      .join(' · ')
-
-    await alertAppAdmins({
-      email: ({ at, locale }) => {
-        const title = m.push_errorAlertTitle({ count: messages.length }, at)
-
-        return {
-          body: [m.email_errorAlertBody({ count: messages.length, excerpt }, at)],
-          footerReason: 'account',
-          locale,
-          meta: m.email_errorAlertMeta({}, at),
-          origin,
-          preheader: m.email_errorAlertPreheader({}, at),
-          subject: title,
-          title,
-        }
-      },
-      label: 'errorLogs',
-      // One tag, so a newer alert replaces an unread one instead of stacking beside it.
-      // ACCEPTED: `logClientError` is open, so an excerpt can be text a stranger chose.
-      push: ({ at }) => ({
-        body: excerpt,
-        pathname: '/settings/errors',
-        tag: 'error-alert',
-        title: m.push_errorAlertTitle({ count: messages.length }, at),
-      }),
-    })
-
+    await sendErrorAlert(origin, messages)
     return messages.length
   } catch (exception) {
     console.error('[errorAlert] failed', exception)
     return 0
   }
+}
+
+/** Logged when a user key of the sync flag queue (drizzle/0156) has waited past 2 minutes: the worker is stuck. */
+export const SYNC_QUEUE_STUCK = '[syncFlags] a sync flag key has waited over 2 minutes'
+
+/** Alerts at most once an hour while the sync flag worker is stuck. Rebuild keys may wait an hour, so they never count. */
+export async function alertOnStuckSyncQueue(origin: string): Promise<boolean> {
+  try {
+    // Logged already stamped, so `alertOnNewErrors` never sends it twice; the row is also the hour's memory.
+    const logged = await pinnedTx((tx) =>
+      tx.execute(sql`
+      insert into public.client_error_logs (error, source, alerted_at)
+      select ${SYNC_QUEUE_STUCK}, 'server', now()
+      where (select now() - min(queued_at) from sync_internal.sync_flag_queue where not rebuild) > interval '2 minutes'
+        and not exists (
+          select 1 from public.client_error_logs
+          where error = ${SYNC_QUEUE_STUCK} and created_at > now() - interval '1 hour')
+      returning id`),
+    )
+    if (logged.length === 0) {
+      return false
+    }
+    await sendErrorAlert(origin, [SYNC_QUEUE_STUCK])
+    return true
+  } catch (exception) {
+    console.error('[errorAlert] sync queue check failed', exception)
+    return false
+  }
+}
+
+async function sendErrorAlert(origin: string, messages: string[]) {
+  const excerpt = messages
+    .slice(0, NAMED)
+    .map((message) => message.split('\n')[0].slice(0, EXCERPT))
+    .join(' · ')
+
+  await alertAppAdmins({
+    email: ({ at, locale }) => {
+      const title = m.push_errorAlertTitle({ count: messages.length }, at)
+
+      return {
+        body: [m.email_errorAlertBody({ count: messages.length, excerpt }, at)],
+        footerReason: 'account',
+        locale,
+        meta: m.email_errorAlertMeta({}, at),
+        origin,
+        preheader: m.email_errorAlertPreheader({}, at),
+        subject: title,
+        title,
+      }
+    },
+    label: 'errorLogs',
+    // One tag, so a newer alert replaces an unread one instead of stacking beside it.
+    // ACCEPTED: `logClientError` is open, so an excerpt can be text a stranger chose.
+    push: ({ at }) => ({
+      body: excerpt,
+      pathname: '/settings/errors',
+      tag: 'error-alert',
+      title: m.push_errorAlertTitle({ count: messages.length }, at),
+    }),
+  })
 }
