@@ -124,13 +124,13 @@ describe('a server read', () => {
     ])
   })
 
-  it('retries a first read the server refused as busy, and shows its rows once answered', async () => {
+  it('stays loading while a first read the server refused as busy waits to retry, then shows its rows', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     try {
       answers = [refused(503), rows(1)]
       const { resource } = shown(() => ({}))
       await settle()
-      expect(resource.phase).toEqual({ kind: 'error' })
+      expect(resource.phase).toEqual({ kind: 'loading' })
 
       await vi.advanceTimersByTimeAsync(5000)
       await settle()
@@ -141,8 +141,27 @@ describe('a server read', () => {
     }
   })
 
-  it('is an error when the first read fails', async () => {
-    answers = [refused(500)]
+  it('is an error once the first read and two retries failed on the server', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    try {
+      answers = [refused(500)]
+      const { resource } = shown(() => ({}))
+      await settle()
+      await vi.advanceTimersByTimeAsync(5000)
+      await settle()
+      expect(resource.phase).toEqual({ kind: 'loading' })
+
+      await vi.advanceTimersByTimeAsync(10_000)
+      await settle()
+      expect(asked).toHaveLength(3)
+      expect(resource.phase).toEqual({ kind: 'error' })
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
+
+  it('is an error at once when the server refuses the first read', async () => {
+    answers = [refused(400)]
     const { resource } = shown(() => ({}))
     await settle()
 
@@ -269,13 +288,39 @@ describe('a server read off the network', () => {
   })
 
   it('stops being an error when the device goes offline', async () => {
-    answers = [refused(500)]
+    answers = [refused(400)]
     const { resource } = shown(() => ({}))
     await settle()
+    expect(resource.phase).toEqual({ kind: 'error' })
     network.online.value = false
     flushSync()
 
     expect(resource.phase.kind).toBe('unavailable')
+  })
+
+  it('waits for its retries again after coming back online, before it shows an error', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+    try {
+      answers = [refused(503)]
+      const { resource } = shown(() => ({}))
+      await settle()
+      await vi.advanceTimersByTimeAsync(15_000)
+      await settle()
+      expect(resource.phase).toEqual({ kind: 'error' })
+
+      network.online.value = false
+      flushSync()
+      network.online.value = true
+      flushSync()
+      // Past the cooldown the last failure started.
+      await vi.advanceTimersByTimeAsync(5000)
+      await settle()
+
+      expect(asked).toHaveLength(4)
+      expect(resource.phase).toEqual({ kind: 'loading' })
+    } finally {
+      vi.restoreAllMocks()
+    }
   })
 
   it('asks nothing while no account is known', async () => {
@@ -354,7 +399,7 @@ describe('fetching again', () => {
     const { resource } = shown(() => ({}))
     await vi.advanceTimersByTimeAsync(15_000)
     flushSync()
-    expect(resource.phase).toEqual({ kind: 'error' })
+    expect(resource.phase).toEqual({ kind: 'loading' })
     late([{ id: 1 }])
     await settle()
 
