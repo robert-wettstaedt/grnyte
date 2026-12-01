@@ -1,6 +1,8 @@
-# What every signed-in device holds: every region it is an active member of, in full. RLS never sees this path, so
+# What every signed-in device holds: every region its active role may read, in full. RLS never sees this path, so
 # these predicates are the tenancy boundary for synced reads; src/lib/powersync/streams.server.test.ts pins them.
 # Single-table queries only: a JOIN costs one parameter lookup per joined row, counted per connection.
+# Membership lookups answer as RLS does: only roles granted `region.read` (the test holds the lists to the seeded
+# `role_permissions`, so a change to the grants changes them too). `regions` admits any active membership.
 #
 # Every query also refuses a contested signup (`app_metadata.contested_signup` set to anything), as the app's
 # token check does: GoTrue still issues such a token to whoever knows the password.
@@ -22,14 +24,16 @@ streams:
       - SELECT *, id AS nid FROM user_settings WHERE auth_user_fk = auth.user_id()
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
       - SELECT *, id AS nid FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+        AND role IN '["region_admin","region_maintainer","region_user"]'
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
       - SELECT *, id AS nid FROM regions WHERE id IN (SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active)
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
       - SELECT *, id AS nid FROM user_counters WHERE auth_user_fk = auth.user_id()
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
-      # The two conditions of the table's read policy: the caller's own, in a region they are an active member of.
+      # The two conditions of the table's read policy: the caller's own, in a region their active role may read.
       - SELECT *, id AS nid FROM content_reports WHERE reporter_fk IN (SELECT id FROM users WHERE auth_user_fk = auth.user_id())
-        AND region_fk IN (SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active)
+        AND region_fk IN (SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+        AND role IN '["region_admin","region_maintainer","region_user"]')
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
 
   # What the map draws its markers from, ahead of the rest of the guidebook: a first sync on iOS WebKit is slow
@@ -38,42 +42,45 @@ streams:
     auto_subscribe: true
     priority: 1
     with:
-      my_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+      my_read_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+        AND role IN '["region_admin","region_maintainer","region_user"]'
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
     queries:
-      - SELECT *, id AS nid FROM areas WHERE region_fk IN my_regions AND deleted_at IS NULL
-      - SELECT *, id AS nid FROM blocks WHERE region_fk IN my_regions AND deleted_at IS NULL
-      - SELECT *, id AS nid FROM geolocations WHERE region_fk IN my_regions
+      - SELECT *, id AS nid FROM areas WHERE region_fk IN my_read_regions AND deleted_at IS NULL
+      - SELECT *, id AS nid FROM blocks WHERE region_fk IN my_read_regions AND deleted_at IS NULL
+      - SELECT *, id AS nid FROM geolocations WHERE region_fk IN my_read_regions
 
   guidebook:
     auto_subscribe: true
     priority: 2
     with:
-      my_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+      my_read_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+        AND role IN '["region_admin","region_maintainer","region_user"]'
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
     queries:
-      - SELECT *, id AS nid FROM routes WHERE region_fk IN my_regions AND deleted_at IS NULL
-      - SELECT *, id AS nid FROM first_ascensionists WHERE region_fk IN my_regions
-      - SELECT *, id AS nid FROM routes_to_first_ascensionists WHERE region_fk IN my_regions
-      - SELECT *, route_fk || '-' || tag_fk AS id FROM routes_to_tags WHERE region_fk IN my_regions
-      - SELECT *, id AS nid FROM topo_routes WHERE region_fk IN my_regions
-      - SELECT *, id AS nid FROM topos WHERE region_fk IN my_regions
+      - SELECT *, id AS nid FROM routes WHERE region_fk IN my_read_regions AND deleted_at IS NULL
+      - SELECT *, id AS nid FROM first_ascensionists WHERE region_fk IN my_read_regions
+      - SELECT *, id AS nid FROM routes_to_first_ascensionists WHERE region_fk IN my_read_regions
+      - SELECT *, route_fk || '-' || tag_fk AS id FROM routes_to_tags WHERE region_fk IN my_read_regions
+      - SELECT *, id AS nid FROM topo_routes WHERE region_fk IN my_read_regions
+      - SELECT *, id AS nid FROM topos WHERE region_fk IN my_read_regions
       # Every file of the region: members see all of them today; `visibility` only gates sharing with non-members.
-      - SELECT * FROM files WHERE region_fk IN my_regions
+      - SELECT * FROM files WHERE region_fk IN my_read_regions
 
   # Everyone's ascents, the members list and everyone's saves: route pages, profiles and save counts read them.
   region_activity:
     auto_subscribe: true
     priority: 2
     with:
-      my_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+      my_read_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+        AND role IN '["region_admin","region_maintainer","region_user"]'
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
     queries:
       # Keyed by the device-made uuid, so an ascent queued offline is replaced in place by the server's copy.
-      - SELECT *, uuid AS id, id AS nid FROM ascents WHERE region_fk IN my_regions AND deleted_at IS NULL
-      - SELECT *, id AS nid FROM region_members WHERE region_fk IN my_regions AND is_active
-      - SELECT *, id AS nid FROM favorites WHERE region_fk IN my_regions
-      - SELECT *, id AS nid FROM region_counters WHERE region_fk IN my_regions
+      - SELECT *, uuid AS id, id AS nid FROM ascents WHERE region_fk IN my_read_regions AND deleted_at IS NULL
+      - SELECT *, id AS nid FROM region_members WHERE region_fk IN my_read_regions AND is_active
+      - SELECT *, id AS nid FROM favorites WHERE region_fk IN my_read_regions
+      - SELECT *, id AS nid FROM region_counters WHERE region_fk IN my_read_regions
 
   # One bucket per co-member, shared by everyone who sees that user. Former members too: their ascents stay in the
   # region's activity, and Zero resolved their names.
@@ -81,16 +88,18 @@ streams:
     auto_subscribe: true
     priority: 2
     with:
-      my_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+      my_read_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+        AND role IN '["region_admin","region_maintainer","region_user"]'
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
     queries:
-      - SELECT *, id AS nid FROM users WHERE id IN (SELECT user_fk FROM region_members WHERE region_fk IN my_regions)
+      - SELECT *, id AS nid FROM users WHERE id IN (SELECT user_fk FROM region_members WHERE region_fk IN my_read_regions)
 
   media:
     auto_subscribe: true
     priority: 3
     with:
-      my_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+      my_read_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+        AND role IN '["region_admin","region_maintainer","region_user"]'
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
     queries:
-      - SELECT * FROM bunny_streams WHERE region_fk IN my_regions
+      - SELECT * FROM bunny_streams WHERE region_fk IN my_read_regions
