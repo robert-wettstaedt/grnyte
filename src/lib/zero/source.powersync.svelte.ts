@@ -16,6 +16,9 @@ const RETRY_MS = 5000
 
 const MAX_RETRY_MS = 60_000
 
+/** Struggling failures in a row before a read with nothing shows its error; it keeps retrying underneath. */
+const GIVE_UP_AFTER = 3
+
 /** After a read fails on the server or gets no answer, nothing in the document is asked for this long. */
 const COOLDOWN_MS = 5000
 
@@ -89,6 +92,8 @@ class ServerRead {
 
   /** An error is only said online; off the network the read is unanswered. */
   leftNetwork(): void {
+    // Back online, it starts over: a first busy refusal waits for its retries again.
+    this.#failures = 0
     if (this.type === 'error') this.type = 'unknown'
   }
 
@@ -137,14 +142,18 @@ class ServerRead {
     const struggling = status == null || status >= 500
     if (struggling) coolUntil = Math.max(coolUntil, Date.now() + COOLDOWN_MS)
     if (!this.#current()) return
-    // An error is put before everything else a screen could show, so it is only for a read that has nothing.
-    if (this.type !== 'complete' && !hasRows(this.data)) this.type = 'error'
-    // The server said no: only the next refresh asks again. Struggling, even an answered read retries.
-    if (!struggling) return
+    // The server said no: only the next refresh asks again.
+    if (!struggling) return this.#giveUp()
+    // Struggling, even an answered read retries, and one with nothing stays loading until its retries give up.
+    if (++this.#failures >= GIVE_UP_AFTER) this.#giveUp()
     // Up to a fifth longer at random, so reads that failed together do not retry together.
-    const delay = Math.min(RETRY_MS * 2 ** this.#failures, MAX_RETRY_MS) * (1 + Math.random() / 5)
-    this.#failures++
+    const delay = Math.min(RETRY_MS * 2 ** (this.#failures - 1), MAX_RETRY_MS) * (1 + Math.random() / 5)
     this.#retry = setTimeout(() => void this.refresh(), delay)
+  }
+
+  /** An error is put before everything else a screen could show, so it is only for a read that has nothing. */
+  #giveUp(): void {
+    if (this.type !== 'complete' && !hasRows(this.data)) this.type = 'error'
   }
 
   async #send(): Promise<void> {
