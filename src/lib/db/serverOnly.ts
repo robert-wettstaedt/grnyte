@@ -1,8 +1,12 @@
+import { sql } from 'drizzle-orm'
 import {
   bigint,
+  bigserial,
   boolean,
   index,
+  integer,
   jsonb,
+  pgSchema,
   primaryKey,
   smallint,
   pgTable as table,
@@ -13,6 +17,7 @@ import {
   type AnyPgColumn as AnyColumn,
 } from 'drizzle-orm/pg-core'
 import { authUsers } from 'drizzle-orm/supabase'
+import { events } from './schema'
 
 // Tables only the server reads, on the privileged handle: RLS on, no policies, never synced.
 // Kept out of `schema.ts` so `generate:zero` never emits them.
@@ -125,3 +130,57 @@ export const authCodeAttempts = table(
   },
   (table) => [primaryKey({ columns: [table.subject, table.kind] })],
 ).enableRLS()
+
+/** The sync flags' upkeep (CONTEXT.md "feed window"). No API role has USAGE on it; zero-cache publishes only `public`. */
+export const syncInternal = pgSchema('sync_internal')
+
+/**
+ * Work for `sync_internal.process_sync_flag_queue()`: a (region, category) pair, an area/block/route, or an event.
+ * Writers only insert and the worker claims by deleting. No foreign keys, so a cascading delete never fails here.
+ */
+export const syncFlagQueue = syncInternal
+  .table(
+    'sync_flag_queue',
+    {
+      category: text(),
+      eventFk: integer('event_fk'),
+      id: bigserial({ mode: 'number' }).primaryKey(),
+      objectId: integer('object_id'),
+      objectType: text('object_type'),
+      queuedAt: timestamp('queued_at', { withTimezone: true }).notNull().defaultNow(),
+      /** From `enqueue_region` or a bulk writer: taken after every user key. */
+      rebuild: boolean().notNull().default(false),
+      regionFk: integer('region_fk').notNull(),
+      skips: integer().notNull().default(0),
+    },
+    (table) => [
+      index('sync_flag_queue_pair_idx')
+        .on(table.regionFk, table.category)
+        .where(sql`category is not null`),
+      index('sync_flag_queue_object_idx')
+        .on(table.objectType, table.objectId)
+        .where(sql`object_type is not null`),
+      index('sync_flag_queue_event_idx')
+        .on(table.eventFk)
+        .where(sql`event_fk is not null`),
+    ],
+  )
+  .enableRLS()
+
+/** The newest event of each area, block and route, by the `scope` rule of `listEvents`. Backs `events.latest`. */
+export const latestEvents = syncInternal
+  .table(
+    'latest_events',
+    {
+      eventFk: integer('event_fk')
+        .notNull()
+        .references((): AnyColumn => events.id, { onDelete: 'cascade' }),
+      objectId: integer('object_id').notNull(),
+      objectType: text('object_type').notNull(),
+    },
+    (table) => [
+      primaryKey({ columns: [table.objectType, table.objectId] }),
+      index('latest_events_event_fk_idx').on(table.eventFk),
+    ],
+  )
+  .enableRLS()

@@ -53,12 +53,12 @@ export class SyncedWorld {
     }
   }
 
-  /** Every row an account signed in as `authId` would hold, optionally asking for streams with parameters. */
-  async holdings(
+  /** The buckets that account would hold, empty ones included. */
+  async buckets(
     authId: string,
     streams: Record<string, RequestedStream[]> = {},
     claims: Record<string, unknown> = {},
-  ): Promise<Held[]> {
+  ): Promise<string[]> {
     const { errors, querier } = synced.getBucketParameterQuerier({
       globalParameters: new RequestParameters(
         new RequestJwtPayload({ ...claims, aud: 'authenticated', sub: authId }),
@@ -72,7 +72,16 @@ export class SyncedWorld {
       getParameterSets: async (requested) =>
         requested.map((lookup) => ({ lookup, rows: this.#lookups.get(lookup.serializedRepresentation) ?? [] })),
     })
-    const buckets = new Set([...querier.staticBuckets, ...dynamic].map((bucket) => bucket.bucket))
+    return [...querier.staticBuckets, ...dynamic].map((bucket) => bucket.bucket)
+  }
+
+  /** Every row an account signed in as `authId` would hold, optionally asking for streams with parameters. */
+  async holdings(
+    authId: string,
+    streams: Record<string, RequestedStream[]> = {},
+    claims: Record<string, unknown> = {},
+  ): Promise<Held[]> {
+    const buckets = new Set(await this.buckets(authId, streams, claims))
     return this.#routed.filter((row) => buckets.has(row.bucket))
   }
 

@@ -1573,6 +1573,10 @@ export const events = table(
      * through either handler.
      */
     commentCount: integer('comment_count').notNull().default(0),
+    /** One of the newest 100 feed-visible events of its region and category: the `feed` stream's window. */
+    feedRecent: boolean('feed_recent').notNull().default(false),
+    /** The newest event of some area, block or route (`sync_internal.latest_events` points at it). */
+    latest: boolean('latest').notNull().default(false),
     /** What the sentence needs and the object cannot answer, e.g. the role a change assigned. */
     metadata: text('metadata'),
     /**
@@ -1605,6 +1609,9 @@ export const events = table(
     // this one matches Zero's sort (DESC NULLS LAST) so a windowed list stops after its limit.
     index('events_created_at_id_idx').on(table.createdAt.desc().nullsLast(), table.id.desc().nullsLast()),
     index('events_actor_fk_idx').on(table.actorFk),
+    index('events_feed_recent_idx')
+      .on(table.regionFk)
+      .where(sql`feed_recent`),
     // Partial, because `events_one_object` guarantees five of these six are NULL in every row.
     // A full btree would store an entry per row in all six, roughly 6x the bytes for nothing:
     // the only query any of them serves is "the log for this entity", which never asks for NULL.
@@ -1689,6 +1696,12 @@ export const eventsRelations = relations(events, ({ many, one }) => ({
  * object", which is the common path. They are set only when a single call moved several rows (a
  * block reorder), and that is what lets a block's log find a reorder whose object is its area.
  */
+/** Its event's `feed_recent` and `latest`, kept by the sync flag triggers and worker (drizzle/0156). */
+const mirroredFlags = {
+  feedRecent: boolean('feed_recent').notNull().default(false),
+  latest: boolean('latest').notNull().default(false),
+}
+
 export const changes = table(
   'changes',
   {
@@ -1700,11 +1713,15 @@ export const changes = table(
     eventFk: integer('event_fk')
       .notNull()
       .references((): AnyColumn => events.id, { onDelete: 'cascade' }),
+    ...mirroredFlags,
     newValue: text('new_value'),
     oldValue: text('old_value'),
   },
   (table) => [
     index('changes_region_fk_idx').on(table.regionFk),
+    index('changes_feed_recent_idx')
+      .on(table.regionFk)
+      .where(sql`feed_recent`),
     // One row per column per event is the fold's contract, so it is a constraint rather than a
     // convention. It also lets the fold be a single `ON CONFLICT (event_fk, column_name) DO
     // UPDATE` instead of the read-then-write the activities log used to do, which is what let a
@@ -1810,6 +1827,8 @@ export const reactions = table(
     eventFk: integer('event_fk')
       .notNull()
       .references((): AnyColumn => events.id, { onDelete: 'cascade' }),
+    /** On a root emoji, mirrors its event's `feed_recent`; false on everything else. */
+    feedRecent: boolean('feed_recent').notNull().default(false),
     /** A reply, or a reaction on a comment. Null for anything hanging directly off the event. */
     parentFk: integer('parent_fk').references((): AnyColumn => reactions.id, { onDelete: 'cascade' }),
     /** Who deleted a comment, for the placeholder a root with live replies leaves. */
@@ -1822,6 +1841,9 @@ export const reactions = table(
     index('reactions_event_fk_idx').on(table.eventFk),
     index('reactions_parent_fk_idx').on(table.parentFk),
     index('reactions_region_fk_idx').on(table.regionFk),
+    index('reactions_feed_recent_idx')
+      .on(table.regionFk)
+      .where(sql`feed_recent`),
     index('reactions_user_fk_idx').on(table.userFk),
 
     // One emoji per person per target; comments are unlimited. Through `coalesce` rather than

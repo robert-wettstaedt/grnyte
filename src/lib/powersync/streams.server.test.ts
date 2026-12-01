@@ -1,3 +1,5 @@
+import { db } from '$lib/db/db.server'
+import { reactions } from '$lib/db/schema'
 /**
  * The tenancy boundary of synced reads: `deployment/powersync/sync-config.yaml`, evaluated by PowerSync's own
  * sync-rules engine the way the service does (parameter rows build the lookup index, the token picks the buckets,
@@ -14,13 +16,22 @@ import {
   sql,
   type SeedUser,
 } from '$lib/db/testDb'
+import { zero } from '$lib/entities/event/testContext'
+import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY } from '$lib/entities/notification/sourceType'
+import { writeCommentDelete } from '$lib/entities/reaction/edit.server'
+import { ERASED_COMMENT } from '$lib/entities/user/delete.server'
+import { getUserPermissions } from '$lib/hooks/auth.server'
+import { queries } from '$lib/zero/queries'
 import type { RequestedStream } from '@powersync/service-sync-rules'
+import { eq } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { syncedTables, SyncedWorld, type Held } from './evaluate.server'
+import { ascentEvents, dropCrags, holdOpen, newCrag, settle, type Crag } from './syncFlags.fixture'
 
 const REGION_A = '__streams_a__'
 const REGION_B = '__streams_b__'
+const CRAG = '__streams_crag__'
 /** No auth user has this id. */
 const NOBODY = '00000000-0000-0000-0000-000000000000'
 
@@ -30,11 +41,15 @@ const REGION_TABLES = [
   'ascents',
   'blocks',
   'bunny_streams',
+  'changes',
   'content_reports',
+  'events',
   'favorites',
   'files',
   'first_ascensionists',
   'geolocations',
+  'notifications',
+  'reactions',
   'region_counters',
   'region_members',
   'routes',
@@ -57,6 +72,15 @@ let world = new SyncedWorld()
 let users = {} as Record<'insider' | 'outsider', SeedUser>
 let regionA = 0
 let regionB = 0
+const crags: Crag[] = []
+/** Region A's thread: an event with a root emoji, a removed root comment and its live reply. */
+interface Thread {
+  emoji: number
+  event: number
+  reply: number
+  root: number
+}
+let threadA = {} as Thread
 
 const holdings = (authId: string, streams?: Record<string, RequestedStream[]>) => world.holdings(authId, streams)
 
@@ -71,8 +95,13 @@ function regionsByTable(rows: Held[]): Record<string, number[]> {
 }
 
 async function removeFixtures() {
+  await dropCrags([CRAG])
   const regions = sql`(select id from public.regions where name = any(${[REGION_A, REGION_B]}))`
   for (const table of [
+    'notifications',
+    'reactions',
+    'changes',
+    'events',
     'content_reports',
     'bunny_streams',
     'favorites',
@@ -97,7 +126,7 @@ async function removeFixtures() {
 /** Reads the fixture world and runs it through the engine, as replication would after every change. */
 async function replicate() {
   world = new SyncedWorld()
-  const regions = [regionA, regionB]
+  const regions = [regionA, regionB, ...crags.map((crag) => crag.region)]
   for (const table of [...REGION_TABLES, ...GLOBAL_TABLES]) {
     // Parameter tables are read whole: a membership elsewhere must not leak in through a missing lookup row.
     const whole = table === 'region_members' || !(REGION_TABLES as readonly string[]).includes(table)
@@ -111,7 +140,7 @@ async function replicate() {
 }
 
 /** One row in every region table, so a stream that ignores membership has something to leak. */
-async function seedRegionContent(regionFk: number, member: SeedUser) {
+async function seedRegionContent(regionFk: number, member: SeedUser): Promise<Thread> {
   const [{ id: areaFk }] = await sql<{ id: number }[]>`
     insert into public.areas (name, region_fk, created_by) values ('__streams_area__', ${regionFk}, ${member.userId})
     returning id`
@@ -140,20 +169,87 @@ async function seedRegionContent(regionFk: number, member: SeedUser) {
     insert into public.favorites (region_fk, auth_user_fk, user_fk, block_fk)
     values (${regionFk}, ${member.authId}, ${member.userId}, ${blockFk})`
   await newReport(regionFk, member)
+  // An edit with its change and a root emoji, under which a thread's root was removed while it has a live reply.
+  const [{ id: eventFk }] = await sql<{ id: number }[]>`
+    insert into public.events (region_fk, area_fk, actor_fk, verb) values (${regionFk}, ${areaFk}, ${member.userId}, 'update')
+    returning id`
+  await sql`
+    insert into public.changes (region_fk, event_fk, column_name, old_value, new_value)
+    values (${regionFk}, ${eventFk}, 'name', 'a', 'b')`
+  const emoji = await newReaction(regionFk, eventFk, member, { body: '👍', type: 'emoji' })
+  const rootFk = await newReaction(regionFk, eventFk, member, { body: 'root', type: 'comment' })
+  const reply = await newReaction(regionFk, eventFk, member, { body: 'reply', parentFk: rootFk, type: 'comment' })
+  // Withdrawn: it keeps its author, so it must never sync.
+  await sql`
+    insert into public.reactions (region_fk, event_fk, type, body, auth_user_fk, user_fk, deleted_at)
+    values (${regionFk}, ${eventFk}, 'emoji', '🔥', ${member.authId}, ${member.userId}, now())`
+  // Another event's comment, which a thread asking for the first must not carry.
+  const [{ id: otherEvent }] = await sql<{ id: number }[]>`
+    insert into public.events (region_fk, block_fk, actor_fk, verb) values (${regionFk}, ${blockFk}, ${member.userId}, 'update')
+    returning id`
+  await newReaction(regionFk, otherEvent, member, { body: 'elsewhere', type: 'comment' })
+  await sql`
+    update public.reactions set body = '…', auth_user_fk = null, user_fk = null, deleted_at = now(), removed_by = 'author'
+    where id = ${rootFk}`
+  for (const sourceType of ['comment', 'invitation_received', 'content_removed']) {
+    await newNotification(regionFk, member, sourceType)
+  }
   await sql`insert into public.region_counters (region_fk, events) values (${regionFk}, 1) on conflict do nothing`
   await sql`insert into public.user_counters (auth_user_fk, notifications) values (${member.authId}, 1) on conflict do nothing`
+  return { emoji, event: eventFk, reply, root: rootFk }
 }
 
 const newReport = (regionFk: number, reporter: SeedUser) => sql`
   insert into public.content_reports (region_fk, reporter_fk, object_type, object_id, ground)
   values (${regionFk}, ${reporter.userId}, 'route', ${String(regionFk)}, 'spam')`
 
+async function newReaction(
+  regionFk: number,
+  eventFk: number,
+  by: SeedUser,
+  { body, parentFk = null, type }: { body: string; parentFk?: null | number; type: 'comment' | 'emoji' },
+  db: typeof sql = sql,
+): Promise<number> {
+  const [{ id }] = await db<{ id: number }[]>`
+    insert into public.reactions (region_fk, event_fk, parent_fk, type, body, auth_user_fk, user_fk)
+    values (${regionFk}, ${eventFk}, ${parentFk}, ${type}, ${body}, ${by.authId}, ${by.userId}) returning id`
+  return id
+}
+
+const newNotification = (regionFk: number, to: SeedUser, sourceType: string) => sql`
+  insert into public.notifications (region_fk, auth_user_fk, user_fk, source_type)
+  values (${regionFk}, ${to.authId}, ${to.userId}, ${sourceType})`
+
+/** The ids of one table's rows an account holds in one region, after replicating. */
+async function heldIds(
+  authId: string,
+  table: string,
+  region: number,
+  streams?: Record<string, RequestedStream[]>,
+): Promise<number[]> {
+  await replicate()
+  const rows = (await holdings(authId, streams)).filter(
+    (row) => row.table === table && Number(row.data.region_fk) === region,
+  )
+  // A row matching two branches of one query is emitted twice into one bucket.
+  return [...new Set(rows.map((row) => Number(row.data.id)))].sort((a, b) => a - b)
+}
+
+const sorted = (ids: number[]) => [...ids].sort((a, b) => a - b)
+
+/** A fresh region of the insider's for a test that fills a window, dropped in `afterAll`. */
+async function newWindowCrag(member = users.insider): Promise<Crag> {
+  const made = await newCrag(CRAG, member)
+  crags.push(made)
+  return made
+}
+
 beforeAll(async () => {
   if (!reachable) return
   users = { ...(await seedUsers({ insider: 'user@grnyte.rocks' })), outsider: await createThrowawayUser('streams') }
   await removeFixtures()
   ;[regionA, regionB] = await seedTwoRegions([REGION_A, REGION_B], users.insider, users.outsider, 'region_user')
-  await seedRegionContent(regionA, users.insider)
+  threadA = await seedRegionContent(regionA, users.insider)
   await seedRegionContent(regionB, users.outsider)
   // A second reporter in region A, who is no member of it.
   await newReport(regionA, users.outsider)
@@ -271,7 +367,8 @@ describe.skipIf(!reachable)('synced reads never cross the region boundary', () =
   it('syncs nothing at all to a contested signup, whatever the flag holds', async () => {
     // The app refuses these tokens (`isContested`); GoTrue still issues them to whoever knows the password.
     for (const flag of [true, false, '2026-11-07T10:00:00Z']) {
-      const held = await world.holdings(users.insider.authId, {}, { app_metadata: { contested_signup: flag } })
+      const thread = { thread: [{ opaque_id: 1, parameters: { event_id: threadA.event }, priorityOverride: null }] }
+      const held = await world.holdings(users.insider.authId, thread, { app_metadata: { contested_signup: flag } })
 
       expect(held).toEqual([])
     }
@@ -308,9 +405,13 @@ describe.skipIf(!reachable)('synced reads never cross the region boundary', () =
     await sql`update public.region_members set is_active = false where region_fk = ${regionA}`
     try {
       await replicate()
-      const held = regionsByTable(await holdings(users.insider.authId))
+      const held = await holdings(users.insider.authId)
+      const outliving = held.filter((row) => (OUTLIVES_MEMBERSHIP as readonly unknown[]).includes(row.data.source_type))
 
-      expect(Object.values(held).flat()).not.toContain(regionA)
+      expect(Object.values(regionsByTable(held.filter((row) => !outliving.includes(row)))).flat()).not.toContain(
+        regionA,
+      )
+      expect(outliving.map((row) => row.data.source_type)).toEqual(['content_removed'])
     } finally {
       await sql`update public.region_members set is_active = true where region_fk = ${regionA}`
       await replicate()
@@ -364,5 +465,372 @@ describe.skipIf(!reachable)('synced reads never cross the region boundary', () =
     // Every membership lookup but the one whose policy admits any active role (`regions`).
     expect(lists).toHaveLength(config.match(/FROM region_members WHERE auth_user_fk = auth\.user_id\(\)/g)!.length - 1)
     for (const list of lists) expect(list).toEqual(granted.map((row) => row.role))
+  })
+})
+
+describe.skipIf(!reachable)('the feed window: the newest 100 feed-visible events per region and category', () => {
+  const insider = () => users.insider
+  const events = (crag: Crag) => heldIds(insider().authId, 'events', crag.region)
+
+  it('holds a new ascent event at once, before any worker run, and nothing of another region', async () => {
+    const crag = await newWindowCrag()
+    // A batch tail is never feed-visible, so only the flag keeps it off.
+    await sql`
+      insert into public.events (region_fk, ascent_fk, actor_fk, verb, batch)
+      values (${crag.region}, ${crag.ascent}, ${insider().userId}, 'create', 'tail')`
+    const [id] = await ascentEvents(crag, insider(), 1)
+
+    expect(await events(crag)).toEqual([id])
+    expect(await heldIds(insider().authId, 'events', regionB)).toEqual([])
+  })
+
+  it('holds the newest 100 of 101 after a worker run', async () => {
+    const crag = await newWindowCrag()
+    const ids = await ascentEvents(crag, insider(), 101)
+    await settle([crag.region])
+
+    expect(await events(crag)).toEqual(ids.slice(1))
+  })
+
+  it('pushes out both of the oldest when one write adds two events', async () => {
+    const crag = await newWindowCrag()
+    const ids = await ascentEvents(crag, insider(), 100, { endsAgo: 10 })
+    await settle([crag.region])
+    const added = await ascentEvents(crag, insider(), 2)
+    await settle([crag.region])
+
+    expect(await events(crag)).toEqual([...ids.slice(2), ...added])
+  })
+
+  it("takes the oldest event's changes and root emoji with it, and never holds a comment", async () => {
+    const crag = await newWindowCrag()
+    const ids = await ascentEvents(crag, insider(), 100, { endsAgo: 10 })
+    const [oldest, newest] = [ids[0], ids[99]]
+    const change = async (eventFk: number) => {
+      const [{ id }] = await sql<{ id: number }[]>`
+        insert into public.changes (region_fk, event_fk, column_name, new_value)
+        values (${crag.region}, ${eventFk}, 'grade', '7a') returning id`
+      return id
+    }
+    const emoji = (eventFk: number) => newReaction(crag.region, eventFk, insider(), { body: '🔥', type: 'emoji' })
+    const [oldChange, oldEmoji, newChange, newEmoji] = [
+      await change(oldest),
+      await emoji(oldest),
+      await change(newest),
+      await emoji(newest),
+    ]
+    await newReaction(crag.region, newest, insider(), { body: 'nice', type: 'comment' })
+    await settle([crag.region])
+
+    expect(await heldIds(insider().authId, 'changes', crag.region)).toEqual([oldChange, newChange])
+    expect(await heldIds(insider().authId, 'reactions', crag.region)).toEqual([oldEmoji, newEmoji])
+
+    await ascentEvents(crag, insider(), 1)
+    await settle([crag.region])
+
+    expect(await heldIds(insider().authId, 'changes', crag.region)).toEqual([newChange])
+    expect(await heldIds(insider().authId, 'reactions', crag.region)).toEqual([newEmoji])
+  })
+
+  it('brings the 101st back when a windowed event is deleted', async () => {
+    const crag = await newWindowCrag()
+    const ids = await ascentEvents(crag, insider(), 101)
+    await settle([crag.region])
+    await sql`delete from public.events where id = ${ids[100]}`
+    await settle([crag.region])
+
+    expect(await events(crag)).toEqual(ids.slice(0, 100))
+  })
+
+  it("holds an emoji or change added after its event at once, and never a reply's emoji", async () => {
+    const crag = await newWindowCrag()
+    const [eventFk] = await ascentEvents(crag, insider(), 1)
+    const [{ id: change }] = await sql<{ id: number }[]>`
+      insert into public.changes (region_fk, event_fk, column_name, new_value)
+      values (${crag.region}, ${eventFk}, 'grade', '7a') returning id`
+    const emoji = await newReaction(crag.region, eventFk, insider(), { body: '🔥', type: 'emoji' })
+    const comment = await newReaction(crag.region, eventFk, insider(), { body: 'nice', type: 'comment' })
+    await newReaction(crag.region, eventFk, insider(), { body: '👍', parentFk: comment, type: 'emoji' })
+
+    expect(await heldIds(insider().authId, 'changes', crag.region)).toEqual([change])
+    expect(await heldIds(insider().authId, 'reactions', crag.region)).toEqual([emoji])
+  })
+
+  it('drops an emoji added while another write pushed its event out', async () => {
+    const crag = await newWindowCrag()
+    const ids = await ascentEvents(crag, insider(), 100, { endsAgo: 10 })
+    await settle([crag.region])
+    // The emoji copies the flag while it is still set; the push-out commits and is worked before the emoji commits.
+    const reacting = holdOpen((tx) => newReaction(crag.region, ids[0], insider(), { body: '🔥', type: 'emoji' }, tx))
+    await reacting.opened
+    await ascentEvents(crag, insider(), 1)
+    await settle([crag.region])
+    await reacting.commit()
+    await settle([crag.region])
+
+    expect(await heldIds(insider().authId, 'reactions', crag.region)).toEqual([])
+  })
+
+  it('counts a bulk import once', async () => {
+    const crag = await newWindowCrag()
+    const ids = await ascentEvents(crag, insider(), 100, { endsAgo: 100 })
+    await settle([crag.region])
+    const [{ head }] = await sql<{ head: number }[]>`
+      with batch as (
+        insert into public.events (region_fk, ascent_fk, actor_fk, verb, batch, batch_size, created_at)
+        select ${crag.region}, ${crag.ascent}, ${insider().userId}, 'create', '__import__',
+          case when g = 50 then 50 end, now() - make_interval(secs => 50 - g)
+        from generate_series(1, 50) g
+        returning id, batch_size)
+      select id as head from batch where batch_size is not null`
+    await settle([crag.region])
+
+    expect(await events(crag)).toEqual([...ids.slice(1), head])
+  })
+
+  it('holds an older event whose time is rewritten to now, and lets the one it displaced go', async () => {
+    const crag = await newWindowCrag()
+    const ids = await ascentEvents(crag, insider(), 101)
+    await settle([crag.region])
+    // The fold's refloat (`event.server.ts`).
+    await sql`update public.events set created_at = clock_timestamp() where id = ${ids[0]}`
+    await settle([crag.region])
+
+    expect(await events(crag)).toEqual(sorted([ids[0], ...ids.slice(2)]))
+  })
+
+  it("updates both regions' holdings when an event moves to another region", async () => {
+    const [from, to] = [await newWindowCrag(), await newWindowCrag()]
+    const ids = await ascentEvents(from, insider(), 101)
+    await settle([from.region])
+    // `carryLog` (`regionMove.ts`), with triggers on.
+    await sql`update public.events set region_fk = ${to.region} where id = ${ids[100]}`
+    await settle([from.region, to.region])
+
+    expect(await events(from)).toEqual(ids.slice(0, 100))
+    expect(await events(to)).toEqual([ids[100]])
+  })
+})
+
+/** An event about one object, `ago` seconds old. */
+async function objectEvent(crag: Crag, column: 'area_fk' | 'block_fk' | 'route_fk', id: number, ago: number) {
+  const [row] = await sql<{ id: number }[]>`
+    insert into public.events (region_fk, actor_fk, verb, ${sql(column)}, created_at)
+    values (${crag.region}, ${users.insider.userId}, 'update', ${id}, now() - make_interval(secs => ${ago}::int))
+    returning id`
+  return row.id
+}
+
+/** 100 newer edits that name no area, block or route: a media removal is an `update` with an ascent object. */
+const fillUpdates = (crag: Crag) => sql`
+  insert into public.events (region_fk, ascent_fk, actor_fk, verb, created_at)
+  select ${crag.region}, ${crag.ascent}, ${users.insider.userId}, 'remove', now() - make_interval(secs => 100 - g)
+  from generate_series(1, 100) g`
+
+describe.skipIf(!reachable)('the newest event of every area, block and route', () => {
+  const events = (crag: Crag) => heldIds(users.insider.authId, 'events', crag.region)
+
+  it('holds an area, block and route its newest event after it leaves the window', async () => {
+    const crag = await newWindowCrag()
+    const newest = [
+      await objectEvent(crag, 'area_fk', crag.area, 3000),
+      await objectEvent(crag, 'block_fk', crag.block, 2000),
+      await objectEvent(crag, 'route_fk', crag.route, 1000),
+    ]
+    await fillUpdates(crag)
+    await settle([crag.region])
+
+    expect(await events(crag)).toEqual(expect.arrayContaining(newest))
+  })
+
+  it("holds a reorder as each moved block's newest event", async () => {
+    const crag = await newWindowCrag()
+    const own = await objectEvent(crag, 'block_fk', crag.block, 3000)
+    const reorder = await objectEvent(crag, 'area_fk', crag.area, 2000)
+    await sql`
+      insert into public.changes (region_fk, event_fk, column_name, old_value, new_value, block_fk)
+      values (${crag.region}, ${reorder}, 'order', '0', '1', ${crag.block})`
+    await objectEvent(crag, 'area_fk', crag.area, 1000)
+    await fillUpdates(crag)
+    await settle([crag.region])
+    const held = await events(crag)
+
+    expect(held).toContain(reorder)
+    expect(held).not.toContain(own)
+  })
+
+  it("holds the next newest once an entity's newest event is deleted", async () => {
+    const crag = await newWindowCrag()
+    const older = await objectEvent(crag, 'route_fk', crag.route, 3000)
+    const newer = await objectEvent(crag, 'route_fk', crag.route, 2000)
+    await fillUpdates(crag)
+    await settle([crag.region])
+    expect(await events(crag)).not.toContain(older)
+
+    await sql`delete from public.events where id = ${newer}`
+    await settle([crag.region])
+
+    expect(await events(crag)).toContain(older)
+  })
+
+  it("moves a merged route's newest event to the kept route", async () => {
+    const crag = await newWindowCrag()
+    const [{ id: merged }] = await sql<{ id: number }[]>`
+      insert into public.routes (name, block_fk, region_fk, created_by)
+      values ('__flags_merged__', ${crag.block}, ${crag.region}, ${users.insider.userId}) returning id`
+    const kept = await objectEvent(crag, 'route_fk', crag.route, 3000)
+    const moved = await objectEvent(crag, 'route_fk', merged, 2000)
+    await fillUpdates(crag)
+    await settle([crag.region])
+    // The guidebook import's merge (`guidebookApply.ts`).
+    await sql`update public.events set route_fk = ${crag.route} where route_fk = ${merged}`
+    await sql`update public.changes set route_fk = ${crag.route} where route_fk = ${merged}`
+    await settle([crag.region])
+    const held = await events(crag)
+
+    expect(held).toContain(moved)
+    expect(held).not.toContain(kept)
+  })
+
+  it('drops the pointer to an event deleted with triggers off, and holds what the server reads', async () => {
+    const crag = await newWindowCrag()
+    await objectEvent(crag, 'route_fk', crag.route, 3000)
+    const gone = await objectEvent(crag, 'route_fk', crag.route, 2000)
+    await fillUpdates(crag)
+    await settle([crag.region])
+    await sql.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`
+      await tx`delete from public.events where id = ${gone}`
+    })
+    await sql`select sync_internal.enqueue_region(${crag.region}::int)`
+    const [{ pointing }] = await sql<{ pointing: number }[]>`
+      select count(*)::int as pointing from sync_internal.latest_events where event_fk = ${gone}`
+    await settle([crag.region])
+    const ctx = { authUserId: users.insider.authId, pageState: await getUserPermissions(users.insider.authId) }
+    const [server] = (await zero.run(
+      queries.listEvents.fn({ args: { limit: 1, scope: { id: crag.route, type: 'route' } }, ctx }) as never,
+    )) as { id: number }[]
+    await replicate()
+    const routeEvents = (await holdings(users.insider.authId)).filter(
+      (row) => row.table === 'events' && Number(row.data.route_fk) === crag.route,
+    )
+
+    expect(pointing).toBe(0)
+    expect(routeEvents.map((row) => Number(row.data.id))).toEqual([server.id])
+  })
+})
+
+describe.skipIf(!reachable)("the inbox: the account's own readable notifications", () => {
+  // A member's outliving row matches both branches, so it arrives in two buckets: one row on the device.
+  const notifications = async (authId: string) => {
+    await replicate()
+    const rows = (await holdings(authId)).filter((row) => row.table === 'notifications')
+    return [...new Map(rows.map((row) => [row.data.id, row])).values()]
+  }
+
+  it("holds the account's own notifications and never another member's", async () => {
+    await sql`
+      insert into public.region_members (region_fk, role, is_active, auth_user_fk, user_fk)
+      values (${regionA}, 'region_user', true, ${users.outsider.authId}, ${users.outsider.userId})`
+    await newNotification(regionA, users.outsider, 'comment')
+    try {
+      const owners = (await notifications(users.insider.authId)).map((row) => row.data.auth_user_fk)
+
+      expect(owners.length).toBeGreaterThan(0)
+      expect(new Set(owners)).toEqual(new Set([users.insider.authId]))
+    } finally {
+      await sql`delete from public.notifications where region_fk = ${regionA} and auth_user_fk = ${users.outsider.authId}`
+      await sql`delete from public.region_members where region_fk = ${regionA} and user_fk = ${users.outsider.userId}`
+    }
+  })
+
+  it('never holds a kind that only queues a push', async () => {
+    const kinds = (await notifications(users.insider.authId)).map((row) => row.data.source_type)
+
+    expect(kinds.sort()).toEqual(['comment', 'content_removed'])
+  })
+
+  it("lets a left region's notifications go, except a kind that outlives membership", async () => {
+    await sql`update public.region_members set is_active = false where region_fk = ${regionA}`
+    try {
+      const kinds = (await notifications(users.insider.authId)).map((row) => row.data.source_type)
+
+      expect(kinds).toEqual(['content_removed'])
+    } finally {
+      await sql`update public.region_members set is_active = true where region_fk = ${regionA}`
+    }
+  })
+
+  it('names exactly the queue-only and outliving kinds of sourceType.ts', () => {
+    const config = readFileSync('deployment/powersync/sync-config.yaml', 'utf8')
+    const list = (pattern: RegExp) => JSON.parse(pattern.exec(config)?.[1] ?? 'null')
+
+    expect(list(/source_type NOT IN '(\[[^']*\])'/)).toEqual(QUEUE_ONLY)
+    expect(list(/OR source_type IN '(\[[^']*\])'/)).toEqual(OUTLIVES_MEMBERSHIP)
+  })
+})
+
+describe.skipIf(!reachable)('the thread: one event, only while asked for', () => {
+  const asking = (eventId: number): Record<string, RequestedStream[]> => ({
+    thread: [{ opaque_id: 1, parameters: { event_id: eventId }, priorityOverride: null }],
+  })
+
+  it("holds every comment, reply and live emoji of the asked event, and nothing of another's", async () => {
+    const held = await heldIds(users.insider.authId, 'reactions', regionA, asking(threadA.event))
+
+    expect(held).toEqual(sorted([threadA.emoji, threadA.root, threadA.reply]))
+  })
+
+  it('holds nothing for a non-member who names the event', async () => {
+    expect(await heldIds(users.outsider.authId, 'reactions', regionA, asking(threadA.event))).toEqual([])
+  })
+
+  it('carries neither words nor author of a root removed while it has a live reply', async () => {
+    const root = await newReaction(regionA, threadA.event, users.insider, { body: 'words', type: 'comment' })
+    await newReaction(regionA, threadA.event, users.insider, { body: 'reply', parentFk: root, type: 'comment' })
+    try {
+      const comment = await db.query.reactions.findFirst({ where: eq(reactions.id, root) })
+      await db.transaction((tx) => writeCommentDelete(tx, { comment: comment! }, () => {}))
+      await replicate()
+      const [held] = (await holdings(users.insider.authId, asking(threadA.event))).filter(
+        (row) => row.table === 'reactions' && Number(row.data.id) === root,
+      )
+
+      expect([held.data.body, held.data.auth_user_fk, held.data.user_fk]).toEqual([ERASED_COMMENT, null, null])
+    } finally {
+      await sql`delete from public.reactions where id = ${root} or parent_fk = ${root}`
+    }
+  })
+
+  it('costs one thread bucket per member region', async () => {
+    // The outsider is a member of B and of two more regions.
+    await newWindowCrag(users.outsider)
+    await newWindowCrag(users.outsider)
+    await replicate()
+    const buckets = await world.buckets(users.outsider.authId, asking(threadA.event))
+
+    expect(buckets.filter((bucket) => bucket.startsWith('thread'))).toHaveLength(3)
+  })
+})
+
+describe.skipIf(!reachable)('the new streams and the region boundary', () => {
+  const NEW_TABLES = ['changes', 'events', 'notifications', 'reactions']
+
+  it('holds nothing of a region where the active role may not read it', async () => {
+    // RLS answers `app_admin` no events (`read.remote.test.ts`), so neither may the device.
+    await sql`
+      insert into public.region_members (region_fk, role, is_active, auth_user_fk, user_fk)
+      values (${regionA}, 'app_admin', true, ${users.outsider.authId}, ${users.outsider.userId})`
+    await newNotification(regionA, users.outsider, 'comment')
+    try {
+      await replicate()
+      const held = regionsByTable(await holdings(users.outsider.authId))
+
+      expect(NEW_TABLES.filter((table) => held[table]?.includes(regionA))).toEqual([])
+    } finally {
+      await sql`delete from public.notifications where region_fk = ${regionA} and auth_user_fk = ${users.outsider.authId}`
+      await sql`delete from public.region_members where region_fk = ${regionA} and user_fk = ${users.outsider.userId}`
+      await replicate()
+    }
   })
 })
