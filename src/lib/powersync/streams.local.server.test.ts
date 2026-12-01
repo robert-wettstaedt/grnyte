@@ -17,6 +17,8 @@ const REGION = '__streams_local__'
 let member: SeedUser
 let region = 0
 let routeIds: number[] = []
+/** A thread in the region: its event, and the comment, reply and live emoji a member's device should hold. */
+const thread = { event: 0, held: [] as number[] }
 const tokens: Record<string, string> = {}
 const clients: PsClient[] = []
 
@@ -68,11 +70,26 @@ beforeAll(async () => {
       insert into public.routes (name, block_fk, region_fk, created_by)
       select 'r' || n, ${blockFk}, ${region}, ${member.userId} from generate_series(1, 3) n returning id`
   ).map((row) => row.id)
+  ;[{ id: thread.event }] = await sql<{ id: number }[]>`
+    insert into public.events (region_fk, area_fk, actor_fk, verb) values (${region}, ${areaFk}, ${member.userId}, 'update')
+    returning id`
+  const reaction = async (type: string, body: string, parent: null | number = null, deleted = false) => {
+    const [{ id }] = await sql<{ id: number }[]>`
+      insert into public.reactions (region_fk, event_fk, parent_fk, type, body, auth_user_fk, user_fk, deleted_at)
+      values (${region}, ${thread.event}, ${parent}, ${type}, ${body}, ${member.authId}, ${member.userId},
+        ${deleted ? sql`now()` : null}) returning id`
+    return id
+  }
+  const comment = await reaction('comment', 'root')
+  thread.held = [comment, await reaction('comment', 'reply', comment), await reaction('emoji', '👍')]
+  // Withdrawn: it keeps its author, so it must never reach a device.
+  await reaction('emoji', '🔥', null, true)
 }, 60_000)
 
 afterAll(async () => {
   for (const c of clients) c.disconnect()
   if (ENABLED) {
+    await sql`delete from public.events where region_fk = ${region}`
     await sql`delete from public.routes where region_fk = ${region}`
     await sql`delete from public.blocks where region_fk = ${region}`
     await sql`delete from public.areas where region_fk = ${region}`
@@ -109,6 +126,23 @@ describe.skipIf(!ENABLED)('the sync service as a device sees it', () => {
     expect(regionRows(named)).toEqual([])
     expect(named.errors).toEqual(unknown.errors)
   })
+
+  it('gives a member who asks for a thread its comments, replies and live emoji, and a non-member nothing', async () => {
+    const asking = { streams: [], subscriptions: [{ parameters: { event_id: thread.event }, stream: 'thread' }] }
+    const insider = client('user@grnyte.rocks', asking)
+    const outsider = client('anon@grnyte.rocks', asking)
+    await Promise.all([insider.connect(), outsider.connect()])
+    const ids = (c: PsClient) =>
+      c
+        .table('reactions')
+        .map((row) => Number(row.id))
+        .sort((a, b) => a - b)
+    // Both stay connected, so once the member holds the thread the outsider has had the same checkpoint.
+    await waitFor(() => ids(insider).length >= thread.held.length)
+
+    expect(ids(insider)).toEqual([...thread.held].sort((a, b) => a - b))
+    expect(ids(outsider)).toEqual([])
+  }, 60_000)
 
   it('catches up with only what changed after the server compacted its history', async () => {
     const device = client('user@grnyte.rocks', { streams: ['guidebook', 'map'] })

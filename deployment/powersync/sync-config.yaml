@@ -86,6 +86,53 @@ streams:
     queries:
       - SELECT *, id AS nid FROM users WHERE id IN (SELECT user_fk FROM region_members WHERE region_fk IN my_regions)
 
+  # The newest 100 events per region and category, and each area's, block's and route's newest, with their changes
+  # and root emoji. The database keeps both flags (drizzle/0156). `my_read_regions` answers as the tables' RLS does:
+  # only roles granted `region.read` (streams.server.test.ts holds the list to `role_permissions`).
+  # Priority 3: on a cold device it roughly doubles the rows, so it follows the guidebook rather than delaying it.
+  feed:
+    auto_subscribe: true
+    priority: 3
+    with:
+      my_read_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+        AND role IN '["region_admin","region_maintainer","region_user"]'
+        AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
+    queries:
+      - SELECT *, id AS nid FROM events WHERE region_fk IN my_read_regions AND (feed_recent = 1 OR latest = 1)
+        AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
+      - SELECT *, id AS nid FROM changes WHERE region_fk IN my_read_regions AND (feed_recent = 1 OR latest = 1)
+        AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
+      # The type condition guards again against a mirror bug carrying comment bodies.
+      - SELECT *, id AS nid FROM reactions WHERE region_fk IN my_read_regions AND feed_recent = 1 AND type = 'emoji'
+        AND parent_fk IS NULL AND deleted_at IS NULL
+        AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
+
+  # The account's own notifications. The kind lists equal QUEUE_ONLY and OUTLIVES_MEMBERSHIP (sourceType.ts).
+  inbox:
+    auto_subscribe: true
+    priority: 1
+    with:
+      my_read_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+        AND role IN '["region_admin","region_maintainer","region_user"]'
+        AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
+    queries:
+      - SELECT *, id AS nid FROM notifications WHERE auth_user_fk = auth.user_id()
+        AND source_type NOT IN '["invitation_received","membership_removed"]'
+        AND (region_fk IN my_read_regions OR source_type IN '["content_removed","content_restored"]')
+        AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
+
+  # One event's comments, replies and live emoji, while a screen asks for it. A deleted comment arrives blanked
+  # (`writeCommentDelete`); a withdrawn emoji keeps its author, so it never syncs. `event_id` is a number.
+  thread:
+    with:
+      my_read_regions: SELECT region_fk FROM region_members WHERE auth_user_fk = auth.user_id() AND is_active
+        AND role IN '["region_admin","region_maintainer","region_user"]'
+        AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
+    queries:
+      - SELECT *, id AS nid FROM reactions WHERE event_fk = subscription.parameter('event_id')
+        AND region_fk IN my_read_regions AND (type = 'comment' OR deleted_at IS NULL)
+        AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
+
   media:
     auto_subscribe: true
     priority: 3
