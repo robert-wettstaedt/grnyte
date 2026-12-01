@@ -10,6 +10,10 @@ x-paths:
   - src/lib/powersync/streams.server.test.ts
   - src/lib/powersync/streams.local.server.test.ts
   - src/lib/powersync/syncFlags.server.test.ts
+  - src/lib/powersync/syncFlags.fixture.ts
+  - src/lib/powersync/evaluate.server.ts
+  - src/lib/remote/lock.server.ts
+  - src/lib/entities/notification/errorAlert.server.ts
   - deployment/powersync/sync-config.yaml
   - deployment/docker-compose.powersync.local.yml
   - deployment/RESTORE.md

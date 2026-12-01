@@ -132,7 +132,7 @@ jobs:
           # are dead on arrival. Restoring is deployment/RESTORE.md.
           docker run --rm -e PGURL --network "$NET" --entrypoint sh "$IMAGE" -c '
             exec pg_dump "$PGURL" --format=custom --no-owner \
-              --schema=public --schema=drizzle --schema=auth --schema=storage \
+              --schema=public --schema=drizzle --schema=auth --schema=storage --schema=sync_internal \
               --exclude-table=auth.schema_migrations \
               --exclude-table=storage.migrations \
               --exclude-table-data=auth.audit_log_entries \
@@ -147,7 +147,8 @@ jobs:
           # cron.job is in none of those schemas and would not come along even if it were: pg_cron
           # owns those rows as extension members, so pg_dump skips them whatever --schema says. They
           # are the notifications and cleanup-uploads jobs, and both handlers spell out what losing
-          # them looks like (no pushes, no cleanup, no errors). Rendered back as the cron.schedule()
+          # them looks like (no pushes, no cleanup, no errors), and drizzle/0156's sync-flag-worker
+          # and sync-flag-nightly (without them the feed window and latest events go stale). Rendered back as the cron.schedule()
           # calls that recreate them. ON_ERROR_STOP because psql exits 0 after a failed statement,
           # so without it a missing cron schema writes an empty file and the run stays green. An
           # empty cron.job is not an error at all, so that case is caught below instead.
