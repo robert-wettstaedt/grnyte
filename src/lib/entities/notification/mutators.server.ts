@@ -13,8 +13,8 @@ export const notificationsServerMutatorDefs = {
     markFeedSeen: defineServerMutator(markFeedSeenSchema, async ({ args, ctx, tx }) => {
       await asCaller(tx, ctx, (db) => markEventFeedSeenRow(args, { db, user: ctx.user }))
     }),
-    markRead: defineServerMutator(markReadSchema, async ({ ctx, tx }) => {
-      await asCaller(tx, ctx, (db) => markNotificationsReadRow({ db, user: ctx.user }))
+    markRead: defineServerMutator(markReadSchema, async ({ args, ctx, tx }) => {
+      await asCaller(tx, ctx, (db) => markNotificationsReadRow(args, { db, user: ctx.user }))
     }),
     subscribePush: defineServerMutator(subscriptionSchema, async ({ args, ctx, tx }) => {
       await asPrivileged(tx, (db) =>

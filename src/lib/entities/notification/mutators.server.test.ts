@@ -92,6 +92,30 @@ describe.skipIf(!reachable)('notification mutators', () => {
     expect(await ownerOf(OWN)).toBeUndefined()
   })
 
+  it('marks read only what the visit showed, by time, also when resent', async () => {
+    // `object_ref` only keeps the rows apart under `notifications_source_idx`; stamped pushed, as the push task's
+    // tests scan the oldest unpushed rows of the whole table.
+    const insert = (ref: string, createdAt: string, readAt: null | string = null) => sql<{ id: number }[]>`
+      insert into public.notifications
+        (region_fk, actor_fk, auth_user_fk, source_type, user_fk, object_ref, created_at, read_at, pushed_at)
+      values (${regionId}, ${owner.userId}, ${other.authId}, 'mention', ${other.userId}, ${ref}, ${createdAt}, ${readAt},
+        now())
+      returning id`
+    const [rearmed] = await insert('rearmed', '2026-10-02T09:00:00Z', '2026-10-02T09:30:00Z')
+    const [shown] = await insert('shown', '2026-10-02T10:00:00.123456Z')
+    const mark = { upTo: Date.UTC(2026, 9, 2, 10, 0, 0, 123), userId: other.userId }
+    expect(await client.push('notifications.markRead', mark)).toEqual({})
+
+    const [newer] = await insert('newer', '2026-10-02T10:00:05Z')
+    // `notify` re-arms in place: same id, a new time, unread again.
+    await sql`update public.notifications set created_at = '2026-10-02T10:00:06Z', read_at = null where id = ${rearmed.id}`
+    expect(await client.push('notifications.markRead', mark)).toEqual({})
+
+    const unread = await sql<{ id: number }[]>`
+      select id from public.notifications where id = any(${[rearmed.id, shown.id, newer.id]}) and read_at is null`
+    expect(unread.map((row) => row.id).sort()).toEqual([rearmed.id, newer.id].sort())
+  })
+
   it('marks the inbox read and moves the feed watermark forward only', async () => {
     expect(await client.push('notifications.markRead', { userId: other.userId })).toEqual({})
     expect(

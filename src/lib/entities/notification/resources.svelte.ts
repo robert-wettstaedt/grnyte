@@ -27,6 +27,6 @@ export function notificationList(userRegions: () => RegionMembership[]) {
 export function unreadNotificationList() {
   return createResource(
     () => queries.countUnreadNotifications({ limit: UNREAD_CAP + 1 }),
-    (rows) => rows,
+    (rows) => rows.map((row) => ({ id: row.id })),
   )
 }

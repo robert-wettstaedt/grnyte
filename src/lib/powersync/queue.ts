@@ -153,6 +153,16 @@ export async function enqueue<Args>(
   return id
 }
 
+/** {@link queuedWrites} without the mutators named in `except`: what the sign-out prompt counts as changes. */
+export async function queuedChanges(db: AbstractPowerSyncDatabase, except: readonly string[]): Promise<number> {
+  const row = await db.get<{ n: number }>(
+    `select count(*) as n from ps_crud where data ->> '$.type' = 'mutations'
+      and data ->> '$.data.name' not in (select value from json_each(?))`,
+    [JSON.stringify(except)],
+  )
+  return row.n
+}
+
 /** Queued writes of every account on this device, as last mirrored: a sign-out deletes every account's file. */
 export function queuedOnDevice(storage: Pick<Storage, 'getItem' | 'key' | 'length'>): number {
   let count = 0

@@ -19,8 +19,8 @@ import {
 import type { Session } from '@supabase/supabase-js'
 import { deviceSchema } from './localTables'
 import { lockWaits } from './lock'
-import { queuedKey, queuedWrites, settle, type Refusal } from './queue'
-import { queueable } from './queueable'
+import { queuedChanges, queuedKey, queuedWrites, settle, type Refusal } from './queue'
+import { queueable, READ_STATE } from './queueable'
 import { isStale, RESUME_SHOW_MS, RESUME_STALL_MS, resumeState } from './resume'
 import { appSchema } from './schema'
 
@@ -368,12 +368,12 @@ export async function dismissRefusal(id: string): Promise<void> {
   if (db != null) await settle(db, id)
 }
 
-/** Mirrors the open account's count of queued writes where a page without its database can read it. */
+/** Mirrors the open account's count of queued changes (read marks aside) where a page without its database can read it. */
 export async function noteQueued(): Promise<void> {
   const opened = db
   const account = userId
   if (opened == null || account == null) return
-  const count = await queuedWrites(opened)
+  const count = await queuedChanges(opened, READ_STATE)
   if (db === opened) localStorage.setItem(queuedKey(account), String(count))
 }
 
