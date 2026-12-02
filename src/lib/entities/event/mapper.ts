@@ -50,11 +50,10 @@ export interface EventListItem {
   commentCount: number
   createdAt: number
   /**
-   * What the event is about, already resolved. Never a skeleton and never a tombstone: the object
-   * arrives with the event in one snapshot, so "not synced yet" cannot happen, and every entity
-   * that can be deleted soft-deletes, so a removed one still answers with its own name.
-   * `undefined` means only that the row's object contributes no entity (a file, which has no page
-   * of its own).
+   * What the event is about, already resolved. From the server never a tombstone: a removed entity
+   * soft-deletes and still answers with its own name. `undefined` means the object contributes no
+   * entity (a file, which has no page), or, on a device, which holds no soft-deleted rows, that it was
+   * deleted: the card draws that as a tombstone.
    */
   entity: EventEntity | undefined
   id: number

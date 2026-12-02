@@ -36,6 +36,11 @@ const LOCAL_COLUMNS: Record<string, [name: string, type: 'integer', kind: 'bool'
   ascents: [['pending', 'integer', 'bool']],
 }
 
+/** Columns a device statement filters on besides the keys, each held to its index by `explain.server.test.ts`. */
+const EXTRA_INDEXES: Record<string, string[]> = {
+  events: ['feed_recent'],
+}
+
 const byName = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true })
 const tablesOut: string[] = []
 const shapesOut: string[] = []
@@ -55,7 +60,7 @@ for (const name of synced) {
   fields.sort(([a], [b]) => byName(a, b))
   const indexes = fields
     .map(([field]) => field)
-    .filter((field) => field === 'nid' || field.endsWith('_fk'))
+    .filter((field) => field === 'nid' || field.endsWith('_fk') || EXTRA_INDEXES[name]?.includes(field))
     .map((field) => `${field}: ['${field}']`)
   tablesOut.push(
     `  ${name}: new Table(\n    { ${fields.map(([field, type]) => `${field}: column.${type}`).join(', ')} },\n    { indexes: { ${indexes.join(', ')} } },\n  ),`,

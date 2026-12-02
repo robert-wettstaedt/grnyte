@@ -4,13 +4,20 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createReactionToggle } from './toggle.svelte'
 
 const read = $state({ chips: [] as ReactionChip[], eventId: 1 })
-const answers: { reject: (cause: unknown) => void; resolve: (held: boolean) => void }[] = []
+const answers: { queued: () => void; reject: (cause: unknown) => void; resolve: (held: boolean) => void }[] = []
+const sent: unknown[] = []
 
 vi.mock('$lib/entities/reaction/writes', () => ({
-  toggleReaction: () =>
-    new Promise((resolve, reject) =>
-      answers.push({ reject, resolve: (held: boolean) => resolve({ data: held, redirectTo: undefined }) }),
-    ),
+  toggleReaction: (args: unknown) => {
+    sent.push(args)
+    return new Promise((resolve, reject) =>
+      answers.push({
+        queued: () => resolve({ queued: true }),
+        reject,
+        resolve: (held: boolean) => resolve({ data: held, redirectTo: undefined }),
+      }),
+    )
+  },
 }))
 vi.mock('$lib/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1, username: 'ada' } }) }))
 
@@ -35,6 +42,7 @@ beforeEach(() => {
   read.chips = [chip('🔥', ['mara'])]
   read.eventId = 1
   answers.length = 0
+  sent.length = 0
   cleanup = $effect.root(() => {
     reaction = createReactionToggle(
       () => ({ eventId: read.eventId }),
@@ -61,12 +69,24 @@ it('shows the read at once when the toggle is refused', async () => {
   expect(reaction.chips).toEqual([chip('🔥', ['mara'])])
 })
 
-it("shows the server's answer after a tap on a read that missed the reader's emoji", async () => {
+it('shows a queued tap as held, and names its state to the server', async () => {
   void reaction.toggle('🔥')
-  answers[0].resolve(false)
+  // Offline, the write answers only that it was queued.
+  answers[0].queued()
   await settle()
 
-  expect(reaction.chips).toEqual([chip('🔥', ['mara'])])
+  expect([reaction.chips, sent]).toEqual([
+    [chip('🔥', ['mara', 'ada'], true)],
+    [{ emoji: '🔥', eventId: 1, on: true, userId: 1 }],
+  ])
+})
+
+it('names off for an emoji the reader holds', () => {
+  read.chips = [chip('🔥', ['mara', 'ada'], true)]
+  flushSync()
+  void reaction.toggle('🔥')
+
+  expect(sent).toEqual([{ emoji: '🔥', eventId: 1, on: false, userId: 1 }])
 })
 
 it('follows the read once it agrees with the answer', async () => {

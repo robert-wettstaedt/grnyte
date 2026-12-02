@@ -8,7 +8,8 @@ import { appSchema } from './schema'
 import * as statements from './sql'
 
 // The tables a phone holds thousands of rows of: a scan of one of them is a frozen screen, not a slow query.
-const LARGE = /\bSCAN\b.*\b(?:ps_data__)?(?:areas|ascents|blocks|routes)\b/
+const LARGE =
+  /\bSCAN\b.*\b(?:ps_data__)?(?:areas|ascents|blocks|bunny_streams|changes|events|files|geolocations|reactions|routes|topo_routes|topos|users)\b/
 
 let dir: string
 let db: PowerSyncDatabase

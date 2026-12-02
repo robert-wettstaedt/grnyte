@@ -1466,6 +1466,7 @@
     }
   ],
   "feed_notFound": "Aktivität nicht gefunden",
+  "feed_olderNeedConnection": "Ältere Einträge brauchen eine Verbindung",
   "feed_person": "Person",
   "feed_region": "Region",
   "feed_segmentAll": "Alle",

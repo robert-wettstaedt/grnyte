@@ -31,6 +31,8 @@ export interface EventFeedResult {
   acknowledge: () => void
   /** Online and not yet caught up: the window or what is newer than it is still unconfirmed. */
   readonly arriving: boolean
+  /** Offline, the list ends where the device's rows do: older entries need a connection. */
+  readonly cut: boolean
   /**
    * Ids of the cards whose changes are open, mutated in place by the feed component.
    *
@@ -155,11 +157,14 @@ export function eventFeed(filter: () => EventFeedFilter = () => ({})): EventFeed
     get arriving() {
       return !caughtUp && isOnline()
     },
+    get cut() {
+      return events.cut === true
+    },
     expandedIds,
     get hasMore() {
       // Zero hands back at most `limit` rows, so a full window is the only signal that there are
       // older ones. A window that comes back short is the end of the log.
-      return events.data.length >= limit
+      return events.cut !== true && events.data.length >= limit
     },
     loadOlder: () => {
       limit += PAGE_SIZE
