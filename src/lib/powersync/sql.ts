@@ -1,4 +1,4 @@
-import { cardSql, EVENT_CARD, ROUTE_FIRST_ASCENTS, ROUTE_TAGS, ROUTE_TOPO_ROUTES } from './cardTree'
+import { cardSql, EVENT_CARD, NOTIFICATION_ROW, ROUTE_FIRST_ASCENTS, ROUTE_TAGS, ROUTE_TOPO_ROUTES } from './cardTree'
 
 // Raw statements over the local database, each held to an index by `explain.server.test.ts`.
 
@@ -97,3 +97,10 @@ export const EVENT_LATEST_ROUTE_SQL = latest('route_fk')
 /** Events by id (a JSON array), with whether each is in the window, whose emoji alone the device holds. */
 export const EVENTS_BY_ID_SQL = `select x.feed_recent, (select ${CARD} from events e where e.nid = x.nid) as card
   from (select distinct value from json_each(?1)) j join events x on x.nid = j.value`
+
+/** `listNotifications`: the newest 50 of the device's inbox (the stream holds only the reader's), each row whole. */
+export const INBOX_SQL = `select ${cardSql(NOTIFICATION_ROW, 'n')} as row from notifications n
+  order by ${ms('n')} desc, n.nid desc limit 50`
+
+/** `countUnreadNotifications`: the unread rows' ids, at most ?1, which the badge counts. */
+export const UNREAD_SQL = 'select n.nid from notifications n where n.read_at is null limit ?1'

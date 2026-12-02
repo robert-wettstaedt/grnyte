@@ -50,20 +50,27 @@
     }
   })
 
-  let marked = false
+  let open = true
+  let sent = 0
+  // Read off the rows at the call, never a `$derived`: on destroy one goes stale once nothing reads it.
   const mark = () => {
-    marked = true
-    void markNotificationsRead(global.user?.id).catch(reportIfOnline)
+    const rows = notifications.data
+    const newest = rows.reduce((max, item) => Math.max(max, Math.floor(item.createdAt)), 0)
+    if (!rows.some((item) => item.readAt == null) || newest <= sent) return
+    sent = newest
+    void markNotificationsRead(newest, global.user?.id).catch(reportIfOnline)
   }
 
   $effect(() => {
     const { kind } = notifications.phase
     // `arriving` is enough to read; `syncCaughtUp`, as Zero's reopened rows may be last session's.
-    if (!marked && (kind === 'answered' || kind === 'arriving') && syncCaughtUp() && global.user != null) mark()
+    if (!open || (kind !== 'answered' && kind !== 'arriving') || !syncCaughtUp() || global.user == null) return
+    mark()
+    if (kind === 'answered') open = false
   })
 
   onDestroy(() => {
-    if (!marked) mark()
+    if (open) mark()
   })
 </script>
 

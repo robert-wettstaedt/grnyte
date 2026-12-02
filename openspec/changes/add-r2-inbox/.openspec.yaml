@@ -1,0 +1,25 @@
+schema: spec-driven
+created: 2026-12-02
+x-issue: 1216
+x-paths:
+  - src/lib/entities/notification/resources.powersync.svelte.ts
+  - src/lib/entities/notification/dto.ts
+  - src/lib/entities/notification/mutators.ts
+  - src/lib/entities/notification/mutators.server.ts
+  - src/lib/entities/notification/inbox.server.ts
+  - src/lib/entities/notification/mutators.server.test.ts
+  - src/lib/entities/notification/queue.ts
+  - src/lib/entities/notification/writes.ts
+  - src/routes/(app)/notifications/+page.svelte
+  - src/routes/(app)/notifications/page.svelte.test.ts
+  - src/lib/state/engine.powersync.ts
+  - src/lib/powersync/cardTree.ts
+  - src/lib/powersync/sql.ts
+  - src/lib/powersync/twins.ts
+  - src/lib/powersync/queueable.ts
+  - src/lib/powersync/queue.ts
+  - src/lib/powersync/db.svelte.ts
+  - src/lib/powersync/inbox.server.test.ts
+  - src/lib/powersync/queue.server.test.ts
+  - src/lib/powersync/explain.server.test.ts
+  - .fallow-health-baseline.json

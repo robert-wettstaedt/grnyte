@@ -8,13 +8,13 @@ import Page from './+page.svelte'
 
 const inbox = $state({ data: [] as NotificationListItem[], phase: { kind: 'loading' } as QueryPhase })
 const sync = $state({ caughtUp: true, user: { id: 3 } as undefined | { id: number } })
-const marks = vi.hoisted(() => [] as (number | undefined)[])
+const marks = vi.hoisted(() => [] as [number, number | undefined][])
 
 vi.mock('$env/dynamic/public', () => ({ env: {} }))
 vi.mock('$lib/entities/notification/resources.svelte', () => ({ notificationList: () => inbox }))
 vi.mock('$lib/entities/notification/writes', () => ({
-  markNotificationsRead: async (userId: number | undefined) => {
-    marks.push(userId)
+  markNotificationsRead: async (upTo: number, userId: number | undefined) => {
+    marks.push([upTo, userId])
   },
 }))
 vi.mock('$lib/zero/source.svelte', async (original) => ({
@@ -30,10 +30,14 @@ vi.mock('$lib/state/global.svelte', () => ({
   }),
 }))
 
+// Zero hands `created_at` with a fraction; the cursor is its floor.
+const NOW = 1_790_000_000_000.7
+const cursor = (id: number) => Math.floor(NOW - id * 60_000)
+
 const row = (id: number, readAt?: number): NotificationListItem => ({
   actor: { id: 2, name: 'Bo' },
   actorFk: 2,
-  createdAt: Date.now() - id * 60_000,
+  createdAt: NOW - id * 60_000,
   decisionFk: undefined,
   entity: undefined,
   eventFk: undefined,
@@ -75,31 +79,40 @@ it('keeps showing as new what was unread when the inbox first answered, after it
   expect(newRows(container)).toBe(2)
 })
 
-it('marks once the rows are on screen, not while the inbox loads', () => {
+it('marks up to the floor of the newest row once the rows are on screen, not while the inbox loads', () => {
   render(Page)
   expect(marks).toEqual([])
 
-  answer([row(1)])
-  expect(marks).toEqual([3])
+  answer([row(1), row(2)])
+  expect(marks).toEqual([[cursor(1), 3]])
 })
 
-it('marks on leaving when no row was shown', () => {
+it('marks nothing when no row was shown, on leaving too', () => {
   const { unmount } = render(Page)
 
   unmount()
-  expect(marks).toEqual([3])
+  expect(marks).toEqual([])
 })
 
-it('waits for the sync to catch up before marking from rows on screen', () => {
+it('marks nothing when nothing held is unread', () => {
+  const { unmount } = render(Page)
+
+  answer([row(1, NOW)])
+  unmount()
+  expect(marks).toEqual([])
+})
+
+// Answered too: Zero answers a reconnect at once with last session's rows, so that must neither mark nor end the visit.
+it.each(['arriving', 'answered'] as const)('waits for the sync to catch up before marking rows %s', (kind) => {
   sync.caughtUp = false
   render(Page)
 
-  answer([row(1)], 'arriving')
+  answer([row(1)], kind)
   expect(marks).toEqual([])
 
   sync.caughtUp = true
   flushSync()
-  expect(marks).toEqual([3])
+  expect(marks).toEqual([[cursor(1), 3]])
 })
 
 it('waits for the user row before marking, so the mark names the reader', () => {
@@ -111,14 +124,35 @@ it('waits for the user row before marking, so the mark names the reader', () => 
 
   sync.user = { id: 3 }
   flushSync()
-  expect(marks).toEqual([3])
+  expect(marks).toEqual([[cursor(1), 3]])
 })
 
-it('marks once per visit, however many rows arrive and when it leaves', () => {
+it('marks again when a newer row lands while the inbox is still arriving', () => {
+  render(Page)
+
+  answer([row(2)], 'arriving')
+  answer([row(1), row(2, NOW)], 'arriving')
+  expect(marks).toEqual([
+    [cursor(2), 3],
+    [cursor(1), 3],
+  ])
+})
+
+it('ends the visit at the first settled answer: a row landing later stays unread, on leaving too', () => {
   const { unmount } = render(Page)
 
-  answer([row(1)])
-  answer([row(0), row(1, Date.now())])
+  answer([row(1)], 'arriving')
+  answer([row(1, NOW)])
+  answer([row(0), row(1, NOW)])
   unmount()
-  expect(marks).toEqual([3])
+  expect(marks).toEqual([[cursor(1), 3]])
+})
+
+it('marks what it held on leaving a visit that never settled', () => {
+  sync.caughtUp = false
+  const { unmount } = render(Page)
+
+  answer([row(1)], 'arriving')
+  unmount()
+  expect(marks).toEqual([[cursor(1), 3]])
 })

@@ -13,7 +13,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { syncedTables, SyncedWorld, type Held } from './evaluate.server'
+import { loadDevice } from './evaluate.server'
 import { toEventRow, windowAnswer, windowParameters, type WindowRow } from './eventRows'
 import { appSchema } from './schema'
 import * as statements from './sql'
@@ -68,28 +68,7 @@ afterAll(async () => {
 }, 120_000)
 
 /** Loads what `authId` would hold now into the device database, replacing what it held. */
-async function syncDevice(authId: string): Promise<void> {
-  const world = new SyncedWorld()
-  for (const table of syncedTables) world.add(table, await sql`select * from ${sql('public.' + table)}`)
-  const held = new Map<string, Held>()
-  for (const row of await world.holdings(authId)) held.set(`${row.table}:${String(row.data.id)}`, row)
-  const columns = new Map<string, string[]>()
-  for (const table of syncedTables) await db.execute(`delete from "${table}"`)
-  for (const { data, table } of held.values()) {
-    if (!columns.has(table)) {
-      columns.set(
-        table,
-        (await db.getAll<{ name: string }>(`pragma table_info("${table}")`)).map((c) => c.name),
-      )
-    }
-    const keys = Object.keys(data).filter((key) => columns.get(table)!.includes(key))
-    await db.execute(
-      `insert into "${table}" (${keys.map((key) => `"${key}"`).join(', ')}) values (${keys.map(() => '?').join(', ')})`,
-      // PowerSync keys every row by text.
-      keys.map((key) => (key === 'id' ? String(data[key]) : (data[key] as null | number | string))),
-    )
-  }
-}
+const syncDevice = (authId: string) => loadDevice(db, authId, (table) => sql`select * from ${sql('public.' + table)}`)
 
 // `true`: `syncDevice` syncs every stream, members included, so a missing user row is never coming.
 const cards = (rows: { card: null | string }[]): EventListItem[] =>

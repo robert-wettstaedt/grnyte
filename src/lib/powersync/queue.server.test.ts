@@ -1,14 +1,27 @@
 import { ascentQueue } from '$lib/entities/ascent/queue'
+import { toNotification, type NotificationRow } from '$lib/entities/notification/mapper'
+import { markFeedSeenQueue, markReadQueue } from '$lib/entities/notification/queue'
 import { reactionQueue } from '$lib/entities/reaction/queue'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cardRow, NOTIFICATION_ROW } from './cardTree'
 import { toEventRow } from './eventRows'
 import { deviceSchema } from './localTables'
-import { answerOf, createUploader, enqueue, queuedWrites, type Outcome, type QueueEntry, type Sender } from './queue'
-import { EVENTS_BY_ID_SQL } from './sql'
+import {
+  answerOf,
+  createUploader,
+  enqueue,
+  queuedChanges,
+  queuedWrites,
+  type Outcome,
+  type QueueEntry,
+  type Sender,
+} from './queue'
+import { READ_STATE } from './queueable'
+import { EVENTS_BY_ID_SQL, INBOX_SQL, UNREAD_SQL } from './sql'
 
 // The queue on a real PowerSync file: `ps_crud`, insert-only and local-only tables behave as the device's do.
 let dir: string
@@ -89,6 +102,38 @@ describe('the count of queued writes', () => {
 
     await upload()
     expect(await queuedWrites(db)).toBe(0)
+  })
+})
+
+describe('the inbox marks', () => {
+  const notification = (nid: number, createdAt: string) =>
+    db.execute(`insert into notifications (id, nid, created_at, source_type) values (?, ?, ?, 'mention')`, [
+      String(nid),
+      nid,
+      createdAt,
+    ])
+
+  it('read a queued markRead back through the inbox and the count as read up to its time only', async () => {
+    await notification(1, '2026-10-02T10:00:00.123456Z')
+    await notification(2, '2026-10-02T10:00:05Z')
+    await enqueue(db, 'notifications.markRead', markReadQueue, { upTo: Date.UTC(2026, 9, 2, 10, 0, 0, 123) }, 'account')
+
+    const inbox = (await db.getAll<{ row: string }>(INBOX_SQL)).map((row) =>
+      toNotification(cardRow(NOTIFICATION_ROW, JSON.parse(row.row)) as NotificationRow, []),
+    )
+    expect(inbox.map((item) => [item.id, item.readAt == null])).toEqual([
+      [2, true],
+      [1, false],
+    ])
+    expect(await db.getAll(UNREAD_SQL, [100])).toEqual([{ nid: 2 }])
+  })
+
+  it('are left out of what the sign-out prompt counts, never out of what the drain waits on', async () => {
+    await enqueue(db, 'notifications.markRead', markReadQueue, { upTo: 1 }, 'account')
+    await enqueue(db, 'notifications.markFeedSeen', markFeedSeenQueue, { seenAt: 1 }, 'account')
+    await log('a')
+
+    expect([await queuedChanges(db, READ_STATE), await queuedWrites(db)]).toEqual([1, 3])
   })
 })
 
