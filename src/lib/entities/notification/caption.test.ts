@@ -7,6 +7,7 @@ import type { NotificationListItem, NotificationSourceType } from './dto'
 type Subject = NotificationListItem & NotificationSubject
 
 const notification = (over: Partial<Subject> = {}): Subject => ({
+  actor: { id: 2, name: 'Anna' },
   actorFk: 2,
   actorName: 'Anna',
   createdAt: 0,

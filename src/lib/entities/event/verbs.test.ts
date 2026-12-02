@@ -69,8 +69,8 @@ describe('VERBS', () => {
     const decoded = fields.map((verb) => {
       const [change] = changeViews([
         {
+          actor: { id: 1, name: 'ada' },
           actorFk: 1,
-          actorName: 'ada',
           cleared: false,
           columnName: verb.columnName,
           createdAt: 0,

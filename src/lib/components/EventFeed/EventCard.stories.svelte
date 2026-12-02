@@ -57,8 +57,9 @@
   const FIELDS: Record<keyof EventCardView, string> = {
     accolade:
       'The one claim the card makes, as a banner across the top, and the route it names. At most one per card however many sends it holds.',
-    actorFk: "Where the avatar links to: the actor's own profile, on your own rows too.",
-    actorName: 'The avatar initials and the bold {actor} in the headline. Pulses while the user row syncs.',
+    actor:
+      'The avatar, its profile link and the bold {actor} in the headline. Pulses while the user row syncs; "Someone" with no link once the device knows it never will.',
+    actorFk: 'Who acted: what groups the card and decides whether it is yours.',
     bars: 'The reaction bars no row spoke for, rendered in the footer beside the changes toggle.',
     changes: 'The rows behind the "Show changes" toggle, one per changed column.',
     climbedAt: 'A "Climbed on ..." part in the sub line, when the climb date is not the log date.',
@@ -195,6 +196,24 @@
         actorFk: 99,
         entity: ascentEntity('Rampe', 12, 99, 'redpoint', { files: [photo('f9')] }),
         objectId: 9199,
+        objectType: 'ascent',
+        parent: { id: 502, type: 'route' },
+        verb: 'create',
+      }),
+    ])[0],
+  }}
+/>
+
+<!-- The actor left the region, so the device will never hold their row: "Someone", the plain icon, no link. -->
+<Story
+  name="Former member"
+  args={{
+    view: eventViews([
+      eventAgo(4, {
+        actor: { id: null, name: 'Someone' },
+        actorFk: 99,
+        entity: ascentEntity('Rampe', 12, 99, 'redpoint'),
+        objectId: 9198,
         objectType: 'ascent',
         parent: { id: 502, type: 'route' },
         verb: 'create',

@@ -45,8 +45,8 @@ export function group(rows: CardLine[], kind: CardGroup['kind'] = rows.length ==
 /** One line, with every field defaulted so a caller states only what it is about. */
 export function line(partial: Partial<CardLine> = {}): CardLine {
   return {
+    actor: { id: ME, name: PEOPLE[ME] },
     actorFk: ME,
-    actorName: PEOPLE[ME],
     cleared: false,
     columnName: undefined,
     createdAt: 0,

@@ -16,7 +16,6 @@
   import Reactions from '$lib/components/Reactions/Reactions.svelte'
   import AscentTypeBadge from '$lib/entities/ascent/AscentType.svelte'
   import ConditionsPill from '$lib/entities/ascent/ConditionsPill.svelte'
-  import { toAuthor } from '$lib/entities/displayName'
   import { projectBanner, type EventCardView } from '$lib/entities/event/card'
   import type { CardAscent } from '$lib/entities/event/cardView'
   import { eventEntityKey } from '$lib/entities/event/entity'
@@ -56,7 +55,7 @@
 
   const global = getGlobalState()
 
-  const actor = $derived(toAuthor(view.actorFk, view.actorName))
+  const actor = $derived(view.actor)
   const profile = $derived(authorHref(actor))
 
   // The climb date joins the sub line rather than the headline or the clock: the clock says
@@ -115,7 +114,7 @@
 {/snippet}
 
 <!-- Only the `person=*` variants carry {actor}; the "You …" ones spell the pronoun out. -->
-{#snippet actorName()}{@render strong(view.actorName)}{/snippet}
+{#snippet actorName()}{@render strong(view.actor.name)}{/snippet}
 
 {#snippet climberName()}{@render strong(view.climberName)}{/snippet}
 

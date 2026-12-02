@@ -11,8 +11,8 @@ import type { EventListItem } from './mapper'
  */
 export function event(partial: Partial<EventListItem>): EventListItem {
   return {
+    actor: { id: 1, name: 'ada' },
     actorFk: 1,
-    actorName: 'ada',
     batch: undefined,
     batchSize: undefined,
     changes: [],

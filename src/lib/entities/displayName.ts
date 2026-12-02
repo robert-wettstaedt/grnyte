@@ -10,8 +10,8 @@ import type { Locale } from '$lib/paraglide/runtime'
 
 declare const brand: unique symbol
 
-/** Whoever made something. `id: null` is an author who deleted their account; `name` is empty
- *  while a live author's row is still syncing, which is what the loading avatar keys on. */
+/** Whoever made something. `id: null` is an author who deleted their account, or one a device will never
+ *  hold (`toActor`); `name` is empty while a live author's row is still syncing, which the loading avatar keys on. */
 export interface Author {
   id: null | number
   name: string
@@ -24,6 +24,18 @@ export type DisplayName = string & { readonly [brand]: 'display' }
  *  A bare cast, so keep the uses countable: a third one should catch a reviewer's eye. */
 export function alreadyDisplayable(name: string): DisplayName {
   return name as DisplayName
+}
+
+/** An event's or a notification's actor. `settled`: every user row the device may hold has synced, so a
+ *  missing one is never coming (a former member) and reads as nobody in particular, with no profile. */
+export function toActor(
+  fk: null | number | undefined,
+  username: null | string | undefined,
+  settled = false,
+  locale?: Locale,
+): Author {
+  if (fk != null && username == null && settled) return { id: null, name: m.users_unknown({}, { locale }) }
+  return toAuthor(fk, username, locale)
 }
 
 /** An author by foreign key and username, the one place a deleted author is decided. */

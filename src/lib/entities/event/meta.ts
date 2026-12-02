@@ -1,4 +1,4 @@
-import { toAuthor, type Author } from '$lib/entities/displayName'
+import type { Author } from '$lib/entities/displayName'
 import type { MessageKey } from '$lib/i18n/message'
 import { isDatedMoment } from '$lib/i18n/relativeTime'
 import type { CardLine } from './line'
@@ -58,7 +58,7 @@ export function metaLine({ createdAt, creator, latest, now }: MetaSource): MetaL
     // A create is the record appearing, not a change to it; every other verb in scope is a change.
     // The verb says so outright now, where the old shape had to read a column being absent.
     const created = latest.verb === 'create'
-    return line(created, toAuthor(latest.actorFk, latest.actorName), latest.createdAt, now)
+    return line(created, latest.actor, latest.createdAt, now)
   }
 
   // Nothing logged at all: an entity imported before the log existed, so its own columns are all
