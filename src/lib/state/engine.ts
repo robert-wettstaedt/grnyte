@@ -104,3 +104,8 @@ export function start(
 export function storeBlocked(): boolean {
   return false
 }
+
+/** Size figures of the local store, for the crash report. Zero's IndexedDB replica has none to read cheaply. */
+export async function storeFigures(): Promise<Record<string, number> | undefined> {
+  return undefined
+}

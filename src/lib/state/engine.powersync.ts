@@ -6,9 +6,11 @@ import {
   clearPowerSync,
   dismissRefusal,
   dropAccount,
+  getPowerSync,
   initPowerSync,
   onMarkerMove,
   onStaleReturn,
+  powerSyncOpen,
   powerSyncStatus,
   refusals,
   resumeStatus,
@@ -166,6 +168,16 @@ async function leaveSignedOut(supabase: SupabaseClient, userId: string): Promise
 
 /** Lazy, as `wipe` imports the engine. A chunk that fails to load must not keep a tab on the old screens. */
 const loadWipe = () => import('./pwa/wipe').catch(() => undefined)
+
+/** Size figures of the open account's database, for the crash report. */
+export async function storeFigures(): Promise<Record<string, number> | undefined> {
+  if (!powerSyncOpen()) return undefined
+  return getPowerSync().get<Record<string, number>>(
+    `select (select page_count from pragma_page_count) * (select page_size from pragma_page_size) as bytes,
+      (select count(*) from ps_oplog) as oplog, (select count(*) from ps_crud) as crud,
+      (select count(*) from ps_buckets) as buckets`,
+  )
+}
 
 async function withoutSession(account: string, supabase: SupabaseClient): Promise<Session | undefined> {
   const checked = await checkStored(supabase)
