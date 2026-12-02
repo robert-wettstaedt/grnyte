@@ -121,7 +121,7 @@
        not one. `backdrop` alone already clears it, which is how MoreMenu opens from these pages. -->
   <Modal backdrop {contentClass} bind:open panel {panelClass} snapPoints={[0.9]} title={m.feed_title()}>
     {#snippet trigger()}
-      <Row title={label} onclick={() => (open = true)} {rightContent}>
+      <Row title={label} wrap onclick={() => (open = true)} {rightContent}>
         <!-- `loading` rather than the "?" initials: an unknown actor is one the sentence has
              already dropped, so the avatar must not assert a person either. -->
         <Avatar author={line.actor} size={40} solid />

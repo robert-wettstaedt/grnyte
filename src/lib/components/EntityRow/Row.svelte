@@ -32,6 +32,8 @@
      * `@`-reference picker (no border/radius, no trailing chevron, highlightable).
      */
     variant?: 'card' | 'option'
+    /** Let a string title wrap to two lines instead of ellipsizing. */
+    wrap?: boolean
   }
 
   let {
@@ -46,6 +48,7 @@
     rightContent,
     title,
     variant = 'card',
+    wrap = false,
   }: Props = $props()
 
   const crumbText = $derived(Array.isArray(crumbs) ? crumbs.join(' · ') : crumbs)
@@ -74,7 +77,7 @@
     {#if typeof title === 'function'}
       {@render title()}
     {:else}
-      <span class="title">{title}</span>
+      <span class="title" class:wrap>{title}</span>
     {/if}
 
     {#if typeof description === 'function'}
@@ -201,6 +204,14 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .title.wrap {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
   }
 
   .description {

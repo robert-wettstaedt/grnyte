@@ -127,7 +127,9 @@
   {/each}
 
   {#if hasMore}
-    <button type="button" class="btn preset-tonal-surface w-full" onclick={onLoadOlder}>{m.feed_loadOlder()}</button>
+    <button type="button" class="btn bg-surface-100-900 border-surface-200-800 w-full border" onclick={onLoadOlder}>
+      {m.feed_loadOlder()}
+    </button>
   {/if}
 </div>
 
