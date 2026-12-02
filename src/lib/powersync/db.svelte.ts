@@ -252,6 +252,11 @@ export function syncConnection(): ConnectionName {
   return localStoreLoaded() && status?.connected === false ? 'connecting' : 'connected'
 }
 
+/** Reactive. The members stream has synced, so a user row still missing is a former member, not a slow one. */
+export function usersSettled(): boolean {
+  return status?.forStream({ name: 'members', parameters: null })?.subscription.hasSynced === true
+}
+
 /** Stops, clears and closes the open account's database, so its file can be deleted or another one opened. */
 async function closeCurrent(): Promise<void> {
   stopWatching()

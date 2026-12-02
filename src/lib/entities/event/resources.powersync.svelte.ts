@@ -1,3 +1,4 @@
+import { usersSettled } from '$lib/powersync/db.svelte'
 import { cardsOf, toEventRow, windowAnswer, windowParameters, type WindowRow } from '$lib/powersync/eventRows'
 import { sqlResource } from '$lib/powersync/resource.svelte'
 import {
@@ -36,7 +37,7 @@ export function eventList(
   const on = () => opts?.enabled?.() !== false
   const kind = $derived(kindOf(filter()))
   const limit = $derived(filter().limit ?? DEFAULT_LIMIT)
-  const items = (cards: string[]) => cards.map((card) => toEvent(toEventRow(card), global.userRegions))
+  const items = (cards: string[]) => cards.map((card) => toEvent(toEventRow(card), global.userRegions, usersSettled()))
 
   const window = sqlResource(
     () => EVENT_WINDOW_SQL,

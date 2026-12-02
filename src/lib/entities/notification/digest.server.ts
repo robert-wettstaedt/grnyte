@@ -241,10 +241,10 @@ function toEventItem(event: DigestEvent): EventListItem {
   const object = objectOf(event)
 
   return {
-    actorFk: event.actorFk,
     // No actor name: the digest passes actors in separately, keyed by id, because one batch spans
     // several of them and only the headline's is ever read.
-    actorName: '',
+    actor: { id: event.actorFk, name: '' },
+    actorFk: event.actorFk,
     batch: event.batch ?? undefined,
     batchSize: event.batchSize ?? undefined,
     // No change rows. The digest renders one headline, which reads the event's own verb; a card's

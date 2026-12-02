@@ -1,6 +1,6 @@
 import { parseAccolade } from '$lib/entities/ascent/accolade'
 import { blockName } from '$lib/entities/block/mapper'
-import { toAuthor, toDisplayName } from '$lib/entities/displayName'
+import { toActor, toDisplayName, type Author } from '$lib/entities/displayName'
 import type { DisplayName } from '$lib/entities/displayName'
 import type { EventEntity } from '$lib/entities/event/entity'
 import { fileParent, toMediaFile } from '$lib/entities/file/mapper'
@@ -32,10 +32,10 @@ export interface EventChangeItem {
  * `entityType` to look up, and no separate hydration result to marry to it.
  */
 export interface EventListItem {
+  /** Who acted, to draw: see `toActor`. */
+  actor: Author
   /** Null once the actor deleted their account. */
   actorFk: null | number
-  /** The actor's username; empty while the user row has not synced, "Deleted user" once they are gone. */
-  actorName: string
   /** The bulk import this event came from, if any: a batch folds into one card. */
   batch: string | undefined
   /** Set on a batch's head only: how many events the batch holds. */
@@ -105,12 +105,13 @@ const _routeRelationIsStillAny: IsAny<NonNullable<EventRow['route']>> = true
 void _routeRelationIsStillAny
 
 /** A synced row as the feed renders it. */
-export function toEvent(row: EventRow, userRegions: RegionMembership[]): EventListItem {
+/** `settled`: the device's user rows have all synced (`usersSettled`); the server read always names the actor. */
+export function toEvent(row: EventRow, userRegions: RegionMembership[], settled = false): EventListItem {
   const object = objectOf(row)
 
   return {
+    actor: toActor(row.actorFk, row.actor?.username, settled),
     actorFk: row.actorFk,
-    actorName: toAuthor(row.actorFk, row.actor?.username).name,
     batch: row.batch ?? undefined,
     batchSize: row.batchSize ?? undefined,
     changes: (row.changes ?? []).map(toEventChange),

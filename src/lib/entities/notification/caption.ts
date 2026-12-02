@@ -59,7 +59,8 @@ const KEYS: Record<NotificationSourceType, MessageKey> = {
  * Only what the sentence reads, so the push cron can hand over a database row without inventing
  * the fields the inbox needs and it does not (an id, a clock, a read stamp).
  */
-export type NotificationSubject = Pick<NotificationListItem, 'actorName' | 'metadata' | 'object' | 'sourceType'> & {
+export type NotificationSubject = Pick<NotificationListItem, 'metadata' | 'object' | 'sourceType'> & {
+  actorName: string
   /** What the row is about, named. Only the push cron joins it: the inbox draws the entity row
    *  instead, and a sentence repeating the name beside that row says it twice. */
   objectName?: string

@@ -36,7 +36,7 @@ const theirs = EVENT_CASES.flatMap((entry) =>
 
 it('credits a deleted actor without a face or a link to lead to', () => {
   const { container, getByText } = render(EventCard, {
-    view: { ...theirs!, actorFk: null, actorName: 'Deleted user' },
+    view: { ...theirs!, actor: { id: null, name: 'Deleted user' }, actorFk: null },
   })
 
   expect(getByText('Deleted user')).toBeTruthy()

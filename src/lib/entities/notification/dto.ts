@@ -1,3 +1,4 @@
+import type { Author } from '$lib/entities/displayName'
 import type { EventObjectType } from '$lib/entities/event/dto'
 import type { EventEntity } from '$lib/entities/event/entity'
 import * as z from '$lib/forms/zod'
@@ -10,10 +11,10 @@ import type { Notification } from '$lib/zero/zero-schema.gen'
  * about arrives nested with the row and no second pass joins anything.
  */
 export interface NotificationListItem {
+  /** Who caused it, to draw: see `toActor`. */
+  actor: Author
   /** Who caused it, null once they deleted their account. Never the recipient. */
   actorFk: null | number
-  /** The actor's username; empty while the user row has not synced, "Deleted user" once they are gone. */
-  actorName: string
   createdAt: number
   decisionFk: number | undefined
   /**

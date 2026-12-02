@@ -136,7 +136,10 @@ export function eventAgo(
   const parent = 'parent' in partial ? partial.parent : parentOf(objectType, objectId)
 
   return {
-    actorName: partial.actorFk == null ? deletedUserName() : (PEOPLE[partial.actorFk] ?? ''),
+    actor:
+      partial.actorFk == null
+        ? { id: null, name: deletedUserName() }
+        : { id: partial.actorFk, name: PEOPLE[partial.actorFk] ?? '' },
     batch: undefined,
     batchSize: undefined,
     changes: [],

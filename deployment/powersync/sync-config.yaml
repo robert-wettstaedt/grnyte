@@ -75,8 +75,8 @@ streams:
       - SELECT *, id AS nid FROM favorites WHERE region_fk IN my_regions
       - SELECT *, id AS nid FROM region_counters WHERE region_fk IN my_regions
 
-  # One bucket per co-member, shared by everyone who sees that user. Former members too: their ascents stay in the
-  # region's activity, and Zero resolved their names.
+  # One bucket per co-member, shared by everyone who sees that user. Current members only: a former member's
+  # events show on the device without a name.
   members:
     auto_subscribe: true
     priority: 2
