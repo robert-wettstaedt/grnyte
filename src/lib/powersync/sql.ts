@@ -1,3 +1,5 @@
+import { cardSql, EVENT_CARD, ROUTE_FIRST_ASCENTS, ROUTE_TAGS, ROUTE_TOPO_ROUTES } from './cardTree'
+
 // Raw statements over the local database, each held to an index by `explain.server.test.ts`.
 
 // The explore map's block rows, with the area and parent `toBlockDetail` reads. Never a LEFT JOIN through PowerSync's
@@ -39,21 +41,11 @@ const ROUTE_FILTERS = `where (?1 is null or r.region_fk = ?1)
     or exists (select 1 from ascents a join files f on f.ascent_fk = a.nid
       where a.route_fk = r.nid and a.deleted_at is null and f.bunny_stream_fk is not null))`
 
-// The related rows `toRouteListItem` reads, already in Zero's camelCase shape. `json()` keeps a nested object an
-// object: a subquery's result otherwise arrives as a string.
-const ROUTE_TREE = `select r.*,
-    (select json_group_array(json_object('tagFk', t.tag_fk) order by t.tag_fk)
-      from routes_to_tags t where t.route_fk = r.nid) as tags,
-    (select json_group_array(json_object('firstAscensionist', json((select json_object('name', fa.name, 'userFk', fa.user_fk)
-        from first_ascensionists fa where fa.nid = rf.first_ascensionist_fk))) order by rf.nid)
-      from routes_to_first_ascensionists rf where rf.route_fk = r.nid) as first_ascents,
+const ROUTE_TREE = `select r.*, ${ROUTE_TAGS} as tags, ${ROUTE_FIRST_ASCENTS} as first_ascents,
     (select json_object('name', b.name, 'order', b."order",
         'area', json((select json_object('name', a.name) from areas a where a.nid = b.area_fk)))
       from blocks b where b.nid = r.block_fk) as block,
-    (select json_group_array(json_object('path', tr.path, 'topo', json((select json_object('file',
-        json((select json_object('height', f.height, 'path', f.path, 'width', f.width) from files f where f.id = tp.file_fk)))
-        from topos tp where tp.nid = tr.topo_fk))) order by tr.nid)
-      from topo_routes tr where tr.route_fk = r.nid) as topo_routes`
+    ${ROUTE_TOPO_ROUTES} as topo_routes`
 
 /** `listRoutes`: routes with their related rows, filtered as {@link ROUTE_FILTERS}. The caller appends the order. */
 export const ROUTE_LIST_SQL = `${ROUTE_TREE} from routes r ${ROUTE_FILTERS}`
@@ -64,3 +56,44 @@ export const ROUTES_BY_ID_SQL = `${ROUTE_TREE} from (select distinct value from 
 /** `listRoutesForMap`: the bare columns the map and its search read, filtered as {@link ROUTE_FILTERS}. */
 export const ROUTE_MAP_SQL = `select r.nid as id, r.area_ids, r.block_fk, r.description, r.name, r.user_grade_fk
   from routes r ${ROUTE_FILTERS}`
+
+/** One event's card as JSON, over an event aliased `e`. */
+const CARD = cardSql(EVENT_CARD, 'e')
+
+/** An event's time as Zero's epoch ms, which the order and the cursors compare. */
+const ms = (alias: string) => `cast(round(unixepoch(${alias}.created_at, 'subsec') * 1000) as integer)`
+
+/**
+ * The feed's window: per region (?1) and category (?2, `ascent` or `update`), the newest 100 flagged events, cut at
+ * `upTo` (?3 ms, ?4 id) and `after` (?5, ?6), newest first, at most ?7. The horizon is the newest 100th row among the
+ * full pairs: below it the device may miss rows. Always one row, so the horizon reads even when nothing matches.
+ */
+export const EVENT_WINDOW_SQL = `with ranked as (
+    select k.*, row_number() over (partition by k.region_fk, k.category order by k.ms desc, k.nid desc) as rn from (
+      select x.nid, x.region_fk, ${ms('x')} as ms,
+        case when x.ascent_fk is not null and x.verb <> 'remove' then 'ascent' else 'update' end as category
+      from events x where x.feed_recent = 1) k
+    where (?1 is null or k.region_fk = ?1) and (?2 is null or k.category = ?2)),
+  horizon as (select ms, nid from ranked where rn = 100 order by ms desc, nid desc limit 1),
+  picked as (select w.nid, w.ms from ranked w left join horizon h on 1
+    where w.rn <= 100 and (h.nid is null or w.ms > h.ms or (w.ms = h.ms and w.nid >= h.nid))
+      and (?3 is null or w.ms < ?3 or (w.ms = ?3 and w.nid <= ?4))
+      and (?5 is null or w.ms > ?5 or (w.ms = ?5 and w.nid > ?6))
+    order by w.ms desc, w.nid desc limit ?7)
+  select h.ms as horizon_ms, h.nid as horizon_nid, (select ${CARD} from events e where e.nid = p.nid) as card
+  from (select 1) o left join horizon h on 1 left join picked p on 1
+  order by p.ms desc, p.nid desc`
+
+/** An entity's newest held event (window or latest), as its log lists it first: about it, or naming it in a change. */
+const latest = (column: string) => `select (select ${CARD} from events e where e.nid = k.nid) as card from (
+    select x.nid from events x
+    where x.nid in (select nid from events where ${column} = ?1 union select event_fk from changes where ${column} = ?1)
+      and (x.feed_recent = 1 or x.latest = 1)
+    order by ${ms('x')} desc, x.nid desc limit 1) k`
+export const EVENT_LATEST_AREA_SQL = latest('area_fk')
+export const EVENT_LATEST_BLOCK_SQL = latest('block_fk')
+export const EVENT_LATEST_ROUTE_SQL = latest('route_fk')
+
+/** Events by id (a JSON array), with whether each is in the window, whose emoji alone the device holds. */
+export const EVENTS_BY_ID_SQL = `select x.feed_recent, (select ${CARD} from events e where e.nid = x.nid) as card
+  from (select distinct value from json_each(?1)) j join events x on x.nid = j.value`

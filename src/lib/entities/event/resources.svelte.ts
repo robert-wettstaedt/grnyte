@@ -1,8 +1,8 @@
 import { getGlobalState } from '$lib/state/global.svelte'
 import { queries } from '$lib/zero/queries'
-import { createResource } from '$lib/zero/resource.svelte'
+import { createResource, type QueryResource } from '$lib/zero/resource.svelte'
 import type { EventObjectType } from './dto'
-import { toEvent } from './mapper'
+import { toEvent, type EventListItem } from './mapper'
 
 /** A place in the list, as the pair the list is ordered by. See `queries.ts`. */
 export interface EventCursor {
@@ -39,7 +39,13 @@ export interface EventListFilter {
  * spans more than one, so it belongs to the reader rather than the row. That makes this a resource
  * factory like the others: call it during component initialisation.
  */
-export function eventList(filter: () => EventListFilter = () => ({}), opts?: { enabled?: () => boolean }) {
+export function eventList(
+  filter: () => EventListFilter = () => ({}),
+  opts?: { enabled?: () => boolean },
+): QueryResource<EventListItem[]> & {
+  /** Set by the PowerSync twin only: offline, the list ends where the device's rows do, not where the log does. */
+  readonly cut?: boolean
+} {
   const global = getGlobalState()
 
   return createResource(

@@ -136,6 +136,7 @@ export const appSchema = new Schema({
         area_fk: ['area_fk'],
         ascent_fk: ['ascent_fk'],
         block_fk: ['block_fk'],
+        feed_recent: ['feed_recent'],
         file_fk: ['file_fk'],
         nid: ['nid'],
         region_fk: ['region_fk'],

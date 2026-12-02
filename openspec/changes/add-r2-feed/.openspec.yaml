@@ -1,0 +1,32 @@
+schema: spec-driven
+created: 2026-12-01
+x-issue: 1215
+x-paths:
+  - src/lib/entities/event/resources.powersync.svelte.ts
+  - src/lib/entities/event/resources.svelte.ts
+  - src/lib/entities/event/feed.svelte.ts
+  - src/lib/entities/event/mapper.ts
+  - src/lib/entities/reaction/dto.ts
+  - src/lib/entities/reaction/mutators.ts
+  - src/lib/entities/reaction/edit.server.ts
+  - src/lib/entities/reaction/queue.ts
+  - src/lib/entities/reaction/reaction.server.test.ts
+  - src/lib/components/EventFeed/EventFeed.svelte
+  - src/lib/components/Reactions/toggle.svelte.ts
+  - src/lib/components/Reactions/toggle.svelte.test.ts
+  - src/routes/(app)/(shell)/feed/+page.svelte
+  - src/lib/powersync/sql.ts
+  - src/lib/powersync/twins.ts
+  - src/lib/powersync/queueable.ts
+  - src/lib/powersync/feed.server.test.ts
+  - src/lib/powersync/eventRows.ts
+  - src/lib/powersync/cardTree.ts
+  - src/lib/powersync/queue.server.test.ts
+  - src/lib/entities/event/resources.powersync.svelte.test.ts
+  - src/lib/entities/reaction/mutators.server.test.ts
+  - .fallow-health-baseline.json
+  - src/lib/powersync/explain.server.test.ts
+  - scripts/generate-powersync-schema.ts
+  - src/lib/powersync/schema.ts
+  - messages/en.json
+  - messages/de.json

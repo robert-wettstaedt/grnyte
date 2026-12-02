@@ -51,12 +51,12 @@ export function createReactionToggle(target: () => ReactionTarget, read: () => R
       }
 
       busy = true
-      const tapped = targetKey()
-      wanted = { emoji: chips.some((chip) => chip.emoji === emoji && chip.mine) ? undefined : emoji, key: tapped }
+      // The tap names its state, so a queued or resent one lands where it showed: no answer to read back.
+      const on = !chips.some((chip) => chip.emoji === emoji && chip.mine)
+      wanted = { emoji: on ? emoji : undefined, key: targetKey() }
 
       try {
-        const { data: held } = await toggleReaction({ ...target(), emoji, userId: global.user?.id })
-        wanted = { emoji: held ? emoji : undefined, key: tapped }
+        await toggleReaction({ ...target(), emoji, on, userId: global.user?.id })
       } catch {
         wanted = undefined
       } finally {

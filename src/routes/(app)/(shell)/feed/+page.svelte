@@ -137,6 +137,7 @@
     {#snippet ready()}
       <EventFeed
         arriving={feed.arriving}
+        cut={feed.cut}
         expandedIds={feed.expandedIds}
         hasMore={feed.hasMore}
         newCount={feed.newCount}

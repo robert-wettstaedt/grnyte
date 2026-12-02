@@ -1,11 +1,14 @@
 import { ascentQueue } from '$lib/entities/ascent/queue'
+import { reactionQueue } from '$lib/entities/reaction/queue'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toEventRow } from './eventRows'
 import { deviceSchema } from './localTables'
 import { answerOf, createUploader, enqueue, queuedWrites, type Outcome, type QueueEntry, type Sender } from './queue'
+import { EVENTS_BY_ID_SQL } from './sql'
 
 // The queue on a real PowerSync file: `ps_crud`, insert-only and local-only tables behave as the device's do.
 let dir: string
@@ -291,5 +294,37 @@ describe('answers and transactions out of the ordinary', () => {
     expect(sent).toEqual([])
     expect(applied).not.toHaveBeenCalled()
     expect(await queued()).toBe(0)
+  })
+})
+
+describe('a queued emoji, as its card shows it', () => {
+  const chips = async (eventId: number) => {
+    const [row] = await db.getAll<{ card: string }>(EVENTS_BY_ID_SQL, [JSON.stringify([eventId])])
+    return row == null ? undefined : toEventRow(row.card).reactions?.map((reaction) => [reaction.body, reaction.userFk])
+  }
+  const tap = (eventId: number, emoji: string, on: boolean) =>
+    enqueue(db, 'reactions.toggle', reactionQueue, { emoji, eventId, on, userId: 7 }, 'reader-auth')
+
+  beforeEach(async () => {
+    await db.execute(`insert into users (id, nid, auth_user_fk, username) values ('7', 7, 'reader-auth', 'ada')`)
+    await db.execute(
+      `insert into events (id, nid, region_fk, verb, created_at, feed_recent) values ('3', 3, 1, 'create', '2026-01-01T00:00:00.000Z', 1)`,
+    )
+  })
+
+  it('shows the tap at once, clears it on off, and shows it again on a re-tap', async () => {
+    await tap(3, '🔥', true)
+    expect(await chips(3)).toEqual([['🔥', 7]])
+    await tap(3, '🔥', false)
+    expect(await chips(3)).toEqual([])
+    await tap(3, '🔥', true)
+    expect(await chips(3)).toEqual([['🔥', 7]])
+    await tap(3, '💪', true)
+    expect(await chips(3)).toEqual([['💪', 7]])
+  })
+
+  it('writes nothing for an event the device does not hold', async () => {
+    await tap(4, '🔥', true)
+    expect(await db.getAll('select id from reactions')).toEqual([])
   })
 })

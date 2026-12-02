@@ -171,14 +171,15 @@ export async function restoreCommentRow(
 /**
  * Set, change or clear the current user's reaction to one event.
  *
- * ONE per person per event, which `reactions_one_emoji_idx` also enforces. Sending the emoji you
- * already hold clears it; sending a different one replaces it. A reaction is a reading of the
+ * ONE per person per event, which `reactions_one_emoji_idx` also enforces. `on` sets the emoji
+ * held or cleared, however often it is sent; without it (older tabs) the emoji you already hold
+ * clears and a different one replaces it. A reaction is a reading of the
  * thing, and a reader who can stack five of them is not saying five things, they are decorating.
  *
  * Returns the new reacted state, so a caller can confirm or revert.
  */
 export async function toggleReactionRow(
-  { commentId, emoji, eventId }: z.output<typeof toggleReactionSchema>,
+  { commentId, emoji, eventId, on }: z.output<typeof toggleReactionSchema>,
   { afterCommit, db, user }: Pick<Context, 'afterCommit' | 'db' | 'user'>,
 ) {
   // Read under RLS, so an event in a region the reactor cannot open is not here and this
@@ -204,35 +205,43 @@ export async function toggleReactionRow(
           formError('comments_notFound'),
         )
 
+  const slot = and(
+    eq(reactions.eventFk, eventId),
+    eq(reactions.userFk, user.id),
+    eq(reactions.type, 'emoji'),
+    // The slot is per TARGET, which the unique index spells as `coalesce(parent_fk, 0)`:
+    // one emoji on the card, and one more on each comment under it.
+    comment == null ? isNull(reactions.parentFk) : eq(reactions.parentFk, comment.id),
+    isNull(reactions.deletedAt),
+  )
+  const thisEmoji = and(slot, eq(reactions.body, emoji))
+
   // One transaction, because the clear and the insert are one act. Apart, a failing insert
   // (a lost connection, a racing tap) leaves the reader holding nothing when they meant to
   // change their mind, and are told nothing about it.
+  // fallow-ignore-next-line complexity -- CRAP only: mutators.server.test.ts drives the flip, on and off branches
   return db.transaction(async (tx) => {
-    // Clear whatever I hold here first, whichever emoji it is, and let the row say what it was.
-    // Soft, because the table soft-deletes: `reactions_one_emoji_idx` is partial on
+    if (on === true && (await tx.select({ id: reactions.id }).from(reactions).where(thisEmoji)).length > 0) {
+      return { data: true }
+    }
+
+    // Clear whatever I hold here first (only this emoji when the tap says off), and let the row say
+    // what it was. Soft, because the table soft-deletes: `reactions_one_emoji_idx` is partial on
     // `deleted_at is null`, so a cleared row leaves the slot free without losing what it said.
     const cleared = await tx
       .update(reactions)
       .set({ deletedAt: new Date() })
-      .where(
-        and(
-          eq(reactions.eventFk, eventId),
-          eq(reactions.userFk, user.id),
-          eq(reactions.type, 'emoji'),
-          // The slot is per TARGET, which the unique index spells as `coalesce(parent_fk, 0)`:
-          // one emoji on the card, and one more on each comment under it.
-          comment == null ? isNull(reactions.parentFk) : eq(reactions.parentFk, comment.id),
-          isNull(reactions.deletedAt),
-        ),
-      )
+      .where(on === false ? thisEmoji : slot)
       .returning({ body: reactions.body })
 
-    // The same emoji means "take it back". A different one is a change of mind, and falls
-    // through to the insert below now that the slot is free.
-    if (cleared.some((row) => row.body === emoji)) {
+    // Off, or the same emoji on a flip, means "take it back". A different one is a change of mind,
+    // and falls through to the insert below now that the slot is free.
+    if (on === false || (on == null && cleared.some((row) => row.body === emoji))) {
       // And the inbox row goes with it: see `dropReactionNotification`. On the privileged
       // handle, so it needs a connection this transaction is not holding.
-      afterCommit(() => dropReactionNotification({ actorFk: user.id, commentFk: comment?.id, eventFk: eventId }))
+      if (cleared.length > 0) {
+        afterCommit(() => dropReactionNotification({ actorFk: user.id, commentFk: comment?.id, eventFk: eventId }))
+      }
       return { data: false }
     }
 

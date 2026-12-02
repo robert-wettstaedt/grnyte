@@ -102,6 +102,10 @@ export function normalizeEmoji(value: string): string {
   return value.replaceAll(/(\p{Emoji_Presentation})\uFE0F/gu, '$1')
 }
 
+/** A device-made emoji row's id: negative, so it never meets a serial id, and one per target. */
+export const optimisticReactionId = (eventId: number, commentId?: number) =>
+  commentId == null ? -2 * eventId : -2 * commentId - 1
+
 export const toggleReactionSchema = z.object({
   /** A comment on that event, when the reaction is on what somebody SAID rather than on the card. */
   commentId: z.optional(z.int().check(z.positive())),
@@ -109,6 +113,8 @@ export const toggleReactionSchema = z.object({
   // selector the character does not need, which RGI does not match. See `normalizeEmoji`.
   emoji: z.pipe(z.string(), z.transform(normalizeEmoji)).check(z.refine(isEmoji, 'not a single emoji')),
   eventId: z.int().check(z.positive()),
+  /** Hold (true) or clear (false) this emoji, so a resent tap lands in the same state. Absent: flip, for older tabs. */
+  on: z.optional(z.boolean()),
   /** The reactor, for the optimistic row only: the server reads its own caller. */
   userId: z.optional(z.int()),
 })

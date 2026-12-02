@@ -78,6 +78,34 @@ describe.skipIf(!reachable)('reaction mutators', () => {
     expect(await live('emoji', reactor.userId)).toEqual([])
   })
 
+  it('lands a resent tap in the state it names, telling the actor once', async () => {
+    const tap = (on: boolean) =>
+      reactorClient.push('reactions.toggle', { emoji: '🙌', eventId, on, userId: reactor.userId })
+    const notices = () => sql`
+      select 1 from public.notifications where event_fk = ${eventId} and user_fk = ${actor.userId} and source_type = 'reaction'`
+
+    const held = () => sql`
+      select id, body from public.reactions
+      where event_fk = ${eventId} and user_fk = ${reactor.userId} and type = 'emoji' and deleted_at is null`
+
+    expect((await tap(true)).data).toBe(true)
+    const first = await held()
+    // Resent: the same row stays, so nothing is written and nobody is told again.
+    expect((await tap(true)).data).toBe(true)
+    expect(await held()).toEqual(first)
+    expect(await notices()).toHaveLength(1)
+
+    expect([(await tap(false)).data, (await tap(false)).data]).toEqual([false, false])
+    expect(await live('emoji', reactor.userId)).toEqual([])
+    expect(await notices()).toHaveLength(0)
+
+    // Off names one emoji: it leaves another the reader holds.
+    await reactorClient.push('reactions.toggle', { emoji: '👍', eventId, on: true, userId: reactor.userId })
+    expect((await tap(false)).data).toBe(false)
+    expect(await live('emoji', reactor.userId)).toEqual([{ body: '👍' }])
+    await reactorClient.push('reactions.toggle', { emoji: '👍', eventId, on: false, userId: reactor.userId })
+  })
+
   it('lands two concurrent taps as one live reaction, not a unique-index failure', async () => {
     const [event] = await sql<{ id: number }[]>`
       insert into public.events (verb, actor_fk, region_fk, subject_fk)

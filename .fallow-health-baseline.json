@@ -140,20 +140,12 @@
       "complexity_moderate": {
         "count": 1
       },
-      "crap_critical": {
-        "count": 2
-      },
       "crap_moderate": {
-        "count": 3
+        "count": 2
       }
     },
     "src/lib/components/Media/ShareSheet.svelte": {
       "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "src/lib/components/Media/SourceSheet.svelte": {
-      "crap_moderate": {
         "count": 1
       }
     },
@@ -193,11 +185,6 @@
         "count": 1
       }
     },
-    "src/lib/components/Reactions/CommentComposer.svelte": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "src/lib/components/Reactions/Comments.svelte": {
       "complexity_moderate": {
         "count": 1
@@ -205,11 +192,6 @@
     },
     "src/lib/components/Reactions/ReactionPicker.svelte": {
       "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "src/lib/components/Reactions/thread.svelte.ts": {
-      "crap_moderate": {
         "count": 1
       }
     },
@@ -296,11 +278,6 @@
       "crap_high": {
         "count": 1
       },
-      "crap_moderate": {
-        "count": 2
-      }
-    },
-    "src/lib/entities/event/feed.svelte.ts": {
       "crap_moderate": {
         "count": 2
       }
@@ -395,11 +372,6 @@
       }
     },
     "src/lib/entities/notification/directed.server.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "src/lib/entities/reaction/mutators.ts": {
       "crap_moderate": {
         "count": 1
       }
