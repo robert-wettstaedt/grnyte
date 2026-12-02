@@ -500,7 +500,7 @@
   }
 </script>
 
-<div class="relative z-10 h-full">
+<div class="no-page-zoom relative z-10 h-full">
   <div class="map h-full" {@attach mapAttachment}></div>
 
   <!-- The credit is not a control and is not optional: OSM's licence wants it wherever its

@@ -41,6 +41,12 @@
   animation: skeleton-hold 0s 250ms both;
 }
 
+/* Overlays on a map or topo: a pinch or double-tap there must not zoom the page. The tab bar,
+   topo header and editor HUD keep pinch, so a zoomed page can still pinch back out. */
+@utility no-page-zoom {
+  touch-action: pan-x pan-y;
+}
+
 html,
 body {
   @apply h-full;

@@ -70,7 +70,7 @@
       {...props}
       autocapitalize="none"
       autocomplete="off"
-      class="textarea font-mono text-sm break-all"
+      class="textarea font-mono text-sm break-all pointer-coarse:text-base"
       oninput={onAddressInput}
       rows="3"
       spellcheck="false"

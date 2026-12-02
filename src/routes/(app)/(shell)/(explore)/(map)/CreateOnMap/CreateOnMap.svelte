@@ -250,7 +250,7 @@
         class={[
           triggerProps.class,
           // Not btn-icon: its content-box sizing would add its padding on top of h-12/w-12.
-          'preset-filled-primary-500 fixed bottom-20.5 left-2 z-20 flex h-12 w-12 items-center justify-center rounded-xl shadow-lg transition-opacity md:bottom-2 md:left-22',
+          'preset-filled-primary-500 no-page-zoom fixed bottom-20.5 left-2 z-20 flex h-12 w-12 items-center justify-center rounded-xl shadow-lg transition-opacity md:bottom-2 md:left-22',
           !showFab && 'pointer-events-none opacity-0',
         ]}
         onclick={() => {
@@ -360,7 +360,7 @@
   </div>
 
   <div
-    class="bg-surface-100-900 border-surface-200-800 fixed bottom-22 left-1/2 z-20 flex w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 flex-col gap-3 rounded-2xl border p-4 shadow-lg md:bottom-4"
+    class="bg-surface-100-900 border-surface-200-800 no-page-zoom fixed bottom-22 left-1/2 z-20 flex w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 flex-col gap-3 rounded-2xl border p-4 shadow-lg md:bottom-4"
   >
     <div class="flex items-center justify-between gap-3">
       <div class="min-w-0">

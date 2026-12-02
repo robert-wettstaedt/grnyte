@@ -120,7 +120,8 @@
     const root = document.documentElement
 
     const update = () => {
-      const overlap = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+      // A pinch-zoomed page shrinks the visual viewport too, which is not a keyboard.
+      const overlap = viewport.scale === 1 ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0
       root.style.setProperty('--keyboard-inset', `${overlap}px`)
     }
 

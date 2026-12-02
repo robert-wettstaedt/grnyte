@@ -44,7 +44,7 @@
 
 <!-- Selected-route editing card: overlays the photo strip and slides up like a sheet. -->
 <div
-  class="p-safe-3 pointer-events-none absolute inset-x-0 bottom-0 z-40"
+  class="p-safe-3 no-page-zoom pointer-events-none absolute inset-x-0 bottom-0 z-40"
   transition:fly={{ duration: motion(220), y: 24 }}
 >
   <div class="preset-filled-surface-50-950 pointer-events-auto mx-auto w-full max-w-md rounded-2xl p-3 shadow-2xl">

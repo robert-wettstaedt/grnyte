@@ -307,7 +307,7 @@
 
 {#if searchBarShown}
   <div
-    class="fixed top-2 left-0 z-10 flex w-full items-center justify-center gap-2 px-1 md:left-27 md:w-sm md:px-0 lg:w-md"
+    class="no-page-zoom fixed top-2 left-0 z-10 flex w-full items-center justify-center gap-2 px-1 md:left-27 md:w-sm md:px-0 lg:w-md"
     style:top="calc(0.5rem + {vv.offsetTop}px)"
     in:fly={{ y: -200 }}
     out:fly={{ y: -200 }}
@@ -335,7 +335,7 @@
      on the uncovered map, beside the rail or the desktop sheet (left-27 plus max-w-sm / lg:max-w-md). -->
 <PillHost
   class={[
-    'fixed left-0 z-10 w-full',
+    'no-page-zoom fixed left-0 z-10 w-full',
     open && !searchBarShown ? 'top-2' : 'top-16',
     open && !searchBarShown ? 'md:pl-123 lg:pl-139' : 'md:pl-20',
   ]}

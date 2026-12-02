@@ -140,7 +140,8 @@
     if (!pinned) {
       return undefined
     }
-    const keyboardOpen = window.innerHeight - vv.offsetTop - vv.height > 60
+    // A pinch-zoomed page shrinks the visual viewport too, which is not a keyboard.
+    const keyboardOpen = vv.scale === 1 && window.innerHeight - vv.offsetTop - vv.height > 60
     return keyboardOpen
       ? `calc(${vv.height}px - 4.5rem)`
       : `calc(${vv.height}px - 8.5rem - env(safe-area-inset-bottom))`
