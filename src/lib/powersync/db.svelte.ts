@@ -50,7 +50,8 @@ let stamped: SyncStamp[] = []
 let reported: undefined | { checkpoint: number; connected: boolean }
 /** When the open file was opened: a stream's `lastSyncedAt` before it is a previous session's, read off disk. */
 let openedAt = 0
-/** Streams synced this session and copied into the collections; the persisted `hasSynced` promises neither. */
+/** Subscriptions (keyed by {@link streamKey}) synced this session and copied into the collections; the persisted
+ *  `hasSynced` promises neither. */
 let confirmed = $state.raw<readonly string[]>([])
 let confirming: string[] = []
 /** This tab's collections' own tracking tables. Desktop tabs share one connection; others' stay out of the count. */
@@ -118,6 +119,14 @@ export async function dropAccount(id: string): Promise<void> {
 }
 
 const fileName = (id: string) => `${FILE_PREFIX}${id}.sqlite`
+const threadsKey = (id: string) => `grnyte-threads-${id}`
+
+type StreamParameters = null | Record<string, unknown>
+
+/** Where the open account lists its closed threads (`threads.ts`); gone with the account's file. */
+export function closedThreadsKey(): string | undefined {
+  return userId == null ? undefined : threadsKey(userId)
+}
 
 export function getPowerSync(): PowerSyncDatabase {
   if (db == null) throw new Error('PowerSync is not initialized: initPowerSync(session) must run first')
@@ -242,8 +251,8 @@ export function storeBlocked(): boolean {
 
 /** Whether `stream` has synced in this session and every collection has taken its rows in: only then is an
  *  empty result an answer online. */
-export function streamConfirmed(stream: string): boolean {
-  return confirmed.includes(stream)
+export function streamConfirmed(stream: string, parameters?: StreamParameters): boolean {
+  return confirmed.includes(streamKey(stream, parameters))
 }
 
 /** Reactive. Everything short of connected is one name: PowerSync flips between two while it backs off. Before the
@@ -284,22 +293,39 @@ async function closeCurrent(): Promise<void> {
   await closing?.close()
 }
 
+function confirmOnce(opened: NonNullable<typeof db>, key: string): void {
+  if (confirmed.includes(key) || confirming.includes(key)) return
+  confirming.push(key)
+  copiedIn(opened)
+    .then(() => {
+      // `forgetGone` took it off `confirming` if the subscription left meanwhile.
+      if (db === opened && confirming.includes(key)) confirmed = [...confirmed, key]
+    })
+    .catch(() => {
+      if (db === opened) confirming = confirming.filter((other) => other !== key)
+    })
+}
+
 function confirmStreams(next: SyncStatus): void {
   const opened = db
   if (opened == null) return
-  for (const { subscription } of next.syncStreams ?? []) {
-    const { lastSyncedAt, name } = subscription
-    if (lastSyncedAt == null || lastSyncedAt.getTime() < openedAt) continue
-    if (confirmed.includes(name) || confirming.includes(name)) continue
-    confirming.push(name)
-    copiedIn(opened)
-      .then(() => {
-        if (db === opened) confirmed = [...confirmed, name]
-      })
-      .catch(() => {
-        if (db === opened) confirming = confirming.filter((other) => other !== name)
-      })
+  const subscriptions = (next.syncStreams ?? []).map(({ subscription }) => subscription)
+  forgetGone(subscriptions.map(({ name, parameters }) => streamKey(name, parameters)))
+  for (const { lastSyncedAt, name, parameters } of subscriptions) {
+    if (lastSyncedAt != null && lastSyncedAt.getTime() >= openedAt) confirmOnce(opened, streamKey(name, parameters))
   }
+}
+
+/** An evicted or expired subscription took its rows with it; held again, it confirms again. */
+function forgetGone(present: string[]): void {
+  const kept = (key: string) => !key.includes(':') || present.includes(key)
+  if (!confirmed.every(kept)) confirmed = confirmed.filter(kept)
+  confirming = confirming.filter(kept)
+}
+
+/** A subscription's identity: the bare name for a default stream, as the SDK's `forStream` matches parameters. */
+function streamKey(name: string, parameters?: StreamParameters): string {
+  return parameters == null ? name : `${name}:${JSON.stringify(parameters)}`
 }
 
 const CATCH_UP_LIMIT_MS = 5_000
@@ -396,8 +422,10 @@ export function refusals(): readonly Refusal[] {
 /** False only if refused within the wait. Blocked or queued is true: it completes once the last connection closes,
  *  for PowerSync's shared sync worker when the page goes. A later refusal is logged. */
 function deleteUnrefused(name: string): Promise<boolean> {
-  // Its queue goes with it. Every account file's deletion passes here.
-  localStorage.removeItem(queuedKey(name.slice(FILE_PREFIX.length, -'.sqlite'.length)))
+  // Its queue and closed threads go with it. Every account file's deletion passes here.
+  const account = name.slice(FILE_PREFIX.length, -'.sqlite'.length)
+  localStorage.removeItem(queuedKey(account))
+  localStorage.removeItem(threadsKey(account))
   return new Promise((resolve) => {
     let answered = false
     const answer = (deleted: boolean) => {

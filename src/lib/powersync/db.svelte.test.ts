@@ -429,15 +429,20 @@ describe('the PowerSync shell', () => {
     })
   })
 
-  it('confirms a stream only once it synced after the file opened and the collections took its rows in', async () => {
+  /** An open file with one registered collection, and a way to report its streams' sync status. */
+  async function openedForStreams() {
     const { getPowerSync, initPowerSync, registerCollections, streamConfirmed } = await import('./db.svelte')
     initPowerSync(session('a'), async () => 'token', settings)
     registerCollections(getPowerSync(), () => ['__grades_tracking_1'])
+    const reportStreams = (syncStreams: unknown[]) =>
+      engine.listeners.get('grnyte-a.sqlite')?.({ ...synced([0], false), syncStreams })
+    return { reportStreams, streamConfirmed }
+  }
+
+  it('confirms a stream only once it synced after the file opened and the collections took its rows in', async () => {
+    const { reportStreams, streamConfirmed } = await openedForStreams()
     const report = (lastSyncedAt: number) =>
-      engine.listeners.get('grnyte-a.sqlite')?.({
-        ...synced([0], false),
-        syncStreams: [{ subscription: { hasSynced: true, lastSyncedAt: new Date(lastSyncedAt), name: 'essentials' } }],
-      })
+      reportStreams([{ subscription: { hasSynced: true, lastSyncedAt: new Date(lastSyncedAt), name: 'essentials' } }])
 
     // Read off disk on open: a previous session's sync says nothing about what the server holds now.
     report(Date.now() - 60_000)
@@ -453,6 +458,47 @@ describe('the PowerSync shell', () => {
     engine.pending = 0
     await vi.advanceTimersByTimeAsync(1_000)
     expect(streamConfirmed('essentials')).toBe(true)
+  })
+
+  it('confirms a subscription with parameters on its own, and forgets it once the subscription is gone', async () => {
+    const { reportStreams: report, streamConfirmed } = await openedForStreams()
+    const thread = (event_id: number) => ({
+      subscription: {
+        hasSynced: true,
+        lastSyncedAt: new Date(Date.now() + 1),
+        name: 'thread',
+        parameters: { event_id },
+      },
+    })
+
+    report([thread(1)])
+    await vi.advanceTimersByTimeAsync(200)
+    expect([
+      streamConfirmed('thread', { event_id: 1 }),
+      streamConfirmed('thread', { event_id: 2 }),
+      streamConfirmed('thread'),
+    ]).toEqual([true, false, false])
+
+    // Evicted or expired: its rows left, so an empty read is no longer an answer.
+    report([thread(2)])
+    await vi.advanceTimersByTimeAsync(200)
+    expect([streamConfirmed('thread', { event_id: 1 }), streamConfirmed('thread', { event_id: 2 })]).toEqual([
+      false,
+      true,
+    ])
+
+    report([thread(1), thread(2)])
+    await vi.advanceTimersByTimeAsync(200)
+    expect(streamConfirmed('thread', { event_id: 1 })).toBe(true)
+
+    // Gone while its rows were still copying in: the copy finishing does not bring it back.
+    engine.pending = 3
+    report([thread(3)])
+    await vi.advanceTimersByTimeAsync(200)
+    report([])
+    engine.pending = 0
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(streamConfirmed('thread', { event_id: 3 })).toBe(false)
   })
 
   it("finishes a write's catch-up only once its checkpoint synced and the collections took the rows in", async () => {

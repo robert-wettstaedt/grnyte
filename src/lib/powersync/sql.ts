@@ -1,4 +1,5 @@
 import { cardSql, EVENT_CARD, NOTIFICATION_ROW, ROUTE_FIRST_ASCENTS, ROUTE_TAGS, ROUTE_TOPO_ROUTES } from './cardTree'
+import { COMMENT } from './commentRows'
 
 // Raw statements over the local database, each held to an index by `explain.server.test.ts`.
 
@@ -104,3 +105,9 @@ export const INBOX_SQL = `select ${cardSql(NOTIFICATION_ROW, 'n')} as row from n
 
 /** `countUnreadNotifications`: the unread rows' ids, at most ?1, which the badge counts. */
 export const UNREAD_SQL = 'select n.nid from notifications n where n.read_at is null limit ?1'
+
+export const COMMENTS_SQL = `select (select comment_count from events where nid = ?1) as comment_count,
+  (select json_group_array(json(${cardSql(COMMENT, 'r')}) order by r.created_at desc, r.nid desc)
+    from reactions r where r.event_fk = ?1 and r.type = 'comment' and r.parent_fk is null
+      and (r.deleted_at is null or exists (select 1 from reactions c
+        where c.parent_fk = r.nid and c.type = 'comment' and c.deleted_at is null))) as roots`

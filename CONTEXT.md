@@ -249,9 +249,8 @@ report is not one: it is synced (`content_reports`), so the report buttons read 
 **change marker**
 A number per region (`region_counters.events`) or account (`user_counters.notifications`) that a trigger
 moves when the events or notifications behind it changed. It counts nothing: it tells a client to fetch again.
-The PowerSync build syncs it and asks its server reads again when it moves (events: `listEvents` and the open
-threads, `listComments`; notifications: the inbox and the unread count), held while the app is hidden and asked once
-on return. A comment moves the events marker through `events.comment_count`; an emoji or a comment edit moves none,
+The PowerSync build syncs it and asks its server reads again when it moves (events: `listEvents`; open threads and
+the inbox read the device), held while the app is hidden and asked once on return. A comment moves the events marker through `events.comment_count`; an emoji or a comment edit moves none,
 so others' show on the next fetch.
 
 **feed-visible event**
