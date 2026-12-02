@@ -14,6 +14,10 @@ export type Twins = [
     typeof import('$lib/entities/block/resources.svelte')
   >,
   Fits<
+    typeof import('$lib/entities/event/resources.powersync.svelte'),
+    typeof import('$lib/entities/event/resources.svelte')
+  >,
+  Fits<
     typeof import('$lib/entities/favorite/resources.powersync.svelte'),
     typeof import('$lib/entities/favorite/resources.svelte')
   >,

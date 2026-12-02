@@ -12,14 +12,18 @@
   import { calendarDay, formatDay } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
+  import { motion } from '$lib/state/motion.svelte'
   import { now } from '$lib/state/now.svelte'
   import { pillSurface } from '$lib/state/pill.svelte'
   import { SvelteSet } from 'svelte/reactivity'
+  import { fade } from 'svelte/transition'
   import EventCard from './EventCard.svelte'
 
   interface Props {
     /** The window on screen is not confirmed yet. Shares the pill's slot, and yields it to new rows. */
     arriving?: boolean
+    /** Offline, the list ends where the device's rows do: older entries need a connection. */
+    cut?: boolean
     /**
      * Ids of the cards whose changes are open. Passed in (and mutated in place) rather than
      * kept per card, because the feed fetches what only an open card renders. A caller that
@@ -45,6 +49,7 @@
 
   const {
     arriving = false,
+    cut = false,
     expandedIds = new SvelteSet<string>(),
     hasMore = false,
     lightbox = true,
@@ -130,6 +135,10 @@
     <button type="button" class="btn bg-surface-100-900 border-surface-200-800 w-full border" onclick={onLoadOlder}>
       {m.feed_loadOlder()}
     </button>
+  {:else if cut}
+    <p class="text-surface-600-400 py-2 text-center text-sm" transition:fade={{ duration: motion(150) }}>
+      {m.feed_olderNeedConnection()}
+    </p>
   {/if}
 </div>
 
