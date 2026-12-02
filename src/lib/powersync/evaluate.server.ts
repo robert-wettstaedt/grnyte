@@ -101,11 +101,12 @@ export async function loadDevice(
   db: Device,
   authId: string,
   read: (table: string) => Promise<readonly Record<string, unknown>[]>,
+  streams?: Record<string, RequestedStream[]>,
 ): Promise<void> {
   const world = new SyncedWorld()
   for (const table of syncedTables) world.add(table, await read(table))
   const held = new Map<string, Held>()
-  for (const row of await world.holdings(authId)) held.set(`${row.table}:${String(row.data.id)}`, row)
+  for (const row of await world.holdings(authId, streams)) held.set(`${row.table}:${String(row.data.id)}`, row)
   const columns = new Map<string, string[]>()
   for (const table of syncedTables) await db.execute(`delete from "${table}"`)
   for (const { data, table } of held.values()) {

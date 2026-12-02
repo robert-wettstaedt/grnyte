@@ -1,0 +1,23 @@
+schema: spec-driven
+created: 2026-12-02
+x-issue: 1217
+x-paths:
+  - src/lib/entities/reaction/resources.powersync.svelte.ts
+  - src/lib/entities/reaction/resources.powersync.svelte.test.ts
+  - src/lib/powersync/threads.ts
+  - src/lib/powersync/threads.test.ts
+  - src/lib/powersync/db.svelte.ts
+  - src/lib/powersync/db.svelte.test.ts
+  - src/lib/powersync/resource.svelte.ts
+  - src/lib/powersync/resource.svelte.test.ts
+  - src/lib/powersync/sql.ts
+  - src/lib/powersync/commentRows.ts
+  - src/lib/powersync/twins.ts
+  - src/lib/powersync/comments.server.test.ts
+  - src/lib/powersync/explain.server.test.ts
+  - src/lib/powersync/evaluate.server.ts
+  - src/lib/powersync/feed.server.test.ts
+  - src/lib/state/engine.powersync.ts
+  - scripts/measure-comment-latency.ts
+  - package.json
+  - CONTEXT.md

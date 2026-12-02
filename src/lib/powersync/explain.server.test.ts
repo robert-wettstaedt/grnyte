@@ -39,6 +39,15 @@ describe('every raw statement joins through an index', () => {
   })
 })
 
+describe('the thread statement', () => {
+  it("finds the event's roots through the event index, not every root of every event", async () => {
+    const steps = (await db.getAll<{ detail: string }>(`EXPLAIN QUERY PLAN ${statements.COMMENTS_SQL}`)).map(
+      (row) => row.detail,
+    )
+    expect(steps.filter((step) => step.includes('USING INDEX ps_data__reactions__event_fk '))).toHaveLength(1)
+  })
+})
+
 describe('a watched statement', () => {
   it('answers an empty first result, so an empty list leaves its skeleton', async () => {
     const watched = db.query({ sql: 'select nid from routes where nid = -1' }).watch({ comparator: changedRows() })
