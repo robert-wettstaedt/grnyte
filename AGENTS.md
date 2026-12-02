@@ -63,6 +63,10 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
 - i18n: keys in BOTH `messages/en.json` and `messages/de.json` (`domain_camelCase`, sorted), one
   prefix per domain (`areas_*`, never `area_*` beside it). No em-dashes anywhere.
 - Icons: `<Icon name="...">`; only `icons.ts` and `Icon.svelte` import lucide.
+- The page is pinch-zoomable (no `maximum-scale`). A floating control over a map or topo gets
+  `no-page-zoom`; the tab bar, topo header and topo editor HUD (`touch-manipulation`) never do,
+  they are the way back out. Text fields
+  on a coarse pointer render at 16px or more, or iOS zooms the page on focus.
 - An entity detail URL used as a VALUE (`redirectTo`, `cancelTo`, `back()`/`exit()`/`push()`, an
   href prop) comes from `entityHref(kind, id)` (`$lib/entities/href`). An `<a href>` that
   `svelte/no-navigation-without-resolve` can trace keeps its literal `resolve()`, as do routes

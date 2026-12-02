@@ -163,7 +163,7 @@
     autocomplete="off"
     bind:this={input}
     bind:value={query}
-    class="h-8.5 min-w-32 flex-1 border-none bg-transparent px-1 text-sm focus:ring-0 focus:outline-none"
+    class="h-8.5 min-w-32 flex-1 border-none bg-transparent px-1 text-sm focus:ring-0 focus:outline-none pointer-coarse:text-base"
     onblur={onBlur}
     onfocus={onFocus}
     onkeydown={onKeydown}

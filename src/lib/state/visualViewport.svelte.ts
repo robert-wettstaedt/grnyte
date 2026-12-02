@@ -8,26 +8,31 @@ import { browser } from '$app/environment'
 // the surface glued to what the user can see.
 let offsetTop = $state(0)
 let height = $state(0)
+let scale = $state(1)
 
 if (browser && window.visualViewport != null) {
   const vv = window.visualViewport
   const sync = () => {
     offsetTop = vv.offsetTop
     height = vv.height
+    scale = vv.scale
   }
   sync()
   vv.addEventListener('resize', sync)
   vv.addEventListener('scroll', sync)
 }
 
-/** Reactive visible-viewport metrics (`0` on the server / unsupported browsers). */
-export function visualViewport(): { height: number; offsetTop: number } {
+/** Reactive visible-viewport metrics (`0`, and `scale` 1, on the server / unsupported browsers). */
+export function visualViewport(): { height: number; offsetTop: number; scale: number } {
   return {
     get height() {
       return height
     },
     get offsetTop() {
       return offsetTop
+    },
+    get scale() {
+      return scale
     },
   }
 }

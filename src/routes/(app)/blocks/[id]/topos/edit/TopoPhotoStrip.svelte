@@ -82,7 +82,7 @@
 
 <!-- Photo strip. Reorder is driven from the per-thumb grip handle (touch-none); the thumb body
    keeps touch-pan-x so a swipe scrolls the strip and a tap selects the photo. -->
-<div class="pointer-events-auto flex items-start gap-2 overflow-x-auto pb-1">
+<div class="no-page-zoom pointer-events-auto flex items-start gap-2 overflow-x-auto pb-1">
   {#each topos as topo, index (topo.id)}
     <div class="flex shrink-0 flex-col items-center gap-1" animate:flip={{ duration: 200 }}>
       <div

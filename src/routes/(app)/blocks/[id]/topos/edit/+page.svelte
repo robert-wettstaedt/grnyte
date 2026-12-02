@@ -575,7 +575,7 @@
     />
   {:else}
     <div
-      class="p-safe-3 pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-stretch gap-2"
+      class="p-safe-3 no-page-zoom pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-stretch gap-2"
       transition:fly={{ duration: 220, y: 24 }}
     >
       {#if currentTopo != null && currentTopoEditable && selectedRoute == null}

@@ -24,7 +24,7 @@
   <input
     autocomplete="off"
     bind:value
-    class="border-surface-300-700 bg-surface-100-900 focus:border-primary-500 w-full rounded-xl border px-3 py-2.5 font-mono text-sm focus:ring-0 focus:outline-none"
+    class="border-surface-300-700 bg-surface-100-900 focus:border-primary-500 w-full rounded-xl border px-3 py-2.5 font-mono text-sm focus:ring-0 focus:outline-none pointer-coarse:text-base"
     {id}
     inputmode="url"
     placeholder={m.upload_sourcePlaceholder()}

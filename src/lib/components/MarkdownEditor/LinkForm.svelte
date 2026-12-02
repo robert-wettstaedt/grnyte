@@ -13,7 +13,7 @@
   let { canSubmit, href = $bindable(), oncancel, onsubmit, text = $bindable() }: Props = $props()
 
   const inputClass =
-    'border-surface-300-700 bg-surface-50-950 focus:border-primary-500 w-full rounded-lg border px-3 py-2 text-sm focus:ring-0 focus:outline-none'
+    'border-surface-300-700 bg-surface-50-950 focus:border-primary-500 w-full rounded-lg border px-3 py-2 text-sm focus:ring-0 pointer-coarse:text-base focus:outline-none'
 </script>
 
 <form

@@ -455,7 +455,12 @@
   <div class="relative">
     <div class={['editor-host', compact && 'editor-host-compact']} {...rest} {@attach mountEditor}></div>
     {#if isEmpty && placeholder}
-      <span class={['text-surface-600-400 pointer-events-none absolute left-3 text-sm', compact ? 'top-2' : 'top-3']}>
+      <span
+        class={[
+          'text-surface-600-400 pointer-events-none absolute left-3 text-sm pointer-coarse:text-base',
+          compact ? 'top-2 pointer-coarse:top-[0.35rem] pointer-coarse:leading-[1.4]' : 'top-3',
+        ]}
+      >
         {placeholder}
       </span>
     {/if}
@@ -492,6 +497,18 @@
     outline: none;
     font-size: 0.9rem;
     line-height: 1.55;
+  }
+
+  /* iOS zooms the page into a focused field under 16px. */
+  @media (pointer: coarse) {
+    .editor-host :global(.ProseMirror) {
+      font-size: 1rem;
+    }
+
+    /* Keeps one line inside the compact 34px. */
+    .editor-host-compact :global(.ProseMirror) {
+      line-height: 1.4;
+    }
   }
 
   /* One line to start with, growing with what is typed, and capped where a composer would
