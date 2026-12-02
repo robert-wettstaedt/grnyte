@@ -9,9 +9,13 @@ import type { NotificationListItem } from './dto'
 
 export type NotificationRow = QueryRow<typeof queries.listNotifications>
 
-export function toNotification(row: NotificationRow, userRegions: RegionMembership[]): NotificationListItem {
+export function toNotification(
+  row: NotificationRow,
+  userRegions: RegionMembership[],
+  settled = false,
+): NotificationListItem {
   return {
-    actor: toActor(row.actorFk, row.actor?.username),
+    actor: toActor(row.actorFk, row.actor?.username, settled),
     actorFk: row.actorFk,
     // `created_at` carries a DB default, which Zero types as nullable; it never is.
     createdAt: row.createdAt ?? 0,

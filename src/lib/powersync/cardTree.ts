@@ -73,6 +73,38 @@ const ascent = (key: string, fk: string, more: CardNode[] = []): CardNode => ({
   table: 'ascents',
 })
 
+// `relatedFileTree`: a file borrows its parent's row, so the parents come whole.
+const file = (key: string, fk: string): CardNode => ({
+  key,
+  nested: [
+    area('area', 'area_fk'),
+    ascent('ascent', 'ascent_fk'),
+    user('author', 'created_by'),
+    block('block', 'block_fk'),
+    bunnyStream,
+    route('route', 'route_fk'),
+  ],
+  on: `{a}.id = {p}.${fk}`,
+  table: 'files',
+})
+
+/** `listNotifications`' row, over a notification aliased `n`: an ascent's files are not read, as on the server. */
+export const NOTIFICATION_ROW: Exclude<CardNode, { text: string }> = {
+  alias: 'n',
+  key: 'row',
+  nested: [
+    user('actor', 'actor_fk'),
+    area('area', 'area_fk'),
+    ascent('ascent', 'ascent_fk'),
+    block('block', 'block_fk'),
+    route('route', 'route_fk'),
+    file('file', 'file_fk'),
+    user('subject', 'subject_fk'),
+  ],
+  on: '',
+  table: 'notifications',
+}
+
 /** `listEvents`' card, as `withObject` relates it, over an event aliased `e`. */
 export const EVENT_CARD: Exclude<CardNode, { text: string }> = {
   alias: 'e',
@@ -91,19 +123,7 @@ export const EVENT_CARD: Exclude<CardNode, { text: string }> = {
     ]),
     block('block', 'block_fk'),
     { key: 'changes', many: '{a}.nid', on: '{a}.event_fk = {p}.nid', table: 'changes' },
-    {
-      key: 'file',
-      nested: [
-        area('area', 'area_fk'),
-        ascent('ascent', 'ascent_fk'),
-        user('author', 'created_by'),
-        block('block', 'block_fk'),
-        bunnyStream,
-        route('route', 'route_fk'),
-      ],
-      on: '{a}.id = {p}.file_fk',
-      table: 'files',
-    },
+    file('file', 'file_fk'),
     // The emoji half only, live and on the event itself.
     {
       key: 'reactions',

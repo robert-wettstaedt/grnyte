@@ -286,6 +286,8 @@ describe.skipIf(!reachable)('splitRegion', () => {
         (await tx<{ n: number }[]>`select notifications::int as n from user_counters where auth_user_fk = ${authId}`)[0]
           ?.n ?? 0
       await markers(tx, [], true)
+      // Other suites notify the shared seed maintainer; hold its marker still until the rollback.
+      await tx`select 1 from user_counters where auth_user_fk = ${w.maintainer.authId} for update`
       const before = [await inbox(w.user.authId), await inbox(w.maintainer.authId)]
 
       const preflight = await attempt((p) => split(tx, w, p))

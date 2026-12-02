@@ -31,6 +31,8 @@ const engine = vi.hoisted(() => ({
   pending: 0,
   /** Refused writes in `write_outcomes`, and the statements the shell ran. */
   queued: 0,
+  /** Of the queued writes, the read marks the sign-out prompt does not count. */
+  readState: 0,
   /** Resolves once the database is open. */
   ready: Promise.resolve(),
   refused: [] as { args: string; id: string; message: string; name: string }[],
@@ -66,7 +68,7 @@ vi.mock('@powersync/web', async (original) => ({
       return engine.clearFails ? Promise.reject(new Error('storage')) : Promise.resolve()
     }
     execute = async (sql: string, parameters: unknown[] = []) => void engine.executed.push([sql, ...parameters])
-    get = async () => ({ n: engine.queued })
+    get = async (sql: string) => ({ n: sql.includes('json_each') ? engine.queued - engine.readState : engine.queued })
     getAll = async (sql: string) => (sql.includes('write_outcomes') ? [...engine.refused] : [])
     getOptional = async () => (engine.userRow ? { 1: 1 } : null)
     onChange = (handler: { onChange: () => void }, options: { tables: string[]; throttleMs?: number }) => {
@@ -157,6 +159,7 @@ describe('the PowerSync shell', () => {
       lockPolls: 0,
       pending: 0,
       queued: 0,
+      readState: 0,
       ready: Promise.resolve(),
       refused: [],
       status: synced([], false),
@@ -545,6 +548,18 @@ describe('the PowerSync shell', () => {
     await dropAccount('a')
 
     expect(deleted).toEqual(['grnyte-a.sqlite'])
+  })
+
+  it('drains a queued read mark before a sign-out while online, though the prompt counts none', async () => {
+    const { db } = await startShell()
+    Object.assign(engine, { queued: 1, readState: 1 })
+    let drained = false
+    void db.refreshQueued().then(() => (drained = true))
+
+    await vi.advanceTimersByTimeAsync(4_000)
+    expect(drained).toBe(false)
+    await vi.advanceTimersByTimeAsync(1_500)
+    expect([drained, localStorage.getItem('grnyte-queued-a')]).toEqual([true, '0'])
   })
 
   it('mirrors its count of queued writes once open, and drops the count with the file', async () => {

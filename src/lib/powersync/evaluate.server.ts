@@ -29,6 +29,11 @@ export interface Held {
   table: string
 }
 
+type Device = {
+  execute(sql: string, parameters?: unknown[]): Promise<unknown>
+  getAll<T>(sql: string, parameters?: unknown[]): Promise<T[]>
+}
+
 /** The rows replicated so far, and what each account would hold of them. */
 export class SyncedWorld {
   #lookups = new Map<string, SqliteJsonRow[]>()
@@ -88,6 +93,34 @@ export class SyncedWorld {
   /** Every row that reached any bucket. */
   routed(): Held[] {
     return this.#routed
+  }
+}
+
+/** Replaces what `db` holds with what `authId` would hold of the rows `read` returns per table. */
+export async function loadDevice(
+  db: Device,
+  authId: string,
+  read: (table: string) => Promise<readonly Record<string, unknown>[]>,
+): Promise<void> {
+  const world = new SyncedWorld()
+  for (const table of syncedTables) world.add(table, await read(table))
+  const held = new Map<string, Held>()
+  for (const row of await world.holdings(authId)) held.set(`${row.table}:${String(row.data.id)}`, row)
+  const columns = new Map<string, string[]>()
+  for (const table of syncedTables) await db.execute(`delete from "${table}"`)
+  for (const { data, table } of held.values()) {
+    if (!columns.has(table)) {
+      columns.set(
+        table,
+        (await db.getAll<{ name: string }>(`pragma table_info("${table}")`)).map((c) => c.name),
+      )
+    }
+    const keys = Object.keys(data).filter((key) => columns.get(table)!.includes(key))
+    await db.execute(
+      `insert into "${table}" (${keys.map((key) => `"${key}"`).join(', ')}) values (${keys.map(() => '?').join(', ')})`,
+      // PowerSync keys every row by text.
+      keys.map((key) => (key === 'id' ? String(data[key]) : (data[key] as null | number | string))),
+    )
   }
 }
 

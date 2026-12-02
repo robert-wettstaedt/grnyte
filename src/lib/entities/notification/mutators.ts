@@ -18,7 +18,9 @@ export const notificationsMutatorDefs = {
       if (args.userId == null) return
       const unread = await tx.run(zql.notifications.where('userFk', args.userId).where('readAt', 'IS', null))
       const readAt = Date.now()
-      for (const row of unread) {
+      const { upTo } = args
+      // Zero hands `created_at` as fractional ms; the cursor is floored the same way.
+      for (const row of upTo == null ? unread : unread.filter((row) => Math.floor(row.createdAt ?? Infinity) <= upTo)) {
         await tx.mutate.notifications.update({ id: row.id, readAt })
       }
     }),

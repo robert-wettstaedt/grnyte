@@ -32,20 +32,26 @@ export async function markEventFeedSeenRow({ seenAt }: { seenAt: number }, { db,
 }
 
 /**
- * Mark the caller's whole inbox read. Called once when `/notifications` mounts.
- *
- * Deliberately everything rather than the rows currently listed: the list is bounded (the query
- * caps at 50), and per-item read state would mean an inbox whose badge disagrees with what is on
- * screen. Opening the inbox is the act of reading it.
+ * Mark the caller's inbox read up to `upTo`, the newest shown row's time: rows past the 50 shown
+ * too, never one that arrived or was re-armed (same id, new `created_at`) after the visit.
  *
  * Runs on the caller's RLS transaction, where `users can update own notifications` is the gate,
  * so the `auth_user_fk` predicate is the policy's rather than this handler's.
  */
-export async function markNotificationsReadRow({ db, user }: Own) {
+export async function markNotificationsReadRow({ upTo }: { upTo?: number }, { db, user }: Own) {
   await db
     .update(notifications)
     .set({ readAt: new Date() })
-    .where(and(eq(notifications.userFk, user.id), isNull(notifications.readAt)))
+    .where(
+      and(
+        eq(notifications.userFk, user.id),
+        isNull(notifications.readAt),
+        // `created_at` is microseconds; the cursor is the floored ms the device was shown.
+        upTo == null
+          ? undefined
+          : sql`date_trunc('milliseconds', ${notifications.createdAt}) <= to_timestamp(${upTo} / 1000.0)`,
+      ),
+    )
 }
 
 /**

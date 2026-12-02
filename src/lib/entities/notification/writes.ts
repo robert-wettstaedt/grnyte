@@ -3,7 +3,8 @@ import { mutators } from '$lib/zero/mutators'
 import { write } from '$lib/zero/write'
 import type { subscriptionSchema } from './dto'
 
-export const markNotificationsRead = (userId: number | undefined) => write(mutators.notifications.markRead({ userId }))
+export const markNotificationsRead = (upTo: number, userId: number | undefined) =>
+  write(mutators.notifications.markRead({ upTo, userId }))
 
 export const markEventFeedSeen = (seenAt: number, userId: number | undefined) =>
   write(mutators.notifications.markFeedSeen({ seenAt, userId }))
