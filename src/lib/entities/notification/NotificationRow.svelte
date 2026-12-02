@@ -11,7 +11,6 @@
   import HydratedRow from '$lib/components/EntityRow/HydratedRow.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import MediaTile from '$lib/components/Media/MediaTile.svelte'
-  import { toAuthor } from '$lib/entities/displayName'
   import type { CardRow } from '$lib/entities/event/cardView'
   import type { EventEntityRef } from '$lib/entities/event/entity'
   import { regionCrumb } from '$lib/entities/region/mapper'
@@ -34,7 +33,7 @@
 
   const global = getGlobalState()
 
-  const view = $derived(notificationView(notification))
+  const view = $derived(notificationView({ ...notification, actorName: notification.actor.name }))
   const crumb = $derived(regionCrumb(global.userRegions, notification.regionFk))
 
   // The file the row is about, hung off the parent entity by `toEventEntity`. Absent once the
@@ -119,7 +118,7 @@
         <Icon name={badge} size={16} />
       </span>
     {:else}
-      <Avatar author={toAuthor(notification.actorFk, notification.actorName)} size={34} solid />
+      <Avatar author={notification.actor} size={34} solid />
     {/if}
 
     <div class="min-w-0 flex-1">

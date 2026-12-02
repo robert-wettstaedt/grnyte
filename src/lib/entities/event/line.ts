@@ -1,3 +1,4 @@
+import type { Author } from '$lib/entities/displayName'
 import type { EventObjectType } from './dto'
 import type { EventChangeItem, EventListItem, EventVerb } from './mapper'
 import { decodeMetadata, type EventMetadata } from './metadata'
@@ -17,9 +18,9 @@ import { decodeMetadata, type EventMetadata } from './metadata'
  * so the card reads them there.
  */
 export interface CardLine {
+  /** Who acted, to draw: see `toActor`. */
+  actor: Author
   actorFk: null | number
-  /** The actor's username; empty while the user row has not synced. */
-  actorName: string
   /** Whether this line's column ended up empty, which two sentences differ on. */
   cleared: boolean
   /** The column this line is about, where the line is about one. */
@@ -102,8 +103,8 @@ function line(event: EventListItem, decoded: EventMetadata, change?: EventChange
   const newValue = change?.newValue ?? storedValue(event)
 
   return {
+    actor: event.actor,
     actorFk: event.actorFk,
-    actorName: event.actorName,
     cleared: change != null && (change.newValue == null || change.newValue.length === 0),
     columnName: change?.columnName ?? columnFor(event, decoded),
     createdAt: event.createdAt,

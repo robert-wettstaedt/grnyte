@@ -32,8 +32,8 @@
     sourceType: NotificationSourceType,
     over: Partial<NotificationListItem> = {},
   ): NotificationListItem => ({
+    actor: { id: 2, name: PEOPLE[2] },
     actorFk: 2,
-    actorName: PEOPLE[2],
     createdAt: Date.now() - 2 * HOUR,
     decisionFk: undefined,
     entity: routeEntity('Rampe', 12),
@@ -182,7 +182,16 @@
 <!-- The actor's row has not synced yet, so the avatar shows its loading state rather than an
      initial, and the sentence is missing its name. Transient, and it is what a cold open looks
      like on a slow connection. -->
-<Story name="Actor not synced" args={{ notification: notification('mention', { actorName: '' }), unread: false }} />
+<Story
+  name="Actor not synced"
+  args={{ notification: notification('mention', { actor: { id: 2, name: '' } }), unread: false }}
+/>
+
+<!-- The actor left the region: the device will never hold their row, so "Someone" with the plain icon. -->
+<Story
+  name="Former member"
+  args={{ notification: notification('mention', { actor: { id: null, name: 'Someone' } }), unread: false }}
+/>
 
 <!-- Minutes old rather than hours, because the timestamp switches to a relative phrase and then
      back to a date: the three stories above all sit in the same band. -->

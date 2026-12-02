@@ -91,8 +91,9 @@ async function syncDevice(authId: string): Promise<void> {
   }
 }
 
+// `true`: `syncDevice` syncs every stream, members included, so a missing user row is never coming.
 const cards = (rows: { card: null | string }[]): EventListItem[] =>
-  rows.flatMap((row) => (row.card == null ? [] : [toEvent(toEventRow(row.card), [])]))
+  rows.flatMap((row) => (row.card == null ? [] : [toEvent(toEventRow(row.card), [], true)]))
 
 // `files.created_at` keeps microseconds, which every PowerSync file read cuts to ms (`rows.ts`, `ms`): not this change's.
 const toMs = (item: EventListItem): EventListItem =>
@@ -335,6 +336,36 @@ describe.skipIf(!reachable)('the horizon', () => {
     } finally {
       await sql`delete from public.events where id = ${lone}`
       await settle([crag.region])
+      await syncDevice(region.ctx.authUserId)
+    }
+  })
+})
+
+describe.skipIf(!reachable)('an event whose actor left the region, on the device', () => {
+  it('credits "Someone" with no profile, though the server still names them', async () => {
+    const leaver = await createThrowawayUser('feed_leaver')
+    await sql`
+      insert into public.region_members (region_fk, role, is_active, auth_user_fk, user_fk)
+      values (${region.regionId}, 'region_user', true, ${leaver.authId}, ${leaver.userId})`
+    const [{ id }] = await sql<{ id: number }[]>`
+      insert into public.events (region_fk, actor_fk, verb, subject_fk) values (${region.regionId}, ${leaver.userId}, 'join', ${leaver.userId})
+      returning id`
+    try {
+      await settle([region.regionId])
+      await syncDevice(region.ctx.authUserId)
+      const named = (await device({ limit: 50, regionFk: region.regionId })).items.find((item) => item.id === id)
+      expect(named?.actor).toEqual({ id: leaver.userId, name: expect.stringMatching(/./) })
+
+      // As `members.server.ts` leaves: the membership row goes, so the users row stops syncing.
+      await sql`delete from public.region_members where user_fk = ${leaver.userId}`
+      await settle([region.regionId])
+      await syncDevice(region.ctx.authUserId)
+      const gone = (await device({ limit: 50, regionFk: region.regionId })).items.find((item) => item.id === id)
+      expect(gone?.actor).toEqual({ id: null, name: 'Someone' })
+    } finally {
+      await sql`delete from public.events where id = ${id}`
+      await sql`delete from public.region_members where user_fk = ${leaver.userId}`
+      await dropThrowawayUser(leaver)
       await syncDevice(region.ctx.authUserId)
     }
   })

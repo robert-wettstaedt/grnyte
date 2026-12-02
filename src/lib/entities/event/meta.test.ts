@@ -16,13 +16,15 @@ describe('metaLine', () => {
     expect(
       metaLine({
         ...imported,
-        latest: line({ actorName: 'mara', columnName: 'gradeFk', createdAt: RECENT, verb: 'update' }),
+        latest: line({ actor: { id: 1, name: 'mara' }, columnName: 'gradeFk', createdAt: RECENT, verb: 'update' }),
       }),
     ).toEqual({ actor: { id: 1, name: 'mara' }, key: 'event_metaUpdated', timestamp: RECENT })
   })
 
   it('reads the entity s own creation row as a creation', () => {
-    expect(metaLine({ ...imported, latest: line({ actorName: 'mara', createdAt: RECENT, verb: 'create' }) })).toEqual({
+    expect(
+      metaLine({ ...imported, latest: line({ actor: { id: 1, name: 'mara' }, createdAt: RECENT, verb: 'create' }) }),
+    ).toEqual({
       actor: { id: 1, name: 'mara' },
       key: 'event_metaCreated',
       timestamp: RECENT,
@@ -36,7 +38,7 @@ describe('metaLine', () => {
       metaLine({
         ...imported,
         latest: line({
-          actorName: 'mara',
+          actor: { id: 1, name: 'mara' },
           createdAt: RECENT,
           objectType: 'file',
           parentType: 'route',
@@ -50,7 +52,7 @@ describe('metaLine', () => {
     expect(
       metaLine({
         ...imported,
-        latest: line({ actorName: 'mara', columnName: 'file', createdAt: RECENT, verb: 'remove' }),
+        latest: line({ actor: { id: 1, name: 'mara' }, columnName: 'file', createdAt: RECENT, verb: 'remove' }),
       })?.key,
     ).toBe('event_metaUpdated')
   })
@@ -58,9 +60,9 @@ describe('metaLine', () => {
   // Past a week `formatUploadedAt` renders a date, and "Updated Jan 12, 2026 by mara" is missing
   // its preposition. German splits the same way ("vor 2 Tagen" against "am 12. Jan. 2026").
   it('takes the preposition once the time reads as a date', () => {
-    expect(metaLine({ ...imported, latest: line({ actorName: 'mara', createdAt: OLD.getTime() }) })?.key).toBe(
-      'event_metaUpdatedOn',
-    )
+    expect(
+      metaLine({ ...imported, latest: line({ actor: { id: 1, name: 'mara' }, createdAt: OLD.getTime() }) })?.key,
+    ).toBe('event_metaUpdatedOn')
   })
 
   it('takes the preposition on a dated creation with no actor', () => {
@@ -78,15 +80,17 @@ describe('metaLine', () => {
   it('names a deleted actor from whichever source the line picks', () => {
     const gone = { ...imported, creator: { id: null, name: 'Deleted user' } }
     expect(metaLine(gone)?.actor.id).toBeNull()
-    expect(metaLine({ ...gone, latest: line({ actorName: 'mara', createdAt: RECENT }) })?.actor.id).toBe(1)
+    expect(metaLine({ ...gone, latest: line({ actor: { id: 1, name: 'mara' }, createdAt: RECENT }) })?.actor.id).toBe(1)
     expect(
-      metaLine({ ...imported, latest: { ...line({ actorName: 'Deleted user', createdAt: RECENT }), actorFk: null } })
-        ?.actor.id,
+      metaLine({
+        ...imported,
+        latest: { ...line({ actor: { id: null, name: 'Deleted user' }, createdAt: RECENT }), actorFk: null },
+      })?.actor.id,
     ).toBeNull()
   })
 
   it('drops the actor from the sentence while the row s user has not synced', () => {
-    expect(metaLine({ ...imported, latest: line({ actorName: '', createdAt: RECENT }) })?.key).toBe(
+    expect(metaLine({ ...imported, latest: line({ actor: { id: 1, name: '' }, createdAt: RECENT }) })?.key).toBe(
       'event_metaUpdatedUnknown',
     )
   })

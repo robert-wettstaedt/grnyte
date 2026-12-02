@@ -31,8 +31,8 @@ vi.mock('$lib/state/global.svelte', () => ({
 }))
 
 const row = (id: number, readAt?: number): NotificationListItem => ({
+  actor: { id: 2, name: 'Bo' },
   actorFk: 2,
-  actorName: 'Bo',
   createdAt: Date.now() - id * 60_000,
   decisionFk: undefined,
   entity: undefined,

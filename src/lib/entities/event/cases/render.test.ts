@@ -55,7 +55,7 @@ const render = (caseId: string) => {
       files: view.files.length,
       headline: resolveMessage(view.headline.key, {
         ...view.headline.params,
-        actor: view.actorName,
+        actor: view.actor.name,
         climber: view.climberName ?? '',
         name: view.entityName ?? '?',
       }),

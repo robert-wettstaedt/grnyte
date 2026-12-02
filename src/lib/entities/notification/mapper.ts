@@ -1,4 +1,4 @@
-import { toAuthor } from '$lib/entities/displayName'
+import { toActor } from '$lib/entities/displayName'
 import { objectOf } from '$lib/entities/event/dto'
 import type { EventEntity } from '$lib/entities/event/entity'
 import { toEventEntity } from '$lib/entities/event/mapper'
@@ -11,8 +11,8 @@ export type NotificationRow = QueryRow<typeof queries.listNotifications>
 
 export function toNotification(row: NotificationRow, userRegions: RegionMembership[]): NotificationListItem {
   return {
+    actor: toActor(row.actorFk, row.actor?.username),
     actorFk: row.actorFk,
-    actorName: toAuthor(row.actorFk, row.actor?.username).name,
     // `created_at` carries a DB default, which Zero types as nullable; it never is.
     createdAt: row.createdAt ?? 0,
     decisionFk: row.decisionFk ?? undefined,

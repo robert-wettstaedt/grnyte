@@ -1,4 +1,5 @@
 import type { AscentType } from '$lib/entities/ascent/dto'
+import type { Author } from '$lib/entities/displayName'
 import { mediaWord, type MediaFile } from '$lib/entities/file/dto'
 import type { Geolocation } from '$lib/entities/geolocation/dto'
 import type { TopoView } from '$lib/entities/topo/dto'
@@ -95,10 +96,10 @@ export interface CardRow {
  * need `globalState`, and the expand toggle.
  */
 export interface CardView {
+  /** Who acted, to draw: see `toActor`. */
+  actor: Author
   /** Who acted, so the face beside the headline can lead to them. */
   actorFk: null | number
-  /** The actor's username. Empty while the user row has not synced. */
-  actorName: string
   /** The expanded half: one decided line per changed column. See `change.ts`. */
   changes: ChangeView[]
   /**
@@ -318,8 +319,8 @@ export function cardView(
   const climbedAt = climbDates.size === 1 ? [...climbDates][0] : undefined
 
   return {
+    actor: newest.actor,
     actorFk: group.actorFk,
-    actorName: newest.actorName,
     changes: changeViews(group.rows, { entities, topos }),
     climbedAt: climbedAt != null && climbedAt !== calendarDay(group.createdAt) ? climbedAt : undefined,
     climberName: climber?.climberName ?? recorded?.climberName,
@@ -382,8 +383,8 @@ function batchView(group: CardGroup, currentUserFk: number | undefined): CardVie
   const mine = currentUserFk != null && group.actorFk === currentUserFk
 
   return {
+    actor: newest.actor,
     actorFk: group.actorFk,
-    actorName: newest.actorName,
     changes: [],
     climbedAt: undefined,
     climberName: undefined,
