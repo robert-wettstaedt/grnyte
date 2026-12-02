@@ -8,10 +8,17 @@ import { getPowerSync, powerSyncOpen, powerSyncStatus, streamConfirmed } from '.
 import { changedRows, sameRows } from './rows'
 import { matchesText } from './text'
 
+export type StreamRef = string | { name: string; parameters: Record<string, unknown> }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the builder's ref types do not survive a helper
 type AnyQuery = any
 type Live<T> = { data: T; isReady: boolean; stale?: boolean }
 type TextFilter = { content?: string; limit?: number; references?: string }
+
+const subscriptionOf = (ref: StreamRef) => (typeof ref === 'string' ? { name: ref, parameters: null } : ref)
+const confirmedRef = (ref: StreamRef) => {
+  const { name, parameters } = subscriptionOf(ref)
+  return streamConfirmed(name, parameters)
+}
 
 type WatchListener<Row> = Parameters<ReturnType<typeof openWatch<Row>>['registerListener']>[0]
 
@@ -100,7 +107,7 @@ export function sqlResource<Row, TOut>(
   sql: () => string,
   parameters: () => (null | number | string)[],
   select: (rows: Row[]) => TOut,
-  streams: () => string | string[],
+  streams: () => StreamRef | StreamRef[],
   /** Shared, the watch stays open for the database's life: only for fixed parameters, or every value leaves one open. */
   opts?: { enabled?: () => boolean; shared?: boolean },
 ): QueryResource<TOut> {
@@ -111,7 +118,7 @@ export function sqlResource<Row, TOut>(
   // Strings, so an equal but rebuilt filter keeps its watch: a derived array compares by identity.
   const key = $derived(JSON.stringify([sql(), parameters()]))
   const on = $derived(opts?.enabled?.() !== false)
-  const streamsConfirmed = $derived([streams()].flat().every(streamConfirmed))
+  const streamsConfirmed = $derived([streams()].flat().every(confirmedRef))
   let last: undefined | { database?: ReturnType<typeof getPowerSync>; key: string }
   // A restart on the same database and statement keeps its rows, marked stale; anything else starts empty.
   const restart = (same: boolean) => {
@@ -239,12 +246,12 @@ function resourceOf<TRows, TOut>(
   live: Live<TRows>,
   deps: (() => unknown)[],
   select: (rows: TRows) => TOut,
-  stream: () => string | string[],
+  stream: () => StreamRef | StreamRef[],
   opts?: { enabled?: () => boolean },
 ): QueryResource<TOut> {
   const streams = $derived([stream()].flat())
   const everSynced = $derived(
-    streams.every((name) => powerSyncStatus()?.forStream({ name, parameters: null })?.subscription.hasSynced === true),
+    streams.every((ref) => powerSyncStatus()?.forStream(subscriptionOf(ref))?.subscription.hasSynced === true),
   )
   const enabled = () => opts?.enabled?.() !== false
   // Disabled, nothing: as Zero's unmaterialized query, whatever the live query has found.
@@ -259,7 +266,7 @@ function resourceOf<TRows, TOut>(
     const online = isOnline()
     // Offline, a synced stream's first read from disk is still coming, not missing: no "Not downloaded" flash.
     if (!online && everSynced && !live.isReady) return { kind: 'loading' }
-    const settled = live.isReady && (online ? !live.stale && streams.every(streamConfirmed) : everSynced)
+    const settled = live.isReady && (online ? !live.stale && streams.every(confirmedRef) : everSynced)
     if (settled) latched = queryKey
     const answered = live.isReady && (settled || latched === queryKey)
     // The selection when it is a list or nothing: a filter applied there can leave nothing of rows the query matched.
