@@ -42,7 +42,8 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
   Never hand-roll `findFirst` + 404 + `can*`. Exception: writers of `regions.settings`, which need a lock.
 - Every write to `regions.settings` goes through `entities/region/settings.server.ts` (locks, proves
   the key read whole, merges). Read it first. Only `e2e/fixtures.ts` inserting a region skips it,
-  typing the blob as `RegionSettings` (a mistyped `attributions` is silently dropped on read).
+  typing the blob as `RegionSettings` (a mistyped `attributions` is silently dropped on read), and
+  `split-region` copying the source's blob verbatim into new regions under its row lock.
 - Form fields live in a per-mount `createFormStore` (`$lib/forms/store.svelte`). Only auth pages,
   invite accept and sign-out use Kit remote forms.
 - Add/edit forms on a parameterised route seed per entity (`/areas/1/blocks/add` and

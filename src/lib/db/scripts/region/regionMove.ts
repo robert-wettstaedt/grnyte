@@ -3,6 +3,8 @@
  * `map_area (area_id, region_id)`, `map_block (block_id, …)`, `map_route (route_id, …)`.
  */
 import postgres from 'postgres'
+import type { RemovableKind } from '../../../entities/moderation/dto'
+import { LOCK } from '../../../remote/lock.server'
 
 export type Tx = postgres.TransactionSql
 type Fragment = postgres.PendingQuery<postgres.Row[]>
@@ -15,14 +17,17 @@ export const HANDLED_TABLES = [
   'blocks',
   'bunny_streams',
   'changes',
+  'content_reports',
   'events',
   'favorites',
   'files',
   'first_ascensionists',
   'geolocations',
   'import_refs',
+  'moderation_decisions',
   'notifications',
   'reactions',
+  'region_counters',
   'region_invitations',
   'region_members',
   'route_external_resource_27crags',
@@ -72,6 +77,19 @@ export function connect(name: string, options: Pick<postgres.Options<never>, 'de
   return postgres(url, { prepare: false, ...options })
 }
 
+/** The app's locks on member lists, an owner's region count and `regions` rows (settings), in the app's order
+ *  (members, owner, rows) so neither side deadlocks. Content writes are not held. */
+export async function lockRegions(
+  tx: Tx,
+  { members, owner, rows }: { members: number[]; owner?: number; rows: number[] },
+) {
+  for (const id of [...members].sort((a, b) => a - b)) {
+    await tx`select pg_advisory_xact_lock(hashtext(${LOCK.regionMembers}), ${id}::int)`
+  }
+  if (owner != null) await tx`select pg_advisory_xact_lock(hashtext(${LOCK.regionOwner}), ${owner}::int)`
+  await tx`select 1 from regions where id in ${tx(rows)} order by id for update`
+}
+
 /** One transaction that rolls back unless `confirm`. Throw {@link ABORT} to stop after a printed preflight. */
 export async function runTransaction(sql: postgres.Sql, confirm: boolean, body: (tx: Tx) => Promise<void>) {
   try {
@@ -103,12 +121,16 @@ interface FirstAscensionistResult {
   uncredited: number
 }
 
-export async function assertTableCatalogue(tx: Tx, preflight: Preflight) {
-  const catalogue = (
+/** Every `public` table with a `region_fk`, from the catalogue. */
+export const regionScopedTables = async (tx: Tx) =>
+  (
     await tx<{ t: string }[]>`
       select table_name as t from information_schema.columns
       where table_schema = 'public' and column_name = 'region_fk' order by table_name`
   ).map((r) => r.t)
+
+export async function assertTableCatalogue(tx: Tx, preflight: Preflight) {
+  const catalogue = await regionScopedTables(tx)
   const unhandled = catalogue.filter((t) => !HANDLED_TABLES.includes(t))
   const missing = HANDLED_TABLES.filter((t) => !catalogue.includes(t))
   if (unhandled.length > 0) preflight.fail(`region-scoped tables this script does not handle: ${unhandled.join(', ')}`)
@@ -297,6 +319,23 @@ export async function carryFirstAscensionists(
   return result
 }
 
+/** The table holding each kind a report or decision names. */
+const OBJECT_TABLE = {
+  area: 'areas',
+  ascent: 'ascents',
+  block: 'blocks',
+  comment: 'reactions',
+  file: 'files',
+  route: 'routes',
+  topo: 'topos',
+} as const satisfies Record<RemovableKind, string>
+
+/** Every object a report or decision can name, as `(kind, id, region_fk)`; ids as text, since a file's is a cuid2. */
+const objects = (tx: Tx) =>
+  Object.entries(OBJECT_TABLE)
+    .map(([kind, table]) => tx`select ${kind}::text as kind, id::text as id, region_fk from ${tx(table)}`)
+    .reduce((all, next) => tx`${all} union all ${next}`)
+
 /** Events follow their object, and their changes, reactions and notifications follow them. Run after {@link carryContent}. */
 export async function carryLog(tx: Tx, source: number) {
   await tx`update events e set region_fk = m.region_id from map_area m
@@ -349,6 +388,15 @@ export async function carryLog(tx: Tx, source: number) {
     where x.entity_type = 'file' and x.entity_id = f.id and x.region_fk = ${source}`
 }
 
+/** Reports and decisions follow their object to its region now; one whose object is gone stays. Run after {@link carryLog}. */
+export async function carryModeration(tx: Tx, source: number) {
+  for (const table of ['content_reports', 'moderation_decisions'] as const) {
+    await tx`
+      update ${tx(table)} m set region_fk = o.region_fk from (${objects(tx)}) o
+      where m.region_fk = ${source} and o.kind = m.object_type and o.id = m.object_id and o.region_fk <> ${source}`
+  }
+}
+
 /**
  * A table's columns minus its identity, `region_fk`, `event_fk` and `also`, as one quoted list:
  * postgres.js reads `sql(array)` in an insert as VALUES, not as a column list.
@@ -362,6 +410,12 @@ export async function columnsOf(tx: Tx, table: string, also: string[] = []): Pro
   return rows.map((r) => `"${r.c}"`).join(', ')
 }
 
+/** `(kind, object_id)` of `table` rows on `region` whose object no longer exists, so nothing can carry them. */
+export const missingObjects = (tx: Tx, table: 'content_reports' | 'moderation_decisions', region: number) => tx`
+  select m.object_type as kind, m.object_id from ${tx(table)} m
+  where m.region_fk = ${region}
+    and not exists (select 1 from (${objects(tx)}) o where o.kind = m.object_type and o.id = m.object_id)`
+
 /**
  * Rows in `regions` that disagree with the region of what they hang off, or point at something
  * gone. The scope keeps a run from answering for inconsistencies elsewhere in the database.
@@ -371,7 +425,15 @@ export async function integrityCounts(
   regions: Fragment,
   deletedFaIds: number[],
 ): Promise<[what: string, count: number][]> {
+  // An object that is gone is no disagreement: the join drops it.
+  const strayModeration = (table: 'content_reports' | 'moderation_decisions') =>
+    tx<{ c: number }[]>`
+      select count(*)::int as c from ${tx(table)} m
+      join (${objects(tx)}) o on o.kind = m.object_type and o.id = m.object_id
+      where m.region_fk in (${regions}) and m.region_fk <> o.region_fk`
   const checks: [string, Promise<{ c: number }[]>][] = [
+    ['a report whose object is in another region', strayModeration('content_reports')],
+    ['a moderation decision whose object is in another region', strayModeration('moderation_decisions')],
     [
       'an area whose parent is in another region',
       tx`select count(*)::int as c from areas a join areas p on p.id = a.parent_fk
