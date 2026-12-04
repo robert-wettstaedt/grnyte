@@ -1,4 +1,4 @@
-import { afterNavigate } from '$app/navigation'
+import { afterNavigate, beforeNavigate } from '$app/navigation'
 import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
 import { localStoreLoaded } from '$lib/state/sync.svelte'
 import { onMount } from 'svelte'
@@ -21,10 +21,12 @@ export interface Alive {
   seen: number
   /** Epoch ms the page started. */
   started: number
+  /** Pathname of a navigation that had started and not finished: Kit sets the URL only once the route has loaded. */
+  to?: string
 }
 
-/** A dead page, with the first load that found it: a carried report keeps that load's gap. */
-type Dead = Alive & { restarted: number }
+/** A dead page, with the first load that found it: a carried report keeps that load's gap and how it was loaded. */
+type Dead = Alive & { nav?: string; restarted: number }
 
 /** Unsent reports kept across a chain of deaths; the oldest go first. */
 const UNSENT_CAP = 5
@@ -34,21 +36,38 @@ export function watchForCrash(): void {
   const started = Date.now()
   // Unload fires `visibilitychange` after `pagehide`; marking then would report every normal reload.
   let gone = false
+  let pending: string | undefined
   const mark = () => {
     if (gone) return
-    session((s) =>
-      s.setItem(KEY, JSON.stringify({ hidden: document.hidden, path: location.pathname, seen: Date.now(), started })),
-    )
+    const alive: Alive = { hidden: document.hidden, path: location.pathname, seen: Date.now(), started, to: pending }
+    session((s) => s.setItem(KEY, JSON.stringify(alive)))
   }
 
-  afterNavigate(mark)
+  beforeNavigate((navigation) => {
+    const to = navigation.to?.url.pathname
+    if (navigation.willUnload || to == null) return
+    pending = to
+    mark()
+    // A cancelled or failed navigation never reaches `afterNavigate`.
+    navigation.complete.catch(() => {
+      if (pending !== to) return
+      pending = undefined
+      mark()
+    })
+  })
+  afterNavigate(() => {
+    pending = undefined
+    mark()
+  })
 
   onMount(() => {
     // Kept until sent: the report waits for the store, and this load may die before it goes too.
     const kept = read(UNSENT)
     const carried = (Array.isArray(kept) ? kept : []).map(toDead).filter((dead) => dead != null)
     const found = toAlive(read(KEY))
-    const unsent = (found == null ? carried : [...carried, { ...found, restarted: started }]).slice(-UNSENT_CAP)
+    const unsent = (found == null ? carried : [...carried, { ...found, nav: loadType(), restarted: started }]).slice(
+      -UNSENT_CAP,
+    )
     if (unsent.length > 0) {
       session((s) => s.setItem(UNSENT, JSON.stringify(unsent)))
       void Promise.all(unsent.map(reportDead)).then(() => session((s) => s.removeItem(UNSENT)))
@@ -84,6 +103,12 @@ async function figuresWhenLoaded(): Promise<Record<string, number> | undefined> 
   return import('$lib/state/engine').then(({ storeFigures }) => storeFigures()).catch(() => undefined)
 }
 
+/** How this document was loaded: a crash reload reads `reload`, a restored session or a duplicated tab does not. */
+function loadType(): string | undefined {
+  const [entry] = performance.getEntriesByType?.('navigation') ?? []
+  return (entry as PerformanceNavigationTiming | undefined)?.type
+}
+
 function read(key: string): unknown {
   try {
     const raw = session((s) => s.getItem(key))
@@ -101,6 +126,8 @@ async function reportDead({ restarted, ...dead }: Dead): Promise<void> {
   const figures = {
     ...dead,
     gapMs: restarted - dead.seen,
+    // What PowerSync's worker picks in this browser (`powerSyncJspi` in `vite.sync-engine.ts`).
+    jspi: typeof (WebAssembly as { Suspending?: unknown }).Suspending === 'function',
     openMs: dead.seen - dead.started,
     quota: estimate?.quota,
     store,
@@ -121,17 +148,19 @@ function session<T>(use: (storage: Storage) => T): T | undefined {
 /** Parsed, not cast: a previous release may have written it. Anything else reads as no dead page. */
 function toAlive(value: unknown): Alive | undefined {
   if (typeof value !== 'object' || value == null) return undefined
-  const { hidden, path, seen, started } = value as Alive
+  const { hidden, path, seen, started, to } = value as Alive
   return typeof hidden === 'boolean' &&
     typeof path === 'string' &&
     typeof seen === 'number' &&
     typeof started === 'number'
-    ? { hidden, path, seen, started }
+    ? { hidden, path, seen, started, to: typeof to === 'string' ? to : undefined }
     : undefined
 }
 
 function toDead(value: unknown): Dead | undefined {
   const alive = toAlive(value)
-  const { restarted } = value as Partial<Dead>
-  return alive != null && typeof restarted === 'number' ? { ...alive, restarted } : undefined
+  const { nav, restarted } = value as Partial<Dead>
+  return alive != null && typeof restarted === 'number'
+    ? { ...alive, nav: typeof nav === 'string' ? nav : undefined, restarted }
+    : undefined
 }
