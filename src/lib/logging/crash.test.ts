@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const reportClientError = vi.fn()
 vi.mock('./report', () => ({ reportClientError }))
-vi.mock('$app/navigation', () => ({ afterNavigate: () => {} }))
+// The latest mount's navigation hooks, to drive as Kit would.
+const hooks: { after?: () => void; before?: (navigation: unknown) => void } = {}
+vi.mock('$app/navigation', () => ({
+  afterNavigate: (run: () => void) => (hooks.after = run),
+  beforeNavigate: (run: (navigation: unknown) => void) => (hooks.before = run),
+}))
 vi.mock('$lib/state/sync.svelte', () => ({ localStoreLoaded: () => true }))
 vi.mock('$lib/state/engine', () => ({ storeFigures: async () => ({ bytes: 4096, crud: 2 }) }))
 // Each mount's teardown, so one test's listeners do not write into the next.
@@ -89,6 +94,46 @@ describe('watchForCrash', () => {
     expect(message).toContain('"path":"/blocks/3"')
     // The gap to the load that first found it, not to this one.
     expect(message).toContain('"gapMs":500')
+  })
+
+  it('names the navigation a page died in, and forgets it once that navigation ends', async () => {
+    watchForCrash()
+    const [key] = stored() ?? []
+    const to = (pathname: string, complete: Promise<void>) => ({
+      complete,
+      to: { url: { pathname } },
+      willUnload: false,
+    })
+
+    hooks.before!(to('/blocks/7', new Promise(() => {})))
+    expect(sessionStorage.getItem(key!)).toContain('"to":"/blocks/7"')
+    hooks.after!()
+    expect(sessionStorage.getItem(key!)).not.toContain('"to"')
+
+    hooks.before!(to('/blocks/8', Promise.reject(new Error('aborted'))))
+    await settle()
+    expect(sessionStorage.getItem(key!)).not.toContain('"to"')
+
+    hooks.before!(to('/blocks/9', new Promise(() => {})))
+    watchForCrash()
+    await settle()
+
+    const [message] = reportClientError.mock.calls[0]!
+    expect(message).toContain('"to":"/blocks/9"')
+  })
+
+  it('says how the finding load was loaded and which SQLite build this browser picks', async () => {
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: 'reload' } as unknown as PerformanceEntry])
+    watchForCrash()
+    const [key] = stored() ?? []
+    sessionStorage.setItem(key!, JSON.stringify({ hidden: false, path: '/blocks/6', seen: 2000, started: 1000 }))
+
+    watchForCrash()
+    await settle()
+
+    const [message] = reportClientError.mock.calls[0]!
+    expect(message).toContain('"nav":"reload"')
+    expect(message).toMatch(/"jspi":(true|false)/)
   })
 
   it('reports every death in a chain, not only the last', async () => {
