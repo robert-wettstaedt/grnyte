@@ -90,6 +90,15 @@
 
   // Remount key for the <img>: bumping it re-issues the request after a failure.
   let retry = $state(0)
+
+  // A lazy image off screen is never requested: pulsing its skeleton would restyle the page every frame for nothing.
+  let onScreen = $state(false)
+  function watchScreen(node: HTMLElement) {
+    if (typeof IntersectionObserver !== 'function') return
+    const observer = new IntersectionObserver((entries) => (onScreen = entries.at(-1)!.isIntersecting))
+    observer.observe(node)
+    return () => observer.disconnect()
+  }
 </script>
 
 <!--
@@ -108,7 +117,14 @@
   }}
 />
 
-<div class={['bg-surface-200-800 relative overflow-hidden', status === 'loading' && 'animate-pulse', className]}>
+<div
+  {@attach watchScreen}
+  class={[
+    'bg-surface-200-800 relative overflow-hidden',
+    status === 'loading' && onScreen && 'animate-pulse',
+    className,
+  ]}
+>
   <!--
     The image stays mounted in every state (except an explicit retry remount):
     it loads behind the skeleton, and when `src` changes it keeps showing the
