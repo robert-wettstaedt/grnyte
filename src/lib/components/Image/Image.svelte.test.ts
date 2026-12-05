@@ -1,6 +1,6 @@
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Image from './Image.svelte'
 
 // Connectivity is stubbed rather than driven through the real module: its `online` event starts a
@@ -70,5 +70,35 @@ describe('Image failure', () => {
 
     expect(icon(container, 'wifi-off')).toBeNull()
     expect(icon(container, 'image-off')).toBeNull()
+  })
+})
+
+describe('Image skeleton', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('pulses only while on screen', () => {
+    let report: (entries: { isIntersecting: boolean }[]) => void = () => {}
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: typeof report) {
+          report = callback
+        }
+        disconnect() {}
+        observe() {}
+      },
+    )
+    const { container } = render(Image, { alt: 'Topo', path: '/topos/1.jpg' })
+    const pulsing = () => container.firstElementChild!.classList.contains('animate-pulse')
+    expect(pulsing()).toBe(false)
+
+    report([{ isIntersecting: true }])
+    flushSync()
+    expect(pulsing()).toBe(true)
+
+    // A busy main thread batches entries: the last one is the current state.
+    report([{ isIntersecting: true }, { isIntersecting: false }])
+    flushSync()
+    expect(pulsing()).toBe(false)
   })
 })
