@@ -232,7 +232,7 @@ async function heldIds(
     (row) => row.table === table && Number(row.data.region_fk) === region,
   )
   // A row matching two branches of one query is emitted twice into one bucket.
-  return [...new Set(rows.map((row) => Number(row.data.id)))].sort((a, b) => a - b)
+  return [...new Set(rows.map((row) => Number(row.data.nid ?? row.data.id)))].sort((a, b) => a - b)
 }
 
 const sorted = (ids: number[]) => [...ids].sort((a, b) => a - b)
@@ -785,6 +785,21 @@ describe.skipIf(!reachable)('the thread: one event, only while asked for', () =>
     expect(await heldIds(users.outsider.authId, 'reactions', regionA, asking(threadA.event))).toEqual([])
   })
 
+  it('syncs a comment under its device id, keeping its serial as nid', async () => {
+    const id = await newReaction(regionA, threadA.event, users.insider, { body: 'uuid', type: 'comment' })
+    try {
+      const [{ uuid }] = await sql<{ uuid: string }[]>`select uuid from public.reactions where id = ${id}`
+      await replicate()
+      const held = (await holdings(users.insider.authId, asking(threadA.event))).filter(
+        (row) => row.table === 'reactions' && Number(row.data.nid) === id,
+      )
+
+      expect([...new Set(held.map((row) => row.data.id))]).toEqual([uuid])
+    } finally {
+      await sql`delete from public.reactions where id = ${id}`
+    }
+  })
+
   it('carries neither words nor author of a root removed while it has a live reply', async () => {
     const root = await newReaction(regionA, threadA.event, users.insider, { body: 'words', type: 'comment' })
     await newReaction(regionA, threadA.event, users.insider, { body: 'reply', parentFk: root, type: 'comment' })
@@ -793,7 +808,7 @@ describe.skipIf(!reachable)('the thread: one event, only while asked for', () =>
       await db.transaction((tx) => writeCommentDelete(tx, { comment: comment! }, () => {}))
       await replicate()
       const [held] = (await holdings(users.insider.authId, asking(threadA.event))).filter(
-        (row) => row.table === 'reactions' && Number(row.data.id) === root,
+        (row) => row.table === 'reactions' && Number(row.data.nid) === root,
       )
 
       expect([held.data.body, held.data.auth_user_fk, held.data.user_fk]).toEqual([ERASED_COMMENT, null, null])

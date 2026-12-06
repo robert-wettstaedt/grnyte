@@ -34,6 +34,7 @@ function zeroKind(column: Column): 'bool' | 'json' | 'ms' | 'plain' {
 /** Columns only the device writes: the server never sends them, so its copy of a row arrives with null. */
 const LOCAL_COLUMNS: Record<string, [name: string, type: 'integer', kind: 'bool'][]> = {
   ascents: [['pending', 'integer', 'bool']],
+  reactions: [['pending', 'integer', 'bool']],
 }
 
 /** Columns a device statement filters on besides the keys, each held to its index by `explain.server.test.ts`. */

@@ -1,8 +1,10 @@
 <script lang="ts">
   import Banner from '$lib/components/Banner/Banner.svelte'
+  import Icon from '$lib/components/Icon/Icon.svelte'
   import { resolveIssueMessage } from '$lib/forms/issue'
   import { m } from '$lib/paraglide/messages'
   import type { Refusal } from '$lib/powersync/queue'
+  import { createCopyButton } from '$lib/state/clipboard.svelte'
   import { motion } from '$lib/state/motion.svelte'
   import { slide } from 'svelte/transition'
 
@@ -14,6 +16,9 @@
   }
 
   const { ondismiss, refusals }: Props = $props()
+
+  const clip = createCopyButton()
+  let copiedId = $state<string>()
 </script>
 
 {#if refusals.length > 0}
@@ -30,6 +35,20 @@
                 {m.queued_open()}
               </a>
               <!-- eslint-enable svelte/no-navigation-without-resolve -->
+            {:else if refusal.text != null}
+              {@const text = refusal.text}
+              <!-- Its card is gone from the device, so the words go where the person can post them again. -->
+              <button
+                class="btn btn-sm preset-filled-surface-950-50"
+                type="button"
+                onclick={() => {
+                  copiedId = refusal.id
+                  clip.copy(text)
+                }}
+              >
+                <Icon name={clip.copied && copiedId === refusal.id ? 'check' : 'copy'} size={14} />
+                {m.queued_copy()}
+              </button>
             {/if}
             <button class="btn btn-sm preset-tonal-surface" type="button" onclick={() => ondismiss(refusal.id)}>
               {m.queued_dismiss()}

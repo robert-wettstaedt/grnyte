@@ -51,8 +51,8 @@ export function commentList(
       if (phase.kind === 'arriving' && !answer?.comments.length) return { kind: 'loading' }
       if (isOnline() || phase.kind !== 'unavailable') return phase
       if (answer == null) return { kind: 'loading' }
-      // Never held: the card's count says whether there is anything to miss.
-      if (answer.count === 0) return { empty: true, kind: 'answered' }
+      // Never held: the device has only its own queued comments, and the card's count says whether there is more.
+      if (answer.count === 0) return { empty: answer.comments.length === 0, kind: 'answered' }
       return { excluded: answer.count == null, kind: 'unavailable' }
     },
   }

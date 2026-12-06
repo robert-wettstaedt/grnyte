@@ -53,7 +53,8 @@ import { describe, expect, it } from 'vitest'
  *   `replaceTopoImageRow` load the topo through `requireEditableTopoWithFile`, `saveTopoLinesRow` through
  *   `requireEditableTopo`
  * - `toggleReactionRow`, `postCommentRow`, `deleteCommentRow` and `restoreCommentRow` load the event or the
- *   comment through `requireRow`, checked against the stored row
+ *   comment through `requireRow`, checked against the stored row. `commentMadeBefore` answers a resent create
+ *   only to the stored author, or the author `deleted_comments` kept, before `postCommentRow` runs
  * - the region bodies in `edit.server.ts`, `invitations.server.ts` and `members.server.ts` each start with
  *   `canEditRegion` / `assertCanEdit` on the submitted region, or load the invitation through
  *   `loadEditable`; `acceptMyInvitationRow` matches the invitation to the session's own address
@@ -116,6 +117,7 @@ const GATES = new Set([
   'canModerate',
   'canReadRegion',
   'checkRegionPermission',
+  'commentMadeBefore',
   'createAreaRow',
   'createAscentRow',
   'createBlockRow',

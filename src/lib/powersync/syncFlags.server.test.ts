@@ -654,7 +654,7 @@ describe.skipIf(!reachable)('agreement with the server read', () => {
     const held = await afterRebuild(c.region)
 
     expect(held.filter((row) => row.table === 'changes')).toEqual([])
-    expect(held.filter((row) => row.table === 'reactions').map((row) => Number(row.data.id))).toEqual([windowed])
+    expect(held.filter((row) => row.table === 'reactions').map((row) => Number(row.data.nid))).toEqual([windowed])
   })
 
   it("repairs a change's latest mark under a correctly marked event outside the window in a rebuild", async () => {

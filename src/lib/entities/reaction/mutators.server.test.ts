@@ -65,6 +65,8 @@ const live = (type: 'comment' | 'emoji', userFk: number) => sql`
 const messageOf = (result: { message?: string }) => JSON.parse(result.message ?? '{}').message
 
 describe.skipIf(!reachable)('reaction mutators', () => {
+  const removal = { ground: 'harassment', reason: 'Insults another member' } as const
+
   it('reacts, notifies the actor after commit, and clears on the same emoji', async () => {
     const tap = () => reactorClient.push('reactions.toggle', { emoji: '👍', eventId, userId: reactor.userId })
 
@@ -146,6 +148,147 @@ describe.skipIf(!reachable)('reaction mutators', () => {
     expect(await live('comment', reactor.userId)).toEqual([{ body: 'nice line' }])
   })
 
+  it('makes one comment and one notice from a create sent twice under its uuid', async () => {
+    const uuid = crypto.randomUUID()
+    const send = () => reactorClient.push('reactions.postComment', { body: 'sent twice', eventId, uuid })
+
+    const [first, second] = [await send(), await send()]
+
+    expect(second.data).toBe(first.data)
+    expect(await sql`select id from public.reactions where uuid = ${uuid}`).toEqual([{ id: first.data }])
+    expect(
+      await sql`select 1 from public.notifications where reaction_fk = ${first.data as number} and user_fk = ${actor.userId}`,
+    ).toHaveLength(1)
+  })
+
+  it('refuses a create under a uuid another member already made', async () => {
+    const uuid = crypto.randomUUID()
+    await actorClient.push('reactions.postComment', { body: 'first', eventId, uuid })
+
+    const result = await reactorClient.push('reactions.postComment', { body: 'second', eventId, uuid })
+
+    expect(messageOf(result)).toBe('error_server_title')
+    expect(await sql`select body from public.reactions where uuid = ${uuid}`).toEqual([{ body: 'first' }])
+  })
+
+  it('answers a resend with the first comment after its author deleted it, or its parent went', async () => {
+    const root = crypto.randomUUID()
+    const reply = crypto.randomUUID()
+    const rootId = (await actorClient.push('reactions.postComment', { body: 'root', eventId, uuid: root }))
+      .data as number
+    const replyArgs = { body: 'reply', eventId, parentId: root, uuid: reply }
+    const replyId = (await reactorClient.push('reactions.postComment', replyArgs)).data as number
+    await reactorClient.push('reactions.deleteComment', { commentId: reply })
+    await actorClient.push('reactions.deleteComment', { commentId: root })
+
+    expect((await reactorClient.push('reactions.postComment', replyArgs)).data).toBe(replyId)
+    expect((await actorClient.push('reactions.postComment', { body: 'root', eventId, uuid: root })).data).toBe(rootId)
+    expect(await sql`select parent_fk from public.reactions where id = ${replyId}`).toEqual([{ parent_fk: rootId }])
+  })
+
+  it('deletes and restores a comment named by its uuid', async () => {
+    const uuid = crypto.randomUUID()
+    const id = (await reactorClient.push('reactions.postComment', { body: 'by uuid', eventId, uuid })).data as number
+
+    expect((await reactorClient.push('reactions.deleteComment', { commentId: uuid })).data).toBe(id)
+    expect(await reactorClient.push('reactions.restoreComment', { commentId: uuid })).toEqual({})
+    expect(await sql`select body, deleted_at from public.reactions where id = ${id}`).toEqual([
+      { body: 'by uuid', deleted_at: null },
+    ])
+  })
+
+  it('answers a delete and a restore sent twice as applied, writing once', async () => {
+    const id = (await reactorClient.push('reactions.postComment', { body: 'twice', eventId })).data as number
+    const stamp = () => sql`select deleted_at from public.reactions where id = ${id}`
+
+    expect((await reactorClient.push('reactions.deleteComment', { commentId: id })).data).toBe(id)
+    const first = await stamp()
+    expect((await reactorClient.push('reactions.deleteComment', { commentId: id })).data).toBe(id)
+    expect(await stamp()).toEqual(first)
+    expect(await sql`select 1 from public.deleted_comments where reaction_fk = ${id}`).toHaveLength(1)
+
+    expect(await reactorClient.push('reactions.restoreComment', { commentId: id })).toEqual({})
+    expect(await reactorClient.push('reactions.restoreComment', { commentId: id })).toEqual({})
+    expect(await live('comment', reactor.userId)).toContainEqual({ body: 'twice' })
+  })
+
+  it('answers an author delete after an admin removal as applied, keeping nothing to undo', async () => {
+    const id = (await reactorClient.push('reactions.postComment', { body: 'removed first', eventId })).data as number
+    await adminClient.push('reactions.deleteComment', { commentId: id, removal })
+
+    expect((await reactorClient.push('reactions.deleteComment', { commentId: id })).data).toBe(id)
+    expect(await sql`select removed_by from public.reactions where id = ${id}`).toEqual([{ removed_by: 'admin' }])
+    expect(messageOf(await reactorClient.push('reactions.restoreComment', { commentId: id }))).toBe('form_noPermission')
+  })
+
+  it('makes one comment from two sends of one uuid racing, answering both with it', async () => {
+    const uuid = crypto.randomUUID()
+    const rival = zeroClient(reactor.authId)
+    const sendBy = (by: typeof rival) => by.push('reactions.postComment', { body: 'raced', eventId, uuid })
+
+    const results = await Promise.all([sendBy(reactorClient), sendBy(rival)])
+    await rival.cleanup()
+
+    const [{ id }] = await sql<{ id: number }[]>`select id from public.reactions where uuid = ${uuid}`
+    expect(results.map((result) => result.data ?? messageOf(result))).toEqual([id, id])
+  })
+
+  it('refuses a reply to a deleted comment, to one on another card, or to an emoji', async () => {
+    const [other] = await sql<{ id: number }[]>`
+      insert into public.events (verb, actor_fk, region_fk, subject_fk)
+      values ('join', ${actor.userId}, ${regionId}, ${actor.userId}) returning id`
+    const deleted = (await actorClient.push('reactions.postComment', { body: 'gone', eventId })).data as number
+    await actorClient.push('reactions.deleteComment', { commentId: deleted })
+    const elsewhere = (await actorClient.push('reactions.postComment', { body: 'there', eventId: other.id }))
+      .data as number
+    await reactorClient.push('reactions.toggle', { emoji: '🤔', eventId, on: true })
+    const [emoji] = await sql<{ id: number }[]>`
+      select id from public.reactions where event_fk = ${eventId} and body = '🤔' and deleted_at is null`
+
+    for (const parentId of [deleted, elsewhere, emoji.id]) {
+      const result = await reactorClient.push('reactions.postComment', { body: 'answer', eventId, parentId })
+      expect(messageOf(result)).toBe('form_noPermission')
+    }
+    await reactorClient.push('reactions.toggle', { emoji: '🤔', eventId, on: false })
+  })
+
+  it('refuses a delete of an emoji as if it were a comment', async () => {
+    await reactorClient.push('reactions.toggle', { emoji: '🔥', eventId, on: true })
+    const [emoji] = await sql<{ id: number }[]>`
+      select id from public.reactions where event_fk = ${eventId} and body = '🔥' and deleted_at is null`
+
+    expect(messageOf(await reactorClient.push('reactions.deleteComment', { commentId: emoji.id }))).toBe(
+      'form_noPermission',
+    )
+    expect(await sql`select deleted_at from public.reactions where id = ${emoji.id}`).toEqual([{ deleted_at: null }])
+    await reactorClient.push('reactions.toggle', { emoji: '🔥', eventId, on: false })
+  })
+
+  it('refuses a restore of somebody else comment, deleted or standing', async () => {
+    const standing = (await actorClient.push('reactions.postComment', { body: 'standing', eventId })).data as number
+    const deleted = (await actorClient.push('reactions.postComment', { body: 'mine to undo', eventId })).data as number
+    await actorClient.push('reactions.deleteComment', { commentId: deleted })
+
+    for (const commentId of [standing, deleted]) {
+      expect(messageOf(await reactorClient.push('reactions.restoreComment', { commentId }))).toBe('form_noPermission')
+    }
+    expect(await sql`select deleted_at is not null as gone from public.reactions where id = ${deleted}`).toEqual([
+      { gone: true },
+    ])
+  })
+
+  it('refuses an unknown uuid as a comment not found', async () => {
+    const unknown = crypto.randomUUID()
+
+    for (const result of [
+      await reactorClient.push('reactions.postComment', { body: 'orphan', eventId, parentId: unknown }),
+      await reactorClient.push('reactions.deleteComment', { commentId: unknown }),
+      await reactorClient.push('reactions.restoreComment', { commentId: unknown }),
+    ]) {
+      expect(messageOf(result)).toBe('comments_notFound')
+    }
+  })
+
   it('keeps the replies of others when an author deletes their thread root', async () => {
     const root = (await actorClient.push('reactions.postComment', { body: 'root', eventId })).data as number
     const reply = await reactorClient.push('reactions.postComment', { body: 'answer', eventId, parentId: root })
@@ -180,8 +323,6 @@ describe.skipIf(!reachable)('reaction mutators', () => {
     const result = await actorClient.push('reactions.deleteComment', { commentId: posted.data as number })
     expect(messageOf(result)).toBe('form_noPermission')
   })
-
-  const removal = { ground: 'harassment', reason: 'Insults another member' } as const
 
   it('lets a region admin remove a member comment, keeping its words only in the decision', async () => {
     const id = (await reactorClient.push('reactions.postComment', { body: 'rude words', eventId })).data as number
@@ -244,18 +385,31 @@ describe.skipIf(!reachable)('reaction mutators', () => {
     }
   })
 
+  /** A fresh comment and the delete plan its gate would hand the writer. */
+  const postedPlan = async (body: string) => {
+    const id = (await reactorClient.push('reactions.postComment', { body, eventId })).data as number
+    const [comment] = await sql<{ body: string; event_fk: number; user_fk: number }[]>`
+      select body, event_fk, user_fk from public.reactions where id = ${id}`
+    return { id, plan: { comment: { body: comment.body, eventFk: comment.event_fk, id, userFk: comment.user_fk } } }
+  }
+
   // Two deletes racing past their gates: the second must not stamp the row a second time.
   it('writes no second delete over a comment already down', async () => {
-    const id = (await reactorClient.push('reactions.postComment', { body: 'raced', eventId })).data as number
-    const [comment] = await sql<{ body: string; event_fk: number; id: number; user_fk: number }[]>`
-      select id, body, event_fk, user_fk from public.reactions where id = ${id}`
-    const plan = { comment: { body: comment.body, eventFk: comment.event_fk, id, userFk: comment.user_fk } }
+    const { id, plan } = await postedPlan('raced')
     await pinnedTx((tx) => writeCommentDelete(tx as never, plan, () => {}))
 
-    await expect(pinnedTx((tx) => writeCommentDelete(tx as never, plan, () => {}))).rejects.toMatchObject({
-      status: 404,
-    })
+    await pinnedTx((tx) => writeCommentDelete(tx as never, plan, () => {}))
     expect(await sql`select 1 from public.deleted_comments where reaction_fk = ${id}`).toHaveLength(1)
+  })
+
+  // Past both gates, the admin's removal lands first: the author's delete must keep no copy to undo it with.
+  it('keeps no undo copy for an author delete that raced an admin removal', async () => {
+    const { id, plan } = await postedPlan('raced removal')
+    await adminClient.push('reactions.deleteComment', { commentId: id, removal })
+
+    await pinnedTx((tx) => writeCommentDelete(tx as never, plan, () => {}))
+    expect(await sql`select 1 from public.deleted_comments where reaction_fk = ${id}`).toHaveLength(0)
+    expect(messageOf(await reactorClient.push('reactions.restoreComment', { commentId: id }))).toBe('form_noPermission')
   })
 
   it('keeps the replies when an admin removes their root', async () => {

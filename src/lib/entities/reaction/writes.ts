@@ -12,8 +12,8 @@ export const toggleReaction = (args: z.input<typeof toggleReactionSchema>) =>
 export const postComment = (args: z.input<typeof postCommentSchema>) =>
   write<number>(mutators.reactions.postComment(args))
 
-/** Answers the id back, which is what Undo restores. */
-export const deleteComment = (commentId: number, removal?: RemovalInput) =>
-  write<number>(mutators.reactions.deleteComment({ commentId, removal }))
+/** By serial or device id; `direct` for a removal, which needs a connection. */
+export const deleteComment = (commentId: number | string, removal?: RemovalInput, opts?: { direct?: boolean }) =>
+  write(mutators.reactions.deleteComment({ commentId, removal }), opts)
 
-export const restoreComment = (commentId: number) => write(mutators.reactions.restoreComment({ commentId }))
+export const restoreComment = (commentId: number | string) => write(mutators.reactions.restoreComment({ commentId }))

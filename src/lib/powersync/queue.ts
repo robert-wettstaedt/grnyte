@@ -1,14 +1,45 @@
 // The offline write queue: plain TypeScript, no Svelte, SvelteKit or browser global, so a native app can take it.
 import { randomId } from '$lib/forms/randomId'
 import { formError } from '$lib/forms/schemas'
+import { DAY_MS } from '$lib/i18n/relativeTime'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
 
 /** How a mutator joins the queue. */
 export interface QueueEntry<Args> {
   /** The optimistic local write, in the same transaction as the intent, as the signed-in `account` (auth id). */
   apply(tx: Transaction, args: Args, account: string): Promise<void>
+  /** The device-made row this intent creates, by uuid. */
+  creates?(args: Args): string | undefined
+  /** The device-made row it answers, such as a reply's parent; a delete or restore names its row below. */
+  refersTo?(args: Args): string | undefined
+  /** The row it deletes. */
+  removes?(args: Args): string | undefined
   /** The form a refusal reopens, or nothing when its subject is no longer on the device. */
   reopen(args: Args, db: AbstractPowerSyncDatabase): Promise<string | undefined>
+  /** The row it brings back. */
+  restores?(args: Args): string | undefined
+  /** The words a refusal gives back to copy, when the write carried any. */
+  text?(args: Args): string | undefined
+}
+
+/** An intent as queued: its write id, mutator name and JSON args. */
+type Intent = { args: string; id: string; name: string }
+type QueuedRow = { args: string; name: string; root: string; state: 'dropped' | 'refused' | 'sent' }
+
+/** The intents not sent yet, oldest first, read from PowerSync's own upload table. */
+export async function queuedIntents(db: AbstractPowerSyncDatabase): Promise<Intent[]> {
+  const rows = await db.getAll<{ data: string }>(
+    `select data from ps_crud where data ->> '$.type' = 'mutations' order by id`,
+  )
+  return rows.map(({ data }) => {
+    const op = JSON.parse(data) as { data?: { args?: unknown; name?: unknown }; id?: unknown }
+    const { args, name } = op.data ?? {}
+    // A PowerSync upgrade that reshapes this row must fail loudly, not decide drops on nothing.
+    if (typeof op.id !== 'string' || typeof name !== 'string' || typeof args !== 'string') {
+      throw new Error('[queue] unexpected ps_crud row')
+    }
+    return { args, id: op.id, name }
+  })
 }
 
 const now = () => new Date().toISOString()
@@ -32,6 +63,8 @@ export interface Refusal {
   id: string
   message: null | string
   name: string
+  /** Its words and those of the writes refused with it, in order. */
+  text?: string
 }
 
 /** An answer of the write route; `undefined` when none arrived. */
@@ -68,14 +101,23 @@ export async function answerOf(db: AbstractPowerSyncDatabase, id: string, ms: nu
   }
 }
 
-/** The connector's `uploadData`: sends each queued intent in order and keeps what the server answered. */
-export function createUploader({ applied, send }: { applied?: () => void; send: Sender }) {
+/** The connector's `uploadData`: sends each queued intent in order and keeps what the server answered. Rows
+ *  created on the device bend that order, by the exceptions in CONTEXT.md **intent**. */
+export function createUploader({
+  applied,
+  entries,
+  send,
+}: {
+  applied?: () => void
+  entries: Record<string, QueueEntry<never>>
+  send: Sender
+}) {
   /** Uploads in a row an intent ended on a 500: the handler failing, which a resend repeats. In memory: a reload
    *  costs three more sends. */
   const failures = new Map<string, number>()
 
   /** Sends one intent and keeps the answer; throws while the answer may still change. */
-  const deliver = async (db: AbstractPowerSyncDatabase, id: string, name: string, args: string) => {
+  const deliver = async (db: AbstractPowerSyncDatabase, { args, id, name }: Intent) => {
     const answer = await send(JSON.stringify({ args: JSON.parse(args), id, name }))
     const failed = answer?.status === 500 ? (failures.get(id) ?? 0) + 1 : 0
     failures.set(id, failed)
@@ -86,21 +128,90 @@ export function createUploader({ applied, send }: { applied?: () => void; send: 
     return answer.ok
   }
 
+  /** Sends the create of device row `uuid`, marking the row sent and, on a refusal, refused. */
+  const sendCreate = async (db: AbstractPowerSyncDatabase, uuid: string, create: Intent) => {
+    await mark(db, uuid, 'sent', create.id, create)
+    const ok = await deliver(db, create)
+    if (!ok) await mark(db, uuid, 'refused', create.id, create)
+    return ok
+  }
+
+  /** What an intent's hooks name, by its args. */
+  const hooks = ({ args, name }: Intent) => {
+    const entry = entries[name] as QueueEntry<unknown> | undefined
+    const parsed: unknown = JSON.parse(args)
+    return {
+      creates: entry?.creates?.(parsed),
+      refersTo: entry?.refersTo?.(parsed),
+      removes: entry?.removes?.(parsed),
+      restores: entry?.restores?.(parsed),
+    }
+  }
+
+  // fallow-ignore-next-line complexity -- each branch is one rule of CONTEXT.md **intent**, each with its test
+  const upload = async (db: AbstractPowerSyncDatabase, intent: Intent) => {
+    const own = hooks(intent)
+    const names = own.refersTo ?? own.removes ?? own.restores
+    if (own.creates == null && names == null) return deliver(db, intent)
+    const named = names == null ? undefined : await rowOf(db, names)
+    if (named?.state === 'refused') {
+      if (own.creates != null) await mark(db, own.creates, 'refused', named.root, intent)
+      await keep(db, { ...intent, cause: named.root, status: 'refused' })
+      return false
+    }
+    const later = (await queuedIntents(db)).filter((other) => other.id !== intent.id).map(hooks)
+    const removedLater = (uuid: string) => later.some((other) => other.removes === uuid)
+    if (own.creates != null) {
+      const made = await rowOf(db, own.creates)
+      if (made?.state !== 'sent' && droppable(own.creates, later)) {
+        await mark(db, own.creates, 'dropped', intent.id, intent)
+        return false
+      }
+      return sendCreate(db, own.creates, intent)
+    }
+    if (own.restores != null && (named?.state === 'dropped' || (named?.state === 'sent' && named.root === intent.id))) {
+      if (named.state === 'dropped' && removedLater(own.restores)) return false
+      // Never uploaded, so the restore goes out as its create, under this write id, also when it is retried.
+      return sendCreate(db, own.restores, { args: named.args, id: intent.id, name: named.name })
+    }
+    if (named?.state === 'dropped') return false
+    // Deleted and undone before upload: the pair cancels, and the restore that still goes out is applied as standing.
+    if (own.removes != null && later.some((other) => other.restores === own.removes)) return false
+    return deliver(db, intent)
+  }
+
   return async (db: AbstractPowerSyncDatabase): Promise<void> => {
     for (let tx = await db.getNextCrudTransaction(); tx != null; tx = await db.getNextCrudTransaction()) {
       // The transaction's table writes are the optimistic rows: the mutator, not the row, is what the server runs.
       const intent = tx.crud.find((op) => op.table === 'mutations')
       const { args, name } = (intent?.opData ?? {}) as { args: string; name: string }
-      const ok = intent == null ? false : await deliver(db, intent.id, name, args)
+      const ok = intent == null ? false : await upload(db, { args, id: intent.id, name })
       await tx.complete()
       if (ok) applied?.()
     }
+    // Nothing is queued, so no intent names a row any more; a drop stays a day for an Undo.
+    await db.execute(`delete from queued_rows where state != 'dropped' or created_at < ?`, [
+      new Date(Date.now() - DAY_MS).toISOString(),
+    ])
   }
 }
 
-/** Forgets the answer to write `id`: read by the form that waited for it, or dismissed from the notice. */
+/** A create may be dropped when the last thing queued for its row deletes it, and no queued create answers it. */
+function droppable(
+  uuid: string,
+  later: { creates?: string; refersTo?: string; removes?: string; restores?: string }[],
+) {
+  const last = later.findLast((other) => other.removes === uuid || other.restores === uuid)
+  return last?.removes === uuid && !later.some((other) => other.creates != null && other.refersTo === uuid)
+}
+
+const rowOf = (db: AbstractPowerSyncDatabase, uuid: string) =>
+  db.getOptional<QueuedRow>('select state, root, name, args from queued_rows where id = ?', [uuid])
+
+/** Forgets the answer to write `id` and the writes refused with it: read by the form that waited for it, or
+ *  dismissed from the notice. */
 export async function settle(db: AbstractPowerSyncDatabase, id: string): Promise<void> {
-  await db.execute('delete from write_outcomes where id = ?', [id])
+  await db.execute('delete from write_outcomes where id = ? or cause = ?', [id, id])
 }
 
 /** Whether an answer may still change on a later send: none, a gateway, a limit, a token, or a 500 not yet capped. */
@@ -110,15 +221,38 @@ function held(answer: Awaited<ReturnType<Sender>>, failed: number): answer is un
 }
 
 /** Stores the final answer to an intent, for the form waiting on it or the refusal notice. */
-async function keep(db: AbstractPowerSyncDatabase, kept: Outcome & { args: string; id: string; name: string }) {
+async function keep(db: AbstractPowerSyncDatabase, kept: Intent & Outcome & { cause?: string }) {
   // An applied answer no form read within a minute never will be: a form waits seconds, not minutes.
   await db.execute(`delete from write_outcomes where status = 'applied' and created_at < ?`, [
     new Date(Date.now() - 60_000).toISOString(),
   ])
   await db.execute(
-    `insert or replace into write_outcomes (id, name, args, status, data, message, field, created_at)
-     values (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [kept.id, kept.name, kept.args, kept.status, kept.data ?? null, kept.message ?? null, kept.field ?? null, now()],
+    `insert or replace into write_outcomes (id, name, args, status, data, message, field, cause, created_at)
+     values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      kept.id,
+      kept.name,
+      kept.args,
+      kept.status,
+      kept.data ?? null,
+      kept.message ?? null,
+      kept.field ?? null,
+      kept.cause ?? null,
+      now(),
+    ],
+  )
+}
+
+async function mark(
+  db: AbstractPowerSyncDatabase,
+  uuid: string,
+  state: QueuedRow['state'],
+  root: string,
+  { args, name }: Intent,
+) {
+  await db.execute(
+    `insert or replace into queued_rows (id, state, root, name, args, created_at) values (?, ?, ?, ?, ?, ?)`,
+    [uuid, state, root, name, args, now()],
   )
 }
 

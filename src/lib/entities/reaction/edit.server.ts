@@ -8,15 +8,33 @@ import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { requireRow } from '$lib/remote/require.server'
-import { error } from '@sveltejs/kit'
+import { error, invalid } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { commentIdSchema, deleteCommentSchema, postCommentSchema, toggleReactionSchema } from './dto'
 import { dropCommentNotification, dropReactionNotification, notifyComment, notifyReaction } from './reaction.server'
+
+/** A comment named by its serial or by the device id it was queued under. */
+const commentWhere = (id: number | string) => (typeof id === 'number' ? eq(reactions.id, id) : eq(reactions.uuid, id))
 
 /** A gated comment delete, for {@link writeCommentDelete}; `removal` when an admin removes another's. */
 export interface CommentDelete {
   comment: Pick<Reaction, 'body' | 'eventFk' | 'id' | 'userFk'>
   removal?: Removal
+}
+
+/**
+ * The caller's comment made under `uuid`, deleted by them or not; another member's is refused without naming it.
+ * Privileged: an own delete keeps its author only in `deleted_comments`, which the caller cannot read.
+ */
+export async function commentMadeBefore(db: Context['db'], uuid: string, userId: number) {
+  const [made] = await db
+    .select({ id: reactions.id, keptBy: deletedComments.userFk, userFk: reactions.userFk })
+    .from(reactions)
+    .leftJoin(deletedComments, eq(deletedComments.reactionFk, reactions.id))
+    .where(and(eq(reactions.uuid, uuid), eq(reactions.type, 'comment')))
+  if (made == null) return undefined
+  if (made.userFk !== userId && made.keptBy !== userId) invalid(formError('error_server_title'))
+  return { data: made.id }
 }
 
 /**
@@ -26,26 +44,28 @@ export interface CommentDelete {
 export async function deleteCommentRow(
   { commentId, removal }: z.output<typeof deleteCommentSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
-): Promise<{ data: number; plan: CommentDelete }> {
+): Promise<{ data: number; plan?: CommentDelete }> {
   const comment = await requireRow(
-    () => db.query.reactions.findFirst({ where: eq(reactions.id, commentId) }),
-    // Still a comment, and still standing: the emoji half has its own path through
-    // `toggleReaction`, and re-stamping an already-cleared row would re-fire the notification drop.
+    () => db.query.reactions.findFirst({ where: commentWhere(commentId) }),
+    // A comment: the emoji half has its own path through `toggleReaction`. One already down is
+    // answered as applied with no plan, since re-stamping it would re-fire the notification drop.
     (row) =>
       row.type === 'comment' &&
-      row.deletedAt == null &&
-      (row.userFk === user.id || (removal != null && canModerate(userRegions, row.regionFk))),
+      (row.deletedAt != null
+        ? checkRegionPermission(userRegions, [REGION_PERMISSION_READ], row.regionFk)
+        : row.userFk === user.id || (removal != null && canModerate(userRegions, row.regionFk))),
     formError('comments_notFound'),
   )
+  if (comment.deletedAt != null) return { data: comment.id }
 
   if (comment.userFk !== user.id && removal != null) {
-    const planned = await planRemoval(db, { id: commentId, kind: 'comment', regionFk: comment.regionFk }, removal, {
+    const planned = await planRemoval(db, { id: comment.id, kind: 'comment', regionFk: comment.regionFk }, removal, {
       user,
       userRegions,
     })
-    return { data: commentId, plan: { comment, removal: { ...planned, removedBody: comment.body } } }
+    return { data: comment.id, plan: { comment, removal: { ...planned, removedBody: comment.body } } }
   }
-  return { data: commentId, plan: { comment } }
+  return { data: comment.id, plan: { comment } }
 }
 
 /**
@@ -66,7 +86,7 @@ export async function deleteCommentRow(
  * answers. A tree is unreadable on a phone and the second level is where the indent runs out.
  */
 export async function postCommentRow(
-  { body, eventId, parentId }: z.output<typeof postCommentSchema>,
+  { body, eventId, parentId, uuid }: z.output<typeof postCommentSchema>,
   { afterCommit, db, user }: Pick<Context, 'afterCommit' | 'db' | 'user'>,
 ) {
   // Read under RLS, exactly as the toggle does: an event the commenter cannot open is not here,
@@ -84,7 +104,7 @@ export async function postCommentRow(
     parentId == null
       ? undefined
       : await requireRow(
-          () => db.query.reactions.findFirst({ where: eq(reactions.id, parentId) }),
+          () => db.query.reactions.findFirst({ where: commentWhere(parentId) }),
           (row) => row.type === 'comment' && row.eventFk === eventId && row.deletedAt == null,
           formError('comments_notFound'),
         )
@@ -102,8 +122,12 @@ export async function postCommentRow(
       regionFk: event.regionFk,
       type: 'comment',
       userFk: user.id,
+      uuid,
     })
+    .onConflictDoNothing({ target: reactions.uuid })
     .returning({ id: reactions.id })
+  // Only a resend racing its first send gets here: answered as that send, as `saveAscent` does.
+  if (row == null) return (await commentMadeBefore(db, uuid!, user.id)) ?? invalid(formError('error_server_title'))
 
   // Everybody already in the conversation, worked out from the comments themselves rather than
   // from a subscription table. Runs after the insert, so the author of THIS comment is among the
@@ -139,33 +163,35 @@ export async function restoreCommentRow(
   { commentId }: z.output<typeof commentIdSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ) {
-  const { kept } = await requireRow(
+  const { deletedAt, id, kept } = await requireRow(
     async () => {
-      const row = await db.query.reactions.findFirst({ where: eq(reactions.id, commentId) })
+      const row = await db.query.reactions.findFirst({ where: commentWhere(commentId) })
+      if (row == null) return undefined
       const [kept] = await db
         .select({ authUserFk: users.authUserFk, body: deletedComments.body, userFk: deletedComments.userFk })
         .from(deletedComments)
         .innerJoin(users, eq(users.id, deletedComments.userFk))
-        .where(eq(deletedComments.reactionFk, commentId))
-      return row && { ...row, kept }
+        .where(eq(deletedComments.reactionFk, row.id))
+      return { ...row, kept }
     },
     // Your own delete, still inside its day, in a region you can still read: an admin's removal
-    // keeps no copy here, and the cleanup drops this one when the Undo runs out.
+    // keeps no copy here, and the cleanup drops this one when the Undo runs out. Your own comment
+    // already standing is a resent restore, answered as applied.
     (row) =>
       row.type === 'comment' &&
-      row.deletedAt != null &&
-      row.kept?.userFk === user.id &&
+      (row.deletedAt == null ? row.userFk === user.id : row.kept?.userFk === user.id) &&
       checkRegionPermission(userRegions, [REGION_PERMISSION_READ], row.regionFk),
     formError('comments_notFound'),
   )
+  if (deletedAt == null) return
   // The gate already proved it; this narrows the type without hiding a gate bug.
   if (kept == null) error(403, formError('form_noPermission'))
 
   await db
     .update(reactions)
     .set({ authUserFk: kept.authUserFk, body: kept.body, deletedAt: null, removedBy: null, userFk: kept.userFk })
-    .where(eq(reactions.id, commentId))
-  await db.delete(deletedComments).where(eq(deletedComments.reactionFk, commentId))
+    .where(eq(reactions.id, id))
+  await db.delete(deletedComments).where(eq(deletedComments.reactionFk, id))
 }
 
 /**
@@ -279,7 +305,8 @@ export async function writeCommentDelete(
   { comment, removal }: CommentDelete,
   afterCommit: Context['afterCommit'],
 ) {
-  // Still standing: a second delete that raced past its gate must not stamp the row again.
+  // Still standing: a delete that raced past its gate is applied already, and must neither stamp the row again
+  // nor keep a copy that would let its author undo an admin's removal.
   const [written] = await db
     .update(reactions)
     .set({
@@ -291,7 +318,7 @@ export async function writeCommentDelete(
     })
     .where(and(eq(reactions.id, comment.id), isNull(reactions.deletedAt)))
     .returning({ id: reactions.id })
-  if (written == null) error(404, formError('comments_notFound'))
+  if (written == null) return
   if (removal == null && comment.userFk != null) {
     await db.insert(deletedComments).values({ body: comment.body, reactionFk: comment.id, userFk: comment.userFk })
   }

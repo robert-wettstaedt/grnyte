@@ -1836,6 +1836,9 @@ export const reactions = table(
     type: text('type', { enum: reactionType }).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }),
     userFk: integer('user_fk').references((): AnyColumn => users.id),
+    /** Made on the device for a comment queued offline, so later writes name it before it uploads and a resend makes
+     *  one row. Synced as the PowerSync row id; the serial stays the id everything else uses. */
+    uuid: uuid('uuid').notNull().defaultRandom().unique(),
   },
   (table) => [
     index('reactions_event_fk_idx').on(table.eventFk),

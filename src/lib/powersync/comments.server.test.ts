@@ -109,6 +109,7 @@ describe.skipIf(!reachable)('a thread on the device', () => {
     const ours = await device(eventId)
     expect(ours.map((comment) => comment.body)).toEqual(['First', 'Second'])
     expect(ours[0]!.replies.map((reply) => reply.body)).toEqual(['Reply', 'Later reply'])
+    expect(ours[0]!.replies[0]!.uuid).toMatch(/^[0-9a-f-]{36}$/)
     expect(ours).toEqual(await server(eventId))
   })
 })

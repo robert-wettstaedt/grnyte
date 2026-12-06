@@ -21,7 +21,9 @@ vi.mock('$lib/powersync/db.svelte', () => ({
   getPowerSync: () => db,
   noteQueued: async () => {},
 }))
-vi.mock('$lib/powersync/queueable', () => ({ queueable: { 'ascents.create': { name: 'ascent entry' } } }))
+vi.mock('$lib/powersync/queueable', () => ({
+  queueable: { 'ascents.create': { name: 'ascent entry' }, 'reactions.deleteComment': { name: 'delete entry' } },
+}))
 const { queueable } = await import('$lib/powersync/queueable')
 
 type Sent = { body: { args: unknown; id: string; name: string }; init: RequestInit; url: string }
@@ -476,6 +478,18 @@ describe('a write that joins the queue', () => {
     expect(queue.enqueue).toHaveBeenCalledWith(db, 'ascents.create', queueable['ascents.create'], ascent, 'user-a')
     expect(queue.answerOf).not.toHaveBeenCalled()
     expect(sent).toHaveLength(0)
+  })
+
+  it('is refused offline, never queued, for a removal that must reach the server now', async () => {
+    online = false
+    const removal = { ground: 'harassment' as const, reason: 'Insults another member' }
+    const remove = (opts?: { direct?: boolean }) =>
+      write(mutators.reactions.deleteComment({ commentId: 4, removal }), opts)
+
+    await expect(remove({ direct: true })).rejects.toEqual(offline)
+    expect(queue.enqueue).not.toHaveBeenCalled()
+    // The author's own delete of the same comment does queue.
+    expect(await remove()).toEqual({ queued: true })
   })
 
   it('answers the server data once its answer arrives online', async () => {

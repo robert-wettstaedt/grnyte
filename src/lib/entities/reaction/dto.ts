@@ -34,6 +34,8 @@ export interface CommentListItem {
   id: number
   /** Whether the signed-in user wrote it, which is what the delete control reads. */
   mine: boolean
+  /** Queued on this device and not uploaded yet. */
+  pending: boolean
   /**
    * The emoji sent on THIS comment, already folded into chips.
    *
@@ -52,6 +54,8 @@ export interface CommentListItem {
    * read on a phone. Empty on a reply itself.
    */
   replies: CommentListItem[]
+  /** The device id, which names a comment in a write before it has a serial. */
+  uuid: string
 }
 
 /** One person's one emoji on one event. */
@@ -119,6 +123,9 @@ export const toggleReactionSchema = z.object({
   userId: z.optional(z.int()),
 })
 
+/** A comment by its serial, or by the device id it was queued under before it uploaded. */
+const commentRef = z.union([z.int().check(z.positive()), z.uuid()])
+
 export const postCommentSchema = z.object({
   body: z
     .string({ error: formError('form_required') })
@@ -129,9 +136,11 @@ export const postCommentSchema = z.object({
     ),
   eventId: z.int().check(z.positive()),
   /** The comment being answered. Absent for a new top-level comment. */
-  parentId: z.optional(z.int().check(z.positive())),
+  parentId: z.optional(commentRef),
+  /** The device id, so a resend answers the comment the first send made. */
+  uuid: z.optional(z.uuid()),
 })
 
-export const commentIdSchema = z.object({ commentId: z.int().check(z.positive()) })
+export const commentIdSchema = z.object({ commentId: commentRef })
 
 export const deleteCommentSchema = z.extend(commentIdSchema, { removal: z.optional(removalSchema) })

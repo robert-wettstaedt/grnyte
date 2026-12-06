@@ -131,7 +131,6 @@
   "ascents_form_typeRedpoint": "Redpoint",
   "ascents_form_typeRepeat": "Repeat",
   "ascents_notFound": "Ascent not found",
-  "ascents_notUploaded": "Not uploaded yet",
   "ascents_notYours": "Only the person who logged this ascent, or a region admin, can change it.",
   "ascents_seeAll": [
     {
@@ -1997,7 +1996,9 @@
   "push_unsupported": "This browser can’t receive notifications.",
   "queryState_empty": "Nothing here yet.",
   "queryState_error": "Something went wrong while loading this.",
+  "queued_copy": "Copy",
   "queued_dismiss": "Dismiss",
+  "queued_notUploaded": "Not uploaded yet",
   "queued_open": "Open",
   "queued_refusedTitle": "A change from this device wasn’t saved",
   "reactions_add": "Add a reaction",

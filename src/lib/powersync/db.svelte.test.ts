@@ -207,7 +207,7 @@ describe('the PowerSync shell', () => {
 
     initPowerSync(session('a'), async () => 'token', settings)
     await settle()
-    expect(refusals()).toEqual([{ ...refusal, href: undefined }])
+    expect(refusals()).toEqual([{ ...refusal, href: undefined, text: undefined }])
 
     engine.refused = []
     changed('grnyte-a.sqlite', 'write_outcomes')
@@ -215,7 +215,34 @@ describe('the PowerSync shell', () => {
     expect(refusals()).toEqual([])
 
     await dismissRefusal('w1')
-    expect(engine.executed).toEqual([['delete from write_outcomes where id = ?', 'w1']])
+    expect(engine.executed).toEqual([['delete from write_outcomes where id = ? or cause = ?', 'w1', 'w1']])
+  })
+
+  it('shows writes refused with their create under it, and on their own once that create was settled', async () => {
+    const { initPowerSync, refusals } = await import('./db.svelte')
+    const row = (id: string, cause?: string, name = 'reactions.postComment') => ({
+      args: JSON.stringify({ body: id, commentId: 'x', eventId: 3, uuid: crypto.randomUUID() }),
+      cause,
+      id,
+      message: null,
+      name,
+    })
+    engine.refused = [
+      row('root'),
+      row('reply', 'root'),
+      row('orphan', 'settled'),
+      row('its delete', undefined, 'reactions.deleteComment'),
+      row('deeper', 'root'),
+    ] as never
+
+    initPowerSync(session('a'), async () => 'token', settings)
+    await settle()
+
+    expect(refusals().map((refusal) => [refusal.id, refusal.text])).toEqual([
+      ['root', 'root\n\nreply\n\ndeeper'],
+      ['orphan', 'orphan'],
+      ['its delete', undefined],
+    ])
   })
 
   it('offers to reopen a refused form only while its subject is still on the device, after each checkpoint', async () => {
