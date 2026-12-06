@@ -1,5 +1,7 @@
 import * as schema from '$lib/db/schema'
-import { and, eq, gt, inArray, isNull, sql } from 'drizzle-orm'
+import { events } from '$lib/db/schema'
+import type { Context } from '$lib/remote/authed.server'
+import { and, count, eq, gt, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { EVENT_OBJECT_COLUMNS, type EventObjectType } from './dto'
 import { REFINABLE } from './verbs'
@@ -258,6 +260,31 @@ export function objectColumns(
   // polymorphic pair: each id keeps its own type instead of everything becoming text.
   const value = object.type === 'file' ? String(object.id) : Number(object.id)
   return { [column]: value } as never
+}
+
+/**
+ * How many contributions to the guidebook (areas, blocks and routes the user created, edited
+ * or removed) a user has.
+ *
+ * Ascents and media are deliberately out: those are a climber's own log, not guidebook data. Off the
+ * three object columns now rather than off a polymorphic `entity_type`, which is the same question
+ * asked of a shape that can answer it.
+ *
+ * RLS-scoped, so it counts only what the viewer is allowed to read.
+ */
+export async function userContributionCount(userId: number, { db }: Pick<Context, 'db'>): Promise<number> {
+  const [row] = await db
+    .select({ value: count() })
+    .from(events)
+    .where(
+      and(
+        eq(events.actorFk, userId),
+        // A bulk import is one person running a script, not thousands of contributions.
+        isNull(events.batch),
+        or(isNotNull(events.areaFk), isNotNull(events.blockFk), isNotNull(events.routeFk)),
+      ),
+    )
+  return row?.value ?? 0
 }
 
 /**

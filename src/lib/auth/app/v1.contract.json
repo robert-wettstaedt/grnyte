@@ -77,6 +77,396 @@
         "additionalProperties": false
       }
     },
+    "admin/decisions": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "actorName": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "number"
+                },
+                "ground": {
+                  "type": "string",
+                  "enum": [
+                    "unlawful",
+                    "harassment",
+                    "personal_data",
+                    "impersonation",
+                    "spam",
+                    "terms_breach"
+                  ]
+                },
+                "id": {
+                  "type": "number"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "area",
+                          "block",
+                          "route",
+                          "topo",
+                          "ascent",
+                          "file",
+                          "comment"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "objectId": {
+                  "type": "string"
+                },
+                "objectType": {
+                  "type": "string",
+                  "enum": [
+                    "area",
+                    "block",
+                    "route",
+                    "topo",
+                    "ascent",
+                    "file",
+                    "comment"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "regionName": {
+                  "type": "string"
+                },
+                "reversedAt": {
+                  "type": "number"
+                },
+                "reversedByName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "actorName",
+                "createdAt",
+                "ground",
+                "id",
+                "items",
+                "objectId",
+                "objectType",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "decisions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "admin/error-logs": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "number"
+                },
+                "error": {
+                  "type": "string"
+                },
+                "lastSeen": {
+                  "type": "number"
+                },
+                "paths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "source": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "count",
+                "error",
+                "lastSeen",
+                "paths",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "admin/feedback": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "feedback": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "authorName": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "number"
+                },
+                "id": {
+                  "type": "number"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "locale": {
+                  "type": "string"
+                },
+                "pathname": {
+                  "type": "string"
+                },
+                "repliedAt": {
+                  "type": "number"
+                },
+                "reply": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "userAgent": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "authorName",
+                "body",
+                "createdAt",
+                "id",
+                "kind",
+                "locale",
+                "pathname",
+                "reply",
+                "status",
+                "userAgent"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "feedback"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "admin/feedback/reply": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "reply": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "id",
+          "reply"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "delivered": {
+            "type": "boolean"
+          },
+          "noRecipient": {
+            "type": "boolean"
+          },
+          "undeliverable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "delivered"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "admin/regions": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number"
+                },
+                "lastActivityAt": {
+                  "type": "number"
+                },
+                "members": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "oldestReportAt": {
+                  "type": "number"
+                },
+                "openReports": {
+                  "type": "number"
+                },
+                "youngestReportAt": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "members",
+                "name",
+                "openReports"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "regions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "admin/sync-health": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "errorCount": {
+            "type": "number"
+          },
+          "lagBytes": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lastCheckpoint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "safeWalSize": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "unhealthy",
+              "unreachable"
+            ]
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "walStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "reasons",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
     "challenge": {
       "request": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -97,6 +487,75 @@
           "parameters"
         ],
         "additionalProperties": {}
+      }
+    },
+    "client-errors": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "navigator": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "pathname": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "$defs": {
+          "__schema0": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
       }
     },
     "email/change": {
@@ -247,6 +706,377 @@
         "required": [
           "ok",
           "othersSignedOut"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "mail-forwarding": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "appleLinked": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "appleLinked",
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "merge/preview": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "areas",
+              "blocks",
+              "routes"
+            ]
+          },
+          "sourceId": {
+            "type": "number"
+          },
+          "survivorId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "sourceId",
+          "survivorId"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ascents": {
+            "type": "number"
+          },
+          "children": {
+            "type": "number"
+          },
+          "photos": {
+            "type": "number"
+          },
+          "topoLinesRemoved": {
+            "type": "number"
+          },
+          "topos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "ascents",
+          "children",
+          "photos",
+          "topoLinesRemoved",
+          "topos"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "moderation/region-decisions": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "regionFk": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "regionFk"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "actorName": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "number"
+                },
+                "ground": {
+                  "type": "string",
+                  "enum": [
+                    "unlawful",
+                    "harassment",
+                    "personal_data",
+                    "impersonation",
+                    "spam",
+                    "terms_breach"
+                  ]
+                },
+                "id": {
+                  "type": "number"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "area",
+                          "block",
+                          "route",
+                          "topo",
+                          "ascent",
+                          "file",
+                          "comment"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "objectId": {
+                  "type": "string"
+                },
+                "objectType": {
+                  "type": "string",
+                  "enum": [
+                    "area",
+                    "block",
+                    "route",
+                    "topo",
+                    "ascent",
+                    "file",
+                    "comment"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "regionName": {
+                  "type": "string"
+                },
+                "reversedAt": {
+                  "type": "number"
+                },
+                "reversedByName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "actorName",
+                "createdAt",
+                "ground",
+                "id",
+                "items",
+                "objectId",
+                "objectType",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "decisions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "moderation/removal-preview": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "area",
+              "block",
+              "route",
+              "topo",
+              "ascent",
+              "file",
+              "comment"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "string"
+              },
+              "byline": {
+                "type": "string"
+              },
+              "home": {
+                "type": "string"
+              },
+              "image": {
+                "type": "string"
+              },
+              "parentFk": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "home",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "others": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "item",
+          "names",
+          "others"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "moderation/statement": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "decisionId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "decisionId"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "number"
+          },
+          "ground": {
+            "type": "string",
+            "enum": [
+              "unlawful",
+              "harassment",
+              "personal_data",
+              "impersonation",
+              "spam",
+              "terms_breach"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "area",
+                    "block",
+                    "route",
+                    "topo",
+                    "ascent",
+                    "file",
+                    "comment"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "regionName": {
+            "type": "string"
+          },
+          "reversedAt": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "createdAt",
+          "ground",
+          "items",
+          "reason",
+          "reference"
         ],
         "additionalProperties": false
       }
@@ -618,6 +1448,33 @@
         "additionalProperties": false
       }
     },
+    "read": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "args": {},
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "args",
+          "name"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "data": {}
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
     "reauth/apple/confirm": {
       "request": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -827,6 +1684,641 @@
         },
         "required": [
           "confirmed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "regions/delete": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "regionFk": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "regionFk"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "regions/deletion-preview": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "regionFk": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "regionFk"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ascents": {
+            "type": "number"
+          },
+          "members": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "ascents",
+          "members"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "regions/invitations": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "regionFk": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "regionFk"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "invitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "number"
+                },
+                "invitedBy": {
+                  "type": "string"
+                },
+                "lastDeliveredAt": {
+                  "type": "number"
+                },
+                "lastSentAt": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "email",
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "invitations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "regions/invitations/accept": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "regionFk": {
+            "type": "number"
+          },
+          "regionName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "regionFk",
+          "regionName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "regions/invitations/mine": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "invitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "number"
+                },
+                "invitedBy": {
+                  "type": "string"
+                },
+                "regionName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "regionName"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "invitations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "regions/stats": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "regionFk": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "regionFk"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "activityByMonth": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "number"
+                },
+                "month": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "count",
+                "month"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ascents": {
+            "type": "number"
+          },
+          "blocks": {
+            "type": "number"
+          },
+          "blocksWithoutCoordinates": {
+            "type": "number"
+          },
+          "contributors": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "number"
+          },
+          "gradeCounts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "lastActivityAt": {
+            "type": "number"
+          },
+          "maxMembers": {
+            "type": "number"
+          },
+          "members": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "pendingInvitations": {
+            "type": "number"
+          },
+          "photos": {
+            "type": "number"
+          },
+          "regionFk": {
+            "type": "number"
+          },
+          "routes": {
+            "type": "number"
+          },
+          "routesWithoutTopo": {
+            "type": "number"
+          },
+          "sectors": {
+            "type": "number"
+          },
+          "ungraded": {
+            "type": "number"
+          },
+          "videos": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "activityByMonth",
+          "ascents",
+          "blocks",
+          "blocksWithoutCoordinates",
+          "contributors",
+          "createdAt",
+          "gradeCounts",
+          "maxMembers",
+          "members",
+          "name",
+          "pendingInvitations",
+          "photos",
+          "regionFk",
+          "routes",
+          "routesWithoutTopo",
+          "sectors",
+          "ungraded",
+          "videos"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "regions/tag-usage": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "regionFk": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "regionFk"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "usage": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "usage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "regions/transfer": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "regionFk": {
+            "type": "number"
+          },
+          "userFk": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "regionFk",
+          "userFk"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "reports/preview": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "area",
+              "block",
+              "route",
+              "topo",
+              "ascent",
+              "file",
+              "comment"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "byline": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "parentFk": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "home",
+          "title",
+          "href"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "reports/region": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "regionFk": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "regionFk"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "grounds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "unlawful",
+                      "harassment",
+                      "personal_data",
+                      "impersonation",
+                      "spam",
+                      "terms_breach"
+                    ]
+                  }
+                },
+                "href": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "area",
+                    "block",
+                    "route",
+                    "topo",
+                    "ascent",
+                    "file",
+                    "comment"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "newestAt": {
+                  "type": "number"
+                },
+                "own": {
+                  "type": "boolean"
+                },
+                "reports": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "createdAt": {
+                        "type": "number"
+                      },
+                      "ground": {
+                        "type": "string",
+                        "enum": [
+                          "unlawful",
+                          "harassment",
+                          "personal_data",
+                          "impersonation",
+                          "spam",
+                          "terms_breach"
+                        ]
+                      },
+                      "note": {
+                        "type": "string"
+                      },
+                      "reporterName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "createdAt",
+                      "ground",
+                      "reporterName"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "grounds",
+                "href",
+                "id",
+                "kind",
+                "name",
+                "own",
+                "reports"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "reports"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sessions": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activeAt": {
+                  "type": "number"
+                },
+                "current": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "signedInAt": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "activeAt",
+                "current",
+                "id",
+                "signedInAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "devices"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sessions/sign-out": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
         ],
         "additionalProperties": false
       }
@@ -1115,6 +2607,159 @@
         },
         "required": [
           "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "uploads/image": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "number"
+          },
+          "entityType": {
+            "type": "string",
+            "enum": [
+              "area",
+              "ascent",
+              "block",
+              "route"
+            ]
+          },
+          "stagingPath": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "entityId",
+          "entityType",
+          "stagingPath"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "uploads/video": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "number"
+          },
+          "entityType": {
+            "type": "string",
+            "enum": [
+              "area",
+              "ascent",
+              "block",
+              "route"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "token": {
+            "type": "string"
+          },
+          "videoId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "entityId",
+          "entityType",
+          "token",
+          "videoId"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "uploads/video/start": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {}
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "expiration": {
+            "type": "number"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "videoId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expiration",
+          "signature",
+          "token",
+          "videoId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "users/contribution-count": {
+      "request": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "response": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "count"
         ],
         "additionalProperties": false
       }

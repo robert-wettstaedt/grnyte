@@ -1,12 +1,29 @@
+import { getRequestEvent } from '$app/server'
+import { requireLiveSession } from '$lib/auth/server/session.server'
 import { pinnedTx } from '$lib/db/pinned.server'
 import { moderationDecisions, moderationDecisionSubjects, regions, users } from '$lib/db/schema'
 import { toAuthor, toDisplayName } from '$lib/entities/displayName'
+import { formError } from '$lib/forms/schemas'
+import { requireAppAdmin } from '$lib/remote/require.server'
+import { error } from '@sveltejs/kit'
 import { desc, eq, inArray } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { DecisionRow } from './dto'
+import { canModerate } from './permissions'
 
 const LIST_LIMIT = 200
 const reverser = alias(users, 'reverser')
+
+export async function listDecisions(): Promise<DecisionRow[]> {
+  requireAppAdmin(getRequestEvent().locals.userPermissions)
+  await requireLiveSession()
+  return readDecisions()
+}
+
+export function listRegionDecisions({ regionFk }: { regionFk: number }): Promise<DecisionRow[]> {
+  if (!canModerate(getRequestEvent().locals.userRegions, regionFk)) error(403, formError('form_noPermission'))
+  return readDecisions(regionFk)
+}
 
 /** The caller has checked app admin, or that they moderate `regionFk`. */
 export async function readDecisions(regionFk?: number): Promise<DecisionRow[]> {

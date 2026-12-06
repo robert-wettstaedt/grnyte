@@ -191,8 +191,8 @@ const GATES = new Set([
   'verifyUpload',
 ])
 
-/** The wrappers that make an export a remote function, or a nested property a server mutator. */
-const WRAPPERS = new Set(['authedCommand', 'authedQuery', 'command', 'form', 'query'])
+/** The wrappers that make an export a remote function or an app API route, or a nested property a server mutator. */
+const WRAPPERS = new Set(['appEndpoint', 'authedCommand', 'authedQuery', 'command', 'form', 'query'])
 const MUTATOR_WRAPPERS = new Set(['defineServerMutator'])
 
 /**
@@ -217,8 +217,6 @@ const NO_GATE: Record<string, string> = {
     "Reads only the caller's own grant for its own session (`reauthCaller`), answering confirmed or not.",
   'lib/auth/reauth/reauth.remote.ts#requestReauthCode':
     "Mails a code to the session's own verified address for its own session (`reauthCaller`), capped at 5 an hour; it grants nothing by itself.",
-  'lib/auth/session.remote.ts#sendPasswordReset':
-    "Takes no input: mails the standard reset link to the session's own verified address, which only that inbox can use.",
   'lib/auth/session.remote.ts#signedInDevices':
     "Reads only the verified caller's own `auth.sessions` rows (`user_id` = `sub`), and never their address or browser.",
   'lib/auth/session.remote.ts#signOut':
@@ -271,14 +269,10 @@ const NO_GATE: Record<string, string> = {
     "Checks a code GoTrue mailed for the session's own pending email change; GoTrue applies it to that account only.",
   'routes/(app)/settings/account.remote.ts#deleteAccountCommand':
     "Acts only on the session's own account: the ids come from the verified session, a spent re-authentication grant (a mailed code) authorizes it, and it names no other account or region.",
-  'routes/(app)/settings/account.remote.ts#updateEmail':
-    "Supabase applies the change to the session's own auth user, so the session cookie authorizes it and the mailed codes are what make the new address prove itself.",
   'routes/(app)/settings/account.remote.ts#updateEmailCommand':
-    'The same body as `updateEmail`: the session cookie authorizes it and the mailed codes prove the new address.',
-  'routes/(app)/settings/account.remote.ts#updatePassword':
-    "Authorized by the session cookie plus a spent re-authentication grant, bound to the session's own account; it names no account.",
+    "Supabase applies the change to the session's own auth user, so the session cookie authorizes it and the mailed codes are what make the new address prove itself.",
   'routes/(app)/settings/account.remote.ts#updatePasswordCommand':
-    "The same body as `updatePassword`: the session cookie plus a spent re-authentication grant for the session's own account.",
+    "Authorized by the session cookie plus a spent re-authentication grant, bound to the session's own account; it names no account.",
   'routes/(app)/settings/sync/syncHealth.remote.ts#syncHealth':
     'Not region scoped: it relays the public /health/sync verdict and touches no data. Gated on app.admin through requireAppAdmin, like listErrorLogs.',
   'routes/(landing)/auth/(tabs)/signin/signin.remote.ts#signIn':
@@ -295,6 +289,86 @@ const NO_GATE: Record<string, string> = {
     'Runs before authentication and answers only into the mailbox it was given, never to the caller.',
   'routes/(landing)/auth/profile/profile.remote.ts#completeProfile':
     "Creates only the verified caller's own profile (`claims.sub`), refuses a deleted account, and returns a validated same-origin path.",
+  'routes/api/app/v1/account/delete/+server.ts#POST':
+    "As `deleteAccountCommand`: the session's own account, the ids from the verified Bearer, behind a spent `account.delete` grant.",
+  'routes/api/app/v1/account/deletion-preview/+server.ts#GET':
+    "As `accountDeletionPreview`: the caller's own memberships and their regions' member counts, by the caller's id.",
+  'routes/api/app/v1/admin/decisions/+server.ts#GET':
+    "As `listDecisions`: every region's decisions for the operator, gated on app.admin through requireAppAdmin.",
+  'routes/api/app/v1/admin/error-logs/+server.ts#GET':
+    'As `listErrorLogs`: the global client_error_logs, gated on app.admin before the privileged client.',
+  'routes/api/app/v1/admin/feedback/+server.ts#GET':
+    'As `listFeedback`: global, not region scoped; gated on app.admin.',
+  'routes/api/app/v1/admin/feedback/reply/+server.ts#POST':
+    "As `replyToFeedback`: the same app.admin gate; the recipient from the stored row, the link from the server's own origin.",
+  'routes/api/app/v1/admin/regions/+server.ts#GET':
+    'As `listAllRegions`: every region for the operator, gated on app.admin before the privileged client.',
+  'routes/api/app/v1/admin/sync-health/+server.ts#GET':
+    'As `syncHealth`: relays the public /health/sync verdict and touches no data; gated on app.admin.',
+  'routes/api/app/v1/challenge/+server.ts#GET':
+    'Runs before authentication: hands out a proof-of-work puzzle and reads or writes no account data.',
+  'routes/api/app/v1/client-errors/+server.ts#POST':
+    'As `logClientError`: open on purpose, names no id, writes only into the global client_error_logs, `createdBy` from the session.',
+  'routes/api/app/v1/email/change/+server.ts#POST':
+    "As `updateEmailCommand`: GoTrue applies the change to the Bearer's own auth user, and the mailed codes prove the new address.",
+  'routes/api/app/v1/email/confirm/+server.ts#POST':
+    "As `confirmEmailChangeCode`: a code GoTrue mailed for the caller's own pending change, applied to that account only.",
+  'routes/api/app/v1/identities/link/apple/+server.ts#POST':
+    "Links an Apple identity to the Bearer's own account through its own GoTrue client; a token for another account links nothing to this one.",
+  'routes/api/app/v1/identities/unlink/+server.ts#POST':
+    "As `unlinkProvider`: the caller's own identity, through its own session client, behind an `identity.unlink` grant for its own session.",
+  'routes/api/app/v1/mail-forwarding/+server.ts#GET':
+    "As `mailForwardingQuery`: no input, only the live caller's own address and whether Apple still forwards to it.",
+  'routes/api/app/v1/oauth/apple/native/+server.ts#POST':
+    "Runs before authentication because it is the authentication: Apple's signed token is the proof, checked by GoTrue.",
+  'routes/api/app/v1/oauth/exchange/+server.ts#POST':
+    'Runs before authentication: the one-time code and its PKCE verifier are the proof, spent on first use.',
+  'routes/api/app/v1/oauth/start/+server.ts#POST':
+    'Runs before authentication: starts a provider flow bound to the PKCE challenge it is given and reads no account data.',
+  'routes/api/app/v1/password/change/+server.ts#POST':
+    "As `updatePasswordCommand`: the Bearer's own account behind a spent re-authentication grant; it names no account.",
+  'routes/api/app/v1/password/forgot/+server.ts#POST':
+    'As `forgotPassword`: before authentication, behind proof of work, answering only into the mailbox it was given.',
+  'routes/api/app/v1/password/new/+server.ts#POST':
+    "As `setNewPassword`: the caller's own session, refused unless a code was verified on it within 10 minutes (`amr`).",
+  'routes/api/app/v1/password/reset/confirm/+server.ts#POST':
+    'As `confirmResetCode`: before authentication; the mailed code is the proof, counted per address before GoTrue sees it.',
+  'routes/api/app/v1/profile/+server.ts#POST':
+    "As `completeProfile`: only the verified caller's own profile (`claims.sub`), refused for a deleted account.",
+  'routes/api/app/v1/read/+server.ts#POST':
+    "As `readQuery`: a registered query under row-level security as the Bearer's own user, behind the definition's own region filter; nothing it could not already sync.",
+  'routes/api/app/v1/reauth/apple/confirm/+server.ts#POST':
+    "Writes a grant bound to the verified caller and its session, after Apple's token for that same account; the action that spends it gates itself.",
+  'routes/api/app/v1/reauth/apple/start/+server.ts#POST':
+    "Starts an Apple re-authentication for the caller's own session; it grants nothing by itself.",
+  'routes/api/app/v1/reauth/confirm/+server.ts#POST':
+    'As `confirmReauthCode`: a grant bound to the verified caller and its session; the action that later spends it gates itself.',
+  'routes/api/app/v1/reauth/request/+server.ts#POST':
+    "As `requestReauthCode`: mails a code to the session's own verified address, capped at 5 an hour; it grants nothing by itself.",
+  'routes/api/app/v1/reauth/status/+server.ts#GET':
+    "As `reauthGrantStatus`: only the caller's own grant for its own session.",
+  'routes/api/app/v1/regions/invitations/mine/+server.ts#GET':
+    "As `listMyInvitations`: no input, only the invitations addressed to the Bearer's own email.",
+  'routes/api/app/v1/sessions/+server.ts#GET':
+    "As `signedInDevices`: only the verified caller's own `auth.sessions` rows, never their address or browser.",
+  'routes/api/app/v1/sessions/sign-out-others/+server.ts#POST':
+    "As `signOutOthers`: ends the caller's own other sessions at GoTrue, which any live session may do.",
+  'routes/api/app/v1/sessions/sign-out/+server.ts#POST':
+    "As `signOutDevice`: deletes a session only where `user_id` is the verified caller's and it is not the calling one.",
+  'routes/api/app/v1/sign-in-methods/+server.ts#GET':
+    "As `signInMethodsQuery`: no input, only the live caller's own identities and password flag.",
+  'routes/api/app/v1/signin/unconfirmed/+server.ts#POST':
+    'Runs before authentication: checks the password it is given against that address and mails only into that mailbox.',
+  'routes/api/app/v1/signup/+server.ts#POST':
+    'As `signUp`: before authentication, behind proof of work, creating only a GoTrue account for the address given.',
+  'routes/api/app/v1/signup/confirm/+server.ts#POST':
+    'As `confirmSignupCode`: before authentication; the mailed code is the proof, counted per address.',
+  'routes/api/app/v1/signup/resend/+server.ts#POST':
+    'As `resendSignupCode`: before authentication, behind proof of work, mailing only the address given.',
+  'routes/api/app/v1/uploads/video/start/+server.ts#POST':
+    "As `createBunnyVideo`: no id, an empty video in the caller's own host collection; the region gate runs when it is attached.",
+  'routes/api/app/v1/users/contribution-count/+server.ts#POST':
+    'As `userContributionCount`: counts under row-level security as the caller, so the region scope is the events read policy.',
 }
 
 interface Handler {
@@ -418,11 +492,14 @@ function references(node: ts.Node, into = new Set<string>()): Set<string> {
   return into
 }
 
+const isAppRoute = (path: string) => path.endsWith('+server.ts') && path.includes('routes/api/app/')
+
 function remoteFiles(dir: string, found: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) remoteFiles(path, found)
-    else if (entry.name.endsWith('.remote.ts') || entry.name === 'mutators.server.ts') found.push(path)
+    else if (entry.name.endsWith('.remote.ts') || entry.name === 'mutators.server.ts' || isAppRoute(path))
+      found.push(path)
   }
   return found
 }

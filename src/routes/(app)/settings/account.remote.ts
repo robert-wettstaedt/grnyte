@@ -1,11 +1,8 @@
 import { resolve } from '$app/paths'
-import { command, form, getRequestEvent, query } from '$app/server'
-import { refuseCommand, refuseVia } from '$lib/remote/authed.server'
+import { command, getRequestEvent, query } from '$app/server'
+import { refuseCommand } from '$lib/remote/authed.server'
 import * as body from './account.server'
 import { deleteAccountSchema, emailChangeCodeSchema, updateEmailSchema, updatePasswordSchema } from './schemas'
-
-/** @public Unused since the store forms; deployed one more release for tabs loaded before them. */
-export const updateEmail = form(updateEmailSchema, ({ email }, issue) => body.changeEmail(email, refuseVia(issue)))
 
 export const updateEmailCommand = command(updateEmailSchema, ({ email }) => body.changeEmail(email, refuseCommand))
 
@@ -22,11 +19,6 @@ async function changePassword(
   const { access_token, refresh_token } = session
   return { redirectTo: resolve('/(app)/settings'), session: { access_token, refresh_token }, success: true }
 }
-
-/** @public Unused since the store forms; deployed one more release for tabs loaded before them. */
-export const updatePassword = form(updatePasswordSchema, (value, issue) =>
-  changePassword(value, (message) => refuseVia(issue)(message)),
-)
 
 export const updatePasswordCommand = command(updatePasswordSchema, (value) => changePassword(value, refuseCommand))
 

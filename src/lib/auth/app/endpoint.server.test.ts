@@ -40,6 +40,15 @@ describe('appEndpoint', () => {
     expect(response.headers.get('cache-control')).toBe('no-store')
   })
 
+  it('answers only the fields its contract lists, and throws on an answer off its contract', async () => {
+    const extra = vi.fn(async () => ({ ok: true as const, webOnly: 'x' }))
+    const response = await call(endpoint({ handler: extra }), { body: { email: 'a' } })
+    expect(await response.json()).toEqual({ ok: true })
+
+    const off = vi.fn(async () => ({ ok: false }) as never)
+    await expect(call(endpoint({ handler: off }), { body: { email: 'a' } })).rejects.toThrow(/off its contract/)
+  })
+
   it('refuses a text/plain POST with 415 before the handler, whatever cookie it carries', async () => {
     const response = await call(endpoint(), {
       body: { email: 'a' },

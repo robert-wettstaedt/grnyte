@@ -1,0 +1,11 @@
+import { appEndpoint } from '$lib/auth/app/endpoint.server'
+import { finalizeVideo } from '$lib/entities/file/finalize.server'
+import { authedRun } from '$lib/remote/authed.server'
+
+export const POST = appEndpoint('uploads/video', {
+  auth: 'bearer',
+  handler: async (input) => {
+    const { id } = await authedRun((ctx) => finalizeVideo(input, ctx))
+    return { id }
+  },
+})

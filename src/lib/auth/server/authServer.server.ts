@@ -1,5 +1,5 @@
 import { SUPABASE_SECRET_KEY } from '$env/static/private'
-import { PUBLIC_SUPABASE_URL } from '$env/static/public'
+import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$env/static/public'
 import type { VerifiedToken } from '$lib/auth'
 import { secretKeyFetch } from '$lib/db/supabaseAdmin.server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
@@ -41,6 +41,14 @@ export function supabaseAuthServer(event: Pick<RequestEvent, 'getClientAddress'>
 
 const STORAGE_KEY = 'grnyte-auth-as'
 const YEAR_S = 365 * 24 * 60 * 60
+
+/** Storage as the person, so the buckets' row-level security answers for them; the same on both transports. */
+export function storageAs(token: VerifiedToken): SupabaseClient['storage'] {
+  return createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+    auth: { autoRefreshToken: false, detectSessionInUrl: false, persistSession: false },
+    global: { headers: { authorization: `Bearer ${token.accessToken}` } },
+  }).storage
+}
 
 /**
  * Like `supabaseAuthServer`, but acting as `user`: auth-js reads the session from storage before

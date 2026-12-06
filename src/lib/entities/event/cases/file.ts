@@ -29,7 +29,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'Single upload card, "You added a photo to Kante direkt". The name is borrowed from the parent route (a file id is a cuid and a file has no page), the word "photo" is read off the hydrated file rather than off the event, the photo fills the media strip and the route is the row underneath. An upload declares no column, so no change line.',
     id: 'FILE-01a',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: '/routes/500 -> Photos & videos -> + -> Upload photos -> multi-select 5 JPGs',
@@ -82,7 +82,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'ONE upload card holding five events: "You added photos to Kante direkt" with a "5 photos" sub line. Five media tiles and exactly one row, because all five borrow the same parent and the row list dedupes on it.',
     id: 'FILE-01b',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: '/routes/500 -> Photos & videos -> + -> Upload a video -> Choose a video -> Source empty -> Add video',
@@ -100,7 +100,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'Single upload card, "You added a video to Kante direkt". Same sentence as FILE-01a with one word swapped, and the word comes off the file\'s `bunnyStreamFk`: the event itself records only that something was added.',
     id: 'FILE-01c',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: '/routes/500 -> Photos & videos -> add a photo and a video within the same minute',
@@ -126,7 +126,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'One upload card of two, and neither word survives: the two files disagree, so the headline falls to "You added media to Kante direkt" and the sub line counts "2 files" rather than photos or videos.',
     id: 'FILE-01d',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: 'Same as FILE-01c, typing a valid URL into Source before Add video',
@@ -144,7 +144,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'The same card as FILE-01c, to the byte. The credit lands on `bunny_streams.source` inside the finalize, which writes one upload event and no diff, so the feed never says where the clip came from. Only a source corrected LATER gets a sentence (FILE-02a).',
     id: 'FILE-01e',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: '/routes/500/ascents/add -> drop a photo on Photos & videos -> Save (the ascent already exists)',
@@ -162,7 +162,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'Single upload card, "You added a photo to your ascent of Rampe". The ascent branch of the sentence is chosen by `climberFk` on the borrowed entity, and "your" because the climber is the actor.',
     id: 'FILE-01f',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: 'Sofia adds a clip to her own ascent, seen from your feed',
@@ -180,7 +180,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'Third person on both slots, "Sofia Brandt added a video to their ascent of Kante". The reader is not the actor, and the actor IS the climber, which is the arm that says "their" rather than naming her twice.',
     id: 'FILE-01g',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: '/blocks/400/topos/edit -> Add photo -> pick an image',
@@ -189,7 +189,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'No upload card at all, on purpose. Every image on a block is a topo image, and the `createTopo` or `replaceTopoImage` that follows says strictly more about the same upload (it names the action and draws the photo with its lines), so logging both would be two cards for one pick. Attach a non-topo photo to a block one day and this is the line that has to change.',
     id: 'FILE-01h',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: 'Attach an image to an AREA (the command accepts `entityType: area`; no screen passes it)',
@@ -207,7 +207,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'Single upload card, "You added a photo to Westwand", with the area as its row. Listed because the branch exists and is unreachable from the UI rather than forbidden: `files.area_fk` and `finalizeImage` both take it, and only the pickers never ask for it. Reachable by calling the command directly.',
     id: 'FILE-01i',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: '/blocks/400/routes/add -> fill the name -> drop 2 photos -> Add (one submit)',
@@ -237,7 +237,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'ONE card, not two: "You added the route Kante direkt" with a "2 photos" sub line and both photos in the strip. The create leads the merged group, so the card speaks the create\'s verb and dates from it rather than from the finalizes that followed.',
     id: 'FILE-01j',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: '/routes/500/ascents/add -> pick Flash -> drop an .mp4 -> Save',
@@ -262,7 +262,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'One card, "You flashed Rampe" with the flash glyph and a "1 video" sub line. The upload merges into the send rather than sitting beside it as "You added a video to your ascent of Rampe". The clip arrives twice (once as the ascent\'s media, once as the upload\'s own) and the strip shows it once, deduped on the file id.',
     id: 'FILE-01k',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: '/routes/500 -> + -> pick a photo -> cancel the tile (X) before it finalizes, or close the tab mid-upload',
@@ -271,7 +271,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'No card. The event is written inside the finalize, which never runs; the staged object sits in the private bucket until the cleanup task sweeps it. A finalize that fails and is retried from the toast mints a fresh cuid, so a retry leaves one event either, never two.',
     id: 'FILE-01l',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: 'Post a forged or foreign Bunny GUID straight to the finalize endpoint',
@@ -280,7 +280,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       "No card. `verifyUpload` answers 403 before the insert, so the feed cannot be seeded with somebody else's stream.",
     id: 'FILE-01m',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
   {
     action: 'An upload whose file row does not resolve for this reader',
@@ -298,7 +298,7 @@ export const FILE_CASES: EventCase[] = [
     expected:
       'The honest degraded state, and the emptiest card the feed can draw: "You added media to" with the unnamed placeholder in the name slot, no media tile and no row at all. Everything an upload card shows is borrowed from the file (the word, the name, the row, the picture), so a file that resolves to nothing leaves the sentence standing alone. Not reachable by acting in the app: an upload event and its file arrive in one snapshot, and deleting the file takes the event with it.',
     id: 'FILE-01n',
-    writer: 'files.remote.ts:55',
+    writer: 'finalize.server.ts:54',
   },
 
   {

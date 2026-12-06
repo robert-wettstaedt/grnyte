@@ -48,6 +48,24 @@ export async function requireLiveSession(): Promise<VerifiedClaims> {
   return claims
 }
 
+/** The caller's own signed-in devices, most recently active first. Never the IP or the user agent. */
+export async function signedInDevices() {
+  const { session_id: current, sub } = await requireLiveSession()
+  // GoTrue v2.197.0 has both `refreshed_at` (timestamp, UTC) and `updated_at`.
+  const rows = await db.execute<{ activeAt: Date; id: string; signedInAt: Date }>(sql`
+    select id, created_at as "signedInAt",
+      coalesce(refreshed_at at time zone 'UTC', updated_at, created_at) as "activeAt"
+    from auth.sessions where user_id = ${sub} order by 3 desc`)
+  return rows.map(({ activeAt, id, signedInAt }) => ({ activeAt, current: id === current, id, signedInAt }))
+}
+
+/** Ends one of the caller's other sessions; another account's or the calling one is never touched. */
+export async function signOutDevice({ id }: { id: string }) {
+  const { session_id: current, sub } = await requireLiveSession()
+  if (id === current) error(400, { message: formError('form_noPermission') })
+  await db.execute(sql`delete from auth.sessions where id = ${id} and user_id = ${sub} and id <> ${current ?? null}`)
+}
+
 /** Ends every other session of the account. No re-authentication: GoTrue lets any live session do this. */
 export async function signOutOthers() {
   await requireLiveSession()

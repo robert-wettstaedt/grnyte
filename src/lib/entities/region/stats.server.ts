@@ -1,11 +1,13 @@
 /**
- * The SQL half of the region stats page. `stats.remote.ts` keeps the permission gate and decides
- * which handle to call these with; nothing here checks anybody.
+ * The region stats page. `regionStats` and `listAllRegions` gate the caller and pick the handle;
+ * the SQL helpers below check nobody.
  *
  * Every function takes its handle rather than reaching for one: a member is counted under RLS and
  * an app admin under the privileged pool, and a second copy of this SQL would be the copy that
  * forgets which it is.
  */
+import { APP_PERMISSION_ADMIN } from '$lib/auth'
+import { pinnedTx } from '$lib/db/pinned.server'
 import * as schema from '$lib/db/schema'
 import {
   areas,
@@ -22,9 +24,14 @@ import {
 } from '$lib/db/schema'
 import { toDisplayName } from '$lib/entities/displayName'
 import type { AssignableRole } from '$lib/entities/rolePermission/dto'
+import { formError } from '$lib/forms/schemas'
 import type { Locale } from '$lib/paraglide/runtime'
+import { authedRls } from '$lib/remote/authed.server'
+import { requireAppAdmin } from '$lib/remote/require.server'
+import { error } from '@sveltejs/kit'
 import { and, count, countDistinct, eq, gte, isNotNull, isNull, notExists, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
+import { canReadRegion } from './permissions'
 import { activityMonths, activityWindowStart, emptyMemberSplit, type RegionStats, type RegionSummary } from './stats'
 
 type Db = PostgresJsDatabase<typeof schema>
@@ -165,6 +172,46 @@ export async function collectRegionSummaries(db: Db, locale: Locale): Promise<Re
       youngestReportAt: millis(reports.get(row.id)?.newest ?? null),
     }))
     .sort((a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0) || a.id - b.id)
+}
+
+/** Every region, for the app-admin list. No member fallback: a member reaches their own via Zero.
+ *  Pinned on the privileged handle, so it holds a pool slot for a BEGIN, the probe, the read and a
+ *  COMMIT. Keep the read the only thing inside it. */
+export async function listAllRegions(locale: Locale): Promise<RegionSummary[]> {
+  const { userPermissions } = await authedRls()
+
+  requireAppAdmin(userPermissions)
+
+  return pinnedTx((tx) => collectRegionSummaries(tx, locale))
+}
+
+/**
+ * A region's numbers. Members read their own region under RLS; an app admin reads any region
+ * through the privileged handle, counts only and never content. That branch has no RLS underneath
+ * it: this check is the gate, not defence in depth.
+ *
+ * `authedRls` rather than `authedQuery`, which holds a pool slot for the whole handler while the
+ * privileged branch takes several more from the same pool.
+ */
+export async function regionStats({ regionFk }: { regionFk: number }, locale: Locale): Promise<RegionStats> {
+  const { rls, userPermissions, userRegions } = await authedRls()
+  const now = new Date()
+
+  const isMember = canReadRegion(userRegions, regionFk)
+  if (!isMember && !userPermissions?.includes(APP_PERMISSION_ADMIN)) {
+    error(403, formError('form_noPermission'))
+  }
+
+  // The member path stays under RLS, so a bug in the gate above cannot reach another region.
+  const stats = isMember
+    ? await rls((tx) => collectRegionStats(tx, regionFk, locale, now))
+    : await pinnedTx((tx) => collectRegionStats(tx, regionFk, locale, now))
+
+  if (stats == null) {
+    error(404, formError('region_notFound'))
+  }
+
+  return stats
 }
 
 async function activityByMonth(db: Db, regionFk: number, now: Date) {
