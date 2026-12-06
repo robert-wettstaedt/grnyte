@@ -3,8 +3,8 @@ import { formError } from '$lib/forms/schemas'
 import { error, invalid, type RequestEvent } from '@sveltejs/kit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const env = vi.hoisted((): Record<string, string | undefined> => ({}))
-vi.mock('$env/dynamic/private', () => ({ env }))
+const row = vi.hoisted(() => ({ required: null as null | string }))
+vi.mock('./versions.server', () => ({ requiredVersion: async () => row.required }))
 
 const { appEndpoint } = await import('./endpoint.server')
 
@@ -29,7 +29,7 @@ const endpoint = (options: Partial<Parameters<typeof appEndpoint<'email/change'>
 
 afterEach(() => {
   ran.mockClear()
-  delete env.APP_MIN_VERSION
+  row.required = null
 })
 
 describe('appEndpoint', () => {
@@ -121,8 +121,8 @@ describe('appEndpoint', () => {
     expect(ran).not.toHaveBeenCalled()
   })
 
-  it('compares X-App-Version numerically against APP_MIN_VERSION, before anything else', async () => {
-    env.APP_MIN_VERSION = '1.2.0'
+  it('compares X-App-Version numerically against the required version, before anything else', async () => {
+    row.required = '1.2.0'
     const at = async (headers: Record<string, string>) =>
       (await call(endpoint(), { body: { email: 'a' }, headers, locals: { backendUnavailable: true } })).status
     const versions: Record<string, string>[] = [{ 'x-app-version': '1.1.9' }, {}, { 'x-app-version': 'v1.3' }]
@@ -135,7 +135,7 @@ describe('appEndpoint', () => {
     expect(await at({ 'x-app-version': '1.10.0' })).toBe(503)
   })
 
-  it('refuses nothing for its version while APP_MIN_VERSION is unset', async () => {
+  it('refuses nothing for its version while no version is required', async () => {
     expect((await call(endpoint(), { body: { email: 'a' } })).status).toBe(200)
   })
 

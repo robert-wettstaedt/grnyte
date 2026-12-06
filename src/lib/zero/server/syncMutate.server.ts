@@ -1,3 +1,4 @@
+import { outdatedRefusal } from '$lib/auth/app/outdated.server'
 import { PINNED_SEARCH_PATH } from '$lib/db/db.server'
 import { pinnedTx } from '$lib/db/pinned.server'
 import { appliedWrites } from '$lib/db/schema'
@@ -21,6 +22,12 @@ const bodySchema = z.object({
 
 /** The PowerSync build's write endpoint: one server mutator, in the transaction Zero would give it, once per write id. */
 export async function handleSyncMutate(request: Request, registry = serverMutators): Promise<Response> {
+  // Only the native app sends a version; the web never does and is never gated here.
+  const version = request.headers.get('x-app-version')
+  if (version != null) {
+    const outdated = await outdatedRefusal(version)
+    if (outdated != null) return outdated
+  }
   const caller = await mutationCaller(request)
   const authUserId = caller.claims.sub
 

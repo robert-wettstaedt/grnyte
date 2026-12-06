@@ -125,8 +125,9 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
   - Deleting or reshaping a route. Prefer id-based URLs.
   - Narrowing an `/api/app/v1/*` request or response: shapes only widen, a narrowing ships as a new
     version prefix. The only exceptions are the three fixed answers `refused_for_security`,
-    `app_update_required` and `api_version_retired`. Every app build sends `X-App-Version`, a
-    compatibility lever under `APP_MIN_VERSION`, never a security control.
+    `app_update_required` and `api_version_retired`. Every app build sends `X-App-Version`, also
+    to `/api/sync/mutate`, a compatibility lever under `app_versions.required`, never a security
+    control. Raise it before deploying what it guards (read once a minute); the web sends none.
     `src/lib/auth/app/v1.contract.json` and its test hold the shapes.
 - Verify by driving the running app at BOTH 375x667 and 1280x800, not just typechecking.
 - A new test is evidence only once seen red: make the one production edit that should break it, run,
