@@ -68,10 +68,13 @@ export interface Refusal {
 }
 
 /** An answer of the write route; `undefined` when none arrived. */
-export type Sender = (
-  body: string,
-) => Promise<
-  undefined | { json?: { data?: unknown; field?: null | string; message?: string }; ok: boolean; status: number }
+export type Sender = (body: string) => Promise<
+  | undefined
+  | {
+      json?: { data?: unknown; error?: { code?: string; minVersion?: string }; field?: null | string; message?: string }
+      ok: boolean
+      status: number
+    }
 >
 
 /** What the server answered write `id`, once it arrives within `ms`; `undefined` past that. Any tab may upload, so
@@ -106,19 +109,27 @@ export async function answerOf(db: AbstractPowerSyncDatabase, id: string, ms: nu
 export function createUploader({
   applied,
   entries,
+  outdated,
   send,
 }: {
   applied?: () => void
   entries: Record<string, QueueEntry<never>>
+  outdated?: (minVersion: string | undefined) => void
   send: Sender
 }) {
   /** Uploads in a row an intent ended on a 500: the handler failing, which a resend repeats. In memory: a reload
    *  costs three more sends. */
   const failures = new Map<string, number>()
+  let tooOld = false
 
   /** Sends one intent and keeps the answer; throws while the answer may still change. */
   const deliver = async (db: AbstractPowerSyncDatabase, { args, id, name }: Intent) => {
     const answer = await send(JSON.stringify({ args: JSON.parse(args), id, name }))
+    if (answer?.json?.error?.code === 'app_update_required') {
+      tooOld = true
+      outdated?.(answer.json.error.minVersion)
+      throw new Error(`[queue] ${name} held for an app update`)
+    }
     const failed = answer?.status === 500 ? (failures.get(id) ?? 0) + 1 : 0
     failures.set(id, failed)
     // Thrown, PowerSync sends this transaction again after a while, and everything behind it waits.
@@ -180,7 +191,9 @@ export function createUploader({
     return deliver(db, intent)
   }
 
-  return async (db: AbstractPowerSyncDatabase): Promise<void> => {
+  const uploadAll = async (db: AbstractPowerSyncDatabase): Promise<void> => {
+    // PowerSync retries a thrown upload on its own timer; a held queue answers those retries without a send.
+    if (tooOld) throw new Error('[queue] held for an app update')
     for (let tx = await db.getNextCrudTransaction(); tx != null; tx = await db.getNextCrudTransaction()) {
       // The transaction's table writes are the optimistic rows: the mutator, not the row, is what the server runs.
       const intent = tx.crud.find((op) => op.table === 'mutations')
@@ -194,6 +207,8 @@ export function createUploader({
       new Date(Date.now() - DAY_MS).toISOString(),
     ])
   }
+  // After `app_update_required` nothing is sent until `resume()`.
+  return Object.assign(uploadAll, { resume: () => void (tooOld = false) })
 }
 
 /** A create may be dropped when the last thing queued for its row deletes it, and no queued create answers it. */
