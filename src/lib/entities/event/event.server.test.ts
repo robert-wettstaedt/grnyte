@@ -84,15 +84,26 @@ if (reachable) {
       .insert(schema.blocks)
       .values({ areaFk: ar.id, createdBy: a.id, name, order: 0, regionFk: reg.id })
       .returning()
-    const id = await twinId()
-    const [r] = await db
-      .insert(schema.routes)
-      .values({ blockFk: b.id, createdBy: a.id, id, name, regionFk: reg.id })
-      .returning()
-    const [t] = await db
-      .insert(schema.blocks)
-      .values({ areaFk: ar.id, createdBy: a.id, id, name, order: 0, regionFk: reg.id })
-      .returning()
+    // A parallel suite's uncommitted insert can hold the id unseen by `twinId`: draw again on a clash.
+    const [r, t] = await (async function twins() {
+      for (;;) {
+        const id = await twinId()
+        try {
+          return await db.transaction(async (tx) => [
+            ...(await tx
+              .insert(schema.routes)
+              .values({ blockFk: b.id, createdBy: a.id, id, name, regionFk: reg.id })
+              .returning()),
+            ...(await tx
+              .insert(schema.blocks)
+              .values({ areaFk: ar.id, createdBy: a.id, id, name, order: 0, regionFk: reg.id })
+              .returning()),
+          ])
+        } catch (cause) {
+          if ((cause as { cause?: { code?: string } }).cause?.code !== '23505') throw cause
+        }
+      }
+    })()
 
     route = r.id
     region = reg.id
