@@ -19,6 +19,7 @@ import {
   syncConnection,
 } from '$lib/powersync/db.svelte'
 import { createUploader, queuedOnDevice } from '$lib/powersync/queue'
+import { queueable } from '$lib/powersync/queueable'
 import { checkSession, type Checked } from '$lib/zero/checkSession'
 import type { ConnectionName } from '$lib/zero/connection'
 import { refreshReads, setReadUser } from '$lib/zero/source.powersync.svelte'
@@ -120,7 +121,7 @@ export function start(
   initPowerSync(session, syncToken, {
     // shortcut: dev falls back to the local service until PUBLIC_POWERSYNC_URL is in every .env.
     endpoint: env.PUBLIC_POWERSYNC_URL || (dev ? 'http://localhost:58100' : ''),
-    upload: createUploader({ applied: () => refreshReads(), send: deliver }),
+    upload: createUploader({ applied: () => refreshReads(), entries: queueable, send: deliver }),
   })
 }
 

@@ -346,7 +346,7 @@ export async function splitRegion(tx: Tx, preflight: Preflight, options: SplitRe
   // `parent_fk` is excluded and remapped below rather than copied: it names another reaction, and
   // copying it verbatim would point every copied reply at the source-region row the teardown
   // deletes. Replica mode raises no FK error for that, so nothing downstream would notice.
-  const reactionCols = await columnsOf(tx, 'reactions', ['parent_fk'])
+  const reactionCols = await columnsOf(tx, 'reactions', ['parent_fk', 'uuid'])
 
   for (const { id: sourceId } of profileEvents) {
     const sourceReactions = await tx<{ id: number; parentFk: null | number }[]>`

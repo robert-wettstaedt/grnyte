@@ -10,18 +10,30 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { COMMENT_MAX_LENGTH } from '$lib/entities/reaction/dto'
   import { postComment } from '$lib/entities/reaction/writes'
+  import { randomId } from '$lib/forms/randomId'
   import { m } from '$lib/paraglide/messages'
+  import { dismissRefusal, refusals } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion } from '$lib/state/motion.svelte'
   import { slide } from 'svelte/transition'
   import type { CommentThread } from './thread.svelte'
 
   interface Props {
+    /** A refused comment group to write again, from the refusal notice: its words fill the box once. */
+    restoreId?: null | string
     /** The conversation this writes into. It names the event and the community itself. */
     thread: CommentThread
   }
 
-  const { thread }: Props = $props()
+  const { restoreId, thread }: Props = $props()
+
+  let restored: null | string = null
+  $effect(() => {
+    const refused = refusals().find((refusal) => refusal.id === restoreId)
+    if (refused == null || restored === refused.id) return
+    restored = refused.id
+    thread.draft = refused.text ?? ''
+  })
 
   const global = getGlobalState()
 
@@ -39,6 +51,15 @@
    */
   const tooLong = $derived(thread.draft.trim().length > COMMENT_MAX_LENGTH)
 
+  // A retry of the same words in the same place keeps its uuid, so an unanswered send makes no second comment;
+  // anything else is a new comment, which a committed earlier send must not answer for.
+  let sent: undefined | { key: string; uuid: string }
+  function uuidFor(body: string) {
+    const key = JSON.stringify([thread.eventId, thread.replyTo?.uuid, body])
+    sent = { key, uuid: sent?.key === key ? sent.uuid : randomId() }
+    return sent.uuid
+  }
+
   async function send() {
     const body = thread.draft.trim()
 
@@ -48,13 +69,17 @@
 
     sending = true
     failed = false
+    const uuid = uuidFor(body)
 
     try {
-      await postComment({ body, eventId: thread.eventId, parentId: thread.replyTo?.id })
+      // A device id names the reply's parent too, so a parent that has not uploaded can be answered.
+      await postComment({ body, eventId: thread.eventId, parentId: thread.replyTo?.uuid, uuid })
       // Cleared only on success, so a refused post leaves the words in the box rather than
       // throwing away something somebody wrote a moment ago.
       thread.draft = ''
       thread.replyTo = undefined
+      sent = undefined
+      if (restored != null) void dismissRefusal(restored)
     } catch {
       // Said out loud, unlike the emoji bar's: a tap that does not land is obvious, a sentence
       // that does not land looks exactly like one that did until the reader scrolls away.

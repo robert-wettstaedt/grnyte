@@ -66,43 +66,49 @@
 
   // Undo in place, not in a toast the sheet's focus trap hides. An entry outlives its restore until
   // the row syncs back, so the thread never shows neither.
-  type Gone = { comment: CommentListItem; eventId: number; parentId: null | number; restoring: boolean }
+  type Gone = { comment: CommentListItem; eventId: number; parentId: null | string; restoring: boolean }
   let gone = $state<Gone[]>([])
   // Which button takes focus when it mounts: the undo a press made, or the comment it restored.
   let focusTarget: null | string = null
-  const live = $derived(new Set(thread.comments.data.flatMap((c) => [c.id, ...c.replies.map((r) => r.id)])))
+  const live = $derived(new Set(thread.comments.data.flatMap((c) => [c.uuid, ...c.replies.map((r) => r.uuid)])))
   // The event page keeps this component across events, so a tombstone is filed under its own.
-  const tombstones = $derived(gone.filter((entry) => entry.eventId === thread.eventId && !live.has(entry.comment.id)))
+  const tombstones = $derived(gone.filter((entry) => entry.eventId === thread.eventId && !live.has(entry.comment.uuid)))
 
   type Row = { comment: CommentListItem; gone?: Gone }
-  const merged = (comments: CommentListItem[], parentId: null | number): Row[] =>
+  const merged = (comments: CommentListItem[], parentId: null | string): Row[] =>
     [
       ...comments.map((comment) => ({ comment })),
       ...tombstones
         .filter((entry) => entry.parentId === parentId)
         .map((entry) => ({ comment: entry.comment, gone: entry })),
-    ].sort((a, b) => a.comment.createdAt - b.comment.createdAt || a.comment.id - b.comment.id)
+    ].sort(
+      // Not uploaded yet goes last: the server stamps it on arrival, after everything shown, so it stays put.
+      (a, b) =>
+        Number(a.comment.pending) - Number(b.comment.pending) ||
+        a.comment.createdAt - b.comment.createdAt ||
+        a.comment.id - b.comment.id,
+    )
 
-  const remove = async (comment: CommentListItem, parentId: null | number) => {
+  const remove = async (comment: CommentListItem, parentId: null | string) => {
     // A second tap before the row leaves would be refused and take the first tap's Undo with it.
-    if (gone.some((entry) => entry.comment.id === comment.id && !entry.restoring)) return
+    if (gone.some((entry) => entry.comment.uuid === comment.uuid && !entry.restoring)) return
     gone = [
-      ...gone.filter((entry) => entry.comment.id !== comment.id),
+      ...gone.filter((entry) => entry.comment.uuid !== comment.uuid),
       { comment, eventId: thread.eventId, parentId, restoring: false },
     ]
-    focusTarget = `undo-${comment.id}`
+    focusTarget = `undo-${comment.uuid}`
     try {
-      await runCommand(deleteComment(comment.id))
+      await runCommand(deleteComment(comment.uuid))
     } catch (cause) {
-      gone = gone.filter((entry) => entry.comment.id !== comment.id)
+      gone = gone.filter((entry) => entry.comment.uuid !== comment.uuid)
       notifyError(cause)
     }
   }
 
   // Once a restore has synced back the entry is spent; kept, a later delete elsewhere would revive it.
   $effect(() => {
-    if (gone.some((entry) => entry.restoring && live.has(entry.comment.id))) {
-      gone = gone.filter((entry) => !(entry.restoring && live.has(entry.comment.id)))
+    if (gone.some((entry) => entry.restoring && live.has(entry.comment.uuid))) {
+      gone = gone.filter((entry) => !(entry.restoring && live.has(entry.comment.uuid)))
     }
   })
 
@@ -110,9 +116,9 @@
     if (entry.restoring) return
     entry.restoring = true
     // Set first: the row can sync back before the mutation answers.
-    focusTarget = `delete-${entry.comment.id}`
+    focusTarget = `delete-${entry.comment.uuid}`
     try {
-      await runCommand(restoreComment(entry.comment.id))
+      await runCommand(restoreComment(entry.comment.uuid))
     } catch (cause) {
       entry.restoring = false
       notifyError(cause)
@@ -135,14 +141,14 @@
     in:fade={{ duration: motion(150) }}
   >
     <Icon name="trash" size={14} />
-    <span class="flex-1" id="comment-gone-{entry.comment.id}">{m.comments_deleted()}</span>
+    <span class="flex-1" id="comment-gone-{entry.comment.uuid}">{m.comments_deleted()}</span>
     <button
       type="button"
       class="text-primary-600-400 flex h-9 min-w-9 items-center justify-center px-2 text-xs font-semibold"
-      aria-describedby="comment-gone-{entry.comment.id}"
+      aria-describedby="comment-gone-{entry.comment.uuid}"
       aria-disabled={entry.restoring}
       onclick={() => undo(entry)}
-      {@attach focusIf(`undo-${entry.comment.id}`)}
+      {@attach focusIf(`undo-${entry.comment.uuid}`)}
     >
       {m.common_undo()}
     </button>
@@ -150,14 +156,16 @@
 {/snippet}
 
 {#snippet placeholder(comment: CommentListItem)}
-  {@const entry = gone.find((candidate) => candidate.comment.id === comment.id && candidate.eventId === thread.eventId)}
+  {@const entry = gone.find(
+    (candidate) => candidate.comment.uuid === comment.uuid && candidate.eventId === thread.eventId,
+  )}
   <article class="flex items-center gap-2 py-1 ps-1 pe-1" in:fade={{ duration: motion(150) }}>
     <span class="bg-surface-200-800 text-surface-600-400 grid size-7 flex-none place-items-center rounded-full">
       <Icon name="trash" size={14} />
     </span>
 
     <p class="text-surface-600-400 flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 text-sm">
-      <span id="comment-gone-{comment.id}">
+      <span id="comment-gone-{comment.uuid}">
         {comment.removedBy === 'admin' ? m.comments_removedByAdmin() : m.comments_deletedByAuthor()}
       </span>
       <time class="text-xs" datetime={new Date(comment.createdAt).toISOString()}>
@@ -169,9 +177,9 @@
       <button
         type="button"
         class="text-primary-600-400 flex h-9 min-w-9 items-center justify-center px-2 text-xs font-semibold"
-        aria-describedby="comment-gone-{comment.id}"
+        aria-describedby="comment-gone-{comment.uuid}"
         onclick={() => undo(entry)}
-        {@attach focusIf(`undo-${comment.id}`)}
+        {@attach focusIf(`undo-${comment.uuid}`)}
       >
         {m.common_undo()}
       </button>
@@ -179,7 +187,8 @@
   </article>
 {/snippet}
 
-{#snippet line(comment: CommentListItem, size: number, parentId: null | number)}
+{#snippet line(comment: CommentListItem, size: number, parentId: null | string)}
+  <!-- fallow-ignore-next-line complexity -- one point over from the pending badge; the actions are one branch each -->
   {@const profile = authorHref(comment.author)}
   <article
     class={[
@@ -203,9 +212,18 @@
           {comment.author.name}
         </svelte:element>
 
-        <time datetime={new Date(comment.createdAt).toISOString()}>
-          {formatUploadedAt(comment.createdAt, now(), getLocale())}
-        </time>
+        {#if comment.pending}
+          <!-- In place of the time, which the server sets on upload. Centred and unpadded so the byline keeps its
+               height and baseline. -->
+          <span class="badge preset-tonal-warning flex-none gap-1 self-center py-0 text-[11px] leading-4 font-semibold">
+            <Icon name="cloud-off" size={12} />
+            <span class="sr-only sm:not-sr-only">{m.queued_notUploaded()}</span>
+          </span>
+        {:else}
+          <time datetime={new Date(comment.createdAt).toISOString()}>
+            {formatUploadedAt(comment.createdAt, now(), getLocale())}
+          </time>
+        {/if}
       </p>
 
       <Markdown className="text-sm break-words" markdown={comment.body} />
@@ -252,7 +270,7 @@
             class="text-surface-600-400 hover:text-error-500 flex h-9 min-w-9 items-center justify-center px-2 text-xs"
             aria-label={m.comments_delete()}
             onclick={() => remove(comment, parentId)}
-            {@attach focusIf(`delete-${comment.id}`)}
+            {@attach focusIf(`delete-${comment.uuid}`)}
           >
             <Icon name="trash" size={14} />
           </button>
@@ -262,49 +280,53 @@
   </article>
 {/snippet}
 
-<QueryState resource={thread.comments}>
-  {#snippet ready()}
-    <div class="flex flex-col gap-3">
-      {#if thread.hasEarlier}
-        <button
-          type="button"
-          class="text-surface-600-400 hover:text-surface-950-50 self-start text-xs font-semibold"
-          onclick={() => thread.loadEarlier()}
-        >
-          {m.comments_loadEarlier()}
-        </button>
-      {/if}
+{#snippet list()}
+  <div class="flex flex-col gap-3">
+    {#if thread.hasEarlier}
+      <button
+        type="button"
+        class="text-surface-600-400 hover:text-surface-950-50 self-start text-xs font-semibold"
+        onclick={() => thread.loadEarlier()}
+      >
+        {m.comments_loadEarlier()}
+      </button>
+    {/if}
 
-      {#each merged(thread.comments.data, null) as { comment, gone: entry } (comment.id)}
-        {#if entry != null}
-          {@render tombstone(entry)}
-        {:else}
-          {@const replies = merged(comment.replies, comment.id)}
-          <div class="flex flex-col gap-2">
-            {#if comment.removedBy != null}
-              {@render placeholder(comment)}
-            {:else}
-              {@render line(comment, 28, null)}
-            {/if}
+    {#each merged(thread.comments.data, null) as { comment, gone: entry } (comment.uuid)}
+      {#if entry != null}
+        {@render tombstone(entry)}
+      {:else}
+        {@const replies = merged(comment.replies, comment.uuid)}
+        <div class="flex flex-col gap-2">
+          {#if comment.removedBy != null}
+            {@render placeholder(comment)}
+          {:else}
+            {@render line(comment, 28, null)}
+          {/if}
 
-            {#if replies.length > 0}
-              <!-- Indented under the comment they answer, with a rule rather than a second avatar
+          {#if replies.length > 0}
+            <!-- Indented under the comment they answer, with a rule rather than a second avatar
                  column: at this width the indent is what says "these belong to that", and the rule
                  is what keeps it readable once two threads sit next to each other. -->
-              <div class="border-surface-200-800 ms-4 flex flex-col gap-2 border-s ps-3">
-                {#each replies as { comment: reply, gone: replyGone } (reply.id)}
-                  {#if replyGone != null}
-                    {@render tombstone(replyGone)}
-                  {:else}
-                    {@render line(reply, 22, comment.id)}
-                  {/if}
-                {/each}
-              </div>
-            {/if}
-          </div>
-        {/if}
-      {/each}
-    </div>
+            <div class="border-surface-200-800 ms-4 flex flex-col gap-2 border-s ps-3">
+              {#each replies as { comment: reply, gone: replyGone } (reply.uuid)}
+                {#if replyGone != null}
+                  {@render tombstone(replyGone)}
+                {:else}
+                  {@render line(reply, 22, comment.uuid)}
+                {/if}
+              {/each}
+            </div>
+          {/if}
+        </div>
+      {/if}
+    {/each}
+  </div>
+{/snippet}
+
+<QueryState resource={thread.comments}>
+  {#snippet ready()}
+    {@render list()}
   {/snippet}
 
   {#snippet empty()}
@@ -313,7 +335,7 @@
     {@const roots = tombstones.filter((entry) => entry.parentId === null)}
     {#if roots.length > 0}
       <div class="flex flex-col gap-3">
-        {#each roots as entry (entry.comment.id)}
+        {#each roots as entry (entry.comment.uuid)}
           {@render tombstone(entry)}
         {/each}
       </div>
@@ -330,3 +352,8 @@
     {/if}
   {/snippet}
 </QueryState>
+
+<!-- Never downloaded: the notice stands for the rest, and what this device posted shows under it. -->
+{#if thread.comments.phase.kind === 'unavailable' && thread.comments.data.length > 0}
+  <div class="pt-3">{@render list()}</div>
+{/if}

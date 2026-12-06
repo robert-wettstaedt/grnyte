@@ -75,7 +75,7 @@
       case 'block':
         return deleteBlock({ areaFk: parentFk ?? 0, id: n }, values)
       case 'comment':
-        return deleteComment(n, values)
+        return deleteComment(n, values, { direct: true })
       case 'file':
         return deleteFile(id, values)
       case 'route':

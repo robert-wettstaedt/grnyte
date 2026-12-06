@@ -10,10 +10,13 @@ export interface ReactionRow {
   createdAt?: null | number
   deletedAt?: null | number
   id: number
+  /** Set on the device while a queued comment has not uploaded; the server never sends it. */
+  pending?: boolean | null
   removedBy?: CommentRemover | null
   type: string
   user?: undefined | { username: string }
   userFk: null | number
+  uuid?: null | string
 }
 
 /**
@@ -58,10 +61,12 @@ export function toComment(row: ReactionRow, currentUserFk: number | undefined): 
     createdAt: row.createdAt ?? 0,
     id: row.id,
     mine: row.userFk === currentUserFk,
+    pending: row.pending === true,
     // Both hang off `parent_fk` and arrive through one relation, so the split is here rather than
     // in the query. See `listComments`.
     reactions: reactionChips(children.filter((child) => child.type === 'emoji').map(toReaction), currentUserFk),
     replies: children.filter((child) => child.type === 'comment').map((child) => toComment(child, currentUserFk)),
+    uuid: row.uuid ?? '',
     // Only a root still held by its replies arrives deleted. A row cascaded before placeholders has no marker.
     ...(row.deletedAt != null && { body: '', removedBy: row.removedBy ?? 'author' }),
   }

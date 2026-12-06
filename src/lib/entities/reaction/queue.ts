@@ -1,6 +1,13 @@
 import * as z from '$lib/forms/zod'
 import type { QueueEntry } from '$lib/powersync/queue'
-import { optimisticReactionId, toggleReactionSchema } from './dto'
+import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
+import {
+  commentIdSchema,
+  deleteCommentSchema,
+  optimisticReactionId,
+  postCommentSchema,
+  toggleReactionSchema,
+} from './dto'
 
 /** An emoji tap joins the device queue: the chip shows at once, and the tap names its state, so a resend is safe. */
 export const reactionQueue: QueueEntry<z.input<typeof toggleReactionSchema>> = {
@@ -35,4 +42,92 @@ export const reactionQueue: QueueEntry<z.input<typeof toggleReactionSchema>> = {
     )
   },
   reopen: async () => undefined,
+}
+
+type PostArgs = z.input<typeof postCommentSchema>
+/** A comment's device id, when the args name it by one rather than by its serial. */
+const deviceId = (id: number | string | undefined) => (typeof id === 'string' ? id : undefined)
+const whereComment = (id: number | string) => (typeof id === 'string' ? 'id = ?' : 'nid = ?')
+
+async function insertComment(tx: Transaction, args: PostArgs, account: string) {
+  const value = z.parse(postCommentSchema, args)
+  const user = await tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
+  const event = await tx.getOptional<{ region_fk: number }>('select region_fk from events where nid = ?', [
+    value.eventId,
+  ])
+  const parent =
+    value.parentId == null
+      ? undefined
+      : await tx.getOptional<{ nid: number; parent_fk: null | number }>(
+          `select nid, parent_fk from reactions where ${whereComment(value.parentId)}`,
+          [value.parentId],
+        )
+  // A reply to a reply files under what that reply answers, as `postCommentRow` does.
+  const parentFk =
+    parent == null ? (typeof value.parentId === 'number' ? value.parentId : null) : (parent.parent_fk ?? parent.nid)
+  const uuid = value.uuid!
+  await tx.execute('delete from reactions where id = ? and pending = 1', [uuid])
+  await tx.execute(
+    `insert into reactions (id, uuid, nid, pending, auth_user_fk, body, created_at, event_fk, parent_fk, region_fk,
+       type, user_fk)
+     values (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, 'comment', ?)`,
+    [
+      uuid,
+      uuid,
+      // Never a serial, so nothing can mistake it for one.
+      -(1 + Math.floor(Math.random() * 2 ** 31)),
+      account,
+      value.body,
+      new Date().toISOString(),
+      value.eventId,
+      parentFk,
+      event?.region_fk ?? null,
+      user.nid,
+    ],
+  )
+}
+
+/** The event page, while its event is on the device. */
+const eventPage = async (eventId: number, db: AbstractPowerSyncDatabase) =>
+  (await db.getOptional('select 1 from events where nid = ?', [eventId])) == null ? undefined : `/events/${eventId}`
+
+/** Posting a comment joins the device queue under its device id: shown at once and marked, until the server's copy. */
+export const postCommentQueue: QueueEntry<PostArgs> = {
+  apply: insertComment,
+  creates: (args) => args.uuid,
+  refersTo: (args) => deviceId(args.parentId),
+  reopen: (args, db) => eventPage(args.eventId, db),
+  text: (args) => args.body,
+}
+
+/** Deleting your own comment joins the queue; the placeholder rule then hides it or keeps it for its replies. */
+export const deleteCommentQueue: QueueEntry<z.input<typeof deleteCommentSchema>> = {
+  apply: async (tx, { commentId }) => {
+    await tx.execute(`update reactions set deleted_at = ?, removed_by = 'author' where ${whereComment(commentId)}`, [
+      new Date().toISOString(),
+      commentId,
+    ])
+  },
+  removes: (args) => deviceId(args.commentId),
+  reopen: async () => undefined,
+}
+
+/** The Undo of a delete. Marked until the server's copy arrives, which brings back words already erased here. */
+export const restoreCommentQueue: QueueEntry<z.input<typeof commentIdSchema>> = {
+  apply: async (tx, { commentId }, account) => {
+    // Dropped before it uploaded, and gone with the next checkpoint if not yet: it comes back as it was posted.
+    const dropped = await tx.getOptional<{ args: string }>(
+      `select args from queued_rows where id = ? and state = 'dropped'`,
+      [commentId],
+    )
+    if (dropped != null) return insertComment(tx, JSON.parse(dropped.args) as PostArgs, account)
+    const user = await tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
+    await tx.execute(
+      `update reactions set deleted_at = null, removed_by = null, pending = 1, user_fk = ?, auth_user_fk = ?
+       where ${whereComment(commentId)}`,
+      [user.nid, account, commentId],
+    )
+  },
+  reopen: async () => undefined,
+  restores: (args) => deviceId(args.commentId),
 }

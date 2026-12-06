@@ -73,9 +73,10 @@ const root = (nid: number, body: string) => ({
   user_fk: 1,
 })
 /** What `COMMENTS_SQL` answers: one row, the count beside every root, newest first. */
-const answer = (count: null | number, roots = [root(2, 'Newer'), root(1, 'Older')]) => [
-  { comment_count: count, roots: JSON.stringify(roots) },
-]
+const answer = (
+  count: null | number,
+  roots: ({ pending?: number } & ReturnType<typeof root>)[] = [root(2, 'Newer'), root(1, 'Older')],
+) => [{ comment_count: count, roots: JSON.stringify(roots) }]
 
 let cleanup: () => void
 let limit = $state(2)
@@ -181,6 +182,22 @@ describe('a thread offline', () => {
     open()
     emit(answer(3, []))
     expect(thread.phase).toEqual({ excluded: false, kind: 'unavailable' })
+  })
+
+  it('shows a comment posted on the device in a thread it never held, in place of "no comments yet"', () => {
+    open()
+    emit(answer(0, [{ ...root(-5, 'Mine'), pending: 1 }]))
+    expect([thread.phase, bodies(), thread.data[0]?.pending]).toEqual([
+      { empty: false, kind: 'answered' },
+      ['Mine'],
+      true,
+    ])
+  })
+
+  it('keeps "Not downloaded" over a thread with comments elsewhere, with the device own below it', () => {
+    open()
+    emit(answer(3, [{ ...root(-5, 'Mine'), pending: 1 }]))
+    expect([thread.phase, bodies()]).toEqual([{ excluded: false, kind: 'unavailable' }, ['Mine']])
   })
 
   it('says offline for an event it does not hold', () => {

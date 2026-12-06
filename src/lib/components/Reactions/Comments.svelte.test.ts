@@ -6,7 +6,7 @@ import Comments from './Comments.svelte'
 import type { CommentThread } from './thread.svelte'
 
 const writes = vi.hoisted(() => ({
-  deleteComment: vi.fn(async (id: number) => ({ data: id })),
+  deleteComment: vi.fn(async () => ({})),
   restoreComment: vi.fn(async () => ({})),
 }))
 vi.mock('$lib/entities/reaction/writes', () => writes)
@@ -37,8 +37,10 @@ const comment = (id: number, createdAt: number, replies: CommentListItem[] = [])
   createdAt,
   id,
   mine: true,
+  pending: false,
   reactions: [],
   replies,
+  uuid: `c${id}`,
 })
 
 const thread = (data: CommentListItem[]) => {
@@ -58,7 +60,7 @@ it('puts an undo where the deleted comment was, and restores it from there', asy
   const { container } = render(Comments, { thread: value })
 
   await fireEvent.click(screen.getAllByRole('button', { name: 'Delete comment' })[0])
-  expect(writes.deleteComment).toHaveBeenCalledWith(1)
+  expect(writes.deleteComment).toHaveBeenCalledWith('c1')
 
   // The delete synced: the comment leaves the query, and its undo takes its place, first in line.
   comments.data = [comment(2, 20)]
@@ -68,7 +70,7 @@ it('puts an undo where the deleted comment was, and restores it from there', asy
   expect(rows[0].textContent).toContain('Comment deleted')
 
   await fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-  expect(writes.restoreComment).toHaveBeenCalledWith(1)
+  expect(writes.restoreComment).toHaveBeenCalledWith('c1')
 })
 
 it('keeps the undo when the deleted comment was the only one', async () => {
@@ -206,7 +208,7 @@ it('keeps the undo on a root its author just deleted, now that its replies hold 
 
   expect(screen.getAllByRole('button', { name: 'Undo' })).toHaveLength(1)
   await fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-  expect(writes.restoreComment).toHaveBeenCalledWith(1)
+  expect(writes.restoreComment).toHaveBeenCalledWith('c1')
 })
 
 const theirs = (id: number) => ({ ...comment(id, 10), author: { id: 7, name: 'bo' }, mine: false })
@@ -274,4 +276,60 @@ it("claims neither Report nor Reported before the reader's reports have answered
   expect(screen.queryByRole('button', { name: 'Reported' })).toBeNull()
   reported.answered = true
   reported.ids = []
+})
+
+it('marks a comment not uploaded yet, lets it be answered, and deletes and restores it by its device id', async () => {
+  const pending = { ...comment(-9, 10), pending: true, uuid: 'p9' }
+  const { comments, value } = thread([pending])
+  render(Comments, { thread: value })
+  expect(screen.getByText('Not uploaded yet')).toBeTruthy()
+
+  await fireEvent.click(screen.getByRole('button', { name: 'Reply' }))
+  expect(value.replyTo?.uuid).toBe('p9')
+
+  await fireEvent.click(screen.getByRole('button', { name: 'Delete comment' }))
+  expect(writes.deleteComment).toHaveBeenCalledWith('p9')
+  comments.data = []
+  comments.phase = { empty: true, kind: 'answered' }
+  flushSync()
+  await fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(writes.restoreComment).toHaveBeenCalledWith('p9')
+
+  // The server's copy arrives under a serial: the same comment, so its undo is spent.
+  comments.data = [{ ...pending, id: 41, pending: false }]
+  comments.phase = { kind: 'answered' }
+  flushSync()
+  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+  expect(screen.getAllByRole('button', { name: 'Delete comment' })).toHaveLength(1)
+})
+
+it('shows a comment not uploaded yet last and without a time, which the server sets on upload', () => {
+  const by = (name: string, item: CommentListItem, pending = false) => ({
+    ...item,
+    author: { id: 1, name },
+    pending,
+    uuid: name,
+  })
+  const { value } = thread([
+    by('queued root', comment(-9, 10), true),
+    by('root', comment(2, 20, [by('queued reply', comment(-8, 15), true), by('reply', comment(3, 30))])),
+  ])
+  render(Comments, { thread: value })
+
+  expect(screen.getAllByText(/root|reply/).map((node) => node.textContent?.trim())).toEqual([
+    'root',
+    'reply',
+    'queued reply',
+    'queued root',
+  ])
+  expect(document.querySelectorAll('time')).toHaveLength(2)
+})
+
+it('shows what this device posted under the notice for a thread it never downloaded', () => {
+  const { comments, value } = thread([{ ...comment(-9, 10), pending: true, uuid: 'p9' }])
+  comments.phase = { excluded: false, kind: 'unavailable' }
+  render(Comments, { thread: value })
+
+  expect(screen.getByText('Not uploaded yet')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Delete comment' })).toBeTruthy()
 })

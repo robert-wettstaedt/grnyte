@@ -111,7 +111,7 @@ streams:
       - SELECT *, id AS nid FROM changes WHERE region_fk IN my_read_regions AND (feed_recent = 1 OR latest = 1)
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
       # The type condition guards again against a mirror bug carrying comment bodies.
-      - SELECT *, id AS nid FROM reactions WHERE region_fk IN my_read_regions AND feed_recent = 1 AND type = 'emoji'
+      - SELECT *, uuid AS id, id AS nid FROM reactions WHERE region_fk IN my_read_regions AND feed_recent = 1 AND type = 'emoji'
         AND parent_fk IS NULL AND deleted_at IS NULL
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
 
@@ -137,7 +137,7 @@ streams:
         AND role IN '["region_admin","region_maintainer","region_user"]'
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
     queries:
-      - SELECT *, id AS nid FROM reactions WHERE event_fk = subscription.parameter('event_id')
+      - SELECT *, uuid AS id, id AS nid FROM reactions WHERE event_fk = subscription.parameter('event_id')
         AND region_fk IN my_read_regions AND (type = 'comment' OR deleted_at IS NULL)
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
 

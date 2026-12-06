@@ -547,11 +547,20 @@ function watchMarkers(opened: PowerSyncDatabase): void {
 
 function watchRefusals(opened: PowerSyncDatabase): void {
   const read = async () => {
-    const rows = await opened.getAll<Refusal>(
-      `select id, name, args, message from write_outcomes where status = 'refused' order by created_at`,
+    const rows = await opened.getAll<Refusal & { cause: null | string }>(
+      `select id, name, args, message, cause from write_outcomes where status = 'refused' order by created_at`,
     )
+    // One notice per root: a write refused with its create goes under it while that refusal is still shown.
+    const shown = new Set(rows.map((row) => row.id))
+    const isRoot = (row: (typeof rows)[number]) => row.cause == null || !shown.has(row.cause)
     const reopen = (row: Refusal) => queueable[row.name]?.reopen(JSON.parse(row.args) as never, opened)
-    const withHrefs = await Promise.all(rows.map(async (row) => ({ ...row, href: await reopen(row) })))
+    const textOf = (row: Refusal) => queueable[row.name]?.text?.(JSON.parse(row.args) as never)
+    const withHrefs = await Promise.all(
+      rows.filter(isRoot).map(async ({ cause: _, ...row }) => {
+        const texts = [row, ...rows.filter((other) => other.cause === row.id)].map(textOf).filter((text) => !!text)
+        return { ...row, href: await reopen(row), text: texts.length > 0 ? texts.join('\n\n') : undefined }
+      }),
+    )
     if (db === opened && (withHrefs.length > 0 || refused.length > 0)) refused = withHrefs
   }
   rereadRefusals = () => void read().catch((error: unknown) => console.error('[powersync] refusals unread', error))

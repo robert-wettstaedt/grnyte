@@ -40,7 +40,7 @@ const send: Sender = async (body) => {
 
 const connector = {
   fetchCredentials: async () => ({ endpoint: ENDPOINT, token: await sessionToken(member.authId) }),
-  uploadData: createUploader({ send }),
+  uploadData: createUploader({ entries: {}, send }),
 }
 const entry = ascentQueue as QueueEntry<Record<string, string>>
 const ascentArgs = (route: number) => ({

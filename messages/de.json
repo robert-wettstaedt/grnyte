@@ -131,7 +131,6 @@
   "ascents_form_typeRedpoint": "Durchstieg",
   "ascents_form_typeRepeat": "Wiederholung",
   "ascents_notFound": "Begehung nicht gefunden",
-  "ascents_notUploaded": "Noch nicht hochgeladen",
   "ascents_notYours": "Nur wer diese Begehung eingetragen hat, oder ein Admin der Region, kann sie ändern.",
   "ascents_seeAll": [
     {
@@ -2006,7 +2005,9 @@
   "push_unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen.",
   "queryState_empty": "Hier gibt es noch nichts.",
   "queryState_error": "Beim Laden ist etwas schiefgegangen.",
+  "queued_copy": "Kopieren",
   "queued_dismiss": "Ausblenden",
+  "queued_notUploaded": "Noch nicht hochgeladen",
   "queued_open": "Öffnen",
   "queued_refusedTitle": "Eine Änderung von diesem Gerät wurde nicht gespeichert",
   "reactions_add": "Reaktion hinzufügen",

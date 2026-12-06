@@ -266,11 +266,13 @@ export const appSchema = new Schema({
       feed_recent: column.integer,
       nid: column.integer,
       parent_fk: column.integer,
+      pending: column.integer,
       region_fk: column.integer,
       removed_by: column.text,
       type: column.text,
       updated_at: column.text,
       user_fk: column.integer,
+      uuid: column.text,
     },
     {
       indexes: {
@@ -613,11 +615,13 @@ export const zeroShapes = {
     ['feedRecent', 'feed_recent', 'bool'],
     ['id', 'nid', 'plain'],
     ['parentFk', 'parent_fk', 'plain'],
+    ['pending', 'pending', 'bool'],
     ['regionFk', 'region_fk', 'plain'],
     ['removedBy', 'removed_by', 'plain'],
     ['type', 'type', 'plain'],
     ['updatedAt', 'updated_at', 'ms'],
     ['userFk', 'user_fk', 'plain'],
+    ['uuid', 'uuid', 'plain'],
   ],
   region_counters: [
     ['createdAt', 'created_at', 'ms'],

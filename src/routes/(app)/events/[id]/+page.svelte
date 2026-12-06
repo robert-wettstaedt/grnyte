@@ -139,7 +139,8 @@
     {#if threadShown}
       <div class="border-surface-200-800 bg-surface-50-950 border-t">
         <div class="container mx-auto max-w-3xl px-4 py-3">
-          <CommentComposer {thread} />
+          <!-- Opened from the refusal notice: the refused words, to post again. -->
+          <CommentComposer restoreId={page.url.searchParams.get('restore')} {thread} />
         </div>
       </div>
     {/if}
