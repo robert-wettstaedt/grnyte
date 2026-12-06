@@ -118,7 +118,7 @@ it settles. None reads the queue table.
 
 Both builds read the new columns, so they can be driven only once the shared dev DB holds `0156`.
 
-- [ ] 10.1 Migrate the shared dev DB with `develop`, check that `pg_publication_tables` lists the four tables, and reload the shared service. Verified by the service log showing the new streams
+- [x] 10.1 Migrate the shared dev DB with `develop`, check that `pg_publication_tables` lists the four tables, and reload the shared service. Verified by the service log showing the new streams
 - [x] 10.2 `streams.local.server.test.ts` (`POWERSYNC_LOCAL=1`): a member's `PsClient` subscribed to `thread` gets the event's rows, and a non-member's gets none (S5). Red: run it against a copy of the config without the membership condition, on a separate service port, never the shared one
   - Apply note: the second service creates its own replication slot on the shared DB. Drop it afterwards, or the DB keeps retaining WAL (reader, round 2).
   - Done before merge (2026-12-01) on a separate stack: own Postgres with logical replication, MongoDB and PowerSync 1.27.2 on the branch's config, and a stand-in for GoTrue's password grant signing with the CI secret. Green; red against that service restarted with the thread's membership condition removed (the non-member's client then held the thread).

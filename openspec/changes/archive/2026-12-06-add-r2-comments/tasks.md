@@ -56,5 +56,5 @@ production edit its task names, then only the code that turns it green is writte
 - [x] 6.2 Drive the Zero build at 375x667 and 1280x800 over the same thread screens online: unchanged
   - Driven 2026-12-02 (Zero dev build on the private DB with its own zero-cache, Chromium, two isolated contexts): at 375x667 and 1280x800, the event page and the feed sheet updated live for a comment, a reply, a deleted root with a reply (placeholder kept) and a deleted root without (gone, count down); the permalink highlighted. Same thread as the PowerSync build showed.
 - [x] 6.3 Verification sweep over the touched paths: `npx prettier --write`, `npx eslint`, `npx vitest run --project server` (on the throwaway stack) and `--project browser`, the typecheck (`svelte-check`), `npm run lint:unused`, `lint:duplication`, `lint:health`
-- [ ] 6.4 `/review-loop` with `+security`; PR opened stacked on the feed package's PR
-- [ ] 6.5 After release: one manual run of a comment from a second device into an open thread on production, recorded on the issue
+- [x] 6.4 `/review-loop` with `+security`; PR opened stacked on the feed package's PR
+- [x] 6.5 After release: one manual run of a comment from a second device into an open thread on production, recorded on the issue

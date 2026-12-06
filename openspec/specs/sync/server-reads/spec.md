@@ -12,12 +12,12 @@ In a build that runs PowerSync, a read with no synced copy on the device SHALL b
 
 #### Scenario: The "last edited" line
 
-- **WHEN** a member opens a route page in a PowerSync build
-- **THEN** the line shows the route's latest event, read from the app server, and reads as it does in a Zero build
+- **WHEN** a member opens the log behind a route's "last edited" line in a PowerSync build
+- **THEN** the log is read from the app server, and reads as it does in a Zero build
 
 #### Scenario: The feed
 
-- **WHEN** a member opens the feed in a PowerSync build and in a Zero build over the same data
+- **WHEN** a member loads older feed entries past the held window in a PowerSync build, and in a Zero build over the same data
 - **THEN** both show the same cards
 
 ### Requirement: The app server answers a read under the caller's own access
@@ -65,8 +65,8 @@ A screen SHALL treat a server read as answered only once the app server has answ
 
 #### Scenario: Opening the inbox offline
 
-- **WHEN** a member opens the inbox in a PowerSync build while the device is offline
-- **THEN** the inbox says it needs a connection
+- **WHEN** a member opens the inbox in a PowerSync build while the device is offline, after a sync
+- **THEN** the inbox is no server read: it shows the notifications the device holds (`sync/local-inbox`)
 
 ### Requirement: A server read is fetched again when it may be stale
 
@@ -94,23 +94,23 @@ A server read on screen SHALL be fetched again after the member's own write succ
 
 #### Scenario: Another member comments in an open thread
 
-- **WHEN** a member has an event's thread open in a PowerSync build, and another member of the region comments on that event, answers a comment in it, or deletes a comment in it
-- **THEN** the thread and the card's comment count show it within a few seconds, without a reload or a write of their own
+- **WHEN** a member has an event's thread open beside a block's log in a PowerSync build, and another member of the region comments on that event
+- **THEN** the log's comment count for that entry shows it within a few seconds, and the thread shows the comment from the device without a server read
 
 #### Scenario: Only the reads the marker covers
 
-- **WHEN** the events marker of a member's region moves while the feed, an open thread and the inbox are on screen in a PowerSync build
-- **THEN** the event reads and the thread are fetched again and the inbox and the unread count are not
+- **WHEN** the events marker of a member's region moves while a block's log, an open thread and the inbox are on screen in a PowerSync build
+- **THEN** the log is fetched again, and the thread, the inbox and the unread count are not
 
 #### Scenario: Only the reads the account's marker covers
 
 - **WHEN** the member's notifications marker moves while the feed is open in a PowerSync build
-- **THEN** the unread count is fetched again and the event reads are not
+- **THEN** no read is fetched again: the bell shows the new notification from the device, and the event reads are not fetched
 
 #### Scenario: A move while hidden
 
 - **WHEN** the events marker moves while the member's app is hidden, and the member shows it again before the time away counts as stale
-- **THEN** nothing is fetched while hidden, and the event reads and threads on screen are fetched once on return
+- **THEN** nothing is fetched while hidden, and the event reads on screen are fetched once on return
 
 ### Requirement: The feed's "N new" pill and seen mark work in either build
 
@@ -157,12 +157,12 @@ A notification aimed at the member SHALL show in the open inbox and in the unrea
 
 #### Scenario: A notification while hidden
 
-- **WHEN** a notification aimed at the member arrives while their app is hidden, and they show it again before the time away counts as stale
-- **THEN** nothing is fetched while hidden, and the unread count is fetched once on return
+- **WHEN** a notification aimed at the member arrives while their app is hidden, and they show it again
+- **THEN** the unread count shows it once the device has synced, without a read from the app server
 
 ### Requirement: Opening the inbox shows what was unread and clears the count in either build
 
-Opening the inbox SHALL show the notifications that were unread as new on that visit and SHALL mark them read on the server, also when the member leaves before the inbox has shown them. The unread count SHALL no longer count them by the time the member is back on a screen in the app that shows it; one that arrives while the inbox is open stays unread until the next visit.
+Opening the inbox SHALL show the notifications that were unread as new on that visit and SHALL mark read on the server those it showed. A visit that showed none SHALL mark nothing. The unread count SHALL no longer count them by the time the member is back on a screen in the app that shows it; one that arrives after the inbox has settled stays unread until the next visit.
 
 #### Scenario: Opening the inbox
 
@@ -176,5 +176,5 @@ Opening the inbox SHALL show the notifications that were unread as new on that v
 
 #### Scenario: Leaving before the inbox shows
 
-- **WHEN** a member opens the inbox and goes back before its notifications have loaded
-- **THEN** the notifications are read on the server all the same
+- **WHEN** a member opens the inbox and goes back before any of its notifications have shown
+- **THEN** none is marked read, and the bell still counts them until a visit that shows them
