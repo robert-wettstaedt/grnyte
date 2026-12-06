@@ -2,9 +2,10 @@
 
 Moved from `add-native-auth-handoff` (its 1.3 and 1.4) on 2026-11-17.
 
-- [ ] 1.1 `.env.example`, `deployment/SECRETS.md` (modify), Bitwarden for both environments: `ANDROID_CERT_SHA256`, `IOS_APP_ASSOCIATION_ENABLED` and `APP_MIN_VERSION`, all unset in prod until a native app ships (`APPLE_TEAM_ID` comes from `add-social-sign-in`). Verify `npm run secrets:pull` writes them into a scratch `.env`.
+- [ ] 1.1 `.env.example`, `deployment/SECRETS.md` (modify), Bitwarden for both environments: `ANDROID_CERT_SHA256` and `IOS_APP_ASSOCIATION_ENABLED`, both unset in prod until a native app ships (`APPLE_TEAM_ID` comes from `add-social-sign-in`). Verify `npm run secrets:pull` writes them into a scratch `.env`.
   > decision: `.env.example` and `deployment/SECRETS.md` document `IOS_APP_ASSOCIATION_ENABLED` and `APP_MIN_VERSION`, unset (commit `6a647e5e`). `ANDROID_CERT_SHA256` is still to add (content links restored 2026-11-15).
   > user: add `ANDROID_CERT_SHA256`, `IOS_APP_ASSOCIATION_ENABLED` and `APP_MIN_VERSION` (all empty) to Bitwarden for both environments, then check `npm run secrets:pull` writes them into a scratch `.env` (the sandbox cannot read `.env` or reach Bitwarden).
+  > correction 2026-12-06: `APP_MIN_VERSION` is dropped from this task and needs no Bitwarden entry. #1238 replaces it with the synced `app_versions` table and removes it from `.env.example` and `deployment/SECRETS.md`.
 - [ ] 1.2 The second local stack's GoTrue env file (modify): `rocks.grnyte` after the Services ID in the Apple client ID list (`GOTRUE_EXTERNAL_IOS_BUNDLE_ID` is the alternative, not used); `deployment/README.md` (modify): the same setting for prod and the shared stack after the release. Verify by the env file's diff showing exactly that list changed and by GoTrue restarting with Apple still enabled in `GET /auth/v1/settings`; whether GoTrue accepts a bundle-ID token is proven in 2.8, since nothing earlier can show it.
   > user: add `rocks.grnyte` after the Services ID in the second stack's GoTrue Apple client ID list and restart it (stack config is outside this run), and the same for prod and the shared stack after the release; record it in `deployment/README.md`. `check:prod` now fails without it.
   > correction 2026-11-17: `deployment/check-prod.ts` has no check for `rocks.grnyte`, so `check:prod` does not fail without it.
