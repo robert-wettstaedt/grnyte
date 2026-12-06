@@ -17,6 +17,7 @@
  *   ROUTES_PER_BLOCK | ROUTES_PER_BLOCK_MEDIAN ROUTES_PER_BLOCK_P90 ROUTES_PER_BLOCK_MAX
  *   GEO_BLOCK_SHARE TOPO_BLOCK_SHARE TOPO_EXTRA_P TOPO_LINE_SHARE TOPO_LINE_EXTRA_P
  *   FA_PEOPLE FA_ROUTE_SHARE FA_EXTRA_P EVENTS ASCENT_ROUTE_SHARE
+ *   UPDATES EMOJI_EVENT_SHARE THREADS
  *   WITH_MEDIA MEDIA_BLOCK_SHARE MEDIA_ROUTE_SHARE MEDIA_ASCENT_SHARE
  *   REGION_NAME='Volume Test'   SEED=42   RESET=false
  *
@@ -36,6 +37,8 @@ const PROFILES: Record<string, Record<string, number>> = {
     AREAS: 12,
     ASCENT_ROUTE_SHARE: 0.08,
     BLOCKS_PER_SECTOR: 1.57,
+    // Not measured: enough that cards show emoji, edits and threads at every depth of the feed.
+    EMOJI_EVENT_SHARE: 0.12,
     EVENTS: 12_350,
     FA_EXTRA_P: 0.03,
     FA_PEOPLE: 258,
@@ -51,11 +54,13 @@ const PROFILES: Record<string, Record<string, number>> = {
     // Below the measured p90: a lognormal through the measured one overshoots the route total.
     ROUTES_PER_BLOCK_P90: 9.7,
     SECTORS_PER_AREA: 22,
+    THREADS: 120,
     // Above region 32's on purpose: keeps the previous profile's ~1,140 topos on fewer blocks.
     TOPO_BLOCK_SHARE: 0.52,
     TOPO_EXTRA_P: 0.23,
     TOPO_LINE_EXTRA_P: 0.05,
     TOPO_LINE_SHARE: 0.55,
+    UPDATES: 2_500,
   },
 }
 const profile = PROFILES[process.env.PROFILE ?? ''] ?? {}
@@ -82,6 +87,9 @@ const FA_PEOPLE = num('FA_PEOPLE', 0)
 const FA_ROUTE_SHARE = num('FA_ROUTE_SHARE', 0.55)
 const FA_EXTRA_P = num('FA_EXTRA_P', 0.12)
 const EVENTS = num('EVENTS', 0)
+const UPDATES = num('UPDATES', 0)
+const EMOJI_EVENT_SHARE = num('EMOJI_EVENT_SHARE', 0)
+const THREADS = num('THREADS', 0)
 const ASCENT_ROUTE_SHARE = num('ASCENT_ROUTE_SHARE', 0.6)
 const MEDIA_BLOCK_SHARE = num('MEDIA_BLOCK_SHARE', 0.3)
 const MEDIA_ROUTE_SHARE = num('MEDIA_ROUTE_SHARE', 0.15)
@@ -147,12 +155,13 @@ const [region] = await sql<{ createdBy: number; id: number }[]>`
   select id, created_by as "createdBy" from public.regions where name = ${REGION_NAME} limit 1`
 if (!region) throw new Error(`seed-volume: region "${REGION_NAME}" not found - run seed-dev-region.ts first`)
 
-const members = await sql<{ id: number }[]>`
-  select u.id from public.region_members rm
+const members = await sql<{ authUserFk: null | string; id: number }[]>`
+  select u.id, u.auth_user_fk as "authUserFk" from public.region_members rm
   join public.users u on rm.user_fk = u.id
   where rm.region_fk = ${region.id} and rm.is_active`
 const creators = members.length ? members.map((m) => m.id) : [region.createdBy]
 const author = () => pick(creators)
+const authOf = new Map(members.map((m) => [m.id, m.authUserFk]))
 
 // The region's own vocabulary, since tags stopped being global. Empty rather than a copy of
 // `DEFAULT_TAGS`: migration 0089 wrote the key onto every region, and the tag seeding below is
@@ -534,10 +543,32 @@ if (WITH_MEDIA) {
   console.log(`  media files: ${fileRows.length} (placeholder paths, won't render)`)
 }
 
-// `create` only: an `update` card expects `changes` rows this does not write. One object per
-// event, as the `events_one_object` check requires.
+// One object per event, as the `events_one_object` check requires.
+type Kind = 'area_fk' | 'ascent_fk' | 'block_fk' | 'route_fk'
+const eventCols = ['region_fk', 'actor_fk', 'verb', 'created_at', 'route_fk', 'block_fk', 'ascent_fk', 'area_fk']
+const eventRow = (kind: Kind, id: number, verb: string, actor: number, at: number) => {
+  const base = {
+    actor_fk: actor,
+    area_fk: null,
+    ascent_fk: null,
+    block_fk: null,
+    created_at: new Date(at).toISOString(),
+    region_fk: region.id,
+    route_fk: null,
+    verb,
+  }
+  // After the spread, so the one object overrides its null.
+  return { ...base, [kind]: id }
+}
+/** Every event this run wrote, for the emoji and threads below to hang off. */
+const placed: { actor: number; at: number; id: number }[] = []
+const writeEvents = async (rows: ReturnType<typeof eventRow>[]) => {
+  const ids = await insertReturningIds('events', rows, eventCols)
+  ids.forEach((id, i) => placed.push({ actor: rows[i].actor_fk, at: Date.parse(rows[i].created_at), id }))
+  return ids
+}
+
 if (EVENTS > 0) {
-  type Kind = 'area_fk' | 'ascent_fk' | 'block_fk' | 'route_fk'
   const weights: [Kind, number][] = [
     ['route_fk', 12],
     ['block_fk', 3],
@@ -548,30 +579,137 @@ if (EVENTS > 0) {
   const objectOf = { area_fk: sectorIds, ascent_fk: ascentIds, block_fk: blockIds, route_fk: routeIds }
   const eventRows = Array.from({ length: EVENTS }, () => {
     const kind = pick(kinds)
-    const base = {
-      actor_fk: author(),
-      area_fk: null,
-      ascent_fk: null,
-      block_fk: null,
-      created_at: new Date(now - rand() * 730 * dayMs).toISOString(),
-      region_fk: region.id,
-      route_fk: null,
-      verb: 'create',
-    }
-    // After the spread, so the one object overrides its null.
-    return { ...base, [kind]: pick(objectOf[kind]) }
+    const actor = author()
+    const at = now - rand() * 730 * dayMs
+    return eventRow(kind, pick(objectOf[kind]), 'create', actor, at)
   })
-  await insert('events', eventRows, [
-    'region_fk',
-    'actor_fk',
-    'verb',
-    'created_at',
-    'route_fk',
-    'block_fk',
-    'ascent_fk',
-    'area_fk',
-  ])
+  await writeEvents(eventRows)
   console.log(`  events: ${eventRows.length}`)
+}
+
+// Edits as the saves diff them (`route/save.server.ts`, `block/save.server.ts`, `area/save.server.ts`):
+// those column names, values as text, ending at what the row holds now.
+if (UPDATES > 0) {
+  const edits = Array.from({ length: UPDATES }, () => {
+    const actor = author()
+    const at = now - rand() * 730 * dayMs
+    const r = rand()
+    if (r < 0.7) {
+      const i = Math.floor(rand() * routeIds.length)
+      const row = routeRows[i]
+      const changes: [string, null | string, string][] = [
+        ['gradeFk', String(row.grade_fk > 0 ? row.grade_fk - 1 : 1), String(row.grade_fk)],
+      ]
+      if (row.user_rating != null && rand() < 0.4) {
+        changes.push(['rating', String(row.user_rating > 1 ? row.user_rating - 1 : 2), String(row.user_rating)])
+      }
+      if (rand() < 0.3) changes.push(['name', `${row.name} (project)`, row.name])
+      return { changes, event: eventRow('route_fk', routeIds[i], 'update', actor, at) }
+    }
+    if (r < 0.9) {
+      const i = Math.floor(rand() * blockIds.length)
+      const changes: [string, null | string, string][] = [['name', `Boulder ${i + 1}`, blockRows[i].name]]
+      return { changes, event: eventRow('block_fk', blockIds[i], 'update', actor, at) }
+    }
+    const i = Math.floor(rand() * sectorIds.length)
+    const changes: [string, null | string, string][] = [['description', null, sectorRows[i].description]]
+    return { changes, event: eventRow('area_fk', sectorIds[i], 'update', actor, at) }
+  })
+  const ids = await writeEvents(edits.map((edit) => edit.event))
+  const changeRows = edits.flatMap((edit, i) =>
+    edit.changes.map(([column, before, after]) => ({
+      column_name: column,
+      event_fk: ids[i],
+      new_value: after,
+      old_value: before,
+      region_fk: region.id,
+    })),
+  )
+  await insert('changes', changeRows, ['event_fk', 'region_fk', 'column_name', 'old_value', 'new_value'])
+  console.log(`  edits: ${ids.length} (${changeRows.length} changes)`)
+}
+
+const reactionCols = [
+  'region_fk',
+  'event_fk',
+  'parent_fk',
+  'type',
+  'body',
+  'user_fk',
+  'auth_user_fk',
+  'created_at',
+  'deleted_at',
+  'removed_by',
+]
+const later = (at: number, days: number) => new Date(Math.min(now, at + rand() * days * dayMs)).toISOString()
+const reaction = (event: number, user: number, type: 'comment' | 'emoji', body: string, at: string) => ({
+  auth_user_fk: authOf.get(user) ?? null,
+  body,
+  created_at: at,
+  deleted_at: null as null | string,
+  event_fk: event,
+  parent_fk: null as null | number,
+  region_fk: region.id,
+  removed_by: null as null | string,
+  type,
+  user_fk: user as null | number,
+})
+
+if (EMOJI_EVENT_SHARE > 0) {
+  // `QUICK_REACTIONS` in `entities/reaction/dto.ts`. One per member per card (`reactions_one_emoji_idx`).
+  const quick = ['👍', '👎', '💪', '🔥', '🤔']
+  const emojiRows = placed.flatMap(({ at, id }) =>
+    rand() >= EMOJI_EVENT_SHARE
+      ? []
+      : creators.filter(() => rand() < 0.6).map((user) => reaction(id, user, 'emoji', pick(quick), later(at, 3))),
+  )
+  await insert('reactions', emojiRows, reactionCols)
+  console.log(`  emoji: ${emojiRows.length}`)
+}
+
+if (THREADS > 0) {
+  const roots = ['Is the start sit or stand?', 'Feels harder than the grade.', 'Watch the loose flake on the left.']
+  const answers = ['Sit start, hands on the jug.', 'Agreed, more like a grade up.', 'Thanks for the beta!']
+  // Every third of the newest events, so threads sit where a reader opens them first.
+  const threaded = [...placed]
+    .sort((a, b) => b.at - a.at)
+    .filter((_, i) => i % 3 === 0)
+    .slice(0, THREADS)
+  const plans = threaded.flatMap((event) =>
+    Array.from({ length: int(1, 4) }, () => {
+      const replies = int(0, 2)
+      // Removed as `writeCommentDelete` leaves it: a placeholder under live replies, hidden without them.
+      const removed = rand() < 0.15
+      return { event, removed, replies, row: reaction(event.id, author(), 'comment', pick(roots), later(event.at, 2)) }
+    }),
+  )
+  const rootIds = await insertReturningIds(
+    'reactions',
+    plans.map((plan) => plan.row),
+    reactionCols,
+  )
+  const replyRows = plans.flatMap((plan, i) =>
+    Array.from({ length: plan.replies }, () => ({
+      ...reaction(plan.event.id, author(), 'comment', pick(answers), later(Date.parse(plan.row.created_at), 1)),
+      parent_fk: rootIds[i],
+    })),
+  )
+  await insert('reactions', replyRows, reactionCols)
+
+  const removals = plans.flatMap((plan, i) => (plan.removed ? [{ id: rootIds[i], plan }] : []))
+  await insert(
+    'deleted_comments',
+    removals.map(({ id, plan }) => ({ body: plan.row.body, reaction_fk: id, user_fk: plan.row.user_fk })),
+    ['reaction_fk', 'user_fk', 'body'],
+  )
+  // `ERASED_COMMENT` in `entities/user/delete.server.ts`.
+  await sql`
+    update public.reactions set body = '…', user_fk = null, auth_user_fk = null, deleted_at = now(),
+      removed_by = 'author'
+    where id = any(${removals.map(({ id }) => id)}::int[])`
+  console.log(
+    `  comments: ${rootIds.length} on ${threaded.length} events (+ ${replyRows.length} replies, ${removals.length} removed)`,
+  )
 }
 
 await sql.end()
