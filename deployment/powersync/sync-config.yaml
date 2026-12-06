@@ -17,6 +17,7 @@ streams:
     queries:
       - SELECT *, id AS nid FROM grades WHERE auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
       - SELECT *, id AS nid FROM role_permissions WHERE auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
+      - SELECT *, id AS nid FROM app_versions WHERE auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
       - SELECT *, id AS nid FROM users WHERE auth_user_fk = auth.user_id()
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
       - SELECT *, id AS nid FROM user_roles WHERE auth_user_fk = auth.user_id()

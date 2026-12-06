@@ -12,7 +12,7 @@
 #     public.geolocations, public.routes_to_first_ascensionists, public.routes_to_tags, public.topo_routes,
 #     public.topos, public.files, public.ascents, public.favorites, public.bunny_streams,
 #     public.content_reports, public.region_counters, public.user_counters, public.events, public.changes,
-#     public.reactions, public.notifications;
+#     public.reactions, public.notifications, public.app_versions;
 services:
   powersync:
     # Clients sync through its alpha `/sync/checkpoint-request`: run the AGENTS.md upgrade check before bumping it.

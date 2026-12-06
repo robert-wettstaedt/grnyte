@@ -3,6 +3,10 @@
 import { column, Schema, Table } from '@powersync/web'
 
 export const appSchema = new Schema({
+  app_versions: new Table(
+    { nid: column.integer, optional: column.text, required: column.text },
+    { indexes: { nid: ['nid'] } },
+  ),
   areas: new Table(
     {
       created_at: column.text,
@@ -436,6 +440,11 @@ export const appSchema = new Schema({
 
 /** Per table: Zero's column name, the synced column it reads, and how its value converts. */
 export const zeroShapes = {
+  app_versions: [
+    ['id', 'nid', 'plain'],
+    ['optional', 'optional', 'plain'],
+    ['required', 'required', 'plain'],
+  ],
   areas: [
     ['createdAt', 'created_at', 'ms'],
     ['createdBy', 'created_by', 'plain'],

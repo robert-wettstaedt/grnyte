@@ -59,6 +59,7 @@ const REGION_TABLES = [
   'topos',
 ] as const
 const GLOBAL_TABLES = [
+  'app_versions',
   'grades',
   'regions',
   'role_permissions',
@@ -284,7 +285,7 @@ describe.skipIf(!reachable)('synced reads never cross the region boundary', () =
   it('gives an account with no memberships only the shared reference tables', async () => {
     const tables = new Set((await holdings(NOBODY)).map((row) => row.table))
 
-    expect([...tables].sort()).toEqual(['grades', 'role_permissions'])
+    expect([...tables].sort()).toEqual(['app_versions', 'grades', 'role_permissions'])
   })
 
   it('syncs another account only when it shares a region, and only your own settings and role', async () => {
