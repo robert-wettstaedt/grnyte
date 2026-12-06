@@ -186,6 +186,7 @@ describe('uploading', () => {
     ['a gateway timeout', { ok: false, status: 504 }],
     ['a rate limit', { ok: false, status: 429 }],
     ['a token that could not be renewed', { ok: false, status: 401 }],
+    ['an app too old for the server', { json: { error: { code: 'app_update_required' } }, ok: false, status: 400 }],
   ])('holds the queue on %s, and sends nothing behind it', async (_, answer) => {
     answers = [answer]
     const held = await log('a')
@@ -214,6 +215,41 @@ describe('uploading', () => {
       ['refused', JSON.stringify({ message: 'error_server_title' })],
       ['applied', null],
     ])
+  })
+})
+
+describe('a build the server says is too old', () => {
+  const outdated = { json: { error: { code: 'app_update_required', minVersion: '2.0.0' } }, ok: false, status: 400 }
+  const applied = { json: { data: { id: 10 } }, ok: true, status: 200 }
+
+  it('asks for the update with the version the server requires', async () => {
+    answers = [outdated]
+    const update = vi.fn()
+    await log('a')
+
+    await expect(createUploader({ entries: {}, outdated: update, send })(db)).rejects.toThrow()
+
+    expect(update).toHaveBeenCalledWith('2.0.0')
+  })
+
+  it('sends nothing again until resumed, then once, and drains when accepted', async () => {
+    answers = [outdated, outdated, applied]
+    const uploader = createUploader({ entries: {}, send })
+    const held = await log('a')
+
+    await expect(uploader(db)).rejects.toThrow()
+    await expect(uploader(db)).rejects.toThrow()
+    expect(sent).toHaveLength(1)
+
+    uploader.resume()
+    await expect(uploader(db)).rejects.toThrow()
+    await expect(uploader(db)).rejects.toThrow()
+    expect(sent).toHaveLength(2)
+
+    uploader.resume()
+    await uploader(db)
+    expect(sent.map((body) => body.id)).toEqual([held, held, held])
+    expect(await queued()).toBe(0)
   })
 })
 
