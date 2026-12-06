@@ -1,9 +1,9 @@
-import { env } from '$env/dynamic/private'
 import type * as z from '$lib/forms/zod'
 import { refuseCommand } from '$lib/remote/authed.server'
 import { kitRefusal } from '$lib/zero/server/serverMutator.server'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import { json, type RequestHandler } from '@sveltejs/kit'
+import { outdatedRefusal } from './outdated.server'
 import { APP_ERROR_CODES, appError, NO_STORE, V1, type AppError } from './v1'
 
 /** Set on every handler `appEndpoint` builds; the ratchet in `src/routes/api/app/gates.test.ts` reads it. */
@@ -21,13 +21,11 @@ interface Options<K extends Key> {
 
 type Profile = 'optional' | 'required'
 
-const VERSION = /^(\d+)\.(\d+)\.(\d+)$/
-
 /** Every `/api/app/v1/` handler: JSON only, versioned, Bearer from the hook, one error shape. Keyed by its `V1` entry, which types the request and the answer. */
 export function appEndpoint<K extends Key>(key: K, { auth, handler, profile }: Options<K>): RequestHandler {
   const schema: StandardSchemaV1 = V1[key].request
   const handle: RequestHandler = async ({ locals, request, url }) => {
-    const refused = transportRefusal(request, locals)
+    const refused = await transportRefusal(request, locals)
     if (refused != null) return refused
     const parsed = await schema['~standard'].validate(await readInput(request, url))
     if (parsed.issues != null) return appError(400, { code: APP_ERROR_CODES.invalidRequest, ...fieldOf(parsed.issues) })
@@ -51,18 +49,6 @@ export async function checkValue<T>(schema: StandardSchemaV1<unknown, T>, value:
   const checked = await schema['~standard'].validate(value)
   if (checked.issues != null) refuseCommand(checked.issues[0].message, field)
   return (checked as StandardSchemaV1.SuccessResult<T>).value
-}
-
-/** Numerically, part by part; a missing or unparseable version is below any minimum. */
-function belowMinimum(sent: null | string, minimum: string): boolean {
-  const have = VERSION.exec(sent ?? '')
-  const need = VERSION.exec(minimum)
-  if (need == null) return false
-  if (have == null) return true
-  for (const part of [1, 2, 3]) {
-    if (Number(have[part]) !== Number(need[part])) return Number(have[part]) < Number(need[part])
-  }
-  return false
 }
 
 function callerRefusal(locals: App.Locals, auth: Auth, profile: Profile): null | Response {
@@ -108,14 +94,12 @@ function refusalError(status: number, message: string, field?: string): AppError
 }
 
 /** Content type, app version and backend outage, before the body is read. */
-function transportRefusal(request: Request, locals: App.Locals): null | Response {
+async function transportRefusal(request: Request, locals: App.Locals): Promise<null | Response> {
   if (request.method !== 'GET' && !/^application\/json\s*(;|$)/i.test(request.headers.get('content-type') ?? '')) {
     return appError(415, { code: APP_ERROR_CODES.unsupportedMediaType })
   }
-  const minimum = env.APP_MIN_VERSION
-  if (minimum && belowMinimum(request.headers.get('x-app-version'), minimum)) {
-    return appError(400, { code: 'app_update_required', minVersion: minimum })
-  }
+  const outdated = await outdatedRefusal(request.headers.get('x-app-version'))
+  if (outdated != null) return outdated
   if (locals.backendUnavailable) return appError(503, { code: APP_ERROR_CODES.serviceUnavailable })
   return null
 }

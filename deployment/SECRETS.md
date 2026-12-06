@@ -219,11 +219,11 @@ changes the key `apple_mail_forwarding` hashes addresses with: every stored forw
 matching, and grnyte mails private Apple addresses with forwarding off again until Apple sends their
 next forwarding notification.
 
-The native app: `IOS_APP_ASSOCIATION_ENABLED` (`true` serves the Apple association file),
+The native app: `IOS_APP_ASSOCIATION_ENABLED` (`true` serves the Apple association file) and
 `ANDROID_CERT_SHA256` (the app's signing certificate fingerprints, a comma list; set serves
-`/.well-known/assetlinks.json`) and `APP_MIN_VERSION` (the oldest app build `/api/app/v1` still
-serves, as `MAJOR.MINOR.PATCH`) stay unset in both environments until a native app ships. They go
-to Vercel like the provider keys, read through `$env/dynamic/private`.
+`/.well-known/assetlinks.json`) stay unset in both environments until a native app ships. They go
+to Vercel like the provider keys, read through `$env/dynamic/private`. The app's minimum versions
+are no secret: they live in the `app_versions` row.
 
 An access token: create the new one first, update the GitHub secret, then revoke the old one in the
 machine account's **Access tokens** tab.
