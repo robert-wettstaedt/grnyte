@@ -582,6 +582,13 @@
       "when": 1796554378575,
       "tag": "0157_reaction_uuid",
       "breakpoints": true
+    },
+    {
+      "idx": 158,
+      "version": "7",
+      "when": 1796565140218,
+      "tag": "0158_app_versions",
+      "breakpoints": true
     }
   ]
 }

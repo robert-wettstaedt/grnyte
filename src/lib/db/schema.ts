@@ -2309,6 +2309,23 @@ export const appliedWrites = table(
   (table) => [index('applied_writes_created_at_idx').on(table.createdAt)],
 ).enableRLS()
 
+/** The native app's two minimum versions (`x.y.z`, null for none): below `optional` it offers an update, below
+ *  `required` it blocks and the app API refuses it. One row, read by everyone, written by migration or ops only. */
+export const appVersions = table(
+  'app_versions',
+  {
+    id: integer().primaryKey().default(1),
+    optional: text(),
+    required: text(),
+  },
+  (table) => [
+    check('app_versions_one_row', sql`${table.id} = 1`),
+    check('app_versions_optional_format', sql`${table.optional} ~ '^\\d+\\.\\d+\\.\\d+$'`),
+    check('app_versions_required_format', sql`${table.required} ~ '^\\d+\\.\\d+\\.\\d+$'`),
+    policy('authenticated users can read app versions', getPolicyConfig('select', sql`true`)),
+  ],
+).enableRLS()
+
 /** Proof-of-work challenges already accepted once, so one solve cannot be replayed for many addresses. */
 export const spentChallenges = table('spent_challenges', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
