@@ -29,7 +29,7 @@ export function authedCommand<S extends StandardSchemaV1, O>(
   schema: S,
   handler: (input: StandardSchemaV1.InferOutput<S>, ctx: Context) => Promise<MutationResult<O> | void>,
 ) {
-  return command(schema, (input) => run((ctx) => handler(input, ctx)))
+  return command(schema, (input) => authedRun((ctx) => handler(input, ctx)))
 }
 
 /** `query`, but the handler also receives {@link Context} and runs inside the RLS transaction. */
@@ -37,23 +37,48 @@ export function authedQuery<S extends StandardSchemaV1, O>(
   schema: S,
   handler: (input: StandardSchemaV1.InferOutput<S>, ctx: Context) => O | Promise<O>,
 ) {
-  return query(schema, (input) => run((ctx) => handler(input, ctx)))
+  return query(schema, (input) => authedRun((ctx) => handler(input, ctx)))
 }
 
 /** The auth gate and an RLS handle, without a transaction: for work needing a second connection,
  *  or that must run outside the transaction rather than after it (a push send, a storage teardown). */
 export async function authedRls(): Promise<{
   rls: Rls
-  supabase: App.Locals['supabase']
   user: NonNullable<App.Locals['user']>
   userPermissions: App.Locals['userPermissions']
   userRegions: App.Locals['userRegions']
 }> {
   const { user } = requireAuthed()
   const claims = await requireLiveSession()
-  const { supabase, userPermissions, userRegions } = getRequestEvent().locals
+  const { userPermissions, userRegions } = getRequestEvent().locals
 
-  return { rls: createRlsClient(claims), supabase, user, userPermissions, userRegions }
+  return { rls: createRlsClient(claims), user, userPermissions, userRegions }
+}
+
+/** Auth-gate, run the handler in an RLS transaction, then drain {@link Context.afterCommit}. A v1
+ *  route calls it over the body its `authedQuery` or `authedCommand` twin wraps. */
+export async function authedRun<O>(handler: (ctx: Context) => O | Promise<O>): Promise<O> {
+  const { user } = requireAuthed()
+  // Before the transaction opens: no second connection while one is held.
+  const claims = await requireLiveSession()
+  const { userPermissions, userRegions } = getRequestEvent().locals
+
+  let returnValue: Awaited<O>
+  const deferred: (() => Promise<void>)[] = []
+
+  const rls = createRlsClient(claims)
+  try {
+    returnValue = await rls(async (db) =>
+      handler({ afterCommit: (task) => void deferred.push(task), db, user, userPermissions, userRegions }),
+    )
+  } catch (e) {
+    console.error('[remote] handler failed', e)
+    throw e
+  }
+
+  await drainAfterCommit(deferred)
+
+  return returnValue
 }
 
 /** Runs tasks deferred past a committed transaction, each free to take a connection of its own. */
@@ -97,32 +122,6 @@ export function requireVerifiedEmail(): { email: string; user: NonNullable<App.L
     error(401, formError('auth_notSignedIn'))
   }
   return { email: claims.email, user }
-}
-
-/** before: auth-gate, open an RLS transaction, run the handler inside it; after: drain whatever the
- *  handler deferred to {@link Context.afterCommit}, then log failures. */
-async function run<O>(handler: (ctx: Context) => O | Promise<O>): Promise<O> {
-  const { user } = requireAuthed()
-  // Before the transaction opens: no second connection while one is held.
-  const claims = await requireLiveSession()
-  const { userPermissions, userRegions } = getRequestEvent().locals
-
-  let returnValue: Awaited<O>
-  const deferred: (() => Promise<void>)[] = []
-
-  const rls = createRlsClient(claims)
-  try {
-    returnValue = await rls(async (db) =>
-      handler({ afterCommit: (task) => void deferred.push(task), db, user, userPermissions, userRegions }),
-    )
-  } catch (e) {
-    console.error('[remote] handler failed', e)
-    throw e
-  }
-
-  await drainAfterCommit(deferred)
-
-  return returnValue
 }
 
 /** A refusal as a command raises it: the field rides in the `HttpError` body for the store form. */

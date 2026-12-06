@@ -109,7 +109,8 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
 - Check a value at its point of use, not a re-derivation of it: green means nothing until the probe
   is shown to reach the code that runs. In prose too: name the thing, don't count it.
 - Schema changes: edit `schema.ts`, `generate:drizzle`, append backfill SQL, `generate:zero`, `generate:powersync`,
-  `migrate`.
+  `migrate`. A table or column a native build reads keeps syncing until `app_versions.required` passes
+  the last build that read it.
 - Joining `auth.users` and `public.users` needs `alias(authUsers, 'auth_user')`
   (`drizzle-orm/pg-core`), or it throws `42P09` at runtime with nothing catching it earlier
   (`adminRecipients.server.ts`).
@@ -123,7 +124,12 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
   - Renaming a mutator or narrowing its args: args only widen within a release, removed
     remotes/mutators stay one more release. Deploy zero-cache, then the app.
   - Deleting or reshaping a route. Prefer id-based URLs.
-  - Narrowing an `/api/app/v1/*` request or response: shapes only widen, a narrowing ships as a new
+  - Removing or renaming anything a native build calls or reads (a v1 route, mutator, query, synced
+    table or column): it keeps answering until `app_versions.required` passes the last build that
+    used it, not just one more release. A removal for privacy or security stops at once. Record the
+    first and last build using a name on its `V1` entry, mutator or `schema.ts` column comment.
+  - Narrowing an `/api/app/v1/*` request or response: free until the first native build reaches
+    testers outside the team. After that shapes only widen, a narrowing ships as a new
     version prefix. The only exceptions are the three fixed answers `refused_for_security`,
     `app_update_required` and `api_version_retired`. Every app build sends `X-App-Version`, also
     to `/api/sync/mutate`, a compatibility lever under `app_versions.required`, never a security

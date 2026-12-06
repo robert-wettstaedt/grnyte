@@ -19,7 +19,7 @@ type Schema = {
   items?: Schema
   properties?: Record<string, Schema>
   required?: string[]
-  type?: string
+  type?: string | string[]
 }
 type Side = 'request' | 'response'
 
@@ -43,7 +43,13 @@ type Child = [step: string, was: Schema, now: Schema | undefined]
 
 /** What `now` breaks of `was` for an app built against `was`, by path. */
 function breaks(was: Schema, now: Schema, side: Side, at = ''): string[] {
-  if (was.type !== now.type || JSON.stringify(was.const) !== JSON.stringify(now.const)) return [`${at}: type`]
+  // `type` is an array for a nullable field: compared by value.
+  if (
+    JSON.stringify(was.type) !== JSON.stringify(now.type) ||
+    JSON.stringify(was.const) !== JSON.stringify(now.const)
+  ) {
+    return [`${at}: type`]
+  }
   return [
     ...enumBreaks(was.enum, now.enum, side, at),
     ...requiredBreaks(was.required ?? [], now.required ?? [], side, at),

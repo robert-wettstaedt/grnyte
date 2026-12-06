@@ -1,7 +1,11 @@
+import { getRequestEvent } from '$app/server'
 import { pinnedTx } from '$lib/db/pinned.server'
 import { contentReports, users } from '$lib/db/schema'
 import { toAuthor } from '$lib/entities/displayName'
 import { moderationGround, type ModerationGround } from '$lib/entities/moderation/dto'
+import { canModerate } from '$lib/entities/moderation/permissions'
+import { formError } from '$lib/forms/schemas'
+import { error } from '@sveltejs/kit'
 import { desc, eq } from 'drizzle-orm'
 import { reportRef, type ReportedObject } from './dto'
 import { regionAdmins, reviewers } from './report.server'
@@ -81,3 +85,9 @@ const byCount = (grounds: ModerationGround[]): ModerationGround[] =>
   moderationGround
     .filter((ground) => grounds.includes(ground))
     .sort((a, b) => grounds.filter((g) => g === b).length - grounds.filter((g) => g === a).length)
+
+export function listRegionReports({ regionFk }: { regionFk: number }): Promise<ReportedObject[]> {
+  const { user, userRegions } = getRequestEvent().locals
+  if (user == null || !canModerate(userRegions, regionFk)) error(403, formError('form_noPermission'))
+  return readRegionReports(regionFk, user.id)
+}

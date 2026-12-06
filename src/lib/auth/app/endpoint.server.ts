@@ -24,6 +24,7 @@ type Profile = 'optional' | 'required'
 /** Every `/api/app/v1/` handler: JSON only, versioned, Bearer from the hook, one error shape. Keyed by its `V1` entry, which types the request and the answer. */
 export function appEndpoint<K extends Key>(key: K, { auth, handler, profile }: Options<K>): RequestHandler {
   const schema: StandardSchemaV1 = V1[key].request
+  const answerSchema: StandardSchemaV1 = V1[key].response
   const handle: RequestHandler = async ({ locals, request, url }) => {
     const refused = await transportRefusal(request, locals)
     if (refused != null) return refused
@@ -33,7 +34,10 @@ export function appEndpoint<K extends Key>(key: K, { auth, handler, profile }: O
     if (denied != null) return denied
 
     try {
-      return json(await handler(parsed.value as never), { headers: NO_STORE })
+      // The contract is the wire: a field the body adds for the web never ships unlisted.
+      const answer = await answerSchema['~standard'].validate(await handler(parsed.value as never))
+      if (answer.issues != null) throw new Error(`${key} answered off its contract: ${answer.issues[0].message}`)
+      return json(answer.value, { headers: NO_STORE })
     } catch (thrown) {
       const refusal = kitRefusal(thrown)
       if (refusal == null) throw thrown

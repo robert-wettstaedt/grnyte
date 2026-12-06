@@ -13,6 +13,11 @@ vi.mock('$lib/images/provider.server', () => ({
   getImageProvider: () => ({ remove: vi.fn(async () => {}), store }),
 }))
 
+vi.mock('$lib/auth/server/authServer.server', async (original) => ({
+  ...(await original<typeof import('$lib/auth/server/authServer.server')>()),
+  storageAs: () => fakeSupabase.storage,
+}))
+
 const { finalizeImage } = await import('./files.remote')
 
 const REGION = '__finalize_image_region__'
@@ -48,8 +53,10 @@ const bucket = () => ({
 const fakeSupabase = { storage: { from: bucket } }
 
 const call = (stagingPath: string) =>
-  asRequest(maintainer.authId, () => finalizeImage({ entityId: areaId, entityType: 'area', stagingPath }), fakeSupabase)
+  asRequest(maintainer.authId, () => finalizeImage({ entityId: areaId, entityType: 'area', stagingPath }))
 const finalize = (stagingPath: string) => statusOf(() => call(stagingPath))
+/** In the caller's own staging folder, the only one `finalizeImage` takes from. */
+const staged = () => `${maintainer.authId}/a.png`
 const fileCount = async () => (await sql`select id from public.files where region_fk = ${regionId}`).length
 
 beforeAll(async () => {
@@ -69,7 +76,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   if (!reachable) return
-  staging = new Map([['u/a.png', png]])
+  staging = new Map([[staged(), png]])
   failRemove = false
   failRead = false
   store.mockClear()
@@ -91,7 +98,7 @@ afterAll(async () => {
 
 describe.skipIf(!reachable)('finalizeImage', () => {
   it('creates one file when the same staged upload is finalized twice at once', async () => {
-    const statuses = await Promise.all([finalize('u/a.png'), finalize('u/a.png')])
+    const statuses = await Promise.all([finalize(staged()), finalize(staged())])
 
     expect(statuses.filter((status) => status === undefined)).toHaveLength(1)
     expect(statuses.filter((status) => status === 400)).toHaveLength(1)
@@ -101,26 +108,26 @@ describe.skipIf(!reachable)('finalizeImage', () => {
   it('does not create a second file on a retry after the staging cleanup failed', async () => {
     failRemove = true
 
-    expect(await finalize('u/a.png')).toBeUndefined()
-    expect(await finalize('u/a.png')).toBe(400)
+    expect(await finalize(staged())).toBeUndefined()
+    expect(await finalize(staged())).toBe(400)
     expect(await fileCount()).toBe(1)
   })
 
   it('hands the staged upload back when storing fails, so the retry succeeds', async () => {
     store.mockRejectedValueOnce(new Error('nextcloud down'))
 
-    await expect(call('u/a.png')).rejects.toThrow('nextcloud down')
-    expect(staging.has('u/a.png')).toBe(true)
-    expect(await finalize('u/a.png')).toBeUndefined()
+    await expect(call(staged())).rejects.toThrow('nextcloud down')
+    expect(staging.has(staged())).toBe(true)
+    expect(await finalize(staged())).toBeUndefined()
     expect(await fileCount()).toBe(1)
   })
 
   it('hands the staged upload back when reading it throws', async () => {
     failRead = true
-    await expect(call('u/a.png')).rejects.toThrow('stream reset')
-    expect(staging.has('u/a.png')).toBe(true)
+    await expect(call(staged())).rejects.toThrow('stream reset')
+    expect(staging.has(staged())).toBe(true)
 
     failRead = false
-    expect(await finalize('u/a.png')).toBeUndefined()
+    expect(await finalize(staged())).toBeUndefined()
   })
 })

@@ -1,16 +1,9 @@
 import { resolve } from '$app/paths'
 import { command, form, getRequestEvent, query } from '$app/server'
 import { isSameOriginPath } from '$lib/auth'
-import { clearCodeTries } from '$lib/auth/codes/codeAttempts.server'
-import { supabaseAuthServer } from '$lib/auth/server/authServer.server'
-import { gotrueRefusal, mailPasswordReset } from '$lib/auth/server/mail.server'
-import { requireLiveSession, signOutOthers as signOutOthersBody } from '$lib/auth/server/session.server'
-import { db } from '$lib/db/db.server'
-import { formError } from '$lib/forms/schemas'
+import * as body from '$lib/auth/server/session.server'
 import * as z from '$lib/forms/zod'
-import { refuseCommand } from '$lib/remote/authed.server'
-import { error, redirect } from '@sveltejs/kit'
-import { sql } from 'drizzle-orm'
+import { redirect } from '@sveltejs/kit'
 
 /**
  * A same-origin path to come back to after signing out. Validated rather than trusted: this value
@@ -46,39 +39,8 @@ export const signOut = form(z.object({ redirectTo: returnPath }), async ({ redir
 })
 
 /** Ends every other session of the account. No re-authentication: GoTrue lets any live session do this. */
-export const signOutOthers = command(signOutOthersBody)
+export const signOutOthers = command(body.signOutOthers)
 
-/** The caller's own signed-in devices, most recently active first. Never the IP or the user agent. */
-export const signedInDevices = query(async () => {
-  const { session_id: current, sub } = await requireLiveSession()
-  // GoTrue v2.197.0 has both `refreshed_at` (timestamp, UTC) and `updated_at`.
-  const rows = await db.execute<{ activeAt: Date; id: string; signedInAt: Date }>(sql`
-    select id, created_at as "signedInAt",
-      coalesce(refreshed_at at time zone 'UTC', updated_at, created_at) as "activeAt"
-    from auth.sessions where user_id = ${sub} order by 3 desc`)
-  return rows.map(({ activeAt, id, signedInAt }) => ({ activeAt, current: id === current, id, signedInAt }))
-})
+export const signedInDevices = query(body.signedInDevices)
 
-/** Ends one of the caller's other sessions; another account's or the calling one is never touched. */
-export const signOutDevice = command(z.object({ id: z.uuid() }), async ({ id }) => {
-  const { session_id: current, sub } = await requireLiveSession()
-  if (id === current) refuseCommand(formError('form_noPermission'))
-  await db.execute(sql`delete from auth.sessions where id = ${id} and user_id = ${sub} and id <> ${current ?? null}`)
-})
-
-export const sendPasswordReset = command(async () => {
-  const claims = await requireLiveSession()
-  const event = getRequestEvent()
-
-  if (claims.email == null) {
-    error(401, formError('auth_notSignedIn'))
-  }
-
-  const { error: resetError } = await mailPasswordReset(supabaseAuthServer(event), claims.email)
-  if (resetError != null) {
-    refuseCommand(await gotrueRefusal(resetError, 'recover'))
-  }
-  await clearCodeTries(claims.email, ['recovery'])
-
-  return { email: claims.email }
-})
+export const signOutDevice = command(z.object({ id: z.uuid() }), body.signOutDevice)

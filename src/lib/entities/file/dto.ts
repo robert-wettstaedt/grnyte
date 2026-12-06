@@ -3,6 +3,7 @@ import type { Author } from '$lib/entities/displayName'
 import { removalSchema } from '$lib/entities/moderation/dto'
 import { formError } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
+import { fileEntityTypes } from './upload'
 
 /** Whether a video can be played yet. Monotonic: `ready` is a one-way door. See CONTEXT.md. */
 export const videoReadiness: ['pending', 'ready', 'failed'] = ['pending', 'ready', 'failed']
@@ -96,3 +97,21 @@ export const deleteFileSchema = z.object({ id: fileIdSchema })
 export const removeFileSchema = z.extend(deleteFileSchema, { removal: z.optional(removalSchema) })
 
 export type FileVisibility = z.output<typeof fileVisibilitySchema>['visibility']
+
+export const finalizeImageSchema = z.object({
+  entityId: z.number(),
+  entityType: z.enum(fileEntityTypes),
+  /** Path within the staging bucket the browser uploaded to (see `stagingPath`). */
+  stagingPath: z.string().check(z.minLength(1)),
+})
+
+export const finalizeVideoSchema = z.object({
+  entityId: z.number(),
+  entityType: z.enum(fileEntityTypes),
+  /** Where the clip was grabbed from (route uploads only), credited on the route page. */
+  source: z.optional(sourceUrl),
+  /** Ownership proof minted by `createBunnyVideo` alongside the GUID. */
+  token: z.string(),
+  /** Bunny video GUID: doubles as the `bunnyStreams` row id. */
+  videoId: z.uuid(),
+})

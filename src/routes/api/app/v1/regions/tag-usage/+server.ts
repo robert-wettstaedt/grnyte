@@ -1,0 +1,8 @@
+import { appEndpoint } from '$lib/auth/app/endpoint.server'
+import { regionTagUsage } from '$lib/entities/region/regions.server'
+import { authedRun } from '$lib/remote/authed.server'
+
+export const POST = appEndpoint('regions/tag-usage', {
+  auth: 'bearer',
+  handler: async (input) => ({ usage: await authedRun((ctx) => regionTagUsage(input, ctx)) }),
+})

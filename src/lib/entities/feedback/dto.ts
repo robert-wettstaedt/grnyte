@@ -58,3 +58,10 @@ export const feedbackSchema = z.object({
   /** The browser's own, since a mutator's request is zero-cache's. Informational only. */
   userAgent: z.optional(z.string().check(z.maxLength(512))),
 })
+
+export const feedbackReplySchema = z.object({
+  id: z.number(),
+  reply: z
+    .string({ error: formError('form_required') })
+    .check(z.trim(), z.minLength(1, { error: formError('form_required') }), z.maxLength(BODY_MAX)),
+})

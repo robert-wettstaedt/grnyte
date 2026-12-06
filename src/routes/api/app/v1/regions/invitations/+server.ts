@@ -1,0 +1,14 @@
+import { appEndpoint } from '$lib/auth/app/endpoint.server'
+import { listRegionInvitations } from '$lib/entities/region/regions.server'
+import { authedRun } from '$lib/remote/authed.server'
+
+export const POST = appEndpoint('regions/invitations', {
+  auth: 'bearer',
+  handler: async (input) => ({
+    invitations: (await authedRun((ctx) => listRegionInvitations(input, ctx))).map((invitation) => ({
+      ...invitation,
+      lastDeliveredAt: invitation.lastDeliveredAt?.getTime(),
+      lastSentAt: invitation.lastSentAt?.getTime(),
+    })),
+  }),
+})

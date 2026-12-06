@@ -1,6 +1,13 @@
 /** The `/api/app/v1/` contract: shapes only widen (AGENTS.md); `v1.contract.json` holds them. */
 import { IDENTITY_TARGETS, REAUTH_ACTIONS, REAUTH_TARGET_MAX } from '$lib/auth'
+import { feedbackReplySchema } from '$lib/entities/feedback/dto'
+import { finalizeImageSchema, finalizeVideoSchema } from '$lib/entities/file/dto'
+import { mergePreviewSchema } from '$lib/entities/merge/dto'
+import { moderationGround, removableKind, removalTargetSchema } from '$lib/entities/moderation/dto'
+import { regionFkSchema } from '$lib/entities/region/dto'
 import * as z from '$lib/forms/zod'
+import { clientErrorSchema } from '$lib/logging/dto'
+import { syncHealthSchema } from '$lib/logging/syncHealth'
 
 export interface AppError {
   error: {
@@ -63,6 +70,89 @@ const subject = z.object({
 const providerState = z.object({ canUnlink: z.boolean(), linked: z.boolean(), relinks: z.boolean() })
 const appleToken = z.object({ idToken: z.string(), rawNonce: z.string() })
 const regionRef = z.object({ id: z.number(), name: z.string() })
+const none = z.object({})
+const moderatedRegion = z.object({ regionFk: z.int().check(z.positive()) })
+const fileId = z.object({ id: z.string() })
+const optionalNumber = z.optional(z.number())
+const optionalString = z.optional(z.string())
+const ground = z.enum(moderationGround)
+const kind = z.enum(removableKind)
+const removedItem = z.object({ kind, name: z.string() })
+const removalItem = z.object({
+  body: optionalString,
+  byline: optionalString,
+  home: z.string(),
+  image: optionalString,
+  parentFk: z.optional(z.nullable(z.number())),
+  title: z.string(),
+})
+const decision = z.object({
+  actorName: z.string(),
+  createdAt: z.number(),
+  ground,
+  id: z.number(),
+  items: z.array(removedItem),
+  objectId: z.string(),
+  objectType: kind,
+  reason: z.string(),
+  regionName: optionalString,
+  reversedAt: optionalNumber,
+  reversedByName: optionalString,
+})
+const regionSummary = z.object({
+  id: z.number(),
+  lastActivityAt: optionalNumber,
+  members: z.number(),
+  name: z.string(),
+  oldestReportAt: optionalNumber,
+  openReports: z.number(),
+  youngestReportAt: optionalNumber,
+})
+const regionStats = z.object({
+  activityByMonth: z.array(z.object({ count: z.number(), month: z.number() })),
+  ascents: z.number(),
+  blocks: z.number(),
+  blocksWithoutCoordinates: z.number(),
+  contributors: z.number(),
+  createdAt: z.number(),
+  /** Route counts by community grade id. */
+  gradeCounts: z.record(z.string(), z.number()),
+  lastActivityAt: optionalNumber,
+  maxMembers: z.number(),
+  members: z.record(z.string(), z.number()),
+  name: z.string(),
+  pendingInvitations: z.number(),
+  photos: z.number(),
+  regionFk: z.number(),
+  routes: z.number(),
+  routesWithoutTopo: z.number(),
+  sectors: z.number(),
+  ungraded: z.number(),
+  videos: z.number(),
+})
+const reportedObject = z.object({
+  grounds: z.array(ground),
+  href: z.string(),
+  id: z.string(),
+  kind,
+  name: z.string(),
+  newestAt: optionalNumber,
+  own: z.boolean(),
+  reports: z.array(z.object({ createdAt: z.number(), ground, note: optionalString, reporterName: z.string() })),
+})
+const feedbackItem = z.object({
+  authorName: z.string(),
+  body: z.string(),
+  createdAt: z.number(),
+  id: z.number(),
+  kind: z.string(),
+  locale: z.string(),
+  pathname: z.string(),
+  repliedAt: optionalNumber,
+  reply: z.string(),
+  status: z.string(),
+  userAgent: z.string(),
+})
 
 export const V1 = {
   'account/delete': { request: z.object({}), response: ok },
@@ -70,10 +160,37 @@ export const V1 = {
     request: z.object({}),
     response: z.object({ blocks: z.array(regionRef), deletes: z.array(regionRef) }),
   },
+  'admin/decisions': { request: none, response: z.object({ decisions: z.array(decision) }) },
+  'admin/error-logs': {
+    request: none,
+    response: z.object({
+      groups: z.array(
+        z.object({
+          count: z.number(),
+          error: z.string(),
+          lastSeen: z.number(),
+          paths: z.array(z.string()),
+          source: z.string(),
+        }),
+      ),
+    }),
+  },
+  'admin/feedback': { request: none, response: z.object({ feedback: z.array(feedbackItem) }) },
+  'admin/feedback/reply': {
+    request: feedbackReplySchema,
+    response: z.object({
+      delivered: z.boolean(),
+      noRecipient: z.optional(z.boolean()),
+      undeliverable: z.optional(z.boolean()),
+    }),
+  },
+  'admin/regions': { request: none, response: z.object({ regions: z.array(regionSummary) }) },
+  'admin/sync-health': { request: none, response: syncHealthSchema },
   challenge: {
     request: z.object({}),
     response: z.looseObject({ parameters: z.looseObject({}) }),
   },
+  'client-errors': { request: clientErrorSchema, response: ok },
   'email/change': { request: z.object({ email: z.string() }), response: ok },
   'email/confirm': {
     request: codeEntry,
@@ -83,6 +200,40 @@ export const V1 = {
   'identities/unlink': {
     request: z.object({ provider: z.enum(IDENTITY_TARGETS) }),
     response: z.extend(ok, { othersSignedOut: z.boolean() }),
+  },
+  'mail-forwarding': {
+    request: none,
+    response: z.object({ address: z.nullable(z.string()), appleLinked: z.boolean(), id: z.string() }),
+  },
+  'merge/preview': {
+    request: mergePreviewSchema,
+    response: z.object({
+      ascents: z.number(),
+      children: z.number(),
+      photos: z.number(),
+      topoLinesRemoved: z.number(),
+      topos: z.number(),
+    }),
+  },
+  'moderation/region-decisions': {
+    request: moderatedRegion,
+    response: z.object({ decisions: z.array(decision) }),
+  },
+  'moderation/removal-preview': {
+    request: removalTargetSchema,
+    response: z.object({ item: removalItem, names: z.array(z.string()), others: z.number() }),
+  },
+  'moderation/statement': {
+    request: z.object({ decisionId: z.int().check(z.positive()) }),
+    response: z.object({
+      createdAt: z.number(),
+      ground,
+      items: z.array(removedItem),
+      reason: z.string(),
+      reference: z.string(),
+      regionName: optionalString,
+      reversedAt: optionalNumber,
+    }),
   },
   'oauth/apple/native': { request: appleToken, response: z.object({ session }) },
   'oauth/exchange': {
@@ -104,6 +255,8 @@ export const V1 = {
   'password/new': { request: z.object({ password: z.string() }), response: ok },
   'password/reset/confirm': { request: codeEntry, response: codeAnswer },
   profile: { request: z.object({ gradingScale: z.enum(['FB', 'V']), username: z.string() }), response: ok },
+  /** A registered query with no copy on the device, run as the caller. */
+  read: { request: z.object({ args: z.unknown(), name: z.string() }), response: z.object({ data: z.unknown() }) },
   'reauth/apple/confirm': {
     request: z.object({ authorizationCode: z.optional(z.string()), flowId: z.string(), idToken: z.string() }),
     response: z.object({ confirmed: z.literal(true) }),
@@ -115,6 +268,49 @@ export const V1 = {
   },
   'reauth/request': { request: subject, response: z.object({ expiresAt: z.number(), sentAt: z.number() }) },
   'reauth/status': { request: subject, response: z.object({ confirmed: z.boolean() }) },
+  'regions/delete': { request: z.object({ name: z.string(), regionFk: z.number() }), response: ok },
+  'regions/deletion-preview': {
+    request: regionFkSchema,
+    response: z.object({ ascents: z.number(), members: z.number() }),
+  },
+  'regions/invitations': {
+    request: regionFkSchema,
+    response: z.object({
+      invitations: z.array(
+        z.object({
+          email: z.string(),
+          id: z.number(),
+          invitedBy: optionalString,
+          lastDeliveredAt: optionalNumber,
+          lastSentAt: optionalNumber,
+        }),
+      ),
+    }),
+  },
+  'regions/invitations/accept': {
+    request: z.object({ token: z.uuid() }),
+    response: z.object({ regionFk: z.number(), regionName: z.string() }),
+  },
+  'regions/invitations/mine': {
+    request: none,
+    response: z.object({
+      invitations: z.array(z.object({ id: z.number(), invitedBy: optionalString, regionName: z.string() })),
+    }),
+  },
+  'regions/stats': { request: regionFkSchema, response: regionStats },
+  'regions/tag-usage': { request: regionFkSchema, response: z.object({ usage: z.record(z.string(), z.number()) }) },
+  'regions/transfer': { request: z.object({ regionFk: z.number(), userFk: z.number() }), response: ok },
+  'reports/preview': { request: removalTargetSchema, response: z.extend(removalItem, { href: z.string() }) },
+  'reports/region': { request: moderatedRegion, response: z.object({ reports: z.array(reportedObject) }) },
+  sessions: {
+    request: none,
+    response: z.object({
+      devices: z.array(
+        z.object({ activeAt: z.number(), current: z.boolean(), id: z.string(), signedInAt: z.number() }),
+      ),
+    }),
+  },
+  'sessions/sign-out': { request: z.object({ id: z.uuid() }), response: ok },
   'sessions/sign-out-others': { request: z.object({}), response: ok },
   'sign-in-methods': {
     request: z.object({}),
@@ -141,6 +337,13 @@ export const V1 = {
     request: z.object({ email, proofOfWork: z.string(), resendToken: z.optional(z.string()) }),
     response: ok,
   },
+  'uploads/image': { request: finalizeImageSchema, response: fileId },
+  'uploads/video': { request: finalizeVideoSchema, response: fileId },
+  'uploads/video/start': {
+    request: none,
+    response: z.object({ expiration: z.number(), signature: z.string(), token: z.string(), videoId: z.string() }),
+  },
+  'users/contribution-count': { request: z.object({ userId: z.number() }), response: z.object({ count: z.number() }) },
 }
 
 /** Answers outside the widen-only rule: every app build handles them from its first release. */
