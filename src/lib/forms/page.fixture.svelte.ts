@@ -3,8 +3,12 @@ import { tick } from 'svelte'
 import { createAttachmentKey } from 'svelte/attachments'
 import { vi } from 'vitest'
 
-// eslint-disable-next-line svelte/prefer-svelte-reactivity -- replaced whole, never mutated, as Kit's is
-export const at = $state({ data: {} as Record<string, unknown>, url: new URL('http://localhost/') })
+export const at = $state({
+  data: {} as Record<string, unknown>,
+  state: {} as App.PageState,
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- replaced whole, never mutated, as Kit's is
+  url: new URL('http://localhost/'),
+})
 
 /**
  * A remote form as the pages read it. Like Kit's, its issues stay until the form element's `reset` event, and a
