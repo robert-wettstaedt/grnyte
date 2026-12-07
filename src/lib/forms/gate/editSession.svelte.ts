@@ -3,6 +3,7 @@ import type { ResolvedPathname } from '$app/types'
 import { subjectKey, type SubjectTable } from '$lib/entities/subject'
 import type { Subject } from '$lib/powersync/queue'
 import { dismissRefusal, refusals, refusalsAnswered } from '$lib/state/engine'
+import { syncSearchParams } from '$lib/state/navigation.svelte'
 import { createConflicts } from '../conflicts.svelte'
 import type { RefusedWrite } from '../was'
 import { noEditPermission } from './gate'
@@ -24,14 +25,17 @@ export function editSession<R extends { pending: boolean }, S extends Record<str
   let seeded: S
   // A refusal of this row kept when the form opened restores without `?restore` too (the page's Edit).
   const keptId = keptRefusal(() => subjectKey(table, page.params.id), 'edit')
-  const restoreId = $derived(page.url.searchParams.get('restore') ?? keptId())
+  const param = restoreParam(keptId)
+  const restoreId = $derived(param() ?? keptId())
   const wait = serverWait(row, table, () => page.params.id)
   const denied = $derived.by(() => {
     const loaded = row()
     return loaded == null || canEdit(loaded) ? wait.state(back()) : noEditPermission(back())
   })
   const dismiss = () => {
-    if (restoreId != null) void dismissRefusal(restoreId)
+    if (restoreId == null) return
+    void dismissRefusal(restoreId)
+    dropRestoreParam()
   }
 
   return {
@@ -72,3 +76,25 @@ export function keptRefusal(page: () => string, what: Subject['what']): () => nu
     return kept ?? null
   }
 }
+
+/** `?restore`: one naming no kept refusal when the screen opens (resolved, discarded) gives way to the screen's kept
+ *  refusal, which the URL then names, so the top notice steps back. Checked once: a discard's Undo relists it. */
+export function restoreParam(kept: () => null | string): () => null | string {
+  let checked = false
+  $effect(() => {
+    if (checked || !refusalsAnswered()) return
+    checked = true
+    const id = restoreInUrl()
+    writeRestore(id != null && refusals().some((refusal) => refusal.id === id) ? id : kept())
+  })
+  return restoreInUrl
+}
+
+/** `?restore` as the address bar has it: a shallow write moves `page.state`, never `page.url`. */
+export const restoreInUrl = () =>
+  page.state?.restore !== undefined ? page.state.restore : page.url.searchParams.get('restore')
+
+const writeRestore = (restore: null | string) => syncSearchParams({ restore: restore ?? undefined }, { restore })
+
+/** A settled refusal's `?restore` leaves the URL, so a reload or Back restores a later one. */
+export const dropRestoreParam = () => writeRestore(null)
