@@ -13,6 +13,7 @@
   import Markdown from '$lib/components/Markdown/Markdown.svelte'
   import MediaThumbnail from '$lib/components/Media/MediaThumbnail.svelte'
   import Message from '$lib/components/Message/Message.svelte'
+  import Name from '$lib/components/Message/Name.svelte'
   import Reactions from '$lib/components/Reactions/Reactions.svelte'
   import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import ConditionsPill from '$lib/entities/ascent/ConditionsPill.svelte'
@@ -103,13 +104,7 @@
   }
 </script>
 
-{#snippet strong(value: string | undefined)}
-  {#if value == null || value.length === 0}
-    <span class="bg-surface-200-800 inline-block h-3 w-20 animate-pulse rounded align-middle"></span>
-  {:else}
-    <strong class="font-semibold">{value}</strong>
-  {/if}
-{/snippet}
+{#snippet strong(value: string | undefined)}<Name {value} />{/snippet}
 
 <!-- Only the `person=*` variants carry {actor}; the "You …" ones spell the pronoun out. -->
 {#snippet actorName()}{@render strong(view.actor.name)}{/snippet}

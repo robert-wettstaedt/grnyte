@@ -1,5 +1,6 @@
 import { isAuthoredMessage } from '$lib/forms/issue'
 import { formError } from '$lib/forms/schemas'
+import type { Conflict } from '$lib/forms/was'
 import type { MutationResult } from '$lib/remote/mutation'
 
 // What both engines' `write` answer and throw. No Zero client here: the PowerSync build imports it.
@@ -12,7 +13,10 @@ export interface WriteOptions<T> {
 
 /** What a refused write throws: Kit's `HttpError` shape, so `notifyError` and `withUndo` read it
  *  as they read a rejected remote command, plus the field the refusal concerns. */
-export type WriteRejection = { body: { field?: null | string; message: string }; offline?: true }
+export type WriteRejection = {
+  body: { conflicts?: Conflict[]; field?: null | string; message: string }
+  offline?: true
+}
 
 export const answered = <T>(data: T, opts: undefined | WriteOptions<T>): MutationResult<T> => ({
   data,
@@ -20,9 +24,9 @@ export const answered = <T>(data: T, opts: undefined | WriteOptions<T>): Mutatio
 })
 
 /** Shows `message` only when we wrote it: anything else can be a TypeError's text, or Zero's. */
-export const refusal = (message?: string, field?: null | string): WriteRejection =>
+export const refusal = (message?: string, field?: null | string, conflicts?: Conflict[]): WriteRejection =>
   message != null && isAuthoredMessage(message)
-    ? { body: { field, message } }
+    ? { body: conflicts == null ? { field, message } : { conflicts, field, message } }
     : { body: { field, message: formError('error_server_title') } }
 
 /** What any write throws when it never reached the server. */

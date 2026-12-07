@@ -1,6 +1,6 @@
 import * as z from '$lib/forms/zod'
-import { deviceNid, markPending, subjectKey, writeEdit, type QueueEntry } from '$lib/powersync/queue'
-import { describeRow, onDevice } from '$lib/powersync/subject'
+import { deviceNid, editedWords, markPending, writeEdit, type QueueEntry } from '$lib/powersync/queue'
+import { editEntry } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { setBlockLocationSchema, updateBlockSchema } from './dto'
 
@@ -14,9 +14,8 @@ export const blockQueue: QueueEntry<z.input<typeof updateBlockSchema>> = {
       await writePin(tx, id!, lat == null || long == null ? null : { estimated, lat, long })
     }
   },
-  describe: (args, db) => describeRow(db, 'blocks', args.id, 'edit'),
-  reopen: async (args, db) => ((await onDevice(db, 'blocks', args.id)) ? `/blocks/${args.id}/edit` : undefined),
-  subject: (args) => subjectKey('blocks', args.id),
+  ...editEntry('blocks'),
+  text: editedWords,
 }
 
 /** The pin picker's move: the block's pin at once, a moved one keeping its estimate as the server does. */
@@ -26,9 +25,7 @@ export const blockLocationQueue: QueueEntry<z.input<typeof setBlockLocationSchem
     await markPending(tx, 'blocks', id)
     await writePin(tx, id, { lat, long })
   },
-  describe: (args, db) => describeRow(db, 'blocks', args.id, 'edit'),
-  reopen: async (args, db) => ((await onDevice(db, 'blocks', args.id)) ? `/blocks/${args.id}/edit` : undefined),
-  subject: (args) => subjectKey('blocks', args.id),
+  ...editEntry('blocks'),
 }
 
 /** As the server's `attachPin` / `movePin` / `removePin`: a first pin gets a device row the block points at. */

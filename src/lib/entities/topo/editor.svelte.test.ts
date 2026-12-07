@@ -1,3 +1,4 @@
+import { createConflicts, type ConflictSide } from '$lib/forms/conflicts.svelte'
 import { describe, expect, it } from 'vitest'
 import { TopoEditor, type EditLine } from './editor.svelte'
 import { topoLinesWasFingerprint } from './fingerprint'
@@ -451,16 +452,30 @@ describe('TopoEditor staleness basis', () => {
     expect(editor.basisFor(1)).toBe(topoLinesWasFingerprint(editor.savedLinesFor(1)))
   })
 
-  it('after a refused save, rebases on the lines now on the device and keeps the drawn doc', () => {
+  it('after a refused save, rebases on the lines now on the device, keeping only the routes it touched', () => {
+    // A redrew route 1; meanwhile B redrew route 2 and drew route 3.
     const { editor, store } = setup([line(1), line(2)])
 
-    editor.addLine(3)
-    const drawnDoc = editor.savedLinesFor(1)
-    store[1] = [line(1), line(2, NON_CANONICAL_PATH)]
+    editor.movePointBy('1-0', 0.01, 0)
+    const mine = editor.savedLinesFor(1)[0]
+    store[1] = [line(1), line(2, NON_CANONICAL_PATH), line(3)]
     editor.rebase(1)
 
-    expect(editor.basisFor(1)).toBe(stored(line(1), line(2, NON_CANONICAL_PATH)))
-    expect(editor.savedLinesFor(1)).toEqual(drawnDoc)
+    expect(editor.basisFor(1)).toBe(stored(line(1), line(2, NON_CANONICAL_PATH), line(3)))
+    expect(editor.savedLinesFor(1).map((saved) => saved.routeFk)).toEqual([1, 2, 3])
+    expect(editor.savedLinesFor(1)[0]).toEqual(mine)
+    expect(editor.wasLinesFor(1)).toEqual({ 1: line(1).path })
+  })
+
+  it('names a redrawn line by the text it saved, not the text it was synced with', () => {
+    const { editor } = setup([line(1)])
+
+    editor.movePointBy('1-0', 0.01, 0)
+    const sent = editor.savedLinesFor(1)[0].path
+    editor.markSaved(1)
+    editor.movePointBy('1-0', 0.01, 0)
+
+    expect(editor.wasLinesFor(1)).toEqual({ 1: sent })
   })
 
   it('names as touched only the lines it redrew or erased, never an untouched non-canonical one', () => {
@@ -470,6 +485,41 @@ describe('TopoEditor staleness basis', () => {
     editor.removeLine(3)
 
     expect(editor.touchedFor(1)).toEqual([1, 3])
+  })
+
+  it('sends each touched line’s stored text from the first edit, null for a new one', () => {
+    const { editor, store } = setup([line(1, NON_CANONICAL_PATH), line(2), line(3)])
+
+    editor.movePointBy('1-0', 0.01, 0)
+    editor.removeLine(3)
+    editor.addLine(4)
+    editor.pointType = 'start'
+    editor.place(0.6, 0.9)
+    store[1] = [line(1, 'M0.9,0.9 L0.9,0.1 Z'), line(2), line(3)]
+
+    expect(editor.wasLinesFor(1)).toEqual({ 1: NON_CANONICAL_PATH, 3: line(3).path, 4: null })
+  })
+
+  it('shows the device’s line for a clashing route on Theirs, out of the save, and the drawn one again on Mine', () => {
+    const { editor } = setup([line(1), line(2, 'M0.3,0.9 L0.3,0.2 Z')])
+    const mine = { path: 'M0.1,0.9 L0.5,0.5 Z', routeFk: 1, topType: 'top' as const }
+    editor.restore(1, [{ lines: [mine, { path: 'M0.6,0.9 L0.6,0.1 Z', routeFk: 2, topType: 'top' }], touched: [1, 2] }])
+
+    const conflicts = createConflicts(() => editor.deviceLines(1) ?? false)
+    conflicts.add([{ at: null, by: 4, field: 'lines', line: 1 }], true)
+    const pick = (side: ConflictSide) => conflicts.view('lines', editor.lineAccess(1, 1), 1)?.pick(side)
+
+    pick('theirs')
+
+    expect(editor.savedLinesFor(1)).toContainEqual({ path: line(1).path, routeFk: 1, topType: 'top' })
+    expect(editor.touchedFor(1)).toEqual([2])
+    expect(editor.wasLinesFor(1)).toEqual({ 2: 'M0.3,0.9 L0.3,0.2 Z' })
+    expect(conflicts.view('lines', editor.lineAccess(1, 1), 1)?.other).toEqual({ path: mine.path, topType: 'top' })
+
+    pick('mine')
+
+    expect(editor.savedLinesFor(1)).toContainEqual(mine)
+    expect(editor.touchedFor(1)).toEqual([1, 2])
   })
 
   it('names a newly drawn line as touched, and nothing once saved', () => {

@@ -162,17 +162,22 @@ export function createFormStore<Input extends Values, Output = Input>(
         // A snapshot: Zero freezes a mutation's arguments, and a live proxy refuses that.
         return { kind: 'done', result: await run($state.snapshot(values) as Input) }
       } catch (cause) {
-        const rejection = cause as Partial<WriteRejection> | undefined
-        if (rejection?.body == null) throw cause
-        if (rejection.offline && !isOnline()) return { kind: 'offline' }
-        if (leaveIfSessionEnded(rejection)) return { kind: 'refused' }
-        // Online, only this request failed: `offline` would hide a form until the device's state changes.
-        const { field, message } = rejection.offline ? refusal().body : rejection.body
-        setIssue(field, message)
-        return { kind: 'refused' }
+        return refused(cause)
       }
     },
     validate,
+  }
+
+  function refused(cause: unknown): { kind: 'offline' | 'refused' } {
+    const rejection = cause as Partial<WriteRejection> | undefined
+    if (rejection?.body == null) throw cause
+    if (rejection.offline && !isOnline()) return { kind: 'offline' }
+    if (leaveIfSessionEnded(rejection)) return { kind: 'refused' }
+    // Online, only this request failed: `offline` would hide a form until the device's state changes.
+    const { conflicts, field, message } = rejection.offline ? refusal().body : rejection.body
+    // A clash shows as each field's conflict note, not as an issue.
+    if (!conflicts?.length) setIssue(field, message)
+    return { kind: 'refused' }
   }
 
   async function validate(): Promise<{ ok: false } | { ok: true; value: Output }> {

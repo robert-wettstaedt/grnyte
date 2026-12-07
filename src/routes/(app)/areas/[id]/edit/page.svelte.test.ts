@@ -36,6 +36,7 @@ vi.mock('$lib/state/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal: engine.dismissRefusal,
   refusals: engine.refusals,
+  refusalsAnswered: () => true,
 }))
 vi.mock('$lib/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
 vi.mock('$lib/state/global.svelte', () => ({

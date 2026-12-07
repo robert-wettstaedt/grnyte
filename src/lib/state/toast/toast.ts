@@ -60,6 +60,8 @@ export const FAILURE_TOAST_MS = 8000
 export interface UndoToastData {
   duration?: number
   message: string
+  /** Once the toast is gone, whether by Undo or any other way (its time ran out, its close button). */
+  onClose?: (undone: boolean) => void
   onUndo: () => unknown
 }
 
@@ -93,12 +95,14 @@ export function notifySend(sent: boolean, sentTitle: string, notSentTitle: strin
  * user needs time to spot the snackbar on the destination screen and catch a mis-tap.
  */
 export function notifyUndo(opts: UndoToastData): void {
+  let undone = false
   toaster.create({
     action: {
       label: m.common_undo(),
       // The restore can fail too. Async wrapper, so a synchronous throw is caught as well.
       onClick: () =>
         void (async () => {
+          undone = true
           try {
             await opts.onUndo()
           } catch (cause) {
@@ -107,6 +111,9 @@ export function notifyUndo(opts: UndoToastData): void {
         })(),
     },
     duration: opts.duration ?? Number.POSITIVE_INFINITY,
+    onStatusChange: ({ status }) => {
+      if (status === 'unmounted') opts.onClose?.(undone)
+    },
     title: opts.message,
     type: 'info',
   })

@@ -6,6 +6,8 @@
   import type { RouteListItem } from '$lib/entities/route/dto'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import type { TopoEditor } from '$lib/entities/topo/editor.svelte'
+  import type { ConflictView } from '$lib/forms/conflicts.svelte'
+  import FieldConflict from '$lib/forms/fields/FieldConflict.svelte'
   import { m } from '$lib/paraglide/messages.js'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion } from '$lib/state/motion.svelte'
@@ -16,6 +18,8 @@
     canDelete: boolean
     /** Whether the current user may edit the route entity. A different gate than `canDelete`. */
     canEdit: boolean
+    /** Someone else redrew this route's line meanwhile. */
+    conflict?: ConflictView
     editor: TopoEditor
     onDeleteRoute: () => void
     onEditRoute: () => void
@@ -23,7 +27,7 @@
     route: Pick<RouteListItem, 'gradeFk' | 'id' | 'name'>
   }
 
-  const { canDelete, canEdit, editor, onDeleteRoute, onEditRoute, route }: Props = $props()
+  const { canDelete, canEdit, conflict, editor, onDeleteRoute, onEditRoute, route }: Props = $props()
   const global = getGlobalState()
 
   const duration = $derived(motion(150))
@@ -48,6 +52,9 @@
   transition:fly={{ duration: motion(220), y: 24 }}
 >
   <div class="preset-filled-surface-50-950 pointer-events-auto mx-auto w-full max-w-md rounded-2xl p-3 shadow-2xl">
+    {#if conflict}
+      <FieldConflict view={conflict} />
+    {/if}
     <div class="flex items-center gap-2">
       <div class="flex min-w-0 flex-1 items-center gap-2">
         <RouteGrade

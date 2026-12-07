@@ -4,7 +4,7 @@ Test seams (agreed, TDD): tests are written only at these seams, red before gree
 "Verify" names what to observe; the seam says where.
 
 1. Server mutators run as a caller against a real DB (`mutators.server.test.ts` style): tasks 1.2 to 1.7.
-2. The uploader, `createUploader` with a fake `send` (`queue.server.test.ts`): tasks 3.1, 3.9, the drain in 4.7.
+2. The uploader, `createUploader` with a fake `send` (`queue.server.test.ts`): tasks 3.1, the drain in 4.7, 6.3.
 3. A write in the PowerSync build read back through the entity's resource, never the device tables: tasks 3.4 to
    3.7, 4.1.
 4. The real PowerSync stack (`queue.local.server.test.ts`, `POWERSYNC_QUEUE_LOCAL=1`), one test: task 3.8.
@@ -12,7 +12,8 @@ Test seams (agreed, TDD): tests are written only at these seams, red before gree
 6. The form components, observing the args `submit` receives (browser tests): tasks 2.1 to 2.3, 2.6, 4.6, 4.7.
 7. The topo editor's public API, what it sends as `was` and `touched`, with a fixture shared with seam 1:
    tasks 2.5, 1.6.
-8. `WriteOutcomes` and `EventMeta` components: tasks 4.2, 4.3.
+8. `WriteOutcomes`, `EventMeta` and the review line components: tasks 4.2, 4.3, 6.7, 6.8.
+9. The PowerSync build's `write()` (`write.powersync.test.ts`): tasks 3.9, 6.3.
 
 Not seams: mapper and DTO tests (seams 3 and 7 observe their output), `fingerprint` unit tests (the shared fixture
 is the evidence), the `changed()` move (existing event tests and svelte-check), i18n (svelte-check), the topo
@@ -54,6 +55,8 @@ offline gate of 4.8 (the drive). The drive in 5.3 checks the whole, not a seam.
     label; `FormHint` resolves params as plain strings and cannot translate a label passed as one. A grade is named
     in the caller's scale on the server (`gradeName` in `route/save.server.ts`). The queued refusal notice names its
     fields in 4.x.
+  - Apply note (6.0): 6.0 removes the value, `gradeName` and these three keys; the form's conflict note names the
+    clash.
 
 ## 2. Forms send `was` (online path)
 
@@ -65,10 +68,12 @@ offline gate of 4.8 (the drive). The drive in 5.3 checks the whole, not a seam.
   - Apply note (subtraction): `BlockForm.svelte` stops computing and sending `known` (the `blockPinFingerprint`
     import, the `known` state and `store.fields.known.set`): `was` carries the seeded pin. The server keeps its `known`
     branch for tabs from before the release (#1245 retires it).
-- [ ] 2.3 Route edit (`routes/[id]/edit`, `route/editSeed.ts`) and `TopoEditRouteForm.svelte` send `was` with the
+- [x] 2.3 Route edit (`routes/[id]/edit`, `route/editSeed.ts`) and `TopoEditRouteForm.svelte` send `was` with the
   seeded tags and FAs. Verify with component tests and the existing `e2e/form-seeding.spec.ts` still green.
   - Apply note (subtraction): `route/editSeed.ts` stops computing `known` (`routeListsFingerprint`, its import, the
     "one copy" comment and its share of `editSeed.test.ts`): `was` carries the seeded lists.
+  - Apply note (apply): `e2e/form-seeding.spec.ts` asserted the route and block forms' `known`, which `was` replaced;
+    those two checks are dropped (the chip, field and pin assertions still cover the re-seed). 12/12 green.
 - [x] 2.4 `TopoLine` gains the stored `path` (`topo/dto.ts`, `topo/mapper.ts`, both engines' topo resources). Verify
   through seams 3 and 7, and `parity.test.ts` stays green.
 - [x] 2.5 Topo editor keeps that `path` in its first-edit basis and sends `was` from it over the `visible()` set,
@@ -129,8 +134,10 @@ offline gate of 4.8 (the drive). The drive in 5.3 checks the whole, not a seam.
     file; area and block detail resources run on TanStack collections, which no server test builds, so their identical
     mapper line is checked by the drive (5.x). The 3.4 to 3.7 tests read the device tables, the map pin through
     `MAP_SQL`. The 2.6 guard is wired on the route, area and block forms; the topo page's waits for 4.7.
-- [ ] 4.2 `EventMeta.svelte` takes `pending` and shows `queued_notUploaded` in place of the time; the area, block and
+- [x] 4.2 `EventMeta.svelte` takes `pending` and shows `queued_notUploaded` in place of the time; the area, block and
   route detail pages pass it. Verify a component test and the route page offline at both viewports.
+  - Apply note (drive): route page offline with a queued grade edit shows "Not uploaded yet" at 375 and 1280, and
+    "Updated now" within seconds of going online, no reload.
 - [x] 4.3 `describe(args, db)` on `QueueEntry`, carried by `watchRefusals` (`db.svelte.ts`) into `Refusal`;
   `WriteOutcomes.svelte` names the subject. Implement for the new entries and for ascents and comments. Verify
   `WriteOutcomes.svelte.test.ts` and `db.svelte.test.ts` cases with and without the subject on the device.
@@ -147,6 +154,8 @@ offline gate of 4.8 (the drive). The drive in 5.3 checks the whole, not a seam.
   browser test per form with the spec's "A restored edit keeps the other member's changes": the other member's name
   fix stays in the form and the save changes only the grade; a grade-only edit restored over a device tag list sends
   no tag removal; a topo restore keeps a line another member redrew on a route outside `touched`.
+  - Apply note (P57): a refused setLocation reopens `/blocks/<id>/edit` and restores through BlockForm's
+    `restoredPin`, not the move step (`block/queue.ts`, `queue.edits.server.test.ts`).
   - Apply note (P37): the union runs over every refused write of the group (`write_outcomes` by `cause`), not only
     the newest one in `Refusal.args`: an offline topo editor recaptures after each save, so a later save's `touched`
     leaves out the earlier save's routes. Test two refused topo saves on different routes.
@@ -166,8 +175,11 @@ offline gate of 4.8 (the drive). The drive in 5.3 checks the whole, not a seam.
     shown through each form's `denied` state (the topo route form disables the modal's Save). Browser-tested on the route
     form (waits; a queued edit stays editable) and `awaitsServer` in `db.svelte.test`; the switch to the form once the
     server's copy arrives, the latch on an open form and the topo page's wait are checked by the drive.
-- [ ] 4.8 Topo editor disables the HUD actions and Save while the stage shows `topo_photoOffline` (the overlay is
+- [x] 4.8 Topo editor disables the HUD actions and Save while the stage shows `topo_photoOffline` (the overlay is
   already hidden). Verify a stage component test, and in the app offline with an uncached topo.
+  - Apply note (drive): offline with block 61's photo uncached the stage shows the photo-offline state and Undo is
+    disabled (enabled with the photo cached). Save and Discard render only on a dirty topo, which cannot be dirtied
+    without its photo, so their disabled state rests on `TopoEditorHud.svelte.test.ts`.
 
 ## 5. Verification sweep
 
@@ -177,12 +189,158 @@ offline gate of 4.8 (the drive). The drive in 5.3 checks the whole, not a seam.
   - Apply note: new clones and complexity findings carry reasoned `fallow-ignore-next-line`; both baselines only
     pruned. `lint:unused` still reports one stale suppression in `scripts/powersync/client.ts`, which this change
     does not touch.
-- [ ] 5.2 Mutation check of the conflict compare and the subject cascade (`npm run test:mutation:server -- --mutate`
+- [x] 5.2 Mutation check of the conflict compare and the subject cascade (`npm run test:mutation:server -- --mutate`
   on the save handlers and `queue.ts`); every survivor ruled.
-- [ ] 5.3 Drive the PowerSync build at 375x667 and 1280x800: offline grade edit, second edit, pin set, topo lines on a
+  - Apply note (mutation): area's edit handler is clean. Four survivors were gaps, each now killed by a test shown
+    red: a refused edit's follow-up that was the last write queued (`txId <= through`), a climber added beside
+    linked ones, two climbers removed at once, and the tag change log of several tags. Ruled equivalent: sorts and
+    the `removed.length` guards, the recalc guard, `storedPin`/`geolocationFk` null guards (unreachable once
+    `writePin` holds), `txId == null` and `through == null` (the refused write is still in `ps_crud` when marked),
+    the self filter on `later` (no hook names its own uuid), half-set `lat`/`long` (the location picker sets both;
+    a hand-made half pair reads as no pin, which the sender could do anyway), error message strings, and `return false` vs `true` (only `applied?.()` differs). Out of scope, older
+    code: `requireRowForm`'s not-found branch, `gradeName`'s scale fallback, `answerOf`'s timer cleanup,
+    `queuedOnDevice`. Left as is: the `ps_crud` shape guard (fires only on a PowerSync upgrade), the day-old drop
+    cleanup and `deviceNid`'s spread, none of them conflict compare or cascade.
+- [x] 5.3 Drive the PowerSync build at 375x667 and 1280x800: offline grade edit, second edit, pin set, topo lines on a
   cached photo; online again, all applied once; a same-field clash from a second browser shows the named notice and
   Open restores the form; an online conflict saves on the second try.
-- [ ] 5.4 Drive the Zero build once: online route edit and pin change still save.
+  - Apply note (drive): at 375 and 1280 the four offline writes applied once each (one `changes` row per field);
+    the clash notice and Open restore were driven at 375 here and at both widths in the review loop's drive.
+- [x] 5.4 Drive the Zero build once: online route edit and pin change still save.
+
+## 6. Conflict viewer (D8, D9)
+
+Seams as above, plus the review line component at seam 8: 6.0 on seams 1 and 6, 6.1 and 6.2 on seam 1, 6.3 on seams
+2, 5 and 9, 6.4 to 6.6 on
+seam 6 (6.6's topo part on seam 7), 6.7 on seam 8, 6.8 on seams 5 and 8.
+
+- [x] 6.0 Remove before building. None of it shipped: only this change's code sends `was`, and the keys are on
+  neither `main` nor `develop`. Drop the `{value}` param, `storedText` and `gradeName` (`route/save.server.ts`) and
+  `stored[clash]` (`area`, `block` `save.server.ts`), and `areas_`, `blocks_`, `routes_fieldChanged` from en and de: a
+  field clash answers `queued_fieldChanged`, the notice's own text. The `was`-path `blocks_pinStale`
+  (`block/save.server.ts:155`, `block/pin.server.ts:100`) and `topo_linesStale` (`topo/edit.server.ts:296`, today a
+  Kit 409) refuse through the callback with `queued_fieldChanged` and field `pin` or `lines`; the `known` path keeps
+  both keys for tabs from before this change (#1245). The topo page's stale check (`topos/edit/+page.svelte:470`)
+  reads field `lines` too. Verify the seam 1 tests updated to the new message and field, each shown red first; the
+  route form test at seam 6 still shows the clash; a grep finds no `areas_`, `blocks_`, `routes_fieldChanged` and no
+  `gradeName`.
+  - Apply note (apply): seven seam 1 tests red first, then green; the route form test red with the `conflictBasis`
+    key check mutated. The `FIELD_CHANGED` set already went here (one key left), and `WriteOutcomes` shows the
+    message as is. The topo page's `field === 'lines'` stale check rests on the drive (6.10).
+- [x] 6.1 `fieldEdit` collects every clash, and area, block, route and pin conflict refusals carry
+  `details.conflicts` (`field`, `by`, `at`) from the newest `changes` row joined to its event (object on the event,
+  `actor_fk`, the event's `created_at`), beside `field`. Verify server tests: two clashing fields name their two
+  authors; a deleted author gives `by: null`; a field with no logged change gives `at: null`.
+  - Apply note (P62): `updateBlockRow` refuses a field clash before it checks the pin, and the pin with no field
+    (`blocks_pinStale`); collect the pin clash first so a name and pin clash lists both.
+  - Apply note (apply): the read is `lastChanges` (`event/event.server.ts`), the pin logged as `location`;
+    `refuseWithField` takes the list as a third argument. Three tests red first (two authors with a deleted one, an
+    unlogged change, name and pin together); the five older clash tests now assert `conflicts` too.
+- [x] 6.2 Topo saves widen with optional `wasLines`; the editor sends it for `touched` routes; a lines refusal lists
+  each touched route whose stored path differs from `wasLines` and the payload, with `by` and `at` from the newest
+  `topo` change of that topo that changed that route. Verify `lines.server.test.ts`: a redrawn touched line is named
+  with its author; a redraw of an untouched line refuses with no line listed; the editor test asserts `wasLines`.
+  - Apply note: a line conflict is `{ field: 'lines', line, by, at }` (`Conflict` gains an optional `line`), so one
+    list carries field and line conflicts. The editor keeps the captured lines, not their signatures, so `touchedFor`
+    and `wasLinesFor` read one ledger.
+- [x] 6.3 Carry `conflicts` to the device: `refuseWithField`, `RefusalDetails`, the `/api/sync/mutate` answer, the
+  uploader's `Sender` and `outcomeOf`, a local `write_outcomes.conflicts` column (`localTables.ts`), `watchRefusals`
+  into `Refusal`, the PowerSync online path (`answerOf`, `Outcome`, `write.powersync.ts` `queue()`, `writeResult.ts`
+  `WriteRejection`), and in the Zero build `write()` and `conflictBasis`. The `FIELD_CHANGED` set and the
+  message-key checks in `conflictBasis().note` and `WriteOutcomes.svelte` go: `details.conflicts` is the signal. The
+  device keeps `by` as a user id. Verify `queue.server.test.ts` (a refused route send and a refused lines send store
+  the conflicts), `write.powersync.test.ts` at seam 9 (a refused queued write throws with them) and
+  `db.svelte.test.ts` (`refusals()` returns them).
+  - Apply note: the device keeps `conflicts` as JSON text beside `data` and parses it where it is read
+    (`parseConflicts`). `conflictBasis().note` takes every listed field; the route form test shows it red without them.
+- [x] 6.4 `FieldWrapper` gains `conflict` (note row with `Avatar`, sentence, `nowrap` time; `SegmentedControl` Mine |
+  Theirs) and the form state keeps both values per field. Verify a browser test: Theirs shows the device value and
+  `submit` leaves the field out of `was`; typing after Theirs sends the typed text as Mine; a null `by`, and an id with
+  no user row, read "Someone else"; the caller's own id reads "You"; Theirs is disabled while the row is `pending`.
+  Storybook story for the note states.
+  - Apply note (P61, P63): not `toAuthor`: it reads a null `by` as "Deleted user" and an id with no user row as a
+    name of `''`, which `Avatar` shows as loading forever. Build the `Author` with `id: null` whenever `by` is null or
+    has no user row (the neutral avatar), through `displayName.ts` as `toActor` does; the sentence is its own key
+    ("Someone else changed this...") since the name sits inside it.
+  - Apply note (P50): superseded by 6.0; nothing that shipped reads the value or `gradeName`.
+  - Apply note: `createConflicts` (`forms/conflicts.svelte.ts`) replaces `conflictBasis`; `editSession` takes the
+    row-to-seed function and builds it. A field on Theirs holds the device value, which the basis also takes, so it
+    drops out of `was` with no new arg. `FieldConflict` looks the author up and renders the presentational
+    `ConflictNote`, so the story runs no query. Typing is read off the control, not the store (the form's listener
+    runs after the wrapper's), so an editor echoing Theirs back stays on Theirs.
+- [x] 6.5 Route, area and block forms build their conflict state from a restored refusal (offline wording, strip
+  with the count) and from an online clash (editing wording), in place of the `*_fieldChanged` hint. Verify a browser
+  test on the route form: grade and name clash, Theirs on the name, only the grade is sent.
+  - Apply note: `editSession.seed` adds a restored refusal's conflicts as offline; `ConflictStrip` sits at the top
+    of the route, area and block fields. A refusal carrying conflicts sets no field issue (`store.submit`): the note
+    and the strip replace the hint. The strip counts the pin too, whose panel is 6.6.
+- [x] 6.6 The pin and line conflict panel: one component in BlockForm's location field, both pins drawn, the
+  other dashed and tagged; on the topo editor per clashing line. Verify a component test of BlockForm's pin (Theirs
+  sends no pin, for a `blocks.update` and a setLocation restore) and the editor API (Theirs keeps the stored line and leaves the
+  route out of `touched`).
+  - Apply note: the block seed carries `pin`, so `conflicts.basis` gives Mine the device pin as `was`; Theirs
+    shows the device pin, which `submitWithPin` then leaves out. The preview frames both pins (`pinFrame`, Web
+    Mercator offsets around one center, zoomed out until both fit), the other one an outline with a dashed stroke,
+    each tagged. A pin changed after Theirs is Mine again (`typed` compares structurally). On a topo the route card
+    of a clashing line carries the note and switch (`editor.pickLine`, `otherLine`); the other version is a dashed
+    ghost on the photo, untagged: the card's switch names the side shown.
+- [x] 6.7 The review line component (avatar stack, text, Review below) on the area, block and route pages, a topo or
+  setLocation refusal on its block's page; the refusals read gains an answered phase and the page body waits for it;
+  Edit and Review open the refusal's `reopen`; edit routes and the topo editor seed as a restore when their subject
+  has one. Verify a component test (two editors read "Anna and 1 other") and `db.svelte.test.ts` (the answered phase).
+  - Apply note (P60): a lines refusal's subject is `topos:<id>`; the block page finds it through the topo's
+    `block_fk` (as the topo entry's `describe` does with `blockOf`). The answered phase is added to both engines'
+    `refusals()` (`state/engine.ts`), the Zero side answering at once.
+  - Apply note: `Subject` gains `page` (the entity page key, set by `describeRow`), so a topo's lines match
+    `blocks:<id>` with no second lookup. `refusalsAnswered()` is also true while no account is open. The pages hold
+    `QueryState` at loading until it answers; Edit needs no new link, since `editSession` and the topo editor fall
+    back to the subject's kept refusal when `?restore` is absent. The line reuses the field note's wording
+    ("changed this while you were offline") instead of naming the kind, which German would need per gender.
+- [x] 6.8 "Discard my edit": a shared hidden set (notice, review line, restore seeding) and `notifyUndo` with a finite
+  duration and an on-close callback telling Undo from any other close; `settle()` on a timeout or the close button. A gone subject offers
+  `queued_copy` for a changed name or description. Verify `WriteOutcomes.svelte.test.ts` (Undo shows it again, a
+  hidden refusal is not offered) and `db.svelte.test.ts` (settle runs on a timeout and on the close button, never on Undo; a hidden,
+  unsettled refusal is still in `write_outcomes`).
+  - Apply note: the hidden set lives in `db.svelte.ts` and `refusals()` leaves it out, so the notice, the review
+    line and restore seeding need no reads of their own; the Undo cases are tested there with `notifyUndo` faked, and
+    `WriteOutcomes.svelte.test.ts` covers Discard replacing Dismiss for an edit and the gone subject. `notifyUndo`
+    gains `onClose(undone)` from zag's `unmounted` status (timeout and close button alike). `editedWords` gives the
+    edit entries a `text` for Copy.
+- [x] 6.9 i18n via `/add-i18n-keys`, en and de, `queued_*`: the strip (count plural), the note per wording and kind
+  (field, pin, line), "Someone else", "You", Mine, Theirs, "Discard my edit", the discarded toast, the review line and
+  Review, the gone-subject text; reuse `common_undo`. Verify svelte-check, sorted keys, no em-dash.
+  - Apply note: one note wording serves field, pin and line ("changed this"), so no per-kind keys.
+- [x] 6.10 Drive the PowerSync build at 375x667 and 1280x800, both themes, en and de: a clash from a second browser,
+  the notice, Open, a per-field pick and save; a pin and a topo line conflict; Discard then Undo, Discard then a
+  reload after the toast; leaving the form, the review line on a cold load (no shift), Edit; an online conflict
+  saves with Mine. Once on the Zero build: an online conflict saves with Mine.
+  - Apply note (partial drive, 375x667, en, light): Safari (maintainer) and Firefox (admin) on the PowerSync build.
+    Driven: an online clash ("admin changed this while you were editing", Theirs swaps the value, Mine saves);
+    an offline-queued edit refused late (the notice with Open and Discard, the review line "admin changed this
+    while you were offline" with Review, Edit opening the restored conflict form, Mine saving and clearing the
+    notice); Discard hiding both at once with the toast, and the edit kept after Undo. The drive found that a
+    form opened before an online save's refusal remounted as an offline restore; the kept-refusal lookup is now
+    decided once (`keptRefusal`). Safari's automation window reports `document.hidden`, so transitions and
+    screenshots there are not evidence.
+  - Apply note (rest of the drive, Chrome, two isolated contexts, offline by network emulation): the route clash at
+    1280x800, dark, de (notice, review line, Prüfen, Meins/Andere); the cold load shifts nothing below the review
+    line (CLS 0.003, all from the action row); Discard, the toast closing, a reload: both stay gone. A pin clash at
+    375x667, light, en shows Mine with a labelled Theirs ghost and saves Mine; a topo line clash at 1280x800 shows
+    the dashed ghost and the line card's switch, and saves Mine. The drive found two bugs, both fixed. Saving Mine
+    crashed the page on the topo editor and on the Zero route form: Skeleton's `SegmentedControl` re-reads `value`
+    while tearing down, after the rows behind `view.side` are gone, so `ConflictNote` hands it a `$state` copy.
+    jsdom cannot show that read (two tests tried stayed green, so neither was kept); Chrome is the evidence. And the
+    Zero build refused to load any edit form: shared code imported `subjectKey` from `$lib/powersync/queue`, which
+    `zeroGuard` rejects; `subjectKey` and `SubjectTable` now live in `$lib/entities/subject`. Zero build: an online
+    clash saves Mine and the route page renders.
+- [x] 6.11 Hand-back checks as 5.1 over the touched paths, and a mutation run on the `conflicts` reads and the
+  switch's mapping onto `was`; every survivor ruled.
+  - Apply note: no test imports `conflicts.svelte.ts` directly, so Stryker cannot reach it; eleven mutants were
+    run by hand over the three edit-page tests. Survivors ruled: `basis` dropping `line == null` is equivalent (a
+    form's device has no `lines` key); `pick`'s pending guard is unreachable (Theirs is disabled while pending).
+    `other` swapped and `add` keeping duplicates were gaps, closed by the ghost-pin and kept-clash tests. Health:
+    the topo page's `save` was split (`saved`, `refusedSave`, `rebaseIfStale`), and its two stale critical
+    entries were pruned with `fallow baselines prune`.
 
 ## Workflow follow-up
 

@@ -8,45 +8,26 @@
   import { updateArea } from '$lib/entities/area/writes'
   import { entityHref } from '$lib/entities/href'
   import Form from '$lib/forms/Form.svelte'
-  import { noEditPermission } from '$lib/forms/gate/gate'
-  import { serverWait } from '$lib/forms/gate/serverWait.svelte'
+  import { editSession } from '$lib/forms/gate/editSession.svelte'
   import { createFormStore } from '$lib/forms/store.svelte'
-  import { conflictBasis, restoreFields, wasOf } from '$lib/forms/was'
+  import { restoreFields, wasOf } from '$lib/forms/was'
   import { m } from '$lib/paraglide/messages'
-  import { dismissRefusal, refusals } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
 
   const store = createFormStore(areaActionSchema)
   const global = getGlobalState()
   const area = areaDetail(() => Number(page.params.id))
-  // What the form loaded: a save sends the seeded value of each field it changed (`was`).
-  let seeded = { description: '', name: '' }
-  const conflicts = conflictBasis()
-  // Opened from a refusal notice: the refused edits laid on the device's row, which `was` stays.
-  const restoreId = $derived(page.url.searchParams.get('restore'))
-
-  const submit = async (values: AreaFormInput) => {
-    const device = area.data?.pending === false && { description: area.data.description, name: area.data.rawName ?? '' }
-    const saved = await updateArea(
-      values,
-      wasOf(conflicts.basis(seeded, device), values, ['description', 'name']),
-    ).catch(conflicts.note)
-    if (restoreId != null) void dismissRefusal(restoreId)
-    return saved
-  }
-
   const areaHref = $derived(entityHref('areas', Number(page.params.id)))
-
-  const wait = serverWait(
-    () => area.data,
+  const session = editSession<NonNullable<typeof area.data>, { description: string; name: string }>(
     'areas',
-    () => page.params.id,
+    () => area.data,
+    (row) => canEditArea(global.userRegions, row),
+    () => ({ href: areaHref, label: m.areas_viewArea() }),
+    (row) => ({ description: row.description, name: row.rawName ?? '' }),
   )
-  const denied = $derived(
-    area.data == null || canEditArea(global.userRegions, area.data)
-      ? wait.state({ href: areaHref, label: m.areas_viewArea() })
-      : noEditPermission({ href: areaHref, label: m.areas_viewArea() }),
-  )
+
+  const submit = (values: AreaFormInput) =>
+    session.save((basis) => updateArea(values, wasOf(basis, values, ['description', 'name'])))
 </script>
 
 <svelte:head>
@@ -54,22 +35,16 @@
 </svelte:head>
 
 <!-- Open from a notice on this same area changes no row, so nothing else would seed it again. -->
-{#key restoreId}
+{#key session.restoreId}
   <Form
     cancelTo={areaHref}
-    {denied}
+    denied={session.denied}
     {store}
     {submit}
     seed={([area]) => {
-      seeded = { description: area.description, name: area.rawName ?? '' }
-      const refused = refusals().find((refusal) => refusal.id === restoreId)
-      const writes = refused == null ? [] : (refused.writes ?? [refused.args])
+      const seeded = { description: area.description, name: area.rawName ?? '' }
       return {
-        ...restoreFields(
-          seeded,
-          writes.map((args) => JSON.parse(args) as Record<string, unknown>),
-          ['description', 'name'],
-        ),
+        ...restoreFields(seeded, session.seed(seeded), ['description', 'name']),
         id: area.id.toString(),
         parentFk: area.areas.at(-1)?.id.toString(),
         regionFk: area.regionFk.toString(),
@@ -80,7 +55,7 @@
     waitFor={[{ notFound: m.areas_notFound(), resource: area, whole: false }]}
   >
     {#snippet fields([area])}
-      <AreaFormFields {area} form={store} />
+      <AreaFormFields {area} conflicts={session.conflicts} form={store} />
     {/snippet}
   </Form>
 {/key}

@@ -51,12 +51,13 @@ export function currentUserRole() {
 }
 
 /** A single user's id + username by id: the public profile header. Only co-members sync, which is who may see one. */
-export function userById(id: () => number) {
+export function userById(id: () => number, opts?: { enabled?: () => boolean }) {
   return psResource(
     (q) => q.from({ u: collections().users }).where(({ u }) => eq(u.nid, id())),
     [id],
     ([row]) => (row == null ? undefined : toUserRef(toZeroRow<UserRefRow>('users', row))),
     'members',
+    opts,
   )
 }
 
