@@ -22,6 +22,8 @@ export interface Props {
    * a height for the same effect.
    */
   fill?: boolean
+  /** Desktop panel only: what takes focus when it closes, instead of the trigger. */
+  finalFocusEl?: () => HTMLElement | null
   /** Pinned footer (e.g. action buttons). Fixed to the sheet bottom on mobile, to the panel bottom on desktop. */
   footer?: Snippet
   headerLeft?: Snippet

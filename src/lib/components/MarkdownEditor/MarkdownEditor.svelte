@@ -77,14 +77,14 @@
   let linkOpen = $state(false)
   const toolbarShown = $derived(!compact || focused || linkOpen)
 
-  /**
-   * And hand focus back to the box when the dialog goes.
-   *
-   * Skeleton returns focus to the trigger, which by then is a hidden button, so without this the
-   * reader is left with focus on nothing, a folded toolbar and a composer that looks inert.
-   * Compared against the previous value rather than watched with a cleanup, so it cannot fire
-   * while the editor is being torn down.
-   */
+  // The link dialog is the editor's own, so focus moving into it does not leave.
+  function trackFocusOut(event: FocusEvent & { currentTarget: HTMLElement }) {
+    focused = linkOpen || event.currentTarget.contains(event.relatedTarget as Node | null)
+  }
+  // Asked on a timer, possibly after the editor is gone, and a destroyed editor's `view` throws.
+  const editorElement = () => (editorState.editor?.isDestroyed === false ? editorState.editor.view.dom : null)
+
+  // The phone sheet returns no focus itself; the desktop dialog takes `finalFocusEl` below, over this.
   let linkWasOpen = false
 
   $effect(() => {
@@ -237,8 +237,11 @@
                 ),
               ]),
         ],
-        onTransaction: ({ editor }) => {
-          editorState = { editor }
+        onTransaction: ({ editor, transaction }) => {
+          // `blur` changes nothing shown, and Chrome fires it from inside Svelte's removal of the editor.
+          if (!transaction.getMeta('blur')) {
+            editorState = { editor }
+          }
         },
         onUpdate: ({ editor }) => {
           lastSynced = editor.getMarkdown()
@@ -393,9 +396,7 @@
 <div
   class="editor-box border-surface-200-800 bg-surface-100-900 overflow-hidden rounded-2xl border"
   onfocusin={() => (focused = true)}
-  onfocusout={(event) => {
-    focused = event.currentTarget.contains(event.relatedTarget as Node | null)
-  }}
+  onfocusout={trackFocusOut}
 >
   <!-- Toolbar. `flex-wrap` because the compact box is as narrow as a phone screen minus an avatar
        and a send button: seven 40px targets and two rules do not fit on one line there, and a
@@ -443,7 +444,13 @@
       {@render tool('bold', m.editor_bold(), isActive('bold'), () => chain()?.toggleBold().run())}
       {@render tool('italic', m.editor_italic(), isActive('italic'), () => chain()?.toggleItalic().run())}
       {@render tool('list', m.editor_bulletList(), isActive('bulletList'), () => chain()?.toggleBulletList().run())}
-      <LinkModal active={isActive('link')} getInitial={getLinkSelection} onsubmit={applyLink} bind:open={linkOpen} />
+      <LinkModal
+        active={isActive('link')}
+        finalFocusEl={editorElement}
+        getInitial={getLinkSelection}
+        onsubmit={applyLink}
+        bind:open={linkOpen}
+      />
 
       <span class="bg-surface-300-700 mx-1 h-5 w-px"></span>
 

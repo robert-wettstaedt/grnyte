@@ -113,14 +113,6 @@
         "count": 1
       }
     },
-    "src/lib/components/MarkdownEditor/MarkdownEditor.svelte": {
-      "crap_high": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 2
-      }
-    },
     "src/lib/components/Media/MediaGrid.svelte": {
       "crap_moderate": {
         "count": 2
