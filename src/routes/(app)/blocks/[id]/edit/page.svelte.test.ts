@@ -62,7 +62,11 @@ vi.mock('$lib/state/engine', () => ({
   refusalsAnswered: () => true,
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
+vi.mock('$lib/state/navigation.svelte', async (original) => ({
+  ...(await original<object>()),
+  exit: vi.fn(),
+  syncSearchParams: vi.fn(),
+}))
 vi.mock('$lib/state/global.svelte', () => ({
   getGlobalState: () => ({ regions: [], user: { id: 7 }, userRegions: [] }),
 }))

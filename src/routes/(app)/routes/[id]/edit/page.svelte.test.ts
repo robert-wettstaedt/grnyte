@@ -1,12 +1,17 @@
 import '$lib/forms/screen.fixture'
 import type { RouteDetail } from '$lib/entities/route/dto'
+import { at } from '$lib/forms/page.fixture.svelte'
 import { formError } from '$lib/forms/schemas'
 import { settle } from '$lib/forms/screen.fixture'
 import { refusal } from '$lib/zero/writeResult'
 import { fireEvent, render, screen } from '@testing-library/svelte'
-import { expect, it, vi } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
 
+// A shallow write lands in `page.state`, as Kit's replaceState does.
+const syncSearchParams = vi.hoisted(() =>
+  vi.fn((_: unknown, state?: App.PageState) => (at.state = { ...at.state, ...state })),
+)
 const updateRoute = vi.hoisted(() => vi.fn((..._: unknown[]): Promise<unknown> => Promise.resolve()))
 const stored = vi.hoisted(() => ({
   gradeFk: null as null | number,
@@ -27,6 +32,9 @@ vi.mock('$app/state', () => ({
   page: {
     data: {},
     params: { id: '4' },
+    get state() {
+      return at.state
+    },
     get url() {
       return new URL(`http://localhost/routes/4/edit${engine.restore == null ? '' : `?restore=${engine.restore}`}`)
     },
@@ -76,10 +84,18 @@ vi.mock('$lib/state/engine', () => ({
   refusalsAnswered: () => true,
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
+vi.mock('$lib/state/navigation.svelte', async (original) => ({
+  ...(await original<object>()),
+  exit: vi.fn(),
+  syncSearchParams,
+}))
 vi.mock('$lib/state/global.svelte', () => ({
   getGlobalState: () => ({ regions: [], user: { id: 7 }, userRegions: [] }),
 }))
+
+beforeEach(() => {
+  at.state = {}
+})
 
 it('keeps the typed name over a conflict, and the second save replaces the other member’s name', async () => {
   render(Page)
@@ -117,6 +133,41 @@ it('restores a refused grade-only edit over the device row: the other member’s
   expect(values).toMatchObject({ gradeFk: '12', name: 'Karma Plaisir', tags: ['crimpy', 'pumpy'] })
   expect(was).toEqual({ gradeFk: '10' })
   expect(engine.dismissRefusal).toHaveBeenCalledWith('w1')
+  expect(syncSearchParams).toHaveBeenCalledWith({ restore: undefined }, { restore: null })
+})
+
+it('drops a `restore` naming no kept refusal when the form opens', async () => {
+  engine.restore = 'gone'
+  engine.refusals.mockReturnValue([])
+  syncSearchParams.mockClear()
+  render(Page)
+  await screen.findByLabelText(/Route name/)
+
+  expect(syncSearchParams).toHaveBeenCalledWith({ restore: undefined }, { restore: null })
+  engine.restore = null
+})
+
+it('restores the kept refusal in place of a stale `restore`, and names it in the URL', async () => {
+  engine.restore = 'gone'
+  const refused = { blockId: '3', gradeFk: '12', id: '4', name: 'Karma', tags: [], was: { gradeFk: '' } }
+  engine.refusals.mockReturnValue([
+    {
+      args: JSON.stringify(refused),
+      id: 'w3',
+      subject: { page: 'routes:4', what: 'edit' },
+      writes: [JSON.stringify(refused)],
+    },
+  ])
+  syncSearchParams.mockClear()
+  updateRoute.mockClear()
+  render(Page)
+  await screen.findByLabelText(/Route name/)
+
+  expect(syncSearchParams).toHaveBeenCalledWith({ restore: 'w3' }, { restore: 'w3' })
+  const [values] = await saved()
+  expect(values).toMatchObject({ gradeFk: '12' })
+  engine.restore = null
+  engine.refusals.mockReturnValue([])
 })
 
 it('waits on a pending route whose edits have left the device, and edits one with an edit still queued', async () => {

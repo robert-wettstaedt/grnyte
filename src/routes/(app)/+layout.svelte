@@ -13,6 +13,7 @@
   import WriteOutcomes from '$lib/components/WriteOutcomes/WriteOutcomes.svelte'
   import { UNREAD_CAP } from '$lib/entities/notification/resources.svelte'
   import { REGIONLESS_PATHS } from '$lib/entities/region/paths'
+  import { restoreInUrl } from '$lib/forms/gate/editSession.svelte'
   import { setUnitPreference } from '$lib/i18n/units.svelte'
   import { reportClientError, reportIfOnline } from '$lib/logging/report'
   import { m } from '$lib/paraglide/messages.js'
@@ -227,7 +228,7 @@
       <WriteOutcomes
         ondiscard={discardRefusal}
         ondismiss={dismissRefusal}
-        refusals={refusals().filter((refusal) => !shownOnPage(refusal, page.url.pathname))}
+        refusals={refusals().filter((refusal) => !shownOnPage(refusal, page.url.pathname, restoreInUrl()))}
       />
     </div>
 

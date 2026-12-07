@@ -9,7 +9,12 @@ export const restoreHref = ({ href, id }: { href: string; id: string }) =>
 export const keptEdit = (page: string) =>
   refusals().find(({ subject }) => subject?.page === page && (subject.what === 'edit' || subject.what === 'lines'))
 
-/** An edit's refusal already shows on its entity page (the review line) and on the form it restores into. */
-export const shownOnPage = ({ href, subject }: Pick<Refusal, 'href' | 'subject'>, pathname: string) =>
+/** An edit's refusal already shows on its entity page (the review line) and on the form restoring it. */
+export const shownOnPage = (
+  { href, id, subject }: Pick<Refusal, 'href' | 'id' | 'subject'>,
+  pathname: string,
+  restore: null | string,
+) =>
   (subject?.what === 'edit' || subject?.what === 'lines') &&
-  (pathname === `/${subject.page.replace(':', '/')}` || (href != null && pathname === href.split('?')[0]))
+  (pathname === `/${subject.page.replace(':', '/')}` ||
+    (href != null && pathname === href.split('?')[0] && restore === id))

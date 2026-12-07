@@ -38,7 +38,11 @@ vi.mock('$lib/state/engine', () => ({
   refusals: engine.refusals,
   refusalsAnswered: () => true,
 }))
-vi.mock('$lib/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
+vi.mock('$lib/state/navigation.svelte', async (original) => ({
+  ...(await original<object>()),
+  exit: vi.fn(),
+  syncSearchParams: vi.fn(),
+}))
 vi.mock('$lib/state/global.svelte', () => ({
   getGlobalState: () => ({ regions: [], user: { id: 7 }, userRegions: [] }),
 }))

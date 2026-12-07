@@ -131,13 +131,15 @@ export function replaceUrl(url: string | URL, opts: Omit<object & Parameters<typ
  * load, and the back button keeps meaning "the page before this one" rather than "the filter
  * before this one". Call it from an `$effect` over the state being mirrored.
  */
-export function syncSearchParams(values: Record<string, number | string | undefined>) {
-  const url = withSearchParams(page.url, values)
+export function syncSearchParams(values: Record<string, number | string | undefined>, state?: App.PageState) {
+  // From the address bar: a shallow write moves `page.state`, never `page.url`.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a throwaway value, read within the call
+  const url = withSearchParams(new URL(location.href), values)
 
-  // Guarded, because the effect re-runs on the `page.url` its own write produces.
-  if (url.search !== page.url.search) {
-    // eslint-disable-next-line svelte/no-navigation-without-resolve -- the path is `page.url`'s own, already resolved; only the query changes
-    replaceState(url, page.state)
+  // Guarded, because the calling effect re-runs on what it mirrors.
+  if (url.search !== location.search || state != null) {
+    // eslint-disable-next-line svelte/no-navigation-without-resolve -- the path is the page's own, already resolved; only the query changes
+    replaceState(url, { ...page.state, ...state })
   }
 }
 

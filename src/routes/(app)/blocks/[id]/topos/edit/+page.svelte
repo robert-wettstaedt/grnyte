@@ -36,7 +36,7 @@
   import { createTopo, deleteTopo, reorderTopos, replaceTopoImage, saveTopoLines } from '$lib/entities/topo/writes'
   import { createConflicts, type Conflicts } from '$lib/forms/conflicts.svelte'
   import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
-  import { keptRefusal } from '$lib/forms/gate/editSession.svelte'
+  import { dropRestoreParam, keptRefusal, restoreParam } from '$lib/forms/gate/editSession.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
   import { serverWait } from '$lib/forms/gate/serverWait.svelte'
   import { formErrorKey } from '$lib/forms/schemas'
@@ -149,7 +149,8 @@
   // Opened from a refusal notice, or with one kept for this block when the editor opened (decided once: an online
   // save's own refusal passes through the list): the refused saves laid on the device's lines, once both are here.
   const keptId = keptRefusal(() => subjectKey('blocks', blockId), 'lines')
-  const restoreId = $derived(page.url.searchParams.get('restore') ?? keptId())
+  const param = restoreParam(keptId)
+  const restoreId = $derived(param() ?? keptId())
   let restoredFor: null | string = null
   // The photo the open restore laid its saves on, until this page saves it.
   let restoredTopo = $state<number>()
@@ -176,13 +177,6 @@
   // Theirs pressed on every clashing line leaves nothing to save; an Undo back to theirs settles nothing.
   const settled = (topoId: number) =>
     !editor.isDirty(topoId) && (lineConflicts.get(topoId)?.list.every((conflict) => conflict.picked) ?? false)
-  // A settled restore's refusal goes as a save's would.
-  $effect(() => {
-    const topoId = restoredTopo
-    if (topoId == null || restoredFor == null || !settled(topoId)) return
-    void dismissRefusal(restoredFor)
-    restoredTopo = undefined
-  })
 
   // Each photo's lines someone else redrew meanwhile, by route, with Mine | Theirs (design D8).
   const lineConflicts = new SvelteMap<number, Conflicts>()
@@ -511,7 +505,10 @@
   function saved(id: number) {
     // Stamp the saved baseline so the pill/guard clear now, not after the Zero echo.
     editor.markSaved(id)
-    if (id === restoredTopo && restoredFor != null) void dismissRefusal(restoredFor)
+    if (id === restoredTopo && restoredFor != null) {
+      void dismissRefusal(restoredFor)
+      dropRestoreParam()
+    }
     if (id === restoredTopo) restoredTopo = undefined
     lineConflicts.delete(id)
     pendingSync = [...pendingSync, id]
@@ -577,7 +574,11 @@
     // Nothing to lose behind the permission screen.
     if (editorLive && editor.dirty && !confirm(m.topo_leaveConfirm())) {
       navigation.cancel()
+      return
     }
+    // A settled restore's refusal goes on leaving, as a save's would: until then Mine can still bring it back.
+    if (navigation.to?.url.pathname === page.url.pathname) return
+    if (restoredTopo != null && restoredFor != null && settled(restoredTopo)) void dismissRefusal(restoredFor)
   })
 
   const onKeydown = topoEditorKeydown({

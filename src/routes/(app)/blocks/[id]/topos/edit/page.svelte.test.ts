@@ -9,6 +9,7 @@ import Page from './+page.svelte'
 
 const saveTopoLines = vi.hoisted(() => vi.fn(async (..._: unknown[]): Promise<unknown> => ({})))
 const dismissRefusal = vi.hoisted(() => vi.fn())
+const dropRestoreParam = vi.hoisted(() => vi.fn())
 const notifyError = vi.hoisted(() => vi.fn())
 const url = vi.hoisted(() => ({ search: '?restore=w1' }))
 
@@ -40,7 +41,9 @@ vi.mock('$app/state', () => ({
     },
   },
 }))
-vi.mock('$app/navigation', () => ({ beforeNavigate: () => {} }))
+// Every guard a render registers (the page's and its modals'), run in turn on a leave.
+const guards = vi.hoisted(() => [] as ((navigation: object) => void)[])
+vi.mock('$app/navigation', () => ({ beforeNavigate: (guard: (navigation: object) => void) => guards.push(guard) }))
 vi.mock('$lib/entities/block/resources.svelte', () => ({
   blockDetail: () => ({
     data: { geolocation: null, id: 3, name: 'Ufo', pending: false, regionFk: 1 },
@@ -74,7 +77,11 @@ vi.mock('$lib/entities/user/resources.svelte', () => ({
 vi.mock('$lib/components/Topo/TopoEditorStage.svelte', () => ({ default: () => {} }))
 vi.mock('./TopoPhotoStrip.svelte', () => ({ default: () => {} }))
 vi.mock('./TopoEditRouteModal.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/forms/gate/editSession.svelte', () => ({ keptRefusal: () => () => null }))
+vi.mock('$lib/forms/gate/editSession.svelte', () => ({
+  dropRestoreParam,
+  keptRefusal: () => () => null,
+  restoreParam: () => () => new URLSearchParams(url.search).get('restore'),
+}))
 vi.mock('$lib/state/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal,
@@ -105,9 +112,11 @@ const restored = {
 }
 
 beforeEach(() => {
+  guards.length = 0
   saveTopoLines.mockReset()
   saveTopoLines.mockResolvedValue({})
   dismissRefusal.mockClear()
+  dropRestoreParam.mockClear()
   notifyError.mockClear()
   url.search = '?restore=w1'
   device.refusals = []
@@ -116,6 +125,22 @@ beforeEach(() => {
 
 const strip = () => screen.queryByText('1 line clashed. Tap it to choose.')
 const saveButton = () => screen.queryByRole('button', { name: 'Save' })
+
+/** Leaves the editor for the block page, saying yes to the unsaved-changes confirm. */
+function leave() {
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  for (const guard of guards) guard({ cancel() {}, to: { url: new URL('http://localhost/blocks/3') } })
+}
+
+/** The restore laid with route 1 selected, and Theirs pressed on its only clashing line. */
+async function pickTheirsOnRestore() {
+  url.search = '?restore=w1&route=1'
+  device.refusals = [restored]
+  render(Page)
+  await settle()
+  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await settle()
+}
 
 async function save() {
   await fireEvent.click(saveButton()!)
@@ -186,6 +211,19 @@ it('keeps the restored refusal when another photo saves and the restored one is 
   expect(dismissRefusal).not.toHaveBeenCalled()
 })
 
+it('settles a restore on its photo saving, taking `restore` off the URL', async () => {
+  url.search = '?restore=w1&route=1'
+  device.refusals = [restored]
+  render(Page)
+  await settle()
+  await fireEvent.click(screen.getByRole('button', { name: 'Top out' }))
+
+  await save()
+
+  expect(dismissRefusal).toHaveBeenCalledWith('w1')
+  expect(dropRestoreParam).toHaveBeenCalledOnce()
+})
+
 it('takes a line redrawn after Theirs as Mine', async () => {
   url.search = '?restore=w1&route=1'
   device.refusals = [restored]
@@ -202,19 +240,25 @@ it('takes a line redrawn after Theirs as Mine', async () => {
 })
 
 it('settles a restore once Theirs on every clashing line leaves nothing to save', async () => {
-  url.search = '?restore=w1&route=1'
-  device.refusals = [restored]
-  render(Page)
-  await settle()
-
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
-  await settle()
+  await pickTheirsOnRestore()
 
   expect(saveButton()).toBeNull()
-  expect(dismissRefusal).toHaveBeenCalledWith('w1')
   await fireEvent.click(screen.getByRole('button', { name: 'Done' }))
   await settle()
   expect(screen.queryByText(/clashed/)).toBeNull()
+  expect(dismissRefusal).not.toHaveBeenCalled()
+
+  leave()
+  expect(dismissRefusal).toHaveBeenCalledWith('w1')
+})
+
+it('keeps the refusal when Mine is pressed again after Theirs, before leaving', async () => {
+  await pickTheirsOnRestore()
+  await fireEvent.click(screen.getByRole('radio', { name: 'Mine' }))
+  await settle()
+  leave()
+
+  expect(dismissRefusal).not.toHaveBeenCalled()
 })
 
 it('shows Theirs after an Undo takes the restore back, keeping the refusal and Mine', async () => {
@@ -232,6 +276,7 @@ it('settles when Theirs, already shown after an Undo, is pressed', async () => {
 
   await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
   await settle()
+  leave()
 
   expect(dismissRefusal).toHaveBeenCalledWith('w1')
 })

@@ -48,6 +48,8 @@ declare global {
     interface PageState {
       blocksViewMode?: 'grid' | 'list'
       mapView?: { center: [number, number]; zoom: number }
+      /** `?restore` as last written on this entry; null once dropped. */
+      restore?: null | string
     }
     type Permission = AppPermission | RegionPermission
     interface SafeSession {
