@@ -1,5 +1,6 @@
+import { subjectKey } from '$lib/entities/subject'
 import * as z from '$lib/forms/zod'
-import { deviceNid, markPending, subjectKey, type QueueEntry } from '$lib/powersync/queue'
+import { deviceNid, markPending, type QueueEntry } from '$lib/powersync/queue'
 import { describeRow } from '$lib/powersync/subject'
 import { saveTopoLinesSchema } from './dto'
 import { convertPathToPoints } from './mapper'

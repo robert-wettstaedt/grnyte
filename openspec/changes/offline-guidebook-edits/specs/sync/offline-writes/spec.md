@@ -120,7 +120,7 @@ A row created by a queued write SHALL NOT be edited or deleted until the server'
 
 ### Requirement: A refusal that arrives later is shown until dismissed
 
-When the server refuses a queued write after its form has finished, the device SHALL keep the refusal with the application's message and the values that were entered. A notice SHALL show every refusal not yet dismissed, naming what the write was about when it is still on the device, offering to dismiss it and, when the form's subject is still on the device, to open the form again with those values. It SHALL stay across reloads until dismissed. The queued row SHALL disappear, and a refused edit's values SHALL give way to the server's.
+When the server refuses a queued write after its form has finished, the device SHALL keep the refusal with the application's message and the values that were entered. A notice SHALL show every refusal not yet dismissed, naming what the write was about when it is still on the device, offering to dismiss it and, when the form's subject is still on the device, to open the form again with those values. It SHALL stay across reloads until dismissed. The queued row SHALL disappear, and a refused edit's values SHALL give way to the server's. For a refused edit of an area, block, route or topo, dismissing is "Discard my edit": the notice hides at once and a toast offers Undo, and the refusal is deleted only when the toast closes.
 
 #### Scenario: The route was deleted while the climber was offline
 
@@ -140,7 +140,12 @@ When the server refuses a queued write after its form has finished, the device S
 #### Scenario: A refused route edit
 
 - **WHEN** a maintainer's offline grade change to route "Kante" is refused because another member changed its grade first
-- **THEN** the route shows the other member's grade, and the notice names route "Kante" and says the edit was not saved because its grade changed meanwhile, offering to open the route's edit form filled with the offline values
+- **THEN** the route shows the other member's grade, and the notice names route "Kante" and says someone else changed it before them, offering Open, which shows the route's conflict form filled with the offline values, and "Discard my edit"
+
+#### Scenario: A refused edit discarded
+
+- **WHEN** the maintainer discards that edit and the toast closes
+- **THEN** the notice no longer shows it, also after a reload
 
 ### Requirement: Writes that depend on a refused create are refused with it
 

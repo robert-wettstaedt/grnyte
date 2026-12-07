@@ -1,6 +1,6 @@
 import * as z from '$lib/forms/zod'
-import { deviceNid, subjectKey, writeEdit, type QueueEntry } from '$lib/powersync/queue'
-import { describeRow, onDevice } from '$lib/powersync/subject'
+import { deviceNid, editedWords, writeEdit, type QueueEntry } from '$lib/powersync/queue'
+import { editEntry } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { climberKey as key, updateRouteSchema } from './dto'
 
@@ -30,9 +30,8 @@ export const routeQueue: QueueEntry<Args> = {
     await applyTags(tx, routeId, regionFk, value.tags ?? [], was.tags)
     await applyClimbers(tx, routeId, regionFk, value.firstAscensionists, was.firstAscensionists, account)
   },
-  describe: (args, db) => describeRow(db, 'routes', args.id, 'edit'),
-  reopen: async (args, db) => ((await onDevice(db, 'routes', args.id)) ? `/routes/${args.id}/edit` : undefined),
-  subject: (args) => subjectKey('routes', args.id),
+  ...editEntry('routes'),
+  text: editedWords,
 }
 
 /** As {@link applyTags}, climbers matched by name with case ignored, as the server's `resolveFirstAscensionists`. */

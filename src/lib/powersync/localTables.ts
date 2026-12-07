@@ -25,6 +25,8 @@ export const localTables = {
       args: column.text,
       /** The root refusal's write id, on an intent refused unsent because the row it names was refused. */
       cause: column.text,
+      /** A clash's `Conflict[]` as JSON: who changed each field or line, and when. */
+      conflicts: column.text,
       created_at: column.text,
       data: column.text,
       field: column.text,

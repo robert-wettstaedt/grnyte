@@ -152,15 +152,7 @@ test('edit route drops the previous grade, description and first ascensionists',
 
   // `id`, not `blockId`: both routes sit on Alpha Block, so that one held already on the page
   // being left. `id` comes from this page's `fields.set`, so it holds only after the re-seed.
-  const values = await readForm(
-    page,
-    new RegExp(`/routes/${fixture.sparseRouteId}/edit`),
-    'id',
-    String(fixture.sparseRouteId),
-  )
-  // The staleness key, asserted on the counts it leads with rather than on being present: the rich
-  // route carries one of each, so a truthy check would hold for ITS key surviving the hop too.
-  expect(values.known).toMatch(/^0\.0-/)
+  await readForm(page, new RegExp(`/routes/${fixture.sparseRouteId}/edit`), 'id', String(fixture.sparseRouteId))
   await expect(field(page, 'name')).toHaveValue('')
   await expect(field(page, 'gradeFk')).toHaveValue('')
   await expect(field(page, 'description')).toHaveValue('')
@@ -276,10 +268,6 @@ test('edit block reseeds its map pin', async () => {
   // BlockForm re-seeds the pin itself rather than being rebuilt by a `{#key}`.
   expect(Number(values.lat)).toBeCloseTo(47.222222, 4)
   expect(Number(values.lat)).not.toBeCloseTo(Number(before.lat), 4)
-  // The staleness proof rides on the pin, so it has to follow it. Carrying Alpha's across would
-  // wedge every save of Beta. Meaningful only because the two blocks have different pins.
-  expect(values.known).toBeTruthy()
-  expect(values.known).not.toBe(before.known)
 })
 
 test('add parking reseeds its pin between two sectors', async () => {

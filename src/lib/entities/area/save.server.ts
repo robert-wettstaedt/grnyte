@@ -1,17 +1,17 @@
 import { areas } from '$lib/db/schema'
 import { blank, formError, type FormMessage } from '$lib/forms/schemas'
-import { fieldsToWrite } from '$lib/forms/was'
+import { fieldEdit, type Conflict } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { and, eq, isNull, not } from 'drizzle-orm'
-import { createUpdateEvent, insertEvent } from '../event/event.server'
+import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.server'
 import { notifyMentions } from '../notification/notification.server'
 import { refreshAreaType } from './area.server'
 import type { areaActionSchema, updateAreaSchema } from './dto'
 import { loadParentArea, requireEditableArea } from './guards.server'
 import { canAddArea } from './permissions'
 
-export type Refuse = (message: FormMessage, field?: 'description' | 'name') => never
+export type Refuse = (message: FormMessage, field?: 'description' | 'name', conflicts?: Conflict[]) => never
 
 type Value = z.output<typeof areaActionSchema>
 type Writer = Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>
@@ -106,13 +106,11 @@ export async function updateAreaRow(
   const next = { description: value.description, name: value.name }
 
   // Without `was` (a tab from before changed-fields saves) the whole form writes, as before.
-  const { clashes, writes } =
-    was == null ? { clashes: [], writes: ['description', 'name'] as const } : fieldsToWrite(stored, next, was)
+  const { clashes, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, was ?? stored)
   if (clashes.length > 0) {
-    refuse(formError('areas_fieldChanged', { value: stored[clashes[0]] ?? '' }), clashes[0])
+    refuse(formError('queued_fieldChanged'), clashes[0], await lastChanges(db, { id: area.id, type: 'area' }, clashes))
   }
   if (writes.length === 0) return
-  const wrote = (key: keyof typeof next) => writes.includes(key)
 
   if (wrote('name')) {
     const existingAreasResult = await db.query.areas.findMany({
@@ -141,9 +139,9 @@ export async function updateAreaRow(
 
   await createUpdateEvent(db, {
     actorFk: user.id,
-    newEntity: Object.fromEntries(writes.map((key) => [key, next[key]])),
+    newEntity,
     object: { id: area.id, type: 'area' },
-    oldEntity: Object.fromEntries(writes.map((key) => [key, stored[key]])),
+    oldEntity,
     regionFk: area.regionFk,
   })
 

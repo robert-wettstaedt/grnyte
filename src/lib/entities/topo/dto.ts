@@ -64,4 +64,6 @@ export const saveTopoLinesSchema = z.object({
   touched: z.optional(z.array(z.number())),
   /** `topoLinesWasFingerprint` of the lines the editor loaded; replaces `known` when present (design D2). */
   was: z.optional(z.string()),
+  /** Each touched route's stored path when the editor captured it, null where it had none: names a refusal's lines. */
+  wasLines: z.optional(z.record(z.string(), z.nullable(z.string()))),
 })

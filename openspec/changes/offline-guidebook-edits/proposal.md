@@ -21,10 +21,20 @@ on the device (`sync/offline-writes`); this change brings guidebook edits under 
 - When someone else changed a field the edit changed, or the block's pin or topo lines it replaces, the edit is refused
   whole, and every later queued edit of that entity is refused with it, unsent, under one notice.
 - A refusal notice names the entity and what was refused ("Route Kante: edit not saved"), for edits, ascents and
-  comments, and Open fills the form again with the newest offline edit of that entity. An edit form opened after the
-  upload but before the server's copy arrives says it is waiting for it.
-- Online too, an edit whose field someone else changed is refused once: the form keeps the typed values, names the
-  change, and saving again replaces it. Today name, description and grade edits silently overwrite.
+  comments, and stays generic. It offers Open, which opens the conflict form, and "Discard my edit", which shows a
+  toast with Undo and deletes the edit only when the toast closes. An edit form opened after the upload but before
+  the server's copy arrives says it is waiting for it.
+- The conflict form is the entity's own edit form, filled with the newest offline edit of that entity. A strip at the
+  top says how many fields were changed while the person was offline. Each such field gets a note naming who changed
+  it (their avatar and name, or "Someone else") and when, and a Mine | Theirs switch with Mine preselected; the field
+  shows the chosen version. A pin or topo line in conflict shows both versions, the chosen one solid and the other
+  dashed, each labelled, with the same note and switch.
+- The entity's page shows a review line while a refused edit of it is kept ("Your offline edit was not saved: Anna
+  and 1 other changed this route while you were offline"), and its Edit opens the conflict form. A refused edit is kept
+  until it is saved or discarded, with no time limit.
+- Online too, an edit whose field someone else changed is refused once: the form keeps the typed values and shows the
+  same note and switch, worded "while you were editing"; saving with Mine replaces the other value. Today name,
+  description and grade edits silently overwrite.
 - An edit sent again after its write id expired (30 days) answers as applied when its result is already stored. Only
   a field changed back to its old value meanwhile lets such a late resend apply again.
 - Topo lines can be drawn offline only on a topo whose photo is on the device; otherwise the editor says the photo is
@@ -49,13 +59,17 @@ on the device (`sync/offline-writes`); this change brings guidebook edits under 
 - Entity modules: `src/lib/entities/area/`, `block/`, `route/`, `topo/` (each gains a `queue.ts` entry beside its
   `mutators.ts`, and their update handlers answer an already-applied resend), `$lib/powersync/queueable.ts`,
   `$lib/powersync/queue.ts` (a chain of edits on one entity), `$lib/powersync/db.svelte.ts` (refusal subjects),
-  `$lib/components/WriteOutcomes/`.
+  `$lib/components/WriteOutcomes/`, `FieldWrapper` (a conflict note and switch), `Avatar`, and the area, block and
+  route detail pages (the review line), `$lib/state/toast` (an Undo toast that reports its close), and a local
+  `write_outcomes.conflicts` column in the PowerSync client schema.
+- Server answer: a conflict refusal gains, per clashing field or topo line, who changed it and when. The answer only
+  widens, so older builds ignore it. Topo saves widen with an optional `wasLines` so a refusal can name the line.
 - Tables: `areas`, `blocks`, `routes`, `geolocations`, `routes_to_tags`, `routes_to_first_ascensionists`,
   `topo_routes` are written optimistically on the device; on the server, no schema change. The PowerSync client
   schema gains a local `pending` column on `areas`, `blocks` and `routes` (`scripts/generate-powersync-schema.ts`).
 - Routes: the edit forms of areas, blocks and routes and the topo editor gain `?restore=<id>`, an added query
   parameter on existing URLs; no URL, remote export or `manifest.id` changes. Mutator names stay and args only
-  widen (an optional `was`), so already-loaded tabs keep writing as today across the deploy.
+  widen (an optional `was`, and for topo saves `touched` and `wasLines`), so already-loaded tabs keep writing as today across the deploy.
 - The Zero build gets the changed-fields save (shared forms and handlers) but no queue.
 
 ## Non-goals
@@ -64,8 +78,9 @@ on the device (`sync/offline-writes`); this change brings guidebook edits under 
   it.
 - Moves, merges and reorder (#1243).
 - Downloading topo photos ahead of a visit.
-- Merging two edits of the same field (text merging, CRDTs) or a conflicts table for review: a same-field clash refuses
-  the later edit.
+- Merging two edits of the same field (text merging, CRDTs) or a synced conflicts table for review: a same-field clash
+  refuses the later edit, and its author picks per field on their own device.
+- A "keep all mine" button on the conflict form.
 - Moving the remaining forms (region map layers and others) to changed-fields saves and retiring their fingerprints
   (#1245).
 - A phone notification for a refusal that arrives in the background (#1155, native app).

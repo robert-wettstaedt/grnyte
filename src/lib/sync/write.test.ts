@@ -9,7 +9,7 @@ vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => online }))
 // Kit's client runtime, which a unit test has no page for.
 vi.mock('./read.remote', () => ({ readQuery: vi.fn() }))
 const db = { file: 'account' }
-const queue = vi.hoisted(() => ({ answerOf: vi.fn(), enqueue: vi.fn(), settle: vi.fn() }))
+const queue = vi.hoisted(() => ({ answerOf: vi.fn(), editedWords: vi.fn(), enqueue: vi.fn(), settle: vi.fn() }))
 vi.mock('$lib/powersync/queue', () => queue)
 /** The device's catch-up after an applied write: done at once, or held until the test lets it finish. */
 const sync = vi.hoisted(() => ({ calls: 0, finish: () => {}, held: false }))
@@ -156,6 +156,14 @@ describe('a write that cannot be made', () => {
 
     await expect(save()).rejects.toEqual({ body: { field: 'name', message } })
     expect(sent).toHaveLength(1)
+  })
+
+  it('throws who changed each clashing field', async () => {
+    const message = JSON.stringify({ message: 'queued_fieldChanged' })
+    const conflicts = [{ at: '2026-12-01T10:00:00.000Z', by: null, field: 'name' }]
+    answers = [reply(409, { conflicts, field: 'name', message })]
+
+    await expect(save()).rejects.toEqual({ body: { conflicts, field: 'name', message } })
   })
 
   it('throws the general message for text we did not write', async () => {
@@ -532,6 +540,19 @@ describe('a write that joins the queue', () => {
 
     await expect(log()).rejects.toEqual({ body: { field: null, message } })
     expect(queue.settle).toHaveBeenCalledWith(db, 'w1')
+  })
+
+  it('throws who changed each clashing field with a queued refusal', async () => {
+    const message = JSON.stringify({ message: 'queued_fieldChanged' })
+    const conflicts = [{ at: null, by: 4, field: 'name' }]
+    queue.answerOf.mockResolvedValue({
+      conflicts: JSON.stringify(conflicts),
+      field: 'name',
+      message,
+      status: 'refused',
+    })
+
+    await expect(log()).rejects.toEqual({ body: { conflicts, field: 'name', message } })
   })
 
   it('is queued when no answer arrives in time', async () => {

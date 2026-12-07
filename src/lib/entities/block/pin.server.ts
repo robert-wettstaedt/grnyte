@@ -1,13 +1,14 @@
 import * as schema from '$lib/db/schema'
 import { blocks, geolocations } from '$lib/db/schema'
 import { formError, type FormMessage } from '$lib/forms/schemas'
+import type { Conflict } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import { stringifyCoords } from '$lib/map/coords'
 import type { Context } from '$lib/remote/authed.server'
 import { requireRow } from '$lib/remote/require.server'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import { createUpdateEvent } from '../event/event.server'
+import { createUpdateEvent, lastChanges } from '../event/event.server'
 import type { blockPinSchema, setBlockLocationSchema } from './dto'
 import { blockPinFingerprint } from './fingerprint'
 import { canEditBlock } from './permissions'
@@ -83,7 +84,7 @@ export async function removePin(db: Db, block: { geolocationFk: number; id: numb
 export async function setBlockLocationRow(
   { was, ...value }: z.output<typeof setBlockLocationSchema>,
   { db, user, userRegions }: Caller,
-  refuse: (message: FormMessage) => never,
+  refuse: (message: FormMessage, field: 'pin', conflicts: Conflict[]) => never,
 ) {
   const block = await requireEditableBlock(db, value.id, userRegions)
 
@@ -97,7 +98,10 @@ export async function setBlockLocationRow(
     const at = (pin: null | undefined | { lat: number; long: number }) =>
       blockPinFingerprint(pin == null ? null : { estimated: false, lat: pin.lat, long: pin.long })
     if (at(existing) === at(value)) return
-    if (at(existing) !== at(was)) refuse(formError('blocks_pinStale'))
+    if (at(existing) !== at(was)) {
+      const conflicts = await lastChanges(db, { id: block.id, type: 'block' }, ['pin'], { pin: 'location' })
+      refuse(formError('queued_fieldChanged'), 'pin', conflicts)
+    }
   }
 
   if (existing == null) {
