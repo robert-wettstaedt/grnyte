@@ -38,7 +38,6 @@
   "areas_empty_areaHint": "Erst aufteilen, dann Routen erfassen.",
   "areas_empty_blockHint": "Routen sofort erfassen.",
   "areas_empty_title": "{name} aufbauen",
-  "areas_fieldChanged": "Jemand hat das inzwischen in „{value}“ geändert. Speichere erneut, um es zu ersetzen.",
   "areas_gradedCount": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -319,7 +318,6 @@
   "blocks_empty_cta": "Erste Route anlegen",
   "blocks_empty_title": "{name} hat noch keine Routen",
   "blocks_estimatedLocation": "Ungefährer Standort",
-  "blocks_fieldChanged": "Jemand hat das inzwischen in „{value}“ geändert. Speichere erneut, um es zu ersetzen.",
   "blocks_move": "Auf der Karte verschieben",
   "blocks_nameExists": "Ein Block mit dem Namen „{name}“ existiert hier bereits",
   "blocks_noLocation": "Kein Standort hinterlegt",
@@ -2017,15 +2015,70 @@
   "push_unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen.",
   "queryState_empty": "Hier gibt es noch nichts.",
   "queryState_error": "Beim Laden ist etwas schiefgegangen.",
+  "queued_conflictByEditing": "{name} hat das geändert, während du es bearbeitet hast",
+  "queued_conflictByOffline": "{name} hat das geändert, während du offline warst",
+  "queued_conflictCountEditing": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Feld wurde geändert, während du es bearbeitet hast. Wähle Meins oder Andere.",
+        "countPlural=other": "{count} Felder wurden geändert, während du sie bearbeitet hast. Wähle Meins oder Andere."
+      }
+    }
+  ],
+  "queued_conflictCountOffline": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Feld wurde geändert, während du offline warst. Wähle Meins oder Andere.",
+        "countPlural=other": "{count} Felder wurden geändert, während du offline warst. Wähle Meins oder Andere."
+      }
+    }
+  ],
+  "queued_conflictLineCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Linie kollidiert. Tippe sie an.",
+        "countPlural=other": "{count} Linien kollidieren. Tippe eine an."
+      }
+    }
+  ],
+  "queued_conflictSomeoneEditing": "Jemand anderes hat das geändert, während du es bearbeitet hast",
+  "queued_conflictSomeoneOffline": "Jemand anderes hat das geändert, während du offline warst",
+  "queued_conflictYouEditing": "Du hast das geändert, während du es bearbeitet hast",
+  "queued_conflictYouOffline": "Du hast das geändert, während du offline warst",
   "queued_copy": "Kopieren",
+  "queued_discard": "Meine Änderung verwerfen",
+  "queued_discarded": "Änderung verworfen",
   "queued_dismiss": "Ausblenden",
+  "queued_fieldChanged": "Jemand anderes hat es vor dir geändert. Öffne es, um deine Änderung zu prüfen.",
+  "queued_mine": "Meins",
   "queued_notUploaded": "Noch nicht hochgeladen",
   "queued_open": "Öffnen",
   "queued_refusedTitle": "Eine Änderung von diesem Gerät wurde nicht gespeichert",
+  "queued_review": "Prüfen",
+  "queued_reviewOthers": [
+    {
+      "declarations": ["input count", "input name", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} und {count} weitere Person haben das geändert, während du offline warst",
+        "countPlural=other": "{name} und {count} weitere Personen haben das geändert, während du offline warst"
+      }
+    }
+  ],
+  "queued_reviewTitle": "Deine Offline-Änderung wurde nicht gespeichert",
+  "queued_someoneElse": "Jemand anderes",
   "queued_subjectAscent": "{kind} {name}: Begehung nicht gespeichert",
   "queued_subjectComment": "{kind} {name}: Kommentar nicht gespeichert",
   "queued_subjectEdit": "{kind} {name}: Änderung nicht gespeichert",
+  "queued_subjectGone": "Es wurde inzwischen gelöscht, deine Änderung lässt sich nicht mehr öffnen.",
   "queued_subjectLines": "{kind} {name}: Topo-Linien nicht gespeichert",
+  "queued_theirs": "Andere",
   "queued_waiting": "Warte auf den Server",
   "queued_waitingBody": "Deine Änderungen haben dieses Gerät verlassen. Du kannst wieder bearbeiten, sobald die Fassung des Servers da ist.",
   "reactions_add": "Reaktion hinzufügen",
@@ -2275,7 +2328,6 @@
   "routes_deleted": "Route gelöscht",
   "routes_drawOnTopo": "Route auf einem Topo einzeichnen",
   "routes_editRoute": "Route bearbeiten",
-  "routes_fieldChanged": "Jemand hat das inzwischen in „{value}“ geändert. Speichere erneut, um es zu ersetzen.",
   "routes_form_descriptionHint": "Wo verläuft die Linie, und wie klettert sie sich? Ein bisschen Geschichte ist auch willkommen.",
   "routes_form_descriptionLabel": "Beschreibung",
   "routes_form_faAddNew": "„{name}“ hinzufügen",

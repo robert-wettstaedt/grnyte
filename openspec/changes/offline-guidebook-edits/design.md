@@ -63,8 +63,8 @@ widen (AGENTS.md). Field values are compared with `changed()` (`event/event.serv
 `''`), moved to a module the client also imports, so the form's diff and the handler agree; else an untouched
 description the editor gave a trailing newline lands in `was` and a grade-only edit is refused over it.
 
-**An online conflict has a way out.** A refused form keeps the typed values and shows which field changed and to
-what. Once the entity's server copy is on the device, the form rebases `was` for those fields onto it, so saving
+**An online conflict has a way out.** A refused form keeps the typed values and shows the D8 note and switch on each
+field that changed (no value in text: a description does not fit). Once the entity's server copy is on the device, the form rebases `was` for those fields onto it, so saving
 again replaces the other member's value knowingly. Today name, description and grade never refuse; after this they
 refuse once, visibly.
 
@@ -121,10 +121,10 @@ Every device-made row in a synced table (a block's first `geolocations` row, new
 `first_ascensionists` and `topo_routes` rows) takes an id that cannot collide with a server id, by the same idiom.
 
 `reopen` returns the entity's edit form (`/areas/<id>/edit`, `/blocks/<id>/edit`, `/routes/<id>/edit`, the topo
-editor `/blocks/<id>/topos/edit`, the move step for setLocation) while the entity is on the device, else nothing;
+editor `/blocks/<id>/topos/edit`; setLocation also `/blocks/<id>/edit`) while the entity is on the device, else nothing;
 `WriteOutcomes.svelte` appends `restore=<write id>`, as for ascents, joined with `&` when the link already has a
-query (the topo editor's `?topo=<id>`). A refused setLocation restores into the move step's pin picker, not a form
-store. A restored form starts from the device's current row and lays on it only what the refused group changed:
+query (the topo editor's `?topo=<id>`). A refused setLocation restores into the block form's location field
+(`restoredPin`). A restored form starts from the device's current row and lays on it only what the refused group changed:
 the fields named by the union of its `was` keys, its list adds and removes replayed against the device's lists, its
 pin, and for topos the lines of the routes in its saves' `touched` (from the refused payload, or erased when absent
 from it). Every other field keeps the device's value,
@@ -176,13 +176,88 @@ the `queued_notUploaded` badge in place of the time.
 `common_block`, `common_route`, `areaTypeLabel` for a typed area; `toDisplayName`, `blockName` for blocks), or
 nothing when it is gone. `watchRefusals` adds it to `Refusal`; `WriteOutcomes` shows "Route Kante: edit not saved"
 and the server's message. Ascent and comment entries get it too (the route's name). Emoji and read marks are refused
-only when their subject is gone, so they get none. A conflict message shows a grade in the reader's grading scale.
+only when their subject is gone, so they get none. The notice stays generic ("Someone else changed it before you");
+the conflict itself is shown in the form (D8).
 
 ### D7. Topo lines offline
 
 `Image.svelte` already sets `failure = 'offline'` when the photo cannot load offline, and `TopoEditorStage` shows
 `topo_photoOffline`, and `TopoImageBox.overlayReady` already hides the drawing overlay. What is left: the HUD actions
 and Save stay enabled on a missing photo; they are disabled too. The service worker's `images` cache (CacheFirst) is what makes a photo seen before available.
+
+### D8. The edit form is the conflict viewer
+
+Designs: the canvas "Offline edit conflicts: designs" (phone and desktop form, pin, topo, entity page). This section
+is the spec of record; the canvas only illustrates it.
+
+**What a refusal carries.** `fieldEdit` (`forms/was.ts`) collects every clashing field, not only the first, and a
+conflict refusal's `details` gain `conflicts: [{ field, by, at }]` beside `field`. Every conflict refusal on the
+`was` path answers `queued_fieldChanged`, pin and lines included; the per-entity `*_fieldChanged` keys with a stored
+value never shipped and go. The server
+reads them in the handler's transaction right after the compare: for each clashing column, the newest `changes` row
+joined to its `events` row, matched on the event's object (a change row's own object columns are null for the
+event's object) and the column. `by` is `events.actor_fk` (null once the account is deleted), `at` is
+`events.created_at`, which the 15-minute fold moves to the last save. A field with no logged change (import, seed)
+gets `by: null, at: null`, and the note omits the time. The caller already passed the edit gate, and `changes` is
+readable at region read, so the read exposes nothing the activity feed does not.
+
+**Topo lines.** The topo `was` hashes the whole visible set, so it cannot say which line clashed. Topo saves widen
+again with an optional `wasLines`: for each route in `touched`, the stored path text the editor captured at the first
+edit (null when it had no line). The refusal rule is unchanged (the whole-set hash); on a refusal the handler lists as
+`{ line: routeId, by, at }` each touched route whose stored path differs from both `wasLines` and the payload, and
+reads `by` and `at` from the newest `topo` change of that block whose event metadata names this topo and whose old and
+new values differ on that route. A topo refused only because someone redrew an untouched line has no clashing line:
+it restores with no panel, and saving replaces nothing of theirs (D3 keeps untouched lines from the device).
+
+**How it reaches the form.** Every hop carries `conflicts`: `refuseWithField` and `RefusalDetails`
+(`zero/server/serverMutator.server.ts`); the topo handler, which today throws a Kit `error(409)` that `kitRefusal`
+reduces to `{ status }`, refuses through the same callback as the other handlers (`topo/mutators.server.ts` passes
+it); the `/api/sync/mutate` answer (`syncMutate.server.ts`, widen only; the native
+contract has no mutate entry), the uploader's `Sender` and `outcomeOf` (`powersync/queue.ts`), a new local
+`write_outcomes.conflicts` text column (`powersync/localTables.ts`, client schema), `watchRefusals` into `Refusal`; an
+online save in the PowerSync build waits in `write.powersync.ts` `queue()` on `answerOf`, which reads the outcome
+before `settle()` deletes it, so `Outcome`, the `Answer` type and `writeResult.ts` `refusal`/`WriteRejection` carry it
+too; in the Zero build `write()` (`zero/write.ts`); and in both builds `conflictBasis` (`forms/was.ts`) and the form
+store's `submit`, which read only `field` and `message` today. The device stores `by` as the user
+id only: the name is resolved at render from the engine's user rows (PowerSync syncs the members of the caller's read
+regions), so an account deleted later loses its row and reads "Someone else", as the privacy page promises. The
+caller's own id reads "You".
+
+**The view.** `FieldWrapper` takes an optional `conflict` (`by`, `at`, the picked side, a setter) and renders, above
+the field, one note row: `Avatar` at 20px, the sentence ("{name} changed this while you were offline", "while you
+were editing" online, "Someone else" with the neutral avatar when `by` is null or has no row) flexing and wrapping,
+the relative time right-aligned with `nowrap`. Under it Skeleton's `SegmentedControl` with Mine | Theirs, no values
+in the labels, Mine preselected. The form state, not `FieldWrapper`, swaps the field's value: it keeps Mine and
+Theirs per field, and typing after picking Theirs makes the typed text Mine's value. Theirs is the device's current
+value, so while the row is still `pending` (the server's copy not here yet) Theirs is disabled. A strip at the
+form's top counts the conflicted fields. Area, block and route forms render every field through `FieldWrapper`.
+
+The switch maps onto D1 without a new arg: Mine sends the field with `was` = the device's value; Theirs drops the
+field from `was`, so nothing is written for it. A pin or topo line uses one floating panel component with the same
+note row and switch, in BlockForm's location field (where both `blocks.update` and setLocation restore); the map or photo draws both versions,
+the chosen one solid and the other as a dashed ghost, each tagged Mine or Theirs. On a topo, Theirs takes the route
+out of `touched` and keeps the stored line in the payload.
+
+Motion: the thumb slides at `motion(150)`, the field's value cross-fades (`fade`), the note row, the strip and the
+review line enter and leave with `slide`; `prefersStill()` skips all of them.
+
+### D9. A refused edit is kept until resolved
+
+`write_outcomes` rows of edits never expire (`keep()` drops only applied rows). A refusal is matched to its entity by
+its entry's `subject(args)` key (`Refusal.subject` carries no id). The review line is one component (avatar stack of
+the editors, then "Your offline edit was not saved: Anna and 1 other changed this route while you were offline", and
+Review below), shown under the title of the area, block and route pages; a refused topo save or setLocation shows on
+its block's page. The refusal list gains an answered phase, and a detail page renders its body only once both its
+row and the refusals have answered (both are local reads), so the line never lands above content already shown.
+Review and the page's Edit open the refusal's `reopen` link with `restore=` (the block form for setLocation, the topo
+editor for lines), and the edit routes and the topo editor seed as a restore whenever their subject has a refusal,
+so leaving the form loses nothing.
+
+The notice's "Discard my edit" adds the refusal to a shared hidden set read by the notice, the review line and the
+restore seeding, and shows `notifyUndo` with a finite duration and an on-close callback that tells Undo from any other
+close: on a timeout or the toast's close button `settle()` runs, on Undo the refusal leaves the hidden set. If the app closes first, nothing was
+deleted and the notice returns. An edit whose subject is gone has no form: the notice says so and offers
+`queued_copy` when the edit changed a name or description.
 
 ## Reads, writes, remotes
 
@@ -197,7 +272,8 @@ No server schema change and no backfill. The PowerSync client schema gains local
 ## Risks / Trade-offs
 
 - [A semantic clash passes the field check: a grade fixed online while the offline description still names the old
-  grade] → accepted; the edit history shows both changes. Showing who last edited on the form is a later step.
+  grade] → accepted; the edit history shows both changes, and D8 names who changed a clashing field.
+- [The conflict note shows another member's name] → it is the name the edit history already shows to region members.
 - [Normalisation mismatch makes a resend look like a conflict] → `changed()` shared by form and handler, with a
   resend test per mutator.
 - [The device-made first ascensionist row lingers if the server names it differently] → the server's copy replaces
@@ -207,8 +283,8 @@ No server schema change and no backfill. The PowerSync client schema gains local
 - [A resend after the write id expired (30 days) applies twice when the field went from `was` to new and back
   meanwhile] → accepted: it needs a lost answer, a resend past 30 days and a field changed back to its old value.
 - [The `pending` column reaches the cross-engine parity check] → its detail cases use `toMatchObject`, which ignores the extra key; it stays green.
-- [Description edited twice, online and offline, refuses the offline one] → by design; the notice offers the text
-  back through the form.
+- [Description edited twice, online and offline, refuses the offline one] → by design; the conflict form offers Mine
+  or Theirs for it.
 
 ## Migration Plan
 

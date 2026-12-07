@@ -1,4 +1,4 @@
-import { reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
+import { dropGuidebookRegion, reachable, seedMember, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import { zeroClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 const REGION = '__area_mutators_region__'
 
 let user: SeedUser
+let member: SeedUser
 let regionId: number
 let client: ReturnType<typeof zeroClient>
 
@@ -16,16 +17,15 @@ beforeAll(async () => {
   user = seeded.user
   regionId = seeded.regionId
   client = zeroClient(user.authId)
+  // A mentionable reader: `notificationRecipients` writes only for members.
+  member = await seedMember(regionId, 'user@grnyte.rocks')
 })
 
 afterAll(async () => {
   if (!reachable) return
   await client.cleanup()
-  await sql`delete from public.events where region_fk = ${regionId}`
-  await sql`delete from public.geolocations where region_fk = ${regionId}`
-  await sql`delete from public.areas where region_fk = ${regionId}`
-  await sql`delete from public.region_members where region_fk = ${regionId}`
-  await sql`delete from public.regions where id = ${regionId}`
+  await sql`delete from public.notifications where region_fk = ${regionId}`
+  await dropGuidebookRegion(regionId)
 })
 
 const create = (name: string) => client.push('areas.create', { name, parentFk: '', regionFk: String(regionId) })
@@ -77,17 +77,16 @@ describe.skipIf(!reachable)('an area edit writes only what it changed', () => {
       ...extra,
     })
 
-  it('refuses the whole edit when the same field changed meanwhile, naming the stored value', async () => {
+  it('refuses the whole edit when the same field changed meanwhile', async () => {
     const id = idOf(await create('__area_clash_a__'))!
     await sql`update public.areas set name = '__area_clash_theirs__' where id = ${id}`
 
+    // fallow-ignore-next-line code-duplication -- each entity's clash test drives its own mutator
     const result = await update(id, '__area_clash_mine__', { name: '__area_clash_a__' }, { description: 'mine' })
 
-    expect(JSON.parse(result.message ?? '{}')).toMatchObject({
-      message: 'areas_fieldChanged',
-      params: { value: '__area_clash_theirs__' },
-    })
-    expect(result.details).toEqual({ field: 'name' })
+    expect(JSON.parse(result.message ?? '{}')).toEqual({ message: 'queued_fieldChanged' })
+    // Changed outside the app: no logged change names an author or a time.
+    expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'name' }], field: 'name' })
     expect(await areaRow(id)).toEqual({ description: null, name: '__area_clash_theirs__' })
   })
 
@@ -111,6 +110,62 @@ describe.skipIf(!reachable)('an area edit writes only what it changed', () => {
 
     expect((await update(id, '__area_old_tab__')).error).toBeUndefined()
     expect(await areaRow(id)).toEqual({ description: null, name: '__area_old_tab__' })
+  })
+
+  it('refuses a name a sibling area has, naming it, on the name field', async () => {
+    await create('__area_sibling__')
+    const id = idOf(await create('__area_rename__'))!
+
+    const result = await update(id, '__area_sibling__', { name: '__area_rename__' })
+
+    expect(JSON.parse(result.message ?? '{}')).toMatchObject({
+      message: 'areas_nameExists',
+      params: { name: '__area_sibling__' },
+    })
+    expect(result.details).toEqual({ field: 'name' })
+  })
+
+  it('saves a description of an area whose stored name a sibling shares, leaving the name unchecked', async () => {
+    await create('__area_shared__')
+    const id = idOf(await create('__area_shared_b__'))!
+    await sql`update public.areas set name = '__area_shared__' where id = ${id}`
+
+    expect((await update(id, '__area_shared__', { description: null }, { description: 'mine' })).error).toBeUndefined()
+    expect(await areaRow(id)).toEqual({ description: 'mine', name: '__area_shared__' })
+  })
+
+  const mentionsOf = async (id: number) =>
+    (
+      await sql<{ count: number }[]>`
+        select count(*)::int as count from public.notifications where area_fk = ${id} and source_type = 'mention'`
+    )[0].count
+
+  it('tells a member the description it changed now mentions', async () => {
+    const id = idOf(await create('__area_mention__'))!
+
+    const result = await update(
+      id,
+      '__area_mention__',
+      { description: null },
+      { description: `!users:${member.userId}!` },
+    )
+
+    expect(result.error).toBeUndefined()
+    await expect.poll(() => mentionsOf(id)).toBe(1)
+  })
+
+  it('notifies nobody over a description a name-only edit carries along', async () => {
+    const id = idOf(await create('__area_quiet__'))!
+
+    const result = await update(
+      id,
+      '__area_quiet_b__',
+      { name: '__area_quiet__' },
+      { description: `!users:${member.userId}!` },
+    )
+
+    expect(result.error).toBeUndefined()
+    expect(await mentionsOf(id)).toBe(0)
   })
 
   it('refuses a `was` naming a field the edit form cannot change, writing nothing', async () => {

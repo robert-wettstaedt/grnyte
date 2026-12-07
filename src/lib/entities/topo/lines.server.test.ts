@@ -256,15 +256,28 @@ const storedWas = async () =>
       where topo_fk = ${topoId} and path is not null and path <> ''`,
   )
 
-async function saveWas(was: string, lines: { path: string; routeFk: number }[]): Promise<'ok' | 'refused'> {
-  const result = await client.push('topos.saveLines', {
+const pushWas = (
+  was: string,
+  lines: { path: string; routeFk: number }[],
+  wasLines: Record<string, null | string> = { [routeOne]: PATH_ONE },
+  by = client,
+) =>
+  by.push('topos.saveLines', {
     lines: lines.map((line) => ({ ...line, topType: 'top' })),
     topoId,
-    touched: [routeOne],
+    touched: Object.keys(wasLines).map(Number),
     was,
+    wasLines,
   })
+
+async function saveWas(was: string, lines: { path: string; routeFk: number }[]): Promise<'ok' | 'refused'> {
+  const result = await pushWas(was, lines)
   if (result.error == null) return 'ok'
-  if (pushRefusal(result).message === 'topo_linesStale') return 'refused'
+  if (
+    pushRefusal(result).message === 'queued_fieldChanged' &&
+    (result.details as undefined | { field?: string })?.field === 'lines'
+  )
+    return 'refused'
   throw new Error(result.message)
 }
 
@@ -300,6 +313,36 @@ describe.skipIf(!reachable)('saveTopoLines with `was`', () => {
     ).toBe('refused')
     expect(await pathFor(routeOne)).toBe(PATH_ONE)
     expect(await pathFor(routeTwo)).toBe(PATH_MOVED)
+  })
+
+  it('names no line when only an untouched one was redrawn', async () => {
+    const was = await storedWas()
+    await sql`update public.topo_routes set path = ${PATH_MOVED} where topo_fk = ${topoId} and route_fk = ${routeTwo}`
+
+    const result = await pushWas(was, [
+      { path: PATH_MOVED, routeFk: routeOne },
+      { path: PATH_TWO, routeFk: routeTwo },
+    ])
+
+    expect(result.details).toEqual({ conflicts: [], field: 'lines' })
+  })
+
+  it('names a touched line someone redrew, with who and when', async () => {
+    const was = await storedWas()
+    const lines = (one: string) => [
+      { path: one, routeFk: routeOne },
+      { path: PATH_TWO, routeFk: routeTwo },
+    ]
+    expect((await pushWas(was, lines(PATH_MOVED), { [routeOne]: PATH_ONE }, rival)).error).toBeUndefined()
+    const [{ at }] = await sql<{ at: Date }[]>`
+      select created_at as at from public.events where region_fk = ${regionId} order by id desc limit 1`
+
+    const result = await pushWas(was, lines('M0.3,0.9 L0.4,0.1'))
+
+    expect(result.details).toEqual({
+      conflicts: [{ at: at.toISOString(), by: maintainer.userId, field: 'lines', line: routeOne }],
+      field: 'lines',
+    })
   })
 
   it('matches a stored path the editor would re-serialise differently', async () => {

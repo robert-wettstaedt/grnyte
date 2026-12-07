@@ -6,10 +6,10 @@
   import { routeEditSeed, routeEditWas } from '$lib/entities/route/editSeed'
   import RouteFormFields from '$lib/entities/route/RouteFormFields.svelte'
   import { updateRoute } from '$lib/entities/route/writes'
+  import { createConflicts } from '$lib/forms/conflicts.svelte'
   import FormError from '$lib/forms/fields/FormError.svelte'
   import { serverWait } from '$lib/forms/gate/serverWait.svelte'
   import { createFormStore } from '$lib/forms/store.svelte'
-  import { conflictBasis } from '$lib/forms/was'
   import { m } from '$lib/paraglide/messages'
   import { untrack } from 'svelte'
   import { showSubmitFailure } from './submitFailure'
@@ -43,7 +43,7 @@
   const store = createFormStore(routeActionSchema)
   const seed = untrack(() => routeEditSeed(route))
   store.fields.set(seed)
-  const conflicts = conflictBasis()
+  const conflicts = createConflicts(() => !route.pending && routeEditSeed(route))
 
   // `updateRoute` names the route screen; this surface stays put and ignores it.
   async function save(event: SubmitEvent) {
@@ -53,10 +53,7 @@
     pending = true
     try {
       const outcome = await store.submit((values) =>
-        updateRoute(
-          values,
-          routeEditWas(conflicts.basis(seed, route.pending ? undefined : routeEditSeed(route)), values),
-        ).catch(conflicts.note),
+        updateRoute(values, routeEditWas(conflicts.basis(seed), values)).catch(conflicts.note),
       )
       if (outcome.kind === 'done') onSaved()
       else showSubmitFailure(element, outcome.kind)
@@ -70,7 +67,7 @@
   <form id="topo-edit-route-form" class="space-y-4" oninput={store.capture} onsubmit={save}>
     <FormError form={store} />
 
-    <RouteFormFields allowMedia={false} {block} form={store} {route} />
+    <RouteFormFields allowMedia={false} {block} {conflicts} form={store} {route} />
   </form>
 {:else}
   <ErrorState {...waitState} />

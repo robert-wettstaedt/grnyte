@@ -30,7 +30,7 @@
     /**
      * Dev/test override: force a branch regardless of the real resource state,
      * so the loading / error / empty UI can be eyeballed in place anywhere it's
-     * used. Leave unset in real usage.
+     * used. In real usage only `loading`, to hold a body until a read it lays out around has answered.
      */
     forceState?: 'empty' | 'error' | 'loading' | 'syncing'
     loading?: Snippet

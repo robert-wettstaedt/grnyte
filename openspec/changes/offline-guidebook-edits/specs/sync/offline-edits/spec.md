@@ -85,7 +85,7 @@ with it, unsent, under one notice that opens the newest of them. Edits of other 
 #### Scenario: Someone else changed the same field
 
 - **WHEN** a maintainer changes a route's grade offline while another member changes the same route's grade online, and the maintainer's phone comes back online
-- **THEN** the offline edit is refused, the route keeps the other member's grade, and the notice shows both grades and offers the offline edit back in the form
+- **THEN** the offline edit is refused, the route keeps the other member's grade, and the notice names the route and offers Open and "Discard my edit"
 
 #### Scenario: Someone else redrew a line
 
@@ -95,7 +95,7 @@ with it, unsent, under one notice that opens the newest of them. Edits of other 
 #### Scenario: A conflict while online
 
 - **WHEN** a maintainer saves a route's grade online and another member changed that grade since the form opened
-- **THEN** the form keeps the typed values and says the grade changed and to what, and saving again replaces it
+- **THEN** the form keeps the typed values, shows under the grade a note with the other member's avatar, name and time ("changed this while you were editing") and a Mine | Theirs switch on Mine, and saving with Mine replaces their grade
 
 #### Scenario: Someone else moved the pin
 
@@ -115,12 +115,96 @@ with it, unsent, under one notice that opens the newest of them. Edits of other 
 #### Scenario: The route was deleted meanwhile
 
 - **WHEN** a maintainer edits a route offline that another member deletes before the edit is sent
-- **THEN** the edit is refused, and the notice offers only to dismiss it
+- **THEN** the edit is refused, and the notice says the route is gone and offers to discard the edit, and to copy its text when the edit changed a name or description
 
 #### Scenario: The permission ended meanwhile
 
 - **WHEN** a maintainer's role in the region ends while an edit of theirs is queued
 - **THEN** the edit is refused and nothing of it is written
+
+### Requirement: A refused edit opens as a conflict form
+
+Opening a refused edit SHALL show the entity's edit form with the refused values, a strip at the top saying how many
+fields were changed meanwhile, and for each such field a note and a Mine | Theirs switch, Mine preselected. The note
+SHALL name who changed the field, with their avatar, and when. The field SHALL show the chosen version. Saving SHALL write Mine's value for
+each field on Mine and leave each field on Theirs as stored.
+
+#### Scenario: Picking per field
+
+- **WHEN** a maintainer's offline edit of a route's grade and name was refused because another member changed both, and the maintainer opens it, picks Theirs for the name and saves
+- **THEN** only the grade is written, and the route keeps the other member's name
+
+#### Scenario: Who changed it
+
+- **WHEN** a maintainer opens a refused edit whose grade another member, Anna, changed two hours ago
+- **THEN** the grade's note shows Anna's avatar, "Anna changed this while you were offline" and "2 h ago"
+
+#### Scenario: The editor's account is deleted
+
+- **WHEN** the member who changed the clashing field has since deleted their account
+- **THEN** the note shows the neutral avatar and "Someone else changed this while you were offline"
+
+#### Scenario: The account is deleted after the refusal arrived
+
+- **WHEN** a refused edit is kept on the device and the member it names deletes their account
+- **THEN** the note shows "Someone else" from then on, and the device keeps no copy of their name
+
+#### Scenario: Typing after picking
+
+- **WHEN** a maintainer picks Theirs for a clashing description and then types into it
+- **THEN** the typed text becomes Mine's value, and switching back to Theirs shows the other member's text again
+
+### Requirement: A pin or topo line in conflict shows both versions
+
+A refused pin or topo line SHALL show both versions on the map or photo, the chosen one solid and the other dashed,
+each labelled Mine or Theirs, with the same note and switch as a field.
+
+#### Scenario: A moved pin
+
+- **WHEN** a maintainer opens a refused offline location of a block whose pin another member moved
+- **THEN** the map shows both pins, Mine solid and Theirs dashed, and saving with Theirs writes nothing
+
+#### Scenario: A redrawn line
+
+- **WHEN** a maintainer opens a refused topo save whose route X line another member redrew
+- **THEN** the topo shows both lines of route X, and saving with Mine replaces only that line
+
+#### Scenario: Someone else redrew another line
+
+- **WHEN** a maintainer's offline topo save is refused because another member redrew a line the maintainer did not touch
+- **THEN** opening it shows the maintainer's lines with no conflict panel, and saving keeps the other member's line
+
+### Requirement: A refused edit is kept until it is resolved
+
+A refused edit SHALL be kept on the device until it is saved or discarded, with no time limit. While it is kept, the
+notice SHALL show, the entity's page SHALL show a review line naming who changed it, and the entity's Edit SHALL open
+the conflict form. Discarding SHALL hide the edit at once and show a toast with Undo; the edit SHALL be deleted only
+when the toast closes, and Undo SHALL bring it back.
+
+#### Scenario: Leaving the form
+
+- **WHEN** a maintainer opens a refused route edit and leaves the form without saving
+- **THEN** the notice stays, and the route's page shows "Your offline edit was not saved" with who changed it and a Review button
+
+#### Scenario: A refused pin or topo save
+
+- **WHEN** a maintainer's offline location or topo lines of a block are refused
+- **THEN** the block's page shows the review line, and Review opens the block's edit form or the topo editor with the refused edit
+
+#### Scenario: Edit from the entity page
+
+- **WHEN** a maintainer taps Edit on a route with a refused edit kept
+- **THEN** the conflict form opens
+
+#### Scenario: Discard with Undo
+
+- **WHEN** a maintainer discards a refused edit and taps Undo in the toast
+- **THEN** the notice and the review line come back, and nothing was deleted
+
+#### Scenario: The app closes before the toast
+
+- **WHEN** a maintainer discards a refused edit and the app closes before the toast does
+- **THEN** the notice shows again when the app opens
 
 ### Requirement: An uploaded edit waits for the server's copy before the entity is edited again
 

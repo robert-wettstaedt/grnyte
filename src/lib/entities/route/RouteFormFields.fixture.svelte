@@ -1,11 +1,17 @@
 <script lang="ts">
   // Stands in for the route fields in jsdom: the name field, and the grade and tags seeded from `route` at mount
   // as the real fields seed them (so a restore has to come through `route`, not the form's seed).
+  import type { Conflicts } from '$lib/forms/conflicts.svelte'
+  import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
   import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
   import type { FormStore } from '$lib/forms/store.svelte'
   import type { RouteDetail, RouteFormInput } from './dto'
 
-  const { form, route }: { form: FormStore<RouteFormInput, unknown>; route?: RouteDetail } = $props()
+  const {
+    conflicts,
+    form,
+    route,
+  }: { conflicts?: Conflicts; form: FormStore<RouteFormInput, unknown>; route?: RouteDetail } = $props()
 
   // svelte-ignore state_referenced_locally
   const seed = route
@@ -15,7 +21,15 @@
   })
 </script>
 
-<FieldWrapper field={form.fields.name} id="route-name" label="Route name" required>
+<ConflictStrip {conflicts} />
+
+<FieldWrapper
+  conflict={conflicts?.view('name', form.fields.name)}
+  field={form.fields.name}
+  id="route-name"
+  label="Route name"
+  required
+>
   {#snippet children(props)}
     <input {...form.fields.name.as('text')} {...props} />
   {/snippet}

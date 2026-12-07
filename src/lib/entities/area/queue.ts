@@ -1,6 +1,6 @@
 import * as z from '$lib/forms/zod'
-import { subjectKey, writeEdit, type QueueEntry } from '$lib/powersync/queue'
-import { describeRow, onDevice } from '$lib/powersync/subject'
+import { editedWords, writeEdit, type QueueEntry } from '$lib/powersync/queue'
+import { editEntry } from '$lib/powersync/subject'
 import { updateAreaSchema } from './dto'
 
 type Args = z.input<typeof updateAreaSchema>
@@ -11,7 +11,6 @@ export const areaQueue: QueueEntry<Args> = {
     const { description, id, name, was = {} } = z.parse(updateAreaSchema, args)
     await writeEdit(tx, 'areas', id!, { description: ['description', description || null], name: ['name', name] }, was)
   },
-  describe: (args, db) => describeRow(db, 'areas', args.id, 'edit'),
-  reopen: async (args, db) => ((await onDevice(db, 'areas', args.id)) ? `/areas/${args.id}/edit` : undefined),
-  subject: (args) => subjectKey('areas', args.id),
+  ...editEntry('areas'),
+  text: editedWords,
 }

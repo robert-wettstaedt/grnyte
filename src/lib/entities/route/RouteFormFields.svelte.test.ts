@@ -1,3 +1,4 @@
+import '$lib/forms/screen.fixture'
 import { createFormStore } from '$lib/forms/store.svelte'
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
@@ -22,7 +23,9 @@ vi.mock('./SimilarRoutes.svelte', () => ({
     similar.props = props
   },
 }))
-vi.stubGlobal('matchMedia', () => ({ addEventListener() {}, matches: false, removeEventListener() {} }))
+vi.mock('$lib/entities/user/resources.svelte', () => ({
+  userById: () => ({ data: undefined, phase: { kind: 'answered' } }),
+}))
 
 const block = { areas: [], id: 3, name: 'Boulder 23', regionFk: 2 } as unknown as BlockDetail
 const route = {
@@ -73,5 +76,25 @@ it('holds the values no text input owns in the store it submits from', async () 
     gradeFk: '6',
     rating: '3',
     tags: ['SD'],
+  })
+})
+
+describe('a rating clash', () => {
+  it('takes a star picked after Theirs as Mine', async () => {
+    const { createConflicts } = await import('$lib/forms/conflicts.svelte')
+    const conflicts = createConflicts(() => ({ rating: '1' }))
+    conflicts.add([{ at: null, by: null, field: 'rating' }], false)
+    const { getByRole } = render(RouteFormFields, {
+      block,
+      conflicts,
+      form: createFormStore(routeActionSchema),
+      route,
+    })
+    await fireEvent.click(getByRole('radio', { name: 'Theirs' }))
+    expect(getByRole('radio', { name: 'Theirs' })).toHaveProperty('checked', true)
+
+    await fireEvent.click(getByRole('radio', { name: 'Very good' }))
+
+    expect(getByRole('radio', { name: 'Mine' })).toHaveProperty('checked', true)
   })
 })

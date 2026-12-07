@@ -1,6 +1,6 @@
 # Plan review
 
-Status: clean (after round 4: the design.md rollback paragraph changed for the client `known` subtraction and tasks.md gained the agreed test seams; the user accepted both without a further round)
+Status: clean (revision round 3; task 6.0 removals and test seam 9, added after it, accepted by the user without a further round; sections 1 to 5 are applied)
 
 ## Rounds
 
@@ -8,6 +8,38 @@ Status: clean (after round 4: the design.md rollback paragraph changed for the c
 - Round 2: snapshot `90414b49`. Security clean; grounding 1 major (P26); reader 1 blocker, 2 major. Not clean.
 - Round 3: snapshot `634819a9`. Security clean; grounding 1 blocker (P32), 1 major (P33); reader 1 blocker (P33), 1 major (P34). Not clean. Cap reached; fixes below unreviewed.
 - Round 4 (requested by the user, topo fixes only): snapshot `57d52fb1`. Reader, grounding. P32 to P35 confirmed. Only finding above apply-note is P36 (major, on round 3's topo fix, implementation-level): convergence stop, written as an apply note. Clean.
+
+- Revision round 1 (conflict viewer): base `70856cd4`, snapshot `5f564e61`. Reviewers: reader, grounding, security.
+  Scope: the diff between them, or a blocker anywhere. Not clean: 2 blockers (P40, P41), 5 major (P42 to P46).
+- Revision round 2: snapshot `5270da23`. Security clean (P40, P46 confirmed); grounding 1 blocker (P57), 1 major
+  (P58); reader 2 major (P58, P59), P42 reopened as P58. Not clean.
+- Revision round 3: snapshot `fa66319d`. Security clean; grounding 1 apply-note (P63); reader 1 apply-note (P63), 2 nits
+  (P64, P65). P57 to P59 confirmed. Clean.
+
+## Paraphrases (revision round 1, reader)
+
+**What this proposes.** When the server refuses a guidebook edit (area, block, route, pin, topo lines) because
+someone else changed the same field first, the refusal answer gains a list of the clashing fields: who changed each
+and when. The entity's own edit form becomes the conflict viewer: a strip counts the clashes, each clashing field shows
+a note (avatar, "X changed this while you were offline/editing", relative time) and a Mine | Theirs switch with Mine
+preselected. Mine sends the field with `was` = the device's value; Theirs omits it from `was`. A pin or topo line shows
+both versions, one solid and one dashed. A refused edit is kept with no time limit; the detail page shows an amber
+review line, its Edit reopens the edit as a restore, and "Discard my edit" hides it at once and deletes it only when
+the Undo toast closes.
+
+**How the existing system works, per this plan.** Sections 1 to 5 already send `was`, and the handlers refuse a field
+whose stored value differs from both `was` and the new value. Refusals reach the device's `write_outcomes` through
+`/api/sync/mutate`; `WriteOutcomes.svelte` shows them with Open (`?restore=`) and Dismiss (`settle()`). Every write
+logs per-column `changes` rows through `createUpdateEvent`, and the new read takes the author from there. `FieldWrapper`
+already wraps every area, block and route field.
+
+## Claims (revision round 1, grounding)
+
+Hold: `FieldWrapper` wraps the form fields; `Avatar` has a deleted-user state; `settle()`; `queued_copy`;
+`write_outcomes` edit rows never expire; `v1.contract.json` has no mutate entry; the detail pages and move step; the
+`*_fieldChanged` hints; `motion`, `prefersStill`; Theirs dropping a field from `was`. Contradicted: `changes` has
+`created_by` (P40); a topo clash can be named per line (P41). Missing: the hops that carry `conflicts` to the device
+(P42). Partly: `notifyUndo` has no on-close hook (P53).
 
 ## Paraphrases (round 1, reader)
 
@@ -76,3 +108,29 @@ done already, #P12); PowerSync docs section name (not found, #P15).
 | P37 | reader | design.md:129, task 4.6 | apply-note | the restore union must read every refused write of the group, not only the newest args | apply-note | task 4.6 apply note |
 | P38 | grounding | design.md D4 | apply-note | `queued_rows` is emptied only when a pass completes | apply-note | task 4.7 apply note |
 | P39 | reader | design.md D1 (outside scope, unranked) | apply-note | the online way out covers form fields only, not a topo lines conflict | apply-note | task 2.6 apply note |
+| P40 | security, reader, grounding | design.md D8, tasks 6.1 | blocker | `changes` has no `created_by`; object sits on the event; `changes.created_at` is the fold's first save | fixed | D8: `changes` joined to `events` (`actor_fk`, `events.created_at`), `at` null without a logged change; task 6.1 |
+| P41 | grounding, reader | design.md D8, tasks 6.1, 6.4, spec "A redrawn line" | blocker | topo `was` is one hash; no per-line log; a line cannot be named | fixed | D8: optional `wasLines` for touched routes, refusal rule unchanged, author by diffing that topo's `topo` changes on the route; untouched-line refusal restores with no panel (new spec scenario); task 6.2 |
+| P42 | reader, grounding | design.md D8, tasks 6.1 | major | no task carries `conflicts` from handler to form; every hop drops it | fixed (reopened as P58) | D8 "How it reaches the form" names each hop and the local `write_outcomes.conflicts` column; task 6.3 verified at seams 2 and 5 |
+| P43 | reader | design.md D9, task 6.5 | major | refusal list loads async; the review line would insert above shown content | fixed | D9: refusals read gains an answered phase, page body waits for it; task 6.7, drive on a cold load in 6.10 |
+| P44 | reader | spec "kept until resolved", D9, tasks 6.4/6.5 | major | topo and setLocation refusals and a `blocks.update` pin clash have no review line, Edit path or panel | fixed | D9: block page shows them, Review and Edit open `reopen`; pin panel shared by move step and BlockForm; spec scenario; tasks 6.6, 6.7 |
+| P45 | grounding | tasks.md 6.5 | major | a page test is not an agreed seam | fixed | review line is a component at seam 8 (seam list amended); task 6.7 |
+| P46 | security | design.md D8/D9, spec deleted-account scenario | major | a name kept in `write_outcomes` outlives the account's deletion, against the privacy page | fixed | D8: device keeps the user id, name resolved at render from synced user rows; spec scenario; task 6.4 test |
+| P47 | reader | design.md D8 | apply-note | `FieldWrapper` cannot swap values; the form state must | fixed | D8 "The view"; task 6.4 |
+| P48 | reader | design.md D8 | apply-note | Theirs has no value before the server's copy arrives | fixed | D8: Theirs disabled while `pending`; task 6.4 |
+| P49 | reader, grounding | design.md D8, D9 | apply-note | reuse `SegmentedControl`, `notifyUndo`, `common_undo`; a "You" case; `slide` on the note, strip and review line | fixed | D8, D9, tasks 6.4, 6.8, 6.9 |
+| P50 | reader, grounding | tasks.md 6.3 | apply-note | old tabs still get `*_fieldChanged` with `{value}`; keep the keys and `gradeName` | superseded | task 6.0: the keys never shipped, only `was` senders get them |
+| P51 | reader, grounding | design.md D8 | apply-note | the canvas is not in the repo | fixed | D8 states the prose is the spec of record |
+| P52 | grounding | tasks.md 6.6 | apply-note | `write_outcomes` is observable at seam 5, not in `WriteOutcomes` | fixed | task 6.8 verifies at seam 5 |
+| P53 | grounding | design.md D9 | apply-note | `notifyUndo` has infinite duration and no on-close hook; `toast.ts` not in impact | fixed | D9, task 6.8, proposal impact |
+| P54 | grounding | tasks.md 6.1 | apply-note | `fieldEdit` keeps only the first clash | fixed | D8, task 6.1 |
+| P55 | grounding | design.md D9 | apply-note | `Refusal.subject` has no id; match by `subject(args)` | fixed | D9 |
+| P56 | grounding | tasks.md 6.4 | apply-note | 6.4 bundles two UIs | fixed | split into 6.6 (panel) and 6.2 (topo server) |
+| P57 | grounding | design.md D3, D8, D9, spec "A refused pin or topo save", task 6.6 | blocker | setLocation reopens `/blocks/<id>/edit` and restores through BlockForm's `restoredPin`, not the move step (`block/queue.ts:30`, `queue.edits.server.test.ts:231`) | fixed | D3, D8, D9, spec and 6.6 name the block form; apply note on ticked 4.6 |
+| P58 | grounding, reader | design.md D8, tasks 6.3, 6.10 | major | topo refusals are a Kit 409 reduced to `{status}`; the PowerSync online path settles the outcome and throws only `{field, message}` | fixed | D8 names the topo refuse callback and `answerOf`/`Outcome`/`queue()`/`WriteRejection`; 6.3 tests a lines refusal and a thrown queued refusal; 6.10 drives the online clash on PowerSync |
+| P59 | reader | design.md D9, task 6.8 | major | the toast's close button is neither Undo nor timeout; the refusal would stay hidden and come back | fixed | settle on every close except Undo; 6.8 verifies the close button |
+| P60 | grounding, reader | design.md D9 | apply-note | a lines refusal's subject is `topos:<id>`; the block page needs the topo's block; Zero `refusals()` needs the answered phase too | apply-note | task 6.7 apply note |
+| P61 | reader | design.md D8 | apply-note | resolve `by` through `toAuthor` | apply-note | superseded by P63 |
+| P62 | reader | tasks.md 6.1 | apply-note | `updateBlockRow` refuses a field before the pin; a name and pin clash lists only the name | apply-note | task 6.1 apply note |
+| P63 | reader, grounding | tasks.md 6.4 (P61 note) | apply-note | `toAuthor` reads null as "Deleted user" and a missing row as a loading avatar, not "Someone else" | apply-note | task 6.4 apply note rewritten |
+| P64 | reader | tasks.md 6.7 | nit | the verify step sat inside the apply note | fixed | moved back to the task |
+| P65 | reader | design.md D8 | nit | `conflictBasis` and the form store are shared by both builds | fixed | D8 wording |

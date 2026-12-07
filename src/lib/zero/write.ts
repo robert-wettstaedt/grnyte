@@ -1,3 +1,4 @@
+import type { Conflict } from '$lib/forms/was'
 import type { MutationResult } from '$lib/remote/mutation'
 import { isOnline } from '$lib/state/online.svelte'
 import { answered, offlineRejection, refusal, type WriteOptions } from './writeResult'
@@ -25,9 +26,9 @@ export async function write<T = void>(mutation: Mutation, opts?: WriteOptions<T>
     if (result.error.type !== 'app') {
       throw offlineRejection
     }
-    const field = (result.error.details as null | undefined | { field?: null | string })?.field
+    const details = result.error.details as null | undefined | { conflicts?: Conflict[]; field?: null | string }
     // The client half can throw too, and its text is a TypeError's, not ours.
-    throw refusal(result.error.message, field)
+    throw refusal(result.error.message, details?.field, details?.conflicts)
   }
 
   return answered(result.data as T, opts)

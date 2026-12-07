@@ -1,6 +1,7 @@
 import '$lib/forms/screen.fixture'
 import type { RouteDetail } from '$lib/entities/route/dto'
 import { formError } from '$lib/forms/schemas'
+import { settle } from '$lib/forms/screen.fixture'
 import { refusal } from '$lib/zero/writeResult'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
@@ -13,6 +14,8 @@ const stored = vi.hoisted(() => ({
   pending: false,
   tags: [] as string[],
 }))
+/** Usernames of the members the device holds, by id. */
+const users = vi.hoisted(() => ({ 4: 'ada' }) as Record<number, string>)
 const engine = vi.hoisted(() => ({
   awaitsServer: vi.fn(() => false),
   dismissRefusal: vi.fn(),
@@ -55,6 +58,14 @@ vi.mock('$lib/entities/route/RouteFormFields.svelte', async () => ({
   default: (await import('$lib/entities/route/RouteFormFields.fixture.svelte')).default,
 }))
 vi.mock('$lib/entities/route/permissions', () => ({ canEditRoute: () => true }))
+vi.mock('$lib/entities/user/resources.svelte', () => ({
+  userById: (id: () => number) => ({
+    get data() {
+      return users[id()] == null ? undefined : { id: id(), username: users[id()] }
+    },
+    phase: { kind: 'answered' },
+  }),
+}))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/entities/route/writes', () => ({ updateRoute }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
@@ -62,6 +73,7 @@ vi.mock('$lib/state/engine', () => ({
   awaitsServer: engine.awaitsServer,
   dismissRefusal: engine.dismissRefusal,
   refusals: engine.refusals,
+  refusalsAnswered: () => true,
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
@@ -76,11 +88,12 @@ it('keeps the typed name over a conflict, and the second save replaces the other
   // Another member renamed it meanwhile; the server refuses over the name.
   stored.name = 'Karma Plaisir'
   updateRoute.mockImplementationOnce(() =>
-    Promise.reject(refusal(formError('routes_fieldChanged', { value: 'Karma Plaisir' }), 'name')),
+    Promise.reject(refusal(formError('queued_fieldChanged'), 'name', [{ at: null, by: null, field: 'name' }])),
   )
   await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-  expect(await screen.findByText(/Karma Plaisir/)).toBeTruthy()
+  expect(await screen.findByText('1 field changed while you were editing. Pick Mine or Theirs.')).toBeTruthy()
+  expect(screen.queryByText(/Someone else changed it before you/)).toBeNull()
   expect(name.value).toBe('Karma direct')
 
   await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -100,10 +113,7 @@ it('restores a refused grade-only edit over the device row: the other member’s
   render(Page)
   await screen.findByDisplayValue('Karma Plaisir')
 
-  await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-  await vi.waitFor(() => expect(updateRoute).toHaveBeenCalled())
-
-  const [values, was] = updateRoute.mock.calls[0] as [Record<string, unknown>, unknown]
+  const [values, was] = await saved()
   expect(values).toMatchObject({ gradeFk: '12', name: 'Karma Plaisir', tags: ['crimpy', 'pumpy'] })
   expect(was).toEqual({ gradeFk: '10' })
   expect(engine.dismissRefusal).toHaveBeenCalledWith('w1')
@@ -122,3 +132,137 @@ it('waits on a pending route whose edits have left the device, and edits one wit
   expect(await screen.findByLabelText(/Route name/)).toBeTruthy()
   stored.pending = false
 })
+
+/** Saves over a name another member changed meanwhile; the refusal names `by` as its author. */
+async function clash(by: null | number, pending = false) {
+  stored.name = 'Karma'
+  stored.pending = false
+  engine.restore = null
+  engine.refusals.mockReturnValue([])
+  updateRoute.mockClear()
+  render(Page)
+  const name = (await screen.findByLabelText(/Route name/)) as HTMLInputElement
+  await fireEvent.input(name, { target: { value: 'Karma direct' } })
+  Object.assign(stored, { name: 'Karma Plaisir', pending })
+  const conflicts = [{ at: new Date().toISOString(), by, field: 'name' }]
+  updateRoute.mockImplementationOnce(() => Promise.reject(refusal(formError('queued_fieldChanged'), 'name', conflicts)))
+  await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  await screen.findByRole('radio', { name: 'Theirs' })
+  return name
+}
+
+const secondSave = async () => {
+  await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  await vi.waitFor(() => expect(updateRoute).toHaveBeenCalledTimes(2))
+  return updateRoute.mock.calls[1] as [Record<string, unknown>, Record<string, unknown>]
+}
+
+it('shows who changed a clashing name, and Theirs shows theirs and leaves it unwritten', async () => {
+  const name = await clash(4)
+  expect(screen.getByText('ada changed this while you were editing')).toBeTruthy()
+  expect(screen.getByRole('radio', { name: 'Mine' })).toHaveProperty('checked', true)
+
+  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  expect(name.value).toBe('Karma Plaisir')
+  await fireEvent.click(screen.getByRole('radio', { name: 'Mine' }))
+  expect(name.value).toBe('Karma direct')
+  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+
+  const [values, was] = await secondSave()
+  expect(values).toMatchObject({ name: 'Karma Plaisir' })
+  expect(was).toEqual({})
+})
+
+it('takes typing after Theirs as Mine, written over theirs', async () => {
+  const name = await clash(4)
+  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.input(name, { target: { value: 'Karma Plaisir direct' } })
+  expect(screen.getByRole('radio', { name: 'Mine' })).toHaveProperty('checked', true)
+
+  const [values, was] = await secondSave()
+  expect(values).toMatchObject({ name: 'Karma Plaisir direct' })
+  expect(was).toEqual({ name: 'Karma Plaisir' })
+})
+
+it('shows Theirs once the name is typed back to theirs, and Mine restores the last own name', async () => {
+  const name = await clash(4)
+  await fireEvent.input(name, { target: { value: 'Karma directX' } })
+  await fireEvent.input(name, { target: { value: 'Karma Plaisir' } })
+  await settle()
+  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('checked', true)
+
+  await fireEvent.click(screen.getByRole('radio', { name: 'Mine' }))
+  expect(name.value).toBe('Karma directX')
+})
+
+it.each([
+  ['a deleted account', null, 'Someone else changed this while you were editing'],
+  ['a member the device does not hold', 99, 'Someone else changed this while you were editing'],
+  ['the caller', 7, 'You changed this while you were editing'],
+])('names %s', async (_, by, sentence) => {
+  await clash(by)
+  expect(screen.getByText(sentence)).toBeTruthy()
+})
+
+it('offers Theirs only once the device holds their copy', async () => {
+  await clash(4, true)
+  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('disabled', true)
+  stored.pending = false
+})
+
+it('keeps a restored clash beside one the next save is refused over', async () => {
+  Object.assign(stored, { gradeFk: 10, name: 'Karma Plaisir', pending: false, tags: [] })
+  const refused = { blockId: '3', gradeFk: '12', id: '4', name: 'Karma direct', tags: [], was: { name: 'Karma' } }
+  engine.restore = 'w1'
+  engine.refusals.mockReturnValue([
+    { args: JSON.stringify(refused), conflicts: [{ at: null, by: 4, field: 'name' }], id: 'w1', writes: [] },
+  ])
+  updateRoute.mockImplementationOnce(() =>
+    Promise.reject(refusal(formError('queued_fieldChanged'), 'gradeFk', [{ at: null, by: 4, field: 'gradeFk' }])),
+  )
+  render(Page)
+  expect(await screen.findByText(/^1 field changed/)).toBeTruthy()
+
+  await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByText(/^2 fields changed/)).toBeTruthy()
+  engine.restore = null
+})
+
+it('restores a refused edit with its clashes, and Theirs on the name sends only the grade', async () => {
+  Object.assign(stored, { gradeFk: 10, name: 'Karma Plaisir', pending: false, tags: [] })
+  const refused = {
+    blockId: '3',
+    gradeFk: '12',
+    id: '4',
+    name: 'Karma direct',
+    tags: [],
+    was: { gradeFk: '', name: 'Karma' },
+  }
+  const conflicts = [
+    { at: null, by: 4, field: 'gradeFk' },
+    { at: null, by: 4, field: 'name' },
+  ]
+  engine.restore = 'w1'
+  engine.refusals.mockReturnValue([
+    { args: JSON.stringify(refused), conflicts, id: 'w1', writes: [JSON.stringify(refused)] },
+  ])
+  updateRoute.mockClear()
+  render(Page)
+  await screen.findByDisplayValue('Karma direct')
+
+  expect(screen.getByText('2 fields changed while you were offline. Pick Mine or Theirs.')).toBeTruthy()
+  expect(screen.getByText('ada changed this while you were offline')).toBeTruthy()
+  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  const [values, was] = await saved()
+  expect(values).toMatchObject({ gradeFk: '12', name: 'Karma Plaisir' })
+  expect(was).toEqual({ gradeFk: '10' })
+  engine.restore = null
+})
+
+/** Saves, then answers the first update's values and `was`. */
+async function saved() {
+  await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  await vi.waitFor(() => expect(updateRoute).toHaveBeenCalled())
+  return updateRoute.mock.calls[0] as [Record<string, unknown>, unknown]
+}

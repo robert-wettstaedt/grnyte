@@ -4,6 +4,7 @@ import { pinnedTx } from '$lib/db/pinned.server'
 import { appliedWrites } from '$lib/db/schema'
 import { isAuthoredMessage } from '$lib/forms/issue'
 import { formError } from '$lib/forms/schemas'
+import type { Conflict } from '$lib/forms/was'
 import * as z from '$lib/forms/zod'
 import { drainAfterCommit } from '$lib/remote/authed.server'
 import { ApplicationError, getMutator, InputValidationError, isMutator } from '@rocicorp/zero'
@@ -66,12 +67,12 @@ export async function handleSyncMutate(request: Request, registry = serverMutato
   } catch (e) {
     if (e instanceof InputValidationError) return refusal(400)
     if (!(e instanceof ApplicationError)) throw e
-    const { field, status } = (e.details ?? {}) as RefusalDetails
+    const { conflicts, field, status } = (e.details ?? {}) as RefusalDetails
     if (!isAuthoredMessage(e.message)) {
       console.error('[sync-mutate] unauthored refusal', e.message)
       return refusal(status ?? 400)
     }
-    return refusal(status ?? 400, e.message, field)
+    return refusal(status ?? 400, e.message, field, conflicts)
   }
 }
 
@@ -84,5 +85,9 @@ export const sweepAppliedWrites = async (before: Date): Promise<number> => {
 }
 
 /** The body a rejected remote command has, which the forms already read. */
-const refusal = (status: number, message: string = formError('error_server_title'), field: null | string = null) =>
-  Response.json({ field, message }, { status })
+const refusal = (
+  status: number,
+  message: string = formError('error_server_title'),
+  field: null | string = null,
+  conflicts?: Conflict[],
+) => Response.json({ conflicts, field, message }, { status })

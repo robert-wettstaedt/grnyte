@@ -38,7 +38,6 @@
   "areas_empty_areaHint": "Split this up before adding routes.",
   "areas_empty_blockHint": "Start logging routes right away.",
   "areas_empty_title": "Start building {name}",
-  "areas_fieldChanged": "Someone changed this meanwhile to “{value}”. Save again to replace it.",
   "areas_gradedCount": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -319,7 +318,6 @@
   "blocks_empty_cta": "Add the first route",
   "blocks_empty_title": "{name} has no routes yet",
   "blocks_estimatedLocation": "Approximate location",
-  "blocks_fieldChanged": "Someone changed this meanwhile to “{value}”. Save again to replace it.",
   "blocks_move": "Move on the map",
   "blocks_nameExists": "A block named “{name}” already exists here",
   "blocks_noLocation": "No location set",
@@ -2008,15 +2006,70 @@
   "push_unsupported": "This browser can’t receive notifications.",
   "queryState_empty": "Nothing here yet.",
   "queryState_error": "Something went wrong while loading this.",
+  "queued_conflictByEditing": "{name} changed this while you were editing",
+  "queued_conflictByOffline": "{name} changed this while you were offline",
+  "queued_conflictCountEditing": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} field changed while you were editing. Pick Mine or Theirs.",
+        "countPlural=other": "{count} fields changed while you were editing. Pick Mine or Theirs."
+      }
+    }
+  ],
+  "queued_conflictCountOffline": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} field changed while you were offline. Pick Mine or Theirs.",
+        "countPlural=other": "{count} fields changed while you were offline. Pick Mine or Theirs."
+      }
+    }
+  ],
+  "queued_conflictLineCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} line clashed. Tap it to choose.",
+        "countPlural=other": "{count} lines clashed. Tap one to choose."
+      }
+    }
+  ],
+  "queued_conflictSomeoneEditing": "Someone else changed this while you were editing",
+  "queued_conflictSomeoneOffline": "Someone else changed this while you were offline",
+  "queued_conflictYouEditing": "You changed this while you were editing",
+  "queued_conflictYouOffline": "You changed this while you were offline",
   "queued_copy": "Copy",
+  "queued_discard": "Discard my edit",
+  "queued_discarded": "Edit discarded",
   "queued_dismiss": "Dismiss",
+  "queued_fieldChanged": "Someone else changed it before you. Open it to check your change.",
+  "queued_mine": "Mine",
   "queued_notUploaded": "Not uploaded yet",
   "queued_open": "Open",
   "queued_refusedTitle": "A change from this device wasn’t saved",
+  "queued_review": "Review",
+  "queued_reviewOthers": [
+    {
+      "declarations": ["input count", "input name", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} and {count} other changed this while you were offline",
+        "countPlural=other": "{name} and {count} others changed this while you were offline"
+      }
+    }
+  ],
+  "queued_reviewTitle": "Your offline edit was not saved",
+  "queued_someoneElse": "Someone else",
   "queued_subjectAscent": "{kind} {name}: ascent not saved",
   "queued_subjectComment": "{kind} {name}: comment not saved",
   "queued_subjectEdit": "{kind} {name}: edit not saved",
+  "queued_subjectGone": "It was deleted meanwhile, so your edit cannot be opened again.",
   "queued_subjectLines": "{kind} {name}: topo lines not saved",
+  "queued_theirs": "Theirs",
   "queued_waiting": "Waiting for the server",
   "queued_waitingBody": "Your changes left this device. You can edit again once the server’s copy arrives.",
   "reactions_add": "Add a reaction",
@@ -2266,7 +2319,6 @@
   "routes_deleted": "Route deleted",
   "routes_drawOnTopo": "Draw this route on a topo",
   "routes_editRoute": "Edit route",
-  "routes_fieldChanged": "Someone changed this meanwhile to “{value}”. Save again to replace it.",
   "routes_form_descriptionHint": "Where does the line go, and how does it climb? A bit of history is welcome too.",
   "routes_form_descriptionLabel": "Description",
   "routes_form_faAddNew": "Add “{name}”",

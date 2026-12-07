@@ -1,4 +1,4 @@
-import { reachable, seedRegion, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
+import { reachable, seedMember, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import { zeroClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { routeListsFingerprint } from './fingerprint'
@@ -22,10 +22,7 @@ beforeAll(async () => {
   regionId = seeded.regionId
   client = zeroClient(user.authId)
   // A mentionable reader: `notificationRecipients` writes only for members.
-  member = (await seedUsers({ member: 'user@grnyte.rocks' })).member
-  await sql`
-    insert into public.region_members (region_fk, user_fk, auth_user_fk, role, is_active)
-    values (${regionId}, ${member.userId}, ${member.authId}, 'region_user', true)`
+  member = await seedMember(regionId, 'user@grnyte.rocks')
 
   const [area] = await sql<{ id: number }[]>`
     insert into public.areas (name, type, region_fk, created_by)
@@ -134,18 +131,16 @@ describe.skipIf(!reachable)('a route edit writes only what it changed', () => {
       ...extra,
     })
 
-  it('refuses the whole edit when the same field changed meanwhile, naming the stored value', async () => {
+  it('refuses the whole edit when the same field changed meanwhile', async () => {
     const id = idOf(await create('__route_clash_a__'))!
-    await sql`update public.routes set name = '__route_clash_theirs__' where id = ${id}`
+    const [grade] = await sql<{ id: number }[]>`select id from public.grades order by id limit 1`
+    await sql`update public.routes set name = '__route_clash_theirs__', grade_fk = ${grade.id} where id = ${id}`
 
     const result = await update(id, '__route_clash_mine__', { name: '__route_clash_a__' }, { description: 'mine' })
 
-    expect(JSON.parse(result.message ?? '{}')).toMatchObject({
-      message: 'routes_fieldChanged',
-      params: { value: '__route_clash_theirs__' },
-    })
-    expect(result.details).toEqual({ field: 'name' })
-    expect(await routeRow(id)).toEqual({ description: null, grade_fk: null, name: '__route_clash_theirs__' })
+    expect(JSON.parse(result.message ?? '{}')).toEqual({ message: 'queued_fieldChanged' })
+    expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'name' }], field: 'name' })
+    expect(await routeRow(id)).toEqual({ description: null, grade_fk: grade.id, name: '__route_clash_theirs__' })
   })
 
   it('answers a resend whose result is already stored as applied, recording the change once', async () => {
@@ -181,30 +176,115 @@ describe.skipIf(!reachable)('a route edit writes only what it changed', () => {
     expect(await routeRow(id)).toEqual({ description: null, grade_fk: null, name: '__route_forged__' })
   })
 
-  it('names a grade changed meanwhile in the reader’s scale, not by its id', async () => {
+  it('names who changed each clashing field and when', async () => {
+    const id = idOf(await create('__route_who__'))!
+    // The member renamed it; the description's change outlived its author's account.
+    const logged = async (actor: null | number, column: string, from: string, to: string) => {
+      const [event] = await sql<{ at: Date; id: number }[]>`
+        insert into public.events (verb, region_fk, route_fk, actor_fk)
+        values ('update', ${regionId}, ${id}, ${actor}) returning id, created_at as at`
+      await sql`
+        insert into public.changes (region_fk, event_fk, column_name, old_value, new_value)
+        values (${regionId}, ${event.id}, ${column}, ${from}, ${to})`
+      return event.at.toISOString()
+    }
+    const renamed = await logged(member.userId, 'name', '__route_who__', '__route_who_theirs__')
+    const described = await logged(null, 'description', '', 'theirs')
+    await sql`update public.routes set name = '__route_who_theirs__', description = 'theirs' where id = ${id}`
+
+    const result = await update(
+      id,
+      '__route_who_mine__',
+      { description: null, name: '__route_who__' },
+      { description: 'mine' },
+    )
+
+    expect(result.details).toEqual({
+      conflicts: [
+        { at: described, by: null, field: 'description' },
+        { at: renamed, by: member.userId, field: 'name' },
+      ],
+      field: 'description',
+    })
+  })
+
+  it('refuses a grade changed meanwhile on the grade field', async () => {
     const id = idOf(await create('__route_grade_clash__'))!
-    const [grade] = await sql<
-      { id: number; V: string }[]
-    >`select id, "V" from public.grades where "V" is not null order by id desc limit 1`
-    const [mine] = await sql<{ id: number }[]>`select id from public.grades where id <> ${grade.id} order by id limit 1`
-    // The CI seed leaves `users.user_settings_fk` unset; the session reads the scale through it.
-    const [{ linked }] = await sql<{ linked: null | number }[]>`
-      select user_settings_fk as linked from public.users where id = ${user.userId}`
-    await sql`update public.user_settings set grading_scale = 'V' where user_fk = ${user.userId}`
-    await sql`
-      update public.users set user_settings_fk = (select id from public.user_settings where user_fk = ${user.userId})
-      where id = ${user.userId}`
+    const [grade, mine] = await sql<{ id: number }[]>`select id from public.grades order by id limit 2`
     await sql`update public.routes set grade_fk = ${grade.id} where id = ${id}`
 
     const result = await update(id, '__route_grade_clash__', { gradeFk: null }, { gradeFk: String(mine.id) })
 
-    await sql`update public.user_settings set grading_scale = 'FB' where user_fk = ${user.userId}`
-    await sql`update public.users set user_settings_fk = ${linked} where id = ${user.userId}`
-    expect(JSON.parse(result.message ?? '{}')).toMatchObject({
-      message: 'routes_fieldChanged',
-      params: { value: grade.V },
-    })
-    expect(result.details).toEqual({ field: 'gradeFk' })
+    expect(JSON.parse(result.message ?? '{}')).toEqual({ message: 'queued_fieldChanged' })
+    expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'gradeFk' }], field: 'gradeFk' })
+  })
+
+  const scalarsOf = async (id: number) =>
+    (
+      await sql<{ first_ascent_year: null | number; grade_fk: null | number; rating: null | number }[]>`
+        select first_ascent_year, grade_fk, rating from public.routes where id = ${id}`
+    )[0]
+  const votesOf = async (id: number) =>
+    (
+      await sql<{ user_grade_fk: null | number; user_rating: null | number }[]>`
+        select user_grade_fk, user_rating from public.routes where id = ${id}`
+    )[0]
+
+  it("stores a grade and year it changed, counting the grade as the route's own vote", async () => {
+    const id = idOf(await create('__route_scalars__'))!
+    // Not id 0, which `gradeFk && null` would store unchanged.
+    const [grade] = await sql<{ id: number }[]>`select id from public.grades where id > 0 order by id limit 1`
+
+    const result = await update(
+      id,
+      '__route_scalars__',
+      { firstAscentYear: null, gradeFk: null },
+      { firstAscentYear: '1999', gradeFk: String(grade.id) },
+    )
+
+    expect(result.error).toBeUndefined()
+    expect(await scalarsOf(id)).toEqual({ first_ascent_year: 1999, grade_fk: grade.id, rating: null })
+    expect((await votesOf(id)).user_grade_fk).toBe(grade.id)
+  })
+
+  it("stores a rating it changed, counting it as the route's own vote", async () => {
+    const id = idOf(await create('__route_rating__'))!
+
+    expect((await update(id, '__route_rating__', { rating: null }, { rating: '2' })).error).toBeUndefined()
+
+    expect(await scalarsOf(id)).toEqual({ first_ascent_year: null, grade_fk: null, rating: 2 })
+    expect((await votesOf(id)).user_rating).toBe(2)
+  })
+
+  it('saves a description of a route whose stored name a sibling shares, leaving the name unchecked', async () => {
+    const id = idOf(await create('__route_shared_name__'))!
+    await create('__route_shared_name_twin__')
+    await sql`update public.routes set name = '__route_shared_name_twin__' where id = ${id}`
+
+    const result = await update(id, '__route_shared_name_twin__', { description: null }, { description: 'mine' })
+
+    expect(result.error).toBeUndefined()
+    expect((await routeRow(id)).description).toBe('mine')
+  })
+
+  it('tells a member the description it changed now mentions', async () => {
+    const id = idOf(await create('__route_mention_on__'))!
+
+    const result = await update(
+      id,
+      '__route_mention_on__',
+      { description: null },
+      { description: `!users:${member.userId}!` },
+    )
+
+    expect(result.error).toBeUndefined()
+    await expect
+      .poll(async () => {
+        const [row] = await sql<{ count: number }[]>`
+          select count(*)::int as count from public.notifications where route_fk = ${id} and source_type = 'mention'`
+        return row.count
+      })
+      .toBe(1)
   })
 
   it('notifies nobody over a stale description a grade-only edit carries along', async () => {
@@ -261,6 +341,124 @@ describe.skipIf(!reachable)('a route edit applies its list changes to the stored
 
     expect(result.error).toBeUndefined()
     expect(await tagsOf(id)).toEqual([])
+  })
+
+  it('removes the tag it removed and logs the list it leaves', async () => {
+    const id = idOf(await create('__route_tags_remove__'))!
+    await sql`
+      insert into public.routes_to_tags (region_fk, route_fk, tag_fk)
+      values (${regionId}, ${id}, 'SD'), (${regionId}, ${id}, 'high')`
+
+    const result = await edit(id, '__route_tags_remove__', { tags: ['high'] }, { tags: ['SD', 'high'] })
+
+    expect(result.error).toBeUndefined()
+    expect(await tagsOf(id)).toEqual(['high'])
+    const [change] = await sql<{ new_value: string; old_value: string }[]>`
+      select c.old_value, c.new_value from public.changes c join public.events e on e.id = c.event_fk
+      where e.route_fk = ${id} and c.column_name = 'tags'`
+    expect(change).toEqual({ new_value: 'high', old_value: 'SD,high' })
+  })
+
+  const linkClimbers = async (id: number, names: string[]) => {
+    for (const name of names) {
+      const [fa] = await sql<{ id: number }[]>`
+        insert into public.first_ascensionists (name, region_fk) values (${name}, ${regionId}) returning id`
+      await sql`
+        insert into public.routes_to_first_ascensionists (region_fk, route_fk, first_ascensionist_fk)
+        values (${regionId}, ${id}, ${fa.id})`
+    }
+  }
+
+  it('unlinks the first ascensionist it removed and logs the names it leaves', async () => {
+    const id = idOf(await create('__route_fa_remove__'))!
+    await linkClimbers(id, ['__fa_keep__', '__fa_drop__'])
+    const was = { firstAscensionists: [{ name: '__fa_keep__' }, { name: '__fa_drop__' }] }
+
+    const result = await edit(id, '__route_fa_remove__', { firstAscensionists: [{ name: '__fa_keep__' }] }, was)
+
+    expect(result.error).toBeUndefined()
+    expect(await faNamesOf(id)).toEqual(['__fa_keep__'])
+    const [change] = await sql<{ new_value: string; old_value: string }[]>`
+      select c.old_value, c.new_value from public.changes c join public.events e on e.id = c.event_fk
+      where e.route_fk = ${id} and c.column_name = 'firstAscensionists'`
+    expect(change).toEqual({ new_value: '__fa_keep__', old_value: '__fa_drop__,__fa_keep__' })
+  })
+
+  it('adds a first ascensionist beside linked ones and removes two, logging the names it leaves', async () => {
+    const id = idOf(await create('__route_fa_swap__'))!
+    await linkClimbers(id, ['__fa_a__', '__fa_b__', '__fa_c__'])
+    const was = { firstAscensionists: [{ name: '__fa_a__' }, { name: '__fa_b__' }, { name: '__fa_c__' }] }
+    const value = { firstAscensionists: [{ name: '__fa_a__' }, { name: '__fa_d__' }] }
+
+    const result = await edit(id, '__route_fa_swap__', value, was)
+
+    expect(result.error).toBeUndefined()
+    expect(await faNamesOf(id)).toEqual(['__fa_a__', '__fa_d__'])
+    const [change] = await sql<{ new_value: string }[]>`
+      select c.new_value from public.changes c join public.events e on e.id = c.event_fk
+      where e.route_fk = ${id} and c.column_name = 'firstAscensionists'`
+    expect(change.new_value).toBe('__fa_a__,__fa_d__')
+  })
+
+  it('adds a tag beside a stored one and logs the whole list', async () => {
+    const id = idOf(await create('__route_tags_add__'))!
+    await sql`insert into public.routes_to_tags (region_fk, route_fk, tag_fk) values (${regionId}, ${id}, 'SD')`
+
+    const result = await edit(id, '__route_tags_add__', { tags: ['SD', 'high'] }, { tags: ['SD'] })
+
+    expect(result.error).toBeUndefined()
+    const [change] = await sql<{ new_value: string }[]>`
+      select c.new_value from public.changes c join public.events e on e.id = c.event_fk
+      where e.route_fk = ${id} and c.column_name = 'tags'`
+    expect(change.new_value).toBe('SD,high')
+  })
+
+  it('keeps the caller linked when they swap their chip for their account under another name', async () => {
+    const id = idOf(await create('__route_fa_claim__'))!
+    await linkClimbers(id, ['__fa_rob__'])
+    await sql`update public.first_ascensionists set user_fk = ${user.userId} where name = '__fa_rob__' and region_fk = ${regionId}`
+    const value = { firstAscensionists: [{ name: '__fa_robert__', userFk: String(user.userId) }] }
+
+    const result = await edit(id, '__route_fa_claim__', value, { firstAscensionists: [{ name: '__fa_rob__' }] })
+
+    expect(result.error).toBeUndefined()
+    expect(await faNamesOf(id)).toEqual(['__fa_rob__'])
+  })
+
+  it('does not bring back a first ascensionist another member removed meanwhile', async () => {
+    const id = idOf(await create('__route_fa_gone__'))!
+    await linkClimbers(id, ['__fa_stays__'])
+    const both = [{ name: '__fa_stays__' }, { name: '__fa_removed_meanwhile__' }]
+
+    const result = await edit(
+      id,
+      '__route_fa_gone__',
+      { firstAscensionists: both, tags: ['high'] },
+      { firstAscensionists: both, tags: [] },
+    )
+
+    expect(result.error).toBeUndefined()
+    expect(await faNamesOf(id)).toEqual(['__fa_stays__'])
+  })
+
+  it('does not bring back a tag another member removed meanwhile', async () => {
+    const id = idOf(await create('__route_tags_removed__'))!
+
+    const result = await edit(id, '__route_tags_removed__', { tags: ['SD', 'high'] }, { tags: ['SD'] })
+
+    expect(result.error).toBeUndefined()
+    expect(await tagsOf(id)).toEqual(['high'])
+  })
+
+  it('links a first ascensionist another member added meanwhile once', async () => {
+    const id = idOf(await create('__route_fa_both__'))!
+    await linkClimbers(id, ['__fa_both_added__'])
+
+    const value = { firstAscensionists: [{ name: '__fa_both_added__' }] }
+    const result = await edit(id, '__route_fa_both__', value, { firstAscensionists: [] })
+
+    expect(result.error).toBeUndefined()
+    expect(await faNamesOf(id)).toEqual(['__fa_both_added__'])
   })
 
   it('links a first ascensionist by a new name once when the edit is sent twice', async () => {

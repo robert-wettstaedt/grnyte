@@ -8,14 +8,12 @@
   import { blockDetail } from '$lib/entities/block/resources.svelte'
   import { setBlockLocation, updateBlock } from '$lib/entities/block/writes'
   import { entityHref } from '$lib/entities/href'
+  import { editSession } from '$lib/forms/gate/editSession.svelte'
   import FormGate from '$lib/forms/gate/FormGate.svelte'
-  import { noEditPermission } from '$lib/forms/gate/gate'
-  import { serverWait } from '$lib/forms/gate/serverWait.svelte'
   import { createFormStore } from '$lib/forms/store.svelte'
-  import { conflictBasis, restoreFields, wasOf } from '$lib/forms/was'
+  import { restoreFields, wasOf, type RefusedWrite } from '$lib/forms/was'
   import { m } from '$lib/paraglide/messages'
   import { runCommand } from '$lib/remote/mutation'
-  import { dismissRefusal, refusals } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { exit } from '$lib/state/navigation.svelte'
   import { notifyError, toaster } from '$lib/state/toast/toast'
@@ -35,21 +33,24 @@
   const block = blockDetail(() => Number(page.params.id))
   // The block's immediate area (last crumb) is the sector the form frames against.
   const area = areaDetail(() => block.data?.areas.at(-1)?.id ?? -1)
-  // What the form loaded: a save sends the seeded value of each field it changed (`was`).
-  let seeded = { description: '', name: '' }
-  const conflicts = conflictBasis()
-  // Opened from a refusal notice: the refused edits laid on the device's row, which `was` stays.
-  const restoreId = $derived(page.url.searchParams.get('restore'))
+  const blockHref = $derived(entityHref('blocks', Number(page.params.id)))
   type Pin = { estimated: boolean; lat: number; long: number }
+  const session = editSession<BlockDetail, { description: string; name: string; pin?: null | Pin }>(
+    'blocks',
+    () => block.data,
+    (row) => canEditBlock(global.userRegions, row),
+    () => ({ href: blockHref, label: m.blocks_viewBlock() }),
+    ({ description, geolocation: at, rawName }) => ({
+      description,
+      name: rawName,
+      pin: at == null ? null : { estimated: at.estimated, lat: at.lat, long: at.long },
+    }),
+  )
   let restoredPin = $state<null | Pin>()
 
   /** The refused group in order: an edit carries `name`, a pin move only coordinates. */
   // fallow-ignore-next-line complexity -- one branch per refused write kind, covered by the block edit page test
-  function restore(detail: BlockDetail) {
-    const refused = refusals().find((refusal) => refusal.id === restoreId)
-    const writes = (refused == null ? [] : (refused.writes ?? [refused.args])).map(
-      (args) => JSON.parse(args) as Record<string, unknown> & { was?: null | Record<string, unknown> },
-    )
+  function restore(detail: BlockDetail, seeded: { description: string; name: string }, writes: RefusedWrite[]) {
     let pin: null | Pin | undefined = writes.length === 0 ? undefined : (detail.geolocation ?? null)
     for (const write of writes) {
       if (!('name' in write))
@@ -65,29 +66,10 @@
     return restoreFields(seeded, edits, ['description', 'name'])
   }
 
-  const submit = async (values: BlockFormInput, pin: object) => {
-    const device = block.data?.pending === false && { description: block.data.description, name: block.data.rawName }
-    const saved = await updateBlock(values, {
-      ...wasOf(conflicts.basis(seeded, device), values, ['description', 'name']),
-      ...pin,
-    }).catch(conflicts.note)
-    if (restoreId != null) void dismissRefusal(restoreId)
-    return saved
-  }
+  const submit = (values: BlockFormInput, pin: object) =>
+    session.save((basis) => updateBlock(values, { ...wasOf(basis, values, ['description', 'name']), ...pin }))
 
-  const blockHref = $derived(entityHref('blocks', Number(page.params.id)))
   let moving = false
-
-  const wait = serverWait(
-    () => block.data,
-    'blocks',
-    () => page.params.id,
-  )
-  const denied = $derived(
-    block.data == null || canEditBlock(global.userRegions, block.data)
-      ? wait.state({ href: blockHref, label: m.blocks_viewBlock() })
-      : noEditPermission({ href: blockHref, label: m.blocks_viewBlock() }),
-  )
 </script>
 
 <svelte:head>
@@ -96,16 +78,16 @@
 
 <!-- `whole`: BlockForm seeds its pin at mount, and a submit without coordinates removes the pin.
      Open from a notice on this same block changes no row, so nothing else would seed it again. -->
-{#key restoreId}
+{#key session.restoreId}
   <FormGate
     action={{ label: initialStep === 'pin' ? m.common_done() : m.common_save() }}
     backLabel={initialStep === 'pin' ? title : undefined}
     cancelTo={blockHref}
-    {denied}
+    denied={session.denied}
     fill={initialStep === 'pin'}
     seed={([block]) => {
-      seeded = { description: block.description, name: block.rawName }
-      store.fields.set({ ...restore(block), id: String(block.id) })
+      const seeded = { description: block.description, name: block.rawName }
+      store.fields.set({ ...restore(block, seeded, session.seed(seeded)), id: String(block.id) })
     }}
     title={initialStep === 'pin' ? m.blocks_add_setLocationTitle() : title}
     waitFor={[
@@ -118,6 +100,7 @@
       <BlockForm
         seedKey={detail.id}
         {area}
+        conflicts={session.conflicts}
         editing
         {store}
         {submit}
@@ -136,14 +119,21 @@
               moving = true
               void setBlockLocation({ id: detail.id, lat: coords.lat, long: coords.long, was })
                 .then(async (result) => {
-                  if (restoreId != null) void dismissRefusal(restoreId)
+                  session.dismiss()
                   // Kept on the device: leave and say so, as `Form` does, or Done just sits there.
                   if (result?.queued) {
                     toaster.create({ title: m.form_savedOnDevice(), type: 'info' })
                     await exit(blockHref)
                   } else await runCommand(Promise.resolve(result))
                 })
-                .catch(notifyError)
+                // A clash is told, and kept so the next Done moves the pin from the one it was refused over.
+                .catch((cause) => {
+                  try {
+                    session.conflicts.note(cause)
+                  } catch {
+                    notifyError(cause)
+                  }
+                })
                 .finally(() => (moving = false))
             }
           : undefined}

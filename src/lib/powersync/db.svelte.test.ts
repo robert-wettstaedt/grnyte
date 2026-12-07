@@ -37,7 +37,7 @@ const engine = vi.hoisted(() => ({
   readState: 0,
   /** Resolves once the database is open. */
   ready: Promise.resolve(),
-  refused: [] as { args: string; id: string; message: string; name: string }[],
+  refused: [] as { args: string; conflicts?: string; id: string; message: string; name: string }[],
   status: { connected: false } as object,
   /** The row a refusal's subject is read from, when the device holds it. */
   subjectRow: undefined as Record<string, unknown> | undefined,
@@ -47,6 +47,10 @@ const engine = vi.hoisted(() => ({
 }))
 
 vi.mock('$app/environment', () => ({ browser: true, dev: true }))
+const undoToasts = vi.hoisted(() => [] as { onClose?: (undone: boolean) => void; onUndo: () => unknown }[])
+vi.mock('$lib/state/toast/toast', () => ({
+  notifyUndo: (toast: (typeof undoToasts)[number]) => undoToasts.push(toast),
+}))
 vi.mock('@powersync/web', async (original) => ({
   ...(await original<object>()),
   PowerSyncDatabase: class {
@@ -216,6 +220,12 @@ describe('the PowerSync shell', () => {
     await settle()
     expect(refusals()).toEqual([{ ...refusal, href: undefined, text: undefined }])
 
+    const conflicts = [{ at: null, by: 4, field: 'name' }]
+    engine.refused = [{ ...refusal, conflicts: JSON.stringify(conflicts) }]
+    changed('grnyte-a.sqlite', 'write_outcomes')
+    await settle()
+    expect(refusals()).toEqual([{ ...refusal, conflicts, href: undefined, text: undefined }])
+
     engine.refused = []
     changed('grnyte-a.sqlite', 'write_outcomes')
     await settle()
@@ -268,6 +278,45 @@ describe('the PowerSync shell', () => {
     expect(refusals()[0].href).toBeUndefined()
   })
 
+  it('hides a discarded edit at once, deletes it only once its toast closes, and brings it back on Undo', async () => {
+    const { discardRefusal, initPowerSync, refusals } = await import('./db.svelte')
+    const deleted = (id: string) => ['delete from write_outcomes where id = ? or cause = ?', id, id]
+    engine.refused = [
+      { args: '{}', id: 'w1', message: '{}', name: 'routes.update' },
+      { args: '{}', id: 'w2', message: '{}', name: 'routes.update' },
+    ]
+    initPowerSync(session('a'), async () => 'token', settings)
+    await settle()
+
+    undoToasts.length = 0
+    discardRefusal('w1')
+    discardRefusal('w2')
+    expect(refusals()).toEqual([])
+    expect(engine.executed).not.toContainEqual(deleted('w1'))
+
+    // w1 runs out or is closed; w2 is undone, and its toast closes after.
+    undoToasts[0].onClose?.(false)
+    await undoToasts[1].onUndo()
+    undoToasts[1].onClose?.(true)
+    await settle()
+
+    expect(engine.executed).toContainEqual(deleted('w1'))
+    expect(engine.executed).not.toContainEqual(deleted('w2'))
+    expect(refusals().map((refusal) => refusal.id)).toEqual(['w2'])
+  })
+
+  it('answers its refusals once the open account has read them, none included, and at once with none open', async () => {
+    const { initPowerSync, refusalsAnswered } = await import('./db.svelte')
+    engine.refused = []
+    expect(refusalsAnswered()).toBe(true)
+
+    initPowerSync(session('a'), async () => 'token', settings)
+    expect(refusalsAnswered()).toBe(false)
+    await settle()
+
+    expect(refusalsAnswered()).toBe(true)
+  })
+
   it('names the subject of a refused edit while it is on the device, and nothing once it is gone', async () => {
     const { initPowerSync, refusals } = await import('./db.svelte')
     engine.refused = [
@@ -276,7 +325,7 @@ describe('the PowerSync shell', () => {
     engine.subjectRow = { name: 'Kante' }
     initPowerSync(session('a'), async () => 'token', settings)
     await settle()
-    expect(refusals()[0].subject).toEqual({ kind: 'route', name: 'Kante', what: 'edit' })
+    expect(refusals()[0].subject).toEqual({ kind: 'route', name: 'Kante', page: 'routes:4', what: 'edit' })
 
     engine.subjectRow = undefined
     announce({ ...synced([0], true), lastSyncedAt: new Date() })

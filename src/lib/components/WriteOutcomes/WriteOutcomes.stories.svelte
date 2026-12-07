@@ -7,7 +7,7 @@
   const failed = JSON.stringify({ message: 'error_server_title' })
 
   const { Story } = defineMeta({
-    args: { ondismiss: fn(), refusals: [] },
+    args: { ondiscard: fn(), ondismiss: fn(), refusals: [] },
     component: WriteOutcomes,
     parameters: { layout: 'fullscreen' },
     tags: ['autodocs'],

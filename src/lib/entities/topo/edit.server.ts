@@ -3,15 +3,16 @@ import { files, routes, topoRoutes, topos } from '$lib/db/schema'
 import { createUpdateEvent, insertEvent } from '$lib/entities/event/event.server'
 import type { RemovalInput } from '$lib/entities/moderation/dto'
 import { planRemoval } from '$lib/entities/moderation/subjects.server'
-import { formError } from '$lib/forms/schemas'
+import { formError, type FormMessage } from '$lib/forms/schemas'
+import type { Conflict } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { LOCK, lockKey } from '$lib/remote/lock.server'
 import { error } from '@sveltejs/kit'
-import { eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { deleteFileRows, removeFileStorage } from '../file/cleanup.server'
-import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from './change'
+import { parseTopoLines, stringifyTopoChange, stringifyTopoLines, type TopoAction } from './change'
 import type { createTopoSchema, reorderToposSchema, replaceTopoImageSchema, saveTopoLinesSchema } from './dto'
 import { topoLinesFingerprint, topoLinesWasFingerprint } from './fingerprint'
 import { requireEditableTopo, requireEditableTopoBlock, requireEditableTopoWithFile } from './guards.server'
@@ -243,8 +244,9 @@ export async function replaceTopoImageRow(
  */
 // fallow-ignore-next-line complexity -- the lines `was` and `known` checks and the upsert/erase pass share one transaction
 export async function saveTopoLinesRow(
-  { known, lines, topoId, was }: z.output<typeof saveTopoLinesSchema>,
+  { known, lines, topoId, was, wasLines }: z.output<typeof saveTopoLinesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
+  refuse: (message: FormMessage, field: 'lines', conflicts: Conflict[]) => never,
 ) {
   const topo = await requireEditableTopo(db, userRegions, topoId)
 
@@ -293,7 +295,16 @@ export async function saveTopoLinesRow(
     const stored = topoLinesWasFingerprint(existing.flatMap((row) => (visible(row) ? [row] : [])))
     if (stored === topoLinesWasFingerprint([...linesByRoute.values()])) return
     if (stored !== was) {
-      error(409, formError('topo_linesStale'))
+      // A touched line clashes when the stored one is neither what the editor captured nor what it sends.
+      const storedPaths = new Map(existing.flatMap((row) => (visible(row) ? [[row.routeFk, row.path] as const] : [])))
+      const clashing = Object.entries(wasLines ?? {})
+        .map(([route, path]) => [Number(route), path] as const)
+        .filter(([route, path]) => {
+          const now = storedPaths.get(route) ?? null
+          return now !== path && now !== (linesByRoute.get(route)?.path ?? null)
+        })
+        .map(([route]) => route)
+      refuse(formError('queued_fieldChanged'), 'lines', await lineChanges(db, topo.blockFk, topoId, clashing))
     }
   }
 
@@ -363,4 +374,39 @@ export async function saveTopoLinesRow(
       regionFk: topo.regionFk,
     })
   }
+}
+
+/** Per route, the newest logged lines change of this topo that moved its path: its actor and time. */
+async function lineChanges(
+  db: Context['db'],
+  blockId: null | number,
+  topoId: number,
+  routeFks: number[],
+): Promise<Conflict[]> {
+  const logged =
+    blockId == null || routeFks.length === 0
+      ? []
+      : await db
+          .select({
+            at: schema.events.createdAt,
+            by: schema.events.actorFk,
+            new: schema.changes.newValue,
+            old: schema.changes.oldValue,
+          })
+          .from(schema.changes)
+          .innerJoin(schema.events, eq(schema.events.id, schema.changes.eventFk))
+          .where(
+            and(
+              eq(schema.events.blockFk, blockId),
+              eq(schema.events.metadata, stringifyTopoChange({ action: 'lines', topoId })),
+              eq(schema.changes.columnName, 'topo'),
+            ),
+          )
+          .orderBy(desc(schema.events.createdAt), desc(schema.events.id))
+  const pathOf = (value: null | string, route: number) =>
+    parseTopoLines(value).find((line) => line.routeFk === route)?.path ?? null
+  return routeFks.map((line) => {
+    const change = logged.find((row) => pathOf(row.old, line) !== pathOf(row.new, line))
+    return { at: change?.at.toISOString() ?? null, by: change?.by ?? null, field: 'lines', line }
+  })
 }

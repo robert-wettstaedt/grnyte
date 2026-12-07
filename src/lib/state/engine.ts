@@ -1,6 +1,6 @@
 import type { ResumeState } from '$lib/components/StatusBar/statusBar'
+import type { SubjectTable } from '$lib/entities/subject'
 import type { Refusal } from '$lib/powersync/queue'
-import type { SubjectTable } from '$lib/powersync/queue'
 import {
   authRetryDelay,
   isDefinitiveRefusal,
@@ -35,6 +35,9 @@ export function connection(): ConnectionName {
 export function deviceSync(): DeviceSync | undefined {
   return undefined
 }
+
+/** Discards a refused edit; Zero keeps none. */
+export function discardRefusal(_id: string): void {}
 
 /** Forgets a refused queued write. Zero queues nothing, so there is none. */
 export async function dismissRefusal(_id: string): Promise<void> {}
@@ -84,6 +87,11 @@ export async function refreshQueued(): Promise<number> {
 /** Reactive. Queued writes the server refused; Zero queues nothing. */
 export function refusals(): readonly Refusal[] {
   return []
+}
+
+/** Reactive. Whether `refusals()` has been read; Zero has none to wait for. */
+export function refusalsAnswered(): boolean {
+  return true
 }
 
 /** The catch-up after a return to the foreground: Zero reconnects by itself and has none to show. */

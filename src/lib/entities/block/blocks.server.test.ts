@@ -312,18 +312,31 @@ describe.skipIf(!reachable)('a block edit writes only what it changed', () => {
     expect(await blockRow(id)).toEqual({ description: 'theirs', lat: 49.3, name: '__block_was_b__' })
   })
 
-  it('refuses the whole edit when the same field changed meanwhile, naming the stored value', async () => {
+  it('refuses the whole edit when the same field changed meanwhile', async () => {
     const id = await pinned('__block_clash_a__')
     await sql`update public.blocks set name = '__block_clash_theirs__' where id = ${id}`
 
     const result = await update(id, '__block_clash_mine__', { name: '__block_clash_a__' }, { description: 'mine' })
 
-    expect(pushRefusal(result)).toMatchObject({
-      message: 'blocks_fieldChanged',
-      params: { value: '__block_clash_theirs__' },
-    })
-    expect(result.details).toEqual({ field: 'name' })
+    expect(pushRefusal(result)).toEqual({ message: 'queued_fieldChanged' })
+    expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'name' }], field: 'name' })
     expect(await blockRow(id)).toEqual({ description: null, lat: 49.1, name: '__block_clash_theirs__' })
+  })
+
+  it('lists a clashing name and a clashing pin together', async () => {
+    const id = await pinned('__block_both__')
+    await sql`update public.blocks set name = '__block_both_theirs__' where id = ${id}`
+    await moveTo(id, 49.3)
+
+    const result = await update(id, '__block_both_mine__', { name: '__block_both__', pin: seeded }, { lat: '49.2' })
+
+    expect(result.details).toEqual({
+      conflicts: [
+        { at: null, by: null, field: 'name' },
+        { at: null, by: null, field: 'pin' },
+      ],
+      field: 'name',
+    })
   })
 
   it('refuses a `was` naming the area, writing nothing', async () => {
@@ -341,7 +354,8 @@ describe.skipIf(!reachable)('a block edit writes only what it changed', () => {
 
     const result = await update(id, '__block_pin_moved__', { pin: seeded }, { lat: '49.2' })
 
-    expect(pushRefusal(result).message).toBe('blocks_pinStale')
+    expect(pushRefusal(result).message).toBe('queued_fieldChanged')
+    expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'pin' }], field: 'pin' })
     expect((await blockRow(id)).lat).toBe(49.3)
   })
 
@@ -359,13 +373,100 @@ describe.skipIf(!reachable)('a block edit writes only what it changed', () => {
     expect(changes.count).toBe(0)
   })
 
+  it('moves the pin it changed and logs where the block was and is', async () => {
+    const id = await pinned('__block_pin_move__')
+
+    const result = await update(id, '__block_pin_move__', { pin: seeded }, { lat: '49.2' })
+
+    expect(pushRefusal(result).message).toBeUndefined()
+    expect((await blockRow(id)).lat).toBe(49.2)
+    expect(await pinIds(id)).toEqual(await linkedPin(id))
+    const [change] = await sql<{ new_value: string; old_value: string }[]>`
+      select c.old_value, c.new_value from public.changes c join public.events e on e.id = c.event_fk
+      where e.block_fk = ${id} and c.column_name = 'location'`
+    expect(change.old_value).toContain('49.1')
+    expect(change.new_value).toContain('49.2')
+  })
+
+  const locationChange = async (id: number) =>
+    (
+      await sql<{ new_value: null | string; old_value: null | string }[]>`
+        select c.old_value, c.new_value from public.changes c join public.events e on e.id = c.event_fk
+        where e.block_fk = ${id} and c.column_name = 'location'`
+    )[0]
+
+  it('removes the pin it cleared and logs where the block was', async () => {
+    const id = await pinned('__block_pin_drop__')
+
+    const result = await update(id, '__block_pin_drop__', { pin: seeded }, { lat: '', long: '' })
+
+    expect(pushRefusal(result).message).toBeUndefined()
+    expect(await linkedPin(id)).toEqual([null])
+    const change = await locationChange(id)
+    expect(change.old_value).toContain('49.1')
+    expect(change.new_value).toBeNull()
+  })
+
+  it('answers a name edit already stored as applied, recording the change once', async () => {
+    const id = await pinned('__block_resend_a__')
+    const was = { name: '__block_resend_a__' }
+
+    expect(pushRefusal(await update(id, '__block_resend_b__', was)).message).toBeUndefined()
+    expect(pushRefusal(await update(id, '__block_resend_b__', was)).message).toBeUndefined()
+
+    const [changes] = await sql<{ count: number }[]>`
+      select count(*)::int as count from public.changes c join public.events e on e.id = c.event_fk
+      where e.block_fk = ${id} and c.column_name = 'name'`
+    expect(changes.count).toBe(1)
+  })
+
+  it('clears a name beside a nameless sibling, which renders by its order', async () => {
+    const nameless = await pinned('__block_nameless__')
+    await sql`update public.blocks set name = '' where id = ${nameless}`
+    const id = await pinned('__block_clear__')
+
+    expect(pushRefusal(await update(id, '', { name: '__block_clear__' })).message).toBeUndefined()
+    expect((await blockRow(id)).name).toBe('')
+  })
+
+  it('notifies nobody over a description a name-only edit carries along', async () => {
+    const id = await pinned('__block_quiet__')
+
+    const result = await update(id, '__block_quiet_b__', { name: '__block_quiet__' }, { description: mention })
+
+    expect(pushRefusal(result).message).toBeUndefined()
+    expect(await mentionRows()).toEqual([])
+  })
+
+  it('refuses a name a sibling block has, on the name field', async () => {
+    await pinned('__block_sibling__')
+    const id = await pinned('__block_rename__')
+
+    const result = await update(id, '__block_sibling__', { name: '__block_rename__' })
+
+    expect(pushRefusal(result)).toMatchObject({ message: 'blocks_nameExists', params: { name: '__block_sibling__' } })
+    expect(result.details).toEqual({ field: 'name' })
+  })
+
+  it('saves a description of a block whose stored name a sibling shares, leaving the name unchecked', async () => {
+    await pinned('__block_shared__')
+    const id = await pinned('__block_shared_b__')
+    await sql`update public.blocks set name = '__block_shared__' where id = ${id}`
+
+    const result = await update(id, '__block_shared__', { description: null }, { description: 'mine' })
+
+    expect(pushRefusal(result).message).toBeUndefined()
+    expect((await blockRow(id)).description).toBe('mine')
+  })
+
   it('refuses a map drag when someone else moved the pin, and applies one already stored', async () => {
     const id = await pinned('__block_drag__')
     await moveTo(id, 49.3)
     const was = { lat: 49.1, long: 11.5 }
 
     const stale = await client.push('blocks.setLocation', { id, lat: 49.2, long: 11.5, was })
-    expect(pushRefusal(stale).message).toBe('blocks_pinStale')
+    expect(pushRefusal(stale).message).toBe('queued_fieldChanged')
+    expect(stale.details).toEqual({ conflicts: [{ at: null, by: null, field: 'pin' }], field: 'pin' })
     expect((await blockRow(id)).lat).toBe(49.3)
 
     const done = await client.push('blocks.setLocation', { id, lat: 49.3, long: 11.5, was })

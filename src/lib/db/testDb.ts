@@ -104,6 +104,15 @@ export async function makeProviderOnly(user: SeedUser, provider: 'apple' | 'goog
   })
 }
 
+/** A seed user made an active `region_user` of `regionId`. */
+export async function seedMember(regionId: number, email: string): Promise<SeedUser> {
+  const { member } = await seedUsers({ member: email })
+  await sql`
+    insert into public.region_members (region_fk, user_fk, auth_user_fk, role, is_active)
+    values (${regionId}, ${member.userId}, ${member.authId}, 'region_user', true)`
+  return member
+}
+
 /**
  * A region owned by one seed login, with that login already a member at `role`.
  *

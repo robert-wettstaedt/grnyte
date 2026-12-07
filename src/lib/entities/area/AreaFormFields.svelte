@@ -2,7 +2,9 @@
   import Breadcrumb from '$lib/components/Breadcrumb/Breadcrumb.svelte'
   import MarkdownEditor from '$lib/components/MarkdownEditor/MarkdownEditor.svelte'
   import { regionDisplayName } from '$lib/entities/region/mapper'
+  import type { Conflicts } from '$lib/forms/conflicts.svelte'
   import EditKeys from '$lib/forms/EditKeys.svelte'
+  import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
   import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
   import type { FormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
@@ -16,10 +18,12 @@
      *  Absent when creating a top-level area, which has no parent to sit under, so the region
      *  select below is the whole of its placement. */
     area?: AreaDetail
+    /** On an edit form: the fields someone else changed meanwhile. */
+    conflicts?: Conflicts
     form: FormStore<AreaFormInput, unknown>
   }
 
-  const { area, form }: Props = $props()
+  const { area, conflicts, form }: Props = $props()
   const global = getGlobalState()
 
   // Scopes the description editor's entity references. Falls back to the region picked in the
@@ -50,8 +54,11 @@
 
 <EditKeys id={form.fields.id} />
 
+<ConflictStrip {conflicts} />
+
 <FieldWrapper
   class="space-y-2"
+  conflict={conflicts?.view('name', form.fields.name)}
   field={form.fields.name}
   hint={m.areas_nameHint()}
   id="area-name"
@@ -131,6 +138,7 @@
 
 <FieldWrapper
   class="space-y-2"
+  conflict={conflicts?.view('description', form.fields.description)}
   field={form.fields.description}
   hint={m.editor_descriptionHint()}
   id="area-description"

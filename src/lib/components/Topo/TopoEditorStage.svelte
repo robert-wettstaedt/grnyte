@@ -27,6 +27,8 @@
     class?: ClassValue
     /** The drawing controller: the stage calls its place/drag/delete ops. */
     editor: TopoEditor
+    /** The other version of a clashing line, dashed and not interactive. */
+    ghosts?: { points: TopoPoint[]; routeFk: number }[]
     height?: number
     imagePath: string
     /** Every line on this photo; `selected` gets editable handles. */
@@ -46,6 +48,7 @@
     alt,
     class: className,
     editor,
+    ghosts = [],
     height,
     imagePath,
     lines,
@@ -69,6 +72,9 @@
     }),
   )
   const selected = $derived(rendered.find((line) => line.selected))
+  const ghostPaths = $derived(
+    ghosts.map((ghost) => ({ d: buildLine(ghost.points, true, box.width, box.height).d, routeFk: ghost.routeFk })),
+  )
 
   // Rings where points of different lines coincide (snap made them shared).
   const sharedRings = $derived.by(() => {
@@ -366,6 +372,19 @@
         onclickcapture={onSwallowClick}
         onclick={onSurfaceClick}
       >
+        {#each ghostPaths as ghost (ghost.routeFk)}
+          <path
+            d={ghost.d}
+            fill="none"
+            opacity="0.85"
+            pointer-events="none"
+            stroke="white"
+            stroke-dasharray="6 4"
+            stroke-width="2"
+            vector-effect="non-scaling-stroke"
+          />
+        {/each}
+
         {#each rendered as line (line.routeFk)}
           <g opacity={selected != null && !line.selected ? 0.4 : 1}>
             <!-- Fat invisible hit-line: tap to select, drag (when selected) to move. Pointer-only

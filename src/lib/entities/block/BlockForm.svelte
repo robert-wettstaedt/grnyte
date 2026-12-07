@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { AreaDetail } from '$lib/entities/area/dto'
+  import type { Conflicts } from '$lib/forms/conflicts.svelte'
   import Form from '$lib/forms/Form.svelte'
   import { seedOnKeyChange } from '$lib/forms/seed.svelte'
   import type { FormStore } from '$lib/forms/store.svelte'
@@ -30,6 +31,8 @@
     /** Where cancelling goes when nothing of the app is behind this screen. Forwarded to `Form`,
      *  and used by the picker's own back control. */
     cancelTo: string
+    /** On an edit form: the fields someone else changed meanwhile. */
+    conflicts?: Conflicts
     /** Editing an existing block: switches the no-location confirm to "Save …" wording. */
     editing?: boolean
     /** Pre-fill the "rough guess" toggle from the block's existing pin when editing. */
@@ -38,9 +41,8 @@
     initialLocation?: Coords | null
     /** Open straight on the map picker (the "Move on the map" shortcut) instead of the form. */
     initialStep?: 'form' | 'pin'
-    /** Move mode: when set, the picker's "Done" commits the pin directly through this callback
-     *  (typically a save + navigate) instead of returning to the form to be submitted. `was` is the
-     *  pin the form loaded. */
+    /** Move mode: the picker's "Done" commits the pin through this callback instead of returning to the form.
+     *  `was` is the pin the save replaces. */
     onLocationCommit?: (coords: Coords, was: Coords | null) => void
     /** A refused edit's pin, shown in place of `initialLocation`, which stays the pin a save replaces. */
     restoredPin?: null | Pin
@@ -58,6 +60,7 @@
   const {
     area,
     cancelTo,
+    conflicts,
     editing = false,
     initialEstimated = false,
     initialLocation = null,
@@ -154,8 +157,23 @@
 
   const samePin = (a: null | Pin, b: null | Pin) =>
     a == null || b == null ? a === b : a.lat === b.lat && a.long === b.long && a.estimated === b.estimated
-  const submitWithPin = (values: BlockFormInput) =>
-    submit(values, samePin(seededPin, pinOf(committed, estimated)) ? {} : { pin: seededPin })
+  // Past a pin clash Mine replaces the device's pin, and Theirs shows it, so nothing is sent.
+  const submitWithPin = (values: BlockFormInput) => {
+    const was = conflicts ? conflicts.basis({ pin: seededPin }).pin : seededPin
+    return submit(values, samePin(was, pinOf(committed, estimated)) ? {} : { pin: was })
+  }
+  // A pin moved after picking Theirs is Mine again; Theirs itself writes the device's pin, which is no move.
+  $effect(() => pinConflict?.typed(pinOf(committed, estimated)))
+  const pinConflict = $derived(
+    conflicts?.view('pin', {
+      set: (value) => {
+        const pin = value as null | Pin
+        committed = pin && { lat: pin.lat, long: pin.long }
+        estimated = pin?.estimated ?? false
+      },
+      value: () => pinOf(committed, estimated),
+    }),
+  )
 
   // Same reason, for the reader who navigates away with the confirm still open.
   $effect(() => () => closeConfirm(false))
@@ -172,7 +190,8 @@
     onDone={(coords) => {
       // Move mode commits straight away; otherwise carry the pin back to the form to be saved.
       if (onLocationCommit != null) {
-        onLocationCommit(coords, seededPin && { lat: seededPin.lat, long: seededPin.long })
+        const was = conflicts ? conflicts.basis({ pin: seededPin }).pin : seededPin
+        onLocationCommit(coords, was && { lat: was.lat, long: was.long })
       } else {
         committed = coords
         step = 'form'
@@ -183,6 +202,8 @@
   <Form {cancelTo} onBeforeSubmit={beforeSubmit} {store} submit={submitWithPin} {submitLabel} {title}>
     <BlockFormFields
       {area}
+      {conflicts}
+      {pinConflict}
       form={store}
       {locating}
       {estimated}

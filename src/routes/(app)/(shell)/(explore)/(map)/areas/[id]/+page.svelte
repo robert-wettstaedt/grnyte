@@ -16,6 +16,8 @@
   import ReferencedBy from '$lib/components/ReferencedBy/ReferencedBy.svelte'
   import { toSheetNav } from '$lib/components/SiblingNav/siblingNav'
   import SkeletonChart from '$lib/components/Skeleton/SkeletonChart.svelte'
+  import { keptEdit } from '$lib/components/WriteOutcomes/kept'
+  import ReviewLine from '$lib/components/WriteOutcomes/ReviewLine.svelte'
   import { areaTypeLabel } from '$lib/entities/area/mapper'
   import { canEditArea } from '$lib/entities/area/permissions'
   import { areaDetail, areaList } from '$lib/entities/area/resources.svelte'
@@ -26,8 +28,10 @@
   import { entityHref } from '$lib/entities/href'
   import { regionCrumb } from '$lib/entities/region/mapper'
   import { routeList } from '$lib/entities/route/resources.svelte'
+  import { subjectKey } from '$lib/entities/subject'
   import { sectorReferencePoint } from '$lib/map/map'
   import { m } from '$lib/paraglide/messages.js'
+  import { refusalsAnswered } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { isOnline } from '$lib/state/online.svelte'
   import { liveRouteFilter, matchingRoutes } from '$lib/state/search/searchQuery.svelte'
@@ -160,9 +164,11 @@
   <title>{area.data?.name ?? m.areas_title()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
-<QueryState notFound={m.areas_notFound()} resource={area}>
+<QueryState forceState={refusalsAnswered() ? undefined : 'loading'} notFound={m.areas_notFound()} resource={area}>
   {#snippet ready(detail)}
+    {@const kept = keptEdit(subjectKey('areas', detail.id))}
     <div class="space-y-5">
+      {#if kept}<ReviewLine refusal={kept} />{/if}
       {#if emptyLeads}
         <AreaEmpty area={detail} />
       {/if}

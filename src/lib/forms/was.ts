@@ -1,43 +1,29 @@
 import { changed } from '$lib/entities/event/changed'
-import { formErrorKey } from './schemas'
 
-const FIELD_CHANGED = new Set(['areas_fieldChanged', 'blocks_fieldChanged', 'routes_fieldChanged'])
+/** Who last changed a field a refusal names, and when; null where no logged change says (design D8). */
+export type Conflict = { at: null | string; by: null | number; field: string; line?: number }
 
-type RefusedWrite = Record<string, unknown> & { was?: null | Record<string, unknown> }
+/** A kept `Conflict[]`, stored as JSON text. */
+export const parseConflicts = (text: null | string | undefined): Conflict[] | undefined =>
+  text == null ? undefined : (JSON.parse(text) as Conflict[])
 
-/** A form's way out of a field conflict: `note` remembers the fields a save was refused over, `basis`
- *  then takes those from the device's copy (`current`, undefined while it is pending) so the next save replaces it. */
-export function conflictBasis() {
-  const clashed = new Set<string>()
-  return {
-    basis<T extends Record<string, unknown>>(seed: T, current: false | T | undefined): T {
-      if (!current) return seed
-      return {
-        ...seed,
-        ...Object.fromEntries([...clashed].filter((key) => key in current).map((key) => [key, current[key]])),
-      }
-    },
-    note(cause: unknown): never {
-      const body = (cause as { body?: { field?: null | string; message?: string } })?.body
-      if (body?.field != null && FIELD_CHANGED.has(formErrorKey(body.message) ?? '')) clashed.add(body.field)
-      throw cause
-    },
-  }
-}
+export type RefusedWrite = Record<string, unknown> & { was?: null | Record<string, unknown> }
 
-/** Per field named in `was`: stored equals `was` writes, stored equals the new value is already done, else a clash. */
-export function fieldsToWrite<K extends string>(
+/** A save's scalar fields (design D1). Per field named in `was`: stored equals `was` writes, stored equals
+ *  the new value is already done, else a clash. A `was` equal to `stored` writes every field it names. */
+export function fieldEdit<K extends string>(
   stored: Record<K, unknown>,
-  values: Partial<Record<K, unknown>>,
+  next: Record<K, unknown>,
   was: Partial<Record<K, unknown>>,
 ) {
   const writes: K[] = []
   const clashes: K[] = []
   for (const key of Object.keys(was) as K[]) {
     if (!changed(stored[key], was[key])) writes.push(key)
-    else if (changed(stored[key], values[key])) clashes.push(key)
+    else if (changed(stored[key], next[key])) clashes.push(key)
   }
-  return { clashes, writes }
+  const pick = (from: Record<K, unknown>) => Object.fromEntries(writes.map((key) => [key, from[key]]))
+  return { clashes, newEntity: pick(next), oldEntity: pick(stored), writes, wrote: (key: K) => writes.includes(key) }
 }
 
 /** A refused edit group laid on the device's row: each field a write changed takes its value, newest last. */

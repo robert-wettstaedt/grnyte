@@ -1,6 +1,8 @@
 // The offline write queue: plain TypeScript, no Svelte, SvelteKit or browser global, so a native app can take it.
+import type { SubjectTable } from '$lib/entities/subject'
 import { randomId } from '$lib/forms/randomId'
 import { formError } from '$lib/forms/schemas'
+import type { Conflict } from '$lib/forms/was'
 import { DAY_MS } from '$lib/i18n/relativeTime'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
 
@@ -26,19 +28,23 @@ export interface QueueEntry<Args> {
   text?(args: Args): string | undefined
 }
 
-/** The entities an edit names as its subject. */
-export type SubjectTable = 'areas' | 'blocks' | 'routes' | 'topos'
-/** A subject's one spelling, for the queue entries and the waiting gate. */
-export const subjectKey = (table: SubjectTable, id: number | string | undefined) => `${table}:${id}`
-
 /** An intent as queued: its write id, mutator name and JSON args. */
 type Intent = { args: string; id: string; name: string }
+
 type QueuedRow = {
   args: string
   name: string
   root: string
   state: 'dropped' | 'refused' | 'sent'
   through: null | number
+}
+/** The name and description an edit changed, to copy once its subject is gone. */
+export function editedWords(args: { description?: null | string; name?: string; was?: object }): string | undefined {
+  const was = args.was ?? {}
+  const words = ['name' in was ? args.name : undefined, 'description' in was ? args.description : undefined].filter(
+    (text) => !!text,
+  )
+  return words.length > 0 ? words.join('\n\n') : undefined
 }
 
 /** The intents not sent yet, oldest first, read from PowerSync's own upload table. */
@@ -64,6 +70,8 @@ const HOLD = new Set([401, 429])
 const MAX_FAILURES = 3
 
 export type Outcome = {
+  /** `Conflict[]` as JSON, on a clash. */
+  conflicts?: null | string
   data?: null | string
   field?: null | string
   message?: null | string
@@ -73,6 +81,8 @@ export type Outcome = {
 /** A queued write the server refused after its form had finished, until dismissed. */
 export interface Refusal {
   args: string
+  /** Who changed each clashing field or line, and when. */
+  conflicts?: Conflict[]
   /** The form to reopen with these values, while its subject is still on the device. */
   href?: string
   id: string
@@ -90,7 +100,13 @@ export interface Refusal {
 export type Sender = (body: string) => Promise<
   | undefined
   | {
-      json?: { data?: unknown; error?: { code?: string; minVersion?: string }; field?: null | string; message?: string }
+      json?: {
+        conflicts?: Conflict[]
+        data?: unknown
+        error?: { code?: string; minVersion?: string }
+        field?: null | string
+        message?: string
+      }
       ok: boolean
       status: number
     }
@@ -100,6 +116,8 @@ export type Sender = (body: string) => Promise<
 export type Subject = {
   kind: 'area' | 'block' | 'route' | 'sector'
   name: string
+  /** The entity page that shows it (`blocks:3` for a topo's lines). */
+  page: string
   what: 'ascent' | 'comment' | 'edit' | 'lines'
 }
 
@@ -107,7 +125,7 @@ export type Subject = {
  *  the answer is read from the table, not from the uploader. */
 export async function answerOf(db: AbstractPowerSyncDatabase, id: string, ms: number): Promise<Outcome | undefined> {
   const read = () =>
-    db.getOptional<Outcome>('select status, data, message, field from write_outcomes where id = ?', [id])
+    db.getOptional<Outcome>('select status, data, message, field, conflicts from write_outcomes where id = ?', [id])
   const stop = new AbortController()
   const timer = setTimeout(() => stop.abort(), ms)
   let changed = () => {}
@@ -283,8 +301,8 @@ async function keep(db: AbstractPowerSyncDatabase, kept: Intent & Outcome & { ca
     new Date(Date.now() - 60_000).toISOString(),
   ])
   await db.execute(
-    `insert or replace into write_outcomes (id, name, args, status, data, message, field, cause, created_at)
-     values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `insert or replace into write_outcomes (id, name, args, status, data, message, field, conflicts, cause, created_at)
+     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       kept.id,
       kept.name,
@@ -293,6 +311,7 @@ async function keep(db: AbstractPowerSyncDatabase, kept: Intent & Outcome & { ca
       kept.data ?? null,
       kept.message ?? null,
       kept.field ?? null,
+      kept.conflicts ?? null,
       kept.cause ?? null,
       now(),
     ],
@@ -317,7 +336,13 @@ async function mark(
 function outcomeOf(answer: NonNullable<Awaited<ReturnType<Sender>>>, failing: boolean): Outcome {
   if (answer.ok) return { data: JSON.stringify(answer.json?.data ?? null), status: 'applied' }
   if (failing) return { message: formError('error_server_title'), status: 'refused' }
-  return { field: answer.json?.field, message: answer.json?.message, status: 'refused' }
+  const conflicts = answer.json?.conflicts
+  return {
+    conflicts: conflicts == null ? null : JSON.stringify(conflicts),
+    field: answer.json?.field,
+    message: answer.json?.message,
+    status: 'refused',
+  }
 }
 
 /** Where each account's count of queued writes is mirrored, readable where its database is not open. */

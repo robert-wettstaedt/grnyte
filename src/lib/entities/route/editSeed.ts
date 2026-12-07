@@ -1,4 +1,4 @@
-import { restoreFields, restoreList, wasOf } from '$lib/forms/was'
+import { restoreFields, restoreList, wasOf, type RefusedWrite } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import { climberKey, type RouteDetail, type RouteFormInput, type updateRouteSchema } from './dto'
 
@@ -42,9 +42,8 @@ export function routeEditWas(
 
 /** A refused edit group (each write's args) laid on the device's route: the form values, and the route the fields
  *  seed their grade, rating, tags and climbers from. `was` stays the device's, from {@link routeEditSeed}. */
-export function routeRestore(route: RouteDetail, writes: string[]) {
+export function routeRestore(route: RouteDetail, parsed: RefusedWrite[]) {
   const device = routeEditSeed(route)
-  const parsed = writes.map((args) => JSON.parse(args) as Record<string, unknown>)
   const values = {
     ...restoreFields(device, parsed, ['description', 'firstAscentYear', 'gradeFk', 'name', 'rating']),
     firstAscensionists: restoreList(device.firstAscensionists, parsed, 'firstAscensionists', climberKey),

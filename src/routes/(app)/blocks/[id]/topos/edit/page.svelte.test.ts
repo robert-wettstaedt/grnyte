@@ -1,0 +1,277 @@
+import '$lib/forms/screen.fixture'
+import { convertPathToPoints } from '$lib/entities/topo/mapper'
+import { formError } from '$lib/forms/schemas'
+import { settle } from '$lib/forms/screen.fixture'
+import { refusal } from '$lib/zero/writeResult'
+import { fireEvent, render, screen } from '@testing-library/svelte'
+import { beforeEach, expect, it, vi } from 'vitest'
+import Page from './+page.svelte'
+
+const saveTopoLines = vi.hoisted(() => vi.fn(async (..._: unknown[]): Promise<unknown> => ({})))
+const dismissRefusal = vi.hoisted(() => vi.fn())
+const notifyError = vi.hoisted(() => vi.fn())
+const url = vi.hoisted(() => ({ search: '?restore=w1' }))
+
+const view = (id: number, ...lines: [routeId: number, path: string][]) => ({
+  createdBy: 7,
+  id,
+  imageHeight: 100,
+  imagePath: 'topo.jpg',
+  imageWidth: 100,
+  lines: lines.map(([routeId, path]) => ({
+    gradeFk: null,
+    id: routeId,
+    path,
+    points: convertPathToPoints(path),
+    routeId,
+    topType: 'top',
+  })),
+  pending: false,
+})
+
+/** What the device holds: topos, and the refusals kept for this block. */
+const device = $state({ refusals: [] as object[], topos: [view(9, [1, 'M0.1,0.9 L0.1,0.1 Z'])] })
+
+vi.mock('$app/state', () => ({
+  page: {
+    params: { id: '3' },
+    get url() {
+      return new URL(`http://localhost/blocks/3/topos/edit${url.search}`)
+    },
+  },
+}))
+vi.mock('$app/navigation', () => ({ beforeNavigate: () => {} }))
+vi.mock('$lib/entities/block/resources.svelte', () => ({
+  blockDetail: () => ({
+    data: { geolocation: null, id: 3, name: 'Ufo', pending: false, regionFk: 1 },
+    phase: { kind: 'answered' },
+  }),
+  blockRouteList: () => ({
+    data: [
+      { gradeFk: null, id: 1, name: 'Arete' },
+      { gradeFk: null, id: 2, name: 'Crack' },
+    ],
+    phase: { kind: 'answered' },
+  }),
+}))
+vi.mock('$lib/entities/topo/resources.svelte', () => ({
+  blockTopoList: () => ({
+    get data() {
+      return device.topos
+    },
+    phase: { empty: false, kind: 'answered' },
+  }),
+}))
+vi.mock('$lib/entities/ascent/resources.svelte', () => ({ userAscentStatus: () => new Map() }))
+vi.mock('$lib/entities/topo/permissions', () => ({ canEditTopo: () => true }))
+vi.mock('$lib/entities/topo/writes', () => ({ saveTopoLines }))
+vi.mock('$lib/entities/route/writes', () => ({}))
+vi.mock('$lib/entities/block/writes', () => ({}))
+vi.mock('$lib/entities/file/files.remote', () => ({}))
+vi.mock('$lib/entities/user/resources.svelte', () => ({
+  userById: () => ({ data: { id: 4, username: 'ada' }, phase: { kind: 'answered' } }),
+}))
+vi.mock('$lib/components/Topo/TopoEditorStage.svelte', () => ({ default: () => {} }))
+vi.mock('./TopoPhotoStrip.svelte', () => ({ default: () => {} }))
+vi.mock('./TopoEditRouteModal.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/forms/gate/editSession.svelte', () => ({ keptRefusal: () => () => null }))
+vi.mock('$lib/state/engine', () => ({
+  awaitsServer: () => false,
+  dismissRefusal,
+  refusals: () => device.refusals,
+}))
+vi.mock('$lib/state/toast/toast', async (actual) => ({ ...(await actual<object>()), notifyError }))
+vi.mock('$lib/state/global.svelte', () => ({
+  getGlobalState: () => ({ grades: [], gradingScale: 'FB', user: { id: 7 }, userRegions: [] }),
+}))
+
+// The page's own `fly` runs at a fixed duration: finish each animation at once.
+Element.prototype.animate = function () {
+  const animation = { cancel() {}, onfinish: null as (() => void) | null }
+  setTimeout(() => animation.onfinish?.())
+  return animation
+} as never
+
+const lineClash = [{ at: null, by: 4, field: 'lines', line: 1 }]
+/** A refused offline save that redrew route 1 on topo 9, which ada redrew meanwhile. */
+const restored = {
+  args: JSON.stringify({
+    lines: [{ path: 'M0.5,0.9 L0.5,0.1 Z', routeFk: 1, topType: 'top' }],
+    topoId: 9,
+    touched: [1],
+  }),
+  conflicts: lineClash,
+  id: 'w1',
+}
+
+beforeEach(() => {
+  saveTopoLines.mockReset()
+  saveTopoLines.mockResolvedValue({})
+  dismissRefusal.mockClear()
+  notifyError.mockClear()
+  url.search = '?restore=w1'
+  device.refusals = []
+  device.topos = [view(9, [1, 'M0.1,0.9 L0.1,0.1 Z'])]
+})
+
+const strip = () => screen.queryByText('1 line clashed. Tap it to choose.')
+const saveButton = () => screen.queryByRole('button', { name: 'Save' })
+
+async function save() {
+  await fireEvent.click(saveButton()!)
+  await settle()
+}
+
+/** Route 1 redrawn on an open editor, its save refused over ada's line. */
+async function saveRefusedOverLine() {
+  url.search = '?route=1'
+  render(Page)
+  await settle()
+  await fireEvent.click(screen.getByRole('button', { name: 'Top out' }))
+  saveTopoLines.mockRejectedValueOnce(refusal(formError('queued_fieldChanged'), 'lines', lineClash))
+  await save()
+}
+
+/** The restore laid with route 1 selected, then taken back by Undo. */
+async function undoRestore() {
+  url.search = '?restore=w1&route=1'
+  device.refusals = [restored]
+  render(Page)
+  await settle()
+  await fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+  await settle()
+}
+
+it('says how many lines clashed on a restore before any is selected', async () => {
+  device.refusals = [restored]
+  render(Page)
+  await settle()
+
+  expect(strip()).toBeTruthy()
+})
+
+it('drops a restore discarded from the notice, and lays it again on Undo', async () => {
+  device.refusals = [restored]
+  render(Page)
+  await settle()
+  expect(saveButton()).toBeTruthy()
+
+  device.refusals = []
+  await settle()
+  expect(saveButton()).toBeNull()
+  expect(strip()).toBeNull()
+
+  device.refusals = [restored]
+  await settle()
+  expect(saveButton()).toBeTruthy()
+  expect(strip()).toBeTruthy()
+})
+
+it('keeps the restored refusal when another photo saves and the restored one is refused', async () => {
+  url.search = '?restore=w1&route=2'
+  device.topos = [view(9, [1, 'M0.1,0.9 L0.1,0.1 Z']), view(10, [2, 'M0.3,0.9 L0.3,0.1 Z'])]
+  render(Page)
+  await settle()
+  await fireEvent.click(screen.getByRole('button', { name: 'Top out' }))
+  device.refusals = [restored]
+  await settle()
+  saveTopoLines.mockImplementation(async (args) => {
+    if ((args as { topoId: number }).topoId === 9) throw refusal(formError('queued_fieldChanged'), 'lines', lineClash)
+    return {}
+  })
+
+  await save()
+
+  expect(saveTopoLines).toHaveBeenCalledTimes(2)
+  expect(dismissRefusal).not.toHaveBeenCalled()
+})
+
+it('takes a line redrawn after Theirs as Mine', async () => {
+  url.search = '?restore=w1&route=1'
+  device.refusals = [restored]
+  render(Page)
+  await settle()
+  const theirs = screen.getByRole('radio', { name: 'Theirs' })
+  await fireEvent.click(theirs)
+  expect(theirs).toHaveProperty('checked', true)
+
+  await fireEvent.click(screen.getByRole('button', { name: 'Top out' }))
+  await settle()
+
+  expect(screen.getByRole('radio', { name: 'Mine' })).toHaveProperty('checked', true)
+})
+
+it('settles a restore once Theirs on every clashing line leaves nothing to save', async () => {
+  url.search = '?restore=w1&route=1'
+  device.refusals = [restored]
+  render(Page)
+  await settle()
+
+  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await settle()
+
+  expect(saveButton()).toBeNull()
+  expect(dismissRefusal).toHaveBeenCalledWith('w1')
+  await fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+  await settle()
+  expect(screen.queryByText(/clashed/)).toBeNull()
+})
+
+it('shows Theirs after an Undo takes the restore back, keeping the refusal and Mine', async () => {
+  await undoRestore()
+  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('checked', true)
+  expect(dismissRefusal).not.toHaveBeenCalled()
+
+  await fireEvent.click(screen.getByRole('radio', { name: 'Mine' }))
+  await settle()
+  expect(saveButton()).toBeTruthy()
+})
+
+it('settles when Theirs, already shown after an Undo, is pressed', async () => {
+  await undoRestore()
+
+  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await settle()
+
+  expect(dismissRefusal).toHaveBeenCalledWith('w1')
+})
+
+it('shows a line clash on the line, not as a toast, and still toasts any other failure', async () => {
+  await saveRefusedOverLine()
+  expect(screen.getByRole('radio', { name: 'Theirs' })).toBeTruthy()
+  expect(notifyError).not.toHaveBeenCalled()
+
+  saveTopoLines.mockRejectedValueOnce(new Error('offline'))
+  await save()
+  expect(notifyError).toHaveBeenCalledOnce()
+})
+
+it('holds Theirs while the photo is pending', async () => {
+  url.search = '?restore=w1&route=1'
+  device.refusals = [restored]
+  device.topos = [{ ...view(9, [1, 'M0.1,0.9 L0.1,0.1 Z']), pending: true }]
+  render(Page)
+  await settle()
+
+  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('disabled', true)
+})
+
+it('resaves a refused photo over the device lines once it is not pending, keeping a line drawn meanwhile', async () => {
+  await saveRefusedOverLine()
+  // ada drew route 2 meanwhile; the device holds it before the server confirms it.
+  const drawnMeanwhile = view(9, [1, 'M0.1,0.9 L0.1,0.1 Z'], [2, 'M0.6,0.9 L0.6,0.1 Z'])
+  device.topos = [{ ...drawnMeanwhile, pending: true }]
+  saveTopoLines.mockRejectedValueOnce(refusal(formError('queued_fieldChanged'), 'lines', lineClash))
+  await save()
+  device.topos = [drawnMeanwhile]
+  await settle()
+
+  await save()
+
+  const [first, held, rebased] = saveTopoLines.mock.calls.map(
+    ([args]) => args as { lines: { routeFk: number }[]; was: string },
+  )
+  expect(held.was).toBe(first.was)
+  expect(rebased.was).not.toBe(first.was)
+  expect(rebased.lines.map((line) => line.routeFk)).toEqual([1, 2])
+})
