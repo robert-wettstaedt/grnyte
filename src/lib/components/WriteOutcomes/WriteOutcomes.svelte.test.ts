@@ -30,3 +30,26 @@ it('offers Open instead of Copy while the card is on the device', () => {
   expect(screen.getByRole('link', { name: 'Open' }).getAttribute('href')).toBe('/events/3?restore=w1')
   expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
 })
+
+it.each([
+  [{ kind: 'route', name: 'Kante', what: 'edit' }, 'Route Kante: edit not saved'],
+  [{ kind: 'sector', name: 'Nordwand', what: 'edit' }, 'Sector Nordwand: edit not saved'],
+  [{ kind: 'block', name: 'Ufo', what: 'lines' }, 'Block Ufo: topo lines not saved'],
+  [{ kind: 'route', name: 'Kante', what: 'ascent' }, 'Route Kante: ascent not saved'],
+] as const)('names the subject a refused write was about', (subject, line) => {
+  render(WriteOutcomes, { ondismiss: () => {}, refusals: [{ ...group, subject }] })
+
+  expect(screen.getByText(line)).toBeTruthy()
+})
+
+it('keeps the general title when the subject is gone from the device', () => {
+  render(WriteOutcomes, { ondismiss: () => {}, refusals: [group] })
+
+  expect(screen.getByText('A change from this device wasn’t saved')).toBeTruthy()
+})
+
+it('keeps the topo the editor reopens on, beside the restore', () => {
+  render(WriteOutcomes, { ondismiss: () => {}, refusals: [{ ...group, href: '/blocks/7/topos/edit?topo=9' }] })
+
+  expect(screen.getByRole('link', { name: 'Open' }).getAttribute('href')).toBe('/blocks/7/topos/edit?topo=9&restore=w1')
+})

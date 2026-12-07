@@ -10,6 +10,8 @@ export interface QueueEntry<Args> {
   apply(tx: Transaction, args: Args, account: string): Promise<void>
   /** The device-made row this intent creates, by uuid. */
   creates?(args: Args): string | undefined
+  /** What a refusal names, read from the device, or nothing when it is gone. */
+  describe?(args: Args, db: AbstractPowerSyncDatabase): Promise<Subject | undefined>
   /** The device-made row it answers, such as a reply's parent; a delete or restore names its row below. */
   refersTo?(args: Args): string | undefined
   /** The row it deletes. */
@@ -18,13 +20,26 @@ export interface QueueEntry<Args> {
   reopen(args: Args, db: AbstractPowerSyncDatabase): Promise<string | undefined>
   /** The row it brings back. */
   restores?(args: Args): string | undefined
+  /** The entity it edits (`routes:<id>`): once one edit of it is refused, the later ones queued are refused unsent. */
+  subject?(args: Args): string | undefined
   /** The words a refusal gives back to copy, when the write carried any. */
   text?(args: Args): string | undefined
 }
 
+/** The entities an edit names as its subject. */
+export type SubjectTable = 'areas' | 'blocks' | 'routes' | 'topos'
+/** A subject's one spelling, for the queue entries and the waiting gate. */
+export const subjectKey = (table: SubjectTable, id: number | string | undefined) => `${table}:${id}`
+
 /** An intent as queued: its write id, mutator name and JSON args. */
 type Intent = { args: string; id: string; name: string }
-type QueuedRow = { args: string; name: string; root: string; state: 'dropped' | 'refused' | 'sent' }
+type QueuedRow = {
+  args: string
+  name: string
+  root: string
+  state: 'dropped' | 'refused' | 'sent'
+  through: null | number
+}
 
 /** The intents not sent yet, oldest first, read from PowerSync's own upload table. */
 export async function queuedIntents(db: AbstractPowerSyncDatabase): Promise<Intent[]> {
@@ -63,8 +78,12 @@ export interface Refusal {
   id: string
   message: null | string
   name: string
+  /** What it was about, while that is still on the device. */
+  subject?: Subject
   /** Its words and those of the writes refused with it, in order. */
   text?: string
+  /** An edit group's args, oldest first: a restore lays every one's changes on the device's row. */
+  writes?: string[]
 }
 
 /** An answer of the write route; `undefined` when none arrived. */
@@ -76,6 +95,13 @@ export type Sender = (body: string) => Promise<
       status: number
     }
 >
+
+/** What a refused write was about: the entity's kind and display name, and what the write did to it. */
+export type Subject = {
+  kind: 'area' | 'block' | 'route' | 'sector'
+  name: string
+  what: 'ascent' | 'comment' | 'edit' | 'lines'
+}
 
 /** What the server answered write `id`, once it arrives within `ms`; `undefined` past that. Any tab may upload, so
  *  the answer is read from the table, not from the uploader. */
@@ -147,6 +173,19 @@ export function createUploader({
     return ok
   }
 
+  /** Sends an edit unless an earlier edit of its subject was refused, and marks the subject when this one is. */
+  const sendEdit = async (db: AbstractPowerSyncDatabase, subject: string, intent: Intent, txId?: number) => {
+    const refused = await rowOf(db, subject)
+    // An edit queued after the refusal was made with it on screen, so it goes out.
+    if (refused?.state === 'refused' && (txId == null || refused.through == null || txId <= refused.through)) {
+      await keep(db, { ...intent, cause: refused.root, status: 'refused' })
+      return false
+    }
+    const ok = await deliver(db, intent)
+    if (!ok) await mark(db, subject, 'refused', intent.id, intent)
+    return ok
+  }
+
   /** What an intent's hooks name, by its args. */
   const hooks = ({ args, name }: Intent) => {
     const entry = entries[name] as QueueEntry<unknown> | undefined
@@ -156,13 +195,15 @@ export function createUploader({
       refersTo: entry?.refersTo?.(parsed),
       removes: entry?.removes?.(parsed),
       restores: entry?.restores?.(parsed),
+      subject: entry?.subject?.(parsed),
     }
   }
 
   // fallow-ignore-next-line complexity -- each branch is one rule of CONTEXT.md **intent**, each with its test
-  const upload = async (db: AbstractPowerSyncDatabase, intent: Intent) => {
+  const upload = async (db: AbstractPowerSyncDatabase, intent: Intent, txId?: number) => {
     const own = hooks(intent)
     const names = own.refersTo ?? own.removes ?? own.restores
+    if (own.subject != null) return sendEdit(db, own.subject, intent, txId)
     if (own.creates == null && names == null) return deliver(db, intent)
     const named = names == null ? undefined : await rowOf(db, names)
     if (named?.state === 'refused') {
@@ -198,7 +239,7 @@ export function createUploader({
       // The transaction's table writes are the optimistic rows: the mutator, not the row, is what the server runs.
       const intent = tx.crud.find((op) => op.table === 'mutations')
       const { args, name } = (intent?.opData ?? {}) as { args: string; name: string }
-      const ok = intent == null ? false : await upload(db, { args, id: intent.id, name })
+      const ok = intent == null ? false : await upload(db, { args, id: intent.id, name }, tx.transactionId)
       await tx.complete()
       if (ok) applied?.()
     }
@@ -221,7 +262,7 @@ function droppable(
 }
 
 const rowOf = (db: AbstractPowerSyncDatabase, uuid: string) =>
-  db.getOptional<QueuedRow>('select state, root, name, args from queued_rows where id = ?', [uuid])
+  db.getOptional<QueuedRow>('select state, root, name, args, through from queued_rows where id = ?', [uuid])
 
 /** Forgets the answer to write `id` and the writes refused with it: read by the form that waited for it, or
  *  dismissed from the notice. */
@@ -266,7 +307,8 @@ async function mark(
   { args, name }: Intent,
 ) {
   await db.execute(
-    `insert or replace into queued_rows (id, state, root, name, args, created_at) values (?, ?, ?, ?, ?, ?)`,
+    `insert or replace into queued_rows (id, state, root, name, args, created_at, through)
+     values (?, ?, ?, ?, ?, ?, (select max(tx_id) from ps_crud))`,
     [uuid, state, root, name, args, now()],
   )
 }
@@ -327,3 +369,25 @@ export async function queuedWrites(db: AbstractPowerSyncDatabase): Promise<numbe
   const row = await db.get<{ n: number }>(`select count(*) as n from ps_crud where data ->> '$.type' = 'mutations'`)
   return row.n
 }
+
+/** A device row's serial: never a server one, so nothing can mistake it for one. */
+export const deviceNid = () => -(1 + Math.floor(Math.random() * 2 ** 31))
+
+/** An edit's optimistic write: the columns of the fields its `was` names, and the row marked `pending`. `columns` maps a field to its column and new value. */
+export async function writeEdit(
+  tx: Transaction,
+  table: SubjectTable,
+  nid: number,
+  columns: Record<string, [column: string, value: unknown]>,
+  was: object,
+) {
+  const written = Object.entries(columns).filter(([field]) => field in was)
+  const sets = [...written.map(([, [column]]) => `${column} = ?`), 'pending = 1']
+  await tx.execute(`update ${table} set ${sets.join(', ')} where nid = ?`, [
+    ...written.map(([, [, value]]) => value),
+    nid,
+  ])
+}
+
+/** Marks a row the device changed without a field of its own (a pin move, topo lines). */
+export const markPending = (tx: Transaction, table: SubjectTable, nid: number) => writeEdit(tx, table, nid, {}, {})

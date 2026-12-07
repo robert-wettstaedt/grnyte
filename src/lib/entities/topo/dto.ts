@@ -6,6 +6,8 @@ export interface TopoLine {
   /** `topo_routes` row id. */
   id: number
   name: string
+  /** The stored path text as synced, which a save's `was` hashes (design D2). */
+  path: string
   points: TopoPoint[]
   routeId: number
   topType: 'top' | 'topout'
@@ -32,6 +34,8 @@ export interface TopoView {
    *  box and overlay before the photo loads. Missing for files not yet backfilled. */
   imageWidth?: number
   lines: TopoLine[]
+  /** The device changed its lines and the server's copy has not replaced them yet (PowerSync build). */
+  pending?: boolean
 }
 
 export const createTopoSchema = z.object({ blockId: z.number(), fileId: fileIdSchema })
@@ -56,4 +60,8 @@ export const saveTopoLinesSchema = z.object({
   known: z._default(z.optional(z.string()), ''),
   lines: z.array(topoLineSchema),
   topoId: z.number(),
+  /** Route ids whose line this save drew or erased, for a restore after a refusal; the write ignores it. */
+  touched: z.optional(z.array(z.number())),
+  /** `topoLinesWasFingerprint` of the lines the editor loaded; replaces `known` when present (design D2). */
+  was: z.optional(z.string()),
 })

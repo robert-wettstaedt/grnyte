@@ -32,6 +32,23 @@ export const routeActionSchema = z.object({
   tags: z._default(z.optional(z.array(z.string())), []),
 })
 
+const wasScalar = z.optional(z.nullable(z.union([z.string(), z.number()])))
+
+/** `routes.update`: `was` holds the seeded values of the fields it changed, only the editable ones (design D1). */
+export const updateRouteSchema = z.extend(routeActionSchema, {
+  was: z.optional(
+    z.strictObject({
+      description: wasScalar,
+      firstAscensionists: z.optional(z.array(faClimberSchema)),
+      firstAscentYear: wasScalar,
+      gradeFk: wasScalar,
+      name: wasScalar,
+      rating: wasScalar,
+      tags: z.optional(z.array(z.string())),
+    }),
+  ),
+})
+
 /** `routes.move`: one block for one or several routes. `knownTopoLines` is the count of topo lines
  *  the confirmation said would go; the server refuses when it no longer matches. */
 export const moveRoutesSchema = z.object({
@@ -92,6 +109,8 @@ export type DeleteRouteSnapshot =
 export type RouteDetail = RouteListItem & {
   /** The route's first ascensionists, for the edit form's picker. */
   firstAscents: { name: string; userFk: number | undefined }[]
+  /** A queued edit not uploaded yet; only the PowerSync device writes it. */
+  pending: boolean
   /** The grade/rating stored on the route itself (the breakdown's "original grade");
    *  the edit form prefills from these, never from the community values. */
   rawGradeFk: number | undefined
@@ -143,3 +162,6 @@ export interface RouteListItem {
   /** The route's line points on that topo. */
   topoPoints?: TopoPoint[]
 }
+
+/** Climbers match by name with case ignored, on the device as in `resolveFirstAscensionists`. */
+export const climberKey = (climber: { name: string }) => climber.name.toLowerCase()

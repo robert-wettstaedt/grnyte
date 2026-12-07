@@ -1,11 +1,16 @@
 <script lang="ts">
+  import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
   import type { BlockDetail } from '$lib/entities/block/dto'
+  import { entityHref } from '$lib/entities/href'
   import { routeActionSchema, type RouteDetail } from '$lib/entities/route/dto'
-  import { routeEditSeed } from '$lib/entities/route/editSeed'
+  import { routeEditSeed, routeEditWas } from '$lib/entities/route/editSeed'
   import RouteFormFields from '$lib/entities/route/RouteFormFields.svelte'
   import { updateRoute } from '$lib/entities/route/writes'
   import FormError from '$lib/forms/fields/FormError.svelte'
+  import { serverWait } from '$lib/forms/gate/serverWait.svelte'
   import { createFormStore } from '$lib/forms/store.svelte'
+  import { conflictBasis } from '$lib/forms/was'
+  import { m } from '$lib/paraglide/messages'
   import { untrack } from 'svelte'
   import { showSubmitFailure } from './submitFailure'
 
@@ -17,13 +22,28 @@
     pending?: boolean
     /** Hydrated: the caller does not mount this until the related rows are local. */
     route: RouteDetail
+    /** The route waits for the server's copy and offers no save, for the caller's Save button. */
+    waiting?: boolean
   }
 
-  let { block, onSaved, pending = $bindable(false), route }: Props = $props()
+  // eslint-disable-next-line no-useless-assignment -- `waiting` is written for the modal, which reads the binding
+  let { block, onSaved, pending = $bindable(false), route, waiting = $bindable(false) }: Props = $props()
+
+  const wait = serverWait(
+    () => route,
+    'routes',
+    () => route.id,
+  )
+  const waitState = $derived(wait.state({ href: entityHref('routes', route.id), label: m.routes_viewRoute() }))
+  $effect.pre(() => {
+    waiting = waitState != null
+  })
 
   // The caller mounts this per open and per route, so one seed at init covers both.
   const store = createFormStore(routeActionSchema)
-  untrack(() => store.fields.set(routeEditSeed(route)))
+  const seed = untrack(() => routeEditSeed(route))
+  store.fields.set(seed)
+  const conflicts = conflictBasis()
 
   // `updateRoute` names the route screen; this surface stays put and ignores it.
   async function save(event: SubmitEvent) {
@@ -32,7 +52,12 @@
     if (pending) return
     pending = true
     try {
-      const outcome = await store.submit(updateRoute)
+      const outcome = await store.submit((values) =>
+        updateRoute(
+          values,
+          routeEditWas(conflicts.basis(seed, route.pending ? undefined : routeEditSeed(route)), values),
+        ).catch(conflicts.note),
+      )
       if (outcome.kind === 'done') onSaved()
       else showSubmitFailure(element, outcome.kind)
     } finally {
@@ -41,8 +66,12 @@
   }
 </script>
 
-<form id="topo-edit-route-form" class="space-y-4" oninput={store.capture} onsubmit={save}>
-  <FormError form={store} />
+{#if waitState == null}
+  <form id="topo-edit-route-form" class="space-y-4" oninput={store.capture} onsubmit={save}>
+    <FormError form={store} />
 
-  <RouteFormFields allowMedia={false} {block} form={store} {route} />
-</form>
+    <RouteFormFields allowMedia={false} {block} form={store} {route} />
+  </form>
+{:else}
+  <ErrorState {...waitState} />
+{/if}

@@ -15,6 +15,8 @@
     onResetZoom: () => void
     onSave: () => void
     onToggleFullscreen: () => void
+    /** The photo is offline: no point can be placed against it, so nothing may be undone, discarded or saved. */
+    photoOffline?: boolean
     saving: boolean
     /** True when the stage is at its neutral 1x view (hides the reset-zoom pill). */
     viewAtRest: boolean
@@ -29,6 +31,7 @@
     onResetZoom,
     onSave,
     onToggleFullscreen,
+    photoOffline = false,
     saving,
     viewAtRest,
     zoom,
@@ -67,7 +70,7 @@
             {...attributes}
             class="btn-icon preset-filled-surface-50-950 shadow-lg"
             aria-label={m.editor_undo()}
-            disabled={!editor.canUndo}
+            disabled={!editor.canUndo || photoOffline}
             onclick={() => editor.undo()}
           >
             <Icon name="undo" />
@@ -81,7 +84,7 @@
             {...attributes}
             class="btn-icon preset-filled-surface-50-950 shadow-lg"
             aria-label={m.editor_redo()}
-            disabled={!editor.canRedo}
+            disabled={!editor.canRedo || photoOffline}
             onclick={() => editor.redo()}
           >
             <Icon name="redo" />
@@ -156,7 +159,7 @@
         <span class="px-1 text-xs font-semibold max-sm:sr-only">{m.topo_unsavedShort()}</span>
         <button
           class="btn btn-sm preset-tonal-surface rounded-full"
-          disabled={saving}
+          disabled={saving || photoOffline}
           onclick={() => editor.discardAll()}
         >
           {m.topo_discard()}
@@ -166,7 +169,7 @@
             <button
               {...attributes}
               class="btn btn-sm preset-filled-primary-500 rounded-full"
-              disabled={saving}
+              disabled={saving || photoOffline}
               onclick={onSave}
             >
               {m.common_save()}

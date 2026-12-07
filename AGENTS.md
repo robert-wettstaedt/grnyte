@@ -34,8 +34,8 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
   through the entity's `writes.ts`, never `mutators` or `write` directly. In the PowerSync build `write()`
   posts to `/api/sync/mutate`, outside Zero's push processor (no `tx.retryOn`); a write id makes a resend apply once.
   A mutator listed in `$lib/powersync/queueable.ts` is queued on the device instead (offline too) and sent by
-  `uploadData`: its entry writes the optimistic row, and it must deduplicate on a key in its args (`ascents.uuid`),
-  since an intent can arrive after its write id expired. Its name and args stay accepted for as long as a device may
+  `uploadData`: its entry writes the optimistic row, and it must deduplicate on a key in its args (`ascents.uuid`;
+  an edit dedupes on its `was` and new values), since an intent can arrive after its write id expired. Its name and args stay accepted for as long as a device may
   hold an intent, not just one release.
 - A mutation on an existing row gates through `requireRow` / `requireRowForm`
   (`$lib/remote/require.server`), so the permission check sees stored data, never request input.
@@ -56,8 +56,8 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
 - A handler that REPLACES a list or related row requires a `known` fingerprint of what the form
   loaded and refuses a mismatch before its first write (`updateRoute`, `updateBlock`,
   `saveTopoLines`, `updateRegionMapLayers`). One hash function only (`$lib/forms/fingerprint.ts`),
-  never a count. Measure exactly what the handler can DELETE (topo omits paths: `erased()` keys on
-  route ids). Capture it where the loaded value stops being observable: the seed for a form, the
+  never a count. Measure exactly what the handler can DELETE (topo `known` omits paths: `erased()` keys on
+  route ids; its `was` adds the stored path text, so a line someone else redrew refuses too). Capture it where the loaded value stops being observable: the seed for a form, the
   FIRST EDIT for the topo editor. Computed at submit time it protects nothing.
 - Code comments are one or two lines: the non-obvious fact, then stop. Existing long comments are
   not a model. Reasoning goes here, in `CONTEXT.md`, or a `schema.ts` column comment.

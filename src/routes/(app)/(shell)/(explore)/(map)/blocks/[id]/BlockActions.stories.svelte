@@ -21,6 +21,7 @@
     id: 1,
     name: blockName('Le Toit', 0),
     order: 0,
+    pending: false,
     rawName: 'Le Toit',
     regionFk: 1,
     routeCount: 0,

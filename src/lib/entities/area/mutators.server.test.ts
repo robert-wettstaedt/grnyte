@@ -31,6 +31,12 @@ afterAll(async () => {
 const create = (name: string) => client.push('areas.create', { name, parentFk: '', regionFk: String(regionId) })
 const idOf = (result: { data?: unknown }) => (result.data as undefined | { id: number })?.id
 
+async function areaRow(id: number) {
+  const [row] = await sql<{ description: null | string; name: string }[]>`
+    select name, description from public.areas where id = ${id}`
+  return row
+}
+
 async function liveArea(id: number) {
   const [row] = await sql<{ name: string }[]>`select name from public.areas where id = ${id} and deleted_at is null`
   return row
@@ -41,6 +47,81 @@ async function parkings(areaId: number) {
     select count(*)::int as count from public.geolocations where area_fk = ${areaId}`
   return row.count
 }
+
+describe.skipIf(!reachable)('an area edit writes only what it changed', () => {
+  it('keeps a field another member changed meanwhile', async () => {
+    const id = idOf(await create('__area_was_a__'))!
+    await sql`update public.areas set description = 'theirs' where id = ${id}`
+
+    const result = await client.push('areas.update', {
+      description: '',
+      id: String(id),
+      name: '__area_was_b__',
+      parentFk: '',
+      regionFk: String(regionId),
+      was: { name: '__area_was_a__' },
+    })
+
+    expect(result.error).toBeUndefined()
+    expect(await areaRow(id)).toEqual({ description: 'theirs', name: '__area_was_b__' })
+  })
+
+  const update = (id: number, name: string, was?: object, extra: object = {}) =>
+    client.push('areas.update', {
+      description: '',
+      id: String(id),
+      name,
+      parentFk: '',
+      regionFk: String(regionId),
+      ...(was == null ? {} : { was }),
+      ...extra,
+    })
+
+  it('refuses the whole edit when the same field changed meanwhile, naming the stored value', async () => {
+    const id = idOf(await create('__area_clash_a__'))!
+    await sql`update public.areas set name = '__area_clash_theirs__' where id = ${id}`
+
+    const result = await update(id, '__area_clash_mine__', { name: '__area_clash_a__' }, { description: 'mine' })
+
+    expect(JSON.parse(result.message ?? '{}')).toMatchObject({
+      message: 'areas_fieldChanged',
+      params: { value: '__area_clash_theirs__' },
+    })
+    expect(result.details).toEqual({ field: 'name' })
+    expect(await areaRow(id)).toEqual({ description: null, name: '__area_clash_theirs__' })
+  })
+
+  it('answers a resend whose result is already stored as applied, recording the change once', async () => {
+    const id = idOf(await create('__area_resend_a__'))!
+    const was = { name: '__area_resend_a__' }
+
+    expect((await update(id, '__area_resend_b__', was)).error).toBeUndefined()
+    expect((await update(id, '__area_resend_b__', was)).error).toBeUndefined()
+
+    expect(await areaRow(id)).toEqual({ description: null, name: '__area_resend_b__' })
+    const [changes] = await sql<{ count: number }[]>`
+      select count(*)::int as count from public.changes c join public.events e on e.id = c.event_fk
+      where e.area_fk = ${id} and c.column_name = 'name'`
+    expect(changes.count).toBe(1)
+  })
+
+  it('writes the whole form without `was`, as a tab from before the release does', async () => {
+    const id = idOf(await create('__area_old_tab__'))!
+    await sql`update public.areas set description = 'theirs' where id = ${id}`
+
+    expect((await update(id, '__area_old_tab__')).error).toBeUndefined()
+    expect(await areaRow(id)).toEqual({ description: null, name: '__area_old_tab__' })
+  })
+
+  it('refuses a `was` naming a field the edit form cannot change, writing nothing', async () => {
+    const id = idOf(await create('__area_forged__'))!
+
+    const result = await update(id, '__area_forged_b__', { name: '__area_forged__', parentFk: 1 })
+
+    expect(result.error).toBeDefined()
+    expect(await areaRow(id)).toEqual({ description: null, name: '__area_forged__' })
+  })
+})
 
 describe.skipIf(!reachable)('area mutators', () => {
   it('creates an area and answers its id', async () => {

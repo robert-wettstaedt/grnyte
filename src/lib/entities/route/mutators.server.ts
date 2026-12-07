@@ -2,7 +2,7 @@ import { removableIdArgs } from '$lib/entities/moderation/dto'
 import { recordPlanned } from '$lib/entities/moderation/record.server'
 import { refuseWhileRemoved } from '$lib/entities/moderation/undo.server'
 import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/zero/server/serverMutator.server'
-import { mergeRoutesSchema, moveRoutesSchema, restoreRouteSchema, routeActionSchema } from './dto'
+import { mergeRoutesSchema, moveRoutesSchema, restoreRouteSchema, routeActionSchema, updateRouteSchema } from './dto'
 import { deleteRouteRow, restoreRouteRow } from './lifecycle.server'
 import { planRouteMerge, repointRouteMerge } from './merge.server'
 import { moveRoutesRow } from './move.server'
@@ -31,7 +31,7 @@ export const routesServerMutatorDefs = {
       if (args.mode === 'soft') await asPrivileged(tx, (db) => refuseWhileRemoved(db, 'route', args.routeId))
       return data
     }),
-    update: defineServerMutator(routeActionSchema, async ({ args, ctx, tx }) => {
+    update: defineServerMutator(updateRouteSchema, async ({ args, ctx, tx }) => {
       const { data } = await asCaller(tx, ctx, (db) => updateRouteRow(args, { ...ctx, db }, refuseWithField))
       return data
     }),

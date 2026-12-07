@@ -13,7 +13,7 @@ import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { deleteFileRows, removeFileStorage } from '../file/cleanup.server'
 import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from './change'
 import type { createTopoSchema, reorderToposSchema, replaceTopoImageSchema, saveTopoLinesSchema } from './dto'
-import { topoLinesFingerprint } from './fingerprint'
+import { topoLinesFingerprint, topoLinesWasFingerprint } from './fingerprint'
 import { requireEditableTopo, requireEditableTopoBlock, requireEditableTopoWithFile } from './guards.server'
 import { convertPathToPoints } from './mapper'
 
@@ -241,8 +241,9 @@ export async function replaceTopoImageRow(
  * Save the full line set for a topo in one shot: the batched dirty session's Save. Upserts each
  * line by `routeFk` (a route has at most one line per photo) and deletes lines no longer present.
  */
+// fallow-ignore-next-line complexity -- the lines `was` and `known` checks and the upsert/erase pass share one transaction
 export async function saveTopoLinesRow(
-  { known, lines, topoId }: z.output<typeof saveTopoLinesSchema>,
+  { known, lines, topoId, was }: z.output<typeof saveTopoLinesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ) {
   const topo = await requireEditableTopo(db, userRegions, topoId)
@@ -282,9 +283,18 @@ export async function saveTopoLinesRow(
     liveRouteIds.has(row.routeFk) &&
     (row.path?.trim() ?? '') !== '' &&
     convertPathToPoints(row.path!).length > 0
-  const storedDrawn = existing.flatMap((row) => (visible(row) ? [row.routeFk] : []))
-  if (known !== topoLinesFingerprint(storedDrawn)) {
-    error(409, formError('topo_linesStale'))
+  if (was == null) {
+    const storedDrawn = existing.flatMap((row) => (visible(row) ? [row.routeFk] : []))
+    if (known !== topoLinesFingerprint(storedDrawn)) {
+      error(409, formError('topo_linesStale'))
+    }
+  } else {
+    // Stored text as sent, so a resend finds its own lines and answers applied.
+    const stored = topoLinesWasFingerprint(existing.flatMap((row) => (visible(row) ? [row] : [])))
+    if (stored === topoLinesWasFingerprint([...linesByRoute.values()])) return
+    if (stored !== was) {
+      error(409, formError('topo_linesStale'))
+    }
   }
 
   const existingByRoute = new Map(existing.map((row) => [row.routeFk, row]))

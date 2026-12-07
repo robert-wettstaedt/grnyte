@@ -14,13 +14,12 @@
   import BlockFormFields from './BlockFormFields.svelte'
   import BlockLocationConfirm from './BlockLocationConfirm.svelte'
   import type { BlockFormInput } from './dto'
-  import { blockPinFingerprint } from './fingerprint'
 
   type Coords = { lat: number; long: number }
+  type Pin = { estimated: boolean; lat: number; long: number }
 
-  /** The loaded pin as `blockPinFingerprint` measures it. */
-  const pinOf = (location: Coords | null, isEstimated: boolean) =>
-    blockPinFingerprint(location == null ? null : { estimated: isEstimated, lat: location.lat, long: location.long })
+  const pinOf = (location: Coords | null, isEstimated: boolean): null | Pin =>
+    location == null ? null : { estimated: isEstimated, lat: location.lat, long: location.long }
 
   // The combined add/edit-block form: switches between the field form and a full-screen picker
   // sub-editor, and gates submit with a confirm when no location is set. Edit reuses this verbatim,
@@ -40,15 +39,18 @@
     /** Open straight on the map picker (the "Move on the map" shortcut) instead of the form. */
     initialStep?: 'form' | 'pin'
     /** Move mode: when set, the picker's "Done" commits the pin directly through this callback
-     *  (typically a save + navigate) instead of returning to the form to be submitted. */
-    onLocationCommit?: (coords: Coords) => void
+     *  (typically a save + navigate) instead of returning to the form to be submitted. `was` is the
+     *  pin the form loaded. */
+    onLocationCommit?: (coords: Coords, was: Coords | null) => void
+    /** A refused edit's pin, shown in place of `initialLocation`, which stays the pin a save replaces. */
+    restoredPin?: null | Pin
     /** The entity this form is about: the area when adding, the block when editing. Required,
      *  because an absent key never seeds and the previous entity's values would survive. */
     seedKey: number | string
-    /** The fields; the pin, its rough-guess flag and `known` are written into it from here. */
+    /** The fields; the pin and its rough-guess flag are written into it from here. */
     store: FormStore<BlockFormInput, unknown>
-    /** The write, given the validated values. */
-    submit: (values: BlockFormInput) => Promise<MutationResult<unknown>>
+    /** The write, given the validated values and, when the pin changed, the pin the form loaded. */
+    submit: (values: BlockFormInput, was: { pin?: null | Pin }) => Promise<MutationResult<unknown>>
     submitLabel: string
     title: string
   }
@@ -61,6 +63,7 @@
     initialLocation = null,
     initialStep = 'form',
     onLocationCommit,
+    restoredPin,
     seedKey,
     store,
     submit,
@@ -77,25 +80,29 @@
     () => global.user?.id,
   )
 
+  function shownLocation(): Coords | null {
+    if (restoredPin === undefined) return initialLocation
+    return restoredPin && { lat: restoredPin.lat, long: restoredPin.long }
+  }
+
   // Re-seeded here rather than by a `{#key}` from outside, which would rebuild the form and its map.
   // svelte-ignore state_referenced_locally
   let step = $state<'form' | 'pin'>(initialStep)
+  let committed = $state<Coords | null>(shownLocation())
   // svelte-ignore state_referenced_locally
-  let committed = $state<Coords | null>(initialLocation)
+  let estimated = $state(restoredPin?.estimated ?? initialEstimated)
+  /** The pin this form loaded, which a pin edit replaces. Not `$derived`: `initialLocation` is live.
+   *  Raw: it goes out as mutator args, which Zero freezes. */
   // svelte-ignore state_referenced_locally
-  let estimated = $state(initialEstimated)
-  /** What this form claims to replace, stamped WITH the pin. Not `$derived`: `initialLocation` is
-   *  live, so a derived proof would match its own check every time. */
-  // svelte-ignore state_referenced_locally
-  let known = $state(pinOf(initialLocation, initialEstimated))
+  let seededPin = $state.raw(pinOf(initialLocation, initialEstimated))
 
   seedOnKeyChange(
     () => seedKey,
     () => {
       step = initialStep
-      committed = initialLocation
-      estimated = initialEstimated
-      known = pinOf(initialLocation, initialEstimated)
+      committed = shownLocation()
+      estimated = restoredPin?.estimated ?? initialEstimated
+      seededPin = pinOf(initialLocation, initialEstimated)
       // Answer the held submit: an unsettled promise leaves `pending` up and Save disabled.
       closeConfirm(false)
       locating = false
@@ -107,7 +114,6 @@
     store.fields.lat.set(committed == null ? '' : String(committed.lat))
     store.fields.long.set(committed == null ? '' : String(committed.long))
     store.fields.estimated.set(committed != null && estimated ? 'true' : '')
-    store.fields.known.set(known)
   })
 
   let confirmOpen = $state(false)
@@ -146,6 +152,11 @@
     confirmResolve = undefined
   }
 
+  const samePin = (a: null | Pin, b: null | Pin) =>
+    a == null || b == null ? a === b : a.lat === b.lat && a.long === b.long && a.estimated === b.estimated
+  const submitWithPin = (values: BlockFormInput) =>
+    submit(values, samePin(seededPin, pinOf(committed, estimated)) ? {} : { pin: seededPin })
+
   // Same reason, for the reader who navigates away with the confirm still open.
   $effect(() => () => closeConfirm(false))
 </script>
@@ -161,7 +172,7 @@
     onDone={(coords) => {
       // Move mode commits straight away; otherwise carry the pin back to the form to be saved.
       if (onLocationCommit != null) {
-        onLocationCommit(coords)
+        onLocationCommit(coords, seededPin && { lat: seededPin.lat, long: seededPin.long })
       } else {
         committed = coords
         step = 'form'
@@ -169,7 +180,7 @@
     }}
   />
 {:else}
-  <Form {cancelTo} onBeforeSubmit={beforeSubmit} {store} {submit} {submitLabel} {title}>
+  <Form {cancelTo} onBeforeSubmit={beforeSubmit} {store} submit={submitWithPin} {submitLabel} {title}>
     <BlockFormFields
       {area}
       form={store}

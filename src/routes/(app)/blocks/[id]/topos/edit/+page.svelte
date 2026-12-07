@@ -26,7 +26,7 @@
   import RemovalChoice from '$lib/entities/moderation/RemovalChoice.svelte'
   import { canDeleteRoute, canEditRoute } from '$lib/entities/route/permissions'
   import { deleteRoute, restoreRoute } from '$lib/entities/route/writes'
-  import { TopoEditor } from '$lib/entities/topo/editor.svelte'
+  import { TopoEditor, type SavedLine } from '$lib/entities/topo/editor.svelte'
   import { selectTopoForRoute } from '$lib/entities/topo/mapper'
   import { anchorX } from '$lib/entities/topo/order'
   import { canEditPoints, normalizePoints } from '$lib/entities/topo/path'
@@ -34,12 +34,16 @@
   import { blockTopoList } from '$lib/entities/topo/resources.svelte'
   import { createTopo, deleteTopo, reorderTopos, replaceTopoImage, saveTopoLines } from '$lib/entities/topo/writes'
   import { noEditPermission } from '$lib/forms/gate/gate'
+  import { serverWait } from '$lib/forms/gate/serverWait.svelte'
+  import { formErrorKey } from '$lib/forms/schemas'
   import { reportIfOnline } from '$lib/logging/report'
   import { m } from '$lib/paraglide/messages.js'
+  import { awaitsServer, dismissRefusal, refusals } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { back } from '$lib/state/navigation.svelte'
   import { FAILURE_TOAST_MS, notifyError, notifyUndo, toaster } from '$lib/state/toast/toast'
   import { expectingMore, summaryOf } from '$lib/zero/resource.svelte'
+  import type { WriteRejection } from '$lib/zero/writeResult'
   import { tick } from 'svelte'
   import { fly } from 'svelte/transition'
   import { topoEditorKeydown } from './keydown'
@@ -72,6 +76,7 @@
     if (view == null) return undefined
 
     return view.lines.map((line) => ({
+      path: line.path,
       points: normalizePoints(line.points, view.imageWidth, view.imageHeight),
       routeFk: line.routeId,
       topType: line.topType,
@@ -90,9 +95,18 @@
   const toposCount = $derived(summaryOf(topos.phase, topos.data.length))
   const blockEmpty = $derived(block.phase.kind === 'answered' && block.phase.empty)
 
+  // A photo whose saved lines left the device waits for the server's copy before the editor opens.
+  const sentTopo = $derived(topos.data.find((view) => view.pending && awaitsServer('topos', view.id)))
+  const wait = serverWait(
+    () => (topos.phase.kind === 'answered' ? { pending: sentTopo != null } : undefined),
+    'topos',
+    () => sentTopo?.id,
+  )
+  const waitState = $derived(wait.state({ href: blockHref, label: m.blocks_viewBlock() }))
+
   // `canEditHere` reads a missing block as "still loading", so every consumer needs this instead:
   // the window handler and the effects would otherwise stay armed behind the not-found screen.
-  const editorLive = $derived(!blockOffline && !blockErrored && !blockEmpty && canEditHere)
+  const editorLive = $derived(!blockOffline && !blockErrored && !blockEmpty && canEditHere && waitState == null)
 
   // Initial selection, applied once topos load. A ?topo=<id> deep-link (from the topo detail
   // page) opens on that photo; ?route=<id> (from a route detail page) opens on the photo the
@@ -100,6 +114,7 @@
   // when it isn't drawn anywhere yet. No param falls back to the first photo. Latched so it
   // runs once, then the user drives selection.
   let selectionApplied = false
+  // fallow-ignore-next-line complexity -- unchanged by the offline edits; held here so the page baseline can shrink
   $effect(() => {
     // `settled`, because this effect can DRAW: `?route=` arms a line, which stamps the basis.
     // A partial snapshot also makes `selectTopoForRoute` miss a route that is already drawn, so it
@@ -124,6 +139,20 @@
     const topoParam = page.url.searchParams.get('topo')
     const wanted = topoParam == null ? undefined : topos.data.find((topo) => topo.id === Number(topoParam))
     editor.topoId = wanted?.id ?? topos.data[0].id
+  })
+
+  // Opened from a refusal notice: the refused saves laid on the device's lines, once both are here.
+  const restoreId = $derived(page.url.searchParams.get('restore'))
+  let restoredFor: null | string = null
+  $effect(() => {
+    if (restoreId == null || restoredFor === restoreId || topos.phase.kind !== 'answered' || !editorLive) return
+    const refused = refusals().find((refusal) => refusal.id === restoreId)
+    if (refused == null) return
+    restoredFor = restoreId
+    const saves = (refused.writes ?? [refused.args]).map(
+      (args) => JSON.parse(args) as { lines: SavedLine[]; topoId: number; touched?: number[] },
+    )
+    editor.restore(saves[0].topoId, saves)
   })
 
   const currentTopo = $derived(topos.data.find((view) => view.id === editor.topoId) ?? topos.data[0])
@@ -275,6 +304,7 @@
     fileInput?.click()
   }
 
+  // fallow-ignore-next-line complexity -- unchanged by the offline edits; held here so the page baseline can shrink
   async function onFilePicked(event: Event) {
     const input = event.currentTarget as HTMLInputElement
     const files = [...(input.files ?? [])]
@@ -408,6 +438,10 @@
   // committed lines catch up (isDirty flips false), then dropped. Discarding right after
   // the command would flash the stale pre-save lines for the replication-lag window.
   let pendingSync = $state<number[]>([])
+  // The stage's photo is offline: points cannot be placed against it, so the HUD holds its actions.
+  let photoOffline = $state(false)
+  // Topos a save was refused over as stale: the next save, once, replaces the lines now on the device.
+  const stale: number[] = []
 
   async function save() {
     saving = true
@@ -416,13 +450,24 @@
     let failed = 0
     let firstFailure: unknown
     for (const id of editor.dirtyTopoIds) {
+      if (stale.includes(id)) {
+        stale.splice(stale.indexOf(id), 1)
+        editor.rebase(id)
+      }
       try {
-        await saveTopoLines({ known: editor.basisFor(id), lines: editor.savedLinesFor(id), topoId: id })
+        await saveTopoLines({
+          lines: editor.savedLinesFor(id),
+          topoId: id,
+          touched: editor.touchedFor(id),
+          was: editor.basisFor(id),
+        })
         // Stamp the saved baseline so the pill/guard clear now, not after the Zero echo.
         editor.markSaved(id)
+        if (restoreId != null && restoredFor === restoreId) void dismissRefusal(restoreId)
         pendingSync = [...pendingSync, id]
       } catch (cause) {
         failed++
+        if (formErrorKey((cause as WriteRejection)?.body?.message) === 'topo_linesStale') stale.push(id)
         // Keep the first cause: the count alone reduced every failure to the generic toast.
         firstFailure ??= cause
       }
@@ -477,7 +522,7 @@
 <!-- Guarded, not moved: `<svelte:window>` has to stay at the top level. Capture phase, so an Escape
      that closes a dialog is seen while `formOpen` is still true: zag closes from a document
      listener, which in the bubble phase would already have run and left this one deselecting. -->
-<svelte:window onkeydowncapture={editorLive ? onKeydown : undefined} />
+<svelte:window onkeydowncapture={editorLive && !photoOffline ? onKeydown : undefined} />
 <svelte:document onfullscreenchange={() => (isFullscreen = document.fullscreenElement != null)} />
 
 {#if blockOffline}
@@ -488,6 +533,8 @@
   <ErrorState type="notfound" title={m.blocks_notFound()} />
 {:else if !canEditHere}
   <ErrorState {...noEditPermission({ href: blockHref, label: m.blocks_viewBlock() })} />
+{:else if waitState != null}
+  <ErrorState {...waitState} />
 {:else}
   <div class={['bg-surface-950 absolute inset-0 top-0', routesOpen && 'md:right-94 lg:right-105']}>
     {#if currentTopo == null && expectingMore(topos.phase)}
@@ -520,6 +567,7 @@
         height={currentTopo.imageHeight}
         alt={m.topo_alt()}
         lines={linesHidden ? [] : stageLines}
+        onPhotoFailure={(failure) => (photoOffline = failure === 'offline')}
         onZoom={(value, atRest) => {
           zoom = value
           viewAtRest = atRest
@@ -558,6 +606,7 @@
     onToggleFullscreen={toggleFullscreen}
     onResetZoom={() => zoomResetSignal++}
     onSave={save}
+    {photoOffline}
   />
 
   {#if block.data != null}

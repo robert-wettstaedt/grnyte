@@ -273,3 +273,102 @@ const linkedPin = async (blockId: number) =>
   (
     await sql<{ geoId: null | number }[]>`select geolocation_fk as "geoId" from public.blocks where id = ${blockId}`
   ).map((row) => row.geoId)
+
+const blockRow = async (id: number) =>
+  (
+    await sql<{ description: null | string; lat: null | number; name: string }[]>`
+      select b.name, b.description, g.lat from public.blocks b
+      left join public.geolocations g on g.id = b.geolocation_fk where b.id = ${id}`
+  )[0]
+
+describe.skipIf(!reachable)('a block edit writes only what it changed', () => {
+  const pinned = async (name: string) => {
+    await client.push('blocks.create', { areaId: String(sectorId), description: '', lat: '49.1', long: '11.5', name })
+    const [{ id }] = await sql<{ id: number }[]>`
+      select id from public.blocks where name = ${name} and region_fk = ${regionId}`
+    return id
+  }
+  const moveTo = (id: number, lat: number) =>
+    sql`update public.geolocations set lat = ${lat} where id = (select geolocation_fk from public.blocks where id = ${id})`
+  const seeded = { estimated: false, lat: 49.1, long: 11.5 }
+  const update = (id: number, name: string, was: object, value: object = {}) =>
+    client.push('blocks.update', {
+      areaId: String(sectorId),
+      description: '',
+      id: String(id),
+      lat: '49.1',
+      long: '11.5',
+      name,
+      was,
+      ...value,
+    })
+
+  it('keeps the pin and description another member changed meanwhile on a name-only edit', async () => {
+    const id = await pinned('__block_was_a__')
+    await moveTo(id, 49.3)
+    await sql`update public.blocks set description = 'theirs' where id = ${id}`
+
+    expect(pushRefusal(await update(id, '__block_was_b__', { name: '__block_was_a__' })).message).toBeUndefined()
+    expect(await blockRow(id)).toEqual({ description: 'theirs', lat: 49.3, name: '__block_was_b__' })
+  })
+
+  it('refuses the whole edit when the same field changed meanwhile, naming the stored value', async () => {
+    const id = await pinned('__block_clash_a__')
+    await sql`update public.blocks set name = '__block_clash_theirs__' where id = ${id}`
+
+    const result = await update(id, '__block_clash_mine__', { name: '__block_clash_a__' }, { description: 'mine' })
+
+    expect(pushRefusal(result)).toMatchObject({
+      message: 'blocks_fieldChanged',
+      params: { value: '__block_clash_theirs__' },
+    })
+    expect(result.details).toEqual({ field: 'name' })
+    expect(await blockRow(id)).toEqual({ description: null, lat: 49.1, name: '__block_clash_theirs__' })
+  })
+
+  it('refuses a `was` naming the area, writing nothing', async () => {
+    const id = await pinned('__block_forged__')
+
+    const result = await update(id, '__block_forged_b__', { areaId: String(sectorId), name: '__block_forged__' })
+
+    expect(result.error).toBeDefined()
+    expect((await blockRow(id)).name).toBe('__block_forged__')
+  })
+
+  it('refuses a pin edit when someone else moved the pin, and keeps theirs', async () => {
+    const id = await pinned('__block_pin_moved__')
+    await moveTo(id, 49.3)
+
+    const result = await update(id, '__block_pin_moved__', { pin: seeded }, { lat: '49.2' })
+
+    expect(pushRefusal(result).message).toBe('blocks_pinStale')
+    expect((await blockRow(id)).lat).toBe(49.3)
+  })
+
+  it('answers a pin edit already stored as applied', async () => {
+    const id = await pinned('__block_pin_done__')
+    await moveTo(id, 49.2)
+
+    const result = await update(id, '__block_pin_done__', { pin: seeded }, { lat: '49.2' })
+
+    expect(pushRefusal(result).message).toBeUndefined()
+    expect(await pinIds(id)).toEqual(await linkedPin(id))
+    const [changes] = await sql<{ count: number }[]>`
+      select count(*)::int as count from public.changes c join public.events e on e.id = c.event_fk
+      where e.block_fk = ${id} and c.column_name = 'location'`
+    expect(changes.count).toBe(0)
+  })
+
+  it('refuses a map drag when someone else moved the pin, and applies one already stored', async () => {
+    const id = await pinned('__block_drag__')
+    await moveTo(id, 49.3)
+    const was = { lat: 49.1, long: 11.5 }
+
+    const stale = await client.push('blocks.setLocation', { id, lat: 49.2, long: 11.5, was })
+    expect(pushRefusal(stale).message).toBe('blocks_pinStale')
+    expect((await blockRow(id)).lat).toBe(49.3)
+
+    const done = await client.push('blocks.setLocation', { id, lat: 49.3, long: 11.5, was })
+    expect(pushRefusal(done).message).toBeUndefined()
+  })
+})

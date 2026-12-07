@@ -15,6 +15,8 @@ export type BlockDetail = BlockListItem & {
   geolocation: Geolocation | undefined
   /** Live graded routes per grade id, from `blocks.grade_counts`: the map's donut without the routes. */
   gradeCounts: Map<number, number>
+  /** A queued edit not uploaded yet; only the PowerSync device writes it. */
+  pending: boolean
   /** The stored name as typed: empty for auto-numbered blocks. `name` is the display
    *  fallback ("Block 2"); editing must prefill from this so a blank block stays blank. */
   rawName: string
@@ -57,6 +59,24 @@ export type BlockFormInput = z.input<typeof blockActionSchema>
 
 /** Coordinates aimed at one live block, the shape both pin-only commands take. */
 export const blockPinSchema = z.object({ id: z.number(), lat: boundedDegrees(90), long: boundedDegrees(180) })
+
+const wasText = z.optional(z.nullable(z.string()))
+
+/** `blocks.update`: `was` holds the seeded values of the fields it changed; `pin` null is "no pin" (design D1, D2). */
+export const updateBlockSchema = z.extend(blockActionSchema, {
+  was: z.optional(
+    z.strictObject({
+      description: wasText,
+      name: wasText,
+      pin: z.optional(z.nullable(z.strictObject({ estimated: z.boolean(), lat: z.number(), long: z.number() }))),
+    }),
+  ),
+})
+
+/** `blocks.setLocation`: `was` is the seeded pin's coordinates, null when it had none. */
+export const setBlockLocationSchema = z.extend(blockPinSchema, {
+  was: z.optional(z.nullable(z.strictObject({ lat: z.number(), long: z.number() }))),
+})
 
 export const restoreBlockSchema = z.discriminatedUnion('mode', [
   z.object({

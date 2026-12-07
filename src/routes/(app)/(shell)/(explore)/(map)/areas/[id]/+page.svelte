@@ -299,6 +299,7 @@
         beside
         createdAt={detail.createdAt}
         createdBy={detail.createdBy}
+        pending={detail.pending}
         scopeId={String(detail.id)}
         scopeType="area"
       />

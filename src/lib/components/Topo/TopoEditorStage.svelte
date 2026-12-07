@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ImageFailure } from '$lib/components/Image/failure'
   import type { GradeBand } from '$lib/entities/grade/color'
   import type { TopoPoint } from '$lib/entities/topo/dto'
   import type { PlacementIntent, TopoEditor } from '$lib/entities/topo/editor.svelte'
@@ -30,6 +31,8 @@
     imagePath: string
     /** Every line on this photo; `selected` gets editable handles. */
     lines: RenderLine[]
+    /** Why the photo is a placeholder, or undefined while it shows. */
+    onPhotoFailure?: (failure: ImageFailure | undefined) => void
     /** Show the magnifier lens on point placement/drag (finger occludes the target otherwise). */
     /** Live zoom factor (1 = fit) and whether the view is at rest (fit and centred),
      *  so the page can show a reset-zoom chip whenever the view is off-default. */
@@ -39,12 +42,24 @@
     width?: number
   }
 
-  let { alt, class: className, editor, height, imagePath, lines, onZoom, resetZoom, width }: Props = $props()
+  let {
+    alt,
+    class: className,
+    editor,
+    height,
+    imagePath,
+    lines,
+    onPhotoFailure,
+    onZoom,
+    resetZoom,
+    width,
+  }: Props = $props()
 
   let containerEl = $state<HTMLDivElement>()
   let svgEl = $state<SVGSVGElement>()
 
   const box = new TopoImageBox(() => ({ height, width }))
+  $effect(() => onPhotoFailure?.(box.failure))
 
   // Committed-style geometry (curve + bracket + end marker) for every line.
   const rendered = $derived(

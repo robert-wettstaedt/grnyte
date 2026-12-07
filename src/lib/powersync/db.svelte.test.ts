@@ -21,6 +21,8 @@ const engine = vi.hoisted(() => ({
   connectFiles: [] as string[],
   connectOptions: [] as (SyncOptions | undefined)[],
   connectors: [] as PowerSyncBackendConnector[],
+  /** Intents not uploaded yet, as `ps_crud` holds them. */
+  crud: [] as { data: string }[],
   executed: [] as unknown[][],
   files: [] as string[],
   /** Each database's status listeners, by file, until disposed. */
@@ -37,6 +39,8 @@ const engine = vi.hoisted(() => ({
   ready: Promise.resolve(),
   refused: [] as { args: string; id: string; message: string; name: string }[],
   status: { connected: false } as object,
+  /** The row a refusal's subject is read from, when the device holds it. */
+  subjectRow: undefined as Record<string, unknown> | undefined,
   syncCheckpoint: () => {},
   /** Whether the signed-in user's row is in the local database. */
   userRow: false,
@@ -69,8 +73,9 @@ vi.mock('@powersync/web', async (original) => ({
     }
     execute = async (sql: string, parameters: unknown[] = []) => void engine.executed.push([sql, ...parameters])
     get = async (sql: string) => ({ n: sql.includes('json_each') ? engine.queued - engine.readState : engine.queued })
-    getAll = async (sql: string) => (sql.includes('write_outcomes') ? [...engine.refused] : [])
-    getOptional = async () => (engine.userRow ? { 1: 1 } : null)
+    getAll = async (sql: string) =>
+      sql.includes('write_outcomes') ? [...engine.refused] : sql.includes('ps_crud') ? [...engine.crud] : []
+    getOptional = async () => engine.subjectRow ?? (engine.userRow ? { 1: 1 } : null)
     onChange = (handler: { onChange: () => void }, options: { tables: string[]; throttleMs?: number }) => {
       const entry = { file: this.file, live: true, onChange: handler.onChange, ...options }
       engine.changes.push(entry)
@@ -153,6 +158,7 @@ describe('the PowerSync shell', () => {
       connectFiles: [],
       connectOptions: [],
       connectors: [],
+      crud: [],
       executed: [],
       files: [],
       listeners: new Map(),
@@ -163,6 +169,7 @@ describe('the PowerSync shell', () => {
       ready: Promise.resolve(),
       refused: [],
       status: synced([], false),
+      subjectRow: undefined,
       syncCheckpoint: () => {},
       userRow: false,
     })
@@ -259,6 +266,58 @@ describe('the PowerSync shell', () => {
     await settle()
 
     expect(refusals()[0].href).toBeUndefined()
+  })
+
+  it('names the subject of a refused edit while it is on the device, and nothing once it is gone', async () => {
+    const { initPowerSync, refusals } = await import('./db.svelte')
+    engine.refused = [
+      { args: '{"blockId":"3","id":"4","name":"Kante"}', id: 'w1', message: '{}', name: 'routes.update' },
+    ]
+    engine.subjectRow = { name: 'Kante' }
+    initPowerSync(session('a'), async () => 'token', settings)
+    await settle()
+    expect(refusals()[0].subject).toEqual({ kind: 'route', name: 'Kante', what: 'edit' })
+
+    engine.subjectRow = undefined
+    announce({ ...synced([0], true), lastSyncedAt: new Date() })
+    await settle()
+
+    expect(refusals()[0].subject).toBeUndefined()
+  })
+
+  it('waits for the server copy of a subject only online, and only once no intent of it is queued', async () => {
+    const { awaitsServer, initPowerSync } = await import('./db.svelte')
+    const args = JSON.stringify({ blockId: '3', id: '4', name: 'Kante' })
+    engine.crud = [{ data: JSON.stringify({ data: { args, name: 'routes.update' }, id: 'w1' }) }]
+    initPowerSync(session('a'), async () => 'token', settings)
+    await settle()
+    announce(synced([0], true))
+
+    expect([awaitsServer('routes', 4), awaitsServer('routes', 5)]).toEqual([false, true])
+    engine.crud = []
+    changed('grnyte-a.sqlite', 'routes')
+    await settle()
+    expect(awaitsServer('routes', 4)).toBe(true)
+    announce(offline())
+    expect(awaitsServer('routes', 4)).toBe(false)
+  })
+
+  it('restores the newest of two refused edits of one route under the notice of the first', async () => {
+    const { dismissRefusal, initPowerSync, refusals } = await import('./db.svelte')
+    const edit = (id: string, name: string, cause?: string) => ({
+      args: JSON.stringify({ blockId: '3', id: '4', name }),
+      cause,
+      id,
+      message: '{}',
+      name: 'routes.update',
+    })
+    engine.refused = [edit('w1', 'Kante'), edit('w2', 'Kante direkt', 'w1')] as never
+    initPowerSync(session('a'), async () => 'token', settings)
+    await settle()
+
+    expect(refusals().map(({ args, id }) => [id, JSON.parse(args).name])).toEqual([['w1', 'Kante direkt']])
+    await dismissRefusal('w1')
+    expect(engine.executed).toContainEqual(['delete from write_outcomes where id = ? or cause = ?', 'w1', 'w1'])
   })
 
   it('uploads queued writes through the uploader it was given', async () => {

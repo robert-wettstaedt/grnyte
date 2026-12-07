@@ -1,5 +1,6 @@
 import type { ResumeState } from '$lib/components/StatusBar/statusBar'
 import type { Refusal } from '$lib/powersync/queue'
+import type { SubjectTable } from '$lib/powersync/queue'
 import {
   authRetryDelay,
   isDefinitiveRefusal,
@@ -16,6 +17,11 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
 /** This device's own sync, as the sync health page shows it. */
 export type DeviceSync = { connected: boolean; error?: string; lastSyncedAt?: Date }
+
+/** Reactive. Whether a `pending` row waits for the server's copy; Zero marks no row pending. */
+export function awaitsServer(_table: SubjectTable, _id: number | string | undefined): boolean {
+  return false
+}
 
 /** Clears local data on sign-out beyond Zero's own stores, which `wipe.ts` drops in both builds. */
 export async function clearLocal(): Promise<void> {}

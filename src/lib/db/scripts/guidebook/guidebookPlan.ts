@@ -3,7 +3,8 @@
  * (`step3_ops.json`), and the helpers its writes are logged with. Every update carries the snapshot's value as
  * `old`; the writer refuses the run when the database no longer holds it.
  */
-import { changed, diffChanges, type EventChange, type EventDiff } from '../../../entities/event/event.server'
+import { changed } from '../../../entities/event/changed'
+import { diffChanges, type EventChange, type EventDiff } from '../../../entities/event/event.server'
 import * as z from '../../../forms/zod'
 
 const id = z.int().check(z.positive())
