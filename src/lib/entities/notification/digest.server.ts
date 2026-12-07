@@ -71,6 +71,8 @@ export type DigestEvent = Pick<
   ascentType?: null | string
   /** How many events of a batch this one row stands for: the scan reads a batch as its newest event. */
   batchSize?: null | number
+  /** The block that change names, when it is not the event's own object (a reorder). */
+  changedBlockFk?: null | number
   /** The first column an update moved, which is what the catalogue keys its sentence on. */
   changedColumn?: null | string
   createdAt: Date
@@ -236,6 +238,17 @@ export async function entityNames(
   return names
 }
 
+/** The one change the headline keys on, naming its block when that is not the event's object (a reorder). */
+function changeOf(columnName: string, blockFk: null | number | undefined): EventListItem['changes'][number] {
+  return {
+    columnName,
+    newValue: undefined,
+    objectId: blockFk ?? undefined,
+    objectType: blockFk == null ? undefined : 'block',
+    oldValue: undefined,
+  }
+}
+
 /** A stored event in the shape the pure grouping and catalogue functions read. */
 function toEventItem(event: DigestEvent): EventListItem {
   const object = objectOf(event)
@@ -249,18 +262,7 @@ function toEventItem(event: DigestEvent): EventListItem {
     batchSize: event.batchSize ?? undefined,
     // No change rows. The digest renders one headline, which reads the event's own verb; a card's
     // change LINES are the one thing a push deliberately does not list.
-    changes:
-      event.changedColumn == null
-        ? []
-        : [
-            {
-              columnName: event.changedColumn,
-              newValue: undefined,
-              objectId: undefined,
-              objectType: undefined,
-              oldValue: undefined,
-            },
-          ],
+    changes: event.changedColumn == null ? [] : [changeOf(event.changedColumn, event.changedBlockFk)],
     // Neither reaches a push: a digest is region activity, and what people said about it is the
     // directed half's business.
     commentCount: 0,

@@ -891,6 +891,16 @@
       }
     }
   ],
+  "event_blockUpdatedOrder": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You reordered the blocks in {name}",
+        "person=*": "{actor} reordered the blocks in {name}"
+      }
+    }
+  ],
   "event_blockUpdatedParent": [
     {
       "declarations": ["input actor", "input name", "input person"],

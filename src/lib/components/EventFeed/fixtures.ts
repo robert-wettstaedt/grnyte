@@ -1,5 +1,6 @@
 // fallow-ignore-file unused-export -- the stories use these in markup, which fallow does not read
 import { eventCard, type EventCardView } from '$lib/entities/event/card'
+import { EVENT_CASES } from '$lib/entities/event/cases/index'
 import {
   ascentEntity,
   blockEntity,
@@ -58,9 +59,15 @@ function reaction(emoji: string, userFk: number): ReactionListItem {
   return { emoji, userFk, userName: PEOPLE[userFk] ?? '' }
 }
 
+/** A catalogue case's reorder, minus who did it and when, so the week can restage it. */
+function reorderOf(id: string) {
+  const [{ changes, metadata, objectId, objectType, verb }] = EVENT_CASES.find((entry) => entry.id === id)!.events
+  return { changes, metadata, objectId, objectType, verb }
+}
+
 /**
  * The week from the design: a flash with photos, a four-ascent session, a five-photo submit, a
- * twelve-edit burst, a topo redraw, a corrected video credit, a new area, a grade change, a
+ * twelve-edit burst, a topo redraw, a corrected video credit, a block reorder, a new area, a grade change, a
  * removed photo, a deleted route, a role grant, and one card whose object resolves to nothing.
  */
 export const sampleWeek: { events: EventListItem[]; topos: ReadonlyMap<number, TopoView> } = {
@@ -232,6 +239,9 @@ export const sampleWeek: { events: EventListItem[]; topos: ReadonlyMap<number, T
       objectType: 'file',
       parent: { id: 501, type: 'route' },
     }),
+
+    // Three blocks of a sector put into a new order (BLOCK-07a's rows, by someone else): one area edit.
+    eventAgo(460, { ...reorderOf('BLOCK-07a'), actorFk: 4 }),
 
     // Yesterday.
     eventAgo(26 * 60, { actorFk: 3, objectId: 300, objectType: 'area', verb: 'create' }),

@@ -53,14 +53,16 @@ vi.mock('$lib/entities/notification/push', async (importOriginal) => {
     },
   )
 })
-// How many events each digest counted, in order.
+// How many events each digest counted, in order, and which.
 const digestCounts: number[] = []
+const digestIds: number[][] = []
 vi.mock('$lib/entities/notification/digest.server', async (importOriginal) => {
   const real = await importOriginal<typeof import('$lib/entities/notification/digest.server')>()
   return {
     ...real,
     digestCopy: (events: Parameters<typeof real.digestCopy>[0], ...rest: unknown[]) => {
       digestCounts.push(events.length)
+      digestIds.push(events.map((event) => event.id))
       return (real.digestCopy as (...args: unknown[]) => ReturnType<typeof real.digestCopy>)(events, ...rest)
     },
   }
@@ -349,5 +351,89 @@ describe.skipIf(!reachable)('POST /api/tasks/notifications, digest', () => {
     expect(sent).toEqual([1, 1])
     // Five events: the first run stops short of the three it cannot finish, the second takes them.
     expect(digestCounts).toEqual([2, 3])
+  })
+
+  describe('which events a digest counts', () => {
+    let routeId = 0
+    let otherRegionId = 0
+    let otherAreaId = 0
+
+    beforeAll(async () => {
+      if (!reachable) return
+      ;[{ id: routeId }] = await sql<{ id: number }[]>`
+        select id from public.routes where name = '__task_notifications_route__' and region_fk = ${regionId}`
+      ;[{ id: otherRegionId }] = await sql<{ id: number }[]>`
+        insert into public.regions (name, created_by) values ('__task_notifications_other__', ${actor.userId}) returning id`
+      ;[{ id: otherAreaId }] = await sql<{ id: number }[]>`
+        insert into public.areas (name, type, region_fk, created_by)
+        values ('__task_notifications_other_area__', 'sector', ${otherRegionId}, ${actor.userId}) returning id`
+    })
+
+    afterAll(async () => {
+      if (!reachable) return
+      await sql`delete from public.events where region_fk = ${otherRegionId}`
+      await sql`delete from public.areas where region_fk = ${otherRegionId}`
+      await sql`delete from public.regions where id = ${otherRegionId}`
+    })
+
+    /** One run over a clean slate, `minutesAgo` per row; the ids of the reader's digest, or none. */
+    const digestOf = async (
+      rows: { actorFk: null | number; batch?: string; batchSize?: number; minutesAgo: number; other?: boolean }[],
+    ) => {
+      await sql`delete from public.events where region_fk in (${regionId}, ${otherRegionId})`
+      await sql`update public.user_settings set pushed_up_to_event_at = now() - interval '1 hour' where user_fk = ${reader.userId}`
+      const ids: number[] = []
+      for (const row of rows) {
+        const [{ id }] = await sql<{ id: number }[]>`
+          insert into public.events (region_fk, actor_fk, verb, route_fk, area_fk, batch, batch_size, created_at)
+          values (${row.other ? otherRegionId : regionId}, ${row.actorFk}, 'update',
+            ${row.other ? null : routeId}, ${row.other ? otherAreaId : null}, ${row.batch ?? null},
+            ${row.batchSize ?? null}, now() - make_interval(secs => ${row.minutesAgo * 60}))
+          returning id`
+        ids.push(id)
+      }
+      pushOn = true
+      digestIds.length = 0
+      await run()
+      return { ids, seen: digestIds.flat().filter((id) => ids.includes(id)) }
+    }
+
+    it("leaves out the reader's own edits", async () => {
+      const { ids, seen } = await digestOf([
+        { actorFk: actor.userId, minutesAgo: 30 },
+        { actorFk: reader.userId, minutesAgo: 29 },
+      ])
+      expect(seen).toEqual([ids[0]])
+    })
+
+    it('still counts an edit whose author deleted their account', async () => {
+      const { ids, seen } = await digestOf([{ actorFk: null, minutesAgo: 30 }])
+      expect(seen).toEqual(ids)
+    })
+
+    it('leaves out a region the reader is not a member of', async () => {
+      const { ids, seen } = await digestOf([
+        { actorFk: actor.userId, minutesAgo: 30 },
+        { actorFk: actor.userId, minutesAgo: 29, other: true },
+      ])
+      expect(seen).toEqual([ids[0]])
+    })
+
+    it('reads an import batch as its newest event alone', async () => {
+      const { ids, seen } = await digestOf([
+        { actorFk: actor.userId, batch: 'task-notifications-batch', minutesAgo: 32 },
+        { actorFk: actor.userId, batch: 'task-notifications-batch', minutesAgo: 31 },
+        { actorFk: actor.userId, batch: 'task-notifications-batch', batchSize: 3, minutesAgo: 30 },
+      ])
+      expect(seen).toEqual([ids[2]])
+    })
+
+    it('holds back an edit from the last half minute, whose transaction may not have committed', async () => {
+      const { ids, seen } = await digestOf([
+        { actorFk: actor.userId, minutesAgo: 30 },
+        { actorFk: actor.userId, minutesAgo: 0.1 },
+      ])
+      expect(seen).toEqual([ids[0]])
+    })
   })
 })

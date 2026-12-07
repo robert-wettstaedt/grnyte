@@ -111,6 +111,9 @@ export async function sendDigests(nowMs: number): Promise<number> {
           batchSize: events.batchSize,
           blockAreaFk: blocks.areaFk,
           blockFk: events.blockFk,
+          changedBlockFk: sql<
+            null | number
+          >`(select c.block_fk from public.changes c where c.event_fk = ${events.id} order by c.id limit 1)`,
           // The first column an update moved, which is what the catalogue keys the sentence on: an
           // update carries no verb of its own beyond "update", so without this a grade change reads
           // as "edited the route" and a file or membership edit falls all the way through to the

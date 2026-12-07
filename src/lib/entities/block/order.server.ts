@@ -4,7 +4,9 @@ import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { requireRow } from '$lib/remote/require.server'
 import { and, asc, eq, isNull, type SQL } from 'drizzle-orm'
+import { insertEvent, writeChanges } from '../event/event.server'
 import type { reorderBlocksSchema } from './dto'
+import { BLOCK_ORDER_METADATA } from './order'
 import { canEditBlock } from './permissions'
 
 /**
@@ -42,28 +44,46 @@ export async function renumberArea(db: Pick<Context['db'], 'update'>, orderedIds
  *  held, everything absent keeps its own. Foreign and stale ids are dropped. */
 export async function reorderBlocksRow(
   { areaId, orderedIds }: z.output<typeof reorderBlocksSchema>,
-  { db, userRegions }: Pick<Context, 'db' | 'userRegions'>,
+  { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ) {
-  await requireRow(
+  const area = await requireRow(
     () => db.query.areas.findFirst({ where: and(eq(areas.id, areaId), isNull(areas.deletedAt)) }),
     (row) => canEditBlock(userRegions, row),
     formError('areas_notFound'),
   )
 
-  const areaBlocks = await db.query.blocks.findMany({
-    columns: { id: true },
-    // The same rule the client reads blocks by (`./order`), so the slots match what was seen.
-    orderBy: inAreaOrderSql,
-    where: and(eq(blocks.areaFk, areaId), isNull(blocks.deletedAt)),
-  })
-  const belongsToArea = new Set(areaBlocks.map((row) => row.id))
+  // The same rule the client reads blocks by (`./order`), so the slots match what was seen.
+  const before = await liveIdsIn(db, areaId)
+  const belongsToArea = new Set(before)
 
   // The whole area, not only what was sent: numbering just those left duplicates behind, and
   // putting them in front reordered blocks the reader never saw.
   const queue = [...new Set(orderedIds)].filter((id) => belongsToArea.has(id))
   const submitted = new Set(queue)
-  await renumberArea(
-    db,
-    areaBlocks.map((row) => (submitted.has(row.id) ? queue.shift()! : row.id)),
-  )
+  const after = before.map((id) => (submitted.has(id) ? queue.shift()! : id))
+  await renumberArea(db, after)
+
+  const moved = after.flatMap((id, position) => {
+    const was = before.indexOf(id)
+    return was === position
+      ? []
+      : [
+          {
+            columnName: `order:${id}`,
+            newValue: String(position),
+            object: { id, type: 'block' as const },
+            oldValue: String(was),
+          },
+        ]
+  })
+  if (moved.length === 0) return
+
+  const event = await insertEvent(db, {
+    actorFk: user.id,
+    metadata: BLOCK_ORDER_METADATA,
+    object: { id: areaId, type: 'area' },
+    regionFk: area.regionFk,
+    verb: 'update',
+  })
+  await writeChanges(db, event, moved)
 }

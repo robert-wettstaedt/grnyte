@@ -243,6 +243,8 @@ export const VERBS = [
   // deletion is true only in the sense that everything is an update.
   { columnName: 'topo', field: FIELD.topo, key: 'event_blockDeletedTopo', objectType: 'block', verb: 'remove' },
   { columnName: 'parent', field: FIELD.parent, key: 'event_blockUpdatedParent', objectType: 'block', verb: 'update' },
+  // A block reorder: one row per moved block under the area's event, named after the area.
+  { columnName: 'order', key: 'event_blockUpdatedOrder', names: 'parent', objectType: 'block', verb: 'update' },
   {
     columnName: 'mergedFrom',
     field: FIELD.mergedFrom,
@@ -567,7 +569,9 @@ function verbId(line: VerbLookup): string {
   const base = `${line.objectType}:${line.verb}`
   // A logged ascent is scoped by the type it recorded rather than by a column, which is how each
   // of the four gets its own sentence and status glyph.
-  const scope = VALUE_SCOPED.has(base) ? line.value : line.columnName
+  // A reorder's column is `order:<blockId>`, made unique per block by the (event, column) index.
+  const column = base === 'block:update' && line.columnName?.startsWith('order:') ? 'order' : line.columnName
+  const scope = VALUE_SCOPED.has(base) ? line.value : column
   const key = scope == null ? base : `${base}:${scope}`
   return line.cleared === true ? `${key}:cleared` : key
 }

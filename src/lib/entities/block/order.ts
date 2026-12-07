@@ -25,6 +25,9 @@ export function acrossAreasOrder<TQuery extends BlockQuery>(q: TQuery): TQuery {
   return q.orderBy('name', 'asc').orderBy('id', 'asc') as TQuery
 }
 
+/** A reorder's event metadata: it scopes the fold, so a reorder joins only another reorder. */
+export const BLOCK_ORDER_METADATA = 'blockOrder'
+
 /** The same two orderings as columns of a synced `blocks` row, for the PowerSync reads. */
 export const acrossAreasKeys = ['name', 'nid'] as const
 export const inAreaKeys = ['order', 'nid'] as const

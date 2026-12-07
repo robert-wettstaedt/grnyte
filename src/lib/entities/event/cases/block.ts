@@ -13,6 +13,7 @@
  * `(actor, object, region, metadata)` with the verb left out, so two different screens editing one
  * block minutes apart write ONE event with two change rows.
  */
+import { BLOCK_ORDER_METADATA } from '$lib/entities/block/order'
 import { stringifyCoords } from '$lib/map/coords'
 import { stringifyDeletionScale } from '../metadata'
 import type { EventCase } from './types'
@@ -526,13 +527,48 @@ export const BLOCK_CASES: EventCase[] = [
   },
 
   {
-    action: '/areas/301 -> reorder blocks -> drag into a new order (or "sort by distance") -> Save',
+    action: '/areas/301 -> reorder blocks -> drag three blocks into a new order (or "sort by distance") -> Save',
     domain: 'block',
-    events: [],
+    events: [
+      eventAgo(150, {
+        actorFk: ME,
+        changes: [
+          change({ columnName: 'order:400', newValue: '2', objectId: 400, objectType: 'block', oldValue: '0' }),
+          change({ columnName: 'order:401', newValue: '0', objectId: 401, objectType: 'block', oldValue: '1' }),
+          change({ columnName: 'order:402', newValue: '1', objectId: 402, objectType: 'block', oldValue: '2' }),
+        ],
+        metadata: BLOCK_ORDER_METADATA,
+        objectId: 301,
+        objectType: 'area',
+        verb: 'update',
+      }),
+    ],
     expected:
-      'Silent, deliberately or not. Reordering rewrites `order` on every block in the area and writes no event, so a reader who had the area open sees nothing move in the feed. The one on this list most worth arguing about, since the same action on a topo IS logged.',
+      'One card, "You reordered the blocks in Westwand", naming the sector rather than its crag or any block, and no positions. The event is the area\'s; each moved block has its own change row, which is how the block\'s log finds it.',
     id: 'BLOCK-07a',
-    writer: null,
+    writer: 'order.server.ts:74',
+  },
+
+  {
+    action: '/areas/300 (a top-level area) -> reorder blocks -> swap two -> Save, read by another member',
+    domain: 'block',
+    events: [
+      eventAgo(145, {
+        actorFk: 3,
+        changes: [
+          change({ columnName: 'order:410', newValue: '1', objectId: 410, objectType: 'block', oldValue: '0' }),
+          change({ columnName: 'order:411', newValue: '0', objectId: 411, objectType: 'block', oldValue: '1' }),
+        ],
+        metadata: BLOCK_ORDER_METADATA,
+        objectId: 300,
+        objectType: 'area',
+        verb: 'update',
+      }),
+    ],
+    expected:
+      'An area with no parent still names itself: "Sofia Brandt reordered the blocks in Steinbruch", not the generic edit sentence.',
+    id: 'BLOCK-07b',
+    writer: 'order.server.ts:74',
   },
 
   {

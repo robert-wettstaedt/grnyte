@@ -6,7 +6,10 @@
  * Skipped when DATABASE_URL is unreachable.
  */
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
+import { zero } from '$lib/entities/event/testContext'
+import { getUserPermissions } from '$lib/hooks/auth.server'
 import { zeroClient } from '$lib/remote/testHarness'
+import { queries } from '$lib/zero/queries'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const REGION = '__blocks_reorder_region__'
@@ -59,6 +62,8 @@ afterAll(async () => {
  * with A, B, C, D the alphabet and the ids run the same way and both pass.
  */
 async function seedBlocks(orders = [0, 1, 2, 3], names = ['A', 'B', 'C', 'D']): Promise<Record<string, number>> {
+  // An earlier test's reorder would otherwise be open for 15 minutes and absorb this one's.
+  await sql`delete from public.events where area_fk = ${areaId}`
   await sql`delete from public.blocks where area_fk = ${areaId}`
   const ids: Record<string, number> = {}
   for (const [index, name] of names.entries()) {
@@ -90,6 +95,34 @@ async function storedOrders(): Promise<number[]> {
 }
 
 const reorder = (orderedIds: number[]) => client.push('blocks.reorder', { areaId, orderedIds })
+
+interface LoggedChange {
+  blockFk: null | number
+  columnName: string
+  newValue: null | string
+  oldValue: null | string
+}
+interface LoggedEvent {
+  areaFk: null | number
+  changes: LoggedChange[]
+  id: number
+  verb: string
+}
+
+/** One entity's log as the app reads it: `listEvents` scoped to it, under the maintainer's RLS. */
+async function log(scope: { id: number; type: 'area' | 'block' }): Promise<LoggedEvent[]> {
+  const ctx = { authUserId: maintainer.authId, pageState: await getUserPermissions(maintainer.authId) }
+  const query = queries.listEvents.fn({ args: { limit: 100, regionFk: regionId, scope }, ctx })
+  return (await zero.run(query as never)) as LoggedEvent[]
+}
+
+/** Each moved block's `old -> new` position, by name, as the area's reorder event carries them. */
+function moves(event: LoggedEvent, ids: Record<string, number>): Record<string, string> {
+  const nameOf = new Map(Object.entries(ids).map(([name, id]) => [id, name]))
+  return Object.fromEntries(
+    event.changes.map((change) => [nameOf.get(change.blockFk!), `${change.oldValue} -> ${change.newValue}`]),
+  )
+}
 
 describe.skipIf(!reachable)('blocks.reorder', () => {
   it('writes the submitted sequence and leaves the area contiguous', async () => {
@@ -166,5 +199,110 @@ describe.skipIf(!reachable)('blocks.reorder', () => {
 
     expect(await storedNames()).toEqual(['D', 'C', 'A', 'B'])
     expect(await storedOrders()).toEqual([0, 1, 2, 3])
+  })
+})
+
+describe.skipIf(!reachable)('blocks.reorder history', () => {
+  it('records one area edit naming each moved block, and none it left in place', async () => {
+    const ids = await seedBlocks()
+
+    await reorder([ids.C, ids.A, ids.B])
+
+    const events = await log({ id: areaId, type: 'area' })
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({ areaFk: areaId, verb: 'update' })
+    expect(moves(events[0], ids)).toEqual({ A: '0 -> 1', B: '1 -> 2', C: '2 -> 0' })
+  })
+
+  it.each([
+    ['the same order', (ids: Record<string, number>) => [ids.A, ids.B, ids.C, ids.D]],
+    ['an empty submit', () => []],
+    ['only ids from elsewhere', () => [foreignBlockId, 999_999_999]],
+  ])('records nothing for %s', async (_, submit) => {
+    const ids = await seedBlocks()
+
+    await reorder(submit(ids))
+
+    expect(await log({ id: areaId, type: 'area' })).toEqual([])
+  })
+
+  it('folds a second reorder into the first, from the original slots to the latest', async () => {
+    const ids = await seedBlocks()
+
+    await reorder([ids.B, ids.A])
+    await reorder([ids.C, ids.B, ids.A])
+
+    const events = await log({ id: areaId, type: 'area' })
+    expect(events).toHaveLength(1)
+    // B went 1 -> 0 -> 1, so its row folded back to where it started and dropped out.
+    expect(moves(events[0], ids)).toEqual({ A: '0 -> 2', C: '2 -> 0' })
+  })
+
+  it('drops the event once every block is back where it started', async () => {
+    const ids = await seedBlocks()
+
+    await reorder([ids.B, ids.A])
+    await reorder([ids.A, ids.B])
+
+    expect(await log({ id: areaId, type: 'area' })).toEqual([])
+  })
+
+  it('drops it too when a block was added between the two saves', async () => {
+    const ids = await seedBlocks()
+
+    await reorder([ids.B, ids.A])
+    await sql`
+      insert into public.blocks (name, area_fk, region_fk, created_by, "order")
+      values ('E', ${areaId}, ${regionId}, ${maintainer.userId}, 4)`
+    await reorder([ids.A, ids.B])
+
+    expect(await log({ id: areaId, type: 'area' })).toEqual([])
+  })
+
+  it('keeps a rename of the area and a reorder as two events', async () => {
+    const ids = await seedBlocks()
+
+    await client.push('areas.update', {
+      id: String(areaId),
+      name: '__blocks_reorder_renamed__',
+      parentFk: '',
+      regionFk: String(regionId),
+    })
+    await reorder([ids.B, ids.A])
+
+    const events = await log({ id: areaId, type: 'area' })
+    expect(events).toHaveLength(2)
+    expect(events.map((event) => event.changes.some((change) => change.columnName.startsWith('order:')))).toEqual([
+      true,
+      false,
+    ])
+  })
+
+  it("does not join the area's own open create", async () => {
+    const created = await client.push('areas.create', {
+      name: '__blocks_reorder_new__',
+      parentFk: '',
+      regionFk: String(regionId),
+    })
+    const newArea = (created.data as { id: number }).id
+    const [a, b] = await sql<{ id: number }[]>`
+      insert into public.blocks (name, area_fk, region_fk, created_by, "order")
+      values ('A', ${newArea}, ${regionId}, ${maintainer.userId}, 0), ('B', ${newArea}, ${regionId}, ${maintainer.userId}, 1)
+      returning id`
+
+    await client.push('blocks.reorder', { areaId: newArea, orderedIds: [b.id, a.id] })
+
+    const verbs = (await log({ id: newArea, type: 'area' })).map((event) => event.verb)
+    expect(verbs.sort()).toEqual(['create', 'update'])
+  })
+
+  it('shows in the log of each block it moved, and not of a block it left alone', async () => {
+    const ids = await seedBlocks()
+
+    await reorder([ids.B, ids.A])
+
+    expect(await log({ id: ids.A, type: 'block' })).toHaveLength(1)
+    expect(await log({ id: ids.B, type: 'block' })).toHaveLength(1)
+    expect(await log({ id: ids.C, type: 'block' })).toEqual([])
   })
 })

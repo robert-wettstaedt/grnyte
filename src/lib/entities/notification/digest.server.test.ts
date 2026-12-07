@@ -11,6 +11,7 @@
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
+import { BLOCK_ORDER_METADATA } from '$lib/entities/block/order'
 import { stringifyDeletedAscent } from '$lib/entities/event/metadata'
 import { m } from '$lib/paraglide/messages'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -248,6 +249,25 @@ describe.skipIf(!reachable)('digestCopy', () => {
    * survived only in `oldValue`, and a select that forgot that column announced every deletion
    * with the unnamed placeholder.
    */
+  /** A reorder is the area's event with rows naming each moved block; the push names the area. */
+  it('says a block reorder in the area it happened in', async () => {
+    const reorder = event({
+      areaFk: areaId,
+      changedBlockFk: blockId,
+      changedColumn: `order:${blockId}`,
+      metadata: BLOCK_ORDER_METADATA,
+      parentId: null,
+      parentType: null,
+      routeFk: null,
+      verb: 'update',
+    })
+
+    expect((await digestCopy([reorder], names(), 'en'))?.title).toBe('Anna reordered the blocks in Klein Ilsetal')
+    expect((await digestCopy([reorder], names(), 'de'))?.title).toBe(
+      'Anna hat die Blöcke in Klein Ilsetal neu sortiert',
+    )
+  })
+
   it('names what a deletion deleted', async () => {
     const copy = await digestCopy([event({ verb: 'delete' })], names(), 'en')
 
