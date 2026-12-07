@@ -10,6 +10,8 @@ import type {
   mergeBlocksSchema,
   moveBlocksSchema,
   restoreBlockSchema,
+  setBlockLocationSchema,
+  updateBlockSchema,
 } from './dto'
 
 type Pin = { id: number; lat: number; long: number }
@@ -25,10 +27,10 @@ export const moveBlocks = (values: z.input<typeof moveBlocksSchema>) =>
 export const createBlock = (values: BlockFormInput) =>
   write<{ id: number }>(mutators.blocks.create(values), { redirectTo: ({ id }) => entityHref('blocks', id) })
 
-export const updateBlock = (values: BlockFormInput) =>
-  write(mutators.blocks.update(values), { redirectTo: entityHref('blocks', Number(values.id)) })
+export const updateBlock = (values: BlockFormInput, was: NonNullable<z.input<typeof updateBlockSchema>['was']>) =>
+  write(mutators.blocks.update({ ...values, was }), { redirectTo: entityHref('blocks', Number(values.id)) })
 
-export const setBlockLocation = (pin: Pin) =>
+export const setBlockLocation = (pin: z.input<typeof setBlockLocationSchema>) =>
   write(mutators.blocks.setLocation(pin), { redirectTo: entityHref('blocks', pin.id) })
 
 /** A rough pin from a topo photo; a no-op once the block has one. Stays on the screen. */

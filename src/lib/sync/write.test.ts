@@ -21,8 +21,12 @@ vi.mock('$lib/powersync/db.svelte', () => ({
   getPowerSync: () => db,
   noteQueued: async () => {},
 }))
-vi.mock('$lib/powersync/queueable', () => ({
-  queueable: { 'ascents.create': { name: 'ascent entry' }, 'reactions.deleteComment': { name: 'delete entry' } },
+vi.mock('$lib/powersync/queueable', async (original) => ({
+  queueable: {
+    ...(await original<{ queueable: object }>()).queueable,
+    'ascents.create': { name: 'ascent entry' },
+    'reactions.deleteComment': { name: 'delete entry' },
+  },
 }))
 const { queueable } = await import('$lib/powersync/queueable')
 
@@ -478,6 +482,26 @@ describe('a write that joins the queue', () => {
     expect(queue.enqueue).toHaveBeenCalledWith(db, 'ascents.create', queueable['ascents.create'], ascent, 'user-a')
     expect(queue.answerOf).not.toHaveBeenCalled()
     expect(sent).toHaveLength(0)
+  })
+
+  it.each([
+    ['areas.update', () => mutators.areas.update({ description: '', id: '5', name: 'Wolfsschlucht', regionFk: '1' })],
+    ['blocks.setLocation', () => mutators.blocks.setLocation({ id: 7, lat: 49.1, long: 11.5 })],
+    ['blocks.update', () => mutators.blocks.update({ areaId: '2', id: '7', name: 'Ufo' })],
+    ['routes.update', () => mutators.routes.update({ blockId: '3', id: '4', name: 'Karma' })],
+    ['topos.saveLines', () => mutators.topos.saveLines({ lines: [], topoId: 9 })],
+  ] as const)('queues %s while offline', async (name, call) => {
+    online = false
+
+    expect(await write(call())).toEqual({ queued: true })
+    expect(queue.enqueue).toHaveBeenCalledWith(db, name, queueable[name], expect.anything(), 'user-a')
+  })
+
+  it('refuses a route move offline, never queued', async () => {
+    online = false
+
+    await expect(write(mutators.routes.move({ blockId: 3, knownTopoLines: 0, routeIds: [4] }))).rejects.toEqual(offline)
+    expect(queue.enqueue).not.toHaveBeenCalled()
   })
 
   it('is refused offline, never queued, for a removal that must reach the server now', async () => {

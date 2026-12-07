@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { TopoView } from './dto'
-import { convertPathToPoints, routeTopoThumb, selectTopoForRoute } from './mapper'
+import { NON_CANONICAL_PATH } from './lines.fixture'
+import { convertPathToPoints, routeTopoThumb, selectTopoForRoute, toTopoViews } from './mapper'
 
 describe('convertPathToPoints', () => {
   it('parses start + top and drops the Z marker', () => {
@@ -20,6 +21,7 @@ describe('selectTopoForRoute', () => {
     gradeFk: undefined,
     id,
     name: '',
+    path,
     points: convertPathToPoints(path),
     routeId,
     topType: 'top',
@@ -53,5 +55,22 @@ describe('routeTopoThumb', () => {
 
   it('returns undefined when the route is on no topo', () => {
     expect(routeTopoThumb([])).toBeUndefined()
+  })
+})
+
+describe('toTopoViews', () => {
+  it('carries each line’s stored path text as synced, which a save’s `was` hashes', () => {
+    const block = {
+      routes: [{ id: 4, name: 'Karma', userGradeFk: null }],
+      topos: [
+        {
+          file: { createdBy: 1, height: 10, path: 'topo.jpg', width: 10 },
+          id: 9,
+          routes: [{ id: 1, path: NON_CANONICAL_PATH, routeFk: 4, topType: 'top' }],
+        },
+      ],
+    } as unknown as Parameters<typeof toTopoViews>[0]
+
+    expect(toTopoViews(block)[0].lines[0].path).toBe(NON_CANONICAL_PATH)
   })
 })

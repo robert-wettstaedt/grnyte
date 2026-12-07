@@ -1,16 +1,17 @@
 import { areas } from '$lib/db/schema'
 import { blank, formError, type FormMessage } from '$lib/forms/schemas'
+import { fieldsToWrite } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { and, eq, isNull, not } from 'drizzle-orm'
 import { createUpdateEvent, insertEvent } from '../event/event.server'
 import { notifyMentions } from '../notification/notification.server'
 import { refreshAreaType } from './area.server'
-import type { areaActionSchema } from './dto'
+import type { areaActionSchema, updateAreaSchema } from './dto'
 import { loadParentArea, requireEditableArea } from './guards.server'
 import { canAddArea } from './permissions'
 
-export type Refuse = (message: FormMessage, field?: 'name') => never
+export type Refuse = (message: FormMessage, field?: 'description' | 'name') => never
 
 type Value = z.output<typeof areaActionSchema>
 type Writer = Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>
@@ -96,47 +97,65 @@ export async function createAreaRow(value: Value, { afterCommit, db, user, userR
 }
 
 export async function updateAreaRow(
-  { id, ...value }: Value,
+  { id, was, ...value }: z.output<typeof updateAreaSchema>,
   { afterCommit, db, user, userRegions }: Writer,
   refuse: Refuse,
 ) {
   const area = await requireEditableArea(db, userRegions, id)
+  const stored = { description: area.description, name: area.name }
+  const next = { description: value.description, name: value.name }
 
-  const existingAreasResult = await db.query.areas.findMany({
-    where: and(
-      isNull(areas.deletedAt),
-      eq(areas.name, value.name),
-      siblingsOf(area.regionFk, area.parentFk),
-      not(eq(areas.id, area.id)),
-    ),
-  })
+  // Without `was` (a tab from before changed-fields saves) the whole form writes, as before.
+  const { clashes, writes } =
+    was == null ? { clashes: [], writes: ['description', 'name'] as const } : fieldsToWrite(stored, next, was)
+  if (clashes.length > 0) {
+    refuse(formError('areas_fieldChanged', { value: stored[clashes[0]] ?? '' }), clashes[0])
+  }
+  if (writes.length === 0) return
+  const wrote = (key: keyof typeof next) => writes.includes(key)
 
-  if (existingAreasResult.length > 0) {
-    refuse(formError('areas_nameExists', { name: existingAreasResult[0].name }), 'name')
+  if (wrote('name')) {
+    const existingAreasResult = await db.query.areas.findMany({
+      where: and(
+        isNull(areas.deletedAt),
+        eq(areas.name, value.name),
+        siblingsOf(area.regionFk, area.parentFk),
+        not(eq(areas.id, area.id)),
+      ),
+    })
+
+    if (existingAreasResult.length > 0) {
+      refuse(formError('areas_nameExists', { name: existingAreasResult[0].name }), 'name')
+    }
   }
 
   // Explicit columns, not a spread: `areaActionSchema` is shared with `createArea` and also carries
   // `regionFk` and `parentFk`. See `no-drizzle-mass-assignment` in eslint.config.js.
   await db
     .update(areas)
-    .set({ description: blank(value.description), name: value.name })
+    .set({
+      ...(wrote('description') ? { description: blank(value.description) } : {}),
+      ...(wrote('name') ? { name: value.name } : {}),
+    })
     .where(eq(areas.id, area.id))
 
   await createUpdateEvent(db, {
     actorFk: user.id,
-    newEntity: { description: value.description, name: value.name },
+    newEntity: Object.fromEntries(writes.map((key) => [key, next[key]])),
     object: { id: area.id, type: 'area' },
-    oldEntity: { description: area.description, name: area.name },
+    oldEntity: Object.fromEntries(writes.map((key) => [key, stored[key]])),
     regionFk: area.regionFk,
   })
 
-  afterCommit(() =>
-    notifyMentions({
-      actorFk: user.id,
-      body: value.description,
-      object: { id: area.id, type: 'area' },
-      previousBody: area.description,
-      regionFk: area.regionFk,
-    }),
-  )
+  if (wrote('description')) {
+    afterCommit(() =>
+      notifyMentions({
+        actorFk: user.id,
+        body: value.description,
+        object: { id: area.id, type: 'area' },
+        previousBody: area.description,
+        regionFk: area.regionFk,
+      }),
+    )
+  }
 }

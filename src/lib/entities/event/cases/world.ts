@@ -232,6 +232,7 @@ export function topoViews(id = 700): ReadonlyMap<number, TopoView> {
     gradeFk,
     id: lineId,
     name,
+    path: `M${x},0.88 L${x + 0.04},0.5 L${x + 0.02},0.12`,
     points: [
       { id: `${lineId}-start`, type: 'start' as const, x, y: 0.88 },
       { id: `${lineId}-mid`, type: 'middle' as const, x: x + 0.04, y: 0.5 },

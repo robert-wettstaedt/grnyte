@@ -41,6 +41,8 @@
     lightbox?: boolean
     /** Whether the log is up, for a host that has to stand down while it is (see the route page). */
     open?: boolean
+    /** A queued edit not uploaded yet: said in place of the last-edited time, which only the server's copy has. */
+    pending?: boolean
     /**
      * The scope, as two primitives rather than an object. The object is built here, so it keeps
      * its identity while the host's DTO is replaced on every Zero emit: `eventFeed` resets its
@@ -57,6 +59,7 @@
     createdBy,
     lightbox = true,
     open = $bindable(false),
+    pending = false,
     scopeId,
     scopeType,
   }: Props = $props()
@@ -115,21 +118,32 @@
   })
 </script>
 
-{#if label != null && line != null}
+{#if pending || (label != null && line != null)}
   <!-- No `nested`: that raises a sheet over another `$lib` Modal sheet, and the explore sheet is
        not one. `backdrop` alone already clears it, which is how MoreMenu opens from these pages. -->
   <Modal backdrop {contentClass} bind:open panel {panelClass} snapPoints={[0.9]} title={m.feed_title()}>
     {#snippet trigger()}
-      <Row title={label} wrap onclick={() => (open = true)} {rightContent}>
-        <!-- `loading` rather than the "?" initials: an unknown actor is one the sentence has
-             already dropped, so the avatar must not assert a person either. -->
-        <Avatar author={line.actor} size={40} solid />
+      <Row
+        title={(pending ? undefined : label) ?? m.queued_notUploaded()}
+        wrap
+        onclick={() => (open = true)}
+        {rightContent}
+      >
+        {#if pending || line == null}
+          <span class="preset-tonal-warning flex size-10 flex-none items-center justify-center rounded-full">
+            <Icon name="cloud-off" size={18} />
+          </span>
+        {:else}
+          <!-- `loading` rather than the "?" initials: an unknown actor is one the sentence has
+               already dropped, so the avatar must not assert a person either. -->
+          <Avatar author={line.actor} size={40} solid />
+        {/if}
       </Row>
     {/snippet}
 
     <!-- Mounted with the sheet, so the 50-row window and its hydration start on the tap. -->
     {#if open}
-      <EventLog emptyLabel={label} {lightbox} {scope} />
+      <EventLog emptyLabel={label ?? m.queued_notUploaded()} {lightbox} {scope} />
     {/if}
   </Modal>
 {/if}

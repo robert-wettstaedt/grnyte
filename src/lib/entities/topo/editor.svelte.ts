@@ -1,10 +1,13 @@
 import { SvelteMap } from 'svelte/reactivity'
 import type { TopoPoint } from './dto'
-import { topoLinesFingerprint } from './fingerprint'
+import { topoLinesWasFingerprint } from './fingerprint'
+import { convertPathToPoints } from './mapper'
 import { serializePoints } from './path'
 
 /** A route's line while it is being drawn: the editable counterpart of a `topo_routes` row. */
 export interface EditLine {
+  /** The stored path text as synced; absent on a line drawn in this session. */
+  path?: string
   points: TopoPoint[]
   routeFk: number
   topType: 'top' | 'topout'
@@ -34,16 +37,28 @@ const uid = (): string =>
 const cloneLines = (lines: EditLine[]): EditLine[] =>
   lines.map((line) => ({ ...line, points: line.points.map((point) => ({ ...point })) }))
 
-/** What a Save replaces: the routes carrying a drawn line. Empty ones are never stored. */
+const drawn = (lines: EditLine[]) => lines.filter((line) => line.points.length > 0)
+
+/** What a Save replaces: the drawn lines' route, stored text and top type, as the handler hashes them. */
 const basisOf = (lines: EditLine[]): string =>
-  topoLinesFingerprint(lines.filter((line) => line.points.length > 0).map((line) => line.routeFk))
+  topoLinesWasFingerprint(
+    drawn(lines).map((line) => ({
+      path: line.path ?? serializePoints(dropAdjacentRepeats(line.points)),
+      routeFk: line.routeFk,
+      topType: line.topType,
+    })),
+  )
+
+const lineSignature = (line: EditLine) => `${line.topType}:${serializePoints(dropAdjacentRepeats(line.points))}`
+
+/** Each drawn line's signature by route, for what a save touched. */
+const lineSignatures = (lines: EditLine[]) => new Map(drawn(lines).map((line) => [line.routeFk, lineSignature(line)]))
 
 /** Order-independent signature of a topo's line set, for dirty comparison. */
 const signature = (lines: EditLine[]): string =>
-  [...lines]
-    .filter((line) => line.points.length > 0)
+  [...drawn(lines)]
     .sort((a, b) => a.routeFk - b.routeFk)
-    .map((line) => `${line.routeFk}:${line.topType}:${serializePoints(dropAdjacentRepeats(line.points))}`)
+    .map((line) => `${line.routeFk}:${lineSignature(line)}`)
     .join('|')
 
 /**
@@ -104,6 +119,10 @@ export class TopoEditor {
    *  so a fingerprint taken at Save would match its own source every time. */
   #basis = new SvelteMap<number, string>()
 
+  /** Each line's signature at the first edit (or the last save): what `touchedFor` compares with. */
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a ledger read only on save, not UI state
+  #captured = new Map<number, Map<number, string>>()
+
   /** `undefined` means "not knowable yet", not "no lines": see the bail in {@link TopoEditor.#apply}. */
   #committedFor: (topoId: number) => EditLine[] | undefined
 
@@ -162,11 +181,6 @@ export class TopoEditor {
     if (this.selectedPointId === pointId) this.selectedPointId = undefined
   }
 
-  // --- history ------------------------------------------------------------
-  // The stacks always get a NEW array on change: SvelteMap.set skips notifying
-  // when the value is reference-equal, so pushing/popping in place would leave
-  // canUndo/canRedo stale (a disabled Redo button after every undo).
-
   /** Revert the current topo to its committed lines. */
   discard(): void {
     if (this.topoId != null) this.forget(this.topoId)
@@ -174,9 +188,15 @@ export class TopoEditor {
     this.selectedPointId = undefined
   }
 
+  // --- history ------------------------------------------------------------
+  // The stacks always get a NEW array on change: SvelteMap.set skips notifying
+  // when the value is reference-equal, so pushing/popping in place would leave
+  // canUndo/canRedo stale (a disabled Redo button after every undo).
+
   /** Revert every topo (used when leaving the editor). */
   discardAll(): void {
     this.#basis.clear()
+    this.#captured.clear()
     this.#docs.clear()
     this.#past.clear()
     this.#future.clear()
@@ -229,6 +249,7 @@ export class TopoEditor {
   /** Drop a topo's local doc and history, e.g. after its lines are saved or the topo is deleted. */
   forget(topoId: number): void {
     this.#basis.delete(topoId)
+    this.#captured.delete(topoId)
     this.#docs.delete(topoId)
     this.#past.delete(topoId)
     this.#future.delete(topoId)
@@ -276,8 +297,9 @@ export class TopoEditor {
   /** Stamp the just-saved signature as the dirty baseline (called after `saveTopoLines` resolves). */
   markSaved(topoId: number): void {
     this.#saved.set(topoId, signature(this.lines(topoId)))
-    // A second Save in this session replaces what we just sent.
-    this.#basis.set(topoId, topoLinesFingerprint(this.savedLinesFor(topoId).map((line) => line.routeFk)))
+    // A second Save in this session replaces what we just sent, which the handler stores as sent.
+    this.#basis.set(topoId, topoLinesWasFingerprint(this.savedLinesFor(topoId)))
+    this.#captured.set(topoId, lineSignatures(this.lines(topoId)))
   }
 
   /** Move a single point by a normalized delta with no snapping: for keyboard nudges. */
@@ -293,8 +315,6 @@ export class TopoEditor {
       }
     }, false)
   }
-
-  // --- selection ----------------------------------------------------------
 
   /** Place a point of the armed kind on the current line at (x, y) in normalized 0-1 space.
    *  Returns what the press resolved to: the caller must not re-derive it, because this resolves
@@ -314,6 +334,8 @@ export class TopoEditor {
     return 'place'
   }
 
+  // --- selection ----------------------------------------------------------
+
   /**
    * What a release at (x, y) would do while armed. Both the stage's preview and {@link place} read
    * it, so what the finger is shown and what commits cannot disagree: previewing with its own rule
@@ -330,6 +352,12 @@ export class TopoEditor {
     if (own != null) return { kind: 'select', point: own }
     const snapped = this.snapTargetAt(x, y, this.currentLine?.points.map((point) => point.id) ?? [])
     return { kind: 'place', snapped, x: snapped?.x ?? x, y: snapped?.y ?? y }
+  }
+
+  /** After a refused save: the next one replaces the lines now on the device, keeping the drawn doc. */
+  rebase(topoId: number): void {
+    const committed = this.#committedFor(topoId)
+    if (committed != null) this.#basis.set(topoId, basisOf(committed))
   }
 
   redo(): void {
@@ -373,6 +401,30 @@ export class TopoEditor {
       this.#pendingSnapshot = { ...this.#pendingSnapshot, lines: strip(this.#pendingSnapshot.lines) }
     }
     if (this.selectedRouteFk === routeFk) this.selectedRouteFk = undefined
+  }
+
+  /** Lays refused saves, oldest first, on the device's lines: each save's `touched` routes take its line or lose it.
+   *  One undo step, and the basis stays the device's, so the next save replaces what is there now. */
+  restore(topoId: number, saves: { lines: SavedLine[]; touched?: number[] }[]): void {
+    this.topoId = topoId
+    this.#apply((lines) => {
+      for (const save of saves) {
+        const touched = save.touched ?? [...lines, ...save.lines].map((line) => line.routeFk)
+        for (const routeFk of touched) {
+          const at = lines.findIndex((line) => line.routeFk === routeFk)
+          const saved = save.lines.find((line) => line.routeFk === routeFk)
+          const next = saved && {
+            points: convertPathToPoints(saved.path).map((point) => ({ ...point, id: uid() })),
+            routeFk,
+            topType: saved.topType,
+          }
+          if (next == null) {
+            if (at >= 0) lines.splice(at, 1)
+          } else if (at >= 0) lines[at] = next
+          else lines.push(next)
+        }
+      }
+    })
   }
 
   /** Serialize a topo's drawn lines for `saveTopoLines` (empty lines are dropped). */
@@ -421,6 +473,16 @@ export class TopoEditor {
     return saved != null && committed != null && signature(committed) === saved
   }
 
+  /** Routes whose line this topo's doc drew, redrew or erased since the capture: a restore's own lines. */
+  touchedFor(topoId: number): number[] {
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a throwaway value, read within the call
+    const before = this.#captured.get(topoId) ?? new Map<number, string>()
+    const now = lineSignatures(this.lines(topoId))
+    return [...before.keys(), ...now.keys()]
+      .filter((routeFk, i, all) => all.indexOf(routeFk) === i && before.get(routeFk) !== now.get(routeFk))
+      .sort((a, b) => a - b)
+  }
+
   undo(): void {
     const id = this.topoId
     const past = id == null ? undefined : this.#past.get(id)
@@ -442,6 +504,7 @@ export class TopoEditor {
       const committed = this.#committedFor(id)
       if (committed == null) return
       this.#basis.set(id, basisOf(committed))
+      this.#captured.set(id, lineSignatures(committed))
     }
     if (snapshot) this.#pushUndo(id)
     else this.#commitPending(id)

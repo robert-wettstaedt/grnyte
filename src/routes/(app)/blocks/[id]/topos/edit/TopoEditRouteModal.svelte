@@ -26,6 +26,7 @@
   // because the view is hash-cached and still complete. Either way it never seeds from a partial.
   const detail = $derived(route.phase.kind === 'answered' ? route.data : undefined)
   let saving = $state(false)
+  let waiting = $state(false)
 
   function onSaved() {
     open = false
@@ -56,7 +57,7 @@
     type="submit"
     form="topo-edit-route-form"
     aria-label={m.common_save()}
-    disabled={detail == null || saving}
+    disabled={detail == null || saving || waiting}
   >
     <Icon name="check" />
   </button>
@@ -91,7 +92,7 @@
       {/if}
     {:else}
       {#key detail.id}
-        <TopoEditRouteForm {block} {onSaved} bind:pending={saving} route={detail} />
+        <TopoEditRouteForm {block} {onSaved} bind:pending={saving} route={detail} bind:waiting />
       {/key}
     {/if}
   {/if}
