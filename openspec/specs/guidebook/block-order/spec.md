@@ -1,11 +1,82 @@
-# Spec Delta
+# block-order Specification
 
 ## Purpose
 
-Records a maintainer's saved block order for an area in the area's and the moved blocks' history, so readers and
-subscribers learn the guidebook order changed.
+Lets region maintainers put the blocks of an area in the order a climber passes them, by hand or by distance, and
+records each saved order in the area's and the moved blocks' history, so readers and subscribers learn the guidebook
+order changed.
 
-## ADDED Requirements
+## Requirements
+
+### Requirement: Only guidebook editors reorder an area's blocks
+
+Reordering an area's blocks SHALL require permission to edit the guidebook of the area's region. A reader without it
+SHALL see the reorder page refuse with a way back to the area, and a save from them SHALL change nothing. A deleted
+area SHALL answer as not found.
+
+#### Scenario: Member without edit rights
+
+- **WHEN** a region member who may not edit the guidebook opens North's reorder page
+- **THEN** the page offers no list to reorder and links back to North
+
+#### Scenario: Save refused
+
+- **WHEN** a save for North arrives from someone without edit permission in North's region
+- **THEN** it is refused and every block keeps its slot
+
+### Requirement: A save renumbers the whole area without gaps
+
+Saving SHALL give the submitted blocks the slots those same blocks held, in the submitted order, and SHALL leave every
+block the submit did not name on its own slot. Afterwards the area's blocks SHALL be numbered from the first slot
+without gaps or duplicates.
+
+#### Scenario: Full reorder
+
+- **WHEN** North holds A, B, C, D and a maintainer saves D, C, B, A
+- **THEN** North reads D, C, B, A, numbered without gaps
+
+#### Scenario: Partial submit
+
+- **WHEN** North holds A, B, C, D and a save names only C and B, in that order
+- **THEN** North reads A, C, B, D: A and D keep their slots
+
+### Requirement: Ids a save cannot place are ignored
+
+A save SHALL ignore a block it names twice after the first time, and any block that is deleted or belongs to another
+area, and SHALL place the rest as if those ids were never sent.
+
+#### Scenario: Duplicate and foreign ids
+
+- **WHEN** North holds A, B, C, D and a save names D, D, a block of another area, and A
+- **THEN** North reads D, B, C, A, and the other area is untouched
+
+### Requirement: Blocks sharing a slot keep a fixed order
+
+Where two blocks hold the same slot, the reorder page and the save SHALL both put the one created first ahead, so the
+order a reader saw is the order a save keeps. Saving without moving anything SHALL keep that order and close the gap.
+
+#### Scenario: Shared slot repaired
+
+- **WHEN** blocks C and D of North share a slot, D created first, and a maintainer saves without moving anything
+- **THEN** North reads D before C, numbered without gaps
+
+### Requirement: Sort by distance proposes the walking order
+
+"Sort by distance" SHALL order the list by distance from the area's parking location, or, without one, from the
+centre of the area's located blocks. Blocks without a location SHALL go last, keeping their current order among
+themselves. Sorting SHALL only change the list on the page; nothing is stored until the maintainer saves. With no
+parking location and no located block, sorting SHALL leave the list as it is.
+
+#### Scenario: No parking location
+
+- **WHEN** North has no parking location, three blocks with locations and one without, and a maintainer sorts by
+  distance
+- **THEN** the three located blocks are ordered by distance from their centre and the unlocated block is last
+
+#### Scenario: Sort, then leave
+
+- **WHEN** a maintainer sorts North by distance and leaves the page without saving
+- **THEN** North's stored order is unchanged and no event is recorded
 
 ### Requirement: Saving a new block order records one area edit
 
