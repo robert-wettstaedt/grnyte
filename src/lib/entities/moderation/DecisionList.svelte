@@ -2,7 +2,7 @@
   import Dialog from '$lib/components/Dialog/Dialog.svelte'
   import Disclosure from '$lib/components/Disclosure/Disclosure.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
+  import { formatDateTime } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { notifyError, toaster } from '$lib/state/toast/toast'
@@ -18,7 +18,6 @@
   }
 
   const { onundo, rows, showRegion = false }: Props = $props()
-  const now = Date.now()
 
   const undo = async (row: DecisionRow) => {
     try {
@@ -49,7 +48,7 @@
           <span class="text-surface-600-400 block text-xs">
             {decisionRef(row.id)} · {KIND_LABELS[row.objectType]()} ·
             {#if showRegion}{row.regionName ?? '–'} ·{/if}
-            {row.actorName} · {formatUploadedAt(row.createdAt, now, getLocale())}
+            {row.actorName} · {formatDateTime(row.createdAt, getLocale())}
           </span>
         </span>
 
@@ -68,11 +67,7 @@
 
       {#if row.reversedAt != null}
         <p class="text-surface-600-400 text-xs">
-          {m.moderation_undoneBy({ name: row.reversedByName ?? '–' })} · {formatUploadedAt(
-            row.reversedAt,
-            now,
-            getLocale(),
-          )}
+          {m.moderation_undoneBy({ name: row.reversedByName ?? '–' })} · {formatDateTime(row.reversedAt, getLocale())}
         </p>
       {/if}
 

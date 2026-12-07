@@ -171,7 +171,7 @@ export const ASCENT_CASES: EventCase[] = [
       }),
     ],
     expected:
-      'The vaguer sentence, "You logged an ascent of Unnamed", with no status glyph and a tombstone row. This is the ONLY way to reach `event_ascentCreated`: the type that scopes the four real sentences is read off the resolved ascent, so a create with nothing to read from falls through to the degraded key. Not reachable while `events.ascent_fk` holds, since it cascades; this is what the card degrades to if the relation ever arrives empty.',
+      'The vaguer sentence, "You logged an ascent of Unnamed", with a tombstone row. This is the ONLY way to reach `event_ascentCreated`: the type that scopes the four real sentences is read off the resolved ascent, so a create with nothing to read from falls through to the degraded key. Not reachable while `events.ascent_fk` holds, since it cascades; this is what the card degrades to if the relation ever arrives empty.',
     id: 'ASCENT-01i',
     writer: 'save.server.ts:54',
   },

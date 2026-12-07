@@ -76,7 +76,6 @@
     overflowCount: 'The "and N more" line under the rows.',
     pin: 'The OSM thumbnail above the rows, on the card that placed a block.',
     rows: 'The entity rows, capped at four. Each is an entity or a tombstone, and carries its own Opinion strip, quoted note and reaction bar.',
-    status: "The ascent type badge left of the clock, on a card that speaks one ascent's own sentence.",
     summary: 'The sub line under the headline, joined with " · ". Grouped cards only.',
     tier: 'How much room the card gets. `compact` draws a field edit as one tappable line instead of a card, and only a mixed-density surface ever asks for it.',
   }

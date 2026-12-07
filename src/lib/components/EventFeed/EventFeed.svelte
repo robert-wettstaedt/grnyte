@@ -8,12 +8,11 @@
 -->
 <script lang="ts">
   import MediaLightbox from '$lib/components/Media/MediaLightbox.svelte'
+  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import type { EventCardView } from '$lib/entities/event/card'
-  import { calendarDay, formatDay } from '$lib/i18n/relativeTime'
+  import { calendarDay } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { motion } from '$lib/state/motion.svelte'
-  import { now } from '$lib/state/now.svelte'
   import { pillSurface } from '$lib/state/pill.svelte'
   import { SvelteSet } from 'svelte/reactivity'
   import { fade } from 'svelte/transition'
@@ -105,7 +104,7 @@
   {#each rows as { day, startsDay, view }, index (view.id)}
     {#if startsDay}
       <h2 class="text-surface-600-400 px-1 pt-1 text-xs font-bold tracking-wide uppercase">
-        {formatDay(day, now(), getLocale())}
+        <RelativeTime day at={day} />
       </h2>
     {/if}
 

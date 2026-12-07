@@ -5,7 +5,7 @@
   import Disclosure from '$lib/components/Disclosure/Disclosure.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { GROUND_LABELS, KIND_LABELS } from '$lib/entities/moderation/mapper'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
+  import { formatDateTime } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { motion } from '$lib/state/motion.svelte'
@@ -21,7 +21,6 @@
   }
 
   const { ondismiss, rows }: Props = $props()
-  const now = Date.now()
 
   // The removal form starts on the ground most reporters named, and comes back here; the reason stays the admin's.
   const removeHref = (row: ReportedObject) =>
@@ -60,7 +59,7 @@
             <span class="block truncate text-sm">{row.name}</span>
             <span class="text-surface-600-400 block text-xs">
               {KIND_LABELS[row.kind]()} · {row.grounds.map((ground) => GROUND_LABELS[ground]()).join(', ')}
-              {#if row.newestAt != null}· {formatUploadedAt(row.newestAt, now, getLocale())}{/if}
+              {#if row.newestAt != null}· {formatDateTime(row.newestAt, getLocale())}{/if}
             </span>
           </span>
 
@@ -77,7 +76,7 @@
             <li class="bg-surface-100-900 rounded-lg p-3 text-sm">
               <span class="block font-medium">{report.reporterName}</span>
               <span class="text-surface-600-400 block text-xs">
-                {GROUND_LABELS[report.ground]()} · {formatUploadedAt(report.createdAt, now, getLocale())}
+                {GROUND_LABELS[report.ground]()} · {formatDateTime(report.createdAt, getLocale())}
               </span>
               {#if report.note != null}
                 <p class="mt-1.5 whitespace-pre-wrap">{report.note}</p>

@@ -6,7 +6,7 @@
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
+  import { formatDateTime } from '$lib/i18n/relativeTime'
   import { listErrorLogs } from '$lib/logging/errors.remote'
   import { clearResumeLog, readResumeLog } from '$lib/logging/resumeLog'
   import { m } from '$lib/paraglide/messages'
@@ -16,9 +16,6 @@
   // Created once rather than inside a $derived: the query takes no arguments, so there is
   // nothing for it to react to.
   const logs = remoteResource(listErrorLogs())
-
-  // A snapshot is enough: nobody watches "4 minutes ago" tick over on a log screen.
-  const now = Date.now()
 
   // Temporary instrumentation, device-local: see `$lib/logging/resumeLog`. Newest first here,
   // appended oldest-first there. Read into state so clearing re-renders without a reload.
@@ -77,7 +74,7 @@
               {m.settings_resumeLogEntry({ seconds: Math.round(resume.elapsedMs / 100) / 10 })}
             </span>
             <span class="text-surface-600-400 flex-none text-xs">
-              {formatUploadedAt(resume.at, now, getLocale())}
+              {formatDateTime(resume.at, getLocale())}
             </span>
           </li>
         {/each}
@@ -101,7 +98,7 @@
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm">{headline(group.error)}</span>
                 <span class="text-surface-600-400 block truncate text-xs">
-                  {group.source} · {formatUploadedAt(group.lastSeen, now, getLocale())}
+                  {group.source} · {formatDateTime(group.lastSeen, getLocale())}
                 </span>
               </span>
 

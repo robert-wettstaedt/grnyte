@@ -13,13 +13,12 @@
   import { assignableRoles } from '$lib/entities/rolePermission/dto'
   import { roleLabel } from '$lib/entities/rolePermission/mapper'
   import { resolveErrorMessage } from '$lib/forms/issue'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
+  import { timeAgo } from '$lib/i18n/ago.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion } from '$lib/state/motion.svelte'
   import { back } from '$lib/state/navigation.svelte'
-  import { now } from '$lib/state/now.svelte'
   import { fade } from 'svelte/transition'
   import ActivityChart from './ActivityChart.svelte'
 
@@ -159,17 +158,9 @@
             <!-- Never `createdAt` under the "last activity" label: a blank reads as a bug and a
                  stand-in date reads as a lie, so the label changes with the value. -->
             {#if data.lastActivityAt != null}
-              <StatTile
-                animate
-                label={m.region_statsLastActivity()}
-                value={formatUploadedAt(data.lastActivityAt, now(), getLocale())}
-              />
+              <StatTile animate label={m.region_statsLastActivity()} value={timeAgo(data.lastActivityAt)} />
             {:else}
-              <StatTile
-                animate
-                label={m.region_createdAt()}
-                value={formatUploadedAt(data.createdAt, now(), getLocale())}
-              />
+              <StatTile animate label={m.region_createdAt()} value={timeAgo(data.createdAt)} />
             {/if}
           </dl>
 

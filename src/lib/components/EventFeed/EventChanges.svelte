@@ -18,13 +18,12 @@
   import { roleLabelFor } from '$lib/entities/rolePermission/mapper'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import RouteRating from '$lib/entities/route/RouteRating.svelte'
+  import { dayDate } from '$lib/i18n/ago.svelte'
   import { resolveMessage } from '$lib/i18n/message'
-  import { formatDate } from '$lib/i18n/relativeTime'
   import { formatCelsius, formatHumidity } from '$lib/i18n/units.svelte'
   import { formatMetres } from '$lib/map/map'
   import StaticMap from '$lib/map/StaticMap.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/state/global.svelte'
   import ProseDiff from './ProseDiff.svelte'
 
@@ -52,12 +51,9 @@
    * column whose stored shape has moved on is better shown as stored than mislabelled.
    */
   const FORMATTERS: Record<PairFormat, (value: string | undefined) => string | undefined> = {
-    // The ascent date, stored as `YYYY-MM-DD` and meaning a calendar day. Parsed as UTC and
-    // formatted as UTC by `formatDate`, which is what keeps it off the day before for readers
-    // west of Greenwich; reading it back raw put an ISO string in a feed of localised dates.
     date: (value) => {
       const parsed = value == null || value.length === 0 ? NaN : Date.parse(`${value}T00:00:00Z`)
-      return Number.isFinite(parsed) ? formatDate(parsed, getLocale()) : value
+      return Number.isFinite(parsed) ? dayDate(parsed) : value
     },
     humidity: (value) => {
       const humidity = numeric(value)

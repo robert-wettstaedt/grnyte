@@ -1,5 +1,6 @@
 import '$lib/forms/screen.fixture'
 import { settle } from '$lib/forms/screen.fixture'
+import { formatMomentDate } from '$lib/i18n/relativeTime'
 import { setLocale } from '$lib/paraglide/runtime'
 import { toaster } from '$lib/state/toast/toast'
 import { fireEvent, render, screen } from '@testing-library/svelte'
@@ -81,20 +82,20 @@ it('renders the times in German', async () => {
   await settle()
 
   expect(screen.getByText('Dieses Gerät')).toBeTruthy()
-  const day = new Intl.DateTimeFormat('de', { day: 'numeric', month: 'short' }).format(Date.now() - 3 * HOUR)
+  const day = formatMomentDate(Date.now() - 3 * HOUR, Date.now(), 'de')
   expect(rows()[1].textContent).toContain(`Angemeldet am ${day}`)
-  expect(rows()[1].textContent).toContain('Vor 1 Stunde aktiv')
+  expect(rows()[1].textContent).toContain('Zuletzt aktiv vor 1 Stunde')
 })
 
 it('titles each device by its sign-in day, with this device or its last activity below', async () => {
   render(SignedInDevices)
   await settle()
 
-  const day = (at: number) => new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' }).format(at)
-  expect(rows()[0].textContent).toContain(`Signed in ${day(Date.now() - 2 * HOUR)}`)
-  expect(rows()[0].textContent).not.toContain('Active')
-  expect(rows()[1].textContent).toContain(`Signed in ${day(Date.now() - 3 * HOUR)}`)
-  expect(rows()[1].textContent).toContain('Active 1 hour ago')
+  const day = (at: number) => formatMomentDate(at, Date.now(), 'en')
+  expect(rows()[0].textContent).toContain(`Signed in on ${day(Date.now() - 2 * HOUR)}`)
+  expect(rows()[0].textContent).not.toContain('Last active')
+  expect(rows()[1].textContent).toContain(`Signed in on ${day(Date.now() - 3 * HOUR)}`)
+  expect(rows()[1].textContent).toContain('Last active 1 hour ago')
 })
 
 it('signs the other devices out from a card of its own, with the board’s toast', async () => {
@@ -110,4 +111,18 @@ it('signs the other devices out from a card of its own, with the board’s toast
 
   expect(held.signOutOthers).toHaveBeenCalledOnce()
   expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Signed out other devices' }))
+})
+
+it('says "on" once the last activity reads as a date', async () => {
+  query.current[1].activeAt = new Date(Date.now() - 10 * 24 * HOUR)
+  const { unmount } = render(SignedInDevices)
+  await settle()
+  expect(rows()[1].textContent).toMatch(/Last active on [A-Z][a-z]{2} \d/)
+  unmount()
+
+  setLocale('de', { reload: false })
+  onTestFinished(() => setLocale('en', { reload: false }))
+  render(SignedInDevices)
+  await settle()
+  expect(rows()[1].textContent).toMatch(/Zuletzt aktiv am \d{1,2}\. /)
 })

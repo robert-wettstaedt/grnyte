@@ -15,6 +15,7 @@
   import Markdown from '$lib/components/Markdown/Markdown.svelte'
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
   import Modal from '$lib/components/Modal/Modal.svelte'
+  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import { panzoom } from '$lib/components/Topo/panzoom'
   import AscentType from '$lib/entities/ascent/AscentType.svelte'
   import ConditionsPill from '$lib/entities/ascent/ConditionsPill.svelte'
@@ -25,13 +26,13 @@
   import { authorHref, entityHref } from '$lib/entities/href'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import RouteRating from '$lib/entities/route/RouteRating.svelte'
-  import { formatDay, formatUploadedAt } from '$lib/i18n/relativeTime'
+  import { timeAgo } from '$lib/i18n/ago.svelte'
+  import { formatDateTime } from '$lib/i18n/relativeTime'
   import { imageSrc } from '$lib/images/derivatives'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion } from '$lib/state/motion.svelte'
-  import { now } from '$lib/state/now.svelte'
   import { createHlsAttachment } from '$lib/videos/hls'
   import { videoView, watchReadiness } from '$lib/videos/view.svelte'
   import { onMount } from 'svelte'
@@ -107,14 +108,12 @@
 
   // Caption timestamp: relative ("3 days ago") within a week, absolute date beyond it.
   // Tapping swaps it to the exact date + time; hover shows the same via `title`.
-  const uploadedRelative = $derived(formatUploadedAt(file.createdAt, now(), getLocale()))
-  // $derived so the formatter is built once per locale rather than once per clock tick.
-  const exactFormat = $derived(new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long', timeStyle: 'short' }))
+  const uploadedRelative = $derived(timeAgo(file.createdAt))
   // Browser-only: this is a moment, and the zone that makes it readable is the reader's, which only
   // the browser knows. /f/<id> server-renders (it is outside the (app) layout's `ssr = false`), so
   // formatting it there would stamp the host's zone into the HTML and redraw it on hydration. Both
   // ways it shows (a hover title and a tap-to-swap) need a pointer anyway, so nothing is lost.
-  const uploadedExact = $derived(browser ? exactFormat.format(file.createdAt) : '')
+  const uploadedExact = $derived(browser ? formatDateTime(file.createdAt, getLocale()) : '')
   const uploadedIso = $derived(new Date(file.createdAt).toISOString())
   let showExact = $state(false)
 
@@ -475,7 +474,7 @@
               <span class="flex items-center gap-2">
                 <AscentType status={ascent.type} />
                 {#if ascent.dateTime != null}
-                  <span class="text-xs opacity-80">{formatDay(ascent.dateTime, now(), getLocale())}</span>
+                  <RelativeTime class="text-xs opacity-80" day at={ascent.dateTime} />
                 {/if}
                 <Icon name="chevron-down" size={14} class="rotate-180 opacity-60" />
               </span>
@@ -500,9 +499,7 @@
               <RouteRating rating={ascent.rating} />
               {#if ascent.dateTime != null}
                 <span class="flex-1"></span>
-                <span class="text-surface-600-400 text-xs font-semibold">
-                  {formatDay(ascent.dateTime, now(), getLocale())}
-                </span>
+                <RelativeTime class="text-surface-600-400 text-xs font-semibold" day at={ascent.dateTime} />
               {/if}
             </div>
 

@@ -11,14 +11,12 @@
   import HydratedRow from '$lib/components/EntityRow/HydratedRow.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import MediaTile from '$lib/components/Media/MediaTile.svelte'
+  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import type { CardRow } from '$lib/entities/event/cardView'
   import type { EventEntityRef } from '$lib/entities/event/entity'
   import { regionCrumb } from '$lib/entities/region/mapper'
   import { resolveMessage } from '$lib/i18n/message'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/state/global.svelte'
-  import { now } from '$lib/state/now.svelte'
   import { isReportNotice, notificationView } from './caption'
   import type { NotificationListItem } from './dto'
 
@@ -135,12 +133,7 @@
       {/if}
     </div>
 
-    <time
-      class="text-surface-600-400 flex-none text-xs whitespace-nowrap"
-      datetime={new Date(notification.createdAt).toISOString()}
-    >
-      {formatUploadedAt(notification.createdAt, now(), getLocale())}
-    </time>
+    <RelativeTime class="text-surface-600-400 flex-none text-xs whitespace-nowrap" at={notification.createdAt} />
   </svelte:element>
 
   {#if view.ref != null}

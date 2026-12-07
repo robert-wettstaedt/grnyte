@@ -1,10 +1,13 @@
+import { m } from '$lib/paraglide/messages'
+import type { Locale } from '$lib/paraglide/runtime'
+
 /** One day in milliseconds, for durations stated in days. */
 export const DAY_MS = 86_400_000
 
 /**
  * Intl formatters are costly to construct and free to reuse: on Node 24, building a
  * `RelativeTimeFormat` and formatting once measures ~9 µs against ~0.3 µs for a reused one, and the
- * `DateTimeFormat` variant ~27 µs. `state/now.svelte.ts` ticks a shared clock every minute and on
+ * `DateTimeFormat` variant ~27 µs. `state/now.svelte.ts` ticks a shared clock every 15 s and on
  * every `visibilitychange`, which re-runs every relative label in the feed, the logbook and the
  * inbox at once, so a screenful of them is milliseconds of main thread per tick on a phone.
  *
@@ -29,8 +32,20 @@ const perLocale = <T>(create: (locale: string) => T): ((locale: string) => T) =>
   }
 }
 
-const utcDateFormat = perLocale((locale) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }))
-const localDateFormat = perLocale((locale) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }))
+// Short month, not `dateStyle: 'medium'`, which is numeric in German (31.12.2025) beside "31. Okt.".
+const utcDateFormat = perLocale(
+  (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC', year: 'numeric' }),
+)
+const localDateFormat = perLocale(
+  (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }),
+)
+const utcThisYearFormat = perLocale(
+  (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+)
+const localThisYearFormat = perLocale((locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }))
+const dateTimeFormat = perLocale(
+  (locale) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }),
+)
 const relativeFormat = perLocale((locale) => new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }))
 
 /**
@@ -52,12 +67,16 @@ export function calendarDay(at: number): number {
  * The absolute form of a date-only value: "Aug 3, 2026".
  *
  * In UTC, because the value names a calendar date stored as UTC midnight; formatting it in the
- * viewer's zone shifts it a day for everyone west of Greenwich. Shared so the change list, the
- * card's climb line and {@link formatDay}'s own fallback cannot answer differently for one
- * stored value.
+ * viewer's zone shifts it a day for everyone west of Greenwich. Always with the year; the
+ * year-dropping form is {@link formatDayDate}.
  */
 export function formatDate(timestamp: number, locale: string): string {
   return utcDateFormat(locale).format(timestamp)
+}
+
+/** The exact moment in the reader's zone, "Dec 7, 2026, 2:32 PM": hover titles and audit screens. */
+export function formatDateTime(timestamp: number, locale: string): string {
+  return dateTimeFormat(locale).format(timestamp)
 }
 
 /**
@@ -71,39 +90,42 @@ export function formatDay(timestamp: number, now: number, locale: string): strin
   // format the absolute date in UTC, so neither the time of day nor the timezone
   // can shift the label by a day.
   const days = Math.round((timestamp - calendarDay(now)) / DAY_MS)
-  if (Math.abs(days) >= 7) {
-    return formatDate(timestamp, locale)
-  }
-  return relativeFormat(locale).format(days, 'day')
+  return Math.abs(days) >= 7 ? formatDayDate(timestamp, now, locale) : relativeFormat(locale).format(days, 'day')
+}
+
+/** A date-only value as a date, never "yesterday": "Jul 11", the year only when it is not this one. */
+export function formatDayDate(timestamp: number, now: number, locale: string): string {
+  return shortDate(timestamp, now, locale, 'utc')
+}
+
+/** A moment's day in the reader's zone, always with the year: "Dec 7, 2026". Unlike `formatDate`, not UTC. */
+export function formatLocalDate(timestamp: number, locale: string): string {
+  return localDateFormat(locale).format(timestamp)
+}
+
+/** A moment's date in the reader's own zone, unlike `formatDate`: the year only when it is not this one. */
+export function formatMomentDate(timestamp: number, now: number, locale: string): string {
+  return shortDate(timestamp, now, locale, 'local')
 }
 
 /**
- * For a full timestamp (e.g. `createdAt`): sub-day units while the moment is fresh
- * ("5 minutes ago", "2 hours ago"), days within the last week, an absolute date
- * ("May 14, 2026") beyond it. For date-only values use `formatDay`; sub-day units
- * would misread a calendar date. `now` is injected so this stays pure and testable;
- * callers pass `Date.now()`.
+ * A full timestamp: "just now", truncated minutes and hours, calendar days up to a week, then a date.
+ * Date-only values use `formatDay`, whose units never go below a day.
  */
-export function formatUploadedAt(timestamp: number, now: number, locale: string): string {
-  // Clamped to the past: these timestamps are all things that have already happened, so a
-  // positive difference means the clock the caller passed is behind (`now()` ticks once a
-  // minute, and a client's clock can trail the server's outright), not that a photo will be
-  // uploaded in eight seconds.
-  const ms = Math.min(0, timestamp - now)
-  const abs = Math.abs(ms)
+export function formatUploadedAt(timestamp: number, now: number, locale: Locale): string {
+  const age = Math.max(0, now - timestamp)
 
   if (isDatedMoment(timestamp, now)) {
-    // The viewer's own zone, unlike `formatDate`: this one is a moment, not a stored calendar date.
-    return localDateFormat(locale).format(timestamp)
+    return formatMomentDate(timestamp, now, locale)
   }
 
   const rtf = relativeFormat(locale)
   const MINUTE = 60_000
   const HOUR = 3_600_000
-  if (abs < MINUTE) return rtf.format(Math.round(ms / 1000), 'second')
-  if (abs < HOUR) return rtf.format(Math.round(ms / MINUTE), 'minute')
-  if (abs < DAY_MS) return rtf.format(Math.round(ms / HOUR), 'hour')
-  return rtf.format(Math.round(ms / DAY_MS), 'day')
+  if (age < MINUTE) return m.time_justNow({}, { locale })
+  if (age < HOUR) return rtf.format(-Math.trunc(age / MINUTE), 'minute')
+  if (age < DAY_MS) return rtf.format(-Math.trunc(age / HOUR), 'hour')
+  return rtf.format(-calendarDaysAgo(timestamp, now), 'day')
 }
 
 /**
@@ -115,8 +137,21 @@ export function formatUploadedAt(timestamp: number, now: number, locale: string)
  * from the formatter the first time either moved.
  */
 export function isDatedMoment(timestamp: number, now: number): boolean {
-  return Math.abs(Math.min(0, timestamp - now)) >= 7 * DAY_MS
+  return calendarDaysAgo(timestamp, now) >= 7
 }
+
+// The one year rule: "May 14", but "Dec 3, 2025". A date-only value reads in UTC, a moment locally.
+function shortDate(timestamp: number, now: number, locale: string, zone: 'local' | 'utc'): string {
+  const at = new Date(timestamp)
+  const thisYear = (zone === 'utc' ? at.getUTCFullYear() : at.getFullYear()) === new Date(now).getFullYear()
+  if (zone === 'utc') {
+    return (thisYear ? utcThisYearFormat : utcDateFormat)(locale).format(timestamp)
+  }
+  return (thisYear ? localThisYearFormat : localDateFormat)(locale).format(timestamp)
+}
+
+const calendarDaysAgo = (timestamp: number, now: number): number =>
+  Math.max(0, (calendarDay(now) - calendarDay(timestamp)) / DAY_MS)
 
 /**
  * A local calendar date as `yyyy-mm-dd`: the wire format of the app's pg `date` columns, and what a

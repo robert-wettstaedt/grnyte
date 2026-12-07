@@ -8,7 +8,7 @@
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
   import { GROUND_LABELS, KIND_LABELS } from '$lib/entities/moderation/mapper'
   import { removalStatement } from '$lib/entities/moderation/moderation.remote'
-  import { formatDate } from '$lib/i18n/relativeTime'
+  import { formatLocalDate } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { back } from '$lib/state/navigation.svelte'
@@ -35,7 +35,9 @@
 
         <p class="text-surface-600-400 text-sm">
           {notice.regionName == null ? m.notices_whereGone() : m.notices_where({ region: notice.regionName })},
-          <time datetime={new Date(notice.createdAt).toISOString()}>{formatDate(notice.createdAt, getLocale())}</time>
+          <time datetime={new Date(notice.createdAt).toISOString()}>
+            {formatLocalDate(notice.createdAt, getLocale())}
+          </time>
         </p>
 
         <section class="space-y-2">

@@ -15,7 +15,6 @@ exports[`the case catalogue renders what it claims > ACCOUNT-01a: A member adds 
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -46,7 +45,6 @@ exports[`the case catalogue renders what it claims > ACCOUNT-01b: A member renam
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -77,7 +75,6 @@ exports[`the case catalogue renders what it claims > ACCOUNT-01c: A member chang
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -100,7 +97,6 @@ exports[`the case catalogue renders what it claims > AREA-01a: /explore -> + -> 
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -123,7 +119,6 @@ exports[`the case catalogue renders what it claims > AREA-01b: /areas/300 -> Mor
       "rows": [
         "entity:Westwand",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -146,7 +141,6 @@ exports[`the case catalogue renders what it claims > AREA-01c: Somebody else doe
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -177,7 +171,6 @@ exports[`the case catalogue renders what it claims > AREA-02a: /areas/300/edit -
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -208,7 +201,6 @@ exports[`the case catalogue renders what it claims > AREA-02b: /areas/300/edit -
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -246,7 +238,6 @@ exports[`the case catalogue renders what it claims > AREA-02c: /areas/300/edit -
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -279,7 +270,6 @@ exports[`the case catalogue renders what it claims > AREA-02d: Edit the name, th
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -309,7 +299,6 @@ exports[`the case catalogue renders what it claims > AREA-03a: /areas/301 -> Mor
       "rows": [
         "entity:Westwand",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -332,7 +321,6 @@ exports[`the case catalogue renders what it claims > AREA-03b: /areas/300 -> Mor
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [
         "1 area",
         "2 blocks",
@@ -373,7 +361,6 @@ exports[`the case catalogue renders what it claims > AREA-03e: A deletion whose 
       "rows": [
         "tombstone:(gone)",
       ],
-      "status": undefined,
       "summary": [
         "1 block",
         "3 routes",
@@ -407,7 +394,6 @@ exports[`the case catalogue renders what it claims > AREA-04a: /areas/300 -> map
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -438,7 +424,6 @@ exports[`the case catalogue renders what it claims > AREA-04b: /areas/300 -> map
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -476,7 +461,6 @@ exports[`the case catalogue renders what it claims > AREA-04d: A parking spot se
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -499,7 +483,6 @@ exports[`the case catalogue renders what it claims > AREA-05a: Two areas created
       "rows": [
         "entity:Westwand",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -514,7 +497,6 @@ exports[`the case catalogue renders what it claims > AREA-05a: Two areas created
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -538,7 +520,6 @@ exports[`the case catalogue renders what it claims > AREA-05b: Two areas created
         "entity:Ostwand",
         "entity:Westwand",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -571,7 +552,6 @@ exports[`the case catalogue renders what it claims > AREA-MERGE-01: More -> Merg
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -602,7 +582,6 @@ exports[`the case catalogue renders what it claims > AREA-MOVE-01: More -> Move 
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -625,7 +604,6 @@ exports[`the case catalogue renders what it claims > ASCENT-01a: /routes/500 -> 
       "rows": [
         "entity:Rampe",
       ],
-      "status": "flash",
       "summary": [],
     },
   ],
@@ -648,7 +626,6 @@ exports[`the case catalogue renders what it claims > ASCENT-01b: /routes/501 -> 
       "rows": [
         "entity:Riss",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -671,7 +648,6 @@ exports[`the case catalogue renders what it claims > ASCENT-01c: /routes/502 -> 
       "rows": [
         "entity:Dach",
       ],
-      "status": "repeat",
       "summary": [],
     },
   ],
@@ -694,7 +670,6 @@ exports[`the case catalogue renders what it claims > ASCENT-01d: /routes/503 -> 
       "rows": [
         "entity:Platte",
       ],
-      "status": "attempt",
       "summary": [],
     },
   ],
@@ -717,7 +692,6 @@ exports[`the case catalogue renders what it claims > ASCENT-01e: Somebody else l
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -740,7 +714,6 @@ exports[`the case catalogue renders what it claims > ASCENT-01f: /routes/500 -> 
       "rows": [
         "entity:Kante direkt (grade 13, 3 stars, 9 C, 45%, "Cold hands on the start, then it went first go.")",
       ],
-      "status": "flash",
       "summary": [],
     },
   ],
@@ -763,7 +736,6 @@ exports[`the case catalogue renders what it claims > ASCENT-01g: Log an ascent y
       "rows": [
         "entity:Dach",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -787,7 +759,6 @@ exports[`the case catalogue renders what it claims > ASCENT-01h: Log two ascents
         "entity:Riss",
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
       ],
@@ -812,11 +783,10 @@ exports[`the case catalogue renders what it claims > ASCENT-01i: A create whose 
       "rows": [
         "tombstone:(gone)",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
-  "expected": "The vaguer sentence, "You logged an ascent of Unnamed", with no status glyph and a tombstone row. This is the ONLY way to reach \`event_ascentCreated\`: the type that scopes the four real sentences is read off the resolved ascent, so a create with nothing to read from falls through to the degraded key. Not reachable while \`events.ascent_fk\` holds, since it cascades; this is what the card degrades to if the relation ever arrives empty.",
+  "expected": "The vaguer sentence, "You logged an ascent of Unnamed", with a tombstone row. This is the ONLY way to reach \`event_ascentCreated\`: the type that scopes the four real sentences is read off the resolved ascent, so a create with nothing to read from falls through to the degraded key. Not reachable while \`events.ascent_fk\` holds, since it cascades; this is what the card degrades to if the relation ever arrives empty.",
 }
 `;
 
@@ -843,7 +813,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02a: /ascents/9001/e
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -874,7 +843,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02b: /ascents/9001/e
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -905,7 +873,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02c: /ascents/9010/e
       "rows": [
         "entity:Platte",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -936,7 +903,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02d: /ascents/9001/e
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -967,7 +933,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02e: /ascents/9001/e
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -998,7 +963,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02f: /ascents/9001/e
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1029,7 +993,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02g: /ascents/9001/e
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1102,7 +1065,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02h: /ascents/9001/e
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [
         "7 edits",
       ],
@@ -1135,7 +1097,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02i: A maintainer op
       "rows": [
         "entity:Kante",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1166,7 +1127,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02j: Somebody else c
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1197,7 +1157,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02k: Edit the stars,
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1234,7 +1193,6 @@ exports[`the case catalogue renders what it claims > ASCENT-02n: Log an ascent, 
       "rows": [
         "entity:Rampe (grade 13)",
       ],
-      "status": "flash",
       "summary": [],
     },
   ],
@@ -1257,7 +1215,6 @@ exports[`the case catalogue renders what it claims > ASCENT-03a: /ascents/9001 -
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1280,7 +1237,6 @@ exports[`the case catalogue renders what it claims > ASCENT-03b: A maintainer de
       "rows": [
         "entity:Kante",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1317,7 +1273,6 @@ exports[`the case catalogue renders what it claims > ASCENT-03e: Somebody else d
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1340,7 +1295,6 @@ exports[`the case catalogue renders what it claims > ASCENT-03f: A deletion whos
       "rows": [
         "entity:Kante",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1363,7 +1317,6 @@ exports[`the case catalogue renders what it claims > ASCENT-03g: A deletion whos
       "rows": [
         "tombstone:(gone)",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1386,7 +1339,6 @@ exports[`the case catalogue renders what it claims > ASCENT-03h: A deletion with
       "rows": [
         "tombstone:(gone)",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1409,7 +1361,6 @@ exports[`the case catalogue renders what it claims > BLOCK-01a: /areas/301 -> Mo
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1432,7 +1383,6 @@ exports[`the case catalogue renders what it claims > BLOCK-01b: Same, with the "
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1455,7 +1405,6 @@ exports[`the case catalogue renders what it claims > BLOCK-01c: Add a block, ski
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1478,7 +1427,6 @@ exports[`the case catalogue renders what it claims > BLOCK-01d: Add a block and 
       "rows": [
         "entity:Block 3",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1509,7 +1457,6 @@ exports[`the case catalogue renders what it claims > BLOCK-02a: /blocks/400/edit
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1540,7 +1487,6 @@ exports[`the case catalogue renders what it claims > BLOCK-02b: /blocks/400/edit
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1571,7 +1517,6 @@ exports[`the case catalogue renders what it claims > BLOCK-02c: /blocks/400/edit
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1602,7 +1547,6 @@ exports[`the case catalogue renders what it claims > BLOCK-02d: Block page -> th
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1633,7 +1577,6 @@ exports[`the case catalogue renders what it claims > BLOCK-02e: /blocks/400/edit
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1671,7 +1614,6 @@ exports[`the case catalogue renders what it claims > BLOCK-02f: /blocks/400/edit
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -1704,7 +1646,6 @@ exports[`the case catalogue renders what it claims > BLOCK-02g: Rename, notice t
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1749,7 +1690,6 @@ exports[`the case catalogue renders what it claims > BLOCK-02j: A block pin clea
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1780,7 +1720,6 @@ exports[`the case catalogue renders what it claims > BLOCK-02k: /blocks/400/edit
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1811,7 +1750,6 @@ exports[`the case catalogue renders what it claims > BLOCK-03a: Block page -> Mo
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1842,7 +1780,6 @@ exports[`the case catalogue renders what it claims > BLOCK-03b: Block page with 
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1873,7 +1810,6 @@ exports[`the case catalogue renders what it claims > BLOCK-03c: Move an estimate
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1904,7 +1840,6 @@ exports[`the case catalogue renders what it claims > BLOCK-03d: Nudge the pin, l
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1927,7 +1862,6 @@ exports[`the case catalogue renders what it claims > BLOCK-03e: Add a block, the
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1950,7 +1884,6 @@ exports[`the case catalogue renders what it claims > BLOCK-03f: Add a block, dra
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -1981,7 +1914,6 @@ exports[`the case catalogue renders what it claims > BLOCK-04a: /blocks/400/topo
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2011,7 +1943,6 @@ exports[`the case catalogue renders what it claims > BLOCK-05a: Block page -> Mo
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [
         "9 routes",
       ],
@@ -2036,7 +1967,6 @@ exports[`the case catalogue renders what it claims > BLOCK-05b: Delete a block t
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2067,7 +1997,6 @@ exports[`the case catalogue renders what it claims > BLOCK-05d: Clear out two ab
         "entity:Südblock",
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [
         "12 routes",
       ],
@@ -2092,7 +2021,6 @@ exports[`the case catalogue renders what it claims > BLOCK-05e: A deletion whose
       "rows": [
         "tombstone:(gone)",
       ],
-      "status": undefined,
       "summary": [
         "4 routes",
       ],
@@ -2131,7 +2059,6 @@ exports[`the case catalogue renders what it claims > BLOCK-07a: /areas/301 -> re
       "rows": [
         "entity:Westwand",
       ],
-      "status": undefined,
       "summary": [
         "3 edits",
       ],
@@ -2156,7 +2083,6 @@ exports[`the case catalogue renders what it claims > BLOCK-07b: /areas/300 (a to
       "rows": [
         "entity:Steinbruch",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -2182,7 +2108,6 @@ exports[`the case catalogue renders what it claims > BLOCK-08a: Add two blocks t
         "entity:Südblock",
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -2222,7 +2147,6 @@ exports[`the case catalogue renders what it claims > BLOCK-08b: Rename a block i
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -2255,7 +2179,6 @@ exports[`the case catalogue renders what it claims > BLOCK-08c: You rename a blo
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -2278,7 +2201,6 @@ exports[`the case catalogue renders what it claims > BLOCK-08c: You rename a blo
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2301,7 +2223,6 @@ exports[`the case catalogue renders what it claims > BLOCK-08d: Rename a block, 
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [
         "2 routes",
       ],
@@ -2326,7 +2247,6 @@ exports[`the case catalogue renders what it claims > BLOCK-08d: Rename a block, 
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2357,7 +2277,6 @@ exports[`the case catalogue renders what it claims > BLOCK-MERGE-01: More -> Mer
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2388,7 +2307,6 @@ exports[`the case catalogue renders what it claims > BLOCK-MOVE-01: More -> Move
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2411,7 +2329,6 @@ exports[`the case catalogue renders what it claims > FILE-01a: /routes/500 -> Ph
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2434,7 +2351,6 @@ exports[`the case catalogue renders what it claims > FILE-01b: /routes/500 -> Ph
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "5 photos",
       ],
@@ -2459,7 +2375,6 @@ exports[`the case catalogue renders what it claims > FILE-01c: /routes/500 -> Ph
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2482,7 +2397,6 @@ exports[`the case catalogue renders what it claims > FILE-01d: /routes/500 -> Ph
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 files",
       ],
@@ -2507,7 +2421,6 @@ exports[`the case catalogue renders what it claims > FILE-01e: Same as FILE-01c,
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2530,7 +2443,6 @@ exports[`the case catalogue renders what it claims > FILE-01f: /routes/500/ascen
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2553,7 +2465,6 @@ exports[`the case catalogue renders what it claims > FILE-01g: Sofia adds a clip
       "rows": [
         "entity:Kante",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2583,7 +2494,6 @@ exports[`the case catalogue renders what it claims > FILE-01i: Attach an image t
       "rows": [
         "entity:Westwand",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2606,7 +2516,6 @@ exports[`the case catalogue renders what it claims > FILE-01j: /blocks/400/route
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 photos",
       ],
@@ -2631,7 +2540,6 @@ exports[`the case catalogue renders what it claims > FILE-01k: /routes/500/ascen
       "rows": [
         "entity:Rampe",
       ],
-      "status": "flash",
       "summary": [
         "1 video",
       ],
@@ -2668,7 +2576,6 @@ exports[`the case catalogue renders what it claims > FILE-01n: An upload whose f
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2705,7 +2612,6 @@ exports[`the case catalogue renders what it claims > FILE-02a: /routes/501 -> ta
       "rows": [
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2742,7 +2648,6 @@ exports[`the case catalogue renders what it claims > FILE-02b: Same sheet, repla
       "rows": [
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2779,7 +2684,6 @@ exports[`the case catalogue renders what it claims > FILE-02c: Same sheet, clear
       "rows": [
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2823,7 +2727,6 @@ exports[`the case catalogue renders what it claims > FILE-02e: FILE-02b, then co
       "rows": [
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2853,7 +2756,6 @@ exports[`the case catalogue renders what it claims > FILE-02g: FILE-01c, then se
       "rows": [
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2890,7 +2792,6 @@ exports[`the case catalogue renders what it claims > FILE-02h: Edit the Source o
       "rows": [
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2935,7 +2836,6 @@ exports[`the case catalogue renders what it claims > FILE-03a: /routes/500 -> ta
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2966,7 +2866,6 @@ exports[`the case catalogue renders what it claims > FILE-03b: Same trash flow o
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -2997,7 +2896,6 @@ exports[`the case catalogue renders what it claims > FILE-03c: Delete two photos
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -3035,7 +2933,6 @@ exports[`the case catalogue renders what it claims > FILE-03d: Delete a photo an
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 files",
       ],
@@ -3076,7 +2973,6 @@ exports[`the case catalogue renders what it claims > FILE-03e: Delete a photo fr
         "entity:Riss",
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 photos",
       ],
@@ -3109,7 +3005,6 @@ exports[`the case catalogue renders what it claims > FILE-03f: /profile -> an as
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -3140,7 +3035,6 @@ exports[`the case catalogue renders what it claims > FILE-03g: A region maintain
       "rows": [
         "entity:Kante",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -3171,7 +3065,6 @@ exports[`the case catalogue renders what it claims > FILE-03h: Delete a photo an
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -3194,7 +3087,6 @@ exports[`the case catalogue renders what it claims > FILE-03h: Delete a photo an
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -3225,7 +3117,6 @@ exports[`the case catalogue renders what it claims > FILE-03i: Open a block imag
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -3256,7 +3147,6 @@ exports[`the case catalogue renders what it claims > FILE-03j: Delete a file who
       "rows": [
         "entity:Westwand",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -3294,7 +3184,6 @@ exports[`the case catalogue renders what it claims > FILE-03l: A media removal w
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -3320,7 +3209,6 @@ exports[`the case catalogue renders what it claims > GROUP-01a: /routes/... -> L
         "entity:Dach",
         "entity:Platte",
       ],
-      "status": undefined,
       "summary": [
         "5 ascents",
       ],
@@ -3346,7 +3234,6 @@ exports[`the case catalogue renders what it claims > GROUP-01b: Log two ascents 
         "entity:Kante direkt",
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
       ],
@@ -3372,7 +3259,6 @@ exports[`the case catalogue renders what it claims > GROUP-01c: Log one ascent, 
         "entity:Dach",
         "entity:Platte",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
       ],
@@ -3398,7 +3284,6 @@ exports[`the case catalogue renders what it claims > GROUP-01d: Two climbers log
         "entity:Kante direkt",
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
       ],
@@ -3416,7 +3301,6 @@ exports[`the case catalogue renders what it claims > GROUP-01d: Two climbers log
         "entity:Kante direkt",
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
       ],
@@ -3443,7 +3327,6 @@ exports[`the case catalogue renders what it claims > GROUP-01e: Log three ascent
         "entity:Riss (grade 14, 1 stars, 9 C)",
         "entity:Dach (9 C, 70%)",
       ],
-      "status": undefined,
       "summary": [
         "3 ascents",
       ],
@@ -3476,7 +3359,6 @@ exports[`the case catalogue renders what it claims > GROUP-01f: Log an ascent, t
       "rows": [
         "entity:Rampe (grade 13, 3 stars)",
       ],
-      "status": "flash",
       "summary": [
         "1 edit",
       ],
@@ -3589,7 +3471,6 @@ exports[`the case catalogue renders what it claims > GROUP-02a: Edit four routes
         "entity:Dach",
         "entity:Platte",
       ],
-      "status": undefined,
       "summary": [
         "12 edits",
       ],
@@ -3638,7 +3519,6 @@ exports[`the case catalogue renders what it claims > GROUP-02b: Edit routes in t
         "entity:Riss",
         "entity:Dach",
       ],
-      "status": undefined,
       "summary": [
         "3 edits",
       ],
@@ -3671,7 +3551,6 @@ exports[`the case catalogue renders what it claims > GROUP-02b: Edit routes in t
         "entity:Verschneidung",
         "entity:Kamin",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -3712,7 +3591,6 @@ exports[`the case catalogue renders what it claims > GROUP-02c: Edit two routes,
         "entity:Kante direkt",
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -3737,7 +3615,6 @@ exports[`the case catalogue renders what it claims > GROUP-02c: Edit two routes,
       "rows": [
         "entity:Dach",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -3776,7 +3653,6 @@ exports[`the case catalogue renders what it claims > GROUP-02d: Two renames in o
         "tombstone:Kante direkt",
         "tombstone:Rissweg",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -3816,7 +3692,6 @@ exports[`the case catalogue renders what it claims > GROUP-02e: Rename one route
       "rows": [
         "tombstone:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -3841,7 +3716,6 @@ exports[`the case catalogue renders what it claims > GROUP-03a: /blocks/400 -> A
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 photos",
       ],
@@ -3866,7 +3740,6 @@ exports[`the case catalogue renders what it claims > GROUP-03b: /routes/500 -> L
       "rows": [
         "entity:Rampe",
       ],
-      "status": "flash",
       "summary": [
         "1 video",
       ],
@@ -3891,7 +3764,6 @@ exports[`the case catalogue renders what it claims > GROUP-03c: You add a route,
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 photos",
       ],
@@ -3908,7 +3780,6 @@ exports[`the case catalogue renders what it claims > GROUP-03c: You add a route,
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -3931,7 +3802,6 @@ exports[`the case catalogue renders what it claims > GROUP-03d: Add a route, com
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 photos",
       ],
@@ -3948,7 +3818,6 @@ exports[`the case catalogue renders what it claims > GROUP-03d: Add a route, com
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -3973,7 +3842,6 @@ exports[`the case catalogue renders what it claims > GROUP-03e: Log three ascent
         "entity:Dach",
         "entity:Platte",
       ],
-      "status": undefined,
       "summary": [
         "3 ascents",
         "1 video",
@@ -4000,7 +3868,6 @@ exports[`the case catalogue renders what it claims > GROUP-03f: Log two ascents 
         "entity:Riss",
         "entity:Dach",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
         "2 videos",
@@ -4027,7 +3894,6 @@ exports[`the case catalogue renders what it claims > GROUP-03g: Log an ascent wi
         "entity:Dach",
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
         "1 video",
@@ -4055,7 +3921,6 @@ exports[`the case catalogue renders what it claims > GROUP-03h: Work a project: 
         "entity:Rampe",
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [
         "3 ascents",
         "Rampe",
@@ -4083,7 +3948,6 @@ exports[`the case catalogue renders what it claims > GROUP-03i: Film a go on a r
         "entity:Riss",
         "entity:Dach",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
         "1 video",
@@ -4111,7 +3975,6 @@ exports[`the case catalogue renders what it claims > GROUP-04a: Clear three aban
         "entity:Dach",
         "entity:Platte",
       ],
-      "status": undefined,
       "summary": [
         "3 deletions",
         "Nordblock",
@@ -4138,7 +4001,6 @@ exports[`the case catalogue renders what it claims > GROUP-04b: Delete a route, 
         "entity:Riss",
         "entity:Dach",
       ],
-      "status": undefined,
       "summary": [
         "2 deletions",
         "Nordblock",
@@ -4164,7 +4026,6 @@ exports[`the case catalogue renders what it claims > GROUP-04b: Delete a route, 
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4195,7 +4056,6 @@ exports[`the case catalogue renders what it claims > GROUP-05a: Two maintainers 
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -4218,7 +4078,6 @@ exports[`the case catalogue renders what it claims > GROUP-05a: Two maintainers 
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4249,7 +4108,6 @@ exports[`the case catalogue renders what it claims > GROUP-05b: You pull a photo
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -4272,7 +4130,6 @@ exports[`the case catalogue renders what it claims > GROUP-05b: You pull a photo
       "rows": [
         "entity:Rampe",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4296,7 +4153,6 @@ exports[`the case catalogue renders what it claims > GROUP-06a: Log ascents in t
         "entity:Kante direkt",
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
       ],
@@ -4314,7 +4170,6 @@ exports[`the case catalogue renders what it claims > GROUP-06a: Log ascents in t
         "entity:Sonnenplatte",
         "entity:Kaminriss",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
       ],
@@ -4385,7 +4240,6 @@ exports[`the case catalogue renders what it claims > GROUP-07a: Rename six route
         "entity:Dach",
         "entity:Platte",
       ],
-      "status": undefined,
       "summary": [
         "6 edits",
       ],
@@ -4425,7 +4279,6 @@ exports[`the case catalogue renders what it claims > GROUP-08a: Rename a route, 
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -4450,7 +4303,6 @@ exports[`the case catalogue renders what it claims > GROUP-08b: Log an ascent, t
       "rows": [
         "entity:Rampe",
       ],
-      "status": "flash",
       "summary": [],
     },
   ],
@@ -4481,7 +4333,6 @@ exports[`the case catalogue renders what it claims > GROUP-08c: Delete three pho
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4519,7 +4370,6 @@ exports[`the case catalogue renders what it claims > GROUP-08d: Delete a photo a
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 files",
       ],
@@ -4544,7 +4394,6 @@ exports[`the case catalogue renders what it claims > GROUP-09a: Mara runs the gu
       "rows": [
         "entity:Frankenjura",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4567,7 +4416,6 @@ exports[`the case catalogue renders what it claims > GROUP-09b: The same import,
       "rows": [
         "entity:Frankenjura",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4590,7 +4438,6 @@ exports[`the case catalogue renders what it claims > GROUP-09c: An import that c
       "rows": [
         "entity:Frankenjura",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4621,7 +4468,6 @@ exports[`the case catalogue renders what it claims > GROUP-09d: You run the impo
       "rows": [
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -4636,7 +4482,6 @@ exports[`the case catalogue renders what it claims > GROUP-09d: You run the impo
       "rows": [
         "entity:Frankenjura",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4659,7 +4504,6 @@ exports[`the case catalogue renders what it claims > GROUP-09e: The import creat
       "rows": [
         "entity:Südblock",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -4674,7 +4518,6 @@ exports[`the case catalogue renders what it claims > GROUP-09e: The import creat
       "rows": [
         "entity:Frankenjura",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4697,7 +4540,6 @@ exports[`the case catalogue renders what it claims > GROUP-09f: Mara runs the im
       "rows": [
         "entity:Frankenjura",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -4712,7 +4554,6 @@ exports[`the case catalogue renders what it claims > GROUP-09f: Mara runs the im
       "rows": [
         "entity:Frankenjura",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4735,7 +4576,6 @@ exports[`the case catalogue renders what it claims > GROUP-09g: Mara runs the im
       "rows": [
         "entity:Frankenjura",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4756,7 +4596,6 @@ exports[`the case catalogue renders what it claims > REGION-01a: /settings -> Re
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4784,7 +4623,6 @@ exports[`the case catalogue renders what it claims > REGION-01c: Invite the same
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4805,7 +4643,6 @@ exports[`the case catalogue renders what it claims > REGION-01d: Invite two diff
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -4818,7 +4655,6 @@ exports[`the case catalogue renders what it claims > REGION-01d: Invite two diff
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4839,7 +4675,6 @@ exports[`the case catalogue renders what it claims > REGION-01e: The first send 
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4867,7 +4702,6 @@ exports[`the case catalogue renders what it claims > REGION-02a: /regions/{id} -
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4888,7 +4722,6 @@ exports[`the case catalogue renders what it claims > REGION-02b: Invite an addre
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -4901,7 +4734,6 @@ exports[`the case catalogue renders what it claims > REGION-02b: Invite an addre
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4922,7 +4754,6 @@ exports[`the case catalogue renders what it claims > REGION-02c: Sofia invites t
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -4935,7 +4766,6 @@ exports[`the case catalogue renders what it claims > REGION-02c: Sofia invites t
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -4963,7 +4793,6 @@ exports[`the case catalogue renders what it claims > REGION-03a: Follow the emai
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5001,7 +4830,6 @@ exports[`the case catalogue renders what it claims > REGION-04a: /regions/{id} -
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5032,7 +4860,6 @@ exports[`the case catalogue renders what it claims > REGION-04b: Change the same
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5070,7 +4897,6 @@ exports[`the case catalogue renders what it claims > REGION-04d: Change the same
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -5093,7 +4919,6 @@ exports[`the case catalogue renders what it claims > REGION-04d: Change the same
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5114,7 +4939,6 @@ exports[`the case catalogue renders what it claims > REGION-05a: /regions/{id} -
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5135,7 +4959,6 @@ exports[`the case catalogue renders what it claims > REGION-05b: Remove one memb
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -5148,7 +4971,6 @@ exports[`the case catalogue renders what it claims > REGION-05b: Remove one memb
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5176,7 +4998,6 @@ exports[`the case catalogue renders what it claims > REGION-06a: /regions/{id} -
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5204,7 +5025,6 @@ exports[`the case catalogue renders what it claims > REGION-06c: Leave a region,
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -5217,7 +5037,6 @@ exports[`the case catalogue renders what it claims > REGION-06c: Leave a region,
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5248,7 +5067,6 @@ exports[`the case catalogue renders what it claims > REGION-07a: /settings -> Ac
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5279,7 +5097,6 @@ exports[`the case catalogue renders what it claims > REGION-07b: The same rename
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -5302,7 +5119,6 @@ exports[`the case catalogue renders what it claims > REGION-07b: The same rename
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -5325,7 +5141,6 @@ exports[`the case catalogue renders what it claims > REGION-07b: The same rename
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5363,7 +5178,6 @@ exports[`the case catalogue renders what it claims > REGION-07d: Rename twice in
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5394,7 +5208,6 @@ exports[`the case catalogue renders what it claims > REGION-07e: An admin change
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
     {
@@ -5417,7 +5230,6 @@ exports[`the case catalogue renders what it claims > REGION-07e: An admin change
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5448,7 +5260,6 @@ exports[`the case catalogue renders what it claims > REGION-08a: /blocks/400/rou
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5479,7 +5290,6 @@ exports[`the case catalogue renders what it claims > REGION-08b: A first ascensi
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5516,7 +5326,6 @@ exports[`the case catalogue renders what it claims > REGION-09a: A membership th
       "rows": [
         "entity:Mara Lindqvist",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5537,7 +5346,6 @@ exports[`the case catalogue renders what it claims > REGION-10a: A member remova
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5560,7 +5368,6 @@ exports[`the case catalogue renders what it claims > ROUTE-01a: /blocks/400 -> +
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5583,7 +5390,6 @@ exports[`the case catalogue renders what it claims > ROUTE-01b: Somebody else ad
       "rows": [
         "entity:Dach",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5606,7 +5412,6 @@ exports[`the case catalogue renders what it claims > ROUTE-01c: Add a route and 
       "rows": [
         "entity:Unnamed",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5629,7 +5434,6 @@ exports[`the case catalogue renders what it claims > ROUTE-01d: Add a route, the
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5653,7 +5457,6 @@ exports[`the case catalogue renders what it claims > ROUTE-01e: Add two routes t
         "entity:Riss",
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -5686,7 +5489,6 @@ exports[`the case catalogue renders what it claims > ROUTE-02a: /routes/500/edit
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5717,7 +5519,6 @@ exports[`the case catalogue renders what it claims > ROUTE-02b: /routes/500/edit
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5748,7 +5549,6 @@ exports[`the case catalogue renders what it claims > ROUTE-02c: /routes/500/edit
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5779,7 +5579,6 @@ exports[`the case catalogue renders what it claims > ROUTE-02d: /routes/500/edit
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5815,7 +5614,6 @@ exports[`the case catalogue renders what it claims > ROUTE-02e: /routes/500/edit
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5846,7 +5644,6 @@ exports[`the case catalogue renders what it claims > ROUTE-02f: /routes/500/edit
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5877,7 +5674,6 @@ exports[`the case catalogue renders what it claims > ROUTE-02g: /routes/500/edit
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5908,7 +5704,6 @@ exports[`the case catalogue renders what it claims > ROUTE-02h: /routes/500/edit
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -5983,7 +5778,6 @@ exports[`the case catalogue renders what it claims > ROUTE-02i: /routes/500/edit
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "7 edits",
       ],
@@ -6016,7 +5810,6 @@ exports[`the case catalogue renders what it claims > ROUTE-02j: Change the grade
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6053,7 +5846,6 @@ exports[`the case catalogue renders what it claims > ROUTE-03a: /routes/500 -> M
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6076,7 +5868,6 @@ exports[`the case catalogue renders what it claims > ROUTE-03b: A maintainer del
       "rows": [
         "entity:Riss",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6100,7 +5891,6 @@ exports[`the case catalogue renders what it claims > ROUTE-03c: Delete two route
         "entity:Riss",
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 deletions",
         "Nordblock",
@@ -6126,7 +5916,6 @@ exports[`the case catalogue renders what it claims > ROUTE-03d: A deletion whose
       "rows": [
         "tombstone:(gone)",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6178,7 +5967,6 @@ exports[`the case catalogue renders what it claims > ROUTE-MERGE-01: More -> Mer
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6223,7 +6011,6 @@ exports[`the case catalogue renders what it claims > ROUTE-MERGE-02: More -> Mer
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -6256,7 +6043,6 @@ exports[`the case catalogue renders what it claims > ROUTE-MOVE-01: More -> Move
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6279,7 +6065,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01a: Open the feed a
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6302,7 +6087,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01b: Feed -> somebod
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6325,7 +6109,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01c: Three people ea
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6348,7 +6131,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01d: Tap 🔥 on a c
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6371,7 +6153,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01e: Your own card, 
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6394,7 +6175,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01f: The same card, 
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6418,7 +6198,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01g: A session of tw
         "entity:Kante",
         "entity:Dach",
       ],
-      "status": undefined,
       "summary": [
         "2 ascents",
       ],
@@ -6441,7 +6220,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01h: React to a card
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6479,7 +6257,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01i: React to the ne
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -6504,7 +6281,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01j: A card that has
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6525,7 +6301,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01k: React to an upl
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6548,7 +6323,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-01l: Hold a chip who
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6571,7 +6345,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-02a: Tap the chip yo
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6609,7 +6382,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-02b: Take back the r
       "rows": [
         "entity:Kante direkt",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -6634,7 +6406,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-03a: Feed -> card ->
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6657,7 +6428,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-03b: Three people an
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6680,7 +6450,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-03c: Answer somebody
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6703,7 +6472,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-03d: Somebody commen
       "rows": [
         "entity:Rampe",
       ],
-      "status": "flash",
       "summary": [],
     },
   ],
@@ -6726,7 +6494,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-03e: Open a thread w
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6749,7 +6516,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-04a: Thread -> your 
       "rows": [
         "entity:Kante",
       ],
-      "status": "redpoint",
       "summary": [],
     },
   ],
@@ -6770,7 +6536,6 @@ exports[`the case catalogue renders what it claims > SOCIAL-04b: Delete the only
       "overflowCount": 0,
       "pin": false,
       "rows": [],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6801,7 +6566,6 @@ exports[`the case catalogue renders what it claims > TOPO-01a: /blocks/400/topos
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6832,7 +6596,6 @@ exports[`the case catalogue renders what it claims > TOPO-01b: Somebody else add
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6870,7 +6633,6 @@ exports[`the case catalogue renders what it claims > TOPO-01c: Pick two images i
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -6903,7 +6665,6 @@ exports[`the case catalogue renders what it claims > TOPO-01d: Expand the card b
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6934,7 +6695,6 @@ exports[`the case catalogue renders what it claims > TOPO-01e: A photo added to 
       "rows": [
         "tombstone:(gone)",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6965,7 +6725,6 @@ exports[`the case catalogue renders what it claims > TOPO-02a: /blocks/400/topos
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -6996,7 +6755,6 @@ exports[`the case catalogue renders what it claims > TOPO-03a: /blocks/400/topos
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -7027,7 +6785,6 @@ exports[`the case catalogue renders what it claims > TOPO-03b: Drag two photos a
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -7058,7 +6815,6 @@ exports[`the case catalogue renders what it claims > TOPO-04a: /blocks/400/topos
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -7096,7 +6852,6 @@ exports[`the case catalogue renders what it claims > TOPO-04b: Delete a photo, t
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [
         "2 edits",
       ],
@@ -7136,7 +6891,6 @@ exports[`the case catalogue renders what it claims > TOPO-05a: /blocks/400/topos
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -7167,7 +6921,6 @@ exports[`the case catalogue renders what it claims > TOPO-05b: Drag an existing 
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -7198,7 +6951,6 @@ exports[`the case catalogue renders what it claims > TOPO-05c: Select a drawn ro
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -7229,7 +6981,6 @@ exports[`the case catalogue renders what it claims > TOPO-05d: Draw one line, dr
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -7267,7 +7018,6 @@ exports[`the case catalogue renders what it claims > TOPO-05f: Draw a line and S
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -7305,7 +7055,6 @@ exports[`the case catalogue renders what it claims > TOPO-05h: The same undo, on
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -7336,7 +7085,6 @@ exports[`the case catalogue renders what it claims > TOPO-05i: Read an erase who
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],
@@ -7374,7 +7122,6 @@ exports[`the case catalogue renders what it claims > TOPO-05k: A topo row carrie
       "rows": [
         "entity:Nordblock",
       ],
-      "status": undefined,
       "summary": [],
     },
   ],

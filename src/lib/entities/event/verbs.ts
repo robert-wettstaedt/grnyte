@@ -115,8 +115,6 @@ export interface VerbEntry {
    * is not rendered.
    */
   row?: 'none'
-  /** Whether the card shows an ascent status glyph, read off `newValue`. */
-  status?: 'ascentType'
   /** Which value carries the name once the subject is gone. */
   tombstone?: 'newValue' | 'oldValue'
   /** A new ascent scopes its entry by the ascent type rather than by a column. */
@@ -314,28 +312,24 @@ export const VERBS = [
   {
     key: 'event_ascentCreatedAttempt',
     objectType: 'ascent',
-    status: 'ascentType',
     value: 'attempt',
     verb: 'create',
   },
   {
     key: 'event_ascentCreatedFlash',
     objectType: 'ascent',
-    status: 'ascentType',
     value: 'flash',
     verb: 'create',
   },
   {
     key: 'event_ascentCreatedRedpoint',
     objectType: 'ascent',
-    status: 'ascentType',
     value: 'redpoint',
     verb: 'create',
   },
   {
     key: 'event_ascentCreatedRepeat',
     objectType: 'ascent',
-    status: 'ascentType',
     value: 'repeat',
     verb: 'create',
   },
@@ -491,7 +485,7 @@ export const VERBS = [
  * cannot be destructured on a key its every member does not have.
  */
 export const WRITTEN_ROWS: Partial<VerbEntry>[] = (VERBS as readonly VerbEntry[]).map(
-  ({ field: _field, key: _key, names: _names, status: _status, tombstone: _tombstone, ...written }) => written,
+  ({ field: _field, key: _key, names: _names, tombstone: _tombstone, ...written }) => written,
 )
 
 /**
@@ -525,8 +519,6 @@ const VALUE_SCOPED = new Set<string>(
   VERBS.filter((entry) => 'value' in entry).map((entry) => `${entry.objectType}:${entry.verb}`),
 )
 
-/** The index holds the whole entry, so the sentence, the field, the name slot and the status
- *  glyph all come out of one lookup instead of four re-derivations. */
 const BY_ID = new Map<string, VerbEntry>(VERBS.map((verb) => [verbId(verb), verb]))
 
 /**
@@ -567,8 +559,6 @@ export function verbKey(line: VerbLookup): MessageKey {
 /** Built the same way for the catalogue and for a line, so the two can only match or both fail. */
 function verbId(line: VerbLookup): string {
   const base = `${line.objectType}:${line.verb}`
-  // A logged ascent is scoped by the type it recorded rather than by a column, which is how each
-  // of the four gets its own sentence and status glyph.
   // A reorder's column is `order:<blockId>`, made unique per block by the (event, column) index.
   const column = base === 'block:update' && line.columnName?.startsWith('order:') ? 'order' : line.columnName
   const scope = VALUE_SCOPED.has(base) ? line.value : column

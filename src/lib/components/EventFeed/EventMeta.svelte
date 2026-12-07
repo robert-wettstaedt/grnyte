@@ -19,10 +19,9 @@
   import { metaLine } from '$lib/entities/event/meta'
   import { eventList } from '$lib/entities/event/resources.svelte'
   import { usersByIds } from '$lib/entities/user/resources.svelte'
+  import { timeAgo } from '$lib/i18n/ago.svelte'
   import { resolveMessage } from '$lib/i18n/message'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { now } from '$lib/state/now.svelte'
   import { quietly } from '$lib/state/pill.svelte'
   import EventLog from './EventLog.svelte'
@@ -97,7 +96,7 @@
       ? undefined
       : resolveMessage(line.key, {
           actor: line.actor.name,
-          time: formatUploadedAt(line.timestamp, now(), getLocale()),
+          time: timeAgo(line.timestamp),
         }),
   )
 

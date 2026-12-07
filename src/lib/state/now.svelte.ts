@@ -11,9 +11,10 @@ import { browser } from '$app/environment'
  */
 let ticked = $state(Date.now())
 
-// ponytail: one shared minute tick; day-granularity labels only need to roll past midnight.
+const TICK_MS = 15_000
+
 if (browser) {
-  setInterval(() => (ticked = Date.now()), 60_000)
+  setInterval(() => (ticked = Date.now()), TICK_MS)
 
   // And whenever the tab comes back. A backgrounded tab's interval is throttled or suspended
   // entirely, so a phone that was locked for an hour resumes on labels nothing has asked to redraw.
@@ -25,9 +26,9 @@ if (browser) {
 }
 
 /**
- * Reactive wall clock (minute granularity) so relative-time labels don't go stale.
+ * Reactive wall clock, ticking every {@link TICK_MS}, so relative-time labels don't go stale.
  *
- * Reading `ticked` is what subscribes the caller to the minute; the value returned is the clock as it
+ * Reading `ticked` is what subscribes the caller to the tick; the value returned is the clock as it
  * is right now, so a surface mounted between two ticks is right on its first paint. `max` rather than
  * `Date.now()` alone so a system clock that steps backwards cannot make a label read as the future.
  */
