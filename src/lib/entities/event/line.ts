@@ -119,14 +119,20 @@ function line(event: EventListItem, decoded: EventMetadata, change?: EventChange
     // What a removal wrote down about itself: the media word, or the address of a withdrawn
     // invitation. `storedMedia` and the invitation renderers read it here.
     oldValue: change?.oldValue ?? (event.verb === 'remove' ? event.metadata : undefined),
-    parentId: event.parent?.id,
-    parentType: event.parent?.type,
+    ...lineParent(event, change),
     regionFk: event.regionFk,
     // The type a logged ascent recorded, which is a column of the ascent rather than of the event,
     // so it is read back off the resolved entity.
     value: event.objectType === 'ascent' && event.verb === 'create' ? event.entity?.ascentType : undefined,
     verb: event.verb,
   }
+}
+
+/** A change naming its own row (a reordered block) sits in the event's object (the area). */
+function lineParent(event: EventListItem, change?: EventChangeItem): Pick<CardLine, 'parentId' | 'parentType'> {
+  return change?.objectId == null
+    ? { parentId: event.parent?.id, parentType: event.parent?.type }
+    : { parentId: event.objectId, parentType: event.objectType }
 }
 
 /**

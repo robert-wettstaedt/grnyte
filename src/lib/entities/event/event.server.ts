@@ -35,6 +35,9 @@ const FOLD_WINDOW_MS = 15 * 60 * 1000
 export interface EventChange {
   columnName: string
   newValue: null | string
+  /** The row this change moved when it is not the event's own object (a block in a reorder).
+   *  RLS does not check it against the region: pass ids read from stored rows, never input. */
+  object?: EventObject
   oldValue: null | string
 }
 
@@ -335,6 +338,7 @@ export async function writeChanges(db: Db, event: schema.Event, changes: readonl
           newValue: change.newValue,
           oldValue: change.oldValue,
           regionFk: event.regionFk,
+          ...(change.object == null ? {} : objectColumns(change.object)),
         })),
       )
       .onConflictDoUpdate({

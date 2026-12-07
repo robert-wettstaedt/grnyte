@@ -890,6 +890,16 @@
       }
     }
   ],
+  "event_blockUpdatedOrder": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "Du hast die Blöcke in {name} neu sortiert",
+        "person=*": "{actor} hat die Blöcke in {name} neu sortiert"
+      }
+    }
+  ],
   "event_blockUpdatedParent": [
     {
       "declarations": ["input actor", "input name", "input person"],

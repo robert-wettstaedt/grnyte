@@ -2116,10 +2116,53 @@ exports[`the case catalogue renders what it claims > BLOCK-06b: Undo a block del
 }
 `;
 
-exports[`the case catalogue renders what it claims > BLOCK-07a: /areas/301 -> reorder blocks -> drag into a new order (or "sort by distance") -> Save 1`] = `
+exports[`the case catalogue renders what it claims > BLOCK-07a: /areas/301 -> reorder blocks -> drag three blocks into a new order (or "sort by distance") -> Save 1`] = `
 {
-  "cards": [],
-  "expected": "Silent, deliberately or not. Reordering rewrites \`order\` on every block in the area and writes no event, so a reader who had the area open sees nothing move in the feed. The one on this list most worth arguing about, since the same action on a topo IS logged.",
+  "cards": [
+    {
+      "changes": [],
+      "climbedAt": false,
+      "entityUnnamed": false,
+      "files": 0,
+      "headline": "You reordered the blocks in Westwand",
+      "mine": true,
+      "overflowCount": 0,
+      "pin": false,
+      "rows": [
+        "entity:Westwand",
+      ],
+      "status": undefined,
+      "summary": [
+        "3 edits",
+      ],
+    },
+  ],
+  "expected": "One card, "You reordered the blocks in Westwand", naming the sector rather than its crag or any block, and no positions. The event is the area's; each moved block has its own change row, which is how the block's log finds it.",
+}
+`;
+
+exports[`the case catalogue renders what it claims > BLOCK-07b: /areas/300 (a top-level area) -> reorder blocks -> swap two -> Save, read by another member 1`] = `
+{
+  "cards": [
+    {
+      "changes": [],
+      "climbedAt": false,
+      "entityUnnamed": false,
+      "files": 0,
+      "headline": "Sofia Brandt reordered the blocks in Steinbruch",
+      "mine": false,
+      "overflowCount": 0,
+      "pin": false,
+      "rows": [
+        "entity:Steinbruch",
+      ],
+      "status": undefined,
+      "summary": [
+        "2 edits",
+      ],
+    },
+  ],
+  "expected": "An area with no parent still names itself: "Sofia Brandt reordered the blocks in Steinbruch", not the generic edit sentence.",
 }
 `;
 

@@ -197,7 +197,7 @@ export function eventRefs(rows: readonly CardLine[]): EventRefs {
     const parent = catalogueParentRef(line)
 
     if (entry?.names !== 'stored') {
-      add(subjects, subject)
+      add(subjects, subjectRef(line, entry?.key))
     }
 
     if (entry?.row !== 'none' && entry?.names !== 'stored') {
@@ -221,9 +221,14 @@ export function lineRef(line: CardLine): EventEntityRef {
   return { id: String(line.objectId), type: line.objectType }
 }
 
-/** Keyed insertion order, which is how each role stays newest-first with no duplicates. */
 function add(refs: Map<string, EventEntityRef>, ref: EventEntityRef | undefined): void {
   if (ref != null) {
     refs.set(eventEntityKey(ref), ref)
   }
+}
+
+/** Keyed insertion order, which is how each role stays newest-first with no duplicates. */
+/** A reorder is about the area: its rows name each moved block, but the card has one subject. */
+function subjectRef(line: CardLine, key: string | undefined): EventEntityRef | undefined {
+  return key === 'event_blockUpdatedOrder' ? catalogueParentRef(line) : lineRef(line)
 }

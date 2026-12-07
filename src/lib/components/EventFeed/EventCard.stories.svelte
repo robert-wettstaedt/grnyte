@@ -32,13 +32,15 @@
   const topo = pick((group) => group.events[0].objectType === 'block')
   const uploads = pick((group) => group.kind === 'upload')
   const videoSource = pick((group) => group.events[0].changes[0]?.columnName === 'source')
-  const newArea = pick((group) => group.events[0].objectType === 'area')
+  const newArea = pick((group) => group.events[0].objectType === 'area' && group.events[0].verb === 'create')
+  const reorder = pick((group) => group.events[0].changes[0]?.columnName.startsWith('order:') === true)
   const gradeChange = pick((group) => group.kind === 'single' && group.events[0].changes[0]?.columnName === 'gradeFk')
   const photoRemoved = pick((group) => group.events[0].verb === 'remove')
   const deletedRoute = pick((group) => group.events[0].verb === 'delete')
   const roleGrant = pick((group) => group.events[0].objectType === 'user')
   const unresolved = pick((group) => group.events[0].entity == null && group.events[0].verb === 'add')
   const importBatch = groupEvents(EVENT_CASES.find((entry) => entry.id === 'GROUP-09a')!.events)[0]
+  const topLevelReorder = groupEvents(EVENT_CASES.find((entry) => entry.id === 'BLOCK-07b')!.events)[0]
 
   /**
    * One group built from scratch, for the tier cases the sample week has no shape for.
@@ -162,6 +164,12 @@
 <Story name="Topo redraw" args={{ view: mine(topo) }} />
 
 <Story name="New area" args={{ view: mine(newArea) }} />
+
+<!-- A reorder names the sector it happened in, never a block or a position. -->
+<Story name="Block reorder" args={{ view: mine(reorder) }} />
+
+<!-- A top-level area has no parent and still names itself (BLOCK-07b). -->
+<Story name="Block reorder (top-level area)" args={{ view: mine(topLevelReorder) }} />
 
 <!-- Your own row: solid avatar, the "You …" variant of the same message, and a read-only bar
      that lists its chips and offers nothing to add. -->
