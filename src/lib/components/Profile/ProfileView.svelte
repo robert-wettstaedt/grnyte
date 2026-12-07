@@ -6,6 +6,7 @@
   import MediaLightbox from '$lib/components/Media/MediaLightbox.svelte'
   import Modal from '$lib/components/Modal/Modal.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
+  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import AscentRow from '$lib/entities/ascent/AscentRow.svelte'
   import type { UserAscentDetail } from '$lib/entities/ascent/dto'
   import { deriveProjects, type ProjectRoute } from '$lib/entities/ascent/projects'
@@ -18,11 +19,10 @@
   import { gradeLabel } from '$lib/entities/grade/label'
   import { entityHref } from '$lib/entities/href'
   import { routeList, routesByIds } from '$lib/entities/route/resources.svelte'
-  import { formatDay } from '$lib/i18n/relativeTime'
+  import { dayAgo } from '$lib/i18n/ago.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/state/global.svelte'
-  import { now } from '$lib/state/now.svelte'
   import { expectingMore, summaryOf } from '$lib/zero/resource.svelte'
   import { locationCrumb } from './crumbs'
   import ProfileFavorites from './ProfileFavorites.svelte'
@@ -113,7 +113,7 @@
   })
 
   const sheetTitle = $derived(
-    sheet?.kind === 'grade' ? sheet.grade.label : sheet?.kind === 'day' ? formatDay(sheet.day, now(), getLocale()) : '',
+    sheet?.kind === 'grade' ? sheet.grade.label : sheet?.kind === 'day' ? dayAgo(sheet.day) : '',
   )
   const sheetSubtitle = $derived(
     sheet?.kind === 'grade'
@@ -294,7 +294,7 @@
             <SectionHeading title={m.profile_recentSessions()} />
             {#each sessions.slice(0, sessionLimit) as session (session.day)}
               <div class="space-y-1.5">
-                <h3 class="text-surface-500 text-xs font-semibold">{formatDay(session.day, now(), getLocale())}</h3>
+                <h3 class="text-surface-500 text-xs font-semibold"><RelativeTime day at={session.day} /></h3>
                 {#each session.ascents as ascent (ascent.id)}
                   {@render ascentRow(ascent)}
                 {/each}

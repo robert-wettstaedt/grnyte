@@ -5,6 +5,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Markdown from '$lib/components/Markdown/Markdown.svelte'
   import MediaThumbnail from '$lib/components/Media/MediaThumbnail.svelte'
+  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import ConditionsPill from '$lib/entities/ascent/ConditionsPill.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
   import { gradeLabel } from '$lib/entities/grade/label'
@@ -15,12 +16,9 @@
   import ReportButton from '$lib/entities/report/ReportButton.svelte'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import RouteRating from '$lib/entities/route/RouteRating.svelte'
-  import { formatDay } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { openMedia } from '$lib/state/navigation.svelte'
-  import { now } from '$lib/state/now.svelte'
   import { notifyError, toaster } from '$lib/state/toast/toast'
   import type { HTMLButtonAttributes } from 'svelte/elements'
   import { slide } from 'svelte/transition'
@@ -152,7 +150,7 @@
             <!-- In logbook mode the session's day header already dates the row. -->
             {#if route == null && ascent.dateTime != null}
               <span class="text-surface-600-400 flex-none text-xs font-semibold">
-                {formatDay(ascent.dateTime, now(), getLocale())}
+                <RelativeTime day at={ascent.dateTime} />
               </span>
             {/if}
           </span>

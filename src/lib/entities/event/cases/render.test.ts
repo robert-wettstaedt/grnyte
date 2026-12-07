@@ -84,8 +84,6 @@ const render = (caseId: string) => {
         const name = `${row.state}:${row.entity?.name ?? row.name ?? '(gone)'}`
         return strip.length === 0 ? name : `${name} (${strip.join(', ')})`
       }),
-      /** The ascent glyph, which four catalogue entries exist to set and nothing was asserting. */
-      status: view.status,
       summary: (view.summary ?? []).map((part) =>
         part.key == null ? part.text : resolveMessage(part.key, part.params),
       ),

@@ -7,12 +7,11 @@
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
+  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import { listFeedback, replyToFeedback } from '$lib/entities/feedback/feedback.remote'
   import { FEEDBACK_KIND_KEYS, feedbackExcerpt } from '$lib/entities/feedback/mapper'
   import { resolveMessage } from '$lib/i18n/message'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { back } from '$lib/state/navigation.svelte'
   import { notifyError, notifySend } from '$lib/state/toast/toast'
   import { tick } from 'svelte'
@@ -20,9 +19,6 @@
   // Created once, not in a $derived: the query takes no arguments.
   const feedback = listFeedback()
   const inbox = remoteResource(feedback)
-
-  // A snapshot is enough, nothing ticks over on an inbox screen.
-  const now = Date.now()
 
   // Keyed by row id so two open drafts stay apart.
   let drafts = $state<Record<number, string>>({})
@@ -103,7 +99,7 @@
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm">{feedbackExcerpt(item.body)}</span>
                 <span class="text-surface-600-400 block truncate text-xs">
-                  {item.authorName} · {formatUploadedAt(item.createdAt, now, getLocale())} ·
+                  {item.authorName} · <RelativeTime at={item.createdAt} /> ·
                   {resolveMessage(FEEDBACK_KIND_KEYS[item.kind])}
                 </span>
               </span>
@@ -132,9 +128,7 @@
                 <p class="flex items-baseline justify-between gap-2">
                   <span class="text-surface-700-300 text-sm font-semibold">{m.feedback_reply()}</span>
                   {#if item.repliedAt != null}
-                    <span class="text-surface-600-400 text-xs">
-                      {formatUploadedAt(item.repliedAt, now, getLocale())}
-                    </span>
+                    <RelativeTime class="text-surface-600-400 text-xs" at={item.repliedAt} />
                   {/if}
                 </p>
                 <p class="text-sm whitespace-pre-wrap">{item.reply}</p>

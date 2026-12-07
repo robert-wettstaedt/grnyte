@@ -16,6 +16,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Markdown from '$lib/components/Markdown/Markdown.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
+  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import { authorHref } from '$lib/entities/href'
   import { canModerate } from '$lib/entities/moderation/permissions'
   import type { CommentListItem } from '$lib/entities/reaction/dto'
@@ -24,14 +25,11 @@
   import { reportFormHref } from '$lib/entities/report/href'
   import { canReport } from '$lib/entities/report/permissions'
   import { myReportedIds } from '$lib/entities/report/resources.svelte'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { runCommand } from '$lib/remote/mutation'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion, prefersStill } from '$lib/state/motion.svelte'
   import { push } from '$lib/state/navigation.svelte'
-  import { now } from '$lib/state/now.svelte'
   import { notifyError } from '$lib/state/toast/toast'
   import { untrack } from 'svelte'
   import { fade } from 'svelte/transition'
@@ -168,9 +166,7 @@
       <span id="comment-gone-{comment.uuid}">
         {comment.removedBy === 'admin' ? m.comments_removedByAdmin() : m.comments_deletedByAuthor()}
       </span>
-      <time class="text-xs" datetime={new Date(comment.createdAt).toISOString()}>
-        {formatUploadedAt(comment.createdAt, now(), getLocale())}
-      </time>
+      <RelativeTime class="text-xs" at={comment.createdAt} />
     </p>
 
     {#if entry != null && !entry.restoring}
@@ -220,9 +216,7 @@
             <span class="sr-only sm:not-sr-only">{m.queued_notUploaded()}</span>
           </span>
         {:else}
-          <time datetime={new Date(comment.createdAt).toISOString()}>
-            {formatUploadedAt(comment.createdAt, now(), getLocale())}
-          </time>
+          <RelativeTime at={comment.createdAt} />
         {/if}
       </p>
 

@@ -31,13 +31,11 @@
   import { formError } from '$lib/forms/schemas'
   import { seedOnKeyChange } from '$lib/forms/seed.svelte'
   import { createFormStore } from '$lib/forms/store.svelte'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
+  import { timeAgo } from '$lib/i18n/ago.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { runCommand } from '$lib/remote/mutation'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { back } from '$lib/state/navigation.svelte'
-  import { now } from '$lib/state/now.svelte'
   import { notifyError, toaster, withUndo } from '$lib/state/toast/toast'
   import InvitationRow from './InvitationRow.svelte'
   import MemberRow from './MemberRow.svelte'
@@ -231,10 +229,7 @@
             />
 
             {#if detail.createdAt != null}
-              <SettingLink
-                label={m.region_createdAt()}
-                value={formatUploadedAt(detail.createdAt.getTime(), now(), getLocale())}
-              />
+              <SettingLink label={m.region_createdAt()} value={timeAgo(detail.createdAt.getTime())} />
             {/if}
 
             <!-- Always there: every region has an owner, and the name is a relation that lands after the row. -->

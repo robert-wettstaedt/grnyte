@@ -35,11 +35,7 @@ const DISMISS_COUNT_KEY = `${PUBLIC_APPLICATION_NAME}.installBannerDismissCount`
 const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000
 const MAX_DISMISSALS = 3
 
-/**
- * How far ahead of `now` a dismissal may sit before it reads as a broken clock rather than as one
- * that was recently written. The shared clock ticks once a minute, so a dismissal made seconds ago is
- * routinely ahead of it; without this the card would reappear the instant somebody closed it.
- */
+/** How far ahead of `now` a dismissal may sit (a device clock stepped back) before it reads as broken. */
 const CLOCK_TOLERANCE_MS = 5 * 60 * 1000
 
 /**

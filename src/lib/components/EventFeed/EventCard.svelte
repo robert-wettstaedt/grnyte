@@ -14,7 +14,7 @@
   import MediaThumbnail from '$lib/components/Media/MediaThumbnail.svelte'
   import Message from '$lib/components/Message/Message.svelte'
   import Reactions from '$lib/components/Reactions/Reactions.svelte'
-  import AscentTypeBadge from '$lib/entities/ascent/AscentType.svelte'
+  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import ConditionsPill from '$lib/entities/ascent/ConditionsPill.svelte'
   import { projectBanner, type EventCardView } from '$lib/entities/event/card'
   import type { CardAscent } from '$lib/entities/event/cardView'
@@ -24,14 +24,12 @@
   import { authorHref } from '$lib/entities/href'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import RouteRating from '$lib/entities/route/RouteRating.svelte'
+  import { dayDate } from '$lib/i18n/ago.svelte'
   import { resolveMessage } from '$lib/i18n/message'
-  import { formatDate, formatUploadedAt } from '$lib/i18n/relativeTime'
   import StaticMap from '$lib/map/StaticMap.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion } from '$lib/state/motion.svelte'
-  import { now } from '$lib/state/now.svelte'
   import { tick, untrack } from 'svelte'
   import { slide } from 'svelte/transition'
   import EventChanges from './EventChanges.svelte'
@@ -63,7 +61,7 @@
   // rather than relative, because it only ever appears when it disagrees with the clock beside
   // it, and "3 days ago · 4 days ago" is a puzzle. UTC: the stored value is a calendar date.
   const climbedOn = $derived(
-    view.climbedAt == null ? undefined : m.event_summaryClimbedOn({ date: formatDate(view.climbedAt, getLocale()) }),
+    view.climbedAt == null ? undefined : m.event_summaryClimbedOn({ date: dayDate(view.climbedAt) }),
   )
 
   const summary = $derived(
@@ -204,9 +202,7 @@
         {/if}
       </span>
 
-      <time class="shrink-0 text-xs whitespace-nowrap" datetime={new Date(view.createdAt).toISOString()}>
-        {formatUploadedAt(view.createdAt, now(), getLocale())}
-      </time>
+      <RelativeTime class="shrink-0 text-xs whitespace-nowrap" at={view.createdAt} />
     </button>
   </div>
 {:else}
@@ -273,12 +269,7 @@
       </div>
 
       <div class="flex flex-none items-center gap-1.5">
-        {#if view.status}
-          <AscentTypeBadge status={view.status} />
-        {/if}
-        <time class="text-surface-600-400 text-xs whitespace-nowrap" datetime={new Date(view.createdAt).toISOString()}>
-          {formatUploadedAt(view.createdAt, now(), getLocale())}
-        </time>
+        <RelativeTime class="text-surface-600-400 text-xs whitespace-nowrap" at={view.createdAt} />
 
         <!-- The way back to the quiet row. Without it the disclosure is one-way: the control the
            reader pressed has been replaced by the thing it opened, so there is nothing left to

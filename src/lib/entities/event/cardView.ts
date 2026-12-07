@@ -1,4 +1,3 @@
-import type { AscentType } from '$lib/entities/ascent/dto'
 import type { Author } from '$lib/entities/displayName'
 import { mediaWord, type MediaFile } from '$lib/entities/file/dto'
 import type { Geolocation } from '$lib/entities/geolocation/dto'
@@ -130,8 +129,6 @@ export interface CardView {
   /** The pin a block was placed with, when this is the card that placed it. */
   pin: Geolocation | undefined
   rows: CardRow[]
-  /** The ascent's type, when the card is about a new ascent. Drives the status glyph. */
-  status: AscentType | undefined
   summary: MessagePart[] | undefined
 }
 
@@ -337,12 +334,6 @@ export function cardView(
     overflowCount: Math.max(0, rowRefs.length - MAX_ROWS),
     pin: lone?.pin,
     rows,
-    // Only for a card that speaks one ascent's own sentence; a session's own glyph would else wear
-    // whichever row happened to be newest instead (see `spokenLine`).
-    //
-    // Declared on the entry, so the cast is reachable only for the four lines that carry an
-    // ascent type in `value`.
-    status: spoken != null && verbEntry(spoken)?.status === 'ascentType' ? (spoken.value as AscentType) : undefined,
     summary: summaryParts(group, placeName, media, spoken, verb),
   }
 }
@@ -420,7 +411,6 @@ function batchView(group: CardGroup, currentUserFk: number | undefined): CardVie
               state: 'entity',
             },
           ],
-    status: undefined,
     summary: undefined,
   }
 }
@@ -652,9 +642,7 @@ const mergeLine = (group: CardGroup) => group.rows.find((line) => line.columnNam
  * several.
  *
  * Always the first line where there is one, which is what `mergeCreatedWithMedia` puts the
- * create at the front for. Two things read this: the headline, and the ascent glyph beside the
- * clock. Reading the newest line unconditionally would wear whichever glyph sorted first over
- * "You logged a session" for a session of a flash, a repeat and an attempt.
+ * create at the front for.
  */
 function spokenLine(group: CardGroup, verb: CardVerb): CardLine | undefined {
   // A card of one, a create that picked up media ("You flashed Rampe", the clip below it), and

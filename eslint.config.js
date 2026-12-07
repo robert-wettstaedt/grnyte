@@ -144,6 +144,12 @@ const noSecretKeyImport = {
   message: SECRET_KEY_MESSAGE,
   name: '$env/static/private',
 }
+// The pure formatters take a clock, and a captured `Date.now()` froze eight screens' labels.
+const noFrozenClockImport = {
+  importNames: ['formatDay', 'formatDayDate', 'formatMomentDate', 'formatUploadedAt'],
+  message: "Use the matching helper from '$lib/i18n/ago.svelte', which redraws as the clock ticks.",
+  regex: '(^|/)relativeTime$',
+}
 const noDynamicPrivateEnv = [
   {
     message: SECRET_KEY_MESSAGE,
@@ -173,13 +179,26 @@ export default defineConfig(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       'no-restricted-imports': [
         'error',
-        { ...restrictedImports, paths: [...restrictedImports.paths, noSecretKeyImport] },
+        {
+          paths: [...restrictedImports.paths, noSecretKeyImport],
+          patterns: [...restrictedImports.patterns, noFrozenClockImport],
+        },
       ],
       // Property-only, so `env.`, `process.env.` and a namespace import's read are all caught.
       'no-restricted-properties': ['error', { message: SECRET_KEY_MESSAGE, property: 'SUPABASE_SECRET_KEY' }],
       // typescript-eslint strongly recommend that you do not use the no-undef lint rule on TypeScript projects.
       // see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
       'no-undef': 'off',
+    },
+  },
+  {
+    // The clock-reading wrappers themselves, and tests that pin a clock.
+    files: ['src/lib/i18n/ago.svelte.ts', '**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { ...restrictedImports, paths: [...restrictedImports.paths, noSecretKeyImport] },
+      ],
     },
   },
   {

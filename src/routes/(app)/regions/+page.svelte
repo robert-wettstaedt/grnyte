@@ -8,25 +8,21 @@
   import type { RegionSummary } from '$lib/entities/region/stats'
   import { listAllRegions } from '$lib/entities/region/stats.remote'
   import { resolveErrorMessage } from '$lib/forms/issue'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
+  import { timeAgo } from '$lib/i18n/ago.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { back } from '$lib/state/navigation.svelte'
+  import { now } from '$lib/state/now.svelte'
 
   // Created outside a $derived: the query takes no arguments, so nothing can change it. Kept
   // alongside the resource because only it carries the status a refusal has to be told apart by.
   const query = listAllRegions()
   const regions = remoteResource(query)
 
-  // A snapshot is enough: nobody watches "4 minutes ago" tick over on an operator screen.
-  const now = Date.now()
-
-  const lastActive = (at: number | undefined) =>
-    at == null ? m.region_statsNoActivity() : formatUploadedAt(at, now, getLocale())
+  const lastActive = (at: number | undefined) => (at == null ? m.region_statsNoActivity() : timeAgo(at))
 
   // How long reports have waited, never what they say: the operator reads no report.
   const reportAges = ({ oldestReportAt, openReports, youngestReportAt }: RegionSummary) => {
-    const age = (at: number | undefined) => formatUploadedAt(at ?? now, now, getLocale())
+    const age = (at: number | undefined) => timeAgo(at ?? now())
     if (openReports === 0) return ''
     return openReports === 1
       ? ` · ${m.reports_statsOne({ age: age(oldestReportAt) })}`

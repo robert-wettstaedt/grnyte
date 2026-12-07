@@ -13,16 +13,15 @@
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import PushSetup from '$lib/components/PushSetup/PushSetup.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
+  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import NotificationRow from '$lib/entities/notification/NotificationRow.svelte'
   import { notificationList } from '$lib/entities/notification/resources.svelte'
   import { markNotificationsRead } from '$lib/entities/notification/writes'
-  import { calendarDay, formatDay } from '$lib/i18n/relativeTime'
+  import { calendarDay } from '$lib/i18n/relativeTime'
   import { reportIfOnline } from '$lib/logging/report'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { back } from '$lib/state/navigation.svelte'
-  import { now } from '$lib/state/now.svelte'
   import { syncCaughtUp } from '$lib/zero/source.svelte'
   import { onDestroy } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
@@ -93,7 +92,7 @@
           {#each rows as { day, notification, startsDay } (notification.id)}
             {#if startsDay}
               <h2 class="text-surface-600-400 px-1 pt-1 text-xs font-bold tracking-wide uppercase">
-                {formatDay(day, now(), getLocale())}
+                <RelativeTime day at={day} />
               </h2>
             {/if}
 

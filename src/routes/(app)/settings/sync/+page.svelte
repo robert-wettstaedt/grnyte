@@ -5,7 +5,7 @@
   import PageHeaderAction from '$lib/components/PageHeader/PageHeaderAction.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
+  import { timeAgo } from '$lib/i18n/ago.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { deviceSync } from '$lib/state/engine'
@@ -52,7 +52,7 @@
   const checkpointLabel = (at: null | string | undefined) => {
     if (!at) return m.settings_syncNever()
     const time = Date.parse(at)
-    return Number.isFinite(time) ? formatUploadedAt(time, Date.now(), getLocale()) : at
+    return Number.isFinite(time) ? timeAgo(time) : at
   }
 
   const rows = (h: SyncHealth) => [

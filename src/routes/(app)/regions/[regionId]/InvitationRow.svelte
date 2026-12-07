@@ -3,9 +3,8 @@
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
   import type { RegionInvitationItem } from '$lib/entities/region/dto'
   import { invitationDelivery } from '$lib/entities/region/mapper'
-  import { formatUploadedAt } from '$lib/i18n/relativeTime'
+  import { timeAgo } from '$lib/i18n/ago.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale } from '$lib/paraglide/runtime'
   import { now } from '$lib/state/now.svelte'
   import SettingsSheetRow from './SettingsSheetRow.svelte'
 
@@ -25,21 +24,14 @@
   const close = () => (open = false)
 
   // "Sent five minutes ago, give it a moment" vs "sent last week, resend it".
-  // Clamped to the clock: `now()` only ticks once a minute, so a send that happened a moment ago is up to
-  // 60s "in the future" and would read as "sent in 15 seconds". Every other caller of this
-  // formatter shows something at least a minute old, which is why it has not come up before.
   const sentAt = $derived.by(() => {
-    // `Date.now()` beside the minute tick, so a refetch settles "sending" without waiting for it.
-    const clock = Math.max(now(), Date.now())
-    const delivery = invitationDelivery(invitation, clock)
+    const delivery = invitationDelivery(invitation, now())
     if (invitation.lastSentAt == null || delivery === 'pending') return m.region_invitePending()
     if (delivery === 'sending') return m.region_inviteSending()
     // The latest attempt never reached the provider: say so, and the sheet offers Resend.
     if (delivery === 'failed') return m.region_inviteNotDelivered()
 
-    return m.region_inviteSentAt({
-      time: formatUploadedAt(Math.min(invitation.lastSentAt.getTime(), clock), clock, getLocale()),
-    })
+    return m.region_inviteSentAt({ time: timeAgo(invitation.lastSentAt.getTime()) })
   })
 </script>
 
