@@ -7,6 +7,8 @@
   interface Props {
     /** Whether a link mark is active at the current selection (button highlight). */
     active?: boolean
+    /** The editor, which takes focus back when the dialog closes. */
+    finalFocusEl: () => HTMLElement | null
     /** Read the live editor selection to seed the form each time it opens. */
     getInitial: () => { href: string; text: string }
     /** Confirmed: insert/update the link. */
@@ -23,7 +25,7 @@
 
   // The submit affordance lives in the mobile sheet header (outside the form), so
   // the form values are held here and shared with both it and the footer button.
-  let { active = false, getInitial, onsubmit, open = $bindable(false) }: Props = $props()
+  let { active = false, finalFocusEl, getInitial, onsubmit, open = $bindable(false) }: Props = $props()
   let text = $state('')
   let href = $state('')
   const canSubmit = $derived(href.trim().length > 0)
@@ -59,6 +61,7 @@
 <Modal
   backdrop
   contentClass="w-full max-w-sm"
+  {finalFocusEl}
   bind:open
   panel
   panelClass="fixed inset-0 z-70 flex items-center justify-center p-4"
