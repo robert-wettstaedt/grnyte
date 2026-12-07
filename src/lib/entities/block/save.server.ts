@@ -1,5 +1,6 @@
 import { areas, blocks, geolocations } from '$lib/db/schema'
 import { blank, formError, type FormMessage } from '$lib/forms/schemas'
+import { fieldsToWrite } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import { stringifyCoords } from '$lib/map/coords'
 import type { Context } from '$lib/remote/authed.server'
@@ -9,12 +10,12 @@ import { refreshAreaType } from '../area/area.server'
 import { canAddBlock } from '../area/permissions'
 import { createUpdateEvent, insertEvent } from '../event/event.server'
 import { notifyMentions } from '../notification/notification.server'
-import type { blockActionSchema } from './dto'
+import type { blockActionSchema, updateBlockSchema } from './dto'
 import { blockPinFingerprint } from './fingerprint'
 import { canEditBlock } from './permissions'
 import { attachPin, lockLiveBlock, movePin, removePin } from './pin.server'
 
-export type Refuse = (message: FormMessage, field?: 'name') => never
+export type Refuse = (message: FormMessage, field?: 'description' | 'name') => never
 
 type Value = z.output<typeof blockActionSchema>
 type Writer = Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>
@@ -98,11 +99,12 @@ export async function createBlockRow(value: Value, { afterCommit, db, user, user
   return { data: { id: block.id } }
 }
 
-/** Edit a block's name, description and/or location. Every one of the three is written on every
- *  submit, so a caller that omits a field CLEARS it; the form resubmits all three. The location is
- *  three-way: update the existing pin, attach a new one, or drop it entirely. */
+/** Edit a block's name, description and/or location. Without `was` every one of the three is written,
+ *  so an omitted field is CLEARED; with `was` only the fields it names. The location is three-way:
+ *  update the existing pin, attach a new one, or drop it entirely. */
+// fallow-ignore-next-line complexity -- the per-field `was` compare (design D1), one branch per field inside one transaction
 export async function updateBlockRow(
-  { id, ...value }: Value,
+  { id, was, ...value }: z.output<typeof updateBlockSchema>,
   { afterCommit, db, user, userRegions }: Writer,
   refuse: Refuse,
 ) {
@@ -112,10 +114,21 @@ export async function updateBlockRow(
     formError('blocks_notFound'),
   )
 
+  const stored = { description: block.description, name: block.name }
+  const next = { description: value.description, name: value.name }
+  const { pin: wasPin, ...wasScalars } = was ?? {}
+  // Without `was` (a tab from before changed-fields saves) the whole form writes, as before.
+  const { clashes, writes } =
+    was == null ? { clashes: [], writes: ['description', 'name'] as const } : fieldsToWrite(stored, next, wasScalars)
+  if (clashes.length > 0) {
+    refuse(formError('blocks_fieldChanged', { value: stored[clashes[0]] ?? '' }), clashes[0])
+  }
+  const wrote = (key: keyof typeof next) => writes.includes(key)
+
   // Reject a duplicate name in the same area, excluding this block. Blank names are fine
   // (they render as "Block {order}"), so skip the check when the name is cleared.
   const existingBlock =
-    value.name.length === 0
+    !wrote('name') || value.name.length === 0
       ? null
       : await db.query.blocks.findFirst({
           where: (table, { and, eq, isNull, ne }) =>
@@ -136,10 +149,19 @@ export async function updateBlockRow(
     block.geolocationFk == null
       ? null
       : ((await db.query.geolocations.findFirst({ where: eq(geolocations.id, block.geolocationFk) })) ?? null)
+  const newPin =
+    value.lat != null && value.long != null ? { estimated: value.estimated, lat: value.lat, long: value.long } : null
 
-  // Every submit carries the whole location, so one that omits it deletes the pin. Read before
-  // the first write.
-  if (value.known !== blockPinFingerprint(storedPin)) {
+  // Every whole-form submit carries the whole location, so one that omits it deletes the pin. A
+  // `was` edit writes the pin only when it names it. Read before the first write.
+  let writePin = true
+  if (was == null) {
+    if (value.known !== blockPinFingerprint(storedPin)) refuse(formError('blocks_pinStale'))
+  } else if (wasPin === undefined) {
+    writePin = false
+  } else if (blockPinFingerprint(storedPin) === blockPinFingerprint(newPin)) {
+    writePin = false
+  } else if (blockPinFingerprint(storedPin) !== blockPinFingerprint(wasPin)) {
     refuse(formError('blocks_pinStale'))
   }
 
@@ -148,59 +170,60 @@ export async function updateBlockRow(
   let geolocationFk = block.geolocationFk
   let oldLocation: null | string = null
   let newLocation: null | string = null
-  if (value.lat != null && value.long != null) {
-    const existing = storedPin
+  if (writePin && newPin != null) {
+    oldLocation = storedPin == null ? null : stringifyCoords(storedPin, storedPin.estimated)
+    newLocation = stringifyCoords(newPin, newPin.estimated)
 
-    oldLocation = existing == null ? null : stringifyCoords(existing, existing.estimated)
-    newLocation = stringifyCoords({ lat: value.lat, long: value.long }, value.estimated)
-
-    if (existing == null) {
-      geolocationFk = (await attachPin(db, block, { estimated: value.estimated, lat: value.lat, long: value.long })).id
+    if (storedPin == null) {
+      geolocationFk = (await attachPin(db, block, newPin)).id
     } else {
-      await movePin(db, existing.id, { estimated: value.estimated, lat: value.lat, long: value.long })
+      await movePin(db, storedPin.id, newPin)
     }
-  } else if (geolocationFk != null) {
+  } else if (writePin && geolocationFk != null) {
     // Read the pin before dropping it: `oldValue` is the only place the feed can learn where
     // the block used to be, since the row it points at is about to be gone.
-    const removed = storedPin
-    oldLocation = removed == null ? null : stringifyCoords(removed, removed.estimated)
+    oldLocation = storedPin == null ? null : stringifyCoords(storedPin, storedPin.estimated)
 
     await removePin(db, { geolocationFk, id: block.id })
     geolocationFk = null
   }
 
+  // Explicit columns, not a spread (`no-drizzle-mass-assignment`).
   await db
     .update(blocks)
     .set({
-      description: blank(value.description),
+      ...(wrote('description') ? { description: blank(value.description) } : {}),
       geolocationFk,
-      name: value.name,
+      ...(wrote('name') ? { name: value.name } : {}),
     })
     .where(eq(blocks.id, block.id))
 
-  // One call for the whole submit, the way `updateRoute` does it: all three columns land on the
-  // same event anyway, and a call apiece pays for the open-event lookup and the readback twice.
-  //
-  // The form resubmits the current pin on every save, so a name-only edit arrives here with
-  // unchanged coordinates. `createUpdateEvent` compares before it writes, so that is a no-op
-  // rather than a lie in the feed, and a burst of nudges merges into one change row that keeps
-  // the original `oldValue`.
+  // One call for the whole submit, the way `updateRoute` does it. `createUpdateEvent` compares
+  // before it writes, so an unchanged pin is a no-op rather than a lie in the feed.
   await createUpdateEvent(db, {
     actorFk: user.id,
-    newEntity: { description: value.description, location: newLocation, name: value.name },
+    newEntity: {
+      ...Object.fromEntries(writes.map((key) => [key, next[key]])),
+      ...(writePin ? { location: newLocation } : {}),
+    },
     object: { id: block.id, type: 'block' },
-    oldEntity: { description: block.description, location: oldLocation, name: block.name },
+    oldEntity: {
+      ...Object.fromEntries(writes.map((key) => [key, stored[key]])),
+      ...(writePin ? { location: oldLocation } : {}),
+    },
     regionFk: block.regionFk,
   })
 
-  afterCommit(() =>
-    notifyMentions({
-      actorFk: user.id,
-      body: value.description,
-      object: { id: block.id, type: 'block' },
-      // Without this every save re-notifies everybody the description already named.
-      previousBody: block.description,
-      regionFk: block.regionFk,
-    }),
-  )
+  if (wrote('description')) {
+    afterCommit(() =>
+      notifyMentions({
+        actorFk: user.id,
+        body: value.description,
+        object: { id: block.id, type: 'block' },
+        // Without this every save re-notifies everybody the description already named.
+        previousBody: block.description,
+        regionFk: block.regionFk,
+      }),
+    )
+  }
 }

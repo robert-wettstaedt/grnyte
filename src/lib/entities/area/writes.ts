@@ -13,6 +13,7 @@ import type {
   moveAreasSchema,
   restoreAreaSchema,
   restoreParkingSchema,
+  updateAreaSchema,
 } from './dto'
 
 /** Lands on the survivor: the source is gone once this answers. */
@@ -26,8 +27,8 @@ export const moveAreas = (values: z.input<typeof moveAreasSchema>) =>
 export const createArea = (values: AreaFormInput) =>
   write<{ id: number }>(mutators.areas.create(values), { redirectTo: ({ id }) => entityHref('areas', id) })
 
-export const updateArea = (values: AreaFormInput) =>
-  write(mutators.areas.update(values), { redirectTo: entityHref('areas', Number(values.id)) })
+export const updateArea = (values: AreaFormInput, was: NonNullable<z.input<typeof updateAreaSchema>['was']>) =>
+  write(mutators.areas.update({ ...values, was }), { redirectTo: entityHref('areas', Number(values.id)) })
 
 /** Leaves for the parent, or the map for a top-level area. */
 export const deleteArea = (area: { id: number; parentFk: null | number | undefined }, removal?: RemovalInput) =>

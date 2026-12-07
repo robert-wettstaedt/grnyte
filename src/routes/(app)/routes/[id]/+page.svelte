@@ -481,6 +481,7 @@
           createdBy={detail.createdBy}
           lightbox={false}
           bind:open={logOpen}
+          pending={detail.pending}
           scopeId={String(detail.id)}
           scopeType="route"
         />

@@ -22,6 +22,17 @@ export function formError<K extends MessageKey>(
   return JSON.stringify({ message: key, params: params[0] }) as FormMessage
 }
 
+/** The message key a {@link formError} payload carries, or undefined for any other text. */
+export function formErrorKey(message: unknown): string | undefined {
+  if (typeof message !== 'string') return undefined
+  try {
+    const key = (JSON.parse(message) as null | { message?: unknown })?.message
+    return typeof key === 'string' ? key : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Supabase's stable error codes mapped onto our copy. Everything else gets the generic key. */
 const authErrorKeys = {
   email_address_invalid: 'auth_emailInvalid',

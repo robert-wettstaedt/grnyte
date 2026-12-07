@@ -58,6 +58,8 @@ export function toBlockDetail(row: BlockDetailRow): BlockDetail {
     createdBy: row.createdBy,
     description: row.description ?? '',
     geolocation: row.geolocation == null ? undefined : toGeolocation(row.geolocation),
+    // Only the PowerSync device writes it; Zero's row type has no such column.
+    pending: (row as { pending?: boolean | null }).pending === true,
     ...toGradeSummary(row.gradeCounts),
     rawName: row.name,
     topoImages: (row.topos ?? []).flatMap((topo) =>

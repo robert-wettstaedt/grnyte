@@ -19,6 +19,8 @@ export interface AreaDetail extends AreaListItem {
   /** The stored parent, which a delete leaves for; absent on a top-level area. */
   parentFk: number | undefined
   parkingLocations: Geolocation[]
+  /** A queued edit not uploaded yet; only the PowerSync device writes it. */
+  pending: boolean
   /** The stored name, blank allowed: what a merge compares and writes. */
   rawName: null | string
   regionFk: number
@@ -52,6 +54,13 @@ export const areaActionSchema = z.object({
 
 /** Field shape the shared area form (`AreaFormFields`) binds to: same for create and edit. */
 export type AreaFormInput = z.input<typeof areaActionSchema>
+
+const wasText = z.optional(z.nullable(z.string()))
+
+/** `areas.update`: `was` holds the seeded values of the fields it changed, only the editable ones (design D1). */
+export const updateAreaSchema = z.extend(areaActionSchema, {
+  was: z.optional(z.strictObject({ description: wasText, name: wasText })),
+})
 
 export const restoreAreaSchema = z.discriminatedUnion('mode', [
   z.object({

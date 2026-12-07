@@ -42,6 +42,7 @@ function topoView(id = 700): ReadonlyMap<number, TopoView> {
     gradeFk,
     id: routeId,
     name: `route ${routeId}`,
+    path: 'M0.3,0.9 L0.35,0.1',
     points: [
       { id: `${routeId}-start`, type: 'start' as const, x: 0.3, y: 0.9 },
       { id: `${routeId}-top`, type: 'top' as const, x: 0.35, y: 0.1 },
