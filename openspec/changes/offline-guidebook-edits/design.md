@@ -138,7 +138,7 @@ it first, before the early send of an intent that names no device row (`upload` 
 refused in `queued_rows` refuses the intent unsent with `cause` = that root (the existing cascade, so the notice
 groups them); when the server refuses an intent that has a subject, the uploader marks the subject refused under that
 intent. A route edit's subject is the route alone: the topo editor's route form (`TopoEditRouteForm`) shares it,
-lines are `topos:<id>`. Ascents and comments have no subject and upload as today.
+lines are `topos:<id>`. Ascent creates and comments have no subject and upload as today; ascent edits have one (D10).
 
 Order alone makes a second edit correct: its `was` is read from the device, which already shows the first edit, and
 the server holds exactly that once the first applied (D1).
@@ -258,6 +258,45 @@ restore seeding, and shows `notifyUndo` with a finite duration and an on-close c
 close: on a timeout or the toast's close button `settle()` runs, on Undo the refusal leaves the hidden set. If the app closes first, nothing was
 deleted and the notice returns. An edit whose subject is gone has no form: the notice says so and offers
 `queued_copy` when the edit changed a name or description.
+
+### D10. Ascent edits
+
+An ascent edit follows D1 to D9 as a route edit does, scalars only: the route form is the model, since its inputs
+(grade, rating) also hold their value in component state.
+
+- **Server.** `ascents.update` takes its own `updateAscentSchema` (the shared `ascentActionSchema` plus `was`, a
+  `z.strictObject` of `dateTime`, `gradeFk`, `humidity`, `notes`, `rating`, `temperature`, `type`), so the create's
+  args do not widen. `updateAscentRow` gates first (`requireRowForm`, unchanged), then `fieldEdit` checks `was`
+  against the row; a clash refuses through the `refuse` callback (`refuseWithField`) the server mutator passes, as
+  `updateAreaRow`'s does, so `conflicts` (who and when, from `lastChanges` on the ascent's update events) reach the
+  device. The update writes only the changed fields. The grade and rating recompute and the accolades run after the
+  write as today; the climber's notification stays gated on a changed field, and mentions are notified only when
+  `notes` was written (D1).
+- **Queue.** `ascent/queue.ts` gains an `ascents.update` entry built like `editEntry`: `subject` is `ascents:<id>`
+  (`SubjectTable` gains `ascents`; the create keeps none), `apply` goes through `writeEdit` with `was` (only the named
+  fields) and sets `pending`, and `text` carries the notes, as the area entry's does. `describe` reads the ascent's
+  route from the device and returns `{ kind: 'ascent', name: <route name>, page: 'ascents:<id>', what: 'edit' }`;
+  the notice reads "Ascent on Kante: edit not saved". `reopen` is `/ascents/<id>/edit` while the ascent is on the
+  device (`onDevice` and `describeRow` gain the `ascents` table).
+- **Created vs edited.** `pending` marks both a row logged offline and an uploaded row with a queued edit. Only the
+  first has the device's id (a negative `nid`), so `AscentRow` gates Edit and Delete on that, not on `pending`; the
+  "Not uploaded yet" badge still follows `pending`. `AscentDetail` gains `pending` (the edit gate of D4 and
+  `editSession` read it). Editing a row before it uploads stays with #1242.
+- **Conflict form.** `ascent/editSeed.ts` gives `ascentEditSeed` (all seven fields, in the shape the inputs hold),
+  `ascentEditWas` and `ascentRestore`, as `route/editSeed.ts` does. The edit page seeds the store with all seven and
+  passes `editSession`'s conflicts and the restored ascent to `AscentFormFields`; in edit mode its inputs seed from
+  the store, not the `ascent` prop, so a restore shows the refused values. Each component-state input (type, grade,
+  rating, date, temperature, humidity) gets a `FieldAccess` and an effect calling `typed`, as `RouteFormFields`
+  does for grade and rating. Notes and type, grade, rating and date take the note and switch through their
+  `FieldWrapper`; temperature and humidity, which have none, get one `FieldConflict` each inside the conditions
+  disclosure, which opens when either clashes.
+- **Review line.** On `AscentRow` (`keptEdit('ascents:<id>')`), wherever the row is drawn: the route page's preview,
+  `/routes/<id>/ascents` and the profile logbook (`ProfileView`). Each of these holds its rows until
+  `refusalsAnswered()`, as the route page does (D9), so a line never pushes drawn rows down. The ascent has no page of its own (`/ascents/<id>` forwards to the route), so the top
+  notice keeps showing on the route page and steps back only on the restore form, which `shownOnPage` already
+  covers through the refusal's `href`.
+- **Media.** `MediaGrid` disables adding while `!isOnline()` and shows `ascents_form_mediaOffline` ("Photos and
+  videos need a connection."), as the log form's drop zone does. This covers the route page's grid too.
 
 ## Reads, writes, remotes
 

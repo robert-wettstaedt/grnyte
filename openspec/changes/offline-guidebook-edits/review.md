@@ -1,6 +1,6 @@
 # Plan review
 
-Status: clean (revision round 3; task 6.0 removals and test seam 9, added after it, accepted by the user without a further round; sections 1 to 5 are applied)
+Status: clean (ascent revision round 4)
 
 ## Rounds
 
@@ -15,6 +15,18 @@ Status: clean (revision round 3; task 6.0 removals and test seam 9, added after 
   (P58); reader 2 major (P58, P59), P42 reopened as P58. Not clean.
 - Revision round 3: snapshot `fa66319d`. Security clean; grounding 1 apply-note (P63); reader 1 apply-note (P63), 2 nits
   (P64, P65). P57 to P59 confirmed. Clean.
+
+- Ascent revision: base `48c91bf9` (the plan as last reviewed clean, sections 1 to 6 applied). Scope: the diff
+  from base, or a blocker anywhere.
+- Ascent round 1: snapshot `05ee3dd9`. Reviewers: reader, grounding, security. Security 1 apply-note (P74); reader and
+  grounding 1 blocker (P66), 4 major (P67 to P70). Not clean.
+- Ascent round 2: snapshot `196281cb`. Security clean; reader and grounding 1 major (P76), 4 apply-notes, 1 nit.
+  Not clean.
+- Ascent round 3: snapshot `2ba6c63b`. Security and grounding clean; reader 1 major (P82), 1 apply-note (P83). Not
+  clean.
+- Ascent round 4: snapshot `a554bb9a`. Reader and grounding (security clean since round 2). P82 confirmed. Clean.
+- After round 4: the section 7 seam list was confirmed for TDD (one red-green slice per task), which set the review
+  stale; a prose-only edit, marked clean again without a round, as the user asked.
 
 ## Paraphrases (revision round 1, reader)
 
@@ -134,3 +146,21 @@ done already, #P12); PowerSync docs section name (not found, #P15).
 | P63 | reader, grounding | tasks.md 6.4 (P61 note) | apply-note | `toAuthor` reads null as "Deleted user" and a missing row as a loading avatar, not "Someone else" | apply-note | task 6.4 apply note rewritten |
 | P64 | reader | tasks.md 6.7 | nit | the verify step sat inside the apply note | fixed | moved back to the task |
 | P65 | reader | design.md D8 | nit | `conflictBasis` and the form store are shared by both builds | fixed | D8 wording |
+| P66 | reader, grounding | design.md D10 Conflict form | blocker | grade/rating do not call `typed`; conditions have no `FieldWrapper` | fixed | D10 now models the route form: a `FieldAccess` and `typed` effect per component-state input, `FieldConflict` for the conditions |
+| P67 | reader, grounding | design.md D10, tasks 7.2, 7.5 | major | the edit page seeds only notes; the inputs read the prop, so `was` and a restore miss six fields | fixed | `ascent/editSeed.ts` and store seeding of all seven fields; 7.5 verifies a restored grade |
+| P68 | reader, grounding | design.md D10 Queue | major | the create's `describe` (what `ascent`, page `routes:<id>`) never matches `keptRefusal`/`keptEdit` and reads as a refused create | fixed | own describe: kind `ascent`, page `ascents:<id>`, what `edit`; `SubjectTable` gains `ascents` |
+| P69 | reader | design.md D10 Review line, offline-edits spec | major | the route page draws only some ascents, so a review line there misses rows and the hidden notice leaves the refusal invisible | fixed | review line on `AscentRow` wherever drawn; the notice keeps showing on the route page, steps back only on the restore form |
+| P70 | grounding, reader | tasks 7.4, 7.7 | major | verify steps on no agreed seam | fixed | seam 10 added (component controls) |
+| P71 | reader | tasks 7.4 | apply-note | `AscentDetail` omits `pending`; `dto.ts` comment "Negative while pending" goes stale | fixed | folded into D10 and 7.4 |
+| P72 | reader, grounding | tasks 7.3 | apply-note | `apply` should use `writeEdit` and `text` like the area entry; `onDevice`/`describeRow` take no ascents | fixed | folded into D10 and 7.3 |
+| P73 | reader, grounding | tasks 7.1 | apply-note | `was` on the shared schema widens the create; `updateAscentRow` needs `refuse` | fixed | `updateAscentSchema`, `refuse` in D10 and 7.1 |
+| P74 | security | design.md D10 Server | apply-note | mentions notified from stale notes on a grade-only edit | fixed | D10 and 7.1 gate mentions on `notes` written |
+| P75 | reader | offline-writes spec, refusal requirement | nit | Discard limited to area, block, route, topo | fixed | ascent added |
+| P76 | reader, grounding | design.md D10 Review line, task 7.6 | major | `/routes/<id>/ascents` and the profile logbook draw `AscentRow` before the refusals answer, so the line is inserted into drawn rows | fixed | both pages hold rows until `refusalsAnswered()`; 7.6 verifies a cold load; `ProfileView` in x-paths |
+| P77 | grounding | tasks 7.3 | apply-note | `editedWords` reads only name and description | apply-note | written under 7.3 |
+| P78 | reader | tasks 7.3 | apply-note | `watchQueued` does not watch `ascents` | apply-note | written under 7.3 |
+| P79 | reader, grounding | tasks 7.8 | apply-note | a kind label with `{name}` prints the route twice | apply-note | written under 7.8 |
+| P80 | reader | tasks 7.1, 7.2 | apply-note | `ascent/mutators.ts` and `writes.ts` unnamed | apply-note | 7.1 names the client def; note under 7.2 |
+| P81 | reader | design.md D10 Review line | nit | the profile logbook also draws `AscentRow` | fixed | named in D10 with P76 |
+| P82 | reader | tasks 7.6 | major | the cold-load check cannot be written at seam 8 | fixed | moved into 7.9's drive for both pages; 7.6 keeps seam 8 for the line |
+| P83 | reader | tasks 7.6 | apply-note | `logbookPlaced` ignores the hold, so later profile sections draw first | apply-note | written under 7.6 |
