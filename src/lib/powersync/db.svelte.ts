@@ -119,6 +119,7 @@ export async function dropAccount(id: string): Promise<void> {
 }
 
 const fileName = (id: string) => `${FILE_PREFIX}${id}.sqlite`
+const sharedOnAndroid = () => typeof SharedWorker !== 'undefined' && /Android/i.test(navigator.userAgent)
 const threadsKey = (id: string) => `grnyte-threads-${id}`
 
 type StreamParameters = null | Record<string, unknown>
@@ -155,7 +156,8 @@ export function initPowerSync(
   // The default IndexedDB store, not OPFS: on iOS Safari a reload left the previous page holding the OPFS file and
   // the new page never finished a sync (design D5, client store).
   const opened = new PowerSyncDatabase({
-    database: { dbFilename: fileName(session.user.id) },
+    // The SDK turns it off on Android by user agent; Chrome 148 has SharedWorker, and one sync per tab hung the second.
+    database: { dbFilename: fileName(session.user.id), ...(sharedOnAndroid() && { enableMultiTabs: true }) },
     schema: deviceSchema,
   })
   db = opened
@@ -306,13 +308,14 @@ function confirmOnce(opened: NonNullable<typeof db>, key: string): void {
     })
 }
 
-function confirmStreams(next: SyncStatus): void {
+/** `since` 0 takes any sync: another tab holding the sync writes what it syncs into this same file. */
+function confirmStreams(next: SyncStatus, since = openedAt): void {
   const opened = db
   if (opened == null) return
   const subscriptions = (next.syncStreams ?? []).map(({ subscription }) => subscription)
   forgetGone(subscriptions.map(({ name, parameters }) => streamKey(name, parameters)))
   for (const { lastSyncedAt, name, parameters } of subscriptions) {
-    if (lastSyncedAt != null && lastSyncedAt.getTime() >= openedAt) confirmOnce(opened, streamKey(name, parameters))
+    if (lastSyncedAt != null && lastSyncedAt.getTime() >= since) confirmOnce(opened, streamKey(name, parameters))
   }
 }
 
@@ -466,14 +469,17 @@ function observe(next: SyncStatus): void {
   }
 }
 
+const syncedHere = () => localStoreLoaded() && status?.connected === true && confirmed.length > 0
+
 async function readLocks(): Promise<void> {
   const opened = db
-  if (opened == null || userId == null || (localStoreLoaded() && status?.connected === true)) {
+  if (opened == null || userId == null || syncedHere()) {
     stopAskingLocks()
     return
   }
   const waits = await lockWaits(fileName(userId))
   if (db !== opened) return
+  if (waits.sync && status != null) confirmStreams(status, 0)
   blocked = waits.file && Date.now() - openedAt >= BLOCKED_AFTER_MS
   withholdWhile(waits.sync)
 }

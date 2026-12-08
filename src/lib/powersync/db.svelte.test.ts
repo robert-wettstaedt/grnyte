@@ -27,6 +27,7 @@ const engine = vi.hoisted(() => ({
   listeners: new Map<string, (status: object) => void>(),
   /** Write-lock acquisitions, each one poll of the collections' tracking tables. */
   lockPolls: 0,
+  opens: [] as object[],
   /** Rows the collections have not taken in yet, across their tracking tables. */
   pending: 0,
   /** Refused writes in `write_outcomes`, and the statements the shell ran. */
@@ -53,6 +54,7 @@ vi.mock('@powersync/web', async (original) => ({
     constructor(options: { database: { dbFilename: string } }) {
       this.file = options.database.dbFilename
       engine.files.push(this.file)
+      engine.opens.push(options.database)
     }
     close = () => Promise.resolve()
     connect = (connector: PowerSyncBackendConnector, options?: SyncOptions) => {
@@ -157,6 +159,7 @@ describe('the PowerSync shell', () => {
       files: [],
       listeners: new Map(),
       lockPolls: 0,
+      opens: [],
       pending: 0,
       queued: 0,
       readState: 0,
@@ -186,6 +189,25 @@ describe('the PowerSync shell', () => {
     initPowerSync(session('b'), async () => 'token', settings)
 
     expect(engine.files).toEqual(['grnyte-a.sqlite', 'grnyte-b.sqlite'])
+  })
+
+  it('shares one sync across tabs on Android with shared workers, and leaves the default elsewhere', async () => {
+    const opensOn = async (userAgent: string, shared: boolean) => {
+      vi.resetModules()
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+      if (shared) vi.stubGlobal('SharedWorker', class {})
+      else vi.stubGlobal('SharedWorker', undefined)
+      const { initPowerSync } = await import('./db.svelte')
+      initPowerSync(session('a'), async () => 'token', settings)
+      return engine.opens.at(-1)
+    }
+    const android = 'Mozilla/5.0 (Linux; Android 10; K) Chrome/158.0.0.0 Mobile Safari/537.36'
+
+    expect(await opensOn(android, true)).toEqual({ dbFilename: 'grnyte-a.sqlite', enableMultiTabs: true })
+    expect(await opensOn(android, false)).toEqual({ dbFilename: 'grnyte-a.sqlite' })
+    expect(await opensOn('Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X) Safari/604.1', true)).toEqual({
+      dbFilename: 'grnyte-a.sqlite',
+    })
   })
 
   it('asks for the token on every connect instead of keeping the one it started with', async () => {
@@ -484,6 +506,23 @@ describe('the PowerSync shell', () => {
     // A closed tab's tracking table still holds rows on the shared connection; it is not this tab's to wait for.
     engine.pending = 0
     await vi.advanceTimersByTimeAsync(1_000)
+    expect(streamConfirmed('essentials')).toBe(true)
+  })
+
+  it('confirms what another tab synced while that tab holds the sync, though this tab reads connected', async () => {
+    const { reportStreams, streamConfirmed } = await openedForStreams()
+    await settle()
+    reportStreams([
+      { subscription: { hasSynced: true, lastSyncedAt: new Date(Date.now() - 60_000), name: 'essentials' } },
+    ])
+    await vi.advanceTimersByTimeAsync(1_200)
+    expect(streamConfirmed('essentials')).toBe(false)
+
+    Object.assign(locks, {
+      held: [{ clientId: 'other page', name: SYNC_LOCK }],
+      pending: [{ clientId: 'page', name: SYNC_LOCK }],
+    })
+    await vi.advanceTimersByTimeAsync(1_200)
     expect(streamConfirmed('essentials')).toBe(true)
   })
 
