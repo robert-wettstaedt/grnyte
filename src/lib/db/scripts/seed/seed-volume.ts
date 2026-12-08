@@ -334,7 +334,7 @@ const routeRows = blockIds.flatMap((blockId, bi) => {
     // displays (grade_fk / rating are the original, shown only in the breakdown).
     // Seed both so grades/ratings render and histograms populate.
     const g = grade()
-    const r = rand() < 0.7 ? int(1, 5) : null
+    const r = rand() < 0.7 ? int(1, 3) : null
     routeBlock.push(blockId)
     return {
       area_fks: areaFks,
@@ -506,7 +506,7 @@ const ascentRows = routeIds.flatMap((routeId) => {
       grade_fk: rand() < 0.5 ? grade() : null,
       humidity: conditions ? int(20, 95) : null,
       notes: rand() < 0.2 ? 'Great line.' : null,
-      rating: rand() < 0.6 ? int(1, 5) : null,
+      rating: rand() < 0.6 ? int(1, 3) : null,
       region_fk: region.id,
       route_fk: routeId,
       temperature: conditions ? int(-5, 30) : null,
