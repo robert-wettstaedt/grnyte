@@ -14,8 +14,7 @@ import { toposServerMutatorDefs } from '$lib/entities/topo/mutators.server'
 import { usersServerMutatorDefs } from '$lib/entities/user/mutators.server'
 import { defineMutators } from '@rocicorp/zero'
 
-// Not merged over the client registry: an unmatched name must fail, not run its client half here.
-export const serverMutators = defineMutators({
+export const serverMutatorDefs = {
   ...regionsServerMutatorDefs,
   ...feedbackServerMutatorDefs,
   ...usersServerMutatorDefs,
@@ -30,4 +29,7 @@ export const serverMutators = defineMutators({
   ...routesServerMutatorDefs,
   ...moderationServerMutatorDefs,
   ...reportsServerMutatorDefs,
-})
+}
+
+// Not merged over the client registry: an unmatched name must fail, not run its client half here.
+export const serverMutators = defineMutators(serverMutatorDefs)
