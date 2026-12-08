@@ -16,6 +16,8 @@
   import { toSheetNav } from '$lib/components/SiblingNav/siblingNav'
   import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
   import Topo from '$lib/components/Topo/Topo.svelte'
+  import { keptEdit } from '$lib/components/WriteOutcomes/kept'
+  import ReviewLine from '$lib/components/WriteOutcomes/ReviewLine.svelte'
   import { userAscentStatus } from '$lib/entities/ascent/resources.svelte'
   import { blockBreadcrumbArea } from '$lib/entities/block/breadcrumb'
   import { canEditBlock } from '$lib/entities/block/permissions'
@@ -24,11 +26,13 @@
   import { createLocationState } from '$lib/entities/geolocation/location.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
   import { entityHref } from '$lib/entities/href'
+  import { subjectKey } from '$lib/entities/subject'
   import { selectTopoForRoute } from '$lib/entities/topo/mapper'
   import { orderRoutesByTopo } from '$lib/entities/topo/order'
   import { canEditTopo } from '$lib/entities/topo/permissions'
   import { blockTopoList } from '$lib/entities/topo/resources.svelte'
   import { m } from '$lib/paraglide/messages.js'
+  import { refusalsAnswered } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { isOnline } from '$lib/state/online.svelte'
   import { matchingRoutes } from '$lib/state/search/searchQuery.svelte'
@@ -113,9 +117,11 @@
   <title>{block.data?.name ?? m.common_block()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
-<QueryState notFound={m.blocks_notFound()} resource={block}>
+<QueryState forceState={refusalsAnswered() ? undefined : 'loading'} notFound={m.blocks_notFound()} resource={block}>
   {#snippet ready(detail)}
+    {@const kept = keptEdit(subjectKey('blocks', detail.id))}
     <div class="space-y-5">
+      {#if kept}<ReviewLine refusal={kept} />{/if}
       <BlockActions block={detail} {location} routeCount={routes.data.length} {save} />
 
       {#if topos.data.length > 0}
@@ -208,6 +214,7 @@
         beside
         createdAt={detail.createdAt}
         createdBy={detail.createdBy}
+        pending={detail.pending}
         scopeId={String(detail.id)}
         scopeType="block"
       />

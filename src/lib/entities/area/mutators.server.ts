@@ -10,6 +10,7 @@ import {
   moveAreasSchema,
   restoreAreaSchema,
   restoreParkingSchema,
+  updateAreaSchema,
 } from './dto'
 import { deleteAreaRow, restoreAreaRow } from './lifecycle.server'
 import { planAreaMerge, repointAreaMerge } from './merge.server'
@@ -50,7 +51,7 @@ export const areasServerMutatorDefs = {
     restoreParking: defineServerMutator(restoreParkingSchema, async ({ args, ctx, tx }) => {
       await asCaller(tx, ctx, (db) => restoreParkingRow(args, { ...ctx, db }))
     }),
-    update: defineServerMutator(areaActionSchema, async ({ args, ctx, tx }) => {
+    update: defineServerMutator(updateAreaSchema, async ({ args, ctx, tx }) => {
       await asCaller(tx, ctx, (db) => updateAreaRow(args, { ...ctx, db }, refuseWithField))
     }),
   },

@@ -1,4 +1,5 @@
 import type { ResumeState } from '$lib/components/StatusBar/statusBar'
+import type { SubjectTable } from '$lib/entities/subject'
 import type { Refusal } from '$lib/powersync/queue'
 import {
   authRetryDelay,
@@ -17,6 +18,11 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js'
 /** This device's own sync, as the sync health page shows it. */
 export type DeviceSync = { connected: boolean; error?: string; lastSyncedAt?: Date }
 
+/** Reactive. Whether a `pending` row waits for the server's copy; Zero marks no row pending. */
+export function awaitsServer(_table: SubjectTable, _id: number | string | undefined): boolean {
+  return false
+}
+
 /** Clears local data on sign-out beyond Zero's own stores, which `wipe.ts` drops in both builds. */
 export async function clearLocal(): Promise<void> {}
 
@@ -29,6 +35,9 @@ export function connection(): ConnectionName {
 export function deviceSync(): DeviceSync | undefined {
   return undefined
 }
+
+/** Discards a refused edit; Zero keeps none. */
+export function discardRefusal(_id: string): void {}
 
 /** Forgets a refused queued write. Zero queues nothing, so there is none. */
 export async function dismissRefusal(_id: string): Promise<void> {}
@@ -78,6 +87,11 @@ export async function refreshQueued(): Promise<number> {
 /** Reactive. Queued writes the server refused; Zero queues nothing. */
 export function refusals(): readonly Refusal[] {
   return []
+}
+
+/** Reactive. Whether `refusals()` has been read; Zero has none to wait for. */
+export function refusalsAnswered(): boolean {
+  return true
 }
 
 /** The catch-up after a return to the foreground: Zero reconnects by itself and has none to show. */

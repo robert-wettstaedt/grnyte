@@ -1,11 +1,14 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
   import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
+  import { conflictAuthor, theirsLabel, type ConflictSide, type ConflictView } from '$lib/forms/conflicts.svelte'
+  import ConflictFrame from '$lib/forms/fields/ConflictFrame.svelte'
   import Map from '$lib/map/Map.svelte'
   import { pickerMapProps } from '$lib/map/picker/pickerMapProps'
   import type { MapData } from '$lib/map/types'
   import { m } from '$lib/paraglide/messages'
   import { Switch } from '@skeletonlabs/skeleton-svelte'
+  import { pinFrame } from './pinFrame'
 
   type Coords = { lat: number; long: number }
 
@@ -13,6 +16,10 @@
   // either an empty state (pin via current location / map) or a located preview card
   // (adjust / remove). Purely presentational: the parent owns the location + actions.
   interface Props {
+    /** Someone else moved the pin meanwhile: the note and switch on the label row. */
+    clash?: ConflictView
+    /** A pin clash: the side shown, and the other side's pin drawn dashed beside it. */
+    conflict?: { other: Coords | null; side: ConflictSide }
     /** The pin is a rough guess ("?" on the map), not a confirmed spot. */
     estimated: boolean
     /** Device-location request in flight (drives the button spinner). */
@@ -28,6 +35,8 @@
   }
 
   const {
+    clash,
+    conflict,
     estimated,
     locating,
     location,
@@ -38,11 +47,16 @@
     onUseCurrentLocation,
   }: Props = $props()
 
+  const frame = $derived(location == null ? undefined : pinFrame(location, conflict?.other))
+  const who = conflictAuthor(() => clash)
+  const sideLabel = (side: ConflictSide) => (side === 'mine' ? m.queued_mine() : theirsLabel(who.author, who.you))
+  const shift = ([x, y]: readonly number[]) => `translate(calc(-50% + ${x}px), calc(-100% + ${y}px))`
+
   const formatCoord = (c: Coords): string =>
     `${Math.abs(c.lat).toFixed(5)}°${c.lat >= 0 ? 'N' : 'S'}  ·  ${Math.abs(c.long).toFixed(5)}°${c.long >= 0 ? 'E' : 'W'}`
 </script>
 
-<div class="space-y-2.5">
+{#snippet header()}
   <!-- Not a labelable input, so this mirrors the real field label from
        FieldWrapper (semibold) instead of inventing its own style. -->
   <div class="text-surface-700-300 flex items-center gap-2 text-sm font-semibold">
@@ -55,7 +69,9 @@
       {m.common_recommended()}
     </span>
   </div>
+{/snippet}
 
+<ConflictFrame class="space-y-2.5" conflict={clash} {header}>
   {#if location == null}
     <div
       class="border-surface-300-700 bg-surface-100-900 flex flex-col items-center rounded-2xl border border-dashed px-4 py-5 text-center"
@@ -97,13 +113,37 @@
   {:else}
     <div class="border-surface-200-800 bg-surface-100-900 overflow-hidden rounded-2xl border">
       <div class="relative h-36">
-        <Map {...pickerMapProps(mapData)} static focus={{ center: [location.lat, location.long], zoom: 15 }} pickMode />
+        <Map
+          {...pickerMapProps(mapData)}
+          static
+          focus={{ center: [frame!.center.lat, frame!.center.long], zoom: frame!.zoom }}
+          pickMode
+        />
 
         <div
-          class="text-primary-500 pointer-events-none absolute top-1/2 left-1/2 z-20 -translate-x-1/2 -translate-y-full drop-shadow"
+          class="text-primary-500 pointer-events-none absolute top-1/2 left-1/2 z-20 flex flex-col items-center drop-shadow"
+          style:transform={shift(frame!.offset)}
         >
+          {#if conflict}
+            <span class="bg-primary-500 text-primary-contrast-500 mb-0.5 rounded px-1.5 text-[10px] font-bold">
+              {sideLabel(conflict.side)}
+            </span>
+          {/if}
           <Icon name="map-pin" size={30} fill="currentColor" />
         </div>
+
+        {#if conflict && frame?.otherOffset}
+          <!-- The other version: a dashed outline pin, filled so map markers do not show through it. -->
+          <div
+            class="text-surface-700-300 pointer-events-none absolute top-1/2 left-1/2 z-20 flex flex-col items-center drop-shadow [&_svg]:[stroke-dasharray:3_2]"
+            style:transform={shift(frame.otherOffset)}
+          >
+            <span class="bg-surface-100-900 mb-0.5 rounded px-1.5 text-[10px] font-bold">
+              {sideLabel(conflict.side === 'mine' ? 'theirs' : 'mine')}
+            </span>
+            <Icon class="fill-surface-50-950" name="map-pin" size={30} />
+          </div>
+        {/if}
 
         <div
           class="bg-surface-100-900/90 border-surface-300-700 text-success-600-400 absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold backdrop-blur"
@@ -154,4 +194,4 @@
       </button>
     </div>
   {/if}
-</div>
+</ConflictFrame>

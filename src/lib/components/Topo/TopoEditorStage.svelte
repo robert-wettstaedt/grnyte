@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ImageFailure } from '$lib/components/Image/failure'
   import type { GradeBand } from '$lib/entities/grade/color'
   import type { TopoPoint } from '$lib/entities/topo/dto'
   import type { PlacementIntent, TopoEditor } from '$lib/entities/topo/editor.svelte'
@@ -26,10 +27,14 @@
     class?: ClassValue
     /** The drawing controller: the stage calls its place/drag/delete ops. */
     editor: TopoEditor
+    /** The other version of a clashing line, dashed and not interactive. */
+    ghosts?: { points: TopoPoint[]; routeFk: number }[]
     height?: number
     imagePath: string
     /** Every line on this photo; `selected` gets editable handles. */
     lines: RenderLine[]
+    /** Why the photo is a placeholder, or undefined while it shows. */
+    onPhotoFailure?: (failure: ImageFailure | undefined) => void
     /** Show the magnifier lens on point placement/drag (finger occludes the target otherwise). */
     /** Live zoom factor (1 = fit) and whether the view is at rest (fit and centred),
      *  so the page can show a reset-zoom chip whenever the view is off-default. */
@@ -39,12 +44,25 @@
     width?: number
   }
 
-  let { alt, class: className, editor, height, imagePath, lines, onZoom, resetZoom, width }: Props = $props()
+  let {
+    alt,
+    class: className,
+    editor,
+    ghosts = [],
+    height,
+    imagePath,
+    lines,
+    onPhotoFailure,
+    onZoom,
+    resetZoom,
+    width,
+  }: Props = $props()
 
   let containerEl = $state<HTMLDivElement>()
   let svgEl = $state<SVGSVGElement>()
 
   const box = new TopoImageBox(() => ({ height, width }))
+  $effect(() => onPhotoFailure?.(box.failure))
 
   // Committed-style geometry (curve + bracket + end marker) for every line.
   const rendered = $derived(
@@ -54,6 +72,9 @@
     }),
   )
   const selected = $derived(rendered.find((line) => line.selected))
+  const ghostPaths = $derived(
+    ghosts.map((ghost) => ({ d: buildLine(ghost.points, true, box.width, box.height).d, routeFk: ghost.routeFk })),
+  )
 
   // Rings where points of different lines coincide (snap made them shared).
   const sharedRings = $derived.by(() => {
@@ -351,6 +372,19 @@
         onclickcapture={onSwallowClick}
         onclick={onSurfaceClick}
       >
+        {#each ghostPaths as ghost (ghost.routeFk)}
+          <path
+            d={ghost.d}
+            fill="none"
+            opacity="0.85"
+            pointer-events="none"
+            stroke="white"
+            stroke-dasharray="6 4"
+            stroke-width="2"
+            vector-effect="non-scaling-stroke"
+          />
+        {/each}
+
         {#each rendered as line (line.routeFk)}
           <g opacity={selected != null && !line.selected ? 0.4 : 1}>
             <!-- Fat invisible hit-line: tap to select, drag (when selected) to move. Pointer-only

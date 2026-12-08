@@ -145,12 +145,14 @@ export function toTopoViews(block: Pick<BlockRow, 'routes' | 'topos'>): TopoView
               gradeFk: route?.userGradeFk ?? undefined,
               id: tr.id,
               name: toDisplayName(route?.name ?? ''),
+              path: tr.path!,
               points: convertPathToPoints(tr.path!),
               routeId: tr.routeFk!,
               topType: tr.topType,
             }
           })
           .filter((line) => line.points.length > 0),
+        pending: (topo as { pending?: boolean | null }).pending === true,
       },
     ]
   })

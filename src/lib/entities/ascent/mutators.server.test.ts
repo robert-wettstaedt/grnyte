@@ -169,3 +169,101 @@ describe.skipIf(!reachable)('ascent mutators', () => {
     expect(notices).toHaveLength(1)
   })
 })
+
+describe.skipIf(!reachable)('an ascent edit writes only what it changed', () => {
+  const edit = (client: ReturnType<typeof zeroClient>, id: number, values: object, was?: object) =>
+    client.push('ascents.update', {
+      dateTime: '2026-10-01',
+      id: String(id),
+      routeId: String(routeId),
+      type: 'flash',
+      ...values,
+      ...(was == null ? {} : { was }),
+    })
+  const ratingOf = async (id: number) =>
+    (await sql<{ rating: null | number }[]>`select rating from public.ascents where id = ${id}`)[0].rating
+  const mentionsOfAdmin = async () =>
+    (
+      await sql<{ count: number }[]>`
+        select count(*)::int as count from public.notifications
+        where user_fk = ${admin.userId} and source_type = 'mention' and region_fk = ${regionId}`
+    )[0].count
+
+  it('refuses a field an admin changed meanwhile, naming the admin', async () => {
+    const id = idOf(await log(climberClient))!
+    expect((await edit(adminClient, id, { notes: '__ascent_admin_notes__' })).error).toBeUndefined()
+
+    const result = await edit(climberClient, id, { notes: '__ascent_mine__' }, { notes: '' })
+
+    expect(JSON.parse(result.message ?? '{}')).toEqual({ message: 'queued_fieldChanged' })
+    expect(result.details).toMatchObject({ conflicts: [{ by: admin.userId, field: 'notes' }], field: 'notes' })
+    expect(await stored(id)).toEqual({ notes: '__ascent_admin_notes__', type: 'flash' })
+  })
+
+  it('keeps a field an admin changed when the edit changed another', async () => {
+    const id = idOf(await log(climberClient))!
+    expect((await edit(adminClient, id, { notes: '__ascent_kept__', rating: '3' })).error).toBeUndefined()
+
+    const result = await edit(climberClient, id, { type: 'redpoint' }, { type: 'flash' })
+
+    expect(result.error).toBeUndefined()
+    expect(await stored(id)).toEqual({ notes: '__ascent_kept__', type: 'redpoint' })
+    expect(await ratingOf(id)).toBe(3)
+  })
+
+  it('applies a rating changed over the stored one', async () => {
+    const id = idOf(await log(climberClient))!
+    expect((await edit(adminClient, id, { rating: '3' })).error).toBeUndefined()
+
+    const result = await edit(climberClient, id, { rating: '1' }, { rating: '3' })
+
+    expect(result.error).toBeUndefined()
+    expect(await ratingOf(id)).toBe(1)
+  })
+
+  it('answers a resend whose result is already stored as applied, recording the change once', async () => {
+    const id = idOf(await log(climberClient))!
+
+    expect((await edit(climberClient, id, { type: 'repeat' }, { type: 'flash' })).error).toBeUndefined()
+    expect((await edit(climberClient, id, { type: 'repeat' }, { type: 'flash' })).error).toBeUndefined()
+
+    const [changes] = await sql<{ count: number }[]>`
+      select count(*)::int as count from public.changes c join public.events e on e.id = c.event_fk
+      where e.ascent_fk = ${id} and c.column_name = 'type'`
+    expect(changes.count).toBe(1)
+  })
+
+  it('notifies nobody over notes a type-only edit carries along', async () => {
+    const id = idOf(await log(climberClient))!
+    const before = await mentionsOfAdmin()
+
+    const result = await edit(
+      climberClient,
+      id,
+      { notes: `!users:${admin.userId}!`, type: 'repeat' },
+      { type: 'flash' },
+    )
+
+    expect(result.error).toBeUndefined()
+    expect(await mentionsOfAdmin()).toBe(before)
+  })
+
+  it('tells a member the notes it changed now mention', async () => {
+    const id = idOf(await log(climberClient))!
+    const before = await mentionsOfAdmin()
+
+    const result = await edit(climberClient, id, { notes: `!users:${admin.userId}!` }, { notes: '' })
+
+    expect(result.error).toBeUndefined()
+    await expect.poll(mentionsOfAdmin).toBe(before + 1)
+  })
+
+  it('refuses a `was` naming a field the edit form cannot change, writing nothing', async () => {
+    const id = idOf(await log(climberClient))!
+
+    const result = await edit(climberClient, id, { type: 'repeat' }, { routeId: 1, type: 'flash' })
+
+    expect(result.error).toBeDefined()
+    expect((await stored(id))?.type).toBe('flash')
+  })
+})

@@ -26,21 +26,30 @@
   import RemovalChoice from '$lib/entities/moderation/RemovalChoice.svelte'
   import { canDeleteRoute, canEditRoute } from '$lib/entities/route/permissions'
   import { deleteRoute, restoreRoute } from '$lib/entities/route/writes'
-  import { TopoEditor } from '$lib/entities/topo/editor.svelte'
-  import { selectTopoForRoute } from '$lib/entities/topo/mapper'
+  import { subjectKey } from '$lib/entities/subject'
+  import { TopoEditor, type LineValue, type SavedLine } from '$lib/entities/topo/editor.svelte'
+  import { convertPathToPoints, selectTopoForRoute } from '$lib/entities/topo/mapper'
   import { anchorX } from '$lib/entities/topo/order'
   import { canEditPoints, normalizePoints } from '$lib/entities/topo/path'
   import { canEditTopo } from '$lib/entities/topo/permissions'
   import { blockTopoList } from '$lib/entities/topo/resources.svelte'
   import { createTopo, deleteTopo, reorderTopos, replaceTopoImage, saveTopoLines } from '$lib/entities/topo/writes'
+  import { createConflicts, type Conflicts } from '$lib/forms/conflicts.svelte'
+  import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
+  import { dropRestoreParam, keptRefusal, restoreParam } from '$lib/forms/gate/editSession.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
+  import { serverWait } from '$lib/forms/gate/serverWait.svelte'
+  import { formErrorKey } from '$lib/forms/schemas'
   import { reportIfOnline } from '$lib/logging/report'
   import { m } from '$lib/paraglide/messages.js'
+  import { awaitsServer, dismissRefusal, refusals } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { back } from '$lib/state/navigation.svelte'
   import { FAILURE_TOAST_MS, notifyError, notifyUndo, toaster } from '$lib/state/toast/toast'
   import { expectingMore, summaryOf } from '$lib/zero/resource.svelte'
+  import type { WriteRejection } from '$lib/zero/writeResult'
   import { tick } from 'svelte'
+  import { SvelteMap } from 'svelte/reactivity'
   import { fly } from 'svelte/transition'
   import { topoEditorKeydown } from './keydown'
   import TopoAddRouteModal from './TopoAddRouteModal.svelte'
@@ -72,6 +81,7 @@
     if (view == null) return undefined
 
     return view.lines.map((line) => ({
+      path: line.path,
       points: normalizePoints(line.points, view.imageWidth, view.imageHeight),
       routeFk: line.routeId,
       topType: line.topType,
@@ -90,9 +100,18 @@
   const toposCount = $derived(summaryOf(topos.phase, topos.data.length))
   const blockEmpty = $derived(block.phase.kind === 'answered' && block.phase.empty)
 
+  // A photo whose saved lines left the device waits for the server's copy before the editor opens.
+  const sentTopo = $derived(topos.data.find((view) => view.pending && awaitsServer('topos', view.id)))
+  const wait = serverWait(
+    () => (topos.phase.kind === 'answered' ? { pending: sentTopo != null } : undefined),
+    'topos',
+    () => sentTopo?.id,
+  )
+  const waitState = $derived(wait.state({ href: blockHref, label: m.blocks_viewBlock() }))
+
   // `canEditHere` reads a missing block as "still loading", so every consumer needs this instead:
   // the window handler and the effects would otherwise stay armed behind the not-found screen.
-  const editorLive = $derived(!blockOffline && !blockErrored && !blockEmpty && canEditHere)
+  const editorLive = $derived(!blockOffline && !blockErrored && !blockEmpty && canEditHere && waitState == null)
 
   // Initial selection, applied once topos load. A ?topo=<id> deep-link (from the topo detail
   // page) opens on that photo; ?route=<id> (from a route detail page) opens on the photo the
@@ -100,6 +119,7 @@
   // when it isn't drawn anywhere yet. No param falls back to the first photo. Latched so it
   // runs once, then the user drives selection.
   let selectionApplied = false
+  // fallow-ignore-next-line complexity -- unchanged by the offline edits; held here so the page baseline can shrink
   $effect(() => {
     // `settled`, because this effect can DRAW: `?route=` arms a line, which stamps the basis.
     // A partial snapshot also makes `selectTopoForRoute` miss a route that is already drawn, so it
@@ -124,6 +144,74 @@
     const topoParam = page.url.searchParams.get('topo')
     const wanted = topoParam == null ? undefined : topos.data.find((topo) => topo.id === Number(topoParam))
     editor.topoId = wanted?.id ?? topos.data[0].id
+  })
+
+  // Opened from a refusal notice, or with one kept for this block when the editor opened (decided once: an online
+  // save's own refusal passes through the list): the refused saves laid on the device's lines, once both are here.
+  const keptId = keptRefusal(() => subjectKey('blocks', blockId), 'lines')
+  const param = restoreParam(keptId)
+  const restoreId = $derived(param() ?? keptId())
+  let restoredFor: null | string = null
+  // The photo the open restore laid its saves on, until this page saves it.
+  let restoredTopo = $state<number>()
+  // fallow-ignore-next-line complexity -- one restore waits on the rows, the live editor and its id, then lays each save
+  $effect(() => {
+    if (restoreId == null || topos.phase.kind !== 'answered' || !editorLive) return
+    const refused = refusals().find((refusal) => refusal.id === restoreId)
+    if (refused == null) {
+      // Discarded from the notice: back to the device's lines. An Undo lists it again, which restores it again.
+      if (restoredTopo != null) editor.forget(restoredTopo)
+      restoredTopo = undefined
+      restoredFor = null
+      return
+    }
+    if (restoredFor === restoreId) return
+    restoredFor = restoreId
+    const saves = (refused.writes ?? [refused.args]).map(
+      (args) => JSON.parse(args) as { lines: SavedLine[]; topoId: number; touched?: number[] },
+    )
+    restoredTopo = saves[0].topoId
+    editor.restore(restoredTopo, saves)
+    conflictsOf(restoredTopo).add(refused.conflicts ?? [], true)
+  })
+  // Theirs pressed on every clashing line leaves nothing to save; an Undo back to theirs settles nothing.
+  const settled = (topoId: number) =>
+    !editor.isDirty(topoId) && (lineConflicts.get(topoId)?.list.every((conflict) => conflict.picked) ?? false)
+
+  // Each photo's lines someone else redrew meanwhile, by route, with Mine | Theirs (design D8).
+  const lineConflicts = new SvelteMap<number, Conflicts>()
+  function conflictsOf(topoId: number): Conflicts {
+    const known = lineConflicts.get(topoId)
+    if (known != null) return known
+    const conflicts = createConflicts(
+      () => !topos.data.find((view) => view.id === topoId)?.pending && (editor.deviceLines(topoId) ?? false),
+    )
+    lineConflicts.set(topoId, conflicts)
+    return conflicts
+  }
+  // A dropped doc (Discard, a discarded restore, a synced save) leaves nothing to clash.
+  $effect(() => {
+    for (const topoId of lineConflicts.keys()) if (!editor.hasDoc(topoId)) lineConflicts.delete(topoId)
+  })
+  const conflicts = $derived(editor.topoId == null ? undefined : lineConflicts.get(editor.topoId))
+  const lineViews = $derived(
+    (conflicts?.list ?? []).flatMap(({ line }) => {
+      if (line == null || editor.topoId == null) return []
+      const access = editor.lineAccess(editor.topoId, line)
+      const view = conflicts?.view('lines', access, line)
+      return view == null ? [] : [{ access, line, view }]
+    }),
+  )
+  const selectedConflict = $derived(lineViews.find(({ line }) => line === editor.selectedRouteFk)?.view)
+  const ghosts = $derived(
+    lineViews.flatMap(({ line, view }) => {
+      const other = view.other as LineValue | undefined
+      return other == null ? [] : [{ points: convertPathToPoints(other.path), routeFk: line }]
+    }),
+  )
+  // A line redrawn after Theirs is Mine again.
+  $effect(() => {
+    for (const { access, view } of lineViews) view.typed(access.value())
   })
 
   const currentTopo = $derived(topos.data.find((view) => view.id === editor.topoId) ?? topos.data[0])
@@ -275,6 +363,7 @@
     fileInput?.click()
   }
 
+  // fallow-ignore-next-line complexity -- unchanged by the offline edits; held here so the page baseline can shrink
   async function onFilePicked(event: Event) {
     const input = event.currentTarget as HTMLInputElement
     const files = [...(input.files ?? [])]
@@ -408,27 +497,61 @@
   // committed lines catch up (isDirty flips false), then dropped. Discarding right after
   // the command would flash the stale pre-save lines for the replication-lag window.
   let pendingSync = $state<number[]>([])
+  // The stage's photo is offline: points cannot be placed against it, so the HUD holds its actions.
+  let photoOffline = $state(false)
+  // Topos a save was refused over as stale: the next save, once, replaces the lines now on the device.
+  const stale: number[] = []
+
+  function saved(id: number) {
+    // Stamp the saved baseline so the pill/guard clear now, not after the Zero echo.
+    editor.markSaved(id)
+    if (id === restoredTopo && restoredFor != null) {
+      void dismissRefusal(restoredFor)
+      dropRestoreParam()
+    }
+    if (id === restoredTopo) restoredTopo = undefined
+    lineConflicts.delete(id)
+    pendingSync = [...pendingSync, id]
+  }
+
+  function refusedSave(id: number, cause: unknown) {
+    const { field, message }: Partial<WriteRejection['body']> = Object(cause).body ?? {}
+    if ((field === 'lines' || formErrorKey(message) === 'topo_linesStale') && !stale.includes(id)) stale.push(id)
+  }
 
   async function save() {
     saving = true
     // Save each dirty topo independently: one failed photo must not skip the rest, and the
     // ones that did save should still clear their pill.
-    let failed = 0
-    let firstFailure: unknown
+    // The first cause is kept: the count alone reduced every failure to the generic toast.
+    const failures: unknown[] = []
     for (const id of editor.dirtyTopoIds) {
+      rebaseIfStale(id)
       try {
-        await saveTopoLines({ known: editor.basisFor(id), lines: editor.savedLinesFor(id), topoId: id })
-        // Stamp the saved baseline so the pill/guard clear now, not after the Zero echo.
-        editor.markSaved(id)
-        pendingSync = [...pendingSync, id]
+        await saveTopoLines({
+          lines: editor.savedLinesFor(id),
+          topoId: id,
+          touched: editor.touchedFor(id),
+          was: editor.basisFor(id),
+          wasLines: editor.wasLinesFor(id),
+        }).catch((cause) => conflictsOf(id).note(cause))
+        saved(id)
       } catch (cause) {
-        failed++
-        // Keep the first cause: the count alone reduced every failure to the generic toast.
-        firstFailure ??= cause
+        // A line clash shows on its line: a toast would only send the user to this screen.
+        if (!Object(cause).body?.conflicts?.length) failures.push(cause)
+        refusedSave(id, cause)
       }
     }
     saving = false
-    if (failed > 0) notifyError(firstFailure)
+    if (failures.length > 0) notifyError(failures[0])
+  }
+
+  function rebaseIfStale(id: number) {
+    const at = stale.indexOf(id)
+    // A pending topo's device lines are not the server's yet: it rebases on a later save.
+    if (at < 0 || topos.data.find((view) => view.id === id)?.pending) return
+    stale.splice(at, 1)
+    editor.rebase(id)
   }
 
   $effect(() => {
@@ -451,7 +574,11 @@
     // Nothing to lose behind the permission screen.
     if (editorLive && editor.dirty && !confirm(m.topo_leaveConfirm())) {
       navigation.cancel()
+      return
     }
+    // A settled restore's refusal goes on leaving, as a save's would: until then Mine can still bring it back.
+    if (navigation.to?.url.pathname === page.url.pathname) return
+    if (restoredTopo != null && restoredFor != null && settled(restoredTopo)) void dismissRefusal(restoredFor)
   })
 
   const onKeydown = topoEditorKeydown({
@@ -477,7 +604,7 @@
 <!-- Guarded, not moved: `<svelte:window>` has to stay at the top level. Capture phase, so an Escape
      that closes a dialog is seen while `formOpen` is still true: zag closes from a document
      listener, which in the bubble phase would already have run and left this one deselecting. -->
-<svelte:window onkeydowncapture={editorLive ? onKeydown : undefined} />
+<svelte:window onkeydowncapture={editorLive && !photoOffline ? onKeydown : undefined} />
 <svelte:document onfullscreenchange={() => (isFullscreen = document.fullscreenElement != null)} />
 
 {#if blockOffline}
@@ -488,6 +615,8 @@
   <ErrorState type="notfound" title={m.blocks_notFound()} />
 {:else if !canEditHere}
   <ErrorState {...noEditPermission({ href: blockHref, label: m.blocks_viewBlock() })} />
+{:else if waitState != null}
+  <ErrorState {...waitState} />
 {:else}
   <div class={['bg-surface-950 absolute inset-0 top-0', routesOpen && 'md:right-94 lg:right-105']}>
     {#if currentTopo == null && expectingMore(topos.phase)}
@@ -520,6 +649,8 @@
         height={currentTopo.imageHeight}
         alt={m.topo_alt()}
         lines={linesHidden ? [] : stageLines}
+        ghosts={linesHidden ? [] : ghosts}
+        onPhotoFailure={(failure) => (photoOffline = failure === 'offline')}
         onZoom={(value, atRest) => {
           zoom = value
           viewAtRest = atRest
@@ -558,6 +689,7 @@
     onToggleFullscreen={toggleFullscreen}
     onResetZoom={() => zoomResetSignal++}
     onSave={save}
+    {photoOffline}
   />
 
   {#if block.data != null}
@@ -566,6 +698,7 @@
 
   {#if currentTopo != null && currentTopoEditable && selectedRoute != null}
     <TopoRouteCard
+      conflict={selectedConflict}
       {editor}
       route={selectedRoute}
       canDelete={canDeleteSelectedRoute}
@@ -578,6 +711,10 @@
       class="p-safe-3 no-page-zoom pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-stretch gap-2"
       transition:fly={{ duration: 220, y: 24 }}
     >
+      <!-- Down here, clear of the HUD columns; a selected line's card carries its own note. -->
+      <div class="w-full max-w-md self-center rounded-xl shadow-lg">
+        <ConflictStrip conflicts={editor.topoId != null && settled(editor.topoId) ? undefined : conflicts} />
+      </div>
       {#if currentTopo != null && currentTopoEditable && selectedRoute == null}
         <div class="pointer-events-auto flex justify-start">
           <Modal

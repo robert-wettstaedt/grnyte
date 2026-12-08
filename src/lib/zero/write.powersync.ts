@@ -1,4 +1,5 @@
 import { randomId } from '$lib/forms/randomId'
+import { parseConflicts, type Conflict } from '$lib/forms/was'
 import { catchUp, getPowerSync, noteQueued } from '$lib/powersync/db.svelte'
 import { answerOf, enqueue, settle, type QueueEntry } from '$lib/powersync/queue'
 import { queueable } from '$lib/powersync/queueable'
@@ -35,7 +36,7 @@ let begun = 0
 let forgotten = 0
 
 type Answer = {
-  json?: { data?: unknown; field?: null | string; message?: string }
+  json?: { conflicts?: Conflict[]; data?: unknown; field?: null | string; message?: string }
   ok: boolean
   status: number
   /** What the request was sent with. */
@@ -90,7 +91,7 @@ export async function write<T = void>(mutation: Mutation, opts?: WriteOptions<T>
     // Online, only the app server failed: the offline flag would hide a form until the device's state changes.
     throw isOnline() ? refusal() : offlineRejection
   }
-  if (!answer.ok) throw refusal(answer.json?.message, answer.json?.field)
+  if (!answer.ok) throw refusal(answer.json?.message, answer.json?.field, answer.json?.conflicts)
   // Applied on the server; the next screen reads the device, so wait until the device holds it too.
   await catchUp()
   refreshReads()
@@ -122,7 +123,9 @@ async function queue<T>(
   // Shown here, so the refusal notice must not show it again.
   if (answer != null) await settle(db, id)
   if (answer?.status === 'applied') return answered(JSON.parse(answer.data ?? 'null') as T, opts)
-  if (answer?.status === 'refused') throw refusal(answer.message ?? undefined, answer.field)
+  if (answer?.status === 'refused') {
+    throw refusal(answer.message ?? undefined, answer.field, parseConflicts(answer.conflicts))
+  }
   return { queued: true }
 }
 

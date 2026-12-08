@@ -6,6 +6,8 @@
   import Markdown from '$lib/components/Markdown/Markdown.svelte'
   import MediaThumbnail from '$lib/components/Media/MediaThumbnail.svelte'
   import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
+  import { keptEdit } from '$lib/components/WriteOutcomes/kept'
+  import ReviewLine from '$lib/components/WriteOutcomes/ReviewLine.svelte'
   import ConditionsPill from '$lib/entities/ascent/ConditionsPill.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
   import { gradeLabel } from '$lib/entities/grade/label'
@@ -16,6 +18,7 @@
   import ReportButton from '$lib/entities/report/ReportButton.svelte'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import RouteRating from '$lib/entities/route/RouteRating.svelte'
+  import { subjectKey } from '$lib/entities/subject'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { openMedia } from '$lib/state/navigation.svelte'
@@ -70,6 +73,8 @@
   const hasConditions = $derived(ascent.temperature != null || ascent.humidity != null)
   const editHref = $derived(resolve('/(app)/ascents/[id]/edit', { id: String(ascent.id) }))
   const userHref = $derived(entityHref('users', ascent.createdBy))
+  // The ascent has no page of its own, so its refused edit is reviewed from its row (design D10).
+  const kept = $derived(keptEdit(subjectKey('ascents', ascent.id)))
 
   // Deleting takes the attached media with it, so it confirms instead of offering
   // undo. No navigation needed: the removal syncs and the row drops out of the list.
@@ -203,8 +208,8 @@
         </div>
       {/if}
 
-      {#if ascent.pending}
-        <!-- Its id is the device's until the server copy arrives: nothing can address it yet. -->
+      {#if ascent.id < 0}
+        <!-- Logged on this device: its id is the device's until the server copy arrives, so nothing can address it. -->
         <div class="flex items-center gap-2">
           <ConditionsPill humidity={ascent.humidity} temperature={ascent.temperature} />
           <span class="text-surface-600-400 flex-1 text-right text-xs">{m.ascents_waitingToUpload()}</span>
@@ -256,5 +261,8 @@
         </div>
       {/if}
     </div>
+  {/if}
+  {#if kept}
+    <div class="px-3.5 pb-3"><ReviewLine refusal={kept} /></div>
   {/if}
 </article>

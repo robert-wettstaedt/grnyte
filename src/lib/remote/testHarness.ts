@@ -274,9 +274,15 @@ async function pushSync(token: string, name: string, args: unknown): Promise<Pus
       method: 'POST',
     }),
   )
-  const body = (await response.json()) as { data?: unknown; field?: null | string; message?: string }
+  const body = (await response.json()) as {
+    conflicts?: unknown[]
+    data?: unknown
+    field?: null | string
+    message?: string
+  }
   if (response.ok) return body.data == null ? {} : { data: body.data }
   // The answer does not say whether a 400 named a field or a status, so it is read as a form's.
-  const details = response.status === 400 ? { field: body.field } : { status: response.status }
+  const details =
+    response.status === 400 ? { conflicts: body.conflicts, field: body.field } : { status: response.status }
   return { details, error: 'app', message: body.message }
 }

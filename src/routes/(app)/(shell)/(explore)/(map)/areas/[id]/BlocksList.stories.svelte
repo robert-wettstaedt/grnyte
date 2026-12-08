@@ -27,6 +27,7 @@
     id,
     name: blockName(name, 0),
     order: id - 1,
+    pending: false,
     rawName: name,
     regionFk: 1,
     routeCount: 0,

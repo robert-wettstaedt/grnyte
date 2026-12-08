@@ -21,6 +21,8 @@
   import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
   import SkeletonText from '$lib/components/Skeleton/SkeletonText.svelte'
   import Topo from '$lib/components/Topo/Topo.svelte'
+  import { keptEdit } from '$lib/components/WriteOutcomes/kept'
+  import ReviewLine from '$lib/components/WriteOutcomes/ReviewLine.svelte'
   import AscentRow from '$lib/entities/ascent/AscentRow.svelte'
   import { splitAscents } from '$lib/entities/ascent/list'
   import { routeAscentList } from '$lib/entities/ascent/resources.svelte'
@@ -36,11 +38,13 @@
   import { routeDetail } from '$lib/entities/route/resources.svelte'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import RouteRating from '$lib/entities/route/RouteRating.svelte'
+  import { subjectKey } from '$lib/entities/subject'
   import { selectTopoForRoute } from '$lib/entities/topo/mapper'
   import { orderRoutesByTopo } from '$lib/entities/topo/order'
   import { canEditTopo } from '$lib/entities/topo/permissions'
   import { blockTopoList } from '$lib/entities/topo/resources.svelte'
   import { m } from '$lib/paraglide/messages.js'
+  import { refusalsAnswered } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion } from '$lib/state/motion.svelte'
   import { back, push } from '$lib/state/navigation.svelte'
@@ -225,9 +229,17 @@
   </PageHeader>
 
   <div class="mx-auto flex w-full max-w-screen-sm flex-1 flex-col px-4 py-5">
-    <QueryState class="gap-6" notFound={m.routes_notFound()} resource={route}>
+    <QueryState
+      class="gap-6"
+      forceState={refusalsAnswered() ? undefined : 'loading'}
+      notFound={m.routes_notFound()}
+      resource={route}
+    >
       {#snippet ready(detail)}
         {@const canEdit = canEditRoute(global.userRegions, detail)}
+        {@const kept = keptEdit(subjectKey('routes', detail.id))}
+
+        {#if kept}<ReviewLine refusal={kept} />{/if}
 
         <!-- Self-gating: renders nothing unless this is the founder's first route. -->
         <RegionLive regionFk={detail.regionFk} />
@@ -481,6 +493,7 @@
           createdBy={detail.createdBy}
           lightbox={false}
           bind:open={logOpen}
+          pending={detail.pending}
           scopeId={String(detail.id)}
           scopeType="route"
         />

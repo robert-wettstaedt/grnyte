@@ -1,63 +1,14 @@
 import { ascentQueue } from '$lib/entities/ascent/queue'
 import { toNotification, type NotificationRow } from '$lib/entities/notification/mapper'
 import { markFeedSeenQueue, markReadQueue } from '$lib/entities/notification/queue'
-import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '$lib/entities/reaction/queue'
-import { PowerSyncDatabase } from '@powersync/node'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { reactionQueue } from '$lib/entities/reaction/queue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { cardRow, NOTIFICATION_ROW } from './cardTree'
 import { toEventRow } from './eventRows'
-import { deviceSchema } from './localTables'
-import {
-  answerOf,
-  createUploader,
-  enqueue,
-  queuedChanges,
-  queuedIntents,
-  queuedWrites,
-  type Outcome,
-  type QueueEntry,
-  type Sender,
-} from './queue'
-import { queueable, READ_STATE } from './queueable'
+import { answerOf, createUploader, enqueue, queuedChanges, queuedIntents, queuedWrites, type QueueEntry } from './queue'
+import { ascentEntry, db, log, outcomes, queued, send, sent, state, upload } from './queue.harness'
+import { READ_STATE } from './queueable'
 import { EVENTS_BY_ID_SQL, INBOX_SQL, UNREAD_SQL } from './sql'
-
-// The queue on a real PowerSync file: `ps_crud`, insert-only and local-only tables behave as the device's do.
-let dir: string
-let db: PowerSyncDatabase
-
-/** An entry that writes an optimistic ascent under the uuid its args carry. */
-const ascentEntry: QueueEntry<{ notes: string; uuid: string }> = {
-  apply: async (tx, { notes, uuid }) => {
-    await tx.execute('insert into ascents (id, notes, pending) values (?, ?, 1)', [uuid, notes])
-  },
-  reopen: async () => undefined,
-}
-
-const open = async () => {
-  db = new PowerSyncDatabase({
-    database: { dbFilename: 'queue.sqlite', dbLocation: dir, implementation: { type: 'node:sqlite' } },
-    schema: deviceSchema,
-  })
-  await db.waitForReady()
-}
-/** The same file opened again, as after a reload. */
-const reopen = async () => {
-  await db.close()
-  await open()
-}
-
-beforeEach(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'grnyte-queue-'))
-  await open()
-})
-
-afterEach(async () => {
-  await db.close()
-  rmSync(dir, { force: true, recursive: true })
-})
 
 describe('enqueue', () => {
   it('writes the optimistic row and one intent in one upload transaction', async () => {
@@ -75,34 +26,6 @@ describe('enqueue', () => {
     })
     expect(await db.getAll('select notes from ascents where id = ?', [uuid])).toEqual([{ notes: 'sent' }])
   })
-})
-
-type Answer = Awaited<ReturnType<Sender>>
-let sent: { args: unknown; id: string; name: string }[] = []
-/** What the server answers each send, in order; the last one repeats. */
-let answers: Answer[] = []
-const send: Sender = async (body) => {
-  sent.push(JSON.parse(body))
-  return answers.length > 1 ? answers.shift() : answers[0]
-}
-/** Queues an ascent with the test entry, under a fresh device id. */
-const log = (notes: string) =>
-  enqueue(db, 'ascents.create', ascentEntry, { notes, uuid: crypto.randomUUID() }, 'account')
-const upload = () => createUploader({ entries: {}, send })(db)
-const outcomes = (...ids: string[]) =>
-  Promise.all(
-    ids.map((id) =>
-      db.getOptional<Outcome & { id: string }>(
-        'select id, status, data, message, field from write_outcomes where id = ?',
-        [id],
-      ),
-    ),
-  )
-const queued = async () => (await db.getAll('select 1 from ps_crud')).length
-
-beforeEach(() => {
-  sent = []
-  answers = [{ json: { data: { id: 7 } }, ok: true, status: 200 }]
 })
 
 describe('the count of queued writes', () => {
@@ -162,7 +85,7 @@ describe('uploading', () => {
   })
 
   it.each([400, 403, 409])('keeps a %i refusal with its message and field, and goes on', async (status) => {
-    answers = [
+    state.answers = [
       { json: { field: 'name', message: '{"message":"routes_notFound"}' }, ok: false, status },
       { json: { data: { id: 8 } }, ok: true, status: 200 },
     ]
@@ -179,6 +102,21 @@ describe('uploading', () => {
     expect(await queued()).toBe(0)
   })
 
+  it('keeps who changed each clashing field or line with a refusal', async () => {
+    const conflicts = [
+      { at: '2026-12-01T10:00:00.000Z', by: 4, field: 'name' },
+      { at: null, by: null, field: 'lines', line: 9 },
+    ]
+    state.answers = [
+      { json: { conflicts, field: 'name', message: '{"message":"queued_fieldChanged"}' }, ok: false, status: 409 },
+    ]
+    const refused = await log('a')
+
+    await upload()
+
+    expect(await answerOf(db, refused, 0)).toMatchObject({ conflicts: JSON.stringify(conflicts), status: 'refused' })
+  })
+
   it.each([
     ['no answer', undefined],
     ['a gateway error', { ok: false, status: 502 }],
@@ -188,7 +126,7 @@ describe('uploading', () => {
     ['a token that could not be renewed', { ok: false, status: 401 }],
     ['an app too old for the server', { json: { error: { code: 'app_update_required' } }, ok: false, status: 400 }],
   ])('holds the queue on %s, and sends nothing behind it', async (_, answer) => {
-    answers = [answer]
+    state.answers = [answer]
     const held = await log('a')
     const behind = await log('b')
 
@@ -201,7 +139,7 @@ describe('uploading', () => {
 
   it('takes a write the server failed on in three uploads in a row as refused, and goes on', async () => {
     const failed = { ok: false, status: 500 }
-    answers = [failed, failed, failed, { json: { data: { id: 9 } }, ok: true, status: 200 }]
+    state.answers = [failed, failed, failed, { json: { data: { id: 9 } }, ok: true, status: 200 }]
     const broken = await log('a')
     const next = await log('b')
     const uploader = createUploader({ entries: {}, send })
@@ -223,7 +161,7 @@ describe('a build the server says is too old', () => {
   const applied = { json: { data: { id: 10 } }, ok: true, status: 200 }
 
   it('asks for the update with the version the server requires', async () => {
-    answers = [outdated]
+    state.answers = [outdated]
     const update = vi.fn()
     await log('a')
 
@@ -233,7 +171,7 @@ describe('a build the server says is too old', () => {
   })
 
   it('sends nothing again until resumed, then once, and drains when accepted', async () => {
-    answers = [outdated, outdated, applied]
+    state.answers = [outdated, outdated, applied]
     const uploader = createUploader({ entries: {}, send })
     const held = await log('a')
 
@@ -289,7 +227,7 @@ describe('waiting for an answer', () => {
 
 describe('after a write is applied', () => {
   it('calls back once per applied write, never for a refusal', async () => {
-    answers = [
+    state.answers = [
       { json: { data: null }, ok: true, status: 200 },
       { json: { message: 'x' }, ok: false, status: 400 },
     ]
@@ -364,7 +302,7 @@ describe('the ascent entry', () => {
 
 describe('answers and transactions out of the ordinary', () => {
   it('keeps a refusal that came without a body, so a text answer from a proxy cannot hold the queue', async () => {
-    answers = [
+    state.answers = [
       { ok: false, status: 413 },
       { json: { data: null }, ok: true, status: 200 },
     ]
@@ -385,406 +323,6 @@ describe('answers and transactions out of the ordinary', () => {
     expect(sent).toEqual([])
     expect(applied).not.toHaveBeenCalled()
     expect(await queued()).toBe(0)
-  })
-})
-
-describe('rows created on the device', () => {
-  type Comment = { body?: string; commentId?: string; parentId?: string; uuid?: string }
-  const quiet = { apply: async () => {}, reopen: async () => undefined }
-  const entries: Record<string, QueueEntry<Comment>> = {
-    'c.delete': { ...quiet, removes: (args) => args.commentId },
-    'c.plain': quiet,
-    'c.post': { ...quiet, creates: (args) => args.uuid, refersTo: (args) => args.parentId },
-    'c.restore': { ...quiet, restores: (args) => args.commentId },
-  }
-  const queue = (name: keyof typeof entries, args: Comment) => enqueue(db, name, entries[name], args, 'account')
-  const post = (body: string, parentId?: string) => {
-    const uuid = crypto.randomUUID()
-    return { id: queue('c.post', { body, parentId, uuid }), uuid }
-  }
-  const uploadAll = () => createUploader({ entries, send })(db)
-  /** Posted and deleted before it uploaded, so the upload drops it. */
-  const dropped = async (body: string) => {
-    const args = { body, uuid: crypto.randomUUID() }
-    await queue('c.post', args)
-    await queue('c.delete', { commentId: args.uuid })
-    await uploadAll()
-    return args
-  }
-  const sentNames = () =>
-    sent.map((body) => [body.name, (body.args as Comment).uuid ?? (body.args as Comment).commentId])
-
-  it('never sends a comment written and deleted before it uploaded, nor its delete', async () => {
-    const { id, uuid } = post('gone')
-    await id
-    await queue('c.delete', { commentId: uuid })
-    const other = await post('unrelated').id
-    const kept = await log('after')
-
-    await uploadAll()
-
-    expect(sent.map((body) => body.id)).toEqual([other, kept])
-    expect(await queued()).toBe(0)
-  })
-
-  it('sends everything when a reply to the deleted comment waits', async () => {
-    const root = post('root')
-    await root.id
-    await post('reply', root.uuid).id
-    await queue('c.delete', { commentId: root.uuid })
-
-    await uploadAll()
-
-    expect(sentNames()).toEqual([
-      ['c.post', root.uuid],
-      ['c.post', expect.any(String)],
-      ['c.delete', root.uuid],
-    ])
-  })
-
-  it('sends the delete of a comment that already uploaded', async () => {
-    const { id, uuid } = post('up')
-    await id
-    await uploadAll()
-    await queue('c.delete', { commentId: uuid })
-
-    await uploadAll()
-
-    expect(sentNames()).toEqual([
-      ['c.post', uuid],
-      ['c.delete', uuid],
-    ])
-  })
-
-  it('sends the delete and Undo of an uploaded comment with other writes queued behind each', async () => {
-    const { id, uuid } = post('up')
-    await id
-    await uploadAll()
-    await queue('c.delete', { commentId: uuid })
-    await queue('c.plain', {})
-    await uploadAll()
-    await queue('c.restore', { commentId: uuid })
-    await queue('c.plain', {})
-
-    await uploadAll()
-
-    expect(sent.map((body) => body.name)).toEqual(['c.post', 'c.delete', 'c.plain', 'c.restore', 'c.plain'])
-  })
-
-  it('sends nothing for a dropped comment undone and deleted again before upload', async () => {
-    const args = await dropped('twice')
-    await queue('c.restore', { commentId: args.uuid })
-    await queue('c.delete', { commentId: args.uuid })
-
-    await uploadAll()
-
-    expect(sent).toEqual([])
-  })
-
-  it('resends an Undo gone out as its create, and then the delete queued while it waited', async () => {
-    answers = [undefined, { json: { data: 1 }, ok: true, status: 200 }]
-    const args = await dropped('retried')
-    await queue('c.restore', { commentId: args.uuid })
-    await expect(uploadAll()).rejects.toThrow()
-    await queue('c.delete', { commentId: args.uuid })
-
-    await uploadAll()
-
-    expect(sentNames()).toEqual([
-      ['c.post', args.uuid],
-      ['c.post', args.uuid],
-      ['c.delete', args.uuid],
-    ])
-  })
-
-  it('refuses a reply with the refused Undo it answers, unsent', async () => {
-    answers = [{ json: { message: 'x' }, ok: false, status: 400 }]
-    const args = await dropped('refused undo')
-    await queue('c.restore', { commentId: args.uuid })
-    await post('reply', args.uuid).id
-
-    await uploadAll()
-
-    expect(sentNames()).toEqual([['c.post', args.uuid]])
-  })
-
-  it('sends a comment deleted and undone before upload once, without the pair', async () => {
-    const { id, uuid } = post('undone')
-    await id
-    await queue('c.delete', { commentId: uuid })
-    await queue('c.restore', { commentId: uuid })
-
-    await uploadAll()
-
-    expect(sentNames()).toEqual([
-      ['c.post', uuid],
-      ['c.restore', uuid],
-    ])
-  })
-
-  it('sends both a create tried without an answer and its later delete', async () => {
-    answers = [undefined, { json: { data: 1 }, ok: true, status: 200 }]
-    const { id, uuid } = post('unanswered')
-    await id
-    await expect(uploadAll()).rejects.toThrow()
-    await queue('c.delete', { commentId: uuid })
-
-    await uploadAll()
-
-    expect(sentNames()).toEqual([
-      ['c.post', uuid],
-      ['c.post', uuid],
-      ['c.delete', uuid],
-    ])
-  })
-
-  it('keeps a drop across a held write and a reopened database', async () => {
-    answers = [
-      { ok: false, status: 500 },
-      { json: { data: 1 }, ok: true, status: 200 },
-    ]
-    const { id, uuid } = post('dropped')
-    await id
-    const held = await log('held')
-    await queue('c.delete', { commentId: uuid })
-    await expect(uploadAll()).rejects.toThrow()
-
-    await reopen()
-    await uploadAll()
-
-    expect(sent.map((body) => body.id)).toEqual([held, held])
-    expect(await queued()).toBe(0)
-  })
-
-  it('sends one create for an Undo after the drop, a day on, as long as the restore waits', async () => {
-    const args = await dropped('back')
-    const restore = await queue('c.restore', { commentId: args.uuid })
-    await db.execute('update queued_rows set created_at = ?', [new Date(Date.now() - 2 * 86_400_000).toISOString()])
-
-    await uploadAll()
-
-    expect(sent).toEqual([{ args, id: restore, name: 'c.post' }])
-  })
-
-  it('skips the delete waiting behind a held write once undone, sending one create', async () => {
-    answers = [undefined, { json: { data: 1 }, ok: true, status: 200 }]
-    const { id, uuid } = post('waits')
-    await id
-    const held = await log('held')
-    await queue('c.delete', { commentId: uuid })
-    await expect(uploadAll()).rejects.toThrow()
-    const restore = await queue('c.restore', { commentId: uuid })
-
-    await uploadAll()
-
-    expect(sent.map((body) => [body.id, body.name])).toEqual([
-      [held, 'ascents.create'],
-      [held, 'ascents.create'],
-      [restore, 'c.post'],
-    ])
-  })
-
-  it('resends an Undo going out as its create as that create, and keeps its refusal with the text', async () => {
-    answers = [undefined, { json: { message: 'x' }, ok: false, status: 400 }]
-    const args = await dropped('text kept')
-    const restore = await queue('c.restore', { commentId: args.uuid })
-    await expect(uploadAll()).rejects.toThrow()
-
-    await uploadAll()
-
-    expect(sent).toEqual([
-      { args, id: restore, name: 'c.post' },
-      { args, id: restore, name: 'c.post' },
-    ])
-    expect(await db.getAll('select name, args, status from write_outcomes where id = ?', [restore])).toEqual([
-      { args: JSON.stringify(args), name: 'c.post', status: 'refused' },
-    ])
-  })
-
-  describe('a refused create', () => {
-    const refusal = { json: { message: 'nope' }, ok: false, status: 400 } as const
-    const ok = { json: { data: 1 }, ok: true, status: 200 } as const
-    const causes = async () =>
-      db.getAll<{ cause: null | string; id: string; status: string }>(
-        'select id, status, cause from write_outcomes order by created_at, id',
-      )
-
-    it('takes its replies, their replies and their deletes with it, unsent, under one root', async () => {
-      answers = [refusal, ok]
-      const root = post('root')
-      const rootId = await root.id
-      const reply = post('reply', root.uuid)
-      const replyId = await reply.id
-      const deep = await post('deeper', reply.uuid).id
-      const remove = await queue('c.delete', { commentId: reply.uuid })
-      const unrelated = await log('unrelated')
-
-      await uploadAll()
-
-      expect(sent.map((body) => body.id)).toEqual([rootId, unrelated])
-      expect(Object.fromEntries((await causes()).map((row) => [row.id, [row.status, row.cause]]))).toMatchObject({
-        [deep]: ['refused', rootId],
-        [remove]: ['refused', rootId],
-        [replyId]: ['refused', rootId],
-        [rootId]: ['refused', null],
-      })
-    })
-
-    /** A refused root, a write held behind it, then a reply to the root: the pass stops between the two. */
-    const heldBetween = async () => {
-      answers = [refusal, undefined, ok]
-      const root = post('root')
-      const rootId = await root.id
-      const held = await log('held')
-      const reply = await post('reply', root.uuid).id
-      await expect(uploadAll()).rejects.toThrow()
-      return { held, reply, rootId }
-    }
-
-    it('still refuses a dependent after the database reopens', async () => {
-      const { held, reply, rootId } = await heldBetween()
-      await reopen()
-
-      await uploadAll()
-
-      expect(sent.map((body) => body.id)).toEqual([rootId, held, held])
-      expect((await causes()).find((row) => row.id === reply)).toMatchObject({ cause: rootId, status: 'refused' })
-    })
-
-    it('refuses a dependent behind a refusal an online form already settled', async () => {
-      const { held, reply, rootId } = await heldBetween()
-      await db.execute('delete from write_outcomes where id = ?', [rootId])
-
-      await uploadAll()
-
-      expect((await causes()).map((row) => [row.id, row.cause])).toEqual([
-        [held, null],
-        [reply, rootId],
-      ])
-    })
-  })
-})
-
-describe('the comment entries', () => {
-  const AUTH = '22222222-2222-4222-8222-222222222222'
-  const comment = (id: string) =>
-    db.getOptional<Record<string, unknown>>(
-      'select body, deleted_at, parent_fk, pending, region_fk, removed_by, user_fk from reactions where id = ?',
-      [id],
-    )
-  const postIt = (args: { body: string; parentId?: number | string; uuid: string }) =>
-    enqueue(db, 'reactions.postComment', postCommentQueue, { eventId: 3, ...args }, AUTH)
-
-  beforeEach(async () => {
-    await db.execute('insert into users (id, nid, auth_user_fk) values (?, 4, ?)', ['4', AUTH])
-    await db.execute(`insert into events (id, nid, region_fk) values ('3', 3, 2)`)
-  })
-
-  it('shows a posted comment at once, marked, by the member, in the event region', async () => {
-    const uuid = crypto.randomUUID()
-    await postIt({ body: '  hello  ', uuid })
-
-    expect(await comment(uuid)).toEqual({
-      body: 'hello',
-      deleted_at: null,
-      parent_fk: null,
-      pending: 1,
-      region_fk: 2,
-      removed_by: null,
-      user_fk: 4,
-    })
-  })
-
-  it('files a reply to a reply under the comment that reply answers, by serial or device id', async () => {
-    await db.execute(`insert into reactions (id, nid, parent_fk, type) values ('synced', 10, 9, 'comment')`)
-    const root = crypto.randomUUID()
-    await postIt({ body: 'root', uuid: root })
-    const reply = crypto.randomUUID()
-    await postIt({ body: 'reply', parentId: root, uuid: reply })
-    const deeper = crypto.randomUUID()
-    await postIt({ body: 'deeper', parentId: reply, uuid: deeper })
-    const toSynced = crypto.randomUUID()
-    await postIt({ body: 'to synced', parentId: 10, uuid: toSynced })
-
-    const rootNid = (await db.get<{ nid: number }>('select nid from reactions where id = ?', [root])).nid
-    expect((await comment(reply))?.parent_fk).toBe(rootNid)
-    expect((await comment(deeper))?.parent_fk).toBe(rootNid)
-    expect((await comment(toSynced))?.parent_fk).toBe(9)
-  })
-
-  it('deletes as the author and puts the author back on an Undo, marked until the server answers', async () => {
-    await db.execute(
-      `insert into reactions (id, uuid, nid, body, type, user_fk) values ('u1', 'u1', 11, '…', 'comment', null)`,
-    )
-    await enqueue(db, 'reactions.deleteComment', deleteCommentQueue, { commentId: 11 }, AUTH)
-    expect(await comment('u1')).toMatchObject({ removed_by: 'author' })
-    expect((await comment('u1'))?.deleted_at).not.toBeNull()
-
-    await enqueue(db, 'reactions.restoreComment', restoreCommentQueue, { commentId: 11 }, AUTH)
-    expect(await comment('u1')).toMatchObject({ deleted_at: null, pending: 1, removed_by: null, user_fk: 4 })
-  })
-
-  it('brings back a comment dropped before upload as it was posted', async () => {
-    const uuid = crypto.randomUUID()
-    await postIt({ body: 'back again', uuid })
-    await enqueue(db, 'reactions.deleteComment', deleteCommentQueue, { commentId: uuid }, AUTH)
-    await createUploader({ entries: queueable, send })(db)
-    // The checkpoint after the drop takes the never-uploaded row away.
-    await db.execute('delete from reactions where id = ?', [uuid])
-
-    await enqueue(db, 'reactions.restoreComment', restoreCommentQueue, { commentId: uuid }, AUTH)
-
-    expect(await comment(uuid)).toMatchObject({ body: 'back again', deleted_at: null, pending: 1, user_fk: 4 })
-  })
-
-  it('brings back a dropped comment still shown before the checkpoint, once', async () => {
-    const uuid = crypto.randomUUID()
-    await postIt({ body: 'still here', uuid })
-    await enqueue(db, 'reactions.deleteComment', deleteCommentQueue, { commentId: uuid }, AUTH)
-    await createUploader({ entries: queueable, send })(db)
-
-    await enqueue(db, 'reactions.restoreComment', restoreCommentQueue, { commentId: uuid }, AUTH)
-
-    expect(await db.getAll('select body, deleted_at, pending from reactions where id = ?', [uuid])).toEqual([
-      { body: 'still here', deleted_at: null, pending: 1 },
-    ])
-  })
-
-  it('names the rows each intent creates, answers and acts on, by device id only', async () => {
-    const uuid = crypto.randomUUID()
-    const parent = crypto.randomUUID()
-    expect(postCommentQueue.creates?.({ body: 'x', eventId: 3, parentId: parent, uuid })).toBe(uuid)
-    expect(postCommentQueue.refersTo?.({ body: 'x', eventId: 3, parentId: parent, uuid })).toBe(parent)
-    expect(postCommentQueue.refersTo?.({ body: 'x', eventId: 3, parentId: 10, uuid })).toBeUndefined()
-    expect(deleteCommentQueue.removes?.({ commentId: uuid })).toBe(uuid)
-    expect(deleteCommentQueue.removes?.({ commentId: 11 })).toBeUndefined()
-    expect(restoreCommentQueue.restores?.({ commentId: uuid })).toBe(uuid)
-    expect(postCommentQueue.text?.({ body: 'words', eventId: 3, uuid })).toBe('words')
-  })
-
-  it('posts a draft sent twice as one row, never under a serial, also in an event the device does not hold', async () => {
-    const uuid = crypto.randomUUID()
-    await enqueue(db, 'reactions.postComment', postCommentQueue, { body: 'once', eventId: 5, uuid }, AUTH)
-    await enqueue(db, 'reactions.postComment', postCommentQueue, { body: 'once', eventId: 5, uuid }, AUTH)
-
-    expect(await db.getAll('select nid < 0 as device, region_fk from reactions where id = ?', [uuid])).toEqual([
-      { device: 1, region_fk: null },
-    ])
-  })
-
-  it('files a reply to a comment the device does not hold under its serial, and ignores an Undo of one', async () => {
-    const uuid = crypto.randomUUID()
-    await postIt({ body: 'to elsewhere', parentId: 99, uuid })
-    await enqueue(db, 'reactions.restoreComment', restoreCommentQueue, { commentId: 98 }, AUTH)
-
-    expect((await comment(uuid))?.parent_fk).toBe(99)
-    expect(await db.getAll('select 1 from reactions where nid = 98')).toEqual([])
-  })
-
-  it('reopens the event page while the event is on the device', async () => {
-    const args = { body: 'x', eventId: 3, uuid: crypto.randomUUID() }
-    expect(await postCommentQueue.reopen(args, db)).toBe('/events/3')
-    expect(await postCommentQueue.reopen({ ...args, eventId: 5 }, db)).toBeUndefined()
   })
 })
 

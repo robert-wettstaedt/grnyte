@@ -9,6 +9,8 @@ import {
   moveBlocksSchema,
   reorderBlocksSchema,
   restoreBlockSchema,
+  setBlockLocationSchema,
+  updateBlockSchema,
 } from './dto'
 import { deleteBlockRow, restoreBlockRow } from './lifecycle.server'
 import { planBlockMerge, repointBlockMerge } from './merge.server'
@@ -46,10 +48,10 @@ export const blocksServerMutatorDefs = {
       if (args.mode === 'soft') await asPrivileged(tx, (db) => refuseWhileRemoved(db, 'block', args.blockId))
       return data
     }),
-    setLocation: defineServerMutator(blockPinSchema, async ({ args, ctx, tx }) => {
-      await asCaller(tx, ctx, (db) => setBlockLocationRow(args, { ...ctx, db }))
+    setLocation: defineServerMutator(setBlockLocationSchema, async ({ args, ctx, tx }) => {
+      await asCaller(tx, ctx, (db) => setBlockLocationRow(args, { ...ctx, db }, refuseWithField))
     }),
-    update: defineServerMutator(blockActionSchema, async ({ args, ctx, tx }) => {
+    update: defineServerMutator(updateBlockSchema, async ({ args, ctx, tx }) => {
       await asCaller(tx, ctx, (db) => updateBlockRow(args, { ...ctx, db }, refuseWithField))
     }),
   },

@@ -7,6 +7,8 @@ import {
   moveBlocksSchema,
   reorderBlocksSchema,
   restoreBlockSchema,
+  setBlockLocationSchema,
+  updateBlockSchema,
 } from './dto'
 
 // Each validates and writes nothing: forms, creates and deletes wait for the server (ids are serial),
@@ -22,7 +24,7 @@ export const blocksMutatorDefs = {
     move: defineMutator(moveBlocksSchema, waitForServer),
     reorder: defineMutator(reorderBlocksSchema, waitForServer),
     restore: defineMutator(restoreBlockSchema, waitForServer),
-    setLocation: defineMutator(blockPinSchema, waitForServer),
-    update: defineMutator(blockActionSchema, waitForServer),
+    setLocation: defineMutator(setBlockLocationSchema, waitForServer),
+    update: defineMutator(updateBlockSchema, waitForServer),
   },
 }

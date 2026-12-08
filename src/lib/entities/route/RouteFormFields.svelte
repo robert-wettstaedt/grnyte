@@ -9,7 +9,9 @@
   import FirstAscentField, { type FaClimber } from '$lib/entities/firstAscensionist/FirstAscentField.svelte'
   import GradePicker from '$lib/entities/grade/GradePicker.svelte'
   import { regionTags } from '$lib/entities/region/tagVocabulary'
+  import { followConflict, type Conflicts } from '$lib/forms/conflicts.svelte'
   import EditKeys from '$lib/forms/EditKeys.svelte'
+  import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
   import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
   import type { FormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
@@ -27,6 +29,8 @@
     allowMedia?: boolean
     /** The block the route lives on. */
     block: BlockDetail
+    /** On an edit form: the fields someone else changed meanwhile. */
+    conflicts?: Conflicts
     /** The four fields below live in this component and die with it. A caller that unmounts it
      *  mid-edit (the topo editor's two-step sheet) binds them to keep them; `undefined` means "not seeded yet". */
     firstAscents?: FaClimber[]
@@ -46,6 +50,7 @@
   let {
     allowMedia = true,
     block,
+    conflicts,
     firstAscents = $bindable(),
     form,
     gradeFk = $bindable(),
@@ -79,6 +84,17 @@
       (firstAscents ?? []).map(({ name, userFk }) => ({ name, userFk: userFk == null ? '' : String(userFk) })),
     )
   })
+
+  const gradeAccess = {
+    set: (value: unknown) => (gradeFk = value ? Number(value) : undefined),
+    value: () => (gradeFk == null ? '' : String(gradeFk)),
+  }
+  const ratingAccess = {
+    set: (value: unknown) => (rating = value ? Number(value) : 0),
+    value: () => (rating ? String(rating) : ''),
+  }
+  const gradeConflict = followConflict(() => conflicts, 'gradeFk', gradeAccess)
+  const ratingConflict = followConflict(() => conflicts, 'rating', ratingAccess)
 
   // The Breadcrumb wants an area-shaped object; the block's `areas` is already the
   // full containment chain, and the block itself joins as the final label below.
@@ -119,8 +135,11 @@
   {m.routes_form_optionalNote()}
 </p>
 
+<ConflictStrip {conflicts} />
+
 <FieldWrapper
   class="space-y-2.5"
+  conflict={conflicts?.view('name', form.fields.name)}
   field={form.fields.name}
   hint={m.routes_form_nameHint()}
   id="route-name"
@@ -148,6 +167,7 @@
 
 <FieldWrapper
   class="space-y-2.5"
+  conflict={gradeConflict.view}
   field={form.fields.gradeFk}
   hint={m.routes_form_gradeHint()}
   id="route-grade"
@@ -159,6 +179,7 @@
 
 <FieldWrapper
   class="space-y-2.5"
+  conflict={ratingConflict.view}
   field={form.fields.rating}
   id="route-rating"
   label={m.routes_form_ratingLabel()}
@@ -193,6 +214,7 @@
 
 <FieldWrapper
   class="space-y-2.5"
+  conflict={conflicts?.view('description', form.fields.description)}
   field={form.fields.description}
   hint={m.routes_form_descriptionHint()}
   id="route-description"
@@ -214,6 +236,7 @@
 
   <FieldWrapper
     class="space-y-2.5"
+    conflict={conflicts?.view('firstAscentYear', form.fields.firstAscentYear)}
     field={form.fields.firstAscentYear}
     hint={m.routes_form_faYearHint()}
     id="route-fa-year"

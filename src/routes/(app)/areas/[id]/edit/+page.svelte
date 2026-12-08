@@ -2,51 +2,60 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import AreaFormFields from '$lib/entities/area/AreaFormFields.svelte'
-  import { areaActionSchema } from '$lib/entities/area/dto'
+  import { areaActionSchema, type AreaFormInput } from '$lib/entities/area/dto'
   import { canEditArea } from '$lib/entities/area/permissions'
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import { updateArea } from '$lib/entities/area/writes'
   import { entityHref } from '$lib/entities/href'
   import Form from '$lib/forms/Form.svelte'
-  import { noEditPermission } from '$lib/forms/gate/gate'
+  import { editSession } from '$lib/forms/gate/editSession.svelte'
   import { createFormStore } from '$lib/forms/store.svelte'
+  import { restoreFields, wasOf } from '$lib/forms/was'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
 
   const store = createFormStore(areaActionSchema)
   const global = getGlobalState()
   const area = areaDetail(() => Number(page.params.id))
-
   const areaHref = $derived(entityHref('areas', Number(page.params.id)))
-
-  const denied = $derived(
-    area.data == null || canEditArea(global.userRegions, area.data)
-      ? undefined
-      : noEditPermission({ href: areaHref, label: m.areas_viewArea() }),
+  const session = editSession<NonNullable<typeof area.data>, { description: string; name: string }>(
+    'areas',
+    () => area.data,
+    (row) => canEditArea(global.userRegions, row),
+    () => ({ href: areaHref, label: m.areas_viewArea() }),
+    (row) => ({ description: row.description, name: row.rawName ?? '' }),
   )
+
+  const submit = (values: AreaFormInput) =>
+    session.save((basis) => updateArea(values, wasOf(basis, values, ['description', 'name'])))
 </script>
 
 <svelte:head>
   <title>{m.areas_editArea()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
-<Form
-  cancelTo={areaHref}
-  {denied}
-  {store}
-  submit={updateArea}
-  seed={([area]) => ({
-    description: area.description,
-    id: area.id.toString(),
-    name: area.name,
-    parentFk: area.areas.at(-1)?.id.toString(),
-    regionFk: area.regionFk.toString(),
-  })}
-  submitLabel={m.common_save()}
-  title={m.areas_editArea()}
-  waitFor={[{ notFound: m.areas_notFound(), resource: area, whole: false }]}
->
-  {#snippet fields([area])}
-    <AreaFormFields {area} form={store} />
-  {/snippet}
-</Form>
+<!-- Open from a notice on this same area changes no row, so nothing else would seed it again. -->
+{#key session.restoreId}
+  <Form
+    cancelTo={areaHref}
+    denied={session.denied}
+    {store}
+    {submit}
+    seed={([area]) => {
+      const seeded = { description: area.description, name: area.rawName ?? '' }
+      return {
+        ...restoreFields(seeded, session.seed(seeded), ['description', 'name']),
+        id: area.id.toString(),
+        parentFk: area.areas.at(-1)?.id.toString(),
+        regionFk: area.regionFk.toString(),
+      }
+    }}
+    submitLabel={m.common_save()}
+    title={m.areas_editArea()}
+    waitFor={[{ notFound: m.areas_notFound(), resource: area, whole: false }]}
+  >
+    {#snippet fields([area])}
+      <AreaFormFields {area} conflicts={session.conflicts} form={store} />
+    {/snippet}
+  </Form>
+{/key}

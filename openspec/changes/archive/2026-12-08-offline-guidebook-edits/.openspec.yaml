@@ -1,0 +1,48 @@
+schema: spec-driven
+created: 2026-12-06
+x-issue: 1241
+x-paths:
+  - src/lib/entities/area/**
+  - src/lib/entities/block/**
+  - src/lib/entities/route/**
+  - src/lib/entities/topo/**
+  - src/lib/entities/event/**
+  - src/lib/entities/ascent/**
+  - src/lib/entities/reaction/queue.ts
+  - src/lib/entities/subject.ts
+  - src/lib/entities/user/resources.svelte.ts
+  - src/lib/entities/user/resources.powersync.svelte.ts
+  - src/lib/powersync/**
+  - src/lib/zero/**
+  - src/lib/forms/**
+  - src/lib/state/engine.ts
+  - src/lib/state/engine.powersync.ts
+  - src/lib/state/navigation.svelte.ts
+  - src/lib/state/toast/toast.ts
+  - src/lib/components/WriteOutcomes/**
+  - src/lib/components/EventFeed/**
+  - src/lib/components/Message/Name.svelte
+  - src/lib/components/Profile/ProfileView.svelte
+  - src/lib/components/Media/MediaGrid.svelte
+  - src/lib/components/Media/MediaGrid.svelte.test.ts
+  - src/lib/components/QueryState/QueryState.svelte
+  - src/lib/components/Topo/TopoEditorStage.svelte
+  - src/lib/map/picker/LocationPicker.stories.svelte
+  - src/lib/db/testDb.ts
+  - src/lib/db/scripts/guidebook/guidebookPlan.ts
+  - src/app.d.ts
+  - src/routes/(app)/+layout.svelte
+  - src/routes/(app)/areas/[id]/edit/**
+  - src/routes/(app)/ascents/[id]/edit/**
+  - src/routes/(app)/blocks/[id]/**
+  - src/routes/(app)/routes/[id]/**
+  - src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/**
+  - src/routes/(app)/(shell)/(explore)/(map)/blocks/[id]/**
+  - scripts/generate-powersync-schema.ts
+  - e2e/form-seeding.spec.ts
+  - messages/en.json
+  - messages/de.json
+  - .fallow-dupes-baseline.json
+  - .fallow-health-baseline.json
+  - AGENTS.md
+  - CONTEXT.md

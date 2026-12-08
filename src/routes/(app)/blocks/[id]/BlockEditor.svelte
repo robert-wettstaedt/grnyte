@@ -3,18 +3,20 @@
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import BlockForm from '$lib/entities/block/BlockForm.svelte'
-  import { blockActionSchema } from '$lib/entities/block/dto'
+  import { blockActionSchema, type BlockDetail, type BlockFormInput } from '$lib/entities/block/dto'
   import { canEditBlock } from '$lib/entities/block/permissions'
   import { blockDetail } from '$lib/entities/block/resources.svelte'
   import { setBlockLocation, updateBlock } from '$lib/entities/block/writes'
   import { entityHref } from '$lib/entities/href'
+  import { editSession } from '$lib/forms/gate/editSession.svelte'
   import FormGate from '$lib/forms/gate/FormGate.svelte'
-  import { noEditPermission } from '$lib/forms/gate/gate'
   import { createFormStore } from '$lib/forms/store.svelte'
+  import { restoreFields, wasOf, type RefusedWrite } from '$lib/forms/was'
   import { m } from '$lib/paraglide/messages'
   import { runCommand } from '$lib/remote/mutation'
   import { getGlobalState } from '$lib/state/global.svelte'
-  import { notifyError } from '$lib/state/toast/toast'
+  import { exit } from '$lib/state/navigation.svelte'
+  import { notifyError, toaster } from '$lib/state/toast/toast'
 
   // Shared body for the two block-editor routes: /edit opens on the form, /move jumps
   // straight to the map picker. Both submit `updateBlock`, so the form must carry the
@@ -31,55 +33,113 @@
   const block = blockDetail(() => Number(page.params.id))
   // The block's immediate area (last crumb) is the sector the form frames against.
   const area = areaDetail(() => block.data?.areas.at(-1)?.id ?? -1)
-
   const blockHref = $derived(entityHref('blocks', Number(page.params.id)))
-
-  const denied = $derived(
-    block.data == null || canEditBlock(global.userRegions, block.data)
-      ? undefined
-      : noEditPermission({ href: blockHref, label: m.blocks_viewBlock() }),
+  type Pin = { estimated: boolean; lat: number; long: number }
+  const session = editSession<BlockDetail, { description: string; name: string; pin?: null | Pin }>(
+    'blocks',
+    () => block.data,
+    (row) => canEditBlock(global.userRegions, row),
+    () => ({ href: blockHref, label: m.blocks_viewBlock() }),
+    ({ description, geolocation: at, rawName }) => ({
+      description,
+      name: rawName,
+      pin: at == null ? null : { estimated: at.estimated, lat: at.lat, long: at.long },
+    }),
   )
+  let restoredPin = $state<null | Pin>()
+
+  /** The refused group in order: an edit carries `name`, a pin move only coordinates. */
+  // fallow-ignore-next-line complexity -- one branch per refused write kind, covered by the block edit page test
+  function restore(detail: BlockDetail, seeded: { description: string; name: string }, writes: RefusedWrite[]) {
+    let pin: null | Pin | undefined = writes.length === 0 ? undefined : (detail.geolocation ?? null)
+    for (const write of writes) {
+      if (!('name' in write))
+        pin = { estimated: pin?.estimated ?? false, lat: Number(write.lat), long: Number(write.long) }
+      else if ('pin' in (write.was ?? {}))
+        pin =
+          write.lat == null || write.long == null || write.lat === ''
+            ? null
+            : { estimated: write.estimated === 'true', lat: Number(write.lat), long: Number(write.long) }
+    }
+    restoredPin = pin
+    const edits = writes.filter((write) => 'name' in write)
+    return restoreFields(seeded, edits, ['description', 'name'])
+  }
+
+  const submit = (values: BlockFormInput, pin: object) =>
+    session.save((basis) => updateBlock(values, { ...wasOf(basis, values, ['description', 'name']), ...pin }))
+
+  let moving = false
 </script>
 
 <svelte:head>
   <title>{title} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
-<!-- `whole`: BlockForm seeds its pin at mount, and a submit without coordinates removes the pin. -->
-<FormGate
-  action={{ label: initialStep === 'pin' ? m.common_done() : m.common_save() }}
-  backLabel={initialStep === 'pin' ? title : undefined}
-  cancelTo={blockHref}
-  {denied}
-  fill={initialStep === 'pin'}
-  seed={([block]) => store.fields.set({ description: block.description, id: String(block.id), name: block.rawName })}
-  title={initialStep === 'pin' ? m.blocks_add_setLocationTitle() : title}
-  waitFor={[
-    { notFound: m.blocks_notFound(), resource: block, whole: true },
-    { notFound: m.areas_notFound(), resource: area, whole: false },
-  ]}
->
-  {#snippet children([detail, area])}
-    <!-- `seedKey` and not `{#key}`: BlockForm re-seeds its own pin when the id changes. -->
-    <BlockForm
-      seedKey={detail.id}
-      {area}
-      editing
-      {store}
-      submit={updateBlock}
-      {initialStep}
-      initialLocation={detail.geolocation == null
-        ? null
-        : { lat: detail.geolocation.lat, long: detail.geolocation.long }}
-      initialEstimated={detail.geolocation?.estimated ?? false}
-      cancelTo={blockHref}
-      onLocationCommit={initialStep === 'pin'
-        ? // Not `withUndo`, so the failure has to be reported here.
-          (coords) =>
-            void runCommand(setBlockLocation({ id: detail.id, lat: coords.lat, long: coords.long })).catch(notifyError)
-        : undefined}
-      submitLabel={m.common_save()}
-      {title}
-    />
-  {/snippet}
-</FormGate>
+<!-- `whole`: BlockForm seeds its pin at mount, and a submit without coordinates removes the pin.
+     Open from a notice on this same block changes no row, so nothing else would seed it again. -->
+{#key session.restoreId}
+  <FormGate
+    action={{ label: initialStep === 'pin' ? m.common_done() : m.common_save() }}
+    backLabel={initialStep === 'pin' ? title : undefined}
+    cancelTo={blockHref}
+    denied={session.denied}
+    fill={initialStep === 'pin'}
+    seed={([block]) => {
+      const seeded = { description: block.description, name: block.rawName }
+      store.fields.set({ ...restore(block, seeded, session.seed(seeded)), id: String(block.id) })
+    }}
+    title={initialStep === 'pin' ? m.blocks_add_setLocationTitle() : title}
+    waitFor={[
+      { notFound: m.blocks_notFound(), resource: block, whole: true },
+      { notFound: m.areas_notFound(), resource: area, whole: false },
+    ]}
+  >
+    {#snippet children([detail, area])}
+      <!-- `seedKey` and not `{#key}`: BlockForm re-seeds its own pin when the id changes. -->
+      <BlockForm
+        seedKey={detail.id}
+        {area}
+        conflicts={session.conflicts}
+        editing
+        {store}
+        {submit}
+        {restoredPin}
+        {initialStep}
+        initialLocation={detail.geolocation == null
+          ? null
+          : { lat: detail.geolocation.lat, long: detail.geolocation.long }}
+        initialEstimated={detail.geolocation?.estimated ?? false}
+        cancelTo={blockHref}
+        onLocationCommit={initialStep === 'pin'
+          ? // Not `withUndo`, so the failure has to be reported here.
+            (coords, was) => {
+              // Done stays live while the move waits up to 10 s for its answer: a second tap would refuse as stale.
+              if (moving) return
+              moving = true
+              void setBlockLocation({ id: detail.id, lat: coords.lat, long: coords.long, was })
+                .then(async (result) => {
+                  session.dismiss()
+                  // Kept on the device: leave and say so, as `Form` does, or Done just sits there.
+                  if (result?.queued) {
+                    toaster.create({ title: m.form_savedOnDevice(), type: 'info' })
+                    await exit(blockHref)
+                  } else await runCommand(Promise.resolve(result))
+                })
+                // A clash is told, and kept so the next Done moves the pin from the one it was refused over.
+                .catch((cause) => {
+                  try {
+                    session.conflicts.note(cause)
+                  } catch {
+                    notifyError(cause)
+                  }
+                })
+                .finally(() => (moving = false))
+            }
+          : undefined}
+        submitLabel={m.common_save()}
+        {title}
+      />
+    {/snippet}
+  </FormGate>
+{/key}

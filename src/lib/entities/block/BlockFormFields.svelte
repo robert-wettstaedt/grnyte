@@ -2,7 +2,9 @@
   import Breadcrumb from '$lib/components/Breadcrumb/Breadcrumb.svelte'
   import MarkdownEditor from '$lib/components/MarkdownEditor/MarkdownEditor.svelte'
   import type { AreaDetail } from '$lib/entities/area/dto'
+  import type { Conflicts, ConflictView } from '$lib/forms/conflicts.svelte'
   import EditKeys from '$lib/forms/EditKeys.svelte'
+  import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
   import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
   import type { FormStore } from '$lib/forms/store.svelte'
   import type { MapData } from '$lib/map/types'
@@ -19,6 +21,8 @@
   interface Props {
     /** The sector the block belongs to. */
     area: AreaDetail
+    /** On an edit form: the fields someone else changed meanwhile. */
+    conflicts?: Conflicts
     /** The pin is a rough guess ("?" on the map), not a confirmed spot. */
     estimated: boolean
     form: FormStore<BlockFormInput, unknown>
@@ -29,10 +33,13 @@
     onPickLocation: () => void
     onRemove: () => void
     onUseCurrentLocation: () => void
+    /** Someone else moved the pin meanwhile. */
+    pinConflict?: ConflictView
   }
 
   const {
     area,
+    conflicts,
     estimated,
     form,
     locating,
@@ -42,6 +49,7 @@
     onPickLocation,
     onRemove,
     onUseCurrentLocation,
+    pinConflict,
   }: Props = $props()
 
   const global = getGlobalState()
@@ -56,8 +64,11 @@
 
 <Breadcrumb {area} includeSelf userRegions={global.userRegions} />
 
+<ConflictStrip {conflicts} />
+
 <FieldWrapper
   class="space-y-2.5"
+  conflict={conflicts?.view('name', form.fields.name)}
   field={form.fields.name}
   hint={m.blocks_add_nameHint()}
   id="block-name"
@@ -77,6 +88,11 @@
 </FieldWrapper>
 
 <BlockLocationField
+  clash={pinConflict}
+  conflict={pinConflict && {
+    other: pinConflict.other as null | { lat: number; long: number },
+    side: pinConflict.side,
+  }}
   {location}
   {mapData}
   {locating}
@@ -91,6 +107,7 @@
      straight off the area rather than through AreaFormFields' top-level-area fallback. -->
 <FieldWrapper
   class="space-y-2.5"
+  conflict={conflicts?.view('description', form.fields.description)}
   field={form.fields.description}
   hint={m.editor_descriptionHint()}
   id="block-description"

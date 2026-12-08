@@ -6,6 +6,8 @@
   import type { RouteListItem } from '$lib/entities/route/dto'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import type { TopoEditor } from '$lib/entities/topo/editor.svelte'
+  import { conflictInset, type ConflictView } from '$lib/forms/conflicts.svelte'
+  import FieldConflict from '$lib/forms/fields/FieldConflict.svelte'
   import { m } from '$lib/paraglide/messages.js'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion } from '$lib/state/motion.svelte'
@@ -16,6 +18,8 @@
     canDelete: boolean
     /** Whether the current user may edit the route entity. A different gate than `canDelete`. */
     canEdit: boolean
+    /** Someone else redrew this route's line meanwhile. */
+    conflict?: ConflictView
     editor: TopoEditor
     onDeleteRoute: () => void
     onEditRoute: () => void
@@ -23,7 +27,7 @@
     route: Pick<RouteListItem, 'gradeFk' | 'id' | 'name'>
   }
 
-  const { canDelete, canEdit, editor, onDeleteRoute, onEditRoute, route }: Props = $props()
+  const { canDelete, canEdit, conflict, editor, onDeleteRoute, onEditRoute, route }: Props = $props()
   const global = getGlobalState()
 
   const duration = $derived(motion(150))
@@ -41,6 +45,10 @@
     editor.selectedPointId = undefined
   }
 </script>
+
+{#snippet lineLabel()}
+  <span class="text-surface-700-300 text-sm font-semibold">{m.topo_line()}</span>
+{/snippet}
 
 <!-- Selected-route editing card: overlays the photo strip and slides up like a sheet. -->
 <div
@@ -72,6 +80,12 @@
         {m.topo_done()}
       </button>
     </div>
+
+    {#if conflict}
+      <div class={['mt-3', conflictInset]} transition:slide={{ duration }}>
+        <FieldConflict label={lineLabel} view={conflict} />
+      </div>
+    {/if}
 
     {#if !cardMinimized}
       <div class="mt-3 space-y-3" transition:slide={{ duration: motion(200) }}>

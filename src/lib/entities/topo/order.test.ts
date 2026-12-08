@@ -8,6 +8,7 @@ const line = (routeId: number, path: string, id = routeId): TopoLine => ({
   gradeFk: undefined,
   id,
   name: '',
+  path,
   points: convertPathToPoints(path),
   routeId,
   topType: 'top',

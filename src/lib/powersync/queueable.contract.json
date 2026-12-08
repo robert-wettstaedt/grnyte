@@ -1,0 +1,102 @@
+{
+  "areas.update": {
+    "description": "Sunny slabs.",
+    "id": "5",
+    "name": "Bärenschlucht",
+    "parentFk": "2",
+    "regionFk": "1",
+    "was": { "description": "Shady.", "name": "Wolfsschlucht" }
+  },
+  "ascents.create": {
+    "dateTime": "2026-10-01",
+    "gradeFk": "12",
+    "humidity": "55",
+    "notes": "Sent it second go.",
+    "rating": "3",
+    "routeId": "4",
+    "temperature": "14",
+    "type": "redpoint",
+    "uuid": "3f2b8c1e-5d4a-4e7b-9a60-1c2d3e4f5a6b"
+  },
+  "ascents.update": {
+    "dateTime": "2026-10-02",
+    "gradeFk": "12",
+    "humidity": "60",
+    "id": "9",
+    "notes": "Heel hook left.",
+    "rating": "2",
+    "routeId": "4",
+    "temperature": "16",
+    "type": "flash",
+    "was": {
+      "dateTime": "2026-10-01",
+      "humidity": "55",
+      "notes": "",
+      "rating": "1",
+      "temperature": "14",
+      "type": "redpoint"
+    }
+  },
+  "blocks.setLocation": { "id": 7, "lat": 49.1, "long": 11.5, "was": { "lat": 49.0, "long": 11.4 } },
+  "blocks.update": {
+    "areaId": "5",
+    "description": "Overhanging boulder.",
+    "estimated": "true",
+    "id": "7",
+    "known": "9c1f4b7a",
+    "lat": "49.1",
+    "long": "11.5",
+    "name": "Ufo 2",
+    "was": {
+      "description": "Old.",
+      "name": "Ufo",
+      "pin": { "estimated": false, "lat": 49.0, "long": 11.4 }
+    }
+  },
+  "notifications.markFeedSeen": { "seenAt": 1791000000000, "userId": 3 },
+  "notifications.markRead": { "upTo": 1791000000000, "userId": 3 },
+  "reactions.deleteComment": { "commentId": "3f2b8c1e-5d4a-4e7b-9a60-1c2d3e4f5a6b" },
+  "reactions.postComment": {
+    "body": "Nice line!",
+    "eventId": 42,
+    "parentId": "7a1e9d20-6b3c-4f85-8c14-2d5e6f7a8b9c",
+    "uuid": "3f2b8c1e-5d4a-4e7b-9a60-1c2d3e4f5a6b"
+  },
+  "reactions.restoreComment": { "commentId": "3f2b8c1e-5d4a-4e7b-9a60-1c2d3e4f5a6b" },
+  "reactions.toggle": { "commentId": 17, "emoji": "🔥", "eventId": 42, "on": true, "userId": 3 },
+  "routes.update": {
+    "blockId": "3",
+    "description": "Crimpy start, pumpy top.",
+    "firstAscensionists": [
+      { "name": "Cleo", "userFk": "" },
+      { "name": "Dora", "userFk": "3" }
+    ],
+    "firstAscentYear": "1998",
+    "gradeFk": "12",
+    "id": "4",
+    "known": "5e8a2d6c",
+    "name": "Karma",
+    "rating": "2",
+    "tags": ["crimpy", "slab"],
+    "was": {
+      "description": "Old.",
+      "firstAscensionists": [{ "name": "Cleo", "userFk": "" }],
+      "firstAscentYear": "",
+      "gradeFk": "10",
+      "name": "Karma II",
+      "rating": "",
+      "tags": ["crimpy", "roof"]
+    }
+  },
+  "topos.saveLines": {
+    "known": "",
+    "lines": [
+      { "path": "M0.1,0.9 L0.5,0.1 Z", "routeFk": 4, "topType": "topout" },
+      { "path": "M0.2,0.9 L0.6,0.1 Z", "routeFk": 8, "topType": "top" }
+    ],
+    "topoId": 9,
+    "touched": [4, 8, 5],
+    "was": "a41c9e07",
+    "wasLines": { "4": "M0.1,0.9 L0.4,0.1 Z", "5": "M0.3,0.9 L0.3,0.1 Z", "8": null }
+  }
+}

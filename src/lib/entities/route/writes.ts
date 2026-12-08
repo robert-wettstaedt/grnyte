@@ -10,13 +10,14 @@ import type {
   moveRoutesSchema,
   restoreRouteSchema,
   RouteFormInput,
+  updateRouteSchema,
 } from './dto'
 
 export const createRoute = (values: RouteFormInput) =>
   write<{ id: number }>(mutators.routes.create(values), { redirectTo: ({ id }) => entityHref('routes', id) })
 
-export const updateRoute = (values: RouteFormInput) =>
-  write(mutators.routes.update(values), { redirectTo: entityHref('routes', Number(values.id)) })
+export const updateRoute = (values: RouteFormInput, was: NonNullable<z.input<typeof updateRouteSchema>['was']>) =>
+  write(mutators.routes.update({ ...values, was }), { redirectTo: entityHref('routes', Number(values.id)) })
 
 export const deleteRoute = (route: { blockFk: number; id: number }, removal?: RemovalInput) =>
   whileDeleting('routes', route.id, () =>

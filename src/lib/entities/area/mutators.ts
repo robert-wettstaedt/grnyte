@@ -8,6 +8,7 @@ import {
   moveAreasSchema,
   restoreAreaSchema,
   restoreParkingSchema,
+  updateAreaSchema,
 } from './dto'
 
 // Each validates and writes nothing: forms, creates and deletes wait for the server (ids are serial).
@@ -23,6 +24,6 @@ export const areasMutatorDefs = {
     move: defineMutator(moveAreasSchema, waitForServer),
     restore: defineMutator(restoreAreaSchema, waitForServer),
     restoreParking: defineMutator(restoreParkingSchema, waitForServer),
-    update: defineMutator(areaActionSchema, waitForServer),
+    update: defineMutator(updateAreaSchema, waitForServer),
   },
 }

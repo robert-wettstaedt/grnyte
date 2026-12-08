@@ -27,10 +27,11 @@ export function currentUserRole() {
 }
 
 /** A single user's id + username by id: the public profile header. */
-export function userById(id: () => number) {
+export function userById(id: () => number, opts?: { enabled?: () => boolean }) {
   return createResource(
     () => queries.usersByIds({ id: [id()] }),
     (rows) => (rows[0] == null ? undefined : toUserRef(rows[0])),
+    opts,
   )
 }
 

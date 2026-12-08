@@ -7,7 +7,8 @@
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { topoLinesFingerprint } from './fingerprint'
+import { topoLinesFingerprint, topoLinesWasFingerprint } from './fingerprint'
+import { NON_CANONICAL_PATH } from './lines.fixture'
 
 const REGION = '__topo_lines_region__'
 const PATH_ONE = 'M0.1,0.9 L0.2,0.1'
@@ -244,5 +245,116 @@ describe.skipIf(!reachable)('saveTopoLines staleness guard', () => {
     const [{ count }] = await sql<{ count: number }[]>`
       select count(*)::int as count from public.topo_routes where topo_fk = ${topoId} and route_fk = ${routeOne}`
     expect(count).toBe(1)
+  })
+})
+
+/** What the editor hashes: the stored lines' own text, as the handler's `visible()` keeps them. */
+const storedWas = async () =>
+  topoLinesWasFingerprint(
+    await sql<{ path: string; routeFk: number; topType: 'top' | 'topout' }[]>`
+      select route_fk as "routeFk", path, top_type as "topType" from public.topo_routes
+      where topo_fk = ${topoId} and path is not null and path <> ''`,
+  )
+
+const pushWas = (
+  was: string,
+  lines: { path: string; routeFk: number }[],
+  wasLines: Record<string, null | string> = { [routeOne]: PATH_ONE },
+  by = client,
+) =>
+  by.push('topos.saveLines', {
+    lines: lines.map((line) => ({ ...line, topType: 'top' })),
+    topoId,
+    touched: Object.keys(wasLines).map(Number),
+    was,
+    wasLines,
+  })
+
+async function saveWas(was: string, lines: { path: string; routeFk: number }[]): Promise<'ok' | 'refused'> {
+  const result = await pushWas(was, lines)
+  if (result.error == null) return 'ok'
+  if (
+    pushRefusal(result).message === 'queued_fieldChanged' &&
+    (result.details as undefined | { field?: string })?.field === 'lines'
+  )
+    return 'refused'
+  throw new Error(result.message)
+}
+
+const PATH_MOVED = 'M0.15,0.9 L0.25,0.1'
+
+describe.skipIf(!reachable)('saveTopoLines with `was`', () => {
+  it('applies the same save once when it is sent twice', async () => {
+    const was = await storedWas()
+    const lines = [
+      { path: PATH_MOVED, routeFk: routeOne },
+      { path: PATH_TWO, routeFk: routeTwo },
+    ]
+
+    expect(await saveWas(was, lines)).toBe('ok')
+    expect(await saveWas(was, lines)).toBe('ok')
+
+    expect(await pathFor(routeOne)).toBe(PATH_MOVED)
+    const [changes] = await sql<{ count: number }[]>`
+      select count(*)::int as count from public.changes c join public.events e on e.id = c.event_fk
+      where e.region_fk = ${regionId} and c.column_name = 'topo'`
+    expect(changes.count).toBe(1)
+  })
+
+  it('refuses a save when another member redrew a line meanwhile, keeping theirs', async () => {
+    const was = await storedWas()
+    await sql`update public.topo_routes set path = ${PATH_MOVED} where topo_fk = ${topoId} and route_fk = ${routeTwo}`
+
+    expect(
+      await saveWas(was, [
+        { path: PATH_MOVED, routeFk: routeOne },
+        { path: PATH_TWO, routeFk: routeTwo },
+      ]),
+    ).toBe('refused')
+    expect(await pathFor(routeOne)).toBe(PATH_ONE)
+    expect(await pathFor(routeTwo)).toBe(PATH_MOVED)
+  })
+
+  it('names no line when only an untouched one was redrawn', async () => {
+    const was = await storedWas()
+    await sql`update public.topo_routes set path = ${PATH_MOVED} where topo_fk = ${topoId} and route_fk = ${routeTwo}`
+
+    const result = await pushWas(was, [
+      { path: PATH_MOVED, routeFk: routeOne },
+      { path: PATH_TWO, routeFk: routeTwo },
+    ])
+
+    expect(result.details).toEqual({ conflicts: [], field: 'lines' })
+  })
+
+  it('names a touched line someone redrew, with who and when', async () => {
+    const was = await storedWas()
+    const lines = (one: string) => [
+      { path: one, routeFk: routeOne },
+      { path: PATH_TWO, routeFk: routeTwo },
+    ]
+    expect((await pushWas(was, lines(PATH_MOVED), { [routeOne]: PATH_ONE }, rival)).error).toBeUndefined()
+    const [{ at }] = await sql<{ at: Date }[]>`
+      select created_at as at from public.events where region_fk = ${regionId} order by id desc limit 1`
+
+    const result = await pushWas(was, lines('M0.3,0.9 L0.4,0.1'))
+
+    expect(result.details).toEqual({
+      conflicts: [{ at: at.toISOString(), by: maintainer.userId, field: 'lines', line: routeOne }],
+      field: 'lines',
+    })
+  })
+
+  it('matches a stored path the editor would re-serialise differently', async () => {
+    await sql`update public.topo_routes set path = ${NON_CANONICAL_PATH} where topo_fk = ${topoId} and route_fk = ${routeTwo}`
+    const was = await storedWas()
+
+    expect(
+      await saveWas(was, [
+        { path: PATH_MOVED, routeFk: routeOne },
+        { path: 'M0.3,0.9 L0.4,0.1', routeFk: routeTwo },
+      ]),
+    ).toBe('ok')
+    expect(await pathFor(routeOne)).toBe(PATH_MOVED)
   })
 })

@@ -119,7 +119,6 @@
   "ascents_form_humidityLabel": "Humidity",
   "ascents_form_insertNote": "Insert",
   "ascents_form_mediaHint": "Uploads run in the background. Save whenever you’re ready.",
-  "ascents_form_mediaOffline": "Photos and videos need a connection.",
   "ascents_form_notesHint": "Beta, session story, who you climbed with. @mention your partners.",
   "ascents_form_notesLabel": "Notes",
   "ascents_form_previousNotes": "Your previous notes",
@@ -132,6 +131,7 @@
   "ascents_form_typeRepeat": "Repeat",
   "ascents_notFound": "Ascent not found",
   "ascents_notYours": "Only the person who logged this ascent, or a region admin, can change it.",
+  "ascents_on": "Ascent on",
   "ascents_seeAll": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -1709,6 +1709,7 @@
   "media_loading": "Loading…",
   "media_mute": "Mute",
   "media_next": "Next",
+  "media_offline": "Photos and videos need a connection.",
   "media_onlyAscentAuthor": "Only the person who logged the ascent can add media to it",
   "media_openImage": "Open image",
   "media_pause": "Pause",
@@ -2006,11 +2007,72 @@
   "push_unsupported": "This browser can’t receive notifications.",
   "queryState_empty": "Nothing here yet.",
   "queryState_error": "Something went wrong while loading this.",
+  "queued_conflictByEditing": "{name} changed this while you were editing",
+  "queued_conflictByOffline": "{name} changed this while you were offline",
+  "queued_conflictCountEditing": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} field changed while you were editing. Choose which version to keep for each.",
+        "countPlural=other": "{count} fields changed while you were editing. Choose which version to keep for each."
+      }
+    }
+  ],
+  "queued_conflictCountOffline": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} field changed while you were offline. Choose which version to keep for each.",
+        "countPlural=other": "{count} fields changed while you were offline. Choose which version to keep for each."
+      }
+    }
+  ],
+  "queued_conflictLineCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} line clashed. Tap it to choose.",
+        "countPlural=other": "{count} lines clashed. Tap one to choose."
+      }
+    }
+  ],
+  "queued_conflictSomeoneEditing": "Someone else changed this while you were editing",
+  "queued_conflictSomeoneOffline": "Someone else changed this while you were offline",
+  "queued_conflictYouEditing": "You changed this while you were editing",
+  "queued_conflictYouOffline": "You changed this while you were offline",
   "queued_copy": "Copy",
+  "queued_discard": "Discard my edit",
+  "queued_discarded": "Edit discarded",
   "queued_dismiss": "Dismiss",
+  "queued_fieldChanged": "Someone else changed it before you. Open it to check your change.",
+  "queued_mine": "Mine",
   "queued_notUploaded": "Not uploaded yet",
   "queued_open": "Open",
   "queued_refusedTitle": "A change from this device wasn’t saved",
+  "queued_review": "Review",
+  "queued_reviewOthers": [
+    {
+      "declarations": ["input count", "input name", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} and {count} other changed this while you were offline",
+        "countPlural=other": "{name} and {count} others changed this while you were offline"
+      }
+    }
+  ],
+  "queued_reviewTitle": "Your offline edit was not saved",
+  "queued_someoneElse": "Someone else",
+  "queued_subjectAscent": "{kind} {name}: ascent not saved",
+  "queued_subjectComment": "{kind} {name}: comment not saved",
+  "queued_subjectEdit": "{kind} {name}: edit not saved",
+  "queued_subjectGone": "It was deleted meanwhile, so your edit cannot be opened again.",
+  "queued_subjectLines": "{kind} {name}: topo lines not saved",
+  "queued_theirs": "Theirs",
+  "queued_waiting": "Waiting for the server",
+  "queued_waitingBody": "Your changes left this device. You can edit again once the server’s copy arrives.",
   "reactions_add": "Add a reaction",
   "reactions_all": "All emoji",
   "reactions_pick": "Pick a reaction",
@@ -2563,6 +2625,7 @@
   "topo_insertPoint": "Insert point",
   "topo_leaveConfirm": "Leave without saving your changes?",
   "topo_legacyReadOnly": "This topo was drawn in an older format. You can’t edit it yet.",
+  "topo_line": "Line",
   "topo_linesStale": "The lines on this photo changed while the editor was open. Reopen it and draw the change again.",
   "topo_magnifier": "Magnifier",
   "topo_middle": "Middle",

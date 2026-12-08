@@ -113,11 +113,6 @@
         "count": 1
       }
     },
-    "src/lib/components/Media/MediaGrid.svelte": {
-      "crap_moderate": {
-        "count": 2
-      }
-    },
     "src/lib/components/Media/MediaStage.svelte": {
       "complexity_critical": {
         "count": 1
@@ -149,9 +144,6 @@
     "src/lib/components/MediaDropZone/MediaDropZone.svelte": {
       "complexity_moderate": {
         "count": 1
-      },
-      "crap_moderate": {
-        "count": 5
       }
     },
     "src/lib/components/Modal/Modal.desktop.svelte": {
@@ -221,21 +213,8 @@
         "count": 1
       }
     },
-    "src/lib/entities/ascent/AscentFormFields.svelte": {
-      "crap_high": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "src/lib/entities/ascent/AscentRow.svelte": {
       "complexity_critical": {
-        "count": 1
-      }
-    },
-    "src/lib/entities/block/BlockForm.svelte": {
-      "crap_moderate": {
         "count": 1
       }
     },
@@ -439,11 +418,8 @@
       "complexity_high": {
         "count": 1
       },
-      "crap_critical": {
-        "count": 1
-      },
       "crap_moderate": {
-        "count": 4
+        "count": 1
       }
     },
     "src/lib/map/StaticMap.svelte": {
@@ -467,23 +443,12 @@
         "count": 1
       }
     },
-    "src/lib/map/explore/exploreData.svelte.ts": {
-      "crap_high": {
-        "count": 2
-      },
-      "crap_moderate": {
-        "count": 3
-      }
-    },
     "src/lib/map/layers.svelte.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
     "src/lib/map/picker/LocationPicker.svelte": {
-      "crap_critical": {
-        "count": 1
-      },
       "crap_moderate": {
         "count": 1
       }
@@ -646,17 +611,6 @@
     },
     "src/routes/(app)/blocks/[id]/topos/edit/+page.svelte": {
       "complexity_critical": {
-        "count": 2
-      },
-      "crap_critical": {
-        "count": 2
-      },
-      "crap_moderate": {
-        "count": 2
-      }
-    },
-    "src/routes/(app)/blocks/[id]/topos/edit/TopoAddRouteModal.svelte": {
-      "crap_moderate": {
         "count": 1
       }
     },

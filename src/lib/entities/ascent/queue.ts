@@ -1,6 +1,7 @@
 import * as z from '$lib/forms/zod'
-import type { QueueEntry } from '$lib/powersync/queue'
-import { ascentActionSchema, type AscentFormInput } from './dto'
+import { deviceNid, writeEdit, type QueueEntry } from '$lib/powersync/queue'
+import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
+import { ascentActionSchema, updateAscentSchema, type AscentFormInput } from './dto'
 
 /** Logging an ascent joins the device queue: the row shows at once, marked, until the server's copy replaces it. */
 export const ascentQueue: QueueEntry<AscentFormInput> = {
@@ -18,7 +19,7 @@ export const ascentQueue: QueueEntry<AscentFormInput> = {
         value.uuid!,
         value.uuid!,
         // Never a serial, so nothing can mistake it for one; nothing links a row that has not uploaded.
-        -(1 + Math.floor(Math.random() * 2 ** 31)),
+        deviceNid(),
         new Date().toISOString(),
         user.nid,
         value.dateTime,
@@ -33,8 +34,33 @@ export const ascentQueue: QueueEntry<AscentFormInput> = {
       ],
     )
   },
-  reopen: async (args, db) => {
-    const route = await db.getOptional('select 1 from routes where nid = ?', [Number(args.routeId)])
-    return route == null ? undefined : `/routes/${args.routeId}/ascents/add`
+  describe: (args, db) => describeRow(db, 'routes', args.routeId, 'ascent'),
+  reopen: async (args, db) =>
+    (await onDevice(db, 'routes', args.routeId)) ? `/routes/${args.routeId}/ascents/add` : undefined,
+}
+
+type Edit = z.input<typeof updateAscentSchema>
+
+/** Editing an uploaded ascent joins the device queue: the fields it changed show at once, the row marked (design D10). */
+export const ascentEditQueue: QueueEntry<Edit> = {
+  apply: async (tx, args) => {
+    const { id, was = {}, ...value } = z.parse(updateAscentSchema, args)
+    await writeEdit(
+      tx,
+      'ascents',
+      id!,
+      {
+        dateTime: ['date_time', value.dateTime],
+        gradeFk: ['grade_fk', value.gradeFk ?? null],
+        humidity: ['humidity', value.humidity ?? null],
+        notes: ['notes', value.notes || null],
+        rating: ['rating', value.rating ?? null],
+        temperature: ['temperature', value.temperature ?? null],
+        type: ['type', value.type],
+      },
+      was,
+    )
   },
+  ...editEntry('ascents'),
+  text: (args) => ('notes' in (args.was ?? {}) && args.notes ? args.notes : undefined),
 }

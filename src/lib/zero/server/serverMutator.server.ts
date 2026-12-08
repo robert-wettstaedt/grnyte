@@ -2,14 +2,16 @@ import type { VerifiedClaims } from '$lib/auth'
 import { applyRls, db, PINNED_SEARCH_PATH } from '$lib/db/db.server'
 import type { UserRegion } from '$lib/entities/region/dto'
 import { formError } from '$lib/forms/schemas'
+import type { Conflict } from '$lib/forms/was'
 import { ApplicationError, defineMutatorWithType, type Transaction } from '@rocicorp/zero'
 import type { DrizzleTransaction } from '@rocicorp/zero/server/adapters/drizzle'
 import { isHttpError, isValidationError } from '@sveltejs/kit'
 import { sql } from 'drizzle-orm'
 import type { Schema } from '../zero-schema'
 
-/** What a refusal says beside its message: the field it concerns (null for the whole form), or its status. */
-export type RefusalDetails = { field?: null | string; status?: number }
+/** What a refusal says beside its message: the field it concerns (null for the whole form), or its status,
+ *  and for a clash who changed each clashing field and when. */
+export type RefusalDetails = { conflicts?: Conflict[]; field?: null | string; status?: number }
 
 export type ServerMutatorContext = {
   /** Runs after Zero's transaction commits, and only if this mutation succeeded. */
@@ -24,8 +26,9 @@ type Tx = DrizzleTransaction<typeof db>
 
 export const defineServerMutator = defineMutatorWithType<Schema, ServerMutatorContext, Tx>()
 
-export const refuseWithField = (message: string, field?: string): never => {
-  throw new ApplicationError(message, { details: { field: field ?? null } satisfies RefusalDetails })
+export const refuseWithField = (message: string, field?: string, conflicts?: Conflict[]): never => {
+  const details: RefusalDetails = conflicts == null ? { field: field ?? null } : { conflicts, field: field ?? null }
+  throw new ApplicationError(message, { details })
 }
 
 /** Runs `write` on Zero's transaction as the caller, after Zero's own bookkeeping (which needs the

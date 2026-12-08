@@ -119,7 +119,6 @@
   "ascents_form_humidityLabel": "Luftfeuchtigkeit",
   "ascents_form_insertNote": "Einfügen",
   "ascents_form_mediaHint": "Uploads laufen im Hintergrund. Speichere, wann du willst.",
-  "ascents_form_mediaOffline": "Fotos und Videos brauchen eine Verbindung.",
   "ascents_form_notesHint": "Beta, Session-Story, mit wem du geklettert bist. Erwähne deine Partner mit @.",
   "ascents_form_notesLabel": "Notizen",
   "ascents_form_previousNotes": "Deine früheren Notizen",
@@ -132,6 +131,7 @@
   "ascents_form_typeRepeat": "Wiederholung",
   "ascents_notFound": "Begehung nicht gefunden",
   "ascents_notYours": "Nur wer diese Begehung eingetragen hat, oder ein Admin der Region, kann sie ändern.",
+  "ascents_on": "Begehung an",
   "ascents_seeAll": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -1709,6 +1709,7 @@
   "media_loading": "Wird geladen…",
   "media_mute": "Stummschalten",
   "media_next": "Nächstes",
+  "media_offline": "Fotos und Videos brauchen eine Verbindung.",
   "media_onlyAscentAuthor": "Nur wer die Begehung eingetragen hat, kann Medien hinzufügen",
   "media_openImage": "Bild öffnen",
   "media_pause": "Pause",
@@ -2015,11 +2016,72 @@
   "push_unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen.",
   "queryState_empty": "Hier gibt es noch nichts.",
   "queryState_error": "Beim Laden ist etwas schiefgegangen.",
+  "queued_conflictByEditing": "{name} hat das geändert, während du es bearbeitet hast",
+  "queued_conflictByOffline": "{name} hat das geändert, während du offline warst",
+  "queued_conflictCountEditing": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Feld wurde geändert, während du es bearbeitet hast. Wähle bei jedem, welche Version bleibt.",
+        "countPlural=other": "{count} Felder wurden geändert, während du sie bearbeitet hast. Wähle bei jedem, welche Version bleibt."
+      }
+    }
+  ],
+  "queued_conflictCountOffline": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Feld wurde geändert, während du offline warst. Wähle bei jedem, welche Version bleibt.",
+        "countPlural=other": "{count} Felder wurden geändert, während du offline warst. Wähle bei jedem, welche Version bleibt."
+      }
+    }
+  ],
+  "queued_conflictLineCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Linie kollidiert. Tippe sie an.",
+        "countPlural=other": "{count} Linien kollidieren. Tippe eine an."
+      }
+    }
+  ],
+  "queued_conflictSomeoneEditing": "Jemand anderes hat das geändert, während du es bearbeitet hast",
+  "queued_conflictSomeoneOffline": "Jemand anderes hat das geändert, während du offline warst",
+  "queued_conflictYouEditing": "Du hast das geändert, während du es bearbeitet hast",
+  "queued_conflictYouOffline": "Du hast das geändert, während du offline warst",
   "queued_copy": "Kopieren",
+  "queued_discard": "Meine Änderung verwerfen",
+  "queued_discarded": "Änderung verworfen",
   "queued_dismiss": "Ausblenden",
+  "queued_fieldChanged": "Jemand anderes hat es vor dir geändert. Öffne es, um deine Änderung zu prüfen.",
+  "queued_mine": "Meins",
   "queued_notUploaded": "Noch nicht hochgeladen",
   "queued_open": "Öffnen",
   "queued_refusedTitle": "Eine Änderung von diesem Gerät wurde nicht gespeichert",
+  "queued_review": "Prüfen",
+  "queued_reviewOthers": [
+    {
+      "declarations": ["input count", "input name", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} und {count} weitere Person haben das geändert, während du offline warst",
+        "countPlural=other": "{name} und {count} weitere Personen haben das geändert, während du offline warst"
+      }
+    }
+  ],
+  "queued_reviewTitle": "Deine Offline-Änderung wurde nicht gespeichert",
+  "queued_someoneElse": "Jemand anderes",
+  "queued_subjectAscent": "{kind} {name}: Begehung nicht gespeichert",
+  "queued_subjectComment": "{kind} {name}: Kommentar nicht gespeichert",
+  "queued_subjectEdit": "{kind} {name}: Änderung nicht gespeichert",
+  "queued_subjectGone": "Es wurde inzwischen gelöscht, deine Änderung lässt sich nicht mehr öffnen.",
+  "queued_subjectLines": "{kind} {name}: Topo-Linien nicht gespeichert",
+  "queued_theirs": "Andere",
+  "queued_waiting": "Warte auf den Server",
+  "queued_waitingBody": "Deine Änderungen haben dieses Gerät verlassen. Du kannst wieder bearbeiten, sobald die Fassung des Servers da ist.",
   "reactions_add": "Reaktion hinzufügen",
   "reactions_all": "Alle Emojis",
   "reactions_pick": "Reaktion auswählen",
@@ -2572,6 +2634,7 @@
   "topo_insertPoint": "Punkt einfügen",
   "topo_leaveConfirm": "Ohne Speichern der Änderungen verlassen?",
   "topo_legacyReadOnly": "Dieses Topo nutzt alte Koordinaten und lässt sich noch nicht bearbeiten.",
+  "topo_line": "Linie",
   "topo_linesStale": "Die Linien auf diesem Foto haben sich geändert, während der Editor offen war. Öffne ihn erneut und zeichne die Änderung noch einmal.",
   "topo_magnifier": "Lupe",
   "topo_middle": "Mitte",

@@ -1,5 +1,6 @@
 import * as z from '$lib/forms/zod'
-import type { QueueEntry } from '$lib/powersync/queue'
+import { deviceNid, type QueueEntry } from '$lib/powersync/queue'
+import { describeRow } from '$lib/powersync/subject'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
 import {
   commentIdSchema,
@@ -75,7 +76,7 @@ async function insertComment(tx: Transaction, args: PostArgs, account: string) {
       uuid,
       uuid,
       // Never a serial, so nothing can mistake it for one.
-      -(1 + Math.floor(Math.random() * 2 ** 31)),
+      deviceNid(),
       account,
       value.body,
       new Date().toISOString(),
@@ -95,6 +96,15 @@ const eventPage = async (eventId: number, db: AbstractPowerSyncDatabase) =>
 export const postCommentQueue: QueueEntry<PostArgs> = {
   apply: insertComment,
   creates: (args) => args.uuid,
+  describe: async (args, db) => {
+    const event = await db.getOptional<{ area_fk: null | number; block_fk: null | number; route_fk: null | number }>(
+      'select area_fk, block_fk, route_fk from events where nid = ?',
+      [args.eventId],
+    )
+    if (event?.route_fk != null) return describeRow(db, 'routes', event.route_fk, 'comment')
+    if (event?.block_fk != null) return describeRow(db, 'blocks', event.block_fk, 'comment')
+    return event?.area_fk == null ? undefined : describeRow(db, 'areas', event.area_fk, 'comment')
+  },
   refersTo: (args) => deviceId(args.parentId),
   reopen: (args, db) => eventPage(args.eventId, db),
   text: (args) => args.body,

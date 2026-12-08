@@ -1,6 +1,6 @@
 import { removableIdArgs } from '$lib/entities/moderation/dto'
 import { recordPlanned } from '$lib/entities/moderation/record.server'
-import { asCaller, defineServerMutator } from '$lib/zero/server/serverMutator.server'
+import { asCaller, defineServerMutator, refuseWithField } from '$lib/zero/server/serverMutator.server'
 import { createTopoSchema, reorderToposSchema, replaceTopoImageSchema, saveTopoLinesSchema } from './dto'
 import { createTopoRow, deleteTopoRow, reorderToposRow, replaceTopoImageRow, saveTopoLinesRow } from './edit.server'
 
@@ -22,7 +22,7 @@ export const toposServerMutatorDefs = {
       return data
     }),
     saveLines: defineServerMutator(saveTopoLinesSchema, async ({ args, ctx, tx }) => {
-      await asCaller(tx, ctx, (db) => saveTopoLinesRow(args, { ...ctx, db }))
+      await asCaller(tx, ctx, (db) => saveTopoLinesRow(args, { ...ctx, db }, refuseWithField))
     }),
   },
 }

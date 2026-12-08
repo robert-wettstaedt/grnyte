@@ -1,5 +1,8 @@
 import { browser } from '$app/environment'
 import type { ResumeState } from '$lib/components/StatusBar/statusBar'
+import { subjectKey, type SubjectTable } from '$lib/entities/subject'
+import { parseConflicts } from '$lib/forms/was'
+import { m } from '$lib/paraglide/messages'
 import { isOnline, reportConnectionState, withdrawConnectionState } from '$lib/state/online.svelte'
 import {
   localStoreLoaded,
@@ -9,6 +12,7 @@ import {
   trackSyncFor,
   type SyncStamp,
 } from '$lib/state/sync.svelte'
+import { notifyUndo } from '$lib/state/toast/toast'
 import type { ConnectionName } from '$lib/zero/connection'
 import {
   PowerSyncDatabase,
@@ -17,9 +21,10 @@ import {
   type SyncStatus,
 } from '@powersync/web'
 import type { Session } from '@supabase/supabase-js'
+import { SvelteSet } from 'svelte/reactivity'
 import { deviceSchema } from './localTables'
 import { lockWaits } from './lock'
-import { queuedChanges, queuedKey, queuedWrites, settle, type Refusal } from './queue'
+import { queuedChanges, queuedIntents, queuedKey, queuedWrites, settle, type Refusal } from './queue'
 import { queueable, READ_STATE } from './queueable'
 import { isStale, RESUME_SHOW_MS, RESUME_STALL_MS, resumeState } from './resume'
 import { appSchema } from './schema'
@@ -86,11 +91,20 @@ const markerListeners = new Map<string, () => void>()
 const movedWhileHidden = new Set<string>()
 let stopMarkers = () => {}
 let refused = $state.raw<Refusal[]>([])
+let refusedRead = $state(false)
+/** Refusals discarded while their Undo toast is up: hidden everywhere, deleted once it closes. */
+const discarded = new SvelteSet<string>()
 let stopRefusals = () => {}
 let rereadRefusals = () => {}
+/** The subjects (`routes:4`) of the intents still on the device. */
+let queuedSubjects = $state.raw<readonly string[]>([])
+let stopQueued = () => {}
+let rereadQueued = () => {}
 type MarkerTable = keyof typeof appSchema.props
 /** A busy region moves its marker often; every move asks the server. */
 const MARKER_THROTTLE_MS = 1000
+/** A region sync writes the entity tables in batches; the queue needs no reread per batch. */
+const QUEUED_THROTTLE_MS = 300
 
 /** Removes every account's local data from this device, open or not. */
 export async function clearPowerSync(): Promise<void> {
@@ -184,6 +198,7 @@ export function initPowerSync(
   stopWatching = opened.registerListener({ statusChanged: (next) => current() && observe(next) })
   watchMarkers(opened)
   watchRefusals(opened)
+  watchQueued(opened)
 
   const connector: PowerSyncBackendConnector = {
     fetchCredentials: async () => {
@@ -276,6 +291,11 @@ async function closeCurrent(): Promise<void> {
   stopRefusals = () => {}
   rereadRefusals = () => {}
   refused = []
+  refusedRead = false
+  stopQueued()
+  stopQueued = () => {}
+  rereadQueued = () => {}
+  queuedSubjects = []
   movedWhileHidden.clear()
   const closing = db
   db = undefined
@@ -386,8 +406,29 @@ function askLocks(): void {
   lockTimer ??= setInterval(() => void readLocks().catch(() => undefined), LOCK_ASK_MS)
 }
 
+/** Long enough to catch a mis-tap; the edit stays on the device until then. */
+const DISCARD_TOAST_MS = 8000
+
 /** Unanswered by then, a delete is queued behind another tab's blocked one, which fires no event of its own. */
 const DELETE_QUEUED_MS = 300
+
+/** Online, a row the device marked `pending` with no intent of its subject left is waiting for the server's copy. */
+export function awaitsServer(table: SubjectTable, id: number | string | undefined): boolean {
+  return status?.connected === true && !queuedSubjects.includes(subjectKey(table, id))
+}
+
+/** Hides a refused edit at once and deletes it once its toast closes, unless Undo brought it back first. */
+export function discardRefusal(id: string): void {
+  discarded.add(id)
+  notifyUndo({
+    duration: DISCARD_TOAST_MS,
+    message: m.queued_discarded(),
+    onClose: (undone) => {
+      if (!undone) void dismissRefusal(id)
+    },
+    onUndo: () => discarded.delete(id),
+  })
+}
 
 /** Forgets a refusal once the person has seen it. */
 export async function dismissRefusal(id: string): Promise<void> {
@@ -416,7 +457,13 @@ export async function refreshQueued(): Promise<void> {
 
 /** Reactive. The open account's refused writes, oldest first. */
 export function refusals(): readonly Refusal[] {
-  return refused
+  return discarded.size === 0 ? refused : refused.filter((refusal) => !discarded.has(refusal.id))
+}
+
+/** Reactive. The open account's refused writes have been read once (or none is open), so a page may lay out
+ *  around them. */
+export function refusalsAnswered(): boolean {
+  return db == null || refusedRead
 }
 
 /** False only if refused within the wait. Blocked or queued is true: it completes once the last connection closes,
@@ -447,12 +494,18 @@ function noteReconnect(next: SyncStatus): void {
   rereadAfter(RESUME_STALL_MS)
 }
 
+/** An upload pass that ended may have settled intents. */
+function noteUploadEnd(next: SyncStatus): void {
+  if (status?.dataFlowStatus?.uploading === true && next.dataFlowStatus?.uploading !== true) rereadQueued()
+}
+
 /** Takes a status in and writes the stamps the shell reads: the essentials (priority 0), then everything. */
 function observe(next: SyncStatus): void {
   if (next === status) return
   noteReconnect(next)
   // A checkpoint may have taken a refused write's subject off the device, and with it the offer to reopen.
   if (next.lastSyncedAt?.getTime() !== status?.lastSyncedAt?.getTime()) rereadRefusals()
+  noteUploadEnd(next)
   status = next
   confirmStreams(next)
   report()
@@ -545,25 +598,62 @@ function watchMarkers(opened: PowerSyncDatabase): void {
   stopMarkers = () => stops.forEach((stop) => stop())
 }
 
+/** Reread when an intent is queued (it writes its row in the same transaction) or a pass settles it. */
+function watchQueued(opened: PowerSyncDatabase): void {
+  let latest = 0
+  const read = async () => {
+    const asked = ++latest
+    const intents = await queuedIntents(opened)
+    const subjects = intents
+      .map((intent) => queueable[intent.name]?.subject?.(JSON.parse(intent.args) as never))
+      .filter((subject) => subject != null)
+    // A slower older read must not overwrite a newer one; an equal list keeps every reader still.
+    if (db !== opened || asked !== latest || subjects.join() === queuedSubjects.join()) return
+    queuedSubjects = subjects
+  }
+  rereadQueued = () => void read().catch((error: unknown) => console.error('[powersync] queue unread', error))
+  rereadQueued()
+  stopQueued = opened.onChange(
+    { onChange: rereadQueued },
+    {
+      tables: ['areas', 'ascents', 'blocks', 'queued_rows', 'routes', 'topos', 'write_outcomes'],
+      throttleMs: QUEUED_THROTTLE_MS,
+    },
+  )
+}
+
 function watchRefusals(opened: PowerSyncDatabase): void {
   const read = async () => {
-    const rows = await opened.getAll<Refusal & { cause: null | string }>(
-      `select id, name, args, message, cause from write_outcomes where status = 'refused' order by created_at`,
+    const kept = await opened.getAll<Omit<Refusal, 'conflicts'> & { cause: null | string; conflicts?: null | string }>(
+      `select id, name, args, message, cause, conflicts from write_outcomes where status = 'refused' order by created_at`,
     )
+    const rows = kept.map(({ conflicts, ...row }) => ({ ...row, conflicts: parseConflicts(conflicts) }))
     // One notice per root: a write refused with its create goes under it while that refusal is still shown.
     const shown = new Set(rows.map((row) => row.id))
     const isRoot = (row: (typeof rows)[number]) => row.cause == null || !shown.has(row.cause)
     const reopen = (row: Refusal) => queueable[row.name]?.reopen(JSON.parse(row.args) as never, opened)
     const textOf = (row: Refusal) => queueable[row.name]?.text?.(JSON.parse(row.args) as never)
+    const subjectOf = (row: Refusal) => queueable[row.name]?.describe?.(JSON.parse(row.args) as never, opened)
     const withHrefs = await Promise.all(
       rows.filter(isRoot).map(async ({ cause: _, ...row }) => {
-        const texts = [row, ...rows.filter((other) => other.cause === row.id)].map(textOf).filter((text) => !!text)
-        return { ...row, href: await reopen(row), text: texts.length > 0 ? texts.join('\n\n') : undefined }
+        const group = [row, ...rows.filter((other) => other.cause === row.id)]
+        const texts = group.map(textOf).filter((text) => !!text)
+        const text = texts.length > 0 ? texts.join('\n\n') : undefined
+        // Each edit carries the whole form, so Open restores the newest; the root's id keys the notice and Dismiss.
+        const edits = queueable[row.name]?.subject == null ? undefined : group.map((write) => write.args)
+        const args = edits?.at(-1) ?? row.args
+        return { ...row, args, href: await reopen(row), subject: await subjectOf(row), text, writes: edits }
       }),
     )
-    if (db === opened && (withHrefs.length > 0 || refused.length > 0)) refused = withHrefs
+    if (db !== opened) return
+    if (withHrefs.length > 0 || refused.length > 0) refused = withHrefs
+    refusedRead = true
   }
-  rereadRefusals = () => void read().catch((error: unknown) => console.error('[powersync] refusals unread', error))
+  // Answered even when unread: a detail page waiting on the answer would otherwise wait for good.
+  rereadRefusals = () =>
+    void read()
+      .catch((error: unknown) => console.error('[powersync] refusals unread', error))
+      .finally(() => (refusedRead = db === opened || refusedRead))
   rereadRefusals()
   stopRefusals = opened.onChange({ onChange: read }, { tables: ['write_outcomes'] })
 }

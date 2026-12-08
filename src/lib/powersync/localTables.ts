@@ -8,7 +8,15 @@ export const localTables = {
   /** What the uploader decided about a row created on the device, by its uuid: `sent` (tried, never dropped),
    *  `dropped` (deleted before upload, kept a day for an Undo) or `refused` (its dependents are refused with it). */
   queued_rows: new Table(
-    { args: column.text, created_at: column.text, name: column.text, root: column.text, state: column.text },
+    {
+      args: column.text,
+      created_at: column.text,
+      name: column.text,
+      root: column.text,
+      state: column.text,
+      /** The last upload transaction queued when it was marked: a refused subject holds back only those. */
+      through: column.integer,
+    },
     { localOnly: true },
   ),
   /** What the server answered an intent, by its write id, until a waiting form read it or the person dismissed it. */
@@ -17,6 +25,8 @@ export const localTables = {
       args: column.text,
       /** The root refusal's write id, on an intent refused unsent because the row it names was refused. */
       cause: column.text,
+      /** A clash's `Conflict[]` as JSON: who changed each field or line, and when. */
+      conflicts: column.text,
       created_at: column.text,
       data: column.text,
       field: column.text,

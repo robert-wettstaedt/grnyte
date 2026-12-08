@@ -1,8 +1,10 @@
 import * as schema from '$lib/db/schema'
 import { events } from '$lib/db/schema'
+import type { Conflict } from '$lib/forms/was'
 import type { Context } from '$lib/remote/authed.server'
 import { and, count, eq, gt, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
+import { changed } from './changed'
 import { EVENT_OBJECT_COLUMNS, type EventObjectType } from './dto'
 import { REFINABLE } from './verbs'
 
@@ -22,6 +24,36 @@ export interface EventObject {
 }
 
 type Db = PostgresJsDatabase<typeof schema>
+
+/** Per field, the newest logged change of its column on `object`: its event's actor and time.
+ *  The fold moves an event's `created_at` to its last save. `columns` maps a field to its logged name. */
+export async function lastChanges(
+  db: Db,
+  object: EventObject,
+  fields: readonly string[],
+  columns: Record<string, string> = {},
+): Promise<Conflict[]> {
+  const columnOf = (field: string) => columns[field] ?? field
+  const rows = await db
+    .selectDistinctOn([schema.changes.columnName], {
+      at: events.createdAt,
+      by: events.actorFk,
+      column: schema.changes.columnName,
+    })
+    .from(schema.changes)
+    .innerJoin(events, eq(events.id, schema.changes.eventFk))
+    .where(
+      and(
+        eq(events[EVENT_OBJECT_COLUMNS[object.type]], object.id as never),
+        inArray(schema.changes.columnName, fields.map(columnOf)),
+      ),
+    )
+    .orderBy(schema.changes.columnName, sql`${events.createdAt} desc`, sql`${events.id} desc`)
+  return fields.map((field) => {
+    const row = rows.find((candidate) => candidate.column === columnOf(field))
+    return { at: row?.at.toISOString() ?? null, by: row?.by ?? null, field }
+  })
+}
 
 /**
  * How long a call has to continue an event before it opens a new one. The same 15 minutes the
@@ -53,22 +85,6 @@ export interface EventFilter {
   object?: EventObject
   regionFk?: number
   verb?: schema.EventVerb
-}
-
-/**
- * Whether a column moved.
- *
- * Only the ends are trimmed: a description resaved untouched reserialises with a trailing
- * newline that is not a real edit, and a SQL NULL vs. a form's '' are both "not set". Whitespace
- * INSIDE the value stays exact, since two trailing spaces are a markdown hard break and
- * collapsing them would drop a real change.
- *
- * Applied in JS rather than SQL: Postgres `btrim` strips spaces only and disagrees on the
- * trailing-newline case above, which is why `writeChanges` reads the stored rows back for it.
- */
-export function changed(before: unknown, after: unknown): boolean {
-  const normalise = (value: unknown) => (value == null ? '' : String(value).trim())
-  return normalise(before) !== normalise(after)
 }
 
 /**

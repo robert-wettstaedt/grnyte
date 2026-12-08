@@ -7,6 +7,7 @@ import { reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
  * POWERSYNC_QUEUE_LOCAL=1 (POWERSYNC_URL names the service).
  */
 import { ascentQueue } from '$lib/entities/ascent/queue'
+import { routeQueue } from '$lib/entities/route/queue'
 import { sessionToken } from '$lib/remote/testHarness'
 import { handleSyncMutate } from '$lib/zero/server/syncMutate.server'
 import { PowerSyncDatabase } from '@powersync/node'
@@ -16,6 +17,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { deviceSchema } from './localTables'
 import { createUploader, enqueue, type QueueEntry, type Sender } from './queue'
+import { queueable } from './queueable'
 
 const ENABLED = reachable && process.env.POWERSYNC_QUEUE_LOCAL === '1'
 const ENDPOINT = process.env.POWERSYNC_URL ?? 'http://localhost:58148'
@@ -40,7 +42,7 @@ const send: Sender = async (body) => {
 
 const connector = {
   fetchCredentials: async () => ({ endpoint: ENDPOINT, token: await sessionToken(member.authId) }),
-  uploadData: createUploader({ entries: {}, send }),
+  uploadData: createUploader({ entries: queueable, send }),
 }
 const entry = ascentQueue as QueueEntry<Record<string, string>>
 const ascentArgs = (route: number) => ({
@@ -49,6 +51,11 @@ const ascentArgs = (route: number) => ({
   type: 'flash',
   uuid: crypto.randomUUID(),
 })
+const gradeOf = (route: number) =>
+  db.getOptional<{ grade_fk: null | number; pending: null | number }>(
+    'select grade_fk, pending from routes where nid = ?',
+    [route],
+  )
 const row = (uuid: string) =>
   db.getOptional<{ nid: number; pending: null | number }>('select nid, pending from ascents where id = ?', [uuid])
 
@@ -129,6 +136,39 @@ describe.skipIf(!ENABLED)('a queued ascent and the sync service', () => {
     await until(async () => (await row(args.uuid)) == null)
     await db.disconnect()
 
+    const outcome = await db.getOptional<{ status: string }>('select status from write_outcomes where id = ?', [id])
+    expect(outcome?.status).toBe('refused')
+  })
+})
+
+describe.skipIf(!ENABLED)('a queued route edit and the sync service', () => {
+  it('gives way to the server’s values once refused, and the mark goes', async () => {
+    const [mine, theirs] = await sql<{ id: number }[]>`select id from public.grades order by id limit 2`
+    const [route] = await sql<{ block_fk: number; id: number }[]>`
+      insert into public.routes (name, block_fk, region_fk, created_by, area_fks, area_ids)
+      select '__queue_local_edit__', block_fk, region_fk, created_by, area_fks, area_ids from public.routes where id = ${routeId}
+      returning id, block_fk`
+    await db.connect(connector)
+    await until(async () => (await db.getOptional('select 1 from routes where nid = ?', [route.id])) != null)
+    await db.disconnect()
+    const edit = {
+      blockId: String(route.block_fk),
+      description: '',
+      gradeFk: String(mine.id),
+      id: String(route.id),
+      name: '__queue_local_edit__',
+      was: { gradeFk: '' },
+    }
+    const id = await enqueue(db, 'routes.update', routeQueue as QueueEntry<typeof edit>, edit, member.authId)
+    expect(await gradeOf(route.id)).toEqual({ grade_fk: mine.id, pending: 1 })
+    // Another member set the grade meanwhile, so the server refuses the edit's grade.
+    await sql`update public.routes set grade_fk = ${theirs.id} where id = ${route.id}`
+
+    await db.connect(connector)
+    await until(async () => (await gradeOf(route.id))?.grade_fk === theirs.id)
+    await db.disconnect()
+
+    expect(await gradeOf(route.id)).toEqual({ grade_fk: theirs.id, pending: null })
     const outcome = await db.getOptional<{ status: string }>('select status from write_outcomes where id = ?', [id])
     expect(outcome?.status).toBe('refused')
   })

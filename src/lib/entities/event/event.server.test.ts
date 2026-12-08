@@ -13,7 +13,8 @@ import * as schema from '$lib/db/schema'
 import { reachable, sql } from '$lib/db/testDb'
 import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-import { canHardDelete, changed, createUpdateEvent, deleteEvent, insertEvent } from './event.server'
+import { changed } from './changed'
+import { canHardDelete, createUpdateEvent, deleteEvent, insertEvent } from './event.server'
 
 let region = 0
 let actor = 0

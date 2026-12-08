@@ -230,15 +230,17 @@ same server mutator `/api/zero/mutate` would, for the caller a Bearer token name
 A mutator call waiting on the device to be sent: its name, its args and the write id it goes under. A
 **queued write** is the intent plus the optimistic row it shows; that row is **not uploaded** until the
 server's copy replaces it. Only mutators in `$lib/powersync/queueable.ts` queue (logging an ascent, a comment).
-Every intent is sent as made, in order, with one exception: a create never tried and deleted before upload, with no
+Every intent is sent as made, in order, with two exceptions: a create never tried and deleted before upload, with no
 queued create naming it, is completed unsent together with every intent naming its row (`queued_rows` keeps that
-decision, a day for an Undo, which then goes out as the create). A row made on the device is named by its **device
+decision, a day for an Undo, which then goes out as the create); and once an edit of an entity (its **subject**,
+`routes:<id>`) is refused, the later edits of it queued behind are refused unsent under that one. A row made on the device is named by its **device
 id**, a uuid its create carries; the server answers a resent create with the first row.
 
 **refusal**
 A queued write the server would not apply (the route went, the permission ended), kept on the device
 with its values until the person dismisses it, and offered for correcting while its subject is still there. Every
-queued write naming a refused create is refused with it, unsent, and shown under that one notice.
+queued write naming a refused create, and every later queued edit of a refused edit's subject, is refused with it,
+unsent, and shown under that one notice.
 
 **write id**
 The id a client makes for one write and sends with every copy of it, and with the same write made again

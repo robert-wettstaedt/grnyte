@@ -59,6 +59,8 @@ export function toAreaDetail(row: AreaDetailRow): AreaDetail {
     geoPaths: row.geoPaths == null ? [] : [...row.geoPaths],
     parentFk: row.parentFk ?? undefined,
     parkingLocations: row.parkingLocations.map(toGeolocation),
+    // Only the PowerSync device writes it; Zero's row type has no such column.
+    pending: (row as { pending?: boolean | null }).pending === true,
     rawName: row.name,
     regionFk: row.regionFk,
   }
