@@ -1,19 +1,21 @@
 <script lang="ts">
   // Stands in for the map-backed field in jsdom: the two pin changes a form can make without a map.
-  import type { Snippet } from 'svelte'
+  import type { ConflictView } from '$lib/forms/conflicts.svelte'
+  import FieldConflict from '$lib/forms/fields/FieldConflict.svelte'
 
   interface Props {
+    clash?: ConflictView
     conflict?: { other: unknown }
     estimated: boolean
-    note?: Snippet
     onEstimatedChange: (estimated: boolean) => void
     onRemove: () => void
   }
 
-  const { conflict, estimated, note, onEstimatedChange, onRemove }: Props = $props()
+  const { clash, conflict, estimated, onEstimatedChange, onRemove }: Props = $props()
 </script>
 
-{@render note?.()}
+{#snippet label()}Location{/snippet}
+{#if clash}<FieldConflict {label} view={clash} />{/if}
 <!-- The ghost pin the map would draw: the side not shown. -->
 <output aria-label="Other pin">{JSON.stringify(conflict?.other ?? null)}</output>
 

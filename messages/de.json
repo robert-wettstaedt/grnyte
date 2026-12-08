@@ -2023,8 +2023,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} Feld wurde geändert, während du es bearbeitet hast. Wähle Meins oder Andere.",
-        "countPlural=other": "{count} Felder wurden geändert, während du sie bearbeitet hast. Wähle Meins oder Andere."
+        "countPlural=one": "{count} Feld wurde geändert, während du es bearbeitet hast. Wähle bei jedem, welche Version bleibt.",
+        "countPlural=other": "{count} Felder wurden geändert, während du sie bearbeitet hast. Wähle bei jedem, welche Version bleibt."
       }
     }
   ],
@@ -2033,8 +2033,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} Feld wurde geändert, während du offline warst. Wähle Meins oder Andere.",
-        "countPlural=other": "{count} Felder wurden geändert, während du offline warst. Wähle Meins oder Andere."
+        "countPlural=one": "{count} Feld wurde geändert, während du offline warst. Wähle bei jedem, welche Version bleibt.",
+        "countPlural=other": "{count} Felder wurden geändert, während du offline warst. Wähle bei jedem, welche Version bleibt."
       }
     }
   ],
@@ -2634,6 +2634,7 @@
   "topo_insertPoint": "Punkt einfügen",
   "topo_leaveConfirm": "Ohne Speichern der Änderungen verlassen?",
   "topo_legacyReadOnly": "Dieses Topo nutzt alte Koordinaten und lässt sich noch nicht bearbeiten.",
+  "topo_line": "Linie",
   "topo_linesStale": "Die Linien auf diesem Foto haben sich geändert, während der Editor offen war. Öffne ihn erneut und zeichne die Änderung noch einmal.",
   "topo_magnifier": "Lupe",
   "topo_middle": "Mitte",

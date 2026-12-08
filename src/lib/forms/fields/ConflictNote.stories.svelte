@@ -1,5 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from '@storybook/addon-svelte-csf'
+  import type { ComponentProps } from 'svelte'
+  import { conflictInset } from '../conflicts.svelte'
   import ConflictNote from './ConflictNote.svelte'
 
   const hourAgo = new Date(Date.now() - 3_600_000).toISOString()
@@ -18,9 +20,20 @@
     args: { author: { id: 4, name: 'Mara Lindqvist' }, view, you: false },
     component: ConflictNote,
     parameters: { layout: 'padded' },
+    render: template,
     title: 'Forms/ConflictNote',
   })
 </script>
+
+{#snippet template(args: Omit<ComponentProps<typeof ConflictNote>, 'label'>)}
+  <div class={['max-w-sm', conflictInset]}>
+    <ConflictNote {...args}>
+      {#snippet label()}
+        <span class="text-surface-700-300 text-sm font-semibold">Your grade</span>
+      {/snippet}
+    </ConflictNote>
+  </div>
+{/snippet}
 
 <Story name="Named, offline" />
 

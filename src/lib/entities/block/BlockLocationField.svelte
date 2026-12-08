@@ -1,13 +1,13 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
   import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
-  import type { ConflictSide } from '$lib/forms/conflicts.svelte'
+  import { conflictAuthor, theirsLabel, type ConflictSide, type ConflictView } from '$lib/forms/conflicts.svelte'
+  import ConflictFrame from '$lib/forms/fields/ConflictFrame.svelte'
   import Map from '$lib/map/Map.svelte'
   import { pickerMapProps } from '$lib/map/picker/pickerMapProps'
   import type { MapData } from '$lib/map/types'
   import { m } from '$lib/paraglide/messages'
   import { Switch } from '@skeletonlabs/skeleton-svelte'
-  import type { Snippet } from 'svelte'
   import { pinFrame } from './pinFrame'
 
   type Coords = { lat: number; long: number }
@@ -16,6 +16,8 @@
   // either an empty state (pin via current location / map) or a located preview card
   // (adjust / remove). Purely presentational: the parent owns the location + actions.
   interface Props {
+    /** Someone else moved the pin meanwhile: the note and switch on the label row. */
+    clash?: ConflictView
     /** A pin clash: the side shown, and the other side's pin drawn dashed beside it. */
     conflict?: { other: Coords | null; side: ConflictSide }
     /** The pin is a rough guess ("?" on the map), not a confirmed spot. */
@@ -25,8 +27,6 @@
     location: Coords | null
     /** Map layers for the located-state preview. */
     mapData: MapData
-    /** Under the label: the pin's conflict note. */
-    note?: Snippet
     onEstimatedChange: (estimated: boolean) => void
     /** Open the picker: both "Choose on map" (empty) and "Adjust" (located). */
     onPickLocation: () => void
@@ -35,12 +35,12 @@
   }
 
   const {
+    clash,
     conflict,
     estimated,
     locating,
     location,
     mapData,
-    note,
     onEstimatedChange,
     onPickLocation,
     onRemove,
@@ -48,14 +48,15 @@
   }: Props = $props()
 
   const frame = $derived(location == null ? undefined : pinFrame(location, conflict?.other))
-  const sideLabel = (side: ConflictSide) => (side === 'mine' ? m.queued_mine() : m.queued_theirs())
+  const who = conflictAuthor(() => clash)
+  const sideLabel = (side: ConflictSide) => (side === 'mine' ? m.queued_mine() : theirsLabel(who.author, who.you))
   const shift = ([x, y]: readonly number[]) => `translate(calc(-50% + ${x}px), calc(-100% + ${y}px))`
 
   const formatCoord = (c: Coords): string =>
     `${Math.abs(c.lat).toFixed(5)}°${c.lat >= 0 ? 'N' : 'S'}  ·  ${Math.abs(c.long).toFixed(5)}°${c.long >= 0 ? 'E' : 'W'}`
 </script>
 
-<div class="space-y-2.5">
+{#snippet header()}
   <!-- Not a labelable input, so this mirrors the real field label from
        FieldWrapper (semibold) instead of inventing its own style. -->
   <div class="text-surface-700-300 flex items-center gap-2 text-sm font-semibold">
@@ -68,9 +69,9 @@
       {m.common_recommended()}
     </span>
   </div>
+{/snippet}
 
-  {@render note?.()}
-
+<ConflictFrame class="space-y-2.5" conflict={clash} {header}>
   {#if location == null}
     <div
       class="border-surface-300-700 bg-surface-100-900 flex flex-col items-center rounded-2xl border border-dashed px-4 py-5 text-center"
@@ -193,4 +194,4 @@
       </button>
     </div>
   {/if}
-</div>
+</ConflictFrame>

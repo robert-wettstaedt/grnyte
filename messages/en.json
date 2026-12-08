@@ -2014,8 +2014,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} field changed while you were editing. Pick Mine or Theirs.",
-        "countPlural=other": "{count} fields changed while you were editing. Pick Mine or Theirs."
+        "countPlural=one": "{count} field changed while you were editing. Choose which version to keep for each.",
+        "countPlural=other": "{count} fields changed while you were editing. Choose which version to keep for each."
       }
     }
   ],
@@ -2024,8 +2024,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} field changed while you were offline. Pick Mine or Theirs.",
-        "countPlural=other": "{count} fields changed while you were offline. Pick Mine or Theirs."
+        "countPlural=one": "{count} field changed while you were offline. Choose which version to keep for each.",
+        "countPlural=other": "{count} fields changed while you were offline. Choose which version to keep for each."
       }
     }
   ],
@@ -2625,6 +2625,7 @@
   "topo_insertPoint": "Insert point",
   "topo_leaveConfirm": "Leave without saving your changes?",
   "topo_legacyReadOnly": "This topo was drawn in an older format. You can’t edit it yet.",
+  "topo_line": "Line",
   "topo_linesStale": "The lines on this photo changed while the editor was open. Reopen it and draw the change again.",
   "topo_magnifier": "Magnifier",
   "topo_middle": "Middle",

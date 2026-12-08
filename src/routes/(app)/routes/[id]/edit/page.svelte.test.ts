@@ -108,7 +108,7 @@ it('keeps the typed name over a conflict, and the second save replaces the other
   )
   await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-  expect(await screen.findByText('1 field changed while you were editing. Pick Mine or Theirs.')).toBeTruthy()
+  expect(await screen.findByText('1 field changed while you were editing. Choose which version to keep for each.')).toBeTruthy()
   expect(screen.queryByText(/Someone else changed it before you/)).toBeNull()
   expect(name.value).toBe('Karma direct')
 
@@ -198,7 +198,7 @@ async function clash(by: null | number, pending = false) {
   const conflicts = [{ at: new Date().toISOString(), by, field: 'name' }]
   updateRoute.mockImplementationOnce(() => Promise.reject(refusal(formError('queued_fieldChanged'), 'name', conflicts)))
   await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-  await screen.findByRole('radio', { name: 'Theirs' })
+  await screen.findByRole('radio', { name: 'Mine' })
   return name
 }
 
@@ -213,11 +213,11 @@ it('shows who changed a clashing name, and Theirs shows theirs and leaves it unw
   expect(screen.getByText('ada changed this while you were editing')).toBeTruthy()
   expect(screen.getByRole('radio', { name: 'Mine' })).toHaveProperty('checked', true)
 
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
   expect(name.value).toBe('Karma Plaisir')
   await fireEvent.click(screen.getByRole('radio', { name: 'Mine' }))
   expect(name.value).toBe('Karma direct')
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
 
   const [values, was] = await secondSave()
   expect(values).toMatchObject({ name: 'Karma Plaisir' })
@@ -226,7 +226,7 @@ it('shows who changed a clashing name, and Theirs shows theirs and leaves it unw
 
 it('takes typing after Theirs as Mine, written over theirs', async () => {
   const name = await clash(4)
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
   await fireEvent.input(name, { target: { value: 'Karma Plaisir direct' } })
   expect(screen.getByRole('radio', { name: 'Mine' })).toHaveProperty('checked', true)
 
@@ -240,24 +240,26 @@ it('shows Theirs once the name is typed back to theirs, and Mine restores the la
   await fireEvent.input(name, { target: { value: 'Karma directX' } })
   await fireEvent.input(name, { target: { value: 'Karma Plaisir' } })
   await settle()
-  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('checked', true)
+  expect(screen.getByRole('radio', { name: 'ada' })).toHaveProperty('checked', true)
 
   await fireEvent.click(screen.getByRole('radio', { name: 'Mine' }))
   expect(name.value).toBe('Karma directX')
 })
 
 it.each([
-  ['a deleted account', null, 'Someone else changed this while you were editing'],
-  ['a member the device does not hold', 99, 'Someone else changed this while you were editing'],
-  ['the caller', 7, 'You changed this while you were editing'],
-])('names %s', async (_, by, sentence) => {
+  ['a deleted account', null, 'Someone else changed this while you were editing', 'Theirs'],
+  ['a member the device does not hold', 99, 'Someone else changed this while you were editing', 'Theirs'],
+  ['the caller', 7, 'You changed this while you were editing', 'Theirs'],
+  ['another member', 4, 'ada changed this while you were editing', 'ada'],
+])('names %s, on the switch too', async (_, by, sentence, theirs) => {
   await clash(by)
   expect(screen.getByText(sentence)).toBeTruthy()
+  expect(screen.getByRole('radio', { name: theirs })).toBeTruthy()
 })
 
 it('offers Theirs only once the device holds their copy', async () => {
   await clash(4, true)
-  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('disabled', true)
+  expect(screen.getByRole('radio', { name: 'ada' })).toHaveProperty('disabled', true)
   stored.pending = false
 })
 
@@ -302,9 +304,9 @@ it('restores a refused edit with its clashes, and Theirs on the name sends only 
   render(Page)
   await screen.findByDisplayValue('Karma direct')
 
-  expect(screen.getByText('2 fields changed while you were offline. Pick Mine or Theirs.')).toBeTruthy()
+  expect(screen.getByText('2 fields changed while you were offline. Choose which version to keep for each.')).toBeTruthy()
   expect(screen.getByText('ada changed this while you were offline')).toBeTruthy()
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
   const [values, was] = await saved()
   expect(values).toMatchObject({ gradeFk: '12', name: 'Karma Plaisir' })
   expect(was).toEqual({ gradeFk: '10' })

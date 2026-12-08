@@ -2,7 +2,7 @@
   import type { RemoteFormIssue } from '@sveltejs/kit'
   import { tick, type Snippet } from 'svelte'
   import type { ClassValue, HTMLAttributes } from 'svelte/elements'
-  import type { ConflictView } from '../conflicts.svelte'
+  import { conflictInset, type ConflictView } from '../conflicts.svelte'
   import FieldConflict from './FieldConflict.svelte'
   import FormHint from './FormHint.svelte'
   import OptionalBadge from './OptionalBadge.svelte'
@@ -19,7 +19,7 @@
     required?: boolean
   }
 
-  const { children, conflict, field, hint, id, label, required, ...rest }: Props = $props()
+  const { children, class: className, conflict, field, hint, id, label, required, ...rest }: Props = $props()
 
   const issues = $derived(field.issues() ?? [])
   // Read off the control, then told once the form's own listener (which runs after this one) has updated the store.
@@ -29,19 +29,22 @@
   }
 </script>
 
-<div {...rest} onchange={edited} oninput={edited}>
-  {#if label}
-    <label class="text-surface-700-300 mb-1.5 flex items-center gap-2 text-sm font-semibold" for={id}>
-      {label}
+{#snippet fieldLabel()}
+  <label class="text-surface-700-300 flex items-center gap-2 text-sm font-semibold" for={id}>
+    {label}
 
-      {#if !required}
-        <OptionalBadge />
-      {/if}
-    </label>
-  {/if}
+    {#if !required}
+      <OptionalBadge />
+    {/if}
+  </label>
+{/snippet}
 
+<!-- The same element either way: a clash arriving mid-edit must not remount the control under the cursor. -->
+<div {...rest} class={[className, conflict && conflictInset]} onchange={edited} oninput={edited}>
   {#if conflict}
-    <FieldConflict view={conflict} />
+    <FieldConflict label={fieldLabel} view={conflict} />
+  {:else if label}
+    <div class="mb-1.5">{@render fieldLabel()}</div>
   {/if}
 
   {@render children({

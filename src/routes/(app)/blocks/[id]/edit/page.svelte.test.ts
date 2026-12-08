@@ -118,7 +118,7 @@ async function restorePinClash(write: object) {
     { args: JSON.stringify(write), conflicts: pinClash, id: 'w1', writes: [JSON.stringify(write)] },
   ])
   render(Page)
-  await screen.findByRole('radio', { name: 'Theirs' })
+  await screen.findByRole('radio', { name: 'ada' })
 }
 
 /** Saves, then answers the first update's values and `was`. */
@@ -146,7 +146,7 @@ it.each([
   await restorePinClash(write)
   expect(screen.getByText('ada changed this while you were offline')).toBeTruthy()
 
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
   const [values, was] = await saved()
 
   expect(values).toMatchObject({ lat: '49.1', long: '11.5' })
@@ -158,14 +158,14 @@ it('ghosts the device pin under Mine and the refused move under Theirs', async (
   const ghost = () => JSON.parse(screen.getByLabelText('Other pin').textContent ?? 'null')
 
   expect(ghost()).toMatchObject({ lat: 49.1, long: 11.5 })
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
   expect(ghost()).toMatchObject({ lat: 49.2, long: 11.6 })
 })
 
 it('takes a pin changed after Theirs as Mine', async () => {
   await restorePinClash(move)
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
-  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('checked', true)
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
+  expect(screen.getByRole('radio', { name: 'ada' })).toHaveProperty('checked', true)
 
   await fireEvent.click(screen.getByRole('button', { name: 'Toggle estimate' }))
 
@@ -189,7 +189,7 @@ it('saves Mine over a pin moved while the form was open, replacing the device pi
   device.geolocation = { estimated: false, lat: 49.3, long: 11.7 }
   updateBlock.mockImplementationOnce(() => Promise.reject(refusal(formError('queued_fieldChanged'), 'pin', pinClash)))
   await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-  await screen.findByRole('radio', { name: 'Theirs' })
+  await screen.findByRole('radio', { name: 'ada' })
 
   await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
   await vi.waitFor(() => expect(updateBlock).toHaveBeenCalledTimes(2))
@@ -203,9 +203,9 @@ it('stays on Theirs over a pin the other member removed, and Mine brings the mov
   device.geolocation = null
   // fallow-ignore-next-line code-duplication -- the Theirs pick before it reads alike over another device pin
   await restorePinClash(move)
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
 
-  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('checked', true)
+  expect(screen.getByRole('radio', { name: 'ada' })).toHaveProperty('checked', true)
   await fireEvent.click(screen.getByRole('radio', { name: 'Mine' }))
   const [values] = await saved()
 

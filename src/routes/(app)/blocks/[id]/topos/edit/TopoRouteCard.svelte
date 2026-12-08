@@ -6,7 +6,7 @@
   import type { RouteListItem } from '$lib/entities/route/dto'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import type { TopoEditor } from '$lib/entities/topo/editor.svelte'
-  import type { ConflictView } from '$lib/forms/conflicts.svelte'
+  import { conflictInset, type ConflictView } from '$lib/forms/conflicts.svelte'
   import FieldConflict from '$lib/forms/fields/FieldConflict.svelte'
   import { m } from '$lib/paraglide/messages.js'
   import { getGlobalState } from '$lib/state/global.svelte'
@@ -46,15 +46,16 @@
   }
 </script>
 
+{#snippet lineLabel()}
+  <span class="text-surface-700-300 text-sm font-semibold">{m.topo_line()}</span>
+{/snippet}
+
 <!-- Selected-route editing card: overlays the photo strip and slides up like a sheet. -->
 <div
   class="p-safe-3 no-page-zoom pointer-events-none absolute inset-x-0 bottom-0 z-40"
   transition:fly={{ duration: motion(220), y: 24 }}
 >
   <div class="preset-filled-surface-50-950 pointer-events-auto mx-auto w-full max-w-md rounded-2xl p-3 shadow-2xl">
-    {#if conflict}
-      <FieldConflict view={conflict} />
-    {/if}
     <div class="flex items-center gap-2">
       <div class="flex min-w-0 flex-1 items-center gap-2">
         <RouteGrade
@@ -79,6 +80,12 @@
         {m.topo_done()}
       </button>
     </div>
+
+    {#if conflict}
+      <div class={['mt-3', conflictInset]} transition:slide={{ duration }}>
+        <FieldConflict label={lineLabel} view={conflict} />
+      </div>
+    {/if}
 
     {#if !cardMinimized}
       <div class="mt-3 space-y-3" transition:slide={{ duration: motion(200) }}>
