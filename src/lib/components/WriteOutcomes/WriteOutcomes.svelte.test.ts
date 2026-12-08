@@ -3,6 +3,10 @@ import { expect, it, vi } from 'vitest'
 import WriteOutcomes from './WriteOutcomes.svelte'
 
 vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+const page = vi.hoisted(() => ({ url: new URL('http://localhost/') }))
+vi.mock('$app/state', () => ({ page }))
+const replaceUrl = vi.hoisted(() => vi.fn())
+vi.mock('$lib/state/navigation.svelte', () => ({ replaceUrl }))
 
 const group = {
   args: JSON.stringify({ body: 'first', eventId: 3, uuid: crypto.randomUUID() }),
@@ -47,6 +51,23 @@ it('keeps the general title when the subject is gone from the device', () => {
   render(WriteOutcomes, { ondiscard: () => {}, ondismiss: () => {}, refusals: [group] })
 
   expect(screen.getByText('A change from this device wasn’t saved')).toBeTruthy()
+})
+
+it.each([
+  ['/blocks/7/topos/edit', ['http://localhost:3000/blocks/7/topos/edit?topo=9&restore=w1']],
+  ['/blocks/7', undefined],
+])('replaces the history entry only when Open restores the form already on screen (%s)', async (pathname, replaced) => {
+  page.url = new URL(pathname, 'http://localhost')
+  replaceUrl.mockClear()
+  render(WriteOutcomes, {
+    ondiscard: () => {},
+    ondismiss: () => {},
+    refusals: [{ ...group, href: '/blocks/7/topos/edit?topo=9' }],
+  })
+
+  await fireEvent.click(screen.getByRole('link', { name: 'Open' }))
+
+  expect(replaceUrl.mock.calls[0]).toEqual(replaced)
 })
 
 it('keeps the topo the editor reopens on, beside the restore', () => {

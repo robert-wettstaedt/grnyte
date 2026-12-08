@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/state'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { areaTypeLabel } from '$lib/entities/area/mapper'
   import { resolveIssueMessage } from '$lib/forms/issue'
@@ -6,6 +7,7 @@
   import type { Refusal, Subject } from '$lib/powersync/queue'
   import { createCopyButton } from '$lib/state/clipboard.svelte'
   import { motion } from '$lib/state/motion.svelte'
+  import { replaceUrl } from '$lib/state/navigation.svelte'
   import { slide } from 'svelte/transition'
   import { restoreHref } from './kept'
 
@@ -59,6 +61,19 @@
               <a
                 class="btn btn-sm preset-filled-surface-950-50"
                 href={restoreHref({ href: refusal.href, id: refusal.id })}
+                onclick={(event) => {
+                  if (
+                    event.defaultPrevented ||
+                    event.altKey ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    refusal.href?.split('?')[0] !== page.url.pathname
+                  )
+                    return
+                  event.preventDefault()
+                  replaceUrl(event.currentTarget.href)
+                }}
               >
                 {m.queued_open()}
               </a>
