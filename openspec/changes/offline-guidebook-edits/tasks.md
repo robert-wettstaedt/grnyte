@@ -342,6 +342,52 @@ seam 6 (6.6's topo part on seam 7), 6.7 on seam 8, 6.8 on seams 5 and 8.
     the topo page's `save` was split (`saved`, `refusedSave`, `rebaseIfStale`), and its two stale critical
     entries were pruned with `fallow baselines prune`.
 
+## 7. Ascent edits (D10)
+
+Seams as above, plus seam 10: a component rendered with props in a browser test, observing which controls it offers
+(`AscentRow`, `MediaGrid`). 7.1 on seam 1, 7.2 and 7.5 on seam 6, 7.3 on seams 3 and 9, 7.4 and 7.7 on seam 10, 7.6
+on seam 8.
+Each task is one vertical slice: its test written and seen red at its seam, then the code that turns it green.
+7.8 to 7.10 are not seams (svelte-check, the drive, the sweep).
+
+- [x] 7.1 `updateAscentSchema` with `was` (`ascent/dto.ts`, and the client def in `ascent/mutators.ts`); `updateAscentRow` refuses clashing fields through
+  `refuse`, writes only changed fields, and notifies mentions only when `notes` was written (`save.server.ts`,
+  `mutators.server.ts`). Verify: an admin's edit then a stale `was` is refused naming the admin; a non-clashing field
+  applies; a late resend answers applied; a grade-only edit notifies no mention.
+- [x] 7.2 `ascent/editSeed.ts` (`ascentEditSeed`, `ascentEditWas`, `ascentRestore`); the edit page seeds all seven
+  fields into the store and `AscentFormFields` reads the store in edit mode. Verify: changing only the rating sends
+  `was` with only `rating`.
+  - Apply note: `updateAscent` in `ascent/writes.ts` takes `was`, as `area/writes.ts` `updateArea` does (P80).
+- [x] 7.3 The `ascents.update` queue entry (subject, `writeEdit` apply, `text`, describe, reopen), listed in
+  `queueable.ts`; `SubjectTable`, `onDevice` and `describeRow` gain `ascents`. Verify: offline it queues, the route's
+  list shows the edit with the mark, and the refusal's subject is `ascents:<id>`.
+  - Apply note: `text` needs its own reader of `notes`; `editedWords` reads only `name` and `description` (P77).
+  - Apply note: `watchQueued` (`db.svelte.ts`) watches `ascents` too, or `queuedSubjects` misses `ascents:<id>` and an
+    edit held online reopens as waiting for the server (P78).
+- [x] 7.4 `AscentDetail` gains `pending`; `AscentRow` gates Edit and Delete on a device-made row, not `pending`.
+  Verify: an edited ascent offers Edit, one logged offline does not.
+- [x] 7.5 Conflict form on `/ascents/[id]/edit`: `editSession`, `?restore`, a `FieldAccess` and `typed` effect per
+  component-state input, conflicts for temperature and humidity in the disclosure. Verify: a restored grade edit
+  shows the refused grade, Theirs sends nothing for it, and a star picked after Theirs counts as Mine.
+- [x] 7.6 Review line on `AscentRow` from `keptEdit('ascents:<id>')`; `/routes/[id]/ascents` and `ProfileView` hold
+  their rows until `refusalsAnswered()`. Verify at seam 8: it shows with the editor's name and Review opens the restore
+  form. The hold is checked in 7.9's drive.
+  - Apply note: `ProfileView`'s `logbookPlaced` waits on `refusalsAnswered()` too, or the sections below the logbook
+    draw first and the logbook grows above them (P83).
+- [x] 7.7 `MediaGrid` turns adding off while offline, with the hint. Verify: offline it offers no add, online it does.
+- [x] 7.8 i18n for the ascent subject kind and any other new keys via `/add-i18n-keys`, en and de.
+  - Apply note: `kindLabel` fills `{kind}` in `queued_subjectEdit`, so the key is "Ascent on" without `{name}`, and
+    `Subject['kind']` gains `'ascent'` (P79).
+- [x] 7.9 Drive the PowerSync build at 375x667 and 1280x800, both themes, en and de: an offline notes edit, a second
+  offline edit, a clash from an admin in a second browser, Review, Mine | Theirs, Discard with Undo, photos offline,
+  and a cold load of `/routes/<id>/ascents` and the climber's profile with a kept refusal: the line draws with the
+  rows, never after them.
+  - Apply note: the profile lists recent sessions only, so a kept refusal on an older ascent shows no line there; the
+    hold itself is the same `refusalsAnswered()` gate the ascents list was driven with.
+- [x] 7.10 Hand-back checks as 5.1 over the touched paths, and a mutation run on the ascent `was` compare.
+  - Apply note: Stryker cannot reach `save.server.ts` (its tests go through the Zero client, not an import), so four
+    hand mutants ran instead; the two that survived (a field always written, a wrong stored value) have tests now.
+
 ## Workflow follow-up
 
 - Changed-fields saves on the remaining forms: #1245.

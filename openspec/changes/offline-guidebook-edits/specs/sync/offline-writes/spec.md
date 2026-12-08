@@ -4,7 +4,7 @@
 
 ### Requirement: A queued write is kept on the device until it is sent
 
-In a PowerSync build, a write that its mutator marks as queueable SHALL be kept on the device and sent once the device can reach the app server, whether the device was online or offline when the write was made. Closing the app, reloading or restarting the device SHALL NOT lose it. Logging an ascent, tapping an emoji, marking the inbox read, the feed's seen mark, one's own comment writes, and editing an area, a block or a route, setting a block's location and saving topo lines are queueable; every other write keeps the rules of `sync/write-path`.
+In a PowerSync build, a write that its mutator marks as queueable SHALL be kept on the device and sent once the device can reach the app server, whether the device was online or offline when the write was made. Closing the app, reloading or restarting the device SHALL NOT lose it. Logging an ascent, tapping an emoji, marking the inbox read, the feed's seen mark, one's own comment writes, and editing an area, a block, a route or an ascent, setting a block's location and saving topo lines are queueable; every other write keeps the rules of `sync/write-path`.
 
 #### Scenario: An ascent logged in airplane mode
 
@@ -62,7 +62,7 @@ A device SHALL send its queued writes one at a time in the order they were made.
 
 ### Requirement: A queued write shows at once and is marked until confirmed
 
-A queued write SHALL show its result at once on every screen that shows such rows, and SHALL count in that person's counts and statistics. A row a queued create adds, an ascent or a comment, SHALL carry a "Not uploaded yet" mark; an area, block or route with a queued edit SHALL carry it in place of its last-edited time; a queued emoji SHALL show as held, and a queued inbox mark as read, without one. Once the server's copy reaches the device, it SHALL replace the queued one without a gap and any mark SHALL go.
+A queued write SHALL show its result at once on every screen that shows such rows, and SHALL count in that person's counts and statistics. A row a queued create adds, an ascent or a comment, SHALL carry a "Not uploaded yet" mark; an area, block or route with a queued edit SHALL carry it in place of its last-edited time, and an ascent with a queued edit on its row; a queued emoji SHALL show as held, and a queued inbox mark as read, without one. Once the server's copy reaches the device, it SHALL replace the queued one without a gap and any mark SHALL go.
 
 #### Scenario: The route page while offline
 
@@ -96,7 +96,7 @@ A queued write SHALL show its result at once on every screen that shows such row
 
 ### Requirement: A row waiting to upload cannot be edited or deleted
 
-A row created by a queued write SHALL NOT be edited or deleted until the server's copy has reached the device. Trying SHALL say it is waiting to upload. A queued emoji is the exception: tapping it again SHALL queue the new state behind the earlier one. A queued comment is the other exception: it SHALL be possible to answer it and delete it with Undo, each queued behind its create. An area, block or route with a queued edit SHALL be possible to edit again, the new edit queued behind the earlier one.
+A row created by a queued write SHALL NOT be edited or deleted until the server's copy has reached the device. Trying SHALL say it is waiting to upload. A queued emoji is the exception: tapping it again SHALL queue the new state behind the earlier one. A queued comment is the other exception: it SHALL be possible to answer it and delete it with Undo, each queued behind its create. An area, block, route or ascent with a queued edit SHALL be possible to edit again, the new edit queued behind the earlier one.
 
 #### Scenario: An ascent not uploaded yet
 
@@ -118,9 +118,14 @@ A row created by a queued write SHALL NOT be edited or deleted until the server'
 - **WHEN** a maintainer changes a route's grade offline, opens its edit form again and changes its name
 - **THEN** the form opens with the new grade, and once online the route has both the new grade and the new name
 
+#### Scenario: Editing an ascent twice offline
+
+- **WHEN** a climber changes an uploaded ascent's notes offline, then opens it again and changes its rating
+- **THEN** the ascent still offers Edit, the form opens with the new notes, and once online the ascent has both
+
 ### Requirement: A refusal that arrives later is shown until dismissed
 
-When the server refuses a queued write after its form has finished, the device SHALL keep the refusal with the application's message and the values that were entered. A notice SHALL show every refusal not yet dismissed, naming what the write was about when it is still on the device, offering to dismiss it and, when the form's subject is still on the device, to open the form again with those values. It SHALL stay across reloads until dismissed. The queued row SHALL disappear, and a refused edit's values SHALL give way to the server's. For a refused edit of an area, block, route or topo, dismissing is "Discard my edit": the notice hides at once and a toast offers Undo, and the refusal is deleted only when the toast closes.
+When the server refuses a queued write after its form has finished, the device SHALL keep the refusal with the application's message and the values that were entered. A notice SHALL show every refusal not yet dismissed, naming what the write was about when it is still on the device, offering to dismiss it and, when the form's subject is still on the device, to open the form again with those values. It SHALL stay across reloads until dismissed. The queued row SHALL disappear, and a refused edit's values SHALL give way to the server's. For a refused edit of an area, block, route, topo or ascent, dismissing is "Discard my edit": the notice hides at once and a toast offers Undo, and the refusal is deleted only when the toast closes.
 
 #### Scenario: The route was deleted while the climber was offline
 
