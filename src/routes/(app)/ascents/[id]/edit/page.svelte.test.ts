@@ -105,7 +105,7 @@ async function restore(changed: Record<string, string>, was: Record<string, stri
     },
   ])
   render(Page)
-  await screen.findByRole('radio', { name: 'Theirs' })
+  await screen.findByRole('radio', { name: 'ada' })
 }
 
 async function saved() {
@@ -144,7 +144,7 @@ it('restores a refused grade over the device ascent, and saving it replaces the 
 
 it('sends nothing for a grade left on Theirs', async () => {
   await restore({ gradeFk: '12' }, { gradeFk: '' }, 'gradeFk')
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
 
   const [values, was] = await saved()
   expect(values).toMatchObject({ gradeFk: '10' })
@@ -153,8 +153,8 @@ it('sends nothing for a grade left on Theirs', async () => {
 
 it('takes a star picked after Theirs as Mine', async () => {
   await restore({ rating: '3' }, { rating: '' }, 'rating')
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
-  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('checked', true)
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
+  expect(screen.getByRole('radio', { name: 'ada' })).toHaveProperty('checked', true)
 
   await fireEvent.click(screen.getByRole('radio', { name: 'Very good' }))
 
@@ -166,7 +166,12 @@ it('opens the conditions on a temperature clash, with its note and switch', asyn
   await restore({ temperature: '20' }, { temperature: '' }, 'temperature')
 
   expect(screen.getByText('ada changed this while you were offline')).toBeTruthy()
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  // Above the stepper, as on every other field.
+  const field = screen.getByRole('spinbutton', { name: /^Temperature/ })
+  expect(screen.getByRole('radio', { name: 'ada' }).compareDocumentPosition(field)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  )
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
 
   const [values, was] = await saved()
   expect(values).toMatchObject({ temperature: '12' })

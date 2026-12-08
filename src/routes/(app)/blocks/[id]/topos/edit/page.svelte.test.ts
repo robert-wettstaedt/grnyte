@@ -138,7 +138,7 @@ async function pickTheirsOnRestore() {
   device.refusals = [restored]
   render(Page)
   await settle()
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
   await settle()
 }
 
@@ -243,7 +243,7 @@ it('takes a line redrawn after Theirs as Mine', async () => {
   device.refusals = [restored]
   render(Page)
   await settle()
-  const theirs = screen.getByRole('radio', { name: 'Theirs' })
+  const theirs = screen.getByRole('radio', { name: 'ada' })
   await fireEvent.click(theirs)
   expect(theirs).toHaveProperty('checked', true)
 
@@ -277,7 +277,7 @@ it('keeps the refusal when Mine is pressed again after Theirs, before leaving', 
 
 it('shows Theirs after an Undo takes the restore back, keeping the refusal and Mine', async () => {
   await undoRestore()
-  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('checked', true)
+  expect(screen.getByRole('radio', { name: 'ada' })).toHaveProperty('checked', true)
   expect(dismissRefusal).not.toHaveBeenCalled()
 
   await fireEvent.click(screen.getByRole('radio', { name: 'Mine' }))
@@ -288,7 +288,7 @@ it('shows Theirs after an Undo takes the restore back, keeping the refusal and M
 it('settles when Theirs, already shown after an Undo, is pressed', async () => {
   await undoRestore()
 
-  await fireEvent.click(screen.getByRole('radio', { name: 'Theirs' }))
+  await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
   await settle()
   leave()
 
@@ -297,7 +297,7 @@ it('settles when Theirs, already shown after an Undo, is pressed', async () => {
 
 it('shows a line clash on the line, not as a toast, and still toasts any other failure', async () => {
   await saveRefusedOverLine()
-  expect(screen.getByRole('radio', { name: 'Theirs' })).toBeTruthy()
+  expect(screen.getByRole('radio', { name: 'ada' })).toBeTruthy()
   expect(notifyError).not.toHaveBeenCalled()
 
   saveTopoLines.mockRejectedValueOnce(new Error('offline'))
@@ -312,7 +312,7 @@ it('holds Theirs while the photo is pending', async () => {
   render(Page)
   await settle()
 
-  expect(screen.getByRole('radio', { name: 'Theirs' })).toHaveProperty('disabled', true)
+  expect(screen.getByRole('radio', { name: 'ada' })).toHaveProperty('disabled', true)
 })
 
 it('resaves a refused photo over the device lines once it is not pending, keeping a line drawn meanwhile', async () => {
