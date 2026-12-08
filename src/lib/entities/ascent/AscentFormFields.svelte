@@ -16,7 +16,10 @@
   import type { RouteDetail } from '$lib/entities/route/dto'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import RouteRatingInput from '$lib/entities/route/RouteRatingInput.svelte'
+  import { followConflict, type Conflicts } from '$lib/forms/conflicts.svelte'
   import EditKeys from '$lib/forms/EditKeys.svelte'
+  import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
+  import FieldConflict from '$lib/forms/fields/FieldConflict.svelte'
   import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
   import FormHint from '$lib/forms/fields/FormHint.svelte'
   import OptionalBadge from '$lib/forms/fields/OptionalBadge.svelte'
@@ -39,10 +42,12 @@
   // confirm-only date, low-priority conditions collapsed, free text, attachments.
   // The custom inputs keep their values in component state, which an effect writes into the store.
   interface Props {
-    /** When editing: the ascent, to seed the non-text fields once on mount. */
+    /** When editing: the ascent (its id, media and other notes). Its values come seeded in the store. */
     ascent?: AscentDetail
     /** The route's block, framing the form (breadcrumb). */
     block: BlockDetail
+    /** When editing: the fields a refusal said someone else changed meanwhile. */
+    conflicts?: Conflicts
     form: FormStore<AscentFormInput, unknown>
     /** The route being climbed. */
     route: RouteDetail
@@ -52,26 +57,20 @@
     uploads?: MediaUpload[]
   }
 
-  let { ascent, block, form, route, uploads = $bindable([]) }: Props = $props()
+  let { ascent, block, conflicts, form, route, uploads = $bindable([]) }: Props = $props()
 
   const global = getGlobalState()
 
-  // Seeded once from the ascent on mount, deliberately: reading live data on every
-  // change would clobber the user's edits (same rule as RouteFormFields).
-  // The add form's seed (a reopened refusal) is in the store already: fields mount after it.
+  // Seeded once from the store on mount, deliberately: reading live data on every change would clobber the user's
+  // edits. The page's seed (the ascent, or a reopened refusal laid on it) is in the store already: fields mount after it.
   // svelte-ignore state_referenced_locally
-  const seeded = ascent == null ? form.fields.value() : {}
+  const seeded = form.fields.value()
   const seededNumber = (value?: string) => (value == null || value === '' ? undefined : Number(value))
-  // svelte-ignore state_referenced_locally
-  let type = $state(ascent?.type ?? seeded.type)
-  // svelte-ignore state_referenced_locally
-  let gradeFk = $state(ascent?.gradeFk ?? seededNumber(seeded.gradeFk))
-  // svelte-ignore state_referenced_locally
-  let rating = $state(ascent?.rating ?? seededNumber(seeded.rating) ?? 0)
-  // svelte-ignore state_referenced_locally
-  let temperature = $state(ascent?.temperature ?? seededNumber(seeded.temperature))
-  // svelte-ignore state_referenced_locally
-  let humidity = $state(ascent?.humidity ?? seededNumber(seeded.humidity))
+  let type = $state(seeded.type)
+  let gradeFk = $state(seededNumber(seeded.gradeFk))
+  let rating = $state(seededNumber(seeded.rating) ?? 0)
+  let temperature = $state(seededNumber(seeded.temperature))
+  let humidity = $state(seededNumber(seeded.humidity))
 
   // Seeded once: an ascent that already carries conditions opens on them.
   // svelte-ignore state_referenced_locally
@@ -85,10 +84,46 @@
   // Calendar arithmetic (day 0 rolls into the previous month), so DST-safe.
   const yesterday = localIsoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))
   // The stored value is a plain pg date (synced as UTC-midnight millis), so UTC getters.
-  // svelte-ignore state_referenced_locally
-  let date = $state(
-    ascent?.dateTime == null ? seeded.dateTime || today : new Date(ascent.dateTime).toISOString().slice(0, 10),
+  let date = $state(seeded.dateTime || today)
+
+  // Component state, not inputs: each clash reads and sets it here.
+  const access = (value: () => unknown, set: (value: string) => void) => ({
+    set: (next: unknown) => set(next == null ? '' : String(next)),
+    value: () => (value() == null ? '' : String(value())),
+  })
+  const typeAccess = access(
+    () => type,
+    (next) => (type = next as AscentFormInput['type']),
   )
+  const gradeAccess = access(
+    () => gradeFk,
+    (next) => (gradeFk = seededNumber(next)),
+  )
+  const ratingAccess = access(
+    () => rating || '',
+    (next) => (rating = seededNumber(next) ?? 0),
+  )
+  const dateAccess = access(
+    () => date,
+    (next) => (date = next),
+  )
+  const temperatureAccess = access(
+    () => temperature,
+    (next) => (temperature = seededNumber(next)),
+  )
+  const humidityAccess = access(
+    () => humidity,
+    (next) => (humidity = seededNumber(next)),
+  )
+  const typeConflict = followConflict(() => conflicts, 'type', typeAccess)
+  const gradeConflict = followConflict(() => conflicts, 'gradeFk', gradeAccess)
+  const ratingConflict = followConflict(() => conflicts, 'rating', ratingAccess)
+  const dateConflict = followConflict(() => conflicts, 'dateTime', dateAccess)
+  const temperatureConflict = followConflict(() => conflicts, 'temperature', temperatureAccess)
+  const humidityConflict = followConflict(() => conflicts, 'humidity', humidityAccess)
+  $effect(() => {
+    if (temperatureConflict.view != null || humidityConflict.view != null) conditionsOpen = true
+  })
 
   // The store sends what it holds, so everything not typed writes into it.
   $effect(() => {
@@ -146,6 +181,8 @@
   </a>
 </div>
 
+<ConflictStrip {conflicts} />
+
 <input {...form.fields.routeId.as('hidden')} />
 <EditKeys id={form.fields.id} />
 
@@ -161,12 +198,20 @@
   <span class="min-w-0 truncate text-sm font-semibold">{route.name}</span>
 </a>
 
-<FieldWrapper class="space-y-2.5" field={form.fields.type} id="ascent-type" label={m.ascents_form_typeLabel()} required>
+<FieldWrapper
+  class="space-y-2.5"
+  conflict={typeConflict.view}
+  field={form.fields.type}
+  id="ascent-type"
+  label={m.ascents_form_typeLabel()}
+  required
+>
   <AscentTypeInput name="type" bind:value={type} />
 </FieldWrapper>
 
 <FieldWrapper
   class="space-y-2.5"
+  conflict={gradeConflict.view}
   field={form.fields.gradeFk}
   hint={m.ascents_form_gradeHint()}
   id="ascent-grade"
@@ -175,12 +220,20 @@
   <GradePicker grades={global.grades} gradingScale={global.gradingScale} name="gradeFk" bind:value={gradeFk} />
 </FieldWrapper>
 
-<FieldWrapper class="space-y-2.5" field={form.fields.rating} id="ascent-rating" label={m.ascents_form_ratingLabel()}>
+<!-- fallow-ignore-next-line code-duplication -- the route form's grade and rating fields, over an ascent's keys and copy -->
+<FieldWrapper
+  class="space-y-2.5"
+  conflict={ratingConflict.view}
+  field={form.fields.rating}
+  id="ascent-rating"
+  label={m.ascents_form_ratingLabel()}
+>
   <RouteRatingInput name="rating" bind:value={rating} />
 </FieldWrapper>
 
 <FieldWrapper
   class="space-y-2.5"
+  conflict={dateConflict.view}
   field={form.fields.dateTime}
   id="ascent-date"
   label={m.ascents_form_dateLabel()}
@@ -238,6 +291,10 @@
 
   <!-- Range, step and unit follow the reader's unit system; the column still stores Celsius. -->
   <ConditionPicker label={m.ascents_form_temperatureLabel()} {...tempField} bind:value={temperature} />
+  <!-- Under its picker, whose label is its own. -->
+  {#if temperatureConflict.view}
+    <FieldConflict view={temperatureConflict.view} />
+  {/if}
 
   <ConditionPicker
     format={formatHumidity}
@@ -248,6 +305,9 @@
     unit="%"
     bind:value={humidity}
   />
+  {#if humidityConflict.view}
+    <FieldConflict view={humidityConflict.view} />
+  {/if}
 
   <p class="text-surface-600-400 pt-1 text-sm">{m.ascents_form_conditionsHint()}</p>
 </Disclosure>
@@ -259,6 +319,7 @@
 
 <FieldWrapper
   class="space-y-2.5"
+  conflict={conflicts?.view('notes', form.fields.notes)}
   field={form.fields.notes}
   hint={m.ascents_form_notesHint()}
   id="ascent-notes"
@@ -314,7 +375,10 @@
   {:else}
     <MediaGrid canEdit compact items={ascent.files} shareText={route.name} target={{ id: ascent.id, type: 'ascent' }} />
   {/if}
-  <p class="text-surface-600-400 text-sm">
-    {ascent == null && !isOnline() ? m.ascents_form_mediaOffline() : m.ascents_form_mediaHint()}
-  </p>
+  <!-- Offline, the edit's strip says it. -->
+  {#if isOnline()}
+    <p class="text-surface-600-400 text-sm">{m.ascents_form_mediaHint()}</p>
+  {:else if ascent == null}
+    <p class="text-surface-600-400 text-sm">{m.media_offline()}</p>
+  {/if}
 </div>

@@ -1,6 +1,7 @@
 import { page } from '$app/state'
 import type { ResolvedPathname } from '$app/types'
 import { subjectKey, type SubjectTable } from '$lib/entities/subject'
+import type { m } from '$lib/paraglide/messages'
 import type { Subject } from '$lib/powersync/queue'
 import { dismissRefusal, refusals, refusalsAnswered } from '$lib/state/engine'
 import { syncSearchParams } from '$lib/state/navigation.svelte'
@@ -17,6 +18,7 @@ export function editSession<R extends { pending: boolean }, S extends Record<str
   canEdit: (row: R) => boolean,
   back: () => { href: ResolvedPathname; label: string },
   toSeed: (row: R) => S,
+  notYours?: () => ReturnType<typeof m.form_noEditPermission>,
 ) {
   const conflicts = createConflicts(() => {
     const loaded = row()
@@ -30,7 +32,7 @@ export function editSession<R extends { pending: boolean }, S extends Record<str
   const wait = serverWait(row, table, () => page.params.id)
   const denied = $derived.by(() => {
     const loaded = row()
-    return loaded == null || canEdit(loaded) ? wait.state(back()) : noEditPermission(back())
+    return loaded == null || canEdit(loaded) ? wait.state(back()) : noEditPermission(back(), notYours?.())
   })
   const dismiss = () => {
     if (restoreId == null) return

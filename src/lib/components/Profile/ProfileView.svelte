@@ -22,6 +22,7 @@
   import { dayAgo } from '$lib/i18n/ago.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
+  import { refusalsAnswered } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { expectingMore, summaryOf } from '$lib/zero/resource.svelte'
   import { locationCrumb } from './crumbs'
@@ -64,7 +65,10 @@
 
   // The logbook sections above grow until it is whole, so what sits below them waits for that
   // rather than be pushed down by them.
-  const logbookPlaced = $derived(ascents.phase.kind !== 'loading' && ascents.phase.kind !== 'arriving')
+  // A row's review line (design D10) draws with the rows, so the logbook waits for the refusals too.
+  const logbookPlaced = $derived(
+    refusalsAnswered() && ascents.phase.kind !== 'loading' && ascents.phase.kind !== 'arriving',
+  )
   // The charts draw from rows answered or arriving; an offline fragment draws none.
   const chartShown = $derived(ascents.phase.kind === 'answered' || expectingMore(ascents.phase))
   const statusByRoute = $derived(ascentStatusByRoute(ascents.data))
@@ -252,7 +256,7 @@
     </a>
   {/if}
 
-  <QueryState resource={ascents}>
+  <QueryState forceState={refusalsAnswered() ? undefined : 'loading'} resource={ascents}>
     {#snippet ready()}
       <div class="space-y-8">
         <!-- Activity heatmap, drawn from the logbook on hand. -->

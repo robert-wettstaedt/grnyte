@@ -114,7 +114,7 @@ export type Sender = (body: string) => Promise<
 
 /** What a refused write was about: the entity's kind and display name, and what the write did to it. */
 export type Subject = {
-  kind: 'area' | 'block' | 'route' | 'sector'
+  kind: 'area' | 'ascent' | 'block' | 'route' | 'sector'
   name: string
   /** The entity page that shows it (`blocks:3` for a topo's lines). */
   page: string

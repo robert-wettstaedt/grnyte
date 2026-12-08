@@ -4,7 +4,7 @@ import { formError, stringToInt, stringToIntOptional } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
 
 /** Full ascent shape for the edit form. */
-export interface AscentDetail extends Omit<RouteAscent, 'authorName' | 'pending' | 'uuid'> {
+export interface AscentDetail extends Omit<RouteAscent, 'authorName' | 'uuid'> {
   routeFk: number
 }
 
@@ -20,10 +20,10 @@ export interface RouteAscent {
   files: MediaFile[]
   gradeFk: number | undefined
   humidity: number | undefined
-  /** Negative while `pending`: the device made it, and nothing may link to it. */
+  /** Negative for a row logged on the device and not uploaded: nothing may link to it. */
   id: number
   notes: string
-  /** Logged on this device and not uploaded yet. */
+  /** Logged or edited on this device and not uploaded yet. */
   pending: boolean
   rating: number | undefined
   regionFk: number
@@ -75,6 +75,23 @@ export const ascentActionSchema = z.object({
   }),
   /** Made on the device; a queued create sent again answers the ascent it already made. */
   uuid: z.optional(z.uuid()),
+})
+
+const wasScalar = z.optional(z.nullable(z.union([z.string(), z.number()])))
+
+/** `ascents.update`: `was` holds the seeded values of the fields it changed (design D1, D10). */
+export const updateAscentSchema = z.extend(ascentActionSchema, {
+  was: z.optional(
+    z.strictObject({
+      dateTime: wasScalar,
+      gradeFk: wasScalar,
+      humidity: wasScalar,
+      notes: wasScalar,
+      rating: wasScalar,
+      temperature: wasScalar,
+      type: wasScalar,
+    }),
+  ),
 })
 
 /** Field shape the shared add/edit-ascent form binds to, `id` is set only when editing. */

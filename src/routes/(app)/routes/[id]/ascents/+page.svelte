@@ -18,6 +18,7 @@
   import { entityHref } from '$lib/entities/href'
   import { routeDetail } from '$lib/entities/route/resources.svelte'
   import { m } from '$lib/paraglide/messages'
+  import { refusalsAnswered } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion, prefersStill } from '$lib/state/motion.svelte'
   import { back } from '$lib/state/navigation.svelte'
@@ -152,7 +153,8 @@
   </PageHeader>
 
   <div class="mx-auto flex w-full max-w-screen-sm flex-col px-4 py-4">
-    <QueryState notFound={m.routes_notFound()} resource={route}>
+    <!-- A row's review line (design D10) draws with the rows, never into them after. -->
+    <QueryState forceState={refusalsAnswered() ? undefined : 'loading'} notFound={m.routes_notFound()} resource={route}>
       {#snippet ready(detail)}
         <!-- One section shape for both lists. `mine` frames every row, `community` only the
              deep-linked one; the id is what the scroll effect above looks up. -->

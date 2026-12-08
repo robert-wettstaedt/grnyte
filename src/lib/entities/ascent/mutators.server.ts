@@ -1,7 +1,7 @@
 import { removableIdArgs } from '$lib/entities/moderation/dto'
 import { recordPlanned } from '$lib/entities/moderation/record.server'
-import { asCaller, defineServerMutator } from '$lib/zero/server/serverMutator.server'
-import { ascentActionSchema } from './dto'
+import { asCaller, defineServerMutator, refuseWithField } from '$lib/zero/server/serverMutator.server'
+import { ascentActionSchema, updateAscentSchema } from './dto'
 import { deleteAscentRow } from './lifecycle.server'
 import { createAscentRow, updateAscentRow } from './save.server'
 
@@ -15,8 +15,8 @@ export const ascentsServerMutatorDefs = {
       const { removal } = await asCaller(tx, ctx, (db) => deleteAscentRow(args, { ...ctx, db }))
       await recordPlanned(tx, ctx, removal)
     }),
-    update: defineServerMutator(ascentActionSchema, async ({ args, ctx, tx }) => {
-      const { data } = await asCaller(tx, ctx, (db) => updateAscentRow(args, { ...ctx, db }))
+    update: defineServerMutator(updateAscentSchema, async ({ args, ctx, tx }) => {
+      const { data } = await asCaller(tx, ctx, (db) => updateAscentRow(args, { ...ctx, db }, refuseWithField))
       return data
     }),
   },

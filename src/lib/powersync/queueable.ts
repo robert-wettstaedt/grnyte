@@ -1,5 +1,5 @@
 import { areaQueue } from '$lib/entities/area/queue'
-import { ascentQueue } from '$lib/entities/ascent/queue'
+import { ascentEditQueue, ascentQueue } from '$lib/entities/ascent/queue'
 import { blockLocationQueue, blockQueue } from '$lib/entities/block/queue'
 import { markFeedSeenQueue, markReadQueue } from '$lib/entities/notification/queue'
 import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '$lib/entities/reaction/queue'
@@ -13,6 +13,7 @@ import type { QueueEntry } from './queue'
 export const queueable: Record<string, QueueEntry<never>> = {
   'areas.update': areaQueue as QueueEntry<never>,
   'ascents.create': ascentQueue as QueueEntry<never>,
+  'ascents.update': ascentEditQueue as QueueEntry<never>,
   'blocks.setLocation': blockLocationQueue as QueueEntry<never>,
   'blocks.update': blockQueue as QueueEntry<never>,
   'notifications.markFeedSeen': markFeedSeenQueue as QueueEntry<never>,

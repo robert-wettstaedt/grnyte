@@ -99,3 +99,15 @@ export function createConflicts(device: () => false | Record<string, unknown>) {
     },
   }
 }
+
+/** A clash on component state: steppers, stars and segments set it without an input event, so the view follows it. */
+export function followConflict(conflicts: () => Conflicts | undefined, field: string, access: FieldAccess) {
+  const view = $derived(conflicts()?.view(field, access))
+  // A change after Theirs is Mine again.
+  $effect(() => view?.typed(access.value()))
+  return {
+    get view() {
+      return view
+    },
+  }
+}

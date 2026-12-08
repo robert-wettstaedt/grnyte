@@ -11,6 +11,8 @@
     retryPending,
     type MediaUploadTarget,
   } from '$lib/entities/file/upload-manager.svelte'
+  import { m } from '$lib/paraglide/messages'
+  import { isOnline } from '$lib/state/online.svelte'
 
   interface Props {
     /** Show the Add tile at the head of the strip (permission-gated by the caller). */
@@ -69,7 +71,14 @@
   {#if canEdit && target != null}
     <!-- Only route uploads credit a source, so only they get the photos-or-video split
          picker; everywhere else the plain picker takes both kinds with no extra step. -->
-    <MediaDropZone accept={['image', 'video']} {compact} videoSource={target.type === 'route'} {target} />
+    <!-- An upload cannot wait in the device queue (design D10). -->
+    <MediaDropZone
+      accept={['image', 'video']}
+      {compact}
+      disabled={!isOnline()}
+      videoSource={target.type === 'route'}
+      {target}
+    />
   {/if}
   {#each pending as { upload } (upload)}
     <MediaUploadTile
@@ -85,5 +94,9 @@
     <MediaThumbnail {file} badged class="{tileHeight} snap-start" />
   {/each}
 </div>
+
+{#if canEdit && target != null && !isOnline()}
+  <p class="text-surface-600-400 text-sm">{m.media_offline()}</p>
+{/if}
 
 <MediaLightbox {items} {shareText} />

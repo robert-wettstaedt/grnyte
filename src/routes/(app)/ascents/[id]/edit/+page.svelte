@@ -2,7 +2,8 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import AscentFormFields from '$lib/entities/ascent/AscentFormFields.svelte'
-  import { ascentActionSchema } from '$lib/entities/ascent/dto'
+  import { ascentActionSchema, type AscentDetail, type AscentFormInput } from '$lib/entities/ascent/dto'
+  import { ascentEditSeed, ascentEditWas, ascentRestore } from '$lib/entities/ascent/editSeed'
   import { canEditAscent } from '$lib/entities/ascent/permissions'
   import { ascentDetail } from '$lib/entities/ascent/resources.svelte'
   import { updateAscent } from '$lib/entities/ascent/writes'
@@ -10,6 +11,7 @@
   import { entityHref } from '$lib/entities/href'
   import { routeDetail } from '$lib/entities/route/resources.svelte'
   import Form from '$lib/forms/Form.svelte'
+  import { editSession } from '$lib/forms/gate/editSession.svelte'
   import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
@@ -26,15 +28,23 @@
     ascent.data == null ? entityHref('ascents', Number(page.params.id)) : entityHref('routes', ascent.data.routeFk),
   )
 
-  const denied = $derived(
-    ascent.data == null || canEditAscent(global.userRegions, global.user?.id, ascent.data)
-      ? undefined
-      : {
-          description: m.ascents_notYours(),
-          primaryAction: { href: routeHref, label: m.routes_viewRoute() },
-          title: m.form_noPermissionTitle(),
-        },
+  const session = editSession<AscentDetail, ReturnType<typeof ascentEditSeed>>(
+    'ascents',
+    () => ascent.data,
+    (row) => canEditAscent(global.userRegions, global.user?.id, row),
+    () => ({ href: routeHref, label: m.routes_viewRoute() }),
+    ascentEditSeed,
+    m.ascents_notYours,
   )
+
+  // Opened from a refusal notice: the refused edits laid on the device's ascent, which `was` stays.
+  const seed = (ascent: AscentDetail) => {
+    const seeded = ascentEditSeed(ascent)
+    return ascentRestore(seeded, session.seed(seeded))
+  }
+
+  const submit = (values: AscentFormInput) =>
+    session.save((basis) => updateAscent(values, ascentEditWas(basis, values)))
 </script>
 
 <svelte:head>
@@ -42,23 +52,24 @@
 </svelte:head>
 
 <!-- Each row keys off the one before it, so they wait in order behind one skeleton. -->
-<Form
-  cancelTo={routeHref}
-  {denied}
-  seed={([ascent]) =>
-    // The custom inputs seed themselves from the `ascent` prop and write into the store.
-    ({ notes: ascent.notes })}
-  {store}
-  submit={updateAscent}
-  submitLabel={m.common_save()}
-  title={m.ascents_editAscent()}
-  waitFor={[
-    { notFound: m.ascents_notFound(), resource: ascent, whole: false },
-    { notFound: m.routes_notFound(), resource: route, whole: false },
-    { notFound: m.blocks_notFound(), resource: block, whole: false },
-  ]}
->
-  {#snippet fields([ascent, route, block])}
-    <AscentFormFields {ascent} {block} form={store} {route} />
-  {/snippet}
-</Form>
+<!-- Open from a notice on this same ascent changes no row, so nothing else would seed it again. -->
+{#key session.restoreId}
+  <Form
+    cancelTo={routeHref}
+    denied={session.denied}
+    {store}
+    {submit}
+    seed={([ascent]) => seed(ascent)}
+    submitLabel={m.common_save()}
+    title={m.ascents_editAscent()}
+    waitFor={[
+      { notFound: m.ascents_notFound(), resource: ascent, whole: false },
+      { notFound: m.routes_notFound(), resource: route, whole: false },
+      { notFound: m.blocks_notFound(), resource: block, whole: false },
+    ]}
+  >
+    {#snippet fields([ascent, route, block])}
+      <AscentFormFields {ascent} {block} conflicts={session.conflicts} form={store} {route} />
+    {/snippet}
+  </Form>
+{/key}

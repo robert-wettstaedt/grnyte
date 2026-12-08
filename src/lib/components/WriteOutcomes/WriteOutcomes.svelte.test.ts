@@ -36,6 +36,7 @@ it.each([
   [{ kind: 'sector', name: 'Nordwand', page: 'areas:2', what: 'edit' }, 'Sector Nordwand: edit not saved'],
   [{ kind: 'block', name: 'Ufo', page: 'blocks:3', what: 'lines' }, 'Block Ufo: topo lines not saved'],
   [{ kind: 'route', name: 'Kante', page: 'routes:4', what: 'ascent' }, 'Route Kante: ascent not saved'],
+  [{ kind: 'ascent', name: 'Kante', page: 'ascents:9', what: 'edit' }, 'Ascent on Kante: edit not saved'],
 ] as const)('names the subject a refused write was about', (subject, line) => {
   render(WriteOutcomes, { ondiscard: () => {}, ondismiss: () => {}, refusals: [{ ...group, subject }] })
 

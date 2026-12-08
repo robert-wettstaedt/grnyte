@@ -615,7 +615,10 @@ function watchQueued(opened: PowerSyncDatabase): void {
   rereadQueued()
   stopQueued = opened.onChange(
     { onChange: rereadQueued },
-    { tables: ['areas', 'blocks', 'queued_rows', 'routes', 'topos', 'write_outcomes'], throttleMs: QUEUED_THROTTLE_MS },
+    {
+      tables: ['areas', 'ascents', 'blocks', 'queued_rows', 'routes', 'topos', 'write_outcomes'],
+      throttleMs: QUEUED_THROTTLE_MS,
+    },
   )
 }
 
