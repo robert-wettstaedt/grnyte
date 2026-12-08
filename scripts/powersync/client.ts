@@ -116,7 +116,6 @@ export class PsClient {
   }
 
   /** Rows of one table the client holds. */
-  // fallow-ignore-next-line unused-class-member -- read by streams.local.server.test.ts, which fallow does not see
   table(name: string): Data[] {
     return [...this.rows].filter(([key]) => key.startsWith(`${name}/`)).map(([, row]) => row.data)
   }
