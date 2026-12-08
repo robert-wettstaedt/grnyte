@@ -124,7 +124,7 @@ export async function updateBlockRow(
   // so it proves the pin it replaces; past that gate it is a `was` of the stored values.
   if (was == null && value.known !== blockPinFingerprint(storedPin)) refuse(formError('blocks_pinStale'))
   const { pin: wasPin, ...wasScalars } = was ?? { ...stored, pin: storedPin }
-  const { clashes, newEntity, oldEntity, wrote } = fieldEdit(stored, next, wasScalars)
+  const { clashes, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, wasScalars)
   const newPin =
     value.lat != null && value.long != null ? { estimated: value.estimated, lat: value.lat, long: value.long } : null
   // The pin writes only when `was` names it and it moved; one moved by someone else since is a clash.
@@ -157,9 +157,6 @@ export async function updateBlockRow(
     refuse(formError('blocks_nameExists', { name: existingBlock.name }), 'name')
   }
 
-  // Sync the optional location: move the existing pin, attach a new one, or remove it. The two
-  // sides of the pin are collected rather than logged here, so one submit writes one diff below.
-  let geolocationFk = block.geolocationFk
   // `oldValue` is the only place the feed learns where a removed pin was.
   const oldLocation = writePin && storedPin != null ? stringifyCoords(storedPin, storedPin.estimated) : null
   let newLocation: null | string = null
@@ -167,23 +164,23 @@ export async function updateBlockRow(
     newLocation = stringifyCoords(newPin, newPin.estimated)
 
     if (storedPin == null) {
-      geolocationFk = (await attachPin(db, block, newPin)).id
+      await attachPin(db, block, newPin)
     } else {
       await movePin(db, storedPin.id, newPin)
     }
-  } else if (writePin && geolocationFk != null) {
-    await removePin(db, { geolocationFk, id: block.id })
-    geolocationFk = null
+  } else if (writePin && block.geolocationFk != null) {
+    await removePin(db, { geolocationFk: block.geolocationFk, id: block.id })
   }
 
-  await db
-    .update(blocks)
-    .set({
-      ...(wrote('description') ? { description: blank(value.description) } : {}),
-      geolocationFk,
-      ...(wrote('name') ? { name: value.name } : {}),
-    })
-    .where(eq(blocks.id, block.id))
+  if (writes.length > 0) {
+    await db
+      .update(blocks)
+      .set({
+        ...(wrote('description') ? { description: blank(value.description) } : {}),
+        ...(wrote('name') ? { name: value.name } : {}),
+      })
+      .where(eq(blocks.id, block.id))
+  }
 
   // One call for the whole submit, the way `updateRoute` does it. `createUpdateEvent` compares
   // before it writes, so an unchanged pin is a no-op rather than a lie in the feed.
