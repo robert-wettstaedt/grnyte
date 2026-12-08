@@ -1,15 +1,23 @@
 import { ascents, routes } from '$lib/db/schema'
-import { blank, formError } from '$lib/forms/schemas'
+import { blank, formError, type FormMessage } from '$lib/forms/schemas'
+import { fieldEdit, type Conflict } from '$lib/forms/was'
+import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { requireRowForm } from '$lib/remote/require.server'
 import { invalid } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
-import { createUpdateEvent, insertEvent } from '../event/event.server'
+import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.server'
 import { notify, notifyMentions } from '../notification/notification.server'
 import { recalcUserGradeAndRating } from '../route/user-grade.server'
 import { recordAccolades } from './accolade.server'
-import type { AscentFormValue } from './dto'
+import type { AscentFormValue, updateAscentSchema } from './dto'
 import { canEditAscent, canLogAscent } from './permissions'
+
+export type Refuse = (
+  message: FormMessage,
+  field?: 'dateTime' | 'gradeFk' | 'humidity' | 'notes' | 'rating' | 'temperature' | 'type',
+  conflicts?: Conflict[],
+) => never
 
 type SaveContext = Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>
 
@@ -79,31 +87,57 @@ export async function createAscentRow(value: AscentFormValue, { afterCommit, db,
   return { data: { id: ascent.id } }
 }
 
-/** Edit an ascent. Reuses the create form (with `id` set). */
+/** Edit an ascent: writes only the fields `was` names, refusing one someone else changed meanwhile (design D10). */
+// fallow-ignore-next-line complexity -- the per-field `was` compare (design D1), one branch per field inside one transaction
 export async function updateAscentRow(
-  { id, ...value }: AscentFormValue,
+  { id, was, ...value }: z.output<typeof updateAscentSchema>,
   { afterCommit, db, user, userRegions }: SaveContext,
+  refuse: Refuse,
 ) {
   const ascent = await requireRowForm(
     () =>
       id == null
         ? Promise.resolve(undefined)
         : db.query.ascents.findFirst({ where: and(eq(ascents.id, id), isNull(ascents.deletedAt)) }),
+    // fallow-ignore-next-line code-duplication -- the delete's gate, through requireRowForm for a form's message
     (row) => canEditAscent(userRegions, user.id, row),
     formError('ascents_notFound'),
   )
 
+  const stored = {
+    dateTime: ascent.dateTime,
+    gradeFk: ascent.gradeFk,
+    humidity: ascent.humidity,
+    notes: ascent.notes ?? '',
+    rating: ascent.rating,
+    temperature: ascent.temperature,
+    type: ascent.type,
+  }
+  const next = {
+    dateTime: value.dateTime,
+    gradeFk: value.gradeFk ?? null,
+    humidity: value.humidity ?? null,
+    notes: value.notes,
+    rating: value.rating ?? null,
+    temperature: value.temperature ?? null,
+    type: value.type,
+  }
+  // Without `was` (a tab from before changed-fields saves) the whole form writes, as before.
+  // fallow-ignore-next-line code-duplication -- each entity's changed-fields save reads alike (design D1)
+  const { clashes, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, was ?? stored)
+  if (clashes.length > 0) {
+    refuse(
+      formError('queued_fieldChanged'),
+      clashes[0],
+      await lastChanges(db, { id: ascent.id, type: 'ascent' }, clashes),
+    )
+  }
+  if (writes.length === 0) return { data: { id: ascent.id, routeFk: ascent.routeFk } }
+
+  const columns = { ...next, notes: blank(value.notes) }
   await db
     .update(ascents)
-    .set({
-      dateTime: value.dateTime,
-      gradeFk: value.gradeFk ?? null,
-      humidity: value.humidity ?? null,
-      notes: blank(value.notes),
-      rating: value.rating ?? null,
-      temperature: value.temperature ?? null,
-      type: value.type,
-    })
+    .set(Object.fromEntries(writes.map((key) => [key, columns[key]])))
     .where(eq(ascents.id, ascent.id))
 
   await recalcUserGradeAndRating(db, ascent.routeFk)
@@ -114,25 +148,9 @@ export async function updateAscentRow(
 
   const edited = await createUpdateEvent(db, {
     actorFk: user.id,
-    newEntity: {
-      dateTime: value.dateTime,
-      gradeFk: value.gradeFk,
-      humidity: value.humidity,
-      notes: value.notes,
-      rating: value.rating,
-      temperature: value.temperature,
-      type: value.type,
-    },
+    newEntity,
     object: { id: ascent.id, type: 'ascent' },
-    oldEntity: {
-      dateTime: ascent.dateTime,
-      gradeFk: ascent.gradeFk,
-      humidity: ascent.humidity,
-      notes: ascent.notes ?? '',
-      rating: ascent.rating,
-      temperature: ascent.temperature,
-      type: ascent.type,
-    },
+    oldEntity,
     regionFk: ascent.regionFk,
   })
 
@@ -155,15 +173,17 @@ export async function updateAscentRow(
     )
   }
 
-  afterCommit(() =>
-    notifyMentions({
-      actorFk: user.id,
-      body: value.notes,
-      object: { id: ascent.id, type: 'ascent' },
-      previousBody: ascent.notes,
-      regionFk: ascent.regionFk,
-    }),
-  )
+  if (wrote('notes')) {
+    afterCommit(() =>
+      notifyMentions({
+        actorFk: user.id,
+        body: value.notes,
+        object: { id: ascent.id, type: 'ascent' },
+        previousBody: ascent.notes,
+        regionFk: ascent.regionFk,
+      }),
+    )
+  }
 
   return { data: { id: ascent.id, routeFk: ascent.routeFk } }
 }

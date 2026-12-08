@@ -113,11 +113,6 @@
         "count": 1
       }
     },
-    "src/lib/components/Media/MediaGrid.svelte": {
-      "crap_moderate": {
-        "count": 2
-      }
-    },
     "src/lib/components/Media/MediaStage.svelte": {
       "complexity_critical": {
         "count": 1
@@ -215,14 +210,6 @@
     },
     "src/lib/entities/area/move.server.ts": {
       "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "src/lib/entities/ascent/AscentFormFields.svelte": {
-      "crap_high": {
-        "count": 1
-      },
-      "crap_moderate": {
         "count": 1
       }
     },

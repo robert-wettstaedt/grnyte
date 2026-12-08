@@ -22,8 +22,9 @@
 
   const clip = createCopyButton()
 
+  const KIND_LABELS = { ascent: m.ascents_on, block: m.common_block, route: m.common_route }
   const kindLabel = (kind: Subject['kind']) =>
-    kind === 'route' ? m.common_route() : kind === 'block' ? m.common_block() : areaTypeLabel(kind)
+    kind === 'area' || kind === 'sector' ? areaTypeLabel(kind) : KIND_LABELS[kind]()
   const subjectLine = ({ kind, name, what }: Subject) => {
     const params = { kind: kindLabel(kind), name }
     if (what === 'ascent') return m.queued_subjectAscent(params)

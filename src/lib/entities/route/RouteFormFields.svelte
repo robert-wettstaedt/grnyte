@@ -9,7 +9,7 @@
   import FirstAscentField, { type FaClimber } from '$lib/entities/firstAscensionist/FirstAscentField.svelte'
   import GradePicker from '$lib/entities/grade/GradePicker.svelte'
   import { regionTags } from '$lib/entities/region/tagVocabulary'
-  import type { Conflicts } from '$lib/forms/conflicts.svelte'
+  import { followConflict, type Conflicts } from '$lib/forms/conflicts.svelte'
   import EditKeys from '$lib/forms/EditKeys.svelte'
   import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
   import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
@@ -93,11 +93,8 @@
     set: (value: unknown) => (rating = value ? Number(value) : 0),
     value: () => (rating ? String(rating) : ''),
   }
-  const gradeConflict = $derived(conflicts?.view('gradeFk', gradeAccess))
-  const ratingConflict = $derived(conflicts?.view('rating', ratingAccess))
-  // Steppers, clear and stars set the value without an input event; a change after Theirs is Mine again.
-  $effect(() => gradeConflict?.typed(gradeAccess.value()))
-  $effect(() => ratingConflict?.typed(ratingAccess.value()))
+  const gradeConflict = followConflict(() => conflicts, 'gradeFk', gradeAccess)
+  const ratingConflict = followConflict(() => conflicts, 'rating', ratingAccess)
 
   // The Breadcrumb wants an area-shaped object; the block's `areas` is already the
   // full containment chain, and the block itself joins as the final label below.
@@ -170,7 +167,7 @@
 
 <FieldWrapper
   class="space-y-2.5"
-  conflict={gradeConflict}
+  conflict={gradeConflict.view}
   field={form.fields.gradeFk}
   hint={m.routes_form_gradeHint()}
   id="route-grade"
@@ -182,7 +179,7 @@
 
 <FieldWrapper
   class="space-y-2.5"
-  conflict={ratingConflict}
+  conflict={ratingConflict.view}
   field={form.fields.rating}
   id="route-rating"
   label={m.routes_form_ratingLabel()}
