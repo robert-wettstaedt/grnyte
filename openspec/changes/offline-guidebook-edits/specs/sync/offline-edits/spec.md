@@ -2,7 +2,7 @@
 
 ## Purpose
 
-How edits to the guidebook (areas, blocks, routes, a block's location and topo lines) made on a device without a
+How edits to the guidebook (areas, blocks, routes, a block's location and topo lines) and to ascents made on a device without a
 connection reach the server: in order, each checked against what its author saw, refused rather than overwriting
 someone else's change, and applied once however late they arrive.
 
@@ -28,6 +28,28 @@ once the device is online, as `sync/offline-writes` describes.
 
 - **WHEN** a maintainer draws a route's line on a topo in airplane mode and saves
 - **THEN** the topo shows the line at once, and once online the server has it
+
+### Requirement: Ascent edits work offline
+
+In a PowerSync build, a person who may edit an ascent SHALL be able to save its edit form while offline, under the
+same rules as a guidebook edit: it writes only what it changed, it is refused when a field it changed changed first,
+and a refused edit opens as a conflict form and is kept until it is resolved. Its review line SHALL show on the
+ascent's row wherever the row is shown, and the notice SHALL keep showing until the edit is resolved. While offline, the form SHALL NOT offer to add photos or videos.
+
+#### Scenario: Notes fixed after the session
+
+- **WHEN** a climber edits the notes of an uploaded ascent in airplane mode
+- **THEN** the route's list shows the new notes at once with the "Not uploaded yet" mark, and once online the server has them
+
+#### Scenario: An admin corrected the grade meanwhile
+
+- **WHEN** a climber changes an ascent's grade offline after a region admin changed it online
+- **THEN** the edit is refused, the ascent on the route page shows "Your offline edit was not saved" with the admin's name, and Review opens the edit form with Mine | Theirs on the grade
+
+#### Scenario: Photos offline
+
+- **WHEN** a climber opens an ascent's edit form offline
+- **THEN** adding photos and videos is off, with "Photos and videos need a connection."
 
 ### Requirement: Topo lines need the topo's photo on the device
 

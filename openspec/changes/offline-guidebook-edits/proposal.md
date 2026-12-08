@@ -5,13 +5,19 @@
 Guidebook work happens at the crag: a grade is fixed, a description written, a block's position pinned and its topo
 lines drawn while standing in front of the rock, where there is often no signal. Today every one of those writes is
 refused offline, so the work waits until home, when the details are gone. Ascents, emoji and comments already queue
-on the device (`sync/offline-writes`); this change brings guidebook edits under the same rules (#1241).
+on the device (`sync/offline-writes`); this change brings guidebook edits, and ascent edits, under the same rules (#1241).
 
 ## What Changes
 
 - In a PowerSync build, editing an area, a block or a route, setting a block's location and saving topo lines are
   kept on the device and sent once online, like an ascent. Their result shows at once on every screen,
   except the route's shown grade and rating, which the server recomputes from all votes, as after an offline ascent.
+- Editing an ascent is queued the same way, also an admin editing someone else's ascent. It sends only its changed
+  fields, is refused when someone else changed one of them, and opens as a conflict form at
+  `/ascents/<id>/edit?restore=<id>`. The review line shows on the ascent's row. An ascent with a queued
+  edit stays editable; one logged offline still waits for its upload, as today.
+- While offline, adding photos and videos is off wherever an existing entity shows its media grid (the ascent edit
+  form, the route page), with the hint the log form shows.
 - An entity with an edit waiting to upload shows "Not uploaded yet" in place of its last-edited time.
 - Several edits of one entity made offline upload one by one, in order. Each is checked against the state the one
   before it leaves, so a second edit carries its own change and keeps the first.
@@ -40,19 +46,20 @@ on the device (`sync/offline-writes`); this change brings guidebook edits under 
 - Topo lines can be drawn offline only on a topo whose photo is on the device; otherwise the editor says the photo is
   not downloaded, as it does today.
 - Not queued, unchanged: moves, merges, reorder, creates, deletes and restores of areas, blocks and routes (#1242,
-  #1243), parking, topo photos and other media.
+  #1243), deleting or restoring an ascent and editing anything created offline before it uploads (#1242), parking,
+  topo photos and other media.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `sync/offline-edits`: guidebook edits kept on the device until sent: which edits queue, that an edit writes only
+- `sync/offline-edits`: guidebook and ascent edits kept on the device until sent: which edits queue, that an edit writes only
   what it changed, how edits chain on one entity, how a conflict refuses them, and how a resend applies once.
 
 ### Modified Capabilities
 
-- `sync/offline-writes`: the queueable list gains the guidebook edits; the "Not uploaded yet" mark covers an edited
-  entity; a refusal notice names its subject.
+- `sync/offline-writes`: the queueable list gains the guidebook and ascent edits; the "Not uploaded yet" mark covers an
+  edited entity; an ascent with a queued edit stays editable; a refusal notice names its subject.
 
 ## Impact
 
@@ -62,12 +69,15 @@ on the device (`sync/offline-writes`); this change brings guidebook edits under 
   `$lib/components/WriteOutcomes/`, `FieldWrapper` (a conflict note and switch), `Avatar`, and the area, block and
   route detail pages (the review line), `$lib/state/toast` (an Undo toast that reports its close), and a local
   `write_outcomes.conflicts` column in the PowerSync client schema.
+- Ascents: `src/lib/entities/ascent/` (`dto.ts` `was`, `save.server.ts`, an update entry in `queue.ts`, `AscentRow`,
+  `AscentFormFields`, a new `editSeed.ts`), `routes/(app)/ascents/[id]/edit`, and `$lib/components/Media/MediaGrid.svelte`. No schema
+  change: `ascents.pending` already exists. `ascents.update` args widen with an optional `was`.
 - Server answer: a conflict refusal gains, per clashing field or topo line, who changed it and when. The answer only
   widens, so older builds ignore it. Topo saves widen with an optional `wasLines` so a refusal can name the line.
 - Tables: `areas`, `blocks`, `routes`, `geolocations`, `routes_to_tags`, `routes_to_first_ascensionists`,
   `topo_routes` are written optimistically on the device; on the server, no schema change. The PowerSync client
   schema gains a local `pending` column on `areas`, `blocks` and `routes` (`scripts/generate-powersync-schema.ts`).
-- Routes: the edit forms of areas, blocks and routes and the topo editor gain `?restore=<id>`, an added query
+- Routes: the edit forms of areas, blocks, routes and ascents and the topo editor gain `?restore=<id>`, an added query
   parameter on existing URLs; no URL, remote export or `manifest.id` changes. Mutator names stay and args only
   widen (an optional `was`, and for topo saves `touched` and `wasLines`), so already-loaded tabs keep writing as today across the deploy.
 - The Zero build gets the changed-fields save (shared forms and handlers) but no queue.
