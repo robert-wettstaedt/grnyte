@@ -407,6 +407,15 @@ describe.skipIf(!reachable)('a block edit writes only what it changed', () => {
     expect(change.new_value).toBeNull()
   })
 
+  it('leaves the row untouched when a save changes nothing, so no device receives it again', async () => {
+    const id = await pinned('__block_noop__')
+    const version = () => sql<{ xmin: string }[]>`select xmin::text from public.blocks where id = ${id}`
+    const before = await version()
+
+    expect(pushRefusal(await update(id, '__block_noop__', {})).message).toBeUndefined()
+    expect(await version()).toEqual(before)
+  })
+
   it('answers a name edit already stored as applied, recording the change once', async () => {
     const id = await pinned('__block_resend_a__')
     const was = { name: '__block_resend_a__' }
