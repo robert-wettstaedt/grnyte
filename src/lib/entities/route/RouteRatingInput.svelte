@@ -44,9 +44,8 @@
     {/each}
   </div>
 
-  <div class="min-w-0 flex-1">
+  <div class="flex min-h-13.5 min-w-0 flex-1 flex-col justify-center">
     <div class="text-sm font-bold tracking-tight">{labels[value]}</div>
-    <!-- min-h-[2lh]: longest hint wraps to 2 lines on narrow screens; reserve the space so switching ratings doesn't shift layout -->
-    <div class="text-surface-600-400 mt-0.5 min-h-[2lh] text-xs">{hints[value]}</div>
+    <div class="text-surface-600-400 mt-0.5 text-xs">{hints[value]}</div>
   </div>
 </div>
