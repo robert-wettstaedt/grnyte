@@ -1,4 +1,5 @@
 import { areaQueue } from '$lib/entities/area/queue'
+import { ascentEditQueue } from '$lib/entities/ascent/queue'
 import { blockLocationQueue, blockQueue } from '$lib/entities/block/queue'
 import { toRouteDetail } from '$lib/entities/route/mapper'
 import { routeQueue } from '$lib/entities/route/queue'
@@ -46,6 +47,51 @@ describe('the area entry', () => {
     expect(await entry.reopen(args, db)).toBe('/areas/5/edit')
 
     await db.execute(`delete from areas where id = '5'`)
+    expect(await entry.reopen(args, db)).toBeUndefined()
+  })
+})
+
+describe('the ascent edit entry', () => {
+  type AscentEdit = Record<string, unknown> & { id: string; routeId: string; was?: Record<string, unknown> }
+  const entry = ascentEditQueue as QueueEntry<AscentEdit>
+  const args: AscentEdit = {
+    dateTime: '2026-10-01',
+    gradeFk: '12',
+    id: '9',
+    notes: 'Heel hook left.',
+    rating: '2',
+    routeId: '4',
+    type: 'redpoint',
+    was: { notes: '', rating: '1' },
+  }
+
+  beforeEach(async () => {
+    // The grade changed on the server after the form opened; the edit did not touch it.
+    await db.execute(`insert into routes (id, nid, name) values ('4', 4, 'Karma')`)
+    await db.execute(
+      `insert into ascents (id, nid, route_fk, grade_fk, notes, rating, type) values ('9', 9, 4, 10, null, 1, 'flash')`,
+    )
+  })
+
+  it('shows the changed fields on the device row, marked, and keeps the ones it did not change', async () => {
+    await enqueue(db, 'ascents.update', entry, args, 'account')
+
+    expect(await db.get('select grade_fk, notes, rating, type, pending from ascents where nid = 9')).toEqual({
+      grade_fk: 10,
+      notes: 'Heel hook left.',
+      pending: 1,
+      rating: 2,
+      type: 'flash',
+    })
+  })
+
+  it('chains on the ascent, names its route, offers its notes, and reopens its form while it is on the device', async () => {
+    expect(entry.subject?.(args)).toBe('ascents:9')
+    expect(await entry.describe?.(args, db)).toEqual({ kind: 'ascent', name: 'Karma', page: 'ascents:9', what: 'edit' })
+    expect(entry.text?.(args)).toBe('Heel hook left.')
+    expect(await entry.reopen(args, db)).toBe('/ascents/9/edit')
+
+    await db.execute(`delete from ascents where id = '9'`)
     expect(await entry.reopen(args, db)).toBeUndefined()
   })
 })

@@ -8,7 +8,10 @@ vi.mock('$lib/entities/event/resources.svelte', () => ({
   eventList: () => ({ data: [], phase: { kind: 'loading' } }),
 }))
 vi.mock('$lib/entities/user/resources.svelte', () => ({ usersByIds: () => ({ data: [] }) }))
-vi.mock('$lib/state/pill.svelte', () => ({ quietly: <T>(make: () => T) => make() }))
+vi.mock('$lib/state/pill.svelte', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('$lib/state/pill.svelte')>()),
+  quietly: <T>(make: () => T) => make(),
+}))
 
 const props = { createdAt: new Date('2026-11-01'), createdBy: 1, scopeId: '4', scopeType: 'route' as const }
 

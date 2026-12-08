@@ -119,7 +119,6 @@
   "ascents_form_humidityLabel": "Humidity",
   "ascents_form_insertNote": "Insert",
   "ascents_form_mediaHint": "Uploads run in the background. Save whenever you’re ready.",
-  "ascents_form_mediaOffline": "Photos and videos need a connection.",
   "ascents_form_notesHint": "Beta, session story, who you climbed with. @mention your partners.",
   "ascents_form_notesLabel": "Notes",
   "ascents_form_previousNotes": "Your previous notes",
@@ -132,6 +131,7 @@
   "ascents_form_typeRepeat": "Repeat",
   "ascents_notFound": "Ascent not found",
   "ascents_notYours": "Only the person who logged this ascent, or a region admin, can change it.",
+  "ascents_on": "Ascent on",
   "ascents_seeAll": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -1709,6 +1709,7 @@
   "media_loading": "Loading…",
   "media_mute": "Mute",
   "media_next": "Next",
+  "media_offline": "Photos and videos need a connection.",
   "media_onlyAscentAuthor": "Only the person who logged the ascent can add media to it",
   "media_openImage": "Open image",
   "media_pause": "Pause",

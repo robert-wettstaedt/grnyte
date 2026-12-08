@@ -119,7 +119,6 @@
   "ascents_form_humidityLabel": "Luftfeuchtigkeit",
   "ascents_form_insertNote": "Einfügen",
   "ascents_form_mediaHint": "Uploads laufen im Hintergrund. Speichere, wann du willst.",
-  "ascents_form_mediaOffline": "Fotos und Videos brauchen eine Verbindung.",
   "ascents_form_notesHint": "Beta, Session-Story, mit wem du geklettert bist. Erwähne deine Partner mit @.",
   "ascents_form_notesLabel": "Notizen",
   "ascents_form_previousNotes": "Deine früheren Notizen",
@@ -132,6 +131,7 @@
   "ascents_form_typeRepeat": "Wiederholung",
   "ascents_notFound": "Begehung nicht gefunden",
   "ascents_notYours": "Nur wer diese Begehung eingetragen hat, oder ein Admin der Region, kann sie ändern.",
+  "ascents_on": "Begehung an",
   "ascents_seeAll": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -1709,6 +1709,7 @@
   "media_loading": "Wird geladen…",
   "media_mute": "Stummschalten",
   "media_next": "Nächstes",
+  "media_offline": "Fotos und Videos brauchen eine Verbindung.",
   "media_onlyAscentAuthor": "Nur wer die Begehung eingetragen hat, kann Medien hinzufügen",
   "media_openImage": "Bild öffnen",
   "media_pause": "Pause",

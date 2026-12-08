@@ -24,8 +24,11 @@ export interface WaitRow {
 }
 
 /** The state a form screen shows a reader who may not edit, with the way back to what it edits. */
-export function noEditPermission(primaryAction: { href: ResolvedPathname; label: string }) {
-  return { description: m.form_noEditPermission(), primaryAction, title: m.form_noPermissionTitle() }
+export function noEditPermission(
+  primaryAction: { href: ResolvedPathname; label: string },
+  description = m.form_noEditPermission(),
+) {
+  return { description, primaryAction, title: m.form_noPermissionTitle() }
 }
 
 /** Every row and the ids keying its seed, or undefined while any row is missing. */

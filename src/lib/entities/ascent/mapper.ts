@@ -19,6 +19,8 @@ export function toAscentDetail(row: AscentRow): AscentDetail {
     humidity: row.humidity ?? undefined,
     id: row.id,
     notes: row.notes ?? '',
+    // fallow-ignore-next-line code-duplication -- the same ascent columns as `toRouteAscent`, over another query's row
+    pending: (row as { pending?: boolean | null }).pending === true,
     rating: row.rating ?? undefined,
     regionFk: row.regionFk,
     routeFk: row.routeFk,
