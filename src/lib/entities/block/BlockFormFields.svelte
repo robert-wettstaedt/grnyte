@@ -5,7 +5,6 @@
   import type { Conflicts, ConflictView } from '$lib/forms/conflicts.svelte'
   import EditKeys from '$lib/forms/EditKeys.svelte'
   import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
-  import FieldConflict from '$lib/forms/fields/FieldConflict.svelte'
   import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
   import type { FormStore } from '$lib/forms/store.svelte'
   import type { MapData } from '$lib/map/types'
@@ -89,6 +88,7 @@
 </FieldWrapper>
 
 <BlockLocationField
+  clash={pinConflict}
   conflict={pinConflict && {
     other: pinConflict.other as null | { lat: number; long: number },
     side: pinConflict.side,
@@ -101,13 +101,7 @@
   {onPickLocation}
   {onRemove}
   {onEstimatedChange}
->
-  {#snippet note()}
-    {#if pinConflict}
-      <FieldConflict view={pinConflict} />
-    {/if}
-  {/snippet}
-</BlockLocationField>
+/>
 
 <!-- `regionFk` scopes the entity-reference picker. A block always hangs off a sector, so it comes
      straight off the area rather than through AreaFormFields' top-level-area fallback. -->

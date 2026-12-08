@@ -1,8 +1,36 @@
+import { toActor, type Author } from '$lib/entities/displayName'
+import { userById } from '$lib/entities/user/resources.svelte'
+import { m } from '$lib/paraglide/messages'
+import { getGlobalState } from '$lib/state/global.svelte'
 import type { Conflict } from './was'
 
 export type Conflicts = ReturnType<typeof createConflicts>
 
 export type ConflictSide = 'mine' | 'theirs'
+
+export const conflictInset = 'bg-warning-500/10 border-warning-500/30 rounded-2xl border p-3'
+
+/** Who a clash names, read live. A null `by` or a member the device no longer holds is nobody we can name. */
+export function conflictAuthor(view: () => ConflictView | undefined) {
+  const global = getGlobalState()
+  const by = () => view()?.by ?? null
+  const user = userById(() => by() ?? -1, { enabled: () => by() != null })
+  return {
+    get author(): Author {
+      const id = by()
+      return id == null
+        ? { id: null, name: m.queued_someoneElse() }
+        : toActor(id, user.data?.username, user.phase.kind === 'answered')
+    },
+    get you() {
+      return by() != null && by() === global.user?.id
+    },
+  }
+}
+
+/** The Theirs side's name: its author's, once known and not the caller. */
+export const theirsLabel = (author: Author, you: boolean) =>
+  author.id != null && !you && author.name !== '' ? author.name : m.queued_theirs()
 
 /** One clashing field as its form shows it (design D8): who changed it and when, and the Mine | Theirs switch. */
 export interface ConflictView {

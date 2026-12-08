@@ -1,10 +1,13 @@
 <script lang="ts">
+  import type { ConflictView } from '$lib/forms/conflicts.svelte'
+  import ConflictFrame from '$lib/forms/fields/ConflictFrame.svelte'
   import Picker from '$lib/forms/fields/Picker.svelte'
   import { m } from '$lib/paraglide/messages'
 
   // Optional numeric field (temperature, humidity): a label row over a stepper, the plain-number
   // sibling of GradePicker. A real number input, not a select, so a known value can just be typed.
   interface Props {
+    conflict?: ConflictView
     /** Formats the shown value for the header, in the unit the input takes. */
     format: (shown: number) => string
     /** Shown → stored. Identity when omitted. */
@@ -24,6 +27,7 @@
   }
 
   let {
+    conflict,
     format,
     fromInput = (shown: number) => shown,
     label,
@@ -111,14 +115,16 @@
   }
 </script>
 
-<div class="flex flex-col gap-2">
+{#snippet header()}
   <div class="flex items-center gap-3">
     <span class="text-surface-600-400 text-xs font-semibold">{label}</span>
     <span class="flex-1"></span>
     <!-- Formatted here, so the input itself can stay a bare number. -->
     <span class="font-mono text-xs font-bold">{shown == null ? '' : format(shown)}</span>
   </div>
+{/snippet}
 
+<ConflictFrame class="flex flex-col gap-2" {conflict} {header}>
   <Picker
     atMax={shown != null && shown >= max}
     atMin={shown != null && shown <= min}
@@ -152,4 +158,4 @@
       </span>
     </span>
   </Picker>
-</div>
+</ConflictFrame>

@@ -19,7 +19,6 @@
   import { followConflict, type Conflicts } from '$lib/forms/conflicts.svelte'
   import EditKeys from '$lib/forms/EditKeys.svelte'
   import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
-  import FieldConflict from '$lib/forms/fields/FieldConflict.svelte'
   import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
   import FormHint from '$lib/forms/fields/FormHint.svelte'
   import OptionalBadge from '$lib/forms/fields/OptionalBadge.svelte'
@@ -290,13 +289,15 @@
   {/snippet}
 
   <!-- Range, step and unit follow the reader's unit system; the column still stores Celsius. -->
-  <ConditionPicker label={m.ascents_form_temperatureLabel()} {...tempField} bind:value={temperature} />
-  <!-- Under its picker, whose label is its own. -->
-  {#if temperatureConflict.view}
-    <FieldConflict view={temperatureConflict.view} />
-  {/if}
+  <ConditionPicker
+    conflict={temperatureConflict.view}
+    label={m.ascents_form_temperatureLabel()}
+    {...tempField}
+    bind:value={temperature}
+  />
 
   <ConditionPicker
+    conflict={humidityConflict.view}
     format={formatHumidity}
     label={m.ascents_form_humidityLabel()}
     max={100}
@@ -305,9 +306,6 @@
     unit="%"
     bind:value={humidity}
   />
-  {#if humidityConflict.view}
-    <FieldConflict view={humidityConflict.view} />
-  {/if}
 
   <p class="text-surface-600-400 pt-1 text-sm">{m.ascents_form_conditionsHint()}</p>
 </Disclosure>
