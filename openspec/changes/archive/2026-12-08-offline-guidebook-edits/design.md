@@ -187,6 +187,9 @@ and Save stay enabled on a missing photo; they are disabled too. The service wor
 
 ### D8. The edit form is the conflict viewer
 
+> Superseded after archiving: the note now shows the avatar and time beside the label, names the author on the Theirs
+> side and keeps the sentence for screen readers (`ConflictNote.svelte`, main spec `sync/offline-edits`).
+
 Designs: the canvas "Offline edit conflicts: designs" (phone and desktop form, pin, topo, entity page). This section
 is the spec of record; the canvas only illustrates it.
 
