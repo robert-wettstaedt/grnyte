@@ -19,6 +19,35 @@ An app-started browser flow SHALL begin with the app sending grnyte's app API a 
 - **WHEN** the app starts a Google sign-in with an S256 challenge
 - **THEN** it receives a Google URL to open in the system browser
 
+### Requirement: The browser returns to the app with a one-time code
+
+A successful return SHALL redirect the browser to the flow's return with a one-time code of at least 128 bits of randomness: on iOS grnyte's https return address `/app-return`, on Android `<appId>:/auth`, where `<appId>` is the app ID the flow started with, `rocks.grnyte` unless the start named another configured app ID. A start naming an app ID grnyte is not configured for SHALL be refused. grnyte SHALL store only a hash of the code, and the code SHALL expire 60 seconds after it is issued. The provider's verified answer held until the exchange SHALL be stored only encrypted, in a table no client can query.
+
+#### Scenario: Successful provider return on iOS
+
+- **WHEN** the person approves a sign-in started by the iOS app
+- **THEN** the browser is sent to `https://<grnyte>/app-return?code=` and the app's auth session closes
+
+#### Scenario: Successful provider return on Android
+
+- **WHEN** the person approves a sign-in started by the Android app
+- **THEN** the browser is sent to `rocks.grnyte:/auth?code=` and the app's auth session closes
+
+#### Scenario: Development app on a developer's stack
+
+- **WHEN** the development app starts a sign-in on Android against a stack configured for `rocks.grnyte.dev`
+- **THEN** the browser is sent to `rocks.grnyte.dev:/auth?code=`
+
+#### Scenario: Unknown app ID
+
+- **WHEN** a start names `rocks.grnyte.dev` and prod is configured for `rocks.grnyte` only
+- **THEN** the start is refused
+
+#### Scenario: Code redeemed after 61 seconds
+
+- **WHEN** the app redeems a code 61 seconds after it was issued
+- **THEN** the exchange is refused and no session is issued
+
 ## ADDED Requirements
 
 ### Requirement: A confirm flow produces a confirmation, never a session

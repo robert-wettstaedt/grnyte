@@ -1,138 +1,103 @@
-## 1. Setup carried over
+# Tasks
 
-Moved from `add-native-auth-handoff` (its 1.3 and 1.4) on 2026-11-17.
+This change is the plan for the native app epic, #1155. Each task below is one GitHub issue; the
+issue holds the detailed steps and their checks, and `/start-issue <n>` creates its worktree and a
+small change for it that cites this plan. A task is done when its issue is closed. Order and
+prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 
-- [ ] 1.1 `.env.example`, `deployment/SECRETS.md` (modify), Bitwarden for both environments: `ANDROID_CERT_SHA256` and `IOS_APP_ASSOCIATION_ENABLED`, both unset in prod until a native app ships (`APPLE_TEAM_ID` comes from `add-social-sign-in`). Verify `npm run secrets:pull` writes them into a scratch `.env`.
-  > decision: `.env.example` and `deployment/SECRETS.md` document `IOS_APP_ASSOCIATION_ENABLED` and `APP_MIN_VERSION`, unset (commit `6a647e5e`). `ANDROID_CERT_SHA256` is still to add (content links restored 2026-11-15).
-  > user: add `ANDROID_CERT_SHA256`, `IOS_APP_ASSOCIATION_ENABLED` and `APP_MIN_VERSION` (all empty) to Bitwarden for both environments, then check `npm run secrets:pull` writes them into a scratch `.env` (the sandbox cannot read `.env` or reach Bitwarden).
-  > correction 2026-12-06: `APP_MIN_VERSION` is dropped from this task and needs no Bitwarden entry. #1238 replaces it with the synced `app_versions` table and removes it from `.env.example` and `deployment/SECRETS.md`.
-  > correction 2026-12-12: `ANDROID_CERT_SHA256` is already documented (`.env.example`, `deployment/SECRETS.md`); only the user's Bitwarden step remains.
-- [ ] 1.2 The second local stack's GoTrue env file (modify): `rocks.grnyte` after the Services ID in the Apple client ID list (`GOTRUE_EXTERNAL_IOS_BUNDLE_ID` is the alternative, not used); `deployment/README.md` (modify): the same setting for prod and the shared stack after the release. Verify by the env file's diff showing exactly that list changed and by GoTrue restarting with Apple still enabled in `GET /auth/v1/settings`; whether GoTrue accepts a bundle-ID token is proven in 2.8, since nothing earlier can show it.
-  > user: add `rocks.grnyte` after the Services ID in the second stack's GoTrue Apple client ID list and restart it (stack config is outside this run), and the same for prod and the shared stack after the release; record it in `deployment/README.md`. `check:prod` now fails without it.
-  > correction 2026-11-17: `deployment/check-prod.ts` has no check for `rocks.grnyte`, so `check:prod` does not fail without it.
+## 1. Shared library (sub-issues of #1146)
 
-## 0. Preconditions
+- [ ] 1.1 #1261 Shared library: map rules, polyline codec, layer URLs and camera rules
+- [ ] 1.2 #1262 Shared library: topo path model and push contract
+- [ ] 1.3 #1263 Shared library: uploader, queue and upload limits
+- [ ] 1.4 #1300 Shared library: messages and formatting helpers
+  - Apply note (P55): moving `messages/` and `project.inlang` also updates what names their path: AGENTS.md (the i18n lines), `package.json`'s `machine-translate --project project.inlang` script and the `add-i18n-keys` skill.
 
-- [ ] 0.1 #1146 (monorepo, shared library with the engine-neutral contracts and the PowerSync schema, streams and SQL, app package) and #1147 (app shell on PowerSync, #1238's native levers) are merged. Sections 2 onward start after this. Verify the shared library package builds and the PWA passes e2e from its package, as #1146 states.
+## 2. App shell (#1257)
 
-## 2. Device checks
+- [x] 2.1 #1264 Map sheet prototype
+- [ ] 2.2 #1265 Theme and colours
+- [ ] 2.3 #1266 Window size and app config
+- [ ] 2.4 #1267 Tabs on iOS
+- [ ] 2.5 #1255 Android tab bar: pill and rail
+- [ ] 2.6 #1268 Stack pages and the Android header
+- [ ] 2.7 #1269 Forms: modal presentation and unsaved-changes guard
+- [ ] 2.8 #1270 Overlays: toast, confirm dialog and status pill
+- [ ] 2.9 #1271 Settings: entry, screen and languages
+- [ ] 2.10 #1272 Map sheet and side panel
 
-Moved verbatim from `add-native-auth-handoff` (its section 12) on 2026-11-17. Decision: the first native app runs these checks; read `expo-auth-test/` below as that app, and its "never committed" rule no longer applies.
+## 3. Sign-in (#1144)
 
-> correction 2026-12-12: the tasks below keep their moved wording; read them this way. `expo-auth-test/` is the app package #1146 creates and #1147 builds out: it is committed, and prettier, eslint and tests apply to it, so "Throwaway, never committed", "Nothing under `expo-auth-test/` gets prettier, eslint or a test" and 2.1's `git status` check no longer hold; 2.1 instead verifies `npm run lint` and `npm run lint:unused` pass over the app package. "Design decision 10", "design decision 12" and "design Risks" (2.1, 2.7, 2.14) mean `openspec/changes/archive/2026-11-24-add-native-auth-handoff/design.md`, and 2.1's "the dependencies from proposal Impact" means that archived proposal's Impact (the auth packages: `expo-web-browser`, `expo-secure-store`, `expo-apple-authentication`, `react-native-quick-crypto`, supabase-js and its storage), not this proposal's. 2.1 and 2.2 extend what #1147 built instead of creating it: 2.1 adds the associated domains, intent filters and missing auth packages to the existing app package, and 2.2 makes #1147's session storage and API client meet the stated checks.
+- [ ] 3.1 #1273 Native sign-in: outside setup
+- [ ] 3.2 #1274 Native sign-in: password, code and profile flows on device
+- [ ] 3.3 #1275 Native sign-in: Google and Apple through the browser handoff
+- [ ] 3.4 #1276 Native sign-in: re-auth, sign-out and app links on device
+- [ ] 3.5 #1277 Confirm with Apple on Android
 
-Throwaway, never committed. Drive on the iOS Simulator, an iPhone for the https return, and an Android emulator; the user starts the adb server (sandbox). grnyte is reached through the reserved ngrok static domain fronting a BUILT `vite preview` over https with `PUBLIC_ORIGIN` set to that origin and `IOS_APP_ASSOCIATION_ENABLED=true` (without it the Apple file 404s and the iOS https return fails with `Code=1`, which is a config gap, not a platform limit), never `npm run dev`; GoTrue is the second local stack's Kong on the host (`localhost` from the Simulator, `10.0.2.2` from the emulator). The app holds only the publishable key (`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`), since every `EXPO_PUBLIC_*` value is inlined into the bundle. Nothing under `expo-auth-test/` gets prettier, eslint or a test. These tasks are the only proof of the `auth/native-sign-in` requirements marked "client contract, not server-verifiable".
+## 4. Push (#1258)
 
-- [ ] 2.1 `expo-auth-test/` (create; newest Expo SDK at least two weeks old, `expo-web-browser` 55.0.11 or later) with `app.json` per design decision 10 (iOS deployment target 17.4, `applinks:` and `webcredentials:` associated domains with `?mode=developer`, Android `intentFilters` with `autoVerify` for `APP_LINK_PREFIXES`) and the dependencies from proposal Impact. Verify `npx expo run:ios` and `npx expo run:android` launch it, `git status --short` lists nothing under it, and `npm run lint:unused` and `npm run lint:duplication` pass with its `package.json` and `node_modules` present.
-- [ ] 2.2 `lib/supabase.ts` (create; `LargeSecureStore`, `react-native-quick-crypto`'s `install()` at app start for `getRandomValues`) and `lib/api.ts` (create; sends `X-App-Version` from `app.json`'s version on every call, shows the three carved-out error codes as text). Verify on both platforms that a password sign-in survives an app restart and that after sign-out neither the SecureStore key nor the AsyncStorage entry remains (client contract: encrypted session).
-- [ ] 2.3 `lib/crypto.ts` and the create-account, code-entry and profile screens (create). Verify on both platforms: create account with proof-of-work from `GET /api/app/v1/challenge`, confirm by code, Resend with the sign-up's token, finish the profile step; the code field carries `textContentType="oneTimeCode"` / `autoComplete="one-time-code"` (client contract: code autofill).
-- [ ] 2.4 Sign-in and forgot-password screens (create). Verify on both platforms: wrong password shows the generic message, the right password on an unconfirmed account opens code entry through `signin/unconfirmed` and confirming leads straight to the profile step, reset by code signs in with the new password.
-- [ ] 2.5 Sign-in screen (modify): normalise the password to NFC before `signInWithPassword`, and post it as entered to `signin/unconfirmed` (client contract: normalisation). Verify that a wrong password already in NFC calls GoTrue once. Verify on both platforms that a password set on the web with "é" signs in when entered as "e" plus a combining accent (pasted, since keyboards compose), and with the web's one raw-input retry on `invalid_credentials` that a password stored decomposed (admin API) signs in entered the same way; seen red by removing the `normalize` call, then the retry.
-- [ ] 2.6 Google through the handoff (create): iOS calls `openAuthSessionAsync(url, '<origin>/app-return', { preferUniversalLinks: true })` with `returnChannel: 'ios'`, Android `openAuthSessionAsync(url, 'rocks.grnyte:/auth')` with `returnChannel: 'android'`; the code is read only from that call's result; an auth-session start error is shown on screen with its text. Verify on an iPhone (the expected verifier; the Simulator may fail with `Code=1` "requires webcredentials", which the app must then show, not swallow) that the auth session closes on the https return without the `/app-return` page rendering, and on the emulator that the scheme return completes; on both, opening the ngrok origin in the same browser afterwards shows grnyte signed out, and tapping a planted `/app-return?code=x` link with no sign-in in progress exchanges nothing (client contract: own code only).
-- [ ] 2.7 Apple through the handoff on Android (create). Verify on the emulator that Apple's `form_post` to `/auth/callback/apple`, its 303 and the app carrier's redirect return to the app through Chrome Custom Tabs; if the redirect stalls in the browser, stop and raise the "Return to the app" fallback from design Risks.
-- [ ] 2.8 Native Apple on iOS (create). Verify on the Simulator signed into an Apple ID that sign-in completes, which also proves GoTrue accepts a real token whose audience is the bundle ID; if the Simulator cannot show the sheet, verify on the iPhone and record that.
-- [ ] 2.9 Sign-in methods screen (create: link Google through the handoff, link Apple natively on iOS, unlink each). Verify on both platforms that linking without re-auth is refused and that unlinking the last method is not offered.
-- [ ] 2.10 Re-auth with the code and, on iOS, "Confirm with Apple", then deletion (create; as on the web, a confirmation only marks the screen confirmed and the screen's own button then runs the action). Verify: confirming does not delete until the delete button is pressed; an Apple-linked deletion by code on Android records `apple_revoke_skipped`; deletion with Apple on iOS (on the iPhone, grnyte no longer listed under Apple ID apps) and the deletion mail's revocation line.
-- [ ] 2.11 Sign out and "Sign out other devices" (create; no re-auth code). Verify that the web session in the desktop browser is refused on its next write after the app's button and the app's own token gets 401 after the web's button.
-- [ ] 2.12 Verify content links: `xcrun simctl openurl booted https://<ngrok>/routes/1` and `adb shell am start -a android.intent.action.VIEW -d https://<ngrok>/routes/1` open the app; `/auth/signin`, `/auth/continue?next=/routes/1`, `/settings`, `/explore`, `/profile`, `/invite/accept`, `/legal/privacy`, `/app-return` and `/api/app/v1/challenge` open the browser (`/app-return` showing its "go back to the grnyte app" text and its link to grnyte). With `ANDROID_CERT_SHA256` set to the debug keystore's fingerprint, `adb shell pm get-app-links rocks.grnyte` shows the domain verified.
-- [ ] 2.13 Web flows with the app installed and `IOS_APP_ASSOCIATION_ENABLED` on, on the iPhone: in Safari, a plain "Continue with Google" sign-in (ending on `/explore`), linking Google from `/settings/sign-in-methods`, and confirming a region deletion with Apple. Verify all three land back in Safari on the web screen and the app never opens.
-- [ ] 2.14 Sign-in from a content page with the app installed, on the iPhone in Safari (and the same in Chrome on the Android emulator): open `https://<ngrok>/routes/1` signed out, start "Continue with Google" from the sign-in it offers, finish at Google. Verify the browser passes `/auth/continue?next=%2Froutes%2F1`, stays in Safari (Chrome) on `/routes/1` signed in, and the app never opens; repeat with a password sign-in and with a new account's code confirmation. If iOS opens the app, stop and raise the `?web=1` exclusion from design decision 12; if only Android does, record it and raise it the same way.
+- [ ] 4.1 #1278 Push: device token table and app routes
+- [ ] 4.2 #1279 Push: APNs sender
+- [ ] 4.3 #1280 Push: FCM sender
+- [ ] 4.4 #1281 Push: fan-out, digest, cron and secrets
+- [ ] 4.5 #1282 Push in the app: registration and sign-out
+- [ ] 4.6 #1283 Push in the app: Android channels and the test notification
+- [ ] 4.7 #1284 Push in the app: inbox, opening a notification and badge
+- [ ] 4.8 #1285 Background sending, refusal notification and reminder
 
-## 3. Shared library extraction (in the PWA)
+## 5. Map (#1259)
 
-- [ ] 3.1 Move the map tier and zoom rules (`src/lib/map/types.ts`), `buildGradeDonutSvg` and the attribution parser (`$lib/map/attribution`) into the library (modify; the PWA imports them back). Verify their existing tests pass from the library and the PWA map renders unchanged at 375x667 and 1280x800.
-- [ ] 3.2 A pure polyline codec in the library (create), replacing the OpenLayers-based `src/lib/map/polyline.ts` in the PWA (modify). Verify round-trip tests against today's encoded paths and that the parking path editor shows stored paths unchanged.
-  - Apply note: the encoded format must stay byte-identical; stored approach paths are not migrated.
-- [ ] 3.3 A region layer URL builder in the library (create) that turns a WMS layer's params into a `{bbox-epsg-3857}` template, beside the existing template path (`bboxTileUrl`, `fillBbox`). Verify against the URLs `TileWMS` requests today for each stored layer kind.
-- [ ] 3.4 Extract the pure camera ownership rules from `camera.svelte.ts` (modify) into the library (create). Verify the existing camera tests pass from the library and `map/camera-ownership` scenarios still hold in the PWA.
-- [ ] 3.5 Move the topo path model (`src/lib/entities/topo/path.ts`) into the library (modify). Verify the path tests pass from the library and the PWA topo viewer draws lines unchanged.
-- [ ] 3.6 Move the push payload contract (`push.ts`), `pathnameFor` and the channel mapping into the library: channels from `TRAITS.push` in `sourceType.ts` (`directed`, `comments`, `reactions`), `digest` for the digest and test push, `uploads-sync`, `admin` (modify `sourceType.ts`, `dispatch.ts`). Verify `dispatch` and `push` tests pass and a test pins every `source_type`, the digest and the test push to one channel.
-- [ ] 3.7 Move `createUploader` (`queue.ts`) and `queueable.ts` into the library with their `@powersync/web` types replaced by the library's own, together with what `queueable.ts` imports and #1146 did not already move: the ascent, notification and reaction queue entries and their DTO, form-schema and display-name dependencies (modify). Verify `queue.server.test.ts` and `queue.local.server.test.ts` pass from the library and the PWA PowerSync build uploads a queued ascent.
-  - Apply note: `queue.ts` also imports `DAY_MS` (`$lib/i18n/relativeTime`, which pulls Paraglide messages) and `formError` (`$lib/forms/schemas`), and `entities/reaction/queue.ts` imports `@powersync/web` types; move the constant or keep it local so the library stays free of Paraglide and PowerSync web.
-- [ ] 3.8 `createUploader` gains an optional `refused(entry, outcome)` option, called when an intent ends refused, beside writing `write_outcomes` (modify). Verify a test: a refused intent calls it once with its entry, an applied one never; the PWA passes none and behaves as before. Seen red by removing the call.
-- [ ] 3.9 Move the upload type and size limits (`upload.ts`) into the library (modify). Verify the upload tests pass from it.
+- [ ] 5.1 #1286 Map: base map, tiles, dark mode and directions
+- [ ] 5.2 #1287 Map: markers and grade donuts
+- [ ] 5.3 #1288 Map: region layers
+- [ ] 5.4 #1289 Map: camera rules, filters and search
+- [ ] 5.5 #1290 Map: location and heading
+- [ ] 5.6 #1291 Map: place details from the map
+- [ ] 5.7 #1292 Map: long-press create
 
-## 4. Server: native push
+## 6. Images and video (#1260)
 
-- [ ] 4.1 Add `device_push_tokens` to `src/lib/db/serverOnly.ts` (modify) per design decision 8 and generate its drizzle migration (zero-schema-change skill, which `generate:zero` skips for this file). Verify the migration applies on `ci/local.sh`, the Zero schema does not contain the table, and `streams.server.test.ts` asserts no stream syncs it.
-  - Apply note: `last_seen_at` serves no spec yet; drop it unless a task reads it.
-  - Apply note: zero-cache's replica still holds copies of server-only tables (`serverOnly.ts`), so tokens sit there in plaintext as `push_subscriptions` endpoints do today; say so in the table's comment.
-- [ ] 4.2 `src/routes/api/app/v1/push/register/+server.ts` and `push/unregister/+server.ts` (create) through `appEndpoint`, in `v1.contract.json` and `gates.test.ts` (modify). Verify over HTTP with a Bearer caller: first registration, token rotation on the same installation, a token moving to the account now registering it (the other row holding it deleted first), unregister by token without a Bearer, and no answer ever containing a token or installation id.
-  - Apply note: record the first build using each new route on its `V1` entry (AGENTS.md deploy skew).
-- [ ] 4.3 `src/routes/api/app/v1/push/test/+server.ts` (create): a test push to the caller's own installation, reporting whether the service accepted it. Verify over HTTP that it reaches only that installation's row; `sendTestPush` on the web is unchanged (its tests pass).
-- [ ] 4.4 `src/lib/entities/notification/apns.server.ts` (create): `node:http2`, a `jose` ES256 provider JWT reused 20 to 60 minutes, `apns-push-type`, `apns-topic`, `apns-collapse-id` from the tag (hashed over 64 bytes), `aps.badge`, host by `apns_environment`. Verify against a local HTTP/2 stub: headers and body, JWT reuse, 410 deletes the row, `BadDeviceToken` is logged and not retried. Seen red for the 410 path.
-  - Apply note: log only the service and row id for `BadDeviceToken` (as `notePushFailure` does), never the token.
-  - Apply note: pin the native payload shape (APNs keys, FCM `data.pathname`, channel ids) in a contract test; old builds depend on it.
-- [ ] 4.5 `src/lib/entities/notification/fcm.server.ts` (create): service-account JWT with `jose`, cached OAuth token, `android.notification.tag`, `channel_id`, `notification_count`, `data.pathname`. Verify against a stub: the message shape, token caching, `UNREGISTERED` deletes the row. Seen red for the delete path.
-- [ ] 4.6 `deliver(recipient, payload)` in `push.server.ts` (modify) fanning out to `push_subscriptions` and `device_push_tokens`, dropping rows whose session is gone through one batched `auth.sessions` query; directed, digest and admin alerts call it (modify `directed.server.ts`, `digestRun.server.ts`, `adminAlert.server.ts`). Verify: a mention reaches web and app with the same title and tag; a switched-off group reaches neither; an ended session's row is deleted and skipped; Web Push behavior unchanged (existing tests). Seen red for the session filter.
-- [ ] 4.7 Digest recipients from the union of `push_subscriptions` and `device_push_tokens`, still inner-joined to `user_settings` (modify `digestRun.server.ts`). Verify an app-only person with unseen activity gets a digest and their watermark moves once.
-- [ ] 4.8 Per-transport configuration: `isPushConfigured()` per transport, the cron (`src/routes/api/tasks/notifications/+server.ts`, modify) runs directed and digests when any transport is configured, each sender skips while its secret is unset. Verify tests for VAPID only, APNs and FCM only, and none (mail only, as today).
-  - Apply note: a recipient whose only transport is unset must not have directed rows stamped `pushedAt` or the digest watermark advanced (as `directed.server.ts` guards for missing VAPID today); test it.
-- [ ] 4.9 Account deletion and session end. Verify the deletion test deletes a `device_push_tokens` row, and that after "Sign out other devices" and a password change no push goes to the other sessions' rows.
-- [ ] 4.10 Secrets: `APNS_KEY_P8`, `APNS_KEY_ID`, `FCM_SERVICE_ACCOUNT` in `.env.example` and `deployment/SECRETS.md` (modify). Verify the per-transport tests of 4.8 cover each unset. User: add them to Bitwarden for both environments.
-  - Apply note: `FCM_SERVICE_ACCOUNT` is a dedicated service account with only the FCM sending role, not Firebase's default admin account.
-- [ ] 4.11 `/legal/privacy` (modify): Apple and Google receive notification titles for delivery (add-i18n-keys, en and de). Verify both locales render it.
+- [ ] 6.1 #1293 Images: Bearer access on /image
+- [ ] 6.2 #1294 Images: viewing and the sign-out wipe
+- [ ] 6.3 #1295 Media viewer: immersive mode and video controls
+- [ ] 6.4 #1296 Uploads: picking originals and iOS background uploads
+- [ ] 6.5 #1297 Uploads: Android upload module
+- [ ] 6.6 #1298 Topo viewer
 
-## 5. Server: image access and Apple confirmation on Android
+## 7. Outside the native app
 
-- [ ] 5.1 Auth hook (`src/lib/hooks/auth.server.ts`, modify): a `/image/` request with `Authorization: Bearer` gets the Bearer session and ignores cookies; without it, the cookie path is unchanged. Verify every `media/image-access` access scenario over HTTP, including an invalid Bearer with a valid cookie answering as anonymous. Seen red by dropping the Bearer branch.
-- [ ] 5.2 `oauth/start` (modify) accepts `purpose: 'confirm'` with `action` and `target` (Bearer caller, Apple only), stored with the caller and session on the flow row; `v1.contract.json` widens. Verify a start without a Bearer, with another provider, or with a malformed target is refused and stores nothing.
-- [ ] 5.3 The app carrier (`src/lib/auth/app/carrier.server.ts`, modify) claims `confirm` flows and, for them only, seals Apple's refresh token into the proof; it grants nothing on return. Verify a confirm return yields a code and no confirmation row, and sign-in and link proofs still carry no refresh token.
-- [ ] 5.4 `oauth/exchange` (modify) redeems a confirm code with the verifier and the app's Bearer, requires the stored caller and session, runs `acceptAppleConfirmation` and revokes for account deletion and Apple removal, answering with the confirmed action and target. Verify the `auth/native-handoff` confirm scenarios over HTTP: wrong session confirms nothing, redeeming confirms for 5 minutes and issues no session, revocation failure is recorded and does not stop the confirmation.
-  - Apply note: extend the existing `row.purpose === 'link'` caller and session check in `handoff.server.ts` to `confirm`, so a confirm code redeemed by another session is recorded like `link_caller_mismatch` and counts toward the spike alert.
+- [ ] 7.1 #1256 Split the email and notification language from the UI language (web; before the
+  first native build reaches testers outside the team)
 
-## 6. App: map
+## 8. Foundations (#1299)
 
-- [ ] 6.1 MapLibre map with the OSM raster style, the app's User-Agent, an ambient cache of about 200 MB and the OSM attribution on the map (create, app package). Verify through a proxy that tile requests carry the grnyte User-Agent and a revisit within a week is served from cache.
-- [ ] 6.2 Marker tiers as GeoJSON sources and layers from the shared SQL, grade donuts rasterized with Skia and cached by summary hash, the selected block on top (create). Verify side by side with the PWA on the same region at zooms 10, 12, 14 and 16.
-- [ ] 6.3 Region layers as raster sources from the shared URL builder, with the layers sheet (create). Verify a WMS layer and a `{bbox-epsg-3857}` layer show within their bounds and toggle.
-  - Apply note: never pass a region's `attributions` to a MapLibre source; show them as text through the shared parser (AGENTS.md map rule).
-- [ ] 6.4 Camera ownership from the shared rules (create). Verify the `map/camera-ownership` scenarios on a device.
-- [ ] 6.5 Filters and search narrowing (create). Verify the `map/marker-search` and `map/route-filter` scenarios on a device.
-- [ ] 6.6 The detail sheet over the map for blocks, areas and parking (create). Verify tapping each marker kind opens its sheet and back restores the camera.
-- [ ] 6.7 Location through `expo-location`'s default provider chain, while-in-use, with compass heading, drawn as a point layer (create). Verify on a stock Android phone, an iPhone, and the GrapheneOS phone without Google Play services.
-- [ ] 6.8 Long-press create of a block or parking spot on the explore map (create). Verify a block and a parking spot placed in the app show on the PWA.
-- [ ] 6.9 Dark mode raster paint and the directions handoff to Apple or Google Maps (create). Verify both themes and that directions open the right app.
+- [ ] 8.1 #1301 App language and Intl polyfills
+- [ ] 8.2 #1302 App variants and version numbers
+  - Apply note (P56): the development variant is a development client that loads JS from a link; never distribute it, and keep the test that prod's default `APP_BUNDLE_IDS` refuses `rocks.grnyte.dev`.
+  - Apply note (P66): take the `client_id` for Confirm with Apple from the verified token's `aud`, checked against `APP_BUNDLE_IDS`; `app_auth_flows` has no app ID column and needs none.
+  - Apply note (P67): the maintainer steps also create the Apple App ID `rocks.grnyte.dev` with Sign in with Apple grouped under `rocks.grnyte`, Associated Domains and Push; F3.1 sets the development variant's scheme to `rocks.grnyte.dev`; the `oauth/start` start requirement in the native-handoff delta lists the optional app ID with the unknown-ID refusal; CONTEXT.md's return channel entry names `<appId>:/auth`; the app-links requirement on web credentials allows every configured app ID.
+- [ ] 8.3 #1303 App checks on pull requests
+- [ ] 8.4 #1304 Release workflow: signing, upload and source maps
+  - Apply note (P57): a re-run reuses `github.run_number`, which the stores refuse as a repeated build number, so derive it from the run number and attempt; a manual start takes the tag as an input, since the version and the release for the maps come from it; add the `xcodebuild -exportArchive` step before the TestFlight upload.
+- [ ] 8.5 #1305 Update readiness: expo-updates and the no-update endpoint
+  - Apply note (P58): sign the fixed "no update" answer once, offline, and serve that constant, so the signing key never sits on the server; record the endpoint in AGENTS.md's deploy-skew list as called by native builds.
+- [ ] 8.6 #1306 Error ingest in the Sentry format
+  - Apply note (P59): the native SDKs gzip envelopes; apply the size cap to the decompressed bytes, read as a stream, with a gzip-bomb test.
+  - Apply note (P60): copy only named fields into `navigator` (never `device.name`, often a person's name); keep event ids, timestamps and memory addresses out of the folding key, or a crash loop never folds.
+  - Apply note (P61): the DSN's path ends in `/envelope/`; SvelteKit's trailing-slash redirect must not apply there, since a native client may not follow a 308 on a POST. Breadcrumbs are off (`maxBreadcrumbs: 0`) or dropped before storing. Keep the crawler filter of `errors.server.ts` and fill `pathname` from the event where it has one. Record the route in AGENTS.md's deploy-skew list as called by native builds.
+  - Apply note (P68): AGENTS.md has no route list. Record the first and last build that call the ingest and the update check in a comment on each route (as the `V1` entries do), and note in AGENTS.md's deploy-skew rule that these two routes take no `X-App-Version`, since native crash reports are sent by the native SDK.
+- [ ] 8.7 #1307 Error reporting in the app and readable stack traces
+- [ ] 8.8 #1308 PWA: send errors in the Sentry format
+- [ ] 8.9 #1309 Content links: where a link lands in the app
+  - Apply note (P62): F10.5's on-device check of a listed region page, and the check that a non-place page opens on the tab showing, belong to the first changes that build those screens; #1309 verifies them with sample lists and tests.
+  - Apply note (P69): "whose path is in the link list" means the link files' list; an https grnyte link the running build has no page for goes to the browser-tab requirement, and only scheme links are ignored. #1309's "Done when" excludes the scenario moved to a later screen change (P62).
+- [ ] 8.10 #1310 Store accounts: Play Console and App Store Connect
+- [ ] 8.11 #1311 Demo region and review account
+- [ ] 8.12 #1312 Store listings and the closed test
+  - Apply note (P63): this build reaches testers outside the team, so it freezes the `/api/app/v1` shapes (AGENTS.md deploy-skew rule) and needs #1256 shipped first (task 7.1).
+- [ ] 8.13 #1313 Play production access and the first store release
 
-## 7. App: push and device notifications
+## 9. Open planning items
 
-- [ ] 7.1 Soft prompt, then registration with an installation id, token rotation, platform, app version and `apns_environment` per build profile (create). Verify a row appears after allowing, a rotated token replaces it, and declining stores nothing.
-- [ ] 7.2 Android channels with localized names, and the settings screen sync: a turned-off channel shows its switches off and disabled with the note and a button to that channel's Android settings, re-read on foreground (create). Verify the `native-push` channel scenarios on Android, including the Digest channel's three switches and the account preference staying unchanged.
-- [ ] 7.3 The notification inbox screen, tap routing through `pathnameFor` (paths the app has no screen for yet open the inbox) and the badge from the local inbox count (create). Verify a video-ready notification opens the video in the viewer and a comment reply opens the inbox, from a running app and from a cold start.
-- [ ] 7.4 The test notification in settings through `push/test` (create). Verify it arrives on this phone only and the app reports acceptance.
-- [ ] 7.5 A phone without push service skips registration and shows the note (create). Verify on the GrapheneOS phone with Play services removed or on an emulator without them.
-- [ ] 7.6 Sign-out: unregister, and an offline sign-out keeps a pending unregister by token sent on the next start (create). Verify both on a device: no push arrives afterwards.
-- [ ] 7.7 Background draining through `expo-background-task` and the background transition, and the refusal notification through `createUploader`'s `refused` option when not active (create). Verify with `triggerTaskWorkerForTestingAsync` on a dev build and `adb shell cmd jobscheduler run -f` on Android that a refused queued write raises a notification opening the refusal.
-- [ ] 7.8 The one-day reminder: one scheduled notification replaced on each background transition, cancelled on drain (create). Verify with the delay shortened in a dev build: it fires when writes stay queued and not after they are sent.
-
-## 8. App: media
-
-- [ ] 8.1 Image viewing with `expo-image`: Bearer on `/image/*`, `Referer` on Bunny URLs, grid and viewer paging, the 256, 1024 and original steps (create). Verify a private photo and a video poster load on both platforms.
-- [ ] 8.2 The sign-out wipe: `expo-image` disk and memory caches, upload records, TUS resume URLs, the badge and the pending reminder, beside #1147's local database reset (create). Verify the `media/image-access` shared-phone scenario on a device.
-  - Apply note: the wipe also cancels in-flight uploads (the Android job, iOS background transfers) and clears search history and recently viewed, as the PWA's `wipe.ts` does; `media/uploads` keeps a record "until it is attached" or the person signs out.
-- [ ] 8.3 Video overlay to `media/video-controls` on `expo-video` with the HLS playlist and the Referer header (create). Verify every `media/video-controls` scenario that applies to touch on a device.
-- [ ] 8.4 Immersive viewer: system bars hide and return with the controls, the viewer route allows every orientation (create). Verify the two new `media/video-controls` scenarios on an iPhone and on Android 15+.
-- [ ] 8.5 Picking originals with `expo-image-picker` (library and camera, EXIF kept, current representation) (create). Verify on an iPhone that a HEIC upload stays HEIC and the topo editor reads its GPS; if the picker strips either, switch to the asset library's original file.
-- [ ] 8.6 Persisted upload records; iOS photos over the background session; finalize on resolve or on the next start (create). Verify: lock the phone mid-upload and the photo attaches; kill the app after the transfer and it attaches on restart; after a day it shows as failed.
-- [ ] 8.7 iOS video over `tus-js-client` with stored resume URLs (create). Verify a video paused by switching apps resumes on return and after a restart.
-- [ ] 8.8 The Android upload module: user-initiated data transfer job on Android 14+, WorkManager foreground worker below, progress notification with cancel, photos in one request and video over TUS (create, native module). Verify on Android 14+ and an older emulator: progress with the screen off, cancel attaches nothing, completion finalizes.
-- [ ] 8.9 Topo viewer: `react-native-svg` lines from the shared path model in a gesture-handler and Reanimated zoom view (create). Verify lines match the PWA on the same topo at rest and zoomed.
-
-## 9. App: Confirm with Apple on Android
-
-- [ ] 9.1 "Confirm with Apple" beside the code field on Android through the confirm flow, redeemed at `oauth/exchange` (create). Verify the `auth/native-sign-in` Android scenarios on the emulator: region deletion confirmed with Apple, account deletion revoking at Apple, password-only accounts seeing the code only.
-
-## 10. Copy
-
-- [ ] 10.1 The app's new copy in English and German: channel names, the "turned off in Android settings" note, the "notifications are off on this phone" state, the no-push-service note, the test notification result, the refusal and reminder texts, the "changes not sent yet" count, upload progress and upload failed with retry, the push soft prompt. Verify every key exists in both locales and the app renders German without missing keys.
-  - Apply note: decide where the app's messages live (shared with the PWA's `messages/*.json` through the library, or the app's own catalog) before the first key; AGENTS.md's key rules apply either way.
-
-## 11. Verification sweep
-
-- [ ] 11.1 Over the touched server and library paths: `npx prettier --write`, `npx eslint`, `npx vitest run --project server` and `--project browser`, typecheck, `npm run lint:unused`, `lint:duplication`, `lint:health`. Verify all pass.
-- [ ] 11.2 Drive the PWA at 375x667 and 1280x800 over the map, media viewer, topo viewer, notifications settings and an image load, to show the extraction and server changes left the web unchanged.
-- [ ] 11.3 Drive the app on an iPhone, a stock Android phone and the GrapheneOS phone through map, push, media and sign-in.
-
-## Workflow follow-up
-
-- Archive the change after review; verify the archived specs.
+- [x] 9.1 Plan review of this merged change (`/grnyte:review-loop plan add-native-app`), after #1264
+  has decided the map sheet. Verify `review.md` says clean.
