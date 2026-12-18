@@ -59,11 +59,14 @@
     ),
   )
 
-  const waited = $derived(fallback.kind === 'open' ? waitedRows(waitFor) : undefined)
-
   // Not a seedOnKeyChange: children mount only after their rows' seed. Mounted children stay
   // mounted across a new id, which `BlockForm` needs; `applied` keeps a reopen from re-seeding.
   let applied: string | undefined
+  const rows = $derived(waitedRows(waitFor))
+  // A seeded row reading again (another member's save) keeps the form: a remount drops its unsaved edits.
+  const waited = $derived(
+    fallback.kind === 'open' || (fallback.kind === 'loading' && rows?.key === applied) ? rows : undefined,
+  )
   let seeded = $state<string>()
   $effect(() => {
     if (waited == null) {
@@ -79,7 +82,11 @@
   })
 
   const gate = $derived(
-    fallback.kind === 'open' && (waited == null || seeded == null) ? ({ kind: 'loading' } as const) : fallback,
+    waited != null && seeded != null
+      ? ({ kind: 'open' } as const)
+      : fallback.kind === 'open'
+        ? ({ kind: 'loading' } as const)
+        : fallback,
   )
 </script>
 
