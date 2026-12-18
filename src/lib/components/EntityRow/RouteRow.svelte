@@ -2,6 +2,7 @@
   import { ENTITY_TYPE_ICON } from '$lib/components/EntitySearch/search.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Image from '$lib/components/Image/Image.svelte'
+  import NotUploadedBadge from '$lib/components/NotUploadedBadge/NotUploadedBadge.svelte'
   import AscentTypeBadge from '$lib/entities/ascent/AscentType.svelte'
   import type { AscentType } from '$lib/entities/ascent/dto'
   import { getGradeBand, gradeFgVar, gradeVar } from '$lib/entities/grade/color'
@@ -16,10 +17,8 @@
   import RowDescription from './RowDescription.svelte'
 
   /** The slice of a route the row renders: a `RouteListItem` satisfies it. */
-  type RouteRowData = Pick<
-    RouteListItem,
-    'description' | 'gradeFk' | 'name' | 'rating' | 'tags' | 'topoImagePath' | 'topoPoints'
-  >
+  type RouteRowData = Partial<Pick<RouteListItem, 'pending'>> &
+    Pick<RouteListItem, 'description' | 'gradeFk' | 'name' | 'rating' | 'tags' | 'topoImagePath' | 'topoPoints'>
 
   interface Props {
     /** Trailing action inside the card (e.g. a remove button). */
@@ -101,6 +100,9 @@
     <span class="title-md ellipsis">
       {route.name}{#if dimmed}<span class="sr-only">{` (${m.routes_outsideFilters()})`}</span>{/if}
     </span>
+    {#if route.pending}
+      <NotUploadedBadge />
+    {/if}
   </span>
 {/snippet}
 

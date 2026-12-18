@@ -15,8 +15,6 @@ export function toRouteDetail(row: RouteListRow): RouteDetail {
         ? []
         : [{ name: fa.firstAscensionist.name, userFk: fa.firstAscensionist.userFk ?? undefined }],
     ),
-    // Only the PowerSync device writes it; Zero's row type has no such column.
-    pending: (row as { pending?: boolean | null }).pending === true,
     rawGradeFk: row.gradeFk ?? undefined,
     rawName: row.name,
     rawRating: row.rating ?? 0,
@@ -37,6 +35,8 @@ export function toRouteListItem(row: RouteListRow): RouteListItem {
     gradeFk: row.userGradeFk ?? undefined,
     id: row.id,
     name: toDisplayName(row.name),
+    // Only the PowerSync device writes it; Zero's row type has no such column.
+    pending: (row as { pending?: boolean | null }).pending === true,
     rating: row.userRating ?? 0,
     rawName: row.name,
     regionFk: row.regionFk,

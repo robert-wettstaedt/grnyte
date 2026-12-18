@@ -24,8 +24,9 @@ export const mergeBlocks = (values: z.input<typeof mergeBlocksSchema>) =>
 export const moveBlocks = (values: z.input<typeof moveBlocksSchema>) =>
   write<{ previous: { areaId: number; order: number[] }[] }>(mutators.blocks.move(values))
 
-export const createBlock = (values: BlockFormInput) =>
-  write<{ id: number }>(mutators.blocks.create(values), { redirectTo: ({ id }) => entityHref('blocks', id) })
+/** Queued under its device id, so it lands on the new block's page offline too. */
+export const createBlock = (values: BlockFormInput & { uuid: string }) =>
+  write<{ id: number }>(mutators.blocks.create(values), { redirectTo: entityHref('blocks', values.uuid) })
 
 export const updateBlock = (values: BlockFormInput, was: NonNullable<z.input<typeof updateBlockSchema>['was']>) =>
   write(mutators.blocks.update({ ...values, was }), { redirectTo: entityHref('blocks', Number(values.id)) })

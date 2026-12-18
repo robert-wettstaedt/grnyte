@@ -1,5 +1,7 @@
 import type { RemovalInput } from '$lib/entities/moderation/dto'
 import type * as z from '$lib/forms/zod'
+import { getPowerSync } from '$lib/powersync/db.svelte'
+import { nidOf } from '$lib/powersync/queue'
 import { whileDeleting } from '$lib/sync/deleting.svelte'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'
@@ -13,8 +15,15 @@ import type {
   updateRouteSchema,
 } from './dto'
 
-export const createRoute = (values: RouteFormInput) =>
-  write<{ id: number }>(mutators.routes.create(values), { redirectTo: ({ id }) => entityHref('routes', id) })
+/** Queued under its device id, so it lands on the new route's page offline too, and a queued one answers with its
+ *  device nid. `direct` when the answer is needed at once (photos to attach): never queued, refused offline. */
+export async function createRoute(values: RouteFormInput & { uuid: string }, { direct = false } = {}) {
+  const result = await write<{ id: number }>(mutators.routes.create(values), {
+    direct,
+    redirectTo: entityHref('routes', values.uuid),
+  })
+  return result.queued ? { ...result, data: { id: await nidOf(getPowerSync(), 'routes', values.uuid) } } : result
+}
 
 export const updateRoute = (values: RouteFormInput, was: NonNullable<z.input<typeof updateRouteSchema>['was']>) =>
   write(mutators.routes.update({ ...values, was }), { redirectTo: entityHref('routes', Number(values.id)) })

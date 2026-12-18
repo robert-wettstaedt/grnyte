@@ -23,6 +23,13 @@ export const answered = <T>(data: T, opts: undefined | WriteOptions<T>): Mutatio
   redirectTo: typeof opts?.redirectTo === 'function' ? opts.redirectTo(data) : opts?.redirectTo,
 })
 
+/** Kept on the device: a fixed destination (a create's device-id page) holds before the answer; one built from
+ *  the answer cannot. */
+export const queued = <T>(opts: undefined | WriteOptions<T>): MutationResult<T> => ({
+  queued: true,
+  redirectTo: typeof opts?.redirectTo === 'string' ? opts.redirectTo : undefined,
+})
+
 /** Shows `message` only when we wrote it: anything else can be a TypeError's text, or Zero's. */
 export const refusal = (message?: string, field?: null | string, conflicts?: Conflict[]): WriteRejection =>
   message != null && isAuthoredMessage(message)

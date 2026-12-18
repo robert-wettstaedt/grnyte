@@ -14,8 +14,8 @@ export interface QueueEntry<Args> {
   creates?(args: Args): string | undefined
   /** What a refusal names, read from the device, or nothing when it is gone. */
   describe?(args: Args, db: AbstractPowerSyncDatabase): Promise<Subject | undefined>
-  /** The device-made row it answers, such as a reply's parent; a delete or restore names its row below. */
-  refersTo?(args: Args): string | undefined
+  /** The device-made rows it needs, such as a reply's parent or an edit's own row; a delete or restore names its row below. */
+  refersTo?(args: Args): string[] | undefined
   /** The row it deletes. */
   removes?(args: Args): string | undefined
   /** The form a refusal reopens, or nothing when its subject is no longer on the device. */
@@ -38,6 +38,10 @@ type QueuedRow = {
   state: 'dropped' | 'refused' | 'sent'
   through: null | number
 }
+/** The name and description a create typed, to copy once it is refused. */
+export const createdWords = (args: { description?: null | string; name?: string }): string | undefined =>
+  [args.name, args.description].filter((text) => !!text).join('\n\n') || undefined
+
 /** The name and description an edit changed, to copy once its subject is gone. */
 export function editedWords(args: { description?: null | string; name?: string; was?: object }): string | undefined {
   const was = args.was ?? {}
@@ -118,7 +122,7 @@ export type Subject = {
   name: string
   /** The entity page that shows it (`blocks:3` for a topo's lines). */
   page: string
-  what: 'ascent' | 'comment' | 'edit' | 'lines'
+  what: 'ascent' | 'comment' | 'create' | 'edit' | 'lines'
 }
 
 /** What the server answered write `id`, once it arrives within `ms`; `undefined` past that. Any tab may upload, so
@@ -220,15 +224,21 @@ export function createUploader({
   // fallow-ignore-next-line complexity -- each branch is one rule of CONTEXT.md **intent**, each with its test
   const upload = async (db: AbstractPowerSyncDatabase, intent: Intent, txId?: number) => {
     const own = hooks(intent)
-    const names = own.refersTo ?? own.removes ?? own.restores
-    if (own.subject != null) return sendEdit(db, own.subject, intent, txId)
-    if (own.creates == null && names == null) return deliver(db, intent)
-    const named = names == null ? undefined : await rowOf(db, names)
-    if (named?.state === 'refused') {
-      if (own.creates != null) await mark(db, own.creates, 'refused', named.root, intent)
-      await keep(db, { ...intent, cause: named.root, status: 'refused' })
+    const refuse = async (root: string) => {
+      if (own.creates != null) await mark(db, own.creates, 'refused', root, intent)
+      await keep(db, { ...intent, cause: root, status: 'refused' })
       return false
     }
+    // Before the edit branch: an edit of a device row goes down with that row's create.
+    const needed = await Promise.all((own.refersTo ?? []).map((uuid) => rowOf(db, uuid)))
+    const refusedNeed = needed.find((row) => row?.state === 'refused')
+    if (refusedNeed != null) return refuse(refusedNeed.root)
+    if (needed.some((row) => row?.state === 'dropped')) return false
+    if (own.subject != null) return sendEdit(db, own.subject, intent, txId)
+    const names = own.removes ?? own.restores
+    if (own.creates == null && names == null) return deliver(db, intent)
+    const named = names == null ? undefined : await rowOf(db, names)
+    if (named?.state === 'refused') return refuse(named.root)
     const later = (await queuedIntents(db)).filter((other) => other.id !== intent.id).map(hooks)
     const removedLater = (uuid: string) => later.some((other) => other.removes === uuid)
     if (own.creates != null) {
@@ -273,10 +283,10 @@ export function createUploader({
 /** A create may be dropped when the last thing queued for its row deletes it, and no queued create answers it. */
 function droppable(
   uuid: string,
-  later: { creates?: string; refersTo?: string; removes?: string; restores?: string }[],
+  later: { creates?: string; refersTo?: string[]; removes?: string; restores?: string }[],
 ) {
   const last = later.findLast((other) => other.removes === uuid || other.restores === uuid)
-  return last?.removes === uuid && !later.some((other) => other.creates != null && other.refersTo === uuid)
+  return last?.removes === uuid && !later.some((other) => other.creates != null && other.refersTo?.includes(uuid))
 }
 
 const rowOf = (db: AbstractPowerSyncDatabase, uuid: string) =>
@@ -400,12 +410,20 @@ export const deviceNid = () => -(1 + Math.floor(Math.random() * 2 ** 31))
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i
 
+const deviceRef = (id: unknown): string | undefined => (typeof id === 'string' && UUID.test(id) ? id : undefined)
+
+/** The rows made offline that args name by device id, each once, or nothing when they name only serials. */
+export function deviceRefs(...ids: unknown[]): string[] | undefined {
+  const refs = [...new Set(ids.map(deviceRef).filter((id) => id != null))]
+  return refs.length > 0 ? refs : undefined
+}
+
 /** The row an arg names: a device uuid is its synced id, anything else (a number, a numeric string) its serial. */
 export const rowWhere = (id: unknown): [where: string, value: unknown] =>
-  typeof id === 'string' && UUID.test(id) ? ['id = ?', id] : ['nid = ?', Number(id)]
+  deviceRef(id) != null ? ['id = ?', id] : ['nid = ?', Number(id)]
 
 /** The serial of the row an arg names, for writes that join its children by serial. */
-export async function nidOf(tx: Transaction, table: SubjectTable, id: number | string): Promise<number> {
+export async function nidOf(tx: Pick<Transaction, 'get'>, table: SubjectTable, id: number | string): Promise<number> {
   const [where, value] = rowWhere(id)
   return (await tx.get<{ nid: number }>(`select nid from ${table} where ${where}`, [value])).nid
 }

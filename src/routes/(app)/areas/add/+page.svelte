@@ -4,11 +4,12 @@
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
   import AreaFormFields from '$lib/entities/area/AreaFormFields.svelte'
-  import { areaActionSchema } from '$lib/entities/area/dto'
+  import { createAreaSchema } from '$lib/entities/area/dto'
   import { canAddArea } from '$lib/entities/area/permissions'
   import { createArea } from '$lib/entities/area/writes'
   import { regionDisplayName } from '$lib/entities/region/mapper'
   import Form from '$lib/forms/Form.svelte'
+  import { randomId } from '$lib/forms/randomId'
   import { seedOnKeyChange } from '$lib/forms/seed.svelte'
   import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
@@ -20,7 +21,9 @@
   // `parentFk` is absent and there is more than one region to pick from.
   const global = getGlobalState()
   // Per mount and top-level: no `parentFk` from another screen can nest this area.
-  const store = createFormStore(areaActionSchema)
+  const store = createFormStore(createAreaSchema)
+  // One per form: saving again after a refusal, or the queue sending late, makes one area.
+  const uuid = randomId()
   store.fields.set({ parentFk: '' })
 
   const regions = $derived(
@@ -69,7 +72,13 @@
        explore empty state's CTA if the region's roles change between render and click. -->
   <ErrorState type="generic" title={m.form_noPermissionTitle()} description={m.areas_noAddableRegion()} />
 {:else}
-  <Form cancelTo={resolve('/explore')} {store} submit={createArea} submitLabel={m.common_add()} {title}>
+  <Form
+    cancelTo={resolve('/explore')}
+    {store}
+    submit={(values) => createArea({ ...values, uuid })}
+    submitLabel={m.common_add()}
+    {title}
+  >
     <AreaFormFields form={store} />
   </Form>
 {/if}

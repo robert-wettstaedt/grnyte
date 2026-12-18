@@ -5,6 +5,7 @@
   import type { Selection } from '$lib/components/GuidebookPicker/selection.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Image from '$lib/components/Image/Image.svelte'
+  import NotUploadedBadge from '$lib/components/NotUploadedBadge/NotUploadedBadge.svelte'
   import QueryError from '$lib/components/QueryState/QueryError.svelte'
   import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
   import Topo from '$lib/components/Topo/Topo.svelte'
@@ -147,6 +148,9 @@
         </span>
 
         <span class="text-surface-500 flex shrink-0 items-center gap-1.5 text-[11px] font-semibold tabular-nums">
+          {#if block.pending}
+            <NotUploadedBadge />
+          {/if}
           {#if block.geolocation == null}
             <Icon name="alert-triangle" size={14} class="text-warning-500" title={m.blocks_noLocation()} />
           {:else}

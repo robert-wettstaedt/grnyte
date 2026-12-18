@@ -5,6 +5,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Markdown from '$lib/components/Markdown/Markdown.svelte'
   import MediaThumbnail from '$lib/components/Media/MediaThumbnail.svelte'
+  import NotUploadedBadge from '$lib/components/NotUploadedBadge/NotUploadedBadge.svelte'
   import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import { keptEdit } from '$lib/components/WriteOutcomes/kept'
   import ReviewLine from '$lib/components/WriteOutcomes/ReviewLine.svelte'
@@ -145,11 +146,7 @@
             {/if}
             <AscentType status={ascent.type} />
             {#if ascent.pending}
-              <span class="badge preset-tonal-warning flex-none gap-1 text-[11px] font-semibold">
-                <Icon name="cloud-off" size={12} />
-                <!-- Icon only on a phone, so the name beside it keeps its room. -->
-                <span class="sr-only sm:not-sr-only">{m.queued_notUploaded()}</span>
-              </span>
+              <NotUploadedBadge />
             {/if}
             <span class="flex-1"></span>
             <!-- In logbook mode the session's day header already dates the row. -->

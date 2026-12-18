@@ -15,6 +15,7 @@
   import Avatar from '$lib/components/Avatar/Avatar.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Markdown from '$lib/components/Markdown/Markdown.svelte'
+  import NotUploadedBadge from '$lib/components/NotUploadedBadge/NotUploadedBadge.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import { authorHref } from '$lib/entities/href'
@@ -211,10 +212,7 @@
         {#if comment.pending}
           <!-- In place of the time, which the server sets on upload. Centred and unpadded so the byline keeps its
                height and baseline. -->
-          <span class="badge preset-tonal-warning flex-none gap-1 self-center py-0 text-[11px] leading-4 font-semibold">
-            <Icon name="cloud-off" size={12} />
-            <span class="sr-only sm:not-sr-only">{m.queued_notUploaded()}</span>
-          </span>
+          <NotUploadedBadge class="self-center py-0 leading-4" />
         {:else}
           <RelativeTime at={comment.createdAt} />
         {/if}

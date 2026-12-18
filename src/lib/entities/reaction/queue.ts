@@ -105,7 +105,7 @@ export const postCommentQueue: QueueEntry<PostArgs> = {
     if (event?.block_fk != null) return describeRow(db, 'blocks', event.block_fk, 'comment')
     return event?.area_fk == null ? undefined : describeRow(db, 'areas', event.area_fk, 'comment')
   },
-  refersTo: (args) => deviceId(args.parentId),
+  refersTo: (args) => (typeof args.parentId === 'string' ? [args.parentId] : undefined),
   reopen: (args, db) => eventPage(args.eventId, db),
   text: (args) => args.body,
 }

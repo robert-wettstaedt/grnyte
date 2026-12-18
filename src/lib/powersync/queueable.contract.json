@@ -1,4 +1,20 @@
 {
+  "areas.create": [
+    {
+      "description": "Sunny slabs.",
+      "name": "Bärenschlucht",
+      "parentFk": "2",
+      "regionFk": "1",
+      "uuid": "6bcf8c9d-3e4a-4b5c-8d7e-8f9a0b1c2d34"
+    },
+    {
+      "description": "",
+      "name": "Wolfsschlucht",
+      "parentFk": "6bcf8c9d-3e4a-4b5c-8d7e-8f9a0b1c2d34",
+      "regionFk": "1",
+      "uuid": "7cd09dae-4f5b-4c6d-9e8f-9a0b1c2d3e45"
+    }
+  ],
   "areas.update": [
     {
       "description": "Sunny slabs.",
@@ -87,6 +103,23 @@
       }
     }
   ],
+  "blocks.create": [
+    {
+      "areaId": "3",
+      "description": "",
+      "estimated": "true",
+      "lat": "49.1",
+      "long": "11.5",
+      "name": "Ufo",
+      "uuid": "8de1aebf-5a6c-4d7e-8f9a-0b1c2d3e4f56"
+    },
+    {
+      "areaId": "7cd09dae-4f5b-4c6d-9e8f-9a0b1c2d3e45",
+      "description": "",
+      "name": "",
+      "uuid": "9ef2bfc0-6b7d-4e8f-9a0b-1c2d3e4f5a67"
+    }
+  ],
   "blocks.setLocation": {
     "id": 7,
     "lat": 49.1,
@@ -163,6 +196,31 @@
     "on": true,
     "userId": 3
   },
+  "routes.create": [
+    {
+      "blockId": "3",
+      "description": "",
+      "firstAscensionists": [
+        {
+          "name": "Wolfgang"
+        }
+      ],
+      "firstAscentYear": "1998",
+      "gradeFk": "12",
+      "name": "Karma",
+      "rating": "2",
+      "tags": ["crimpy"],
+      "uuid": "af03c0d1-7c8e-4f9a-8b1c-2d3e4f5a6b78"
+    },
+    {
+      "blockId": "9ef2bfc0-6b7d-4e8f-9a0b-1c2d3e4f5a67",
+      "description": "",
+      "firstAscensionists": [],
+      "name": "",
+      "tags": [],
+      "uuid": "b014d1e2-8d9f-4a0b-9c2d-3e4f5a6b7c89"
+    }
+  ],
   "routes.update": [
     {
       "blockId": "3",

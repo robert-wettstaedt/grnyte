@@ -10,7 +10,11 @@ describe('rows created on the device', () => {
   const entries: Record<string, QueueEntry<Comment>> = {
     'c.delete': { ...quiet, removes: (args) => args.commentId },
     'c.plain': quiet,
-    'c.post': { ...quiet, creates: (args) => args.uuid, refersTo: (args) => args.parentId },
+    'c.post': {
+      ...quiet,
+      creates: (args) => args.uuid,
+      refersTo: (args) => (args.parentId == null ? undefined : [args.parentId]),
+    },
     'c.restore': { ...quiet, restores: (args) => args.commentId },
   }
   const queue = (name: keyof typeof entries, args: Comment) => enqueue(db, name, entries[name], args, 'account')
@@ -370,7 +374,7 @@ describe('the comment entries', () => {
     const uuid = crypto.randomUUID()
     const parent = crypto.randomUUID()
     expect(postCommentQueue.creates?.({ body: 'x', eventId: 3, parentId: parent, uuid })).toBe(uuid)
-    expect(postCommentQueue.refersTo?.({ body: 'x', eventId: 3, parentId: parent, uuid })).toBe(parent)
+    expect(postCommentQueue.refersTo?.({ body: 'x', eventId: 3, parentId: parent, uuid })).toEqual([parent])
     expect(postCommentQueue.refersTo?.({ body: 'x', eventId: 3, parentId: 10, uuid })).toBeUndefined()
     expect(deleteCommentQueue.removes?.({ commentId: uuid })).toBe(uuid)
     expect(deleteCommentQueue.removes?.({ commentId: 11 })).toBeUndefined()

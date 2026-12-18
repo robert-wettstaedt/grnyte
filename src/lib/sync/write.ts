@@ -7,7 +7,7 @@ import type { MutationResult } from '$lib/remote/mutation'
 import { isOnline } from '$lib/state/online.svelte'
 import type { Checked } from './checkSession'
 import { refreshReads } from './source.svelte'
-import { answered, offlineRejection, refusal, type WriteOptions } from './writeResult'
+import { answered, offlineRejection, queued, refusal, type WriteOptions } from './writeResult'
 
 type CheckStored = (refused?: string) => Promise<Checked>
 /** A registry request, as `mutators.<entity>.<name>(args)` builds it; only its name and args are read. */
@@ -125,7 +125,7 @@ async function queue<T>(
   if (answer?.status === 'refused') {
     throw refusal(answer.message ?? undefined, answer.field, parseConflicts(answer.conflicts))
   }
-  return { queued: true }
+  return queued(opts)
 }
 
 /** `undefined` when no whole answer arrived. The token is read for every send: one may have been renewed, and

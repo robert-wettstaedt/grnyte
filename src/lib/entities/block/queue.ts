@@ -1,8 +1,19 @@
 import * as z from '$lib/forms/zod'
-import { deviceNid, editedWords, markPending, nidOf, writeEdit, type QueueEntry } from '$lib/powersync/queue'
-import { editEntry } from '$lib/powersync/subject'
+import {
+  createdWords,
+  deviceNid,
+  deviceRefs,
+  editedWords,
+  markPending,
+  nidOf,
+  rowWhere,
+  writeEdit,
+  type QueueEntry,
+} from '$lib/powersync/queue'
+import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
-import { setBlockLocationSchema, updateBlockSchema } from './dto'
+import { refreshDeviceAreaType } from '../area/queue'
+import { createBlockSchema, setBlockLocationSchema, updateBlockSchema } from './dto'
 
 /** Editing a block joins the device queue: its changes and pin show at once, the block marked until uploaded. */
 export const blockQueue: QueueEntry<z.input<typeof updateBlockSchema>> = {
@@ -26,6 +37,46 @@ export const blockLocationQueue: QueueEntry<z.input<typeof setBlockLocationSchem
     await writePin(tx, id, { lat, long })
   },
   ...editEntry('blocks'),
+}
+
+/** Adding a block joins the device queue under its device id: last in its sector, pinned, marked. */
+export const blockCreateQueue: QueueEntry<z.input<typeof createBlockSchema>> = {
+  apply: async (tx, args, account) => {
+    const value = z.parse(createBlockSchema, args)
+    const uuid = value.uuid!
+    const user = await tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
+    const [where, id] = rowWhere(value.areaId)
+    const area = await tx.get<{ nid: number; region_fk: number }>(`select nid, region_fk from areas where ${where}`, [
+      id,
+    ])
+    // Saving again after a refusal reuses its id; the refused row stays until the next checkpoint.
+    await tx.execute('delete from blocks where id = ? and pending = 1', [uuid])
+    const nid = deviceNid()
+    await tx.execute(
+      `insert into blocks (id, uuid, nid, pending, area_fk, created_at, created_by, description, name, "order", region_fk)
+       values (?, ?, ?, 1, ?, ?, ?, ?, ?, (select count(*) from blocks where area_fk = ? and deleted_at is null), ?)`,
+      [
+        uuid,
+        uuid,
+        nid,
+        area.nid,
+        new Date().toISOString(),
+        user.nid,
+        value.description || null,
+        value.name,
+        area.nid,
+        area.region_fk,
+      ],
+    )
+    if (value.lat != null && value.long != null)
+      await writePin(tx, nid, { estimated: value.estimated, lat: value.lat, long: value.long })
+    await refreshDeviceAreaType(tx, area.nid)
+  },
+  creates: (args) => args.uuid,
+  describe: (args, db) => describeRow(db, 'blocks', args.uuid, 'create'),
+  refersTo: (args) => deviceRefs(args.areaId),
+  reopen: async (args, db) => ((await onDevice(db, 'blocks', args.uuid)) ? `/blocks/${args.uuid}` : undefined),
+  text: createdWords,
 }
 
 /** As the server's `attachPin` / `movePin` / `removePin`: a first pin gets a device row the block points at. */

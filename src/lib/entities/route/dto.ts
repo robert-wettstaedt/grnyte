@@ -1,7 +1,7 @@
 import type { Route } from '$lib/db/schema'
 import type { DisplayName } from '$lib/entities/displayName'
 import type { TopoPoint } from '$lib/entities/topo/dto'
-import { deviceUuid, formError, rowId, rowIdFromString, stringToInt, stringToIntOptional } from '$lib/forms/schemas'
+import { deviceUuid, formError, rowId, rowIdFromString, stringToIntOptional } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
 
 const faClimberSchema = z.object({
@@ -14,7 +14,8 @@ const faClimberSchema = z.object({
 /** The add/edit-route form's fields. Shared with the `routes.update` mutator, which validates them
  *  on both client and server. */
 export const routeActionSchema = z.object({
-  blockId: stringToInt,
+  // A block made offline is named by its device id.
+  blockId: rowIdFromString,
   description: z._default(z.optional(z.string()), ''),
   firstAscensionists: z._default(z.optional(z.array(faClimberSchema)), []),
   firstAscentYear: z.pipe(
@@ -33,8 +34,7 @@ export const routeActionSchema = z.object({
   tags: z._default(z.optional(z.array(z.string())), []),
 })
 
-/** `routes.create`: the block may be a row made offline, named by its uuid. */
-export const createRouteSchema = z.extend(routeActionSchema, { blockId: rowIdFromString, uuid: deviceUuid })
+export const createRouteSchema = z.extend(routeActionSchema, { uuid: deviceUuid })
 
 const wasScalar = z.optional(z.nullable(z.union([z.string(), z.number()])))
 
@@ -116,8 +116,6 @@ export type DeleteRouteSnapshot =
 export type RouteDetail = RouteListItem & {
   /** The route's first ascensionists, for the edit form's picker. */
   firstAscents: { name: string; userFk: number | undefined }[]
-  /** A queued edit not uploaded yet; only the PowerSync device writes it. */
-  pending: boolean
   /** The grade/rating stored on the route itself (the breakdown's "original grade");
    *  the edit form prefills from these, never from the community values. */
   rawGradeFk: number | undefined
@@ -149,6 +147,8 @@ export interface RouteListItem {
   id: number
   /** From `toDisplayName`, so it is never blank. `rawName` below is the stored string. */
   name: DisplayName
+  /** Made or edited on this device and not uploaded yet; only the PowerSync device writes it. */
+  pending: boolean
   /** Community rating (`userRating`), same one-vote-per-user rule as the grade. */
   rating: number
   /** The stored name as typed, empty for unnamed routes (`name` is the `common_unnamed`

@@ -11,12 +11,15 @@
   import { entityHref } from '$lib/entities/href'
   import FormGate from '$lib/forms/gate/FormGate.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
+  import { randomId } from '$lib/forms/randomId'
   import { createFormStore } from '$lib/forms/store.svelte'
   import { coordsFromParams } from '$lib/map/map'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
 
   const store = createFormStore(blockActionSchema)
+  // One per form: saving again after a refusal, or the queue sending late, makes one block.
+  const uuid = randomId()
   const global = getGlobalState()
   const area = areaDetail(rowNid('areas', () => page.params.id))
   // Location handed over by the quick-create map flow, landing the form pre-located.
@@ -55,7 +58,7 @@
     <BlockForm
       {area}
       {store}
-      submit={createBlock}
+      submit={(values) => createBlock({ ...values, uuid })}
       {initialLocation}
       cancelTo={areaHref}
       seedKey={area.id}

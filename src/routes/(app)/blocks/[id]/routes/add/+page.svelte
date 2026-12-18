@@ -2,7 +2,7 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { blockDetail } from '$lib/entities/block/resources.svelte'
-  import { rowNid } from '$lib/entities/deviceId.svelte'
+  import { rowNid, rowRef } from '$lib/entities/deviceId.svelte'
   import { finalizeMediaUploads, type MediaUpload } from '$lib/entities/file/upload-manager.svelte'
   import { entityHref } from '$lib/entities/href'
   import { routeActionSchema, type RouteFormInput } from '$lib/entities/route/dto'
@@ -12,6 +12,7 @@
   import { createRoute } from '$lib/entities/route/writes'
   import Form from '$lib/forms/Form.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
+  import { randomId } from '$lib/forms/randomId'
   import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
@@ -32,18 +33,22 @@
 
   // `remove()` and not just dropping the array: only it aborts the transfer and deletes the
   // staged object, so media picked for one block cannot finalize against another.
-  const seed = ([block]: [{ id: number }]) => {
+  const seed = ([block]: [{ id: number; uuid: string }]) => {
     for (const upload of uploads) {
       upload.remove()
     }
     uploads = []
-    return { blockId: String(block.id) }
+    uuid = randomId()
+    return { blockId: rowRef(block) }
   }
+
+  // One per form: saving again after a refusal, or the queue sending late, makes one route.
+  let uuid = randomId()
 
   // Record-first media: the route is created on submit; pending uploads then finalize against it in
   // the background while the form leaves for the new route, once Zero has synced its row.
   const submit = async (values: RouteFormInput) => {
-    const created = await createRoute(values)
+    const created = await createRoute({ ...values, uuid }, { direct: uploads.length > 0 })
     const id = created.data?.id
     if (id != null) {
       void finalizeMediaUploads(uploads, { id, type: 'route' })
