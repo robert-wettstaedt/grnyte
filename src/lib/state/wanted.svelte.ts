@@ -1,5 +1,5 @@
 import { notifyError } from '$lib/state/toast/toast'
-import { forgetUnanswered } from '$lib/zero/write'
+import { forgetUnanswered } from '$lib/sync/write'
 import { untrack } from 'svelte'
 
 export type Wanted<T> = {

@@ -130,8 +130,8 @@ describe('supabase', () => {
   }
 
   // Building one starts a session load whose late cookie write crashed the server on an expired cookie.
-  it('builds no client for a zero-cache callback', async () => {
-    expect(await clientsBuiltFor('/api/zero/get-queries')).toBe(0)
+  it('builds no client for a header-authenticated write', async () => {
+    expect(await clientsBuiltFor('/api/sync/mutate')).toBe(0)
     expect(await clientsBuiltFor('/explore')).toBe(1)
   })
 

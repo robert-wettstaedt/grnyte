@@ -1,6 +1,6 @@
 import type { PullRow, Query, ReadonlyJSONValue } from '@rocicorp/zero'
 import { defineQuery } from '@rocicorp/zero'
-import type { Schema } from './zero-schema'
+import type { Schema } from './zql-schema'
 
 /**
  * Every table whose rows belong to a region. `regionMemberCan` and `relatedRegion` filter queries

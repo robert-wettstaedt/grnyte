@@ -1,5 +1,13 @@
-import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import {
+  createThrowawayUser,
+  dropGuidebookRegion,
+  dropThrowawayUser,
+  reachable,
+  seedRegion,
+  sql,
+  type SeedUser,
+} from '$lib/db/testDb'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The file mutators' wiring: what each answers and how a refusal arrives. The gates themselves are
@@ -10,8 +18,8 @@ let admin: SeedUser
 let stranger: SeedUser
 let regionId: number
 let routeId: number
-let adminClient: ReturnType<typeof zeroClient>
-let strangerClient: ReturnType<typeof zeroClient>
+let adminClient: ReturnType<typeof writeClient>
+let strangerClient: ReturnType<typeof writeClient>
 let next = 0
 
 beforeAll(async () => {
@@ -20,8 +28,8 @@ beforeAll(async () => {
   admin = seeded.user
   regionId = seeded.regionId
   stranger = await createThrowawayUser('file_mutators')
-  adminClient = zeroClient(admin.authId)
-  strangerClient = zeroClient(stranger.authId)
+  adminClient = writeClient(admin.authId)
+  strangerClient = writeClient(stranger.authId)
 
   const [area] = await sql<{ id: number }[]>`
     insert into public.areas (name, region_fk, created_by) values ('A', ${regionId}, ${admin.userId}) returning id`
@@ -36,15 +44,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (!reachable) return
-  await adminClient.cleanup()
-  await strangerClient.cleanup()
-  await sql`delete from public.events where region_fk = ${regionId}`
-  await sql`delete from public.files where region_fk = ${regionId}`
-  await sql`delete from public.routes where region_fk = ${regionId}`
-  await sql`delete from public.blocks where region_fk = ${regionId}`
-  await sql`delete from public.areas where region_fk = ${regionId}`
-  await sql`delete from public.region_members where region_fk = ${regionId}`
-  await sql`delete from public.regions where id = ${regionId}`
+  await dropGuidebookRegion(regionId)
   await dropThrowawayUser(stranger)
 })
 

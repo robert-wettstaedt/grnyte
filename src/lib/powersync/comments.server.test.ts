@@ -6,7 +6,7 @@ import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser }
 import { seedEventRegion, zero } from '$lib/entities/event/testContext'
 import type { CommentListItem } from '$lib/entities/reaction/dto'
 import { toComment, type ReactionRow } from '$lib/entities/reaction/mapper'
-import { queries } from '$lib/zero/queries'
+import { queries } from '$lib/sync/queries'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

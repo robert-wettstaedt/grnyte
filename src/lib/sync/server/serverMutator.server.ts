@@ -6,7 +6,7 @@ import { ApplicationError, defineMutatorWithType, type Transaction } from '@roci
 import type { DrizzleTransaction } from '@rocicorp/zero/server/adapters/drizzle'
 import { isHttpError, isValidationError } from '@sveltejs/kit'
 import { sql } from 'drizzle-orm'
-import type { Schema } from '../zero-schema'
+import type { Schema } from '../zql-schema'
 
 /** What a refusal says beside its message: the field it concerns (null for the whole form), or its status. */
 export type RefusalDetails = { field?: null | string; status?: number }

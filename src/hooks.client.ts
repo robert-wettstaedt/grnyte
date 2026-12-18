@@ -1,4 +1,5 @@
 import { reportClientError } from '$lib/logging/report'
+import { dropZeroStorage } from '$lib/state/pwa/zeroStorage'
 import type { HandleClientError } from '@sveltejs/kit'
 
 // Unexpected errors during load / navigation / rendering. Not called for expected
@@ -16,3 +17,6 @@ window.addEventListener('error', (event) => {
   // fire here too with no error object. Ignore those to keep the log clean.
   if (event.error != null) reportClientError(event.error)
 })
+
+// Not awaited: start-up never waits on IndexedDB.
+void dropZeroStorage()

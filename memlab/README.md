@@ -47,13 +47,15 @@ code gave 7.3MB a cycle both ways), so an unminified run is still comparable to 
 
 ## Reading the output
 
-Expect noise. Zero deliberately keeps synced rows and materialised query views in memory, so
-`unbound-collection` flags growth that is the sync engine working as designed. The findings that
-matter here are an OpenLayers map or its canvas retained after leaving `/explore` (every instance
-comes from `createBaseMap`), a Zero query view that never unsubscribed, and detached DOM from a
+Expect noise. The sync keeps live query views in memory, so `unbound-collection` flags growth that
+is the sync engine working as designed. The findings that matter here are an OpenLayers map or its
+canvas retained after leaving `/explore` (every instance comes from `createBaseMap`), a live query
+that never unsubscribed, and detached DOM from a
 sheet or modal. Narrow the rest away with a `leakFilter` in the scenario rather than by eye.
 
-## What has already been measured (2026-09-15)
+## What was measured on the previous sync engine (2026-09-15)
+
+Re-measure before comparing: these numbers predate PowerSync.
 
 Rates, after a forced GC, so this is retained memory and not uncollected garbage:
 
@@ -64,15 +66,6 @@ Rates, after a forced GC, so this is retained memory and not uncollected garbage
 
 The map is the expensive half, not list size: the leak does not scale with how much a page renders,
 and `maintainer@` is in region 18, so both numbers already include the volume fixture.
-
-The retained objects are detached components held through zero-svelte's `Query`, whose constructor
-opens a detached `$effect.root` capturing whatever component context is current when it runs. **Do
-not try to close those roots from `QueryResource`.** A 2x2 settled it, per cycle / feed-card cluster:
-closing neither 1.8MB / present, superseded only 1.9MB / present, live-on-teardown only 7.8MB /
-present, both 7.3MB / gone. Only closing every root clears the cluster, and that needs the teardown
-half, which drops the shared `ViewWrapper`'s last subscriber so the next visit re-materialises the
-whole query (~6MB a navigation). Paying that for a one-time 3.6MB cluster is a bad trade. A real fix
-belongs upstream in zero-svelte.
 
 ## The browser will not launch
 

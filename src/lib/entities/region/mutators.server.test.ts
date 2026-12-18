@@ -1,6 +1,6 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import type { SendEmailInput } from '$lib/email/send.server'
-import { zeroClient } from '$lib/remote/testHarness'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mapLayersFingerprint } from './settings'
 
@@ -18,9 +18,9 @@ let admin: SeedUser
 let member: SeedUser
 let invitee: SeedUser
 let regionId = 0
-let adminClient: ReturnType<typeof zeroClient>
-let memberClient: ReturnType<typeof zeroClient>
-let inviteeClient: ReturnType<typeof zeroClient>
+let adminClient: ReturnType<typeof writeClient>
+let memberClient: ReturnType<typeof writeClient>
+let inviteeClient: ReturnType<typeof writeClient>
 const founded: number[] = []
 
 beforeAll(async () => {
@@ -32,9 +32,9 @@ beforeAll(async () => {
   await sql`
     insert into public.region_members (region_fk, user_fk, auth_user_fk, role, is_active)
     values (${regionId}, ${member.userId}, ${member.authId}, 'region_user', true)`
-  adminClient = zeroClient(admin.authId)
-  memberClient = zeroClient(member.authId, member.email)
-  inviteeClient = zeroClient(invitee.authId, invitee.email)
+  adminClient = writeClient(admin.authId)
+  memberClient = writeClient(member.authId, member.email)
+  inviteeClient = writeClient(invitee.authId, invitee.email)
 })
 
 beforeEach(() => {
@@ -44,9 +44,6 @@ beforeEach(() => {
 
 afterAll(async () => {
   if (!reachable) return
-  await adminClient.cleanup()
-  await memberClient.cleanup()
-  await inviteeClient.cleanup()
   const regionIds = [regionId, ...founded]
   await sql`delete from public.notifications where region_fk = any(${regionIds})`
   await sql`delete from public.events where region_fk = any(${regionIds})`

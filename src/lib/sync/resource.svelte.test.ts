@@ -4,15 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queries } from './queries'
 import { createResource, type QuerySource } from './resource.svelte'
 
-const env = vi.hoisted(() => ({ fieldDevice: false, guidebookSynced: false, online: true, referenceSynced: false }))
+const env = vi.hoisted(() => ({ online: true }))
 
 vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => env.online }))
-vi.mock('$lib/state/device.svelte', () => ({ isFieldDevice: () => env.fieldDevice }))
-vi.mock('$lib/state/sync.svelte', () => ({
-  lastSyncedAt: (stamp: string) =>
-    (stamp === 'guidebook' ? env.guidebookSynced : stamp === 'reference' && env.referenceSynced) ? 1 : null,
-  localStoreLoaded: () => true,
-}))
 
 /** A Zero client reduced to one query whose rows and result type a test sets by hand. */
 function fakeSource() {
@@ -49,22 +43,13 @@ describe('a resource built on a fake client', () => {
       resource = createResource(
         () => queries.listGrades(),
         (rows) => rows,
-        { offline: 'field', source: fake.source, surface: pill },
+        { source: fake.source, surface: pill },
       ) as typeof resource
     })
   }
 
-  // `env` is not reactive and the resource reads its phase once built, so offline cases build after.
-  const rebuild = () => {
-    cleanup()
-    build()
-  }
-
   beforeEach(() => {
     env.online = true
-    env.fieldDevice = false
-    env.guidebookSynced = false
-    env.referenceSynced = false
     build()
   })
 
@@ -116,68 +101,24 @@ describe('a resource built on a fake client', () => {
     expect(phase()).toEqual({ excluded: false, kind: 'unavailable' })
   })
 
-  it('answers offline from a field device that finished the guidebook', () => {
-    env.online = false
-    env.fieldDevice = true
-    env.guidebookSynced = true
-    rebuild()
-    fake.result.data = [{ id: 1 }]
-    expect(phase()).toEqual({ empty: false, kind: 'answered' })
-  })
-
-  it('stays answered when the connection returns after an offline kept answer', () => {
-    env.online = false
-    env.fieldDevice = true
-    env.guidebookSynced = true
-    rebuild()
-    fake.result.data = [{ id: 1 }]
-    expect(phase().kind).toBe('answered')
-
-    env.online = true
-    // `env` is not reactive: a new result type is what wakes the latch, as a reconnect would.
-    fake.result.details = { type: 'unknown' }
-    expect(phase()).toEqual({ empty: false, kind: 'answered' })
-  })
-
-  it('follows a policy that depends on its arguments as they change', () => {
+  it('is unavailable as excluded offline for data never kept, rows on hand or not', () => {
     cleanup()
     env.online = false
-    env.fieldDevice = true
-    env.guidebookSynced = true
-    let policy = $state<'excluded' | 'field'>('excluded')
     cleanup = $effect.root(() => {
       fake = fakeSource()
       resource = createResource(
         () => queries.listGrades(),
         (rows) => rows,
-        { offline: () => policy, source: fake.source },
+        { offline: 'excluded', source: fake.source },
       ) as typeof resource
     })
     fake.result.data = [{ id: 1 }]
     expect(phase()).toEqual({ excluded: true, kind: 'unavailable' })
-
-    policy = 'field'
-    expect(phase()).toEqual({ empty: false, kind: 'answered' })
   })
 
   it('reports a failed query as an error', () => {
     fake.result.details = { type: 'error' }
     expect(phase()).toEqual({ kind: 'error' })
-  })
-
-  it('answers offline for reference data once the reference preload finished', () => {
-    cleanup()
-    env.online = false
-    env.referenceSynced = true
-    cleanup = $effect.root(() => {
-      fake = fakeSource()
-      resource = createResource(
-        () => queries.listGrades(),
-        (rows) => rows,
-        { offline: 'always', source: fake.source },
-      ) as typeof resource
-    })
-    expect(phase()).toEqual({ empty: true, kind: 'answered' })
   })
 
   it('holds the pill while arriving, and lets go once answered', () => {

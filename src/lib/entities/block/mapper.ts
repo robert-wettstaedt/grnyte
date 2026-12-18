@@ -4,7 +4,7 @@ import { mintDisplayName, type DisplayName } from '$lib/entities/displayName'
 import { toGeolocation } from '$lib/entities/geolocation/mapper'
 import { m } from '$lib/paraglide/messages'
 import type { Locale } from '$lib/paraglide/runtime'
-import type { Row } from '$lib/zero/types'
+import type { Row } from '$lib/sync/types'
 import type { BlockDetail, BlockListItem } from './dto'
 
 /** What `toBlockDetail` reads: satisfied by both the list and the single-block query. */

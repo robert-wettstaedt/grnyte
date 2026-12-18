@@ -2490,7 +2490,7 @@
   "settings_syncErrors": "Errors",
   "settings_syncFailed": "failed",
   "settings_syncHealth": "Sync health",
-  "settings_syncHealthHint": "Replication status of the sync service: lag, WAL headroom, the last checkpoint and errors. In the PowerSync build, also this device's own sync.",
+  "settings_syncHealthHint": "Replication status of the sync service: lag, WAL headroom, the last checkpoint and errors. Also this device's own sync.",
   "settings_syncHealthy": "Healthy",
   "settings_syncLag": "Replication lag",
   "settings_syncLastCheckpoint": "Last checkpoint",

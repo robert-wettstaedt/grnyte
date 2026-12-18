@@ -152,7 +152,7 @@ what lets a client observation correct a stale row without ever corrupting it. I
 "Preparing", never "processing", which is the host's word for its own machinery.
 
 **phase**
-What a synced query may claim, as `QueryResource.phase` (`$lib/zero/resource.svelte`), the one
+What a synced query may claim, as `QueryResource.phase` (`$lib/sync/resource.svelte`), the one
 answer a screen reads. **answered**: confirmed whole, by the server or offline by a finished
 preload; latched, so a parked socket does not undo it. Only an answered query may state an absence
 or a total. **arriving**: rows on screen, more expected, connection up; shown with an affordance and
@@ -182,7 +182,7 @@ The source of truth. Every other copy of the data below is derived from it and c
 
 **app server**
 The SvelteKit server (Vercel in production): remote functions, the server half of each mutator,
-`/api/zero/mutate` and `/api/sync/mutate`. Every write lands here and is committed to Postgres here. "Our server" means this.
+and `/api/sync/mutate`. Every write lands here and is committed to Postgres here. "Our server" means this.
 
 **client**
 The PWA running in a browser or as an installed home-screen app. "The app" in a sentence about syncing
@@ -190,7 +190,7 @@ means this. "Device" is the place its local copy lives, which is per browser pro
 planned Expo app will be a second client.
 
 **PowerSync service**
-The self-hosted sync server (`sync.grnyte.rocks`, beside zero-cache on the VPS). It reads Postgres's
+The self-hosted sync server (`sync.grnyte.rocks`, on the VPS). It reads Postgres's
 replication stream and serves each client its **streams**. It never takes writes from a client in
 this app. Its **bucket storage** is MongoDB, derived state.
 
@@ -199,19 +199,10 @@ The SDK inside the client, and its **local database**: one SQLite file per accou
 which holds the synced streams. **Collections** are TanStack DB's in-memory views over that file, the
 thing a resource queries.
 
-**zero-cache** / **Zero client**
-The engine being replaced, server and client half. Production reads and writes all go through it until
-the PWA switches to PowerSync. The PowerSync build starts no Zero client; it still runs Zero's query
-definitions and server mutators on the app server until R3.
-
-**engine switch**
-`PUBLIC_SYNC_ENGINE`, read when the app is built: `zero` (unset; production until the cutover) or `powersync` (previews and local). One
-engine's reads per build; a Zero build contains none of PowerSync.
-
-**engine seam**
-Where a build swaps one engine's code for the other's: a module with a `*.powersync.*` twin beside it
-(entity `resources`, `state/engine.ts`, search, the explore map's data). Screens call the Zero module's
-names; `src/lib/powersync/twins.ts` holds each twin to them.
+**Zero (library)**
+`@rocicorp/zero`, the engine the app ran on before PowerSync. Only its library stays, on the app server:
+the query definitions a server read runs (ZQL) and the server mutators the write route runs. No client
+of it ships.
 
 **stream**
 A named set of rows the PowerSync service sends a client (`essentials`, `guidebook`, ...), defined in
@@ -223,8 +214,8 @@ local database has applied everything up to it; a **checkpoint request** asks th
 current position so a client can wait for a write the app server just committed.
 
 **write route**
-`/api/sync/mutate`: where the PowerSync build's `write()` posts, and where its queue sends intents. It runs the
-same server mutator `/api/zero/mutate` would, for the caller a Bearer token names, and never reads a cookie.
+`/api/sync/mutate`: where `write()` posts, and where the device queue sends intents. It runs the server mutator
+for the caller a Bearer token names, and never reads a cookie.
 
 **intent**
 A mutator call waiting on the device to be sent: its name, its args and the write id it goes under. A
@@ -246,7 +237,7 @@ right after it was reported as failed. The app server records it with the
 write (`applied_writes`, 30 days), so a write sent twice applies once and gets the first answer.
 
 **server read**
-A read the device holds no copy of, in the PowerSync build: `readQuery` runs the Zero query definition on
+A read the device holds no copy of: `readQuery` runs the Zero query definition on
 the app server as the caller. It is fetched again after an own write, on return to the app, back
 online, and when its change marker moves; a read without a marker does not update live. An own open
 report is not one: it is synced (`content_reports`), so the report buttons read it off the device.
@@ -254,7 +245,7 @@ report is not one: it is synced (`content_reports`), so the report buttons read 
 **change marker**
 A number per region (`region_counters.events`) or account (`user_counters.notifications`) that a trigger
 moves when the events or notifications behind it changed. It counts nothing: it tells a client to fetch again.
-The PowerSync build syncs it and asks its server reads again when it moves (events: `listEvents`; open threads and
+The app syncs it and asks its server reads again when it moves (events: `listEvents`; open threads and
 the inbox read the device), held while the app is hidden and asked once on return. A comment moves the events marker through `events.comment_count`; an emoji or a comment edit moves none,
 so others' show on the next fetch.
 

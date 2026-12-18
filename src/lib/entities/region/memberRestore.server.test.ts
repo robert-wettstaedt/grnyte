@@ -3,14 +3,14 @@
  * gone to an invitation, rather than putting the region over its cap.
  */
 import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const REGION = '__member_restore_region__'
 
 let admin: SeedUser
 let removed: SeedUser
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 let regionId = 0
 
 const remove = () => client.push('regions.removeMember', { regionFk: regionId, userFk: removed.userId })
@@ -24,7 +24,7 @@ const isMember = async () =>
 beforeAll(async () => {
   if (!reachable) return
   admin = (await seedUsers({ admin: 'admin@grnyte.rocks' })).admin
-  client = zeroClient(admin.authId)
+  client = writeClient(admin.authId)
   removed = await createThrowawayUser('member_restore')
   // Two seats: the admin holds one, the member being removed and restored the other.
   const [region] = await sql<{ id: number }[]>`
@@ -45,7 +45,6 @@ beforeEach(async () => {
 
 afterAll(async () => {
   if (!reachable) return
-  await client.cleanup()
   await sql`delete from public.region_invitations where region_fk = ${regionId}`
   await sql`delete from public.events where region_fk = ${regionId}`
   await sql`delete from public.notifications where region_fk = ${regionId}`

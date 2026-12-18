@@ -4,7 +4,7 @@
   import type { AreaDetail } from '$lib/entities/area/dto'
   import { countRoutesByGrade } from '$lib/entities/grade/counts'
   import { areaRouteList } from '$lib/entities/route/resources.svelte'
-  import { summaryOf } from '$lib/zero/resource.svelte'
+  import { summaryOf } from '$lib/sync/resource.svelte'
 
   interface Props {
     area: AreaDetail

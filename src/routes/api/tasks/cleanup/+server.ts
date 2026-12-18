@@ -17,8 +17,8 @@ import { sweepUnconfirmedAccounts, UNCONFIRMED_MAX_AGE_MS } from '$lib/entities/
 import { sweepSpentChallenges } from '$lib/forms/bot/proofOfWork.server'
 import { ERROR_LOG_MAX_AGE_MS, sweepErrorLogs } from '$lib/logging/retention.server'
 import { isCronAuthorized } from '$lib/remote/cron.server'
+import { APPLIED_WRITE_MAX_AGE_MS, sweepAppliedWrites } from '$lib/sync/server/syncMutate.server'
 import { getVideoProvider } from '$lib/videos/provider.server'
-import { APPLIED_WRITE_MAX_AGE_MS, sweepAppliedWrites } from '$lib/zero/server/syncMutate.server'
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 

@@ -1,6 +1,6 @@
 import type { RemovalInput } from '$lib/entities/moderation/dto'
-import { mutators } from '$lib/zero/mutators'
-import { write } from '$lib/zero/write'
+import { mutators } from '$lib/sync/mutators'
+import { write } from '$lib/sync/write'
 import type { FileVisibility } from './dto'
 
 export const setFileVisibility = (fileId: string, visibility: FileVisibility) =>

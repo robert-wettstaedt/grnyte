@@ -12,14 +12,14 @@
  * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
 import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const HOME = '__areas_remote_home__'
 const OTHER = '__areas_remote_other__'
 
 let maintainer: SeedUser
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 let homeRegionId = 0
 let otherRegionId = 0
 let areaId = 0
@@ -30,7 +30,7 @@ beforeAll(async () => {
 
   const users = await seedUsers({ maintainer: 'maintainer@grnyte.rocks' })
   maintainer = users.maintainer
-  client = zeroClient(maintainer.authId)
+  client = writeClient(maintainer.authId)
 
   // Two regions, and the caller edits in both. That is the point: the escalation has to be the
   // handler's doing, not something the region gate would have refused anyway.
@@ -77,7 +77,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (reachable) {
-    await client.cleanup()
     // `events` first: `updateArea` logs one per edit and it carries a region FK, so the region
     // delete below raises 23503 otherwise. Its `changes` and `reactions` cascade off it.
     await sql`delete from public.events where region_fk in (${homeRegionId}, ${otherRegionId})`

@@ -1,32 +1,44 @@
 import type { RegionMembership } from '$lib/entities/region/dto'
-import { queries } from '$lib/zero/queries'
-import { createResource } from '$lib/zero/resource.svelte'
-import { toNotification } from './mapper'
+import { cardRow, NOTIFICATION_ROW } from '$lib/powersync/cardTree'
+import { usersSettled } from '$lib/powersync/db.svelte'
+import { sqlResource } from '$lib/powersync/resource.svelte'
+import { INBOX_SQL, UNREAD_SQL } from '$lib/powersync/sql'
+import type { QueryResource } from '$lib/sync/resource.svelte'
+import type { NotificationListItem } from './dto'
+import { toNotification, type NotificationRow } from './mapper'
 
-/**
- * How far the badge counts. Past this the number stops being information and starts being a
- * dare, so the bell says "99+" instead of syncing an inbox nobody is going to read.
- */
+/** As the Zero module's: the bell says "99+" past it. */
 export const UNREAD_CAP = 99
 
-/** The inbox. `userRegions` feeds each row's region crumb. */
-export function notificationList(userRegions: () => RegionMembership[]) {
-  return createResource(
-    () => queries.listNotifications({}),
-    (rows) => rows.map((row) => toNotification(row, userRegions())),
+// A row draws its entity from guidebook, activity, media and member rows.
+const STREAMS = ['inbox', 'guidebook', 'region_activity', 'media', 'members']
+
+/** The inbox, from the device: the newest 50 the `inbox` stream holds. `userRegions` feeds each row's region crumb. */
+export function notificationList(userRegions: () => RegionMembership[]): QueryResource<NotificationListItem[]> {
+  const rows = sqlResource(
+    () => INBOX_SQL,
+    () => [],
+    (rows: { row: string }[]) => rows.map((row) => cardRow(NOTIFICATION_ROW, JSON.parse(row.row)) as NotificationRow),
+    () => STREAMS,
   )
+  // Mapped outside the read, so a row re-maps once the members stream settles (priority 2, after `inbox`).
+  const items = $derived(rows.data.map((row) => toNotification(row, userRegions(), usersSettled())))
+  return {
+    get data() {
+      return items
+    },
+    get phase() {
+      return rows.phase
+    },
+  }
 }
 
-/**
- * The unread count, capped. Feeds the bell, the tab dot and the OS badge from one query.
- *
- * Its own relation-free query: every consumer reads `.data.length` and nothing else, and the inbox
- * query drags ten related trees (the whole route tree, block to topos to file) that a number cannot
- * use. Those rows are charged to this client group whether or not anything renders them.
- */
+/** The unread count, capped, from the device. Unanswered (no count) until the `inbox` stream confirms. */
 export function unreadNotificationList() {
-  return createResource(
-    () => queries.countUnreadNotifications({ limit: UNREAD_CAP + 1 }),
-    (rows) => rows.map((row) => ({ id: row.id })),
+  return sqlResource(
+    () => UNREAD_SQL,
+    () => [UNREAD_CAP + 1],
+    (rows: { nid: number }[]) => rows.map((row) => ({ id: row.nid })),
+    () => 'inbox',
   )
 }

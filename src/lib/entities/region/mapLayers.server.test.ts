@@ -9,7 +9,7 @@
  * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
 import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { emptyRegionSettings, mapLayersFingerprint, toLayerForm, type MapLayer, type RegionSettings } from './settings'
 
@@ -28,8 +28,8 @@ const TEMPLATE: MapLayer = {
   url: 'https://ex.test/export?bbox={bbox-epsg-3857}&renderingRule={"rasterFunction":"Hillshade"}',
 }
 
-let admin: ReturnType<typeof zeroClient>
-let outsider: ReturnType<typeof zeroClient>
+let admin: ReturnType<typeof writeClient>
+let outsider: ReturnType<typeof writeClient>
 let regionId = 0
 let unreadableRegionId = 0
 
@@ -57,8 +57,8 @@ beforeAll(async () => {
   if (!reachable) return
 
   const users = await seedUsers({ admin: 'admin@grnyte.rocks', outsider: 'user@grnyte.rocks' })
-  admin = zeroClient(users.admin.authId)
-  outsider = zeroClient(users.outsider.authId)
+  admin = writeClient(users.admin.authId)
+  outsider = writeClient(users.outsider.authId)
 
   regionId = await seedRegionWithSettings(REGION, settingsWith([STORED]), users.admin)
   // A blob this build cannot read whole: the layer list is not a list. It must refuse differently,
@@ -75,8 +75,6 @@ beforeEach(async () => {
 
 afterAll(async () => {
   if (reachable) {
-    await admin.cleanup()
-    await outsider.cleanup()
     await sql`delete from public.region_members where region_fk in (${regionId}, ${unreadableRegionId})`
     await sql`delete from public.regions where id in (${regionId}, ${unreadableRegionId})`
   }

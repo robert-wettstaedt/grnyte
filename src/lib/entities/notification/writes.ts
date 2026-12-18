@@ -1,6 +1,6 @@
 import type * as z from '$lib/forms/zod'
-import { mutators } from '$lib/zero/mutators'
-import { write } from '$lib/zero/write'
+import { mutators } from '$lib/sync/mutators'
+import { write } from '$lib/sync/write'
 import type { subscriptionSchema } from './dto'
 
 export const markNotificationsRead = (upTo: number, userId: number | undefined) =>

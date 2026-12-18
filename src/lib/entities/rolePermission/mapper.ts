@@ -1,7 +1,7 @@
 import type { MessageOptions } from '$lib/i18n/message'
 import { m } from '$lib/paraglide/messages'
-import { queries } from '$lib/zero/queries'
-import type { QueryRow } from '$lib/zero/types'
+import { queries } from '$lib/sync/queries'
+import type { QueryRow } from '$lib/sync/types'
 import { assignableRoles, type AppRole, type RolePermission } from './dto'
 
 export type RolePermissionRow = QueryRow<typeof queries.listRolePermissions>

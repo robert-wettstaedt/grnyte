@@ -18,7 +18,7 @@
   import { getGlobalState } from '$lib/state/global.svelte'
   import { syncSearchParams } from '$lib/state/navigation.svelte'
   import { quietly } from '$lib/state/pill.svelte'
-  import { expectingMore } from '$lib/zero/resource.svelte'
+  import { expectingMore } from '$lib/sync/resource.svelte'
 
   const global = getGlobalState()
 

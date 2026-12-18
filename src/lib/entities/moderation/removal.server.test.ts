@@ -1,5 +1,5 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readDecisions } from './admin.server'
 
@@ -12,11 +12,11 @@ let outsider: SeedUser
 let appAdmin: SeedUser
 let regionId = 0
 let otherRegionId = 0
-let adminClient: ReturnType<typeof zeroClient>
-let maintainerClient: ReturnType<typeof zeroClient>
-let coAdminClient: ReturnType<typeof zeroClient>
-let outsiderClient: ReturnType<typeof zeroClient>
-let appAdminClient: ReturnType<typeof zeroClient>
+let adminClient: ReturnType<typeof writeClient>
+let maintainerClient: ReturnType<typeof writeClient>
+let coAdminClient: ReturnType<typeof writeClient>
+let outsiderClient: ReturnType<typeof writeClient>
+let appAdminClient: ReturnType<typeof writeClient>
 
 const removal = { ground: 'spam', reason: 'Advertising a gym' } as const
 
@@ -43,18 +43,15 @@ beforeAll(async () => {
       (${regionId}, ${coAdmin.userId}, ${coAdmin.authId}, 'region_admin', true),
       (${otherRegionId}, ${outsider.userId}, ${outsider.authId}, 'region_admin', true)`
   await sql`insert into public.user_roles (auth_user_fk, role) values (${appAdmin.authId}, 'app_admin')`
-  adminClient = zeroClient(admin.authId)
-  maintainerClient = zeroClient(maintainer.authId)
-  coAdminClient = zeroClient(coAdmin.authId)
-  outsiderClient = zeroClient(outsider.authId)
-  appAdminClient = zeroClient(appAdmin.authId)
+  adminClient = writeClient(admin.authId)
+  maintainerClient = writeClient(maintainer.authId)
+  coAdminClient = writeClient(coAdmin.authId)
+  outsiderClient = writeClient(outsider.authId)
+  appAdminClient = writeClient(appAdmin.authId)
 })
 
 afterAll(async () => {
   if (!reachable) return
-  for (const client of [adminClient, maintainerClient, coAdminClient, outsiderClient, appAdminClient]) {
-    await client.cleanup()
-  }
   await sql`delete from public.moderation_decisions where region_fk in (${regionId}, ${otherRegionId})`
   await sql`delete from public.notifications where region_fk = ${regionId}`
   await sql`delete from public.reactions where region_fk = ${regionId}`

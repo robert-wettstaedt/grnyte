@@ -1,6 +1,6 @@
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import { afterAll, beforeAll } from 'vitest'
-import { zeroClient } from './testHarness'
+import { writeClient } from './testHarness'
 
 /** A maintainer's region and a mutate client for one suite, dropped after it with everything the suite
  *  built in it. Read the fields inside tests: `beforeAll` fills them. */
@@ -14,18 +14,17 @@ export function useMaintainerRegion(name: string) {
       return row.id
     },
   } as { area(name: string, type: 'area' | 'sector' | null, parentFk?: null | number): Promise<number> } & {
-    client: ReturnType<typeof zeroClient>
+    client: ReturnType<typeof writeClient>
     regionId: number
     user: SeedUser
   }
   beforeAll(async () => {
     if (!reachable) return
     const seeded = await seedRegion(name, 'region_maintainer')
-    Object.assign(fixture, { client: zeroClient(seeded.user.authId), regionId: seeded.regionId, user: seeded.user })
+    Object.assign(fixture, { client: writeClient(seeded.user.authId), regionId: seeded.regionId, user: seeded.user })
   })
   afterAll(async () => {
     if (!reachable) return
-    await fixture.client.cleanup()
     await dropGuidebookRegion(fixture.regionId)
   })
   return fixture

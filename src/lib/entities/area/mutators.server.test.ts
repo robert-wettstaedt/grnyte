@@ -1,5 +1,5 @@
-import { reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The area mutators' wiring: what each answers and how a refusal arrives. The bodies are
@@ -8,24 +8,19 @@ const REGION = '__area_mutators_region__'
 
 let user: SeedUser
 let regionId: number
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 
 beforeAll(async () => {
   if (!reachable) return
   const seeded = await seedRegion(REGION, 'region_admin')
   user = seeded.user
   regionId = seeded.regionId
-  client = zeroClient(user.authId)
+  client = writeClient(user.authId)
 })
 
 afterAll(async () => {
   if (!reachable) return
-  await client.cleanup()
-  await sql`delete from public.events where region_fk = ${regionId}`
-  await sql`delete from public.geolocations where region_fk = ${regionId}`
-  await sql`delete from public.areas where region_fk = ${regionId}`
-  await sql`delete from public.region_members where region_fk = ${regionId}`
-  await sql`delete from public.regions where id = ${regionId}`
+  await dropGuidebookRegion(regionId)
 })
 
 const create = (name: string) => client.push('areas.create', { name, parentFk: '', regionFk: String(regionId) })

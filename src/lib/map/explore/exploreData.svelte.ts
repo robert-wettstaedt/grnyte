@@ -7,10 +7,13 @@ import { areaMapList } from '$lib/entities/area/resources.svelte'
 import { userAscentList } from '$lib/entities/ascent/resources.svelte'
 import { blockList, blockMapList } from '$lib/entities/block/resources.svelte'
 import { routeMapList, routesByIds } from '$lib/entities/route/resources.svelte'
-import { isFieldDevice } from '$lib/state/device.svelte'
+import { streamConfirmed } from '$lib/powersync/db.svelte'
+import { downloadRefused } from '$lib/state/engine'
+import { isOnline } from '$lib/state/online.svelte'
 import { quietly } from '$lib/state/pill.svelte'
 import type { MatchTest } from '$lib/state/search/searchQuery.svelte'
-import type { QueryPhase } from '$lib/zero/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource.svelte'
+import { untrack } from 'svelte'
 import { blockBounds } from '../data.svelte'
 import type { MapData } from '../types'
 import { isParsedFilterActive, parseRouteFilter, type ParsedRouteFilter } from './filter'
@@ -47,22 +50,28 @@ export function createExploreMapData(
   search: () => string = () => '',
   open: () => OpenEntity = () => null,
 ) {
-  // Joined on the device from the guidebook's flat rows, so a field device hydrates nothing twice.
-  const blocksResult = blockMapList()
-  const areasResult = areaMapList()
+  // Opened on a sheet, the map's reads wait up to 1.5 s for the guidebook: the one SQLite worker runs reads in turn,
+  // so the map's would hold back the sync, and with it the sheet. Offline or refused, nothing is coming to wait for.
+  const sheetFirst = untrack(open) != null
+  let patient = $state(sheetFirst)
+  $effect(() => {
+    const timer = setTimeout(() => (patient = false), 1500)
+    return () => clearTimeout(timer)
+  })
+  const held = $derived(patient && isOnline() && !downloadRefused() && !streamConfirmed('guidebook'))
+  const reads = { enabled: () => !held }
+
+  const blocksResult = blockMapList(reads)
+  const areasResult = areaMapList(reads)
   const summaries = createSummaryCounts(filters, userId, blocksResult, { routesByIds, userAscentList })
-  // Slim rows (no related trees): the map reads id/blockFk/gradeFk per route.
-  // A field device keeps every route anyway; without this second query holding them, reopening the
-  // app re-sends all of them (measured 7.0 MB against 3.5 MB at region 32's size).
-  const routesLocal = $derived(!summaries.fromSummary || isFieldDevice())
+  // Slim rows (no related trees), only for a filter the summaries cannot answer.
   const routes = filteredRouteList(
-    routeMapList(() => filters().filter, { enabled: () => routesLocal }),
+    routeMapList(() => filters().filter, { enabled: () => !held && !summaries.fromSummary }),
     filters,
     userId,
   )
 
-  // Route names and descriptions, as the search dropdown matches them, through the map's filter. A field
-  // device answers from its own rows; `ttl: 'none'` stops a term syncing once the reader moves past it.
+  // Route names and descriptions, as the search dropdown matches them, through the map's filter.
   const typed = $derived(search().trim())
   const term = debouncedQuery(
     () => typed,
@@ -73,10 +82,7 @@ export function createExploreMapData(
   // Quietly: search results never hold the screen's pill.
   const found = quietly(() =>
     filteredRouteList(
-      routeMapList(() => ({ ...filters().filter, content: term() }), {
-        enabled: () => searchable(term()),
-        ttl: 'none',
-      }),
+      routeMapList(() => ({ ...filters().filter, content: term() }), { enabled: () => searchable(term()) }),
       filters,
       userId,
     ),
@@ -90,8 +96,7 @@ export function createExploreMapData(
       answered = { routeBlocks: new Set<number>(), text: '' }
       return { routeBlocks: answered.routeBlocks, text: typed }
     }
-    // A field device keeps every route, so its own rows answer without waiting on a stalled connection.
-    if (term() === typed && (found.phase.kind !== 'loading' || isFieldDevice())) {
+    if (term() === typed && found.phase.kind !== 'loading') {
       answered = { routeBlocks: new Set(found.data.map((route) => route.blockFk)), text: typed }
     }
     return answered
@@ -126,8 +131,15 @@ export function createExploreMapData(
     return counts
   })
 
+  const matchPhase = $derived(summaries.fromSummary ? summaries.phase : routes.phase)
+  // A filter's counts not known yet: drawn now, the open entity (kept by any filter) would claim no routes.
+  const countsPending = $derived(
+    isParsedFilterActive(filters()) && ['loading', 'unavailable'].includes(matchPhase.kind),
+  )
+
   let previousBlocks: typeof blocksResult.data | undefined
-  const blocks = $derived.by(() => {
+  // What the camera frames the open entity from: it needs the block's place, not its count.
+  const framedBlocks = $derived.by(() => {
     return (previousBlocks = narrowBlocks({
       areas: areasResult.data,
       blocks: blocksResult.data,
@@ -139,12 +151,16 @@ export function createExploreMapData(
       search: narrowSearch.text,
     }))
   })
+  const noBlocks: typeof blocksResult.data = []
+  const blocks = $derived(
+    // The areas group the markers: blocks drawn before them would show every outer area, then regroup. On a first
+    // sync the areas read can answer empty from before the rows landed, so wait for rows, not the phase.
+    areasResult.data.length === 0 || countsPending ? noBlocks : framedBlocks,
+  )
   const parkingLocations = $derived(areasResult.data.flatMap((area) => area.parkingLocations))
   const lineStrings = $derived(areasResult.data.flatMap((area) => area.geoPaths))
 
-  const matchPhase = $derived(summaries.fromSummary ? summaries.phase : routes.phase)
-  // True only while nothing is renderable yet: local-first preloads flip the
-  // source queries to `ready` fast, so this is the cold-load case (no markers).
+  // True while nothing is renderable yet, or while a filter hides every block until routes land.
   const isLoading = $derived(
     matchPhase.kind === 'loading' || blocksResult.phase.kind === 'loading' || areasResult.phase.kind === 'loading',
   )
@@ -166,9 +182,8 @@ export function createExploreMapData(
     return { countByGrade, total }
   })
 
-  // A stable object with per-field reactive getters. Callers bind each field to `<Map>`
-  // individually (never spread), so a field whose source query didn't change keeps a
-  // stable reference and its map layer's effect doesn't re-run: only the changed layer does.
+  // Per-field getters: bound one by one (or spread as getters), an unchanged field keeps its
+  // reference and only the changed map layer re-runs. A spread of plain values re-runs them all.
   return {
     get areas() {
       return areasResult.data
@@ -180,9 +195,8 @@ export function createExploreMapData(
     get filterCounts() {
       return filterCounts
     },
-    // Zero draws every block it frames: its counts never trail its blocks.
     get framedBlocks() {
-      return blocks
+      return framedBlocks
     },
     // Unconfirmed on purpose: marker counts follow the rows on hand, a number settling beats a blank.
     get gradeCountByBlock() {

@@ -110,7 +110,7 @@ export const renameRegionTagSchema = z.object({ from: z.string(), regionFk: z.nu
 
 export const removeRegionTagSchema = z.object({ name: z.string(), regionFk: z.number() })
 
-/** `locale` is the sender's, the mail's fallback language: a mutator's request is zero-cache's. */
+/** `locale` is the sender's, the mail's fallback language, sent by the client. */
 export const inviteMemberSchema = z.object({
   email: z.email({ error: formError('auth_emailInvalid') }),
   locale: z.optional(z.enum(locales)),

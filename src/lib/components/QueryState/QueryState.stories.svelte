@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import type { QueryResource } from '$lib/zero/resource.svelte'
+  import type { QueryResource } from '$lib/sync/resource.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import QueryState from './QueryState.svelte'
 

@@ -1,26 +1,25 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
 import { zero } from '$lib/entities/event/testContext'
 import { getUserPermissions } from '$lib/hooks/auth.server'
-import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { useMaintainerRegion } from '$lib/remote/testRegion'
-import { queries } from '$lib/zero/queries'
+import { queries } from '$lib/sync/queries'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const region = useMaintainerRegion('__favorite_mutators__')
 let areaId: number
 let outsider: SeedUser
-let outside: ReturnType<typeof zeroClient>
+let outside: ReturnType<typeof writeClient>
 
 beforeAll(async () => {
   if (!reachable) return
   areaId = await region.area('__favorite_area__', 'area')
   outsider = await createThrowawayUser('favorite_mutators')
-  outside = zeroClient(outsider.authId)
+  outside = writeClient(outsider.authId)
 })
 
 afterAll(async () => {
   if (!reachable) return
-  await outside.cleanup()
   await sql`delete from public.favorites where area_fk = ${areaId}`
   await dropThrowawayUser(outsider)
   // The region goes in `useMaintainerRegion`'s own afterAll, which runs after this one.

@@ -27,7 +27,7 @@
   import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { isOnline } from '$lib/state/online.svelte'
-  import { summaryOf } from '$lib/zero/resource.svelte'
+  import { summaryOf } from '$lib/sync/resource.svelte'
   import AscentType from './AscentType.svelte'
   import AscentTypeInput from './AscentTypeInput.svelte'
   import ConditionPicker from './ConditionPicker.svelte'

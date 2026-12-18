@@ -1,111 +1,176 @@
+import { dev } from '$app/environment'
+import { resolve } from '$app/paths'
+import { env } from '$env/dynamic/public'
 import type { ResumeState } from '$lib/components/StatusBar/statusBar'
-import type { Refusal } from '$lib/powersync/queue'
 import {
-  authRetryDelay,
-  isDefinitiveRefusal,
-  lastAuthAttemptAt,
-  SESSION_GONE,
-  startAuthRecovery,
-  stopAuthRecovery,
-} from '$lib/zero/authRecovery'
-import { isTerminal, type ConnectionName } from '$lib/zero/connection'
-import { getZ, initZero } from '$lib/zero/z.svelte'
+  dismissRefusal,
+  dropAccount,
+  getPowerSync,
+  initPowerSync,
+  onMarkerMove,
+  onStaleReturn,
+  powerSyncOpen,
+  powerSyncStatus,
+  refusals,
+  resumeStatus,
+  refreshQueued as sendQueued,
+  storeBlocked,
+  syncConnection,
+} from '$lib/powersync/db.svelte'
+import { createUploader, queuedOnDevice } from '$lib/powersync/queue'
+import { queueable } from '$lib/powersync/queueable'
+import { checkSession, type Checked } from '$lib/sync/checkSession'
+import type { ConnectionName } from '$lib/sync/connection'
+import { refreshReads, setReadUser } from '$lib/sync/source.svelte'
+import { deliver, setWriteToken } from '$lib/sync/write'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
-// The app's one engine seam: the PowerSync build swaps this module for `engine.powersync.ts`.
+/** A stuck clear must not keep the next account on the old screen. */
+const LEAVE_CAP_MS = 3000
 
-/** This device's own sync, as the sync health page shows it. */
+export { dismissRefusal, refusals, storeBlocked }
+
+/** Lets queued writes go for a moment, then counts those left on the device, every account's: a sign-out deletes them all. */
+export async function refreshQueued(): Promise<number> {
+  await sendQueued()
+  return queuedOnDevice(localStorage)
+}
+
+/** The account this document runs as; signing out does not change it. */
+let startedUserId: string | undefined
+/** The session the screens were last given. */
+let lastSession: Session | undefined
+/** Once true it stays: the document is replaced. */
+let leaving = false
+const HELD = new Promise<never>(() => {})
+
+/** Reactive. This device's own sync, for admins: the service can report healthy while it fails here. The error's
+ *  message only; the object may carry request details. */
 export type DeviceSync = { connected: boolean; error?: string; lastSyncedAt?: Date }
-
-/** Clears local data on sign-out beyond Zero's own stores, which `wipe.ts` drops in both builds. */
-export async function clearLocal(): Promise<void> {}
 
 /** Reactive. The sync connection, as the status bar reads it. */
 export function connection(): ConnectionName {
-  return getZ().connectionState.name
+  return syncConnection()
 }
 
-/** Only the PowerSync build has a device sync state. */
-export function deviceSync(): DeviceSync | undefined {
-  return undefined
+export function deviceSync(): DeviceSync {
+  const status = powerSyncStatus()
+  const held = status?.dataFlowStatus.downloadError ?? status?.dataFlowStatus.uploadError
+  // The SDK's own flag: `connection()` reads connected while the local store is not loaded yet.
+  return { connected: status?.connected === true, error: held?.message, lastSyncedAt: status?.lastSyncedAt }
 }
 
-/** Forgets a refused queued write. Zero queues nothing, so there is none. */
-export async function dismissRefusal(_id: string): Promise<void> {}
-
-/** Whether the sync server refused the download, so an empty local store is not still arriving. */
+/** PowerSync retries a refused download for ever rather than parking, so a held error is the signal. */
 export function downloadRefused(): boolean {
-  return isTerminal(connection())
+  return powerSyncStatus()?.dataFlowStatus.downloadError != null
 }
 
-/**
- * Asks for a fresh token while Zero refuses the one it has: the auth listener waits on a Supabase event, which an
- * installed iOS web app was measured never receiving. Reactive; answers what stops it.
- */
-export function recoverSignIn(supabase: SupabaseClient, session: null | Session | undefined): (() => void) | undefined {
-  const delay = authRetryDelay(connection(), lastAuthAttemptAt(), Date.now())
-  if (delay == null) return
-
-  const refused = session?.access_token
-  startAuthRecovery(delay, {
-    onSession: initZero,
-    // `refreshSession`, not `getSession`: the stored token is the one just rejected. Caught
-    // because auth-js rethrows a network failure, which is retryable.
-    refresh: () =>
-      supabase.auth
-        .refreshSession()
-        .then(({ data, error }) => (error != null && isDefinitiveRefusal(error) ? SESSION_GONE : data.session))
-        .catch(() => null),
-    reread: () =>
-      supabase.auth
-        .getSession()
-        .then(({ data }) => (data.session != null && data.session.access_token !== refused ? data.session : null))
-        .catch(() => null),
-    // Its `SIGNED_OUT` event wipes the device and leaves for `/` (the layout's listener).
-    signOut: () => void supabase.auth.signOut({ scope: 'local' }),
-    // The live client, not `session`, which still holds the old user mid sign-out.
-    wants: (next) => getZ().userID === next.user.id,
-  })
-
-  return stopAuthRecovery
-}
-
-/** Lets queued writes go, then counts those left on the device. Zero queues nothing. */
-export async function refreshQueued(): Promise<number> {
-  return 0
-}
-
-/** Reactive. Queued writes the server refused; Zero queues nothing. */
-export function refusals(): readonly Refusal[] {
-  return []
-}
-
-/** The catch-up after a return to the foreground: Zero reconnects by itself and has none to show. */
 export function resume(): ResumeState {
-  return 'idle'
+  return resumeStatus()
 }
 
-/** Whether an auth event's session is another one than the screens were given. */
+/** Whether an auth event's session is another one than the screens were given. One without a session is none: a
+ *  sign-out has its own event, and a session that cannot be read now would be asked for in a loop. */
 export function sessionMoved(next: null | Session, shown: null | Session | undefined): boolean {
-  return next?.access_token !== shown?.access_token
+  return next != null && next.access_token !== shown?.access_token
 }
 
-/** Starts the build's sync for the signed-in session, before any (app) page reads it. Answers another session when
- *  the screens are to show that one. */
+/** Answers the session the screens are to show when it is not the one given, and never answers while the tab leaves:
+ *  no screen may see another account's session. */
 export function start(
   session: null | Session | undefined,
-  _supabase: SupabaseClient,
+  supabase: SupabaseClient,
 ): Promise<Session | undefined> | undefined {
-  initZero(session)
-  return undefined
+  if (leaving) return HELD
+  if (startedUserId != null) {
+    if (session == null) return withoutSession(startedUserId, supabase)
+    if (session.user.id !== startedUserId) return leaveForOtherAccount(startedUserId)
+  }
+  startedUserId ??= session?.user.id
+  lastSession = session ?? undefined
+
+  const readSession = async () => {
+    const { data, error } = await supabase.auth.getSession()
+    // An expired token that the network kept from being renewed: not signed out. By name, as in `auth.server`.
+    if (error?.name === 'AuthRetryableFetchError') throw error
+    const current = data.session
+    return current == null ? undefined : { token: current.access_token, userId: current.user.id }
+  }
+  // Storage is every tab's: another account's token would sync its rows into this account's file.
+  const syncToken = async () => {
+    const current = await readSession()
+    return current?.userId === startedUserId ? current?.token : undefined
+  }
+  const check = (refused?: string) => checkStored(supabase, refused)
+  setWriteToken(readSession, startedUserId, check)
+  setReadUser(startedUserId, check)
+  onStaleReturn(refreshReads)
+  // A comment moves the events marker through `events.comment_count`; an emoji or an edit moves none.
+  onMarkerMove('region_counters', () => refreshReads(['listEvents']))
+  initPowerSync(session, syncToken, {
+    // shortcut: dev falls back to the local service until PUBLIC_POWERSYNC_URL is in every .env.
+    endpoint: env.PUBLIC_POWERSYNC_URL || (dev ? 'http://localhost:58100' : ''),
+    upload: createUploader({ applied: () => refreshReads(), entries: queueable, send: deliver }),
+  })
 }
 
-/** Whether another tab keeps this one's local store from opening: Zero's tabs share theirs. */
-export function storeBlocked(): boolean {
-  return false
+/** What is stored for this document's account; a document that started signed in and finds nothing leaves. */
+async function checkStored(supabase: SupabaseClient, refused?: string): Promise<Checked> {
+  const userId = startedUserId
+  if (userId == null) return 'unreadable'
+  // A check that fails says nothing, as an unreadable store says nothing.
+  const checked = await checkSession(supabase.auth, { refused, userId }).catch((): Checked => 'unreadable')
+  if (checked === 'signedOut') await leaveSignedOut(supabase, userId)
+  return checked
 }
 
-/** Size figures of the local store, for the crash report. Zero's IndexedDB replica has none to read cheaply. */
+/** A second tab signed in as another account: mounted forms would submit as it, and the first one's store must not
+ *  stay on a shared device. */
+function leaveForOtherAccount(account: string): Promise<never> {
+  leaving = true
+  void loadWipe()
+    // Before the clear: an emptied store reads as an answer of none, which the layout sends elsewhere.
+    .then((wipe) => wipe?.setLeaving(true))
+    .then(() => {
+      const cleared = dropAccount(account).catch((error: unknown) => console.error('[engine] clear failed', error))
+      return Promise.race([cleared, new Promise((done) => setTimeout(done, LEAVE_CAP_MS))])
+    })
+    .then(() => {
+      location.reload()
+    })
+  return HELD
+}
+
+async function leaveSignedOut(supabase: SupabaseClient, userId: string): Promise<void> {
+  const wipe = await loadWipe()
+  if (leaving || wipe?.isLeaving() === true) return
+  // Again, right before: the wipe deletes every account's file, and the next one may have signed in by now.
+  const again = await checkSession(supabase.auth, { userId }).catch((): Checked => 'unreadable')
+  if (again !== 'signedOut') return
+  // Several refused reads ask at once.
+  if (leaving || wipe?.isLeaving() === true) return
+  leaving = true
+  const to = resolve('/')
+  if (wipe == null) location.replace(to)
+  else void wipe.wipeAndLeave(to)
+}
+
+/** Lazy, as `wipe` imports the engine. A chunk that fails to load must not keep a tab on the old screens. */
+const loadWipe = () => import('./pwa/wipe').catch(() => undefined)
+
+/** Size figures of the open account's database, for the crash report. */
 export async function storeFigures(): Promise<Record<string, number> | undefined> {
-  return undefined
+  if (!powerSyncOpen()) return undefined
+  return getPowerSync().get<Record<string, number>>(
+    `select (select page_count from pragma_page_count) * (select page_size from pragma_page_size) as bytes,
+      (select count(*) from ps_oplog) as oplog, (select count(*) from ps_crud) as crud,
+      (select count(*) from ps_buckets) as buckets`,
+  )
+}
+
+async function withoutSession(account: string, supabase: SupabaseClient): Promise<Session | undefined> {
+  const checked = await checkStored(supabase)
+  if (leaving) return HELD
+  if (typeof checked === 'string') return lastSession
+  return checked.user.id === account ? (start(checked, supabase) ?? checked) : leaveForOtherAccount(account)
 }

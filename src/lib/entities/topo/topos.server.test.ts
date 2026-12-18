@@ -23,15 +23,15 @@ import {
   sql,
   type SeedUser,
 } from '$lib/db/testDb'
-import { pushRefusal, zeroClient, type PushedResult } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient, type PushedResult } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const REGION = '__topos_remote__'
 
 let maintainer: SeedUser
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 /** The second writer of a race: one client's pushes serialise on its own bookkeeping row. */
-let rival: ReturnType<typeof zeroClient>
+let rival: ReturnType<typeof writeClient>
 let victim: SeedUser
 let regionId = 0
 let blockId = 0
@@ -43,8 +43,8 @@ beforeAll(async () => {
 
   const users = await seedUsers({ maintainer: 'maintainer@grnyte.rocks' })
   maintainer = users.maintainer
-  client = zeroClient(maintainer.authId)
-  rival = zeroClient(maintainer.authId)
+  client = writeClient(maintainer.authId)
+  rival = writeClient(maintainer.authId)
   victim = await createThrowawayUser('topo-victim')
 
   const [region] = await sql<{ id: number }[]>`
@@ -86,8 +86,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (reachable) {
-    await client.cleanup()
-    await rival.cleanup()
     // The victim's file hangs on an ascent, which the helper does not know.
     await sql`delete from public.files where region_fk = ${regionId} and ascent_fk is not null`
     await sql`delete from public.ascents where region_fk = ${regionId}`

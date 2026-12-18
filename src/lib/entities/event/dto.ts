@@ -1,4 +1,4 @@
-import type { Event } from '$lib/zero/zero-schema.gen'
+import type { Event } from '$lib/sync/zql-schema.gen'
 
 /**
  * The six things an event can be about, and the column each one lands in.

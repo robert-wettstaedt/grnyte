@@ -1,7 +1,7 @@
 import { resolve } from '$app/paths'
 import type * as z from '$lib/forms/zod'
-import { mutators } from '$lib/zero/mutators'
-import { write } from '$lib/zero/write'
+import { mutators } from '$lib/sync/mutators'
+import { write } from '$lib/sync/write'
 import type { updateUsernameSchema, userSettingsSchema } from './dto'
 
 export const updateUsername = (values: z.input<typeof updateUsernameSchema>) =>

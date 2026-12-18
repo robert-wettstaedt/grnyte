@@ -21,13 +21,13 @@ Test logins are intentionally **not** in this git-tracked file. Recall them from
 
 Confirm the stack is up before driving:
 ```
-lsof -nP -iTCP -sTCP:LISTEN | grep -E '3000|4848|5433|6543'
+lsof -nP -iTCP -sTCP:LISTEN | grep -E '3000|58100|5433|6543'
 ```
 - App (Vite `npm run dev`) on **:3000**. Note: not Vite's 5173 default; falls back to :3001 if taken.
-  It also hosts the Zero get-queries endpoint.
-- zero-cache on :4848; supabase Postgres on :5433 (upstream) / :6543 (pooler).
+  It also serves the write route the PowerSync client posts to.
+- PowerSync on :58100; supabase Postgres on :5433 (upstream) / :6543 (pooler).
 
-If the app isn't up, start it with `npm run dev` (the backend/zero-cache are usually already running).
+If the app isn't up, start it with `npm run dev` (the backend and PowerSync are usually already running).
 
 ## Drive it (chrome-devtools MCP)
 
@@ -74,7 +74,7 @@ The media viewer and topo are touch/gesture-heavy, so verifying them needs more 
   `HTMLMediaElement.prototype.canPlayType` to force the hls.js path).
 - **Release the browser when you stop driving.** One profile serves every session, so close the pages
   you opened; a locked or wedged browser is usually a leaked session, yours or a peer's.
-- **Don't network-throttle to isolate render/load timing.** Slow 3G stalls Zero's sync so the app never
+- **Don't network-throttle to isolate render/load timing.** Slow 3G stalls the sync so the app never
   boots. Verify load-order logic structurally (DOM/state) instead.
 
 ## Secure context (real phone, geolocation, push, PWA)
@@ -99,11 +99,7 @@ Traps, all of them verified the hard way:
   `PREVIEW_HTTPS=1` pages load fine while every remote function 403s with "Cross-site remote
   requests are forbidden". `csrf.checkOrigin` and `csrf.trustedOrigins` do NOT reach that check.
   A non-443 mount is fine: Kit takes the Host header verbatim, port included, and Serve preserves it.
-- **A TLS preview stops answering plain http**, so `ZERO_GET_QUERIES_URL` breaks and Zero reports
-  itself offline with `TransformFailed` / "Fetch from API server threw error". Point it at
-  `http://localhost:3000/...` (dev serves the same endpoint, and zero-cache calls it server-to-server
-  so it need not match the client you are driving).
-- **HMR does not survive the hop.** Zero's WebSocket does, so the tunnel is fine; the Vite HMR socket
+- **HMR does not survive the hop.** The sync's connection does, so the tunnel is fine; the Vite HMR socket
   will not open and there is no `[vite] connected.`. Reload by hand, and do not read a stale page as
   a failed change.
 - **Service workers are per origin**, so dev registers `dev-sw.js` and preview `sw.js` independently.

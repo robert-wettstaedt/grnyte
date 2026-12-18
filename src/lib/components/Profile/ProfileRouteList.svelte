@@ -9,7 +9,7 @@
   import type { RouteListItem } from '$lib/entities/route/dto'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
-  import type { QueryResource } from '$lib/zero/resource.svelte'
+  import type { QueryResource } from '$lib/sync/resource.svelte'
 
   // A list of route rows (projects, first ascents, favorite routes) sharing the
   // expand-to-reveal "Show on map" / "Details" behaviour. Tapping a row expands it;

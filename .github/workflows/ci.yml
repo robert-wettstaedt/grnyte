@@ -42,7 +42,6 @@ env:
   PUBLIC_BUNNY_STREAM_LIBRARY_ID: foobar
   PUBLIC_BUNNY_STREAM_HOSTNAME: foobar
   CRON_API_KEY: foobar
-  PUBLIC_ZERO_URL: foobar
 
 jobs:
   # Split by file across runners, each with its own Postgres: free on a public repo, and the suite is
@@ -121,32 +120,6 @@ jobs:
       # A ceiling on the emitted `build/client/sw.js`, so it needs the build above.
       - name: Check the service worker size
         run: npx vitest run src/sw.size.test.ts
-
-  # Every test that writes through `zeroClient` lives here; this sends it through /api/sync/mutate.
-  write-route:
-    runs-on: ubuntu-latest
-    services: *postgres
-    steps:
-      - *checkout
-      - *setup-node
-      - *install
-      - *vapid
-      - *prepare-db
-      - name: Run the writing tests through the write route
-        run: npx vitest run --project server src/lib/entities src/lib/remote
-        env:
-          MUTATE_ROUTE: sync
-
-  build-powersync:
-    runs-on: ubuntu-latest
-    steps:
-      - *checkout
-      - *setup-node
-      - *install
-      - name: Build (PowerSync engine)
-        run: npm run build
-        env:
-          PUBLIC_SYNC_ENGINE: powersync
 
   check:
     runs-on: ubuntu-latest

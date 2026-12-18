@@ -32,7 +32,7 @@
   import { getGlobalState } from '$lib/state/global.svelte'
   import { isOnline } from '$lib/state/online.svelte'
   import { matchingRoutes } from '$lib/state/search/searchQuery.svelte'
-  import { summaryOf } from '$lib/zero/resource.svelte'
+  import { summaryOf } from '$lib/sync/resource.svelte'
   import { untrack } from 'svelte'
   import { sheetState } from '../../../Modal/sheetState.svelte'
   import BlockActions from './BlockActions.svelte'

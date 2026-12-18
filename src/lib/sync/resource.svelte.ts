@@ -1,11 +1,8 @@
-import { isFieldDevice } from '$lib/state/device.svelte'
 import { isOnline } from '$lib/state/online.svelte'
 import { holdsPill, pillSurface, type PillSurface } from '$lib/state/pill.svelte'
-import { lastSyncedAt, localStoreLoaded } from '$lib/state/sync.svelte'
-import type { HumanReadable, QueryOrQueryRequest, ReadonlyJSONValue, TTL } from '@rocicorp/zero'
-import { offlinePolicyOf, type OfflinePolicy } from './offline'
-import { defaultSource, ttlSource } from './source.svelte'
-import type { Schema } from './zero-schema'
+import type { HumanReadable, QueryOrQueryRequest, ReadonlyJSONValue } from '@rocicorp/zero'
+import { defaultSource } from './source.svelte'
+import type { Schema } from './zql-schema'
 
 /**
  * What a screen may say about a query, decided once. `answered` alone may state an absence;
@@ -26,7 +23,7 @@ export interface QueryResource<TOut> {
   readonly phase: QueryPhase
 }
 
-/** The one thing a resource needs from the Zero client, injectable so a test can build one. */
+/** The one thing a resource needs from the read source, injectable so a test can build one. */
 export interface QuerySource {
   createQuery(
     request: QueryRequest,
@@ -56,12 +53,12 @@ class Resource<
     return this.#data
   }
   get isComplete(): boolean {
-    return this.#confirming.every((query) => query.details.type === 'complete')
+    return this.#query.details.type === 'complete'
   }
 
   get phase(): QueryPhase {
     return resolvePhase({
-      excluded: this.#keptInput().policy === 'excluded',
+      excluded: this.#excluded,
       online: isOnline(),
       rawEmpty: this.#rawEmpty,
       settled: this.#settled,
@@ -75,57 +72,21 @@ class Resource<
 
   #source: QuerySource
 
-  // Recreated whenever the request getter's dependencies change (route params,
-  // filters) or the Zero client is swapped on login/logout: `getZ()` is a
-  // reactive read. The ViewStore inside zero-svelte dedupes identical queries
-  // and defers cleanup, so this is cheap.
+  // Recreated whenever the request getter's dependencies change (route params, filters, the signed-in user).
   #query = $derived.by(() => {
     const query = this.#source.createQuery(this.#request(), this.#enabled())
 
-    // Subscribe from here rather than relying on zero-svelte to do it.
-    //
-    // `Query`'s constructor spins up a detached `$effect.root` whose only job is to read
-    // `view.current` and so activate the view's subscriber; `.data` and `.details` then read the
-    // wrapper's state *without* subscribing, on the assumption that root already did. When it does
-    // not run, nothing ever materializes the view: the wrapper keeps its constructed defaults
-    // (`undefined`/`[]`, `type: 'unknown'`) for the life of the page, which this layer reports as
-    // `loading` and the app renders as a spinner that never resolves. On a direct load of an entity
-    // page that was reliably `currentUser`, and `isLoading` in the global state turns one stuck
-    // query into a blank app, the "stuck loading" that looked like a Zero sync failure and was not:
-    // `z.run()` and `z.materialize()` answer the same query from the same replica in milliseconds.
-    //
-    // `ensureSubscribed()` is the wrapper's own escape hatch for exactly this. Calling it inside a
-    // `$derived` ties the subscription to this resource's lifetime instead of to a root nothing owns.
+    // Subscribed here, so the view lives exactly as long as this resource.
     query.view?.ensureSubscribed()
 
     return query
-  })
-
-  #register: (() => QueryRequest[]) | undefined
-
-  // What the server must confirm: the query itself, or in a composite the named queries it
-  // registers, since its local read is never sent and so never completes.
-  #confirming = $derived.by(() => {
-    if (this.#register == null) {
-      return [this.#query]
-    }
-
-    return this.#register().map((request) => {
-      const query = this.#source.createQuery(request, this.#enabled())
-      query.view?.ensureSubscribed()
-      return query
-    })
   })
 
   #select: (data: HumanReadable<TReturn>) => TOut
 
   #data = $derived.by(() => this.#select(this.#query.data as HumanReadable<TReturn>))
 
-  #offline: (() => OfflinePolicy | undefined) | OfflinePolicy | undefined
-  #policy = $derived.by(() => {
-    const requests = this.#register?.() ?? [this.#request()]
-    return resolvePolicy(requests.map((request) => offlinePolicyOf(queryNameOf(request))))
-  })
+  #excluded: boolean
   #rawEmpty = $derived.by(() => {
     const raw = this.#query.data
     return raw === undefined || (Array.isArray(raw) && raw.length === 0)
@@ -140,21 +101,10 @@ class Resource<
   // over the next request's rows.
   #settledViews: unknown[] = []
 
-  #keptInput = () => ({
-    fieldDevice: isFieldDevice(),
-    guidebookSynced: lastSyncedAt('guidebook') != null,
-    personalSynced: lastSyncedAt('personal') != null,
-    policy: (typeof this.#offline === 'function' ? this.#offline() : this.#offline) ?? this.#policy,
-    referenceSynced: lastSyncedAt('reference') != null,
-    storeLoaded: localStoreLoaded(),
-  })
-
   #settled = $derived.by(() => {
-    const views = this.#confirming.map((query) => query.view)
+    const views = [this.#query.view]
     const next = resolveSettled({
-      // Offline, a kept query is answered by its preload; latched like a server answer, so the
-      // reconnect does not drop a form to `arriving` and remount its fields over the edits.
-      complete: this.isComplete || (!isOnline() && resolveKept(this.#keptInput())),
+      complete: this.isComplete,
       latched: this.#settledLatch,
       sameView: sameViews(views, this.#settledViews),
     })
@@ -166,7 +116,7 @@ class Resource<
   #status: ResourceStatus = $derived.by(() => {
     return resolveStatus({
       complete: this.isComplete,
-      errored: this.#confirming.some((query) => query.details.type === 'error'),
+      errored: this.#query.details.type === 'error',
       rawEmpty: this.#rawEmpty,
     })
   })
@@ -175,8 +125,7 @@ class Resource<
     request: () => QueryOrQueryRequest<TTable, TInput, TOutput, Schema, TReturn, TContext>,
     select: (data: HumanReadable<TReturn>) => TOut,
     enabled: () => boolean,
-    offline: (() => OfflinePolicy | undefined) | OfflinePolicy | undefined,
-    register: (() => QueryRequest[]) | undefined,
+    excluded: boolean,
     source: QuerySource,
     surface: PillSurface | undefined,
   ) {
@@ -184,8 +133,7 @@ class Resource<
     this.#request = request
     this.#select = select
     this.#enabled = enabled
-    this.#offline = offline
-    this.#register = register
+    this.#excluded = excluded
 
     // Resolved now, during component init, so it is the surface this resource renders on. Built
     // outside a component there is none, and it holds no pill rather than throwing.
@@ -205,24 +153,18 @@ class Resource<
 }
 
 /**
- * Binds a query from the registry in `$lib/zero/queries.ts` to a DTO mapper as
+ * Binds a query from the registry in `$lib/sync/queries.ts` to a DTO mapper as
  * a reactive resource. Entity modules wrap this in page-facing factories
  * (src/lib/entities/&lt;name&gt;/resources.svelte.ts); pages never call it directly.
  *
  * @param request reactive getter producing the query request: referenced
  *   state (route params, filters) re-targets the underlying query when it
  *   changes.
- * @param select maps the raw Zero rows to DTOs; runs memoized inside
- *   `$derived`, keeping Zero's reactivity.
+ * @param select maps the raw rows to DTOs; runs memoized inside `$derived`.
  * @param opts.enabled gate for dependent queries that aren't ready to run yet.
- * @param opts.offline overrides the query's offline policy for this usage, for one that depends on
- *   its arguments (your own logbook is kept, somebody else's is not).
- * @param opts.source the Zero client; tests pass a fake.
+ * @param opts.offline `'excluded'` for data this device never keeps: offline it is unavailable, never empty.
+ * @param opts.source the read's source; tests pass a fake.
  * @param opts.surface the pill to hold while arriving; tests pass one, components read context.
- * @param opts.register makes this a composite: a local-only `zql` read over rows these named queries
- *   sync, which supply its readiness and policy (`$lib/zero/coverage` checks the read stays inside).
- * @param opts.ttl how long Zero keeps the query syncing once nothing reads it; `'none'` for a search
- *   term the reader has moved past. Unset keeps Zero's default (5 minutes).
  */
 export function createResource<
   TTable extends keyof Schema['tables'] & string,
@@ -236,20 +178,17 @@ export function createResource<
   select: (data: HumanReadable<TReturn>) => TOut,
   opts?: {
     enabled?: () => boolean
-    offline?: (() => OfflinePolicy | undefined) | OfflinePolicy
-    register?: () => QueryRequest[]
+    offline?: 'excluded'
     source?: QuerySource
     surface?: PillSurface
-    ttl?: TTL
   },
 ): QueryResource<TOut> {
   return new Resource(
     request,
     select,
     opts?.enabled ?? (() => true),
-    opts?.offline,
-    opts?.register,
-    opts?.source ?? (opts?.ttl == null ? defaultSource : ttlSource(opts.ttl)),
+    opts?.offline === 'excluded',
+    opts?.source ?? defaultSource,
     opts?.surface,
   )
 }
@@ -274,34 +213,7 @@ export function holdWhileArriving(resource: QueryResource<unknown>, surface = pi
   }
 }
 
-/**
- * Whether this device holds the whole answer without asking: the policy keeps it and the preload
- * that fills it finished. The reference stamp does not vouch for the guidebook, which lands later.
- */
-export function resolveKept(input: {
-  fieldDevice: boolean
-  guidebookSynced: boolean
-  personalSynced: boolean
-  policy: OfflinePolicy | undefined
-  referenceSynced: boolean
-  storeLoaded: boolean
-}): boolean {
-  // Until the replica is read back, kept rows are empty because they are loading, or gone.
-  if (!input.storeLoaded) {
-    return false
-  }
-  if (input.policy === 'always') {
-    return input.referenceSynced
-  }
-  if (!input.fieldDevice) {
-    return false
-  }
-
-  return input.policy === 'field' ? input.guidebookSynced : input.policy === 'personal' && input.personalSynced
-}
-
-/** What a screen may say. Order is load-bearing: `settled` already folds in "offline and kept", and
- *  `loading` implies no rows, so neither needs its own offline check. */
+/** What a screen may say. Order is load-bearing: `loading` implies no rows, so it needs no offline check. */
 export function resolvePhase({
   excluded,
   online,
@@ -320,14 +232,6 @@ export function resolvePhase({
   if (!online && (excluded || status === 'loading')) return { excluded, kind: 'unavailable' }
   if (status === 'loading') return { kind: 'loading' }
   return online ? { kind: 'arriving' } : { kind: 'partial' }
-}
-
-/** A composite's policy: one only when every query it registers agrees, since it is no more kept
- *  than its least kept query and the order of the policies says nothing about which that is. */
-export function resolvePolicy(policies: (OfflinePolicy | undefined)[]): OfflinePolicy | undefined {
-  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a plain function, nothing reads it reactively
-  const distinct = new Set(policies)
-  return distinct.size === 1 ? [...distinct][0] : undefined
 }
 
 /**
@@ -350,8 +254,7 @@ export function resolveSettled({
 }
 
 /**
- * What Zero's result says, mapped. Stale-while-revalidate: local rows (e.g. from the initZero
- * preloads) render before the server confirms, so only an EMPTY unconfirmed result is loading.
+ * What the read's result says, mapped. Stale-while-revalidate: rows already held render before the server confirms, so only an EMPTY unconfirmed result is loading.
  */
 export function resolveStatus({
   complete,
@@ -383,9 +286,4 @@ export function summaryOf<T extends number | { readonly length: number } | { rea
   const counted: number | { readonly length: number } | { readonly size: number } = value
   const size = typeof counted === 'number' ? counted : 'size' in counted ? counted.size : counted.length
   return phase.kind === 'arriving' && size > 0 ? value : undefined
-}
-
-// Zero carries the registry name on every request, so a resource finds its own offline policy.
-function queryNameOf(request: QueryRequest): string | undefined {
-  return typeof request === 'object' && 'query' in request ? request.query.queryName : undefined
 }

@@ -20,7 +20,7 @@ import { authUsers } from 'drizzle-orm/supabase'
 import { events } from './schema'
 
 // Tables only the server reads, on the privileged handle: RLS on, no policies, never synced.
-// Kept out of `schema.ts` so `generate:zero` never emits them.
+// Kept out of `schema.ts` so `generate:zql` never emits them.
 
 /** A mailed re-auth code. One row per (account, session, action, target): a new request replaces it. */
 export const reauthChallenges = table(
@@ -61,7 +61,7 @@ export const reauthGrants = table(
 
 /**
  * Short-lived app sign-in state (handoff transactions and codes, Apple re-auth nonces). State and
- * codes are hashed, transaction and proof sealed, so zero-cache's replica copy holds nothing usable.
+ * codes are hashed, transaction and proof sealed, so a replicated copy holds nothing usable.
  */
 export const appAuthFlows = table(
   'app_auth_flows',
@@ -108,7 +108,7 @@ export const authEvents = table(
 
 /**
  * Whether Apple still forwards mail to the private address it made for the account, from Apple's
- * `email-*` notifications. The address is an HMAC (`labelledKey`), so zero-cache's replica holds none.
+ * `email-*` notifications. The address is an HMAC (`labelledKey`), so a replicated copy holds none.
  */
 export const appleMailForwarding = table('apple_mail_forwarding', {
   addressHash: text('address_hash').notNull(),
@@ -131,7 +131,7 @@ export const authCodeAttempts = table(
   (table) => [primaryKey({ columns: [table.subject, table.kind] })],
 ).enableRLS()
 
-/** The sync flags' upkeep (CONTEXT.md "feed window"). No API role has USAGE on it; zero-cache publishes only `public`. */
+/** The sync flags' upkeep (CONTEXT.md "feed window"). No API role has USAGE on it, and no publication lists it. */
 export const syncInternal = pgSchema('sync_internal')
 
 /**

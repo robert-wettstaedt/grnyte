@@ -20,7 +20,6 @@ vi.mock('$lib/hooks/auth.server', () => ({
   APP_API_PREFIX: '/api/app/',
   authGuard: passThrough,
   supabase: passThrough,
-  ZERO_API_PREFIX: '/api/zero/',
 }))
 vi.mock('$lib/hooks/paraglide.server', () => ({ handle: passThrough }))
 

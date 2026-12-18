@@ -5,7 +5,7 @@
  * tells them apart. A refusal is asserted by its key and by the database it left alone.
  */
 import { dropGuidebookRegion, reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { routeListsFingerprint } from './fingerprint'
 
@@ -15,7 +15,7 @@ const CLIMBER = 'Ada Erstbegeherin'
 const LINKED_CLIMBER = 'Bea Erstbegeherin'
 
 let maintainer: SeedUser
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 let regionId = 0
 let sectorId = 0
 let blockId = 0
@@ -28,7 +28,7 @@ beforeAll(async () => {
 
   const users = await seedUsers({ maintainer: 'maintainer@grnyte.rocks' })
   maintainer = users.maintainer
-  client = zeroClient(maintainer.authId)
+  client = writeClient(maintainer.authId)
 
   // `allowedTags` filters against the vocabulary, so a tag this region lacks would be dropped
   // before the fingerprint disagreed and the test would pass for the wrong reason.
@@ -89,7 +89,6 @@ beforeEach(async () => {
 
 afterAll(async () => {
   if (reachable) {
-    await client.cleanup()
     for (const table of ['routes_to_tags', 'routes_to_first_ascensionists', 'first_ascensionists']) {
       await sql`delete from ${sql(`public.${table}`)} where region_fk = ${regionId}`
     }

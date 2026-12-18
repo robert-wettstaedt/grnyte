@@ -186,7 +186,7 @@ async function offlineAuth(pathname: string, copy: Request): Promise<Response> {
  * document, showed the wrong URL in the address bar the whole time, and, the reason it had to go,
  * made rendering the requested page depend on the shell's own JavaScript booting first. Serving the
  * shell in place means SvelteKit starts up already on `/routes/123` and renders it straight from
- * Zero's local store, which is the entire point of keeping that store.
+ * the local store, which is the entire point of keeping that store.
  *
  * The shell is prerendered with `ssr = false` (see `src/routes/offline/+page.ts`), so it carries no
  * route-specific markup or payload to conflict with whatever URL it is answering for.
@@ -230,7 +230,7 @@ self.addEventListener('fetch', (event) => {
 /**
  * Keep browsed images available offline. The HTTP `max-age` the /image route sends is not
  * enough on its own: it makes a repeat view cheap, but the offline fallback above boots the
- * app from Zero's local store, and a topo whose bytes only live in the HTTP cache is not
+ * app from the local store, and a topo whose bytes only live in the HTTP cache is not
  * guaranteed to be there. CacheFirst puts them somewhere we control.
  *
  * Matches only same-origin `?w=` requests, i.e. the generated derivatives, which the route
@@ -274,7 +274,7 @@ registerRoute(
  * `stale-while-revalidate=604800, stale-if-error=604800` behind it. So a reload at a crag may well
  * be answered for days, and may not, and nothing in the app can tell which. That is the "sometimes
  * you are lucky" a reader in a forest reports. Tiles are also the only thing the map needs that is
- * not in Zero's replica, and the offline shell boots a map with no picture in it.
+ * not in the local store, and the offline shell boots a map with no picture in it.
  *
  * CacheFirst rather than StaleWhileRevalidate on purpose. Revalidating puts a request on the wire
  * for every tile of every view, and the tile usage policy asks the opposite of that. Serving the

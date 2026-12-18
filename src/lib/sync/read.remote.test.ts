@@ -10,6 +10,7 @@ import {
 import { zero } from '$lib/entities/event/testContext'
 import { getUserPermissions } from '$lib/hooks/auth.server'
 import { asRequest, newSession, requestLocals, statusOf, withLocals } from '$lib/remote/testHarness'
+import { readQuery as previousReadQuery } from '$lib/zero/read.remote'
 import { mustGetQuery } from '@rocicorp/zero'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { queries } from './queries'
@@ -97,6 +98,14 @@ describe.skipIf(!reachable)('readQuery', () => {
     ])
   })
 
+  it("answers through the previous release's endpoint the same", async () => {
+    const stale = await asRequest(member.authId, () =>
+      previousReadQuery({ args: {}, as: member.authId, name: 'listEvents' }),
+    )
+
+    expect(stale).toEqual(await read(member, 'listEvents'))
+  })
+
   it("answers a member of another region none of that region's events", async () => {
     expect((await read(other, 'listEvents')).map((row) => row.id)).toEqual([otherEventId])
     expect(await read(other, 'listEvents', { regionFk: regionId })).toEqual([])
@@ -141,7 +150,7 @@ describe.skipIf(!reachable)('readQuery', () => {
 })
 
 describe.skipIf(!reachable)('running a definition as the caller', () => {
-  it('answers what zero-cache would serve the same member', async () => {
+  it('answers what the definition answers run directly for the same member', async () => {
     const ctx = { authUserId: member.authId, pageState: await getUserPermissions(member.authId) }
     const asked: [string, object][] = [
       ['listEvents', { limit: 20, regionFk: regionId }],

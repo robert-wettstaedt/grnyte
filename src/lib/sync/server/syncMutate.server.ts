@@ -1,17 +1,39 @@
 import { outdatedRefusal } from '$lib/auth/app/outdated.server'
-import { PINNED_SEARCH_PATH } from '$lib/db/db.server'
+import { isSessionLive } from '$lib/auth/server/session.server'
+import { db, PINNED_SEARCH_PATH } from '$lib/db/db.server'
 import { pinnedTx } from '$lib/db/pinned.server'
 import { appliedWrites } from '$lib/db/schema'
 import { isAuthoredMessage } from '$lib/forms/issue'
 import { formError } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
+import { loadSessionUser } from '$lib/hooks/auth.server'
 import { drainAfterCommit } from '$lib/remote/authed.server'
 import { ApplicationError, getMutator, InputValidationError, isMutator } from '@rocicorp/zero'
+import { zeroDrizzle } from '@rocicorp/zero/server/adapters/drizzle'
 import { error } from '@sveltejs/kit'
 import { eq, lt, sql } from 'drizzle-orm'
 import { serverMutators } from '../mutators.server'
-import { dbProvider, mutationCaller } from './mutate.server'
+import { schema } from '../zql-schema'
+import { zeroCaller } from './caller.server'
 import type { RefusalDetails, ServerMutatorContext } from './serverMutator.server'
+
+export const dbProvider = zeroDrizzle(schema, db)
+
+/** The caller of a write: a verified token whose session is live, and the context its mutator runs with. 401 otherwise. */
+export async function mutationCaller(request: Request): Promise<Omit<ServerMutatorContext, 'afterCommit'>> {
+  // Pinned like every other read: an unqualified query on a bare pooled connection is the 42P01 outage.
+  // The session read shares the user load's transaction, so a failed read fails like a failed load.
+  const caller = await zeroCaller(request, (claims) =>
+    pinnedTx(async (tx) => ((await isSessionLive(tx, claims)) ? loadSessionUser(tx, claims.sub) : undefined)),
+  )
+
+  // 401 for every refusal, JWKS outage and expiry included: the device queue keeps a write on 401 and resends it.
+  if (!caller.ok || caller.extra == null) {
+    error(401)
+  }
+  const { claims, extra: user, permissions, userRegions } = caller
+  return { claims, user, userPermissions: permissions.userPermissions, userRegions }
+}
 
 /** `id` is the whole key of `applied_writes`, so it has to be unguessable; the client makes a uuid. */
 const bodySchema = z.object({

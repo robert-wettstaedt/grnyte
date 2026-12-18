@@ -1,6 +1,6 @@
 import { page } from '$app/state'
 import { isOnline } from '$lib/state/online.svelte'
-import { holdWhileArriving, resolvePhase, type QueryPhase, type QueryResource } from '$lib/zero/resource.svelte'
+import { holdWhileArriving, resolvePhase, type QueryPhase, type QueryResource } from '$lib/sync/resource.svelte'
 import { type Context, type InferResultType, type InitialQueryBuilder, type QueryBuilder } from '@tanstack/db'
 import { useLiveQuery } from '@tanstack/svelte-db'
 import { untrack } from 'svelte'

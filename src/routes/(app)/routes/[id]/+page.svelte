@@ -44,7 +44,7 @@
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion } from '$lib/state/motion.svelte'
   import { back, push } from '$lib/state/navigation.svelte'
-  import { expectingMore, summaryOf } from '$lib/zero/resource.svelte'
+  import { expectingMore, summaryOf } from '$lib/sync/resource.svelte'
   import { SvelteMap } from 'svelte/reactivity'
   import { fade } from 'svelte/transition'
   import RegionLive from './RegionLive.svelte'

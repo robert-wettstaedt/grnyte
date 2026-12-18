@@ -7,11 +7,10 @@ import { getQuery, InputValidationError, isQuery } from '@rocicorp/zero'
 import { error } from '@sveltejs/kit'
 import { sql } from 'drizzle-orm'
 import { queries } from './queries'
-import { dbProvider } from './server/mutate.server'
 import { takeReadSlot } from './server/readSlots.server'
+import { dbProvider } from './server/syncMutate.server'
 
-/** A registered query run on the app server as the caller, behind its own region filter and row-level security:
- *  nothing a caller may not already sync through `/api/zero/get-queries`. */
+/** A registered query run on the app server as the caller, behind its own region filter and row-level security. */
 export async function readQuery({ args, as, name }: { args: unknown; as: string; name: string }): Promise<unknown> {
   requireAuthed()
   // shortcut: per instance; Vercel runs several, so the pooler can still see a multiple of READ_SLOTS.

@@ -8,7 +8,7 @@
  */
 import { db } from '$lib/db/db.server'
 import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { sql as drizzleSql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lockRegionSettings, writableKey, writeRegionSettings } from './settings.server'
@@ -269,16 +269,13 @@ describe.skipIf(!reachable)('writeRegionSettings', () => {
 
 describe.skipIf(!reachable)('the tag mutators end to end', () => {
   /** Two, so that racing pushes overlap: one client's serialise on its own bookkeeping row. */
-  let client: ReturnType<typeof zeroClient>
-  let rival: ReturnType<typeof zeroClient>
+  let client: ReturnType<typeof writeClient>
+  let rival: ReturnType<typeof writeClient>
   beforeAll(() => {
-    client = zeroClient(admin.authId)
-    rival = zeroClient(admin.authId)
+    client = writeClient(admin.authId)
+    rival = writeClient(admin.authId)
   })
-  afterAll(async () => {
-    await client.cleanup()
-    await rival.cleanup()
-  })
+  afterAll(async () => {})
 
   const removeTag = () => client.push('regions.removeTag', { name: 'SD', regionFk: regionId })
 

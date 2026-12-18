@@ -23,8 +23,8 @@
 <!-- PowerSync back from the background: the sync restarted and the data may be stale (design D14). -->
 <Story name="Catching up" args={{ connectionState: { name: 'connected' }, online: true, resume: 'catchingUp' }} />
 
-<!-- Terminal: only a fresh client recovers, so the bar offers a reload. -->
-<Story name="Not syncing" args={{ connectionState: { name: 'needs-auth' }, online: true }} />
+<!-- The catch-up after a return stalled: the bar offers a reload. -->
+<Story name="Not syncing" args={{ connectionState: { name: 'connected' }, online: true, resume: 'stalled' }} />
 
 <!-- A deploy landed while this tab was open. Ranks below every branch above it, so the story has
      to pin a healthy connection to show it at all. -->

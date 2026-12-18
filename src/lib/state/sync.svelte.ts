@@ -26,10 +26,8 @@ import { storage } from './storage'
  * the wrong answer to "does *this* browser still have the guidebook".
  *
  * `localStorage` also outlives the thing it describes on purpose: browsers evict an origin's
- * IndexedDB and Cache Storage together, and Zero's own client-state-not-found path wipes its
- * database, but neither takes `localStorage` with it. A stamp with no replica behind it is the
- * signal we want, not a bug, which is why {@link forgetSynced} is called explicitly rather than
- * relying on the two disappearing together.
+ * IndexedDB and Cache Storage together, but not `localStorage`. A stamp with no local store behind
+ * it is the signal we want, not a bug.
  */
 
 /** Which body of data a stamp is about. See the note above; they are not interchangeable. */
@@ -42,12 +40,11 @@ const KEY_PREFIX: Record<SyncStamp, string> = {
   reference: `${PUBLIC_APPLICATION_NAME}.lastSyncedAt`,
 }
 
-const STAMPS: SyncStamp[] = ['guidebook', 'personal', 'reference']
 const NONE: Record<SyncStamp, null | number> = { guidebook: null, personal: null, reference: null }
 
 let syncedAt = $state<Record<SyncStamp, null | number>>(NONE)
 let trackedUser: string | undefined
-// Whether Zero has read its replica back from IndexedDB, which takes seconds on a large one.
+// Whether the local store has been read back, which takes seconds on a large one.
 let storeLoaded = $state(false)
 // Whether the signed-in user's row was read back locally: the store has data, so it is never cold.
 let storeWarm = $state(false)
@@ -65,19 +62,6 @@ export function forgetAllSynced(): void {
     }
   } catch {
     // Storage refused; the in-memory clear above still holds for this page.
-  }
-}
-
-/** Drops every stamp because the replica behind them is gone. */
-export function forgetSynced(): void {
-  if (!browser || trackedUser == null) {
-    return
-  }
-
-  syncedAt = NONE
-
-  for (const stamp of STAMPS) {
-    storage.remove(key(stamp, trackedUser))
   }
 }
 
@@ -101,7 +85,7 @@ export function localStoreWarm(): boolean {
   return storeWarm
 }
 
-/** Called by the Zero client once the signed-in user's row is local, which proves the replica read. */
+/** Called once the signed-in user's row is local, which proves the store read. */
 export function markStoreLoaded(): void {
   storeLoaded = true
 }
@@ -125,7 +109,7 @@ export function markSynced(stamp: SyncStamp): void {
 }
 
 /**
- * Points the module at the signed-in user and loads their stamps. Call once per Zero client, before
+ * Points the module at the signed-in user and loads their stamps. Call once per sync client, before
  * anything reads {@link lastSyncedAt}.
  */
 export function trackSyncFor(userID: string | undefined): void {

@@ -130,7 +130,7 @@ describe('the unreachable hold', () => {
   })
 
   it('is not restarted by a repeat of the same state', async () => {
-    // Zero re-emits `connecting` every five seconds; treating each as news restarts a timer that
+    // A repeated `connecting` treated as news restarts a timer that
     // can then never fire, which is how the app once stayed "online" through an indefinite outage.
     const online = await load()
     online.reportConnectionState({ name: 'connecting' })
@@ -152,14 +152,18 @@ describe('the unreachable hold', () => {
   })
 })
 
+/** A hidden tab whose sync reported `connecting` a minute ago. */
+async function connectingWhileHidden(): Promise<OnlineModule> {
+  const online = await load()
+  visibility('hidden')
+  online.reportConnectionState({ name: 'connecting' })
+  vi.advanceTimersByTime(60_000)
+  return online
+}
+
 describe('the hidden-tab gate', () => {
   it('does not call the app offline while the tab is in the background', async () => {
-    // Zero drops the socket itself after five minutes out of sight. Believing that declared the app
-    // offline on perfect wifi for anybody who pocketed their phone, which at a crag is everybody.
-    const online = await load()
-    visibility('hidden')
-    online.reportConnectionState({ name: 'disconnected' })
-    vi.advanceTimersByTime(60_000)
+    const online = await connectingWhileHidden()
 
     expect(online.isOnline()).toBe(true)
   })
@@ -167,37 +171,10 @@ describe('the hidden-tab gate', () => {
   it('still notices a real outage the tab was awake for', async () => {
     const online = await load()
     visibility('visible')
-    online.reportConnectionState({ name: 'disconnected' })
-    vi.advanceTimersByTime(11_000)
-
-    expect(online.isOnline()).toBe(false)
-  })
-})
-
-describe('states that are not about the network', () => {
-  it('leaves the flag alone for a sync error rather than claiming a working connection', async () => {
-    const online = await load()
     online.reportConnectionState({ name: 'connecting' })
     vi.advanceTimersByTime(11_000)
-    expect(online.isOnline()).toBe(false)
 
-    // `error` says the sync is broken, not that the network came back. Setting the flag true here
-    // would have hidden the offline state behind a false claim of connectivity.
-    online.reportConnectionState({ name: 'error' })
-    vi.advanceTimersByTime(11_000)
     expect(online.isOnline()).toBe(false)
-  })
-
-  it('takes needs-auth as proof the network works, because only a server can produce it', async () => {
-    const online = await load()
-    online.reportConnectionState({ name: 'connecting' })
-    vi.advanceTimersByTime(11_000)
-    expect(online.isOnline()).toBe(false)
-
-    // Zero will not retry out of `needs-auth` unaided, so without this the flag stayed false for as
-    // long as the token stayed stale, telling somebody on perfect wifi that they were offline.
-    online.reportConnectionState({ name: 'needs-auth' })
-    expect(online.isOnline()).toBe(true)
   })
 })
 
@@ -205,7 +182,7 @@ describe('the probe and the socket', () => {
   /**
    * `reachable` is written by two sources with different trigger semantics: the probe sets it false
    * at any moment, while `reportConnectionState` acts on a change of state NAME. A probe failing
-   * while Zero sat in `connected` therefore latched the flag false with nothing able to clear it,
+   * while the sync sat in `connected` therefore latched the flag false with nothing able to clear it,
    * and the app claimed to be offline while syncing normally. Seen on an installed PWA whose client
    * group was active on the server with the banner up.
    */
@@ -229,7 +206,7 @@ describe('the probe and the socket', () => {
   })
 
   it('settles an offline start before any connection has ever reported', async () => {
-    // The only signal on a route with no Zero client, so its verdict has to land without one.
+    // The only signal on a route with no sync, so its verdict has to land without one.
     const online = await load({ probe: 'fail' })
     vi.advanceTimersByTime(60_000)
 
@@ -311,25 +288,8 @@ describe('re-asking while offline', () => {
     expect(pending).toHaveLength(0)
   })
 
-  it('acquits a connection that proved the network, even one that is not `connected`', async () => {
-    // Gating both branches on the literal `connected` condemned a `needs-auth` socket for good.
-    const online = await load({ probe: 'fail' })
-    online.reportConnectionState({ name: 'needs-auth' })
-    expect(online.isOnline()).toBe(true)
-
-    probe = 'fail'
-    dispatchEvent(new Event('online'))
-    await vi.advanceTimersByTimeAsync(0)
-    expect(online.isOnline()).toBe(false)
-
-    probe = 'ok'
-    await vi.advanceTimersByTimeAsync(6_000)
-
-    expect(online.isOnline()).toBe(true)
-  })
-
   it('stops asking when the connection reports in instead', async () => {
-    // Zero got there first. The armed retry has nothing left to find out.
+    // The sync got there first. The armed retry has nothing left to find out.
     const online = await load({ probe: 'fail' })
     online.reportConnectionState({ name: 'connected' })
 
@@ -392,7 +352,7 @@ describe('the navigator.onLine latch', () => {
     const online = await load({ onLine: false, probe: 'hang' })
     expect(online.isOnline()).toBe(false)
 
-    // Zero has a socket to the server, which is proof the network works whatever the browser says.
+    // The sync has a connection to the server, which is proof the network works whatever the browser says.
     online.reportConnectionState({ name: 'connected' })
     expect(online.isOnline()).toBe(true)
   })
@@ -414,10 +374,7 @@ describe('the navigator.onLine latch', () => {
 describe('the foreground replay', () => {
   it('re-arms a hold that was skipped while the tab was hidden', async () => {
     // A client parked in `disconnected` emits nothing further, so the skipped hold never restarts.
-    const online = await load()
-    visibility('hidden')
-    online.reportConnectionState({ name: 'disconnected' })
-    vi.advanceTimersByTime(60_000)
+    const online = await connectingWhileHidden()
     expect(online.isOnline()).toBe(true)
 
     visibility('visible')
@@ -428,7 +385,7 @@ describe('the foreground replay', () => {
   })
 
   it('does not arm a hold on a route where no connection has ever reported', async () => {
-    // `initZero` runs only in `(app)`, so nothing reports on `(landing)`. Replaying an initial
+    // The sync runs only in `(app)`, so nothing reports on `(landing)`. Replaying an initial
     // `connecting` armed the hold and latched the flag false on a perfect network.
     const online = await load({ probe: 'ok' })
 
@@ -439,7 +396,7 @@ describe('the foreground replay', () => {
   })
 
   it('lets the network coming back clear a connection it denied, with no new report', async () => {
-    // Zero parked in `connected` never reports again, so nothing could clear a probe's denial: the
+    // A sync parked in `connected` never reports again, so nothing could clear a probe's denial: the
     // app sat on "You're offline" with a live socket until it was reloaded.
     const online = await load()
     online.reportConnectionState({ name: 'connected' })
@@ -469,9 +426,9 @@ describe('the foreground replay', () => {
   })
 
   it('does not let a working network paper over a sync outage', async () => {
-    // The app server answering says nothing about zero-cache; a sync outage reads as offline on purpose.
+    // The app server answering says nothing about the sync service; a sync outage reads as offline on purpose.
     const online = await load()
-    online.reportConnectionState({ name: 'disconnected' })
+    online.reportConnectionState({ name: 'connecting' })
     vi.advanceTimersByTime(11_000)
     expect(online.isOnline()).toBe(false)
 
@@ -539,62 +496,7 @@ describe('the foreground replay', () => {
   })
 })
 
-// Zero needs 2x its ping timeout to notice a socket that died while the app was away, which is ten
-// seconds on the default. These pin when the app asks it to look sooner.
-describe('tightening the ping after a resume', () => {
-  it('asks when the network answered and Zero still reports connected', async () => {
-    const online = await load()
-    expect(online.shouldTightenPing({ connectionState: 'connected', networkAnswered: true, resumed: true })).toBe(true)
-  })
-
-  it('does not ask without a resume, which is the steady state', async () => {
-    const online = await load()
-    expect(online.shouldTightenPing({ connectionState: 'connected', networkAnswered: true, resumed: false })).toBe(
-      false,
-    )
-  })
-
-  // A short pong deadline is only safe because the network was just proven. Without that it is the
-  // globally-lower value the design rejected, and a crag is where it would be paid.
-  it('does not ask when the network did not answer', async () => {
-    const online = await load()
-    expect(online.shouldTightenPing({ connectionState: 'connected', networkAnswered: false, resumed: true })).toBe(
-      false,
-    )
-  })
-
-  // Zero only pings while connected. Anywhere else it is already retrying and this buys nothing.
-  it('does not ask in a state Zero does not ping in', async () => {
-    const online = await load()
-    for (const connectionState of ['connecting', 'disconnected', 'needs-auth', 'error', undefined] as const) {
-      expect(online.shouldTightenPing({ connectionState, networkAnswered: true, resumed: true })).toBe(false)
-    }
-  })
-
-  it('calls the registered handler when a resume probe succeeds while connected', async () => {
-    const online = await load({ probe: 'ok' })
-    const tighten = vi.fn()
-    online.setPingTightenHandler(tighten)
-    online.reportConnectionState({ name: 'connected' })
-
-    await foreground()
-
-    expect(tighten).toHaveBeenCalledTimes(1)
-  })
-
-  it('does not call it when the resume probe fails', async () => {
-    const online = await load({ probe: 'fail' })
-    const tighten = vi.fn()
-    online.setPingTightenHandler(tighten)
-    online.reportConnectionState({ name: 'connected' })
-
-    await foreground()
-
-    expect(tighten).not.toHaveBeenCalled()
-  })
-})
-
-// PowerSync, unlike Zero, tells nothing again while its connection and checkpoint stay as they were.
+// The sync tells nothing again while its connection and checkpoint stay as they were.
 it.each([
   { back: true, state: 'connected' as const },
   { back: false, state: 'connecting' as const },

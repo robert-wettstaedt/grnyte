@@ -23,7 +23,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/state/global.svelte'
-  import { expectingMore, summaryOf } from '$lib/zero/resource.svelte'
+  import { expectingMore, summaryOf } from '$lib/sync/resource.svelte'
   import { locationCrumb } from './crumbs'
   import ProfileFavorites from './ProfileFavorites.svelte'
   import ProfileHeader from './ProfileHeader.svelte'
@@ -42,11 +42,7 @@
   const { isSelf, onBack, userId, username }: Props = $props()
   const global = getGlobalState()
 
-  const ascents = userAscentDetailList(
-    () => userId,
-    () => true,
-    () => isSelf,
-  )
+  const ascents = userAscentDetailList(() => userId)
   // Guidebook contributions (areas/blocks/routes edited), counted server-side
   // rather than syncing the whole audit log only for a headline number.
   const contributions = $derived(userContributionCount(userId))

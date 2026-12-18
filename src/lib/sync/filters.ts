@@ -1,5 +1,5 @@
 import type { Query } from '@rocicorp/zero'
-import type { Schema } from './zero-schema'
+import type { Schema } from './zql-schema'
 
 /** The text half of a list query's arguments, spelled the same in all three schemas. */
 export interface TextFilterArgs {

@@ -1,6 +1,6 @@
 import { browser } from '$app/environment'
 import { base } from '$app/paths'
-import { isTerminal, RECONNECT_HOLD_MS, type ConnectionName } from '$lib/zero/connection'
+import { RECONNECT_HOLD_MS, type ConnectionName } from '$lib/sync/connection'
 
 /**
  * Whether the app can reach anything.
@@ -15,9 +15,9 @@ import { isTerminal, RECONNECT_HOLD_MS, type ConnectionName } from '$lib/zero/co
  * hear it starts out believing it is connected. That is why a refresh behaves differently from
  * toggling the network on an open tab, and it is not something a listener can fix.
  *
- * So the second signal is Zero's own connection, reported in by `initZero`. Zero is the only thing
- * in the app continuously trying to reach the server, and it knows within one retry whether that
- * works. When it has been unable to connect for {@link RECONNECT_HOLD_MS}, we are offline no
+ * So the second signal is the sync connection, reported in by `powersync/db.svelte.ts`. The sync is
+ * the only thing in the app continuously trying to reach a server, and it knows within one retry
+ * whether that works. When it has been unable to connect for {@link RECONNECT_HOLD_MS}, we are offline no
  * matter what the browser claims.
  *
  * That hold is far too slow to be the answer at startup, though: it leaves several seconds in which
@@ -42,7 +42,7 @@ const RESUME_COALESCE_MS = 500
 /** Only runs while offline, where the network can come back with no event and no resume to notice. */
 const RETRY_BACKOFF_MS = [5_000, 10_000, 20_000, 30_000]
 
-// Undefined until Zero reports, which never happens on a route that builds no client. An initial
+// Undefined until the sync reports, which never happens on a route that opens no database. An initial
 // `'connecting'` read as "consistent with a dead network" and latched the flag false there.
 let currentConnectionState: ConnectionName | undefined
 let online = $state(true)
@@ -54,7 +54,6 @@ let timer: null | ReturnType<typeof setTimeout> = null
 let unconfirmed = false
 let probeGeneration = 0
 let lastResumeAt = 0
-let tightenPingHandler: (() => void) | undefined
 let retryTimer: null | ReturnType<typeof setTimeout> = null
 let retryStep = 0
 
@@ -68,12 +67,11 @@ if (browser) {
     void probeReachability()
   })
   // A tab returning to the foreground has missed whatever happened while it was away, including its
-  // own socket being closed on purpose, and Zero may not change state again to tell us.
+  // own connection dropping, and the sync may not report again to tell us.
   //
   // Both halves are needed. The probe re-asks the network. Clearing `reported` re-arms the hold:
-  // `reportConnectionState` acts only on a *change* of state name, so a client parked in
-  // `disconnected` for a non-Hidden reason emits nothing further, and the hold that was skipped
-  // while hidden would never be started again.
+  // `reportConnectionState` acts only on a *change* of state name, so a sync parked in `connecting`
+  // reports nothing further, and the hold that was skipped while hidden would never start again.
   // Three events because no single one fires everywhere: an installed iOS web app was measured not
   // re-evaluating on resume with `visibilitychange` alone. Coalesced, so one resume costs one probe.
   const onResume = () => {
@@ -87,7 +85,7 @@ if (browser) {
     reported = undefined
     unconfirmed = true
 
-    // Skipped entirely when Zero has never reported: "no report yet" is not "unreachable".
+    // Skipped entirely when the sync has never reported: "no report yet" is not "unreachable".
     if (currentConnectionState != null) {
       applyConnectionState(currentConnectionState)
     }
@@ -101,97 +99,16 @@ if (browser) {
   void probeReachability()
 }
 
-/**
- * What one of Zero's connection states says about the *network*, which is not the same question as
- * what it says about the sync.
- *
- * Pure, and exported, because these three lines are the whole judgement and every one of them has
- * shipped as a bug: `disconnected` counted as evidence when a hidden tab is disconnected on purpose;
- * `needs-auth` set the flag true when it should have been untouched, and later untouched when it
- * should have been true. None of that was assertable while it lived inside a function that also owns
- * a timer and two pieces of module state. Same shape as `StatusBar`'s `resolveStatus`.
- *
- * - `reachable`: something answered. Proof the network works.
- * - `no-evidence`: says nothing either way; leave the flag where it stands.
- * - `unreachable`: consistent with a dead network, but only after {@link RECONNECT_HOLD_MS},
- *   because a normal reconnect passes through here too.
- */
-export function connectionVerdict(name: ConnectionName): 'no-evidence' | 'reachable' | 'unreachable' {
-  // Connected is proof, and it is the most direct proof there is.
-  if (name === 'connected') {
-    return 'reachable'
-  }
-
-  // `needs-auth` is proof too, less obviously. Zero only enters it on an error parsed off the wire
-  // (`isAuthError` is gated on a server-origin protocol error), which a dead network cannot produce
-  // and a captive portal cannot forge: a portal can answer an HTTP probe with a 200, but not mint a
-  // Zero protocol frame, so it fails the socket and lands in `disconnected` instead. It is also the
-  // one state Zero will not retry out of unaided, so without this the flag would stay false for as
-  // long as the token stays stale, telling somebody on perfect wifi they are offline.
-  //
-  // The answer may come from zero-cache rather than our own app (a 401/403 on its call to
-  // `get-queries` raises this too), so it means "something upstream answered", not specifically
-  // "your token is bad": enough for a network signal, too vague to key user-facing copy on.
-  if (name === 'needs-auth') {
-    return 'reachable'
-  }
-
-  // The other two terminal states are a broken sync on a network that may be perfectly fine.
-  if (isTerminal(name)) {
-    return 'no-evidence'
-  }
-
-  return 'unreachable'
-}
-
 /** Reactive. Reading this inside `$derived`/`$effect` subscribes to connectivity changes. */
 export function isOnline(): boolean {
   return online && reachable
 }
 
-/**
- * Feeds Zero's connection state in. `initZero` subscribes for the lifetime of a client and drops the
- * subscription when it swaps one, so only ever one client reports here.
- *
- * Not every disconnect is a network problem, and the two that are not both had to be found the hard
- * way:
- * - **A hidden tab is disconnected on purpose.** Zero drops the socket after five minutes in the
- *   background (`DEFAULT_DISCONNECT_HIDDEN_DELAY_MS`) and reports `disconnected` with
- *   `reason.kind === 'Hidden'`. Treating that as evidence made the app declare itself offline on
- *   perfect wifi for anybody who put their phone in a pocket, which at a crag is everybody.
- * - **Terminal states are a broken sync, not a broken network.** See {@link connectionVerdict}.
- */
+/** Feeds the sync connection in; `powersync/db.svelte.ts` reports each change. */
 export function reportConnectionState(state: { name: ConnectionName }): void {
   currentConnectionState = state.name
   unconfirmed = false
   applyConnectionState(state.name)
-}
-
-/**
- * Where `initZero` hands in the tightening. A call rather than an import, because this module is
- * imported BY the Zero client wiring and the reverse would be a cycle.
- */
-export function setPingTightenHandler(handler: (() => void) | undefined): void {
-  tightenPingHandler = handler
-}
-
-/**
- * Whether Zero's ping cycle is worth tightening, as a function of its inputs and nothing else.
- *
- * NOT a claim that the socket is dead. A live socket and one that died while the app was away look
- * identical from here, and that is the whole problem: Zero reports `connected` either way until its
- * own ping cycle proves otherwise. This says something weaker and sufficient. The network answered,
- * so a short pong deadline cannot be misread as a bad link, and `connected` is the one state Zero
- * pings in at all, so tightening anywhere else does nothing.
- *
- * Tightening a live connection costs one early ping. Not tightening a dead one costs ten seconds.
- */
-export function shouldTightenPing(input: {
-  connectionState: ConnectionName | undefined
-  networkAnswered: boolean
-  resumed: boolean
-}): boolean {
-  return input.resumed && input.networkAnswered && input.connectionState === 'connected'
 }
 
 /** Takes the last report back: it was no evidence about the network. With no state known, the probe alone decides. */
@@ -207,22 +124,19 @@ export function withdrawConnectionState(): void {
 
 /** The half a replay runs too. `unconfirmed` is what stops a frozen state writing the flags true. */
 function applyConnectionState(name: ConnectionName): void {
-  const verdict = connectionVerdict(name)
-
   // Level-triggered, deliberately: `probeReachability` can set the flag false at any moment, so a
   // connection that never changes name again still has to be able to clear it.
   //
   // `online` too: `navigator.onLine` is read once at load and only moved by transition events, so a
   // false reading at startup (routine for an iOS web app, whose network attaches after the web view)
   // would otherwise stick forever. A live socket outranks it.
-  if (verdict === 'reachable' && !unconfirmed) {
+  if (name === 'connected' && !unconfirmed) {
     reachable = true
     online = true
     clearRetry()
   }
 
-  // The hold below is edge-triggered. Zero re-emits the same state every five seconds, so acting on
-  // each emission restarts the timer before it can ever fire.
+  // The hold below is edge-triggered: acting on a repeated report would restart the timer before it fires.
   if (name === reported) {
     return
   }
@@ -234,23 +148,17 @@ function applyConnectionState(name: ConnectionName): void {
     timer = null
   }
 
-  if (verdict !== 'unreachable') {
+  if (name === 'connected') {
     return
   }
 
   timer = setTimeout(() => {
-    // A backgrounded tab is disconnected on purpose: Zero drops the socket after five minutes out of
-    // sight (`DEFAULT_DISCONNECT_HIDDEN_DELAY_MS`). Believing that would have declared the app
-    // offline on perfect wifi for anybody who pocketed their phone, which at a crag is everybody.
-    //
-    // Gated on visibility rather than on the disconnect's reason, which the public `ConnectionState`
-    // flattens to a message string this has no business matching against. A hidden tab has no
-    // interface to be wrong in front of, and `visibilitychange` above re-probes when it comes back.
+    // A hidden tab has no screen to be wrong in front of, and `visibilitychange` above re-probes when it comes back.
     if (document.visibilityState !== 'visible') {
       return
     }
 
-    // No retry armed: a succeeding probe may not clear this, so only Zero reporting in ever will.
+    // No retry armed: a succeeding probe may not clear this, so only the sync reporting in ever will.
     reachable = false
   }, RECONNECT_HOLD_MS)
 }
@@ -270,11 +178,11 @@ function clearRetry(): void {
  *
  * Answers in about a millisecond, because offline a `fetch` fails at the network layer rather than
  * timing out, and that speed is the entire point: it lands before the first paint, so an offline
- * start renders its offline state immediately instead of spending Zero's ten-second hold pretending
+ * start renders its offline state immediately instead of spending the ten-second hold pretending
  * to load.
  *
  * Goes to the app server, while `reachable` is about the sync server on another origin, so a 200
- * here is no evidence about Zero. It cannot rescue a false `navigator.onLine` either: Fetch
+ * here is no evidence about the sync. It cannot rescue a false `navigator.onLine` either: Fetch
  * short-circuits a request whose client is offline, so the probe cannot succeed in that state.
  *
  * The query string is load-bearing. `_app/version.json` is in the precache manifest, so requesting
@@ -301,11 +209,8 @@ async function probeReachability(): Promise<void> {
       return
     }
 
-    // Read before it is cleared: this probe answering is the only evidence that the document woke.
-    const resumed = unconfirmed
-
     unconfirmed = false
-    // The network answered; if `reachable` stays false below, that is the sync and only Zero clears it.
+    // The network answered; if `reachable` stays false below, that is the sync and only it clears it.
     clearRetry()
 
     // The only undo for the denial below: a proven connection never re-reports, and a route with no
@@ -313,14 +218,10 @@ async function probeReachability(): Promise<void> {
     if (currentConnectionState == null || provenByConnection()) {
       reachable = true
     }
-    // A request answered beside a connection that says it is live outranks a stale offline event. PowerSync, unlike
-    // Zero, does not report the same connection again, so the missed `online` event would otherwise stand.
+    // A request answered beside a connection that says it is live outranks a stale offline event. The sync does not
+    // report the same connection again, so the missed `online` event would otherwise stand.
     if (provenByConnection()) {
       online = true
-    }
-
-    if (shouldTightenPing({ connectionState: currentConnectionState, networkAnswered: true, resumed })) {
-      tightenPingHandler?.()
     }
   } catch {
     if (generation !== probeGeneration) {
@@ -337,9 +238,8 @@ async function probeReachability(): Promise<void> {
   }
 }
 
-/** Reads `connectionVerdict`, not `'connected'`: `needs-auth` proves the network too. */
 function provenByConnection(): boolean {
-  return currentConnectionState != null && connectionVerdict(currentConnectionState) === 'reachable'
+  return currentConnectionState === 'connected'
 }
 
 /** Re-ask while unproven. Visible tabs only; a hidden one is re-probed by the resume handler. */

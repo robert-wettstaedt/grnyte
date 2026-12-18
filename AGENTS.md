@@ -1,20 +1,21 @@
 # grnyte
 
 TypeScript, npm. SvelteKit, Skeleton (<https://www.skeleton.dev/llms.txt>), Paraglide JS (i18n),
-Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
+PowerSync (sync), Zero's query and mutator library (<https://zero.rocicorp.dev/llms.txt>, server side only),
+Supabase, Drizzle ORM.
 
 ## Commands
 
-- `npm run dev`: app on :3000 (also hosts the Zero get-queries endpoint)
+- `npm run dev`: app on :3000 (also the write route the PowerSync client posts to)
 - `npm run check`: svelte-check + tsc. Its `svelte-kit sync` 500s a running dev server (the sandbox
   cannot read `.env`; tell: `$env/static` "has no exported member"). Beside a live server run
   `./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json` instead. `npm run lint`, `npm run format`
-- `npm run generate`: Drizzle, Zero and PowerSync schemas and GoTrue email templates. `npm run migrate` applies migrations
+- `npm run generate`: Drizzle, ZQL and PowerSync schemas and GoTrue email templates. `npm run migrate` applies migrations
 - `npm run check:prod`: assert a deployed env's signup/mail config (read-only)
 - `npm run secrets:pull`: rewrite `.env` from Bitwarden Secrets Manager; `BWS_ACCESS_TOKEN` picks the
   environment. `deployment/SECRETS.md` covers Vercel, the VPS and rotation
 - `npm test`: vitest. `npm run storybook` for primitives
-- `npm run test:e2e`: Playwright. Needs local Supabase, `npm run dev`, `npm run dev:zero`, a live
+- `npm run test:e2e`: Playwright. Needs local Supabase, `npm run dev`, the local PowerSync service, a live
   `RESEND_API_KEY` and `E2E_PASSWORD` in `.env`; the spec names whatever is missing
 - `npm run machine-translate`: fill missing locales from English
 
@@ -23,16 +24,16 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
 - Read `CONTEXT.md` before writing user-facing copy, i18n keys, or naming a domain concept (a sector
   is a typed area and "crag" is prose only; `send` covers `flash`/`redpoint`/`repeat`).
 - Writes are Zero custom mutators: client def in `<entity>/mutators.ts`, server def in
-  `<entity>/mutators.server.ts`, aggregated in `$lib/zero/mutators*.ts`. The server def wraps a
+  `<entity>/mutators.server.ts`, aggregated in `$lib/sync/mutators*.ts`. The server def wraps a
   handler from `<entity>/*.server.ts` in `asCaller` (RLS), or `asPrivileged` only where the body
   used `pinnedTx` or a merge repoints other people's rows after caller-run gates; `gates.test.ts`
   holds both to a named gate. Toggles write optimistically (a toggle on a synced row shows its tap
-  through `createWanted`, `$lib/state/wanted.svelte`, so the PowerSync build keeps it); forms,
+  through `createWanted`, `$lib/state/wanted.svelte`); forms,
   creates and deletes await `.server` (ids are serial; a queued create carries a device uuid, `ascents.uuid`,
   `reactions.uuid`). Remote functions remain for auth/account, upload steps, `sendTestPush`, `replyToFeedback` and remote reads; every new server-owned auth step also gets an
   `/api/app/v1/` endpoint through `appEndpoint`, over the same handler body. Components write
-  through the entity's `writes.ts`, never `mutators` or `write` directly. In the PowerSync build `write()`
-  posts to `/api/sync/mutate`, outside Zero's push processor (no `tx.retryOn`); a write id makes a resend apply once.
+  through the entity's `writes.ts`, never `mutators` or `write` directly. `write()` posts to
+  `/api/sync/mutate` (no Zero push processor, so no `tx.retryOn`); a write id makes a resend apply once.
   A mutator listed in `$lib/powersync/queueable.ts` is queued on the device instead (offline too) and sent by
   `uploadData`: its entry writes the optimistic row, and it must deduplicate on a key in its args (`ascents.uuid`),
   since an intent can arrive after its write id expired. Its name and args stay accepted for as long as a device may
@@ -90,7 +91,7 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
   space. Skeletons wait ~250 ms
   (`openspec/changes/archive/2026-10-08-zero-latency-and-loading-states/design.md`).
 - Collection summaries (counts, charts, "n of N", sibling nav) read `summaryOf(phase, value)`
-  (`$lib/zero/resource.svelte`), never `phase.kind === 'answered'`, which is for absence claims,
+  (`$lib/sync/resource.svelte`), never `phase.kind === 'answered'`, which is for absence claims,
   form seeds and action gates. No component draws its own syncing pill: use
   `createPillSurface` / `pillSurface().offer` (`$lib/state/pill.svelte`); incidental lookups use `quietly`.
 - Page chrome renders in every state: `PageHeader` and the width container sit outside
@@ -108,7 +109,7 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
 - Block ordering lives in `block/order.ts` and `order.server.ts`. Read `order.ts` before changing either.
 - Check a value at its point of use, not a re-derivation of it: green means nothing until the probe
   is shown to reach the code that runs. In prose too: name the thing, don't count it.
-- Schema changes: edit `schema.ts`, `generate:drizzle`, append backfill SQL, `generate:zero`, `generate:powersync`,
+- Schema changes: edit `schema.ts`, `generate:drizzle`, append backfill SQL, `generate:zql`, `generate:powersync`,
   `migrate`. A table or column a native build reads keeps syncing until `app_versions.required` passes
   the last build that read it.
 - Joining `auth.users` and `public.users` needs `alias(authUsers, 'auth_user')`
@@ -122,7 +123,7 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
   - Moving a `.remote.ts` file or renaming a remote export (the endpoint id hashes the path).
   - Changing `manifest.id` in `vite.config.ts` (pinned to `/`; changing it orphans installed apps).
   - Renaming a mutator or narrowing its args: args only widen within a release, removed
-    remotes/mutators stay one more release. Deploy zero-cache, then the app.
+    remotes/mutators stay one more release.
   - Deleting or reshaping a route. Prefer id-based URLs.
   - Removing or renaming anything a native build calls or reads (a v1 route, mutator, query, synced
     table or column): it keeps answering until `app_versions.required` passes the last build that
@@ -142,11 +143,9 @@ Zero sync (<https://zero.rocicorp.dev/llms.txt>), Supabase, Drizzle ORM.
   `stryker/README.md` first. The survivor list is the output.
 - Answering clarification or grilling questions is not a go-ahead. Write the plan and stop until an
   explicit "start" / "do #1-#3".
-- Two sync engines, one per build (`PUBLIC_SYNC_ENGINE`, see CONTEXT.md "engine seam"). A module that differs per
-  engine gets a `*.powersync.*` twin, listed in `src/lib/powersync/twins.ts`; PowerSync code imports twins by
-  that path. A change to a read or a write is checked on both builds before merging; e2e and drives run on the
-  Zero build, and the PowerSync build locally with `PUBLIC_SYNC_ENGINE=powersync`. There a read without a twin is a
-  server read (`readQuery`), not live. A PowerSync build fails on any import of the Zero client (`zeroClientGuard`).
+- One sync engine, PowerSync (CONTEXT.md). A screen reads live from the device's synced streams, or through a
+  server read (`readQuery`) where no stream holds the rows, which is not live. e2e and drives need the local
+  PowerSync service (`deployment/docker-compose.powersync.local.yml`).
 - Before handing back, over your paths only: `npx prettier --write`, `npx eslint`,
   `npx vitest run --project server` (`*.server.test.ts`, `*.remote.test.ts`) or `--project browser`,
   then typecheck. Tests that count rows across a whole table run alone in `--project server-serial`

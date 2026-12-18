@@ -1,8 +1,8 @@
 import * as z from '$lib/forms/zod'
-import { applyTextFilters, escapeLikeTerm } from '$lib/zero/filters'
-import { regionMemberCan, relatedRegion } from '$lib/zero/permissions'
-import type { Schema } from '$lib/zero/zero-schema'
-import { zql } from '$lib/zero/zero-schema.gen'
+import { applyTextFilters, escapeLikeTerm } from '$lib/sync/filters'
+import { regionMemberCan, relatedRegion } from '$lib/sync/permissions'
+import type { Schema } from '$lib/sync/zql-schema'
+import { zql } from '$lib/sync/zql-schema.gen'
 import { defineQuery, type Query } from '@rocicorp/zero'
 import { areaToken } from '../area/areaIds'
 

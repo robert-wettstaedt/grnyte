@@ -1,23 +1,20 @@
 import { recordView, VIEWED_KEY } from '$lib/components/EntitySearch/recent.svelte'
-import { dropAllDatabases } from '@rocicorp/zero'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadHistory, saveHistory } from '../search/searchHistory'
 import { markSynced, trackSyncFor } from '../sync.svelte'
 import { wipeDeviceData } from './wipe'
+import { dropZeroStorage } from './zeroStorage'
 
 vi.mock('$env/static/public', async (original) => ({
   ...(await original<object>()),
   PUBLIC_SUPABASE_URL: 'http://auth.grnyte.test',
 }))
-vi.mock('@rocicorp/zero', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@rocicorp/zero')>()),
-  dropAllDatabases: vi.fn(async () => ({ dropped: [], errors: [] })),
-}))
+vi.mock('./zeroStorage', () => ({ dropZeroStorage: vi.fn(async () => 'done') }))
 
 describe('wipeDeviceData', () => {
   beforeEach(() => {
     localStorage.clear()
-    vi.mocked(dropAllDatabases).mockClear()
+    vi.mocked(dropZeroStorage).mockClear()
   })
 
   afterEach(() => {
@@ -34,7 +31,7 @@ describe('wipeDeviceData', () => {
 
     await wipeDeviceData()
 
-    expect(dropAllDatabases).toHaveBeenCalledOnce()
+    expect(dropZeroStorage).toHaveBeenCalledOnce()
     expect(del).toHaveBeenCalledWith('images')
     expect(localStorage.getItem(VIEWED_KEY)).toBeNull()
     expect(loadHistory()).toEqual([])
@@ -45,7 +42,7 @@ describe('wipeDeviceData', () => {
 
   it('still wipes the rest when a step fails or Cache Storage is missing', async () => {
     vi.stubGlobal('caches', undefined)
-    vi.mocked(dropAllDatabases).mockRejectedValueOnce(new Error('idb blocked'))
+    vi.mocked(dropZeroStorage).mockResolvedValueOnce('blocked')
     saveHistory(['sun'])
 
     await expect(wipeDeviceData()).resolves.toBeUndefined()

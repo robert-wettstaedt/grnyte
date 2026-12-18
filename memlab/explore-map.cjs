@@ -1,7 +1,7 @@
 /**
  * memlab scenario: feed -> explore -> back, five times.
  *
- * The map is the leak-prone half of the app (an OpenLayers instance plus its Zero query views mount
+ * The map is the leak-prone half of the app (an OpenLayers instance plus its live query views mount
  * and unmount on every visit), so this walks in and out of it with client-side navigation. A
  * `page.goto` would reload the document and reset the heap, which hides every leak.
  *
@@ -27,7 +27,7 @@ module.exports = {
 
   beforeInitialPageLoad: signIn,
 
-  // Zero holds an open websocket, so wait on the rendered nav rather than on network idle.
+  // The sync holds an open connection, so wait on the rendered nav rather than on network idle.
   isPageLoaded: async (page) => {
     await page.waitForSelector('a[href="/explore"]', { timeout: 30_000 })
     assertSynced()

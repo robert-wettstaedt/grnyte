@@ -1943,7 +1943,7 @@ export const reactionsRelations = relations(reactions, ({ many, one }) => ({
  * an accepted invitation, is what lets each row be a specific sentence rather than a category.
  *
  * A `text` column with a TypeScript-side enum and no CHECK, so adding a value is a `schema.ts`
- * edit plus `generate:zero`, with no DDL at all. That is why the media case is absent: attaching
+ * edit plus `generate:zql`, with no DDL at all. That is why the media case is absent: attaching
  * a photo to somebody else's ascent is refused outright by `resolveAttachRegion`, so a source
  * type for it could never fire. Add it back here the day that gate relaxes.
  *

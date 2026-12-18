@@ -1,5 +1,5 @@
 import { isOnline } from '$lib/state/online.svelte'
-import type { QueryPhase, QueryResource } from '$lib/zero/resource.svelte'
+import type { QueryPhase, QueryResource } from '$lib/sync/resource.svelte'
 import type { ParsedRouteFilter } from './filter'
 import { answersFromSummary, countsFromSummary, inGradeRange, withoutRoutes } from './summary'
 

@@ -4,8 +4,7 @@ import { toposByBlockIds } from '$lib/entities/topo/resources.svelte'
 import { reportIfOnline } from '$lib/logging/report'
 import { getGlobalState } from '$lib/state/global.svelte'
 import { isOnline } from '$lib/state/online.svelte'
-import type { QueryResource } from '$lib/zero/resource.svelte'
-import { syncCaughtUp } from '$lib/zero/source.svelte'
+import type { QueryResource } from '$lib/sync/resource.svelte'
 import { SvelteSet } from 'svelte/reactivity'
 import { eventCard, type CardDensity, type EventCardView } from './card'
 import type { EventObjectType } from './dto'
@@ -112,14 +111,10 @@ export function eventFeed(filter: () => EventFeedFilter = () => ({})): EventFeed
     }
   }
 
-  // Caught up once the connection is and the window and newer count are confirmed; latched, since
-  // every merge re-targets both. `syncCaughtUp`, because Zero's reopened queries report last session's complete.
+  // Caught up once the window and newer count are confirmed; latched, since every merge re-targets both.
   let caughtUp = $state(false)
   $effect(() => {
-    if (!syncCaughtUp()) {
-      // A reconnect, e.g. returning to the open app after a push: it has to catch up again.
-      caughtUp = false
-    } else if (!caughtUp && events.phase.kind === 'answered' && (seen == null || incoming.phase.kind === 'answered')) {
+    if (!caughtUp && events.phase.kind === 'answered' && (seen == null || incoming.phase.kind === 'answered')) {
       caughtUp = true
     }
   })

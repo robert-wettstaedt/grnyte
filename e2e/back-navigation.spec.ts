@@ -40,7 +40,7 @@ test.beforeAll(async ({ browser }) => {
   fixture = await seedFixture(sql, REGION, seeds.driver, seeds.second)
   ;({ context, page } = await signedIn(browser, DRIVER, PASSWORD))
 
-  // The tree went straight into Postgres, so wait for Zero to replicate it.
+  // The tree went straight into Postgres, so wait for the sync to bring it.
   await visit(page, `/blocks/${fixture.alphaBlockId}`)
   await expect(page.getByRole('link', { name: /Log ascent|E2E/ }).first()).toBeVisible({ timeout: 30_000 })
 })
@@ -111,7 +111,7 @@ test('back after closing a deep-linked block sheet does not reopen it', async ()
  * parent rather than popping. `/ascents/[id]` resolves an ascent to its row in the route's ascent
  * list and forwards there with a replace.
  *
- * The store has to be WARM first. The resolver forwards from an `$effect` gated on a Zero read, and
+ * The store has to be WARM first. The resolver forwards from an `$effect` gated on a local read, and
  * only when that read is already local does the effect flush during hydration, ahead of the
  * navigation's own `afterNavigate`. Arriving cold, the row syncs first, the effect runs later, and
  * the safe path is taken. So a cold arrival cannot see this and passes either way.
@@ -120,7 +120,7 @@ test('back after closing a deep-linked block sheet does not reopen it', async ()
  * entries cannot tell "went up to the parent" from "popped to whatever was behind".
  */
 test('back from an ascent deep link goes up to the route', async () => {
-  // Warm the replica for this origin, so the resolver's read is local when the deep link mounts.
+  // Warm the local store for this origin, so the resolver's read is local when the deep link mounts.
   await visit(page, `/routes/${fixture.richRouteId}/ascents`)
   await expect(page.locator(`#ascent-${fixture.richAscentId}`)).toBeVisible({ timeout: 30_000 })
 

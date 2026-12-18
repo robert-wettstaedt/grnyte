@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import type { QueryPhase } from '$lib/zero/resource.svelte'
+  import type { QueryPhase } from '$lib/sync/resource.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'
   import FormGate from './FormGate.svelte'

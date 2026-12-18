@@ -1,8 +1,8 @@
 import type { RemovalInput } from '$lib/entities/moderation/dto'
 import type * as z from '$lib/forms/zod'
-import { whileDeleting } from '$lib/zero/deleting.svelte'
-import { mutators } from '$lib/zero/mutators'
-import { write } from '$lib/zero/write'
+import { whileDeleting } from '$lib/sync/deleting.svelte'
+import { mutators } from '$lib/sync/mutators'
+import { write } from '$lib/sync/write'
 import { entityHref } from '../href'
 import type {
   BlockFormInput,

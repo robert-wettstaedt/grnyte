@@ -1,6 +1,6 @@
 import type { BlockDetail } from '$lib/entities/block/dto'
 import type { RouteDetail } from '$lib/entities/route/dto'
-import { refusal } from '$lib/zero/writeResult'
+import { refusal } from '$lib/sync/writeResult'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import TopoEditRouteForm from './TopoEditRouteForm.svelte'

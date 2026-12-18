@@ -1,0 +1,26 @@
+schema: spec-driven
+created: 2026-12-08
+x-issue: 1152
+x-paths:
+  - src/lib/zero/**
+  - src/lib/sync/**
+  - src/lib/powersync/**
+  - src/lib/entities/**
+  - src/lib/state/**
+  - src/lib/hooks/**
+  - src/lib/remote/**
+  - src/lib/auth/**
+  - src/lib/components/**
+  - src/routes/api/zero/**
+  - vite.config.ts
+  - vite.sync-engine.ts
+  - svelte.config.js
+  - package.json
+  - ci/**
+  - e2e/**
+  - playwright.config.ts
+  - .github/workflows/**
+  - deployment/**
+  - .agents/skills/**
+  - AGENTS.md
+  - CONTEXT.md

@@ -1,5 +1,5 @@
 /**
- * `listEvents` against the real database, run the way zero-cache runs it.
+ * `listEvents` against the real database, run the way a server read runs it.
  *
  * The claim worth testing is the one the whole read-path rewrite rests on: the object arrives
  * NESTED, in one query, so nothing downstream has to collect ids and join them in memory. A unit
@@ -9,7 +9,7 @@
  * Skipped when DATABASE_URL is unreachable, so `npm test` still passes without a local stack.
  */
 import { sql } from '$lib/db/testDb'
-import { queries } from '$lib/zero/queries'
+import { queries } from '$lib/sync/queries'
 import { afterAll, describe, expect, it } from 'vitest'
 import { seedEventRegion, zero } from './testContext'
 import { REFINABLE } from './verbs'

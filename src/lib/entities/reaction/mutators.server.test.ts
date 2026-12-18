@@ -1,7 +1,15 @@
 import { pinnedTx } from '$lib/db/pinned.server'
-import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
+import {
+  createThrowawayUser,
+  dropGuidebookRegion,
+  dropThrowawayUser,
+  reachable,
+  seedRegion,
+  sql,
+  type SeedUser,
+} from '$lib/db/testDb'
 import { ERASED_COMMENT } from '$lib/entities/user/delete.server'
-import { zeroClient } from '$lib/remote/testHarness'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { writeCommentDelete } from './edit.server'
 
@@ -13,10 +21,10 @@ let admin: SeedUser
 let maintainer: SeedUser
 let regionId = 0
 let eventId = 0
-let actorClient: ReturnType<typeof zeroClient>
-let reactorClient: ReturnType<typeof zeroClient>
-let adminClient: ReturnType<typeof zeroClient>
-let maintainerClient: ReturnType<typeof zeroClient>
+let actorClient: ReturnType<typeof writeClient>
+let reactorClient: ReturnType<typeof writeClient>
+let adminClient: ReturnType<typeof writeClient>
+let maintainerClient: ReturnType<typeof writeClient>
 
 beforeAll(async () => {
   if (!reachable) return
@@ -37,24 +45,18 @@ beforeAll(async () => {
     insert into public.events (verb, actor_fk, region_fk, subject_fk)
     values ('join', ${actor.userId}, ${regionId}, ${actor.userId}) returning id`
   eventId = event.id
-  actorClient = zeroClient(actor.authId)
-  reactorClient = zeroClient(reactor.authId)
-  adminClient = zeroClient(admin.authId)
-  maintainerClient = zeroClient(maintainer.authId)
+  actorClient = writeClient(actor.authId)
+  reactorClient = writeClient(reactor.authId)
+  adminClient = writeClient(admin.authId)
+  maintainerClient = writeClient(maintainer.authId)
 })
 
 afterAll(async () => {
   if (!reachable) return
-  await actorClient.cleanup()
-  await reactorClient.cleanup()
-  await adminClient.cleanup()
-  await maintainerClient.cleanup()
   await sql`delete from public.moderation_decisions where region_fk = ${regionId}`
   await sql`delete from public.notifications where region_fk = ${regionId}`
   await sql`delete from public.reactions where region_fk = ${regionId}`
-  await sql`delete from public.events where region_fk = ${regionId}`
-  await sql`delete from public.region_members where region_fk = ${regionId}`
-  await sql`delete from public.regions where id = ${regionId}`
+  await dropGuidebookRegion(regionId)
   for (const user of [reactor, admin, maintainer]) await dropThrowawayUser(user)
 })
 
@@ -113,11 +115,10 @@ describe.skipIf(!reachable)('reaction mutators', () => {
       insert into public.events (verb, actor_fk, region_fk, subject_fk)
       values ('join', ${actor.userId}, ${regionId}, ${actor.userId}) returning id`
     // Two clients: one client's pushes serialise on its own bookkeeping row.
-    const rival = zeroClient(reactor.authId)
+    const rival = writeClient(reactor.authId)
     const tap = (by: typeof rival) => by.push('reactions.toggle', { emoji: '👍', eventId: event.id })
 
     const results = await Promise.all([tap(reactorClient), tap(rival)])
-    await rival.cleanup()
 
     expect(results.map((result) => result.error)).toEqual([undefined, undefined])
     const rows = await sql`
@@ -223,11 +224,10 @@ describe.skipIf(!reachable)('reaction mutators', () => {
 
   it('makes one comment from two sends of one uuid racing, answering both with it', async () => {
     const uuid = crypto.randomUUID()
-    const rival = zeroClient(reactor.authId)
+    const rival = writeClient(reactor.authId)
     const sendBy = (by: typeof rival) => by.push('reactions.postComment', { body: 'raced', eventId, uuid })
 
     const results = await Promise.all([sendBy(reactorClient), sendBy(rival)])
-    await rival.cleanup()
 
     const [{ id }] = await sql<{ id: number }[]>`select id from public.reactions where uuid = ${uuid}`
     expect(results.map((result) => result.data ?? messageOf(result))).toEqual([id, id])

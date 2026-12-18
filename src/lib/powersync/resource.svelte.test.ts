@@ -1,5 +1,5 @@
-import { routeAscentList } from '$lib/entities/ascent/resources.powersync.svelte'
-import { blockTree } from '$lib/entities/block/resources.powersync.svelte'
+import { routeAscentList } from '$lib/entities/ascent/resources.svelte'
+import { blockTree } from '$lib/entities/block/resources.svelte'
 import { collections } from '$lib/powersync/collections'
 import { psResource, sqlResource } from '$lib/powersync/resource.svelte'
 import { pillSurface, quietly } from '$lib/state/pill.svelte'

@@ -3,7 +3,7 @@
 import { userAscentList } from '$lib/entities/ascent/resources.svelte'
 import { userFavoriteList } from '$lib/entities/favorite/resources.svelte'
 import { isOnline } from '$lib/state/online.svelte'
-import type { QueryPhase, QueryResource } from '$lib/zero/resource.svelte'
+import type { QueryPhase, QueryResource } from '$lib/sync/resource.svelte'
 import type { ParsedRouteFilter } from './filter'
 
 /**

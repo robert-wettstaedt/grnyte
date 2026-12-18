@@ -1,5 +1,5 @@
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // `routes.move` through the mutator, as the caller: where a route lands, what follows it, and what refuses.
@@ -9,7 +9,7 @@ const OTHER = '__route_move_other__'
 let user: SeedUser
 let regionId: number
 let otherRegionId: number
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 const ids = { north: 0, northBlock: 0, otherBlock: 0, south: 0, southBlock: 0 }
 
 async function block(name: string, areaId: number, region: number, order = 0) {
@@ -45,7 +45,7 @@ beforeAll(async () => {
   user = seeded.user
   regionId = seeded.regionId
   otherRegionId = (await seedRegion(OTHER, 'region_maintainer')).regionId
-  client = zeroClient(user.authId)
+  client = writeClient(user.authId)
 
   ids.north = await sector('__route_move_north__', regionId)
   ids.south = await sector('__route_move_south__', regionId)
@@ -56,7 +56,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (!reachable) return
-  await client.cleanup()
   await dropGuidebookRegion(regionId)
   await dropGuidebookRegion(otherRegionId)
 })

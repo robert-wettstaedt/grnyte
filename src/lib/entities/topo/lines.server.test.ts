@@ -5,7 +5,7 @@
  * never held the first one's line. Scoped to route ids, so a moved line is deliberately not stale.
  */
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { topoLinesFingerprint } from './fingerprint'
 
@@ -14,9 +14,9 @@ const PATH_ONE = 'M0.1,0.9 L0.2,0.1'
 const PATH_TWO = 'M0.5,0.9 L0.6,0.1'
 
 let maintainer: SeedUser
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 /** The second writer of a race: one client's pushes serialise on its own bookkeeping row. */
-let rival: ReturnType<typeof zeroClient>
+let rival: ReturnType<typeof writeClient>
 let regionId = 0
 let blockId = 0
 let topoId = 0
@@ -31,8 +31,8 @@ beforeAll(async () => {
 
   const seeded = await seedRegion(REGION)
   maintainer = seeded.user
-  client = zeroClient(maintainer.authId)
-  rival = zeroClient(maintainer.authId)
+  client = writeClient(maintainer.authId)
+  rival = writeClient(maintainer.authId)
   regionId = seeded.regionId
 
   const [area] = await sql<{ id: number }[]>`
@@ -91,8 +91,6 @@ beforeEach(async () => {
 
 afterAll(async () => {
   if (reachable) {
-    await client.cleanup()
-    await rival.cleanup()
     await dropGuidebookRegion(regionId)
   }
   await sql.end()

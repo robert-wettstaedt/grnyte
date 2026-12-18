@@ -176,8 +176,8 @@ test('an invited address signs up from the link and joins the region', async ({ 
     where rm.region_fk = ${regionId} and au.email = ${invitee}`
   expect(member?.role).toBe('region_user')
 
-  // The region is theirs now, which is what the settings list reads out of Zero. The longer
-  // timeouts here and below are Zero replicating a server write into each client, which is the
+  // The region is theirs now, which is what the settings list reads from the sync. The longer
+  // timeouts here and below are the sync bringing a server write into each client, which is the
   // one thing in this flow with no request to wait on.
   await visit(page, '/settings')
   await expect(page.getByText(REGION)).toBeVisible({ timeout: 20_000 })

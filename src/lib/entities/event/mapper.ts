@@ -12,8 +12,8 @@ import type { RegionMembership } from '$lib/entities/region/dto'
 import { regionCrumb, regionDisplayName } from '$lib/entities/region/mapper'
 import { toRouteListItem, type RouteListRow } from '$lib/entities/route/mapper'
 import { decodeApproach } from '$lib/map/polyline'
-import type { queries } from '$lib/zero/queries'
-import type { QueryRow } from '$lib/zero/types'
+import type { queries } from '$lib/sync/queries'
+import type { QueryRow } from '$lib/sync/types'
 import { objectOf, type EventObjectType } from './dto'
 
 export interface EventChangeItem {

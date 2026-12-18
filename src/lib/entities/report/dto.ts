@@ -8,7 +8,7 @@ import {
 } from '$lib/entities/moderation/dto'
 import { formError } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
-import type { QueryPhase } from '$lib/zero/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource.svelte'
 
 export const reportSchema = z.object({
   ground: z.enum(moderationGround, { error: formError('form_required') }),

@@ -5,13 +5,8 @@
   import BlockRow from '$lib/components/EntityRow/BlockRow.svelte'
   import RouteRow from '$lib/components/EntityRow/RouteRow.svelte'
   import UserRow from '$lib/components/EntityRow/UserRow.svelte'
-  import {
-    entityCrumbs,
-    entityGroupLabel,
-    searchOutcome,
-    sources,
-    type EntityType,
-  } from '$lib/components/EntitySearch/search.svelte'
+  import { entityCrumbs } from '$lib/components/EntitySearch/entityItems'
+  import { entityGroupLabel, searchOutcome, sources, type EntityType } from '$lib/components/EntitySearch/search.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import OfflineNotice from '$lib/components/OfflineNotice/OfflineNotice.svelte'
   import QueryError from '$lib/components/QueryState/QueryError.svelte'

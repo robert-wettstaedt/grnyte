@@ -126,7 +126,7 @@ async function reportDead({ restarted, ...dead }: Dead): Promise<void> {
   const figures = {
     ...dead,
     gapMs: restarted - dead.seen,
-    // What PowerSync's worker picks in this browser (`powerSyncJspi` in `vite.sync-engine.ts`).
+    // What PowerSync's worker picks in this browser (`powerSyncJspi` in `vite.config.ts`).
     jspi: typeof (WebAssembly as { Suspending?: unknown }).Suspending === 'function',
     openMs: dead.seen - dead.started,
     quota: estimate?.quota,

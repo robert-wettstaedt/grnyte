@@ -1,13 +1,13 @@
 import '$lib/forms/screen.fixture'
 import type { NotificationListItem } from '$lib/entities/notification/dto'
-import type { QueryPhase } from '$lib/zero/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource.svelte'
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
 
 const inbox = $state({ data: [] as NotificationListItem[], phase: { kind: 'loading' } as QueryPhase })
-const sync = $state({ caughtUp: true, user: { id: 3 } as undefined | { id: number } })
+const sync = $state({ user: { id: 3 } as undefined | { id: number } })
 const marks = vi.hoisted(() => [] as [number, number | undefined][])
 
 vi.mock('$env/dynamic/public', () => ({ env: {} }))
@@ -16,10 +16,6 @@ vi.mock('$lib/entities/notification/writes', () => ({
   markNotificationsRead: async (upTo: number, userId: number | undefined) => {
     marks.push([upTo, userId])
   },
-}))
-vi.mock('$lib/zero/source.svelte', async (original) => ({
-  ...(await original<object>()),
-  syncCaughtUp: () => sync.caughtUp,
 }))
 vi.mock('$lib/state/global.svelte', () => ({
   getGlobalState: () => ({
@@ -65,7 +61,6 @@ beforeEach(() => {
   inbox.data = []
   inbox.phase = { kind: 'loading' }
   marks.length = 0
-  sync.caughtUp = true
   sync.user = { id: 3 }
 })
 
@@ -102,19 +97,6 @@ it('marks nothing when nothing held is unread', () => {
   expect(marks).toEqual([])
 })
 
-// Answered too: Zero answers a reconnect at once with last session's rows, so that must neither mark nor end the visit.
-it.each(['arriving', 'answered'] as const)('waits for the sync to catch up before marking rows %s', (kind) => {
-  sync.caughtUp = false
-  render(Page)
-
-  answer([row(1)], kind)
-  expect(marks).toEqual([])
-
-  sync.caughtUp = true
-  flushSync()
-  expect(marks).toEqual([[cursor(1), 3]])
-})
-
 it('waits for the user row before marking, so the mark names the reader', () => {
   sync.user = undefined
   render(Page)
@@ -149,7 +131,6 @@ it('ends the visit at the first settled answer: a row landing later stays unread
 })
 
 it('marks what it held on leaving a visit that never settled', () => {
-  sync.caughtUp = false
   const { unmount } = render(Page)
 
   answer([row(1)], 'arriving')

@@ -13,7 +13,7 @@ import {
 import { getAuthorizedInRegionPolicyConfig, getOwnRowPolicyConfig } from './policy'
 import { baseFields, baseRegionFields, regions, users } from './schema'
 
-// Tables drizzle-kit still owns but Zero must not sync, so `generate:zero` reads only `schema.ts`.
+// Tables drizzle-kit still owns but nothing may sync, so `generate:zql` reads only `schema.ts`.
 // Zero rejects a client naming a dropped table, so a table moves here one release before its drop.
 
 export const activityType: ['created', 'updated', 'deleted', 'uploaded'] = ['created', 'updated', 'deleted', 'uploaded']

@@ -16,7 +16,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { quietly } from '$lib/state/pill.svelte'
-  import { expectingMore } from '$lib/zero/resource.svelte'
+  import { expectingMore } from '$lib/sync/resource.svelte'
   import { fly } from 'svelte/transition'
 
   // Chips-in-a-box climber picker with typeahead over the region's first ascensionists.

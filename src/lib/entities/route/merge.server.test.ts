@@ -1,5 +1,5 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { writeClient } from '$lib/remote/testHarness'
 import { useMaintainerRegion } from '$lib/remote/testRegion'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -89,15 +89,11 @@ describe.skipIf(!reachable)('routes.merge', () => {
   it('lets only one of two crossing merges through', async () => {
     const a = await route('__rm_cross_a__')
     const b = await route('__rm_cross_b__')
-    const other = zeroClient(fx.user.authId)
-    try {
-      const results = await Promise.all([merge(a, b), merge(b, a, {}, other)])
-      expect(results.filter((result) => result.error == null)).toHaveLength(1)
-      const live = await sql`select id from public.routes where id in ${sql([a, b])} and deleted_at is null`
-      expect(live).toHaveLength(1)
-    } finally {
-      await other.cleanup()
-    }
+    const other = writeClient(fx.user.authId)
+    const results = await Promise.all([merge(a, b), merge(b, a, {}, other)])
+    expect(results.filter((result) => result.error == null)).toHaveLength(1)
+    const live = await sql`select id from public.routes where id in ${sql([a, b])} and deleted_at is null`
+    expect(live).toHaveLength(1)
   })
 
   it('moves other people’s ascents and keeps one of each shared attachment', async () => {

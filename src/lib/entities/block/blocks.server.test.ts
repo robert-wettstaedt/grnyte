@@ -12,7 +12,7 @@
  * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
 import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { blockPinFingerprint } from './fingerprint'
 
@@ -22,9 +22,9 @@ const BLOCK = '__blocks_remote_block__'
 const CREATED = '__blocks_remote_created__'
 
 let maintainer: SeedUser
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 /** The second writer of a race: one client's pushes serialise on its own bookkeeping row. */
-let rival: ReturnType<typeof zeroClient>
+let rival: ReturnType<typeof writeClient>
 let member: SeedUser
 let second: SeedUser
 let regionId = 0
@@ -66,8 +66,8 @@ beforeAll(async () => {
     second: 'anon@grnyte.rocks',
   })
   maintainer = users.maintainer
-  client = zeroClient(maintainer.authId)
-  rival = zeroClient(maintainer.authId)
+  client = writeClient(maintainer.authId)
+  rival = writeClient(maintainer.authId)
   member = users.member
   second = users.second
   mention = `!users:${member.userId}!`
@@ -111,8 +111,6 @@ beforeEach(async () => {
 
 afterAll(async () => {
   if (reachable) {
-    await client.cleanup()
-    await rival.cleanup()
     await removeFixtures()
   }
   await sql.end()

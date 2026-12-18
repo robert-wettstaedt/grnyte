@@ -5,7 +5,7 @@ import { blockList } from '$lib/entities/block/resources.svelte'
 import { routesByIds } from '$lib/entities/route/resources.svelte'
 import { usersByIds } from '$lib/entities/user/resources.svelte'
 import { quietly } from '$lib/state/pill.svelte'
-import { expectingMore, type QueryResource } from '$lib/zero/resource.svelte'
+import { expectingMore, type QueryResource } from '$lib/sync/resource.svelte'
 import type { MarkdownReference, MarkdownReferencesIds } from './remark-references'
 
 /**

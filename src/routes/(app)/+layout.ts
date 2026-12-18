@@ -3,16 +3,13 @@ import { start } from '$lib/state/engine'
 import { createBrowserClient } from '@supabase/ssr'
 import type { LayoutLoad } from './$types'
 
-// The authenticated app renders client-side only: Zero is a browser-only sync
-// engine. ssr=false also guarantees this load runs on the client every time the
-// (app) group is entered (e.g. navigating in from the SSR'd landing page), which
-// is why Zero is initialized here rather than in a root load whose client-run
-// timing is unreliable once (landing) is server-rendered.
+// The authenticated app renders client-side only: the sync is browser-only. ssr=false also guarantees this
+// load runs on the client every time the (app) group is entered (e.g. from the SSR'd landing page), which is
+// why the sync starts here rather than in a root load whose client-run timing is unreliable.
 export const ssr = false
 
 export const load = (async ({ depends, fetch }) => {
-  // Re-runs on `supabase:auth` invalidation, swapping the Zero client on
-  // login/logout (see initZero).
+  // Re-runs on `supabase:auth` invalidation, so login and logout restart the sync.
   depends('supabase:auth')
 
   // Called per run and that is fine: `createBrowserClient` returns one cached client per document

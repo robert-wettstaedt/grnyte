@@ -2,16 +2,16 @@
 
 const BASE = process.env.MEMLAB_URL ?? 'http://localhost:4173'
 
-/** Set when the client cannot reach zero-cache, so the failure names itself instead of timing out. */
+/** Set when the client cannot reach the sync service, so the failure names itself instead of timing out. */
 let syncError
 
 /**
- * PUBLIC_ZERO_URL is baked at build time, so a build made while `.env` pointed at the Tailscale
+ * PUBLIC_POWERSYNC_URL is read per request, so a server started while `.env` pointed at the Tailscale
  * mount syncs against a host that is not running, and every interaction fails on an empty page.
  */
 function assertSynced() {
   if (syncError != null) {
-    throw new Error(`Zero never connected, so nothing renders. Check PUBLIC_ZERO_URL in the build: ${syncError}`)
+    throw new Error(`The sync never connected, so nothing renders. Check PUBLIC_POWERSYNC_URL: ${syncError}`)
   }
 }
 

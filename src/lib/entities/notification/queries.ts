@@ -1,7 +1,7 @@
 import { relatedFileTree, relatedRouteTree } from '$lib/entities/event/queries'
 import * as z from '$lib/forms/zod'
-import { authenticatedUserCan, relatedRegion, type QueryContext } from '$lib/zero/permissions'
-import { zql } from '$lib/zero/zero-schema.gen'
+import { authenticatedUserCan, relatedRegion, type QueryContext } from '$lib/sync/permissions'
+import { zql } from '$lib/sync/zql-schema.gen'
 import { defineQuery } from '@rocicorp/zero'
 import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY } from './sourceType'
 

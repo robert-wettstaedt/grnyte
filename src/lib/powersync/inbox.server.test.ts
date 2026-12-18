@@ -6,7 +6,7 @@ import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, typ
 import { seedEventRegion, zero } from '$lib/entities/event/testContext'
 import type { NotificationListItem } from '$lib/entities/notification/dto'
 import { toNotification, type NotificationRow } from '$lib/entities/notification/mapper'
-import { queries } from '$lib/zero/queries'
+import { queries } from '$lib/sync/queries'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
