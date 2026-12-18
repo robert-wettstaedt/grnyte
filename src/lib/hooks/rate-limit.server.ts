@@ -1,6 +1,6 @@
 import { building } from '$app/environment'
 import { APP_ERROR_CODES, appError } from '$lib/auth/app/v1'
-import { isAppApi } from '$lib/hooks/auth.server'
+import { isAppApi, isSyncMutate } from '$lib/hooks/auth.server'
 import type { Handle } from '@sveltejs/kit'
 
 export const RATE_LIMIT = {
@@ -17,47 +17,38 @@ interface RateLimitStore {
 
 const store: RateLimitStore = {}
 
+/** Counts one request against `key` (an IP, or `acct:<id>`) and says whether it is over `limit`. */
+export function spend(key: string, limit: { max: number; windowMs: number } = RATE_LIMIT) {
+  const now = Date.now()
+  for (const stale in store) {
+    if (store[stale].resetTime < now) {
+      delete store[stale]
+    }
+  }
+  store[key] ??= { count: 0, resetTime: now + limit.windowMs }
+  store[key].count++
+  return {
+    over: store[key].count > limit.max,
+    remaining: Math.max(0, limit.max - store[key].count),
+    reset: Math.ceil((store[key].resetTime - now) / 1000),
+  }
+}
+
 export const rateLimit: Handle = async ({ event, resolve }) => {
-  if (building) {
+  // The write route counts per verified account itself, so a long upload is not cut off here.
+  if (building || isSyncMutate(event)) {
     return resolve(event)
   }
 
-  const ip = event.getClientAddress()
-  const now = Date.now()
-  const { max, windowMs } = RATE_LIMIT
-
-  for (const key in store) {
-    if (store[key].resetTime < now) {
-      delete store[key]
-    }
-  }
-
-  if (!store[ip]) {
-    store[ip] = {
-      count: 0,
-      resetTime: now + windowMs,
-    }
-  }
-
-  if (store[ip].resetTime < now) {
-    store[ip] = {
-      count: 0,
-      resetTime: now + windowMs,
-    }
-  }
-
-  store[ip].count++
-
-  const remaining = Math.max(0, max - store[ip].count)
-  const reset = Math.ceil((store[ip].resetTime - now) / 1000)
+  const { over, remaining, reset } = spend(event.getClientAddress())
 
   event.setHeaders({
-    'X-RateLimit-Limit': max.toString(),
+    'X-RateLimit-Limit': RATE_LIMIT.max.toString(),
     'X-RateLimit-Remaining': remaining.toString(),
     'X-RateLimit-Reset': reset.toString(),
   })
 
-  if (store[ip].count > max) {
+  if (over) {
     // The app reads every refusal as JSON; matched on `request.url`, which a remote call cannot rewrite.
     if (isAppApi(event)) {
       return appError(429, { code: APP_ERROR_CODES.rateLimited }, { 'Retry-After': reset.toString() })

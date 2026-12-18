@@ -1,5 +1,6 @@
 import { outdatedRefusal } from '$lib/auth/app/outdated.server'
 import { isSessionLive } from '$lib/auth/server/session.server'
+import { verifyAccessToken } from '$lib/auth/server/verify.server'
 import { db, PINNED_SEARCH_PATH } from '$lib/db/db.server'
 import { pinnedTx } from '$lib/db/pinned.server'
 import { appliedWrites } from '$lib/db/schema'
@@ -7,7 +8,8 @@ import { isAuthoredMessage } from '$lib/forms/issue'
 import { formError } from '$lib/forms/schemas'
 import type { Conflict } from '$lib/forms/was'
 import * as z from '$lib/forms/zod'
-import { loadSessionUser } from '$lib/hooks/auth.server'
+import { getUserPermissions, loadSessionUser } from '$lib/hooks/auth.server'
+import { spend } from '$lib/hooks/rate-limit.server'
 import { drainAfterCommit } from '$lib/remote/authed.server'
 import { ApplicationError, getMutator, InputValidationError, isMutator } from '@rocicorp/zero'
 import { zeroDrizzle } from '@rocicorp/zero/server/adapters/drizzle'
@@ -15,25 +17,53 @@ import { error } from '@sveltejs/kit'
 import { eq, lt, sql } from 'drizzle-orm'
 import { serverMutators } from '../mutators.server'
 import { schema } from '../zql-schema'
-import { zeroCaller } from './caller.server'
 import type { RefusalDetails, ServerMutatorContext } from './serverMutator.server'
 
 export const dbProvider = zeroDrizzle(schema, db)
 
-/** The caller of a write: a verified token whose session is live, and the context its mutator runs with. 401 otherwise. */
-export async function mutationCaller(request: Request): Promise<Omit<ServerMutatorContext, 'afterCommit'>> {
+/** Writes per verified account: a long offline upload fits, a runaway client does not. */
+export const WRITE_LIMIT = { max: 1000, windowMs: 15 * 60 * 1000 }
+
+/**
+ * The caller of a write: a verified token within its account's budget whose session is live, and the context its
+ * mutator runs with. 401 otherwise, counted against `address`; 429 over either budget, before any database read
+ * for a bad token.
+ */
+export async function mutationCaller(
+  request: Request,
+  address: string,
+): Promise<Omit<ServerMutatorContext, 'afterCommit'>> {
+  const verified = await verifyAccessToken(request.headers.get('authorization')?.replace('Bearer ', ''))
+  // 401 for every refusal, JWKS outage and expiry included: the device queue keeps a write on 401 and resends it.
+  if (!verified.ok) {
+    refuseCaller(address)
+  }
+  const { claims } = verified
+  if (spend(`acct:${claims.sub}`, WRITE_LIMIT).over) {
+    error(429)
+  }
+
   // Pinned like every other read: an unqualified query on a bare pooled connection is the 42P01 outage.
   // The session read shares the user load's transaction, so a failed read fails like a failed load.
-  const caller = await zeroCaller(request, (claims) =>
+  const [permissions, user] = await Promise.all([
+    getUserPermissions(claims.sub),
     pinnedTx(async (tx) => ((await isSessionLive(tx, claims)) ? loadSessionUser(tx, claims.sub) : undefined)),
-  )
-
-  // 401 for every refusal, JWKS outage and expiry included: the device queue keeps a write on 401 and resends it.
-  if (!caller.ok || caller.extra == null) {
-    error(401)
+  ])
+  // An account with no memberships has `[]`. Missing means unread, and a gate scoped by nothing passes everything.
+  if (permissions.userRegions == null) {
+    error(500, 'Could not resolve region memberships')
   }
-  const { claims, extra: user, permissions, userRegions } = caller
-  return { claims, user, userPermissions: permissions.userPermissions, userRegions }
+  if (user == null) {
+    refuseCaller(address)
+  }
+  return { claims, user, userPermissions: permissions.userPermissions, userRegions: permissions.userRegions }
+}
+
+/** 401, or 429 past this route's own count per address: a page budget spent elsewhere never hides the 401 that
+ *  makes the queue refresh its token. The shared count still pays, so a bad-token flood costs the address its pages. */
+function refuseCaller(address: string): never {
+  spend(address)
+  error(spend(`mutate:${address}`).over ? 429 : 401)
 }
 
 /** `id` is the whole key of `applied_writes`, so it has to be unguessable; the client makes a uuid. */
@@ -44,14 +74,18 @@ const bodySchema = z.object({
 })
 
 /** The PowerSync build's write endpoint: one server mutator, in the transaction Zero would give it, once per write id. */
-export async function handleSyncMutate(request: Request, registry = serverMutators): Promise<Response> {
+export async function handleSyncMutate(
+  request: Request,
+  registry = serverMutators,
+  address = 'unknown',
+): Promise<Response> {
   // Only the native app sends a version; the web never does and is never gated here.
   const version = request.headers.get('x-app-version')
   if (version != null) {
     const outdated = await outdatedRefusal(version)
     if (outdated != null) return outdated
   }
-  const caller = await mutationCaller(request)
+  const caller = await mutationCaller(request, address)
   const authUserId = caller.claims.sub
 
   const body = z.safeParse(bodySchema, await request.json().catch(() => undefined))
