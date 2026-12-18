@@ -12,9 +12,11 @@
     id: number | string
     kind: RemovableKind
     onclick?: () => void
+    /** Not uploaded yet: a report waits for the server's copy. */
+    waiting?: boolean
   }
 
-  const { id, kind, onclick }: Props = $props()
+  const { id, kind, onclick, waiting = false }: Props = $props()
 
   const reported = myOpenReport(
     () => kind,
@@ -26,6 +28,7 @@
 <!-- Held in place, unsaid, until the caller's reports answer: "Report…" would claim none. -->
 <div style:visibility={claim == null ? 'hidden' : undefined}>
   <MenuRow
+    {waiting}
     href={reportFormHref(kind, id)}
     icon="flag"
     label={claim === 'reported' ? m.reports_reported() : m.reports_entry()}

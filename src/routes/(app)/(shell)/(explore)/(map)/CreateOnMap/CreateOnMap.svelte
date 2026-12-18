@@ -10,6 +10,7 @@
   import { canAddArea, canAddBlock, canAddParking } from '$lib/entities/area/permissions'
   import { areaMapList } from '$lib/entities/area/resources.svelte'
   import { blockMapList } from '$lib/entities/block/resources.svelte'
+  import { uploaded } from '$lib/entities/deviceId.svelte'
   import { regionDisplayName } from '$lib/entities/region/mapper'
   import { nameCollator } from '$lib/i18n/collator'
   import { formatCoord, formatMetres } from '$lib/map/map'
@@ -82,12 +83,12 @@
     center == null || placing == null ? null : findNearestSector(editableBlocks, { lat: center[0], long: center[1] }),
   )
 
-  // Parking is stricter (needs an actual sector); blocks also allow still-untyped areas.
+  // Parking is stricter: an uploaded sector (a direct write); blocks also allow untyped areas.
   const candidateSectors = $derived.by(() => {
     const allowed = placing === 'parking' ? canAddParking : canAddBlock
     const byName = nameCollator()
     return areas.data
-      .filter((area) => allowed(global.userRegions, area))
+      .filter((area) => allowed(global.userRegions, area) && (placing !== 'parking' || uploaded(area)))
       .toSorted((a, b) => byName.compare(a.name, b.name))
   })
 

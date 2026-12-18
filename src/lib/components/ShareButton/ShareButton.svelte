@@ -10,9 +10,11 @@
   interface Props {
     /** Text shared alongside the current page URL. */
     text: string
+    /** Not uploaded yet: its URL names a device id nobody else can open. */
+    waiting?: boolean
   }
 
-  const { text }: Props = $props()
+  const { text, waiting = false }: Props = $props()
 
   const sharing = createShare(
     () => text,
@@ -22,7 +24,13 @@
   // Label and accessible name stay "Share" so voice control can target the visible word (WCAG 2.5.3).
   // The clipboard fallback rides on the tooltip and the icon instead of renaming the control.
   const action = $derived(
-    sharing.canShare ? m.share_share() : sharing.copied ? m.share_linkCopied() : m.share_copyLink(),
+    waiting
+      ? m.queued_afterUpload()
+      : sharing.canShare
+        ? m.share_share()
+        : sharing.copied
+          ? m.share_linkCopied()
+          : m.share_copyLink(),
   )
 </script>
 
@@ -30,8 +38,9 @@
   <button
     {...attributes}
     aria-label={m.share_share()}
-    class={ACTION_TOOL}
-    onclick={sharing.canShare ? sharing.share : sharing.copy}
+    aria-disabled={waiting || undefined}
+    class={[ACTION_TOOL, waiting && 'opacity-50']}
+    onclick={waiting ? undefined : sharing.canShare ? sharing.share : sharing.copy}
     type="button"
   >
     <Icon name={sharing.copied ? 'check' : 'share'} size={19} />

@@ -208,8 +208,9 @@
   <div class="fixed inset-0 flex flex-col">
     <!-- Pushes content down rather than overlaying it: nothing occluded, no z-index
          against the sheet/modal stack. Every (app) route gets it, including the
-         chromeless editors, which hide navigation and not warnings. -->
-    <div bind:clientHeight={statusBarHeight}>
+         chromeless editors, which hide navigation and not warnings.
+         data-sheet-floating: a tap here is not a tap on the map, so the mobile sheet stays open. -->
+    <div bind:clientHeight={statusBarHeight} data-sheet-floating>
       <StatusBar />
       <WriteOutcomes
         ondiscard={discardRefusal}

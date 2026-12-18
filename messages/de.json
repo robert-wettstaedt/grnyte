@@ -68,8 +68,8 @@
   "areas_notAnAreaBody": "Dieses hier ist ein Sektor und enthält stattdessen Blöcke.",
   "areas_notAnAreaTitle": "Untergebiete gehören in Gebiete",
   "areas_notFound": "Gebiet nicht gefunden",
-  "areas_parentHoldsAreas": "{name} enthält Gebiete, daher keine Blöcke.",
-  "areas_parentHoldsBlocks": "{name} enthält Blöcke, daher keine Gebiete.",
+  "areas_parentHoldsAreas": "{name} enthält jetzt Gebiete und kann deshalb keine Blöcke enthalten.",
+  "areas_parentHoldsBlocks": "{name} enthält jetzt Blöcke und kann deshalb keine Gebiete enthalten.",
   "areas_parentMerged": "{name} wurde mit {into} zusammengeführt.",
   "areas_parentNotFound": "Das übergeordnete Gebiet existiert nicht mehr.",
   "areas_parkingLocations": "Parkplätze",
@@ -1535,6 +1535,7 @@
   "filter_searchFirstAscensionists": "Erstbegeher durchsuchen",
   "filter_selectedCount": "{count} ausgewählt",
   "filter_tags": "Tags",
+  "form_belongsTo": "Gehört zu",
   "form_boundsInvalid": "Gib West, Süd, Ost und Nord in Grad an, West kleiner als Ost und Süd kleiner als Nord",
   "form_charsMax": [
     {
@@ -1562,6 +1563,7 @@
   "form_noPermission": "Du hast keine Berechtigung dafür.",
   "form_noPermissionTitle": "Keine Berechtigung",
   "form_numInvalid": "Gib eine gültige Zahl ein",
+  "form_pickParent": "Wähle, wohin es gehört",
   "form_required": "Dieses Feld ist erforderlich",
   "form_savedOnDevice": "Auf diesem Gerät gespeichert. Wird hochgeladen, sobald du wieder online bist.",
   "form_urlInvalid": "Gib eine gültige Web-Adresse ein",
@@ -1821,8 +1823,6 @@
   "moderation_undoneBy": "Rückgängig gemacht von {name}",
   "moves_addTo": "Zu {name} hinzufügen",
   "moves_addTopLevel": "Auf oberster Ebene hinzufügen",
-  "moves_belongsTo": "Gehört zu",
-  "moves_choose": "Ort wählen",
   "moves_confirm": "Verschieben",
   "moves_empty": "Nichts, wohin es passt",
   "moves_emptyHere": "Hier ist noch nichts",
@@ -2025,6 +2025,7 @@
   "push_unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen.",
   "queryState_empty": "Hier gibt es noch nichts.",
   "queryState_error": "Beim Laden ist etwas schiefgegangen.",
+  "queued_afterUpload": "Verfügbar, sobald es hochgeladen ist",
   "queued_conflictByEditing": "{name} hat das geändert, während du es bearbeitet hast",
   "queued_conflictByOffline": "{name} hat das geändert, während du offline warst",
   "queued_conflictCountEditing": [
@@ -2077,8 +2078,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} weitere Änderung wartet damit.",
-        "countPlural=other": "{count} weitere Änderungen warten damit."
+        "countPlural=one": "{count} weitere Änderung hängt davon ab und wartet mit.",
+        "countPlural=other": "{count} weitere Änderungen hängen davon ab und warten mit."
       }
     }
   ],
@@ -2112,6 +2113,7 @@
   "queued_subjectGone": "Es wurde inzwischen gelöscht, deine Änderung lässt sich nicht mehr öffnen.",
   "queued_subjectLines": "{kind} {name}: Topo-Linien nicht gespeichert",
   "queued_theirs": "Andere",
+  "queued_uploading": "Lädt {done} von {total} Änderungen hoch",
   "queued_waiting": "Warte auf den Server",
   "queued_waitingBody": "Deine Änderungen haben dieses Gerät verlassen. Du kannst wieder bearbeiten, sobald die Fassung des Servers da ist.",
   "reactions_add": "Reaktion hinzufügen",
@@ -2626,10 +2628,25 @@
   "sort_name": "Name",
   "sort_order": "Reihenfolge",
   "sort_sortBy": "Sortieren nach",
-  "status_catchingUp": "Wird aktualisiert. Du siehst möglicherweise noch nicht die neuesten Änderungen.",
+  "status_catchingUpDetail": "Du siehst möglicherweise noch nicht die neuesten Änderungen.",
+  "status_catchingUpShort": "Wird aktualisiert.",
+  "status_keepQueued": "Öffne grnyte innerhalb einer Woche wieder oder installiere es, damit sie nicht verloren gehen.",
   "status_notSyncing": "Keine Aktualisierungen.",
-  "status_offline": "Du bist offline. Änderungen lassen sich gerade nicht speichern.",
-  "status_reconnecting": "Verbindung wird wiederhergestellt… Du siehst möglicherweise nicht die neuesten Änderungen.",
+  "status_offlineQueuedDetail": "Änderungen werden hochgeladen, sobald du wieder online bist.",
+  "status_offlineQueuedShort": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Du bist offline. {count} Änderung gespeichert.",
+        "countPlural=other": "Du bist offline. {count} Änderungen gespeichert."
+      }
+    }
+  ],
+  "status_offlineSavedDetail": "Änderungen werden auf dem Gerät gespeichert und später hochgeladen.",
+  "status_offlineShort": "Du bist offline.",
+  "status_reconnectingDetail": "Du siehst möglicherweise nicht die neuesten Änderungen.",
+  "status_reconnectingShort": "Verbindung wird wiederhergestellt.",
   "status_reload": "Neu laden",
   "status_updateReady": "Eine neue Version ist bereit.",
   "sync_externalResources": "Externe Ressourcen synchronisieren",

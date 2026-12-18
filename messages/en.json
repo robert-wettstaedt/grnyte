@@ -68,8 +68,8 @@
   "areas_notAnAreaBody": "This one is a sector, which holds blocks instead.",
   "areas_notAnAreaTitle": "Sub-areas go in areas",
   "areas_notFound": "Area not found",
-  "areas_parentHoldsAreas": "{name} holds areas, so it can’t hold blocks.",
-  "areas_parentHoldsBlocks": "{name} holds blocks, so it can’t hold areas.",
+  "areas_parentHoldsAreas": "{name} now holds areas, so it can’t hold blocks.",
+  "areas_parentHoldsBlocks": "{name} now holds blocks, so it can’t hold areas.",
   "areas_parentMerged": "{name} was merged into {into}.",
   "areas_parentNotFound": "The parent area no longer exists.",
   "areas_parkingLocations": "Parking",
@@ -1535,6 +1535,7 @@
   "filter_searchFirstAscensionists": "Search first ascensionists",
   "filter_selectedCount": "{count} selected",
   "filter_tags": "Tags",
+  "form_belongsTo": "Belongs to",
   "form_boundsInvalid": "Enter west, south, east, north in degrees, with west below east and south below north",
   "form_charsMax": [
     {
@@ -1562,6 +1563,7 @@
   "form_noPermission": "You don’t have permission to do this.",
   "form_noPermissionTitle": "No permission",
   "form_numInvalid": "Enter a valid number",
+  "form_pickParent": "Pick where it belongs",
   "form_required": "This field is required",
   "form_savedOnDevice": "Saved on this device. It uploads once you’re back online.",
   "form_urlInvalid": "Enter a valid web address",
@@ -1812,8 +1814,6 @@
   "moderation_undoneBy": "Undone by {name}",
   "moves_addTo": "Add to {name}",
   "moves_addTopLevel": "Add at the top level",
-  "moves_belongsTo": "Belongs to",
-  "moves_choose": "Choose where",
   "moves_confirm": "Move",
   "moves_empty": "Nothing to move it to",
   "moves_emptyHere": "Nothing here yet",
@@ -2016,6 +2016,7 @@
   "push_unsupported": "This browser can’t receive notifications.",
   "queryState_empty": "Nothing here yet.",
   "queryState_error": "Something went wrong while loading this.",
+  "queued_afterUpload": "Available once it’s uploaded",
   "queued_conflictByEditing": "{name} changed this while you were editing",
   "queued_conflictByOffline": "{name} changed this while you were offline",
   "queued_conflictCountEditing": [
@@ -2068,8 +2069,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} more change waits with it.",
-        "countPlural=other": "{count} more changes wait with it."
+        "countPlural=one": "{count} more change depends on it and waits with it.",
+        "countPlural=other": "{count} more changes depend on it and wait with it."
       }
     }
   ],
@@ -2103,6 +2104,7 @@
   "queued_subjectGone": "It was deleted meanwhile, so your edit cannot be opened again.",
   "queued_subjectLines": "{kind} {name}: topo lines not saved",
   "queued_theirs": "Theirs",
+  "queued_uploading": "Uploading {done} of {total} changes",
   "queued_waiting": "Waiting for the server",
   "queued_waitingBody": "Your changes left this device. You can edit again once the server’s copy arrives.",
   "reactions_add": "Add a reaction",
@@ -2617,10 +2619,25 @@
   "sort_name": "Name",
   "sort_order": "Order",
   "sort_sortBy": "Sort by",
-  "status_catchingUp": "Catching up. You might not see the latest changes yet.",
+  "status_catchingUpDetail": "You might not see the latest changes yet.",
+  "status_catchingUpShort": "Catching up.",
+  "status_keepQueued": "Open grnyte again within a week, or install it, so they aren’t lost.",
   "status_notSyncing": "Not getting updates.",
-  "status_offline": "You’re offline. Changes won’t save.",
-  "status_reconnecting": "Reconnecting. You might not see the latest changes.",
+  "status_offlineQueuedDetail": "Changes upload once you’re back online.",
+  "status_offlineQueuedShort": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "You’re offline. {count} change saved.",
+        "countPlural=other": "You’re offline. {count} changes saved."
+      }
+    }
+  ],
+  "status_offlineSavedDetail": "Changes are saved on this device and upload later.",
+  "status_offlineShort": "You’re offline.",
+  "status_reconnectingDetail": "You might not see the latest changes.",
+  "status_reconnectingShort": "Reconnecting.",
   "status_reload": "Reload",
   "status_updateReady": "A new version is ready.",
   "sync_externalResources": "Sync external resources",

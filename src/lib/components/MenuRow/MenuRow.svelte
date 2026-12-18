@@ -2,6 +2,7 @@
   import Avatar from '$lib/components/Avatar/Avatar.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import type { IconName } from '$lib/components/Icon/icons'
+  import { m } from '$lib/paraglide/messages'
 
   interface BaseProps {
     /** Accent (primary) icon tile: for "add" actions. */
@@ -10,9 +11,8 @@
     description?: string
     /** Destructive (error) styling: for delete. */
     destructive?: boolean
-    /** Button rows only. For a destructive row whose consequence is not known yet (e.g. still
-     *  counting what it would delete), so the wait is a non-destructive state rather than a
-     *  deletion of an unknown quantity. */
+    /** For a destructive row whose consequence is not known yet (e.g. still counting what it would
+     *  delete), or an action that waits for something. A disabled link row renders as a button. */
     disabled?: boolean
     href?: string
     label: string
@@ -22,6 +22,8 @@
      *  `aria-pressed` on a button row and `aria-current` on a link one, so the check is never
      *  visual-only. */
     selected?: boolean
+    /** Needs the server's copy of a row not uploaded yet: disabled, saying it waits for the upload. */
+    waiting?: boolean
   }
 
   /**
@@ -35,15 +37,18 @@
   const {
     accent = false,
     avatar,
-    description,
+    description: ownDescription,
     destructive = false,
-    disabled = false,
+    disabled: ownDisabled = false,
     href,
     icon,
     label,
     onclick,
     selected = false,
+    waiting = false,
   }: Props = $props()
+  const description = $derived(waiting ? m.queued_afterUpload() : ownDescription)
+  const disabled = $derived(waiting || ownDisabled)
 </script>
 
 {#snippet body()}
@@ -80,7 +85,7 @@
   {/if}
 {/snippet}
 
-{#if href != null}
+{#if href != null && !disabled}
   <!-- eslint-disable svelte/no-navigation-without-resolve -- callers pass a resolve()'d href -->
   <a
     aria-current={selected ? true : undefined}

@@ -14,6 +14,7 @@
   import type { BlockDetail } from '$lib/entities/block/dto'
   import { canEditBlock } from '$lib/entities/block/permissions'
   import { blockPin, blockRepairHref } from '$lib/entities/block/pin'
+  import { uploaded } from '$lib/entities/deviceId.svelte'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
   import type { LocationState } from '$lib/entities/geolocation/location.svelte'
   import LocationMeta from '$lib/entities/geolocation/LocationMeta.svelte'
@@ -42,6 +43,8 @@
   }
 
   const { block, location, route, save }: Props = $props()
+  // Made on this device and not uploaded yet: what needs the server's copy waits.
+  const waiting = $derived(!uploaded(route))
   const global = getGlobalState()
   const reportable = $derived(
     canReport(global.userRegions, global.user?.id, { authorFk: route.createdBy, regionFk: route.regionFk }),
@@ -93,7 +96,7 @@
 
     <SaveButton count={save.count} ontoggle={save.toggle} pending={save.pending} saved={save.saved} />
 
-    <ShareButton text={route.name} />
+    <ShareButton text={route.name} {waiting} />
 
     {#if canEdit || canDelete || canEditTopos || reportable}
       <MoreMenu manage={canEdit || canDelete || canEditTopos} panel={false} title={route.name}>
@@ -118,6 +121,7 @@
           {/if}
 
           <RestructureRows
+            {waiting}
             canMerge={canDelete}
             canMove={canEdit}
             {close}
@@ -129,7 +133,7 @@
           />
 
           {#if reportable}
-            <ReportRow id={route.id} kind="route" onclick={close} />
+            <ReportRow {waiting} id={route.id} kind="route" onclick={close} />
           {/if}
         {/snippet}
       </MoreMenu>

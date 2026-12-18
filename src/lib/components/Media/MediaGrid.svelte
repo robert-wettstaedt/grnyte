@@ -26,9 +26,11 @@
     /** When set, uploads finalizing against this entity show as leading tiles until they sync,
      *  and (with `canEdit`) the Add tile leads the strip so new media lands right here. */
     target?: MediaUploadTarget
+    /** Its entity is not uploaded yet: photos wait for the server's copy. */
+    waiting?: boolean
   }
 
-  const { canEdit = false, compact = false, items, shareText = '', target }: Props = $props()
+  const { canEdit = false, compact = false, items, shareText = '', target, waiting = false }: Props = $props()
 
   const tileHeight = $derived(compact ? 'h-26' : 'h-40')
 
@@ -75,7 +77,7 @@
     <MediaDropZone
       accept={['image', 'video']}
       {compact}
-      disabled={!isOnline()}
+      disabled={!isOnline() || waiting}
       videoSource={target.type === 'route'}
       {target}
     />
@@ -95,8 +97,8 @@
   {/each}
 </div>
 
-{#if canEdit && target != null && !isOnline()}
-  <p class="text-surface-600-400 text-sm">{m.media_offline()}</p>
+{#if canEdit && target != null && (waiting || !isOnline())}
+  <p class="text-surface-600-400 text-sm">{waiting ? m.queued_afterUpload() : m.media_offline()}</p>
 {/if}
 
 <MediaLightbox {items} {shareText} />

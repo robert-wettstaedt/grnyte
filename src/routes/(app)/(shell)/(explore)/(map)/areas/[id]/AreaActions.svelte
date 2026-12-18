@@ -12,6 +12,7 @@
   import { canAddArea, canAddBlock, canAddParking, canDeleteArea, canEditArea } from '$lib/entities/area/permissions'
   import { waitForArea } from '$lib/entities/area/resources.svelte'
   import { deleteArea, restoreArea } from '$lib/entities/area/writes'
+  import { uploaded } from '$lib/entities/deviceId.svelte'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
   import type { LocationState } from '$lib/entities/geolocation/location.svelte'
   import LocationMeta from '$lib/entities/geolocation/LocationMeta.svelte'
@@ -39,6 +40,8 @@
   }
 
   const { area, blockCount, destination, locating, location, save }: Props = $props()
+  // Made on this device and not uploaded yet: what needs the server's copy waits.
+  const waiting = $derived(!uploaded(area))
   const global = getGlobalState()
   const reportable = $derived(
     canReport(global.userRegions, global.user?.id, { authorFk: area.createdBy, regionFk: area.regionFk }),
@@ -86,7 +89,7 @@
   {#if area.type === 'sector'}
     <LocationMeta
       distance={location.distance}
-      href={destination == null && canAddParkingHere ? parkingHref : undefined}
+      href={destination == null && canAddParkingHere && !waiting ? parkingHref : undefined}
       isHere={location.isHere}
       pin={destination == null && !locating ? 'missing' : 'set'}
     />
@@ -101,7 +104,7 @@
       </a>
     {/if}
 
-    <EntityTools {destination} {save} shareText={area.name} />
+    <EntityTools {destination} {save} shareText={area.name} {waiting} />
 
     {#if showAdd || canEdit || canDelete || reportable}
       <MoreMenu manage={showAdd || canEdit || canDelete} title={area.name}>
@@ -130,7 +133,14 @@
             {/if}
 
             {#if canAddParkingHere}
-              <MenuRow accent href={parkingHref} icon="parking" label={m.areas_addParkingLocation()} onclick={close} />
+              <MenuRow
+                accent
+                href={parkingHref}
+                icon="parking"
+                label={m.areas_addParkingLocation()}
+                onclick={close}
+                {waiting}
+              />
             {/if}
           {/if}
 
@@ -152,11 +162,13 @@
                 icon="grip-vertical"
                 label={m.blocks_order_title()}
                 onclick={close}
+                {waiting}
               />
             {/if}
           {/if}
 
           <RestructureRows
+            {waiting}
             canMerge={canDelete}
             canMove={canEdit}
             {close}
@@ -168,7 +180,7 @@
           />
 
           {#if reportable}
-            <ReportRow id={area.id} kind="area" onclick={close} />
+            <ReportRow {waiting} id={area.id} kind="area" onclick={close} />
           {/if}
         {/snippet}
       </MoreMenu>

@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PillHost from './PillHost.svelte'
 
 vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+const upload = vi.hoisted(() => ({ online: true, progress: undefined as undefined | { done: number; total: number } }))
+vi.mock('$lib/state/engine', () => ({ uploadProgress: () => upload.progress }))
+vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => upload.online }))
 // jsdom has no ResizeObserver; nothing here depends on a measured size.
 vi.stubGlobal(
   'ResizeObserver',
@@ -129,5 +132,46 @@ describe('a surface pill', () => {
     withdraw()
     flushSync()
     expect(announced(container)).toBe('Loading…')
+  })
+})
+
+describe('the upload pill', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    upload.progress = undefined
+  })
+
+  const shown = (progress: { done: number; total: number }) => {
+    vi.useFakeTimers()
+    upload.progress = progress
+    const { container } = render(PillHost, { surface: new PillSurface() })
+    advance(300)
+    return announced(container)
+  }
+
+  it('counts a long upload on whichever surface is up', () => {
+    expect(shown({ done: 1, total: 40 })).toBe('Uploading 1 of 40 changes')
+  })
+
+  it('shows on the innermost surface only, when screens nest', () => {
+    vi.useFakeTimers()
+    upload.progress = { done: 2, total: 5 }
+    const outer = render(PillHost, { surface: new PillSurface(1) }).container
+    const inner = render(PillHost, { surface: new PillSurface(2) }).container
+    advance(300)
+    expect([announced(outer), announced(inner)]).toEqual(['', 'Uploading 2 of 5 changes'])
+  })
+
+  it('shows once when two surfaces sit side by side at one depth', () => {
+    vi.useFakeTimers()
+    upload.progress = { done: 1, total: 4 }
+    const first = render(PillHost, { surface: new PillSurface(2) }).container
+    const second = render(PillHost, { surface: new PillSurface(2) }).container
+    advance(300)
+    expect([announced(first), announced(second)].filter(Boolean)).toEqual(['Uploading 1 of 4 changes'])
+  })
+
+  it('stays away for a single write', () => {
+    expect(shown({ done: 1, total: 1 })).toBe('')
   })
 })

@@ -13,6 +13,7 @@
   import { blockPin, blockRepairHref } from '$lib/entities/block/pin'
   import { waitForBlock } from '$lib/entities/block/resources.svelte'
   import { deleteBlock, restoreBlock } from '$lib/entities/block/writes'
+  import { uploaded } from '$lib/entities/deviceId.svelte'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
   import type { LocationState } from '$lib/entities/geolocation/location.svelte'
   import LocationMeta from '$lib/entities/geolocation/LocationMeta.svelte'
@@ -37,6 +38,8 @@
   }
 
   const { block, location, routeCount, save }: Props = $props()
+  // Made on this device and not uploaded yet: what needs the server's copy waits.
+  const waiting = $derived(!uploaded(block))
   const global = getGlobalState()
   const reportable = $derived(
     canReport(global.userRegions, global.user?.id, { authorFk: block.createdBy, regionFk: block.regionFk }),
@@ -85,7 +88,7 @@
       </a>
     {/if}
 
-    <EntityTools {destination} {save} shareText={block.name} />
+    <EntityTools {destination} {save} shareText={block.name} {waiting} />
 
     {#if canEdit || canDelete || canAddRouteHere || canEditTopos || reportable}
       <MoreMenu manage={canEdit || canDelete || canAddRouteHere || canEditTopos} title={block.name}>
@@ -111,6 +114,7 @@
               icon="image"
               label={m.topo_editTopos()}
               onclick={close}
+              {waiting}
             />
           {/if}
 
@@ -121,6 +125,7 @@
           {/if}
 
           <RestructureRows
+            {waiting}
             canMerge={canDelete}
             canMove={canEdit}
             {close}
@@ -132,7 +137,7 @@
           />
 
           {#if reportable}
-            <ReportRow id={block.id} kind="block" onclick={close} />
+            <ReportRow {waiting} id={block.id} kind="block" onclick={close} />
           {/if}
         {/snippet}
       </MoreMenu>

@@ -16,16 +16,28 @@
     ondelete: () => void
     onmerge: () => void
     onmove: () => void
+    /** Not uploaded yet: Move and Merge wait for the server's copy. */
+    waiting?: boolean
   }
 
-  const { canMerge, canMove, close, deleteIcon, deleteLabel, ondelete, onmerge, onmove }: Props = $props()
+  const {
+    canMerge,
+    canMove,
+    close,
+    deleteIcon,
+    deleteLabel,
+    ondelete,
+    onmerge,
+    onmove,
+    waiting = false,
+  }: Props = $props()
 </script>
 
 {#if canMove}
-  <MenuRow icon="folder-input" label={m.moves_moveTo()} onclick={() => openAfter(close, onmove)} />
+  <MenuRow {waiting} icon="folder-input" label={m.moves_moveTo()} onclick={() => openAfter(close, onmove)} />
 {/if}
 {#if canMerge}
-  <MenuRow icon="merge" label={m.merges_mergeInto()} onclick={() => openAfter(close, onmerge)} />
+  <MenuRow {waiting} icon="merge" label={m.merges_mergeInto()} onclick={() => openAfter(close, onmerge)} />
   <MenuRow
     destructive
     icon={deleteIcon}

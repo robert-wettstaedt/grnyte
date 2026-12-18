@@ -22,7 +22,7 @@
   import { blockBreadcrumbArea } from '$lib/entities/block/breadcrumb'
   import { canEditBlock } from '$lib/entities/block/permissions'
   import { blockDetail, blockList, blockRouteList } from '$lib/entities/block/resources.svelte'
-  import { rowNid } from '$lib/entities/deviceId.svelte'
+  import { rowNid, uploaded } from '$lib/entities/deviceId.svelte'
   import { createSaveState } from '$lib/entities/favorite/save.svelte'
   import { createLocationState } from '$lib/entities/geolocation/location.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
@@ -56,6 +56,10 @@
   // Getter keeps the resource live across navigation between blocks: the query
   // re-targets as the param changes.
   const block = blockDetail(() => blockId)
+  // The topo editor needs the block's server copy.
+  const toposWaiting = $derived(!uploaded({ id: blockId }))
+  const toposHint = $derived(toposWaiting ? m.queued_afterUpload() : undefined)
+  const toposTab = $derived(toposWaiting ? -1 : undefined)
 
   trackView('blocks', () => block.data?.id)
 
@@ -160,8 +164,12 @@
           class={[
             'btn preset-tonal-primary w-full',
             !(block.phase.kind === 'answered' || topos.phase.kind === 'answered') && 'invisible',
+            toposWaiting && 'pointer-events-none opacity-50',
           ]}
+          aria-disabled={toposWaiting}
           href={resolve('/(app)/blocks/[id]/topos/edit', { id: String(detail.id) })}
+          tabindex={toposTab}
+          title={toposHint}
         >
           <Icon name="image" size={18} />
           {m.topo_addTopos()}

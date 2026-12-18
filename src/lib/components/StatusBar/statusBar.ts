@@ -8,11 +8,21 @@ import type { IconName } from '$lib/components/Icon/icons'
 import { m } from '$lib/paraglide/messages'
 import type { ConnectionName } from '$lib/sync/connection'
 
+/** The person's queued changes (read marks aside), and whether a browser tab could lose them. */
+export interface Queued {
+  /** The browser holds an install prompt to fire. */
+  canPrompt?: boolean
+  count: number
+  installed: boolean
+}
+
 /** The sync's catch-up after a return to the foreground. `pending`: stale and catching up, but not shown yet. */
 export type ResumeState = 'catchingUp' | 'idle' | 'pending' | 'stalled'
 
 export interface Status {
-  action?: 'reload'
+  action?: 'install' | 'reload'
+  /** What the message leaves out, behind a tap; absent for a state that fits one line. */
+  detail?: () => string
   icon: IconName
   message: () => string
   role: 'alert' | 'status'
@@ -36,20 +46,31 @@ export function resolveStatus(
   connection: ConnectionName,
   updateReady: boolean,
   resume: ResumeState = 'idle',
+  queued: Queued = { count: 0, installed: true },
 ): null | Status {
   // Offline first: the more specific and more actionable diagnosis of a sync that is not running,
   // and it keeps "not syncing" honestly meaning "your net is fine, ours is not".
-  if (!online) {
-    return { icon: 'no-signal', message: m.status_offline, role: 'status', tone: 'preset-tonal-warning' }
-  }
+  if (!online) return offline(queued)
 
   if (connection !== 'connected') {
-    return { icon: 'alert-triangle', message: m.status_reconnecting, role: 'status', tone: 'preset-tonal-warning' }
+    return {
+      detail: m.status_reconnectingDetail,
+      icon: 'alert-triangle',
+      message: m.status_reconnectingShort,
+      role: 'status',
+      tone: 'preset-tonal-warning',
+    }
   }
 
   if (resume === 'stalled') return NOT_SYNCING
   if (resume === 'catchingUp') {
-    return { icon: 'alert-triangle', message: m.status_catchingUp, role: 'status', tone: 'preset-tonal-warning' }
+    return {
+      detail: m.status_catchingUpDetail,
+      icon: 'alert-triangle',
+      message: m.status_catchingUpShort,
+      role: 'status',
+      tone: 'preset-tonal-warning',
+    }
   }
 
   // Last: the swap happens by itself at the next screen change, so this is for the reader parked
@@ -65,4 +86,18 @@ export function resolveStatus(
   }
 
   return null
+}
+
+/** A browser tab may drop its storage after a week unused, the queue with it. */
+function offline({ canPrompt, count, installed }: Queued): Status {
+  const saved = () => (count > 0 ? m.status_offlineQueuedDetail() : m.status_offlineSavedDetail())
+  const atRisk = count > 0 && !installed
+  return {
+    action: atRisk && canPrompt ? 'install' : undefined,
+    detail: atRisk ? () => `${saved()} ${m.status_keepQueued()}` : saved,
+    icon: 'no-signal',
+    message: () => (count > 0 ? m.status_offlineQueuedShort({ count }) : m.status_offlineShort()),
+    role: 'status',
+    tone: 'preset-tonal-warning',
+  }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseRowParam, swapSegment } from './deviceId.svelte'
+import { parseRowParam, swapSegment, uploaded } from './deviceId.svelte'
 
 const UUID = '3e9c5f6a-0b1d-4e2f-9a4b-5c6d7e8f9a01'
 
@@ -23,4 +23,9 @@ describe('swapSegment', () => {
       `/blocks/${UUID}/routes/add?from=map`,
     )
   })
+})
+
+it('calls a row uploaded once it has a serial from the server', () => {
+  expect(uploaded({ id: 7 })).toBe(true)
+  expect(uploaded({ id: -3 })).toBe(false)
 })

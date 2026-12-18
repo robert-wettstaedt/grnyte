@@ -133,7 +133,7 @@ it('shows a refused sector as one notice counting what waits with it, with Open,
   render(WriteOutcomes, { ondiscard, ondismiss: () => {}, refusals: [sector] })
 
   expect(screen.getByText('Sector Neu: not added')).toBeTruthy()
-  expect(screen.getByText('3 more changes wait with it.')).toBeTruthy()
+  expect(screen.getByText('3 more changes depend on it and wait with it.')).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Open' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull()

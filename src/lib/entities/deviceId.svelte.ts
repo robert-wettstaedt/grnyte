@@ -1,4 +1,5 @@
 import { page } from '$app/state'
+import type { RowTable } from '$lib/entities/subject'
 import { collections } from '$lib/powersync/collections'
 import { psResource } from '$lib/powersync/resource.svelte'
 import { redirectTo } from '$lib/state/navigation.svelte'
@@ -6,8 +7,6 @@ import { eq } from '@tanstack/db'
 
 /** What a page's `[id]` names: a serial, the device id (uuid) of a row made offline, or its negative device `nid`. */
 export type RowParam = { nid: number } | { uuid: string }
-
-type DeviceTable = 'areas' | 'ascents' | 'blocks' | 'routes'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -22,7 +21,7 @@ export function parseRowParam(param: string | undefined): RowParam {
  * A layout over the page passes `forward` false: the page forwards.
  */
 export function rowNid(
-  table: (() => DeviceTable) | DeviceTable,
+  table: (() => RowTable) | RowTable,
   param: () => string | undefined,
   forward = true,
 ): () => number {
@@ -53,10 +52,12 @@ export function rowNid(
   return () => ('nid' in parsed ? parsed.nid : (row.data?.nid ?? (row.phase.kind === 'answered' ? 0 : Number.NaN)))
 }
 
-/** `pathname` with the segment `from` swapped for `to`, keeping the query. */
 export function swapSegment(url: URL, from: string, to: number | string): string {
   return url.pathname.replace(`/${from}`, `/${to}`) + url.search
 }
 
 /** How a write names a row: its serial, or its device id while it has none (made offline, not uploaded). */
 export const rowRef = (row: { id: number; uuid: string }): string => (row.id < 0 ? row.uuid : String(row.id))
+
+/** Whether the server holds the row: a device-made row has a negative serial until its copy syncs back. */
+export const uploaded = (row: { id: number }): boolean => row.id > 0
