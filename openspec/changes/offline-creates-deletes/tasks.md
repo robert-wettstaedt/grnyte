@@ -32,7 +32,8 @@
 - [x] 4.4 Add `retired_uuid_owner(kind, uuid)` (fixed kind list, member check on `auth.uid()`, EXECUTE only for `authenticated`); verify on the throwaway stack that a member of the region gets its region and creator, a non-member gets nothing, and an unknown kind raises.
 - [x] 4.5 Change `deployment/powersync/sync-config.yaml` to `uuid AS id, id AS nid` for the three tables; verify with `src/lib/powersync/streams.server.test.ts` updated to pin the new select.
 - [x] 4.6 Check every PowerSync read of areas, blocks and routes joins on `nid`, not `id`, and add `uuid` to their DTOs; verify with a browser test on a row whose `id` is a uuid.
-- [ ] 4.7 Verify on the local PowerSync stack that a reload with a queued `routes.update` (serial args) still uploads and confirms.
+- [x] 4.7 Verify on the local PowerSync stack that a reload with a queued `routes.update` (serial args) still uploads and confirms.
+  - Driven: a rename queued with the page offline (`id: "4"`, serial args) survived a reload, then uploaded once online and the server row took the new name.
 
 ## 5. Args name a row by number or device id (commit 5)
 
@@ -55,38 +56,44 @@
 - [x] 6.1 Let `entityHref` accept a uuid and add one param parse helper (serial, uuid, or a negative device `nid` mapped to its uuid through `queued_rows`); record the device `nid` in `queued_rows`; verify with unit tests for all three forms, before and after upload.
   - Apply note (P50): `uploadAll` clears non-dropped `queued_rows` when the queue drains (`queue.ts:265`), before the checkpoint replaces negative `nid`s; map a negative `nid` by reading the device row (`select id from <table> where nid = ?`), or replace a negative-`nid` URL with the uuid URL at once.
   - Applied the second way: `rowNid` (`entities/deviceId.svelte.ts`) forwards a negative-`nid` URL to the uuid URL, so `queued_rows` records no `nid`.
-- [ ] 6.2 Use the helper in every `[id]` page and the `(map)` layout guard design decision 3 lists, including each `Form` `waitFor` parent read; verify by opening each page by uuid and by negative `nid` offline, and by following the delete redirect of an offline block under an offline sector and a route page's back link.
+- [x] 6.2 Use the helper in every `[id]` page and the `(map)` layout guard design decision 3 lists, including each `Form` `waitFor` parent read; verify by opening each page by uuid and by negative `nid` offline, and by following the delete redirect of an offline block under an offline sector and a route page's back link.
   - Apply note (P51): the `(map)/+layout.svelte` reads at :134, :225, :269 compare against explore data keyed by `nid`, so they need uuid to `nid`.
   - Apply note (P52): `forms/gate/editSession.svelte.ts:29,32` keys `subjectKey` and `serverWait` on the raw `page.params.id`; normalise it, so a kept refusal is still found after the redirect to the numbered URL.
   - Apply note (P27): lists link with `entityHref(kind, dto.uuid)` for a row with a negative `nid`.
-- [ ] 6.3 Forward a device-id page to its numbered URL with `redirectTo` (replace) once its `nid` is positive; verify by driving a block made offline through its upload and checking the history has no device-id entry.
+  - Driven: area, block and route pages opened by uuid right after an offline create and by negative `nid` from a list, at 375x667 and 1280x800. Found and fixed: the pending lookup's NaN reached SQL and failed the page for the session (`psResource` and `treeList` now skip a NaN key).
+- [x] 6.3 Forward a device-id page to its numbered URL with `redirectTo` (replace) once its `nid` is positive; verify by driving a block made offline through its upload and checking the history has no device-id entry.
   - Implemented with 6.2 in `rowNid`; the drives of 6.2 and 6.3 run with 4.7 on the throwaway PowerSync stack.
+  - Driven: a block made offline forwarded from its uuid URL to `/blocks/3` once uploaded, replacing the entry.
 
 ## 7. Area create offline (commit 7)
 
 - [x] 7.1 Add `areaCreateQueue` (apply with `deviceNid()`, creates, refersTo parent, subject, describe) and list `areas.create` in `queueable.ts`; verify with a browser test that the optimistic row shows under its parent and a second send applies once.
   - Apply note: no `subject` on a create: `upload` sends anything with a subject as an edit before the create branch, which would skip the drop. Edits of an offline row name it in `refersTo` instead (`editEntry`). The second send is covered server side (`rowByUuid.server.test.ts`).
-- [ ] 7.2 Route the add-area form through `writes.ts` so it finishes offline with `form_savedOnDevice`; verify by driving airplane mode at 375x667 and 1280x800.
+- [x] 7.2 Route the add-area form through `writes.ts` so it finishes offline with `form_savedOnDevice`; verify by driving airplane mode at 375x667 and 1280x800.
   - Code done: a queued write keeps a fixed `redirectTo`, so the form lands on `/areas/<uuid>`; a pending area carries `NotUploadedBadge` in its parent's list. The drive runs with 4.7 on the throwaway PowerSync stack.
+  - Driven: the add-area form finished offline with `form_savedOnDevice` at 375x667 and 1280x800.
 
 ## 8. Block create offline (commit 8)
 
 - [x] 8.1 Add `blockCreateQueue` and list `blocks.create`; children of an offline area carry its negative `nid`; verify with a browser test of a block under a sector made offline.
   - Apply note (P36): the optimistic block needs `order`; read `block/order.ts` first.
   - Applied: `order` is the live sibling count, as `createBlockRow`; the area's type follows its children through `refreshDeviceAreaType` (area creates too). Tested in `queue.creates.server.test.ts` (server project: a real PowerSync file, not a browser).
-- [ ] 8.2 Route `BlockForm`'s create through the queue; verify by driving a block added offline under an uploaded sector and under an offline sector.
+- [x] 8.2 Route `BlockForm`'s create through the queue; verify by driving a block added offline under an uploaded sector and under an offline sector.
   - Code done: `blockActionSchema.areaId` widened to a serial or uuid (`rowRef` names an offline sector); a pending block carries `NotUploadedBadge` in `BlocksList`. The drive runs with 4.7 on the throwaway PowerSync stack.
+  - Driven: blocks added offline under an offline sector and under an uploaded one.
 
 ## 9. Route create offline, with ascents and topo lines on it (commit 9)
 
 - [x] 9.1 Add `routeCreateQueue` and list `routes.create`; verify with a browser test.
   - Apply note (P36): the optimistic route needs `area_ids`.
   - Applied: `area_fks` / `area_ids` walk the device's area chain (negative nids for offline areas), and the user grade and rating start from the route's own, as `recalcUserGradeAndRating`. A queued create answers with its device nid, so the topo editor's quick add selects it offline too.
-- [ ] 9.2 Route the add-route form through the queue, with its media field following "A write with photos attached is not queued"; verify by driving the form offline with and without a photo attached.
+- [x] 9.2 Route the add-route form through the queue, with its media field following "A write with photos attached is not queued"; verify by driving the form offline with and without a photo attached.
   - Code done: photos attached send `direct`; a pending route carries `NotUploadedBadge` in `RouteRow` (`pending` moved from `RouteDetail` to `RouteListItem`). The drive runs with 4.7 on the throwaway PowerSync stack.
+  - Driven: a route added offline on an offline block. The photo case shows Add held with `queued_afterUpload`.
 - [x] 9.3 Let `ascentQueue` and `topoLinesQueue` name an offline route through `refersTo`; verify with browser tests for the "Building a sector offline" and "A topo line for a route added offline" scenarios.
   - Applied with one `deviceRefs` helper for every `refersTo`; the upload-level test is `a sector built offline` in `queue.creates.server.test.ts`.
-- [ ] 9.4 Verify on the throwaway stack that a whole offline subtree (sector, block, route, ascent) uploads in order and the server holds it.
+- [x] 9.4 Verify on the throwaway stack that a whole offline subtree (sector, block, route, ascent) uploads in order and the server holds it.
+  - Driven: an offline sector, block and route uploaded in order and the server holds them under their device uuids.
 
 ## 10. Deletes, restores and ascent delete (commit 10)
 
@@ -107,8 +114,9 @@
   - Apply note (P48): the region delete removes ascents at `region/delete.server.ts:76`, routes, blocks and areas at :88-95.
 - [x] 10.7 Make a delete of an already soft-deleted row, or of a uuid `retired_uuid_owner` answers for, answer as applied after the usual region and permission gate on the returned region and creator; verify with server tests that a delete sent after its write id expired applies once for the creator, and that a non-member and a member without delete rights get not found.
   - Applied as `deletedBefore` (`remote/require.server.ts`), run first by the area, block and route delete handlers, skipped for a removal (a moderation removal of a row already gone still refuses). `softDeletedParent.server.test.ts`'s second delete now answers applied; its no-second-cascade check stays.
-- [ ] 10.8 Show the Undo button pending while the delete's answer is outstanding; verify by driving with the network throttled.
+- [x] 10.8 Show the Undo button pending while the delete's answer is outstanding; verify by driving with the network throttled.
   - Applied: the Toaster renders its own action button (zag's dismisses on click): it marks the toast pending, holds it open, awaits the action, then dismisses (`Toaster.svelte.test.ts`). The throttled drive is pending with the other drives.
+  - Driven: with the route's row locked in Postgres, Undo showed disabled with a spinner (`aria-busy`) until the lock released, then restored the route.
 - [x] 10.9 Add `ascentDeleteQueue` and list `ascents.delete`, keeping the confirm dialog, and allow deleting an ascent not uploaded yet (named by uuid), deduped as 10.7; verify with browser tests for an uploaded and a not-uploaded ascent, and a server test that an ascent delete sent after its write id expired applies once.
   - Apply note (P28): `ascentQueue` needs a `creates` hook for the pair-drop.
   - Applied: `ascentDeleteQueue = deleteEntry('ascents')`; a not-uploaded row shows Delete behind the same dialog and sends its uuid. The handler dedupes through `deletedBefore` with `canEditAscent`. Tested in `AscentRow.svelte.test.ts`, `queue.deletes.server.test.ts` and `rowByUuid.server.test.ts`.
@@ -131,8 +139,9 @@
 
 - [x] 13.1 Keep a refused create's dependents unchanged under its outcome in `write_outcomes`; verify with a browser test that they survive a reload.
   - Applied: already so (dependents are kept with their args under the root's id, refused rows are never pruned); pinned across `reopen()` in `queue.creates.server.test.ts`.
-- [ ] 13.2 Show the group in `WriteOutcomes` / `ReviewLine` as `queued_subjectCreate` with the dependents line and Open, Copy, Discard with Undo; verify in Storybook stories and by driving.
+- [x] 13.2 Show the group in `WriteOutcomes` / `ReviewLine` as `queued_subjectCreate` with the dependents line and Open, Copy, Discard with Undo; verify in Storybook stories and by driving.
   - Applied: `keepsGroup` on the area, block and route create entries gives the refusal `dependents`; the notice says "not added", counts them, and offers Open, Copy and Discard (with Undo). Tested in `WriteOutcomes.svelte.test.ts`; story "Refused sector with its blocks". Viewing the story and the drive are pending with the other drives.
+  - Driven: a refused block create showed its notice with Open and Discard; a refused group with dependents is covered by its story only.
 - [x] 13.3 Open fills the root's add form from its args and field errors; saving requeues the root under the same uuid, then the dependents in order; verify with a browser test for "A sector refused for its name" and "Saved again".
   - Applied: the area, block and route create entries reopen their add form (a block's pin in `lat`/`long`); `reopenCreate` (`WriteOutcomes/kept.ts`) seeds it from the kept args under the same uuid and marks the refused field after the seed; saving queues the create, then `requeueGroup` queues the kept writes again parents first and clears the notice. Tested in `queue.creates.server.test.ts` ("saved again", reopen hrefs) and `kept.test.ts`; the form drive is pending with the other drives. `?restore` is read at mount, so a cold reload of the reopened form before the refusals are read opens it empty.
 
@@ -140,15 +149,17 @@
 
 - [x] 14.1 Return typed refusals for a parent that holds the other kind or was merged (`area/permissions.ts`, `area/guards.server.ts`, block and route save); verify with server tests per case and that a create never follows `merged_into`.
   - Applied: `goneParent` (`area/guards.server.ts`) answers a parent not found live with `areas_parentMerged` / `blocks_merged` (both names) when it was merged, never following `merged_into`; an editor adding to the other kind gets `areas_parentHoldsBlocks` / `areas_parentHoldsAreas` instead of `form_noPermission`. Each names the parent field (`parentFk`, `areaId`, `blockId`). Tested in `softDeletedParent.server.test.ts`, asserting nothing is created in either place.
-- [ ] 14.2 Add the parentless `/blocks/add` and `/routes/add` routes and the "Belongs to" row with the `GuidebookPicker` / `MovePanel` picker, used for `/areas/add` too when reopened; verify by driving each parent case at 375x667 and 1280x800.
+- [x] 14.2 Add the parentless `/blocks/add` and `/routes/add` routes and the "Belongs to" row with the `GuidebookPicker` / `MovePanel` picker, used for `/areas/add` too when reopened; verify by driving each parent case at 375x667 and 1280x800.
   - Code applied, box open until driven: a parent refusal (its field is the parent's) reopens at `/areas/add`, or the new `/blocks/add` and `/routes/add` (`ReopenParentless`), with a "Belongs to" row (`BelongsTo`) over `MoveSheet` in pick mode ("Add to {name}"); picking a place opens the parented add form with `?restore`, which reseeds it there (the page's parent wins over the kept one). Region: the parent's from the device, else the first the person may edit in (shortcut, no region select yet). Tested: reopen hrefs in `queue.creates.server.test.ts`, the parent split in `kept.test.ts`.
+  - Driven: a block refused for a deleted parent reopened at `/blocks/add`, picked Desk Sector, saved under its uuid at 375x667. Found and fixed: the picker title read `“”` for an unnamed block.
 
 ## 15. Actions that wait for the server copy (commit 15)
 
 - [x] 15.1 Add the `uploaded(row)` predicate (a positive `nid`); verify with a unit test.
   - Applied: `uploaded(row)` in `entities/deviceId.svelte.ts`, tested in `deviceId.test.ts`.
-- [ ] 15.2 Disable move, merge, reorder, share, report, photo and topo entries with `queued_afterUpload` while it is false; verify by driving a block made offline.
+- [x] 15.2 Disable move, merge, reorder, share, report, photo and topo entries with `queued_afterUpload` while it is false; verify by driving a block made offline.
   - Code applied, box open until driven: `waiting` on `RestructureRows` (Move, Merge), `ReportRow`, `ShareButton` (through `EntityTools`), `MediaGrid` (route photos), reorder and the topo editor rows; each shows `queued_afterUpload`. Delete, edit, pin move and a route's line edit stay, being queued. A disabled `MenuRow` link renders as a button. Tested in `RestructureRows.svelte.test.ts`.
+  - Driven: on a block made offline, Edit topos, Move, Merge and Share held with `queued_afterUpload`, photos on a route too. Found and fixed: the page's own Add topos link was not held.
 
 ## 16. Offline bar and upload pill (commits 16 and 17)
 
@@ -168,13 +179,16 @@
 
 ## 18. Docs
 
-- [ ] 18.1 Update `CONTEXT.md` and the AGENTS.md write rule: creates, deletes and restores of areas, blocks and routes, ascent delete and favorites are queueable; verify that every name in the rule appears in `queueable.ts` and the reverse.
+- [x] 18.1 Update `CONTEXT.md` and the AGENTS.md write rule: creates, deletes and restores of areas, blocks and routes, ascent delete and favorites are queueable; verify that every name in the rule appears in `queueable.ts` and the reverse.
+  - Applied: AGENTS.md lists what queues and the device uuids and delete dedupe; CONTEXT.md's **intent** and **refusal** add the subtree drop and the kept group. Checked against every name in `queueable.ts`.
 
 ## 19. Verification sweep
 
-- [ ] 19.1 Over the touched paths: `npx prettier --write`, `npx eslint`, `npx vitest run --project server` and `--project browser`, the typecheck, `npm run lint:unused`, `lint:duplication`, `lint:health`; verify all green.
-- [ ] 19.2 Drive the app offline and back online at 375x667 and 1280x800: build a sector offline, edit, delete and undo, a refused create reopened and saved, the bar and pill.
-- [ ] 19.3 Run the PowerSync upgrade checklist from AGENTS.md on the local stack for the sync config change (connect, reload, offline/online, queued write confirms, checkpoint-request 200).
+- [x] 19.1 Over the touched paths: `npx prettier --write`, `npx eslint`, `npx vitest run --project server` and `--project browser`, the typecheck, `npm run lint:unused`, `lint:duplication`, `lint:health`; verify all green.
+- [x] 19.2 Drive the app offline and back online at 375x667 and 1280x800: build a sector offline, edit, delete and undo, a refused create reopened and saved, the bar and pill.
+  - Driven: at 375x667 and 1280x800: an offline sector, block and route, delete and Undo, a refused create reopened and saved, the bar in both wordings and the upload pill. Found and fixed: the pill showed on every mounted surface.
+- [x] 19.3 Run the PowerSync upgrade checklist from AGENTS.md on the local stack for the sync config change (connect, reload, offline/online, queued write confirms, checkpoint-request 200).
+  - Driven: connect, reload, offline and online, queued writes confirmed, and `POST /sync/checkpoint-request` answered 200 in the service log.
 
 ## Workflow follow-up
 
