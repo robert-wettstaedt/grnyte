@@ -189,7 +189,7 @@ describe('an auth event', () => {
 describe('after a start', () => {
   const save = async () => {
     const { write } = await import('$lib/sync/write')
-    await write(mutators.favorites.set({ entityId: 7, entityType: 'area', saved: true, userId: 1 })).catch(() => {})
+    await write(mutators.files.setVisibility({ fileId: 'f7', visibility: 'public' })).catch(() => {})
     await settle()
   }
   const writes = () => sent.mock.calls.filter(([url]) => url === '/api/sync/mutate').length
@@ -270,9 +270,9 @@ describe('after a start', () => {
       .mockResolvedValueOnce({ data: { session: session(A) }, error: null })
       .mockRejectedValue(new Error('storage'))
 
-    const result = expect(
-      write(mutators.favorites.set({ entityId: 7, entityType: 'area', saved: true, userId: 1 })),
-    ).rejects.toEqual({ body: { field: undefined, message: JSON.stringify({ message: 'error_server_title' }) } })
+    const result = expect(write(mutators.files.setVisibility({ fileId: 'f7', visibility: 'public' }))).rejects.toEqual({
+      body: { field: undefined, message: JSON.stringify({ message: 'error_server_title' }) },
+    })
     await vi.advanceTimersByTimeAsync(5_000)
     await result
     expect(exit.to).toEqual([])

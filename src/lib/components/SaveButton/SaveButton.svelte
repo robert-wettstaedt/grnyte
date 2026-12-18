@@ -4,7 +4,6 @@
   import KbdTooltip from '$lib/components/KbdTooltip/KbdTooltip.svelte'
   import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { isOnline } from '$lib/state/online.svelte'
 
   /** Presentational: state comes from `createSaveState`, so the action rows render without Zero. */
   interface Props {
@@ -39,7 +38,7 @@
       aria-label={name}
       aria-pressed={saved}
       class={[ACTION_TOOL, saved && 'preset-tonal-primary']}
-      disabled={pending || !isOnline()}
+      disabled={pending}
       onclick={ontoggle}
       type="button"
     >

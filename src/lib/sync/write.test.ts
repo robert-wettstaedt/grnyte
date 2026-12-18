@@ -56,8 +56,8 @@ const offline = {
 }
 /** Only the app server failed. No offline flag either: it hides a form until the device's state changes. */
 const unreached = { body: { field: undefined, message: general } }
-const favorite = { entityId: 7, entityType: 'area' as const, saved: true, userId: 1 }
-const save = () => write(mutators.favorites.set(favorite))
+const photo = { fileId: 'f7', visibility: 'public' as const }
+const save = () => write(mutators.files.setVisibility(photo))
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -111,18 +111,18 @@ describe('a write', () => {
     expect(sent[0].url).toBe('/api/sync/mutate')
     expect(sent[0].init).toMatchObject({ credentials: 'omit', method: 'POST' })
     expect(new Headers(sent[0].init.headers).get('authorization')).toBe('Bearer token-a')
-    expect(sent[0].body).toEqual({ args: favorite, id: expect.stringMatching(/^.{16,64}$/), name: 'favorites.set' })
+    expect(sent[0].body).toEqual({ args: photo, id: expect.stringMatching(/^.{16,64}$/), name: 'files.setVisibility' })
   })
 
   it('answers the server data and the destination, named or computed from the data', async () => {
     answers = [reply(200, { data: { id: 7 } })]
 
-    expect(await write(mutators.favorites.set(favorite), { redirectTo: '/x' })).toEqual({
+    expect(await write(mutators.files.setVisibility(photo), { redirectTo: '/x' })).toEqual({
       data: { id: 7 },
       redirectTo: '/x',
     })
     expect(
-      await write<{ id: number }>(mutators.favorites.set(favorite), { redirectTo: ({ id }) => `/areas/${id}` }),
+      await write<{ id: number }>(mutators.files.setVisibility(photo), { redirectTo: ({ id }) => `/areas/${id}` }),
     ).toEqual({ data: { id: 7 }, redirectTo: '/areas/7' })
   })
 
@@ -192,7 +192,7 @@ describe('a send that fails', () => {
     ['on the server', reply(503)],
   ])('%s goes again after 0.3 s and 1 s under the same id', async (_, failure) => {
     answers = [failure, failure, reply(200, { data: { id: 7 } })]
-    const result = write(mutators.favorites.set(favorite))
+    const result = write(mutators.files.setVisibility(photo))
     await vi.advanceTimersByTimeAsync(299)
     expect(sent).toHaveLength(1)
     await vi.advanceTimersByTimeAsync(1)
@@ -222,7 +222,7 @@ describe('a send that fails', () => {
       () => new Promise((_, reject) => timedOut.signal.addEventListener('abort', () => reject(new DOMException('')))),
       reply(200, { data: { id: 7 } }),
     ]
-    const result = write(mutators.favorites.set(favorite))
+    const result = write(mutators.files.setVisibility(photo))
     await vi.advanceTimersByTimeAsync(0)
     expect(sent[0].init.signal).toBe(timedOut.signal)
     timedOut.abort()
@@ -246,7 +246,7 @@ describe('a send that fails', () => {
 
   it('on the server three times is reported with its status to the queue, and as a general failure to a write', async () => {
     answers = [reply(500)]
-    const delivered = deliver(JSON.stringify({ args: favorite, id: 'w1', name: 'favorites.set' }))
+    const delivered = deliver(JSON.stringify({ args: photo, id: 'w1', name: 'files.setVisibility' }))
     await vi.advanceTimersByTimeAsync(5000)
     expect((await delivered)?.status).toBe(500)
 
@@ -318,7 +318,7 @@ describe('a refused token, over the stored session', () => {
     const state = signedIn(() => void (state.stored = { token: 'renewed', userId: 'user-a' }))
     answers = [reply(401), reply(200, { data: { id: 7 } })]
 
-    expect(await write(mutators.favorites.set(favorite))).toMatchObject({ data: { id: 7 } })
+    expect(await write(mutators.files.setVisibility(photo))).toMatchObject({ data: { id: 7 } })
     expect(tokens()).toEqual(['Bearer stale', 'Bearer renewed'])
     expect(sent[1].body.id).toBe(sent[0].body.id)
   })
@@ -349,7 +349,7 @@ describe('a refused token, over the stored session', () => {
 })
 
 describe('the same write made again after a failure', () => {
-  const unsave = () => write(mutators.favorites.set({ ...favorite, saved: false }))
+  const unsave = () => write(mutators.files.setVisibility({ ...photo, visibility: 'private' }))
   /** Three sends with no answer, so the client reports a failure. */
   const unanswered = async (made: () => Promise<unknown>) => {
     answers = [unreachable]
@@ -380,7 +380,7 @@ describe('the same write made again after a failure', () => {
     answers = [reply(200, { data: null })]
     await save()
 
-    const saves = sent.filter(({ body }) => (body.args as typeof favorite).saved)
+    const saves = sent.filter(({ body }) => (body.args as typeof photo).visibility === 'public')
     expect(saves.at(-1)!.body.id).not.toBe(saves[0].body.id)
   })
 
@@ -510,6 +510,7 @@ describe('a write that joins the queue', () => {
     ['blocks.delete', () => mutators.blocks.delete({ id: ascent.uuid })],
     ['blocks.restore', () => mutators.blocks.restore({ blockId: ascent.uuid, mode: 'soft' })],
     ['ascents.delete', () => mutators.ascents.delete({ id: ascent.uuid })],
+    ['favorites.set', () => mutators.favorites.set({ entityId: 7, entityType: 'route', saved: true, userId: 1 })],
     ['routes.delete', () => mutators.routes.delete({ id: ascent.uuid })],
     ['routes.restore', () => mutators.routes.restore({ mode: 'soft', routeId: ascent.uuid })],
     [
