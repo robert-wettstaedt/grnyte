@@ -29,14 +29,17 @@ Supabase, Drizzle ORM.
   used `pinnedTx` or a merge repoints other people's rows after caller-run gates; `gates.test.ts`
   holds both to a named gate. Toggles write optimistically (a toggle on a synced row shows its tap
   through `createWanted`, `$lib/state/wanted.svelte`); forms,
-  creates and deletes await `.server` (ids are serial; a queued create carries a device uuid, `ascents.uuid`,
-  `reactions.uuid`). Remote functions remain for auth/account, upload steps, `sendTestPush`, `replyToFeedback` and remote reads; every new server-owned auth step also gets an
+  creates and deletes await `.server` (ids are serial; a queued create carries a device uuid: `areas`, `blocks`,
+  `routes`, `ascents` and `reactions` `.uuid`). Remote functions remain for auth/account, upload steps, `sendTestPush`, `replyToFeedback` and remote reads; every new server-owned auth step also gets an
   `/api/app/v1/` endpoint through `appEndpoint`, over the same handler body. Components write
   through the entity's `writes.ts`, never `mutators` or `write` directly. `write()` posts to
   `/api/sync/mutate` (no Zero push processor, so no `tx.retryOn`); a write id makes a resend apply once.
   A mutator listed in `$lib/powersync/queueable.ts` is queued on the device instead (offline too) and sent by
-  `uploadData`: its entry writes the optimistic row, and it must deduplicate on a key in its args (`ascents.uuid`;
-  an edit dedupes on its `was` and new values), since an intent can arrive after its write id expired. Its name and args stay accepted for as long as a device may
+  `uploadData`: creates, edits, deletes and restores of areas, blocks and routes, a block's location, ascents
+  (create, edit, delete), topo lines, comments and reactions, favorites and notification read marks. Its entry
+  writes the optimistic row, and it must deduplicate on a key in its args (`ascents.uuid`; an edit on its `was` and
+  new values; a delete answers a row already deleted, `deletedBefore`), since an intent can arrive after its write
+  id expired. Its name and args stay accepted for as long as a device may
   hold an intent, not just one release.
 - A mutation on an existing row gates through `requireRow` / `requireRowForm`
   (`$lib/remote/require.server`), so the permission check sees stored data, never request input.
