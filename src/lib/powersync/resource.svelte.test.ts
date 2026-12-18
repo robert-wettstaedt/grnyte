@@ -2,6 +2,7 @@ import { routeAscentList } from '$lib/entities/ascent/resources.svelte'
 import { blockTree } from '$lib/entities/block/resources.svelte'
 import { collections } from '$lib/powersync/collections'
 import { psResource, sqlResource } from '$lib/powersync/resource.svelte'
+import { fakeWatch, type FakeWatch } from '$lib/powersync/watch.fixture'
 import { pillSurface, quietly } from '$lib/state/pill.svelte'
 import { BasicIndex, createCollection, eq, type SyncConfig } from '@tanstack/db'
 import { flushSync } from 'svelte'
@@ -28,33 +29,9 @@ vi.mock('$lib/powersync/db.svelte', async (original) => ({
   streamConfirmed: () => env.confirmed,
 }))
 
-const watches: { closed: boolean; emit: (rows: unknown[]) => void }[] = []
+const watches: FakeWatch[] = []
 const databases: ReturnType<typeof fakeDatabase>[] = []
-const fakeDatabase = () => ({
-  query: () => ({
-    watch: () => {
-      const listeners = new Set<{ onData?: (rows: unknown[]) => void }>()
-      // What a later mount of a shared watch reads at once, as `WatchedQuery.state`.
-      const state = { data: [] as unknown[], isLoading: true }
-      const watch = {
-        closed: false,
-        emit: (rows: unknown[]) => {
-          Object.assign(state, { data: rows, isLoading: false })
-          listeners.forEach((each) => each.onData?.(rows))
-        },
-      }
-      watches.push(watch)
-      return {
-        close: async () => void (watch.closed = true),
-        registerListener: (listener: { onData?: (rows: unknown[]) => void }) => {
-          listeners.add(listener)
-          return () => listeners.delete(listener)
-        },
-        state,
-      }
-    },
-  }),
-})
+const fakeDatabase = () => ({ query: () => ({ watch: () => fakeWatch(watches) }) })
 vi.mock('$lib/state/pill.svelte', async (original) => {
   const actual = await original<typeof import('$lib/state/pill.svelte')>()
   const surface = new actual.PillSurface()

@@ -1,21 +1,17 @@
-import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { writeClient } from '$lib/remote/testHarness'
+import { dropGuidebookRegion, reachable, sql } from '$lib/db/testDb'
+import { seedWriter } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The area mutators' wiring: what each answers and how a refusal arrives. The bodies are
 // covered by `areas.server.test.ts` and `softRestore.remote.test.ts`.
 const REGION = '__area_mutators_region__'
 
-let user: SeedUser
 let regionId: number
-let client: ReturnType<typeof writeClient>
+let client: Awaited<ReturnType<typeof seedWriter>>['client']
 
 beforeAll(async () => {
   if (!reachable) return
-  const seeded = await seedRegion(REGION, 'region_admin')
-  user = seeded.user
-  regionId = seeded.regionId
-  client = writeClient(user.authId)
+  ;({ client, regionId } = await seedWriter(REGION, 'region_admin'))
 })
 
 afterAll(async () => {

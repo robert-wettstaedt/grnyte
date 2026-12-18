@@ -87,6 +87,21 @@ export async function dropThrowawayUser(user: SeedUser): Promise<void> {
   await sql`delete from auth.users where id = ${user.authId}`
 }
 
+/** A sector and one block in it, named `__<label>_sector__` and `__<label>_block__`. */
+export async function seedBlock(
+  regionId: number,
+  userId: number,
+  label: string,
+): Promise<{ areaId: number; blockId: number }> {
+  const [area] = await sql<{ id: number }[]>`
+    insert into public.areas (name, type, region_fk, created_by)
+    values (${`__${label}_sector__`}, 'sector', ${regionId}, ${userId}) returning id`
+  const [block] = await sql<{ id: number }[]>`
+    insert into public.blocks (name, area_fk, region_fk, created_by, "order")
+    values (${`__${label}_block__`}, ${area.id}, ${regionId}, ${userId}, 0) returning id`
+  return { areaId: area.id, blockId: block.id }
+}
+
 /** The providers of the account's GoTrue identities, sorted. */
 export const identityProviders = async (authId: string): Promise<string[]> =>
   (

@@ -1,31 +1,20 @@
-import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { writeClient } from '$lib/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedBlock, sql } from '$lib/db/testDb'
+import { seedWriter } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The route mutators' wiring: what each answers and how a refusal arrives. The bodies are
 // covered by `routes.server.test.ts` and the restore suites.
 const REGION = '__route_mutators_region__'
 
-let user: SeedUser
 let regionId: number
 let blockId: number
-let client: ReturnType<typeof writeClient>
+let client: Awaited<ReturnType<typeof seedWriter>>['client']
 
 beforeAll(async () => {
   if (!reachable) return
-
-  const seeded = await seedRegion(REGION, 'region_maintainer')
-  user = seeded.user
-  regionId = seeded.regionId
-  client = writeClient(user.authId)
-
-  const [area] = await sql<{ id: number }[]>`
-    insert into public.areas (name, type, region_fk, created_by)
-    values ('__route_mutators_area__', 'area', ${regionId}, ${user.userId}) returning id`
-  const [block] = await sql<{ id: number }[]>`
-    insert into public.blocks (name, area_fk, region_fk, created_by, "order")
-    values ('__route_mutators_block__', ${area.id}, ${regionId}, ${user.userId}, 0) returning id`
-  blockId = block.id
+  const seeded = await seedWriter(REGION)
+  ;({ client, regionId } = seeded)
+  ;({ blockId } = await seedBlock(regionId, seeded.user.userId, 'route_mutators'))
 })
 
 afterAll(async () => {

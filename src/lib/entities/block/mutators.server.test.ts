@@ -1,5 +1,5 @@
-import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { writeClient } from '$lib/remote/testHarness'
+import { dropGuidebookRegion, reachable, sql } from '$lib/db/testDb'
+import { seedWriter } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { blockPinFingerprint } from './fingerprint'
 
@@ -7,20 +7,17 @@ import { blockPinFingerprint } from './fingerprint'
 // covered by `blocks.server.test.ts`, `pinStale.server.test.ts` and `reorder.server.test.ts`.
 const REGION = '__block_mutators_region__'
 
-let user: SeedUser
 let regionId: number
 let areaId: number
-let client: ReturnType<typeof writeClient>
+let client: Awaited<ReturnType<typeof seedWriter>>['client']
 
 beforeAll(async () => {
   if (!reachable) return
-  const seeded = await seedRegion(REGION, 'region_admin')
-  user = seeded.user
-  regionId = seeded.regionId
-  client = writeClient(user.authId)
+  const seeded = await seedWriter(REGION, 'region_admin')
+  ;({ client, regionId } = seeded)
   const [area] = await sql<{ id: number }[]>`
     insert into public.areas (name, type, region_fk, created_by)
-    values ('__block_mutators_sector__', 'sector', ${regionId}, ${user.userId}) returning id`
+    values ('__block_mutators_sector__', 'sector', ${regionId}, ${seeded.user.userId}) returning id`
   areaId = area.id
 })
 
