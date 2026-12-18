@@ -20,6 +20,7 @@
 import { env } from '$env/dynamic/private'
 import { verifyAccessToken } from '$lib/auth/server/verify.server'
 import { db } from '$lib/db/db.server'
+import { seedRegion } from '$lib/db/testDb'
 import { getUserPermissions, loadSessionUser } from '$lib/hooks/auth.server'
 import { handleSyncMutate } from '$lib/sync/server/syncMutate.server'
 import { with_request_store } from '@sveltejs/kit/internal/server'
@@ -183,6 +184,12 @@ export const pushRefusal = (result: PushedResult): { message?: string; params?: 
 /** The message keys of a form's refusal, as `callForm` returns it. */
 export const refusalKeys = ({ issues = [] }: { issues?: { message: string }[] }): string[] =>
   issues.map((issue) => JSON.parse(issue.message).message)
+
+/** {@link seedRegion}, plus a {@link writeClient} acting as its member. */
+export async function seedWriter(...args: Parameters<typeof seedRegion>) {
+  const seeded = await seedRegion(...args)
+  return { ...seeded, client: writeClient(seeded.user.authId) }
+}
 
 /** Runs `fn` with exactly these locals, for a session a GoTrue test made itself. */
 export function withLocals<T>(locals: object, fn: () => Promise<T> | T): Promise<T> {

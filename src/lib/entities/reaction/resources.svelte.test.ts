@@ -1,3 +1,4 @@
+import { fakeWatch, type FakeWatch } from '$lib/powersync/watch.fixture'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -8,7 +9,7 @@ const key = (name: string, parameters?: null | Record<string, unknown>): Key =>
 // Reactive, so confirming a stream or going offline wakes the resource as the real signals do.
 const env = $state({ confirmed: [] as Key[], online: true, synced: [] as Key[] })
 const held = vi.hoisted(() => ({ events: [] as number[], released: [] as number[] }))
-const watches: { closed: boolean; emit: (rows: unknown[]) => void; parameters: unknown[] }[] = []
+const watches: FakeWatch[] = []
 
 vi.mock('$lib/state/online.svelte', async (original) => ({
   ...(await original<object>()),
@@ -25,25 +26,7 @@ vi.mock('$lib/powersync/threads', () => ({
 vi.mock('$lib/powersync/db.svelte', async (original) => ({
   ...(await original<object>()),
   getPowerSync: () => ({
-    query: ({ parameters }: { parameters: unknown[] }) => ({
-      watch: () => {
-        const listeners = new Set<{ onData?: (rows: unknown[]) => void }>()
-        const watch = {
-          closed: false,
-          emit: (rows: unknown[]) => listeners.forEach((l) => l.onData?.(rows)),
-          parameters,
-        }
-        watches.push(watch)
-        return {
-          close: async () => void (watch.closed = true),
-          registerListener: (listener: { onData?: (rows: unknown[]) => void }) => {
-            listeners.add(listener)
-            return () => listeners.delete(listener)
-          },
-          state: { data: [], isLoading: true },
-        }
-      },
-    }),
+    query: ({ parameters }: { parameters: unknown[] }) => ({ watch: () => fakeWatch(watches, parameters) }),
   }),
   powerSyncOpen: () => true,
   powerSyncStatus: () => ({
