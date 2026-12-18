@@ -9,10 +9,10 @@ under [What stays out](#what-stays-out) and the two Tailscale variables under
 
 Two projects, two machine accounts, one account per project, `Can read`:
 
-| Project       | Machine account | Reads                                                           |
-| ------------- | --------------- | --------------------------------------------------------------- |
-| `grnyte-dev`  | `grnyte-dev`    | your laptop                                                     |
-| `grnyte-prod` | `grnyte-prod`   | Vercel prod project, `zero-server-prod`, the post-deploy canary |
+| Project       | Machine account | Reads                                                         |
+| ------------- | --------------- | ------------------------------------------------------------- |
+| `grnyte-dev`  | `grnyte-dev`    | your laptop                                                   |
+| `grnyte-prod` | `grnyte-prod`   | Vercel prod project, `powersync-prod`, the post-deploy canary |
 
 The access token **is** the environment selector. Because a machine account can see exactly one
 project, no project id, no environment name and no per-environment branch appears in
@@ -24,33 +24,26 @@ projects with different values.
 
 Which half of a project goes where:
 
-- `ZERO_*` is the Zero server's. It goes to the VPS and is kept off Vercel. Which ones is decided in
-  one place: whatever `deploy-zero.yml`'s allowlist names, the same step writes to `.env.<env>`, so
-  adding a `ZERO_*` is one line rather than two that can disagree.
-  Two exceptions stay in `docker-compose.zero.yml`, and belong there: `ZERO_REPLICA_FILE` and
-  `ZERO_SCHEMA_PATH` are the other half of the volume and bind mounts declared beside them, so a
-  second opinion in the vault could only contradict the mount.
-  Anything in BOTH places is a knob you cannot turn, because `environment:` overrides `env_file:`.
-  That was true of the two connection limits until 2026-08-25, so editing them in the vault did
-  nothing at all.
-  Exactly one of `ZERO_AUTH_SECRET`, `ZERO_AUTH_JWKS_URL` and `ZERO_AUTH_JWK` may be allowlisted:
-  zero-cache checks tokens only when one is set, and with two it checks nothing. `deploy-zero.yml`
-  fails before writing `.env.prod` otherwise.
-- `PS_*` is the PowerSync service's, and travels exactly like `ZERO_*` (the service refuses any other
-  prefix in `!env`). The vault holds `PS_DATA_SOURCE_URI` (prod Postgres over the direct connection,
+- `PS_*` is the PowerSync service's. It goes to the VPS and is kept off Vercel. Which ones is decided
+  in one place: whatever `deploy-vps.yml`'s allowlist names, the same step writes to `.env.prod`, so
+  adding a `PS_*` is one line rather than two that can disagree (the service refuses any other prefix
+  in `!env`). Anything in both the vault and the compose file is a knob you cannot turn, because
+  `environment:` overrides `env_file:`. The vault holds `PS_DATA_SOURCE_URI` (prod Postgres over the direct connection,
   never the pooler), `PS_JWKS_URI` (the project's `https://<ref>.supabase.co/auth/v1/.well-known/jwks.json`),
   `PS_SUPABASE_JWT_SECRET` (the legacy JWT secret, only while HS256 tokens are still accepted) and `PS_ADMIN_TOKEN` (any long
   random string; it guards the admin API, which nginx already refuses from outside). `PS_MONGO_URI`
-  and `PS_DATA_SOURCE_SSLMODE` stay in `docker-compose.zero.yml`, beside the containers they describe.
-  Until these are in `deploy-zero.yml`'s allowlist, `powersync-prod` exits on a missing variable.
-  `sync-health-prod` reads `PS_ADMIN_TOKEN` from `.env.health`, which `deploy-zero.yml` writes beside
+  and `PS_DATA_SOURCE_SSLMODE` stay in `docker-compose.vps.yml`, beside the containers they describe.
+  Until these are in `deploy-vps.yml`'s allowlist, `powersync-prod` exits on a missing variable.
+  `sync-health-prod` reads `PS_ADMIN_TOKEN` from `.env.health`, which `deploy-vps.yml` writes beside
   `.env.prod` with that one line and nothing else; the app never holds it, and reads
   the sidecar's verdict at the public `/health/sync`. `SYNC_HEALTH_URL` is a local override only and
   belongs in no vault project.
 - `VPS_SSH_KEY`, `VPS_HOST` and `VPS_USER` are the deploy's, and live in grnyte-prod. Point
-  `VPS_HOST` at the box's tailnet address, not its public one.
-- Everything else is the app's. It goes to Vercel. `PUBLIC_ZERO_URL` and `PUBLIC_POWERSYNC_URL` are the
-  app's, not the servers'.
+  `VPS_HOST` at the box's tailnet address, not its public one. `VPS_BACKUP_DB_URL` is
+  `backup-db.yml`'s: prod Postgres over the direct connection, for a role that may read every schema
+  the dump lists. It is the former `ZERO_UPSTREAM_DB` entry, renamed, so it kept its uuid.
+- Everything else is the app's. It goes to Vercel. `PUBLIC_POWERSYNC_URL` is the app's, not the
+  server's.
 - Local development gets both halves, because it runs both. `VPS_*` is not in grnyte-dev: nothing
   local talks to the VPS.
 
@@ -89,8 +82,8 @@ Two things `vercel env pull` will not give you:
 
 - **Sensitive** variables come back empty. Vercel cannot read those back to anyone, including you,
   so take those values from their own source (Supabase, Resend, Bunny) or from your vault.
-- The four `ZERO_*` server variables were never in Vercel. Add them with
-  `bws secret create ZERO_UPSTREAM_DB '<value>' <project id>` (`bws project list` prints the id), or
+- The `PS_*` server variables were never in Vercel. Add them with
+  `bws secret create PS_DATA_SOURCE_URI '<value>' <project id>` (`bws project list` prints the id), or
   in the web vault.
 
 Then, in GitHub:
@@ -119,7 +112,7 @@ repository's GitHub settings is left over from before the vault and read by noth
 Finally downgrade both machine accounts to **Can read**. The workflows only read, and the
 difference is not academic: the tokens live in GitHub, this repository is public, and a leaked
 read-only token discloses production's secrets while a leaked writable one also lets somebody swap
-`ZERO_AUTH_SECRET` for one they control and mint JWTs the Zero server accepts. Disclosure versus
+`PS_JWKS_URI` for keys they control and mint JWTs the PowerSync service accepts. Disclosure versus
 takeover.
 
 Check it rather than assume it. On 2026-08-25 one account was `Can read` and the prod one was
@@ -143,19 +136,19 @@ Actions logs are readable by anyone:
   the values its list names and nothing else. Its `SUPABASE_ACCESS_TOKEN` is a scoped token with only
   Auth Config read on the prod project, for `check:prod`'s Management API rows.
 
-The mappings live next to the jobs rather than in a GitHub variable, because `deploy-zero` and
+The mappings live next to the jobs rather than in a GitHub variable, because `deploy-vps` and
 `post-deploy` run under the same environment and need different sets, and an allowlist nobody can
 review in a diff is not one. `node deployment/secrets.mjs ids` prints them in the exact input format;
 uuids are identifiers rather than credentials, so they belong in a public workflow file.
 
-Uuids are per project. `deploy-zero.yml` keeps the mapping in its `prepare-envs` job's `SECRET_IDS`.
+Uuids are per project. `deploy-vps.yml` keeps the mapping in its `prepare-envs` job's `SECRET_IDS`.
 
 `node deployment/secrets.mjs verify` checks those mappings against what the project actually holds.
 Run it with the prod token; every uuid in the workflows is prod's, so one reported as not in
 the project is dead. Worth doing after any secret is deleted and
 re-created, because that changes the uuid. The failure it exists to catch is the quiet one: a uuid
 that still resolves but has been RENAMED injects the wrong value under the right name, and
-`ZERO_AUTH_SECRET` carrying something else looks like an auth bug rather than a config one.
+`PS_ADMIN_TOKEN` carrying something else looks like an auth bug rather than a config one.
 
 ## Daily use
 
@@ -166,7 +159,7 @@ npm run secrets:pull
 # Local, without a .env at all: real environment variables, no file, no quoting rules
 bws run -- npm run dev
 
-# Push an environment to its Vercel project (ZERO_* are skipped)
+# Push an environment to its Vercel project (PS_*, VPS_* and E2E_* are skipped)
 BWS_ACCESS_TOKEN=<prod token> node deployment/secrets.mjs vercel grnyte
 
 # Prod values for one branch's previews, only on purpose (a dogfood build): every push then deploys
@@ -174,8 +167,8 @@ BWS_ACCESS_TOKEN=<prod token> node deployment/secrets.mjs vercel grnyte
 BWS_ACCESS_TOKEN=<prod token> node deployment/secrets.mjs vercel grnyte preview <branch>
 ```
 
-The VPS half is automatic: `deploy-zero.yml` reads its allowlist through `sm-action` on the runner,
-keeps the `ZERO_*` values and writes them to `deployment/.env.prod` over SSH. The token never reaches
+The VPS half is automatic: `deploy-vps.yml` reads its allowlist through `sm-action` on the runner,
+keeps the `PS_*` values and writes them to `deployment/.env.prod` over SSH. The token never reaches
 the VPS.
 `post-deploy.yml` reads its nine values through `sm-action`, which writes them to `$GITHUB_ENV` for
 the steps that follow. That is broader than `bws run`'s single child process, and the trade is
@@ -201,8 +194,8 @@ every existing push subscription.
 ## Rotating
 
 A secret: change it in the web vault or with `bws secret edit <id> --value='<new>'`, then
-`node deployment/secrets.mjs vercel <project>` and redeploy. For a `ZERO_*` value, re-run
-`deploy-zero.yml` instead. Locally, `npm run secrets:pull`.
+`node deployment/secrets.mjs vercel <project>` and redeploy. For a `PS_*` value, re-run
+`deploy-vps.yml` instead. Locally, `npm run secrets:pull`.
 
 Note the `=`. `bws` parses its arguments with clap, which reads a value beginning with `-` as another
 flag and fails with `unexpected argument`. Any PEM block hits this, so an SSH key cannot be passed
@@ -238,12 +231,12 @@ machine account's **Access tokens** tab.
   `${HOME}` as your home directory, and a bare `"` closes the value early so `q"uote` loads as `q`.
   Escaping does not rescue either - `\$` fixes Vite and breaks dotenv, and neither reader turns `\"`
   back into a quote. A backslash is fine in both and is not refused. A newline is, but for the
-  line-based readers downstream (docker compose's `env_file`, the grep in `deploy-zero.yml`) rather
+  line-based readers downstream (docker compose's `env_file`, the grep in `deploy-vps.yml`) rather
   than for these two, which both handle it.
 
   `VPS_SSH_KEY` is the newline case: a PEM block is multiline, so `secrets:pull:prod` skips
   it. That is correct rather than broken - a private key has no business in
-  a `.env`, and nothing local reads this one. `deploy-zero.yml` takes it from Bitwarden by uuid
+  a `.env`, and nothing local reads this one. `deploy-vps.yml` takes it from Bitwarden by uuid
   through `bitwarden/sm-action` and never sees a `.env`, so the skip costs the deploy nothing.
 
 - `bws secret create` and `bws secret edit` take the value as a command line argument, so it is

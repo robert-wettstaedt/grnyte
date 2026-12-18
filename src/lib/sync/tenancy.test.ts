@@ -72,7 +72,7 @@ function regionScopedQuery(table: (typeof regionTables)[number]): AnyQueryDef {
   return { fn: regionMemberCan<undefined, undefined>(() => zql[table]) }
 }
 
-/** Runs a query definition the way zero-cache does: transform it for `ctx`, then execute it. */
+/** Runs a query definition the way a server read does: transform it for `ctx`, then execute it. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- ditto; every caller asserts the shape it wants
 async function run<T = any>(query: AnyQueryDef, args: unknown, ctx: QueryContext): Promise<T> {
   return (await zero.run(query.fn({ args, ctx }))) as T

@@ -8,8 +8,6 @@ import { noteFailure } from '$lib/logging/repeats.server'
 import { MAX_ERROR_LENGTH, stringifyError, withoutFrames } from '$lib/logging/stringify'
 import { type Handle, type HandleServerError } from '@sveltejs/kit'
 import { sequence } from '@sveltejs/kit/hooks'
-// Nothing else imports the stub, and Kit builds only imported remotes: this keeps its endpoint id answering (issue 1252).
-import '$lib/zero/read.remote'
 
 // The cross-site guard first, so a refused request costs nothing else.
 export const handle: Handle = sequence(crossSiteGuard, rateLimit, paraglide, supabase, authGuard)

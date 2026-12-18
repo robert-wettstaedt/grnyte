@@ -4,7 +4,7 @@ import { getUserPermissions } from '$lib/hooks/auth.server'
 import { error } from '@sveltejs/kit'
 
 /**
- * The caller of a zero-cache request: its Bearer token verified, and the region memberships every
+ * The caller of a sync request: its Bearer token verified, and the region memberships every
  * query scope and mutator gate reads. A bad token comes back unthrown, since each endpoint answers
  * it with a different status. `alongside` loads more for the same caller in parallel.
  */

@@ -39,7 +39,7 @@ psql "$TARGET" -c 'delete from auth.identities' -c 'delete from auth.users'
 
 Then continue from step 1. Expect the timing to be dominated by what follows the restore rather
 than by `pg_restore` itself: the dump is small, and re-pointing Vercel, re-registering the cron
-jobs and letting zero-cache rebuild its replica are the parts that take real time. Unmeasured.
+jobs and letting PowerSync replicate everything again are the parts that take real time. Unmeasured.
 
 ## The order
 
@@ -131,10 +131,8 @@ overwritten one way, not as a routine step.
 
 ## Not in the dump
 
-- The Zero publications, replication slot and the `zero` / `zero_0` schemas. zero-cache recreates
-  these on its next boot against the restored database. On the 0.25 image `main` pins, run
-  `npx zero-deploy-permissions` **before** that first boot: that version lists the tables of its
-  `_zero_metadata_0` publication once, when it creates it, and never repairs the list, so a
-  `zero.permissions` created later is never replicated and the container crash-loops on it. Zero 1.x
-  creates the table itself at init and needs no such step.
+- PowerSync's `powersync` publication and its replication slot. Before PowerSync connects, check
+  `select pubname from pg_publication` on the target and, if it is missing, create the publication with
+  the statement in `docker-compose.powersync.local.yml`'s header. PowerSync creates its slot itself and
+  replicates every table again, so expect every device to sync from scratch once.
 - Anything in `vault`.
