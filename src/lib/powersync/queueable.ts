@@ -7,6 +7,7 @@ import {
   blockQueue,
   blockRestoreQueue,
 } from '$lib/entities/block/queue'
+import { favoriteQueue } from '$lib/entities/favorite/queue'
 import { markFeedSeenQueue, markReadQueue } from '$lib/entities/notification/queue'
 import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '$lib/entities/reaction/queue'
 import { routeCreateQueue, routeDeleteQueue, routeQueue, routeRestoreQueue } from '$lib/entities/route/queue'
@@ -28,6 +29,7 @@ export const queueable: Record<string, QueueEntry<never>> = {
   'blocks.restore': blockRestoreQueue as QueueEntry<never>,
   'blocks.setLocation': blockLocationQueue as QueueEntry<never>,
   'blocks.update': blockQueue as QueueEntry<never>,
+  'favorites.set': favoriteQueue as QueueEntry<never>,
   'notifications.markFeedSeen': markFeedSeenQueue as QueueEntry<never>,
   'notifications.markRead': markReadQueue as QueueEntry<never>,
   'reactions.deleteComment': deleteCommentQueue as QueueEntry<never>,

@@ -115,11 +115,12 @@
 
 ## 11. Favorites in the queue (commit 11)
 
-- [ ] 11.1 Add `favoriteQueue` (apply inserts or deletes the local `favorites` row as `reactionQueue` does, keyed on the entity, refersTo a device-id entity) and list `favorites.set`; verify with browser tests for an uploaded route and a route made offline, a re-tap offline, and that a favorite of a refused route is refused with it.
+- [x] 11.1 Add `favoriteQueue` (apply inserts or deletes the local `favorites` row as `reactionQueue` does, keyed on the entity, refersTo a device-id entity) and list `favorites.set`; verify with browser tests for an uploaded route and a route made offline, a re-tap offline, and that a favorite of a refused route is refused with it.
   - Apply note (P26, P58): `sync/shell` and `sync/mutations` used saving a favorite as their direct-write example; the `sync/mutations` delta swaps in a photo's visibility; the `sync/shell` 401 scenarios still hold for a queued favorite and stay.
   - Apply note (P67): favorites sync `id AS nid`, so the server row's id is its serial; keep the optimistic id apart from serials (a text id, see P71; `nid` from `deviceNid()` as comments do), and unsave by user and entity, not by that id.
   - Apply note (P71): PowerSync ids are text, so build the local favorite's id from kind and entity id or uuid (for example `favorite:route:<uuid>`); a number derived from a uuid can collide with another entity's.
   - Apply note (P78): once `apply` writes the local row, the read and `saveCount` show the tap; drop the `createWanted` overlay, the `unsynced` count sum and the stale Zero comment on `pending` from `favorite/save.svelte.ts` (emoji taps need none either). `createWanted` stays for `ShareSheet` and `SettingSwitch`.
+  - Applied: `favorite/queue.ts`; `saveFavorite` names a negative nid by its uuid; `createSaveState` reads the device row alone. `write.test`, `engine.svelte.test` and `source.svelte.test` use `files.setVisibility` as their direct write. Tested in `queue.favorites.server.test.ts` (PowerSync file, so server project), `save.svelte.test.ts`, `writes.test.ts`.
 
 ## 12. Offline subtree drop (commit 12)
 

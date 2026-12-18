@@ -451,7 +451,7 @@ describe('fetching again', () => {
       'user-a',
       async () => 'unreadable',
     )
-    const save = () => write(mutators.favorites.set({ entityId: 1, entityType: 'area', saved: true, userId: 1 }))
+    const save = () => write(mutators.files.setVisibility({ fileId: 'f7', visibility: 'public' }))
     shown(() => ({}))
     await settle()
     vi.stubGlobal('fetch', async () => Response.json({}, { status: 400 }))

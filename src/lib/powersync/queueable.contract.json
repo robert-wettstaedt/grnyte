@@ -211,6 +211,20 @@
       }
     }
   ],
+  "favorites.set": [
+    {
+      "entityId": 7,
+      "entityType": "route",
+      "saved": true,
+      "userId": 1
+    },
+    {
+      "entityId": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90",
+      "entityType": "area",
+      "saved": false,
+      "userId": 1
+    }
+  ],
   "notifications.markFeedSeen": {
     "seenAt": 1791000000000,
     "userId": 3
