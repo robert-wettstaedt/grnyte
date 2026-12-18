@@ -1,0 +1,147 @@
+# Tasks
+
+## 1. Fix: an edit of a refused or dropped device row (commit 1)
+
+- [x] 1.1 Write a failing browser test in `src/lib/powersync/queue*.test.ts`: a queued create refused, then an edit naming its row; and a create dropped, then an edit naming it. Verify both fail on today's `queue.ts:224`.
+  - Apply note (P34): no existing entry edits a device row; build the case from a synthetic test entry.
+- [x] 1.2 Make `refersTo` return a list and check it in `upload()` before the `subject` branch (`queue.ts:223-224`); verify 1.1 passes and the existing queue tests stay green.
+
+## 2. Per-account budget on the write route (commit 2)
+
+- [x] 2.1 Skip `/api/sync/mutate` in `lib/hooks/rate-limit.server.ts`, matched on `request.url` through `requestPath`; verify with a unit test that a 501st request from one IP to the route is not refused by the hook.
+  - Apply note (P59): `requestPath` is not exported (`hooks/auth.server.ts:354`); export an `isSyncMutate` beside `isAppApi` and match the exact path, not `SYNC_API_PREFIX`, so other `/api/sync/*` paths keep the IP budget. The no-database-query test accounts for `outdatedRefusal`'s cached `app_versions` read.
+  - Apply note (P20): update the "Rate-limited: its callers are browsers" comment on `SYNC_API_PREFIX` (`hooks/auth.server.ts:347`).
+- [x] 2.2 In the sync handler, split token verification from the session load, count per account between them (1000 per 15 min, 429 over), and count a failed verification or an ended session against the client address; verify with `*.server.test.ts` cases for the four `sync/write-path` scenarios and that an over-limit request makes no database query.
+  - Apply note (P25): the route passes `getClientAddress()` into `handleSyncMutate`.
+  - Apply note (P60): `syncMutateAuth.server.test.ts:6-7` mocks `zeroCaller`'s joined `{ ok: false }` shape and is rewritten with the split; the `userRegions == null` 500 guard (`caller.server.ts:27-29`) moves with the permissions load after the count.
+  - Apply note (P77): `mutationCaller` is `zeroCaller`'s only caller; write verify, count and load straight into it and delete `sync/server/caller.server.ts` with its `alongside` callback, rather than keeping a split helper.
+
+## 3. Shared not-uploaded badge (commit 3)
+
+- [ ] 3.1 Extract the inline "Not uploaded yet" badge from `Comments.svelte:212-217` and `AscentRow.svelte:147-152` into one component; verify by Storybook fingerprint equivalence for `AscentRow.stories.svelte` and a component test for Comments.
+
+## 4. Device uuid on areas, blocks and routes (commit 4)
+
+- [ ] 4.1 Add `uuid` (default `gen_random_uuid()`, not null, unique) to `areas`, `blocks`, `routes` in `schema.ts` with a column comment naming the first build that reads it; run `generate:drizzle`, `generate:zql`, `generate:powersync`; verify on the throwaway stack (`ci/local.sh`) that every existing row has a uuid.
+- [ ] 4.2 Add the `retired_uuids` table (`uuid`, `kind`, `row_id`, `region_fk` without a foreign key, `created_by`, `retired_at`) to `schema.ts`, with RLS enabled, no policies and table grants revoked; verify on the throwaway stack that an `authenticated` session can neither select, insert nor delete on it.
+  - Apply note (P49): `region_fk` is not a foreign key to `regions`: the region delete removes the region in the same transaction (`region/delete.server.ts:99`).
+- [ ] 4.3 Add the AFTER DELETE, BEFORE INSERT and AFTER INSERT row triggers on `areas`, `blocks`, `routes`, `ascents` (SECURITY DEFINER, `search_path = ''`, EXECUTE revoked from `PUBLIC, anon, authenticated`) in an appended migration; verify on the throwaway stack that a hard delete retires the uuid, a region delete retires every uuid in it (ascents included), an insert with a retired uuid and a different serial or region is refused with the custom SQLSTATE, a matching insert succeeds and clears the row, and `has_function_privilege('authenticated', ...)` is false for each trigger function.
+  - Apply note (P53): make `uuid` immutable (a BEFORE UPDATE trigger raising on `NEW.uuid <> OLD.uuid`), with a test, so an UPDATE cannot set a retired uuid.
+  - Apply note (P54): take `pg_advisory_xact_lock(hashtextextended(uuid::text, 0))` in both the AFTER DELETE and BEFORE INSERT triggers and look up `retired_uuids` after it, so a create racing an uncommitted hard delete cannot squat; test with two sessions.
+  - Apply note (P55): the trigger functions are owned by the table owner (or a BYPASSRLS role), or their own writes to `retired_uuids` fail under RLS; `retired_uuid_owner` checks an active membership with a read role, as `my_read_regions` does.
+- [ ] 4.4 Add `retired_uuid_owner(kind, uuid)` (fixed kind list, member check on `auth.uid()`, EXECUTE only for `authenticated`); verify on the throwaway stack that a member of the region gets its region and creator, a non-member gets nothing, and an unknown kind raises.
+- [ ] 4.5 Change `deployment/powersync/sync-config.yaml` to `uuid AS id, id AS nid` for the three tables; verify with `src/lib/powersync/streams.server.test.ts` updated to pin the new select.
+- [ ] 4.6 Check every PowerSync read of areas, blocks and routes joins on `nid`, not `id`, and add `uuid` to their DTOs; verify with a browser test on a row whose `id` is a uuid.
+- [ ] 4.7 Verify on the local PowerSync stack that a reload with a queued `routes.update` (serial args) still uploads and confirms.
+
+## 5. Args name a row by number or device id (commit 5)
+
+- [ ] 5.1 Add `areaWhere`, `blockWhere`, `routeWhere`, `ascentWhere` (serial or uuid) and use them in the load closures of the update, delete and restore handlers; verify with server tests, including a uuid from another region refused as not found.
+  - Apply note (P19): a uuid with no row gives the same 404 and `*_notFound` key as a row outside the caller's region.
+- [ ] 5.2 Widen the target id of `update` and `restore` in `area|block|route/dto.ts`, and give areas, blocks, routes and ascents their own delete args extending `removableIdArgs` with the widened `id`, leaving `topos.delete` on `removableIdArgs`; verify `queueable.contract.json` and its test take the widened shapes and `topos.delete`'s schema is unchanged.
+  - Apply note (P18): widen with `z.union([stringToInt, z.uuid()])`; stored intents hold numeric strings today.
+  - Apply note (P32): the contract JSON holds one shape per name; storing both shapes needs a format change.
+- [ ] 5.3 Add an optional `uuid` to the three `create` schemas and widen their parent fields; make the creates insert `onConflictDoNothing` on `uuid`, answering a repeat by the same caller with the existing row and refusing a retired uuid; verify with server tests that a create sent twice makes one row and one event, and that another user's or a retired uuid is refused as not found.
+  - Apply note (P23): tabs from before the deploy send no uuid.
+- [ ] 5.4 Widen `ascents.create` `routeId`, `topos.saveLines` `routeFk` and `favorites.set` `entityId`; verify with server tests naming a route by uuid.
+- [ ] 5.5 Key topo fingerprints (`topo/fingerprint.ts`) by route uuid; on the server accept a `was` or `known` matching either keying and resolve `wasLines` and `touched` keys given as serials or uuids; verify with a test that a save made before and after the route uploaded hash alike, and that the stored `topos.saveLines` intent in `queueable.contract.json` (empty `known`, serial-keyed `was`) still applies.
+- [ ] 5.6 Verify with a server test that an update naming a create's uuid within the fold window folds into the create's event.
+
+## 6. Pages by device id (commit 6)
+
+- [ ] 6.1 Let `entityHref` accept a uuid and add one param parse helper (serial, uuid, or a negative device `nid` mapped to its uuid through `queued_rows`); record the device `nid` in `queued_rows`; verify with unit tests for all three forms, before and after upload.
+  - Apply note (P50): `uploadAll` clears non-dropped `queued_rows` when the queue drains (`queue.ts:265`), before the checkpoint replaces negative `nid`s; map a negative `nid` by reading the device row (`select id from <table> where nid = ?`), or replace a negative-`nid` URL with the uuid URL at once.
+- [ ] 6.2 Use the helper in every `[id]` page and the `(map)` layout guard design decision 3 lists, including each `Form` `waitFor` parent read; verify by opening each page by uuid and by negative `nid` offline, and by following the delete redirect of an offline block under an offline sector and a route page's back link.
+  - Apply note (P51): the `(map)/+layout.svelte` reads at :134, :225, :269 compare against explore data keyed by `nid`, so they need uuid to `nid`.
+  - Apply note (P52): `forms/gate/editSession.svelte.ts:29,32` keys `subjectKey` and `serverWait` on the raw `page.params.id`; normalise it, so a kept refusal is still found after the redirect to the numbered URL.
+  - Apply note (P27): lists link with `entityHref(kind, dto.uuid)` for a row with a negative `nid`.
+- [ ] 6.3 Forward a device-id page to its numbered URL with `redirectTo` (replace) once its `nid` is positive; verify by driving a block made offline through its upload and checking the history has no device-id entry.
+
+## 7. Area create offline (commit 7)
+
+- [ ] 7.1 Add `areaCreateQueue` (apply with `deviceNid()`, creates, refersTo parent, subject, describe) and list `areas.create` in `queueable.ts`; verify with a browser test that the optimistic row shows under its parent and a second send applies once.
+- [ ] 7.2 Route the add-area form through `writes.ts` so it finishes offline with `form_savedOnDevice`; verify by driving airplane mode at 375x667 and 1280x800.
+
+## 8. Block create offline (commit 8)
+
+- [ ] 8.1 Add `blockCreateQueue` and list `blocks.create`; children of an offline area carry its negative `nid`; verify with a browser test of a block under a sector made offline.
+  - Apply note (P36): the optimistic block needs `order`; read `block/order.ts` first.
+- [ ] 8.2 Route `BlockForm`'s create through the queue; verify by driving a block added offline under an uploaded sector and under an offline sector.
+
+## 9. Route create offline, with ascents and topo lines on it (commit 9)
+
+- [ ] 9.1 Add `routeCreateQueue` and list `routes.create`; verify with a browser test.
+  - Apply note (P36): the optimistic route needs `area_ids`.
+- [ ] 9.2 Route the add-route form through the queue, with its media field following "A write with photos attached is not queued"; verify by driving the form offline with and without a photo attached.
+- [ ] 9.3 Let `ascentQueue` and `topoLinesQueue` name an offline route through `refersTo`; verify with browser tests for the "Building a sector offline" and "A topo line for a route added offline" scenarios.
+- [ ] 9.4 Verify on the throwaway stack that a whole offline subtree (sector, block, route, ascent) uploads in order and the server holds it.
+
+## 10. Deletes, restores and ascent delete (commit 10)
+
+- [ ] 10.1 Add delete entries for areas, blocks and routes, keyed by the row's uuid, and list them; verify with a browser test that a delete shows at once and is sent once online.
+  - Apply note (P24): `removableIdArgs` carries `removal`; the queued delete refuses it, since moderator removal stays online.
+- [ ] 10.2 Add restore entries for the three and list them; verify with server tests that a restore of a live row answers as standing for areas, blocks and routes.
+- [ ] 10.3 Add the tried mark to deletes and limit the skip at `queue.ts:249` to never-tried deletes; verify with browser tests for Undo before send and for a lost answer followed by Undo.
+- [ ] 10.4 Pin a delete's applied answer while its Undo toast is open, exempt from the 60 s prune, released when the toast closes; verify with a browser test that Undo five minutes after the answer restores.
+  - Apply note (P29): `write_outcomes` persists; clear pins on app start.
+- [ ] 10.5 Carry `uuid` in the hard-delete snapshot and restore schemas, write it back on hard restore, and map the triggers' custom SQLSTATE to not found in the create and restore handlers; verify with server tests that a hard-deleted then restored block keeps its uuid, a create with a retired uuid is refused as not found, and a restore claiming another row's retired uuid is refused as not found.
+- [ ] 10.6 Verify with a server test through the region delete handler that a create naming a uuid of a deleted region's block or ascent is refused afterwards (the triggers do the retiring; no handler code).
+  - Apply note (P48): the region delete removes ascents at `region/delete.server.ts:76`, routes, blocks and areas at :88-95.
+- [ ] 10.7 Make a delete of an already soft-deleted row, or of a uuid `retired_uuid_owner` answers for, answer as applied after the usual region and permission gate on the returned region and creator; verify with server tests that a delete sent after its write id expired applies once for the creator, and that a non-member and a member without delete rights get not found.
+- [ ] 10.8 Show the Undo button pending while the delete's answer is outstanding; verify by driving with the network throttled.
+- [ ] 10.9 Add `ascentDeleteQueue` and list `ascents.delete`, keeping the confirm dialog, and allow deleting an ascent not uploaded yet (named by uuid), deduped as 10.7; verify with browser tests for an uploaded and a not-uploaded ascent, and a server test that an ascent delete sent after its write id expired applies once.
+  - Apply note (P28): `ascentQueue` needs a `creates` hook for the pair-drop.
+
+## 11. Favorites in the queue (commit 11)
+
+- [ ] 11.1 Add `favoriteQueue` (apply inserts or deletes the local `favorites` row as `reactionQueue` does, keyed on the entity, refersTo a device-id entity) and list `favorites.set`; verify with browser tests for an uploaded route and a route made offline, a re-tap offline, and that a favorite of a refused route is refused with it.
+  - Apply note (P26, P58): `sync/shell` and `sync/mutations` used saving a favorite as their direct-write example; the `sync/mutations` delta swaps in a photo's visibility; the `sync/shell` 401 scenarios still hold for a queued favorite and stay.
+  - Apply note (P67): favorites sync `id AS nid`, so the server row's id is its serial; keep the optimistic id apart from serials (a text id, see P71; `nid` from `deviceNid()` as comments do), and unsave by user and entity, not by that id.
+  - Apply note (P71): PowerSync ids are text, so build the local favorite's id from kind and entity id or uuid (for example `favorite:route:<uuid>`); a number derived from a uuid can collide with another entity's.
+  - Apply note (P78): once `apply` writes the local row, the read and `saveCount` show the tap; drop the `createWanted` overlay, the `unsynced` count sum and the stale Zero comment on `pending` from `favorite/save.svelte.ts` (emoji taps need none either). `createWanted` stays for `ShareSheet` and `SettingSwitch`.
+
+## 12. Offline subtree drop (commit 12)
+
+- [ ] 12.1 Walk `refersTo` transitively when a delete removes a row made offline, dropping the subtree only when none of it was tried; verify with browser tests for the three subtree scenarios, including across a reload.
+
+## 13. Refused group: keep, reopen, requeue (commit 13)
+
+- [ ] 13.1 Keep a refused create's dependents unchanged under its outcome in `write_outcomes`; verify with a browser test that they survive a reload.
+- [ ] 13.2 Show the group in `WriteOutcomes` / `ReviewLine` as `queued_subjectCreate` with the dependents line and Open, Copy, Discard with Undo; verify in Storybook stories and by driving.
+- [ ] 13.3 Open fills the root's add form from its args and field errors; saving requeues the root under the same uuid, then the dependents in order; verify with a browser test for "A sector refused for its name" and "Saved again".
+
+## 14. Parent refusals and the picker (commit 14)
+
+- [ ] 14.1 Return typed refusals for a parent that holds the other kind or was merged (`area/permissions.ts`, `area/guards.server.ts`, block and route save); verify with server tests per case and that a create never follows `merged_into`.
+- [ ] 14.2 Add the parentless `/blocks/add` and `/routes/add` routes and the "Belongs to" row with the `GuidebookPicker` / `MovePanel` picker, used for `/areas/add` too when reopened; verify by driving each parent case at 375x667 and 1280x800.
+
+## 15. Actions that wait for the server copy (commit 15)
+
+- [ ] 15.1 Add the `uploaded(row)` predicate (a positive `nid`); verify with a unit test.
+- [ ] 15.2 Disable move, merge, reorder, share, report, photo and topo entries with `queued_afterUpload` while it is false; verify by driving a block made offline.
+
+## 16. Offline bar and upload pill (commits 16 and 17)
+
+- [ ] 16.1 Replace `status_offline` in the status choice (`statusBar.ts`) with `status_offlineSaved` and `status_offlineQueued` (count outside `READ_STATE`) and drop the unused `status_offline` key; verify with `statusBar` unit tests.
+- [ ] 16.2 Add `status_keepQueued` with Install when not installed and writes are queued; verify with unit tests for installed and not installed.
+  - Apply note (P31): `Status.action` allows only `'reload'`; add an install kind.
+- [ ] 16.3 Offer `queued_uploading` through `pillSurface()` while a drain of 3 or more runs; verify with a browser test for 1 and 40 queued writes.
+  - Apply note (P31, P62): reuse `PillOffer`'s `{ kind: 'status'; label }` (`state/pill.svelte.ts:21`); no new kind.
+
+## 17. i18n
+
+- [ ] 17.1 Each key lands in the commit whose UI first uses it (groups 13 to 16). Add every key from design decision 12 to `messages/en.json` and `messages/de.json` through `/add-i18n-keys`, sorted, no em-dashes; verify `npm run check` and that each key has a caller.
+
+## 18. Docs
+
+- [ ] 18.1 Update `CONTEXT.md` and the AGENTS.md write rule: creates, deletes and restores of areas, blocks and routes, ascent delete and favorites are queueable; verify that every name in the rule appears in `queueable.ts` and the reverse.
+
+## 19. Verification sweep
+
+- [ ] 19.1 Over the touched paths: `npx prettier --write`, `npx eslint`, `npx vitest run --project server` and `--project browser`, the typecheck, `npm run lint:unused`, `lint:duplication`, `lint:health`; verify all green.
+- [ ] 19.2 Drive the app offline and back online at 375x667 and 1280x800: build a sector offline, edit, delete and undo, a refused create reopened and saved, the bar and pill.
+- [ ] 19.3 Run the PowerSync upgrade checklist from AGENTS.md on the local stack for the sync config change (connect, reload, offline/online, queued write confirms, checkpoint-request 200).
+
+## Workflow follow-up
+
+- Archive after review; close #1242 through the issue-sync gate.

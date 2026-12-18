@@ -1,0 +1,25 @@
+schema: spec-driven
+created: 2026-12-08
+x-issue: 1242
+x-paths:
+  - src/lib/powersync/**
+  - src/lib/entities/{area,block,route,ascent,favorite,topo}/**
+  - src/lib/entities/href*
+  - src/lib/remote/require.server*
+  - src/lib/hooks/rate-limit.server*
+  - src/routes/api/sync/mutate/**
+  - src/routes/(app)/{areas,blocks,routes}/**
+  - src/routes/(app)/(shell)/(explore)/(map)/**
+  - src/lib/entities/region/delete.server.ts
+  - src/lib/components/Reactions/**
+  - src/lib/state/pill.svelte.ts
+  - CONTEXT.md
+  - AGENTS.md
+  - src/lib/forms/**
+  - drizzle/**
+  - src/lib/sync/server/**
+  - src/lib/hooks/auth.server.ts
+  - src/lib/components/{StatusBar,StatusPill,WriteOutcomes,GuidebookPicker}/**
+  - src/lib/db/schema.ts
+  - deployment/powersync/sync-config.yaml
+  - messages/*.json
