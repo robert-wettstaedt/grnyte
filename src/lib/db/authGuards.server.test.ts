@@ -2,23 +2,9 @@
 import { SIGNUP_MARKER } from '$lib/auth'
 import type { TransactionSql } from 'postgres'
 import { afterAll, describe, expect, it } from 'vitest'
-import { reachable, sql } from './testDb'
+import { reachable, rolledBack, sql } from './testDb'
 
 type Tx = TransactionSql
-
-const ROLLBACK = new Error('rollback')
-
-/** Runs `fn` in a transaction that is always rolled back, so no fixture outlives its test. */
-async function rolledBack(fn: (tx: Tx) => Promise<void>): Promise<void> {
-  try {
-    await sql.begin(async (tx) => {
-      await fn(tx)
-      throw ROLLBACK
-    })
-  } catch (error) {
-    if (error !== ROLLBACK) throw error
-  }
-}
 
 const PASSWORD = '$2a$10$hash'
 const run = crypto.randomUUID().slice(0, 8)

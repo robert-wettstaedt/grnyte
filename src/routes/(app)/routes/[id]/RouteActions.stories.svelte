@@ -26,6 +26,7 @@
     regionFk: 1,
     routeCount: 0,
     topoImages: [],
+    uuid: 'block-1',
   }
 
   const route: RouteDetail = {
@@ -45,6 +46,7 @@
     rawRating: 3,
     regionFk: 1,
     tags: [],
+    uuid: 'route-1',
   }
 
   const save: SaveState = { count: 0, pending: false, saved: false, toggle: async () => {} }

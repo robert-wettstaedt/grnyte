@@ -26,6 +26,8 @@ export type BlockDetail = BlockListItem & {
    *  topo page), `files.path` plus the stored EXIF-oriented pixel size (missing
    *  for files not yet backfilled). */
   topoImages: { height?: number; id: number; path: string; width?: number }[]
+  /** The device id, synced as the row id: a link to a row not uploaded yet names it. */
+  uuid: string
 }
 
 export type BlockListItem = {
@@ -93,6 +95,8 @@ export const restoreBlockSchema = z.discriminatedUnion('mode', [
     // so an unbounded snapshot was the one door that could park a block at lat 999.
     geolocation: z.nullable(z.object({ estimated: z.boolean(), lat: boundedDegrees(90), long: boundedDegrees(180) })),
     mode: z.literal('hard'),
+    // Missing from a tab older than the device ids; the restore then mints a new one.
+    uuid: z.optional(z.uuid()),
   }),
   // No `deletedAt` to accept: the restore reads it off the stored block.
   z.object({ blockId: z.number(), mode: z.literal('soft') }),
@@ -107,6 +111,7 @@ export type DeleteBlockSnapshot =
       blockId: number
       geolocation: null | { estimated: boolean; lat: number; long: number }
       mode: 'hard'
+      uuid: string
     }
   // No `deletedAt`: read off the stored block rather than accepted from the client (see `softRestoreBlock`).
   | { blockId: number; mode: 'soft' }

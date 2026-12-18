@@ -553,6 +553,9 @@ export const areas = table(
     parentFk: integer('parent_fk').references((): AnyColumn => areas.id),
     type: text('type', { enum: areaTypeEnum }),
 
+    /** Made on the device that created it, so a create queued offline and sent twice makes one row. Synced as the
+     *  PowerSync row id; the serial stays the id everything else uses. Never reused: see `retiredUuids`. */
+    uuid: uuid('uuid').notNull().defaultRandom().unique(),
     walkingPaths: text('walking_paths').array(),
   },
   (table) => [
@@ -618,6 +621,9 @@ export const blocks = table(
      *  restore may bring the row back: `refuseMerged` asks it, the constraint holds every other path. */
     mergedInto: integer('merged_into').references((): AnyColumn => blocks.id, { onDelete: 'set null' }),
     order: integer('order').notNull(),
+    /** Made on the device that created it, so a create queued offline and sent twice makes one row. Synced as the
+     *  PowerSync row id; the serial stays the id everything else uses. Never reused: see `retiredUuids`. */
+    uuid: uuid('uuid').notNull().defaultRandom().unique(),
   },
   (table) => [
     index('blocks_region_fk_idx').on(table.regionFk),
@@ -672,6 +678,9 @@ export const routes = table(
     rating: integer('rating'),
     userGradeFk: integer('user_grade_fk').references((): AnyColumn => grades.id),
     userRating: integer('user_rating'),
+    /** Made on the device that created it, so a create queued offline and sent twice makes one row. Synced as the
+     *  PowerSync row id; the serial stays the id everything else uses. Never reused: see `retiredUuids`. */
+    uuid: uuid('uuid').notNull().defaultRandom().unique(),
   },
   (table) => [
     index('routes_block_fk_idx').on(table.blockFk),
@@ -2308,6 +2317,18 @@ export const appliedWrites = table(
   },
   (table) => [index('applied_writes_created_at_idx').on(table.createdAt)],
 ).enableRLS()
+
+/** Device uuids of hard-deleted areas, blocks, routes and ascents, so no create takes one back. Filled and checked by
+ *  triggers only (`drizzle/0159_device_uuids.sql`); no policies, no caller reads or writes it. `region_fk` is not a
+ *  foreign key: the region delete removes the region in the same transaction. */
+export const retiredUuids = table('retired_uuids', {
+  createdBy: integer('created_by'),
+  kind: text('kind', { enum: ['areas', 'ascents', 'blocks', 'routes'] }).notNull(),
+  regionFk: integer('region_fk').notNull(),
+  retiredAt: timestamp('retired_at', { withTimezone: true }).notNull().defaultNow(),
+  rowId: integer('row_id').notNull(),
+  uuid: uuid('uuid').primaryKey(),
+}).enableRLS()
 
 /** The native app's two minimum versions (`x.y.z`, null for none): below `optional` it offers an update, below
  *  `required` it blocks and the app API refuses it. One row, read by everyone, written by migration or ops only. */

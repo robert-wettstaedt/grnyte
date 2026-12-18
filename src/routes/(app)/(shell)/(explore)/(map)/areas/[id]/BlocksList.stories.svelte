@@ -32,6 +32,7 @@
     regionFk: 1,
     routeCount: 0,
     topoImages: [{ ...topo, id }],
+    uuid: `block-${id}`,
     ...overrides,
   })
 

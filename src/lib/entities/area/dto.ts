@@ -24,6 +24,8 @@ export interface AreaDetail extends AreaListItem {
   /** The stored name, blank allowed: what a merge compares and writes. */
   rawName: null | string
   regionFk: number
+  /** The device id, synced as the row id: a link to a row not uploaded yet names it. */
+  uuid: string
 }
 
 export interface AreaListItem {
@@ -78,6 +80,8 @@ export const restoreAreaSchema = z.discriminatedUnion('mode', [
     // `geolocations` has no CHECK constraint, so an unbounded snapshot was the one door that could
     // store a parking at lat 999 and drag every map that fits its markers along with it.
     parking: z.array(z.object({ lat: boundedDegrees(90), long: boundedDegrees(180) })),
+    // Missing from a tab older than the device ids; the restore then mints a new one.
+    uuid: z.optional(z.uuid()),
   }),
   // No `deletedAt` to accept: the restore reads it off the stored area, not the client (see `softRestoreArea`).
   z.object({ areaId: z.number(), mode: z.literal('soft') }),
@@ -93,6 +97,7 @@ export type DeleteAreaSnapshot =
       areaId: number
       mode: 'hard'
       parking: { lat: number; long: number }[]
+      uuid: string
     }
   // No `deletedAt`: read off the stored row rather than accepted from the client (see `softRestoreArea`).
   | { areaId: number; mode: 'soft' }

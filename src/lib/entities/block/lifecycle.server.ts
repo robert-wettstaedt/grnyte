@@ -109,6 +109,7 @@ export async function hardDeleteBlock(db: Context['db'], block: Block): Promise<
     geolocation:
       geolocation == null ? null : { estimated: geolocation.estimated, lat: geolocation.lat, long: geolocation.long },
     mode: 'hard',
+    uuid: block.uuid,
   }
 }
 
@@ -133,6 +134,7 @@ export async function hardRestoreBlock(
       name: snapshot.block.name,
       order: snapshot.block.order,
       regionFk: area.regionFk,
+      uuid: snapshot.uuid,
     })
     .onConflictDoNothing({ target: blocks.id })
     .returning()

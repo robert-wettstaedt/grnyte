@@ -21,6 +21,7 @@ export function toRouteDetail(row: RouteListRow): RouteDetail {
     rawName: row.name,
     rawRating: row.rating ?? 0,
     regionFk: row.regionFk,
+    uuid: row.uuid ?? '',
   }
 }
 

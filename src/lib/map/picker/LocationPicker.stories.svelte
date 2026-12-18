@@ -29,6 +29,7 @@
     regionFk: 1,
     routeCount: 0,
     topoImages: [],
+    uuid: `block-${id}`,
   })
 
   const mapData: MapData = {

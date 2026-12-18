@@ -30,6 +30,8 @@ export const HANDLED_TABLES = [
   'region_counters',
   'region_invitations',
   'region_members',
+  // Hard-deleted rows only: nothing live to move, and the region a restore must match stays the old one.
+  'retired_uuids',
   'route_external_resource_27crags',
   'route_external_resource_8a',
   'route_external_resource_the_crag',

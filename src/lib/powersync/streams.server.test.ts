@@ -339,6 +339,20 @@ describe.skipIf(!reachable)('synced reads never cross the region boundary', () =
     expect(held.map((row) => [row.data.id, Number(row.data.nid)])).toEqual([[ascent.uuid, ascent.id]])
   })
 
+  it('syncs areas, blocks and routes under their device id, keeping their serial as nid', async () => {
+    const held = await holdings(users.insider.authId)
+    for (const table of ['areas', 'blocks', 'routes']) {
+      const stored = await sql<{ id: number; uuid: string }[]>`
+        select id, uuid from ${sql(`public.${table}`)} where region_fk = ${regionA} and deleted_at is null order by id`
+      const synced = held
+        .filter((row) => row.table === table)
+        .map((row) => [row.data.id, Number(row.data.nid)])
+        .sort((a, b) => Number(a[1]) - Number(b[1]))
+
+      expect(synced, table).toEqual(stored.map((row) => [row.uuid, row.id]))
+    }
+  })
+
   it("holds the marker of the member's region and of no other", async () => {
     const regions = (await holdings(users.insider.authId))
       .filter((row) => row.table === 'region_counters')

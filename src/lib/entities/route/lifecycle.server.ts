@@ -150,6 +150,7 @@ export async function hardDeleteRoute(db: Context['db'], route: Route): Promise<
     },
     routeId: id,
     tags: tagRows.map((row) => row.tagFk),
+    uuid: route.uuid,
   }
 }
 
@@ -179,6 +180,7 @@ export async function hardRestoreRoute(
       name: snapshot.route.name,
       rating: snapshot.route.rating,
       regionFk: block.regionFk,
+      uuid: snapshot.uuid,
     })
     .onConflictDoNothing({ target: routes.id })
     .returning()
