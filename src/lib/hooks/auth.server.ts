@@ -344,7 +344,7 @@ function signedOutTarget(url: URL): string {
   return next === APP_HOME_PATH ? AUTH_PATH : `${SIGN_IN_PATH}?${new URLSearchParams({ next })}`
 }
 
-/** The write route, which authenticates off its own Authorization header. Rate-limited: its callers are browsers. */
+/** The write route, which authenticates off its own Authorization header. Counted per account, not per IP. */
 export const SYNC_API_PREFIX = '/api/sync/'
 
 /** The installed app's API: Bearer only. Cookie-blind, which is what makes its cross-site exemption safe. */
@@ -354,6 +354,9 @@ export const APP_API_PREFIX = '/api/app/'
 const requestPath = (event: { request: Request }) => new URL(event.request.url).pathname
 
 export const isAppApi = (event: { request: Request }) => requestPath(event).startsWith(APP_API_PREFIX)
+
+/** Exactly the write route: other `/api/sync/` paths keep the IP budget. */
+export const isSyncMutate = (event: { request: Request }) => requestPath(event) === `${SYNC_API_PREFIX}mutate`
 
 /** Surfaces that authenticate off their own header, so no hook reads or refreshes a cookie session. */
 const isHeaderAuthenticated = (event: { request: Request }) =>

@@ -30,6 +30,13 @@ describe('Rate Limiting Middleware', () => {
 
   const mockResolve = vi.fn().mockResolvedValue(new Response('OK'))
 
+  /** The request one past the limit, from `ip` to `pathname`. */
+  const overLimit = async (ip: string, pathname: string) => {
+    const event = mockEvent(ip, pathname)
+    await Promise.all(Array.from({ length: RATE_LIMIT.max }, () => rateLimit({ event, resolve: mockResolve })))
+    return rateLimit({ event, resolve: mockResolve })
+  }
+
   it('lets a request through and reports the budget it spent', async () => {
     const event = mockEvent('10.0.0.1')
     const response = await rateLimit({ event, resolve: mockResolve })
@@ -126,12 +133,6 @@ describe('Rate Limiting Middleware', () => {
   // exporting `store` purely for the test, which buys less than it costs.
 
   it('answers the app API over its limit in its JSON error shape, and everything else as before', async () => {
-    const overLimit = async (ip: string, pathname: string) => {
-      const event = mockEvent(ip, pathname)
-      await Promise.all(Array.from({ length: RATE_LIMIT.max }, () => rateLimit({ event, resolve: mockResolve })))
-      return rateLimit({ event, resolve: mockResolve })
-    }
-
     const app = await overLimit('10.0.9.1', '/api/app/v1/profile')
     expect(app.status).toBe(429)
     expect(app.headers.get('cache-control')).toBe('no-store')
@@ -140,5 +141,10 @@ describe('Rate Limiting Middleware', () => {
     const web = await overLimit('10.0.9.2', '/settings')
     expect(web.status).toBe(429)
     expect(await web.text()).toBe('Too Many Requests')
+  })
+
+  it('leaves the write route to its per-account budget, and only that path', async () => {
+    expect((await overLimit('10.0.9.3', '/api/sync/mutate')).status).toBe(200)
+    expect((await overLimit('10.0.9.4', '/api/sync/other')).status).toBe(429)
   })
 })

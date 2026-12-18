@@ -19,6 +19,7 @@ const passThrough = vi.hoisted(
 vi.mock('$lib/hooks/auth.server', () => ({
   APP_API_PREFIX: '/api/app/',
   authGuard: passThrough,
+  isSyncMutate: () => false,
   supabase: passThrough,
 }))
 vi.mock('$lib/hooks/paraglide.server', () => ({ handle: passThrough }))
