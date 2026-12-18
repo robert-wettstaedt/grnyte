@@ -12,6 +12,7 @@ const route = (over: Partial<RouteListItem>): RouteListItem => ({
   gradeFk: undefined,
   id: 0,
   name: toDisplayName(''),
+  pending: false,
   rating: 0,
   regionFk: 0,
   tags: [],

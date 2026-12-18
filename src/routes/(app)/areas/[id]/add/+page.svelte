@@ -3,19 +3,22 @@
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
   import AreaFormFields from '$lib/entities/area/AreaFormFields.svelte'
-  import { areaActionSchema } from '$lib/entities/area/dto'
+  import { createAreaSchema } from '$lib/entities/area/dto'
   import { canAddArea } from '$lib/entities/area/permissions'
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import { createArea } from '$lib/entities/area/writes'
-  import { rowNid } from '$lib/entities/deviceId.svelte'
+  import { rowNid, rowRef } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import Form from '$lib/forms/Form.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
+  import { randomId } from '$lib/forms/randomId'
   import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
 
-  const store = createFormStore(areaActionSchema)
+  const store = createFormStore(createAreaSchema)
+  // One per form: saving again after a refusal, or the queue sending late, makes one area.
+  const uuid = randomId()
   const global = getGlobalState()
   const parent = areaDetail(rowNid('areas', () => page.params.id))
 
@@ -42,8 +45,11 @@
   cancelTo={areaHref}
   {denied}
   {store}
-  submit={createArea}
-  seed={([parent]) => ({ parentFk: parent.id.toString(), regionFk: parent.regionFk.toString() })}
+  submit={(values) => createArea({ ...values, uuid })}
+  seed={([parent]) => ({
+    parentFk: rowRef(parent),
+    regionFk: String(parent.regionFk),
+  })}
   submitLabel={m.common_add()}
   title={parent.data == null ? m.areas_addArea() : m.areas_newAreaIn({ name: parent.data.name })}
   waitFor={[{ notFound: m.areas_notFound(), resource: parent, whole: false }]}

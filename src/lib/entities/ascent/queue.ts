@@ -1,5 +1,5 @@
 import * as z from '$lib/forms/zod'
-import { deviceNid, rowWhere, writeEdit, type QueueEntry } from '$lib/powersync/queue'
+import { deviceNid, deviceRefs, rowWhere, writeEdit, type QueueEntry } from '$lib/powersync/queue'
 import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
 import { ascentActionSchema, updateAscentSchema, type AscentFormInput } from './dto'
 
@@ -38,6 +38,7 @@ export const ascentQueue: QueueEntry<AscentFormInput> = {
     )
   },
   describe: (args, db) => describeRow(db, 'routes', args.routeId, 'ascent'),
+  refersTo: (args) => deviceRefs(args.routeId),
   reopen: async (args, db) =>
     (await onDevice(db, 'routes', args.routeId)) ? `/routes/${args.routeId}/ascents/add` : undefined,
 }

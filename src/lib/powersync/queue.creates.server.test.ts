@@ -1,0 +1,270 @@
+import { areaCreateQueue, areaQueue } from '$lib/entities/area/queue'
+import { ascentQueue } from '$lib/entities/ascent/queue'
+import { blockCreateQueue } from '$lib/entities/block/queue'
+import { routeCreateQueue } from '$lib/entities/route/queue'
+import { topoLinesQueue } from '$lib/entities/topo/queue'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createUploader, enqueue, type QueueEntry } from './queue'
+import { db, send, sent, state } from './queue.harness'
+import { queueable } from './queueable'
+
+const PARENT = '0b6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d70'
+const SECTOR = '0b6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d71'
+
+type AreaCreate = { description?: string; name: string; parentFk: string; regionFk: string; uuid: string }
+const entry = areaCreateQueue as QueueEntry<AreaCreate>
+const args = (parentFk: string): AreaCreate => ({ name: 'Wolfsschlucht', parentFk, regionFk: '1', uuid: SECTOR })
+
+const children = (parent: number) =>
+  db.getAll<{ id: string; name: string; nid: number; pending: number; region_fk: number }>(
+    'select id, name, nid, pending, region_fk from areas where parent_fk = ?',
+    [parent],
+  )
+
+describe('the area create entry', () => {
+  beforeEach(async () => {
+    await db.execute(`insert into users (id, nid, auth_user_fk) values ('2', 2, 'account')`)
+    await db.execute(`insert into areas (id, nid, name, region_fk) values ('3', 3, 'Frankenjura', 1)`)
+    await db.execute(`insert into areas (id, nid, name, region_fk, pending) values (?, -4, 'Neu', 1, 1)`, [PARENT])
+  })
+
+  it('shows the area at once under its parent, marked, under its device id', async () => {
+    await enqueue(db, 'areas.create', entry, args('3'), 'account')
+
+    const [made] = await children(3)
+    expect(made).toMatchObject({ id: SECTOR, name: 'Wolfsschlucht', pending: 1, region_fk: 1 })
+    expect(made.nid).toBeLessThan(0)
+  })
+
+  it('files under a parent made offline, which it waits for', async () => {
+    await enqueue(db, 'areas.create', entry, args(PARENT), 'account')
+
+    expect(await children(-4)).toHaveLength(1)
+    expect([entry.creates?.(args(PARENT)), entry.refersTo?.(args(PARENT))]).toEqual([SECTOR, [PARENT]])
+    expect(entry.refersTo?.(args('3'))).toBeUndefined()
+  })
+
+  it('turns an untyped parent into an area, as the server does', async () => {
+    await enqueue(db, 'areas.create', entry, args('3'), 'account')
+
+    expect(await db.get('select type from areas where nid = 3')).toEqual({ type: 'area' })
+  })
+
+  it('keeps one row when saved again after a refusal', async () => {
+    await enqueue(db, 'areas.create', entry, args('3'), 'account')
+    await enqueue(db, 'areas.create', entry, { ...args('3'), name: 'Bärenschlucht' }, 'account')
+
+    expect((await children(3)).map((row) => row.name)).toEqual(['Bärenschlucht'])
+  })
+
+  it('names the area in a refusal, and the edit of it waits for its create', async () => {
+    await enqueue(db, 'areas.create', entry, args('3'), 'account')
+
+    expect(await entry.describe?.(args('3'), db)).toMatchObject({ kind: 'area', name: 'Wolfsschlucht', what: 'create' })
+    expect((areaQueue as QueueEntry<{ id: string }>).refersTo?.({ id: SECTOR })).toEqual([SECTOR])
+    expect((areaQueue as QueueEntry<{ id: string }>).refersTo?.({ id: '5' })).toBeUndefined()
+  })
+})
+
+const BLOCK = '0b6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d72'
+type BlockCreate = { areaId: string; description?: string; lat?: string; long?: string; name?: string; uuid: string }
+const blockEntry = blockCreateQueue as QueueEntry<BlockCreate>
+const block = (areaId: string, more: Partial<BlockCreate> = {}): BlockCreate => ({
+  areaId,
+  name: 'Ufo',
+  uuid: BLOCK,
+  ...more,
+})
+const blocksIn = (area: number) =>
+  db.getAll<{ id: string; name: string; nid: number; order: number; pending: number; region_fk: number }>(
+    'select id, name, nid, "order", pending, region_fk from blocks where area_fk = ? and deleted_at is null order by "order"',
+    [area],
+  )
+
+describe('the block create entry', () => {
+  beforeEach(async () => {
+    await db.execute(`insert into users (id, nid, auth_user_fk) values ('2', 2, 'account')`)
+    await db.execute(`insert into areas (id, nid, name, region_fk) values ('3', 3, 'Wolfsschlucht', 1)`)
+    await db.execute(`insert into areas (id, nid, name, region_fk, pending) values (?, -4, 'Neu', 1, 1)`, [PARENT])
+    // A deleted block keeps no slot: the next one takes 1, after the live one.
+    await db.execute(`insert into blocks (id, nid, area_fk, name, "order", region_fk) values ('7', 7, 3, 'Riff', 0, 1)`)
+    await db.execute(
+      `insert into blocks (id, nid, area_fk, name, "order", region_fk, deleted_at) values ('8', 8, 3, 'Alt', 1, 1, '2026-01-01')`,
+    )
+  })
+
+  it('shows the block at once at the end of its sector, marked, and makes the area a sector', async () => {
+    await enqueue(db, 'blocks.create', blockEntry, block('3'), 'account')
+
+    const made = (await blocksIn(3)).find((row) => row.id === BLOCK)
+    expect(made).toMatchObject({ name: 'Ufo', order: 1, pending: 1, region_fk: 1 })
+    expect(made!.nid).toBeLessThan(0)
+    expect(await db.get('select type from areas where nid = 3')).toEqual({ type: 'sector' })
+  })
+
+  it('files under a sector made offline, by its device id, which it waits for', async () => {
+    await enqueue(db, 'blocks.create', blockEntry, block(PARENT), 'account')
+
+    expect(await blocksIn(-4)).toMatchObject([{ id: BLOCK, order: 0 }])
+    expect(blockEntry.refersTo?.(block(PARENT))).toEqual([PARENT])
+    expect(blockEntry.creates?.(block(PARENT))).toBe(BLOCK)
+  })
+
+  it('pins the block when the form placed it', async () => {
+    await enqueue(db, 'blocks.create', blockEntry, block('3', { lat: '49.1', long: '11.5' }), 'account')
+
+    expect(
+      await db.get(
+        'select g.lat, g.long, g.block_fk = b.nid as linked from blocks b join geolocations g on g.nid = b.geolocation_fk where b.id = ?',
+        [BLOCK],
+      ),
+    ).toEqual({ lat: 49.1, linked: 1, long: 11.5 })
+  })
+
+  it('keeps one row when saved again after a refusal', async () => {
+    await enqueue(db, 'blocks.create', blockEntry, block('3'), 'account')
+    await enqueue(db, 'blocks.create', blockEntry, block('3', { name: 'Ufo 2' }), 'account')
+
+    expect((await blocksIn(3)).map((row) => [row.name, row.order])).toEqual([
+      ['Riff', 0],
+      ['Ufo 2', 1],
+    ])
+  })
+})
+
+const ROUTE = '0b6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d73'
+type RouteCreate = {
+  blockId: string
+  firstAscensionists?: { name: string }[]
+  gradeFk?: string
+  name?: string
+  rating?: string
+  tags?: string[]
+  uuid: string
+}
+const routeEntry = routeCreateQueue as QueueEntry<RouteCreate>
+const route = (blockId: string, more: Partial<RouteCreate> = {}): RouteCreate => ({
+  blockId,
+  gradeFk: '12',
+  name: 'Karma',
+  rating: '2',
+  uuid: ROUTE,
+  ...more,
+})
+
+describe('the route create entry', () => {
+  beforeEach(async () => {
+    await db.execute(`insert into users (id, nid, auth_user_fk) values ('2', 2, 'account')`)
+    // A block made offline in a sector made offline, under an uploaded area.
+    await db.execute(`insert into areas (id, nid, name, region_fk) values ('3', 3, 'Frankenjura', 1)`)
+    await db.execute(
+      `insert into areas (id, nid, parent_fk, name, region_fk, pending) values (?, -4, 3, 'Neu', 1, 1)`,
+      [PARENT],
+    )
+    await db.execute(
+      `insert into blocks (id, nid, area_fk, name, "order", region_fk, pending) values (?, -5, -4, 'Ufo', 0, 1, 1)`,
+      [BLOCK],
+    )
+  })
+
+  it('shows the route at once on its block, with its grade, and under every area above it', async () => {
+    await enqueue(db, 'routes.create', routeEntry, route(BLOCK), 'account')
+
+    const made = await db.get<Record<string, unknown>>(
+      'select area_fks, area_ids, block_fk, name, nid, pending, region_fk, user_grade_fk, user_rating from routes where id = ?',
+      [ROUTE],
+    )
+    expect(made).toMatchObject({
+      area_fks: '[3,-4]',
+      area_ids: '^3$,^-4$',
+      block_fk: -5,
+      name: 'Karma',
+      pending: 1,
+      region_fk: 1,
+      user_grade_fk: 12,
+      user_rating: 2,
+    })
+    expect(made.nid).toBeLessThan(0)
+    expect([routeEntry.creates?.(route(BLOCK)), routeEntry.refersTo?.(route(BLOCK))]).toEqual([ROUTE, [BLOCK]])
+    expect(routeEntry.refersTo?.(route('9'))).toBeUndefined()
+  })
+
+  it('carries its tags and first ascensionists', async () => {
+    await enqueue(
+      db,
+      'routes.create',
+      routeEntry,
+      route(BLOCK, { firstAscensionists: [{ name: 'Wolfgang' }], tags: ['crimpy'] }),
+      'account',
+    )
+
+    const { nid } = await db.get<{ nid: number }>('select nid from routes where id = ?', [ROUTE])
+    expect(await db.getAll('select tag_fk from routes_to_tags where route_fk = ?', [nid])).toEqual([
+      { tag_fk: 'crimpy' },
+    ])
+    expect(
+      await db.getAll(
+        'select fa.name from routes_to_first_ascensionists link join first_ascensionists fa on fa.nid = link.first_ascensionist_fk where link.route_fk = ?',
+        [nid],
+      ),
+    ).toEqual([{ name: 'Wolfgang' }])
+  })
+
+  it('keeps one row, and one set of tags, when saved again after a refusal', async () => {
+    await enqueue(db, 'routes.create', routeEntry, route(BLOCK, { tags: ['crimpy'] }), 'account')
+    await enqueue(db, 'routes.create', routeEntry, route(BLOCK, { name: 'Karma 2', tags: ['crimpy'] }), 'account')
+
+    expect(await db.getAll('select name from routes')).toEqual([{ name: 'Karma 2' }])
+    expect(await db.getAll('select tag_fk from routes_to_tags')).toEqual([{ tag_fk: 'crimpy' }])
+  })
+})
+
+describe('a sector built offline', () => {
+  const ASCENT = '0b6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
+  const ok = { json: { data: { id: 1 } }, ok: true, status: 200 } as const
+  const refusal = { json: { message: 'nope' }, ok: false, status: 400 } as const
+  const ascent = { dateTime: '2026-10-01', routeId: ROUTE, type: 'flash' as const, uuid: ASCENT }
+
+  beforeEach(async () => {
+    await db.execute(`insert into users (id, nid, auth_user_fk) values ('2', 2, 'account')`)
+    await db.execute(`insert into areas (id, nid, name, region_fk) values ('3', 3, 'Frankenjura', 1)`)
+    const build = [
+      ['areas.create', { name: 'Neu', parentFk: '3', regionFk: '1', uuid: SECTOR }],
+      ['blocks.create', { areaId: SECTOR, name: 'Ufo', uuid: BLOCK }],
+      ['routes.create', { blockId: BLOCK, name: 'Karma', uuid: ROUTE }],
+      ['ascents.create', ascent],
+    ] as const
+    for (const [name, args] of build) await enqueue(db, name, queueable[name], args as never, 'account')
+  })
+  const upload = () => createUploader({ entries: queueable, send })(db)
+  const sentNames = () => sent.map((body) => body.name)
+
+  it('shows each under its parent, and sends them in the order they were made', async () => {
+    expect(
+      await db.get('select r.name from ascents a join routes r on r.nid = a.route_fk where a.id = ?', [ASCENT]),
+    ).toEqual({
+      name: 'Karma',
+    })
+    state.answers = [ok]
+    await upload()
+
+    expect(sentNames()).toEqual(['areas.create', 'blocks.create', 'routes.create', 'ascents.create'])
+  })
+
+  it('refuses all of it, unsent, when the sector is refused', async () => {
+    state.answers = [refusal]
+    await upload()
+
+    expect(sentNames()).toEqual(['areas.create'])
+    expect(
+      await db.getAll<{ status: string }>("select status from write_outcomes where status = 'refused'"),
+    ).toHaveLength(4)
+  })
+
+  it('names an offline route from an ascent or a topo line on it', () => {
+    expect(ascentQueue.refersTo?.(ascent)).toEqual([ROUTE])
+    expect(ascentQueue.refersTo?.({ ...ascent, routeId: '5' })).toBeUndefined()
+    const lines = { lines: [{ path: 'M0 0', routeFk: ROUTE, topType: 'top' }], topoId: 9, touched: [5, ROUTE] }
+    expect(topoLinesQueue.refersTo?.(lines as never)).toEqual([ROUTE])
+  })
+})

@@ -42,6 +42,7 @@ it('offers no Edit on an ascent logged offline and not uploaded', async () => {
 
   expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull()
   expect(screen.getByText(/Waiting to upload/)).toBeTruthy()
+  expect(screen.getByText('Not uploaded yet')).toBeTruthy()
 })
 
 it("shows a refused edit's review line under its row, naming the editor, with Review opening the restore form", () => {

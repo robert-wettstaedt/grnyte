@@ -3,12 +3,14 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Modal from '$lib/components/Modal/Modal.svelte'
   import type { BlockDetail } from '$lib/entities/block/dto'
+  import { rowRef } from '$lib/entities/deviceId.svelte'
   import type { FaClimber } from '$lib/entities/firstAscensionist/FirstAscentField.svelte'
   import { gradeLabel } from '$lib/entities/grade/label'
   import { routeActionSchema, type RouteListItem } from '$lib/entities/route/dto'
   import RouteFormFields from '$lib/entities/route/RouteFormFields.svelte'
   import { createRoute } from '$lib/entities/route/writes'
   import FormError from '$lib/forms/fields/FormError.svelte'
+  import { randomId } from '$lib/forms/randomId'
   import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
@@ -64,7 +66,8 @@
     rating = undefined
     tags = undefined
     store = createFormStore(routeActionSchema)
-    store.fields.set({ blockId: String(block.id) })
+    store.fields.set({ blockId: rowRef(block) })
+    uuid = randomId()
     open = true
   }
 
@@ -82,6 +85,9 @@
     pick(routeId)
   }
 
+  // One per opening: saving again after a refusal, or the queue sending late, makes one route.
+  let uuid = randomId()
+
   // Both "Quick line" (step 1) and the new-route form (step 2) create a route; a quick line sends
   // only the block (empty name, no grade), whatever step 2 holds.
   async function add(event: SubmitEvent, quick: boolean) {
@@ -90,7 +96,9 @@
     if (submitting) return
     submitting = true
     try {
-      const outcome = await store.submit((values) => createRoute(quick ? { blockId: values.blockId } : values))
+      const outcome = await store.submit((values) =>
+        createRoute({ ...(quick ? { blockId: values.blockId } : values), uuid }),
+      )
       if (outcome.kind !== 'done') return showSubmitFailure(element, outcome.kind)
       const id = outcome.result.data?.id
       if (id != null) {

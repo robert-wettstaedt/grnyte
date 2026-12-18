@@ -57,3 +57,6 @@ export function rowNid(
 export function swapSegment(url: URL, from: string, to: number | string): string {
   return url.pathname.replace(`/${from}`, `/${to}`) + url.search
 }
+
+/** How a write names a row: its serial, or its device id while it has none (made offline, not uploaded). */
+export const rowRef = (row: { id: number; uuid: string }): string => (row.id < 0 ? row.uuid : String(row.id))

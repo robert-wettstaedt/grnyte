@@ -8,6 +8,7 @@ import { entityHref } from '../href'
 import type {
   addParkingSchema,
   AreaFormInput,
+  createAreaSchema,
   DeleteAreaSnapshot,
   mergeAreasSchema,
   moveAreasSchema,
@@ -24,8 +25,9 @@ export const mergeAreas = (values: z.input<typeof mergeAreasSchema>) =>
 export const moveAreas = (values: z.input<typeof moveAreasSchema>) =>
   write<{ previous: { id: number; parentId: null | number }[] }>(mutators.areas.move(values))
 
-export const createArea = (values: AreaFormInput) =>
-  write<{ id: number }>(mutators.areas.create(values), { redirectTo: ({ id }) => entityHref('areas', id) })
+/** Queued under its device id, so it lands on the new area's page offline too. */
+export const createArea = (values: z.input<typeof createAreaSchema> & { uuid: string }) =>
+  write<{ id: number }>(mutators.areas.create(values), { redirectTo: entityHref('areas', values.uuid) })
 
 export const updateArea = (values: AreaFormInput, was: NonNullable<z.input<typeof updateAreaSchema>['was']>) =>
   write(mutators.areas.update({ ...values, was }), { redirectTo: entityHref('areas', Number(values.id)) })

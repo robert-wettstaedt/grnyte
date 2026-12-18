@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { AreaDetail } from '$lib/entities/area/dto'
+  import { rowRef } from '$lib/entities/deviceId.svelte'
   import type { Conflicts } from '$lib/forms/conflicts.svelte'
   import Form from '$lib/forms/Form.svelte'
   import { seedOnKeyChange } from '$lib/forms/seed.svelte'
@@ -113,7 +114,7 @@
   )
   // The pin lives in this component's state; the store sends what it holds, so it is written in.
   $effect(() => {
-    store.fields.areaId.set(String(area.id))
+    store.fields.areaId.set(rowRef(area))
     store.fields.lat.set(committed == null ? '' : String(committed.lat))
     store.fields.long.set(committed == null ? '' : String(committed.long))
     store.fields.estimated.set(committed != null && estimated ? 'true' : '')

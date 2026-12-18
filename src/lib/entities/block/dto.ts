@@ -40,7 +40,8 @@ export type BlockListItem = {
 }
 
 export const blockActionSchema = z.object({
-  areaId: stringToInt,
+  // A sector made offline is named by its device id.
+  areaId: rowIdFromString,
   description: z._default(z.optional(z.string()), ''),
   // Checkbox-style hidden input: "true" when the pin is a rough guess, absent otherwise.
   estimated: z.pipe(
@@ -57,8 +58,7 @@ export const blockActionSchema = z.object({
   name: z._default(z.optional(z.string().check(z.trim())), ''),
 })
 
-/** `blocks.create`: the area may be a row made offline, named by its uuid. */
-export const createBlockSchema = z.extend(blockActionSchema, { areaId: rowIdFromString, uuid: deviceUuid })
+export const createBlockSchema = z.extend(blockActionSchema, { uuid: deviceUuid })
 
 /** Field shape the shared add/edit-block form binds to: `id` is set only when editing. */
 export type BlockFormInput = z.input<typeof blockActionSchema>

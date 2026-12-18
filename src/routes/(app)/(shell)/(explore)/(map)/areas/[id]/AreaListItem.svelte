@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import AreaRow from '$lib/components/EntityRow/AreaRow.svelte'
+  import NotUploadedBadge from '$lib/components/NotUploadedBadge/NotUploadedBadge.svelte'
   import type { AreaDetail } from '$lib/entities/area/dto'
   import { countRoutesByGrade } from '$lib/entities/grade/counts'
   import { areaRouteList } from '$lib/entities/route/resources.svelte'
@@ -20,7 +21,12 @@
 </script>
 
 <!-- The donut draws from the sub-tree's routes on hand; an arriving zero stays blank. -->
+{#snippet notUploaded()}
+  <NotUploadedBadge />
+{/snippet}
+
 <AreaRow
+  action={area.pending ? notUploaded : undefined}
   countByGrade={total != null ? countByGrade : undefined}
   description={area.description}
   href={resolve('/(app)/(shell)/(explore)/(map)/areas/[id]', { id: String(area.id) })}

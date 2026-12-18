@@ -18,7 +18,7 @@
 
 ## 3. Shared not-uploaded badge (commit 3)
 
-- [ ] 3.1 Extract the inline "Not uploaded yet" badge from `Comments.svelte:212-217` and `AscentRow.svelte:147-152` into one component; verify by Storybook fingerprint equivalence for `AscentRow.stories.svelte` and a component test for Comments.
+- [x] 3.1 Extract the inline "Not uploaded yet" badge from `Comments.svelte:212-217` and `AscentRow.svelte:147-152` into one component; verify by Storybook fingerprint equivalence for `AscentRow.stories.svelte` and a component test for Comments.
 
 ## 4. Device uuid on areas, blocks and routes (commit 4)
 
@@ -64,21 +64,28 @@
 
 ## 7. Area create offline (commit 7)
 
-- [ ] 7.1 Add `areaCreateQueue` (apply with `deviceNid()`, creates, refersTo parent, subject, describe) and list `areas.create` in `queueable.ts`; verify with a browser test that the optimistic row shows under its parent and a second send applies once.
+- [x] 7.1 Add `areaCreateQueue` (apply with `deviceNid()`, creates, refersTo parent, subject, describe) and list `areas.create` in `queueable.ts`; verify with a browser test that the optimistic row shows under its parent and a second send applies once.
+  - Apply note: no `subject` on a create: `upload` sends anything with a subject as an edit before the create branch, which would skip the drop. Edits of an offline row name it in `refersTo` instead (`editEntry`). The second send is covered server side (`rowByUuid.server.test.ts`).
 - [ ] 7.2 Route the add-area form through `writes.ts` so it finishes offline with `form_savedOnDevice`; verify by driving airplane mode at 375x667 and 1280x800.
+  - Code done: a queued write keeps a fixed `redirectTo`, so the form lands on `/areas/<uuid>`; a pending area carries `NotUploadedBadge` in its parent's list. The drive runs with 4.7 on the throwaway PowerSync stack.
 
 ## 8. Block create offline (commit 8)
 
-- [ ] 8.1 Add `blockCreateQueue` and list `blocks.create`; children of an offline area carry its negative `nid`; verify with a browser test of a block under a sector made offline.
+- [x] 8.1 Add `blockCreateQueue` and list `blocks.create`; children of an offline area carry its negative `nid`; verify with a browser test of a block under a sector made offline.
   - Apply note (P36): the optimistic block needs `order`; read `block/order.ts` first.
+  - Applied: `order` is the live sibling count, as `createBlockRow`; the area's type follows its children through `refreshDeviceAreaType` (area creates too). Tested in `queue.creates.server.test.ts` (server project: a real PowerSync file, not a browser).
 - [ ] 8.2 Route `BlockForm`'s create through the queue; verify by driving a block added offline under an uploaded sector and under an offline sector.
+  - Code done: `blockActionSchema.areaId` widened to a serial or uuid (`rowRef` names an offline sector); a pending block carries `NotUploadedBadge` in `BlocksList`. The drive runs with 4.7 on the throwaway PowerSync stack.
 
 ## 9. Route create offline, with ascents and topo lines on it (commit 9)
 
-- [ ] 9.1 Add `routeCreateQueue` and list `routes.create`; verify with a browser test.
+- [x] 9.1 Add `routeCreateQueue` and list `routes.create`; verify with a browser test.
   - Apply note (P36): the optimistic route needs `area_ids`.
+  - Applied: `area_fks` / `area_ids` walk the device's area chain (negative nids for offline areas), and the user grade and rating start from the route's own, as `recalcUserGradeAndRating`. A queued create answers with its device nid, so the topo editor's quick add selects it offline too.
 - [ ] 9.2 Route the add-route form through the queue, with its media field following "A write with photos attached is not queued"; verify by driving the form offline with and without a photo attached.
-- [ ] 9.3 Let `ascentQueue` and `topoLinesQueue` name an offline route through `refersTo`; verify with browser tests for the "Building a sector offline" and "A topo line for a route added offline" scenarios.
+  - Code done: photos attached send `direct`; a pending route carries `NotUploadedBadge` in `RouteRow` (`pending` moved from `RouteDetail` to `RouteListItem`). The drive runs with 4.7 on the throwaway PowerSync stack.
+- [x] 9.3 Let `ascentQueue` and `topoLinesQueue` name an offline route through `refersTo`; verify with browser tests for the "Building a sector offline" and "A topo line for a route added offline" scenarios.
+  - Applied with one `deviceRefs` helper for every `refersTo`; the upload-level test is `a sector built offline` in `queue.creates.server.test.ts`.
 - [ ] 9.4 Verify on the throwaway stack that a whole offline subtree (sector, block, route, ascent) uploads in order and the server holds it.
 
 ## 10. Deletes, restores and ascent delete (commit 10)

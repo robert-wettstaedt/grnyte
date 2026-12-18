@@ -9,7 +9,14 @@ vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => online }))
 // Kit's client runtime, which a unit test has no page for.
 vi.mock('./read.remote', () => ({ readQuery: vi.fn() }))
 const db = { file: 'account' }
-const queue = vi.hoisted(() => ({ answerOf: vi.fn(), editedWords: vi.fn(), enqueue: vi.fn(), settle: vi.fn() }))
+const queue = vi.hoisted(() => ({
+  answerOf: vi.fn(),
+  createdWords: vi.fn(),
+  deviceRefs: vi.fn(),
+  editedWords: vi.fn(),
+  enqueue: vi.fn(),
+  settle: vi.fn(),
+}))
 vi.mock('$lib/powersync/queue', () => queue)
 /** The device's catch-up after an applied write: done at once, or held until the test lets it finish. */
 const sync = vi.hoisted(() => ({ calls: 0, finish: () => {}, held: false }))
@@ -493,6 +500,10 @@ describe('a write that joins the queue', () => {
   })
 
   it.each([
+    [
+      'areas.create',
+      () => mutators.areas.create({ name: 'Wolfsschlucht', parentFk: '2', regionFk: '1', uuid: ascent.uuid }),
+    ],
     ['areas.update', () => mutators.areas.update({ description: '', id: '5', name: 'Wolfsschlucht', regionFk: '1' })],
     [
       'ascents.update',
@@ -507,6 +518,16 @@ describe('a write that joins the queue', () => {
 
     expect(await write(call())).toEqual({ queued: true })
     expect(queue.enqueue).toHaveBeenCalledWith(db, name, queueable[name], expect.anything(), 'user-a')
+  })
+
+  it('keeps a fixed destination while queued, never one built from the answer', async () => {
+    online = false
+
+    expect(await write(mutators.ascents.create(ascent), { redirectTo: '/routes/5' })).toEqual({
+      queued: true,
+      redirectTo: '/routes/5',
+    })
+    expect(await write(mutators.ascents.create(ascent), { redirectTo: () => '/routes/5' })).toEqual({ queued: true })
   })
 
   it('refuses a route move offline, never queued', async () => {

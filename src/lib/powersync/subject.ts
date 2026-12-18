@@ -2,7 +2,7 @@ import { blockName } from '$lib/entities/block/mapper'
 import { toDisplayName } from '$lib/entities/displayName'
 import { subjectKey } from '$lib/entities/subject'
 import type { AbstractPowerSyncDatabase } from '@powersync/web'
-import { rowWhere, type Subject } from './queue'
+import { deviceRefs, rowWhere, type Subject } from './queue'
 
 const NAME_QUERY = {
   areas: (where: string) => `select nid, name, type from areas where ${where}`,
@@ -37,6 +37,8 @@ export async function describeRow(
 /** An entity edit's queue fields: what its refusal names, the form it reopens and its subject. */
 export const editEntry = (table: 'areas' | 'ascents' | 'blocks' | 'routes') => ({
   describe: (args: { id?: number | string }, db: AbstractPowerSyncDatabase) => describeRow(db, table, args.id, 'edit'),
+  // An edit of a row made offline goes down with its create.
+  refersTo: (args: { id?: number | string }) => deviceRefs(args.id),
   reopen: async (args: { id?: number | string }, db: AbstractPowerSyncDatabase) =>
     (await onDevice(db, table, args.id)) ? `/${table}/${args.id}/edit` : undefined,
   subject: (args: { id?: number | string }) => subjectKey(table, args.id),

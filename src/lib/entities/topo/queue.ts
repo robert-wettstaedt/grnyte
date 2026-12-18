@@ -1,6 +1,6 @@
 import { subjectKey } from '$lib/entities/subject'
 import * as z from '$lib/forms/zod'
-import { deviceNid, markPending, type QueueEntry } from '$lib/powersync/queue'
+import { deviceNid, deviceRefs, markPending, type QueueEntry } from '$lib/powersync/queue'
 import { describeRow } from '$lib/powersync/subject'
 import { saveTopoLinesSchema } from './dto'
 import { convertPathToPoints } from './mapper'
@@ -67,6 +67,8 @@ export const topoLinesQueue: QueueEntry<z.input<typeof saveTopoLinesSchema>> = {
     const block = await blockOf(db, args.topoId)
     return block == null ? undefined : describeRow(db, 'blocks', block, 'lines')
   },
+  // A line on a route made offline goes down with the route.
+  refersTo: (args) => deviceRefs(...args.lines.map((line) => line.routeFk), ...(args.touched ?? [])),
   reopen: async (args, db) => {
     const block = await blockOf(db, args.topoId)
     return block == null ? undefined : `/blocks/${block}/topos/edit?topo=${args.topoId}`
