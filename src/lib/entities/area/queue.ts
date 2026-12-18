@@ -1,14 +1,6 @@
 import * as z from '$lib/forms/zod'
-import {
-  createdWords,
-  deviceNid,
-  deviceRefs,
-  editedWords,
-  rowWhere,
-  writeEdit,
-  type QueueEntry,
-} from '$lib/powersync/queue'
-import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
+import { callerUser, deviceNid, editedWords, rowWhere, writeEdit, type QueueEntry } from '$lib/powersync/queue'
+import { createEntry, editEntry } from '$lib/powersync/subject'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../deviceRemoval'
 import { createAreaSchema, updateAreaSchema } from './dto'
 
@@ -30,7 +22,7 @@ type Create = z.input<typeof createAreaSchema>
 export const areaCreateQueue: QueueEntry<Create> = {
   apply: async (tx, args, account) => {
     const value = z.parse(createAreaSchema, args)
-    const user = await tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
+    const user = await callerUser(tx, account)
     const [where, id] = rowWhere(value.parentFk)
     const parent =
       value.parentFk == null
@@ -55,11 +47,10 @@ export const areaCreateQueue: QueueEntry<Create> = {
     )
     if (parent != null) await refreshDeviceAreaType(tx, parent.nid)
   },
-  creates: (args) => args.uuid,
-  describe: (args, db) => describeRow(db, 'areas', args.uuid, 'create'),
-  refersTo: (args) => deviceRefs(args.parentFk),
-  reopen: async (args, db) => ((await onDevice(db, 'areas', args.uuid)) ? `/areas/${args.uuid}` : undefined),
-  text: createdWords,
+  ...createEntry('areas', 'parentFk'),
+  // Refused, it is saved again from its add form, with what waits on it.
+  reopen: async (args, _db, field) =>
+    args.parentFk && field !== 'parentFk' ? `/areas/${args.parentFk}/add` : `/areas/add?regionFk=${args.regionFk}`,
 }
 
 export const areaDeleteQueue = deleteEntry('areas')

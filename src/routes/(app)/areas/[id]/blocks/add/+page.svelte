@@ -2,15 +2,16 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
+  import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/WriteOutcomes/kept'
   import { canAddBlock } from '$lib/entities/area/permissions'
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import BlockForm from '$lib/entities/block/BlockForm.svelte'
-  import { blockActionSchema } from '$lib/entities/block/dto'
+  import { blockActionSchema, type BlockFormInput } from '$lib/entities/block/dto'
   import { createBlock } from '$lib/entities/block/writes'
   import { rowNid } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import FormGate from '$lib/forms/gate/FormGate.svelte'
-  import { noEditPermission } from '$lib/forms/gate/gate'
+  import { noEditPermission, seedKeyOf } from '$lib/forms/gate/gate'
   import { randomId } from '$lib/forms/randomId'
   import { createFormStore } from '$lib/forms/store.svelte'
   import { coordsFromParams } from '$lib/map/map'
@@ -18,8 +19,11 @@
   import { getGlobalState } from '$lib/state/global.svelte'
 
   const store = createFormStore(blockActionSchema)
+  // Opened from its refusal notice: the refused create under its own uuid, read in the seed.
+  const restoreId = page.url.searchParams.get('restore')
+  let reopened: Reopened<BlockFormInput> | undefined
   // One per form: saving again after a refusal, or the queue sending late, makes one block.
-  const uuid = randomId()
+  let uuid = randomId()
   const global = getGlobalState()
   const area = areaDetail(rowNid('areas', () => page.params.id))
   // Location handed over by the quick-create map flow, landing the form pre-located.
@@ -49,19 +53,27 @@
   action={{ label: m.common_add() }}
   cancelTo={areaHref}
   {denied}
-  seed={() => store.fields.set({})}
+  seed={() => {
+    reopened = reopenCreate(store, restoreId)
+    uuid = reopened?.args.uuid ?? uuid
+    store.fields.set({ ...reopened?.args })
+  }}
   title={m.blocks_addBlock()}
-  waitFor={[{ notFound: m.areas_notFound(), resource: area, whole: false }]}
+  waitFor={[{ notFound: m.areas_notFound(), resource: area, whole: false }, refusalsWait(restoreId)]}
 >
   {#snippet children([area])}
     <!-- `seedKey` and not `{#key}`: BlockForm re-seeds its own pin when the area changes. -->
     <BlockForm
       {area}
       {store}
-      submit={(values) => createBlock({ ...values, uuid })}
+      submit={async (values) => {
+        const created = await createBlock({ ...values, uuid })
+        await reopened?.requeue()
+        return created
+      }}
       {initialLocation}
       cancelTo={areaHref}
-      seedKey={area.id}
+      seedKey={seedKeyOf(area)}
       submitLabel={m.common_add()}
       title={m.blocks_addBlock()}
     />

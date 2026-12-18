@@ -1,8 +1,8 @@
 import { blockName } from '$lib/entities/block/mapper'
 import { toDisplayName } from '$lib/entities/displayName'
-import { subjectKey } from '$lib/entities/subject'
+import { subjectKey, type RowTable } from '$lib/entities/subject'
 import type { AbstractPowerSyncDatabase } from '@powersync/web'
-import { deviceRefs, rowWhere, type Subject } from './queue'
+import { createdWords, deviceRefs, rowWhere, type Subject } from './queue'
 
 const NAME_QUERY = {
   areas: (where: string) => `select nid, name, type from areas where ${where}`,
@@ -13,10 +13,12 @@ const NAME_QUERY = {
   routes: (where: string) => `select nid, name from routes where ${where}`,
 }
 
+const CREATE_KINDS = { areas: 'area', ascents: 'ascent', blocks: 'block', routes: 'route' } as const
+
 /** A refusal's subject read from the device by kind and id, or nothing once it is gone. */
 export async function describeRow(
   db: AbstractPowerSyncDatabase,
-  table: 'areas' | 'ascents' | 'blocks' | 'routes',
+  table: RowTable,
   nid: number | string | undefined,
   what: Subject['what'],
 ): Promise<Subject | undefined> {
@@ -35,7 +37,7 @@ export async function describeRow(
 }
 
 /** An entity edit's queue fields: what its refusal names, the form it reopens and its subject. */
-export const editEntry = (table: 'areas' | 'ascents' | 'blocks' | 'routes') => ({
+export const editEntry = (table: RowTable) => ({
   describe: (args: { id?: number | string }, db: AbstractPowerSyncDatabase) => describeRow(db, table, args.id, 'edit'),
   // An edit of a row made offline goes down with its create.
   refersTo: (args: { id?: number | string }) => deviceRefs(args.id),
@@ -44,12 +46,27 @@ export const editEntry = (table: 'areas' | 'ascents' | 'blocks' | 'routes') => (
   subject: (args: { id?: number | string }) => subjectKey(table, args.id),
 })
 
+/** An entity create's queue fields: its device id, its subject, and the parent named by `parent` that it waits on. */
+export const createEntry = <Parent extends string>(table: RowTable, parent: Parent) => {
+  type Args = Partial<Record<Parent, unknown>> & { description?: null | string; name?: string; uuid?: string }
+  return {
+    creates: (args: Args) => args.uuid,
+    // A refused create's device row leaves at the next checkpoint; its args still name it.
+    describe: async (args: Args, db: AbstractPowerSyncDatabase): Promise<Subject> =>
+      (await describeRow(db, table, args.uuid, 'create')) ?? {
+        kind: CREATE_KINDS[table],
+        name: toDisplayName(args.name ?? ''),
+        page: subjectKey(table, args.uuid),
+        what: 'create',
+      },
+    keepsGroup: true as const,
+    refersTo: (args: Args) => deviceRefs(args[parent]),
+    text: createdWords,
+  }
+}
+
 /** Whether the device still holds the row a reopen link would open. */
-export async function onDevice(
-  db: AbstractPowerSyncDatabase,
-  table: 'areas' | 'ascents' | 'blocks' | 'routes',
-  id: unknown,
-) {
+export async function onDevice(db: AbstractPowerSyncDatabase, table: RowTable, id: unknown) {
   const [where, value] = rowWhere(id)
   return (await db.getOptional(`select 1 from ${table} where ${where}`, [value])) != null
 }

@@ -1,16 +1,16 @@
 import * as z from '$lib/forms/zod'
 import {
-  createdWords,
+  callerUser,
   deviceNid,
-  deviceRefs,
   editedWords,
   markPending,
   nidOf,
+  parentlessHref,
   rowWhere,
   writeEdit,
   type QueueEntry,
 } from '$lib/powersync/queue'
-import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
+import { createEntry, editEntry } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../deviceRemoval'
 import { createBlockSchema, setBlockLocationSchema, updateBlockSchema } from './dto'
@@ -34,7 +34,7 @@ export const blockLocationQueue: QueueEntry<z.input<typeof setBlockLocationSchem
   apply: async (tx, args) => {
     const { id, lat, long } = z.parse(setBlockLocationSchema, args)
     await markPending(tx, 'blocks', id)
-    await writePin(tx, id, { lat, long })
+    await writePin(tx, await nidOf(tx, 'blocks', id), { lat, long })
   },
   ...editEntry('blocks'),
 }
@@ -44,7 +44,7 @@ export const blockCreateQueue: QueueEntry<z.input<typeof createBlockSchema>> = {
   apply: async (tx, args, account) => {
     const value = z.parse(createBlockSchema, args)
     const uuid = value.uuid!
-    const user = await tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
+    const user = await callerUser(tx, account)
     const [where, id] = rowWhere(value.areaId)
     const area = await tx.get<{ nid: number; region_fk: number }>(`select nid, region_fk from areas where ${where}`, [
       id,
@@ -72,11 +72,12 @@ export const blockCreateQueue: QueueEntry<z.input<typeof createBlockSchema>> = {
       await writePin(tx, nid, { estimated: value.estimated, lat: value.lat, long: value.long })
     await refreshDeviceAreaType(tx, area.nid)
   },
-  creates: (args) => args.uuid,
-  describe: (args, db) => describeRow(db, 'blocks', args.uuid, 'create'),
-  refersTo: (args) => deviceRefs(args.areaId),
-  reopen: async (args, db) => ((await onDevice(db, 'blocks', args.uuid)) ? `/blocks/${args.uuid}` : undefined),
-  text: createdWords,
+  ...createEntry('blocks', 'areaId'),
+  reopen: async ({ areaId, lat, long }, db, field) => {
+    const pin = lat && long ? { lat: String(lat), long: String(long) } : undefined
+    if (field === 'areaId') return parentlessHref(db, '/blocks/add', { id: areaId, table: 'areas' }, pin)
+    return `/areas/${areaId}/blocks/add${pin == null ? '' : `?${new URLSearchParams(pin)}`}`
+  },
 }
 
 /** As the server's `attachPin` / `movePin` / `removePin`: a first pin gets a device row the block points at. */

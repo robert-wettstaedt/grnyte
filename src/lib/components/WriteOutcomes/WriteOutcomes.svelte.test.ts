@@ -117,3 +117,26 @@ it('says an edit whose subject is gone cannot be opened, and offers its words to
   expect(screen.getByText('It was deleted meanwhile, so your edit cannot be opened again.')).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
 })
+
+it('shows a refused sector as one notice counting what waits with it, with Open, Copy and Discard', async () => {
+  const ondiscard = vi.fn()
+  const sector = {
+    args: '{}',
+    dependents: 3,
+    href: '/areas/add?parent=2',
+    id: 'w9',
+    message: null,
+    name: 'areas.create',
+    subject: { kind: 'sector', name: 'Neu', page: 'areas:-4', what: 'create' },
+    text: 'Neu\n\nUfo',
+  } as const
+  render(WriteOutcomes, { ondiscard, ondismiss: () => {}, refusals: [sector] })
+
+  expect(screen.getByText('Sector Neu: not added')).toBeTruthy()
+  expect(screen.getByText('3 more changes wait with it.')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Open' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull()
+  await fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+  expect(ondiscard).toHaveBeenCalledWith('w9')
+})

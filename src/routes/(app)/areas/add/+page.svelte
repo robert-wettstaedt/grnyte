@@ -3,10 +3,13 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
+  import BelongsTo from '$lib/components/GuidebookPicker/BelongsTo.svelte'
+  import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/WriteOutcomes/kept'
   import AreaFormFields from '$lib/entities/area/AreaFormFields.svelte'
-  import { createAreaSchema } from '$lib/entities/area/dto'
+  import { createAreaSchema, type AreaFormInput } from '$lib/entities/area/dto'
   import { canAddArea } from '$lib/entities/area/permissions'
   import { createArea } from '$lib/entities/area/writes'
+  import { entityHref } from '$lib/entities/href'
   import { regionDisplayName } from '$lib/entities/region/mapper'
   import Form from '$lib/forms/Form.svelte'
   import { randomId } from '$lib/forms/randomId'
@@ -14,6 +17,7 @@
   import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
+  import { replaceUrl } from '$lib/state/navigation.svelte'
 
   // The top-level counterpart of `/areas/[id]/add`: an area with no parent, which is what a fresh
   // region needs before anything else can exist, and what a region covering two separate forests
@@ -22,9 +26,22 @@
   const global = getGlobalState()
   // Per mount and top-level: no `parentFk` from another screen can nest this area.
   const store = createFormStore(createAreaSchema)
+  // Opened from its refusal notice, the refused area under its own uuid, read in the seed.
+  const restoreId = page.url.searchParams.get('restore')
+  let reopened = $state<Reopened<AreaFormInput>>()
   // One per form: saving again after a refusal, or the queue sending late, makes one area.
-  const uuid = randomId()
-  store.fields.set({ parentFk: '' })
+  let uuid = randomId()
+  const seed = () => {
+    reopened = reopenCreate(store, restoreId)
+    uuid = reopened?.args.uuid ?? uuid
+    return { ...reopened?.args, parentFk: '', regionFk: preselected == null ? '' : String(preselected) }
+  }
+  // Refused for its parent: it stays empty until a place is picked; an area picked reopens it there.
+  let placed = $state<string>()
+  const place = ({ id, name }: { id: null | number; name: string }) => {
+    if (id == null) placed = name
+    else void replaceUrl(`${entityHref('areas', id)}/add?restore=${page.url.searchParams.get('restore')}`)
+  }
 
   const regions = $derived(
     global.userRegions.filter((region) => canAddArea(global.userRegions, { regionFk: region.regionFk, type: 'area' })),
@@ -75,10 +92,27 @@
   <Form
     cancelTo={resolve('/explore')}
     {store}
-    submit={(values) => createArea({ ...values, uuid })}
+    submit={async (values) => {
+      const created = await createArea({ ...values, uuid })
+      await reopened?.requeue()
+      return created
+    }}
+    {seed}
+    submitDisabled={reopened?.parentIssue != null && placed == null}
     submitLabel={m.common_add()}
     {title}
+    waitFor={[refusalsWait(restoreId)]}
   >
+    {#if reopened?.parentIssue != null && preselected != null}
+      <BelongsTo
+        issue={placed == null ? reopened.parentIssue : undefined}
+        kind="areas"
+        name={String(reopened.args.name ?? '')}
+        onpicked={place}
+        picked={placed}
+        regionFk={preselected}
+      />
+    {/if}
     <AreaFormFields form={store} />
   </Form>
 {/if}

@@ -1,7 +1,7 @@
 import { page } from '$app/state'
 import type { ResolvedPathname } from '$app/types'
 import { rowNid } from '$lib/entities/deviceId.svelte'
-import { subjectKey, type SubjectTable } from '$lib/entities/subject'
+import { subjectKey, type RowTable, type SubjectTable } from '$lib/entities/subject'
 import type { m } from '$lib/paraglide/messages'
 import type { Subject } from '$lib/powersync/queue'
 import { dismissRefusal, refusals, refusalsAnswered } from '$lib/state/engine'
@@ -28,7 +28,7 @@ export function editSession<R extends { pending: boolean }, S extends Record<str
   let seeded: S
   // A refusal of this row kept when the form opened restores without `?restore` too (the page's Edit).
   // The row's nid, as the page resolves `[id]`: still found after a device-id URL forwards to the numbered one.
-  const nid = rowNid(table as 'areas' | 'ascents' | 'blocks' | 'routes', () => page.params.id, false)
+  const nid = rowNid(table as RowTable, () => page.params.id, false)
   const keptId = keptRefusal(() => subjectKey(table, nid()), 'edit')
   const param = restoreParam(keptId)
   const restoreId = $derived(param() ?? keptId())

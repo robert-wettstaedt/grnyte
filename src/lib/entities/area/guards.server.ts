@@ -5,15 +5,32 @@
  * of the permission check: the cross-region escalation `updateArea` once allowed.
  */
 import * as schema from '$lib/db/schema'
-import { areas, type Area } from '$lib/db/schema'
+import { areas, blocks, type Area } from '$lib/db/schema'
 import type { UserRegion } from '$lib/entities/region/dto'
-import { formError } from '$lib/forms/schemas'
+import { formError, type FormMessage } from '$lib/forms/schemas'
 import { byIdOrUuid, requireRowForm } from '$lib/remote/require.server'
-import { and, isNull } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { canEditArea } from './permissions'
 
 type Db = PostgresJsDatabase<typeof schema>
+
+/** Why the parent `ref` of a create is not live: merged into another (named, never followed), else `notFound`. */
+export async function goneParent(
+  db: Db,
+  table: typeof areas | typeof blocks,
+  ref: number | string,
+  notFound: FormMessage,
+): Promise<FormMessage> {
+  const [gone] = await db
+    .select({ mergedInto: table.mergedInto, name: table.name })
+    .from(table)
+    .where(byIdOrUuid(table, ref))
+  if (gone?.mergedInto == null) return notFound
+  const [into] = await db.select({ name: table.name }).from(table).where(eq(table.id, gone.mergedInto))
+  const params = { into: into?.name ?? '', name: gone.name }
+  return table === blocks ? formError('blocks_merged', params) : formError('areas_parentMerged', params)
+}
 
 /**
  * Load a would-be child's parent and say where it sits relative to `regionFk`. A child must live in

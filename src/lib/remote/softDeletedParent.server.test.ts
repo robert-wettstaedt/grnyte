@@ -214,6 +214,73 @@ describe.skipIf(!reachable)('a create refuses a cleared parent', () => {
   })
 })
 
+describe.skipIf(!reachable)('a create whose parent cannot hold it says why, and never follows a merge', () => {
+  const count = async (table: 'areas' | 'blocks' | 'routes', name: string) =>
+    (await sql<{ n: number }[]>`select count(*)::int as n from ${sql(`public.${table}`)} where name = ${name}`)[0].n
+
+  it('names the sector a block was meant for and the one it was merged into', async () => {
+    const [into] = await sql<{ id: number }[]>`
+      insert into public.areas (name, type, region_fk, created_by, parent_fk)
+      values ('__softdel_into__', 'sector', ${regionId}, ${maintainer.userId}, ${parentAreaId}) returning id`
+    await sql`update public.areas set deleted_at = now(), merged_into = ${into.id} where id = ${sectorAreaId}`
+    try {
+      const result = await client.push('blocks.create', {
+        areaId: String(sectorAreaId),
+        name: '__softdel_merged_block__',
+      })
+
+      expect(pushRefusal(result)).toEqual({
+        message: 'areas_parentMerged',
+        params: { into: '__softdel_into__', name: '__softdel_sector__' },
+      })
+      expect(await count('blocks', '__softdel_merged_block__')).toBe(0)
+    } finally {
+      await sql`update public.areas set deleted_at = null, merged_into = null where id = ${sectorAreaId}`
+      await sql`delete from public.areas where id = ${into.id}`
+    }
+  })
+
+  it('names the block a route was meant for and the one it was merged into', async () => {
+    const [into] = await sql<{ id: number }[]>`
+      insert into public.blocks (name, area_fk, region_fk, created_by, "order")
+      values ('__softdel_into_block__', ${sectorAreaId}, ${regionId}, ${maintainer.userId}, 1) returning id`
+    await sql`update public.blocks set deleted_at = now(), merged_into = ${into.id} where id = ${blockId}`
+    try {
+      const result = await client.push('routes.create', { blockId: String(blockId), name: '__softdel_merged_route__' })
+
+      expect(pushRefusal(result)).toEqual({
+        message: 'blocks_merged',
+        params: { into: '__softdel_into_block__', name: '__softdel_block__' },
+      })
+      expect(await count('routes', '__softdel_merged_route__')).toBe(0)
+    } finally {
+      await sql`update public.blocks set deleted_at = null, merged_into = null where id = ${blockId}`
+      await sql`delete from public.blocks where id = ${into.id}`
+    }
+  })
+
+  it('says a sector holds blocks when an area is added to it', async () => {
+    const result = await client.push('areas.create', {
+      name: '__softdel_area_in_sector__',
+      parentFk: String(sectorAreaId),
+      regionFk: String(regionId),
+    })
+
+    expect(pushRefusal(result)).toEqual({ message: 'areas_parentHoldsBlocks', params: { name: '__softdel_sector__' } })
+    expect(await count('areas', '__softdel_area_in_sector__')).toBe(0)
+  })
+
+  it('says an area holds areas when a block is added to it', async () => {
+    const result = await client.push('blocks.create', {
+      areaId: String(parentAreaId),
+      name: '__softdel_block_in_area__',
+    })
+
+    expect(pushRefusal(result)).toEqual({ message: 'areas_parentHoldsAreas', params: { name: '__softdel_parent__' } })
+    expect(await count('blocks', '__softdel_block_in_area__')).toBe(0)
+  })
+})
+
 describe.skipIf(!reachable)('the ancestor walk fails closed', () => {
   // A guard that answers "no" when it cannot answer is worse than none. Pin all three exits.
   it('reports a live chain as fine', async () => {

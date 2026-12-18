@@ -15,6 +15,7 @@ import {
   powerSyncStatus,
   refusals,
   refusalsAnswered,
+  requeueRefusal,
   resumeStatus,
   refreshQueued as sendQueued,
   storeBlocked,
@@ -31,7 +32,7 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js'
 /** A stuck clear must not keep the next account on the old screen. */
 const LEAVE_CAP_MS = 3000
 
-export { awaitsServer, discardRefusal, dismissRefusal, refusals, refusalsAnswered, storeBlocked }
+export { awaitsServer, discardRefusal, dismissRefusal, refusals, refusalsAnswered, requeueRefusal, storeBlocked }
 
 /** Lets queued writes go for a moment, then counts those left on the device, every account's: a sign-out deletes them all. */
 export async function refreshQueued(): Promise<number> {

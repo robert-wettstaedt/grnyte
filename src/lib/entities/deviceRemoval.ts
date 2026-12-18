@@ -1,9 +1,8 @@
 import { deviceRefs, rowWhere, type QueueEntry } from '$lib/powersync/queue'
 import type { Transaction } from '@powersync/web'
+import type { RowTable } from './subject'
 
-type Removable = 'areas' | 'ascents' | 'blocks' | 'routes'
-
-type Stashed = { row: Record<string, unknown>; table: Removable }
+type Stashed = { row: Record<string, unknown>; table: RowTable }
 /** As the server's `refreshAreaType`: blocks make a sector, sub-areas an area, neither no type. */
 export async function refreshDeviceAreaType(tx: Transaction, nid: number) {
   await tx.execute(
@@ -15,7 +14,7 @@ export async function refreshDeviceAreaType(tx: Transaction, nid: number) {
   )
 }
 
-const rowsWhere = async (tx: Transaction, table: Exclude<Removable, 'ascents'>, column: string, nids: number[]) =>
+const rowsWhere = async (tx: Transaction, table: Exclude<RowTable, 'ascents'>, column: string, nids: number[]) =>
   nids.length === 0
     ? []
     : tx.getAll<Record<string, unknown>>(
@@ -24,7 +23,7 @@ const rowsWhere = async (tx: Transaction, table: Exclude<Removable, 'ascents'>, 
       )
 
 /** What deleting the row takes with it on the server: an area its sub-areas, blocks and routes, a block its routes. */
-async function subtree(tx: Transaction, table: Removable, root: Record<string, unknown>): Promise<Stashed[]> {
+async function subtree(tx: Transaction, table: RowTable, root: Record<string, unknown>): Promise<Stashed[]> {
   if (table === 'ascents') return [{ row: root, table }]
   let areas = table === 'areas' ? [root] : []
   for (let level = areas; level.length > 0; areas = [...areas, ...level]) {
@@ -61,14 +60,14 @@ async function subtree(tx: Transaction, table: Removable, root: Record<string, u
 }
 
 /** The parent whose type follows its children, as the server's `refreshAreaType` after a delete or restore. */
-const parentArea = (table: Removable, row: Record<string, unknown>) =>
+const parentArea = (table: RowTable, row: Record<string, unknown>) =>
   (table === 'areas' ? row.parent_fk : table === 'blocks' ? row.area_fk : null) as null | number
 
 type DeleteArgs = { id: number | string }
 
 /** A delete's optimistic write: the row and what goes with it leave the device's tables, kept aside for an Undo
  *  until the server's copy says otherwise. Deleted rows never sync, so nothing else could bring them back offline. */
-export async function removeOnDevice(tx: Transaction, table: Removable, id: number | string) {
+export async function removeOnDevice(tx: Transaction, table: RowTable, id: number | string) {
   const [where, value] = rowWhere(id)
   const root = await tx.getOptional<Record<string, unknown>>(`select * from ${table} where ${where}`, [value])
   if (root == null) return
@@ -88,7 +87,7 @@ export async function restoreOnDevice(tx: Transaction, uuid: string | undefined)
   if (uuid == null) return
   const kept = await tx.getOptional<{ rows: string }>('select rows from removed_rows where id = ?', [uuid])
   if (kept == null) return
-  const { root, rows } = JSON.parse(kept.rows) as { root: Removable; rows: Stashed[] }
+  const { root, rows } = JSON.parse(kept.rows) as { root: RowTable; rows: Stashed[] }
   for (const { row, table } of rows) {
     const columns = Object.keys(row)
     await tx.execute(
@@ -103,7 +102,7 @@ export async function restoreOnDevice(tx: Transaction, uuid: string | undefined)
 }
 
 /** A delete's queue entry: the rows leave the device at once, and Undo pairs with it by the row's uuid. */
-export const deleteEntry = (table: Removable): QueueEntry<DeleteArgs> => ({
+export const deleteEntry = (table: RowTable): QueueEntry<DeleteArgs> => ({
   apply: (tx, args) => removeOnDevice(tx, table, args.id),
   cascades: true,
   removes: (args) => deviceRefs(args.id)?.[0],

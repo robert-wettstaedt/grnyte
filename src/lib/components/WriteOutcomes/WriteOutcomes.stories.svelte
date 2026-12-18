@@ -5,6 +5,7 @@
 
   const notFound = JSON.stringify({ message: 'routes_notFound' })
   const failed = JSON.stringify({ message: 'error_server_title' })
+  const taken = JSON.stringify({ message: 'areas_nameExists', params: { name: 'Neu' } })
 
   const { Story } = defineMeta({
     args: { ondiscard: fn(), ondismiss: fn(), refusals: [] },
@@ -33,6 +34,25 @@
     refusals: [
       { args: '{}', id: 'w1', message: notFound, name: 'ascents.create' },
       { args: '{}', href: '/routes/5/ascents/add', id: 'w2', message: failed, name: 'ascents.create' },
+    ],
+  }}
+/>
+
+<!-- A sector made offline was refused: its three blocks wait with it until it is saved again or discarded. -->
+<Story
+  name="Refused sector with its blocks"
+  args={{
+    refusals: [
+      {
+        args: '{}',
+        dependents: 3,
+        href: '/areas/add?parent=2',
+        id: 'w3',
+        message: taken,
+        name: 'areas.create',
+        subject: { kind: 'sector', name: 'Neu', page: 'areas:-4', what: 'create' },
+        text: 'Neu\n\nUfo\n\nKarma\n\nPlatte',
+      },
     ],
   }}
 />

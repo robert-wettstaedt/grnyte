@@ -9,10 +9,14 @@ import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.serv
 import { notifyMentions } from '../notification/notification.server'
 import { refreshAreaType } from './area.server'
 import type { createAreaSchema, updateAreaSchema } from './dto'
-import { loadParentArea, requireEditableArea } from './guards.server'
+import { goneParent, loadParentArea, requireEditableArea } from './guards.server'
 import { canAddArea } from './permissions'
 
-export type Refuse = (message: FormMessage, field?: 'description' | 'name', conflicts?: Conflict[]) => never
+export type Refuse = (
+  message: FormMessage,
+  field?: 'description' | 'name' | 'parentFk',
+  conflicts?: Conflict[],
+) => never
 
 type Value = z.output<typeof createAreaSchema>
 type Writer = Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>
@@ -29,14 +33,15 @@ export async function createAreaRow(value: Value, { afterCommit, db, user, userR
   const { parent: parentArea, status } = await loadParentArea(db, value.parentFk, value.regionFk)
 
   if (status === 'missing') {
-    refuse(formError('areas_parentNotFound'))
+    refuse(await goneParent(db, areas, value.parentFk!, formError('areas_parentNotFound')), 'parentFk')
   }
 
-  if (
-    !canAddArea(userRegions, { ...value, type: null }) ||
-    (parentArea != null && !canAddArea(userRegions, parentArea))
-  ) {
+  if (!canAddArea(userRegions, { ...value, type: null })) {
     refuse(formError('form_noPermission'))
+  }
+  // An editor of its region: the parent became a sector meanwhile.
+  if (parentArea != null && !canAddArea(userRegions, parentArea)) {
+    refuse(formError('areas_parentHoldsBlocks', { name: parentArea.name }), 'parentFk')
   }
 
   // A child must live in its parent's region; otherwise it could be created in region A
