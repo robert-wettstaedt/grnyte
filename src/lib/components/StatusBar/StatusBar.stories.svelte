@@ -17,6 +17,22 @@
 <!-- Device offline: suppresses both sync branches, writes would fail. -->
 <Story name="Offline" args={{ connectionState: { name: 'connected' }, online: false }} />
 
+<!-- Changes made offline wait on the device, counted. -->
+<Story
+  name="Offline, changes queued"
+  args={{ connectionState: { name: 'connected' }, online: false, queued: { count: 4, installed: true } }}
+/>
+
+<!-- The same in a browser tab, which may drop its storage after a week: come back, or install. -->
+<Story
+  name="Offline, changes queued in a tab"
+  args={{
+    connectionState: { name: 'connected' },
+    online: false,
+    queued: { canPrompt: true, count: 4, installed: false },
+  }}
+/>
+
 <!-- Zero flapping: reads are stale, writes still land. -->
 <Story name="Reconnecting" args={{ connectionState: { name: 'connecting' }, online: true }} />
 

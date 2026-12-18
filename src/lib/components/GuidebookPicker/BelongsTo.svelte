@@ -24,7 +24,7 @@
   const field = { issues: () => (issue == null ? undefined : [{ message: issue, path: [] }]) }
 </script>
 
-<FieldWrapper {field} id="belongs-to" label={m.moves_belongsTo()} required>
+<FieldWrapper {field} id="belongs-to" label={m.form_belongsTo()} required>
   {#snippet children(attributes)}
     <button
       {...attributes}
@@ -32,7 +32,7 @@
       onclick={() => (open = true)}
       type="button"
     >
-      <span class={picked == null ? 'text-surface-600-400' : ''}>{picked ?? m.moves_choose()}</span>
+      <span class={picked == null ? 'text-surface-600-400' : ''}>{picked ?? m.form_pickParent()}</span>
       <Icon name="chevron-right" size={16} />
     </button>
   {/snippet}

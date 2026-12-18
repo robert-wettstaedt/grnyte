@@ -2,8 +2,18 @@
   One surface's pill. A status waits 250 ms to appear and anything lingers 200 ms on leaving, so a
   fast answer shows nothing and a dependent query does not make it blink.
 -->
+<script module lang="ts">
+  import type { PillSurface as Surface } from '$lib/state/pill.svelte'
+  import { SvelteSet } from 'svelte/reactivity'
+
+  /** Every surface a host draws now: a screen-wide pill goes on the innermost one. */
+  const drawn = new SvelteSet<Surface>()
+</script>
+
 <script lang="ts">
   import { m } from '$lib/paraglide/messages.js'
+  import { uploadProgress } from '$lib/state/engine'
+  import { isOnline } from '$lib/state/online.svelte'
   import type { PillContent, PillOffer, PillSurface } from '$lib/state/pill.svelte'
   import { untrack } from 'svelte'
   import type { ClassValue } from 'svelte/elements'
@@ -18,6 +28,24 @@
   }
 
   const { class: placement = 'sticky top-2 z-20 h-0', style, surface }: Props = $props()
+
+  $effect(() => {
+    drawn.add(surface)
+    return () => drawn.delete(surface)
+  })
+  // The deepest; between surfaces side by side, the latest drawn.
+  const innermost = $derived(
+    [...drawn].reduce((top, other) => (other.depth >= top.depth ? other : top), surface) === surface,
+  )
+
+  // A long upload says how far it got, on the innermost surface; a short one would only flash.
+  $effect(() =>
+    surface.offer(() => {
+      const progress = uploadProgress()
+      if (!innermost || progress == null || progress.total < 3 || !isOnline()) return undefined
+      return { kind: 'status', label: m.queued_uploading(progress) }
+    }),
+  )
 
   const SHOW_DELAY_MS = 250
   const HIDE_LINGER_MS = 200

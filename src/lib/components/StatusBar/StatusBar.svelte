@@ -1,14 +1,18 @@
 <script module lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
+  import { isInstalled } from '$lib/state/device.svelte'
+  import { motion } from '$lib/state/motion.svelte'
   import { isOnline } from '$lib/state/online.svelte'
+  import { installPromoMode, promptInstall } from '$lib/state/pwa/install.svelte'
   import { isUpdateReady } from '$lib/state/pwa/updateReady.svelte'
   import { RECONNECT_HOLD_MS, type ConnectionName } from '$lib/sync/connection'
-  import { resolveStatus, type ResumeState } from './statusBar'
+  import { slide } from 'svelte/transition'
+  import { resolveStatus, type Queued, type ResumeState } from './statusBar'
 </script>
 
 <script lang="ts">
   import { m } from '$lib/paraglide/messages'
-  import { connection as engineConnection, resume as engineResume } from '$lib/state/engine'
+  import { connection as engineConnection, resume as engineResume, queuedCount } from '$lib/state/engine'
   // These props exist only so the story can show states that are hard to trigger live
   // (a stalled catch-up, a deploy mid-session). Unset, the bar reads the
   // real device, the real sync connection and the real service worker.
@@ -18,6 +22,8 @@
      *  10s of blank canvas reads as a broken story rather than as a deliberate delay. */
     holdMs?: number
     online?: boolean
+    /** The person's queued changes and whether this is an installed app. */
+    queued?: Queued
     /** The sync's catch-up after a return to the foreground; it has its own show delay, not the hold below. */
     resume?: ResumeState
     updateReady?: boolean
@@ -51,17 +57,62 @@
 
   const resume = $derived(props.resume ?? engineResume())
 
-  const status = $derived(resolveStatus(online, settled, updateReady, resume))
+  const queued = $derived(
+    props.queued ?? {
+      canPrompt: installPromoMode({ permanent: true }) === 'prompt',
+      count: queuedCount(),
+      installed: isInstalled(),
+    },
+  )
+
+  const status = $derived(resolveStatus(online, settled, updateReady, resume, queued))
+
+  // Collapses whenever the bar says something else, so a new state never arrives expanded.
+  const detailText = $derived(status?.detail?.())
+  let open = $derived.by(() => {
+    void detailText
+    return false
+  })
+  // Nothing reads `open` while the bar is hidden, so the derived above cannot see a hide in between.
+  $effect.pre(() => {
+    if (status == null) open = false
+  })
 </script>
 
 {#if status != null}
-  <div class="flex items-center gap-2 px-4 py-2 text-sm {status.tone}" role={status.role}>
-    <Icon name={status.icon} size={16} />
+  <div class="text-sm {status.tone}" role={status.role}>
+    <div class={['flex items-center', !status.detail && 'gap-2 px-4 py-2']}>
+      {#if status.detail}
+        <!-- The toggle is the whole bar, so its ring sits inset and a tap flashes nothing. -->
+        <button
+          class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 self-stretch px-4 py-2 text-left [-webkit-tap-highlight-color:transparent] focus-visible:shadow-[inset_0_0_0_2px_var(--focus-ring)]"
+          aria-expanded={open}
+          onclick={() => (open = !open)}
+          type="button"
+        >
+          <Icon name={status.icon} size={16} />
+          <span class="min-w-0 flex-1 text-pretty">{status.message()}</span>
+          <span class={['inline-flex transition-transform', open && 'rotate-180']}>
+            <Icon name="chevron-down" size={16} />
+          </span>
+        </button>
+      {:else}
+        <Icon name={status.icon} size={16} />
+        <span class="min-w-0 flex-1 text-pretty">{status.message()}</span>
+      {/if}
 
-    <span class="min-w-0 flex-1 text-pretty">{status.message()}</span>
+      {#if status.action === 'reload'}
+        <button class="btn btn-sm preset-tonal" onclick={() => location.reload()}>{m.status_reload()}</button>
+      {/if}
+    </div>
 
-    {#if status.action === 'reload'}
-      <button class="btn btn-sm preset-tonal" onclick={() => location.reload()}>{m.status_reload()}</button>
+    {#if status.detail && open}
+      <div class="px-4 pb-2 pl-10" transition:slide={{ duration: motion(150) }}>
+        <p class="text-pretty">{status.detail()}</p>
+        {#if status.action === 'install'}
+          <button class="btn btn-sm preset-tonal mt-2" onclick={() => void promptInstall()}>{m.install_cta()}</button>
+        {/if}
+      </div>
     {/if}
   </div>
 {/if}

@@ -22,6 +22,9 @@ export type PillOffer =
 
 /** The screen, or a sheet, panel or dialog over it: each draws its own pill. */
 export class PillSurface {
+  /** How many surfaces it sits in: a sheet's is deeper than the screen's under it. */
+  readonly depth: number
+
   /** The bottom edge of the page header the pill hangs from, the latest mounted one; none without,
    *  or when that header is hidden (zero high). */
   get anchorBottom(): number | undefined {
@@ -41,6 +44,10 @@ export class PillSurface {
   #holders = new SvelteSet<object>()
 
   #offers = new SvelteSet<() => PillOffer | undefined>()
+
+  constructor(depth = 0) {
+    this.depth = depth
+  }
 
   /** Hangs the pill below a page header's bottom edge until the returned release. */
   anchor(bottom: () => number): () => void {
@@ -75,7 +82,8 @@ let quiet = 0
 
 /** A new surface for everything this component renders. Call during component init. */
 export function createPillSurface(): PillSurface {
-  return setContext(KEY, new PillSurface())
+  const outer = getContext<PillSurface | undefined>(KEY)
+  return setContext(KEY, new PillSurface((outer?.depth ?? 0) + 1))
 }
 
 /** Whether a resource built now holds its surface's pill while it arrives. */

@@ -101,6 +101,9 @@ let rereadRefusals = () => {}
 let queuedSubjects = $state.raw<readonly string[]>([])
 let stopQueued = () => {}
 let rereadQueued = () => {}
+/** The person's queued changes, read marks aside, and the most queued since the queue was last empty. */
+let changeCount = $state(0)
+let drainTotal = $state(0)
 type MarkerTable = keyof typeof appSchema.props
 /** A busy region moves its marker often; every move asks the server. */
 const MARKER_THROTTLE_MS = 1000
@@ -307,6 +310,8 @@ async function closeCurrent(): Promise<void> {
   stopQueued = () => {}
   rereadQueued = () => {}
   queuedSubjects = []
+  changeCount = 0
+  drainTotal = 0
   movedWhileHidden.clear()
   const closing = db
   db = undefined
@@ -469,6 +474,13 @@ export async function refreshQueued(): Promise<void> {
   }
   await noteQueued()
 }
+
+/** Reactive. How many changes the open account has queued, read marks aside. */
+export const queuedCount = () => changeCount
+
+/** Reactive. Which of the changes queued since the queue was last empty is being sent: `done` counts from 1. */
+export const uploadProgress = () =>
+  changeCount === 0 ? undefined : { done: drainTotal - changeCount + 1, total: drainTotal }
 
 /** Reactive. The open account's refused writes, oldest first. */
 export function refusals(): readonly Refusal[] {
@@ -641,13 +653,27 @@ function watchQueued(opened: PowerSyncDatabase): void {
   }
   rereadQueued = () => void read().catch((error: unknown) => console.error('[powersync] queue unread', error))
   rereadQueued()
-  stopQueued = opened.onChange(
+  const stopSubjects = opened.onChange(
     { onChange: rereadQueued },
     {
       tables: ['areas', 'ascents', 'blocks', 'queued_rows', 'routes', 'topos', 'write_outcomes'],
       throttleMs: QUEUED_THROTTLE_MS,
     },
   )
+  const count = async () => {
+    const changes = await queuedChanges(opened, READ_STATE)
+    if (db !== opened) return
+    changeCount = changes
+    drainTotal = changes === 0 ? 0 : Math.max(drainTotal, changes)
+  }
+  const recount = () => void count().catch((error: unknown) => console.error('[powersync] queue uncounted', error))
+  recount()
+  // The upload table itself: an enqueue and a sent write each change it, whatever rows they touch.
+  const stopCount = opened.onChange({ onChange: recount }, { tables: ['ps_crud'], throttleMs: QUEUED_THROTTLE_MS })
+  stopQueued = () => {
+    stopSubjects()
+    stopCount()
+  }
 }
 
 function watchRefusals(opened: PowerSyncDatabase): void {

@@ -543,7 +543,10 @@ describe('the PowerSync shell', () => {
       onMarkerMove('region_counters', () => {})
       initPowerSync(session('a'), async () => 'token', settings)
 
-      const markers = engine.changes.filter(({ tables }) => !tables.includes('write_outcomes'))
+      // The queue's own watches aside: they follow the upload, not a marker.
+      const markers = engine.changes.filter(
+        ({ tables }) => !tables.includes('write_outcomes') && !tables.includes('ps_crud'),
+      )
       expect(markers.map(({ tables, throttleMs }) => ({ tables, throttleMs }))).toEqual([
         { tables: ['region_counters'], throttleMs: 1000 },
       ])

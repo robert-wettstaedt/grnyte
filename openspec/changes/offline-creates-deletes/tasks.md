@@ -145,20 +145,26 @@
 
 ## 15. Actions that wait for the server copy (commit 15)
 
-- [ ] 15.1 Add the `uploaded(row)` predicate (a positive `nid`); verify with a unit test.
+- [x] 15.1 Add the `uploaded(row)` predicate (a positive `nid`); verify with a unit test.
+  - Applied: `uploaded(row)` in `entities/deviceId.svelte.ts`, tested in `deviceId.test.ts`.
 - [ ] 15.2 Disable move, merge, reorder, share, report, photo and topo entries with `queued_afterUpload` while it is false; verify by driving a block made offline.
+  - Code applied, box open until driven: `waiting` on `RestructureRows` (Move, Merge), `ReportRow`, `ShareButton` (through `EntityTools`), `MediaGrid` (route photos), reorder and the topo editor rows; each shows `queued_afterUpload`. Delete, edit, pin move and a route's line edit stay, being queued. A disabled `MenuRow` link renders as a button. Tested in `RestructureRows.svelte.test.ts`.
 
 ## 16. Offline bar and upload pill (commits 16 and 17)
 
-- [ ] 16.1 Replace `status_offline` in the status choice (`statusBar.ts`) with `status_offlineSaved` and `status_offlineQueued` (count outside `READ_STATE`) and drop the unused `status_offline` key; verify with `statusBar` unit tests.
-- [ ] 16.2 Add `status_keepQueued` with Install when not installed and writes are queued; verify with unit tests for installed and not installed.
+- [x] 16.1 Replace `status_offline` in the status choice (`statusBar.ts`) with `status_offlineSaved` and `status_offlineQueued` (count outside `READ_STATE`) and drop the unused `status_offline` key; verify with `statusBar` unit tests.
+  - Applied: `resolveStatus` takes `Queued` (`{ canPrompt, count, installed }`); offline says `status_offlineSaved`, or `status_offlineQueued` with the count of queued changes (`queuedCount()`, read marks aside, counted off `ps_crud`, whose watch fires for every enqueue and send). `status_offline` removed. Tested in `statusBar.test.ts`; stories added.
+- [x] 16.2 Add `status_keepQueued` with Install when not installed and writes are queued; verify with unit tests for installed and not installed.
   - Apply note (P31): `Status.action` allows only `'reload'`; add an install kind.
-- [ ] 16.3 Offer `queued_uploading` through `pillSurface()` while a drain of 3 or more runs; verify with a browser test for 1 and 40 queued writes.
+  - Applied: a tab not installed with changes queued adds `status_keepQueued`, with Install (`install_cta`, `promptInstall`) when the browser holds a prompt. Tested in `statusBar.test.ts`.
+- [x] 16.3 Offer `queued_uploading` through `pillSurface()` while a drain of 3 or more runs; verify with a browser test for 1 and 40 queued writes.
   - Apply note (P31, P62): reuse `PillOffer`'s `{ kind: 'status'; label }` (`state/pill.svelte.ts:21`); no new kind.
+  - Applied: every `PillHost` offers `queued_uploading` into its surface as a `status` while `uploadProgress()` has 3 or more and the device is online; the total is the most queued since the queue was last empty. Tested in `PillHost.svelte.test.ts` (1 and 40). The progress arithmetic in `db.svelte.ts` is checked by the drive only.
 
 ## 17. i18n
 
-- [ ] 17.1 Each key lands in the commit whose UI first uses it (groups 13 to 16). Add every key from design decision 12 to `messages/en.json` and `messages/de.json` through `/add-i18n-keys`, sorted, no em-dashes; verify `npm run check` and that each key has a caller.
+- [x] 17.1 Each key lands in the commit whose UI first uses it (groups 13 to 16). Add every key from design decision 12 to `messages/en.json` and `messages/de.json` through `/add-i18n-keys`, sorted, no em-dashes; verify `npm run check` and that each key has a caller.
+  - Applied: each key landed with its UI and now matches decision 12's names and wording; `blocks_merged`, `moves_addTopLevel` and `moves_titleBelongs` were added for the route parent and the picker. Every one has a caller in both locales. Not added, having no UI that uses them: `queued_reopenCreate` and `queued_reopenPick` (the reopened form shows the refusal on its field or the "Belongs to" row), `queued_dependentsUpload`, `common_change` (the row stays tappable).
 
 ## 18. Docs
 

@@ -13,9 +13,11 @@
     destination: Coords | undefined
     save: SaveState
     shareText: string
+    /** Not uploaded yet: Share waits for the server's copy. */
+    waiting?: boolean
   }
 
-  const { destination, save, shareText }: Props = $props()
+  const { destination, save, shareText, waiting }: Props = $props()
 </script>
 
 <ShowOnMapButton />
@@ -24,4 +26,4 @@
 
 <SaveButton count={save.count} ontoggle={save.toggle} pending={save.pending} saved={save.saved} />
 
-<ShareButton text={shareText} />
+<ShareButton text={shareText} {waiting} />

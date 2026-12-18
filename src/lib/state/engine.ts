@@ -13,6 +13,7 @@ import {
   onStaleReturn,
   powerSyncOpen,
   powerSyncStatus,
+  queuedCount,
   refusals,
   refusalsAnswered,
   requeueRefusal,
@@ -20,6 +21,7 @@ import {
   refreshQueued as sendQueued,
   storeBlocked,
   syncConnection,
+  uploadProgress,
 } from '$lib/powersync/db.svelte'
 import { createUploader, queuedOnDevice } from '$lib/powersync/queue'
 import { queueable } from '$lib/powersync/queueable'
@@ -32,7 +34,17 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js'
 /** A stuck clear must not keep the next account on the old screen. */
 const LEAVE_CAP_MS = 3000
 
-export { awaitsServer, discardRefusal, dismissRefusal, refusals, refusalsAnswered, requeueRefusal, storeBlocked }
+export {
+  awaitsServer,
+  discardRefusal,
+  dismissRefusal,
+  queuedCount,
+  refusals,
+  refusalsAnswered,
+  requeueRefusal,
+  storeBlocked,
+  uploadProgress,
+}
 
 /** Lets queued writes go for a moment, then counts those left on the device, every account's: a sign-out deletes them all. */
 export async function refreshQueued(): Promise<number> {
