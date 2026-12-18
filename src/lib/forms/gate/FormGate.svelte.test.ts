@@ -33,7 +33,14 @@ function setup(id: number | undefined) {
     resource.phase = next == null ? { kind: 'loading' } : answered
     flushSync()
   }
-  return { log, show }
+  // Another member's save: the same row stays on hand while its query reads again.
+  const reload = () => {
+    resource.phase = { kind: 'loading' }
+    flushSync()
+    resource.phase = answered
+    flushSync()
+  }
+  return { log, reload, show }
 }
 
 describe('FormGate seeding', () => {
@@ -60,5 +67,11 @@ describe('FormGate seeding', () => {
     show(undefined)
     show(2)
     expect(log).toEqual(['seed:1', 'mount:1', 'seed:2', 'mount:2'])
+  })
+
+  it('keeps mounted children while the seeded row reads again', () => {
+    const { log, reload } = setup(1)
+    reload()
+    expect(log).toEqual(['seed:1', 'mount:1'])
   })
 })
