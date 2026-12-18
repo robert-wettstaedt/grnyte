@@ -1,4 +1,4 @@
-# Local PowerSync for the shared dev stack, beside zero-cache. One instance for every checkout and worktree (it holds
+# Local PowerSync for the shared dev stack. One instance for every checkout and worktree (it holds
 # one replication slot on the shared database), so start it from the main checkout:
 #
 #   PS_SUPABASE_JWT_SECRET=<JWT_SECRET from .env> docker compose -p grnyte-powersync \

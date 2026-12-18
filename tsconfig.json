@@ -2,8 +2,7 @@
   "extends": "./.svelte-kit/tsconfig.json",
   "compilerOptions": {
     "allowJs": true,
-    // For the one `.ts`-suffixed import in `src/lib/sync/zql-schema.ts`, which zero-cache loads
-    // through Node's ESM resolver rather than a bundler. Safe because Kit compiles with `noEmit`.
+    // For `.ts`-suffixed imports such as `stryker/vitest.config.ts`'s. Safe because Kit compiles with `noEmit`.
     "allowImportingTsExtensions": true,
     "checkJs": true,
     "esModuleInterop": true,

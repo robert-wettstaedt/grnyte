@@ -1,7 +1,7 @@
 name: Backup DB
 
 # The prod database is Supabase-managed, not on the VPS. This workflow only borrows the VPS as the
-# machine that holds the dumps: it already reaches the database (zero-cache replicates from it), and
+# machine that holds the dumps: it already reaches the database (PowerSync replicates from it), and
 # its disk is the one place a copy can sit that is not the same Supabase account we are backing up
 # against.
 #
@@ -48,7 +48,7 @@ jobs:
       # states: this repository is PUBLIC, and sm-action registers an `::add-mask::` for every value
       # it retrieves. A string the runner has never seen is a string it cannot redact, so a pg_dump
       # error printing the DSN would have published it in full. Fetching it here also decouples the
-      # backup from zero-cache's uptime and from deploy-zero.yml's `docker rm -f` window.
+      # backup from the deploy. The entry was ZERO_UPSTREAM_DB, renamed with its uuid, so the teardown keeps it.
       - name: Load VPS access and the upstream URL from Bitwarden
         uses: bitwarden/sm-action@1238aae8fc64b212641190a9227c8a734ab1a793 # v3.0.1
         with:
@@ -57,7 +57,7 @@ jobs:
             00050332-e579-440d-981b-b4b100937e3b > VPS_SSH_KEY
             1e8728fb-6dc4-436f-beeb-b4b10092ea48 > VPS_HOST
             3669b3d5-cdce-4964-84f1-b4b10092e14d > VPS_USER
-            76a2770c-07be-43cf-9e3b-b4b1008f6fea > ZERO_UPSTREAM_DB
+            76a2770c-07be-43cf-9e3b-b4b1008f6fea > VPS_BACKUP_DB_URL
 
       - name: Setup SSH
         run: |
@@ -72,15 +72,15 @@ jobs:
       # either side, and the remote shell never echoes it.
       - name: Dump and rotate
         run: |
-          if [ -z "$ZERO_UPSTREAM_DB" ]; then
-            echo "❌ ZERO_UPSTREAM_DB is empty: the mapping above is wrong"
+          if [ -z "$VPS_BACKUP_DB_URL" ]; then
+            echo "❌ VPS_BACKUP_DB_URL is empty: the mapping above is wrong"
             exit 1
           fi
 
           {
-            printf 'PGURL=%q\nexport PGURL\n' "$ZERO_UPSTREAM_DB"
+            printf 'PGURL=%q\nexport PGURL\n' "$VPS_BACKUP_DB_URL"
             cat << 'ENDSSH'
-          # NOT under ~/zero-deployment: deploy-zero.yml opens with `rm -rf` on that directory. NOT
+          # NOT under ~/vps-deployment: deploy-vps.yml opens with `rm -rf` on that directory. NOT
           # /var/backups either: it belongs to the system rather than to the deploy key that owns
           # these files, and everything else the workflows run on the box writes under $HOME.
           #
@@ -106,14 +106,11 @@ jobs:
           # one makes what actually produced a given dump unknowable in the other direction.
           IMAGE=postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675
 
-          # On zero-cache's compose network, not the default bridge: Supabase direct-connection hosts
-          # are AAAA only and the bridge has no IPv6. The network, not the container: a netns shared
-          # with zero-server-prod dies with it, so a backup during a zero-cache crash or restart
-          # failed with `No such container`, exit 125. The network survives those, but not a deploy
-          # that recreates it, so a backup in that window still fails with `network
-          # deployment_zero_network not found`. The name is compose's <project>_<network>, and the
-          # project is the basename of the directory holding the compose file, deployment/.
-          NET=deployment_zero_network
+          # Its own IPv6 network, not the default bridge: Supabase direct-connection hosts are AAAA
+          # only and the bridge has no IPv6. Not a compose network either, which a deploy recreates
+          # under a running backup.
+          NET=grnyte-backup
+          docker network inspect "$NET" >/dev/null 2>&1 || docker network create --ipv6 "$NET" >/dev/null
 
           # `-e PGURL` with no value passes the string through the client environment, so it lands in
           # no argv and nothing in `ps` or `docker ps --no-trunc` can read it.
