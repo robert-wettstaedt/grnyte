@@ -3,13 +3,40 @@ import type * as schema from '$lib/db/schema'
 import { areas, blocks, routes } from '$lib/db/schema'
 import { formError, type FormMessage } from '$lib/forms/schemas'
 import { error, invalid } from '@sveltejs/kit'
-import { and, eq, sql, type SQL } from 'drizzle-orm'
+import { and, eq, getTableName, isNotNull, sql, type SQL } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 
 /** The row an arg names: by serial, or by the device uuid it was made under. */
 export const byIdOrUuid = (table: { id: PgColumn; uuid: PgColumn }, id: number | string): SQL =>
   typeof id === 'number' ? eq(table.id, id) : eq(table.uuid, id)
+
+type Owned = { createdBy: null | number; regionFk: number }
+
+/** A delete sent again after its write id expired: whether `target` is already deleted, soft or (by uuid) hard. Gated
+ *  by `allow` on the stored row, or on the region and creator of the retired uuid; refused as `notFound` otherwise. */
+export async function deletedBefore(
+  db: PostgresJsDatabase<typeof schema>,
+  table: PgTable & { createdBy: PgColumn; deletedAt: PgColumn; id: PgColumn; regionFk: PgColumn; uuid: PgColumn },
+  target: number | string,
+  allow: (row: Owned) => boolean,
+  notFound: FormMessage,
+): Promise<boolean> {
+  const [soft] = await db
+    .select({ createdBy: table.createdBy, regionFk: table.regionFk })
+    .from(table as PgTable)
+    .where(and(byIdOrUuid(table, target), isNotNull(table.deletedAt)))
+  const [gone] =
+    soft != null || typeof target === 'number'
+      ? []
+      : await db.execute<{ created_by: null | number; region_fk: number }>(
+          sql`select region_fk, created_by from public.retired_uuid_owner(${getTableName(table)}, ${target}::uuid)`,
+        )
+  const owner = (soft as Owned | undefined) ?? (gone && { createdBy: gone.created_by, regionFk: gone.region_fk })
+  if (owner == null) return false
+  if (!allow(owner)) error(404, notFound)
+  return true
+}
 
 /** A resent create: the caller's row made under `uuid`, or a refusal as `notFound` for anyone else's. */
 export async function madeBefore(

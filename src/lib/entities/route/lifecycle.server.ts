@@ -21,7 +21,14 @@ import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import { type Context } from '$lib/remote/authed.server'
 import type { MutationResult } from '$lib/remote/mutation'
-import { assertReplayedRestore, byIdOrUuid, requireIssuedId, requireRow } from '$lib/remote/require.server'
+import {
+  assertReplayedRestore,
+  byIdOrUuid,
+  deletedBefore,
+  refuseRetired,
+  requireIssuedId,
+  requireRow,
+} from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { areaAncestry, blockIsStranded, stampDeletedAt } from '../area/area.server'
@@ -44,9 +51,12 @@ export async function deleteRouteRow(
   { id: target, removal }: { id: number | string; removal?: RemovalInput },
   { db, user, userRegions }: Caller,
 ): Promise<Planned<DeleteRouteSnapshot>> {
+  const allow = (row: { createdBy: null | number; regionFk: number }) => canDeleteRoute(userRegions, user.id, row)
+  // Sent again after its write id expired: applied already, so nothing to snapshot.
+  if (removal == null && (await deletedBefore(db, routes, target, allow, formError('routes_notFound')))) return {}
   const route = await requireRow(
     () => db.query.routes.findFirst({ where: and(byIdOrUuid(routes, target), isNull(routes.deletedAt)) }),
-    (row) => canDeleteRoute(userRegions, user.id, row),
+    allow,
     formError('routes_notFound'),
   )
   const { id } = route
@@ -185,6 +195,7 @@ export async function hardRestoreRoute(
     })
     .onConflictDoNothing({ target: routes.id })
     .returning()
+    .catch(refuseRetired(formError('routes_notFound')))
   if (created == null) {
     return undefined
   }

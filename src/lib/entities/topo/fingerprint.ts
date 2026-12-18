@@ -17,6 +17,21 @@ export interface EditorSave {
   wasLines?: Record<number, null | string>
 }
 
+/** A kept save back by device serial, as the editor keys routes; a route the device no longer holds drops out. */
+export function keyedByNid<Line extends { routeFk: RouteKey }>(
+  { lines, touched }: { lines: Line[]; touched?: RouteKey[] },
+  nids: Map<string, number>,
+) {
+  const nid = (key: RouteKey) => (typeof key === 'number' ? key : nids.get(key))
+  return {
+    lines: lines.flatMap((line) => {
+      const routeFk = nid(line.routeFk)
+      return routeFk == null ? [] : [{ ...line, routeFk }]
+    }),
+    touched: touched?.flatMap((key) => nid(key) ?? []),
+  }
+}
+
 /** The save keyed by route uuid, so it still names its routes once one made offline uploads and gets a serial. */
 export function keyedByUuid({ lines, topoId, touched, was, wasLines }: EditorSave, uuids: Map<number, string>) {
   const key = (routeFk: number): RouteKey => uuids.get(routeFk) ?? routeFk

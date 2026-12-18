@@ -125,7 +125,7 @@ async function queue<T>(
   if (answer?.status === 'refused') {
     throw refusal(answer.message ?? undefined, answer.field, parseConflicts(answer.conflicts))
   }
-  return queued(opts)
+  return queued(opts, id)
 }
 
 /** `undefined` when no whole answer arrived. The token is read for every send: one may have been renewed, and

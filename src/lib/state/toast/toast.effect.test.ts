@@ -2,6 +2,9 @@ import { render } from '@testing-library/svelte'
 import { describe, expect, it, vi } from 'vitest'
 import ToastFixture from './toast.fixture.svelte'
 
+// jsdom has no matchMedia.
+vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+
 // Own file rather than a case in `toast.test.ts`: the toaster is a module singleton with `max: 3`,
 // so that file's notifyError toasts would fill the queue and drop this one.
 describe('toaster', () => {

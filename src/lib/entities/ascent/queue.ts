@@ -1,3 +1,4 @@
+import { deleteEntry } from '$lib/entities/deviceRemoval'
 import * as z from '$lib/forms/zod'
 import { deviceNid, deviceRefs, rowWhere, writeEdit, type QueueEntry } from '$lib/powersync/queue'
 import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
@@ -37,6 +38,7 @@ export const ascentQueue: QueueEntry<AscentFormInput> = {
       ],
     )
   },
+  creates: (args) => args.uuid,
   describe: (args, db) => describeRow(db, 'routes', args.routeId, 'ascent'),
   refersTo: (args) => deviceRefs(args.routeId),
   reopen: async (args, db) =>
@@ -68,3 +70,6 @@ export const ascentEditQueue: QueueEntry<Edit> = {
   ...editEntry('ascents'),
   text: (args) => ('notes' in (args.was ?? {}) && args.notes ? args.notes : undefined),
 }
+
+/** Deleting an ascent joins the device queue; one deleted before it uploaded is never sent (with its create). */
+export const ascentDeleteQueue = deleteEntry('ascents')

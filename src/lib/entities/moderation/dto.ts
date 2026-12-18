@@ -51,6 +51,10 @@ export const removalSchema = z.object({
       z.maxLength(REASON_MAX, { error: formError('form_charsMax', { count: REASON_MAX }) }),
     ),
 })
+
+/** A delete's arguments: by uuid, which a queued create pairs with, or a moderator's removal by serial (never queued). */
+export type Deletion<Row> = [row: Row & { uuid: string }] | [row: Row, removal: RemovalInput]
+
 export type RemovalInput = z.output<typeof removalSchema>
 
 export const removableIdArgs = z.object({ id: z.number(), removal: z.optional(removalSchema) })

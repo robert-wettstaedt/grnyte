@@ -1,8 +1,9 @@
-import type { RemovalInput } from '$lib/entities/moderation/dto'
+import type { Deletion } from '$lib/entities/moderation/dto'
 import type * as z from '$lib/forms/zod'
 import { whileDeleting } from '$lib/sync/deleting.svelte'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'
+import { undoOfQueued } from '$lib/sync/writeResult'
 import { entityHref } from '../href'
 import type {
   BlockFormInput,
@@ -29,7 +30,7 @@ export const createBlock = (values: BlockFormInput & { uuid: string }) =>
   write<{ id: number }>(mutators.blocks.create(values), { redirectTo: entityHref('blocks', values.uuid) })
 
 export const updateBlock = (values: BlockFormInput, was: NonNullable<z.input<typeof updateBlockSchema>['was']>) =>
-  write(mutators.blocks.update({ ...values, was }), { redirectTo: entityHref('blocks', Number(values.id)) })
+  write(mutators.blocks.update({ ...values, was }), { redirectTo: entityHref('blocks', values.id!) })
 
 export const setBlockLocation = (pin: z.input<typeof setBlockLocationSchema>) =>
   write(mutators.blocks.setLocation(pin), { redirectTo: entityHref('blocks', pin.id) })
@@ -40,13 +41,16 @@ export const estimateBlockLocation = (pin: Pin) => write(mutators.blocks.estimat
 export const reorderBlocks = (areaId: number, orderedIds: number[]) =>
   write(mutators.blocks.reorder({ areaId, orderedIds }), { redirectTo: entityHref('areas', areaId) })
 
-/** Leaves for the block's area. */
-export const deleteBlock = (block: { areaFk: number; id: number }, removal?: RemovalInput) =>
-  whileDeleting('blocks', block.id, () =>
-    write<DeleteBlockSnapshot>(mutators.blocks.delete({ id: block.id, removal }), {
+/** Leaves for the block's area. Queued by its uuid, unless a moderator removes it. */
+export const deleteBlock = (...[block, removal]: Deletion<{ areaFk: number; id: number }>) =>
+  whileDeleting('blocks', block.id, async () => {
+    const id = 'uuid' in block ? block.uuid : block.id
+    const result = await write<DeleteBlockSnapshot>(mutators.blocks.delete({ id, removal }), {
+      direct: removal != null,
       redirectTo: entityHref('areas', block.areaFk),
-    }),
-  )
+    })
+    return undoOfQueued(result, { blockId: id, mode: 'soft' })
+  })
 
 export const restoreBlock = (snapshot: z.input<typeof restoreBlockSchema>) =>
   write<{ blockId: number }>(mutators.blocks.restore(snapshot), {

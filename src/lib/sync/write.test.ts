@@ -493,7 +493,7 @@ describe('a write that joins the queue', () => {
   it('is queued without a request while offline', async () => {
     online = false
 
-    expect(await log()).toEqual({ queued: true })
+    expect(await log()).toEqual({ queued: true, writeId: 'w1' })
     expect(queue.enqueue).toHaveBeenCalledWith(db, 'ascents.create', queueable['ascents.create'], ascent, 'user-a')
     expect(queue.answerOf).not.toHaveBeenCalled()
     expect(sent).toHaveLength(0)
@@ -505,6 +505,13 @@ describe('a write that joins the queue', () => {
       () => mutators.areas.create({ name: 'Wolfsschlucht', parentFk: '2', regionFk: '1', uuid: ascent.uuid }),
     ],
     ['areas.update', () => mutators.areas.update({ description: '', id: '5', name: 'Wolfsschlucht', regionFk: '1' })],
+    ['areas.delete', () => mutators.areas.delete({ id: ascent.uuid })],
+    ['areas.restore', () => mutators.areas.restore({ areaId: ascent.uuid, mode: 'soft' })],
+    ['blocks.delete', () => mutators.blocks.delete({ id: ascent.uuid })],
+    ['blocks.restore', () => mutators.blocks.restore({ blockId: ascent.uuid, mode: 'soft' })],
+    ['ascents.delete', () => mutators.ascents.delete({ id: ascent.uuid })],
+    ['routes.delete', () => mutators.routes.delete({ id: ascent.uuid })],
+    ['routes.restore', () => mutators.routes.restore({ mode: 'soft', routeId: ascent.uuid })],
     [
       'ascents.update',
       () => mutators.ascents.update({ dateTime: '2026-10-01', id: '9', routeId: '4', type: 'flash', was: {} }),
@@ -516,7 +523,7 @@ describe('a write that joins the queue', () => {
   ] as const)('queues %s while offline', async (name, call) => {
     online = false
 
-    expect(await write(call())).toEqual({ queued: true })
+    expect(await write(call())).toEqual({ queued: true, writeId: 'w1' })
     expect(queue.enqueue).toHaveBeenCalledWith(db, name, queueable[name], expect.anything(), 'user-a')
   })
 
@@ -526,8 +533,12 @@ describe('a write that joins the queue', () => {
     expect(await write(mutators.ascents.create(ascent), { redirectTo: '/routes/5' })).toEqual({
       queued: true,
       redirectTo: '/routes/5',
+      writeId: 'w1',
     })
-    expect(await write(mutators.ascents.create(ascent), { redirectTo: () => '/routes/5' })).toEqual({ queued: true })
+    expect(await write(mutators.ascents.create(ascent), { redirectTo: () => '/routes/5' })).toEqual({
+      queued: true,
+      writeId: 'w1',
+    })
   })
 
   it('refuses a route move offline, never queued', async () => {
@@ -546,7 +557,7 @@ describe('a write that joins the queue', () => {
     await expect(remove({ direct: true })).rejects.toEqual(offline)
     expect(queue.enqueue).not.toHaveBeenCalled()
     // The author's own delete of the same comment does queue.
-    expect(await remove()).toEqual({ queued: true })
+    expect(await remove()).toEqual({ queued: true, writeId: 'w1' })
   })
 
   it('answers the server data once its answer arrives online', async () => {
@@ -581,7 +592,7 @@ describe('a write that joins the queue', () => {
   })
 
   it('is queued when no answer arrives in time', async () => {
-    expect(await log()).toEqual({ queued: true })
+    expect(await log()).toEqual({ queued: true, writeId: 'w1' })
   })
 
   it('is refused offline when it must go direct', async () => {

@@ -15,6 +15,29 @@
       "uuid": "7cd09dae-4f5b-4c6d-9e8f-9a0b1c2d3e45"
     }
   ],
+  "areas.delete": [
+    {
+      "id": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90"
+    }
+  ],
+  "areas.restore": [
+    {
+      "areaId": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90",
+      "mode": "soft"
+    },
+    {
+      "area": {
+        "description": null,
+        "name": "Neu",
+        "parentFk": 3,
+        "regionFk": 1
+      },
+      "areaId": 12,
+      "mode": "hard",
+      "parking": [],
+      "uuid": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90"
+    }
+  ],
   "areas.update": [
     {
       "description": "Sunny slabs.",
@@ -61,6 +84,14 @@
       "temperature": "14",
       "type": "redpoint",
       "uuid": "3f2b8c1e-5d4a-4e7b-9a60-1c2d3e4f5a6b"
+    }
+  ],
+  "ascents.delete": [
+    {
+      "id": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90"
+    },
+    {
+      "id": 9
     }
   ],
   "ascents.update": [
@@ -118,6 +149,17 @@
       "description": "",
       "name": "",
       "uuid": "9ef2bfc0-6b7d-4e8f-9a0b-1c2d3e4f5a67"
+    }
+  ],
+  "blocks.delete": [
+    {
+      "id": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90"
+    }
+  ],
+  "blocks.restore": [
+    {
+      "blockId": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90",
+      "mode": "soft"
     }
   ],
   "blocks.setLocation": {
@@ -219,6 +261,17 @@
       "name": "",
       "tags": [],
       "uuid": "b014d1e2-8d9f-4a0b-9c2d-3e4f5a6b7c89"
+    }
+  ],
+  "routes.delete": [
+    {
+      "id": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90"
+    }
+  ],
+  "routes.restore": [
+    {
+      "mode": "soft",
+      "routeId": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90"
     }
   ],
   "routes.update": [

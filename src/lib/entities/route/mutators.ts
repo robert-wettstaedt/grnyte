@@ -1,4 +1,4 @@
-import { removableIdArgs } from '$lib/entities/moderation/dto'
+import { removableRowArgs } from '$lib/entities/moderation/dto'
 import { defineMutator } from '@rocicorp/zero'
 import { createRouteSchema, mergeRoutesSchema, moveRoutesSchema, restoreRouteSchema, updateRouteSchema } from './dto'
 
@@ -9,7 +9,7 @@ const waitForServer = async () => {}
 export const routesMutatorDefs = {
   routes: {
     create: defineMutator(createRouteSchema, waitForServer),
-    delete: defineMutator(removableIdArgs, waitForServer),
+    delete: defineMutator(removableRowArgs, waitForServer),
     merge: defineMutator(mergeRoutesSchema, waitForServer),
     move: defineMutator(moveRoutesSchema, waitForServer),
     restore: defineMutator(restoreRouteSchema, waitForServer),

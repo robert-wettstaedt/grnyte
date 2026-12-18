@@ -118,7 +118,7 @@ export type DeleteBlockSnapshot =
       uuid: string
     }
   // No `deletedAt`: read off the stored block rather than accepted from the client (see `softRestoreBlock`).
-  | { blockId: number; mode: 'soft' }
+  | { blockId: number | string; mode: 'soft' }
 
 /** What the reorder screen submits: the ids it could see, top to bottom. */
 export const reorderBlocksSchema = z.object({ areaId: z.number(), orderedIds: z.array(z.number()) })

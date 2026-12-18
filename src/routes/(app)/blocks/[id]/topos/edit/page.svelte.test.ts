@@ -11,6 +11,8 @@ const saveTopoLines = vi.hoisted(() => vi.fn(async (..._: unknown[]): Promise<un
 const dismissRefusal = vi.hoisted(() => vi.fn())
 const dropRestoreParam = vi.hoisted(() => vi.fn())
 const notifyError = vi.hoisted(() => vi.fn())
+const offerUndo = vi.hoisted(() => vi.fn())
+const deleteRoute = vi.hoisted(() => vi.fn(async (..._: unknown[]) => ({ data: undefined })))
 const url = vi.hoisted(() => ({ search: '?restore=w1' }))
 
 const view = (id: number, ...lines: [routeId: number, path: string][]) => ({
@@ -51,8 +53,9 @@ vi.mock('$lib/entities/block/resources.svelte', () => ({
   }),
   blockRouteList: () => ({
     data: [
-      { gradeFk: null, id: 1, name: 'Arete' },
+      { gradeFk: null, id: 1, name: 'Arete', uuid: '5a1e7c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c' },
       { gradeFk: null, id: 2, name: 'Crack' },
+      { gradeFk: null, id: -5, name: 'Roof', uuid: '0d6f1c4e-8a7b-4c2d-9e1f-3a5b7c9d1e2f' },
     ],
     phase: { kind: 'answered' },
   }),
@@ -68,7 +71,11 @@ vi.mock('$lib/entities/topo/resources.svelte', () => ({
 vi.mock('$lib/entities/ascent/resources.svelte', () => ({ userAscentStatus: () => new Map() }))
 vi.mock('$lib/entities/topo/permissions', () => ({ canEditTopo: () => true }))
 vi.mock('$lib/entities/topo/writes', () => ({ saveTopoLines }))
-vi.mock('$lib/entities/route/writes', () => ({}))
+vi.mock('$lib/entities/route/writes', () => ({ deleteRoute, restoreRoute: vi.fn() }))
+vi.mock('$lib/entities/route/permissions', async (actual) => ({
+  ...(await actual<object>()),
+  canDeleteRoute: () => true,
+}))
 vi.mock('$lib/entities/block/writes', () => ({}))
 vi.mock('$lib/entities/file/files.remote', () => ({}))
 vi.mock('$lib/entities/user/resources.svelte', () => ({
@@ -87,7 +94,7 @@ vi.mock('$lib/state/engine', () => ({
   dismissRefusal,
   refusals: () => device.refusals,
 }))
-vi.mock('$lib/state/toast/toast', async (actual) => ({ ...(await actual<object>()), notifyError }))
+vi.mock('$lib/state/toast/toast', async (actual) => ({ ...(await actual<object>()), notifyError, offerUndo }))
 vi.mock('$lib/state/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', user: { id: 7 }, userRegions: [] }),
 }))
@@ -333,4 +340,42 @@ it('resaves a refused photo over the device lines once it is not pending, keepin
   expect(held.was).toBe(first.was)
   expect(rebased.was).not.toBe(first.was)
   expect(rebased.lines.map((line) => line.routeFk)).toEqual([1, 2])
+})
+
+it('deletes a route made on this device by its uuid, so the queued create is dropped', async () => {
+  url.search = '?route=-5'
+  render(Page)
+  await settle()
+  await fireEvent.click(screen.getByRole('button', { name: 'Delete route everywhere' }))
+  await settle()
+
+  expect(deleteRoute).toHaveBeenCalledWith(
+    expect.objectContaining({ id: -5, uuid: '0d6f1c4e-8a7b-4c2d-9e1f-3a5b7c9d1e2f' }),
+  )
+})
+
+it("offers a queued delete's Undo from its answer, not the soft fallback", async () => {
+  const fallback = { mode: 'soft', routeId: '0d6f1c4e-8a7b-4c2d-9e1f-3a5b7c9d1e2f' }
+  deleteRoute.mockResolvedValueOnce({ data: fallback, queued: true, writeId: 'w1' } as never)
+  url.search = '?route=-5'
+  render(Page)
+  await settle()
+  await fireEvent.click(screen.getByRole('button', { name: 'Delete route everywhere' }))
+  await settle()
+
+  expect(offerUndo).toHaveBeenCalledWith(fallback, 'w1', expect.anything())
+})
+
+it('lays a kept save that names its routes by uuid on the device line, not beside it', async () => {
+  const args = JSON.parse(restored.args) as { lines: { routeFk: number | string }[]; touched: (number | string)[] }
+  args.lines[0].routeFk = '5a1e7c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c'
+  args.touched = ['5a1e7c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c']
+  device.refusals = [{ ...restored, args: JSON.stringify(args) }]
+  render(Page)
+  await settle()
+
+  await save()
+
+  const [[saved]] = saveTopoLines.mock.calls as [[{ lines: { path: string; routeFk: number }[] }]]
+  expect(saved.lines.map((line) => [line.routeFk, line.path])).toEqual([[1, 'M0.5,0.9 L0.5,0.1 Z']])
 })

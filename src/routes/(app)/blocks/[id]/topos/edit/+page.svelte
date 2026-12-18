@@ -28,7 +28,8 @@
   import { canDeleteRoute, canEditRoute } from '$lib/entities/route/permissions'
   import { deleteRoute, restoreRoute } from '$lib/entities/route/writes'
   import { subjectKey } from '$lib/entities/subject'
-  import { TopoEditor, type LineValue, type SavedLine } from '$lib/entities/topo/editor.svelte'
+  import { TopoEditor, type LineValue } from '$lib/entities/topo/editor.svelte'
+  import { keyedByNid } from '$lib/entities/topo/fingerprint'
   import { convertPathToPoints, selectTopoForRoute } from '$lib/entities/topo/mapper'
   import { anchorX } from '$lib/entities/topo/order'
   import { canEditPoints, normalizePoints } from '$lib/entities/topo/path'
@@ -46,7 +47,7 @@
   import { awaitsServer, dismissRefusal, refusals } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { back } from '$lib/state/navigation.svelte'
-  import { FAILURE_TOAST_MS, notifyError, notifyUndo, toaster } from '$lib/state/toast/toast'
+  import { FAILURE_TOAST_MS, notifyError, offerUndo, toaster } from '$lib/state/toast/toast'
   import { expectingMore, summaryOf } from '$lib/sync/resource.svelte'
   import type { WriteRejection } from '$lib/sync/writeResult'
   import { tick } from 'svelte'
@@ -157,7 +158,7 @@
   let restoredTopo = $state<number>()
   // fallow-ignore-next-line complexity -- one restore waits on the rows, the live editor and its id, then lays each save
   $effect(() => {
-    if (restoreId == null || topos.phase.kind !== 'answered' || !editorLive) return
+    if (restoreId == null || topos.phase.kind !== 'answered' || routes.phase.kind !== 'answered' || !editorLive) return
     const refused = refusals().find((refusal) => refusal.id === restoreId)
     if (refused == null) {
       // Discarded from the notice: back to the device's lines. An Undo lists it again, which restores it again.
@@ -168,11 +169,21 @@
     }
     if (restoredFor === restoreId) return
     restoredFor = restoreId
+    // A queued save names its routes by uuid (`saveTopoLines`); the editor keys them by serial.
+    const nids = new Map(routes.data.map((route) => [route.uuid, route.id]))
     const saves = (refused.writes ?? [refused.args]).map(
-      (args) => JSON.parse(args) as { lines: SavedLine[]; topoId: number; touched?: number[] },
+      (args) =>
+        JSON.parse(args) as {
+          lines: (LineValue & { routeFk: number | string })[]
+          topoId: number
+          touched?: (number | string)[]
+        },
     )
     restoredTopo = saves[0].topoId
-    editor.restore(restoredTopo, saves)
+    editor.restore(
+      restoredTopo,
+      saves.map((save) => keyedByNid(save, nids)),
+    )
     conflictsOf(restoredTopo).add(refused.conflicts ?? [], true)
   })
   // Discarded in the pill: the refusal goes too, or the next open lays it back on. `restoredFor` stays, so the
@@ -339,24 +350,26 @@
     if (selectedRoute == null) return
     if (offersChoice()) {
       const route = selectedRoute
-      return choose({ id: route.id, kind: 'route', ontidy: () => removeRoute(route.id), title: route.name })
+      return choose({ id: route.id, kind: 'route', ontidy: () => removeRoute(route), title: route.name })
     }
-    await removeRoute(selectedRoute.id)
+    await removeRoute(selectedRoute)
   }
 
-  async function removeRoute(id: number) {
+  async function removeRoute({ id, uuid }: { id: number; uuid: string }) {
     try {
       // Not runCommand/withUndo: deleteRoute names the block page (right for the route screen,
       // wrong here): stay in the editor, keep the undo snackbar.
-      const result = await deleteRoute({ blockFk: blockId, id })
+      const result = await deleteRoute({ blockFk: blockId, id, uuid })
       // No snapshot: a second tap while the first delete runs, which has committed nothing yet.
       if (result?.data == null) return
       // Purge the route from every local doc and history only after the delete commits, so
       // neither Save nor undo can resurrect a line pointing at the deleted route, and a
       // failed delete leaves the drawn line intact instead of silently dropping it.
       editor.removeRouteEverywhere(id)
-      const snapshot = result.data
-      notifyUndo({ message: m.routes_deleted(), onUndo: () => restoreRoute(snapshot) })
+      await offerUndo(result.data, result.queued ? result.writeId : undefined, {
+        message: m.routes_deleted(),
+        onUndo: restoreRoute,
+      })
     } catch (cause) {
       notifyError(cause)
     }

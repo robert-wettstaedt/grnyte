@@ -11,6 +11,8 @@ export interface MutationResult<T = void> {
   queued?: true
   /** Where the client navigates once the command succeeds. */
   redirectTo?: string
+  /** A queued write's id, which its answer is kept under. */
+  writeId?: string
 }
 
 /**

@@ -9,7 +9,7 @@ import {
   type QueueEntry,
 } from '$lib/powersync/queue'
 import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
-import type { Transaction } from '@powersync/web'
+import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../deviceRemoval'
 import { createAreaSchema, updateAreaSchema } from './dto'
 
 type Args = z.input<typeof updateAreaSchema>
@@ -62,13 +62,5 @@ export const areaCreateQueue: QueueEntry<Create> = {
   text: createdWords,
 }
 
-/** As the server's `refreshAreaType`: blocks make a sector, sub-areas an area, neither no type. */
-export async function refreshDeviceAreaType(tx: Transaction, nid: number) {
-  await tx.execute(
-    `update areas set type = case
-       when exists (select 1 from blocks where area_fk = ?1 and deleted_at is null) then 'sector'
-       when exists (select 1 from areas where parent_fk = ?1 and deleted_at is null) then 'area'
-     end where nid = ?1`,
-    [nid],
-  )
-}
+export const areaDeleteQueue = deleteEntry('areas')
+export const areaRestoreQueue = restoreEntry('areaId')

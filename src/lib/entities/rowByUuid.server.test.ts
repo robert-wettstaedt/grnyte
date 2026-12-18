@@ -1,6 +1,15 @@
 /** Args name an existing row by serial or by its device uuid; a uuid outside the caller's regions is not found. */
-import { dropGuidebookRegion, reachable, seedBlock, seedMember, seedRegion, sql } from '$lib/db/testDb'
-import { pushRefusal, seedWriter } from '$lib/remote/testHarness'
+import {
+  createThrowawayUser,
+  dropGuidebookRegion,
+  dropThrowawayUser,
+  reachable,
+  seedBlock,
+  seedMember,
+  seedRegion,
+  sql,
+} from '$lib/db/testDb'
+import { pushRefusal, seedWriter, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 let client: Awaited<ReturnType<typeof seedWriter>>['client']
@@ -119,6 +128,28 @@ describe.skipIf(!reachable)('a row named by its device uuid', () => {
     expect(await deletedAt('areas', rows.area.id)).toBeNull()
   })
 
+  it('answers a restore of a live area, block or route as standing, changing nothing', async () => {
+    const rows = await tree(regionId, 'byuuidstanding')
+    const order = () => sql`select "order" from public.blocks where area_fk = ${rows.area.id} order by id`
+    const before = await order()
+    const answers = [
+      await client.push('areas.restore', { areaId: rows.area.uuid, mode: 'soft' }),
+      await client.push('blocks.restore', { blockId: rows.block.uuid, mode: 'soft' }),
+      await client.push('routes.restore', { mode: 'soft', routeId: rows.route.uuid }),
+    ]
+
+    expect(answers.map(pushRefusal)).toEqual([{}, {}, {}])
+    expect(
+      await Promise.all([
+        deletedAt('areas', rows.area.id),
+        deletedAt('blocks', rows.block.id),
+        deletedAt('routes', rows.route.id),
+      ]),
+    ).toEqual([null, null, null])
+    // No sibling shifted around a block that never left.
+    expect(await order()).toEqual(before)
+  })
+
   it("refuses another region's uuid, and an unknown one, as not found", async () => {
     const theirs = await tree(otherRegionId, 'byuuidtheirs')
     const unknown = crypto.randomUUID()
@@ -189,6 +220,29 @@ describe.skipIf(!reachable)('a create carrying a device uuid', () => {
       pushRefusal(await client.push('routes.create', { ...creates(parent)[2][2], uuid: retired.route.uuid })),
     ).toEqual({ message: 'routes_notFound' })
   })
+
+  it("refuses a hard restore claiming another row's retired uuid as not found", async () => {
+    const parent = await withEmpty('byuuidrestoreretired')
+    const snapshots: Record<string, unknown> = {}
+    const uuids: Record<string, string> = {}
+    // Two fresh rows of each kind, hard-deleted: one's snapshot then claims the other's uuid.
+    for (const round of ['a', 'b']) {
+      for (const [kind, name, args] of creates(parent)) {
+        const uuid = crypto.randomUUID()
+        const made = await client.push(name, { ...args, name: `${args.name}${round}`, uuid })
+        const id = (made.data as { id: number }).id
+        const deleted = await client.push(`${kind}s.delete`, { id })
+        expect(deleted.data).toMatchObject({ mode: 'hard' })
+        snapshots[kind] = deleted.data
+        if (round === 'a') uuids[kind] = uuid
+      }
+    }
+
+    for (const [kind] of creates(parent)) {
+      const claim = { ...(snapshots[kind] as object), uuid: uuids[kind] }
+      expect(pushRefusal(await client.push(`${kind}s.restore`, claim))).toEqual({ message: `${kind}s_notFound` })
+    }
+  })
 })
 
 describe.skipIf(!reachable)('a reference to a row by its device uuid', () => {
@@ -236,5 +290,85 @@ describe.skipIf(!reachable)('an edit of a row made offline', () => {
     expect(
       await sql`select e.verb from public.events e join public.routes r on r.id = e.route_fk where r.uuid = ${uuid}`,
     ).toEqual([{ verb: 'create' }])
+  })
+})
+
+describe.skipIf(!reachable)('a delete sent again after its write id expired', () => {
+  const deletes = ['area', 'block', 'route'] as const
+  const events = async (kind: string, id: number) =>
+    (
+      await sql<{ n: number }[]>`select count(*)::int as n from public.events
+        where ${sql(`${kind}_fk`)} = ${id} and verb in ('delete', 'soft_delete')`
+    )[0]?.n
+
+  it('applies once, soft or hard, for the creator', async () => {
+    const soft = await tree(regionId, 'byuuidresentsoft')
+    // A fresh childless route goes hard and retires its uuid.
+    const hard = await tree(regionId, 'byuuidresenthard')
+    const fresh = crypto.randomUUID()
+    const made = await client.push('routes.create', {
+      blockId: hard.block.uuid,
+      name: 'byuuidresentfresh',
+      uuid: fresh,
+    })
+    const freshId = (made.data as { id: number }).id
+
+    // Leaf first: a sector's delete takes its blocks with it.
+    for (const kind of [...deletes].reverse()) {
+      expect(await client.push(`${kind}s.delete`, { id: soft[kind].uuid })).toMatchObject({ data: { mode: 'soft' } })
+    }
+    expect(await client.push('routes.delete', { id: fresh })).toMatchObject({ data: { mode: 'hard' } })
+    const before = await Promise.all(deletes.map((kind) => events(kind, soft[kind].id)))
+
+    for (const kind of deletes) {
+      expect(await client.push(`${kind}s.delete`, { id: soft[kind].uuid })).toEqual({})
+    }
+    expect(await client.push('routes.delete', { id: fresh })).toEqual({})
+    expect(await Promise.all(deletes.map((kind) => events(kind, soft[kind].id)))).toEqual(before)
+    expect(await deletedAt('routes', freshId)).toBe('gone')
+  })
+
+  it('applies an ascent delete once, and refuses it to anyone who may not edit the ascent', async () => {
+    // Logged a minute ago, so the delete goes hard and retires its uuid.
+    const { ascent } = await tree(regionId, 'byuuidresentascent')
+    expect(pushRefusal(await client.push('ascents.delete', { id: ascent.uuid }))).toEqual({})
+    expect(await deletedAt('ascents', ascent.id)).toBe('gone')
+
+    expect(await client.push('ascents.delete', { id: ascent.uuid })).toEqual({})
+
+    const outsider = await createThrowawayUser('byuuidresent_ascent_out')
+    try {
+      expect(pushRefusal(await writeClient(outsider.authId).push('ascents.delete', { id: ascent.uuid }))).toEqual({
+        message: 'ascents_notFound',
+      })
+    } finally {
+      await dropThrowawayUser(outsider)
+    }
+  })
+
+  it('is not found for a non-member, or a member without delete rights', async () => {
+    const rows = await tree(regionId, 'byuuidresentgate')
+    const fresh = crypto.randomUUID()
+    await client.push('routes.create', { blockId: rows.block.uuid, name: 'byuuidresentgatefresh', uuid: fresh })
+    await client.push('routes.delete', { id: fresh })
+    for (const kind of [...deletes].reverse()) await client.push(`${kind}s.delete`, { id: rows[kind].uuid })
+
+    const outsider = await createThrowawayUser('byuuidresent_out')
+    const member = await createThrowawayUser('byuuidresent_member')
+    await sql`insert into public.region_members (region_fk, user_fk, auth_user_fk, role, is_active)
+      values (${regionId}, ${member.userId}, ${member.authId}, 'region_user', true)`
+    try {
+      for (const caller of [writeClient(outsider.authId), writeClient(member.authId)]) {
+        for (const kind of deletes) {
+          expect(pushRefusal(await caller.push(`${kind}s.delete`, { id: rows[kind].uuid }))).toEqual({
+            message: `${kind}s_notFound`,
+          })
+        }
+        expect(pushRefusal(await caller.push('routes.delete', { id: fresh }))).toEqual({ message: 'routes_notFound' })
+      }
+    } finally {
+      await sql`delete from public.region_members where user_fk = ${member.userId}`
+      await Promise.all([dropThrowawayUser(outsider), dropThrowawayUser(member)])
+    }
   })
 })

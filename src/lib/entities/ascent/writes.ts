@@ -16,4 +16,5 @@ export const createAscent = (values: AscentFormInput, { direct = false } = {}) =
 export const updateAscent = (values: AscentFormInput, was: NonNullable<z.input<typeof updateAscentSchema>['was']>) =>
   write(mutators.ascents.update({ ...values, was }), { redirectTo: entityHref('routes', values.routeId) })
 
-export const deleteAscent = (id: number, removal?: RemovalInput) => write(mutators.ascents.delete({ id, removal }))
+export const deleteAscent = (id: number | string, removal?: RemovalInput) =>
+  write(mutators.ascents.delete({ id, removal }), { direct: removal != null })

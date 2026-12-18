@@ -19,6 +19,11 @@ export const localTables = {
     },
     { localOnly: true },
   ),
+  /** What a queued delete took off the device, by the deleted row's uuid: `{ root, rows }` as JSON, for an Undo
+   *  before the server's copy returns. Kept a day, as a drop. */
+  removed_rows: new Table({ created_at: column.text, rows: column.text }, { localOnly: true }),
+  /** A delete's write id whose Undo toast is open: its applied answer outlives the minute others are kept. */
+  undo_pins: new Table({ created_at: column.text }, { localOnly: true }),
   /** What the server answered an intent, by its write id, until a waiting form read it or the person dismissed it. */
   write_outcomes: new Table(
     {

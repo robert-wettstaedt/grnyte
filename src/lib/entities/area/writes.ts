@@ -1,9 +1,10 @@
 import { resolve } from '$app/paths'
-import type { RemovalInput } from '$lib/entities/moderation/dto'
+import type { Deletion } from '$lib/entities/moderation/dto'
 import type * as z from '$lib/forms/zod'
 import { whileDeleting } from '$lib/sync/deleting.svelte'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'
+import { undoOfQueued } from '$lib/sync/writeResult'
 import { entityHref } from '../href'
 import type {
   addParkingSchema,
@@ -30,15 +31,18 @@ export const createArea = (values: z.input<typeof createAreaSchema> & { uuid: st
   write<{ id: number }>(mutators.areas.create(values), { redirectTo: entityHref('areas', values.uuid) })
 
 export const updateArea = (values: AreaFormInput, was: NonNullable<z.input<typeof updateAreaSchema>['was']>) =>
-  write(mutators.areas.update({ ...values, was }), { redirectTo: entityHref('areas', Number(values.id)) })
+  write(mutators.areas.update({ ...values, was }), { redirectTo: entityHref('areas', values.id!) })
 
-/** Leaves for the parent, or the map for a top-level area. */
-export const deleteArea = (area: { id: number; parentFk: null | number | undefined }, removal?: RemovalInput) =>
-  whileDeleting('areas', area.id, () =>
-    write<DeleteAreaSnapshot>(mutators.areas.delete({ id: area.id, removal }), {
+/** Leaves for the parent, or the map for a top-level area. Queued by its uuid, unless a moderator removes it. */
+export const deleteArea = (...[area, removal]: Deletion<{ id: number; parentFk: null | number | undefined }>) =>
+  whileDeleting('areas', area.id, async () => {
+    const id = 'uuid' in area ? area.uuid : area.id
+    const result = await write<DeleteAreaSnapshot>(mutators.areas.delete({ id, removal }), {
+      direct: removal != null,
       redirectTo: area.parentFk == null ? resolve('/explore') : entityHref('areas', area.parentFk),
-    }),
-  )
+    })
+    return undoOfQueued(result, { areaId: id, mode: 'soft' })
+  })
 
 export const restoreArea = (snapshot: z.input<typeof restoreAreaSchema>) =>
   write<{ areaId: number }>(mutators.areas.restore(snapshot), {
@@ -46,7 +50,7 @@ export const restoreArea = (snapshot: z.input<typeof restoreAreaSchema>) =>
   })
 
 export const addParking = (values: z.input<typeof addParkingSchema>) =>
-  write(mutators.areas.addParking(values), { redirectTo: entityHref('areas', Number(values.areaId)) })
+  write(mutators.areas.addParking(values), { redirectTo: entityHref('areas', values.areaId) })
 
 export const deleteParking = (parking: { areaFk: number | undefined; id: number }) =>
   whileDeleting('parking', parking.id, () =>

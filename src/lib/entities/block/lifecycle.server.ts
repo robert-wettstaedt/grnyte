@@ -6,7 +6,14 @@ import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import { type Context } from '$lib/remote/authed.server'
 import type { MutationResult } from '$lib/remote/mutation'
-import { assertReplayedRestore, byIdOrUuid, requireIssuedId, requireRow } from '$lib/remote/require.server'
+import {
+  assertReplayedRestore,
+  byIdOrUuid,
+  deletedBefore,
+  refuseRetired,
+  requireIssuedId,
+  requireRow,
+} from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, gt, gte, isNull, ne, sql } from 'drizzle-orm'
 import { hasDeletedAncestor, refreshAreaType, stampDeletedAt } from '../area/area.server'
@@ -27,9 +34,12 @@ export async function deleteBlockRow(
   { id: target, removal }: { id: number | string; removal?: RemovalInput },
   { db, user, userRegions }: Caller,
 ): Promise<Planned<DeleteBlockSnapshot>> {
+  const allow = (row: { createdBy: null | number; regionFk: number }) => canDeleteBlock(userRegions, user.id, row)
+  // Sent again after its write id expired: applied already, so nothing to snapshot.
+  if (removal == null && (await deletedBefore(db, blocks, target, allow, formError('blocks_notFound')))) return {}
   const block = await requireRow(
     () => db.query.blocks.findFirst({ where: and(byIdOrUuid(blocks, target), isNull(blocks.deletedAt)) }),
-    (row) => canDeleteBlock(userRegions, user.id, row),
+    allow,
     formError('blocks_notFound'),
   )
   const { id } = block
@@ -139,6 +149,7 @@ export async function hardRestoreBlock(
     })
     .onConflictDoNothing({ target: blocks.id })
     .returning()
+    .catch(refuseRetired(formError('blocks_notFound')))
   if (created == null) {
     return undefined
   }

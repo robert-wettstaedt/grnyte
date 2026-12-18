@@ -3,7 +3,7 @@ import type { RemovalInput } from '$lib/entities/moderation/dto'
 import { planRemoval } from '$lib/entities/moderation/subjects.server'
 import { formError } from '$lib/forms/schemas'
 import type { Context } from '$lib/remote/authed.server'
-import { byIdOrUuid, requireRow } from '$lib/remote/require.server'
+import { byIdOrUuid, deletedBefore, requireRow } from '$lib/remote/require.server'
 import { and, eq, isNull } from 'drizzle-orm'
 import { canHardDelete, insertEvent } from '../event/event.server'
 import { stringifyDeletedAscent } from '../event/metadata'
@@ -23,9 +23,12 @@ export async function deleteAscentRow(
   { id: target, removal }: { id: number | string; removal?: RemovalInput },
   { afterCommit, db, user, userRegions }: Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>,
 ) {
+  const allow = (row: { createdBy: null | number; regionFk: number }) => canEditAscent(userRegions, user.id, row)
+  // Sent again after its write id expired: applied already, so nothing to answer.
+  if (removal == null && (await deletedBefore(db, ascents, target, allow, formError('ascents_notFound')))) return {}
   const ascent = await requireRow(
     () => db.query.ascents.findFirst({ where: and(byIdOrUuid(ascents, target), isNull(ascents.deletedAt)) }),
-    (row) => canEditAscent(userRegions, user.id, row),
+    allow,
     formError('ascents_notFound'),
   )
   const { id } = ascent

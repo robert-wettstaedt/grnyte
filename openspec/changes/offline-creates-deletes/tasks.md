@@ -90,20 +90,28 @@
 
 ## 10. Deletes, restores and ascent delete (commit 10)
 
-- [ ] 10.1 Add delete entries for areas, blocks and routes, keyed by the row's uuid, and list them; verify with a browser test that a delete shows at once and is sent once online.
+- [x] 10.1 Add delete entries for areas, blocks and routes, keyed by the row's uuid, and list them; verify with a browser test that a delete shows at once and is sent once online.
   - Apply note (P24): `removableIdArgs` carries `removal`; the queued delete refuses it, since moderator removal stays online.
-- [ ] 10.2 Add restore entries for the three and list them; verify with server tests that a restore of a live row answers as standing for areas, blocks and routes.
-- [ ] 10.3 Add the tried mark to deletes and limit the skip at `queue.ts:249` to never-tried deletes; verify with browser tests for Undo before send and for a lost answer followed by Undo.
-- [ ] 10.4 Pin a delete's applied answer while its Undo toast is open, exempt from the 60 s prune, released when the toast closes; verify with a browser test that Undo five minutes after the answer restores.
+  - Applied: deleted rows never sync, so the delete entry moves the row and what goes with it into the local-only `removed_rows` and the restore entry puts them back (`entities/deviceRemoval.ts`); the checkpoint replaces both with the server's copy. A delete with `removal` goes `direct`. A queued delete hands the Undo toast a soft restore by uuid (`undoOfQueued`); a tried delete's Undo is 10.3.
+- [x] 10.2 Add restore entries for the three and list them; verify with server tests that a restore of a live row answers as standing for areas, blocks and routes.
+  - The live-row guards in the soft restores (`restoreBlockRow` and `softRestoreBlock`) are redundant with each other: only removing both goes red.
+- [x] 10.3 Add the tried mark to deletes and limit the skip at `queue.ts:249` to never-tried deletes; verify with browser tests for Undo before send and for a lost answer followed by Undo.
+  - Applied: the tried mark is a `queued_rows` row under the delete's write id. A queued result carries `writeId`; `withUndo` resolves the Undo through `undoSnapshot` (`powersync/undo.ts`): the kept answer's snapshot, else a wait for a tried delete's answer, else the soft restore by uuid that cancels the pair. `db.svelte.ts` provides it to the toast (`provideQueuedUndo`), so the toast imports no device code. Tested in `undo.server.test.ts` on a real PowerSync file.
+- [x] 10.4 Pin a delete's applied answer while its Undo toast is open, exempt from the 60 s prune, released when the toast closes; verify with a browser test that Undo five minutes after the answer restores.
   - Apply note (P29): `write_outcomes` persists; clear pins on app start.
-- [ ] 10.5 Carry `uuid` in the hard-delete snapshot and restore schemas, write it back on hard restore, and map the triggers' custom SQLSTATE to not found in the create and restore handlers; verify with server tests that a hard-deleted then restored block keeps its uuid, a create with a retired uuid is refused as not found, and a restore claiming another row's retired uuid is refused as not found.
+  - Applied as the local-only `undo_pins` (a pin exists before its answer does); the prune skips pinned ids, the toast's close releases, and the open clears them.
+- [x] 10.5 Carry `uuid` in the hard-delete snapshot and restore schemas, write it back on hard restore, and map the triggers' custom SQLSTATE to not found in the create and restore handlers; verify with server tests that a hard-deleted then restored block keeps its uuid, a create with a retired uuid is refused as not found, and a restore claiming another row's retired uuid is refused as not found.
   - Apply note: the snapshot and restore half landed with group 4 (the new column made undo mint a new uuid, caught by `restoreFidelity.remote.test.ts`); the SQLSTATE mapping remains.
-- [ ] 10.6 Verify with a server test through the region delete handler that a create naming a uuid of a deleted region's block or ascent is refused afterwards (the triggers do the retiring; no handler code).
+  - Applied: the creates mapped `GU001` with group 5; the three hard restores now `.catch(refuseRetired(...))` on their insert. Tested in `rowByUuid.server.test.ts`.
+- [x] 10.6 Verify with a server test through the region delete handler that a create naming a uuid of a deleted region's block or ascent is refused afterwards (the triggers do the retiring; no handler code).
   - Apply note (P48): the region delete removes ascents at `region/delete.server.ts:76`, routes, blocks and areas at :88-95.
-- [ ] 10.7 Make a delete of an already soft-deleted row, or of a uuid `retired_uuid_owner` answers for, answer as applied after the usual region and permission gate on the returned region and creator; verify with server tests that a delete sent after its write id expired applies once for the creator, and that a non-member and a member without delete rights get not found.
+- [x] 10.7 Make a delete of an already soft-deleted row, or of a uuid `retired_uuid_owner` answers for, answer as applied after the usual region and permission gate on the returned region and creator; verify with server tests that a delete sent after its write id expired applies once for the creator, and that a non-member and a member without delete rights get not found.
+  - Applied as `deletedBefore` (`remote/require.server.ts`), run first by the area, block and route delete handlers, skipped for a removal (a moderation removal of a row already gone still refuses). `softDeletedParent.server.test.ts`'s second delete now answers applied; its no-second-cascade check stays.
 - [ ] 10.8 Show the Undo button pending while the delete's answer is outstanding; verify by driving with the network throttled.
-- [ ] 10.9 Add `ascentDeleteQueue` and list `ascents.delete`, keeping the confirm dialog, and allow deleting an ascent not uploaded yet (named by uuid), deduped as 10.7; verify with browser tests for an uploaded and a not-uploaded ascent, and a server test that an ascent delete sent after its write id expired applies once.
+  - Applied: the Toaster renders its own action button (zag's dismisses on click): it marks the toast pending, holds it open, awaits the action, then dismisses (`Toaster.svelte.test.ts`). The throttled drive is pending with the other drives.
+- [x] 10.9 Add `ascentDeleteQueue` and list `ascents.delete`, keeping the confirm dialog, and allow deleting an ascent not uploaded yet (named by uuid), deduped as 10.7; verify with browser tests for an uploaded and a not-uploaded ascent, and a server test that an ascent delete sent after its write id expired applies once.
   - Apply note (P28): `ascentQueue` needs a `creates` hook for the pair-drop.
+  - Applied: `ascentDeleteQueue = deleteEntry('ascents')`; a not-uploaded row shows Delete behind the same dialog and sends its uuid. The handler dedupes through `deletedBefore` with `canEditAscent`. Tested in `AscentRow.svelte.test.ts`, `queue.deletes.server.test.ts` and `rowByUuid.server.test.ts`.
 
 ## 11. Favorites in the queue (commit 11)
 
@@ -115,7 +123,8 @@
 
 ## 12. Offline subtree drop (commit 12)
 
-- [ ] 12.1 Walk `refersTo` transitively when a delete removes a row made offline, dropping the subtree only when none of it was tried; verify with browser tests for the three subtree scenarios, including across a reload.
+- [x] 12.1 Walk `refersTo` transitively when a delete removes a row made offline, dropping the subtree only when none of it was tried; verify with browser tests for the three subtree scenarios, including across a reload.
+  - Applied: a delete entry with `cascades` (area, block, route, ascent) drops its row's create even with dependents; a create skipped under a dropped row is marked dropped under the same root uuid; an Undo after the decision sends the root, then the rest parents first (`sendDroppedUnder`), refusing unsent what sits under a refusal. Comment deletes keep the old rule. Tested in `queue.deletes.server.test.ts` (PowerSync file, server project); a reload is a second uploader over the same file. Queued edits and favorites of a dropped row are not brought back by an Undo.
 
 ## 13. Refused group: keep, reopen, requeue (commit 13)
 

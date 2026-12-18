@@ -27,6 +27,9 @@ const leftovers = async () => {
   return Object.fromEntries(counts.filter(([, count]) => count > 0))
 }
 
+let block: string
+let ascent: string
+
 beforeAll(async () => {
   if (!reachable) return
   ;[owner, outsider] = await Promise.all([
@@ -107,6 +110,9 @@ beforeAll(async () => {
   await sql`
     insert into public.favorites (region_fk, auth_user_fk, user_fk, route_fk)
     values (${regionId}, ${owner.authId}, ${owner.userId}, ${routeId})`
+  ;[{ ascent, block }] = await sql<{ ascent: string; block: string }[]>`
+    select (select uuid from public.blocks where id = ${blockId}) as block,
+           (select uuid from public.ascents where id = ${ascentId}) as ascent`
 })
 
 afterAll(async () => {
@@ -142,5 +148,38 @@ describe.skipIf(!reachable)('deleteRegionRows', () => {
     const [user] = await sql<{ fa: null | number }[]>`
       select first_ascentionist_fk as fa from public.users where id = ${outsider.userId}`
     expect(user.fa).toBeNull()
+  })
+
+  it("refuses a create of a deleted region's block or ascent uuid afterwards", async () => {
+    const [{ id: elsewhere }] = await sql<{ id: number }[]>`
+      insert into public.regions (name, created_by) values (${REGION_NAME + 'elsewhere'}, ${owner.userId}) returning id`
+    try {
+      await db.transaction((tx) => deleteRegionRows(tx, regionId))
+
+      const [{ id: area }] = await sql<{ id: number }[]>`
+        insert into public.areas (name, created_by, region_fk) values ('Anderswo', ${owner.userId}, ${elsewhere})
+        returning id`
+      const [{ id: route }] = await sql<{ id: number }[]>`
+        with b as (insert into public.blocks (name, created_by, region_fk, area_fk, "order")
+          values ('Neu', ${owner.userId}, ${elsewhere}, ${area}, 0) returning id)
+        insert into public.routes (name, created_by, region_fk, block_fk) select 'Neu', ${owner.userId}, ${elsewhere}, id from b
+        returning id`
+      const code = (insert: Promise<unknown>) =>
+        insert.then(
+          () => 'ok',
+          (cause: { code?: string }) => cause.code,
+        )
+
+      expect(
+        await code(sql`insert into public.blocks (uuid, name, created_by, region_fk, area_fk, "order")
+          values (${block}, 'Wieder', ${owner.userId}, ${elsewhere}, ${area}, 1)`),
+      ).toBe('GU001')
+      expect(
+        await code(sql`insert into public.ascents (uuid, region_fk, created_by, type, route_fk)
+          values (${ascent}, ${elsewhere}, ${owner.userId}, 'flash', ${route})`),
+      ).toBe('GU001')
+    } finally {
+      await db.transaction((tx) => deleteRegionRows(tx, elsewhere))
+    }
   })
 })
