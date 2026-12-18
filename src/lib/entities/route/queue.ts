@@ -1,15 +1,15 @@
 import * as z from '$lib/forms/zod'
 import {
-  createdWords,
+  callerUser,
   deviceNid,
-  deviceRefs,
   editedWords,
   nidOf,
+  parentlessHref,
   rowWhere,
   writeEdit,
   type QueueEntry,
 } from '$lib/powersync/queue'
-import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
+import { createEntry, editEntry } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { areaIdsOf } from '../area/areaIds'
 import { deleteEntry, restoreEntry } from '../deviceRemoval'
@@ -50,7 +50,7 @@ export const routeCreateQueue: QueueEntry<z.input<typeof createRouteSchema>> = {
   apply: async (tx, args, account) => {
     const value = z.parse(createRouteSchema, args)
     const uuid = value.uuid!
-    const user = await tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
+    const user = await callerUser(tx, account)
     const [where, id] = rowWhere(value.blockId)
     const block = await tx.get<{ area_fk: number; nid: number; region_fk: number }>(
       `select area_fk, nid, region_fk from blocks where ${where}`,
@@ -92,11 +92,11 @@ export const routeCreateQueue: QueueEntry<z.input<typeof createRouteSchema>> = {
     await applyTags(tx, nid, block.region_fk, value.tags, [])
     await applyClimbers(tx, nid, block.region_fk, value.firstAscensionists, [], account)
   },
-  creates: (args) => args.uuid,
-  describe: (args, db) => describeRow(db, 'routes', args.uuid, 'create'),
-  refersTo: (args) => deviceRefs(args.blockId),
-  reopen: async (args, db) => ((await onDevice(db, 'routes', args.uuid)) ? `/routes/${args.uuid}` : undefined),
-  text: createdWords,
+  ...createEntry('routes', 'blockId'),
+  reopen: async ({ blockId }, db, field) =>
+    field === 'blockId'
+      ? parentlessHref(db, '/routes/add', { id: blockId, table: 'blocks' })
+      : `/blocks/${blockId}/routes/add`,
 }
 
 /** As {@link applyTags}, climbers matched by name with case ignored, as the server's `resolveFirstAscensionists`. */
@@ -158,11 +158,10 @@ async function applyTags(
   const stored = (
     await tx.getAll<{ tag_fk: string }>('select tag_fk from routes_to_tags where route_fk = ?', [routeId])
   ).map((row) => row.tag_fk)
-  const from = base
-  for (const tag of from.filter((tag) => !next.includes(tag))) {
+  for (const tag of base.filter((tag) => !next.includes(tag))) {
     await tx.execute('delete from routes_to_tags where route_fk = ? and tag_fk = ?', [routeId, tag])
   }
-  for (const tag of next.filter((tag) => !from.includes(tag) && !stored.includes(tag))) {
+  for (const tag of next.filter((tag) => !base.includes(tag) && !stored.includes(tag))) {
     await tx.execute('insert into routes_to_tags (id, route_fk, tag_fk, region_fk) values (?, ?, ?, ?)', [
       crypto.randomUUID(),
       routeId,

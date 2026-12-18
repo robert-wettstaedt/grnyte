@@ -1,6 +1,6 @@
 import { deleteEntry } from '$lib/entities/deviceRemoval'
 import * as z from '$lib/forms/zod'
-import { deviceNid, deviceRefs, rowWhere, writeEdit, type QueueEntry } from '$lib/powersync/queue'
+import { callerUser, deviceNid, deviceRefs, rowWhere, writeEdit, type QueueEntry } from '$lib/powersync/queue'
 import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
 import { ascentActionSchema, updateAscentSchema, type AscentFormInput } from './dto'
 
@@ -8,7 +8,7 @@ import { ascentActionSchema, updateAscentSchema, type AscentFormInput } from './
 export const ascentQueue: QueueEntry<AscentFormInput> = {
   apply: async (tx, args, account) => {
     const value = z.parse(ascentActionSchema, args)
-    const user = await tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
+    const user = await callerUser(tx, account)
     const [where, id] = rowWhere(value.routeId)
     const route = await tx.get<{ nid: number; region_fk: number }>(`select nid, region_fk from routes where ${where}`, [
       id,

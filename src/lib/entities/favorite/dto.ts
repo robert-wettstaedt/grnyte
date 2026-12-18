@@ -15,7 +15,6 @@ export const FAVORITE_KEY = {
   route: 'routeFk',
 } as const satisfies Record<FavoriteEntityType, string>
 
-/** The device table of each entity type. */
 export const FAVORITE_TABLE = { area: 'areas', block: 'blocks', route: 'routes' } as const satisfies Record<
   FavoriteEntityType,
   string

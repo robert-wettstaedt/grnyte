@@ -377,6 +377,28 @@ describe('the PowerSync shell', () => {
     expect(awaitsServer('routes', 4)).toBe(false)
   })
 
+  it('does not wait on a device row while its create or an edit naming its uuid is still queued', async () => {
+    const { awaitsServer, initPowerSync } = await import('./db.svelte')
+    const uuid = '0b9c6a52-4f7e-4a1e-9d55-2f0c1f6c9a11'
+    const intent = (name: string, args: object) => ({
+      data: JSON.stringify({ data: { args: JSON.stringify(args), name }, id: name }),
+    })
+    engine.crud = [intent('blocks.create', { areaId: '3', name: 'Riss', uuid })]
+    initPowerSync(session('a'), async () => 'token', settings)
+    await settle()
+    announce(synced([0], true))
+
+    expect(awaitsServer('blocks', -7, uuid)).toBe(false)
+    engine.crud = [intent('blocks.update', { id: uuid, name: 'Riss' })]
+    changed('grnyte-a.sqlite', 'blocks')
+    await settle()
+    expect(awaitsServer('blocks', -7, uuid)).toBe(false)
+    engine.crud = []
+    changed('grnyte-a.sqlite', 'blocks')
+    await settle()
+    expect(awaitsServer('blocks', -7, uuid)).toBe(true)
+  })
+
   it('restores the newest of two refused edits of one route under the notice of the first', async () => {
     const { dismissRefusal, initPowerSync, refusals } = await import('./db.svelte')
     const edit = (id: string, name: string, cause?: string) => ({

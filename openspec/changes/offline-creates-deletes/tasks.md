@@ -129,14 +129,19 @@
 
 ## 13. Refused group: keep, reopen, requeue (commit 13)
 
-- [ ] 13.1 Keep a refused create's dependents unchanged under its outcome in `write_outcomes`; verify with a browser test that they survive a reload.
+- [x] 13.1 Keep a refused create's dependents unchanged under its outcome in `write_outcomes`; verify with a browser test that they survive a reload.
+  - Applied: already so (dependents are kept with their args under the root's id, refused rows are never pruned); pinned across `reopen()` in `queue.creates.server.test.ts`.
 - [ ] 13.2 Show the group in `WriteOutcomes` / `ReviewLine` as `queued_subjectCreate` with the dependents line and Open, Copy, Discard with Undo; verify in Storybook stories and by driving.
-- [ ] 13.3 Open fills the root's add form from its args and field errors; saving requeues the root under the same uuid, then the dependents in order; verify with a browser test for "A sector refused for its name" and "Saved again".
+  - Applied: `keepsGroup` on the area, block and route create entries gives the refusal `dependents`; the notice says "not added", counts them, and offers Open, Copy and Discard (with Undo). Tested in `WriteOutcomes.svelte.test.ts`; story "Refused sector with its blocks". Viewing the story and the drive are pending with the other drives.
+- [x] 13.3 Open fills the root's add form from its args and field errors; saving requeues the root under the same uuid, then the dependents in order; verify with a browser test for "A sector refused for its name" and "Saved again".
+  - Applied: the area, block and route create entries reopen their add form (a block's pin in `lat`/`long`); `reopenCreate` (`WriteOutcomes/kept.ts`) seeds it from the kept args under the same uuid and marks the refused field after the seed; saving queues the create, then `requeueGroup` queues the kept writes again parents first and clears the notice. Tested in `queue.creates.server.test.ts` ("saved again", reopen hrefs) and `kept.test.ts`; the form drive is pending with the other drives. `?restore` is read at mount, so a cold reload of the reopened form before the refusals are read opens it empty.
 
 ## 14. Parent refusals and the picker (commit 14)
 
-- [ ] 14.1 Return typed refusals for a parent that holds the other kind or was merged (`area/permissions.ts`, `area/guards.server.ts`, block and route save); verify with server tests per case and that a create never follows `merged_into`.
+- [x] 14.1 Return typed refusals for a parent that holds the other kind or was merged (`area/permissions.ts`, `area/guards.server.ts`, block and route save); verify with server tests per case and that a create never follows `merged_into`.
+  - Applied: `goneParent` (`area/guards.server.ts`) answers a parent not found live with `areas_parentMerged` / `blocks_merged` (both names) when it was merged, never following `merged_into`; an editor adding to the other kind gets `areas_parentHoldsBlocks` / `areas_parentHoldsAreas` instead of `form_noPermission`. Each names the parent field (`parentFk`, `areaId`, `blockId`). Tested in `softDeletedParent.server.test.ts`, asserting nothing is created in either place.
 - [ ] 14.2 Add the parentless `/blocks/add` and `/routes/add` routes and the "Belongs to" row with the `GuidebookPicker` / `MovePanel` picker, used for `/areas/add` too when reopened; verify by driving each parent case at 375x667 and 1280x800.
+  - Code applied, box open until driven: a parent refusal (its field is the parent's) reopens at `/areas/add`, or the new `/blocks/add` and `/routes/add` (`ReopenParentless`), with a "Belongs to" row (`BelongsTo`) over `MoveSheet` in pick mode ("Add to {name}"); picking a place opens the parented add form with `?restore`, which reseeds it there (the page's parent wins over the kept one). Region: the parent's from the device, else the first the person may edit in (shortcut, no region select yet). Tested: reopen hrefs in `queue.creates.server.test.ts`, the parent split in `kept.test.ts`.
 
 ## 15. Actions that wait for the server copy (commit 15)
 

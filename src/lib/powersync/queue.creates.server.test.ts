@@ -1,11 +1,11 @@
 import { areaCreateQueue, areaQueue } from '$lib/entities/area/queue'
 import { ascentQueue } from '$lib/entities/ascent/queue'
-import { blockCreateQueue } from '$lib/entities/block/queue'
+import { blockCreateQueue, blockLocationQueue } from '$lib/entities/block/queue'
 import { routeCreateQueue } from '$lib/entities/route/queue'
 import { topoLinesQueue } from '$lib/entities/topo/queue'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createUploader, enqueue, type QueueEntry } from './queue'
-import { db, send, sent, state } from './queue.harness'
+import { createUploader, enqueue, queuedIntents, requeueGroup, type QueueEntry } from './queue'
+import { db, reopen, send, sent, state } from './queue.harness'
 import { queueable } from './queueable'
 
 const PARENT = '0b6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d70'
@@ -26,6 +26,12 @@ describe('the area create entry', () => {
     await db.execute(`insert into users (id, nid, auth_user_fk) values ('2', 2, 'account')`)
     await db.execute(`insert into areas (id, nid, name, region_fk) values ('3', 3, 'Frankenjura', 1)`)
     await db.execute(`insert into areas (id, nid, name, region_fk, pending) values (?, -4, 'Neu', 1, 1)`, [PARENT])
+  })
+
+  it('opens the add form under its parent when refused, or the top-level one in its region', async () => {
+    expect(await entry.reopen(args('3'), db)).toBe('/areas/3/add')
+    expect(await entry.reopen({ ...args('3'), parentFk: '' }, db)).toBe('/areas/add?regionFk=1')
+    expect(await entry.reopen(args('3'), db, 'parentFk')).toBe('/areas/add?regionFk=1')
   })
 
   it('shows the area at once under its parent, marked, under its device id', async () => {
@@ -93,6 +99,18 @@ describe('the block create entry', () => {
     )
   })
 
+  it('opens the add form in its sector when refused, with its pin', async () => {
+    expect(await blockEntry.reopen(block('3'), db)).toBe('/areas/3/blocks/add')
+    expect(await blockEntry.reopen(block(PARENT, { lat: '49.1', long: '11.5' }), db)).toBe(
+      `/areas/${PARENT}/blocks/add?lat=49.1&long=11.5`,
+    )
+    // Its sector is gone, so its region comes from the device's copy of it, while that is there.
+    expect(await blockEntry.reopen(block('3', { lat: '49.1', long: '11.5' }), db, 'areaId')).toBe(
+      '/blocks/add?lat=49.1&long=11.5&regionFk=1',
+    )
+    expect(await blockEntry.reopen(block('99'), db, 'areaId')).toBe('/blocks/add')
+  })
+
   it('shows the block at once at the end of its sector, marked, and makes the area a sector', async () => {
     await enqueue(db, 'blocks.create', blockEntry, block('3'), 'account')
 
@@ -119,6 +137,20 @@ describe('the block create entry', () => {
         [BLOCK],
       ),
     ).toEqual({ lat: 49.1, linked: 1, long: 11.5 })
+  })
+
+  it('moves the pin of a block made offline by its device id, which the move waits for', async () => {
+    await enqueue(db, 'blocks.create', blockEntry, block('3'), 'account')
+    const move = { id: BLOCK, lat: 49.2, long: 11.6 }
+    await enqueue(db, 'blocks.setLocation', blockLocationQueue, move, 'account')
+
+    expect(
+      await db.get(
+        'select g.lat, g.long from blocks b join geolocations g on g.nid = b.geolocation_fk where b.id = ?',
+        [BLOCK],
+      ),
+    ).toEqual({ lat: 49.2, long: 11.6 })
+    expect(blockLocationQueue.refersTo?.(move)).toEqual([BLOCK])
   })
 
   it('keeps one row when saved again after a refusal', async () => {
@@ -165,6 +197,11 @@ describe('the route create entry', () => {
       `insert into blocks (id, nid, area_fk, name, "order", region_fk, pending) values (?, -5, -4, 'Ufo', 0, 1, 1)`,
       [BLOCK],
     )
+  })
+
+  it('opens the add form on its block when refused', async () => {
+    expect(await routeEntry.reopen(route(BLOCK), db)).toBe(`/blocks/${BLOCK}/routes/add`)
+    expect(await routeEntry.reopen(route(BLOCK), db, 'blockId')).toBe('/routes/add?regionFk=1')
   })
 
   it('shows the route at once on its block, with its grade, and under every area above it', async () => {
@@ -259,6 +296,43 @@ describe('a sector built offline', () => {
     expect(
       await db.getAll<{ status: string }>("select status from write_outcomes where status = 'refused'"),
     ).toHaveLength(4)
+  })
+
+  it('keeps every write of the group as it was queued, under the refused sector, across a reload', async () => {
+    const queued = (await queuedIntents(db)).sort((a, b) => a.name.localeCompare(b.name))
+    state.answers = [refusal]
+    await upload()
+    await reopen()
+
+    const kept = await db.getAll<{ args: string; cause: null | string; id: string; name: string }>(
+      `select id, name, args, cause from write_outcomes where status = 'refused' order by name`,
+    )
+    const sector = kept.find((row) => row.name === 'areas.create')!
+    expect(kept.map(({ args, name }) => ({ args: JSON.parse(args), name }))).toEqual(
+      queued.map(({ args, name }) => ({ args: JSON.parse(args), name })),
+    )
+    expect(kept.filter((row) => row.id !== sector.id).every((row) => row.cause === sector.id)).toBe(true)
+  })
+
+  it('saved again under a new name, sends the sector, then the rest in their order, and clears the notice', async () => {
+    state.answers = [refusal]
+    await upload()
+    const { id } = await db.get<{ id: string }>(`select id from write_outcomes where name = 'areas.create'`)
+    sent.length = 0
+
+    const renamed = { name: 'Neu 2', parentFk: '3', regionFk: '1', uuid: SECTOR }
+    await enqueue(db, 'areas.create', queueable['areas.create'], renamed as never, 'account')
+    await requeueGroup(db, id, queueable, 'account')
+    state.answers = [ok, ok, ok, ok]
+    await upload()
+
+    expect(sent.map(({ args, name }) => [name, (args as { name?: string }).name])).toEqual([
+      ['areas.create', 'Neu 2'],
+      ['blocks.create', 'Ufo'],
+      ['routes.create', 'Karma'],
+      ['ascents.create', undefined],
+    ])
+    expect(await db.getAll(`select 1 from write_outcomes where status = 'refused'`)).toEqual([])
   })
 
   it('names an offline route from an ascent or a topo line on it', () => {

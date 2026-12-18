@@ -24,7 +24,7 @@ import type { Session } from '@supabase/supabase-js'
 import { SvelteSet } from 'svelte/reactivity'
 import { deviceSchema } from './localTables'
 import { lockWaits } from './lock'
-import { queuedChanges, queuedIntents, queuedKey, queuedWrites, settle, type Refusal } from './queue'
+import { queuedChanges, queuedIntents, queuedKey, queuedWrites, requeueGroup, settle, type Refusal } from './queue'
 import { queueable, READ_STATE } from './queueable'
 import { isStale, RESUME_SHOW_MS, RESUME_STALL_MS, resumeState } from './resume'
 import { appSchema } from './schema'
@@ -424,9 +424,11 @@ const DISCARD_TOAST_MS = 8000
 /** Unanswered by then, a delete is queued behind another tab's blocked one, which fires no event of its own. */
 const DELETE_QUEUED_MS = 300
 
-/** Online, a row the device marked `pending` with no intent of its subject left is waiting for the server's copy. */
-export function awaitsServer(table: SubjectTable, id: number | string | undefined): boolean {
-  return status?.connected === true && !queuedSubjects.includes(subjectKey(table, id))
+/** Online, a row the device marked `pending` with no intent of its subject left is waiting for the server's copy.
+ *  A device row's queued create and edits name its `uuid`, not its negative `nid`. */
+export function awaitsServer(table: SubjectTable, id: number | string | undefined, uuid?: string): boolean {
+  const keys = uuid == null ? [subjectKey(table, id)] : [subjectKey(table, id), subjectKey(table, uuid), uuid]
+  return status?.connected === true && !keys.some((key) => queuedSubjects.includes(key))
 }
 
 /** Hides a refused edit at once and deletes it once its toast closes, unless Undo brought it back first. */
@@ -434,7 +436,8 @@ export function discardRefusal(id: string): void {
   discarded.add(id)
   notifyUndo({
     duration: DISCARD_TOAST_MS,
-    message: m.queued_discarded(),
+    message:
+      refused.find((row) => row.id === id)?.dependents == null ? m.queued_discarded() : m.queued_discardedCreate(),
     onClose: (undone) => {
       if (!undone) void dismissRefusal(id)
     },
@@ -476,6 +479,11 @@ export function refusals(): readonly Refusal[] {
  *  around them. */
 export function refusalsAnswered(): boolean {
   return db == null || refusedRead
+}
+
+/** Queues again the writes kept with refused create `id`, once its add form queued it again. */
+export async function requeueRefusal(id: string): Promise<void> {
+  if (db != null && userId != null) await requeueGroup(db, id, queueable, userId)
 }
 
 /** False only if refused within the wait. Blocked or queued is true: it completes once the last connection closes,
@@ -619,8 +627,13 @@ function watchQueued(opened: PowerSyncDatabase): void {
   const read = async () => {
     const asked = ++latest
     const intents = await queuedIntents(opened)
+    // An edit's subject, and the uuid a create names, so its row's form does not wait on it.
     const subjects = intents
-      .map((intent) => queueable[intent.name]?.subject?.(JSON.parse(intent.args) as never))
+      .flatMap((intent) => {
+        const entry = queueable[intent.name]
+        const args = JSON.parse(intent.args) as never
+        return [entry?.subject?.(args), entry?.creates?.(args)]
+      })
       .filter((subject) => subject != null)
     // A slower older read must not overwrite a newer one; an equal list keeps every reader still.
     if (db !== opened || asked !== latest || subjects.join() === queuedSubjects.join()) return
@@ -640,13 +653,13 @@ function watchQueued(opened: PowerSyncDatabase): void {
 function watchRefusals(opened: PowerSyncDatabase): void {
   const read = async () => {
     const kept = await opened.getAll<Omit<Refusal, 'conflicts'> & { cause: null | string; conflicts?: null | string }>(
-      `select id, name, args, message, cause, conflicts from write_outcomes where status = 'refused' order by created_at`,
+      `select id, name, args, message, field, cause, conflicts from write_outcomes where status = 'refused' order by created_at`,
     )
     const rows = kept.map(({ conflicts, ...row }) => ({ ...row, conflicts: parseConflicts(conflicts) }))
     // One notice per root: a write refused with its create goes under it while that refusal is still shown.
     const shown = new Set(rows.map((row) => row.id))
     const isRoot = (row: (typeof rows)[number]) => row.cause == null || !shown.has(row.cause)
-    const reopen = (row: Refusal) => queueable[row.name]?.reopen(JSON.parse(row.args) as never, opened)
+    const reopen = (row: Refusal) => queueable[row.name]?.reopen(JSON.parse(row.args) as never, opened, row.field)
     const textOf = (row: Refusal) => queueable[row.name]?.text?.(JSON.parse(row.args) as never)
     const subjectOf = (row: Refusal) => queueable[row.name]?.describe?.(JSON.parse(row.args) as never, opened)
     const withHrefs = await Promise.all(
@@ -657,7 +670,8 @@ function watchRefusals(opened: PowerSyncDatabase): void {
         // Each edit carries the whole form, so Open restores the newest; the root's id keys the notice and Dismiss.
         const edits = queueable[row.name]?.subject == null ? undefined : group.map((write) => write.args)
         const args = edits?.at(-1) ?? row.args
-        return { ...row, args, href: await reopen(row), subject: await subjectOf(row), text, writes: edits }
+        const dependents = queueable[row.name]?.keepsGroup ? group.length - 1 : undefined
+        return { ...row, args, dependents, href: await reopen(row), subject: await subjectOf(row), text, writes: edits }
       }),
     )
     if (db !== opened) return

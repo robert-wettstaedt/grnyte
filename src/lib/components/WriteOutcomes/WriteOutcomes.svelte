@@ -31,6 +31,7 @@
     const params = { kind: kindLabel(kind), name }
     if (what === 'ascent') return m.queued_subjectAscent(params)
     if (what === 'comment') return m.queued_subjectComment(params)
+    if (what === 'create') return m.queued_subjectCreate(params)
     return what === 'lines' ? m.queued_subjectLines(params) : m.queued_subjectEdit(params)
   }
   let copiedId = $state<string>()
@@ -55,6 +56,9 @@
           {#if refusal.writes != null && refusal.href == null}
             <span>{m.queued_subjectGone()}</span>
           {/if}
+          {#if refusal.dependents != null && refusal.dependents > 0}
+            <span>{m.queued_dependents({ count: refusal.dependents })}</span>
+          {/if}
           <span class="flex gap-2 pt-1">
             {#if refusal.href != null}
               <!-- eslint-disable svelte/no-navigation-without-resolve -- the entry's own form path plus a query -->
@@ -78,7 +82,9 @@
                 {m.queued_open()}
               </a>
               <!-- eslint-enable svelte/no-navigation-without-resolve -->
-            {:else if refusal.text != null}
+            {/if}
+            <!-- A kept group offers its words beside Open: the form holds only the root's. -->
+            {#if refusal.text != null && (refusal.href == null || refusal.dependents != null)}
               {@const text = refusal.text}
               <!-- Its card is gone from the device, so the words go where the person can post them again. -->
               <button
@@ -93,9 +99,9 @@
                 {m.queued_copy()}
               </button>
             {/if}
-            {#if refusal.writes != null}
+            {#if refusal.writes != null || refusal.dependents != null}
               <button class="btn btn-sm preset-tonal-surface" type="button" onclick={() => ondiscard(refusal.id)}>
-                {m.queued_discard()}
+                {refusal.dependents == null ? m.queued_discard() : m.queued_discardCreate()}
               </button>
             {:else}
               <button class="btn btn-sm preset-tonal-surface" type="button" onclick={() => ondismiss(refusal.id)}>

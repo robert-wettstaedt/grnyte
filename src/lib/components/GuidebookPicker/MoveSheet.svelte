@@ -31,13 +31,16 @@
     name?: string
     /** After the move went through, before its Undo is offered. */
     onmoved?: () => void
+    /** Picks a place instead of moving: nothing moves, the place is handed back (`ids` empty, `from` null). */
+    onpicked?: (place: { id: null | number; name: string }) => void
     open: boolean
     regionFk: number
     /** Routes only: the lines their old block's photos would lose, which the server checks again. */
     topoLines?: number
   }
 
-  let { from, ids, kind, name, onmoved, open = $bindable(), regionFk, topoLines = 0 }: Props = $props()
+  let { from, ids, kind, name, onmoved, onpicked, open = $bindable(), regionFk, topoLines = 0 }: Props = $props()
+  const into = (name: string) => (onpicked == null ? m.moves_into({ name }) : m.moves_addTo({ name }))
 
   const global = getGlobalState()
   const areas = areaMapList()
@@ -171,23 +174,22 @@
       if (openedBlock == null) return { hint: m.moves_openBlock() }
       if (openedBlock.id === from) return { hint: m.moves_reasonCurrent() }
       if (!canAddRoute(global.userRegions, openedBlock)) return { hint: m.moves_reasonNoEdit() }
-      return { id: openedBlock.id, label: m.moves_into({ name: openedBlock.name }), name: openedBlock.name }
+      return { id: openedBlock.id, label: into(openedBlock.name), name: openedBlock.name }
     }
     if (kind === 'blocks' && (current == null || current.type === 'area')) return { hint: m.moves_openSector() }
-    if ((at ?? null) === from) return { hint: m.moves_reasonCurrent() }
+    if (onpicked == null && (at ?? null) === from) return { hint: m.moves_reasonCurrent() }
     if (current == null) {
       return global.userRegions.some((r) => r.regionFk === regionFk)
-        ? { id: null, label: m.moves_topLevel(), name: regionName }
+        ? { id: null, label: onpicked == null ? m.moves_topLevel() : m.moves_addTopLevel(), name: regionName }
         : { hint: m.moves_reasonNoEdit() }
     }
     const may = kind === 'areas' ? canAddArea(global.userRegions, current) : canAddBlock(global.userRegions, current)
-    return may
-      ? { id: current.id, label: m.moves_into({ name: current.name }), name: current.name }
-      : { hint: m.moves_reasonNoEdit() }
+    return may ? { id: current.id, label: into(current.name), name: current.name } : { hint: m.moves_reasonNoEdit() }
   })
 
   const commit = async (id: null | number, name: string) => {
     open = false
+    if (onpicked != null) return onpicked({ id, name })
     await moveWithUndo(kind, ids, id, topoLines, name)
     onmoved?.()
   }
@@ -214,6 +216,16 @@
     atBlock = null
     at = id
   }
+
+  // A block may be added without a name: the server numbers it.
+  const belongs = $derived(name ? m.moves_titleBelongs({ name }) : m.form_pickParent())
+  const title = $derived(
+    onpicked != null
+      ? belongs
+      : ids.length === 1 && name != null
+        ? m.moves_titleNamed({ name })
+        : m.moves_titleMany({ count: ids.length }),
+  )
 </script>
 
 {#snippet footer()}
@@ -262,7 +274,7 @@
   snapPoints={[0.6, 0.9]}
   panel
   panelClass="fixed inset-0 z-60 flex items-center justify-center p-4"
-  title={ids.length === 1 && name != null ? m.moves_titleNamed({ name }) : m.moves_titleMany({ count: ids.length })}
+  {title}
 >
   <MovePanel
     bind:query

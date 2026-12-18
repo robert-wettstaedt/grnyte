@@ -7,6 +7,7 @@ import { byIdOrUuid, insertOnce, madeBefore, requireRowForm } from '$lib/remote/
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { areaAncestry } from '../area/area.server'
 import { areaIdsOf } from '../area/areaIds'
+import { goneParent } from '../area/guards.server'
 import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.server'
 import { notifyMentions } from '../notification/notification.server'
 import { regionTags } from '../region/tagVocabulary'
@@ -18,7 +19,7 @@ import { recalcUserGradeAndRating } from './user-grade.server'
 
 export type Refuse = (
   message: FormMessage,
-  field?: 'description' | 'firstAscentYear' | 'gradeFk' | 'name' | 'rating',
+  field?: 'blockId' | 'description' | 'firstAscentYear' | 'gradeFk' | 'name' | 'rating',
   conflicts?: Conflict[],
 ) => never
 
@@ -45,7 +46,7 @@ export async function createRouteRow(
   })
 
   if (block == null) {
-    refuse(formError('blocks_notFound'))
+    refuse(await goneParent(db, blocks, value.blockId, formError('blocks_notFound')), 'blockId')
   }
 
   if (!canAddRoute(userRegions, block)) {

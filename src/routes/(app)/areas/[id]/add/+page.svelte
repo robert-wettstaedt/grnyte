@@ -2,8 +2,9 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
+  import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/WriteOutcomes/kept'
   import AreaFormFields from '$lib/entities/area/AreaFormFields.svelte'
-  import { createAreaSchema } from '$lib/entities/area/dto'
+  import { createAreaSchema, type AreaFormInput } from '$lib/entities/area/dto'
   import { canAddArea } from '$lib/entities/area/permissions'
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import { createArea } from '$lib/entities/area/writes'
@@ -17,8 +18,11 @@
   import { getGlobalState } from '$lib/state/global.svelte'
 
   const store = createFormStore(createAreaSchema)
+  // Opened from its refusal notice: the refused create under its own uuid, read in the seed.
+  const restoreId = page.url.searchParams.get('restore')
+  let reopened: Reopened<AreaFormInput> | undefined
   // One per form: saving again after a refusal, or the queue sending late, makes one area.
-  const uuid = randomId()
+  let uuid = randomId()
   const global = getGlobalState()
   const parent = areaDetail(rowNid('areas', () => page.params.id))
 
@@ -45,14 +49,19 @@
   cancelTo={areaHref}
   {denied}
   {store}
-  submit={(values) => createArea({ ...values, uuid })}
-  seed={([parent]) => ({
-    parentFk: rowRef(parent),
-    regionFk: String(parent.regionFk),
-  })}
+  submit={async (values) => {
+    const created = await createArea({ ...values, uuid })
+    await reopened?.requeue()
+    return created
+  }}
+  seed={([parent]) => {
+    reopened = reopenCreate(store, restoreId)
+    uuid = reopened?.args.uuid ?? uuid
+    return { ...reopened?.args, parentFk: rowRef(parent), regionFk: String(parent.regionFk) }
+  }}
   submitLabel={m.common_add()}
   title={parent.data == null ? m.areas_addArea() : m.areas_newAreaIn({ name: parent.data.name })}
-  waitFor={[{ notFound: m.areas_notFound(), resource: parent, whole: false }]}
+  waitFor={[{ notFound: m.areas_notFound(), resource: parent, whole: false }, refusalsWait(restoreId)]}
 >
   {#snippet fields([parent])}
     <AreaFormFields area={parent} form={store} />

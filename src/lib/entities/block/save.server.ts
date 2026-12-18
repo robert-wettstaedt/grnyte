@@ -7,7 +7,8 @@ import type { Context } from '$lib/remote/authed.server'
 import { byIdOrUuid, insertOnce, madeBefore, requireRowForm } from '$lib/remote/require.server'
 import { and, count, eq, isNull } from 'drizzle-orm'
 import { refreshAreaType } from '../area/area.server'
-import { canAddBlock } from '../area/permissions'
+import { goneParent } from '../area/guards.server'
+import { canAddBlock, canEditArea } from '../area/permissions'
 import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.server'
 import { notifyMentions } from '../notification/notification.server'
 import type { createBlockSchema, updateBlockSchema } from './dto'
@@ -15,7 +16,11 @@ import { blockPinFingerprint } from './fingerprint'
 import { canEditBlock } from './permissions'
 import { attachPin, lockLiveBlock, movePin, removePin } from './pin.server'
 
-export type Refuse = (message: FormMessage, field?: 'description' | 'name' | 'pin', conflicts?: Conflict[]) => never
+export type Refuse = (
+  message: FormMessage,
+  field?: 'areaId' | 'description' | 'name' | 'pin',
+  conflicts?: Conflict[],
+) => never
 
 type Value = z.output<typeof createBlockSchema>
 type Writer = Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>
@@ -31,11 +36,15 @@ export async function createBlockRow(value: Value, { afterCommit, db, user, user
   })
 
   if (area == null) {
-    refuse(formError('areas_parentNotFound'))
+    refuse(await goneParent(db, areas, value.areaId, formError('areas_parentNotFound')), 'areaId')
   }
 
-  if (!canAddBlock(userRegions, area)) {
+  if (!canEditArea(userRegions, area)) {
     refuse(formError('form_noPermission'))
+  }
+  // An editor of its region: the area holds areas meanwhile.
+  if (!canAddBlock(userRegions, area)) {
+    refuse(formError('areas_parentHoldsAreas', { name: area.name }), 'areaId')
   }
 
   // Reject a duplicate name in the same area. Skip blank names: those render as

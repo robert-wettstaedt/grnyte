@@ -16,12 +16,15 @@ export interface QueueEntry<Args> {
   creates?(args: Args): string | undefined
   /** What a refusal names, read from the device, or nothing when it is gone. */
   describe?(args: Args, db: AbstractPowerSyncDatabase): Promise<Subject | undefined>
+  /** A create refused with its dependents keeps them all until it is saved again or discarded. */
+  keepsGroup?: true
   /** The device-made rows it needs, such as a reply's parent or an edit's own row; a delete or restore names its row below. */
   refersTo?(args: Args): string[] | undefined
   /** The row it deletes. */
   removes?(args: Args): string | undefined
-  /** The form a refusal reopens, or nothing when its subject is no longer on the device. */
-  reopen(args: Args, db: AbstractPowerSyncDatabase): Promise<string | undefined>
+  /** The form a refusal reopens, or nothing when its subject is no longer on the device. `field` is the one the
+   *  refusal names. */
+  reopen(args: Args, db: AbstractPowerSyncDatabase, field?: null | string): Promise<string | undefined>
   /** The row it brings back. */
   restores?(args: Args): string | undefined
   /** The entity it edits (`routes:<id>`): once one edit of it is refused, the later ones queued are refused unsent. */
@@ -89,6 +92,10 @@ export interface Refusal {
   args: string
   /** Who changed each clashing field or line, and when. */
   conflicts?: Conflict[]
+  /** A kept create group: how many writes wait with it. */
+  dependents?: number
+  /** The field the refusal names, marked when its form reopens. */
+  field?: null | string
   /** The form to reopen with these values, while its subject is still on the device. */
   href?: string
   id: string
@@ -343,6 +350,27 @@ function parentsFirst<T extends { id: string }>(rows: T[], refersTo: (row: T) =>
 const rowOf = (db: AbstractPowerSyncDatabase, uuid: string) =>
   db.getOptional<QueuedRow>('select state, root, name, args, through from queued_rows where id = ?', [uuid])
 
+/** Queues again, as they were stored, the writes refused with create `id`, once that create is queued again, and
+ *  clears its notice. Parents first: refusals stored in one millisecond keep no order. */
+export async function requeueGroup(
+  db: AbstractPowerSyncDatabase,
+  id: string,
+  entries: Record<string, QueueEntry<never>>,
+  account: string,
+): Promise<void> {
+  const group = await db.getAll<Intent>(
+    `select id, name, args from write_outcomes where cause = ? order by created_at`,
+    [id],
+  )
+  const refersTo = ({ args, name }: Intent) => (entries[name] as QueueEntry<unknown>)?.refersTo?.(JSON.parse(args))
+  const uuidOf = new Map(
+    group.map((write) => [(entries[write.name] as QueueEntry<unknown>)?.creates?.(JSON.parse(write.args)), write.id]),
+  )
+  const ordered = parentsFirst(group, (write) => refersTo(write)?.map((uuid) => uuidOf.get(uuid) ?? uuid))
+  for (const { args, name } of ordered) await enqueue(db, name, entries[name], JSON.parse(args) as never, account)
+  await settle(db, id)
+}
+
 /** Forgets the answer to write `id` and the writes refused with it: read by the form that waited for it, or
  *  dismissed from the notice. */
 export async function settle(db: AbstractPowerSyncDatabase, id: string): Promise<void> {
@@ -474,10 +502,30 @@ export function deviceRefs(...ids: unknown[]): string[] | undefined {
 export const rowWhere = (id: unknown): [where: string, value: unknown] =>
   deviceRef(id) != null ? ['id = ?', id] : ['nid = ?', Number(id)]
 
+/** The signed-in user's synced row. */
+export const callerUser = (tx: Pick<Transaction, 'get'>, account: string) =>
+  tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
+
 /** The serial of the row an arg names, for writes that join its children by serial. */
 export async function nidOf(tx: Pick<Transaction, 'get'>, table: SubjectTable, id: number | string): Promise<number> {
   const [where, value] = rowWhere(id)
   return (await tx.get<{ nid: number }>(`select nid from ${table} where ${where}`, [value])).nid
+}
+
+/** The add form of a create refused for its parent, which asks where it belongs: in its parent's region while the
+ *  device still holds that parent. */
+export async function parentlessHref(
+  db: Pick<AbstractPowerSyncDatabase, 'getOptional'>,
+  path: string,
+  parent: { id: unknown; table: SubjectTable },
+  params: Record<string, string> = {},
+): Promise<string> {
+  const [where, value] = rowWhere(parent.id)
+  const row = await db.getOptional<{ region_fk: number }>(`select region_fk from ${parent.table} where ${where}`, [
+    value,
+  ])
+  const query = new URLSearchParams({ ...params, ...(row == null ? {} : { regionFk: String(row.region_fk) }) })
+  return query.toString() !== '' ? `${path}?${query}` : path
 }
 
 /** An edit's optimistic write: the columns of the fields its `was` names, and the row marked `pending`. `columns` maps a field to its column and new value. */

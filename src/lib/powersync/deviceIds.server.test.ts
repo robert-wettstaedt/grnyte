@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { appSchema } from './schema'
 import { AREA_MAP_SQL, MAP_SQL, ROUTES_BY_ID_SQL } from './sql'
-import { describeRow } from './subject'
+import { createEntry, describeRow } from './subject'
 
 const AREA = '0b6f3c1e-6a1d-4d9e-9a51-6c2f1f0a7a01'
 const BLOCK = '0b6f3c1e-6a1d-4d9e-9a51-6c2f1f0a7a02'
@@ -68,4 +68,11 @@ it('keys a refusal by the row nid its page resolves, whether the edit named the 
 
   expect(bySerial?.page).toBe('routes:9')
   expect(byUuid?.page).toBe('routes:9')
+})
+
+it('names a refused create from its args once its device row is gone', async () => {
+  const gone = '0b6f3c1e-6a1d-4d9e-9a51-6c2f1f0a7a09'
+  const subject = await createEntry('routes', 'blockId').describe({ blockId: 8, name: 'Orphan', uuid: gone }, db)
+
+  expect(subject).toMatchObject({ kind: 'route', name: 'Orphan', what: 'create' })
 })

@@ -6,12 +6,12 @@ import { awaitsServer } from '$lib/state/engine'
 /** Holds a form on a `pending` row whose queued edits have left the device, until the server's copy arrives.
  *  Decided before the form opens: a form already shown is never switched to waiting. */
 export function serverWait(
-  row: () => null | undefined | { pending: boolean },
+  row: () => null | undefined | { pending: boolean; uuid?: string },
   table: SubjectTable,
   id: () => number | string | undefined,
 ) {
   let opened = $state(false)
-  const waiting = $derived(!opened && row()?.pending === true && awaitsServer(table, id()))
+  const waiting = $derived(!opened && row()?.pending === true && awaitsServer(table, id(), row()?.uuid))
   $effect.pre(() => {
     if (row() != null && !waiting) opened = true
   })

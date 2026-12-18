@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
+  import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/WriteOutcomes/kept'
   import { blockDetail } from '$lib/entities/block/resources.svelte'
   import { rowNid, rowRef } from '$lib/entities/deviceId.svelte'
   import { finalizeMediaUploads, type MediaUpload } from '$lib/entities/file/upload-manager.svelte'
@@ -19,6 +20,9 @@
 
   const global = getGlobalState()
   const store = createFormStore(routeActionSchema)
+  // Opened from its refusal notice: the refused create under its own uuid, read in the seed.
+  const restoreId = page.url.searchParams.get('restore')
+  let reopened: Reopened<RouteFormInput> | undefined
   const block = blockDetail(rowNid('blocks', () => page.params.id))
 
   const blockHref = $derived(entityHref('blocks', page.params.id!))
@@ -33,13 +37,14 @@
 
   // `remove()` and not just dropping the array: only it aborts the transfer and deletes the
   // staged object, so media picked for one block cannot finalize against another.
-  const seed = ([block]: [{ id: number; uuid: string }]) => {
+  const seed = ([block]: [{ id: number; uuid: string }, unknown]) => {
     for (const upload of uploads) {
       upload.remove()
     }
     uploads = []
-    uuid = randomId()
-    return { blockId: rowRef(block) }
+    reopened = reopenCreate(store, restoreId)
+    uuid = reopened?.args.uuid ?? uuid
+    return { ...reopened?.args, blockId: rowRef(block) }
   }
 
   // One per form: saving again after a refusal, or the queue sending late, makes one route.
@@ -49,6 +54,7 @@
   // the background while the form leaves for the new route, once Zero has synced its row.
   const submit = async (values: RouteFormInput) => {
     const created = await createRoute({ ...values, uuid }, { direct: uploads.length > 0 })
+    await reopened?.requeue()
     const id = created.data?.id
     if (id != null) {
       void finalizeMediaUploads(uploads, { id, type: 'route' })
@@ -70,7 +76,7 @@
   {submit}
   submitLabel={m.common_add()}
   title={m.routes_addRoute()}
-  waitFor={[{ notFound: m.blocks_notFound(), resource: block, whole: false }]}
+  waitFor={[{ notFound: m.blocks_notFound(), resource: block, whole: false }, refusalsWait(restoreId)]}
 >
   {#snippet fields([block])}
     <RouteFormFields {block} form={store} bind:uploads />

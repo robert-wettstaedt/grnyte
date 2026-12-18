@@ -1,5 +1,5 @@
 import * as z from '$lib/forms/zod'
-import { deviceNid, type QueueEntry } from '$lib/powersync/queue'
+import { callerUser, deviceNid, type QueueEntry } from '$lib/powersync/queue'
 import { describeRow } from '$lib/powersync/subject'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
 import {
@@ -52,7 +52,7 @@ const whereComment = (id: number | string) => (typeof id === 'string' ? 'id = ?'
 
 async function insertComment(tx: Transaction, args: PostArgs, account: string) {
   const value = z.parse(postCommentSchema, args)
-  const user = await tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
+  const user = await callerUser(tx, account)
   const event = await tx.getOptional<{ region_fk: number }>('select region_fk from events where nid = ?', [
     value.eventId,
   ])
@@ -131,7 +131,7 @@ export const restoreCommentQueue: QueueEntry<z.input<typeof commentIdSchema>> = 
       [commentId],
     )
     if (dropped != null) return insertComment(tx, JSON.parse(dropped.args) as PostArgs, account)
-    const user = await tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
+    const user = await callerUser(tx, account)
     await tx.execute(
       `update reactions set deleted_at = null, removed_by = null, pending = 1, user_fk = ?, auth_user_fk = ?
        where ${whereComment(commentId)}`,
