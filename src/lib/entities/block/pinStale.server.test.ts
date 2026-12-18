@@ -6,7 +6,7 @@
  * change would pass every refusal test and break the feature.
  */
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { blockPinFingerprint } from './fingerprint'
 
@@ -23,7 +23,7 @@ const LAT = 50.8756103515625
 const LONG = 13.985819816589355
 
 let maintainer: SeedUser
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 let regionId = 0
 let sectorId = 0
 let blockId = 0
@@ -33,7 +33,7 @@ beforeAll(async () => {
 
   const seeded = await seedRegion(REGION)
   maintainer = seeded.user
-  client = zeroClient(maintainer.authId)
+  client = writeClient(maintainer.authId)
   regionId = seeded.regionId
 
   const [sector] = await sql<{ id: number }[]>`
@@ -74,7 +74,6 @@ beforeEach(async () => {
 
 afterAll(async () => {
   if (reachable) {
-    await client.cleanup()
     await dropGuidebookRegion(regionId)
   }
   await sql.end()

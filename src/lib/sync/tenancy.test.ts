@@ -2,11 +2,9 @@
 /**
  * End-to-end tests for the tenancy boundary the sync layer enforces.
  *
- * `/api/zero/get-queries` is where a client's data access is decided: it builds a context from
- * the signed-in user's memberships and hands each query definition to zero-cache, which then runs
- * it against the replica with no row-level security of its own. The query definition *is* the
- * boundary, so testing it means running it the same way zero-cache does: real definitions, real
- * context (`getUserPermissions`, exactly as the endpoint builds it), real database, real rows.
+ * A server read (`read.server.ts`) builds a context from the signed-in user's memberships and runs
+ * each query definition with it, so the definition's region filter is the boundary. Tested the
+ * same way: real definitions, real context (`getUserPermissions`), real database, real rows.
  * `zeroPostgresJS` is the executor Zero ships for that.
  *
  * This is the counterpart to `regionPolicies.test.ts`: that file covers the RLS that guards the
@@ -22,13 +20,13 @@
  */
 import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
 import { getUserPermissions } from '$lib/hooks/auth.server'
-import { queries } from '$lib/zero/queries'
-import { schema } from '$lib/zero/zero-schema'
+import { queries } from '$lib/sync/queries'
+import { schema } from '$lib/sync/zql-schema'
 import { zeroPostgresJS } from '@rocicorp/zero/server/adapters/postgresjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { guidebookQueryDefs } from './guidebook'
 import { authenticatedUserCan, regionMemberCan, regionTables, type QueryContext } from './permissions'
-import { zql } from './zero-schema.gen'
+import { zql } from './zql-schema.gen'
 
 const REGION_A = '__tenancy_a__'
 const REGION_B = '__tenancy_b__'
@@ -57,7 +55,7 @@ let regionB = 0
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the registry is heterogeneous by design
 type AnyQueryDef = { fn: (options: any) => any }
 
-/** The context `/api/zero/get-queries` would build for `who`, rebuilt on every call so a
+/** The context a server read builds for `who`, rebuilt on every call so a
  *  membership change between assertions is reflected. */
 async function ctxFor(who: typeof NOBODY | Who): Promise<QueryContext> {
   const authUserId = who === NOBODY ? NOBODY : users[who].authId
@@ -348,7 +346,7 @@ describe.skipIf(!reachable)('membership is what grants access, moment to moment'
 describe.skipIf(!reachable)('the context the sync endpoint serves from', () => {
   // `regionMemberCan` only filters when the context carries memberships: without them it returns
   // the query untouched, which is correct for the client (its local replica is already filtered)
-  // and would be a hole on the server. `/api/zero/get-queries` refuses to serve such a context;
+  // and would be a hole on the server. A server read refuses such a context with a 500;
   // this is the invariant that refusal relies on never firing.
   it.each([
     ['a user with regions', 'insider'],

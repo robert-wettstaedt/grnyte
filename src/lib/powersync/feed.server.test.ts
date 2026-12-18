@@ -7,7 +7,7 @@ import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser }
 import { toEvent, type EventListItem } from '$lib/entities/event/mapper'
 import { seedEventRegion, zero } from '$lib/entities/event/testContext'
 import { getUserPermissions } from '$lib/hooks/auth.server'
-import { queries } from '$lib/zero/queries'
+import { queries } from '$lib/sync/queries'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

@@ -25,14 +25,35 @@ const client = vi.hoisted(() => {
   return state
 })
 
-// Zero's client is the one thing faked: the real resources, mappers and matcher all run.
-vi.mock('$lib/zero/z.svelte', () => ({ getZ: () => ({ createQuery: client.createQuery }) }))
-vi.mock('$lib/zero/source.svelte', () => ({
-  defaultSource: { createQuery: client.createQuery },
-  ttlSource: () => ({ createQuery: client.createQuery }),
-}))
+// The two route reads are the one thing faked: the real matcher and list logic run.
+vi.mock('./resources.svelte', () => {
+  const read = (name: string, args: () => Args, enabled: () => boolean) => {
+    const query = $derived(client.createQuery({ args: args(), query: { queryName: name } }, enabled()))
+    // A live read starts once enabled, whether or not anything renders it yet.
+    $effect(() => void query)
+    return {
+      get data() {
+        return query.data as never[]
+      },
+      get phase() {
+        return query.details.type === 'complete'
+          ? { empty: (query.data as unknown[]).length === 0, kind: 'answered' as const }
+          : { kind: 'loading' as const }
+      },
+    }
+  }
+  return {
+    routeMapList: (filter: () => Args, opts?: { enabled?: () => boolean }) =>
+      read('listRoutesForMap', filter, () => opts?.enabled?.() ?? true),
+    routesByIds: (ids: () => number[]) =>
+      read(
+        'listRoutes',
+        () => ({ routeId: ids() }),
+        () => ids().length > 0,
+      ),
+  }
+})
 vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => true }))
-vi.mock('$lib/state/device.svelte', () => ({ isFieldDevice: () => false }))
 vi.mock('$lib/state/sync.svelte', () => ({ lastSyncedAt: () => null, localStoreLoaded: () => true }))
 
 const block = { areaFk: 10, id: 1, regionFk: 2 }

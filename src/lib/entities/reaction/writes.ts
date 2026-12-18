@@ -1,7 +1,7 @@
 import type { RemovalInput } from '$lib/entities/moderation/dto'
 import type * as z from '$lib/forms/zod'
-import { mutators } from '$lib/zero/mutators'
-import { write } from '$lib/zero/write'
+import { mutators } from '$lib/sync/mutators'
+import { write } from '$lib/sync/write'
 import type { postCommentSchema, toggleReactionSchema } from './dto'
 
 /** Answers whether the reader now holds `emoji` on the target. */

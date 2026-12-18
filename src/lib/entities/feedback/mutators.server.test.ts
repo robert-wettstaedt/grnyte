@@ -1,5 +1,5 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { notifyAdminsOfFeedback } from './notify.server'
 
@@ -9,19 +9,18 @@ vi.mock('./notify.server', () => ({ notifyAdminsOfFeedback: vi.fn(async () => {}
 const BODY = '__feedback_mutators_body__'
 
 let reporter: SeedUser
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 
 beforeAll(async () => {
   if (!reachable) return
   reporter = await createThrowawayUser('feedback_mutators')
-  client = zeroClient(reporter.authId)
+  client = writeClient(reporter.authId)
 })
 
 beforeEach(() => vi.mocked(notifyAdminsOfFeedback).mockClear())
 
 afterAll(async () => {
   if (!reachable) return
-  await client.cleanup()
   await sql`delete from public.feedback where created_by = ${reporter.userId}`
   await dropThrowawayUser(reporter)
 })

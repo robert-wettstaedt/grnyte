@@ -26,7 +26,7 @@
   import { getGlobalState } from '$lib/state/global.svelte'
   import { prefersStill } from '$lib/state/motion.svelte'
   import { dismiss } from '$lib/state/navigation.svelte'
-  import { expectingMore, summaryOf } from '$lib/zero/resource.svelte'
+  import { expectingMore, summaryOf } from '$lib/sync/resource.svelte'
   import { untrack } from 'svelte'
   import Panel from '../../../../Modal/Panel.svelte'
   import { sheetState } from '../../../../Modal/sheetState.svelte'

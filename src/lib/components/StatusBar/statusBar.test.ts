@@ -15,21 +15,7 @@ describe('resolveStatus', () => {
     }
   })
 
-  it('but not over a sync that has stopped, because only that branch offers a way out', () => {
-    // A terminal state needs a reload, and the offline bar has no action on it. Suppressing the
-    // reload button behind a reachability flag that had gone stale left a reader with a dead sync
-    // looking at "you're offline" and nothing to press. Being told the wrong cause is survivable;
-    // being shown no way out is not.
-    for (const connection of ['needs-auth', 'error', 'closed'] as const) {
-      expect(resolveStatus(false, connection, false)).toMatchObject({ action: 'reload', role: 'alert' })
-    }
-  })
-
-  it('offers a reload on the terminal states only', () => {
-    for (const connection of ['needs-auth', 'error', 'closed'] as const) {
-      expect(resolveStatus(true, connection, false)).toMatchObject({ action: 'reload', role: 'alert' })
-    }
-
+  it('offers no reload while the sync reconnects', () => {
     const transient = resolveStatus(true, 'connecting', false)
     expect(transient).toMatchObject({ role: 'status' })
     expect(transient?.action).toBeUndefined()
@@ -49,10 +35,7 @@ describe('resolveStatus', () => {
     // The update branch is last on purpose, so this is the whole of that ordering. A deploy lands
     // while a reader is offline or mid-reconnect just as often as it lands on a healthy client,
     // and "a new version is ready" over the top of "you're offline" is a contradiction.
-    for (const connection of ['needs-auth', 'error', 'closed'] as const) {
-      expect(resolveStatus(true, connection, true)).toMatchObject({ message: m.status_notSyncing })
-    }
-
+    expect(resolveStatus(true, 'connected', true, 'stalled')).toMatchObject({ message: m.status_notSyncing })
     expect(resolveStatus(false, 'connected', true)).toMatchObject({ message: m.status_offline })
     expect(resolveStatus(true, 'connecting', true)).toMatchObject({ message: m.status_reconnecting })
   })

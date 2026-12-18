@@ -165,7 +165,7 @@ const SECRET_KEY_READERS = [
 
 export default defineConfig(
   includeIgnoreFile(gitignorePath),
-  { ignores: ['build/', 'drizzle/', 'src/lib/paraglide/', 'src/lib/zero/zero-schema.gen.ts'] },
+  { ignores: ['build/', 'drizzle/', 'src/lib/paraglide/', 'src/lib/sync/zql-schema.gen.ts'] },
   js.configs.recommended,
   ts.configs.recommended,
   svelte.configs.recommended,

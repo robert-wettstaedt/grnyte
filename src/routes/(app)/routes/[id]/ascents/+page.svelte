@@ -21,7 +21,7 @@
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion, prefersStill } from '$lib/state/motion.svelte'
   import { back } from '$lib/state/navigation.svelte'
-  import { expectingMore, summaryOf } from '$lib/zero/resource.svelte'
+  import { expectingMore, summaryOf } from '$lib/sync/resource.svelte'
   import { flip } from 'svelte/animate'
   import { fade, slide } from 'svelte/transition'
 

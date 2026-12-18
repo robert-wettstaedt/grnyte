@@ -9,7 +9,7 @@
  * Skipped when DATABASE_URL is unreachable, so `npm test` still passes without a local stack.
  */
 import { sql } from '$lib/db/testDb'
-import { queries } from '$lib/zero/queries'
+import { queries } from '$lib/sync/queries'
 import { afterAll, describe, expect, it } from 'vitest'
 import { EVENT_OBJECT_COLUMNS } from './dto'
 import { eventRow } from './fixture'

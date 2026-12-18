@@ -10,6 +10,7 @@ export function leaveIfSessionEnded(cause: unknown): boolean {
   // The server already cleared the cookies, so no browser Supabase client is needed (landing pages have none).
   // Lazy so importing toast does not load the Zero/env chain behind wipe; a failed chunk still leaves.
   const to = resolve('/')
+  // fallow-ignore-next-line circular-dependency -- a lazy import, run only once the session has ended
   void import('../pwa/wipe').then(
     ({ wipeAndLeave }) => wipeAndLeave(to),
     () => location.replace(to),

@@ -1,6 +1,6 @@
 import type { ResolvedPathname } from '$app/types'
 import { m } from '$lib/paraglide/messages'
-import type { QueryPhase } from '$lib/zero/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource.svelte'
 
 /** A row a form screen needs before its fields can render. */
 export interface FormWait<T extends WaitRow = WaitRow> {

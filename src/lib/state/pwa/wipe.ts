@@ -1,10 +1,10 @@
 import { PUBLIC_SUPABASE_URL } from '$env/static/public'
 import { clearViewed } from '$lib/components/EntitySearch/recent.svelte'
 import { IMAGE_CACHE } from '$lib/images/derivatives'
-import { dropAllDatabases } from '@rocicorp/zero'
-import { clearLocal } from '../engine'
+import { clearPowerSync } from '$lib/powersync/db.svelte'
 import { clearHistory } from '../search/searchHistory'
 import { forgetAllSynced } from '../sync.svelte'
+import { dropZeroStorage } from './zeroStorage'
 
 /** A sign-out on the server tells no other tab; auth-js's own channel does. This tab's client hears it too, after
  *  `wipeAndLeave` has set the leaving flag that the (app) layout's listener checks: call it with that exit. */
@@ -16,7 +16,7 @@ export function tellOtherTabsSignedOut(): void {
 }
 
 /**
- * Removes what the previous account left on this device: its Zero replica, cached images, sync
+ * Removes what the previous account left on this device: any Zero copy, cached images, sync
  * stamps, search history and recently viewed entities. Every sign-out path calls it.
  */
 export async function wipeDeviceData(): Promise<void> {
@@ -26,17 +26,12 @@ export async function wipeDeviceData(): Promise<void> {
 
   const [, dropped, local] = await Promise.allSettled([
     typeof caches === 'undefined' ? undefined : caches.delete(IMAGE_CACHE),
-    dropAllDatabases(),
-    clearLocal(),
+    dropZeroStorage({ always: true }),
+    clearPowerSync(),
   ])
   if (local.status === 'rejected') console.error('[wipe] local sync data left on this device', local.reason)
-  // A replica left behind is the thing this exists to prevent, so it is reported, not swallowed.
-  if (dropped.status === 'rejected' || dropped.value.errors.length > 0) {
-    console.error(
-      '[wipe] replicas left on this device',
-      dropped.status === 'rejected' ? dropped.reason : dropped.value.errors,
-    )
-  }
+  // A Zero copy left behind is the thing this exists to prevent, so it is reported, not swallowed.
+  if (dropped.status === 'rejected' || dropped.value !== 'done') console.error('[wipe] Zero data left on this device')
 }
 
 /** A stuck IndexedDB delete must not keep a signed-out person on the old screen. */

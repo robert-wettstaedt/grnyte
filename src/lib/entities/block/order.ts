@@ -1,4 +1,4 @@
-import type { Schema } from '$lib/zero/zero-schema'
+import type { Schema } from '$lib/sync/zql-schema'
 import type { Query } from '@rocicorp/zero'
 
 /**

@@ -140,7 +140,7 @@ it('takes a second tap from the chips shown, before the read caught up', async (
 
 it('shows a read that agrees before the answer unchanged', () => {
   void reaction.toggle('🔥')
-  // The Zero build's stand-in row, landed while the write is out.
+  // A stand-in row, landed while the write is out.
   read.chips = [chip('🔥', ['mara', 'ada'], true)]
   flushSync()
 

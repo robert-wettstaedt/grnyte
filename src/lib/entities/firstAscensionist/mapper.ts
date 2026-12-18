@@ -1,6 +1,6 @@
 import { nameCollator } from '$lib/i18n/collator'
-import { queries } from '$lib/zero/queries'
-import type { QueryRow } from '$lib/zero/types'
+import { queries } from '$lib/sync/queries'
+import type { QueryRow } from '$lib/sync/types'
 import type { FirstAscensionist, FirstAscensionistGroup } from './dto'
 
 export type FirstAscensionistRow = QueryRow<typeof queries.listFirstAscensionists>

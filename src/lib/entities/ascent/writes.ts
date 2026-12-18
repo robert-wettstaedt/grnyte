@@ -1,6 +1,6 @@
 import type { RemovalInput } from '$lib/entities/moderation/dto'
-import { mutators } from '$lib/zero/mutators'
-import { write } from '$lib/zero/write'
+import { mutators } from '$lib/sync/mutators'
+import { write } from '$lib/sync/write'
 import { entityHref } from '../href'
 import type { AscentFormInput } from './dto'
 

@@ -18,7 +18,7 @@ import { listRegionDecisions, removalPreview } from '$lib/entities/moderation/mo
 import { regionStats } from '$lib/entities/region/stats.remote'
 import { listRegionReports, reportPreview } from '$lib/entities/report/reports.remote'
 import { asRequest, requestLocals } from '$lib/remote/testHarness'
-import { readQuery } from '$lib/zero/read.remote'
+import { readQuery } from '$lib/sync/read.remote'
 import type { RequestHandler } from '@sveltejs/kit'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { GET as adminDecisions } from './admin/decisions/+server'

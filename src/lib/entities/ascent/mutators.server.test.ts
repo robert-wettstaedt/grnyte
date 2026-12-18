@@ -1,5 +1,13 @@
-import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { pushRefusal, zeroClient } from '$lib/remote/testHarness'
+import {
+  createThrowawayUser,
+  dropGuidebookRegion,
+  dropThrowawayUser,
+  reachable,
+  seedRegion,
+  sql,
+  type SeedUser,
+} from '$lib/db/testDb'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The ascent mutators' wiring: what each answers, how a refusal arrives, and that a delete's
@@ -10,8 +18,8 @@ let admin: SeedUser
 let climber: SeedUser
 let regionId: number
 let routeId: number
-let adminClient: ReturnType<typeof zeroClient>
-let climberClient: ReturnType<typeof zeroClient>
+let adminClient: ReturnType<typeof writeClient>
+let climberClient: ReturnType<typeof writeClient>
 
 beforeAll(async () => {
   if (!reachable) return
@@ -22,8 +30,8 @@ beforeAll(async () => {
   await sql`
     insert into public.region_members (region_fk, user_fk, auth_user_fk, role, is_active)
     values (${regionId}, ${climber.userId}, ${climber.authId}, 'region_user', true)`
-  adminClient = zeroClient(admin.authId)
-  climberClient = zeroClient(climber.authId)
+  adminClient = writeClient(admin.authId)
+  climberClient = writeClient(climber.authId)
 
   const [area] = await sql<{ id: number }[]>`
     insert into public.areas (name, type, region_fk, created_by)
@@ -40,20 +48,13 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (!reachable) return
-  await adminClient.cleanup()
-  await climberClient.cleanup()
   await sql`delete from public.notifications where region_fk = ${regionId}`
-  await sql`delete from public.events where region_fk = ${regionId}`
   await sql`delete from public.ascents where region_fk = ${regionId}`
-  await sql`delete from public.routes where region_fk = ${regionId}`
-  await sql`delete from public.blocks where region_fk = ${regionId}`
-  await sql`delete from public.areas where region_fk = ${regionId}`
-  await sql`delete from public.region_members where region_fk = ${regionId}`
-  await sql`delete from public.regions where id = ${regionId}`
+  await dropGuidebookRegion(regionId)
   await dropThrowawayUser(climber)
 })
 
-const log = (client: ReturnType<typeof zeroClient>, notes = '') =>
+const log = (client: ReturnType<typeof writeClient>, notes = '') =>
   client.push('ascents.create', { dateTime: '2026-10-01', notes, routeId: String(routeId), type: 'flash' })
 const idOf = (result: { data?: unknown }) => (result.data as undefined | { id: number })?.id
 

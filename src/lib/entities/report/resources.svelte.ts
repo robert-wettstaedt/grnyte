@@ -1,19 +1,22 @@
 import type { RemovableKind } from '$lib/entities/moderation/dto'
-import { queries } from '$lib/zero/queries'
-import { createResource } from '$lib/zero/resource.svelte'
+import { collections } from '$lib/powersync/collections'
+import { psResource } from '$lib/powersync/resource.svelte'
+import { toZeroRow } from '$lib/powersync/rows'
+import type { ContentReport } from '$lib/sync/zql-schema.gen'
 
-/** The caller's open report on one object, or undefined: what makes an entry read Reported. */
-export function myOpenReport(kind: () => RemovableKind, id: () => string) {
-  return createResource(
-    () => queries.myOpenReports({}),
-    (rows) => rows.find((row) => row.objectType === kind() && row.objectId === id()),
+// The stream holds the caller's own open reports only, so no filter by reporter.
+const openReports = <T>(select: (rows: ContentReport[]) => T) =>
+  psResource(
+    (q) => q.from({ r: collections().content_reports }),
+    [],
+    (rows) => select(rows.map((row) => toZeroRow<ContentReport>('content_reports', row))),
+    'essentials',
   )
+
+export function myOpenReport(kind: () => RemovableKind, id: () => string) {
+  return openReports((rows) => rows.find((row) => row.objectType === kind() && row.objectId === id()))
 }
 
-/** The ids of every object of one kind the caller has an open report on, for a list of them. */
 export function myReportedIds(kind: RemovableKind) {
-  return createResource(
-    () => queries.myOpenReports({}),
-    (rows) => rows.filter((row) => row.objectType === kind).map((row) => row.objectId),
-  )
+  return openReports((rows) => rows.filter((row) => row.objectType === kind).map((row) => row.objectId))
 }

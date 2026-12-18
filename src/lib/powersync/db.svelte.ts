@@ -9,7 +9,7 @@ import {
   trackSyncFor,
   type SyncStamp,
 } from '$lib/state/sync.svelte'
-import type { ConnectionName } from '$lib/zero/connection'
+import type { ConnectionName } from '$lib/sync/connection'
 import {
   PowerSyncDatabase,
   SyncStreamConnectionMethod,

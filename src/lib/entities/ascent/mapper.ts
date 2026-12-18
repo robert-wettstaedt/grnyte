@@ -1,8 +1,8 @@
 import { blockName } from '$lib/entities/block/mapper'
 import { toDisplayName } from '$lib/entities/displayName'
 import { toMediaFile } from '$lib/entities/file/mapper'
-import { queries } from '$lib/zero/queries'
-import type { QueryRow } from '$lib/zero/types'
+import { queries } from '$lib/sync/queries'
+import type { QueryRow } from '$lib/sync/types'
 import type { AscentDetail, RouteAscent, UserAscent, UserAscentDetail } from './dto'
 
 export type AscentRow = QueryRow<typeof queries.ascent>

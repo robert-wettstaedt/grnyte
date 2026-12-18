@@ -2,19 +2,15 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { isOnline } from '$lib/state/online.svelte'
   import { isUpdateReady } from '$lib/state/pwa/updateReady.svelte'
-  import { isTerminal, RECONNECT_HOLD_MS, type ConnectionName } from '$lib/zero/connection'
+  import { RECONNECT_HOLD_MS, type ConnectionName } from '$lib/sync/connection'
   import { resolveStatus, type ResumeState } from './statusBar'
-
-  // Supabase rotates the token hourly and Zero can pass through `needs-auth` on the
-  // way back up, so a zero-delay red bar would flash on every slow handoff.
-  const TERMINAL_HOLD_MS = 3_000
 </script>
 
 <script lang="ts">
   import { m } from '$lib/paraglide/messages'
   import { connection as engineConnection, resume as engineResume } from '$lib/state/engine'
-  // These props exist only so the story can show states that are near-impossible to
-  // trigger live (`needs-auth`, `closed`, a deploy mid-session). Unset, the bar reads the
+  // These props exist only so the story can show states that are hard to trigger live
+  // (a stalled catch-up, a deploy mid-session). Unset, the bar reads the
   // real device, the real sync connection and the real service worker.
   interface Props {
     connectionState?: { name: ConnectionName }
@@ -46,7 +42,7 @@
       return
     }
 
-    const hold = props.holdMs ?? (isTerminal(raw) ? TERMINAL_HOLD_MS : RECONNECT_HOLD_MS)
+    const hold = props.holdMs ?? RECONNECT_HOLD_MS
     const timer = setTimeout(() => (settled = raw), hold)
     return () => clearTimeout(timer)
   })

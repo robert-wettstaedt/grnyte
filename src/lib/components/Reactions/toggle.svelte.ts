@@ -19,7 +19,7 @@ export interface ReactionTarget {
  * two emoji tapped in quick succession are two handlers racing over one slot, and a per-emoji guard
  * would let that race through (both find nothing to clear, both insert, the second hits the index).
  *
- * A refusal is swallowed: Zero rolls back its stand-in row and the overlay drops, so the bar shows the read again.
+ * A refusal is swallowed: the overlay drops, so the bar shows the read again.
  */
 export function createReactionToggle(target: () => ReactionTarget, read: () => ReactionChip[]) {
   const global = getGlobalState()

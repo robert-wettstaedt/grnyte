@@ -129,7 +129,7 @@ export const supabase: Handle = async ({ event, resolve }) => {
   // `locals` a prerendered page could read. Building the client anyway made the whole build depend
   // on PUBLIC_SUPABASE_URL parsing as a URL, which is how `/offline` took CI down: the value there
   // is the placeholder `foobar`. `rateLimit` bails on the same condition for the same reason.
-  // A zero-cache callback too: building the client starts a session load in the background, and with an
+  // A header-authenticated call too: building the client starts a session load in the background, and with an
   // expired forwarded cookie its refresh writes that cookie after the response, which crashes the server.
   if (building || isHeaderAuthenticated(event)) {
     Object.assign(event.locals, anonymousSession(false))
@@ -344,16 +344,7 @@ function signedOutTarget(url: URL): string {
   return next === APP_HOME_PATH ? AUTH_PATH : `${SIGN_IN_PATH}?${new URLSearchParams({ next })}`
 }
 
-/**
- * The zero-cache callbacks, which authenticate off their own Authorization header.
- *
- * Read by `rateLimit` as well as by the guard below. One prefix rather than a copy per hook: both
- * are consequences of the same fact, that this surface is called by a server and not by a browser,
- * so a move that invalidates one invalidates the other.
- */
-export const ZERO_API_PREFIX = '/api/zero/'
-
-/** The PowerSync build's write route. Not exempt from the rate limit: its callers are browsers. */
+/** The write route, which authenticates off its own Authorization header. Rate-limited: its callers are browsers. */
 export const SYNC_API_PREFIX = '/api/sync/'
 
 /** The installed app's API: Bearer only. Cookie-blind, which is what makes its cross-site exemption safe. */
@@ -366,7 +357,7 @@ export const isAppApi = (event: { request: Request }) => requestPath(event).star
 
 /** Surfaces that authenticate off their own header, so no hook reads or refreshes a cookie session. */
 const isHeaderAuthenticated = (event: { request: Request }) =>
-  [ZERO_API_PREFIX, SYNC_API_PREFIX].some((prefix) => requestPath(event).startsWith(prefix)) || isAppApi(event)
+  requestPath(event).startsWith(SYNC_API_PREFIX) || isAppApi(event)
 
 const MISSES: Record<number, string> = { 404: APP_ERROR_CODES.notFound, 405: APP_ERROR_CODES.methodNotAllowed }
 
@@ -399,7 +390,7 @@ export const authGuard: Handle = async ({ event, resolve }) => {
     return resolve(event)
   }
 
-  // The Zero endpoints verify their own Authorization header; loading a session here could rotate
+  // The sync write route verifies its own Authorization header; loading a session here could rotate
   // the refresh token onto a response the browser never sees. An OAuth callback loads it in its carrier.
   // The app API's only session source is its Bearer, never a cookie: what makes its cross-site exemption safe.
   if (isAppApi(event)) {

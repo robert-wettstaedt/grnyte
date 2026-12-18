@@ -1,5 +1,5 @@
-import { reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The route mutators' wiring: what each answers and how a refusal arrives. The bodies are
@@ -9,7 +9,7 @@ const REGION = '__route_mutators_region__'
 let user: SeedUser
 let regionId: number
 let blockId: number
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 
 beforeAll(async () => {
   if (!reachable) return
@@ -17,7 +17,7 @@ beforeAll(async () => {
   const seeded = await seedRegion(REGION, 'region_maintainer')
   user = seeded.user
   regionId = seeded.regionId
-  client = zeroClient(user.authId)
+  client = writeClient(user.authId)
 
   const [area] = await sql<{ id: number }[]>`
     insert into public.areas (name, type, region_fk, created_by)
@@ -30,13 +30,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (!reachable) return
-  await client.cleanup()
-  await sql`delete from public.events where region_fk = ${regionId}`
-  await sql`delete from public.routes where region_fk = ${regionId}`
-  await sql`delete from public.blocks where region_fk = ${regionId}`
-  await sql`delete from public.areas where region_fk = ${regionId}`
-  await sql`delete from public.region_members where region_fk = ${regionId}`
-  await sql`delete from public.regions where id = ${regionId}`
+  await dropGuidebookRegion(regionId)
 })
 
 const create = (name: string) => client.push('routes.create', { blockId: String(blockId), name })

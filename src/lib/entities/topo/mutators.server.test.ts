@@ -1,5 +1,5 @@
-import { reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { topoLinesFingerprint } from './fingerprint'
 
@@ -12,14 +12,14 @@ let user: SeedUser
 let regionId: number
 let blockId: number
 let routeId: number
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 
 beforeAll(async () => {
   if (!reachable) return
   const seeded = await seedRegion(REGION, 'region_maintainer')
   user = seeded.user
   regionId = seeded.regionId
-  client = zeroClient(user.authId)
+  client = writeClient(user.authId)
 
   const [area] = await sql<{ id: number }[]>`
     insert into public.areas (name, type, region_fk, created_by)
@@ -42,16 +42,7 @@ beforeEach(async () => {
 
 afterAll(async () => {
   if (!reachable) return
-  await client.cleanup()
-  await sql`delete from public.events where region_fk = ${regionId}`
-  await sql`delete from public.topo_routes where region_fk = ${regionId}`
-  await sql`delete from public.topos where region_fk = ${regionId}`
-  await sql`delete from public.files where region_fk = ${regionId}`
-  await sql`delete from public.routes where region_fk = ${regionId}`
-  await sql`delete from public.blocks where region_fk = ${regionId}`
-  await sql`delete from public.areas where region_fk = ${regionId}`
-  await sql`delete from public.region_members where region_fk = ${regionId}`
-  await sql`delete from public.regions where id = ${regionId}`
+  await dropGuidebookRegion(regionId)
 })
 
 /** A block image with no stored bytes, so a delete or replace has nothing to tear down. */

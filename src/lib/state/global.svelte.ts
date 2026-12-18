@@ -13,7 +13,7 @@ import { downloadRefused } from '$lib/state/engine'
 import { isOnline } from '$lib/state/online.svelte'
 import { quietly } from '$lib/state/pill.svelte'
 import { lastSyncedAt, localStoreLoaded, localStoreWarm } from '$lib/state/sync.svelte'
-import type { QueryResource } from '$lib/zero/resource.svelte'
+import type { QueryResource } from '$lib/sync/resource.svelte'
 import { getContext, setContext } from 'svelte'
 
 const GLOBAL_STATE_KEY = Symbol('global-state')
@@ -22,9 +22,8 @@ const GLOBAL_STATE_KEY = Symbol('global-state')
 const STORE_PATIENCE_MS = 3000
 
 /**
- * App-wide reference data and the signed-in user, loaded once from Zero and
- * shared through Svelte context. The underlying queries are eagerly preloaded
- * in `initZero`, so reads here render from the local store immediately.
+ * App-wide reference data and the signed-in user, read from the local store and
+ * shared through Svelte context.
  */
 export interface GlobalState {
   /** All grades, ordered by their ordinal id (low → high). */
@@ -74,7 +73,7 @@ export function getGlobalState(): GlobalState {
 
 /**
  * Publishes an already-built state object on context. `setGlobalState` builds
- * the real one from Zero resources; Storybook's preview decorator and the
+ * the real one from the synced resources; Storybook's preview decorator and the
  * server-loaded `/f/<id>` share page inject a static fixture through here instead.
  */
 export function provideGlobalState(state: GlobalState): GlobalState {
@@ -84,8 +83,7 @@ export function provideGlobalState(state: GlobalState): GlobalState {
 
 /**
  * Instantiates the global resources and publishes them on context. Call once,
- * during init of the authenticated `(app)` layout. Resources read `getZ()`
- * reactively, so they re-target automatically when the Zero client swaps.
+ * during init of the authenticated `(app)` layout.
  */
 export function setGlobalState(): GlobalState | undefined {
   if (page.data.session?.user == null) {
@@ -134,11 +132,8 @@ export function setGlobalState(): GlobalState | undefined {
       // branch the app sits on a full-screen spinner forever, with no status bar to explain it and
       // no way out.
       //
-      // "Nothing coming" is two cases, not one. Offline is the obvious one. The other is a sync the
-      // server refuses: Zero parks its run loop in `needs-auth` and `error` and stops retrying, and
-      // since both of those are (correctly) evidence that the *network* is fine, `isOnline()` stays
-      // true and this branch used to miss them entirely: which put an empty replica behind exactly
-      // the bare spinner described above, the one case this exists to prevent.
+      // "Nothing coming" is two cases, not one: offline, and a sync the server refuses on a network
+      // that works, where `isOnline()` stays true.
       //
       // Deliberately not gated on `lastSyncedAt`: a first-ever visit made offline is stuck in
       // exactly the same way and deserves the same escape. The stamp only decides the wording,
@@ -222,7 +217,7 @@ export function setGlobalState(): GlobalState | undefined {
 }
 
 /**
- * A static, already-"ready" {@link GlobalState} for contexts without Zero: Storybook
+ * A static, already-"ready" {@link GlobalState} for contexts without a sync: Storybook
  * fixtures and the standalone `/f/<id>` page (which loads its reference data over a
  * server load). Only the fields a caller needs must be passed; the rest default to empty.
  */

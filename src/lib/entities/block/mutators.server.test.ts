@@ -1,5 +1,5 @@
-import { reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { blockPinFingerprint } from './fingerprint'
 
@@ -10,14 +10,14 @@ const REGION = '__block_mutators_region__'
 let user: SeedUser
 let regionId: number
 let areaId: number
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 
 beforeAll(async () => {
   if (!reachable) return
   const seeded = await seedRegion(REGION, 'region_admin')
   user = seeded.user
   regionId = seeded.regionId
-  client = zeroClient(user.authId)
+  client = writeClient(user.authId)
   const [area] = await sql<{ id: number }[]>`
     insert into public.areas (name, type, region_fk, created_by)
     values ('__block_mutators_sector__', 'sector', ${regionId}, ${user.userId}) returning id`
@@ -26,14 +26,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (!reachable) return
-  await client.cleanup()
-  await sql`delete from public.events where region_fk = ${regionId}`
-  await sql`update public.blocks set geolocation_fk = null where region_fk = ${regionId}`
-  await sql`delete from public.geolocations where region_fk = ${regionId}`
-  await sql`delete from public.blocks where region_fk = ${regionId}`
-  await sql`delete from public.areas where region_fk = ${regionId}`
-  await sql`delete from public.region_members where region_fk = ${regionId}`
-  await sql`delete from public.regions where id = ${regionId}`
+  await dropGuidebookRegion(regionId)
 })
 
 const create = (name: string) => client.push('blocks.create', { areaId: String(areaId), name })

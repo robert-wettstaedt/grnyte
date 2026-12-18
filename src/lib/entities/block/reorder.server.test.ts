@@ -8,14 +8,14 @@
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import { zero } from '$lib/entities/event/testContext'
 import { getUserPermissions } from '$lib/hooks/auth.server'
-import { zeroClient } from '$lib/remote/testHarness'
-import { queries } from '$lib/zero/queries'
+import { writeClient } from '$lib/remote/testHarness'
+import { queries } from '$lib/sync/queries'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const REGION = '__blocks_reorder_region__'
 
 let maintainer: SeedUser
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 let regionId = 0
 let areaId = 0
 /** A block in a different area of the same region, for the "not this area" rejection. */
@@ -26,7 +26,7 @@ beforeAll(async () => {
 
   const seeded = await seedRegion(REGION)
   maintainer = seeded.user
-  client = zeroClient(maintainer.authId)
+  client = writeClient(maintainer.authId)
   regionId = seeded.regionId
 
   const [area] = await sql<{ id: number }[]>`
@@ -50,7 +50,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (reachable) {
-    await client.cleanup()
     await dropGuidebookRegion(regionId)
   }
   await sql.end()

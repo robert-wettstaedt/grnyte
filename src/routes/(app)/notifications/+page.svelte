@@ -22,7 +22,6 @@
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { back } from '$lib/state/navigation.svelte'
-  import { syncCaughtUp } from '$lib/zero/source.svelte'
   import { onDestroy } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
 
@@ -62,8 +61,8 @@
 
   $effect(() => {
     const { kind } = notifications.phase
-    // `arriving` is enough to read; `syncCaughtUp`, as Zero's reopened rows may be last session's.
-    if (!open || (kind !== 'answered' && kind !== 'arriving') || !syncCaughtUp() || global.user == null) return
+    // `arriving` is enough to read.
+    if (!open || (kind !== 'answered' && kind !== 'arriving') || global.user == null) return
     mark()
     if (kind === 'answered') open = false
   })

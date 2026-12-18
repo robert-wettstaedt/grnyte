@@ -39,7 +39,7 @@
   import { getGlobalState } from '$lib/state/global.svelte'
   import { back } from '$lib/state/navigation.svelte'
   import { FAILURE_TOAST_MS, notifyError, notifyUndo, toaster } from '$lib/state/toast/toast'
-  import { expectingMore, summaryOf } from '$lib/zero/resource.svelte'
+  import { expectingMore, summaryOf } from '$lib/sync/resource.svelte'
   import { tick } from 'svelte'
   import { fly } from 'svelte/transition'
   import { topoEditorKeydown } from './keydown'

@@ -65,8 +65,8 @@ services:
       # Under /opt/app, the image's WORKDIR, because the gen file imports `@rocicorp/zero` for
       # real and only /opt/app/node_modules resolves it. Both files, because zero-schema.ts
       # imports the gen one at RUNTIME. Either mistake is the same ERR_MODULE_NOT_FOUND at boot.
-      - ../src/lib/zero/zero-schema.ts:/opt/app/zero-schema.ts:ro
-      - ../src/lib/zero/zero-schema.gen.ts:/opt/app/zero-schema.gen.ts:ro
+      - ../src/lib/sync/zql-schema.ts:/opt/app/zero-schema.ts:ro
+      - ../src/lib/sync/zql-schema.gen.ts:/opt/app/zql-schema.gen.ts:ro
       - zero_data_prod:/data
     restart: unless-stopped
     # Without this zero-cache races the database on a cold boot of the whole stack and exits.

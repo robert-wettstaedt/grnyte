@@ -7,7 +7,7 @@
  */
 import { blocks } from '$lib/db/schema'
 import { blocksQueryDefs } from '$lib/entities/block/queries'
-import type { QueryContext } from '$lib/zero/permissions'
+import type { QueryContext } from '$lib/sync/permissions'
 import { sql } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
 import { describe, expect, it } from 'vitest'

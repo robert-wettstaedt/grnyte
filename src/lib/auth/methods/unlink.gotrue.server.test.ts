@@ -3,7 +3,7 @@ import { codeDevice, createAccount, gotrueReachable } from '$lib/auth/server/got
 import { supabaseAdmin } from '$lib/db/supabaseAdmin.server'
 import { sql } from '$lib/db/testDb'
 import { withLocals } from '$lib/remote/testHarness'
-import { handleMutate } from '$lib/zero/server/mutate.server'
+import { handleSyncMutate } from '$lib/sync/server/syncMutate.server'
 import { isHttpError } from '@sveltejs/kit'
 import { afterAll, describe, expect, it } from 'vitest'
 import { sessionCaller, writeGrant } from '../reauth/reauth.server'
@@ -23,12 +23,12 @@ const answer = (run: () => Promise<unknown>) =>
 
 /** A synced write's answer for this token: its HTTP refusal status, else 'passed'. */
 function pushStatus(accessToken: string) {
-  const request = new Request('http://localhost/api/zero/mutate?schema=zero_0&appID=zero', {
-    body: JSON.stringify({ clientGroupID: 'g', mutations: [], pushVersion: 1, requestID: 'r', timestamp: Date.now() }),
+  const request = new Request('http://localhost/api/sync/mutate', {
+    body: JSON.stringify({ id: crypto.randomUUID(), name: 'unknown.mutator' }),
     headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json' },
     method: 'POST',
   })
-  return handleMutate(request).then(
+  return handleSyncMutate(request).then(
     () => 'passed',
     (thrown: unknown) => (isHttpError(thrown) ? thrown.status : Promise.reject(thrown)),
   )

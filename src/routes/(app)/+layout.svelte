@@ -16,7 +16,7 @@
   import { reportClientError, reportIfOnline } from '$lib/logging/report'
   import { m } from '$lib/paraglide/messages.js'
   import { requestPersistentStorage } from '$lib/state/device.svelte'
-  import { dismissRefusal, recoverSignIn, refusals, sessionMoved, storeBlocked } from '$lib/state/engine'
+  import { dismissRefusal, refusals, sessionMoved, storeBlocked } from '$lib/state/engine'
   import { setGlobalState } from '$lib/state/global.svelte'
   import { motion } from '$lib/state/motion.svelte'
   import { trackHistoryDepth } from '$lib/state/navigation.svelte'
@@ -24,7 +24,7 @@
   import { rootPill } from '$lib/state/pill.svelte'
   import { syncPushSubscription } from '$lib/state/pwa/push.svelte'
   import { isLeaving, wipeAndLeave } from '$lib/state/pwa/wipe'
-  import type { QueryPhase } from '$lib/zero/resource.svelte'
+  import type { QueryPhase } from '$lib/sync/resource.svelte'
   import { fade } from 'svelte/transition'
 
   const { children, data } = $props()
@@ -84,12 +84,8 @@
     void (unread > 0 ? navigator.setAppBadge(unread) : navigator.clearAppBadge()).catch(() => undefined)
   })
 
-  // Feed Supabase token refreshes to Zero. Supabase rotates the access token
-  // hourly; without this, zero-cache rejects the stale token, the sync socket
-  // dies in `needs-auth` (Zero does not retry that state), and the app silently
-  // serves only what is already in the local replica (anything else loads
-  // forever). Invalidation re-runs the layout load (`depends('supabase:auth')`),
-  // and initZero hands the fresh token to the existing client.
+  // Feed Supabase token refreshes to the sync: Supabase rotates the access token hourly and a stale
+  // one is refused. Invalidation re-runs the layout load (`depends('supabase:auth')`), which hands it on.
   $effect(() => {
     const supabase = data?.supabase
 
@@ -112,9 +108,6 @@
 
     return () => auth.subscription.unsubscribe()
   })
-
-  // The safety net under that, for the engine whose connection can be refused for its token.
-  $effect(() => (data.supabase == null ? undefined : recoverSignIn(data.supabase, data.session)))
 
   const REGIONLESS_HOLD_MS = 1000
 

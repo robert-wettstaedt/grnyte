@@ -12,7 +12,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { replaceUrl } from '$lib/state/navigation.svelte'
-  import { summaryOf, type QueryPhase } from '$lib/zero/resource.svelte'
+  import { summaryOf, type QueryPhase } from '$lib/sync/resource.svelte'
   import { SvelteURL } from 'svelte/reactivity'
   import AscentStatusSelect from './fields/AscentStatusSelect.svelte'
   import FavoritesSelect from './fields/FavoritesSelect.svelte'

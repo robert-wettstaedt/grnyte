@@ -1,6 +1,6 @@
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
 import { requireAuthed } from '$lib/remote/authed.server'
-import { readQuery } from '$lib/zero/read.server'
+import { readQuery } from '$lib/sync/read.server'
 
 export const POST = appEndpoint('read', {
   auth: 'bearer',

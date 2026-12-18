@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { authClient, session } from './authClient.test-helper'
-import { checkSession } from './checkSession'
+import { checkSession, isDefinitiveRefusal } from './checkSession'
 
 const mine = { token: 'refused', userId: 'a' }
 const asked = { refused: 'refused', userId: 'a' }
@@ -98,5 +98,22 @@ describe('checkSession', () => {
 
     expect(await checkSession(auth, asked)).toBe('unreadable')
     expect(state.stored).toEqual(mine)
+  })
+})
+
+describe('isDefinitiveRefusal', () => {
+  it('counts only a gone refresh token or session as definitive', () => {
+    for (const code of [
+      'refresh_token_not_found',
+      'session_not_found',
+      'refresh_token_already_used',
+      'invalid_grant',
+    ]) {
+      expect(isDefinitiveRefusal({ code })).toBe(true)
+    }
+    // A GoTrue 5xx, a 429, and auth-js's offline error, which carries no code.
+    expect(isDefinitiveRefusal({ code: 'unexpected_failure' })).toBe(false)
+    expect(isDefinitiveRefusal({ code: 'over_request_rate_limit' })).toBe(false)
+    expect(isDefinitiveRefusal({})).toBe(false)
   })
 })

@@ -1,5 +1,5 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The notification mutators, including `subscribePush` on the privileged path: the three
@@ -14,13 +14,13 @@ const STORED_P256DH = '__notification_mutators_stored_p256dh__'
 let owner: SeedUser
 let other: SeedUser
 let regionId = 0
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 
 beforeAll(async () => {
   if (!reachable) return
   owner = await createThrowawayUser('notification_mutators_owner')
   other = await createThrowawayUser('notification_mutators_other')
-  client = zeroClient(other.authId)
+  client = writeClient(other.authId)
 
   for (const endpoint of [STOLEN, MOVED]) {
     await sql`
@@ -43,7 +43,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (!reachable) return
-  await client.cleanup()
   await sql`delete from public.push_subscriptions where endpoint = any(${ENDPOINTS})`
   await sql`delete from public.notifications where region_fk = ${regionId}`
   await sql`delete from public.region_members where region_fk = ${regionId}`

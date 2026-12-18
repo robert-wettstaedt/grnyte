@@ -1,12 +1,12 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
 import { getUserPermissions } from '$lib/hooks/auth.server'
-import { zeroClient } from '$lib/remote/testHarness'
-import { queries } from '$lib/zero/queries'
-import { schema } from '$lib/zero/zero-schema'
+import { writeClient } from '$lib/remote/testHarness'
+import { queries } from '$lib/sync/queries'
+import { schema } from '$lib/sync/zql-schema'
 import { zeroPostgresJS } from '@rocicorp/zero/server/adapters/postgresjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-// The way zero-cache runs a query; see `tenancy.test.ts`.
+// The way a server read runs a query; see `tenancy.test.ts`.
 const zero = zeroPostgresJS(schema, sql as unknown as Parameters<typeof zeroPostgresJS>[1])
 
 let admin: SeedUser
@@ -21,7 +21,7 @@ let otherRegionId = 0
 let blockId = 0
 const clients = {} as Record<
   'ada' | 'admin' | 'bo' | 'coAdmin' | 'cy' | 'maintainer' | 'outsider',
-  ReturnType<typeof zeroClient>
+  ReturnType<typeof writeClient>
 >
 
 beforeAll(async () => {
@@ -54,13 +54,12 @@ beforeAll(async () => {
     values ('Block', ${admin.userId}, ${regionId}, ${area.id}, 0) returning id`
   blockId = block.id
   for (const [name, user] of Object.entries({ ada, admin, bo, coAdmin, cy, maintainer, outsider })) {
-    clients[name as keyof typeof clients] = zeroClient(user.authId)
+    clients[name as keyof typeof clients] = writeClient(user.authId)
   }
 })
 
 afterAll(async () => {
   if (!reachable) return
-  for (const client of Object.values(clients)) await client.cleanup()
   await sql`delete from public.notifications where region_fk in (${regionId}, ${otherRegionId})`
   await sql`delete from public.content_reports where region_fk in (${regionId}, ${otherRegionId})`
   await sql`delete from public.routes where region_fk in (${regionId}, ${otherRegionId})`

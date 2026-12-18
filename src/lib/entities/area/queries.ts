@@ -1,7 +1,7 @@
 import * as z from '$lib/forms/zod'
-import { applyTextFilters } from '$lib/zero/filters'
-import { regionMemberCan, relatedRegion } from '$lib/zero/permissions'
-import { zql } from '$lib/zero/zero-schema.gen'
+import { applyTextFilters } from '$lib/sync/filters'
+import { regionMemberCan, relatedRegion } from '$lib/sync/permissions'
+import { zql } from '$lib/sync/zql-schema.gen'
 import { defineQuery } from '@rocicorp/zero'
 
 export const areasQueryDefs = {

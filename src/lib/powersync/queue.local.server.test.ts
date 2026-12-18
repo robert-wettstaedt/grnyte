@@ -8,7 +8,7 @@ import { reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
  */
 import { ascentQueue } from '$lib/entities/ascent/queue'
 import { sessionToken } from '$lib/remote/testHarness'
-import { handleSyncMutate } from '$lib/zero/server/syncMutate.server'
+import { handleSyncMutate } from '$lib/sync/server/syncMutate.server'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

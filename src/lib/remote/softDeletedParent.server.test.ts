@@ -11,13 +11,13 @@ import { db } from '$lib/db/db.server'
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import { hasDeletedAncestor } from '$lib/entities/area/area.server'
 import { deleteRoute, restoreArea, restoreBlock, restoreRoute } from '$lib/remote/testCommands'
-import { asRequest, pushRefusal, statusOf, zeroClient } from '$lib/remote/testHarness'
+import { asRequest, pushRefusal, statusOf, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const REGION = '__softdel_region__'
 
 let maintainer: SeedUser
-let client: ReturnType<typeof zeroClient>
+let client: ReturnType<typeof writeClient>
 let regionId: number
 let parentAreaId: number
 let sectorAreaId: number
@@ -28,7 +28,7 @@ beforeAll(async () => {
 
   const seeded = await seedRegion(REGION, 'region_admin')
   maintainer = seeded.user
-  client = zeroClient(maintainer.authId)
+  client = writeClient(maintainer.authId)
   regionId = seeded.regionId
 
   const [parent] = await sql<{ id: number }[]>`
@@ -49,7 +49,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (reachable) {
-    await client.cleanup()
     await sql`delete from public.reactions where region_fk = ${regionId}`
     await sql`delete from public.favorites where route_fk in (select id from public.routes where region_fk = ${regionId})`
     await sql`delete from public.ascents where region_fk = ${regionId}`

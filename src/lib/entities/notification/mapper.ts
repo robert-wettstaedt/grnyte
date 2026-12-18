@@ -3,8 +3,8 @@ import { objectOf } from '$lib/entities/event/dto'
 import type { EventEntity } from '$lib/entities/event/entity'
 import { toEventEntity } from '$lib/entities/event/mapper'
 import type { RegionMembership } from '$lib/entities/region/dto'
-import { queries } from '$lib/zero/queries'
-import type { QueryRow } from '$lib/zero/types'
+import { queries } from '$lib/sync/queries'
+import type { QueryRow } from '$lib/sync/types'
 import type { NotificationListItem } from './dto'
 
 export type NotificationRow = QueryRow<typeof queries.listNotifications>

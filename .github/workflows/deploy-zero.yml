@@ -9,7 +9,7 @@ on:
     branches: [main, master]
     paths:
       - 'deployment/**'
-      - 'src/lib/zero/**'
+      - 'src/lib/sync/**'
   workflow_dispatch:
 
 jobs:

@@ -3,7 +3,7 @@ import { pinnedTx } from '$lib/db/pinned.server'
 import { sql } from 'drizzle-orm'
 import { createHmac } from 'node:crypto'
 
-/** How `apple_mail_forwarding` stores an address: zero-cache's replica copy holds no address. */
+/** How `apple_mail_forwarding` stores an address: a synced copy holds no address. */
 export const addressHash = (address: string): string =>
   createHmac('sha256', labelledKey('apple-mail-forwarding')).update(address.toLowerCase()).digest('hex')
 

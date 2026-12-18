@@ -1,6 +1,6 @@
 import type * as z from '$lib/forms/zod'
 import { refuseCommand } from '$lib/remote/authed.server'
-import { kitRefusal } from '$lib/zero/server/serverMutator.server'
+import { kitRefusal } from '$lib/sync/server/serverMutator.server'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import { json, type RequestHandler } from '@sveltejs/kit'
 import { outdatedRefusal } from './outdated.server'

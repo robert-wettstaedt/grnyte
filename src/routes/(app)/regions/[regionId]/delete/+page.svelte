@@ -19,7 +19,7 @@
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion } from '$lib/state/motion.svelte'
   import { toaster } from '$lib/state/toast/toast'
-  import { holdWhileDeleting, whileDeleting } from '$lib/zero/deleting.svelte'
+  import { holdWhileDeleting, whileDeleting } from '$lib/sync/deleting.svelte'
   import { slide } from 'svelte/transition'
 
   const global = getGlobalState()

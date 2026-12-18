@@ -56,7 +56,6 @@ export PUBLIC_STATUS_URL=https://status.ci.example.com
 export PUBLIC_APPLICATION_NAME=foobar
 export PUBLIC_SUPABASE_URL=foobar
 export PUBLIC_SUPABASE_PUBLISHABLE_KEY=foobar
-export PUBLIC_ZERO_URL=foobar
 export PUBLIC_BUNNY_STREAM_LIBRARY_ID=foobar
 export PUBLIC_BUNNY_STREAM_HOSTNAME=foobar
 export SUPABASE_SECRET_KEY=foobar

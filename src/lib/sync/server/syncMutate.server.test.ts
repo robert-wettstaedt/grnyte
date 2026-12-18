@@ -13,15 +13,16 @@ import { zero } from '$lib/entities/event/testContext'
 import { routeListsFingerprint } from '$lib/entities/route/fingerprint'
 import { getUserPermissions } from '$lib/hooks/auth.server'
 import { newSession, sessionToken, signAccessToken } from '$lib/remote/testHarness'
-import { queries } from '$lib/zero/queries'
-import { ApplicationError, defineMutators } from '@rocicorp/zero'
+import { queries } from '$lib/sync/queries'
+import { ApplicationError, defineMutators, mustGetMutator } from '@rocicorp/zero'
 import { isHttpError } from '@sveltejs/kit'
 import { sql as drizzleSql } from 'drizzle-orm'
 import { SignJWT } from 'jose'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { mutators } from '../mutators'
 import { serverMutators } from '../mutators.server'
-import { asCaller, defineServerMutator } from './serverMutator.server'
+import { asCaller, asPrivileged, defineServerMutator } from './serverMutator.server'
 import { handleSyncMutate, sweepAppliedWrites } from './syncMutate.server'
 
 const REGION = '__sync_mutate_region__'
@@ -412,5 +413,141 @@ describe.skipIf(!reachable)('a recorded write', () => {
 
     expect(await send('areas.create', newArea('Kept'), { id })).toEqual(first)
     expect(await areasNamed('Kept')).toHaveLength(1)
+  })
+})
+
+/** A probe's own text, in the authored shape the route lets through. */
+const said = (text: string) => JSON.stringify({ message: 'error_server_title', params: { text } })
+const heard = (message: string | undefined) =>
+  (JSON.parse(message ?? '{}') as { params?: { text?: string } }).params?.text
+
+describe.skipIf(!reachable)('the session check on a write', () => {
+  it('answers 401 for a session revoked while its token is still valid, and writes nothing', async () => {
+    const sessionId = await newSession(user.authId)
+    await sql`delete from auth.sessions where id = ${sessionId}`
+
+    const before = await savedAreas()
+    const { status } = await send('favorites.set', favorite(), {
+      as: await signAccessToken(user.authId, undefined, sessionId),
+    })
+
+    expect(status).toBe(401)
+    expect(await savedAreas()).toEqual(before)
+  })
+
+  it('fails a failed read like a failed user load, a 5xx and never the 401 that signs out', async () => {
+    // Postgres refuses a malformed uuid, so the read itself throws.
+    await expect(
+      send('favorites.set', favorite(), { as: await signAccessToken(user.authId, undefined, 'not-a-uuid') }),
+    ).rejects.toSatisfy((thrown) => !isHttpError(thrown))
+  })
+})
+
+describe.skipIf(!reachable)('the transaction a write runs in', () => {
+  it('runs as app_writer with the caller claims', async () => {
+    const registry = defineMutators(serverMutators, {
+      probe: {
+        whoami: defineServerMutator(async ({ ctx, tx }) => {
+          const [row] = await asCaller(tx, ctx, (db) =>
+            db.execute<{ role: string; sub: string }>(
+              drizzleSql`select current_user as role, current_setting('request.jwt.claim.sub') as sub`,
+            ),
+          )
+          throw new ApplicationError(said(`${row.role}|${row.sub}`))
+        }),
+      },
+    })
+    const { body } = await send('probe.whoami', undefined, { registry })
+
+    expect(heard(body.message)).toBe(`app_writer|${user.authId}`)
+  })
+
+  it('refuses a stale fingerprint as a form-level error and writes nothing', async () => {
+    const id = await newRoute('Fingerprinted')
+    const { body, status } = await send('routes.update', { ...edit(id, 'Stale'), known: 'stale' })
+
+    expect(status).toBe(400)
+    expect(body.field).toBeNull()
+    expect(JSON.parse(body.message!)).toMatchObject({ message: 'routes_listsStale' })
+    expect(await routeName(id)).toBe('Fingerprinted')
+  })
+})
+
+describe.skipIf(!reachable)('privileged writes', () => {
+  type Db = Parameters<Parameters<typeof asPrivileged>[1]>[0]
+  let foreignRegionId: number
+
+  beforeAll(async () => {
+    const [foreign] = await sql<{ id: number }[]>`
+      insert into public.regions (name, created_by) values ('__sync_mutate_foreign__', ${user.userId}) returning id`
+    foreignRegionId = foreign.id
+  })
+
+  afterAll(async () => {
+    await sql`delete from public.region_members where region_fk = ${foreignRegionId}`
+    await sql`delete from public.regions where id = ${foreignRegionId}`
+  })
+
+  // A membership in a region the caller does not administer: RLS refuses it, the login role does not.
+  const join = (wrap: 'caller' | 'privileged', thenFail = false) =>
+    defineMutators(serverMutators, {
+      probe: {
+        join: defineServerMutator(async ({ ctx, tx }) => {
+          const write = async (db: Db) => {
+            await db.execute(drizzleSql`
+              insert into public.region_members (region_fk, user_fk, auth_user_fk, role, is_active)
+              values (${foreignRegionId}, ${user.userId}, ${user.authId}, 'region_user', true)`)
+            if (thenFail) throw new ApplicationError(said('after the write'))
+          }
+          await (wrap === 'caller' ? asCaller(tx, ctx, write) : asPrivileged(tx, write))
+        }),
+      },
+    })
+
+  async function memberships() {
+    const [row] = await sql<{ count: number }[]>`
+      select count(*)::int as count from public.region_members where region_fk = ${foreignRegionId}`
+    return row.count
+  }
+
+  it('refuses the write as the caller', async () => {
+    const { status } = await send('probe.join', undefined, { registry: join('caller') })
+
+    expect(status).toBeGreaterThanOrEqual(400)
+    expect(await memberships()).toBe(0)
+  })
+
+  it('rolls a privileged write back with its write', async () => {
+    const { body } = await send('probe.join', undefined, { registry: join('privileged', true) })
+
+    expect(heard(body.message)).toBe('after the write')
+    expect(await memberships()).toBe(0)
+  })
+
+  it('commits a privileged write with its write', async () => {
+    const { status } = await send('probe.join', undefined, { registry: join('privileged') })
+
+    expect(status).toBe(200)
+    expect(await memberships()).toBe(1)
+  })
+})
+
+describe('server registry', () => {
+  // Leaves of a registry carry `mutatorName`; namespaces are plain objects.
+  const names = (node: object, out: string[] = []): string[] => {
+    for (const value of Object.values(node)) {
+      if (typeof value === 'function' && 'mutatorName' in value) out.push(String(value.mutatorName))
+      else if (value != null && typeof value === 'object') names(value, out)
+    }
+    return out
+  }
+
+  it('gives every client mutator its own server def, never the client half', () => {
+    const clientNames = names(mutators)
+    expect(clientNames.length).toBeGreaterThan(0)
+
+    for (const name of clientNames) {
+      expect(mustGetMutator(serverMutators, name).fn).not.toBe(mustGetMutator(mutators, name).fn)
+    }
   })
 })

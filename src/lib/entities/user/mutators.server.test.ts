@@ -1,13 +1,13 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The user mutators, on throwaway accounts: a rename must never touch a shared seed login.
 let mara: SeedUser
 let jonas: SeedUser
 let regionId = 0
-let maraClient: ReturnType<typeof zeroClient>
-let jonasClient: ReturnType<typeof zeroClient>
+let maraClient: ReturnType<typeof writeClient>
+let jonasClient: ReturnType<typeof writeClient>
 const taken = `mara${Date.now() % 100000}`
 
 beforeAll(async () => {
@@ -21,14 +21,12 @@ beforeAll(async () => {
       values (${regionId}, ${member.userId}, ${member.authId}, 'region_user', true)`
   }
   await sql`update public.users set username = ${taken} where id = ${mara.userId}`
-  maraClient = zeroClient(mara.authId)
-  jonasClient = zeroClient(jonas.authId)
+  maraClient = writeClient(mara.authId)
+  jonasClient = writeClient(jonas.authId)
 })
 
 afterAll(async () => {
   if (!reachable) return
-  await maraClient.cleanup()
-  await jonasClient.cleanup()
   await sql`delete from public.events where region_fk = ${regionId}`
   await sql`delete from public.region_members where region_fk = ${regionId}`
   await sql`delete from public.regions where id = ${regionId}`

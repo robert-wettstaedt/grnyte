@@ -3,12 +3,12 @@
  *
  * `prod-signup.spec.ts` proves that a person can create an account. This proves that the app works
  * for an account that exists already. A cutover breaks that half. A migration that applied only in
- * part, a Zero replica that never bootstrapped, and a moved `.remote.ts` endpoint id all leave
+ * part, a local store that never synced, and a moved `.remote.ts` endpoint id all leave
  * sign-up healthy.
  *
  * The dullest assertion is the one that matters most: the app must get past its loading splash. A
- * dead Zero sync shows that splash forever and logs no error. The replica wipe and the bootstrap in
- * the cutover can leave exactly that behind.
+ * dead sync shows that splash forever and logs no error. A store wipe and a first sync in a cutover
+ * can leave exactly that behind.
  *
  * This spec creates nothing and edits nothing, but it is not free of writes. `/feed` stamps
  * `seenUpToEventAt` on mount, and `/notifications` stamps every row as read. Against a person's
@@ -179,8 +179,8 @@ test('a deployed environment serves a signed-in reader', async ({ page }) => {
   // the URL. The query skips a blank name, which would make this pattern match any title at all.
   await expect(page).toHaveTitle(new RegExp(escapeRegExp(route.name)))
 
-  // The breadcrumb proves that the related rows synced, not only the route. A replica that
-  // bootstrapped in part renders the route and loses its parents.
+  // The breadcrumb proves that the related rows synced, not only the route. A store that
+  // synced in part renders the route and loses its parents.
   // `:not([aria-label])` skips the icon-only "Show on map" link to the same block.
   await expect(page.locator(`a[href$="/blocks/${route.blockFk}"]:not([aria-label])`)).toBeVisible()
 

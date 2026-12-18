@@ -31,11 +31,7 @@
 
   const { isSelf, status, userId }: Props = $props()
 
-  const favorites = userAllFavoriteList(
-    () => userId,
-    () => true,
-    () => isSelf,
-  )
+  const favorites = userAllFavoriteList(() => userId)
   // Offline, somebody else's favorites are fragments other queries left, not their list.
   const known = $derived(favorites.phase.kind === 'unavailable' ? [] : favorites.data)
   const favAreaIds = $derived(

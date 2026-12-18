@@ -3,11 +3,29 @@ import type { BlockListItem } from '$lib/entities/block/dto'
 import type { DisplayName } from '$lib/entities/displayName'
 import type { RouteListItem } from '$lib/entities/route/dto'
 import type { UserListItem } from '$lib/entities/user/dto'
-import { entityCrumbs, type EntityCandidate } from './search.svelte'
+import type { EntityCandidate } from './search.svelte'
+
+/**
+ * The context line under an entity row: an optional leading region crumb, then the
+ * containment chain, with blanks dropped.
+ *
+ * Exported so the `?q=` results page builds the same line as the dropdown. Every segment is a
+ * `DisplayName` minted by its mapper, so absent is the only case left to drop: it used to drop
+ * empty ones too, which made a nameless area vanish rather than read "Unnamed".
+ *
+ * Not `crumb is DisplayName`: a user-defined predicate ASSERTS the narrowing, laundering a raw
+ * string exactly like a cast. The inferred predicate does not.
+ */
+export function entityCrumbs(
+  region: DisplayName | undefined,
+  rest: Array<DisplayName | null | undefined>,
+): DisplayName[] {
+  return [region, ...rest].filter((crumb) => crumb != null)
+}
 
 /**
  * Maps entity DTOs to search candidates, for readers that go through the entity functions (recent items,
- * references, the PowerSync search). `search.svelte.ts`'s `entityMappers` maps raw Zero rows instead.
+ * references, the search).
  * `regionCrumb` names a region in the crumbs, as there.
  */
 export function entityItemMappers(regionCrumb?: (regionFk: number) => DisplayName | undefined) {

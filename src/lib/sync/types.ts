@@ -1,5 +1,5 @@
 import type { PullRow } from '@rocicorp/zero'
-import type { Schema } from './zero-schema'
+import type { Schema } from './zql-schema'
 
 /**
  * The single-row output type of a registry query: exactly what a DTO mapper

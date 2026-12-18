@@ -10,9 +10,9 @@ import { defineConfig, devices } from '@playwright/test'
  * runs spec files in one worker process, so `testDb`'s exported `sql` is shared and a file that
  * ends it strands every file after it.
  *
- * `reuseExistingServer` on purpose, including in CI-less local runs: the app on :3000 is also the
- * Zero get-queries endpoint that the running zero-cache talks to, so a second dev server would not
- * be the one under test. Specs assert their prerequisites up front rather than timing out.
+ * `reuseExistingServer` on purpose, including in CI-less local runs: the app on :3000 is the one the
+ * local PowerSync service and the drives talk to, so a second dev server would not be the one under
+ * test. Specs assert their prerequisites up front rather than timing out.
  */
 
 /** Set it to point the suite at a deployed environment; only `prod-signup.spec.ts` and
@@ -23,7 +23,7 @@ const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:3000'
 export default defineConfig({
   expect: {
     // Raised off Playwright's 5s default, which `actionTimeout` does not cover. The seeding specs
-    // wait on a click, a client-side navigation and a Zero query, which outlasts it on a cold dev
+    // wait on a click, a client-side navigation and a sync read, which outlasts it on a cold dev
     // server.
     timeout: 30_000,
   },

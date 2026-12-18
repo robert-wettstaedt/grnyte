@@ -1,6 +1,6 @@
 import { PUBLIC_ORIGIN } from '$env/static/public'
 import { baseLocale } from '$lib/paraglide/runtime'
-import { asCaller, asPrivileged, defineServerMutator } from '$lib/zero/server/serverMutator.server'
+import { asCaller, asPrivileged, defineServerMutator } from '$lib/sync/server/serverMutator.server'
 import { createRegionIn } from './create.server'
 import {
   invitationSchema,
@@ -37,7 +37,7 @@ import {
   updateRegionMemberRoleRow,
 } from './members.server'
 
-// The configured origin, and the sender's locale from the client: this request is zero-cache's.
+// The configured origin, never the request's, and the sender's locale from the client.
 const mail = (locale: string | undefined): MailContext => ({
   ambientLocale: locale ?? baseLocale,
   origin: PUBLIC_ORIGIN,

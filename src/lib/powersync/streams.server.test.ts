@@ -21,7 +21,7 @@ import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY } from '$lib/entities/notification/sour
 import { writeCommentDelete } from '$lib/entities/reaction/edit.server'
 import { ERASED_COMMENT } from '$lib/entities/user/delete.server'
 import { getUserPermissions } from '$lib/hooks/auth.server'
-import { queries } from '$lib/zero/queries'
+import { queries } from '$lib/sync/queries'
 import type { RequestedStream } from '@powersync/service-sync-rules'
 import { eq } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'

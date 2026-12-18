@@ -1,5 +1,14 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
-import { isDefinitiveRefusal } from './authRecovery'
+
+const GONE_CODES = new Set([
+  'invalid_grant',
+  'refresh_token_already_used',
+  'refresh_token_not_found',
+  'session_not_found',
+])
+
+/** Whether a refresh error proves the session is gone; offline, 5xx, 429 and timeouts prove nothing. */
+export const isDefinitiveRefusal = (error: { code?: string }): boolean => GONE_CODES.has(error.code ?? '')
 
 /** `signedOut`: nothing is stored any more. `unreadable`: it cannot be told now, which signs nobody out. */
 export type Checked = 'signedOut' | 'unreadable' | Session

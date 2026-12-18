@@ -1,7 +1,7 @@
 import type { RemovalInput } from '$lib/entities/moderation/dto'
 import type * as z from '$lib/forms/zod'
-import { mutators } from '$lib/zero/mutators'
-import { write } from '$lib/zero/write'
+import { mutators } from '$lib/sync/mutators'
+import { write } from '$lib/sync/write'
 import type { reorderToposSchema, saveTopoLinesSchema } from './dto'
 
 export const createTopo = (blockId: number, fileId: string) =>

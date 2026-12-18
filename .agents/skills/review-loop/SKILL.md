@@ -196,7 +196,7 @@ filled in. Findings cite the artifact's `file:line`, and the failure case is wha
   a finding against the plan, never against the reviewer.
 - A comprehension gap cannot be ruled `does not hold`: if a fresh reader could not follow the plan, the
   plan is missing context.
-- Add context only where a human implementer needs it. If only a zero-context reviewer would, make it a
+- Add context only where a human implementer needs it. If only a reviewer with no context would, make it a
   `decision`.
 - Fix by editing the artifacts, then run the coherence pass of `/opsx:update` (check every other
   artifact against the edit) without its per-edit confirmation.

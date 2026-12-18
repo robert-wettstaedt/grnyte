@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Decides which sync engine a build of the app runs, how a deployment chooses it, and what a build of one engine must not contain, while production moves from Zero to PowerSync.
+The app runs one sync engine, PowerSync, with no build setting that picks another; what a build must still not contain of the engine it replaced.
 
 ## Requirements
 

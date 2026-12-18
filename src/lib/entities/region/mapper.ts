@@ -1,7 +1,7 @@
 import { alreadyDisplayable, toAuthor, toDisplayName, type DisplayName } from '$lib/entities/displayName'
 import { m } from '$lib/paraglide/messages'
-import { queries } from '$lib/zero/queries'
-import type { QueryRow } from '$lib/zero/types'
+import { queries } from '$lib/sync/queries'
+import type { QueryRow } from '$lib/sync/types'
 import type { RegionDetail, RegionInvitationItem, RegionMemberItem, RegionMembership, SeatState } from './dto'
 import { readRegionSettings, unknownRegionSettings } from './settings'
 

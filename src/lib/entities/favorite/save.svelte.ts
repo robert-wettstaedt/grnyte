@@ -1,4 +1,4 @@
-import { notifyError } from '$lib/state/toast/toast'
+import { createWanted } from '$lib/state/wanted.svelte'
 import { isFavorited, saveCount } from './resources.svelte'
 import { saveFavorite } from './writes'
 
@@ -10,8 +10,8 @@ export type SaveState = {
 }
 
 /**
- * Live save state for one entity. The write is a Zero mutator, so the local store reflects it at
- * once and Zero reverts it if the server refuses.
+ * Live save state for one entity. The read only sees a write once it syncs back, so the wanted state shows
+ * until it does, and is dropped if the server refuses. Keyed to the entity: the page is reused across ids.
  */
 export function createSaveState(
   userId: () => number | undefined,
@@ -20,34 +20,34 @@ export function createSaveState(
 ): SaveState {
   const favorited = isFavorited(userId, entityType, entityId)
   const count = saveCount(entityType, entityId)
+  const saved = createWanted(
+    () => favorited.data,
+    () => `${entityType()}:${entityId()}`,
+  )
 
   return {
-    // 0 (no badge) until it is whole: your own preloaded row alone read as "1".
+    // 0 (no badge) until it is whole: your own row alone read as "1".
     get count() {
-      return count.phase.kind === 'answered' ? count.data : 0
+      if (count.phase.kind !== 'answered') return 0
+      // Only the difference the read has not seen yet: it may already hold the write, or be a tap behind.
+      const unsynced = saved.unsynced
+      return unsynced == null ? count.data : count.data + Number(unsynced) - Number(favorited.data)
     },
     /** Loading only, not unanswered: Zero clears `complete` on its own background-tab disconnect. */
     get pending() {
       return favorited.phase.kind === 'loading'
     },
     get saved() {
-      return favorited.data
+      return saved.value
     },
     toggle: async () => {
       const id = userId()
       if (id == null) {
         return
       }
-      try {
-        await saveFavorite({
-          entityId: entityId(),
-          entityType: entityType(),
-          saved: !favorited.data,
-          userId: id,
-        })
-      } catch (cause) {
-        notifyError(cause)
-      }
+      // Taken at the tap: the write may wait for an earlier one, and the page may show another entity by then.
+      const favorite = { entityId: entityId(), entityType: entityType(), saved: !saved.value, userId: id }
+      await saved.set(favorite.saved, () => saveFavorite(favorite))
     },
   }
 }

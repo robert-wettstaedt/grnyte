@@ -120,7 +120,7 @@ test.beforeAll(async ({ browser }) => {
   ;({ context, page } = await signedIn(browser, DRIVER, PASSWORD))
   await page.setViewportSize(VIEWPORT)
 
-  // The tree went straight into Postgres, so wait for Zero to replicate it.
+  // The tree went straight into Postgres, so wait for the sync to bring it.
   await visit(page, `/routes/${fixture.richRouteId}`)
   await expect(page.getByRole('link', { name: /Log ascent/ }).first()).toBeVisible({ timeout: 30_000 })
 })

@@ -62,18 +62,18 @@ The stack:
 1. SvelteKit and Svelte 5.
 2. Postgres, with Drizzle ORM for the schema and the migrations.
 3. Supabase for authentication and file storage.
-4. Zero by Rocicorp for the sync between the server and the browser.
+4. PowerSync for the sync between the server and the browser.
 5. Skeleton and Tailwind CSS for the interface, OpenLayers for the map.
 6. Nextcloud for images and Bunny Stream for video.
 7. Resend for email, and the Web Push API for notifications.
 
 Two of these decide the shape of the rest.
 
-### Zero
+### PowerSync
 
-The app does not call an API when you open a page. Zero copies the rows that your account can read into a database in the browser, and it holds that copy in sync over a WebSocket. A query reads the local copy. A page therefore opens at once, and it opens with no network as well. People use grnyte at the crag, where a phone often has no signal.
+The app does not call an API when you open a page. PowerSync copies the rows that your account can read into a SQLite database in the browser, and it holds that copy in sync. A query reads the local copy. A page therefore opens at once, and it opens with no network as well. People use grnyte at the crag, where a phone often has no signal.
 
-Writes go through Zero custom mutators. The server half of each mutator checks the permission and runs the write.
+Writes go to the app server as custom mutators. The server half of each mutator checks the permission and runs the write.
 
 ### Row Level Security
 
@@ -91,7 +91,7 @@ You need Node.js 24, npm, and a Supabase project. A local Supabase stack and a c
 
 2. Copy [`.env.example`](./.env.example) to `.env` and fill in the values. The file lists every variable that the app reads.
 
-3. Generate the Drizzle schema, the Zero schema and the email templates:
+3. Generate the Drizzle schema, the query and PowerSync schemas and the email templates:
 
    ```bash
    npm run generate
@@ -109,13 +109,14 @@ You need Node.js 24, npm, and a Supabase project. A local Supabase stack and a c
    npm run dev
    ```
 
-6. Start the Zero cache in a second terminal:
+6. Start the PowerSync service:
 
    ```bash
-   npm run dev:zero
+   PS_SUPABASE_JWT_SECRET=<your JWT secret> docker compose -p grnyte-powersync \
+     -f deployment/docker-compose.powersync.local.yml up -d
    ```
 
-Postgres, Supabase, Nextcloud and the Zero cache all run on your own hardware. Bunny Stream and Resend are third-party services, and neither one has a self-hosted version.
+Postgres, Supabase, Nextcloud and the PowerSync service all run on your own hardware. Bunny Stream and Resend are third-party services, and neither one has a self-hosted version.
 
 The [`deployment`](./deployment) directory covers the production setup.
 

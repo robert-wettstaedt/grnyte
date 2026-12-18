@@ -55,7 +55,7 @@ export const feedbackSchema = z.object({
   // Captured by the page, so a missing value is not an error.
   locale: z._default(z.optional(z.string().check(z.maxLength(16))), ''),
   pathname: z._default(z.optional(z.string().check(z.maxLength(2048))), ''),
-  /** The browser's own, since a mutator's request is zero-cache's. Informational only. */
+  /** The browser's own, sent by the client. Informational only. */
   userAgent: z.optional(z.string().check(z.maxLength(512))),
 })
 

@@ -84,7 +84,7 @@ test.beforeAll(async ({ browser }) => {
   fixture = await seedFixture(sql, REGION, seeds.driver, seeds.second)
   ;({ context, page } = await signedIn(browser, DRIVER, PASSWORD))
 
-  // The tree went straight into Postgres, so wait for Zero to replicate it.
+  // The tree went straight into Postgres, so wait for the sync to bring it.
   await visit(page, `/areas/${fixture.rootAreaId}`)
   await expect(page.getByText('E2E Alpha')).toBeVisible({ timeout: 30_000 })
 

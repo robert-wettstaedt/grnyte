@@ -6,7 +6,7 @@ import {
   sql,
   type SeedUser,
 } from '$lib/db/testDb'
-import { zeroClient } from '$lib/remote/testHarness'
+import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { closeGoneReports } from './retention.server'
 
@@ -15,8 +15,8 @@ let ada: SeedUser
 let bo: SeedUser
 let regionId = 0
 let blockId = 0
-let adminClient: ReturnType<typeof zeroClient>
-let boClient: ReturnType<typeof zeroClient>
+let adminClient: ReturnType<typeof writeClient>
+let boClient: ReturnType<typeof writeClient>
 
 beforeAll(async () => {
   if (!reachable) return
@@ -36,13 +36,12 @@ beforeAll(async () => {
     insert into public.blocks (name, created_by, region_fk, area_fk, "order")
     values ('Close', ${admin.userId}, ${regionId}, ${area.id}, 0) returning id`
   blockId = block.id
-  adminClient = zeroClient(admin.authId)
-  boClient = zeroClient(bo.authId)
+  adminClient = writeClient(admin.authId)
+  boClient = writeClient(bo.authId)
 })
 
 afterAll(async () => {
   if (!reachable) return
-  for (const client of [adminClient, boClient]) await client.cleanup()
   await sql`delete from public.moderation_decisions where region_fk = ${regionId}`
   await sql`delete from public.notifications where region_fk = ${regionId}`
   await sql`delete from public.content_reports where region_fk = ${regionId}`

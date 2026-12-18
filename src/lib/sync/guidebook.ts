@@ -1,7 +1,6 @@
-import { acrossAreasOrder } from '$lib/entities/block/order'
 import * as z from '$lib/forms/zod'
-import { regionMemberCan, relatedRegion } from '$lib/zero/permissions'
-import { zql } from '$lib/zero/zero-schema.gen'
+import { regionMemberCan, relatedRegion } from '$lib/sync/permissions'
+import { zql } from '$lib/sync/zql-schema.gen'
 import { defineQuery } from '@rocicorp/zero'
 
 // A soft-deleted block or area takes its coordinates and photos off devices: deletion is the remedy a
@@ -52,21 +51,3 @@ export const guidebookQueryDefs = {
     regionMemberCan(({ ctx }) => zql.topos.whereExists('block', live).related('file', relatedRegion(ctx))),
   ),
 }
-
-/** The map's blocks and areas, joined on the device from the guidebook rows instead of hydrated
- *  twice as relational queries. A raw `zql` read has no name, so it never reaches the server. */
-export const guidebookReads = {
-  areas: () =>
-    zql.areas
-      .where('deletedAt', 'IS', null)
-      .orderBy('name', 'asc')
-      .related('parent', (q) => q.related('parent'))
-      .related('parkingLocations'),
-  blocks: () =>
-    acrossAreasOrder(zql.blocks.where('deletedAt', 'IS', null))
-      .related('area', (q) => q.related('parent'))
-      .related('geolocation'),
-}
-
-/** The named queries `guidebookReads` joins, in `createResource`'s `register` shape. */
-export const guidebookReadRegistrations = ['guidebookAreas', 'guidebookBlocks', 'guidebookGeolocations'] as const
