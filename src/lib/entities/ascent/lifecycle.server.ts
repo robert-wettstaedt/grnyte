@@ -3,7 +3,7 @@ import type { RemovalInput } from '$lib/entities/moderation/dto'
 import { planRemoval } from '$lib/entities/moderation/subjects.server'
 import { formError } from '$lib/forms/schemas'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRow } from '$lib/remote/require.server'
+import { byIdOrUuid, requireRow } from '$lib/remote/require.server'
 import { and, eq, isNull } from 'drizzle-orm'
 import { canHardDelete, insertEvent } from '../event/event.server'
 import { stringifyDeletedAscent } from '../event/metadata'
@@ -20,14 +20,15 @@ import { canEditAscent } from './permissions'
  * resurrect the ascent with its media already gone.
  */
 export async function deleteAscentRow(
-  { id, removal }: { id: number; removal?: RemovalInput },
+  { id: target, removal }: { id: number | string; removal?: RemovalInput },
   { afterCommit, db, user, userRegions }: Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>,
 ) {
   const ascent = await requireRow(
-    () => db.query.ascents.findFirst({ where: and(eq(ascents.id, id), isNull(ascents.deletedAt)) }),
+    () => db.query.ascents.findFirst({ where: and(byIdOrUuid(ascents, target), isNull(ascents.deletedAt)) }),
     (row) => canEditAscent(userRegions, user.id, row),
     formError('ascents_notFound'),
   )
+  const { id } = ascent
   const planned = await planRemoval(db, { id, kind: 'ascent', regionFk: ascent.regionFk }, removal, {
     user,
     userRegions,

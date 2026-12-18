@@ -7,6 +7,7 @@
   import BlockForm from '$lib/entities/block/BlockForm.svelte'
   import { blockActionSchema } from '$lib/entities/block/dto'
   import { createBlock } from '$lib/entities/block/writes'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import FormGate from '$lib/forms/gate/FormGate.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
@@ -17,11 +18,11 @@
 
   const store = createFormStore(blockActionSchema)
   const global = getGlobalState()
-  const area = areaDetail(() => Number(page.params.id))
+  const area = areaDetail(rowNid('areas', () => page.params.id))
   // Location handed over by the quick-create map flow, landing the form pre-located.
   const initialLocation = $derived(coordsFromParams(page.url.searchParams))
 
-  const areaHref = $derived(entityHref('areas', Number(page.params.id)))
+  const areaHref = $derived(entityHref('areas', page.params.id!))
 
   const denied = $derived.by(() => {
     const data = area.data

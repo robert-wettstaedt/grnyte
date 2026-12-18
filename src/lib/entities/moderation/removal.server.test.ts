@@ -469,6 +469,16 @@ describe.skipIf(!reachable)('a restore of content removed for breaking the rules
     },
   )
 
+  it('is refused for a route named by its device uuid', async () => {
+    const { route } = await adasRows()
+    await adminClient.push('routes.delete', { id: route, removal })
+    const [{ uuid }] = await sql<{ uuid: string }[]>`select uuid from public.routes where id = ${route}`
+
+    expect(messageOf(await coAdminClient.push('routes.restore', { mode: 'soft', routeId: uuid }))).toBe(
+      'moderation_restoreRefused',
+    )
+  })
+
   // Answered like any other refusal, so it does not tell an outsider what was moderated.
   it('gives an admin of another region the ordinary refusal', async () => {
     const { route } = await adasRows()

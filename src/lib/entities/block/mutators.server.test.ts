@@ -1,4 +1,4 @@
-import { dropGuidebookRegion, reachable, sql } from '$lib/db/testDb'
+import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/db/testDb'
 import { seedWriter } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { blockPinFingerprint } from './fingerprint'
@@ -68,6 +68,26 @@ describe.skipIf(!reachable)('block mutators', () => {
     expect(pinned).toBeTypeOf('number')
     expect(await client.push('blocks.estimateLocation', { id, lat: 1, long: 1 })).toEqual({})
     expect((await stored(id))?.geolocation_fk).toBe(pinned)
+  })
+
+  it('moves a pin named by the device id, and refuses a block of another region so named', async () => {
+    const uuid = crypto.randomUUID()
+    const id = idOf(
+      await client.push('blocks.create', { areaId: String(areaId), name: '__block_mutators_uuid__', uuid }),
+    )!
+    const elsewhere = await seedRegion(`${REGION}_other`, 'region_admin', 'user@grnyte.rocks')
+    const [other] = await sql<{ uuid: string }[]>`
+      with sector as (
+        insert into public.areas (name, type, region_fk, created_by)
+        values ('__block_mutators_elsewhere__', 'sector', ${elsewhere.regionId}, ${elsewhere.user.userId}) returning *)
+      insert into public.blocks (area_fk, name, "order", region_fk, created_by)
+      select id, name, 0, region_fk, created_by from sector returning uuid`
+
+    expect(await client.push('blocks.setLocation', { id: uuid, lat: 47.2, long: 11.3 })).toEqual({})
+    expect((await stored(id))?.geolocation_fk).toBeTypeOf('number')
+    const refused = await client.push('blocks.setLocation', { id: other.uuid, lat: 47.2, long: 11.3 })
+    expect(JSON.parse(refused.message ?? '{}')).toMatchObject({ message: 'blocks_notFound' })
+    await dropGuidebookRegion(elsewhere.regionId)
   })
 
   it('saves an edit that names the loaded pin', async () => {

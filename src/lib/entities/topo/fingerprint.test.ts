@@ -3,7 +3,7 @@
  * is what the delete is keyed on: membership changes the value, a moved line does not.
  */
 import { describe, expect, it } from 'vitest'
-import { topoLinesFingerprint } from './fingerprint'
+import { keyedByUuid, topoLinesFingerprint } from './fingerprint'
 
 describe('topoLinesFingerprint', () => {
   it('is stable across two reads of the same routes', () => {
@@ -41,5 +41,28 @@ describe('topoLinesFingerprint', () => {
   it('leads with the count, matching the other two fingerprints in the repo', () => {
     expect(topoLinesFingerprint([])).toMatch(/^0-/)
     expect(topoLinesFingerprint([7, 9])).toMatch(/^2-/)
+  })
+})
+
+describe('keyedByUuid', () => {
+  const ROUTE = '3e9c5f6a-0b1d-4e2f-9a4b-5c6d7e8f9a01'
+  const save = (routeFk: number) => ({
+    lines: [{ path: 'M0.1,0.9 L0.2,0.1', routeFk, topType: 'top' as const }],
+    topoId: 1,
+    touched: [routeFk],
+    was: [{ path: 'M0.5,0.9 L0.6,0.1', routeFk, topType: 'top' }],
+    wasLines: { [routeFk]: 'M0.5,0.9 L0.6,0.1' },
+  })
+
+  it('sends the same save before and after the route uploads and its serial changes', () => {
+    const before = keyedByUuid(save(-7), new Map([[-7, ROUTE]]))
+    const after = keyedByUuid(save(42), new Map([[42, ROUTE]]))
+
+    expect(before).toEqual(after)
+    expect(after.touched).toEqual([ROUTE])
+  })
+
+  it('keeps the serial of a route the device does not hold', () => {
+    expect(keyedByUuid(save(42), new Map()).lines[0].routeFk).toBe(42)
   })
 })

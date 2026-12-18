@@ -2,7 +2,7 @@ import type { Block } from '$lib/db/schema'
 import type { AreaListItem } from '$lib/entities/area/dto'
 import type { DisplayName } from '$lib/entities/displayName'
 import type { Geolocation } from '$lib/entities/geolocation/dto'
-import { boundedDegrees, optionalCoordinate, stringToInt } from '$lib/forms/schemas'
+import { boundedDegrees, deviceUuid, optionalCoordinate, rowId, rowIdFromString } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
 
 export type BlockDetail = BlockListItem & {
@@ -47,7 +47,8 @@ export const blockActionSchema = z.object({
     z.optional(z.string()),
     z.transform((value) => value === 'true'),
   ),
-  id: z.optional(stringToInt),
+  // A block made offline is named by its device id.
+  id: z.optional(rowIdFromString),
   /** Fingerprint of the pin the form loaded. Defaulted, not optional: '' never equals a real one,
    *  so a client that sends none is refused. `createBlock` shares this schema and ignores it. */
   known: z._default(z.optional(z.string()), ''),
@@ -56,11 +57,14 @@ export const blockActionSchema = z.object({
   name: z._default(z.optional(z.string().check(z.trim())), ''),
 })
 
+/** `blocks.create`: the area may be a row made offline, named by its uuid. */
+export const createBlockSchema = z.extend(blockActionSchema, { areaId: rowIdFromString, uuid: deviceUuid })
+
 /** Field shape the shared add/edit-block form binds to: `id` is set only when editing. */
 export type BlockFormInput = z.input<typeof blockActionSchema>
 
 /** Coordinates aimed at one live block, the shape both pin-only commands take. */
-export const blockPinSchema = z.object({ id: z.number(), lat: boundedDegrees(90), long: boundedDegrees(180) })
+export const blockPinSchema = z.object({ id: rowId, lat: boundedDegrees(90), long: boundedDegrees(180) })
 
 const wasText = z.optional(z.nullable(z.string()))
 
@@ -99,7 +103,7 @@ export const restoreBlockSchema = z.discriminatedUnion('mode', [
     uuid: z.optional(z.uuid()),
   }),
   // No `deletedAt` to accept: the restore reads it off the stored block.
-  z.object({ blockId: z.number(), mode: z.literal('soft') }),
+  z.object({ blockId: rowId, mode: z.literal('soft') }),
 ])
 
 /** Snapshot `deleteBlock` returns so `restoreBlock` can undo either delete path.

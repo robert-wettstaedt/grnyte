@@ -1,7 +1,7 @@
 import { routeAscentList } from '$lib/entities/ascent/resources.svelte'
 import { blockTree } from '$lib/entities/block/resources.svelte'
 import { collections } from '$lib/powersync/collections'
-import { psResource, sqlResource } from '$lib/powersync/resource.svelte'
+import { psResource, sqlResource, treeList } from '$lib/powersync/resource.svelte'
 import { fakeWatch, type FakeWatch } from '$lib/powersync/watch.fixture'
 import { pillSurface, quietly } from '$lib/state/pill.svelte'
 import { BasicIndex, createCollection, eq, type SyncConfig } from '@tanstack/db'
@@ -288,6 +288,42 @@ describe('a PowerSync resource over faked TanStack collections', () => {
     on = true
     flushSync()
     expect(query).toHaveBeenCalled()
+  })
+
+  it('builds no query while a key is not known yet (NaN), which SQL cannot read', async () => {
+    const query = vi.fn((q) => q.from({ b: fake.collections.blocks }))
+    let nid = $state(Number.NaN)
+    cleanup = $effect.root(() => {
+      resource = psResource(query, [() => nid], (rows) => rows)
+    })
+    fake.ready()
+    await settle()
+    expect(query).not.toHaveBeenCalled()
+    expect(resource.phase).toEqual({ kind: 'loading' })
+
+    nid = -4
+    flushSync()
+    expect(query).toHaveBeenCalled()
+  })
+
+  it('builds no tree list while a filter key is not known yet (NaN), which JSON would turn into null', async () => {
+    const rows = vi.fn((q) => q.from({ b: fake.collections.blocks }))
+    let areaId = $state(Number.NaN)
+    cleanup = $effect.root(() => {
+      resource = treeList(() => ({ areaId, limit: undefined }), {
+        byIds: rows,
+        rows,
+        toItem: (row) => row,
+        trees: (_q, bare) => bare,
+      })
+    })
+    fake.ready()
+    await settle()
+    expect(rows).not.toHaveBeenCalled()
+
+    areaId = 3
+    flushSync()
+    expect(rows).toHaveBeenCalled()
   })
 
   it('runs the block tree builders: chain, pin, routes and tags by integer id, topos with photo and lines', async () => {

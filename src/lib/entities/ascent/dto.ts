@@ -1,6 +1,6 @@
 import type { DisplayName } from '$lib/entities/displayName'
 import type { MediaFile } from '$lib/entities/file/dto'
-import { formError, stringToInt, stringToIntOptional } from '$lib/forms/schemas'
+import { formError, rowIdFromString, stringToIntOptional } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
 
 /** Full ascent shape for the edit form. */
@@ -64,7 +64,7 @@ export const ascentActionSchema = z.object({
   notes: z._default(z.optional(z.string()), ''),
   // 1–3 stars; the field is absent when unrated (same convention as the route form).
   rating: z.pipe(stringToIntOptional, z.optional(z.int().check(z.gte(1), z.lte(3)))),
-  routeId: stringToInt,
+  routeId: rowIdFromString,
   temperature: z.pipe(
     stringToIntOptional,
     z.optional(z.int().check(z.gte(-30, formError('form_numInvalid')), z.lte(50, formError('form_numInvalid')))),
@@ -81,6 +81,7 @@ const wasScalar = z.optional(z.nullable(z.union([z.string(), z.number()])))
 
 /** `ascents.update`: `was` holds the seeded values of the fields it changed (design D1, D10). */
 export const updateAscentSchema = z.extend(ascentActionSchema, {
+  id: z.optional(rowIdFromString),
   was: z.optional(
     z.strictObject({
       dateTime: wasScalar,

@@ -6,7 +6,7 @@ import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import { type Context } from '$lib/remote/authed.server'
 import type { MutationResult } from '$lib/remote/mutation'
-import { assertReplayedRestore, requireIssuedId, requireRow } from '$lib/remote/require.server'
+import { assertReplayedRestore, byIdOrUuid, requireIssuedId, requireRow } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, inArray, isNull } from 'drizzle-orm'
 import { canHardDelete, deleteEvent, insertEvent } from '../event/event.server'
@@ -27,14 +27,15 @@ type RestoreAreaSnapshot = z.infer<typeof restoreAreaSchema>
  *  with descendants is soft-deleted across the whole subtree. Answers the snapshot
  *  {@link restoreAreaRow} needs to undo either path. */
 export async function deleteAreaRow(
-  { id, removal }: { id: number; removal?: RemovalInput },
+  { id: target, removal }: { id: number | string; removal?: RemovalInput },
   { db, user, userRegions }: Caller,
 ): Promise<Planned<DeleteAreaSnapshot>> {
   const area = await requireRow(
-    () => db.query.areas.findFirst({ where: and(eq(areas.id, id), isNull(areas.deletedAt)) }),
+    () => db.query.areas.findFirst({ where: and(byIdOrUuid(areas, target), isNull(areas.deletedAt)) }),
     (row) => canDeleteArea(userRegions, user.id, row),
     formError('areas_notFound'),
   )
+  const { id } = area
 
   // Collected before anything is stamped, from the rows this delete is about to take.
   const planned = await planRemoval(db, { id, kind: 'area', regionFk: area.regionFk }, removal, { user, userRegions })
@@ -212,7 +213,7 @@ export async function restoreAreaRow(
     return { data: { areaId: created.id } }
   }
 
-  const area = await db.query.areas.findFirst({ where: eq(areas.id, snapshot.areaId) })
+  const area = await db.query.areas.findFirst({ where: byIdOrUuid(areas, snapshot.areaId) })
 
   if (area == null || !canDeleteArea(userRegions, user.id, area)) {
     error(403, formError('form_noPermission'))
@@ -223,7 +224,7 @@ export async function restoreAreaRow(
   // standing right there. The guard belongs at the caller rather than inside `softRestoreArea`, so
   // the whole undo is a no-op instead of half of one.
   if (area.deletedAt == null) {
-    return { data: { areaId: snapshot.areaId } }
+    return { data: { areaId: area.id } }
   }
 
   // Refuse rather than strand it: restore the ancestor first, which brings this row with it.
@@ -238,9 +239,9 @@ export async function restoreAreaRow(
   if (area.parentFk != null) await refreshAreaType(db, area.parentFk)
   // The delete event and nothing else: the area's own create and every edit ever made to it
   // still point at this id and stay live.
-  await deleteEvent(db, { object: { id: snapshot.areaId, type: 'area' }, verb: 'delete' })
+  await deleteEvent(db, { object: { id: area.id, type: 'area' }, verb: 'delete' })
 
-  return { data: { areaId: snapshot.areaId } }
+  return { data: { areaId: area.id } }
 }
 
 /** Soft-delete an area with descendants: stamp one `deletedAt` across the subtree (area +

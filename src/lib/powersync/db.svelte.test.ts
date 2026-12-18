@@ -344,7 +344,7 @@ describe('the PowerSync shell', () => {
     engine.refused = [
       { args: '{"blockId":"3","id":"4","name":"Kante"}', id: 'w1', message: '{}', name: 'routes.update' },
     ]
-    engine.subjectRow = { name: 'Kante' }
+    engine.subjectRow = { name: 'Kante', nid: 4 }
     initPowerSync(session('a'), async () => 'token', settings)
     await settle()
     expect(refusals()[0].subject).toEqual({ kind: 'route', name: 'Kante', page: 'routes:4', what: 'edit' })

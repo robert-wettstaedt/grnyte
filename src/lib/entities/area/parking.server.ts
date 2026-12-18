@@ -5,6 +5,7 @@ import { stringifyCoords } from '$lib/map/coords'
 import { decodePath } from '$lib/map/polyline'
 import type { Context } from '$lib/remote/authed.server'
 import type { MutationResult } from '$lib/remote/mutation'
+import { byIdOrUuid } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
 import { deleteEvent, insertEvent } from '../event/event.server'
@@ -20,7 +21,7 @@ export async function addParkingRow(
   { db, user, userRegions }: Caller,
   refuse: (message: FormMessage) => never,
 ) {
-  const area = await db.query.areas.findFirst({ where: and(eq(areas.id, areaId), isNull(areas.deletedAt)) })
+  const area = await db.query.areas.findFirst({ where: and(byIdOrUuid(areas, areaId), isNull(areas.deletedAt)) })
 
   if (area == null) {
     refuse(formError('areas_notFound'))

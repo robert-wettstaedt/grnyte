@@ -7,9 +7,11 @@
   import { canEditBlock } from '$lib/entities/block/permissions'
   import { blockDetail } from '$lib/entities/block/resources.svelte'
   import { setBlockLocation, updateBlock } from '$lib/entities/block/writes'
+  import { rowNid, rowRef } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import { editSession } from '$lib/forms/gate/editSession.svelte'
   import FormGate from '$lib/forms/gate/FormGate.svelte'
+  import { seedKeyOf } from '$lib/forms/gate/gate'
   import { createFormStore } from '$lib/forms/store.svelte'
   import { restoreFields, wasOf, type RefusedWrite } from '$lib/forms/was'
   import { m } from '$lib/paraglide/messages'
@@ -30,10 +32,10 @@
 
   const global = getGlobalState()
   const store = createFormStore(blockActionSchema)
-  const block = blockDetail(() => Number(page.params.id))
+  const block = blockDetail(rowNid('blocks', () => page.params.id))
   // The block's immediate area (last crumb) is the sector the form frames against.
   const area = areaDetail(() => block.data?.areas.at(-1)?.id ?? -1)
-  const blockHref = $derived(entityHref('blocks', Number(page.params.id)))
+  const blockHref = $derived(entityHref('blocks', page.params.id!))
   type Pin = { estimated: boolean; lat: number; long: number }
   const session = editSession<BlockDetail, { description: string; name: string; pin?: null | Pin }>(
     'blocks',
@@ -87,7 +89,7 @@
     fill={initialStep === 'pin'}
     seed={([block]) => {
       const seeded = { description: block.description, name: block.rawName }
-      store.fields.set({ ...restore(block, seeded, session.seed(seeded)), id: String(block.id) })
+      store.fields.set({ ...restore(block, seeded, session.seed(seeded)), id: rowRef(block) })
     }}
     title={initialStep === 'pin' ? m.blocks_add_setLocationTitle() : title}
     waitFor={[
@@ -98,7 +100,7 @@
     {#snippet children([detail, area])}
       <!-- `seedKey` and not `{#key}`: BlockForm re-seeds its own pin when the id changes. -->
       <BlockForm
-        seedKey={detail.id}
+        seedKey={seedKeyOf(detail)}
         {area}
         conflicts={session.conflicts}
         editing
@@ -117,7 +119,7 @@
               // Done stays live while the move waits up to 10 s for its answer: a second tap would refuse as stale.
               if (moving) return
               moving = true
-              void setBlockLocation({ id: detail.id, lat: coords.lat, long: coords.long, was })
+              void setBlockLocation({ id: rowRef(detail), lat: coords.lat, long: coords.long, was })
                 .then(async (result) => {
                   session.dismiss()
                   // Kept on the device: leave and say so, as `Form` does, or Done just sits there.

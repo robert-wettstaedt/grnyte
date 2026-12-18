@@ -4,9 +4,11 @@ import type { Geolocation } from '$lib/entities/geolocation/dto'
 import {
   boundedDegrees,
   coordinate,
+  deviceUuid,
   formError,
   intFromString,
-  stringToInt,
+  rowId,
+  rowIdFromString,
   stringToIntOptional,
 } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
@@ -38,7 +40,8 @@ export interface AreaListItem {
 
 export const areaActionSchema = z.object({
   description: z._default(z.optional(z.string()), ''),
-  id: z.optional(stringToInt),
+  // An area made offline is named by its device id.
+  id: z.optional(rowIdFromString),
   name: z
     .string({ error: formError('form_required') })
     .check(z.trim(), z.minLength(3, { error: formError('form_charsMin', { count: 3 }) })),
@@ -58,6 +61,12 @@ export const areaActionSchema = z.object({
 export type AreaFormInput = z.input<typeof areaActionSchema>
 
 const wasText = z.optional(z.nullable(z.string()))
+
+/** `areas.create`: the parent may be a row made offline, named by its uuid. */
+export const createAreaSchema = z.extend(areaActionSchema, {
+  parentFk: z.union([stringToIntOptional, z.uuid()]),
+  uuid: deviceUuid,
+})
 
 /** `areas.update`: `was` holds the seeded values of the fields it changed, only the editable ones (design D1). */
 export const updateAreaSchema = z.extend(areaActionSchema, {
@@ -84,7 +93,7 @@ export const restoreAreaSchema = z.discriminatedUnion('mode', [
     uuid: z.optional(z.uuid()),
   }),
   // No `deletedAt` to accept: the restore reads it off the stored area, not the client (see `softRestoreArea`).
-  z.object({ areaId: z.number(), mode: z.literal('soft') }),
+  z.object({ areaId: rowId, mode: z.literal('soft') }),
 ])
 
 /** Snapshot `deleteArea` returns so `restoreArea` can undo either delete path. */
@@ -120,7 +129,7 @@ export const moveAreasSchema = z.object({
 })
 
 export const addParkingSchema = z.object({
-  areaId: stringToInt,
+  areaId: rowIdFromString,
   lat: coordinate(90),
   long: coordinate(180),
   path: z.optional(z.string()),

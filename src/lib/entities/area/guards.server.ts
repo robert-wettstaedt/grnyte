@@ -8,8 +8,8 @@ import * as schema from '$lib/db/schema'
 import { areas, type Area } from '$lib/db/schema'
 import type { UserRegion } from '$lib/entities/region/dto'
 import { formError } from '$lib/forms/schemas'
-import { requireRowForm } from '$lib/remote/require.server'
-import { and, eq, isNull } from 'drizzle-orm'
+import { byIdOrUuid, requireRowForm } from '$lib/remote/require.server'
+import { and, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { canEditArea } from './permissions'
 
@@ -25,7 +25,7 @@ type Db = PostgresJsDatabase<typeof schema>
  */
 export async function loadParentArea(
   db: Db,
-  parentFk: null | number | undefined,
+  parentFk: null | number | string | undefined,
   regionFk: number,
 ): Promise<{ parent: Area | undefined; status: 'missing' | 'ok' | 'wrongRegion' }> {
   if (parentFk == null) {
@@ -33,7 +33,7 @@ export async function loadParentArea(
   }
   // Soft-deleted reads as missing: both callers create under it, and a dead parent strands the row.
   const parent = await db.query.areas.findFirst({
-    where: and(eq(areas.id, parentFk), isNull(areas.deletedAt)),
+    where: and(byIdOrUuid(areas, parentFk), isNull(areas.deletedAt)),
   })
   if (parent == null) {
     return { parent: undefined, status: 'missing' }
@@ -42,12 +42,12 @@ export async function loadParentArea(
 }
 
 /** Load an area for editing; `invalid` on a missing row, a null id, or an edit the caller may not make. */
-export function requireEditableArea(db: Db, userRegions: UserRegion[], id: number | undefined) {
+export function requireEditableArea(db: Db, userRegions: UserRegion[], id: number | string | undefined) {
   return requireRowForm(
     () =>
       id == null
         ? Promise.resolve(undefined)
-        : db.query.areas.findFirst({ where: and(eq(areas.id, id), isNull(areas.deletedAt)) }),
+        : db.query.areas.findFirst({ where: and(byIdOrUuid(areas, id), isNull(areas.deletedAt)) }),
     (row) => canEditArea(userRegions, row),
     formError('areas_notFound'),
   )

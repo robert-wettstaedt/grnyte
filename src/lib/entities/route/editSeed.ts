@@ -1,3 +1,4 @@
+import { rowRef } from '$lib/entities/deviceId.svelte'
 import { restoreFields, restoreList, wasOf, type RefusedWrite } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import { climberKey, type RouteDetail, type RouteFormInput, type updateRouteSchema } from './dto'
@@ -15,7 +16,7 @@ export function routeEditSeed(route: RouteDetail) {
     })),
     firstAscentYear: route.firstAscentYear == null ? '' : String(route.firstAscentYear),
     gradeFk: route.rawGradeFk == null ? '' : String(route.rawGradeFk),
-    id: String(route.id),
+    id: rowRef(route),
     name: route.rawName,
     // 0 is unrated, which the rating field holds as ''.
     rating: route.rawRating ? String(route.rawRating) : '',

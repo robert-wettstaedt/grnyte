@@ -4,27 +4,30 @@ import { fieldEdit, type Conflict } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import { stringifyCoords } from '$lib/map/coords'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRowForm } from '$lib/remote/require.server'
+import { byIdOrUuid, insertOnce, madeBefore, requireRowForm } from '$lib/remote/require.server'
 import { and, count, eq, isNull } from 'drizzle-orm'
 import { refreshAreaType } from '../area/area.server'
 import { canAddBlock } from '../area/permissions'
 import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.server'
 import { notifyMentions } from '../notification/notification.server'
-import type { blockActionSchema, updateBlockSchema } from './dto'
+import type { createBlockSchema, updateBlockSchema } from './dto'
 import { blockPinFingerprint } from './fingerprint'
 import { canEditBlock } from './permissions'
 import { attachPin, lockLiveBlock, movePin, removePin } from './pin.server'
 
 export type Refuse = (message: FormMessage, field?: 'description' | 'name' | 'pin', conflicts?: Conflict[]) => never
 
-type Value = z.output<typeof blockActionSchema>
+type Value = z.output<typeof createBlockSchema>
 type Writer = Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>
 
 /** Create a block under a sector (or a still-untyped area, which a block turns into a sector).
  *  Location is optional: when given, a geolocation row is created and linked both ways. */
 export async function createBlockRow(value: Value, { afterCommit, db, user, userRegions }: Writer, refuse: Refuse) {
+  const made = await madeBefore(db, blocks, value.uuid, user.id, formError('blocks_notFound'))
+  if (made != null) return made
+
   const area = await db.query.areas.findFirst({
-    where: and(eq(areas.id, value.areaId), isNull(areas.deletedAt)),
+    where: and(byIdOrUuid(areas, value.areaId), isNull(areas.deletedAt)),
   })
 
   if (area == null) {
@@ -44,7 +47,7 @@ export async function createBlockRow(value: Value, { afterCommit, db, user, user
           // Live siblings only, as in createArea: a cleared block reserving its name blocks a
           // create against something no screen shows the reader.
           where: (table, { and, eq, isNull }) =>
-            and(isNull(table.deletedAt), eq(table.name, value.name), eq(table.areaFk, value.areaId)),
+            and(isNull(table.deletedAt), eq(table.name, value.name), eq(table.areaFk, area.id)),
         })
 
   if (existingBlock != null) {
@@ -55,12 +58,13 @@ export async function createBlockRow(value: Value, { afterCommit, db, user, user
   const [blocksCount] = await db
     .select({ count: count() })
     .from(blocks)
-    .where(and(eq(blocks.areaFk, value.areaId), isNull(blocks.deletedAt)))
+    .where(and(eq(blocks.areaFk, area.id), isNull(blocks.deletedAt)))
 
-  const [block] = await db
-    .insert(blocks)
-    .values({
-      areaFk: value.areaId,
+  const created = await insertOnce(
+    db,
+    blocks,
+    {
+      areaFk: area.id,
       createdBy: user.id,
       // Empty stores as NULL, never '': "not set" gets one representation, so a later
       // `description IS NULL` means what it says. Same as `routes`. Trimmed, because the
@@ -69,14 +73,19 @@ export async function createBlockRow(value: Value, { afterCommit, db, user, user
       name: value.name,
       order: blocksCount.count,
       regionFk: area.regionFk,
-    })
-    .returning()
+      uuid: value.uuid,
+    },
+    formError('blocks_notFound'),
+    refuse,
+  )
+  if ('data' in created) return created
+  const block = created.row
 
   if (value.lat != null && value.long != null) {
     await attachPin(db, block, { estimated: value.estimated, lat: value.lat, long: value.long })
   }
 
-  await refreshAreaType(db, value.areaId)
+  await refreshAreaType(db, area.id)
 
   // No name and no parent stored: a block soft-deletes, so `blocks.name` and `blocks.area_fk`
   // stay readable through the object key when the card renders.

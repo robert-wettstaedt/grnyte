@@ -69,7 +69,8 @@ export function psResource<TContext extends Context, TOut>(
 ): QueryResource<TOut> {
   // Disabled, no query at all: TanStack would otherwise build it in full and only the output would be hidden.
   // Derived, so a gate reading typed text rebuilds the query only when its answer flips.
-  const on = $derived(opts?.enabled?.() !== false)
+  // A NaN key is one not known yet (a device id still being looked up): SQL reads it as a column and fails the query.
+  const on = $derived(opts?.enabled?.() !== false && !deps.some((dep) => Number.isNaN(dep())))
   const enabled = () => on
   // shortcut: @tanstack/db 0.15.1 fails for good a live query whose join keys change while its first load settles (a
   // queued row's nid swap), so a failed query is built again, twice per query at most; drop once upstream fixes it.
@@ -89,7 +90,7 @@ export function psResource<TContext extends Context, TOut>(
       builds++
     }
   })
-  return resourceOf(live, deps, select, () => stream, opts)
+  return resourceOf(live, deps, select, () => stream, { enabled })
 }
 
 /** The signed-in auth id as a dep that fires when the id changes, not on every `page.data` replacement:
@@ -210,7 +211,8 @@ export function treeList<F extends TextFilter, T extends { id: number }>(
   opts?: { enabled?: () => boolean },
 ): QueryResource<T[]> {
   const narrowed = $derived(filter().content != null || filter().limit != null)
-  const on = $derived(opts?.enabled?.() !== false)
+  // As in `psResource`, and the shape below would turn a NaN key into null.
+  const on = $derived(opts?.enabled?.() !== false && !Object.values(filter()).some((value) => Number.isNaN(value)))
   // Everything but text and limit, as a string: JSON drops the undefined keys.
   const shape = $derived(JSON.stringify({ ...filter(), content: undefined, limit: undefined }))
   const bare = (q: InitialQueryBuilder) => query.rows(q, JSON.parse(shape) as F)

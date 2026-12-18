@@ -32,7 +32,12 @@ export const favoriteEntityArgs = z.object({
 })
 
 /** `userId` only shapes the optimistic row; the server reads the caller from the token. */
-export const favoriteSetArgs = z.extend(favoriteEntityArgs, { saved: z.boolean(), userId: z.int() })
+export const favoriteSetArgs = z.extend(favoriteEntityArgs, {
+  // A row made offline is named by its device uuid.
+  entityId: z.union([z.int().check(z.positive()), z.uuid()]),
+  saved: z.boolean(),
+  userId: z.int(),
+})
 
 /** Minimal favorite shape used to derive a user's favorited routes. */
 export interface UserFavorite {

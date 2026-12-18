@@ -1,7 +1,6 @@
 import type { FieldAccess } from '$lib/forms/conflicts.svelte'
 import { SvelteMap } from 'svelte/reactivity'
 import type { TopoPoint } from './dto'
-import { topoLinesWasFingerprint } from './fingerprint'
 import { convertPathToPoints } from './mapper'
 import { serializePoints } from './path'
 
@@ -54,11 +53,9 @@ const replaceLine = (lines: EditLine[], at: number, next: EditLine | undefined) 
 /** A line's stored text where it came from the server, else what a save would store. */
 const storedPath = (line: EditLine) => line.path ?? serializePoints(dropAdjacentRepeats(line.points))
 
-/** What a Save replaces: the drawn lines' route, stored text and top type, as the handler hashes them. */
-const basisOf = (lines: EditLine[]): string =>
-  topoLinesWasFingerprint(
-    drawn(lines).map((line) => ({ path: storedPath(line), routeFk: line.routeFk, topType: line.topType })),
-  )
+/** What a Save replaces: the drawn lines' route, stored text and top type, hashed at save time by route uuid. */
+const basisOf = (lines: EditLine[]): SavedLine[] =>
+  drawn(lines).map((line) => ({ path: storedPath(line), routeFk: line.routeFk, topType: line.topType }))
 
 const valueOf = (line: EditLine | undefined): LineValue | undefined =>
   line == null || line.points.length === 0
@@ -139,7 +136,7 @@ export class TopoEditor {
 
   /** The committed set at the clone, fingerprinted. Never recomputed: `#committedFor` reads live,
    *  so a fingerprint taken at Save would match its own source every time. */
-  #basis = new SvelteMap<number, string>()
+  #basis = new SvelteMap<number, SavedLine[]>()
 
   /** The lines at the first edit (or the last save): what `touchedFor` and `wasLinesFor` compare with. */
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a ledger read only on save, not UI state
@@ -181,7 +178,7 @@ export class TopoEditor {
 
   /** What this Save replaces, or `undefined` when the topo was never edited. No fallback to the
    *  live set: that would compute the server's own answer and pass every check. */
-  basisFor(topoId: number): string | undefined {
+  basisFor(topoId: number): SavedLine[] | undefined {
     return this.#basis.get(topoId)
   }
 
@@ -343,7 +340,7 @@ export class TopoEditor {
   markSaved(topoId: number): void {
     this.#saved.set(topoId, signature(this.lines(topoId)))
     // A second Save in this session replaces what we just sent, which the handler stores as sent.
-    this.#basis.set(topoId, topoLinesWasFingerprint(this.savedLinesFor(topoId)))
+    this.#basis.set(topoId, this.savedLinesFor(topoId))
     // Without the synced `path`: the save stored every line as serialized, redrawn ones included.
     this.#captured.set(
       topoId,

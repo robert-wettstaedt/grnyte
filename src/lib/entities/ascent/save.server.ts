@@ -3,7 +3,7 @@ import { blank, formError, type FormMessage } from '$lib/forms/schemas'
 import { fieldEdit, type Conflict } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRowForm } from '$lib/remote/require.server'
+import { byIdOrUuid, requireRowForm } from '$lib/remote/require.server'
 import { invalid } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
 import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.server'
@@ -29,7 +29,7 @@ export async function createAscentRow(value: AscentFormValue, { afterCommit, db,
   if (made != null) return made
 
   const route = await db.query.routes.findFirst({
-    where: and(eq(routes.id, value.routeId), isNull(routes.deletedAt)),
+    where: and(byIdOrUuid(routes, value.routeId), isNull(routes.deletedAt)),
   })
 
   if (route == null) {
@@ -98,7 +98,7 @@ export async function updateAscentRow(
     () =>
       id == null
         ? Promise.resolve(undefined)
-        : db.query.ascents.findFirst({ where: and(eq(ascents.id, id), isNull(ascents.deletedAt)) }),
+        : db.query.ascents.findFirst({ where: and(byIdOrUuid(ascents, id), isNull(ascents.deletedAt)) }),
     // fallow-ignore-next-line code-duplication -- the delete's gate, through requireRowForm for a form's message
     (row) => canEditAscent(userRegions, user.id, row),
     formError('ascents_notFound'),

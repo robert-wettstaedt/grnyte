@@ -333,6 +333,16 @@ describe('the topo lines entry', () => {
     expect(await db.get('select pending from topos where nid = 9')).toEqual({ pending: 1 })
   })
 
+  it('draws a line for a route named by its uuid under the device serial it joins on', async () => {
+    const uuid = '3e9c5f6a-0b1d-4e2f-9a4b-5c6d7e8f9a01'
+    await db.execute('insert into routes (id, nid, block_fk, region_fk) values (?, -3, 7, 1)', [uuid])
+    const byUuid = { ...args, lines: [...args.lines, { path: 'M0.4,0.9 L0.7,0.1 Z', routeFk: uuid, topType: 'top' }] }
+
+    await enqueue(db, 'topos.saveLines', entry, byUuid as never, 'account')
+
+    expect((await lines()).map((row) => row.route_fk)).toEqual([-3, 4, 6, 8])
+  })
+
   it('chains on the topo, and reopens the editor on that photo while it is on the device', async () => {
     expect(entry.subject?.(args)).toBe('topos:9')
     expect(await entry.reopen(args, db)).toBe('/blocks/7/topos/edit?topo=9')

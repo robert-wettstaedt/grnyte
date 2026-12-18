@@ -28,6 +28,7 @@
   import { routeAscentList } from '$lib/entities/ascent/resources.svelte'
   import { blockBreadcrumbArea } from '$lib/entities/block/breadcrumb'
   import { blockDetail, blockRouteList } from '$lib/entities/block/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { createSaveState } from '$lib/entities/favorite/save.svelte'
   import { routeFileList } from '$lib/entities/file/resources.svelte'
   import { createLocationState } from '$lib/entities/geolocation/location.svelte'
@@ -56,7 +57,7 @@
 
   const global = getGlobalState()
 
-  const routeId = $derived(Number(page.params.id))
+  const routeId = $derived.by(rowNid('routes', () => page.params.id))
   const route = routeDetail(() => routeId)
 
   trackView('routes', () => route.data?.id)

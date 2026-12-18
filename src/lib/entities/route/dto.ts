@@ -1,7 +1,7 @@
 import type { Route } from '$lib/db/schema'
 import type { DisplayName } from '$lib/entities/displayName'
 import type { TopoPoint } from '$lib/entities/topo/dto'
-import { formError, stringToInt, stringToIntOptional } from '$lib/forms/schemas'
+import { deviceUuid, formError, rowId, rowIdFromString, stringToInt, stringToIntOptional } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
 
 const faClimberSchema = z.object({
@@ -22,7 +22,8 @@ export const routeActionSchema = z.object({
     z.optional(z.int().check(z.gte(1900, formError('form_numInvalid')), z.lte(2100, formError('form_numInvalid')))),
   ),
   gradeFk: stringToIntOptional,
-  id: stringToIntOptional,
+  // A route made offline is named by its device id.
+  id: z.union([stringToIntOptional, z.uuid()]),
   /** Fingerprint of the tags and first ascensionists the form loaded. Optional because
    *  `createRoute` shares this schema and replaces nothing; `updateRoute` insists on it. */
   known: z.optional(z.string()),
@@ -31,6 +32,9 @@ export const routeActionSchema = z.object({
   rating: z.pipe(stringToIntOptional, z.optional(z.int().check(z.gte(1), z.lte(3)))),
   tags: z._default(z.optional(z.array(z.string())), []),
 })
+
+/** `routes.create`: the block may be a row made offline, named by its uuid. */
+export const createRouteSchema = z.extend(routeActionSchema, { blockId: rowIdFromString, uuid: deviceUuid })
 
 const wasScalar = z.optional(z.nullable(z.union([z.string(), z.number()])))
 
@@ -94,7 +98,7 @@ export const restoreRouteSchema = z.discriminatedUnion('mode', [
     // Missing from a tab older than the device ids; the restore then mints a new one.
     uuid: z.optional(z.uuid()),
   }),
-  z.object({ mode: z.literal('soft'), routeId: z.number() }),
+  z.object({ mode: z.literal('soft'), routeId: rowId }),
 ])
 
 /** Snapshot `deleteRoute` returns so `restoreRoute` can undo either delete path. */
@@ -122,8 +126,6 @@ export type RouteDetail = RouteListItem & {
   rawName: string
   rawRating: number
   regionFk: number
-  /** The device id, synced as the row id: a link to a row not uploaded yet names it. */
-  uuid: string
 }
 /** Field shape the shared add/edit-route form binds to, `id` is set only when editing. */
 export type RouteFormInput = z.input<typeof routeActionSchema>
@@ -166,6 +168,8 @@ export interface RouteListItem {
   topoLines?: number
   /** The route's line points on that topo. */
   topoPoints?: TopoPoint[]
+  /** The device id, synced as the row id: a link to a row not uploaded yet names it. */
+  uuid: string
 }
 
 /** Climbers match by name with case ignored, on the device as in `resolveFirstAscensionists`. */

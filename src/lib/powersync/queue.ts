@@ -398,21 +398,35 @@ export async function queuedWrites(db: AbstractPowerSyncDatabase): Promise<numbe
 /** A device row's serial: never a server one, so nothing can mistake it for one. */
 export const deviceNid = () => -(1 + Math.floor(Math.random() * 2 ** 31))
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i
+
+/** The row an arg names: a device uuid is its synced id, anything else (a number, a numeric string) its serial. */
+export const rowWhere = (id: unknown): [where: string, value: unknown] =>
+  typeof id === 'string' && UUID.test(id) ? ['id = ?', id] : ['nid = ?', Number(id)]
+
+/** The serial of the row an arg names, for writes that join its children by serial. */
+export async function nidOf(tx: Transaction, table: SubjectTable, id: number | string): Promise<number> {
+  const [where, value] = rowWhere(id)
+  return (await tx.get<{ nid: number }>(`select nid from ${table} where ${where}`, [value])).nid
+}
+
 /** An edit's optimistic write: the columns of the fields its `was` names, and the row marked `pending`. `columns` maps a field to its column and new value. */
 export async function writeEdit(
   tx: Transaction,
   table: SubjectTable,
-  nid: number,
+  id: number | string,
   columns: Record<string, [column: string, value: unknown]>,
   was: object,
 ) {
   const written = Object.entries(columns).filter(([field]) => field in was)
   const sets = [...written.map(([, [column]]) => `${column} = ?`), 'pending = 1']
-  await tx.execute(`update ${table} set ${sets.join(', ')} where nid = ?`, [
+  const [where, value] = rowWhere(id)
+  await tx.execute(`update ${table} set ${sets.join(', ')} where ${where}`, [
     ...written.map(([, [, value]]) => value),
-    nid,
+    value,
   ])
 }
 
 /** Marks a row the device changed without a field of its own (a pin move, topo lines). */
-export const markPending = (tx: Transaction, table: SubjectTable, nid: number) => writeEdit(tx, table, nid, {}, {})
+export const markPending = (tx: Transaction, table: SubjectTable, id: number | string) =>
+  writeEdit(tx, table, id, {}, {})

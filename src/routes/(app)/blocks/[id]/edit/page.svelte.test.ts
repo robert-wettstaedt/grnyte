@@ -12,6 +12,8 @@ const setBlockLocation = vi.hoisted(() => vi.fn(async (..._: unknown[]): Promise
 /** The device's copy of the block's pin. */
 const device = vi.hoisted(() => ({
   geolocation: { estimated: false, lat: 49.1, long: 11.5 } as null | { estimated: boolean; lat: number; long: number },
+  id: 3,
+  uuid: 'b0000000-0000-4000-8000-000000000003',
 }))
 const engine = vi.hoisted(() => ({ dismissRefusal: vi.fn(), refusals: vi.fn((): unknown[] => []) }))
 
@@ -25,9 +27,10 @@ vi.mock('$lib/entities/block/resources.svelte', () => ({
         areas: [{ id: 2 }],
         description: '',
         geolocation: device.geolocation,
-        id: 3,
+        id: device.id,
         pending: false,
         rawName: 'Ufo',
+        uuid: device.uuid,
       }
     },
     phase: { kind: 'answered' },
@@ -231,4 +234,20 @@ it('moves the pin from the one a refused move clashed with on the next Done', as
   expect(setBlockLocation.mock.calls[0][0]).toMatchObject({ was: { lat: 49.1, long: 11.5 } })
   expect(setBlockLocation.mock.calls[1][0]).toMatchObject({ was: { lat: 49.3, long: 11.7 } })
   device.geolocation = { estimated: false, lat: 49.1, long: 11.5 }
+})
+
+it('names a block made offline by its uuid when saving the form and moving its pin', async () => {
+  device.id = -5
+  engine.refusals.mockReturnValue([])
+  updateBlock.mockClear()
+  render(Page)
+  await screen.findByLabelText(/Block name/)
+  const [values] = await saved()
+  setBlockLocation.mockClear()
+  render(BlockEditor, { initialStep: 'pin', title: 'Move block' })
+  await fireEvent.click(await screen.findByRole('button', { name: 'Done' }))
+
+  expect(values).toMatchObject({ id: device.uuid })
+  await vi.waitFor(() => expect(setBlockLocation).toHaveBeenCalledWith(expect.objectContaining({ id: device.uuid })))
+  device.id = 3
 })

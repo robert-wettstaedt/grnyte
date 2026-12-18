@@ -3,14 +3,14 @@ import { blank, formError, type FormMessage } from '$lib/forms/schemas'
 import { fieldEdit, type Conflict } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRowForm } from '$lib/remote/require.server'
+import { byIdOrUuid, insertOnce, madeBefore, requireRowForm } from '$lib/remote/require.server'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { areaAncestry } from '../area/area.server'
 import { areaIdsOf } from '../area/areaIds'
 import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.server'
 import { notifyMentions } from '../notification/notification.server'
 import { regionTags } from '../region/tagVocabulary'
-import { climberKey, type RouteFormValue, type updateRouteSchema } from './dto'
+import { climberKey, type createRouteSchema, type RouteFormValue, type updateRouteSchema } from './dto'
 import { routeListsFingerprint } from './fingerprint'
 import { resolveFirstAscensionists } from './firstAscensionist.server'
 import { canAddRoute, canEditRoute } from './permissions'
@@ -33,12 +33,15 @@ export const allowedTags = (allowed: string[], submitted: string[]) => submitted
 
 /** Create a route under a block. Answers `{ id }`: the form needs it to finalize its uploads. */
 export async function createRouteRow(
-  value: RouteFormValue,
+  value: z.output<typeof createRouteSchema>,
   { afterCommit, db, user, userRegions }: Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>,
   refuse: Refuse,
 ) {
+  const made = await madeBefore(db, routes, value.uuid, user.id, formError('routes_notFound'))
+  if (made != null) return made
+
   const block = await db.query.blocks.findFirst({
-    where: and(eq(blocks.id, value.blockId), isNull(blocks.deletedAt)),
+    where: and(byIdOrUuid(blocks, value.blockId), isNull(blocks.deletedAt)),
   })
 
   if (block == null) {
@@ -56,9 +59,10 @@ export async function createRouteRow(
 
   const areaFks = await areaAncestry(db, block.areaFk)
 
-  const [route] = await db
-    .insert(routes)
-    .values({
+  const created = await insertOnce(
+    db,
+    routes,
+    {
       areaFks,
       areaIds: areaIdsOf(areaFks),
       blockFk: block.id,
@@ -69,8 +73,13 @@ export async function createRouteRow(
       name: value.name,
       rating: value.rating,
       regionFk: block.regionFk,
-    })
-    .returning()
+      uuid: value.uuid,
+    },
+    formError('routes_notFound'),
+    refuse,
+  )
+  if ('data' in created) return created
+  const route = created.row
 
   // Seeds userGradeFk/userRating from the route's own grade (no ascent votes yet),
   // through the same SQL every other write path uses.
@@ -141,7 +150,7 @@ export async function updateRouteRow(
     () =>
       id == null
         ? Promise.resolve(undefined)
-        : db.query.routes.findFirst({ where: and(eq(routes.id, id), isNull(routes.deletedAt)) }),
+        : db.query.routes.findFirst({ where: and(byIdOrUuid(routes, id), isNull(routes.deletedAt)) }),
     (row) => canEditRoute(userRegions, row),
     formError('routes_notFound'),
   )

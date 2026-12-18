@@ -21,7 +21,7 @@ import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import { type Context } from '$lib/remote/authed.server'
 import type { MutationResult } from '$lib/remote/mutation'
-import { assertReplayedRestore, requireIssuedId, requireRow } from '$lib/remote/require.server'
+import { assertReplayedRestore, byIdOrUuid, requireIssuedId, requireRow } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { areaAncestry, blockIsStranded, stampDeletedAt } from '../area/area.server'
@@ -41,14 +41,15 @@ type Caller = Pick<Context, 'db' | 'user' | 'userRegions'>
 /** Delete a route. A bare route (no ascents, files or topo lines) is hard-deleted with a
  *  snapshot; one with dependents is soft-deleted so undo restores them cleanly. */
 export async function deleteRouteRow(
-  { id, removal }: { id: number; removal?: RemovalInput },
+  { id: target, removal }: { id: number | string; removal?: RemovalInput },
   { db, user, userRegions }: Caller,
 ): Promise<Planned<DeleteRouteSnapshot>> {
   const route = await requireRow(
-    () => db.query.routes.findFirst({ where: and(eq(routes.id, id), isNull(routes.deletedAt)) }),
+    () => db.query.routes.findFirst({ where: and(byIdOrUuid(routes, target), isNull(routes.deletedAt)) }),
     (row) => canDeleteRoute(userRegions, user.id, row),
     formError('routes_notFound'),
   )
+  const { id } = route
 
   // Collected before anything is stamped, from the rows this delete is about to take.
   const planned = await planRemoval(db, { id, kind: 'route', regionFk: route.regionFk }, removal, { user, userRegions })
@@ -264,7 +265,7 @@ export async function restoreRouteRow(
     return { data: { routeId: created.id } }
   }
 
-  const route = await db.query.routes.findFirst({ where: eq(routes.id, snapshot.routeId) })
+  const route = await db.query.routes.findFirst({ where: byIdOrUuid(routes, snapshot.routeId) })
 
   if (route == null || !canDeleteRoute(userRegions, user.id, route)) {
     error(403, formError('form_noPermission'))

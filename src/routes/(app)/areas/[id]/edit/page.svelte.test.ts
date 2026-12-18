@@ -102,3 +102,12 @@ it('restores a refused rename over the device row and dismisses the notice on sa
   await vi.waitFor(() => expect(engine.dismissRefusal).toHaveBeenCalledWith('w1'))
   engine.restore = null
 })
+
+it('saves an area made offline, naming it by its uuid', async () => {
+  const uuid = 'a0000000-0000-4000-8000-000000000005'
+  engine.stored = { id: -5, name: 'Wolfsschlucht', rawName: 'Wolfsschlucht', uuid } as typeof engine.stored
+  await rename()
+  await save()
+
+  expect(updateArea.mock.calls[0][0]).toMatchObject({ id: uuid })
+})

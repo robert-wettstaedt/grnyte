@@ -7,6 +7,7 @@
   import Logo from '$lib/assets/logo.svg'
   import PillHost from '$lib/components/StatusPill/PillHost.svelte'
   import UpdateBadge from '$lib/components/UpdateBadge/UpdateBadge.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { createExploreMapData } from '$lib/map/explore/exploreData.svelte'
   import { FILTER_PARAM_KEYS, isParsedFilterActive } from '$lib/map/explore/filter'
   import type { OpenEntity } from '$lib/map/explore/narrow'
@@ -128,10 +129,17 @@
   // round trip (the bar restores from it on remount), so it survives open/close.
   const search = liveSearchQuery()
 
+  // The open block's or area's device nid; its page forwards a device-id URL.
+  const pageId = rowNid(
+    () => ((page.route.id ?? '').includes('blocks/') ? 'blocks' : 'areas'),
+    () => page.params.id,
+    false,
+  )
+
   // The open block or area, which no search or filter may hide (parking is never narrowed).
   const openEntity = $derived.by<OpenEntity>(() => {
     const kind = entityOf(page.route.id ?? '')
-    const id = Number(page.params.id)
+    const id = pageId()
     return (kind === 'blocks' || kind === 'areas') && Number.isFinite(id) ? { id, kind } : null
   })
 
@@ -222,7 +230,7 @@
 
     return cameraTarget({
       blocks: explore.framedBlocks,
-      id: Number(page.params.id),
+      id: pageId(),
       padding,
       parkingLocations: explore.parkingLocations,
       routeId: page.route.id ?? '',
@@ -266,7 +274,7 @@
   // Highlight the open block's marker on the map.
   const selectedBlockId = $derived.by(() => {
     if (!(page.route.id ?? '').includes('blocks/')) return undefined
-    const id = Number(page.params.id)
+    const id = pageId()
     return Number.isFinite(id) ? id : undefined
   })
 

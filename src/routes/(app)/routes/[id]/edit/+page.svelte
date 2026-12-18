@@ -2,6 +2,7 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { blockDetail } from '$lib/entities/block/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import { routeActionSchema } from '$lib/entities/route/dto'
   import type { RouteDetail, RouteFormInput } from '$lib/entities/route/dto'
@@ -18,10 +19,10 @@
 
   const global = getGlobalState()
   const store = createFormStore(routeActionSchema)
-  const route = routeDetail(() => Number(page.params.id))
+  const route = routeDetail(rowNid('routes', () => page.params.id))
   // The block the route lives on frames the form (breadcrumb, region, hidden blockId).
   const block = blockDetail(() => route.data?.blockFk ?? -1)
-  const routeHref = $derived(entityHref('routes', Number(page.params.id)))
+  const routeHref = $derived(entityHref('routes', page.params.id!))
   const session = editSession<RouteDetail, ReturnType<typeof routeEditSeed>>(
     'routes',
     () => route.data,

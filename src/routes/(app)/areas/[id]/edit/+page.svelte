@@ -6,6 +6,7 @@
   import { canEditArea } from '$lib/entities/area/permissions'
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import { updateArea } from '$lib/entities/area/writes'
+  import { rowNid, rowRef } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import Form from '$lib/forms/Form.svelte'
   import { editSession } from '$lib/forms/gate/editSession.svelte'
@@ -16,8 +17,8 @@
 
   const store = createFormStore(areaActionSchema)
   const global = getGlobalState()
-  const area = areaDetail(() => Number(page.params.id))
-  const areaHref = $derived(entityHref('areas', Number(page.params.id)))
+  const area = areaDetail(rowNid('areas', () => page.params.id))
+  const areaHref = $derived(entityHref('areas', page.params.id!))
   const session = editSession<NonNullable<typeof area.data>, { description: string; name: string }>(
     'areas',
     () => area.data,
@@ -45,7 +46,7 @@
       const seeded = { description: area.description, name: area.rawName ?? '' }
       return {
         ...restoreFields(seeded, session.seed(seeded), ['description', 'name']),
-        id: area.id.toString(),
+        id: rowRef(area),
         parentFk: area.areas.at(-1)?.id.toString(),
         regionFk: area.regionFk.toString(),
       }

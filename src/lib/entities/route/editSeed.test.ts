@@ -28,6 +28,10 @@ function detail(overrides: Partial<RouteDetail> = {}): RouteDetail {
 }
 
 describe('routeEditSeed', () => {
+  it('names a route made offline by its uuid, which still names it once it uploads', () => {
+    expect(routeEditSeed(detail({ id: -77, uuid: 'route-77' })).id).toBe('route-77')
+  })
+
   it('seeds the stored name, not the display fallback, so a nameless route stays nameless', () => {
     expect(routeEditSeed(detail({ name: toDisplayName(''), rawName: '' })).name).toBe('')
   })

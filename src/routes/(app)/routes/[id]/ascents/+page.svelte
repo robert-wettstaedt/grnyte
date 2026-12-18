@@ -14,6 +14,7 @@
   import type { AscentType, RouteAscent } from '$lib/entities/ascent/dto'
   import { splitAscents } from '$lib/entities/ascent/list'
   import { routeAscentList } from '$lib/entities/ascent/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { gradeLabel } from '$lib/entities/grade/label'
   import { entityHref } from '$lib/entities/href'
   import { routeDetail } from '$lib/entities/route/resources.svelte'
@@ -28,7 +29,7 @@
 
   const global = getGlobalState()
 
-  const routeId = $derived(Number(page.params.id))
+  const routeId = $derived.by(rowNid('routes', () => page.params.id))
   const route = routeDetail(() => routeId)
   const ascents = routeAscentList(() => routeId)
 

@@ -9,11 +9,11 @@ import type { AscentFormInput, updateAscentSchema } from './dto'
 export const createAscent = (values: AscentFormInput, { direct = false } = {}) =>
   write<{ id: number }>(mutators.ascents.create(values), {
     direct,
-    redirectTo: entityHref('routes', Number(values.routeId)),
+    redirectTo: entityHref('routes', values.routeId),
   })
 
 /** Queued offline (design D10), so it leaves for the route it already knows, not the server's answer. */
 export const updateAscent = (values: AscentFormInput, was: NonNullable<z.input<typeof updateAscentSchema>['was']>) =>
-  write(mutators.ascents.update({ ...values, was }), { redirectTo: entityHref('routes', Number(values.routeId)) })
+  write(mutators.ascents.update({ ...values, was }), { redirectTo: entityHref('routes', values.routeId) })
 
 export const deleteAscent = (id: number, removal?: RemovalInput) => write(mutators.ascents.delete({ id, removal }))

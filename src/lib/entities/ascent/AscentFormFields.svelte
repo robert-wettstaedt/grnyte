@@ -9,6 +9,7 @@
   import MediaDropZone from '$lib/components/MediaDropZone/MediaDropZone.svelte'
   import { blockBreadcrumbArea } from '$lib/entities/block/breadcrumb'
   import type { BlockDetail } from '$lib/entities/block/dto'
+  import { rowRef } from '$lib/entities/deviceId.svelte'
   import type { MediaUpload } from '$lib/entities/file/upload-manager.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
   import GradePicker from '$lib/entities/grade/GradePicker.svelte'
@@ -126,7 +127,7 @@
 
   // The store sends what it holds, so everything not typed writes into it.
   $effect(() => {
-    form.fields.routeId.set(String(route.id))
+    form.fields.routeId.set(rowRef(route))
     if (ascent != null) form.fields.id.set(String(ascent.id))
     if (type != null) form.fields.type.set(type)
     form.fields.gradeFk.set(gradeFk == null ? '' : String(gradeFk))

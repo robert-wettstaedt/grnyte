@@ -22,6 +22,7 @@
   import { canEditArea } from '$lib/entities/area/permissions'
   import { areaDetail, areaList } from '$lib/entities/area/resources.svelte'
   import { blockList } from '$lib/entities/block/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { createSaveState } from '$lib/entities/favorite/save.svelte'
   import { createLocationState } from '$lib/entities/geolocation/location.svelte'
   import { countRoutesByGrade } from '$lib/entities/grade/counts'
@@ -47,14 +48,15 @@
 
   // Getters keep the resources live across navigation between areas (e.g. when
   // tapping a sub-area). The underlying queries re-target as the param changes.
-  const area = areaDetail(() => Number(page.params.id))
+  const pageId = rowNid('areas', () => page.params.id)
+  const area = areaDetail(() => pageId())
   // One per page instance, which Kit reuses across areas: leave select mode with the area.
   const selection = new Selection()
   $effect(() => {
     void page.params.id
     untrack(selection.done)
   })
-  const subAreas = areaList(() => ({ parentFk: Number(page.params.id) }))
+  const subAreas = areaList(() => ({ parentFk: pageId() }))
 
   // Siblings for prev/next nav: areas sharing this area's parent, ordered by name.
   // Root areas (no parent) navigate the other roots via parentFk IS NULL. -1 while
@@ -72,12 +74,12 @@
 
   // Blocks beneath this sector, ordered by the query; routes (above) are grouped
   // under them by the BlocksList.
-  const blocks = blockList(() => ({ areaId: Number(page.params.id) }))
+  const blocks = blockList(() => ({ areaId: pageId() }))
 
   // Every route beneath this area (the `areaId` filter matches descendants), so
   // the histogram reflects the whole sub-tree rather than only directly attached
   // routes.
-  const routes = routeList(() => ({ areaId: Number(page.params.id) }))
+  const routes = routeList(() => ({ areaId: pageId() }))
 
   const countByGrade = $derived(countRoutesByGrade(routes.data))
   // Under a route filter, the part of this area it keeps, from the map's filtered rows.
@@ -116,7 +118,7 @@
   const save = createSaveState(
     () => global.user?.id,
     () => 'area',
-    () => Number(page.params.id),
+    () => pageId(),
   )
 
   // An undetermined area has no content of its own, so the prompt to give it some is the answer

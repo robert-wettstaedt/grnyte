@@ -74,4 +74,14 @@ describe('FormGate seeding', () => {
     reload()
     expect(log).toEqual(['seed:1', 'mount:1'])
   })
+
+  it('keeps the seed of a row made offline when its upload swaps the serial', () => {
+    const resource = $state({ data: { id: -5, uuid: 'u5' }, phase: answered })
+    const log: string[] = []
+    render(FormGateFixture, { log, wait: { notFound: 'Not found', resource, whole: false } })
+    flushSync()
+    resource.data = { id: 9, uuid: 'u5' }
+    flushSync()
+    expect(log).toEqual(['seed:-5', 'mount:-5'])
+  })
 })

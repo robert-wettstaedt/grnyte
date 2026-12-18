@@ -1,8 +1,8 @@
 import { removableIdArgs } from '$lib/entities/moderation/dto'
 import { defineMutator } from '@rocicorp/zero'
 import {
-  blockActionSchema,
   blockPinSchema,
+  createBlockSchema,
   mergeBlocksSchema,
   moveBlocksSchema,
   reorderBlocksSchema,
@@ -17,7 +17,7 @@ const waitForServer = async () => {}
 
 export const blocksMutatorDefs = {
   blocks: {
-    create: defineMutator(blockActionSchema, waitForServer),
+    create: defineMutator(createBlockSchema, waitForServer),
     delete: defineMutator(removableIdArgs, waitForServer),
     estimateLocation: defineMutator(blockPinSchema, waitForServer),
     merge: defineMutator(mergeBlocksSchema, waitForServer),

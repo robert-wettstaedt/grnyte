@@ -16,6 +16,7 @@
   import { locateFromPhotos } from '$lib/entities/block/pin'
   import { blockDetail, blockRouteList } from '$lib/entities/block/resources.svelte'
   import { estimateBlockLocation } from '$lib/entities/block/writes'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { imageRejectionMessage } from '$lib/entities/file/rejection'
   import { imageRejection } from '$lib/entities/file/upload'
   import { ImageUpload } from '$lib/entities/file/upload-manager.svelte'
@@ -60,7 +61,7 @@
 
   const global = getGlobalState()
 
-  const blockId = $derived(Number(page.params.id))
+  const blockId = $derived.by(rowNid('blocks', () => page.params.id))
 
   const block = blockDetail(() => blockId)
   const topos = blockTopoList(() => blockId)

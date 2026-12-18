@@ -122,6 +122,12 @@ export function intFromString(invalid: string, required = invalid) {
 
 export const stringToInt = intFromString(formError('form_numInvalid'), formError('form_required'))
 
+/** A row named by its serial, or by the device uuid it was made under offline. Form-encoded, then as a number. */
+export const rowIdFromString = z.union([stringToInt, z.uuid()])
+export const rowId = z.union([z.int(), z.uuid()])
+/** A create's device uuid; tabs from before the device ids send none. */
+export const deviceUuid = z.optional(z.uuid())
+
 export const stringToIntOptional = z.codec(
   z.optional(
     z.union([
