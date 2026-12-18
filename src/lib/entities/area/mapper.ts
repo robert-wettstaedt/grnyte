@@ -25,6 +25,7 @@ export interface AreaDetailRow extends AreaAncestor {
   readonly parentFk: null | number
   readonly parkingLocations: readonly Row<'geolocations'>[]
   readonly regionFk: number
+  readonly uuid?: null | string
 }
 
 /** The area type as a reader sees it. Here rather than at the badge because the enum is stored
@@ -63,6 +64,7 @@ export function toAreaDetail(row: AreaDetailRow): AreaDetail {
     pending: (row as { pending?: boolean | null }).pending === true,
     rawName: row.name,
     regionFk: row.regionFk,
+    uuid: row.uuid ?? '',
   }
 }
 

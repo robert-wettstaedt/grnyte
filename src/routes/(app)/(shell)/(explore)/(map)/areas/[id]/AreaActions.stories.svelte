@@ -23,6 +23,7 @@
     rawName: 'Roche aux Sabots',
     regionFk: 1,
     type: 'sector',
+    uuid: 'area-1',
     ...overrides,
   })
 

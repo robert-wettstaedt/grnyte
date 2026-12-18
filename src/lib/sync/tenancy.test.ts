@@ -370,8 +370,8 @@ describe('the region-scoped table list', () => {
     // keeping it complete was a comment. A migration that adds a `region_fk` to a new table
     // regenerates the Zero schema and fails here, rather than shipping the table unfiltered.
     //
-    // Deliberate omission: `importRefs` is server-only, written and read by scripts.
-    const OMITTED = ['importRefs']
+    // Deliberate omissions: `importRefs` is server-only, written and read by scripts; `retiredUuids` only by triggers.
+    const OMITTED = ['importRefs', 'retiredUuids']
 
     const withRegionFk = Object.entries(schema.tables)
       .filter(([, table]) => 'regionFk' in table.columns)

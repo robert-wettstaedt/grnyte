@@ -26,6 +26,7 @@ interface BlockDetailRow extends BlockRow {
         }
     readonly id: number
   }[]
+  readonly uuid?: null | string
 }
 
 interface BlockRow {
@@ -74,6 +75,7 @@ export function toBlockDetail(row: BlockDetailRow): BlockDetail {
             },
           ],
     ),
+    uuid: row.uuid ?? '',
   }
 }
 

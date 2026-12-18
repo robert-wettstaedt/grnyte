@@ -26,6 +26,7 @@
     regionFk: 1,
     routeCount: 0,
     topoImages: [],
+    uuid: 'block-1',
     ...overrides,
   })
 

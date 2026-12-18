@@ -47,8 +47,8 @@ streams:
         AND role IN '["region_admin","region_maintainer","region_user"]'
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
     queries:
-      - SELECT *, id AS nid FROM areas WHERE region_fk IN my_read_regions AND deleted_at IS NULL
-      - SELECT *, id AS nid FROM blocks WHERE region_fk IN my_read_regions AND deleted_at IS NULL
+      - SELECT *, uuid AS id, id AS nid FROM areas WHERE region_fk IN my_read_regions AND deleted_at IS NULL
+      - SELECT *, uuid AS id, id AS nid FROM blocks WHERE region_fk IN my_read_regions AND deleted_at IS NULL
       - SELECT *, id AS nid FROM geolocations WHERE region_fk IN my_read_regions
 
   guidebook:
@@ -59,7 +59,7 @@ streams:
         AND role IN '["region_admin","region_maintainer","region_user"]'
         AND auth.parameters() ->> '$.app_metadata.contested_signup' IS NULL
     queries:
-      - SELECT *, id AS nid FROM routes WHERE region_fk IN my_read_regions AND deleted_at IS NULL
+      - SELECT *, uuid AS id, id AS nid FROM routes WHERE region_fk IN my_read_regions AND deleted_at IS NULL
       - SELECT *, id AS nid FROM first_ascensionists WHERE region_fk IN my_read_regions
       - SELECT *, id AS nid FROM routes_to_first_ascensionists WHERE region_fk IN my_read_regions
       - SELECT *, route_fk || '-' || tag_fk AS id FROM routes_to_tags WHERE region_fk IN my_read_regions

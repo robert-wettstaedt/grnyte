@@ -22,6 +22,7 @@ function detail(overrides: Partial<RouteDetail> = {}): RouteDetail {
     rawRating: 3,
     regionFk: 2,
     tags: ['benchmark', 'defined'],
+    uuid: 'route-42',
     ...overrides,
   }
 }

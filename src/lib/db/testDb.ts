@@ -16,6 +16,7 @@
  */
 import 'dotenv/config'
 import { randomUUID } from 'node:crypto'
+import type { TransactionSql } from 'postgres'
 import { connect, deleteAccountRows, resolveSeedUsers, type SeedUser } from './testAccounts'
 
 export const sql = connect()
@@ -31,6 +32,8 @@ if (reachable) {
 }
 
 export type { SeedUser } from './testAccounts'
+
+const ROLLBACK = new Error('rollback')
 
 /**
  * An account that belongs to one suite and nothing else, created on the spot.
@@ -85,6 +88,18 @@ export async function dropGuidebookRegion(regionId: number): Promise<void> {
 export async function dropThrowawayUser(user: SeedUser): Promise<void> {
   await sql`delete from public.users where id = ${user.userId}`
   await sql`delete from auth.users where id = ${user.authId}`
+}
+
+/** Runs `fn` in a transaction that is always rolled back, so no fixture outlives its test. */
+export async function rolledBack(fn: (tx: TransactionSql) => Promise<void>): Promise<void> {
+  try {
+    await sql.begin(async (tx) => {
+      await fn(tx)
+      throw ROLLBACK
+    })
+  } catch (error) {
+    if (error !== ROLLBACK) throw error
+  }
 }
 
 /** A sector and one block in it, named `__<label>_sector__` and `__<label>_block__`. */

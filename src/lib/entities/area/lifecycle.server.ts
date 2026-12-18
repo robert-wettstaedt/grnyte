@@ -128,6 +128,7 @@ export async function hardDeleteArea(db: Context['db'], area: Area): Promise<Del
     areaId: area.id,
     mode: 'hard',
     parking: parking.map(({ lat, long }) => ({ lat, long })),
+    uuid: area.uuid,
   }
 }
 
@@ -153,6 +154,7 @@ export async function hardRestoreArea(
       parentFk: snapshot.area.parentFk,
       regionFk: snapshot.area.regionFk,
       type: null,
+      uuid: snapshot.uuid,
       walkingPaths: snapshot.area.walkingPaths,
     })
     .onConflictDoNothing({ target: areas.id })

@@ -1,0 +1,60 @@
+/** Areas, blocks and routes sync under their device uuid (`uuid AS id, id AS nid`): reads still key on the serial. */
+import { toMapArea } from '$lib/entities/area/resources.svelte'
+import { toMapBlock } from '$lib/entities/block/resources.svelte'
+import { toRouteDetail } from '$lib/entities/route/mapper'
+import { toRouteRow, type SyncedRoute } from '$lib/entities/route/resources.svelte'
+import { PowerSyncDatabase } from '@powersync/node'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeAll, expect, it } from 'vitest'
+import { appSchema } from './schema'
+import { AREA_MAP_SQL, MAP_SQL, ROUTES_BY_ID_SQL } from './sql'
+
+const AREA = '0b6f3c1e-6a1d-4d9e-9a51-6c2f1f0a7a01'
+const BLOCK = '0b6f3c1e-6a1d-4d9e-9a51-6c2f1f0a7a02'
+const ROUTE = '0b6f3c1e-6a1d-4d9e-9a51-6c2f1f0a7a03'
+
+let dir: string
+let db: PowerSyncDatabase
+
+beforeAll(async () => {
+  dir = mkdtempSync(join(tmpdir(), 'grnyte-device-ids-'))
+  db = new PowerSyncDatabase({
+    database: { dbFilename: 'ids.sqlite', dbLocation: dir, implementation: { type: 'node:sqlite' } },
+    schema: appSchema,
+  })
+  await db.waitForReady()
+  await db.execute(
+    `insert into areas (id, nid, uuid, name, type, region_fk, geo_paths) values (?, 7, ?, 'Wolfsschlucht', 'sector', 2, '[]')`,
+    [AREA, AREA],
+  )
+  await db.execute(
+    `insert into blocks (id, nid, uuid, name, "order", area_fk, region_fk) values (?, 8, ?, 'Cube', 0, 7, 2)`,
+    [BLOCK, BLOCK],
+  )
+  await db.execute(`insert into routes (id, nid, uuid, name, block_fk, region_fk) values (?, 9, ?, 'Karma', 8, 2)`, [
+    ROUTE,
+    ROUTE,
+  ])
+})
+
+afterAll(async () => {
+  await db?.close()
+  rmSync(dir, { force: true, recursive: true })
+})
+
+it('reads an area by its serial and carries its uuid', async () => {
+  const [area] = (await db.getAll<Parameters<typeof toMapArea>[0]>(AREA_MAP_SQL)).map(toMapArea)
+  expect([area.id, area.uuid]).toEqual([7, AREA])
+})
+
+it('reads a block by its serial, under its area by serial, and carries its uuid', async () => {
+  const [block] = (await db.getAll<Parameters<typeof toMapBlock>[0]>(MAP_SQL)).map(toMapBlock)
+  expect([block.id, block.uuid, block.areas.map((area) => area.id)]).toEqual([8, BLOCK, [7]])
+})
+
+it('reads a route by its serial, under its block by serial, and carries its uuid', async () => {
+  const [route] = (await db.getAll<SyncedRoute>(ROUTES_BY_ID_SQL, ['[9]'])).map((row) => toRouteDetail(toRouteRow(row)))
+  expect([route.id, route.uuid, route.blockFk]).toEqual([9, ROUTE, 8])
+})

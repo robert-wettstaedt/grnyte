@@ -91,6 +91,8 @@ export const restoreRouteSchema = z.discriminatedUnion('mode', [
     }),
     routeId: z.number(),
     tags: z.array(z.string()),
+    // Missing from a tab older than the device ids; the restore then mints a new one.
+    uuid: z.optional(z.uuid()),
   }),
   z.object({ mode: z.literal('soft'), routeId: z.number() }),
 ])
@@ -103,6 +105,7 @@ export type DeleteRouteSnapshot =
       route: Pick<Route, 'blockFk' | 'description' | 'firstAscentYear' | 'gradeFk' | 'name' | 'rating'>
       routeId: number
       tags: string[]
+      uuid: string
     }
   | { mode: 'soft'; routeId: number }
 
@@ -119,6 +122,8 @@ export type RouteDetail = RouteListItem & {
   rawName: string
   rawRating: number
   regionFk: number
+  /** The device id, synced as the row id: a link to a row not uploaded yet names it. */
+  uuid: string
 }
 /** Field shape the shared add/edit-route form binds to, `id` is set only when editing. */
 export type RouteFormInput = z.input<typeof routeActionSchema>

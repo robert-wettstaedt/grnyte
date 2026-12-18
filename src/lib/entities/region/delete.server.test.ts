@@ -11,11 +11,12 @@ let outsider: SeedUser
 let regionId = 0
 let faId = 0
 
-/** Every table that belongs to a region carries `region_fk`, so this is the whole region. */
+/** Every table that belongs to a region carries `region_fk`, so this is the whole region. Retired uuids outlive it on
+ *  purpose, so no create takes one back. */
 const leftovers = async () => {
   const tables = await sql<{ table_name: string }[]>`
     select table_name from information_schema.columns
-    where table_schema = 'public' and column_name = 'region_fk'`
+    where table_schema = 'public' and column_name = 'region_fk' and table_name <> 'retired_uuids'`
   const counts = await Promise.all(
     tables.map(async ({ table_name }) => {
       const [{ count }] = await sql<{ count: number }[]>`

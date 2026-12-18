@@ -21,6 +21,7 @@ export const appSchema = new Schema({
       pending: column.integer,
       region_fk: column.integer,
       type: column.text,
+      uuid: column.text,
       walking_paths: column.text,
     },
     { indexes: { nid: ['nid'], parent_fk: ['parent_fk'], region_fk: ['region_fk'] } },
@@ -61,6 +62,7 @@ export const appSchema = new Schema({
       order: column.integer,
       pending: column.integer,
       region_fk: column.integer,
+      uuid: column.text,
     },
     { indexes: { area_fk: ['area_fk'], geolocation_fk: ['geolocation_fk'], nid: ['nid'], region_fk: ['region_fk'] } },
   ),
@@ -343,6 +345,7 @@ export const appSchema = new Schema({
       region_fk: column.integer,
       user_grade_fk: column.integer,
       user_rating: column.integer,
+      uuid: column.text,
     },
     {
       indexes: {
@@ -462,6 +465,7 @@ export const zeroShapes = {
     ['pending', 'pending', 'bool'],
     ['regionFk', 'region_fk', 'plain'],
     ['type', 'type', 'plain'],
+    ['uuid', 'uuid', 'plain'],
     ['walkingPaths', 'walking_paths', 'json'],
   ],
   ascents: [
@@ -496,6 +500,7 @@ export const zeroShapes = {
     ['order', 'order', 'plain'],
     ['pending', 'pending', 'bool'],
     ['regionFk', 'region_fk', 'plain'],
+    ['uuid', 'uuid', 'plain'],
   ],
   bunny_streams: [
     ['fileFk', 'file_fk', 'plain'],
@@ -686,6 +691,7 @@ export const zeroShapes = {
     ['regionFk', 'region_fk', 'plain'],
     ['userGradeFk', 'user_grade_fk', 'plain'],
     ['userRating', 'user_rating', 'plain'],
+    ['uuid', 'uuid', 'plain'],
   ],
   routes_to_first_ascensionists: [
     ['firstAscensionistFk', 'first_ascensionist_fk', 'plain'],

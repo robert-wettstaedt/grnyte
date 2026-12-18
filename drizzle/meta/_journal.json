@@ -589,6 +589,13 @@
       "when": 1796565140218,
       "tag": "0158_app_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 159,
+      "version": "7",
+      "when": 1797624541710,
+      "tag": "0159_device_uuids",
+      "breakpoints": true
     }
   ]
 }
