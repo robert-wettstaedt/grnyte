@@ -356,3 +356,28 @@ describe.skipIf(!reachable)('saveTopoLines with `was`', () => {
     expect(await pathFor(routeOne)).toBe(PATH_MOVED)
   })
 })
+
+describe.skipIf(!reachable)('a save keyed by route uuid', () => {
+  const uuidOf = async (id: number) =>
+    (await sql<{ uuid: string }[]>`select uuid from public.routes where id = ${id}`)[0].uuid
+
+  it('applies over a was hashed by uuid, and refuses one stale under either keying', async () => {
+    const [one, two] = [await uuidOf(routeOne), await uuidOf(routeTwo)]
+    const was = topoLinesWasFingerprint([
+      { path: PATH_ONE, routeFk: one, topType: 'top' },
+      { path: PATH_TWO, routeFk: two, topType: 'top' },
+    ])
+    const push = (wasArg: string) =>
+      client.push('topos.saveLines', {
+        lines: [{ path: PATH_ONE, routeFk: one, topType: 'top' }],
+        topoId,
+        touched: [two],
+        was: wasArg,
+        wasLines: { [two]: PATH_TWO },
+      })
+
+    expect(pushRefusal(await push('stale'))).toMatchObject({ message: 'queued_fieldChanged' })
+    expect(pushRefusal(await push(was))).toEqual({})
+    expect(await drawnRoutes()).toEqual([routeOne])
+  })
+})

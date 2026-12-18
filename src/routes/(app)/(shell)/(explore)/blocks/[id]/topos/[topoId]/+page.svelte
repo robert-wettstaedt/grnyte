@@ -14,6 +14,7 @@
   import { userAscentStatus } from '$lib/entities/ascent/resources.svelte'
   import { blockBreadcrumbArea } from '$lib/entities/block/breadcrumb'
   import { blockDetail, blockRouteList } from '$lib/entities/block/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
   import { gradeLabel } from '$lib/entities/grade/label'
   import { entityHref } from '$lib/entities/href'
@@ -33,7 +34,7 @@
 
   const global = getGlobalState()
 
-  const blockId = $derived(Number(page.params.id))
+  const blockId = $derived.by(rowNid('blocks', () => page.params.id))
   const topoId = $derived(Number(page.params.topoId))
 
   // All off the same `queries.block` instance the block detail page uses: Zero

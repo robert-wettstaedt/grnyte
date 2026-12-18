@@ -6,6 +6,7 @@
   import { canAddParking } from '$lib/entities/area/permissions'
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import { addParking } from '$lib/entities/area/writes'
+  import { rowNid, rowRef } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import Form from '$lib/forms/Form.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
@@ -20,7 +21,7 @@
   import StepPath from './StepPath.svelte'
 
   const global = getGlobalState()
-  const areaId = $derived(Number(page.params.id))
+  const areaId = $derived.by(rowNid('areas', () => page.params.id))
   const area = areaDetail(() => areaId)
 
   const areaHref = $derived(entityHref('areas', areaId))
@@ -74,7 +75,7 @@
   const store = createFormStore(addParkingSchema)
   $effect(() => {
     store.fields.set({
-      areaId: String(areaId),
+      areaId: area.data == null ? String(areaId) : rowRef(area.data),
       lat: picked == null ? '' : String(picked.lat),
       long: picked == null ? '' : String(picked.long),
       path: encodedPath,

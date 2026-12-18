@@ -10,7 +10,24 @@ type StoredLine = { id: string; live: number; path: null | string; route_fk: nul
 /** Saving a topo's lines joins the device queue: drawn, redrawn and erased lines show at once, the topo marked. */
 export const topoLinesQueue: QueueEntry<z.input<typeof saveTopoLinesSchema>> = {
   apply: async (tx, args) => {
-    const { lines, topoId } = z.parse(saveTopoLinesSchema, args)
+    const parsed = z.parse(saveTopoLinesSchema, args)
+    const { topoId } = parsed
+    // Lines name their route by uuid; the device's rows join on its serial.
+    const uuids = parsed.lines.flatMap((line) => (typeof line.routeFk === 'string' ? [line.routeFk] : []))
+    const nids = new Map(
+      uuids.length === 0
+        ? []
+        : (
+            await tx.getAll<{ id: string; nid: number }>(
+              `select id, nid from routes where id in (${uuids.map(() => '?').join(', ')})`,
+              uuids,
+            )
+          ).map((row) => [row.id, row.nid]),
+    )
+    const lines = parsed.lines.map((line) => ({
+      ...line,
+      routeFk: typeof line.routeFk === 'string' ? (nids.get(line.routeFk) ?? 0) : line.routeFk,
+    }))
     const { region_fk: regionFk } = await tx.get<{ region_fk: number }>('select region_fk from topos where nid = ?', [
       topoId,
     ])

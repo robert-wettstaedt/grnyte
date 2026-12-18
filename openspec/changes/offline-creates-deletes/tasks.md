@@ -36,26 +36,31 @@
 
 ## 5. Args name a row by number or device id (commit 5)
 
-- [ ] 5.1 Add `areaWhere`, `blockWhere`, `routeWhere`, `ascentWhere` (serial or uuid) and use them in the load closures of the update, delete and restore handlers; verify with server tests, including a uuid from another region refused as not found.
+- [x] 5.1 Add `areaWhere`, `blockWhere`, `routeWhere`, `ascentWhere` (serial or uuid) and use them in the load closures of the update, delete and restore handlers; verify with server tests, including a uuid from another region refused as not found.
   - Apply note (P19): a uuid with no row gives the same 404 and `*_notFound` key as a row outside the caller's region.
-- [ ] 5.2 Widen the target id of `update` and `restore` in `area|block|route/dto.ts`, and give areas, blocks, routes and ascents their own delete args extending `removableIdArgs` with the widened `id`, leaving `topos.delete` on `removableIdArgs`; verify `queueable.contract.json` and its test take the widened shapes and `topos.delete`'s schema is unchanged.
+  - Applied as one `byIdOrUuid(table, id)` in `$lib/remote/require.server`, not four `*Where` helpers.
+- [x] 5.2 Widen the target id of `update` and `restore` in `area|block|route/dto.ts`, and give areas, blocks, routes and ascents their own delete args extending `removableIdArgs` with the widened `id`, leaving `topos.delete` on `removableIdArgs`; verify `queueable.contract.json` and its test take the widened shapes and `topos.delete`'s schema is unchanged.
   - Apply note (P18): widen with `z.union([stringToInt, z.uuid()])`; stored intents hold numeric strings today.
   - Apply note (P32): the contract JSON holds one shape per name; storing both shapes needs a format change.
-- [ ] 5.3 Add an optional `uuid` to the three `create` schemas and widen their parent fields; make the creates insert `onConflictDoNothing` on `uuid`, answering a repeat by the same caller with the existing row and refusing a retired uuid; verify with server tests that a create sent twice makes one row and one event, and that another user's or a retired uuid is refused as not found.
+  - Applied: a name maps to one shape or a list of them; the uuid shapes of the four updates are pinned.
+- [x] 5.3 Add an optional `uuid` to the three `create` schemas and widen their parent fields; make the creates insert `onConflictDoNothing` on `uuid`, answering a repeat by the same caller with the existing row and refusing a retired uuid; verify with server tests that a create sent twice makes one row and one event, and that another user's or a retired uuid is refused as not found.
   - Apply note (P23): tabs from before the deploy send no uuid.
-- [ ] 5.4 Widen `ascents.create` `routeId`, `topos.saveLines` `routeFk` and `favorites.set` `entityId`; verify with server tests naming a route by uuid.
-- [ ] 5.5 Key topo fingerprints (`topo/fingerprint.ts`) by route uuid; on the server accept a `was` or `known` matching either keying and resolve `wasLines` and `touched` keys given as serials or uuids; verify with a test that a save made before and after the route uploaded hash alike, and that the stored `topos.saveLines` intent in `queueable.contract.json` (empty `known`, serial-keyed `was`) still applies.
-- [ ] 5.6 Verify with a server test that an update naming a create's uuid within the fold window folds into the create's event.
+- [x] 5.4 Widen `ascents.create` `routeId`, `topos.saveLines` `routeFk` and `favorites.set` `entityId`; verify with server tests naming a route by uuid.
+- [x] 5.5 Key topo fingerprints (`topo/fingerprint.ts`) by route uuid; on the server accept a `was` or `known` matching either keying and resolve `wasLines` and `touched` keys given as serials or uuids; verify with a test that a save made before and after the route uploaded hash alike, and that the stored `topos.saveLines` intent in `queueable.contract.json` (empty `known`, serial-keyed `was`) still applies.
+  - Applied at the edges: the editor keeps its routes by device serial and its basis as lines; `keyedByUuid` (`topo/fingerprint.ts`) keys the save by uuid in `saveTopoLines`, and the queue entry resolves uuids back to serials.
+- [x] 5.6 Verify with a server test that an update naming a create's uuid within the fold window folds into the create's event.
 
 ## 6. Pages by device id (commit 6)
 
-- [ ] 6.1 Let `entityHref` accept a uuid and add one param parse helper (serial, uuid, or a negative device `nid` mapped to its uuid through `queued_rows`); record the device `nid` in `queued_rows`; verify with unit tests for all three forms, before and after upload.
+- [x] 6.1 Let `entityHref` accept a uuid and add one param parse helper (serial, uuid, or a negative device `nid` mapped to its uuid through `queued_rows`); record the device `nid` in `queued_rows`; verify with unit tests for all three forms, before and after upload.
   - Apply note (P50): `uploadAll` clears non-dropped `queued_rows` when the queue drains (`queue.ts:265`), before the checkpoint replaces negative `nid`s; map a negative `nid` by reading the device row (`select id from <table> where nid = ?`), or replace a negative-`nid` URL with the uuid URL at once.
+  - Applied the second way: `rowNid` (`entities/deviceId.svelte.ts`) forwards a negative-`nid` URL to the uuid URL, so `queued_rows` records no `nid`.
 - [ ] 6.2 Use the helper in every `[id]` page and the `(map)` layout guard design decision 3 lists, including each `Form` `waitFor` parent read; verify by opening each page by uuid and by negative `nid` offline, and by following the delete redirect of an offline block under an offline sector and a route page's back link.
   - Apply note (P51): the `(map)/+layout.svelte` reads at :134, :225, :269 compare against explore data keyed by `nid`, so they need uuid to `nid`.
   - Apply note (P52): `forms/gate/editSession.svelte.ts:29,32` keys `subjectKey` and `serverWait` on the raw `page.params.id`; normalise it, so a kept refusal is still found after the redirect to the numbered URL.
   - Apply note (P27): lists link with `entityHref(kind, dto.uuid)` for a row with a negative `nid`.
 - [ ] 6.3 Forward a device-id page to its numbered URL with `redirectTo` (replace) once its `nid` is positive; verify by driving a block made offline through its upload and checking the history has no device-id entry.
+  - Implemented with 6.2 in `rowNid`; the drives of 6.2 and 6.3 run with 4.7 on the throwaway PowerSync stack.
 
 ## 7. Area create offline (commit 7)
 

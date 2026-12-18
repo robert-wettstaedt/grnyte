@@ -7,6 +7,7 @@
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import { userAscentStatus } from '$lib/entities/ascent/resources.svelte'
   import { blockList } from '$lib/entities/block/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { countRoutesByGrade } from '$lib/entities/grade/counts'
   import { entityHref } from '$lib/entities/href'
   import type { RouteListItem } from '$lib/entities/route/dto'
@@ -26,7 +27,7 @@
 
   const global = getGlobalState()
 
-  const areaId = $derived(Number(page.params.id))
+  const areaId = $derived.by(rowNid('areas', () => page.params.id))
 
   // Getters keep the resources live across navigation, mirroring the area page.
   const area = areaDetail(() => areaId)
@@ -143,7 +144,7 @@
 {#snippet headerLeft()}
   <button
     class="btn-icon preset-filled-surface-200-800"
-    onclick={() => back(entityHref('areas', Number(page.params.id)))}
+    onclick={() => back(entityHref('areas', page.params.id!))}
     title={m.common_back()}
   >
     <Icon name="arrow-left" />

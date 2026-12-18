@@ -6,6 +6,7 @@
   import { canLogAscent } from '$lib/entities/ascent/permissions'
   import { createAscent } from '$lib/entities/ascent/writes'
   import { blockDetail } from '$lib/entities/block/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { finalizeMediaUploads, type MediaUpload } from '$lib/entities/file/upload-manager.svelte'
   import { entityHref } from '$lib/entities/href'
   import { routeDetail } from '$lib/entities/route/resources.svelte'
@@ -18,7 +19,7 @@
 
   const global = getGlobalState()
   const store = createFormStore(ascentActionSchema)
-  const route = routeDetail(() => Number(page.params.id))
+  const route = routeDetail(rowNid('routes', () => page.params.id))
   // The block frames the form's breadcrumb. `-1` while the route loads is the idiom.
   const block = blockDetail(() => route.data?.blockFk ?? -1)
 
@@ -40,7 +41,7 @@
     return refused == null ? {} : JSON.parse(refused.args)
   }
 
-  const routeHref = $derived(entityHref('routes', Number(page.params.id)))
+  const routeHref = $derived(entityHref('routes', page.params.id!))
 
   const denied = $derived(
     route.data == null || canLogAscent(global.userRegions, route.data)

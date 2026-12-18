@@ -1,4 +1,5 @@
 import { fileIdSchema } from '$lib/entities/file/dto'
+import { rowId } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
 
 export interface TopoLine {
@@ -49,7 +50,8 @@ const topoLineSchema = z.object({
   // and slices it back apart on the separators, so a path holding one would re-slice the
   // entry it sits in; `convertPathToPoints` reads no other notation either.
   path: z.string().check(z.regex(/^[mlz0-9.,\- ]*$/i, 'Unsupported path notation')),
-  routeFk: z.number(),
+  /** By uuid from a device, so a line keeps its key once a route made offline uploads. */
+  routeFk: rowId,
   // Not `topoRouteTopTypeEnum`: a value import from the drizzle schema would ship it to the client.
   topType: z.enum(['top', 'topout'] satisfies TopoLine['topType'][]),
 })
@@ -61,7 +63,7 @@ export const saveTopoLinesSchema = z.object({
   lines: z.array(topoLineSchema),
   topoId: z.number(),
   /** Route ids whose line this save drew or erased, for a restore after a refusal; the write ignores it. */
-  touched: z.optional(z.array(z.number())),
+  touched: z.optional(z.array(rowId)),
   /** `topoLinesWasFingerprint` of the lines the editor loaded; replaces `known` when present (design D2). */
   was: z.optional(z.string()),
   /** Each touched route's stored path when the editor captured it, null where it had none: names a refusal's lines. */

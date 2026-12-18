@@ -6,7 +6,7 @@ import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import { type Context } from '$lib/remote/authed.server'
 import type { MutationResult } from '$lib/remote/mutation'
-import { assertReplayedRestore, requireIssuedId, requireRow } from '$lib/remote/require.server'
+import { assertReplayedRestore, byIdOrUuid, requireIssuedId, requireRow } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, gt, gte, isNull, ne, sql } from 'drizzle-orm'
 import { hasDeletedAncestor, refreshAreaType, stampDeletedAt } from '../area/area.server'
@@ -24,14 +24,15 @@ type Caller = Pick<Context, 'db' | 'user' | 'userRegions'>
  *  with descendants is soft-deleted. Either way the remaining siblings close the gap so their
  *  `order` stays contiguous. Answers the snapshot {@link restoreBlockRow} undoes from. */
 export async function deleteBlockRow(
-  { id, removal }: { id: number; removal?: RemovalInput },
+  { id: target, removal }: { id: number | string; removal?: RemovalInput },
   { db, user, userRegions }: Caller,
 ): Promise<Planned<DeleteBlockSnapshot>> {
   const block = await requireRow(
-    () => db.query.blocks.findFirst({ where: and(eq(blocks.id, id), isNull(blocks.deletedAt)) }),
+    () => db.query.blocks.findFirst({ where: and(byIdOrUuid(blocks, target), isNull(blocks.deletedAt)) }),
     (row) => canDeleteBlock(userRegions, user.id, row),
     formError('blocks_notFound'),
   )
+  const { id } = block
 
   // Collected before anything is stamped, from the rows this delete is about to take.
   const planned = await planRemoval(db, { id, kind: 'block', regionFk: block.regionFk }, removal, { user, userRegions })
@@ -198,7 +199,7 @@ export async function restoreBlockRow(
     return { data: { blockId } }
   }
 
-  const block = await db.query.blocks.findFirst({ where: eq(blocks.id, snapshot.blockId) })
+  const block = await db.query.blocks.findFirst({ where: byIdOrUuid(blocks, snapshot.blockId) })
 
   if (block == null || !canDeleteBlock(userRegions, user.id, block)) {
     error(403, formError('form_noPermission'))
@@ -208,7 +209,7 @@ export async function restoreBlockRow(
   // of this handler would erase a `deleted` card for something standing right there, while
   // `shiftBlockOrdersUp` inside the restore renumbers siblings for a block that never left.
   if (block.deletedAt == null) {
-    return { data: { blockId: snapshot.blockId } }
+    return { data: { blockId: block.id } }
   }
 
   // Refuse rather than strand it: restore the ancestor first, which brings this row with it.
@@ -222,9 +223,9 @@ export async function restoreBlockRow(
   await refreshAreaType(db, block.areaFk)
   // The delete event and nothing else: the block's own create and every edit ever made to it
   // still point at this id and stay live.
-  await deleteEvent(db, { object: { id: snapshot.blockId, type: 'block' }, verb: 'delete' })
+  await deleteEvent(db, { object: { id: block.id, type: 'block' }, verb: 'delete' })
 
-  return { data: { blockId: snapshot.blockId } }
+  return { data: { blockId: block.id } }
 }
 
 /** Close the gap a removed block leaves: pull every later sibling in the area down one, so the

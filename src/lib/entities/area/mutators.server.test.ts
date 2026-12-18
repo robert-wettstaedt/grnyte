@@ -217,4 +217,13 @@ describe.skipIf(!reachable)('area mutators', () => {
     expect((await client.push('areas.restoreParking', removed.data)).error).toBeUndefined()
     expect(await parkings(areaId)).toBe(1)
   })
+
+  it('adds a parking to a sector named by its device id', async () => {
+    const areaId = idOf(await create('__area_mutators_parking_uuid__'))!
+    const [{ uuid }] = await sql<{ uuid: string }[]>`
+      update public.areas set type = 'sector' where id = ${areaId} returning uuid`
+
+    expect(await client.push('areas.addParking', { areaId: uuid, lat: '47.1', long: '11.2' })).toEqual({})
+    expect(await parkings(areaId)).toBe(1)
+  })
 })

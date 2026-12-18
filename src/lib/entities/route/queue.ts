@@ -1,5 +1,5 @@
 import * as z from '$lib/forms/zod'
-import { deviceNid, editedWords, writeEdit, type QueueEntry } from '$lib/powersync/queue'
+import { deviceNid, editedWords, nidOf, writeEdit, type QueueEntry } from '$lib/powersync/queue'
 import { editEntry } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { climberKey as key, updateRouteSchema } from './dto'
@@ -10,7 +10,7 @@ type Args = z.input<typeof updateRouteSchema>
 export const routeQueue: QueueEntry<Args> = {
   apply: async (tx, args, account) => {
     const { id, was = {}, ...value } = z.parse(updateRouteSchema, args)
-    const routeId = id!
+    const routeId = await nidOf(tx, 'routes', id!)
     await writeEdit(
       tx,
       'routes',

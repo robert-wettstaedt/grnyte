@@ -3,17 +3,18 @@ import { blank, formError, type FormMessage } from '$lib/forms/schemas'
 import { fieldEdit, type Conflict } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
+import { insertOnce, madeBefore } from '$lib/remote/require.server'
 import { and, eq, isNull, not } from 'drizzle-orm'
 import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.server'
 import { notifyMentions } from '../notification/notification.server'
 import { refreshAreaType } from './area.server'
-import type { areaActionSchema, updateAreaSchema } from './dto'
+import type { createAreaSchema, updateAreaSchema } from './dto'
 import { loadParentArea, requireEditableArea } from './guards.server'
 import { canAddArea } from './permissions'
 
 export type Refuse = (message: FormMessage, field?: 'description' | 'name', conflicts?: Conflict[]) => never
 
-type Value = z.output<typeof areaActionSchema>
+type Value = z.output<typeof createAreaSchema>
 type Writer = Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>
 
 /** Areas sharing a parent; top-level ones share their region. Name clashes are checked over these. */
@@ -21,6 +22,10 @@ const siblingsOf = (regionFk: number, parentFk: null | number | undefined) =>
   parentFk == null ? and(eq(areas.regionFk, regionFk), isNull(areas.parentFk)) : eq(areas.parentFk, parentFk)
 
 export async function createAreaRow(value: Value, { afterCommit, db, user, userRegions }: Writer, refuse: Refuse) {
+  // Before the gates, as `createAscentRow`: a resent create answers its row.
+  const made = await madeBefore(db, areas, value.uuid, user.id, formError('areas_notFound'))
+  if (made != null) return made
+
   const { parent: parentArea, status } = await loadParentArea(db, value.parentFk, value.regionFk)
 
   if (status === 'missing') {
@@ -54,25 +59,31 @@ export async function createAreaRow(value: Value, { afterCommit, db, user, userR
   // `regionFk` and `parentFk` are client-supplied here on purpose: on a create there is no stored
   // row to disagree with, `canAddArea` gates on exactly these values, and `loadParentArea` has
   // already refused a cross-region parent.
-  const [createdArea] = await db
-    .insert(areas)
-    .values({
+  const created = await insertOnce(
+    db,
+    areas,
+    {
       createdBy: user.id,
       // Empty stores as NULL, never '': "not set" gets one representation, so a later
       // `description IS NULL` means what it says. Same as `routes` and `blocks`. Trimmed,
       // because the editor reserialises an emptied document with a trailing newline.
       description: blank(value.description),
       name: value.name,
-      parentFk: value.parentFk,
+      parentFk: parentArea?.id,
       regionFk: value.regionFk,
       // Derived, never submitted: `refreshAreaType` owns this column (a block makes a sector, a
       // sub-area makes an area). A new area holds neither, so it starts untyped.
       type: null,
-    })
-    .returning()
+      uuid: value.uuid,
+    },
+    formError('areas_notFound'),
+    refuse,
+  )
+  if ('data' in created) return created
+  const createdArea = created.row
 
-  if (value.parentFk != null) {
-    await refreshAreaType(db, value.parentFk)
+  if (parentArea != null) {
+    await refreshAreaType(db, parentArea.id)
   }
 
   // No name and no parent stored: an area soft-deletes, so `areas.name` and `areas.parent_fk`

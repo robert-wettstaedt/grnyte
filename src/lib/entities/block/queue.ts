@@ -1,5 +1,5 @@
 import * as z from '$lib/forms/zod'
-import { deviceNid, editedWords, markPending, writeEdit, type QueueEntry } from '$lib/powersync/queue'
+import { deviceNid, editedWords, markPending, nidOf, writeEdit, type QueueEntry } from '$lib/powersync/queue'
 import { editEntry } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { setBlockLocationSchema, updateBlockSchema } from './dto'
@@ -11,7 +11,7 @@ export const blockQueue: QueueEntry<z.input<typeof updateBlockSchema>> = {
     await writeEdit(tx, 'blocks', id!, { description: ['description', description || null], name: ['name', name] }, was)
     // The pin is one value, written whole when the form changed it.
     if ('pin' in was) {
-      await writePin(tx, id!, lat == null || long == null ? null : { estimated, lat, long })
+      await writePin(tx, await nidOf(tx, 'blocks', id!), lat == null || long == null ? null : { estimated, lat, long })
     }
   },
   ...editEntry('blocks'),

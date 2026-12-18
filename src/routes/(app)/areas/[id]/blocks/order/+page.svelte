@@ -10,6 +10,7 @@
   import { canEditBlock } from '$lib/entities/block/permissions'
   import { blockList } from '$lib/entities/block/resources.svelte'
   import { reorderBlocks } from '$lib/entities/block/writes'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import FormGate from '$lib/forms/gate/FormGate.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
@@ -33,7 +34,7 @@
   import ReorderMap from './ReorderMap.svelte'
 
   const global = getGlobalState()
-  const areaId = $derived(Number(page.params.id))
+  const areaId = $derived.by(rowNid('areas', () => page.params.id))
   const area = areaDetail(() => areaId)
   const blocks = blockList(() => ({ areaId }))
 

@@ -15,6 +15,7 @@ const route = (over: Partial<RouteListItem>): RouteListItem => ({
   rating: 0,
   regionFk: 0,
   tags: [],
+  uuid: '',
   ...over,
 })
 

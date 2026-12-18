@@ -1,5 +1,5 @@
 import type { DisplayName } from '$lib/entities/displayName'
-import { formError } from '$lib/forms/schemas'
+import { formError, rowId } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
 
 export const moderationGround: ['unlawful', 'harassment', 'personal_data', 'impersonation', 'spam', 'terms_breach'] = [
@@ -54,6 +54,9 @@ export const removalSchema = z.object({
 export type RemovalInput = z.output<typeof removalSchema>
 
 export const removableIdArgs = z.object({ id: z.number(), removal: z.optional(removalSchema) })
+
+/** An area, block, route or ascent delete, which may name a row made offline by its device uuid. */
+export const removableRowArgs = z.extend(removableIdArgs, { id: rowId })
 
 export const excerpt = (body: string) => (body.length > 80 ? `${body.slice(0, 79).trimEnd()}…` : body)
 

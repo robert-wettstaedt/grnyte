@@ -21,7 +21,11 @@ export type Waited<W extends FormWaits> = { [K in keyof W]: NonNullable<W[K]['re
 
 export interface WaitRow {
   readonly id: number | string
+  readonly uuid?: string
 }
+
+/** What a seed keys on: the device uuid where a row has one, which its upload keeps while it swaps the serial. */
+export const seedKeyOf = (row: WaitRow) => row.uuid || row.id
 
 /** The state a form screen shows a reader who may not edit, with the way back to what it edits. */
 export function noEditPermission(
@@ -37,5 +41,5 @@ export function waitedRows<W extends FormWaits>(waits: W): undefined | { key: st
   if (rows.some((data) => data == null)) {
     return undefined
   }
-  return { key: rows.map((data) => data!.id).join(':'), rows: rows as Waited<W> }
+  return { key: rows.map((data) => seedKeyOf(data!)).join(':'), rows: rows as Waited<W> }
 }

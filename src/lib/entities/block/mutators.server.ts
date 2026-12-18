@@ -1,10 +1,10 @@
-import { removableIdArgs } from '$lib/entities/moderation/dto'
+import { removableRowArgs } from '$lib/entities/moderation/dto'
 import { recordPlanned } from '$lib/entities/moderation/record.server'
 import { refuseWhileRemoved } from '$lib/entities/moderation/undo.server'
 import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/sync/server/serverMutator.server'
 import {
-  blockActionSchema,
   blockPinSchema,
+  createBlockSchema,
   mergeBlocksSchema,
   moveBlocksSchema,
   reorderBlocksSchema,
@@ -21,11 +21,12 @@ import { createBlockRow, updateBlockRow } from './save.server'
 
 export const blocksServerMutatorDefs = {
   blocks: {
-    create: defineServerMutator(blockActionSchema, async ({ args, ctx, tx }) => {
+    create: defineServerMutator(createBlockSchema, async ({ args, ctx, tx }) => {
+      // fallow-ignore-next-line code-duplication -- each entity's create and delete wiring, over its own schema and handler
       const { data } = await asCaller(tx, ctx, (db) => createBlockRow(args, { ...ctx, db }, refuseWithField))
       return data
     }),
-    delete: defineServerMutator(removableIdArgs, async ({ args, ctx, tx }) => {
+    delete: defineServerMutator(removableRowArgs, async ({ args, ctx, tx }) => {
       const { data, removal } = await asCaller(tx, ctx, (db) => deleteBlockRow(args, { ...ctx, db }))
       await recordPlanned(tx, ctx, removal)
       return data
@@ -45,7 +46,8 @@ export const blocksServerMutatorDefs = {
     }),
     restore: defineServerMutator(restoreBlockSchema, async ({ args, ctx, tx }) => {
       const { data } = await asCaller(tx, ctx, (db) => restoreBlockRow(args, { ...ctx, db }))
-      if (args.mode === 'soft') await asPrivileged(tx, (db) => refuseWhileRemoved(db, 'block', args.blockId))
+      if (args.mode === 'soft')
+        await asPrivileged(tx, (db) => refuseWhileRemoved(db, 'block', data?.blockId ?? args.blockId))
       return data
     }),
     setLocation: defineServerMutator(setBlockLocationSchema, async ({ args, ctx, tx }) => {

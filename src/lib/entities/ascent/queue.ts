@@ -1,5 +1,5 @@
 import * as z from '$lib/forms/zod'
-import { deviceNid, writeEdit, type QueueEntry } from '$lib/powersync/queue'
+import { deviceNid, rowWhere, writeEdit, type QueueEntry } from '$lib/powersync/queue'
 import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
 import { ascentActionSchema, updateAscentSchema, type AscentFormInput } from './dto'
 
@@ -8,7 +8,10 @@ export const ascentQueue: QueueEntry<AscentFormInput> = {
   apply: async (tx, args, account) => {
     const value = z.parse(ascentActionSchema, args)
     const user = await tx.get<{ nid: number }>('select nid from users where auth_user_fk = ?', [account])
-    const route = await tx.get<{ region_fk: number }>('select region_fk from routes where nid = ?', [value.routeId])
+    const [where, id] = rowWhere(value.routeId)
+    const route = await tx.get<{ nid: number; region_fk: number }>(`select nid, region_fk from routes where ${where}`, [
+      id,
+    ])
     // Saving again after a refusal on the form reuses its id; the refused row stays until the next checkpoint.
     await tx.execute('delete from ascents where id = ? and pending = 1', [value.uuid!])
     await tx.execute(
@@ -28,7 +31,7 @@ export const ascentQueue: QueueEntry<AscentFormInput> = {
         value.notes || null,
         value.rating ?? null,
         route.region_fk,
-        value.routeId,
+        route.nid,
         value.temperature ?? null,
         value.type,
       ],

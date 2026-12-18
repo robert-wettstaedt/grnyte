@@ -5,20 +5,25 @@ import { describe, expect, it } from 'vitest'
 import { queueable } from './queueable'
 import contract from './queueable.contract.json'
 
+/** Each stored shape: a name lists several when its args name a row by serial or by uuid. */
+const intents = Object.entries(contract).flatMap(([name, shapes]) =>
+  (Array.isArray(shapes) ? shapes : [shapes]).map((args: unknown) => [name, args] as const),
+)
+
 // A device may hold these intents across a release: each name and args shape must stay accepted.
 describe('the intents a device may have queued', () => {
   it('has a stored shape for every queueable mutator, and no other', () => {
     expect(Object.keys(contract).sort()).toEqual(Object.keys(queueable).sort())
   })
 
-  it.each(Object.entries(contract))('the server still accepts a %s intent this release stores', async (name, args) => {
+  it.each(intents)('the server still accepts a %s intent this release stores', async (name, args) => {
     expect(await run(name, args)).not.toBeInstanceOf(InputValidationError)
     // Control: without it, a body failing before validation would pass the line above.
     expect(await run(name, 'not an object')).toBeInstanceOf(InputValidationError)
   })
 
   // A plain z.object drops an unknown key, so a renamed field would validate and then default.
-  it.each(Object.entries(contract))('keeps every field of a stored %s intent', async (name, args) => {
+  it.each(intents)('keeps every field of a stored %s intent', async (name, args) => {
     const [entity, mutator] = name.split('.') as [string, string]
     const { validator } = (serverMutatorDefs as Defs)[entity][mutator]
     const result = await validator['~standard'].validate(args)

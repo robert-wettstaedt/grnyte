@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { appSchema } from './schema'
 import { AREA_MAP_SQL, MAP_SQL, ROUTES_BY_ID_SQL } from './sql'
+import { describeRow } from './subject'
 
 const AREA = '0b6f3c1e-6a1d-4d9e-9a51-6c2f1f0a7a01'
 const BLOCK = '0b6f3c1e-6a1d-4d9e-9a51-6c2f1f0a7a02'
@@ -57,4 +58,14 @@ it('reads a block by its serial, under its area by serial, and carries its uuid'
 it('reads a route by its serial, under its block by serial, and carries its uuid', async () => {
   const [route] = (await db.getAll<SyncedRoute>(ROUTES_BY_ID_SQL, ['[9]'])).map((row) => toRouteDetail(toRouteRow(row)))
   expect([route.id, route.uuid, route.blockFk]).toEqual([9, ROUTE, 8])
+})
+
+it('keys a refusal by the row nid its page resolves, whether the edit named the serial or the uuid', async () => {
+  const [bySerial, byUuid] = [
+    await describeRow(db, 'routes', 9, 'edit'),
+    await describeRow(db, 'routes', ROUTE, 'edit'),
+  ]
+
+  expect(bySerial?.page).toBe('routes:9')
+  expect(byUuid?.page).toBe('routes:9')
 })

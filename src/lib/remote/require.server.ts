@@ -4,7 +4,59 @@ import { areas, blocks, routes } from '$lib/db/schema'
 import { formError, type FormMessage } from '$lib/forms/schemas'
 import { error, invalid } from '@sveltejs/kit'
 import { and, eq, sql, type SQL } from 'drizzle-orm'
+import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
+
+/** The row an arg names: by serial, or by the device uuid it was made under. */
+export const byIdOrUuid = (table: { id: PgColumn; uuid: PgColumn }, id: number | string): SQL =>
+  typeof id === 'number' ? eq(table.id, id) : eq(table.uuid, id)
+
+/** A resent create: the caller's row made under `uuid`, or a refusal as `notFound` for anyone else's. */
+export async function madeBefore(
+  db: PostgresJsDatabase<typeof schema>,
+  table: PgTable & { createdBy: PgColumn; id: PgColumn; uuid: PgColumn },
+  uuid: string | undefined,
+  userId: number,
+  notFound: FormMessage,
+) {
+  if (uuid == null) return undefined
+  const [made] = await db
+    .select({ createdBy: table.createdBy, id: table.id })
+    .from(table as PgTable)
+    .where(eq(table.uuid, uuid))
+  if (made == null) return undefined
+  if (made.createdBy !== userId) invalid(notFound)
+  return { data: { id: made.id as number } }
+}
+
+/** A create naming a retired uuid (`GU001`, `0159_device_uuids.sql`) is refused as `notFound`. */
+export const refuseRetired =
+  (notFound: FormMessage) =>
+  (cause: unknown): never => {
+    if ([cause, Object(cause).cause].some((e) => Object(e).code === 'GU001')) invalid(notFound)
+    throw cause
+  }
+
+/** A create's insert under its device uuid: a copy that committed first answers as {@link madeBefore}, a retired uuid
+ *  as {@link refuseRetired}. */
+export async function insertOnce<T extends PgTable & { createdBy: PgColumn; id: PgColumn; uuid: PgColumn }>(
+  db: PostgresJsDatabase<typeof schema>,
+  table: T,
+  values: T['$inferInsert'] & { createdBy: number; uuid?: string },
+  notFound: FormMessage,
+  refuse: (message: FormMessage) => never,
+): Promise<{ data: { id: number } } | { row: T['$inferSelect'] }> {
+  // Every caller passes an object literal naming the columns, so they stay readable there.
+  // eslint-disable-next-line no-restricted-syntax
+  const [row] = await db
+    .insert(table)
+    .values(values)
+    .onConflictDoNothing({ target: table.uuid })
+    .returning()
+    .catch(refuseRetired(notFound))
+  if (row != null) return { row }
+  return (await madeBefore(db, table, values.uuid, values.createdBy, notFound)) ?? refuse(notFound)
+}
 
 /**
  * The app-admin gate for the handlers RLS cannot express: they have no region to hang a policy on,

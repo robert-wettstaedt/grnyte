@@ -5,7 +5,7 @@ import type { Conflict } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import { stringifyCoords } from '$lib/map/coords'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRow } from '$lib/remote/require.server'
+import { byIdOrUuid, requireRow } from '$lib/remote/require.server'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { createUpdateEvent, lastChanges } from '../event/event.server'
@@ -56,11 +56,11 @@ export async function estimateBlockLocationRow(value: PinValue, { db, user, user
 /** The live block, row-locked to commit. Every pin writer loads through this, so two first pins
  *  cannot both read "no pin" and orphan one; the later save waits and sees the earlier pin.
  *  `for update` applies the UPDATE policy, so a reader without edit rights gets not-found, not 403. */
-export async function lockLiveBlock(db: Context['db'], id: number) {
+export async function lockLiveBlock(db: Context['db'], id: number | string) {
   const [row] = await db
     .select()
     .from(blocks)
-    .where(and(eq(blocks.id, id), isNull(blocks.deletedAt)))
+    .where(and(byIdOrUuid(blocks, id), isNull(blocks.deletedAt)))
     .for('update')
   return row
 }
@@ -122,7 +122,7 @@ export async function setBlockLocationRow(
 }
 
 /** The live block a pin command names, once the caller is allowed to move it. */
-function requireEditableBlock(db: Context['db'], id: number, userRegions: Context['userRegions']) {
+function requireEditableBlock(db: Context['db'], id: number | string, userRegions: Context['userRegions']) {
   return requireRow(
     () => lockLiveBlock(db, id),
     (row) => canEditBlock(userRegions, row),

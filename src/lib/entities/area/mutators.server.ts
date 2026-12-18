@@ -1,11 +1,11 @@
-import { removableIdArgs } from '$lib/entities/moderation/dto'
+import { removableRowArgs } from '$lib/entities/moderation/dto'
 import { recordPlanned } from '$lib/entities/moderation/record.server'
 import { refuseWhileRemoved } from '$lib/entities/moderation/undo.server'
 import * as z from '$lib/forms/zod'
 import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/sync/server/serverMutator.server'
 import {
   addParkingSchema,
-  areaActionSchema,
+  createAreaSchema,
   mergeAreasSchema,
   moveAreasSchema,
   restoreAreaSchema,
@@ -23,11 +23,12 @@ export const areasServerMutatorDefs = {
     addParking: defineServerMutator(addParkingSchema, async ({ args, ctx, tx }) => {
       await asCaller(tx, ctx, (db) => addParkingRow(args, { ...ctx, db }, refuseWithField))
     }),
-    create: defineServerMutator(areaActionSchema, async ({ args, ctx, tx }) => {
+    create: defineServerMutator(createAreaSchema, async ({ args, ctx, tx }) => {
+      // fallow-ignore-next-line code-duplication -- each entity's create and delete wiring, over its own schema and handler
       const { data } = await asCaller(tx, ctx, (db) => createAreaRow(args, { ...ctx, db }, refuseWithField))
       return data
     }),
-    delete: defineServerMutator(removableIdArgs, async ({ args, ctx, tx }) => {
+    delete: defineServerMutator(removableRowArgs, async ({ args, ctx, tx }) => {
       const { data, removal } = await asCaller(tx, ctx, (db) => deleteAreaRow(args, { ...ctx, db }))
       await recordPlanned(tx, ctx, removal)
       return data
@@ -45,7 +46,8 @@ export const areasServerMutatorDefs = {
     ),
     restore: defineServerMutator(restoreAreaSchema, async ({ args, ctx, tx }) => {
       const { data } = await asCaller(tx, ctx, (db) => restoreAreaRow(args, { ...ctx, db }))
-      if (args.mode === 'soft') await asPrivileged(tx, (db) => refuseWhileRemoved(db, 'area', args.areaId))
+      if (args.mode === 'soft')
+        await asPrivileged(tx, (db) => refuseWhileRemoved(db, 'area', data?.areaId ?? args.areaId))
       return data
     }),
     restoreParking: defineServerMutator(restoreParkingSchema, async ({ args, ctx, tx }) => {

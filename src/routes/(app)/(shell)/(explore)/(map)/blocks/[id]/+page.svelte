@@ -22,6 +22,7 @@
   import { blockBreadcrumbArea } from '$lib/entities/block/breadcrumb'
   import { canEditBlock } from '$lib/entities/block/permissions'
   import { blockDetail, blockList, blockRouteList } from '$lib/entities/block/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { createSaveState } from '$lib/entities/favorite/save.svelte'
   import { createLocationState } from '$lib/entities/geolocation/location.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
@@ -44,7 +45,7 @@
 
   const global = getGlobalState()
 
-  const blockId = $derived(Number(page.params.id))
+  const blockId = $derived.by(rowNid('blocks', () => page.params.id))
   // One per page instance, which Kit reuses across blocks: leave select mode with the block.
   const selection = new Selection()
   $effect(() => {

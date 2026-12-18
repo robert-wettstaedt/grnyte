@@ -2,6 +2,7 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { blockDetail } from '$lib/entities/block/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { finalizeMediaUploads, type MediaUpload } from '$lib/entities/file/upload-manager.svelte'
   import { entityHref } from '$lib/entities/href'
   import { routeActionSchema, type RouteFormInput } from '$lib/entities/route/dto'
@@ -17,9 +18,9 @@
 
   const global = getGlobalState()
   const store = createFormStore(routeActionSchema)
-  const block = blockDetail(() => Number(page.params.id))
+  const block = blockDetail(rowNid('blocks', () => page.params.id))
 
-  const blockHref = $derived(entityHref('blocks', Number(page.params.id)))
+  const blockHref = $derived(entityHref('blocks', page.params.id!))
 
   const denied = $derived(
     block.data == null || canAddRoute(global.userRegions, block.data)

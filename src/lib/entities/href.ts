@@ -14,7 +14,7 @@ export type EntityKind = 'areas' | 'ascents' | 'blocks' | 'regions' | 'routes' |
 
 // The return type is inferred, not `string`: `resolve()` returns Kit's resolved-pathname union, and
 // props typed against it (an ErrorState action, a SiblingNav entry) refuse a plain string.
-export function entityHref(kind: EntityKind, id: number) {
+export function entityHref(kind: EntityKind, id: number | string) {
   // No `default`: a new kind has to answer here or it will not compile.
   switch (kind) {
     case 'areas':

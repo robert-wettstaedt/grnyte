@@ -2,26 +2,27 @@ import { checkRegionPermission, REGION_PERMISSION_READ } from '$lib/auth'
 import { areas, blocks, favorites, routes } from '$lib/db/schema'
 import { formError } from '$lib/forms/schemas'
 import type { Context } from '$lib/remote/authed.server'
+import { byIdOrUuid } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, eq } from 'drizzle-orm'
 import type { FavoriteEntityType } from './dto'
 
 /** Sets the caller's favorite for an entity to `saved`. */
 export async function setFavorite(
-  { entityId, entityType, saved }: { entityId: number; entityType: FavoriteEntityType; saved: boolean },
+  { entityId, entityType, saved }: { entityId: number | string; entityType: FavoriteEntityType; saved: boolean },
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ): Promise<void> {
   // regionFk is stamped from the entity, never the client: the favorites INSERT policy is
   // own-row only (no region predicate), so a submitted regionFk would go in unchecked.
-  const columns = { deletedAt: true, regionFk: true } as const
+  const columns = { deletedAt: true, id: true, regionFk: true } as const
   const notFound = formError(
     entityType === 'route' ? 'routes_notFound' : entityType === 'block' ? 'blocks_notFound' : 'areas_notFound',
   )
   const entity = await (entityType === 'route'
-    ? db.query.routes.findFirst({ columns, where: eq(routes.id, entityId) })
+    ? db.query.routes.findFirst({ columns, where: byIdOrUuid(routes, entityId) })
     : entityType === 'block'
-      ? db.query.blocks.findFirst({ columns, where: eq(blocks.id, entityId) })
-      : db.query.areas.findFirst({ columns, where: eq(areas.id, entityId) }))
+      ? db.query.blocks.findFirst({ columns, where: byIdOrUuid(blocks, entityId) })
+      : db.query.areas.findFirst({ columns, where: byIdOrUuid(areas, entityId) }))
 
   // "No such row" and "not in a region you may read" are one and the same 404, deliberately. Only
   // RLS used to make the second half true: an entity in a foreign region came back
@@ -37,7 +38,7 @@ export async function setFavorite(
     entityType === 'route' ? favorites.routeFk : entityType === 'block' ? favorites.blockFk : favorites.areaFk
 
   const existing = await db.query.favorites.findFirst({
-    where: and(eq(favorites.userFk, user.id), eq(objectColumn, entityId)),
+    where: and(eq(favorites.userFk, user.id), eq(objectColumn, entity.id)),
   })
 
   if (saved === (existing != null)) {
@@ -60,11 +61,11 @@ export async function setFavorite(
       // left out: `favorites_one_object` counts what is set, so which of the three is which is
       // the whole shape of the row.
       .values({
-        areaFk: entityType === 'area' ? entityId : null,
+        areaFk: entityType === 'area' ? entity.id : null,
         authUserFk: user.authUserFk,
-        blockFk: entityType === 'block' ? entityId : null,
+        blockFk: entityType === 'block' ? entity.id : null,
         regionFk: entity.regionFk,
-        routeFk: entityType === 'route' ? entityId : null,
+        routeFk: entityType === 'route' ? entity.id : null,
         userFk: user.id,
       })
       .onConflictDoNothing()

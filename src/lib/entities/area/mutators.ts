@@ -3,7 +3,7 @@ import * as z from '$lib/forms/zod'
 import { defineMutator } from '@rocicorp/zero'
 import {
   addParkingSchema,
-  areaActionSchema,
+  createAreaSchema,
   mergeAreasSchema,
   moveAreasSchema,
   restoreAreaSchema,
@@ -17,7 +17,7 @@ const waitForServer = async () => {}
 export const areasMutatorDefs = {
   areas: {
     addParking: defineMutator(addParkingSchema, waitForServer),
-    create: defineMutator(areaActionSchema, waitForServer),
+    create: defineMutator(createAreaSchema, waitForServer),
     delete: defineMutator(removableIdArgs, waitForServer),
     deleteParking: defineMutator(z.object({ id: z.number() }), waitForServer),
     merge: defineMutator(mergeAreasSchema, waitForServer),

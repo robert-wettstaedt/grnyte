@@ -14,7 +14,9 @@ const syncSearchParams = vi.hoisted(() =>
 )
 const updateRoute = vi.hoisted(() => vi.fn((..._: unknown[]): Promise<unknown> => Promise.resolve()))
 const stored = vi.hoisted(() => ({
+  blockFk: 3,
   gradeFk: null as null | number,
+  id: 4,
   name: 'Karma',
   pending: false,
   tags: [] as string[],
@@ -44,16 +46,17 @@ vi.mock('$lib/entities/route/resources.svelte', () => ({
   routeDetail: () => ({
     get data() {
       return {
-        blockFk: 3,
+        blockFk: stored.blockFk,
         description: '',
         firstAscents: [],
         firstAscentYear: null,
-        id: 4,
+        id: stored.id,
         pending: stored.pending,
         rawGradeFk: stored.gradeFk,
         rawName: stored.name,
         rawRating: null,
         tags: stored.tags,
+        uuid: 'c0000000-0000-4000-8000-000000000004',
       } as unknown as RouteDetail
     },
     phase: { kind: 'answered' },
@@ -323,3 +326,16 @@ async function saved() {
   await vi.waitFor(() => expect(updateRoute).toHaveBeenCalled())
   return updateRoute.mock.calls[0] as [Record<string, unknown>, unknown]
 }
+
+it('saves a route made offline on a block made offline, naming the route by its uuid', async () => {
+  Object.assign(stored, { blockFk: -9, id: -6 })
+  engine.refusals.mockReturnValue([])
+  updateRoute.mockClear()
+  render(Page)
+  await screen.findByLabelText(/Route name/)
+  await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  await vi.waitFor(() => expect(updateRoute).toHaveBeenCalled())
+
+  expect(updateRoute.mock.calls[0][0]).toMatchObject({ id: 'c0000000-0000-4000-8000-000000000004' })
+  Object.assign(stored, { blockFk: 3, id: 4 })
+})

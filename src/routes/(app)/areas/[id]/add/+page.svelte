@@ -7,6 +7,7 @@
   import { canAddArea } from '$lib/entities/area/permissions'
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import { createArea } from '$lib/entities/area/writes'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import Form from '$lib/forms/Form.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
@@ -16,9 +17,9 @@
 
   const store = createFormStore(areaActionSchema)
   const global = getGlobalState()
-  const parent = areaDetail(() => Number(page.params.id))
+  const parent = areaDetail(rowNid('areas', () => page.params.id))
 
-  const areaHref = $derived(entityHref('areas', Number(page.params.id)))
+  const areaHref = $derived(entityHref('areas', page.params.id!))
 
   const denied = $derived.by(() => {
     const area = parent.data

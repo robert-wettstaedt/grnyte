@@ -244,7 +244,7 @@ export async function replaceTopoImageRow(
  */
 // fallow-ignore-next-line complexity -- the lines `was` and `known` checks and the upsert/erase pass share one transaction
 export async function saveTopoLinesRow(
-  { known, lines, topoId, was, wasLines }: z.output<typeof saveTopoLinesSchema>,
+  { known, lines: sent, topoId, was, wasLines }: z.output<typeof saveTopoLinesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
   refuse: (message: FormMessage, field: 'lines', conflicts: Conflict[]) => never,
 ) {
@@ -259,10 +259,19 @@ export async function saveTopoLinesRow(
       : await db.query.routes.findMany({
           // `name` is only for the feed: the change line names the routes whose lines were
           // drawn, erased or moved, which no id would tell the reader.
-          columns: { deletedAt: true, id: true, name: true },
+          columns: { deletedAt: true, id: true, name: true, uuid: true },
           where: eq(routes.blockFk, topo.blockFk),
         })
+  // A device names routes by uuid, an older one by serial: both resolve to the serial here.
+  const serialOf = new Map<number | string, number>(
+    blockRoutes.flatMap((route) => [
+      [route.id, route.id],
+      [route.uuid, route.id],
+    ]),
+  )
+  const uuidOf = new Map(blockRoutes.map((route) => [route.id, route.uuid]))
   const liveRouteIds = new Set(blockRoutes.filter((route) => route.deletedAt == null).map((route) => route.id))
+  const lines = sent.map((line) => ({ ...line, routeFk: serialOf.get(line.routeFk) ?? 0 }))
   if (lines.some((line) => !liveRouteIds.has(line.routeFk))) {
     error(400, formError('topo_routeNotOnBlock'))
   }
@@ -287,18 +296,23 @@ export async function saveTopoLinesRow(
     convertPathToPoints(row.path!).length > 0
   if (was == null) {
     const storedDrawn = existing.flatMap((row) => (visible(row) ? [row.routeFk] : []))
-    if (known !== topoLinesFingerprint(storedDrawn)) {
+    const byUuid = storedDrawn.map((route) => uuidOf.get(route)!)
+    if (known !== topoLinesFingerprint(storedDrawn) && known !== topoLinesFingerprint(byUuid)) {
       error(409, formError('topo_linesStale'))
     }
   } else {
     // Stored text as sent, so a resend finds its own lines and answers applied.
-    const stored = topoLinesWasFingerprint(existing.flatMap((row) => (visible(row) ? [row] : [])))
+    const storedLines = existing.flatMap((row) => (visible(row) ? [row] : []))
+    const stored = topoLinesWasFingerprint(storedLines)
     if (stored === topoLinesWasFingerprint([...linesByRoute.values()])) return
-    if (stored !== was) {
+    const storedByUuid = topoLinesWasFingerprint(
+      storedLines.map((row) => ({ ...row, routeFk: uuidOf.get(row.routeFk)! })),
+    )
+    if (was !== stored && was !== storedByUuid) {
       // A touched line clashes when the stored one is neither what the editor captured nor what it sends.
       const storedPaths = new Map(existing.flatMap((row) => (visible(row) ? [[row.routeFk, row.path] as const] : [])))
       const clashing = Object.entries(wasLines ?? {})
-        .map(([route, path]) => [Number(route), path] as const)
+        .map(([route, path]) => [serialOf.get(/^\d+$/.test(route) ? Number(route) : route) ?? 0, path] as const)
         .filter(([route, path]) => {
           const now = storedPaths.get(route) ?? null
           return now !== path && now !== (linesByRoute.get(route)?.path ?? null)

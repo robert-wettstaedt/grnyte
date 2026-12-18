@@ -1,9 +1,12 @@
 import { createConflicts, type ConflictSide } from '$lib/forms/conflicts.svelte'
 import { describe, expect, it } from 'vitest'
-import { TopoEditor, type EditLine } from './editor.svelte'
+import { TopoEditor, type EditLine, type SavedLine } from './editor.svelte'
 import { topoLinesWasFingerprint } from './fingerprint'
 import { NON_CANONICAL_PATH } from './lines.fixture'
 import { convertPathToPoints } from './mapper'
+
+/** The basis as the save hashes it. */
+const hashed = (basis: SavedLine[] | undefined) => basis && topoLinesWasFingerprint(basis)
 
 /** A fresh editor over an empty topo (id 1), plus its committed store. */
 function setup(committed: EditLine[] = []) {
@@ -413,7 +416,7 @@ describe('TopoEditor staleness basis', () => {
 
     editor.addLine(3)
 
-    expect(editor.basisFor(1)).toBe(stored(line(1), line(2)))
+    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2)))
   })
 
   it('hashes a stored path as synced, never its re-serialised points', () => {
@@ -421,7 +424,7 @@ describe('TopoEditor staleness basis', () => {
 
     editor.addLine(3)
 
-    expect(editor.basisFor(1)).toBe(stored(line(1), line(2, NON_CANONICAL_PATH)))
+    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2, NON_CANONICAL_PATH)))
   })
 
   it('does NOT follow the committed set once the topo is dirty', () => {
@@ -432,7 +435,7 @@ describe('TopoEditor staleness basis', () => {
     editor.addLine(3)
     store[1] = [line(1), line(2), line(4)]
 
-    expect(editor.basisFor(1)).toBe(stored(line(1), line(2)))
+    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2)))
   })
 
   it('counts only drawn lines, because an empty one is never stored', () => {
@@ -440,7 +443,7 @@ describe('TopoEditor staleness basis', () => {
 
     editor.addLine(3)
 
-    expect(editor.basisFor(1)).toBe(stored(line(1)))
+    expect(hashed(editor.basisFor(1))).toBe(stored(line(1)))
   })
 
   it('re-stamps on the sent text after a save, so a second save in the same session is not refused', () => {
@@ -449,7 +452,7 @@ describe('TopoEditor staleness basis', () => {
     editor.addLine(2)
     editor.markSaved(1)
 
-    expect(editor.basisFor(1)).toBe(topoLinesWasFingerprint(editor.savedLinesFor(1)))
+    expect(hashed(editor.basisFor(1))).toBe(topoLinesWasFingerprint(editor.savedLinesFor(1)))
   })
 
   it('after a refused save, rebases on the lines now on the device, keeping only the routes it touched', () => {
@@ -461,7 +464,7 @@ describe('TopoEditor staleness basis', () => {
     store[1] = [line(1), line(2, NON_CANONICAL_PATH), line(3)]
     editor.rebase(1)
 
-    expect(editor.basisFor(1)).toBe(stored(line(1), line(2, NON_CANONICAL_PATH), line(3)))
+    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2, NON_CANONICAL_PATH), line(3)))
     expect(editor.savedLinesFor(1).map((saved) => saved.routeFk)).toEqual([1, 2, 3])
     expect(editor.savedLinesFor(1)[0]).toEqual(mine)
     expect(editor.wasLinesFor(1)).toEqual({ 1: line(1).path })
@@ -554,7 +557,7 @@ describe('TopoEditor staleness basis', () => {
       { path: 'M0.1,0.9 L0.2,0.3 Z', routeFk: 3, topType: 'top' },
       { path: 'M0.7,0.9 L0.7,0.1 Z', routeFk: 4, topType: 'topout' },
     ])
-    expect(editor.basisFor(1)).toBe(stored(line(1), line(2, 'M0.3,0.9 L0.3,0.2 Z'), line(3)))
+    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2, 'M0.3,0.9 L0.3,0.2 Z'), line(3)))
     expect(editor.touchedFor(1)).toEqual([1, 2, 4])
     editor.undo()
     expect(editor.isDirty(1)).toBe(false)
@@ -600,7 +603,7 @@ describe('TopoEditor staleness basis', () => {
     editor.addLine(3)
 
     expect(editor.hasDoc(1)).toBe(true)
-    expect(editor.basisFor(1)).toBe(stored(line(1), line(2)))
+    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2)))
   })
 
   it('drops the basis when the working doc is discarded', () => {
