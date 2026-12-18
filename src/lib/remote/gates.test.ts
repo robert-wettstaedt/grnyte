@@ -263,8 +263,6 @@ const NO_GATE: Record<string, string> = {
     'Errors happen signed out, so this is open on purpose: it names no id, writes only into the global client_error_logs, and takes createdBy from the session rather than the payload.',
   'lib/sync/read.remote.ts#readQuery':
     "Runs a registered query definition, whose own region filter reads the caller's memberships, under row-level security as the caller: nothing outside that caller's regions.",
-  'lib/zero/read.remote.ts#readQuery':
-    'The previous release path of lib/sync/read.remote.ts#readQuery, over the same body and gate.',
   'routes/(app)/settings/account.remote.ts#accountDeletionPreview':
     "Reads only the session's own memberships and their regions' member counts, by the session's id; it names no other account.",
   'routes/(app)/settings/account.remote.ts#confirmEmailChangeCode':

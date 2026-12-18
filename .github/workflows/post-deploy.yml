@@ -54,7 +54,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       # Everything this job needs, and nothing else the grnyte-prod project holds. The list IS the
-      # privilege boundary, so it lives here rather than in a GitHub variable: `deploy-zero` runs
+      # privilege boundary, so it lives here rather than in a GitHub variable: `deploy-vps` runs
       # under this same environment and needs a different set, and an allowlist nobody can review in
       # a diff is not one.
       #

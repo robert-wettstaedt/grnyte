@@ -1,16 +1,17 @@
-# Zero Infrastructure Deployment
+# VPS Deployment
 
 ## Architecture
 
-- **Single VPS deployment** with nginx in front of the Zero instance
-- **Production instance**: `zero.grnyte.rocks`
+- **Single VPS deployment** with nginx in front of the PowerSync service
+- **Production instance**: `sync.grnyte.rocks`
 - **SSL/TLS**: Automatic SSL certificates via Let's Encrypt
 - **Migration-friendly**: Can easily be split to separate servers in the future
 
 ## Files
 
-- `docker-compose.zero.yml` - Docker Compose configuration for the Zero instance and its CVR database
-- `nginx.zero.conf` - Domain-based nginx configuration with SSL support
+- `docker-compose.vps.yml` - Docker Compose configuration for PowerSync, its MongoDB storage, the
+  compactor, the sync health sidecar and nginx
+- `nginx.vps.conf` - Domain-based nginx configuration with SSL support
 - `.env.prod` - Instance environment variables (written during deployment)
 - `.env.health` - `PS_ADMIN_TOKEN` alone, for `sync-health-prod` (written during deployment)
 - `powersync/service.yaml` - PowerSync config for the VPS; `powersync/service.local.yaml` is the same
@@ -20,12 +21,12 @@
 
 ### Automatic (GitHub Actions)
 
-The deployment is handled automatically by the `deploy-zero.yml` GitHub Actions workflow when changes are pushed to the main branch. The workflow:
+The deployment is handled automatically by the `deploy-vps.yml` GitHub Actions workflow when changes
+under `deployment/` are pushed to the main branch. The workflow:
 
-1. Writes `.env.prod` from the Bitwarden project
-2. Deploys the Zero instance using `docker-compose.zero.yml`
-3. Sets up nginx
-4. Performs a health check on the instance
+1. Writes `.env.prod` and `.env.health` from the Bitwarden project
+2. Deploys the stack using `docker-compose.vps.yml`
+3. Waits for PowerSync to report healthy, then checks `sync.grnyte.rocks` through nginx
 
 ### Manual Deployment
 
@@ -36,80 +37,33 @@ If you need to deploy manually:
 ssh user@your-vps
 
 # Navigate to deployment directory
-cd ~/zero-deployment/deployment
+cd ~/vps-deployment/deployment
 
-# Write the environment file from Bitwarden. Run this from a checkout on
+# Write the environment files from Bitwarden. Run this from a checkout on
 # your machine, not on the VPS: no access token belongs on that box.
 BWS_ACCESS_TOKEN=<prod token> node deployment/secrets.mjs pull env.all
-# zero-cache takes exactly one ZERO_AUTH_* option, as deploy-zero.yml checks: KEEP names it.
-KEEP=ZERO_AUTH_JWKS_URL
-grep -E '^(ZERO|PS)_' env.all | grep -v '^ZERO_AUTH_' > env.zero
-grep "^$KEEP=" env.all >> env.zero
-[ "$(grep -c '^ZERO_AUTH_' env.zero)" = 1 ] || { echo "env.all holds no $KEEP"; exit 1; }
-ssh user@your-vps 'cat > ~/zero-deployment/deployment/.env.prod' < env.zero
-grep '^PS_ADMIN_TOKEN=' env.all | ssh user@your-vps 'cat > ~/zero-deployment/deployment/.env.health'
-rm env.all env.zero
+grep '^PS_' env.all | ssh user@your-vps 'cat > ~/vps-deployment/deployment/.env.prod'
+grep '^PS_ADMIN_TOKEN=' env.all | ssh user@your-vps 'cat > ~/vps-deployment/deployment/.env.health'
+rm env.all
 
-# Clean up any existing deployment
-docker compose -f docker-compose.zero.yml down -v --remove-orphans
+# Clean up any existing deployment (MongoDB is derived state: PowerSync rebuilds it)
+docker compose -f docker-compose.vps.yml down --remove-orphans
 docker network prune -f
 
 # Deploy
-docker compose -f docker-compose.zero.yml up -d
+docker compose -f docker-compose.vps.yml up -d
 
 # Check status
-docker compose -f docker-compose.zero.yml ps
-docker compose -f docker-compose.zero.yml logs
+docker compose -f docker-compose.vps.yml ps
+docker compose -f docker-compose.vps.yml logs
 ```
 
 ## Environment Variables
 
-Each instance reads `.env.<instance>`, which holds the `ZERO_*` half of that environment's Bitwarden
-project and nothing else. The app's own secrets stay off this box.
-
-- `ZERO_UPSTREAM_DB` - Database connection string
-- `ZERO_AUTH_SECRET` or `ZERO_AUTH_JWKS_URL` - zero-cache's token check: exactly one of them
-  (with none it serves a client group's stored rows before checking who asks, with two it checks
-  nothing). Rerun that check on a local stack on every Zero upgrade
-- `ZERO_ADMIN_PASSWORD` - Zero admin password
-- `ZERO_GET_QUERIES_URL` - The app's get-queries endpoint for this environment
-- `ZERO_MUTATE_URL` - The app's mutate endpoint for this environment (`/api/zero/mutate`)
-- `ZERO_CVR_DB` - Client view records, pointing at the `cvr-prod` container on this box (prod only)
-
-### `ZERO_CVR_DB` is deliberately not backed up
-
-`backup-db.yml` covers the upstream database. It does NOT cover the `cvr_data_*` volumes, and that is
-on purpose rather than an oversight: **do not add them.**
-
-Client view records are derived state. They track which rows each client has already been sent, so
-losing them costs every client one re-sync and nothing else, which is the same path a client already
-takes after a long absence when zero-cache collects an inactive record
-(`ZERO_CVR_GARBAGE_COLLECTION_INACTIVITY_THRESHOLD_HOURS`, 720 in prod). Backing them up would ship a
-recreatable, fast-growing table around nightly for no recovery benefit.
-
-They live here rather than in the upstream database to keep them off Supabase, which is on a capped
-plan. Measured in the upstream database before the move: the `zero_0/cvr` schema was 184 MB of a
-298 MB database, 62% of the whole thing, against real application data of 114 MB, with 3.2M row
-writes across its tables.
-
-Latency was the ORIGINAL reason and it was wrong, so do not reinstate it: unset, `ZERO_CVR_DB`
-defaults to `upstream-db`, which put the records in Frankfurt while this box is in Nuremberg, and
-moving them was predicted to cut query registration time. It did not. `listBlocks({})` server time
-went 2078.8 ms before to 2174.8 ms after (medians of six and three samples), and every other stable
-query was flat. Cross-region bookkeeping was not a measurable part of this app's sync latency.
-
-Rolling back is still reverting this one variable, but the upstream `zero_0/cvr` schema was dropped
-on 2026-09-30 to reclaim the space, so there are no old records to fall back to: zero-cache
-bootstraps the schema again on boot and every client re-syncs once.
-
-The container takes no password. It sits alone on `cvr_network`, which is `internal: true` and which
-nginx is not on, so the only thing that can route to it is the zero-cache that would hold its
-credentials anyway. A password would need a second secret, and the deploy's env writer passes only
-`ZERO_*` keys to the box, so that one would be fetched from the vault and silently dropped.
-
-The rest (`ZERO_REPLICA_FILE`, `ZERO_SCHEMA_PATH`, the connection caps) are paths and tuning, and
-live in `docker-compose.zero.yml` where you can read them. See [SECRETS.md](SECRETS.md) for how the
-values get here.
+`.env.prod` holds the `PS_*` half of the environment's Bitwarden project and nothing else. The app's
+own secrets stay off this box. `PS_DATA_SOURCE_URI` is the database PowerSync replicates from;
+`PS_JWKS_URI` and `PS_ADMIN_TOKEN` are described in [SECRETS.md](SECRETS.md), with how the values get
+here. Paths and tuning (`PS_MONGO_URI`, `PS_DATA_SOURCE_SSLMODE`) live in `docker-compose.vps.yml`.
 
 ## Monitoring
 
@@ -117,14 +71,13 @@ Check deployment status:
 
 ```bash
 # View running containers
-docker compose -f docker-compose.zero.yml ps
+docker compose -f docker-compose.vps.yml ps
 
 # View logs
-docker compose -f docker-compose.zero.yml logs zero-prod
-docker compose -f docker-compose.zero.yml logs nginx
+docker compose -f docker-compose.vps.yml logs powersync-prod
+docker compose -f docker-compose.vps.yml logs nginx
 
 # Test connectivity
-curl -f https://zero.grnyte.rocks
 curl -f https://sync.grnyte.rocks/probes/liveness
 
 # PowerSync diagnostics (replication lag, errors). nginx refuses /api/admin/ from outside, so ask from inside.
@@ -164,17 +117,16 @@ grows.
 
 ### Common Issues
 
-1. **Environment variables not loaded**: Ensure `.env.prod` exists and contains the `ZERO_*` variables
+1. **Environment variables not loaded**: Ensure `.env.prod` exists and contains the `PS_*` variables
 2. **Network conflicts**: Clean up with `docker network prune -f`
 3. **SSL certificate issues**: Check certbot logs with `docker compose logs certbot`
-4. **Zero server health checks failing**: Check individual container logs
+4. **PowerSync health checks failing**: Check individual container logs and `/health/sync`
 
 ### Reset Deployment
 
 ```bash
-# Complete reset (WARNING: This will delete all data)
-docker compose -f docker-compose.zero.yml down -v --remove-orphans
-docker volume rm deployment_zero_data_prod deployment_certbot_conf deployment_certbot_www
+# Complete reset: drops MongoDB's bucket storage, so every device syncs from scratch
+docker compose -f docker-compose.vps.yml down -v --remove-orphans
 docker network prune -f
 ```
 
