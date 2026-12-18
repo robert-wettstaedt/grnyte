@@ -12,7 +12,7 @@ import {
 } from '$lib/powersync/queue'
 import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
-import { refreshDeviceAreaType } from '../area/queue'
+import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../deviceRemoval'
 import { createBlockSchema, setBlockLocationSchema, updateBlockSchema } from './dto'
 
 /** Editing a block joins the device queue: its changes and pin show at once, the block marked until uploaded. */
@@ -109,3 +109,6 @@ async function writePin(
     ])
   }
 }
+
+export const blockDeleteQueue = deleteEntry('blocks')
+export const blockRestoreQueue = restoreEntry('blockId')

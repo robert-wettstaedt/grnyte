@@ -81,7 +81,8 @@
   // undo. No navigation needed: the removal syncs and the row drops out of the list.
   const onDelete = async () => {
     try {
-      await deleteAscent(ascent.id)
+      // Not uploaded yet: named by its device uuid, which the queue pairs with its create.
+      await deleteAscent(ascent.id < 0 ? ascent.uuid : ascent.id)
     } catch (cause) {
       // Not `withUndo`, so the failure has to be reported here.
       notifyError(cause)
@@ -197,6 +198,27 @@
     </div>
   </div>
 
+  {#snippet deleteTrigger(props: HTMLButtonAttributes)}
+    <button {...props} type="button" class={[props.class, 'btn btn-sm preset-tonal-error']}>
+      <Icon name="trash" size={13} />
+      {m.common_delete()}
+    </button>
+  {/snippet}
+
+  {#snippet confirmDelete()}
+    <Dialog
+      destructive
+      title={m.ascents_delete()}
+      saveText={m.ascents_delete()}
+      onsave={onDelete}
+      trigger={deleteTrigger}
+    >
+      {#snippet content()}
+        {m.ascents_deleteConfirm({ climber: ascent.authorName, name: routeName, owner: ownAscent ? 'self' : 'other' })}
+      {/snippet}
+    </Dialog>
+  {/snippet}
+
   {#if expanded}
     <div class="flex flex-col gap-2.5 px-3.5 pb-3" transition:slide={{ duration: 150 }}>
       {#if hasNotes}
@@ -210,6 +232,9 @@
         <div class="flex items-center gap-2">
           <ConditionsPill humidity={ascent.humidity} temperature={ascent.temperature} />
           <span class="text-surface-600-400 flex-1 text-right text-xs">{m.ascents_waitingToUpload()}</span>
+          {#if canEdit}
+            {@render confirmDelete()}
+          {/if}
         </div>
       {:else if hasConditions || canEdit || reportable}
         <div class="flex items-center gap-2">
@@ -223,12 +248,6 @@
               <Icon name="edit" size={13} />
               {m.common_edit()}
             </a>
-            {#snippet deleteTrigger(props: HTMLButtonAttributes)}
-              <button {...props} type="button" class={[props.class, 'btn btn-sm preset-tonal-error']}>
-                <Icon name="trash" size={13} />
-                {m.common_delete()}
-              </button>
-            {/snippet}
             {#if offersRemovalChoice(global.userRegions, ascent.regionFk, ownAscent)}
               <RemovalChoice
                 id={ascent.id}
@@ -238,21 +257,7 @@
                 trigger={deleteTrigger}
               />
             {:else}
-              <Dialog
-                destructive
-                title={m.ascents_delete()}
-                saveText={m.ascents_delete()}
-                onsave={onDelete}
-                trigger={deleteTrigger}
-              >
-                {#snippet content()}
-                  {m.ascents_deleteConfirm({
-                    climber: ascent.authorName,
-                    name: routeName,
-                    owner: ownAscent ? 'self' : 'other',
-                  })}
-                {/snippet}
-              </Dialog>
+              {@render confirmDelete()}
             {/if}
           {/if}
         </div>

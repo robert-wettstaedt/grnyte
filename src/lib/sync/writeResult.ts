@@ -25,10 +25,15 @@ export const answered = <T>(data: T, opts: undefined | WriteOptions<T>): Mutatio
 
 /** Kept on the device: a fixed destination (a create's device-id page) holds before the answer; one built from
  *  the answer cannot. */
-export const queued = <T>(opts: undefined | WriteOptions<T>): MutationResult<T> => ({
+export const queued = <T>(opts: undefined | WriteOptions<T>, writeId: string): MutationResult<T> => ({
   queued: true,
   redirectTo: typeof opts?.redirectTo === 'string' ? opts.redirectTo : undefined,
+  writeId,
 })
+
+/** A queued delete has no answer to undo from yet: `undo` names its row for the Undo toast instead. */
+export const undoOfQueued = <T>(result: MutationResult<T>, undo: T): MutationResult<T> =>
+  result.queued ? { ...result, data: undo } : result
 
 /** Shows `message` only when we wrote it: anything else can be a TypeError's text, or Zero's. */
 export const refusal = (message?: string, field?: null | string, conflicts?: Conflict[]): WriteRejection =>

@@ -51,6 +51,7 @@ vi.mock('$app/environment', () => ({ browser: true, dev: true }))
 const undoToasts = vi.hoisted(() => [] as { onClose?: (undone: boolean) => void; onUndo: () => unknown }[])
 vi.mock('$lib/state/toast/toast', () => ({
   notifyUndo: (toast: (typeof undoToasts)[number]) => undoToasts.push(toast),
+  provideQueuedUndo: () => {},
 }))
 vi.mock('@powersync/web', async (original) => ({
   ...(await original<object>()),
@@ -254,7 +255,10 @@ describe('the PowerSync shell', () => {
     expect(refusals()).toEqual([])
 
     await dismissRefusal('w1')
-    expect(engine.executed).toEqual([['delete from write_outcomes where id = ? or cause = ?', 'w1', 'w1']])
+    // The open's own clean-up of Undo pins is not the dismissal's.
+    expect(engine.executed.filter(([sql]) => sql !== 'delete from undo_pins')).toEqual([
+      ['delete from write_outcomes where id = ? or cause = ?', 'w1', 'w1'],
+    ])
   })
 
   it('shows writes refused with their create under it, and on their own once that create was settled', async () => {

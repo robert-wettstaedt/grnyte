@@ -6,7 +6,11 @@ import { expect, it, vi } from 'vitest'
 import TopoEditRouteForm from './TopoEditRouteForm.svelte'
 
 vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => true }))
-vi.mock('$lib/state/toast/toast', () => ({ FAILURE_TOAST_MS: 0, toaster: { create: vi.fn() } }))
+vi.mock('$lib/state/toast/toast', () => ({
+  FAILURE_TOAST_MS: 0,
+  provideQueuedUndo: () => {},
+  toaster: { create: vi.fn() },
+}))
 vi.mock('$lib/entities/route/RouteFormFields.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/entities/route/editSeed', async (original) => ({
   ...(await original<object>()),

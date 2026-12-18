@@ -293,7 +293,7 @@ describe.skipIf(!reachable)('the write gates refuse a cleared subject', () => {
     expect(logged.count, 'and nothing should have been logged').toBe(0)
   })
 
-  it('refuses a second delete of the same route', async () => {
+  it('answers a second delete of the same route as applied, without running the cascade again', async () => {
     const [route] = await sql<{ id: number }[]>`
       insert into public.routes (name, block_fk, region_fk, created_by)
       values ('__softdel_twice__', ${blockId}, ${regionId}, ${maintainer.userId}) returning id`
@@ -301,9 +301,12 @@ describe.skipIf(!reachable)('the write gates refuse a cleared subject', () => {
       values (${route.id}, ${regionId}, ${maintainer.userId}, now(), 'redpoint')`
 
     await asRequest(maintainer.authId, () => deleteRoute({ id: route.id }))
-    const status = await statusOf(() => asRequest(maintainer.authId, () => deleteRoute({ id: route.id })))
+    const stamps = () => sql`select deleted_at from public.ascents where route_fk = ${route.id}
+      union all select deleted_at from public.routes where id = ${route.id}`
+    const first = await stamps()
 
-    expect(status, 'a replayed delete must not run the cascade twice').toBe(404)
+    expect(await asRequest(maintainer.authId, () => deleteRoute({ id: route.id }))).toEqual({})
+    expect(await stamps(), 'a replayed delete must not run the cascade twice').toEqual(first)
   })
 
   it('refuses a new favorite on a cleared route but still removes an existing one', async () => {

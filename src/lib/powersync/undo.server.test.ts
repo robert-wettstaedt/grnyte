@@ -1,0 +1,75 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createUploader, enqueue, type QueueEntry } from './queue'
+import { db, send, sent, state } from './queue.harness'
+import { pinAnswer, releaseAnswer, undoSnapshot } from './undo'
+
+const ROW = '0d8f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d70'
+const entry: QueueEntry<{ id: string }> = {
+  apply: async () => {},
+  removes: (args) => args.id,
+  reopen: async () => undefined,
+}
+const restore: QueueEntry<{ blockId: string }> = {
+  apply: async () => {},
+  reopen: async () => undefined,
+  restores: (args) => args.blockId,
+}
+const entries = { 'b.delete': entry, 'b.restore': restore } as Record<string, QueueEntry<never>>
+const soft = { blockId: ROW, mode: 'soft' }
+const hard = { block: { name: 'Ufo' }, blockId: 5, mode: 'hard', uuid: ROW }
+const remove = () => enqueue(db, 'b.delete', entry, { id: ROW }, 'account')
+const upload = () => createUploader({ entries, send })(db)
+const lost = undefined
+const applied = { json: { data: hard }, ok: true, status: 200 } as const
+
+describe('the Undo of a queued delete', () => {
+  beforeEach(() => {
+    state.answers = [applied]
+  })
+
+  it('restores softly by uuid while the delete was never sent, and the pair cancels', async () => {
+    const id = await remove()
+    expect(await undoSnapshot(db, id, soft)).toEqual(soft)
+
+    await enqueue(db, 'b.restore', restore, { blockId: ROW }, 'account')
+    await upload()
+    expect(sent.map((body) => body.name)).toEqual(['b.restore'])
+  })
+
+  it('restores from the answer once the delete was answered', async () => {
+    const id = await remove()
+    await upload()
+
+    expect(await undoSnapshot(db, id, soft)).toEqual(hard)
+  })
+
+  it('sends a tried delete again despite a later restore, and waits for its answer', async () => {
+    const id = await remove()
+    state.answers = [lost as never, applied]
+    await expect(upload()).rejects.toThrow()
+
+    await enqueue(db, 'b.restore', restore, { blockId: ROW }, 'account')
+    const waiting = undoSnapshot(db, id, soft)
+    await upload()
+
+    expect(await waiting).toEqual(hard)
+    expect(sent.map((body) => body.name)).toEqual(['b.delete', 'b.delete', 'b.restore'])
+  })
+
+  it('keeps a pinned answer past the minute every other answer is kept', async () => {
+    const id = await remove()
+    await pinAnswer(db, id)
+    await upload()
+    await db.execute(`update write_outcomes set created_at = '2000-01-01T00:00:00.000Z'`)
+    // Another answer prunes the old ones.
+    await enqueue(db, 'b.delete', entry, { id: crypto.randomUUID() }, 'account')
+    await upload()
+    expect(await undoSnapshot(db, id, soft)).toEqual(hard)
+
+    await releaseAnswer(db, id)
+    await db.execute(`update write_outcomes set created_at = '2000-01-01T00:00:00.000Z'`)
+    await enqueue(db, 'b.delete', entry, { id: crypto.randomUUID() }, 'account')
+    await upload()
+    expect(await db.getOptional('select 1 from write_outcomes where id = ?', [id])).toBeNull()
+  })
+})

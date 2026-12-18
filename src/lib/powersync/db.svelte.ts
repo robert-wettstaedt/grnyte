@@ -12,7 +12,7 @@ import {
   trackSyncFor,
   type SyncStamp,
 } from '$lib/state/sync.svelte'
-import { notifyUndo } from '$lib/state/toast/toast'
+import { notifyUndo, provideQueuedUndo } from '$lib/state/toast/toast'
 import type { ConnectionName } from '$lib/sync/connection'
 import {
   PowerSyncDatabase,
@@ -28,6 +28,7 @@ import { queuedChanges, queuedIntents, queuedKey, queuedWrites, settle, type Ref
 import { queueable, READ_STATE } from './queueable'
 import { isStale, RESUME_SHOW_MS, RESUME_STALL_MS, resumeState } from './resume'
 import { appSchema } from './schema'
+import { pinAnswer, releaseAnswer, undoSnapshot } from './undo'
 
 /** Every account file starts with this, so a sign-out can find the ones it did not open. */
 const FILE_PREFIX = 'grnyte-'
@@ -143,6 +144,12 @@ export function closedThreadsKey(): string | undefined {
   return userId == null ? undefined : threadsKey(userId)
 }
 
+provideQueuedUndo((writeId) => ({
+  pin: () => pinAnswer(getPowerSync(), writeId),
+  release: () => releaseAnswer(getPowerSync(), writeId),
+  snapshot: (fallback) => undoSnapshot(getPowerSync(), writeId, fallback),
+}))
+
 export function getPowerSync(): PowerSyncDatabase {
   if (db == null) throw new Error('PowerSync is not initialized: initPowerSync(session) must run first')
   return db
@@ -194,6 +201,8 @@ export function initPowerSync(
       report()
       // A mirror written before a crash, or before the file was evicted, may say anything.
       await noteQueued()
+      // No Undo toast survives a reload.
+      await opened.execute('delete from undo_pins')
     })
     .catch((error: unknown) => console.error('[powersync] local read failed', error))
   observe(opened.currentStatus)

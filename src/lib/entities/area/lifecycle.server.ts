@@ -6,7 +6,14 @@ import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import { type Context } from '$lib/remote/authed.server'
 import type { MutationResult } from '$lib/remote/mutation'
-import { assertReplayedRestore, byIdOrUuid, requireIssuedId, requireRow } from '$lib/remote/require.server'
+import {
+  assertReplayedRestore,
+  byIdOrUuid,
+  deletedBefore,
+  refuseRetired,
+  requireIssuedId,
+  requireRow,
+} from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, inArray, isNull } from 'drizzle-orm'
 import { canHardDelete, deleteEvent, insertEvent } from '../event/event.server'
@@ -30,9 +37,12 @@ export async function deleteAreaRow(
   { id: target, removal }: { id: number | string; removal?: RemovalInput },
   { db, user, userRegions }: Caller,
 ): Promise<Planned<DeleteAreaSnapshot>> {
+  const allow = (row: { createdBy: null | number; regionFk: number }) => canDeleteArea(userRegions, user.id, row)
+  // Sent again after its write id expired: applied already, so nothing to snapshot.
+  if (removal == null && (await deletedBefore(db, areas, target, allow, formError('areas_notFound')))) return {}
   const area = await requireRow(
     () => db.query.areas.findFirst({ where: and(byIdOrUuid(areas, target), isNull(areas.deletedAt)) }),
-    (row) => canDeleteArea(userRegions, user.id, row),
+    allow,
     formError('areas_notFound'),
   )
   const { id } = area
@@ -160,6 +170,7 @@ export async function hardRestoreArea(
     })
     .onConflictDoNothing({ target: areas.id })
     .returning()
+    .catch(refuseRetired(formError('areas_notFound')))
 
   if (created != null && snapshot.parking.length > 0) {
     await db

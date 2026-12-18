@@ -5,7 +5,7 @@ import type { UserRegion } from '$lib/entities/region/dto'
 export function canEditAscent(
   userRegions: UserRegion[],
   userId: number | undefined,
-  ascent: { createdBy: number; regionFk: number },
+  ascent: { createdBy: null | number; regionFk: number },
 ): boolean {
   return (
     checkRegionPermission(userRegions, [REGION_PERMISSION_ADMIN], ascent.regionFk) ||

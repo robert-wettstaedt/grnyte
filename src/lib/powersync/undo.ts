@@ -1,0 +1,27 @@
+import type { AbstractPowerSyncDatabase } from '@powersync/web'
+import { answerOf, type Outcome } from './queue'
+
+/** How long an Undo of a sent delete waits for its answer before it gives up. */
+const ANSWER_WAIT_MS = 10 * 60_000
+
+/** What the Undo of queued delete `writeId` restores from: the answer's snapshot once answered, `fallback` (a soft
+ *  restore by uuid, which cancels against the delete) while never sent, nothing when there is nothing to undo. */
+export async function undoSnapshot<T>(
+  db: AbstractPowerSyncDatabase,
+  writeId: string,
+  fallback: T,
+): Promise<T | undefined> {
+  const kept = await db.getOptional<Outcome>('select status, data from write_outcomes where id = ?', [writeId])
+  const tried = kept != null || (await db.getOptional('select 1 from queued_rows where id = ?', [writeId])) != null
+  if (!tried) return fallback
+  const answer = kept ?? (await answerOf(db, writeId, ANSWER_WAIT_MS))
+  // Refused, or applied after the server forgot the write id (no snapshot): nothing was deleted to bring back.
+  return answer?.status === 'applied' && answer.data != null ? (JSON.parse(answer.data) as T) : undefined
+}
+
+/** Keeps the answer to `writeId` while its Undo toast is open. */
+export const pinAnswer = (db: AbstractPowerSyncDatabase, writeId: string) =>
+  db.execute('insert or replace into undo_pins (id, created_at) values (?, ?)', [writeId, new Date().toISOString()])
+
+export const releaseAnswer = (db: AbstractPowerSyncDatabase, writeId: string) =>
+  db.execute('delete from undo_pins where id = ?', [writeId])

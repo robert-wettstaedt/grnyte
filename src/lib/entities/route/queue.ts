@@ -12,6 +12,7 @@ import {
 import { describeRow, editEntry, onDevice } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { areaIdsOf } from '../area/areaIds'
+import { deleteEntry, restoreEntry } from '../deviceRemoval'
 import { createRouteSchema, climberKey as key, updateRouteSchema } from './dto'
 
 type Args = z.input<typeof updateRouteSchema>
@@ -185,3 +186,6 @@ async function areaChain(tx: Transaction, areaNid: number) {
   }
   return chain
 }
+
+export const routeDeleteQueue = deleteEntry('routes')
+export const routeRestoreQueue = restoreEntry('routeId')

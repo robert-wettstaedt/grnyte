@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/svelte'
+import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import AscentRow from './AscentRow.svelte'
 import type { RouteAscent } from './dto'
+import { deleteAscent } from './writes'
 
 vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('$lib/state/global.svelte', () => ({
@@ -74,4 +75,27 @@ it("shows no review line for another ascent's refused edit", () => {
   render(AscentRow, { ascent, routeName: 'Karma' })
 
   expect(screen.queryByRole('link', { name: 'Review' })).toBeNull()
+})
+
+const deleteThrough = async () => {
+  await fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  await fireEvent.click(await screen.findByRole('button', { name: 'Delete ascent' }))
+}
+
+it('deletes an uploaded ascent by its serial, after the confirmation', async () => {
+  vi.mocked(deleteAscent).mockClear()
+  render(AscentRow, { ascent, expanded: true, routeName: 'Karma' })
+
+  await deleteThrough()
+
+  await vi.waitFor(() => expect(deleteAscent).toHaveBeenCalledWith(9))
+})
+
+it('deletes an ascent logged offline and not uploaded by its device uuid, after the confirmation', async () => {
+  vi.mocked(deleteAscent).mockClear()
+  render(AscentRow, { ascent: { ...ascent, id: -5, pending: true }, expanded: true, routeName: 'Karma' })
+
+  await deleteThrough()
+
+  await vi.waitFor(() => expect(deleteAscent).toHaveBeenCalledWith(ascent.uuid))
 })

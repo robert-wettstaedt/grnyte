@@ -1,10 +1,11 @@
-import type { RemovalInput } from '$lib/entities/moderation/dto'
+import type { Deletion } from '$lib/entities/moderation/dto'
 import type * as z from '$lib/forms/zod'
 import { getPowerSync } from '$lib/powersync/db.svelte'
 import { nidOf } from '$lib/powersync/queue'
 import { whileDeleting } from '$lib/sync/deleting.svelte'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'
+import { undoOfQueued } from '$lib/sync/writeResult'
 import { entityHref } from '../href'
 import type {
   DeleteRouteSnapshot,
@@ -26,14 +27,18 @@ export async function createRoute(values: RouteFormInput & { uuid: string }, { d
 }
 
 export const updateRoute = (values: RouteFormInput, was: NonNullable<z.input<typeof updateRouteSchema>['was']>) =>
-  write(mutators.routes.update({ ...values, was }), { redirectTo: entityHref('routes', Number(values.id)) })
+  write(mutators.routes.update({ ...values, was }), { redirectTo: entityHref('routes', values.id!) })
 
-export const deleteRoute = (route: { blockFk: number; id: number }, removal?: RemovalInput) =>
-  whileDeleting('routes', route.id, () =>
-    write<DeleteRouteSnapshot>(mutators.routes.delete({ id: route.id, removal }), {
+/** Queued by its uuid, unless a moderator removes it. */
+export const deleteRoute = (...[route, removal]: Deletion<{ blockFk: number; id: number }>) =>
+  whileDeleting('routes', route.id, async () => {
+    const id = 'uuid' in route ? route.uuid : route.id
+    const result = await write<DeleteRouteSnapshot>(mutators.routes.delete({ id, removal }), {
+      direct: removal != null,
       redirectTo: entityHref('blocks', route.blockFk),
-    }),
-  )
+    })
+    return undoOfQueued(result, { mode: 'soft', routeId: id })
+  })
 
 export const restoreRoute = (snapshot: z.input<typeof restoreRouteSchema>) =>
   write<{ routeId: number }>(mutators.routes.restore(snapshot), {

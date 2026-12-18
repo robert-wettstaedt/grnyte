@@ -65,6 +65,12 @@ export interface UndoToastData {
   onUndo: () => unknown
 }
 
+type QueuedUndo = {
+  pin(): Promise<unknown>
+  release(): Promise<unknown>
+  snapshot<T>(fallback: T): Promise<T | undefined>
+}
+
 /**
  * Toast a failed action, the one thing every `catch` in the app does, so it lives here
  * instead of being spelled out at each call site. {@link resolveErrorMessage} resolves a
@@ -89,7 +95,7 @@ export function notifySend(sent: boolean, sentTitle: string, notSentTitle: strin
 
 /**
  * Low-level "<message> · Undo" snackbar. Prefer {@link withUndo} for the command +
- * undo flow; reach for this directly only when its redirect is wrong for the screen (the topo editor).
+ * undo flow, or {@link offerUndo} when its redirect is wrong for the screen (the topo editor).
  *
  * The duration is generous on purpose: the action usually navigates away, so the
  * user needs time to spot the snackbar on the destination screen and catch a mis-tap.
@@ -99,16 +105,15 @@ export function notifyUndo(opts: UndoToastData): void {
   toaster.create({
     action: {
       label: m.common_undo(),
-      // The restore can fail too. Async wrapper, so a synchronous throw is caught as well.
-      onClick: () =>
-        void (async () => {
-          undone = true
-          try {
-            await opts.onUndo()
-          } catch (cause) {
-            notifyError(cause)
-          }
-        })(),
+      // The restore can fail too. Async, so a synchronous throw is caught as well; the Toaster awaits it.
+      onClick: async () => {
+        undone = true
+        try {
+          await opts.onUndo()
+        } catch (cause) {
+          notifyError(cause)
+        }
+      },
     },
     duration: opts.duration ?? Number.POSITIVE_INFINITY,
     onStatusChange: ({ status }) => {
@@ -116,6 +121,25 @@ export function notifyUndo(opts: UndoToastData): void {
     },
     title: opts.message,
     type: 'info',
+  })
+}
+
+/** The Undo snackbar for a delete's `snapshot`; a queued delete (`writeId`) restores from its answer instead. */
+export async function offerUndo<T>(
+  snapshot: T,
+  writeId: string | undefined,
+  opts: { duration?: number; message: string; onUndo: (snapshot: T) => unknown },
+): Promise<void> {
+  const queued = writeId == null ? undefined : queuedUndo?.(writeId)
+  await queued?.pin()
+  notifyUndo({
+    duration: opts.duration,
+    message: opts.message,
+    onClose: () => void queued?.release(),
+    onUndo: async () => {
+      const from = queued == null ? snapshot : await queued.snapshot(snapshot)
+      if (from != null) await opts.onUndo(from)
+    },
   })
 }
 
@@ -145,8 +169,11 @@ export async function withUndo<T, U>(
   },
 ): Promise<void> {
   let snapshot: T | undefined
+  let writeId: string | undefined
   try {
-    snapshot = await runCommand(pending)
+    snapshot = await runCommand(
+      pending.then((result) => ((writeId = result?.queued ? result.writeId : undefined), result)),
+    )
   } catch (cause) {
     // Reported here rather than at the call sites, and swallowed: a failed delete has nothing
     // left to undo, so saying so is the whole reaction.
@@ -155,14 +182,17 @@ export async function withUndo<T, U>(
   }
 
   if (snapshot != null) {
-    // Run the undo through `runCommand` too, so a restore that returns `redirectTo` navigates.
-    notifyUndo({
-      duration: opts.duration,
-      message: opts.message,
-      onUndo: () =>
-        runCommand(opts.onUndo(snapshot), {
+    await offerUndo(snapshot, writeId, {
+      ...opts,
+      // Run the undo through `runCommand` too, so a restore that returns `redirectTo` navigates.
+      onUndo: (from) =>
+        runCommand(opts.onUndo(from), {
           beforeRedirect: (data) => (data == null ? undefined : opts.waitFor?.(data)),
         }),
     })
   }
 }
+let queuedUndo: ((writeId: string) => QueuedUndo) | undefined
+
+/** How a queued delete's Undo reads the device, set by the device's module: it imports this one. */
+export const provideQueuedUndo = (provide: (writeId: string) => QueuedUndo) => void (queuedUndo = provide)

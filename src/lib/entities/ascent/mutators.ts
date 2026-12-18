@@ -1,4 +1,4 @@
-import { removableIdArgs } from '$lib/entities/moderation/dto'
+import { removableRowArgs } from '$lib/entities/moderation/dto'
 import { defineMutator } from '@rocicorp/zero'
 import { ascentActionSchema, updateAscentSchema } from './dto'
 
@@ -8,7 +8,7 @@ const waitForServer = async () => {}
 export const ascentsMutatorDefs = {
   ascents: {
     create: defineMutator(ascentActionSchema, waitForServer),
-    delete: defineMutator(removableIdArgs, waitForServer),
+    delete: defineMutator(removableRowArgs, waitForServer),
     update: defineMutator(updateAscentSchema, waitForServer),
   },
 }

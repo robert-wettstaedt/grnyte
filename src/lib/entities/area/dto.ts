@@ -109,7 +109,7 @@ export type DeleteAreaSnapshot =
       uuid: string
     }
   // No `deletedAt`: read off the stored row rather than accepted from the client (see `softRestoreArea`).
-  | { areaId: number; mode: 'soft' }
+  | { areaId: number | string; mode: 'soft' }
 
 /** `areas.merge`. `values` carries only what the person was asked about; strict, because the server writes it
  *  past RLS. */

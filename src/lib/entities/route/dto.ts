@@ -111,7 +111,7 @@ export type DeleteRouteSnapshot =
       tags: string[]
       uuid: string
     }
-  | { mode: 'soft'; routeId: number }
+  | { mode: 'soft'; routeId: number | string }
 
 export type RouteDetail = RouteListItem & {
   /** The route's first ascensionists, for the edit form's picker. */

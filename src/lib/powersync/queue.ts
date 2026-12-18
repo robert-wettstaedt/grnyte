@@ -10,6 +10,8 @@ import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
 export interface QueueEntry<Args> {
   /** The optimistic local write, in the same transaction as the intent, as the signed-in `account` (auth id). */
   apply(tx: Transaction, args: Args, account: string): Promise<void>
+  /** A delete that takes the rows made under its row, so their queued creates are dropped with it. */
+  cascades?: true
   /** The device-made row this intent creates, by uuid. */
   creates?(args: Args): string | undefined
   /** What a refusal names, read from the device, or nothing when it is gone. */
@@ -195,6 +197,29 @@ export function createUploader({
     return ok
   }
 
+  /** The creates dropped with row `root`, sent again after its own: parents first, each under its uuid as write id.
+   *  Refused unsent under `cause` when the root's own create was refused, or under a refused parent's. */
+  const sendDroppedUnder = async (db: AbstractPowerSyncDatabase, root: string, cause?: string) => {
+    const dropped = await db.getAll<QueuedRow & { id: string }>(
+      `select id, name, args, root, state, through from queued_rows where root = ? and id != ? and state = 'dropped'`,
+      [root, root],
+    )
+    const refused = new Map<string, string>()
+    for (const row of parentsFirst(dropped, (one) => hooks(one).refersTo)) {
+      const intent = { args: row.args, id: row.id, name: row.name }
+      const blocked =
+        cause ??
+        hooks(row)
+          .refersTo?.map((uuid) => refused.get(uuid))
+          .find((by) => by != null)
+      if (blocked != null) await keep(db, { ...intent, cause: blocked, status: 'refused' })
+      // A send with no answer throws before its mark, so a retry sends it again; the server applies it once.
+      const ok = blocked == null && (await deliver(db, intent))
+      if (!ok) refused.set(row.id, blocked ?? row.id)
+      await mark(db, row.id, ok ? 'sent' : 'refused', blocked ?? row.id, row)
+    }
+  }
+
   /** Sends an edit unless an earlier edit of its subject was refused, and marks the subject when this one is. */
   const sendEdit = async (db: AbstractPowerSyncDatabase, subject: string, intent: Intent, txId?: number) => {
     const refused = await rowOf(db, subject)
@@ -213,6 +238,7 @@ export function createUploader({
     const entry = entries[name] as QueueEntry<unknown> | undefined
     const parsed: unknown = JSON.parse(args)
     return {
+      cascades: entry?.cascades,
       creates: entry?.creates?.(parsed),
       refersTo: entry?.refersTo?.(parsed),
       removes: entry?.removes?.(parsed),
@@ -233,7 +259,12 @@ export function createUploader({
     const needed = await Promise.all((own.refersTo ?? []).map((uuid) => rowOf(db, uuid)))
     const refusedNeed = needed.find((row) => row?.state === 'refused')
     if (refusedNeed != null) return refuse(refusedNeed.root)
-    if (needed.some((row) => row?.state === 'dropped')) return false
+    const droppedNeed = needed.find((row) => row?.state === 'dropped')
+    if (droppedNeed != null) {
+      // Made under a dropped row: dropped with it, under its root, so an Undo of that row sends it again.
+      if (own.creates != null) await mark(db, own.creates, 'dropped', droppedNeed.root, intent)
+      return false
+    }
     if (own.subject != null) return sendEdit(db, own.subject, intent, txId)
     const names = own.removes ?? own.restores
     if (own.creates == null && names == null) return deliver(db, intent)
@@ -244,7 +275,8 @@ export function createUploader({
     if (own.creates != null) {
       const made = await rowOf(db, own.creates)
       if (made?.state !== 'sent' && droppable(own.creates, later)) {
-        await mark(db, own.creates, 'dropped', intent.id, intent)
+        // Its own uuid as root: what it takes with it files under it.
+        await mark(db, own.creates, 'dropped', own.creates, intent)
         return false
       }
       return sendCreate(db, own.creates, intent)
@@ -252,11 +284,17 @@ export function createUploader({
     if (own.restores != null && (named?.state === 'dropped' || (named?.state === 'sent' && named.root === intent.id))) {
       if (named.state === 'dropped' && removedLater(own.restores)) return false
       // Never uploaded, so the restore goes out as its create, under this write id, also when it is retried.
-      return sendCreate(db, own.restores, { args: named.args, id: intent.id, name: named.name })
+      const ok = await sendCreate(db, own.restores, { args: named.args, id: intent.id, name: named.name })
+      await sendDroppedUnder(db, own.restores, ok ? undefined : intent.id)
+      return ok
     }
     if (named?.state === 'dropped') return false
-    // Deleted and undone before upload: the pair cancels, and the restore that still goes out is applied as standing.
-    if (own.removes != null && later.some((other) => other.restores === own.removes)) return false
+    if (own.removes != null) {
+      // Deleted and undone before upload: the pair cancels, and the restore still goes out, applied as standing.
+      // Once tried, the server may have applied it, so it goes again and the Undo waits for its answer.
+      if ((await rowOf(db, intent.id)) == null && later.some((other) => other.restores === own.removes)) return false
+      await mark(db, intent.id, 'sent', intent.id, intent)
+    }
     return deliver(db, intent)
   }
 
@@ -272,21 +310,34 @@ export function createUploader({
       if (ok) applied?.()
     }
     // Nothing is queued, so no intent names a row any more; a drop stays a day for an Undo.
-    await db.execute(`delete from queued_rows where state != 'dropped' or created_at < ?`, [
-      new Date(Date.now() - DAY_MS).toISOString(),
-    ])
+    const dayAgo = new Date(Date.now() - DAY_MS).toISOString()
+    await db.execute(`delete from queued_rows where state != 'dropped' or created_at < ?`, [dayAgo])
+    await db.execute('delete from removed_rows where created_at < ?', [dayAgo])
   }
   // After `app_update_required` nothing is sent until `resume()`.
   return Object.assign(uploadAll, { resume: () => void (tooOld = false) })
 }
 
-/** A create may be dropped when the last thing queued for its row deletes it, and no queued create answers it. */
+/** A create may be dropped when the last thing queued for its row deletes it, and no queued create answers it,
+ *  or the delete takes what was made under the row, which is then dropped with it. */
 function droppable(
   uuid: string,
-  later: { creates?: string; refersTo?: string[]; removes?: string; restores?: string }[],
+  later: { cascades?: true; creates?: string; refersTo?: string[]; removes?: string; restores?: string }[],
 ) {
   const last = later.findLast((other) => other.removes === uuid || other.restores === uuid)
-  return last?.removes === uuid && !later.some((other) => other.creates != null && other.refersTo?.includes(uuid))
+  if (last?.removes !== uuid) return false
+  return last.cascades === true || !later.some((other) => other.creates != null && other.refersTo?.includes(uuid))
+}
+
+/** `rows` in an order where each comes after every one of `rows` it refers to. */
+function parentsFirst<T extends { id: string }>(rows: T[], refersTo: (row: T) => string[] | undefined): T[] {
+  const left = [...rows]
+  const sorted: T[] = []
+  while (left.length > 0) {
+    const next = left.findIndex((row) => !refersTo(row)?.some((uuid) => left.some((other) => other.id === uuid)))
+    sorted.push(...left.splice(Math.max(next, 0), 1))
+  }
+  return sorted
 }
 
 const rowOf = (db: AbstractPowerSyncDatabase, uuid: string) =>
@@ -307,9 +358,10 @@ function held(answer: Awaited<ReturnType<Sender>>, failed: number): answer is un
 /** Stores the final answer to an intent, for the form waiting on it or the refusal notice. */
 async function keep(db: AbstractPowerSyncDatabase, kept: Intent & Outcome & { cause?: string }) {
   // An applied answer no form read within a minute never will be: a form waits seconds, not minutes.
-  await db.execute(`delete from write_outcomes where status = 'applied' and created_at < ?`, [
-    new Date(Date.now() - 60_000).toISOString(),
-  ])
+  await db.execute(
+    `delete from write_outcomes where status = 'applied' and created_at < ? and id not in (select id from undo_pins)`,
+    [new Date(Date.now() - 60_000).toISOString()],
+  )
   await db.execute(
     `insert or replace into write_outcomes (id, name, args, status, data, message, field, conflicts, cause, created_at)
      values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,

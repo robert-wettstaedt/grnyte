@@ -1,4 +1,4 @@
-import { removableIdArgs } from '$lib/entities/moderation/dto'
+import { removableRowArgs } from '$lib/entities/moderation/dto'
 import * as z from '$lib/forms/zod'
 import { defineMutator } from '@rocicorp/zero'
 import {
@@ -18,7 +18,7 @@ export const areasMutatorDefs = {
   areas: {
     addParking: defineMutator(addParkingSchema, waitForServer),
     create: defineMutator(createAreaSchema, waitForServer),
-    delete: defineMutator(removableIdArgs, waitForServer),
+    delete: defineMutator(removableRowArgs, waitForServer),
     deleteParking: defineMutator(z.object({ id: z.number() }), waitForServer),
     merge: defineMutator(mergeAreasSchema, waitForServer),
     move: defineMutator(moveAreasSchema, waitForServer),
