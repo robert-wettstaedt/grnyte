@@ -2,7 +2,6 @@
 import { IDENTITY_TARGETS, REAUTH_ACTIONS, REAUTH_TARGET_MAX } from '$lib/auth'
 import { feedbackReplySchema } from '$lib/entities/feedback/dto'
 import { finalizeImageSchema, finalizeVideoSchema } from '$lib/entities/file/dto'
-import { mergePreviewSchema } from '$lib/entities/merge/dto'
 import { moderationGround, removableKind, removalTargetSchema } from '$lib/entities/moderation/dto'
 import { regionFkSchema } from '$lib/entities/region/dto'
 import * as z from '$lib/forms/zod'
@@ -204,16 +203,6 @@ export const V1 = {
   'mail-forwarding': {
     request: none,
     response: z.object({ address: z.nullable(z.string()), appleLinked: z.boolean(), id: z.string() }),
-  },
-  'merge/preview': {
-    request: mergePreviewSchema,
-    response: z.object({
-      ascents: z.number(),
-      children: z.number(),
-      photos: z.number(),
-      topoLinesRemoved: z.number(),
-      topos: z.number(),
-    }),
   },
   'moderation/region-decisions': {
     request: moderatedRegion,

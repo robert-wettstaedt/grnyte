@@ -13,7 +13,6 @@ import {
   type SeedUser,
 } from '$lib/db/testDb'
 import { userContributionCount } from '$lib/entities/event/events.remote'
-import { mergePreview } from '$lib/entities/merge/merge.remote'
 import { listRegionDecisions, removalPreview } from '$lib/entities/moderation/moderation.remote'
 import { regionStats } from '$lib/entities/region/stats.remote'
 import { listRegionReports, reportPreview } from '$lib/entities/report/reports.remote'
@@ -28,7 +27,6 @@ import { POST as adminFeedbackReply } from './admin/feedback/reply/+server'
 import { GET as adminRegions } from './admin/regions/+server'
 import { GET as adminSyncHealth } from './admin/sync-health/+server'
 import { POST as clientErrors } from './client-errors/+server'
-import { POST as mergePreviewRoute } from './merge/preview/+server'
 import { POST as regionDecisions } from './moderation/region-decisions/+server'
 import { POST as removalPreviewRoute } from './moderation/removal-preview/+server'
 import { POST as statement } from './moderation/statement/+server'
@@ -269,12 +267,6 @@ describe.skipIf(!reachable)('reads', () => {
   it('counts contributions and previews a merge as the web does, the merge for an admin only', async () => {
     const count = await call(contributionCount, 'users/contribution-count', member, { userId: owner.userId })
     expect(count.body).toEqual({ count: await web(member, () => userContributionCount(owner.userId)) })
-
-    const merge = { kind: 'areas' as const, sourceId: areaIds[0], survivorId: areaIds[1] }
-    expect((await call(mergePreviewRoute, 'merge/preview', owner, merge)).body).toEqual(
-      await web(owner, () => mergePreview(merge)),
-    )
-    expect((await call(mergePreviewRoute, 'merge/preview', member, merge)).status).toBe(403)
   })
 })
 
