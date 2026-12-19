@@ -162,12 +162,12 @@ version. Saving SHALL write Mine's value for each field on Mine and leave each f
 
 #### Scenario: The editor's account is deleted
 
-- **WHEN** the member who changed the clashing field has since deleted their account
+- **WHEN** the member who changed the conflicting field has since deleted their account
 - **THEN** the grade shows the neutral avatar, the switch reads Mine | Theirs, and a screen reader hears "Someone else changed this while you were offline"
 
 #### Scenario: Changed from the person's other device
 
-- **WHEN** the clashing value was saved by the same person from another device
+- **WHEN** the conflicting value was saved by the same person from another device
 - **THEN** the switch reads Mine | Theirs, and a screen reader hears "You changed this while you were offline"
 
 #### Scenario: The account is deleted after the refusal arrived
@@ -182,7 +182,7 @@ version. Saving SHALL write Mine's value for each field on Mine and leave each f
 
 #### Scenario: Typing after picking
 
-- **WHEN** a maintainer picks Theirs for a clashing description and then types into it
+- **WHEN** a maintainer picks Theirs for a conflicting description and then types into it
 - **THEN** the typed text becomes Mine's value, and switching back to Theirs shows the other member's text again
 
 ### Requirement: A pin or topo line in conflict shows both versions
@@ -219,7 +219,7 @@ when the toast closes, and Undo SHALL bring it back.
 
 #### Scenario: Several members changed it
 
-- **WHEN** a refused route edit clashed with changes by Anna and two other members
+- **WHEN** a refused route edit conflicted with changes by Anna and two other members
 - **THEN** the review line shows their avatars and "Anna and 2 others changed this while you were offline"
 
 #### Scenario: A refused pin or topo save

@@ -311,17 +311,22 @@ describe.skipIf(!reachable)('a block edit writes only what it changed', () => {
   })
 
   it('refuses the whole edit when the same field changed meanwhile', async () => {
-    const id = await pinned('__block_clash_a__')
-    await sql`update public.blocks set name = '__block_clash_theirs__' where id = ${id}`
+    const id = await pinned('__block_conflict_a__')
+    await sql`update public.blocks set name = '__block_conflict_theirs__' where id = ${id}`
 
-    const result = await update(id, '__block_clash_mine__', { name: '__block_clash_a__' }, { description: 'mine' })
+    const result = await update(
+      id,
+      '__block_conflict_mine__',
+      { name: '__block_conflict_a__' },
+      { description: 'mine' },
+    )
 
     expect(pushRefusal(result)).toEqual({ message: 'queued_fieldChanged' })
     expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'name' }], field: 'name' })
-    expect(await blockRow(id)).toEqual({ description: null, lat: 49.1, name: '__block_clash_theirs__' })
+    expect(await blockRow(id)).toEqual({ description: null, lat: 49.1, name: '__block_conflict_theirs__' })
   })
 
-  it('lists a clashing name and a clashing pin together', async () => {
+  it('lists a conflicting name and a conflicting pin together', async () => {
     const id = await pinned('__block_both__')
     await sql`update public.blocks set name = '__block_both_theirs__' where id = ${id}`
     await moveTo(id, 49.3)

@@ -124,12 +124,12 @@ export async function updateAscentRow(
   }
   // Without `was` (a tab from before changed-fields saves) the whole form writes, as before.
   // fallow-ignore-next-line code-duplication -- each entity's changed-fields save reads alike (design D1)
-  const { clashes, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, was ?? stored)
-  if (clashes.length > 0) {
+  const { conflicting, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, was ?? stored)
+  if (conflicting.length > 0) {
     refuse(
       formError('queued_fieldChanged'),
-      clashes[0],
-      await lastChanges(db, { id: ascent.id, type: 'ascent' }, clashes),
+      conflicting[0],
+      await lastChanges(db, { id: ascent.id, type: 'ascent' }, conflicting),
     )
   }
   if (writes.length === 0) return { data: { id: ascent.id, routeFk: ascent.routeFk } }

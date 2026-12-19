@@ -190,7 +190,7 @@ it('waits on a pending route whose edits have left the device, and edits one wit
 })
 
 /** Saves over a name another member changed meanwhile; the refusal names `by` as its author. */
-async function clash(by: null | number, pending = false) {
+async function conflictOn(by: null | number, pending = false) {
   stored.name = 'Karma'
   stored.pending = false
   engine.restore = null
@@ -213,8 +213,8 @@ const secondSave = async () => {
   return updateRoute.mock.calls[1] as [Record<string, unknown>, Record<string, unknown>]
 }
 
-it('shows who changed a clashing name, and Theirs shows theirs and leaves it unwritten', async () => {
-  const name = await clash(4)
+it('shows who changed a conflicting name, and Theirs shows theirs and leaves it unwritten', async () => {
+  const name = await conflictOn(4)
   expect(screen.getByText('ada changed this while you were editing')).toBeTruthy()
   expect(screen.getByRole('radio', { name: 'Mine' })).toHaveProperty('checked', true)
 
@@ -230,7 +230,7 @@ it('shows who changed a clashing name, and Theirs shows theirs and leaves it unw
 })
 
 it('takes typing after Theirs as Mine, written over theirs', async () => {
-  const name = await clash(4)
+  const name = await conflictOn(4)
   await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
   await fireEvent.input(name, { target: { value: 'Karma Plaisir direct' } })
   expect(screen.getByRole('radio', { name: 'Mine' })).toHaveProperty('checked', true)
@@ -241,7 +241,7 @@ it('takes typing after Theirs as Mine, written over theirs', async () => {
 })
 
 it('shows Theirs once the name is typed back to theirs, and Mine restores the last own name', async () => {
-  const name = await clash(4)
+  const name = await conflictOn(4)
   await fireEvent.input(name, { target: { value: 'Karma directX' } })
   await fireEvent.input(name, { target: { value: 'Karma Plaisir' } })
   await settle()
@@ -257,18 +257,18 @@ it.each([
   ['the caller', 7, 'You changed this while you were editing', 'Theirs'],
   ['another member', 4, 'ada changed this while you were editing', 'ada'],
 ])('names %s, on the switch too', async (_, by, sentence, theirs) => {
-  await clash(by)
+  await conflictOn(by)
   expect(screen.getByText(sentence)).toBeTruthy()
   expect(screen.getByRole('radio', { name: theirs })).toBeTruthy()
 })
 
 it('offers Theirs only once the device holds their copy', async () => {
-  await clash(4, true)
+  await conflictOn(4, true)
   expect(screen.getByRole('radio', { name: 'ada' })).toHaveProperty('disabled', true)
   stored.pending = false
 })
 
-it('keeps a restored clash beside one the next save is refused over', async () => {
+it('keeps a restored conflict beside one the next save is refused over', async () => {
   Object.assign(stored, { gradeFk: 10, name: 'Karma Plaisir', pending: false, tags: [] })
   const refused = { blockId: '3', gradeFk: '12', id: '4', name: 'Karma direct', tags: [], was: { name: 'Karma' } }
   engine.restore = 'w1'
@@ -287,7 +287,7 @@ it('keeps a restored clash beside one the next save is refused over', async () =
   engine.restore = null
 })
 
-it('restores a refused edit with its clashes, and Theirs on the name sends only the grade', async () => {
+it('restores a refused edit with its conflicts, and Theirs on the name sends only the grade', async () => {
   Object.assign(stored, { gradeFk: 10, name: 'Karma Plaisir', pending: false, tags: [] })
   const refused = {
     blockId: '3',

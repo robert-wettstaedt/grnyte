@@ -115,15 +115,20 @@ describe.skipIf(!reachable)('a route edit writes only what it changed', () => {
     })
 
   it('refuses the whole edit when the same field changed meanwhile', async () => {
-    const id = idOf(await create('__route_clash_a__'))!
+    const id = idOf(await create('__route_conflict_a__'))!
     const [grade] = await sql<{ id: number }[]>`select id from public.grades order by id limit 1`
-    await sql`update public.routes set name = '__route_clash_theirs__', grade_fk = ${grade.id} where id = ${id}`
+    await sql`update public.routes set name = '__route_conflict_theirs__', grade_fk = ${grade.id} where id = ${id}`
 
-    const result = await update(id, '__route_clash_mine__', { name: '__route_clash_a__' }, { description: 'mine' })
+    const result = await update(
+      id,
+      '__route_conflict_mine__',
+      { name: '__route_conflict_a__' },
+      { description: 'mine' },
+    )
 
     expect(JSON.parse(result.message ?? '{}')).toEqual({ message: 'queued_fieldChanged' })
     expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'name' }], field: 'name' })
-    expect(await routeRow(id)).toEqual({ description: null, grade_fk: grade.id, name: '__route_clash_theirs__' })
+    expect(await routeRow(id)).toEqual({ description: null, grade_fk: grade.id, name: '__route_conflict_theirs__' })
   })
 
   it('answers a resend whose result is already stored as applied, recording the change once', async () => {
@@ -159,7 +164,7 @@ describe.skipIf(!reachable)('a route edit writes only what it changed', () => {
     expect(await routeRow(id)).toEqual({ description: null, grade_fk: null, name: '__route_forged__' })
   })
 
-  it('names who changed each clashing field and when', async () => {
+  it('names who changed each conflicting field and when', async () => {
     const id = idOf(await create('__route_who__'))!
     // The member renamed it; the description's change outlived its author's account.
     const logged = async (actor: null | number, column: string, from: string, to: string) => {
@@ -192,11 +197,11 @@ describe.skipIf(!reachable)('a route edit writes only what it changed', () => {
   })
 
   it('refuses a grade changed meanwhile on the grade field', async () => {
-    const id = idOf(await create('__route_grade_clash__'))!
+    const id = idOf(await create('__route_grade_conflict__'))!
     const [grade, mine] = await sql<{ id: number }[]>`select id from public.grades order by id limit 2`
     await sql`update public.routes set grade_fk = ${grade.id} where id = ${id}`
 
-    const result = await update(id, '__route_grade_clash__', { gradeFk: null }, { gradeFk: String(mine.id) })
+    const result = await update(id, '__route_grade_conflict__', { gradeFk: null }, { gradeFk: String(mine.id) })
 
     expect(JSON.parse(result.message ?? '{}')).toEqual({ message: 'queued_fieldChanged' })
     expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'gradeFk' }], field: 'gradeFk' })

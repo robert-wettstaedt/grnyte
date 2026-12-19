@@ -27,7 +27,7 @@
     class?: ClassValue
     /** The drawing controller: the stage calls its place/drag/delete ops. */
     editor: TopoEditor
-    /** The other version of a clashing line, dashed and not interactive. */
+    /** The other version of a conflicting line, dashed and not interactive. */
     ghosts?: { points: TopoPoint[]; routeFk: number }[]
     height?: number
     imagePath: string

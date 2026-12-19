@@ -86,7 +86,7 @@
   // The stored value is a plain pg date (synced as UTC-midnight millis), so UTC getters.
   let date = $state(seeded.dateTime || today)
 
-  // Component state, not inputs: each clash reads and sets it here.
+  // Component state, not inputs: each conflict reads and sets it here.
   const access = (value: () => unknown, set: (value: string) => void) => ({
     set: (next: unknown) => set(next == null ? '' : String(next)),
     value: () => (value() == null ? '' : String(value())),

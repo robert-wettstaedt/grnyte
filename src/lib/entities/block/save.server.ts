@@ -142,21 +142,21 @@ export async function updateBlockRow(
   // so it proves the pin it replaces; past that gate it is a `was` of the stored values.
   if (was == null && value.known !== blockGeolocationFingerprint(storedPin)) refuse(formError('blocks_locationStale'))
   const { pin: wasPin, ...wasScalars } = was ?? { ...stored, pin: storedPin }
-  const { clashes, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, wasScalars)
+  const { conflicting, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, wasScalars)
   const newPin =
     value.lat != null && value.long != null ? { estimated: value.estimated, lat: value.lat, long: value.long } : null
-  // The pin writes only when `was` names it and it moved; one moved by someone else since is a clash.
+  // The pin writes only when `was` names it and it moved; one moved by someone else since is a conflict.
   const writePin =
     wasPin !== undefined && blockGeolocationFingerprint(storedPin) !== blockGeolocationFingerprint(newPin)
-  const clashed = [
-    ...clashes,
+  const conflicted = [
+    ...conflicting,
     ...(writePin && blockGeolocationFingerprint(storedPin) !== blockGeolocationFingerprint(wasPin)
       ? (['pin'] as const)
       : []),
   ]
-  if (clashed.length > 0) {
-    const conflicts = await lastChanges(db, { id: block.id, type: 'block' }, clashed, { pin: 'location' })
-    refuse(formError('queued_fieldChanged'), clashed[0], conflicts)
+  if (conflicted.length > 0) {
+    const conflicts = await lastChanges(db, { id: block.id, type: 'block' }, conflicted, { pin: 'location' })
+    refuse(formError('queued_fieldChanged'), conflicted[0], conflicts)
   }
 
   // Reject a duplicate name in the same area, excluding this block. Blank names are fine

@@ -196,7 +196,7 @@
     dropRestoreParam()
     restoredTopo = undefined
   })
-  // Theirs pressed on every clashing line leaves nothing to save; an Undo back to theirs settles nothing.
+  // Theirs pressed on every conflicting line leaves nothing to save; an Undo back to theirs settles nothing.
   const settled = (topoId: number) =>
     !editor.isDirty(topoId) && (lineConflicts.get(topoId)?.list.every((conflict) => conflict.picked) ?? false)
 
@@ -211,7 +211,7 @@
     lineConflicts.set(topoId, conflicts)
     return conflicts
   }
-  // A dropped doc (Discard, a discarded restore, a synced save) leaves nothing to clash.
+  // A dropped doc (Discard, a discarded restore, a synced save) leaves nothing to conflict.
   $effect(() => {
     for (const topoId of lineConflicts.keys()) if (!editor.hasDoc(topoId)) lineConflicts.delete(topoId)
   })
@@ -564,7 +564,7 @@
         }).catch((cause) => conflictsOf(id).note(cause))
         saved(id)
       } catch (cause) {
-        // A line clash shows on its line: a toast would only send the user to this screen.
+        // A line conflict shows on its line: a toast would only send the user to this screen.
         if (!Object(cause).body?.conflicts?.length) failures.push(cause)
         refusedSave(id, cause)
       }

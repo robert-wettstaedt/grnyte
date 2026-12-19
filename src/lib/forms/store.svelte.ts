@@ -175,7 +175,7 @@ export function createFormStore<Input extends Values, Output = Input>(
     if (leaveIfSessionEnded(rejection)) return { kind: 'refused' }
     // Online, only this request failed: `offline` would hide a form until the device's state changes.
     const { conflicts, field, message } = rejection.offline ? refusal().body : rejection.body
-    // A clash shows as each field's conflict note, not as an issue.
+    // A conflict shows as each field's conflict note, not as an issue.
     if (!conflicts?.length) setIssue(field, message)
     return { kind: 'refused' }
   }

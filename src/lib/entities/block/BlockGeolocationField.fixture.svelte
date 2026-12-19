@@ -4,18 +4,18 @@
   import FieldConflict from '$lib/forms/fields/FieldConflict.svelte'
 
   interface Props {
-    clash?: ConflictView
     conflict?: { other: unknown }
+    conflictView?: ConflictView
     estimated: boolean
     onEstimatedChange: (estimated: boolean) => void
     onRemove: () => void
   }
 
-  const { clash, conflict, estimated, onEstimatedChange, onRemove }: Props = $props()
+  const { conflict, conflictView, estimated, onEstimatedChange, onRemove }: Props = $props()
 </script>
 
 {#snippet label()}Location{/snippet}
-{#if clash}<FieldConflict {label} view={clash} />{/if}
+{#if conflictView}<FieldConflict {label} view={conflictView} />{/if}
 <!-- The ghost pin the map would draw: the side not shown. -->
 <output aria-label="Other pin">{JSON.stringify(conflict?.other ?? null)}</output>
 

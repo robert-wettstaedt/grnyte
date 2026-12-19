@@ -10,7 +10,7 @@
 
   const count = $derived(conflicts?.list.length ?? 0)
   const offline = $derived(conflicts?.list.some((conflict) => conflict.offline) ?? false)
-  // The topo editor's clashes are lines, picked by selecting one.
+  // The topo editor's conflicts are lines, picked by selecting one.
   const lines = $derived(conflicts?.list.some((conflict) => conflict.line != null) ?? false)
   const text = $derived.by(() => {
     if (lines)

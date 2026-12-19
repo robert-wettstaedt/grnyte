@@ -256,6 +256,11 @@ queued write naming a refused create, and every later queued edit of a refused e
 unsent, and shown under that one notice. A refused create of an area, block or route keeps that group until it is
 saved again from its add form (then the group is queued again, in order) or discarded.
 
+**conflict**
+A field, list entry, map layer or topo line a refused edit changed that someone else changed first: the stored value
+is neither what the edit's `was` names nor what it sends. Shown with Mine | Theirs. _Avoid_: clash, which stays for
+collisions (two names, two ids).
+
 **write id**
 The id a client makes for one write and sends with every copy of it, and with the same write made again
 right after it was reported as failed. The app server records it with the

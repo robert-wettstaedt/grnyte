@@ -25,7 +25,7 @@ it('holds a placeholder where the author goes until their row syncs, never "Some
   expect(sentence?.textContent?.trim()).toBe('changed this while you were editing')
 })
 
-it('picks Mine after Theirs without throwing while the clash slides away', async () => {
+it('picks Mine after Theirs without throwing while the conflict slides away', async () => {
   const errors: unknown[] = []
   const record = (event: ErrorEvent) => errors.push(event.error)
   window.addEventListener('error', record)

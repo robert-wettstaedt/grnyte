@@ -88,7 +88,7 @@
 </FieldWrapper>
 
 <BlockGeolocationField
-  clash={pinConflict}
+  conflictView={pinConflict}
   conflict={pinConflict && {
     other: pinConflict.other as null | { lat: number; long: number },
     side: pinConflict.side,

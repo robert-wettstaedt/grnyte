@@ -121,14 +121,14 @@ it('sends one move for two taps on Done while the first waits for its answer', a
   expect(setBlockGeolocation).toHaveBeenCalledTimes(1)
 })
 
-const pinClash = [{ at: null, by: 4, field: 'pin' }]
+const pinConflict = [{ at: null, by: 4, field: 'pin' }]
 const move = { id: 3, lat: 49.2, long: 11.6, was: { lat: 49.0, long: 11.4 } }
 
 /** Opens the form restoring `write`, refused over the pin. */
-async function restorePinClash(write: object) {
+async function restorePinConflict(write: object) {
   updateBlock.mockClear()
   engine.refusals.mockReturnValue([
-    { args: JSON.stringify(write), conflicts: pinClash, id: 'w1', writes: [JSON.stringify(write)] },
+    { args: JSON.stringify(write), conflicts: pinConflict, id: 'w1', writes: [JSON.stringify(write)] },
   ])
   render(Page)
   await screen.findByRole('radio', { name: 'ada' })
@@ -154,9 +154,9 @@ it.each([
       was: { pin: { estimated: false, lat: 49.0, long: 11.4 } },
     },
   ],
-])('restores %s with its pin clash, and Theirs sends no pin', async (_, write) => {
+])('restores %s with its pin conflict, and Theirs sends no pin', async (_, write) => {
   // fallow-ignore-next-line code-duplication -- the route form's Theirs test reads alike over another entity
-  await restorePinClash(write)
+  await restorePinConflict(write)
   expect(screen.getByText('ada changed this while you were offline')).toBeTruthy()
 
   await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
@@ -167,7 +167,7 @@ it.each([
 })
 
 it('ghosts the device pin under Mine and the refused move under Theirs', async () => {
-  await restorePinClash(move)
+  await restorePinConflict(move)
   const ghost = () => JSON.parse(screen.getByLabelText('Other pin').textContent ?? 'null')
 
   expect(ghost()).toMatchObject({ lat: 49.1, long: 11.5 })
@@ -176,7 +176,7 @@ it('ghosts the device pin under Mine and the refused move under Theirs', async (
 })
 
 it('takes a pin changed after Theirs as Mine', async () => {
-  await restorePinClash(move)
+  await restorePinConflict(move)
   await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
   expect(screen.getByRole('radio', { name: 'ada' })).toHaveProperty('checked', true)
 
@@ -186,7 +186,7 @@ it('takes a pin changed after Theirs as Mine', async () => {
 })
 
 it('restores a refused move with Mine, written over the device pin', async () => {
-  await restorePinClash(move)
+  await restorePinConflict(move)
   const [values, was] = await saved()
 
   expect(values).toMatchObject({ lat: '49.2', long: '11.6' })
@@ -200,7 +200,9 @@ it('saves Mine over a pin moved while the form was open, replacing the device pi
   await fireEvent.click(await screen.findByRole('button', { name: 'Toggle estimate' }))
   // Another member moved it meanwhile; the server refuses over the pin.
   device.geolocation = { estimated: false, lat: 49.3, long: 11.7 }
-  updateBlock.mockImplementationOnce(() => Promise.reject(refusal(formError('queued_fieldChanged'), 'pin', pinClash)))
+  updateBlock.mockImplementationOnce(() =>
+    Promise.reject(refusal(formError('queued_fieldChanged'), 'pin', pinConflict)),
+  )
   await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
   await screen.findByRole('radio', { name: 'ada' })
 
@@ -215,7 +217,7 @@ it('saves Mine over a pin moved while the form was open, replacing the device pi
 it('stays on Theirs over a pin the other member removed, and Mine brings the move back', async () => {
   device.geolocation = null
   // fallow-ignore-next-line code-duplication -- the Theirs pick before it reads alike over another device pin
-  await restorePinClash(move)
+  await restorePinConflict(move)
   await fireEvent.click(screen.getByRole('radio', { name: 'ada' }))
 
   expect(screen.getByRole('radio', { name: 'ada' })).toHaveProperty('checked', true)
@@ -226,12 +228,12 @@ it('stays on Theirs over a pin the other member removed, and Mine brings the mov
   device.geolocation = { estimated: false, lat: 49.1, long: 11.5 }
 })
 
-it('moves the pin from the one a refused move clashed with on the next Done', async () => {
+it('moves the pin from the one a refused move conflicted with on the next Done', async () => {
   engine.refusals.mockReturnValue([])
   setBlockGeolocation.mockClear()
   setBlockGeolocation.mockImplementationOnce(() => {
     device.geolocation = { estimated: false, lat: 49.3, long: 11.7 }
-    return Promise.reject(refusal(formError('queued_fieldChanged'), 'pin', pinClash))
+    return Promise.reject(refusal(formError('queued_fieldChanged'), 'pin', pinConflict))
   })
   render(BlockEditor, { initialStep: 'pin', title: 'Move block' })
   const done = await screen.findByRole('button', { name: 'Done' })

@@ -102,7 +102,7 @@ describe('uploading', () => {
     expect(await queued()).toBe(0)
   })
 
-  it('keeps who changed each clashing field or line with a refusal', async () => {
+  it('keeps who changed each conflicting field or line with a refusal', async () => {
     const conflicts = [
       { at: '2026-12-01T10:00:00.000Z', by: 4, field: 'name' },
       { at: null, by: null, field: 'lines', line: 9 },

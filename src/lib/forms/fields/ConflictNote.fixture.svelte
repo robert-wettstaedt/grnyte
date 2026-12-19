@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A caller that drops the clash once Mine is picked, sliding its inset out as TopoRouteCard does.
+  // A caller that drops the conflict once Mine is picked, sliding its inset out as TopoRouteCard does.
   import type { ConflictSide, ConflictView } from '$lib/forms/conflicts.svelte'
   import { slide } from 'svelte/transition'
   import ConflictNote from './ConflictNote.svelte'

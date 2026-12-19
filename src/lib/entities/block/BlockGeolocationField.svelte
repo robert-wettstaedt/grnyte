@@ -16,10 +16,10 @@
   // either an empty state (pin via current location / map) or a located preview card
   // (adjust / remove). Purely presentational: the parent owns the location + actions.
   interface Props {
-    /** Someone else moved the pin meanwhile: the note and switch on the label row. */
-    clash?: ConflictView
-    /** A pin clash: the side shown, and the other side's pin drawn dashed beside it. */
+    /** A pin conflict: the side shown, and the other side's pin drawn dashed beside it. */
     conflict?: { other: Coords | null; side: ConflictSide }
+    /** Someone else moved the pin meanwhile: the note and switch on the label row. */
+    conflictView?: ConflictView
     /** The pin is a rough guess ("?" on the map), not a confirmed spot. */
     estimated: boolean
     /** Device-location request in flight (drives the button spinner). */
@@ -35,8 +35,8 @@
   }
 
   const {
-    clash,
     conflict,
+    conflictView,
     estimated,
     locating,
     location,
@@ -48,7 +48,7 @@
   }: Props = $props()
 
   const frame = $derived(location == null ? undefined : pinFrame(location, conflict?.other))
-  const who = conflictAuthor(() => clash)
+  const who = conflictAuthor(() => conflictView)
   const sideLabel = (side: ConflictSide) => (side === 'mine' ? m.queued_mine() : theirsLabel(who.author, who.you))
   const shift = ([x, y]: readonly number[]) => `translate(calc(-50% + ${x}px), calc(-100% + ${y}px))`
 
@@ -71,7 +71,7 @@
   </div>
 {/snippet}
 
-<ConflictFrame class="space-y-2.5" conflict={clash} {header}>
+<ConflictFrame class="space-y-2.5" conflict={conflictView} {header}>
   {#if location == null}
     <div
       class="border-surface-300-700 bg-surface-100-900 flex flex-col items-center rounded-2xl border border-dashed px-4 py-5 text-center"

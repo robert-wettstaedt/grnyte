@@ -313,16 +313,16 @@ export async function saveTopoLinesRow(
       storedLines.map((row) => ({ ...row, routeFk: uuidOf.get(row.routeFk)! })),
     )
     if (was !== stored && was !== storedByUuid) {
-      // A touched line clashes when the stored one is neither what the editor captured nor what it sends.
+      // A touched line conflicts when the stored one is neither what the editor captured nor what it sends.
       const storedPaths = new Map(existing.flatMap((row) => (visible(row) ? [[row.routeFk, row.path] as const] : [])))
-      const clashing = Object.entries(wasLines ?? {})
+      const conflicting = Object.entries(wasLines ?? {})
         .map(([route, path]) => [serialOf.get(/^\d+$/.test(route) ? Number(route) : route) ?? 0, path] as const)
         .filter(([route, path]) => {
           const now = storedPaths.get(route) ?? null
           return now !== path && now !== (linesByRoute.get(route)?.path ?? null)
         })
         .map(([route]) => route)
-      refuse(formError('queued_fieldChanged'), 'lines', await lineChanges(db, topo.blockFk, topoId, clashing))
+      refuse(formError('queued_fieldChanged'), 'lines', await lineChanges(db, topo.blockFk, topoId, conflicting))
     }
   }
 

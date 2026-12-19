@@ -84,7 +84,7 @@ const HOLD = new Set([401, 429])
 const MAX_FAILURES = 3
 
 export type Outcome = {
-  /** `Conflict[]` as JSON, on a clash. */
+  /** `Conflict[]` as JSON, on a conflict. */
   conflicts?: null | string
   data?: null | string
   field?: null | string
@@ -95,7 +95,7 @@ export type Outcome = {
 /** A queued write the server refused after its form had finished, until dismissed. */
 export interface Refusal {
   args: string
-  /** Who changed each clashing field or line, and when. */
+  /** Who changed each conflicting field or line, and when. */
   conflicts?: Conflict[]
   /** A kept create group: how many writes wait with it. */
   dependents?: number

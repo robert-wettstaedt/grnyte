@@ -79,7 +79,7 @@ it('holds the values no text input owns in the store it submits from', async () 
   })
 })
 
-describe('a rating clash', () => {
+describe('a rating conflict', () => {
   it('takes a star picked after Theirs as Mine', async () => {
     const { createConflicts } = await import('$lib/forms/conflicts.svelte')
     const conflicts = createConflicts(() => ({ rating: '1' }))

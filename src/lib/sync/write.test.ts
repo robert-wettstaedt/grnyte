@@ -165,7 +165,7 @@ describe('a write that cannot be made', () => {
     expect(sent).toHaveLength(1)
   })
 
-  it('throws who changed each clashing field', async () => {
+  it('throws who changed each conflicting field', async () => {
     const message = JSON.stringify({ message: 'queued_fieldChanged' })
     const conflicts = [{ at: '2026-12-01T10:00:00.000Z', by: null, field: 'name' }]
     answers = [reply(409, { conflicts, field: 'name', message })]
@@ -575,7 +575,7 @@ describe('a write that joins the queue', () => {
     expect(queue.settle).toHaveBeenCalledWith(db, 'w1')
   })
 
-  it('throws who changed each clashing field with a queued refusal', async () => {
+  it('throws who changed each conflicting field with a queued refusal', async () => {
     const message = JSON.stringify({ message: 'queued_fieldChanged' })
     const conflicts = [{ at: null, by: 4, field: 'name' }]
     queue.answerOf.mockResolvedValue({

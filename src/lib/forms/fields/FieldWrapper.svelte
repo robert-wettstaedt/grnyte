@@ -39,7 +39,7 @@
   </label>
 {/snippet}
 
-<!-- The same element either way: a clash arriving mid-edit must not remount the control under the cursor. -->
+<!-- The same element either way: a conflict arriving mid-edit must not remount the control under the cursor. -->
 <div {...rest} class={[className, conflict && conflictInset]} onchange={edited} oninput={edited}>
   {#if conflict}
     <FieldConflict label={fieldLabel} view={conflict} />
