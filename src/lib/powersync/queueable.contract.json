@@ -506,54 +506,68 @@
   ],
   "topos.saveLines": [
     {
-      "known": "",
-      "lines": [
+      "changes": [
         {
-          "path": "M0.1,0.9 L0.5,0.1 Z",
+          "line": {
+            "path": "M0.1,0.9 L0.5,0.1 Z",
+            "topType": "topout"
+          },
           "routeFk": 4,
-          "topType": "topout"
+          "was": {
+            "path": "M0.1,0.9 L0.4,0.1 Z",
+            "topType": "top"
+          }
         },
         {
-          "path": "M0.2,0.9 L0.6,0.1 Z",
+          "line": {
+            "path": "M0.2,0.9 L0.6,0.1 Z",
+            "topType": "top"
+          },
           "routeFk": 8,
-          "topType": "top"
+          "was": null
+        },
+        {
+          "line": null,
+          "routeFk": 5,
+          "was": {
+            "path": "M0.3,0.9 L0.3,0.1 Z",
+            "topType": "top"
+          }
         }
       ],
-      "topoId": 9,
-      "touched": [4, 8, 5],
-      "was": "a41c9e07",
-      "wasLines": {
-        "4": "M0.1,0.9 L0.4,0.1 Z",
-        "5": "M0.3,0.9 L0.3,0.1 Z",
-        "8": null
-      }
+      "topoId": 9
     },
     {
-      "known": "",
-      "lines": [
+      "changes": [
         {
-          "path": "M0.1,0.9 L0.5,0.1 Z",
+          "line": {
+            "path": "M0.1,0.9 L0.5,0.1 Z",
+            "topType": "topout"
+          },
           "routeFk": "3e9c5f6a-0b1d-4e2f-9a4b-5c6d7e8f9a01",
-          "topType": "topout"
+          "was": {
+            "path": "M0.1,0.9 L0.4,0.1 Z",
+            "topType": "top"
+          }
         },
         {
-          "path": "M0.2,0.9 L0.6,0.1 Z",
+          "line": {
+            "path": "M0.2,0.9 L0.6,0.1 Z",
+            "topType": "top"
+          },
           "routeFk": "4fad6a7b-1c2e-4f3a-8b5c-6d7e8f9a0b12",
-          "topType": "top"
+          "was": null
+        },
+        {
+          "line": null,
+          "routeFk": "5abe7b8c-2d3f-4a4b-9c6d-7e8f9a0b1c23",
+          "was": {
+            "path": "M0.3,0.9 L0.3,0.1 Z",
+            "topType": "top"
+          }
         }
       ],
-      "topoId": 9,
-      "touched": [
-        "3e9c5f6a-0b1d-4e2f-9a4b-5c6d7e8f9a01",
-        "4fad6a7b-1c2e-4f3a-8b5c-6d7e8f9a0b12",
-        "5abe7b8c-2d3f-4a4b-9c6d-7e8f9a0b1c23"
-      ],
-      "was": "a41c9e07",
-      "wasLines": {
-        "3e9c5f6a-0b1d-4e2f-9a4b-5c6d7e8f9a01": "M0.1,0.9 L0.4,0.1 Z",
-        "5abe7b8c-2d3f-4a4b-9c6d-7e8f9a0b1c23": "M0.3,0.9 L0.3,0.1 Z",
-        "4fad6a7b-1c2e-4f3a-8b5c-6d7e8f9a0b12": null
-      }
+      "topoId": 9
     }
   ]
 }

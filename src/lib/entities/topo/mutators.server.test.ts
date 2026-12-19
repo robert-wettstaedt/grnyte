@@ -2,7 +2,6 @@ import { dropGuidebookRegion, reachable, seedBlock, sql, type SeedUser } from '$
 import { orderFingerprint } from '$lib/forms/fingerprint'
 import { seedWriter } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { topoLinesFingerprint } from './fingerprint'
 
 // The topo mutators' wiring: what each answers and how a refusal arrives. The guards are
 // covered by `topos.server.test.ts` and `lines.server.test.ts`.
@@ -102,17 +101,17 @@ describe.skipIf(!reachable)('topo mutators', () => {
     expect(rows.map((row) => row.id)).toEqual([first, third, second])
   })
 
-  it('saves lines that name what it loaded, and refuses a stale save', async () => {
+  it('saves a line off its `was`, and refuses one changed since', async () => {
     const id = await topo()
-    const line = { path: PATH, routeFk: routeId, topType: 'top' }
+    const draw = (was: null | string, path = PATH) => ({
+      changes: [{ line: { path, topType: 'top' }, routeFk: routeId, was: was && { path: was, topType: 'top' } }],
+      topoId: id,
+    })
 
-    expect(
-      await client.push('topos.saveLines', { known: topoLinesFingerprint([]), lines: [line], topoId: id }),
-    ).toEqual({})
+    expect(await client.push('topos.saveLines', draw(null))).toEqual({})
     expect(await sql`select 1 from public.topo_routes where topo_fk = ${id}`).toHaveLength(1)
 
-    const stale = await client.push('topos.saveLines', { known: topoLinesFingerprint([]), lines: [], topoId: id })
-    expect(messageOf(stale)).toBe('topos_linesStale')
-    expect(await sql`select 1 from public.topo_routes where topo_fk = ${id}`).toHaveLength(1)
+    const changed = await client.push('topos.saveLines', draw('M0.9,0.9 L0.8,0.1', 'M0.2,0.9 L0.3,0.1'))
+    expect(messageOf(changed)).toBe('queued_fieldChanged')
   })
 })

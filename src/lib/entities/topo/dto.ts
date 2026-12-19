@@ -7,7 +7,7 @@ export interface TopoLine {
   /** `topo_routes` row id. */
   id: number
   name: string
-  /** The stored path text as synced, which a save's `was` hashes (design D2). */
+  /** The stored path text as synced, which a save's `was` carries back. */
   path: string
   points: TopoPoint[]
   routeId: number
@@ -55,22 +55,20 @@ const topoLineSchema = z.object({
   // and slices it back apart on the separators, so a path holding one would re-slice the
   // entry it sits in; `convertPathToPoints` reads no other notation either.
   path: z.string().check(z.regex(/^[mlz0-9.,\- ]*$/i, 'Unsupported path notation')),
-  /** By uuid from a device, so a line keeps its key once a route made offline uploads. */
-  routeFk: rowId,
   // Not `topoRouteTopTypeEnum`: a value import from the drizzle schema would ship it to the client.
   topType: z.enum(['top', 'topout'] satisfies TopoLine['topType'][]),
 })
 
 export const saveTopoLinesSchema = z.object({
-  /** Fingerprint of the lines the editor loaded. Defaulted, not optional: '' never equals a
-   *  real fingerprint, so a client that sends none is refused. */
-  known: z._default(z.optional(z.string()), ''),
-  lines: z.array(topoLineSchema),
+  /** One per route the editor drew, redrew or erased; `line` null erases. `was` is the stored line the editor
+   *  captured (null: none), only compared, so its path skips the notation check. */
+  changes: z.array(
+    z.object({
+      line: z.nullable(topoLineSchema),
+      /** By uuid from a device, so a line keeps its key once a route made offline uploads. */
+      routeFk: rowId,
+      was: z.nullable(z.object({ path: z.string(), topType: topoLineSchema.shape.topType })),
+    }),
+  ),
   topoId: z.number(),
-  /** Route ids whose line this save drew or erased, for a restore after a refusal; the write ignores it. */
-  touched: z.optional(z.array(rowId)),
-  /** `topoLinesWasFingerprint` of the lines the editor loaded; replaces `known` when present (design D2). */
-  was: z.optional(z.string()),
-  /** Each touched route's stored path when the editor captured it, null where it had none: names a refusal's lines. */
-  wasLines: z.optional(z.record(z.string(), z.nullable(z.string()))),
 })

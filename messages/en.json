@@ -2686,7 +2686,6 @@
   "topos_leaveConfirm": "Leave without saving your changes?",
   "topos_legacyReadOnly": "This topo was drawn in an older format. You can’t edit it yet.",
   "topos_line": "Line",
-  "topos_linesStale": "The lines on this photo changed while the editor was open. Reopen it and draw the change again.",
   "topos_magnifier": "Magnifier",
   "topos_middle": "Middle",
   "topos_movePoint": "Select or move point",

@@ -11,24 +11,8 @@ type StoredLine = { id: string; live: number; path: null | string; route_fk: nul
 /** Saving a topo's lines joins the device queue: drawn, redrawn and erased lines show at once, the topo marked. */
 export const topoLinesQueue: QueueEntry<z.input<typeof saveTopoLinesSchema>> = {
   apply: async (tx, args) => {
-    const parsed = z.parse(saveTopoLinesSchema, args)
-    const { topoId } = parsed
-    // Lines name their route by uuid; the device's rows join on its serial.
-    const uuids = parsed.lines.flatMap((line) => (typeof line.routeFk === 'string' ? [line.routeFk] : []))
-    const nids = new Map(
-      uuids.length === 0
-        ? []
-        : (
-            await tx.getAll<{ id: string; nid: number }>(
-              `select id, nid from routes where id in (${uuids.map(() => '?').join(', ')})`,
-              uuids,
-            )
-          ).map((row) => [row.id, row.nid]),
-    )
-    const lines = parsed.lines.map((line) => ({
-      ...line,
-      routeFk: typeof line.routeFk === 'string' ? (nids.get(line.routeFk) ?? 0) : line.routeFk,
-    }))
+    const { changes, topoId } = z.parse(saveTopoLinesSchema, args)
+    const nids = await routeNids(tx, changes)
     const { region_fk: regionFk } = await tx.get<{ region_fk: number }>('select region_fk from topos where nid = ?', [
       topoId,
     ])
@@ -38,29 +22,14 @@ export const topoLinesQueue: QueueEntry<z.input<typeof saveTopoLinesSchema>> = {
          from topo_routes t where t.topo_fk = ?`,
       [topoId],
     )
-    for (const line of lines) {
-      const row = existing.find((stored) => stored.route_fk === line.routeFk)
-      if (row == null) {
-        await tx.execute(
-          'insert into topo_routes (id, nid, path, route_fk, topo_fk, top_type, region_fk) values (?, ?, ?, ?, ?, ?, ?)',
-          [crypto.randomUUID(), deviceNid(), line.path, line.routeFk, topoId, line.topType, regionFk],
-        )
-      } else if (row.path !== line.path || row.top_type !== line.topType) {
-        await tx.execute('update topo_routes set path = ?, top_type = ? where id = ?', [
-          line.path,
-          line.topType,
-          row.id,
-        ])
-      }
-    }
-    // The server's `erased()`: only a line the editor could see, on a live route, left out of the save.
-    const visible = (row: StoredLine) =>
-      row.route_fk != null &&
-      row.live === 1 &&
-      (row.path?.trim() ?? '') !== '' &&
-      convertPathToPoints(row.path!).length > 0
-    for (const row of existing.filter((row) => visible(row) && !lines.some((line) => line.routeFk === row.route_fk))) {
-      await tx.execute('delete from topo_routes where id = ?', [row.id])
+    for (const change of changes) {
+      const routeFk = typeof change.routeFk === 'string' ? (nids.get(change.routeFk) ?? 0) : change.routeFk
+      await applyChange(
+        tx,
+        change.line,
+        { regionFk, routeFk, topoId },
+        existing.find((row) => row.route_fk === routeFk),
+      )
     }
     await markPending(tx, 'topos', topoId)
   },
@@ -69,12 +38,48 @@ export const topoLinesQueue: QueueEntry<z.input<typeof saveTopoLinesSchema>> = {
     return block == null ? undefined : describeRow(db, 'blocks', block, 'lines')
   },
   // A line on a route made offline goes down with the route.
-  refersTo: (args) => deviceRefs(...args.lines.map((line) => line.routeFk), ...(args.touched ?? [])),
+  refersTo: (args) => deviceRefs(...args.changes.map((change) => change.routeFk)),
   reopen: async (args, db) => {
     const block = await blockOf(db, args.topoId)
     return block == null ? undefined : `/blocks/${block}/topos/edit?topo=${args.topoId}`
   },
   subject: (args) => subjectKey('topos', args.topoId),
+}
+
+type Tx = Parameters<QueueEntry<never>['apply']>[0]
+
+/** The device serial of each route a change names by uuid. */
+async function routeNids(tx: Tx, changes: { routeFk: number | string }[]) {
+  const uuids = changes.flatMap((change) => (typeof change.routeFk === 'string' ? [change.routeFk] : []))
+  if (uuids.length === 0) return new Map<string, number>()
+  const rows = await tx.getAll<{ id: string; nid: number }>(
+    `select id, nid from routes where id in (${uuids.map(() => '?').join(', ')})`,
+    uuids,
+  )
+  return new Map(rows.map((row) => [row.id, row.nid]))
+}
+
+// The server's `visible`: an erase removes only a line the editor could see, on a live route.
+const visible = (row: StoredLine) =>
+  row.live === 1 && (row.path?.trim() ?? '') !== '' && convertPathToPoints(row.path!).length > 0
+
+/** One route's change on the device: upsert its line, or erase a visible one. */
+async function applyChange(
+  tx: Tx,
+  line: null | { path: string; topType: string },
+  at: { regionFk: number; routeFk: number; topoId: number },
+  row: StoredLine | undefined,
+) {
+  if (line == null) {
+    if (row != null && visible(row)) await tx.execute('delete from topo_routes where id = ?', [row.id])
+  } else if (row == null) {
+    await tx.execute(
+      'insert into topo_routes (id, nid, path, route_fk, topo_fk, top_type, region_fk) values (?, ?, ?, ?, ?, ?, ?)',
+      [crypto.randomUUID(), deviceNid(), line.path, at.routeFk, at.topoId, line.topType, at.regionFk],
+    )
+  } else if (row.path !== line.path || row.top_type !== line.topType) {
+    await tx.execute('update topo_routes set path = ?, top_type = ? where id = ?', [line.path, line.topType, row.id])
+  }
 }
 
 const blockOf = async (db: Parameters<QueueEntry<never>['reopen']>[1], topoId: number) =>

@@ -338,7 +338,13 @@ describe('a sector built offline', () => {
   it('names an offline route from an ascent or a topo line on it', () => {
     expect(ascentQueue.refersTo?.(ascent)).toEqual([ROUTE])
     expect(ascentQueue.refersTo?.({ ...ascent, routeId: '5' })).toBeUndefined()
-    const lines = { lines: [{ path: 'M0 0', routeFk: ROUTE, topType: 'top' }], topoId: 9, touched: [5, ROUTE] }
+    const lines = {
+      changes: [
+        { line: { path: 'M0 0', topType: 'top' }, routeFk: ROUTE, was: null },
+        { line: null, routeFk: 5, was: { path: 'M0 0', topType: 'top' } },
+      ],
+      topoId: 9,
+    }
     expect(topoLinesQueue.refersTo?.(lines as never)).toEqual([ROUTE])
   })
 })

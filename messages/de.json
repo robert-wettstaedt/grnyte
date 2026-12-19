@@ -2695,7 +2695,6 @@
   "topos_leaveConfirm": "Ohne Speichern der Änderungen verlassen?",
   "topos_legacyReadOnly": "Dieses Topo nutzt alte Koordinaten und lässt sich noch nicht bearbeiten.",
   "topos_line": "Linie",
-  "topos_linesStale": "Die Linien auf diesem Foto haben sich geändert, während der Editor offen war. Öffne ihn erneut und zeichne die Änderung noch einmal.",
   "topos_magnifier": "Lupe",
   "topos_middle": "Mitte",
   "topos_movePoint": "Punkt auswählen oder verschieben",

@@ -4,7 +4,7 @@ import { getPowerSync } from '$lib/powersync/db.svelte'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'
 import type { reorderToposSchema } from './dto'
-import { keyedByUuid, type EditorSave } from './fingerprint'
+import type { LineChange } from './editor.svelte'
 
 export const createTopo = (blockId: number, fileId: string) =>
   write<{ id: number }>(mutators.topos.create({ blockId, fileId }))
@@ -16,11 +16,10 @@ export const deleteTopo = (id: number, removal?: RemovalInput) => write(mutators
 
 export const reorderTopos = (args: z.input<typeof reorderToposSchema>) => write(mutators.topos.reorder(args))
 
-/** Names each route by its uuid, read off the device, before the save is queued. */
-export async function saveTopoLines(save: EditorSave) {
-  const routeFks = [
-    ...new Set([...save.lines, ...(save.was ?? [])].map((line) => line.routeFk).concat(save.touched ?? [])),
-  ]
+/** Names each route by its uuid, read off the device, before the save is queued: it keeps its key once a route
+ *  made offline uploads. */
+export async function saveTopoLines({ changes, topoId }: { changes: LineChange[]; topoId: number }) {
+  const routeFks = changes.map((change) => change.routeFk)
   const rows =
     routeFks.length === 0
       ? []
@@ -28,5 +27,11 @@ export async function saveTopoLines(save: EditorSave) {
           `select id, nid from routes where nid in (${routeFks.map(() => '?').join(', ')})`,
           routeFks,
         )
-  return write(mutators.topos.saveLines(keyedByUuid(save, new Map(rows.map((row) => [row.nid, row.id])))))
+  const uuids = new Map(rows.map((row) => [row.nid, row.id]))
+  return write(
+    mutators.topos.saveLines({
+      changes: changes.map((change) => ({ ...change, routeFk: uuids.get(change.routeFk) ?? change.routeFk })),
+      topoId,
+    }),
+  )
 }
