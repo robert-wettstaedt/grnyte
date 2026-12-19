@@ -58,20 +58,50 @@ describe.skipIf(!reachable)('blocks.merge', () => {
     ])
   })
 
-  it('keeps exactly the chosen pin and deletes the other', async () => {
-    const survivor = await block('__bm_pin_keep__', at.south, 1)
-    const source = await block('__bm_pin_dupe__', at.south, 2)
-    const kept = await pin(survivor, 47.1)
-    const chosen = await pin(source, 47.2)
+  it.each(['source', 'survivor'] as const)(
+    'keeps exactly the chosen pin, the %s s, and deletes the other',
+    async (side) => {
+      const survivor = await block(`__bm_pin_keep_${side}__`, at.south, 1)
+      const source = await block(`__bm_pin_dupe_${side}__`, at.south, 2)
+      const pins = { source: await pin(source, 47.2), survivor: await pin(survivor, 47.1) }
+      const chosen = pins[side]
 
-    expect((await merge(source, survivor, { geolocationFk: chosen })).error).toBeUndefined()
+      expect((await merge(source, survivor, { geolocationFk: chosen })).error).toBeUndefined()
+
+      expect(await sql`select geolocation_fk as "pin" from public.blocks where id = ${survivor}`).toEqual([
+        { pin: chosen },
+      ])
+      expect(
+        await sql`select id, block_fk as "blockFk" from public.geolocations where id in ${sql(Object.values(pins))}`,
+      ).toEqual([{ blockFk: survivor, id: chosen }])
+    },
+  )
+
+  it('keeps the geolocation of the side the device names, whatever id the device knew it by', async () => {
+    const survivor = await block('__bm_geo_keep__', at.south, 6)
+    const source = await block('__bm_geo_dupe__', at.south, 7)
+    const pins = { source: await pin(source, 47.4), survivor: await pin(survivor, 47.5) }
+
+    expect((await merge(source, survivor, { geolocationFrom: 'source' })).error).toBeUndefined()
 
     expect(await sql`select geolocation_fk as "pin" from public.blocks where id = ${survivor}`).toEqual([
-      { pin: chosen },
+      { pin: pins.source },
     ])
-    expect(
-      await sql`select id, block_fk as "blockFk" from public.geolocations where id in ${sql([kept, chosen])}`,
-    ).toEqual([{ blockFk: survivor, id: chosen }])
+  })
+
+  it('refuses a pin the source gained after the merge was queued, and applies once answered', async () => {
+    const survivor = await block('__bm_nc_keep__', at.south, 8)
+    const source = await block('__bm_nc_dupe__', at.south, 9)
+    await pin(survivor, 47.6)
+    const gained = await pin(source, 47.7)
+    const push = (values: object) =>
+      fx.client.push('blocks.merge', { sourceId: source, survivorId: survivor, values, was: {} })
+
+    const refused = await push({ name: '__bm_nc_keep__' })
+    expect(refused.error).toBe('app')
+    expect(JSON.parse(refused.message ?? '{}')).toMatchObject({ message: 'queued_fieldChanged' })
+    expect(await sql`select 1 from public.geolocations where id = ${gained}`).toHaveLength(1)
+    expect((await push({ geolocationFrom: 'survivor', name: '__bm_nc_keep__' })).error).toBeUndefined()
   })
 
   it('refuses a pin that belongs to neither block', async () => {

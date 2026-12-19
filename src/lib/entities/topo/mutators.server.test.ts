@@ -81,24 +81,25 @@ describe.skipIf(!reachable)('topo mutators', () => {
     await sql`delete from public.topos where block_fk = ${blockId}`
     const first = await topo()
     const second = await topo()
+    const third = await topo()
     await sql`update public.topos set "order" = 0 where block_fk = ${blockId}`
     const [{ uuid }] = await sql<{ uuid: string }[]>`select uuid from public.blocks where id = ${blockId}`
+    // The first stays in place, so a check that any slot matches would answer the stale one applied.
+    const push = (was: number[]) =>
+      client.push('topos.reorder', { blockId: uuid, orderedIds: [first, third, second], was: orderFingerprint(was) })
 
-    const stale = await client.push('topos.reorder', {
-      blockId: uuid,
-      orderedIds: [second, first],
-      was: orderFingerprint([second, first]),
-    })
-    const fresh = await client.push('topos.reorder', {
-      blockId: uuid,
-      orderedIds: [second, first],
-      was: orderFingerprint([first, second]),
-    })
+    const stale = await push([first, third, second])
+    const fresh = await push([first, second, third])
+    const events = () => sql`select id, created_at from public.events where block_fk = ${blockId} order by id`
+    const before = await events()
+    const resend = await push([first, second, third])
+
+    expect(await events()).toEqual(before)
 
     expect(messageOf(stale)).toBe('topos_orderChanged')
-    expect(fresh).toEqual({})
+    expect([fresh, resend]).toEqual([{}, {}])
     const rows = await sql<{ id: number }[]>`select id from public.topos where block_fk = ${blockId} order by "order"`
-    expect(rows.map((row) => row.id)).toEqual([second, first])
+    expect(rows.map((row) => row.id)).toEqual([first, third, second])
   })
 
   it('saves lines that name what it loaded, and refuses a stale save', async () => {

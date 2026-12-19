@@ -328,7 +328,8 @@ describe.skipIf(!reachable)('blocks.reorder history', () => {
       const ids = await seedBlocks()
       const was = orderFingerprint(await uuids([ids.B, ids.A, ids.C, ids.D]))
 
-      const result = await client.push('blocks.reorder', { areaId, orderedIds: [ids.D, ids.C, ids.B, ids.A], was })
+      // A stays first, so a check that any slot matches would wrongly answer it applied.
+      const result = await client.push('blocks.reorder', { areaId, orderedIds: [ids.A, ids.D, ids.C, ids.B], was })
 
       expect(refusal(result)).toBe('blocks_orderChanged')
       expect(await storedNames()).toEqual(['A', 'B', 'C', 'D'])

@@ -105,20 +105,25 @@ describe.skipIf(!reachable)('a move on the device and on the server', () => {
     })
   })
 
-  it('puts back on the device what a move undone before upload took, as the server never saw it', async () => {
+  const linedRoute = async (name: string) => {
     const [route] = await sql<{ id: number; uuid: string }[]>`
       with recursive up (id, parent, depth) as (
         select id, parent_fk, 0 from public.areas where id = (select area_fk from public.blocks where id = ${at.staying})
         union all select a.id, a.parent_fk, depth + 1 from public.areas a join up on a.id = up.parent),
       chain as (select array_agg(id order by depth desc) as fks from up)
       insert into public.routes (name, block_fk, region_fk, created_by, area_fks, area_ids)
-      select '__dm_undo__', ${at.staying}, ${fx.regionId}, ${fx.user.userId}, fks,
+      select ${name}, ${at.staying}, ${fx.regionId}, ${fx.user.userId}, fks,
         (select string_agg('^' || f || '$', ',' order by o) from unnest(fks) with ordinality as t (f, o))
       from chain returning id, uuid`
     await sql`insert into public.topo_routes (region_fk, top_type, topo_fk, route_fk, path)
       select ${fx.regionId}, 'start', id, ${route.id}, 'M1 1' from public.topos where block_fk = ${at.staying}`
     await load(dbs.device)
     await load(dbs.server)
+    return route
+  }
+
+  it('puts back on the device what a move undone before upload took, as the server never saw it', async () => {
+    const route = await linedRoute('__dm_undo__')
     const blockUuid = async (nid: number) =>
       (await dbs.device.get<{ uuid: string }>('select uuid from blocks where nid = ?', [nid])).uuid
     const away = { blockId: at.southBlock, knownTopoLines: 1, routeIds: [route.uuid] }
@@ -130,6 +135,20 @@ describe.skipIf(!reachable)('a move on the device and on the server', () => {
 
     expect(await dbs.device.getAll('select 1 from topo_routes where route_fk = ?', [route.id])).toHaveLength(1)
     expect(await guidebook(dbs.device)).toEqual(await guidebook(dbs.server))
+  })
+
+  it('keeps a lined move s lines away from the Undo of a later move that took none', async () => {
+    const route = await linedRoute('__dm_undo2__')
+    const lines = () => dbs.device.getAll('select 1 from topo_routes where route_fk = ?', [route.id])
+    const move = (blockId: number, undoes?: string) =>
+      dbs.device.writeTransaction((tx) =>
+        routeMoveQueue.apply(tx, { blockId, knownTopoLines: 0, routeIds: [route.uuid], undoes }, fx.user.authId),
+      )
+    await move(at.southBlock)
+    await move(at.block)
+    await move(at.southBlock, 'w2')
+
+    expect(await lines()).toHaveLength(0)
   })
 
   it('reorders part of an area, the named blocks in the slots they held', async () => {
@@ -152,5 +171,13 @@ describe.skipIf(!reachable)('a move on the device and on the server', () => {
     const topo = { id: topos[1] }
     await sql`update public.topos set "order" = 0 where block_fk = ${at.staying}`
     await bothMove('topos.reorder', topoReorderQueue, { blockId: at.staying, orderedIds: [topo.id] })
+  })
+
+  it('moves two sectors at once, every route beneath either rechained', async () => {
+    await bothMove('areas.move', areaMoveQueue, { areaIds: [at.north, at.south], parentId: at.a })
+  })
+
+  it('moves the lined route on again without an Undo, leaving the lines its first move took', async () => {
+    await bothMove('routes.move', routeMoveQueue, { blockId: at.staying, knownTopoLines: 0, routeIds: [at.line] })
   })
 })
