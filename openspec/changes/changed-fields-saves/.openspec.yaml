@@ -1,0 +1,43 @@
+schema: spec-driven
+created: 2026-12-19
+x-issue: 1245
+x-paths:
+  - src/lib/forms/**
+  - src/lib/entities/area/**
+  - src/lib/entities/ascent/**
+  - src/lib/entities/block/**
+  - src/lib/entities/route/**
+  - src/lib/entities/region/**
+  - src/lib/entities/topo/**
+  - src/lib/entities/merge/**
+  - src/lib/powersync/queueable.ts
+  - src/lib/powersync/queueable.contract.json
+  - src/lib/powersync/queue.ts
+  - src/lib/powersync/localTables.ts
+  - src/lib/remote/require.server.ts
+  - src/lib/sync/server/serverMutator.server.ts
+  - src/lib/components/Topo/**
+  - src/lib/components/WriteOutcomes/**
+  - src/routes/(app)/areas/[id]/edit/**
+  - src/routes/(app)/blocks/[id]/**
+  - src/routes/(app)/routes/[id]/edit/**
+  - src/routes/(app)/ascents/[id]/edit/**
+  - e2e/form-seeding.spec.ts
+  - openspec/specs/sync/offline-edits/spec.md
+  - src/lib/components/GuidebookPicker/**
+  - src/routes/(app)/regions/[regionId]/name/**
+  - src/routes/(app)/regions/[regionId]/map-layers/**
+  - src/routes/(app)/blocks/[id]/topos/edit/**
+  - messages/*.json
+  - AGENTS.md
+  - CONTEXT.md
+  - .fallow-dupes-baseline.json
+  - e2e/fixtures.ts
+  - src/lib/entities/deviceMerges.server.test.ts
+  - src/lib/entities/deviceMoves.server.test.ts
+  - src/lib/entities/rowByUuid.server.test.ts
+  - src/lib/powersync/queue.*.test.ts
+  - src/lib/powersync/queue.server.test.ts
+  - src/lib/remote/softDeletedParent.server.test.ts
+  - src/lib/sync/server/syncMutate.server.test.ts
+  - src/lib/sync/write.test.ts
