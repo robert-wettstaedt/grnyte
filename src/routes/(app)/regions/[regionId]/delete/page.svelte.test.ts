@@ -44,7 +44,7 @@ vi.mock('$lib/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id
 vi.mock('$lib/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
 
 const submitButton = () => screen.getByRole('button', { name: 'Delete' })
-const nameField = () => screen.getByLabelText('Type Harz to confirm') as HTMLInputElement
+const nameField = () => screen.getByLabelText('Type Harz to delete it') as HTMLInputElement
 
 beforeEach(() => {
   state.counts = { ascents: 3, members: 2 }
@@ -69,7 +69,7 @@ it('shows no name field and holds the submit until confirmed', async () => {
   render(Page)
   await settle()
 
-  expect(screen.queryByLabelText('Type Harz to confirm')).toBeNull()
+  expect(screen.queryByLabelText('Type Harz to delete it')).toBeNull()
   expect(submitButton().hasAttribute('disabled')).toBe(true)
 })
 
@@ -93,7 +93,7 @@ it('puts a refused name on the name field', async () => {
   await fireEvent.click(submitButton())
 
   expect(await screen.findByText('That isn’t the region’s name')).toBeTruthy()
-  expect(screen.getByRole('textbox', { name: /^Type Harz to confirm/ }).getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByRole('textbox', { name: /^Type Harz to delete it/ }).getAttribute('aria-invalid')).toBe('true')
 })
 
 it('deletes nothing on a correct code, only on the submit', async () => {
@@ -148,5 +148,5 @@ it('refuses anyone but the owner', () => {
   render(Page)
 
   expect(screen.getByText('Only the owner of this region can do that.')).toBeTruthy()
-  expect(screen.queryByLabelText('Type Harz to confirm')).toBeNull()
+  expect(screen.queryByLabelText('Type Harz to delete it')).toBeNull()
 })

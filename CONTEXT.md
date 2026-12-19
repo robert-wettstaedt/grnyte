@@ -138,6 +138,11 @@ the source. The source is retired, not deleted: it cannot be restored, its addre
 and references to it in stored text are rewritten to name the survivor. History keeps what was
 written. Copy says "Merge into", and never "combine" or "deduplicate".
 
+**topo photo**
+A topo's picture; "photo" alone where the topo is clear, as in copy and code (`photoAdded`,
+`TopoPhotoStrip`). Not "topo image" or "topo file". It is stored as a `files`
+row, but "file" stays the storage word: `files` also holds videos, and a topo's file is always a photo.
+
 **geolocation**
 Where a block or parking spot sits on the map: a `geolocations` row, its fk, and every code name
 for it (`blockGeolocationSchema`, `block/geolocation.ts`, `blocks.setGeolocation`). Copy says

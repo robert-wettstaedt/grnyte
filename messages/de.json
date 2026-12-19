@@ -2159,7 +2159,7 @@
       }
     }
   ],
-  "regions_deleteNameLabel": "Gib {region} ein, um zu bestätigen",
+  "regions_deleteNameLabel": "Gib {region} ein, um sie zu löschen",
   "regions_deleteWrongName": "Das ist nicht der Name der Region",
   "regions_deleted": "Du hast {name} gelöscht",
   "regions_emptyBody": "Leg ihr erstes Gebiet an, einen benannten Ort zum Klettern, etwa ein Waldstück oder einen Felsen.",
