@@ -599,11 +599,6 @@
         "count": 1
       }
     },
-    "src/routes/(app)/blocks/[id]/topos/edit/TopoPhotoStrip.svelte": {
-      "crap_moderate": {
-        "count": 2
-      }
-    },
     "src/routes/(app)/blocks/[id]/topos/edit/TopoRouteCard.svelte": {
       "complexity_moderate": {
         "count": 1

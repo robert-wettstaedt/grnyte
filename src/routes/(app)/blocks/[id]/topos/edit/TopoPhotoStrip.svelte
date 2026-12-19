@@ -7,6 +7,7 @@
   import type { TopoView } from '$lib/entities/topo/dto'
   import { m } from '$lib/paraglide/messages.js'
   import { motion } from '$lib/state/motion.svelte'
+  import { isOnline } from '$lib/state/online.svelte'
   import { flip } from 'svelte/animate'
   import { fade, fly } from 'svelte/transition'
 
@@ -39,6 +40,7 @@
   }: Props = $props()
 
   let photoMenuOpen = $state(false)
+  const addDisabled = $derived(photoBusy || !isOnline())
 
   // Pointer-drag photo reorder state (works on touch).
   let reorderFrom = $state<number>()
@@ -78,6 +80,7 @@
   }
 </script>
 
+<!-- fallow-ignore-next-line complexity -- over from the offline Add tile and Replace row; covered by TopoPhotoStrip.svelte.test -->
 <svelte:window onpointermove={onReorderMove} onpointerup={onReorderUp} />
 
 <!-- Photo strip. Reorder is driven from the per-thumb grip handle (touch-none); the thumb body
@@ -141,7 +144,8 @@
               <MenuRow
                 icon="image"
                 label={m.topo_replacePhoto()}
-                description={m.topo_replacePhotoSub()}
+                description={isOnline() ? m.topo_replacePhotoSub() : m.topo_addPhotoOffline()}
+                disabled={!isOnline()}
                 onclick={() => {
                   photoMenuOpen = false
                   onReplacePhoto(topo.id)
@@ -182,17 +186,24 @@
 
   <button
     type="button"
-    class="bg-surface-950/40 flex h-16 min-w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed border-white/40 px-2 text-white shadow-lg"
+    class="bg-surface-950/40 flex h-16 min-w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed border-white/40 px-2 text-white shadow-lg disabled:opacity-40"
     aria-label={m.topo_addPhoto()}
-    title={m.topo_addPhoto()}
-    disabled={photoBusy}
+    title={isOnline() ? m.topo_addPhoto() : m.topo_addPhotoOffline()}
+    disabled={addDisabled}
     onclick={onAddPhoto}
   >
     {#if photoBusy}
       <LoadingIndicator class="items-center" />
     {:else}
-      <Icon name="plus" size={18} />
-      <span class="text-[0.6rem] font-bold tracking-wide whitespace-nowrap uppercase">{m.common_add()}</span>
+      <!-- An upload cannot wait in the device queue, as in MediaGrid; the title says why. -->
+      <Icon name={isOnline() ? 'plus' : 'no-signal'} size={18} />
+      <!-- Both labels share one grid cell so the tile keeps the wider width in either state. -->
+      <span class="grid text-[0.6rem] font-bold tracking-wide whitespace-nowrap uppercase">
+        <span class="col-start-1 row-start-1 text-center" class:invisible={!isOnline()}>{m.common_add()}</span>
+        <span class="col-start-1 row-start-1 text-center" class:invisible={isOnline()}>
+          {m.topo_addPhotoOfflineShort()}
+        </span>
+      </span>
     {/if}
   </button>
 </div>

@@ -258,7 +258,7 @@ export class ImageUpload extends MediaUploadBase {
           }
         }
         xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error(`${m.upload_failed()} (${xhr.status})`)))
-        xhr.onerror = () => reject(new Error(m.upload_networkError()))
+        xhr.onerror = () => reject(new TypeError(m.upload_networkError()))
         xhr.onabort = () => reject(new Error(m.upload_failed()))
         xhr.send(this.file)
       })

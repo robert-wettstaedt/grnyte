@@ -47,6 +47,7 @@
   import { awaitsServer, dismissRefusal, refusals } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { back } from '$lib/state/navigation.svelte'
+  import { isOnline } from '$lib/state/online.svelte'
   import { FAILURE_TOAST_MS, notifyError, offerUndo, toaster } from '$lib/state/toast/toast'
   import { expectingMore, summaryOf } from '$lib/sync/resource.svelte'
   import type { WriteRejection } from '$lib/sync/writeResult'
@@ -378,6 +379,7 @@
   // Photos are immediate writes, not part of the dirty session.
 
   function pickPhoto(replaceId?: number) {
+    if (!isOnline()) return
     replaceTargetId = replaceId
     // Replace swaps one photo, so only Add allows a multi-select (set imperatively: the click
     // opens the OS picker in the same tick, before a reactive attribute would flush).
@@ -654,7 +656,7 @@
     {:else if currentTopo == null}
       <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
         <p class="text-surface-600-400 max-w-xs text-sm">{m.topo_emptyState()}</p>
-        <button class="btn preset-filled-primary-500" disabled={photoBusy} onclick={() => pickPhoto()}>
+        <button class="btn preset-filled-primary-500" disabled={photoBusy || !isOnline()} onclick={() => pickPhoto()}>
           {#if photoBusy}
             <LoadingIndicator />
           {:else}
@@ -662,6 +664,9 @@
           {/if}
           {m.topo_addPhoto()}
         </button>
+        {#if !isOnline()}
+          <p class="text-surface-600-400 text-sm">{m.topo_addPhotoOffline()}</p>
+        {/if}
       </div>
     {:else if currentTopoEditable}
       <TopoEditorStage

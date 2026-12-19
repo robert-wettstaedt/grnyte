@@ -2,6 +2,7 @@ import { resolveErrorMessage, serverMessage } from '$lib/forms/issue'
 import { reportIfOnline } from '$lib/logging/report'
 import { m } from '$lib/paraglide/messages'
 import { runCommand, type MutationResult } from '$lib/remote/mutation'
+import { isOnline } from '$lib/state/online.svelte'
 import { createToaster } from '@skeletonlabs/skeleton-svelte'
 import { leaveIfSessionEnded } from './sessionEnded'
 
@@ -85,7 +86,10 @@ export function notifyError(cause?: unknown): void {
     reportIfOnline(cause)
   }
 
-  toaster.create({ duration: FAILURE_TOAST_MS, title: resolveErrorMessage(cause), type: 'error' })
+  // A request that never reached the network rejects with a TypeError (fetch; `submitCommand` reads it
+  // the same way). Offline, that was the connection; anything else, a queue write included, still went wrong.
+  const fallback = cause instanceof TypeError && !isOnline() ? m.error_offline_title : m.error_generic_title
+  toaster.create({ duration: FAILURE_TOAST_MS, title: resolveErrorMessage(cause, fallback), type: 'error' })
 }
 
 /** `sendEmail` returns a delivery boolean rather than throwing, so "saved but not sent" is a warning, not an error. */

@@ -2659,6 +2659,8 @@
   "theme_system": "System",
   "time_justNow": "gerade eben",
   "topo_addPhoto": "Foto hinzufügen",
+  "topo_addPhotoOffline": "Fotos brauchen eine Verbindung.",
+  "topo_addPhotoOfflineShort": "Offline",
   "topo_addRoute": "Route hinzufügen",
   "topo_addRouteToPhoto": "Route zu diesem Foto hinzufügen",
   "topo_addTopos": "Topos hinzufügen",
