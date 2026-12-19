@@ -189,8 +189,8 @@ Sign-up, codes and account changes depend on GoTrue switches as much as on code.
 asserts every row below but the templates (`deployment/authConfig.ts`), reading the Management API
 with `SUPABASE_PROJECT_REF` and a read-only `SUPABASE_ACCESS_TOKEN`; without them it fails.
 
-GoTrue version: `v2.198.0`, the version hosted prod ran on 2026-11-24, where `npm run test:gotrue`
-passed on the second stack (`v2.197.0` before). Hosted projects run Supabase's own version; this pin
+GoTrue version: `v2.200.0`, the version hosted prod ran on 2026-12-19, where `npm run test:gotrue`
+passed on the second stack (`v2.198.0` before). Hosted projects run Supabase's own version; this pin
 is for self-hosted stacks.
 
 | Setting                          | Hosted (dashboard or Management API)                                                              | Self-hosted env                                                              |
