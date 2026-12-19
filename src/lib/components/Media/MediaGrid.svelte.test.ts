@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/svelte'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import MediaGrid from './MediaGrid.svelte'
 
 // jsdom has no matchMedia, and svelte's devicePixelRatio reads it on import.
@@ -12,6 +12,8 @@ vi.hoisted(() => {
 })
 vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('./MediaLightbox.svelte', () => ({ default: () => {} }))
+// The drop zone's Modal loads this lazily: finish it before the synchronous tests end.
+beforeAll(() => import('$lib/components/Modal/Modal.mobile.svelte'), 30_000)
 const connection = vi.hoisted(() => ({ online: true }))
 vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => connection.online }))
 vi.mock('$lib/entities/file/upload-manager.svelte', () => ({
