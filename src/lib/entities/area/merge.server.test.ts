@@ -91,6 +91,19 @@ describe.skipIf(!reachable)('areas.merge', () => {
     ])
   })
 
+  it('refuses a source field that became a conflict after it was queued, and applies once answered', async () => {
+    const survivor = await area('__am_nc_keep__', 'sector')
+    const source = await area('__am_nc_dupe__', 'sector')
+    await sql`update public.areas set description = 'Ours' where id = ${survivor}`
+    await sql`update public.areas set description = 'Theirs' where id = ${source}`
+    const push = (values: object) =>
+      fx.client.push('areas.merge', { sourceId: source, survivorId: survivor, values, was: {} })
+
+    refusedWith(await push({ name: '__am_nc_keep__' }), 'queued_fieldChanged')
+    expect(await sql`select merged_into from public.areas where id = ${source}`).toEqual([{ merged_into: null }])
+    expect((await push({ description: 'Ours', name: '__am_nc_keep__' })).error).toBeUndefined()
+  })
+
   it('sent from a device queue: names areas by uuid, refuses a name changed since, answers a resend applied', async () => {
     const survivor = await area('__am_q_keep__', 'sector')
     const source = await area('__am_q_dupe__', 'sector')

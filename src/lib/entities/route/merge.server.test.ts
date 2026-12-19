@@ -6,6 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // `routes.merge` through the mutator: what the survivor ends with, what refuses, and what other people keep.
 const fx = useMaintainerRegion('__route_merge_region__')
+// The same maintainer's second region, for a survivor they may edit that the gate still refuses.
+const away = useMaintainerRegion('__route_merge_away__')
 let climber: SeedUser
 const at = { block: 0, otherBlock: 0 }
 
@@ -35,7 +37,7 @@ afterAll(async () => {
   await sql`delete from public.first_ascensionists where region_fk = ${fx.regionId}`
   await sql`update public.routes set external_resources_fk = null where region_fk = ${fx.regionId}`
   await sql`delete from public.route_external_resources where region_fk = ${fx.regionId}`
-  await sql`update public.routes set merged_into = null where region_fk = ${fx.regionId}`
+  await sql`update public.routes set merged_into = null, created_by = ${fx.user.userId} where region_fk = ${fx.regionId}`
   await sql`delete from public.region_members where user_fk = ${climber.userId}`
   await dropThrowawayUser(climber)
 })
@@ -77,6 +79,19 @@ describe.skipIf(!reachable)('routes.merge', () => {
         sql`select deleted_at is not null as gone, merged_into as "mergedInto" from public.routes where id = ${source}`,
       ),
     ).toEqual({ gone: true, mergedInto: survivor })
+  })
+
+  it('refuses a survivor in another region, and the route itself', async () => {
+    const source = await route('__rm_gate_dupe__')
+    const sector = await away.area('__rm_gate_sector__', 'sector')
+    const [{ id: other }] = await sql<{ id: number }[]>`
+      with b as (insert into public.blocks (name, area_fk, region_fk, created_by, "order")
+                 values ('__rm_gate_block__', ${sector}, ${away.regionId}, ${away.user.userId}, 0) returning id)
+      insert into public.routes (name, block_fk, region_fk, created_by)
+      select '__rm_gate_keep__', id, ${away.regionId}, ${away.user.userId} from b returning id`
+
+    expect(pushRefusal(await merge(source, other)).message).toBe('form_noPermission')
+    expect(pushRefusal(await merge(source, source)).message).toBe('form_noPermission')
   })
 
   it('refuses a field outside the allowlist', async () => {
@@ -288,6 +303,18 @@ describe.skipIf(!reachable)('routes.merge', () => {
       })
     })
 
+    it('refuses a source field that became a conflict after it was queued, and applies once answered', async () => {
+      const survivor = await route('__rm_nc_keep__', { description: 'Ours' })
+      const source = await route('__rm_nc_dupe__', { description: 'Theirs' })
+      const push = (values: object) =>
+        fx.client.push('routes.merge', { knownTopoLines: 0, sourceId: source, survivorId: survivor, values, was: {} })
+
+      const refused = await push({ name: '__rm_nc_keep__' })
+      expect(pushRefusal(refused).message).toBe('queued_fieldChanged')
+      expect(refused.details).toMatchObject({ field: 'description' })
+      expect((await push({ description: 'Ours', name: '__rm_nc_keep__' })).error).toBeUndefined()
+    })
+
     it('refuses a survivor field changed since the device saw it, and applies over a kept one changed', async () => {
       const survivor = await route('__rm_q_was_keep__', { description: 'Old', gradeFk: 11 })
       const source = await route('__rm_q_was_dupe__', { gradeFk: 12 })
@@ -297,7 +324,8 @@ describe.skipIf(!reachable)('routes.merge', () => {
           knownTopoLines: 0,
           sourceId: source,
           survivorId: survivor,
-          values: { gradeFk: 12 },
+          // The names differ, so the device asked about them too.
+          values: { gradeFk: 12, name: '__rm_q_was_keep__' },
           was,
         })
 

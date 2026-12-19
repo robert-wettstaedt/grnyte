@@ -192,6 +192,14 @@
   ],
   "blocks.merge": [
     {
+      "sourceId": "b1d2c3e4-0000-4000-8000-000000000007",
+      "survivorId": "b1d2c3e4-0000-4000-8000-000000000006",
+      "values": {
+        "geolocationFrom": "source"
+      },
+      "was": {}
+    },
+    {
       "sourceId": 7,
       "survivorId": 6,
       "values": {

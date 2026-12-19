@@ -9,7 +9,7 @@ import { liveIdsIn, renumberArea } from '../block/order.server'
 import { createUpdateEvent } from '../event/event.server'
 import { storedName } from '../event/storedName'
 import { before, resolved } from '../merge/fields'
-import { mergePair, refuseChangedSurvivor, type MergeRefuse } from '../merge/pair.server'
+import { mergePair, refuseChangedSurvivor, refuseNewConflicts, type MergeRefuse } from '../merge/pair.server'
 import { repoint, repointLevel } from '../merge/repoint.server'
 import { areaAncestry, recomputeAreaChains, refreshAreaType, stampDeletedAt } from './area.server'
 import { mergeAreasSchema } from './dto'
@@ -65,6 +65,7 @@ export async function planAreaMerge(
 
   const patch = resolved(survivor, source, AREA_MERGE_FIELDS, values) as Partial<Area>
   await refuseChangedSurvivor(db, 'areas', survivor, patch, was, refuse)
+  await refuseNewConflicts(db, 'areas', { source, survivor }, AREA_MERGE_FIELDS, Object.keys(values), was, refuse)
   if (Object.keys(patch).length > 0)
     await db
       .update(areas)

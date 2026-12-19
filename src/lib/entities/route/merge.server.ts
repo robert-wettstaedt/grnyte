@@ -9,10 +9,10 @@ import { stampDeletedAt } from '../area/area.server'
 import { createUpdateEvent } from '../event/event.server'
 import { storedName } from '../event/storedName'
 import { before, resolved } from '../merge/fields'
-import { mergePair, refuseChangedSurvivor, type MergeRefuse } from '../merge/pair.server'
+import { mergePair, refuseChangedSurvivor, refuseNewConflicts, type MergeRefuse } from '../merge/pair.server'
 import { repoint, repointLevel } from '../merge/repoint.server'
 import { mergeRoutesSchema } from './dto'
-import { linesOffBlock, offBlockLinesChanged } from './move.server'
+import { knownOffBlockLines, linesOffBlock } from './move.server'
 import { canDeleteRoute, canEditRoute } from './permissions'
 import { recalcUserGradeAndRating } from './user-grade.server'
 
@@ -42,12 +42,14 @@ export async function planRouteMerge(
   )
   if (pair == null) return null
   const { source, survivor } = pair
-  if (await offBlockLinesChanged(db, linesOffBlock(db, [source.id], survivor.blockFk), { knownTopoLines, topoLines })) {
+  const offBlock = linesOffBlock(db, [source.id], survivor.blockFk)
+  if ((await knownOffBlockLines(db, offBlock, { knownTopoLines, topoLines })) == null) {
     error(409, formError('merges_topoLinesChanged'))
   }
 
   const patch = resolved(survivor, source, ROUTE_MERGE_FIELDS, values) as Partial<Route>
   await refuseChangedSurvivor(db, 'routes', survivor, patch, was, refuse)
+  await refuseNewConflicts(db, 'routes', { source, survivor }, ROUTE_MERGE_FIELDS, Object.keys(values), was, refuse)
   if (Object.keys(patch).length > 0)
     await db
       .update(routes)
