@@ -56,7 +56,9 @@ once, the source SHALL disappear, and the merge SHALL be sent once the device ca
 
 A merge SHALL carry the survivor's values it overwrites as the device showed them. The server SHALL refuse the merge
 when either entity is gone or merged elsewhere, when one of those values changed, or when a block merge's chosen pin
-belongs to neither block. Values the merge does not overwrite SHALL NOT be checked.
+belongs to neither block. It SHALL also refuse it when a field of the source gained a value that differs from the
+survivor's and the merge does not answer it, since nobody chose which to keep. Values the merge does not overwrite SHALL
+NOT be checked.
 
 #### Scenario: Survivor renamed meanwhile
 
@@ -67,6 +69,11 @@ belongs to neither block. Values the merge does not overwrite SHALL NOT be check
 
 - **WHEN** a maintainer merges route 7 into route 9 offline, keeping route 9's grade, and another member changes route 9's grade first
 - **THEN** the merge applies and route 9 keeps the other member's grade
+
+#### Scenario: The source gains a value meanwhile
+
+- **WHEN** a maintainer merges block 3 into block 4 offline while only block 4 has a location, and another member sets a location on block 3 before the merge uploads
+- **THEN** the merge is refused, both blocks and both locations stay, and the notice offers to open block 3
 
 #### Scenario: A move of the survivor after a refused merge
 
