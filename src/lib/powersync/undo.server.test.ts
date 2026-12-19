@@ -73,3 +73,30 @@ describe('the Undo of a queued delete', () => {
     expect(await db.getOptional('select 1 from write_outcomes where id = ?', [id])).toBeNull()
   })
 })
+
+describe('the Undo of a queued move', () => {
+  const move: QueueEntry<{ ids: string[] }> = {
+    apply: async () => {},
+    places: (args) => args.ids.map((id) => `routes:${id}:place`),
+    reopen: async () => undefined,
+  }
+  const before = { previous: [{ blockId: ROW, id: ROW }] }
+  const answered = { previous: [{ blockId: 3, id: 7 }] }
+  const queue = () => enqueue(db, 'r.move', move, { ids: [ROW] }, 'account')
+  const uploadMoves = () => createUploader({ entries: { 'r.move': move } as never, send })(db)
+
+  it('moves back as the device showed it while the move was never sent', async () => {
+    expect(await undoSnapshot(db, await queue(), before)).toEqual(before)
+  })
+
+  it('waits for the answer of a move tried without one, and moves back as the server answered', async () => {
+    state.answers = [lost as never, { json: { data: answered }, ok: true, status: 200 }]
+    const id = await queue()
+    await expect(uploadMoves()).rejects.toThrow()
+
+    const waiting = undoSnapshot(db, id, before)
+    await uploadMoves()
+
+    expect(await waiting).toEqual(answered)
+  })
+})

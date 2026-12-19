@@ -126,17 +126,38 @@ export async function recountGrades(tx: Transaction, blockNids: readonly number[
 }
 
 /** Lines a route move took off its old block's topos, kept so an Undo before upload can put them back. */
-export const movedLinesKey = (routeUuid: string) => `${routeUuid}:lines`
+const movedLinesKey = (routeUuid: string) => `${routeUuid}:lines`
+
+const keptLines = async (tx: Transaction, routeUuid: string) => {
+  const kept = await tx.getOptional<{ rows: string }>('select rows from removed_rows where id = ?', [
+    movedLinesKey(routeUuid),
+  ])
+  return kept == null ? null : (JSON.parse(kept.rows) as Record<string, unknown>[])
+}
 
 export async function moveRoutesOnDevice(
   tx: Transaction,
-  { blockId, routeIds }: { blockId: number | string; routeIds: readonly (number | string)[] },
+  { blockId, routeIds, undoes }: { blockId: number | string; routeIds: readonly (number | string)[]; undoes?: string },
 ) {
   const block = (await nidOrNull(tx, 'blocks', blockId))!
   const moving = (await rows(tx, 'routes', 'block_fk', routeIds)).filter((row) => row.parent !== block)
   if (moving.length === 0) return
   const nids = moving.map((row) => row.nid)
   for (const route of moving) {
+    // An Undo before upload: the move it takes back is skipped, so the lines it took off come back.
+    const kept = undoes == null ? null : await keptLines(tx, route.uuid)
+    if (kept != null) {
+      for (const line of kept) {
+        const columns = Object.keys(line)
+        await tx.execute(
+          `insert or replace into topo_routes (${columns.map((name) => `"${name}"`).join(', ')})
+           values (${columns.map(() => '?').join(', ')})`,
+          columns.map((name) => line[name]),
+        )
+      }
+      await tx.execute('delete from removed_rows where id = ?', [movedLinesKey(route.uuid)])
+      continue
+    }
     const lines = await tx.getAll<Record<string, unknown>>(
       `select tr.* from topo_routes tr join topos t on t.nid = tr.topo_fk
        where tr.route_fk = ? and t.block_fk is not ?`,
@@ -178,8 +199,19 @@ export async function moveNames(
   ).sort((a, b) => nids.indexOf(a.nid) - nids.indexOf(b.nid))
   const target =
     to == null ? null : await db.getOptional<{ uuid: string }>(`select uuid from ${parents} where nid = ?`, [to])
+  // A block's Undo puts it back in its slot: each source area's order, by uuid, as the server answers by serial.
+  const orders: { areaId: string; order: string[] }[] = []
+  for (const areaId of table === 'blocks' ? new Set(rows.map((row) => row.parent!)) : []) {
+    const order = await db.getAll<{ uuid: string }>(
+      `select b.uuid from blocks b join areas a on a.nid = b.area_fk
+       where a.uuid = ? and b.deleted_at is null order by b."order", b.nid`,
+      [areaId],
+    )
+    orders.push({ areaId, order: order.map((row) => row.uuid) })
+  }
   return {
     ids: rows.map((row) => row.uuid),
+    orders,
     to: to == null ? null : (target?.uuid ?? to),
     was: Object.fromEntries(rows.map((row) => [row.uuid, row.parent])),
   }

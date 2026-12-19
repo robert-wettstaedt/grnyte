@@ -34,6 +34,8 @@ export interface QueueEntry<Args> {
   subject?(args: Args): string | undefined
   /** The words a refusal gives back to copy, when the write carried any. */
   text?(args: Args): string | undefined
+  /** The write id of the queued move it takes back: never sent, that move is skipped. */
+  undoes?(args: Args): string | undefined
 }
 
 /** An intent as queued: its write id, mutator name and JSON args. */
@@ -257,6 +259,7 @@ export function createUploader({
       removes: entry?.removes?.(parsed),
       restores: entry?.restores?.(parsed),
       subject: entry?.subject?.(parsed),
+      undoes: entry?.undoes?.(parsed),
     }
   }
 
@@ -279,7 +282,14 @@ export function createUploader({
       return false
     }
     if (own.subject != null) return sendEdit(db, [own.subject], intent, txId)
-    if (own.places != null) return sendEdit(db, own.places, intent, txId)
+    if (own.places != null) {
+      // Moved and undone before upload: skipped, and the Undo goes out, applied as standing. Once tried, the server
+      // may have applied it, so it goes again and the Undo waits for its answer.
+      const undone = (await queuedIntents(db)).some((other) => hooks(other).undoes === intent.id)
+      if (undone && (await rowOf(db, intent.id)) == null) return false
+      await mark(db, intent.id, 'sent', intent.id, intent)
+      return sendEdit(db, own.places, intent, txId)
+    }
     const names = own.removes ?? own.restores
     if (own.creates == null && names == null) return deliver(db, intent)
     const named = names == null ? undefined : await rowOf(db, names)

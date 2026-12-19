@@ -104,6 +104,19 @@ describe.skipIf(!reachable)('a move on the device and on the server', () => {
     await bothMove('blocks.move', blockMoveQueue, { areaId: at.south, blockIds: [at.block] })
   })
 
+  it('puts a block back in its old slot on Undo', async () => {
+    const [n2] = await sql<{ id: number }[]>`select id from public.blocks where name = '__dm_n2__'`
+    const restoreOrder = [at.block, at.staying, n2.id]
+    await bothMove('blocks.move', blockMoveQueue, { areaId: at.north, blockIds: [at.block], restoreOrder })
+    expect(await device.getAll('select nid from blocks where area_fk = ? order by "order"', [at.north])).toEqual(
+      restoreOrder.map((nid) => ({ nid })),
+    )
+  })
+
+  it('moves the block out again', async () => {
+    await bothMove('blocks.move', blockMoveQueue, { areaId: at.south, blockIds: [at.block] })
+  })
+
   it('moves a sector under another area, every route beneath rechained', async () => {
     await bothMove('areas.move', areaMoveQueue, { areaIds: [at.north], parentId: at.b })
   })
@@ -119,13 +132,46 @@ describe.skipIf(!reachable)('a move on the device and on the server', () => {
 
     const names = await moveNames(device, 'blocks', [at.staying, at.block], at.south)
 
+    const [n1, n2, s0] = await sql<{ uuid: string }[]>`
+      select uuid from public.blocks where name in ('__dm_n1__', '__dm_n2__', '__dm_s0__') order by name`
     expect(names).toEqual({
       ids: [await uuid('blocks', at.staying), await uuid('blocks', at.block)],
+      orders: [
+        { areaId: await uuid('areas', at.north), order: [n1.uuid, n2.uuid] },
+        { areaId: await uuid('areas', at.south), order: [s0.uuid, await uuid('blocks', at.block)] },
+      ],
       to: await uuid('areas', at.south),
       was: {
         [await uuid('blocks', at.block)]: await uuid('areas', at.south),
         [await uuid('blocks', at.staying)]: await uuid('areas', at.north),
       },
     })
+  })
+
+  it('puts back on the device what a move undone before upload took, as the server never saw it', async () => {
+    const [route] = await sql<{ id: number; uuid: string }[]>`
+      with recursive up (id, parent, depth) as (
+        select id, parent_fk, 0 from public.areas where id = (select area_fk from public.blocks where id = ${at.staying})
+        union all select a.id, a.parent_fk, depth + 1 from public.areas a join up on a.id = up.parent),
+      chain as (select array_agg(id order by depth desc) as fks from up)
+      insert into public.routes (name, block_fk, region_fk, created_by, area_fks, area_ids)
+      select '__dm_undo__', ${at.staying}, ${fx.regionId}, ${fx.user.userId}, fks,
+        (select string_agg('^' || f || '$', ',' order by o) from unnest(fks) with ordinality as t (f, o))
+      from chain returning id, uuid`
+    await sql`insert into public.topo_routes (region_fk, top_type, topo_fk, route_fk, path)
+      select ${fx.regionId}, 'start', id, ${route.id}, 'M1 1' from public.topos where block_fk = ${at.staying}`
+    await load(device)
+    await load(server)
+    const blockUuid = async (nid: number) =>
+      (await device.get<{ uuid: string }>('select uuid from blocks where nid = ?', [nid])).uuid
+    const away = { blockId: at.southBlock, knownTopoLines: 1, routeIds: [route.uuid] }
+    await device.writeTransaction((tx) => routeMoveQueue.apply(tx, away, fx.user.authId))
+    expect(await device.getAll('select 1 from topo_routes where route_fk = ?', [route.id])).toHaveLength(0)
+
+    const back = { blockId: await blockUuid(at.staying), knownTopoLines: 0, routeIds: [route.uuid], undoes: 'w1' }
+    await device.writeTransaction((tx) => routeMoveQueue.apply(tx, back, fx.user.authId))
+
+    expect(await device.getAll('select 1 from topo_routes where route_fk = ?', [route.id])).toHaveLength(1)
+    expect(await guidebook(device)).toEqual(await guidebook(server))
   })
 })

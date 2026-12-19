@@ -187,8 +187,7 @@ export async function withUndo<T, U>(
     return
   }
 
-  // A queued write with nothing to undo yet still confirms.
-  if ((snapshot == null && writeId != null) || (snapshot != null && opts.undoable?.(snapshot) === false)) {
+  if (snapshot != null && opts.undoable?.(snapshot) === false) {
     toaster.create({ duration: opts.duration, title: opts.message, type: 'info' })
   } else if (snapshot != null) {
     await offerUndo(snapshot, writeId, {

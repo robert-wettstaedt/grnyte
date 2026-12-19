@@ -6,7 +6,7 @@ vi.mock('$lib/entities/block/writes', () => ({ moveBlocks: vi.fn() }))
 vi.mock('$lib/entities/area/writes', () => ({ moveAreas: vi.fn() }))
 vi.mock('$lib/entities/route/offBlockLines', () => ({ moveTopoLines: async () => '1-abc' }))
 vi.mock('$lib/powersync/db.svelte', () => ({ getPowerSync: () => ({}) }))
-const names = { ids: ['u7'], to: 'u2', was: { u7: 'u1' } }
+const names = { ids: ['u7'], orders: [], to: 'u2', was: { u7: 'u1' } }
 vi.mock('$lib/entities/deviceMoves', () => ({ moveNames: async () => names }))
 
 const { toaster } = await import('$lib/state/toast/toast')
@@ -46,10 +46,18 @@ describe('moveWithUndo for routes', () => {
     expect(create.mock.calls[0][0].action).toBeUndefined()
   })
 
-  it('confirms a move queued on the device, before the server answered', async () => {
-    moveRoutes.mockResolvedValue({ queued: true, writeId: 'w1' })
+  it('offers Undo for a move queued on the device, which moves it back as the device showed it', async () => {
+    moveRoutes.mockResolvedValueOnce({ queued: true, writeId: 'w1' }).mockResolvedValue({ queued: true, writeId: 'w2' })
     await moveWithUndo('routes', [7], 2, 0, 'South')
-    expect(create).toHaveBeenCalledOnce()
-    expect(create.mock.calls[0][0].title).toContain('South')
+
+    await create.mock.calls[0][0].action!.onClick()
+
+    expect(moveRoutes).toHaveBeenLastCalledWith({
+      blockId: 'u1',
+      knownTopoLines: 0,
+      routeIds: ['u7'],
+      undoes: 'w1',
+      was: { u7: 'u2' },
+    })
   })
 })

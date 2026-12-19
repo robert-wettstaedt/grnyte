@@ -1856,6 +1856,7 @@
       }
     }
   ],
+  "moves_undoLinesGone": "Die Linien auf dem Foto sind schon entfernt, daher bleibt die Verschiebung bestehen.",
   "moves_where": "Wo du gerade bist",
   "notices_appeal": "Hältst du das für falsch, leg innerhalb eines Monats nach der Entfernung Beschwerde bei mir ein, nenn die Referenz und sag, warum. Ich prüfe es selbst erneut, antworte innerhalb von vierzehn Tagen oder sage dir, warum es länger dauert, und stelle wieder her, was entfernt wurde, wo das noch möglich ist.",
   "notices_appealSubject": "Beschwerde gegen Entfernung {reference}",

@@ -23,7 +23,7 @@ export const mergeBlocks = (values: z.input<typeof mergeBlocksSchema>) =>
 
 /** Answers each source area's slot order from before, which its Undo passes back as `restoreOrder`. */
 export const moveBlocks = (values: z.input<typeof moveBlocksSchema>) =>
-  write<{ previous: { areaId: number; order: number[] }[] }>(mutators.blocks.move(values))
+  write<{ previous: { areaId: number | string; order: (number | string)[] }[] }>(mutators.blocks.move(values))
 
 /** Queued under its device id, so it lands on the new block's page offline too. */
 export const createBlock = (values: BlockFormInput & { uuid: string }) =>

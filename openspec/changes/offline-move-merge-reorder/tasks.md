@@ -60,11 +60,12 @@ Queue internals (`hooks()`, `watchQueued`) are tested only through seams 2 and 7
 
 ## 5. Undo a move that has not uploaded (commit 5)
 
-- [ ] 5.1 Widen the uploader's rule at `queue.ts:299-304` to "an intent without the tried mark and with a later intent that `undoes` it is skipped", and give a move the tried mark when first sent; verify failing-first queue tests: Undo before send skips the move and the server receives no move; Undo after send resends and waits.
+- [x] 5.1 Widen the uploader's rule at `queue.ts:299-304` to "an intent without the tried mark and with a later intent that `undoes` it is skipped", and give a move the tried mark when first sent; verify failing-first queue tests: Undo before send skips the move and the server receives no move; Undo after send resends and waits.
   - Apply note (R2-4): a move has no `creates`, `removes` or `restores`, so `upload` delivers it at `queue.ts:277` before the rule at 299-304; add an `undoes` hook to `hooks()` (`queue.ts:244-254`) and a branch before :277.
-- [ ] 5.2 Return the move's device `previous` through `undoOfQueued`, read it in `moveWithUndo` through `undoSnapshot`, queue the inverse with `undoes`, and have the inverse's `apply` restore the topo lines kept in `removed_rows`; verify by driving offline: a block moved out of slot 3 comes back to slot 3, and a route move with a topo line, undone, then online, still has its line.
+- [x] 5.2 Return the move's device `previous` through `undoOfQueued`, read it in `moveWithUndo` through `undoSnapshot`, queue the inverse with `undoes`, and have the inverse's `apply` restore the topo lines kept in `removed_rows`; verify by driving offline: a block moved out of slot 3 comes back to slot 3, and a route move with a topo line, undone, then online, still has its line.
   - Subtract: if the inverse move also covers Undo after upload, delete the per-kind restore loops in `moveWithUndo`'s `onUndo` (`GuidebookPicker/moves.ts:28-52`) instead of keeping both.
-- [ ] 5.3 Pin the move's answer with `pinAnswer` while the toast is open and keep Undo spinning while tried and unanswered; verify a browser test that Undo waits for a pending answer and then puts the block back.
+  - Done in apply: the loops are the inverse (one per kind, now with `undoes` and `was`), so they stay; Undo after an answer that took lines off says so (`moves_undoLinesGone`) and moves nothing. The drive runs in the 8.3 sweep.
+- [x] 5.3 Pin the move's answer with `pinAnswer` while the toast is open and keep Undo spinning while tried and unanswered; verify a browser test that Undo waits for a pending answer and then puts the block back.
 
 ## 6. Queue block and topo reorders (commit 6)
 
