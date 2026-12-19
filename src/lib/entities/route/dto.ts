@@ -54,11 +54,14 @@ export const updateRouteSchema = z.extend(routeActionSchema, {
 })
 
 /** `routes.move`: one block for one or several routes. `knownTopoLines` is the count of topo lines
- *  the confirmation said would go; the server refuses when it no longer matches. */
+ *  the confirmation said would go; clients keep sending it beside `topoLines` until `app_versions.required`
+ *  passes the last build that relies on the count, so a rolled-back server still checks it. */
 export const moveRoutesSchema = z.object({
   blockId: z.number(),
   knownTopoLines: z.int().check(z.gte(0)),
   routeIds: z.array(z.number()).check(z.minLength(1)),
+  /** `offBlockLinesFingerprint` of the lines the confirmation showed; checked instead of the count when sent. */
+  topoLines: z.optional(z.string()),
 })
 
 /** `routes.merge`. `values` carries only the fields the person was asked about, as the values they picked;
@@ -68,6 +71,8 @@ export const mergeRoutesSchema = z.object({
   knownTopoLines: z.int().check(z.gte(0)),
   sourceId: z.number(),
   survivorId: z.number(),
+  /** As `moveRoutesSchema.topoLines`. */
+  topoLines: z.optional(z.string()),
   values: z.strictObject({
     description: z.optional(z.string()),
     firstAscentYear: z.optional(z.int().check(z.gte(1900), z.lte(2100))),

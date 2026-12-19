@@ -8,6 +8,7 @@ import { and, count, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { blockIsStranded, chainRoutes } from '../area/area.server'
 import { createUpdateEvent } from '../event/event.server'
 import { storedName } from '../event/storedName'
+import { offBlockLinesFingerprint } from '../topo/fingerprint'
 import type { moveRoutesSchema } from './dto'
 import { canAddRoute, canEditRoute } from './permissions'
 
@@ -25,7 +26,7 @@ export const linesOffBlock = (db: Pick<Context['db'], 'select'>, routeIds: numbe
   )
 
 export async function moveRoutesRow(
-  { blockId, knownTopoLines, routeIds }: z.output<typeof moveRoutesSchema>,
+  { blockId, knownTopoLines, routeIds, topoLines }: z.output<typeof moveRoutesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ): Promise<{ linesRemoved: number; previous: { blockId: number; id: number }[] }> {
   const destination = await requireRow(
@@ -51,7 +52,7 @@ export async function moveRoutesRow(
   const ids = moving.map((row) => row.id)
   const offBlock = linesOffBlock(db, ids, destination.id)
   const [{ lines }] = await db.select({ lines: count() }).from(topoRoutes).where(offBlock)
-  if (lines !== knownTopoLines) {
+  if (await offBlockLinesChanged(db, offBlock, { knownTopoLines, topoLines })) {
     error(409, formError('routes_moveTopoLinesChanged'))
   }
   await db.delete(topoRoutes).where(offBlock)
@@ -75,4 +76,22 @@ export async function moveRoutesRow(
   }
 
   return { linesRemoved: lines, previous: moving.map((row) => ({ blockId: row.blockFk, id: row.id })) }
+}
+
+/** Whether the lines `offBlock` selects differ from what the confirmation showed: by fingerprint, else by count. */
+export async function offBlockLinesChanged(
+  db: Pick<Context['db'], 'select'>,
+  offBlock: ReturnType<typeof linesOffBlock>,
+  known: { knownTopoLines: number; topoLines?: string },
+) {
+  const lines = await db
+    .select({ path: topoRoutes.path, route: routes.uuid, topoId: topoRoutes.topoFk })
+    .from(topoRoutes)
+    .innerJoin(routes, eq(routes.id, topoRoutes.routeFk))
+    .where(offBlock)
+  return known.topoLines == null
+    ? lines.length !== known.knownTopoLines
+    : offBlockLinesFingerprint(
+        lines.flatMap(({ topoId, ...line }) => (topoId == null ? [] : [{ ...line, topoId }])),
+      ) !== known.topoLines
 }

@@ -4,6 +4,8 @@ const moveRoutes = vi.fn()
 vi.mock('$lib/entities/route/writes', () => ({ moveRoutes }))
 vi.mock('$lib/entities/block/writes', () => ({ moveBlocks: vi.fn() }))
 vi.mock('$lib/entities/area/writes', () => ({ moveAreas: vi.fn() }))
+vi.mock('$lib/entities/route/offBlockLines', () => ({ moveTopoLines: async () => '1-abc' }))
+vi.mock('$lib/powersync/db.svelte', () => ({ getPowerSync: () => ({}) }))
 
 const { toaster } = await import('$lib/state/toast/toast')
 const { moveWithUndo } = await import('./moves')
@@ -20,6 +22,12 @@ describe('moveWithUndo for routes', () => {
     await moveWithUndo('routes', [7], 2, 0, 'South')
     expect(create).toHaveBeenCalledOnce()
     expect(create.mock.calls[0][0].action).toBeDefined()
+  })
+
+  it('sends the fingerprint of the lines it removes beside their count', async () => {
+    moved(0)
+    await moveWithUndo('routes', [7], 2, 1, 'South')
+    expect(moveRoutes).toHaveBeenLastCalledWith({ blockId: 2, knownTopoLines: 1, routeIds: [7], topoLines: '1-abc' })
   })
 
   // Undo would put the route back without the lines the move deleted.

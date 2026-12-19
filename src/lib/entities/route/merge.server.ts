@@ -4,14 +4,14 @@ import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { requireRow } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
-import { and, count, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import { stampDeletedAt } from '../area/area.server'
 import { createUpdateEvent } from '../event/event.server'
 import { storedName } from '../event/storedName'
 import { before, resolved } from '../merge/fields'
 import { lockPair, repoint, repointLevel } from '../merge/repoint.server'
 import { mergeRoutesSchema } from './dto'
-import { linesOffBlock } from './move.server'
+import { linesOffBlock, offBlockLinesChanged } from './move.server'
 import { canDeleteRoute, canEditRoute } from './permissions'
 import { recalcUserGradeAndRating } from './user-grade.server'
 
@@ -24,7 +24,7 @@ type Plan = { source: Route; survivor: Route }
 
 /** The caller's half: gates on both stored rows, the survivor's own fields, the event, the retirement. */
 export async function planRouteMerge(
-  { knownTopoLines, sourceId, survivorId, values }: z.output<typeof mergeRoutesSchema>,
+  { knownTopoLines, sourceId, survivorId, topoLines, values }: z.output<typeof mergeRoutesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ): Promise<Plan> {
   const live = (id: number) => () =>
@@ -42,11 +42,7 @@ export async function planRouteMerge(
   if (!(await lockPair(db, 'routes', source.id, survivor.id))) {
     error(409, formError('routes_notFound'))
   }
-  const [{ lines }] = await db
-    .select({ lines: count() })
-    .from(topoRoutes)
-    .where(linesOffBlock(db, [source.id], survivor.blockFk))
-  if (lines !== knownTopoLines) {
+  if (await offBlockLinesChanged(db, linesOffBlock(db, [source.id], survivor.blockFk), { knownTopoLines, topoLines })) {
     error(409, formError('merges_topoLinesChanged'))
   }
 

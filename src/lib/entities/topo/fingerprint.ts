@@ -17,6 +17,13 @@ export interface EditorSave {
   wasLines?: Record<number, null | string>
 }
 
+/** A topo line a route move or merge deletes, as both the device and the server can name it. */
+export interface OffBlockLine {
+  path: null | string
+  route: string
+  topoId: number
+}
+
 /** A kept save back by device serial, as the editor keys routes; a route the device no longer holds drops out. */
 export function keyedByNid<Line extends { routeFk: RouteKey }>(
   { lines, touched }: { lines: Line[]; touched?: RouteKey[] },
@@ -43,6 +50,15 @@ export function keyedByUuid({ lines, topoId, touched, was, wasLines }: EditorSav
     wasLines:
       wasLines && Object.fromEntries(Object.entries(wasLines).map(([route, path]) => [key(Number(route)), path])),
   }
+}
+
+/** The lines a route move or merge would delete, across topos: a redrawn line refuses even at the same count. */
+export function offBlockLinesFingerprint(lines: OffBlockLine[]): string {
+  const sorted = lines
+    .map((line) => [line.topoId, line.route, line.path] as const)
+    .sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : String(a[2]) < String(b[2]) ? -1 : 1))
+
+  return `${sorted.length}-${fingerprint(JSON.stringify(sorted))}`
 }
 
 /** The lines a topo editor loaded, so a Save proves what it replaces. Route ids alone, because

@@ -1,4 +1,5 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
+import { offBlockLinesFingerprint } from '$lib/entities/topo/fingerprint'
 import { writeClient } from '$lib/remote/testHarness'
 import { useMaintainerRegion } from '$lib/remote/testRegion'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -174,6 +175,39 @@ describe.skipIf(!reachable)('routes.merge', () => {
     const lines = await sql<{ topoFk: number; topType: string }[]>`
       select topo_fk as "topoFk", top_type as "topType" from public.topo_routes where route_fk in ${sql([source, survivor])}`
     expect(lines).toEqual([{ topoFk: shared, topType: 'start' }])
+  })
+
+  it('refuses a source line redrawn since the confirmation, though the count is the same', async () => {
+    const survivor = await route('__rm_fp_keep__')
+    const source = await route('__rm_fp_moved__', { blockId: at.otherBlock })
+    const key = `__rm_fp_${source}__`
+    await sql`insert into public.files (id, region_fk, path, block_fk) values (${key}, ${fx.regionId}, '/x', ${at.otherBlock})`
+    const topo = await one(sql<{ id: number }[]>`
+      insert into public.topos (region_fk, block_fk, file_fk) values (${fx.regionId}, ${at.otherBlock}, ${key}) returning id`)
+    await sql`insert into public.topo_routes (region_fk, top_type, topo_fk, route_fk, path)
+      values (${fx.regionId}, 'start', ${topo.id}, ${source}, 'M0 0')`
+    const [{ uuid }] = await sql<{ uuid: string }[]>`select uuid from public.routes where id = ${source}`
+    const topoLines = offBlockLinesFingerprint([{ path: 'M0 0', route: uuid, topoId: topo.id }])
+    await sql`update public.topo_routes set path = 'M9 9' where route_fk = ${source}`
+
+    const result = await fx.client.push('routes.merge', {
+      knownTopoLines: 1,
+      sourceId: source,
+      survivorId: survivor,
+      topoLines,
+      values: {},
+    })
+
+    expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'merges_topoLinesChanged' })
+    await sql`update public.topo_routes set path = 'M0 0' where route_fk = ${source}`
+    const applied = await fx.client.push('routes.merge', {
+      knownTopoLines: 1,
+      sourceId: source,
+      survivorId: survivor,
+      topoLines,
+      values: {},
+    })
+    expect(applied.error).toBeUndefined()
   })
 
   it('takes over the source’s external links only when the survivor has none', async () => {
