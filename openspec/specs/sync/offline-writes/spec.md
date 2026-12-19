@@ -8,7 +8,7 @@ Which writes the app keeps on the device until they can be sent, how they show b
 
 ### Requirement: A queued write is kept on the device until it is sent
 
-A write that its mutator marks as queueable SHALL be kept on the device and sent once the device can reach the app server, whether the device was online or offline when the write was made. Closing the app, reloading or restarting the device SHALL NOT lose it. Logging an ascent, tapping an emoji, marking the inbox read, the feed's seen mark, one's own comment writes, and editing an area, a block, a route or an ascent, setting a block's location and saving topo lines are queueable; every other write keeps the rules of `sync/write-path`.
+A write that its mutator marks as queueable SHALL be kept on the device and sent once the device can reach the app server, whether the device was online or offline when the write was made. Closing the app, reloading or restarting the device SHALL NOT lose it. Logging an ascent, deleting one, tapping an emoji, marking the inbox read, the feed's seen mark, one's own comment writes, creating, editing, deleting and restoring an area, a block or a route, editing an ascent, setting a block's location, saving topo lines and saving or unsaving a favorite are queueable; every other write keeps the rules of `sync/write-path`.
 
 #### Scenario: An ascent logged in airplane mode
 
@@ -40,6 +40,11 @@ A write that its mutator marks as queueable SHALL be kept on the device and sent
 - **WHEN** a maintainer changes a route's grade in airplane mode, closes the app, and opens it again with a connection
 - **THEN** the route has the new grade on the server, and its edit history shows the change once
 
+#### Scenario: A block added in airplane mode
+
+- **WHEN** a maintainer adds a block in airplane mode, closes the app, and opens it again with a connection
+- **THEN** the block reaches the server and exists there once
+
 #### Scenario: A write that is not queueable
 
 - **WHEN** a person moves a route to another block while offline
@@ -66,7 +71,7 @@ A device SHALL send its queued writes one at a time in the order they were made.
 
 ### Requirement: A queued write shows at once and is marked until confirmed
 
-A queued write SHALL show its result at once on every screen that shows such rows, and SHALL count in that person's counts and statistics. A row a queued create adds, an ascent or a comment, SHALL carry a "Not uploaded yet" mark; an area, block or route with a queued edit SHALL carry it in place of its last-edited time, and an ascent with a queued edit on its row; a queued emoji SHALL show as held, and a queued inbox mark as read, without one. Once the server's copy reaches the device, it SHALL replace the queued one without a gap and any mark SHALL go.
+A queued write SHALL show its result at once on every screen that shows such rows, and SHALL count in that person's counts and statistics. A row a queued create adds, an area, a block, a route, an ascent or a comment, SHALL carry a "Not uploaded yet" mark; an area, block or route with a queued edit SHALL carry it in place of its last-edited time, and an ascent with a queued edit on its row; a queued emoji or favorite SHALL show as held, and a queued inbox mark as read, without one. A queued delete SHALL remove the row at once. Once the server's copy reaches the device, it SHALL replace the queued one without a gap and any mark SHALL go.
 
 #### Scenario: The route page while offline
 
@@ -98,14 +103,19 @@ A queued write SHALL show its result at once on every screen that shows such row
 - **WHEN** a maintainer renames a route offline and returns to its block
 - **THEN** the block's route list and the route's page show the new name at once, the route's page with the "Not uploaded yet" mark in place of its last-edited time, and once the server's copy arrives the name stays and the mark goes
 
+#### Scenario: A block added offline
+
+- **WHEN** a maintainer adds a block offline and returns to its sector
+- **THEN** the block is in the sector's list with the "Not uploaded yet" mark, and once the server's copy arrives it shows once, without the mark, in the same place
+
 ### Requirement: A row waiting to upload cannot be edited or deleted
 
-A row created by a queued write SHALL NOT be edited or deleted until the server's copy has reached the device. Trying SHALL say it is waiting to upload. A queued emoji is the exception: tapping it again SHALL queue the new state behind the earlier one. A queued comment is the other exception: it SHALL be possible to answer it and delete it with Undo, each queued behind its create. An area, block, route or ascent with a queued edit SHALL be possible to edit again, the new edit queued behind the earlier one.
+A row created by a queued write SHALL NOT be edited or deleted until the server's copy has reached the device. Trying SHALL say it is waiting to upload. A queued emoji is the exception: tapping it again SHALL queue the new state behind the earlier one. A queued comment is the other exception: it SHALL be possible to answer it and delete it with Undo, each queued behind its create. An area, block, route or ascent with a queued edit SHALL be possible to edit again, the new edit queued behind the earlier one. An area, block or route created by a queued write SHALL be possible to edit, delete with Undo, and add children, ascents, topo lines and a favorite to, each queued behind its create. An ascent created by a queued write SHALL be possible to delete, queued behind its create.
 
 #### Scenario: An ascent not uploaded yet
 
 - **WHEN** a climber looks at an ascent that has not uploaded yet
-- **THEN** it offers no edit, delete or link to its own page, and says it is waiting to upload
+- **THEN** it offers delete but no edit or link to its own page, and says it is waiting to upload
 
 #### Scenario: Taking back an emoji offline
 
@@ -126,6 +136,21 @@ A row created by a queued write SHALL NOT be edited or deleted until the server'
 
 - **WHEN** a climber changes an uploaded ascent's notes offline, then opens it again and changes its rating
 - **THEN** the ascent still offers Edit, the form opens with the new notes, and once online the ascent has both
+
+#### Scenario: Editing a block added offline
+
+- **WHEN** a maintainer adds a block offline, then opens its edit form and changes its name
+- **THEN** the form opens with what was typed at the add, and once online the server holds one block with the new name and one activity entry for its creation
+
+#### Scenario: Building a sector offline
+
+- **WHEN** a maintainer adds a sector offline, adds a block to it, adds a route to the block, and logs an ascent on that route
+- **THEN** each shows at once under its parent, and once online the server holds all of them under one another, sent in the order they were made
+
+#### Scenario: A topo line for a route added offline
+
+- **WHEN** a maintainer adds a route offline to an uploaded block whose topo photo is on the device, and draws its line
+- **THEN** the line shows at once, and once online it is sent after the route and the server holds it on that route
 
 ### Requirement: A form waits briefly for the server when online
 
@@ -291,7 +316,7 @@ The notice for a refused comment SHALL offer to open its thread with the compose
 
 ### Requirement: A row created offline is named by its device id
 
-A row a queued write creates SHALL get its id on the device: a random id the device makes for that row (its device id), never a server number. Later writes, queued or not, SHALL be able to name the row by that id before and after it uploads, and the server SHALL apply them to the row the create made. A write naming a device id that has no row on the server SHALL be refused as not found.
+A row a queued write creates SHALL get its id on the device: a random id the device makes for that row (its device id), never a server number. Queued writes SHALL be able to name the row by that id before and after it uploads, and so SHALL writes that are not queued on a comment; an area, block or route SHALL be named by it in queued writes and its page URL only, other actions waiting for its server copy. The server SHALL apply them to the row the create made. A write naming a device id that has no row on the server, or one a deleted row had, SHALL be refused as not found, and a device id SHALL NOT be given to a second row.
 
 #### Scenario: Answering before the upload
 
@@ -308,9 +333,14 @@ A row a queued write creates SHALL get its id on the device: a random id the dev
 - **WHEN** a write names a comment by a device id that no row on the server has
 - **THEN** it is refused as not found, and nothing is written
 
+#### Scenario: The id of a deleted block
+
+- **WHEN** a block was deleted for good, and another member sends a create naming its device id
+- **THEN** the create is refused as not found, and writes still naming that id never reach the new member's row
+
 ### Requirement: A row deleted before its create uploads never reaches the server
 
-When a queued delete removes a row whose queued create was never tried, and no other queued create refers to that row, the device SHALL send neither, nor any queued write that refers to the row, and no one SHALL be notified. A create tried once, answered or not, SHALL be sent with its delete. Undo SHALL bring the row back, also after the decision. Other writes SHALL be sent in order.
+When a queued delete removes a row whose queued create was never tried, and no other queued create refers to that row, the device SHALL send neither, nor any queued write that refers to the row, and no one SHALL be notified. When the row is an area, block or route whose offline-made children's creates were never tried either, the device SHALL send none of the subtree. A create tried once, answered or not, SHALL be sent with its delete. Undo SHALL bring the row back, also after the decision. Other writes SHALL be sent in order.
 
 #### Scenario: Written and deleted offline
 
@@ -347,9 +377,24 @@ When a queued delete removes a row whose queued create was never tried, and no o
 - **WHEN** a member's comment uploaded while online, and they delete it while offline
 - **THEN** the delete is sent once the device is online, as any queued write
 
+#### Scenario: A sector deleted offline with its blocks
+
+- **WHEN** a maintainer adds a sector offline with two blocks and a route, then deletes the sector, and comes back online
+- **THEN** nothing of the sector, its blocks or the route is sent, and the server holds none of them
+
+#### Scenario: Undo brings the subtree back
+
+- **WHEN** a maintainer adds a sector offline with a block, deletes the sector, and taps Undo
+- **THEN** the sector and its block show again, and once online both reach the server once
+
+#### Scenario: One child was already tried
+
+- **WHEN** a maintainer's offline block was sent without an answer, and the maintainer then deletes its offline sector
+- **THEN** the sector, the block and the delete are all sent, and the server ends with the sector deleted
+
 ### Requirement: Writes that depend on a refused create are refused with it
 
-When the server refuses a queued create, every later queued write that names the row it would have made, or a row such a refused write would have made, SHALL be refused on the device without being sent. When the server refuses a queued edit of an area, block, route or topo, every later queued edit of that same one SHALL be refused on the device without being sent. They SHALL show under the first refusal as one notice, and dismissing it SHALL dismiss them all. The text such a group offers back SHALL hold every refused comment's text, in the order they were written.
+When the server refuses a queued create, every later queued write that names the row it would have made, or a row such a refused write would have made, SHALL be refused on the device without being sent. When the server refuses a queued edit of an area, block, route or topo, every later queued edit of that same one SHALL be refused on the device without being sent. They SHALL show under the first refusal as one notice, and dismissing it SHALL dismiss them all. The text such a group offers back SHALL hold every refused comment's text, in the order they were written. A group under a refused create of an area, block or route is the exception: it SHALL be kept until it is saved again or discarded, as "A refused create can be saved again with its dependents" says.
 
 #### Scenario: A comment with an answer and its delete
 
@@ -376,6 +421,11 @@ When the server refuses a queued create, every later queued write that names the
 - **WHEN** a maintainer edits a route twice offline, edits a block, and logs an ascent on the route, and the server refuses the first route edit
 - **THEN** the second route edit is refused without being sent, under the first one's notice, and the block edit and the ascent are applied
 
+#### Scenario: An edit of a refused block
+
+- **WHEN** a maintainer adds a block offline, edits it, and the server refuses the block
+- **THEN** the edit is not sent and waits with the block under its notice
+
 ### Requirement: Deleting or restoring a comment applies once
 
 However often and however late a delete or a restore of one's own comment is sent, the server SHALL end in the state it names. A delete of a comment that is already deleted, by its author or by a region admin, SHALL answer as applied and change nothing. A restore of a comment that already stands SHALL answer as applied. A restore after the one-day window SHALL be refused, as it is today.
@@ -399,3 +449,140 @@ However often and however late a delete or a restore of one's own comment is sen
 
 - **WHEN** a restore of a member's comment arrives more than a day after the server applied its delete
 - **THEN** it is refused, and the comment stays deleted
+
+### Requirement: Areas, blocks and routes can be created offline
+
+A person who may add an area, a block or a route SHALL be able to save its add form offline. The entity SHALL show at once under its parent with the "Not uploaded yet" mark, and its page SHALL open. Its create SHALL be sent once the device is online and apply once however often it is sent.
+
+#### Scenario: A block added at the crag
+
+- **WHEN** a maintainer adds a block to a sector in airplane mode
+- **THEN** the form finishes at once, the block shows in the sector with "Not uploaded yet", its page opens, and once online the server holds it once
+
+#### Scenario: A create sent twice
+
+- **WHEN** a queued route create is sent, its answer is lost, and the device sends it again
+- **THEN** the server holds one route, and the second send answers as the first
+
+#### Scenario: The creation time
+
+- **WHEN** a block added offline on Monday uploads on Wednesday
+- **THEN** its created time and its activity entry are Wednesday's, the time the server received it
+
+### Requirement: An entity made offline has a page that follows it to its numbered URL
+
+An area, block or route made offline SHALL open at a URL that names its device id. Once its server copy has reached the device, that URL SHALL forward to the entity's numbered URL, and a link copied from it SHALL keep opening the entity on any device it has synced to.
+
+#### Scenario: Opened before the upload
+
+- **WHEN** a maintainer taps a block they added offline
+- **THEN** its page opens under its device id with its name and the "Not uploaded yet" mark
+
+#### Scenario: The page after the upload
+
+- **WHEN** the block's page is open and its server copy reaches the device
+- **THEN** the address becomes the block's numbered URL without leaving the page or adding a history entry
+
+### Requirement: Deleting and restoring an area, block or route works offline and applies once
+
+Deleting or restoring an area, a block or a route SHALL work offline. A delete SHALL be hard or soft by the same rule as online. Its Undo SHALL restore the entity whether the delete is still on the device, waiting for its answer, or answered, while the toast is open. A delete or restore sent twice SHALL apply once.
+
+#### Scenario: Undo before the delete was sent
+
+- **WHEN** a maintainer deletes an uploaded route offline and taps Undo
+- **THEN** the route shows again, and nothing about the delete is sent
+
+#### Scenario: Undo while the answer is on its way
+
+- **WHEN** a maintainer taps Undo while a sent delete has no answer yet
+- **THEN** the Undo button shows pending, and the route is restored once the answer arrives
+
+#### Scenario: Undo minutes after the answer
+
+- **WHEN** a maintainer deleted a block offline, the delete uploaded and was answered, and five minutes later the maintainer taps Undo in the still-open toast
+- **THEN** the block comes back with its routes, as an online Undo would
+
+#### Scenario: A delete sent twice
+
+- **WHEN** a queued delete is sent, its answer is lost, and the device sends it again
+- **THEN** the entity is deleted once, and the second send answers as the first
+
+#### Scenario: A delete sent after its write is forgotten
+
+- **WHEN** a queued delete applied, and the device sends it again after the server forgot its write id
+- **THEN** it answers as applied, nothing else changes, and no Undo snapshot is offered
+
+#### Scenario: Undo after a lost answer
+
+- **WHEN** a delete was sent but its answer was lost, and the maintainer taps Undo before it is sent again
+- **THEN** Undo waits while the delete is sent again, then restores the entity from its answer
+
+### Requirement: Deleting an ascent works offline
+
+Deleting an ascent SHALL work offline, after the same confirm dialog as online, with no Undo. It SHALL apply once however often it is sent.
+
+#### Scenario: An ascent deleted at the crag
+
+- **WHEN** a climber confirms deleting an uploaded ascent in airplane mode
+- **THEN** the ascent goes from the list at once, and once online the server deletes it once
+
+### Requirement: A favorite tap works offline
+
+Saving or unsaving an area, a block or a route SHALL work offline, also on an entity made offline. The tap SHALL show at once, and the server SHALL end in the state of the last tap however often a tap is sent. A favorite of an entity whose create is refused SHALL be refused with it, and one of an entity never sent SHALL be dropped with it.
+
+#### Scenario: Saved offline
+
+- **WHEN** a climber saves a route in airplane mode, then comes back online
+- **THEN** the route shows saved at once, and once online the server holds one favorite
+
+#### Scenario: On a route added offline
+
+- **WHEN** a maintainer adds a route offline and saves it as a favorite
+- **THEN** the favorite is sent after the route's create, and the server holds it on that route
+
+### Requirement: A refused create can be saved again with its dependents
+
+A refused create of an area, block or route SHALL keep its dependent writes, unchanged, under one notice that names it and counts them. Open SHALL fill its add form with what was typed and say what to fix. Saving SHALL send it again under the same device id, then its dependents in their original order. Discard SHALL drop the group, with Undo. Copy SHALL offer the group's text.
+
+#### Scenario: A sector refused for its name
+
+- **WHEN** a maintainer adds a sector offline with three blocks, and the server refuses the sector because a sector of that name was added meanwhile
+- **THEN** one notice says the sector was not added and that 3 more changes wait with it, and Open fills the add form with the sector's name marked
+
+#### Scenario: Saved again
+
+- **WHEN** the maintainer renames the sector in the reopened form and saves
+- **THEN** the sector and its three blocks reach the server in their original order, under the new name
+
+#### Scenario: Discarded
+
+- **WHEN** the maintainer taps Discard on the notice
+- **THEN** the sector and its blocks leave the device, Undo brings them back, and nothing is sent
+
+### Requirement: A refused create asks where it belongs when its parent cannot hold it
+
+When a create is refused because its parent was deleted, became the other kind, or was merged, the reopened add form SHALL say so, leave "Belongs to" empty, and offer a picker of places that can hold it. Saving SHALL send it under the place picked. A create SHALL NOT follow a merge on its own.
+
+#### Scenario: The parent was merged
+
+- **WHEN** a block added offline is refused because its sector was merged into another
+- **THEN** the form says which sector it was merged into and asks where the block belongs, and saving sends it under the place picked
+
+#### Scenario: The parent now holds the other kind
+
+- **WHEN** an area added offline is refused because its parent now holds blocks
+- **THEN** the form says the parent holds blocks and cannot hold areas, and asks where the area belongs
+
+#### Scenario: The parent was deleted
+
+- **WHEN** a block added offline is refused because its sector was deleted
+- **THEN** Open still opens the form, asking where the block belongs, and Copy offers its text
+
+### Requirement: Actions that are not queued wait for the server's copy
+
+On an area, block or route whose server copy has not reached the device, moving, merging, reordering, sharing, reporting and adding photos or a topo SHALL show disabled with "Available once it's uploaded". Offline they SHALL keep needing a connection as before.
+
+#### Scenario: Moving a block not uploaded yet
+
+- **WHEN** a maintainer opens the menu of a block they added offline, while online and before its server copy arrives
+- **THEN** Move shows disabled with "Available once it's uploaded", and becomes available once the copy arrives
