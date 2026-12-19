@@ -95,6 +95,13 @@ export const regionCreateSchema = z.object({ name: nameSchema })
 
 export const regionActionSchema = z.object({ id: stringToInt, name: nameSchema })
 
+export type RegionActionInput = z.input<typeof regionActionSchema>
+
+/** `regions.update`: `was` is the seeded name when the form changed it, `{}` otherwise. */
+export const updateRegionSchema = z.extend(regionActionSchema, {
+  was: z.strictObject({ name: z.optional(z.string()) }),
+})
+
 export const regionMapLayersSchema = z.object({
   id: stringToInt,
   /** Fingerprint of the layers the form was seeded with, so a save proves what it replaces.

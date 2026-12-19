@@ -2,12 +2,15 @@
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { entityHref } from '$lib/entities/href'
   import { regionAdminScreen } from '$lib/entities/region/adminScreen.svelte'
-  import { regionActionSchema } from '$lib/entities/region/dto'
+  import { regionActionSchema, type RegionActionInput } from '$lib/entities/region/dto'
   import { updateRegion } from '$lib/entities/region/writes'
-  import AuthField from '$lib/forms/fields/AuthField.svelte'
+  import { createConflicts } from '$lib/forms/conflicts.svelte'
+  import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
+  import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
   import Form from '$lib/forms/Form.svelte'
   import { seedOnKeyChange } from '$lib/forms/seed.svelte'
   import { createFormStore } from '$lib/forms/store.svelte'
+  import { wasOf } from '$lib/forms/was'
   import { m } from '$lib/paraglide/messages'
   import { toaster } from '$lib/state/toast/toast'
   import RegionAdminRequired from '../RegionAdminRequired.svelte'
@@ -15,6 +18,8 @@
 
   const screen = regionAdminScreen()
   const store = createFormStore(regionActionSchema)
+  const conflicts = createConflicts(() => screen.membership?.synced === true && { name: screen.membership.name })
+  let seeded = { name: '' }
 
   // Keyed on `synced`: a membership can land before the region it names, seeding '' under a
   // field the schema rejects. `Form` stays the route's direct child, or its sticky header breaks.
@@ -23,9 +28,13 @@
     () => {
       // Narrowing only: the key above is undefined whenever the membership is.
       if (screen.membership == null) return
+      seeded = { name: screen.membership.name }
       store.fields.set({ id: String(screen.regionId), name: screen.membership.name })
     },
   )
+
+  const submit = (values: RegionActionInput) =>
+    updateRegion(values, wasOf(conflicts.basis(seeded), values, ['name'])).catch(conflicts.note)
 
   const onSubmitted = () => {
     toaster.create({ title: m.common_saved(), type: 'success' })
@@ -43,20 +52,33 @@
 {:else}
   <Form
     {store}
-    submit={updateRegion}
+    {submit}
     cancelTo={entityHref('regions', screen.regionId)}
     {onSubmitted}
     submitLabel={m.common_save()}
     title={m.settings_changeRegionName()}
   >
     <input {...store.fields.id.as('hidden')} />
-    <AuthField
+    <ConflictStrip {conflicts} />
+    <!-- fallow-ignore-next-line code-duplication -- the new-region form's name field, with a conflict and no hint -->
+    <FieldWrapper
       field={store.fields.name}
+      id="region-name"
       label={m.settings_regionName()}
-      type="text"
-      autocomplete="off"
-      enterkeyhint="done"
-      autofocus
-    />
+      required
+      conflict={conflicts.view('name', store.fields.name)}
+    >
+      {#snippet children(props)}
+        <input
+          {...store.fields.name.as('text')}
+          {...props}
+          {@attach (node) => node.focus()}
+          autocomplete="off"
+          autocorrect="off"
+          enterkeyhint="done"
+          class="input bg-surface-50-950"
+        />
+      {/snippet}
+    </FieldWrapper>
   </Form>
 {/if}

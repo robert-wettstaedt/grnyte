@@ -66,16 +66,47 @@ async function invitationFor(email: string) {
 const invitedEvents = (email: string) =>
   sql`select 1 from public.events where region_fk = ${regionId} and verb = 'invite' and metadata = ${email}`
 
-describe.skipIf(!reachable)('region mutators: settings', () => {
-  it('renames the region', async () => {
-    expect(
-      await adminClient.push('regions.update', { id: String(regionId), name: '__region_mutators_renamed__' }),
-    ).toEqual({})
-    expect((await sql`select name from public.regions where id = ${regionId}`)[0].name).toBe(
-      '__region_mutators_renamed__',
-    )
+const regionName = async () =>
+  (await sql<{ name: string }[]>`select name from public.regions where id = ${regionId}`)[0].name
+
+describe.skipIf(!reachable)('region mutators: name', () => {
+  const rename = (name: string, was: { name?: string }) =>
+    adminClient.push('regions.update', { id: String(regionId), name, was })
+
+  it('renames the region from the name it loaded', async () => {
+    expect(await rename('__region_mutators_renamed__', { name: await regionName() })).toEqual({})
+    expect(await regionName()).toBe('__region_mutators_renamed__')
   })
 
+  it('refuses a rename over one another admin made since, naming no one, and writes nothing', async () => {
+    await sql`update public.regions set name = '__region_theirs__' where id = ${regionId}`
+
+    const result = await rename('__region_mine__', { name: '__region_mutators_renamed__' })
+
+    expect(messageOf(result)).toBe('queued_fieldChanged')
+    expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'name' }], field: 'name' })
+    expect(await regionName()).toBe('__region_theirs__')
+  })
+
+  it('answers a resend that already applied without a conflict', async () => {
+    const args = { name: '__region_resent__', was: { name: await regionName() } }
+    await rename(args.name, args.was)
+
+    expect(await rename(args.name, args.was)).toEqual({})
+    expect(await regionName()).toBe('__region_resent__')
+  })
+
+  it('refuses a rename without `was`', async () => {
+    const before = await regionName()
+
+    const result = await adminClient.push('regions.update', { id: String(regionId), name: '__region_nowas__' })
+
+    expect(result.error).toBeDefined()
+    expect(await regionName()).toBe(before)
+  })
+})
+
+describe.skipIf(!reachable)('region mutators: settings', () => {
   it('refuses a map-layer save that does not name what it loaded', async () => {
     const result = await adminClient.push('regions.updateMapLayers', {
       id: String(regionId),

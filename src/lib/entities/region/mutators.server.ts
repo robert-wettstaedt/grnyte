@@ -1,19 +1,19 @@
 import { PUBLIC_ORIGIN } from '$env/static/public'
 import { baseLocale } from '$lib/paraglide/runtime'
-import { asCaller, asPrivileged, defineServerMutator } from '$lib/sync/server/serverMutator.server'
+import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/sync/server/serverMutator.server'
 import { createRegionIn } from './create.server'
 import {
   invitationSchema,
   inviteMemberSchema,
   memberRoleSchema,
   memberSchema,
-  regionActionSchema,
   regionCreateSchema,
   regionFkSchema,
   regionMapLayersSchema,
   regionTagSchema,
   removeRegionTagSchema,
   renameRegionTagSchema,
+  updateRegionSchema,
 } from './dto'
 import {
   addRegionTagRow,
@@ -95,8 +95,8 @@ export const regionsServerMutatorDefs = {
       const { data } = await asCaller(tx, ctx, (db) => revokeRegionInvitationRow(args, { ...ctx, db }))
       return data
     }),
-    update: defineServerMutator(regionActionSchema, async ({ args, ctx, tx }) => {
-      await asCaller(tx, ctx, (db) => updateRegionRow(args, { ...ctx, db }))
+    update: defineServerMutator(updateRegionSchema, async ({ args, ctx, tx }) => {
+      await asCaller(tx, ctx, (db) => updateRegionRow(args, { ...ctx, db }, refuseWithField))
     }),
     updateMapLayers: defineServerMutator(regionMapLayersSchema, async ({ args, ctx, tx }) => {
       await asCaller(tx, ctx, (db) => updateRegionMapLayersRow(args, { ...ctx, db }))

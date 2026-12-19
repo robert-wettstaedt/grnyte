@@ -4,13 +4,13 @@ import {
   inviteMemberSchema,
   memberRoleSchema,
   memberSchema,
-  regionActionSchema,
   regionCreateSchema,
   regionFkSchema,
   regionMapLayersSchema,
   regionTagSchema,
   removeRegionTagSchema,
   renameRegionTagSchema,
+  updateRegionSchema,
 } from './dto'
 
 // Validate and write nothing: every one of these is a form, a create, a delete, or a write whose
@@ -31,7 +31,7 @@ export const regionsMutatorDefs = {
     restoreInvitation: defineMutator(invitationSchema, waitForServer),
     restoreMember: defineMutator(memberRoleSchema, waitForServer),
     revokeInvitation: defineMutator(invitationSchema, waitForServer),
-    update: defineMutator(regionActionSchema, waitForServer),
+    update: defineMutator(updateRegionSchema, waitForServer),
     updateMapLayers: defineMutator(regionMapLayersSchema, waitForServer),
     updateMemberRole: defineMutator(memberRoleSchema, waitForServer),
   },

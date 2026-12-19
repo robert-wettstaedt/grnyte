@@ -12,14 +12,17 @@ import type {
   regionMapLayersSchema,
   RemovedMemberSnapshot,
   RevokedInvitationSnapshot,
+  updateRegionSchema,
 } from './dto'
 
 /** No destination: the Zero client is session scoped, so the caller reloads the document. */
 export const createRegion = (values: z.input<typeof regionCreateSchema>) =>
   write<{ regionId: number }>(mutators.regions.create(values))
 
-export const updateRegion = (values: z.input<typeof regionActionSchema>) =>
-  write(mutators.regions.update(values), { redirectTo: entityHref('regions', Number(values.id)) })
+export const updateRegion = (
+  values: z.input<typeof regionActionSchema>,
+  was: z.input<typeof updateRegionSchema>['was'],
+) => write(mutators.regions.update({ ...values, was }), { redirectTo: entityHref('regions', Number(values.id)) })
 
 export const updateRegionMapLayers = (values: z.input<typeof regionMapLayersSchema>) =>
   write(mutators.regions.updateMapLayers(values), {
