@@ -1,12 +1,14 @@
 import { areas, blocks } from '$lib/db/schema'
+import { orderChanged } from '$lib/forms/fingerprint'
 import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRow } from '$lib/remote/require.server'
+import { byIdOrUuid, requireRow } from '$lib/remote/require.server'
+import { error } from '@sveltejs/kit'
 import { and, asc, eq, isNull, type SQL } from 'drizzle-orm'
 import { insertEvent, writeChanges } from '../event/event.server'
 import type { reorderBlocksSchema } from './dto'
-import { BLOCK_ORDER_METADATA } from './order'
+import { BLOCK_ORDER_METADATA, reorderedSlots } from './order'
 import { canEditBlock } from './permissions'
 
 /**
@@ -43,24 +45,43 @@ export async function renumberArea(db: Pick<Context['db'], 'update'>, orderedIds
  *  bottom, and deliberately not all of them: submitted ids take the slots those blocks already
  *  held, everything absent keeps its own. Foreign and stale ids are dropped. */
 export async function reorderBlocksRow(
-  { areaId, orderedIds }: z.output<typeof reorderBlocksSchema>,
+  { areaId, orderedIds, was }: z.output<typeof reorderBlocksSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ) {
   const area = await requireRow(
-    () => db.query.areas.findFirst({ where: and(eq(areas.id, areaId), isNull(areas.deletedAt)) }),
+    () => db.query.areas.findFirst({ where: and(byIdOrUuid(areas, areaId), isNull(areas.deletedAt)) }),
     (row) => canEditBlock(userRegions, row),
     formError('areas_notFound'),
   )
 
   // The same rule the client reads blocks by (`./order`), so the slots match what was seen.
-  const before = await liveIdsIn(db, areaId)
-  const belongsToArea = new Set(before)
+  const stored = await db
+    .select({ id: blocks.id, uuid: blocks.uuid })
+    .from(blocks)
+    .where(and(eq(blocks.areaFk, area.id), isNull(blocks.deletedAt)))
+    .orderBy(...inAreaOrderSql(blocks))
+  const before = stored.map((row) => row.id)
+  const serial = new Map<number | string, number>(
+    stored.flatMap((row) => [[row.id, row.id] as const, [row.uuid, row.id] as const]),
+  )
 
   // The whole area, not only what was sent: numbering just those left duplicates behind, and
   // putting them in front reordered blocks the reader never saw.
-  const queue = [...new Set(orderedIds)].filter((id) => belongsToArea.has(id))
-  const submitted = new Set(queue)
-  const after = before.map((id) => (submitted.has(id) ? queue.shift()! : id))
+  const after = reorderedSlots(
+    before,
+    orderedIds.flatMap((id) => serial.get(id) ?? []),
+  )
+  // Already as asked: applied whatever order the device started from, and still renumbered to repair shared slots.
+  if (
+    orderChanged(
+      before,
+      after,
+      was,
+      stored.map((row) => row.uuid),
+    )
+  ) {
+    error(409, formError('blocks_orderChanged'))
+  }
   await renumberArea(db, after)
 
   const moved = after.flatMap((id, position) => {
@@ -81,7 +102,7 @@ export async function reorderBlocksRow(
   const event = await insertEvent(db, {
     actorFk: user.id,
     metadata: BLOCK_ORDER_METADATA,
-    object: { id: areaId, type: 'area' },
+    object: { id: area.id, type: 'area' },
     regionFk: area.regionFk,
     verb: 'update',
   })

@@ -47,3 +47,19 @@ export function destinationOrder<Id>(staying: readonly Id[], moved: readonly Id[
 export function inAreaOrder<TQuery extends BlockQuery>(q: TQuery): TQuery {
   return q.orderBy('order', 'asc').orderBy('id', 'asc') as TQuery
 }
+
+/** What a block reorder proves it started from (`was`): the stored order when the reader first arranged, then only
+ *  arrivals (at their stored slot) and leavers follow the store. A reorder synced in meanwhile does not, so it refuses. */
+export function orderBase<Id>(base: readonly Id[], stored: readonly Id[]): Id[] {
+  const next = base.filter((id) => stored.includes(id))
+  for (const [slot, id] of stored.entries()) if (!next.includes(id)) next.splice(Math.min(slot, next.length), 0, id)
+  return next
+}
+
+/** An area's order after a reorder naming `submitted`, which may be only some of it: those take the slots they held,
+ *  in the order given; everything else keeps its own. The server and the device both renumber by it. */
+export function reorderedSlots<Id>(before: readonly Id[], submitted: readonly Id[]): Id[] {
+  const queue = [...new Set(submitted)].filter((id) => before.includes(id))
+  const named = new Set(queue)
+  return before.map((id) => (named.has(id) ? queue.shift()! : id))
+}

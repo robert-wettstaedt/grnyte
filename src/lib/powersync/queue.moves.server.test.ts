@@ -1,4 +1,4 @@
-import { blockCreateQueue, blockMoveQueue } from '$lib/entities/block/queue'
+import { blockCreateQueue, blockMoveQueue, blockReorderQueue } from '$lib/entities/block/queue'
 import { placeKey } from '$lib/entities/subject'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createUploader, enqueue, type QueueEntry } from './queue'
@@ -113,5 +113,18 @@ describe('a block move', () => {
 
     expect(sent).toHaveLength(1)
     expect((await outcomes(moved))[0]?.status).toBe('refused')
+  })
+
+  it('refuses a reorder of its sector unsent once the move into it was refused', async () => {
+    const reorder = blockReorderQueue as QueueEntry<{ areaId: number; orderedIds: number[] }>
+    await db.execute(`update blocks set area_fk = 3 where id = '7'`)
+    await enqueue(db, 'blocks.move', move, { areaId: 5, blockIds: [7], was: { 7: 3 } } as never, 'account')
+    const reordered = await enqueue(db, 'blocks.reorder', reorder, { areaId: 5, orderedIds: [] }, 'account')
+    state.answers = [{ json: { data: null }, ok: true, status: 200 }, refused, applied]
+
+    await createUploader({ entries: queueable, send })(db)
+
+    expect(sent.map((body) => body.name)).toEqual(['blocks.create', 'blocks.move'])
+    expect((await outcomes(reordered))[0]?.status).toBe('refused')
   })
 })

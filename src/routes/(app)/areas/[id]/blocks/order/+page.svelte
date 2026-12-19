@@ -7,11 +7,13 @@
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import type { BlockDetail } from '$lib/entities/block/dto'
   import { blockName } from '$lib/entities/block/mapper'
+  import { orderBase } from '$lib/entities/block/order'
   import { canEditBlock } from '$lib/entities/block/permissions'
   import { blockList } from '$lib/entities/block/resources.svelte'
   import { reorderBlocks } from '$lib/entities/block/writes'
   import { rowNid } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
+  import { orderFingerprint } from '$lib/forms/fingerprint'
   import FormGate from '$lib/forms/gate/FormGate.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
   import { seedOnKeyChange } from '$lib/forms/seed.svelte'
@@ -21,6 +23,7 @@
   import { getGlobalState } from '$lib/state/global.svelte'
   import { motion, prefersStill } from '$lib/state/motion.svelte'
   import { back } from '$lib/state/navigation.svelte'
+  import { notifyError } from '$lib/state/toast/toast'
   import { untrack } from 'svelte'
   import {
     dragHandle,
@@ -43,6 +46,17 @@
 
   // The reader's ordering, or null while the live list is still doing the ordering.
   let staged = $state<BlockDetail[] | null>(null)
+  // The stored order, by uuid, when the reader first arranged; the save proves it saw that, plus arrivals (`orderBase`).
+  let started = $state<null | string[]>(null)
+  const start = () => (started ??= blocks.data.map((block) => block.uuid))
+  const base = $derived(
+    started == null
+      ? null
+      : orderBase(
+          started,
+          blocks.data.map((block) => block.uuid),
+        ),
+  )
 
   // Whether a drag is in flight, which decides who owns `staged` (see `list`).
   let dragging = $state(false)
@@ -114,6 +128,7 @@
     () => areaId,
     () => {
       staged = null
+      started = null
       selectedId = undefined
       dragging = false
       draggedId = undefined
@@ -144,6 +159,7 @@
   const sortByDistance = () => {
     const ref = referencePoint
     if (ref == null) return
+    start()
     staged = [...ordered].sort((a, b) => distanceTo(ref, a) - distanceTo(ref, b))
   }
 
@@ -168,6 +184,7 @@
     // flag has to come down here too. Latched on, `list` hands back `staged` verbatim for the rest
     // of the visit: a block syncing in afterwards never renders and never reaches Save, a block
     // someone else deletes stays, and later renames are ignored.
+    start()
     dragging = event.detail.info.trigger !== TRIGGERS.DRAG_STOPPED
     draggedId = typeof event.detail.info.id === 'number' ? event.detail.info.id : undefined
     staged = event.detail.items
@@ -179,14 +196,16 @@
 
   let saving = $state(false)
   const save = async () => {
+    if (area.data == null) return
     saving = true
     try {
-      await runCommand(
-        reorderBlocks(
-          areaId,
-          ordered.map((block) => block.id),
-        ),
-      )
+      const shown = ordered.map((block) => block.uuid)
+      await runCommand(reorderBlocks(area.data, shown, orderFingerprint(base ?? shown)))
+    } catch (cause) {
+      // Refused: start over from the order as it stands now.
+      notifyError(cause)
+      staged = null
+      started = null
     } finally {
       saving = false
     }

@@ -133,6 +133,20 @@ it('names a refused move with the reason the server gave', () => {
   expect(screen.getByText(/Someone moved this route before your move arrived/)).toBeTruthy()
 })
 
+it('names a refused reorder', () => {
+  const reorder = {
+    args: '{}',
+    href: '/areas/3/blocks/order',
+    id: 'w4',
+    message: '{"message":"blocks_orderChanged"}',
+    name: 'blocks.reorder',
+    subject: { kind: 'sector', name: 'Nord', page: 'areas:3', what: 'reorder' },
+  } as const
+  render(WriteOutcomes, { ondiscard: () => {}, ondismiss: () => {}, refusals: [reorder] })
+
+  expect(screen.getByText('Sector Nord: order not saved')).toBeTruthy()
+})
+
 it('shows a refused sector as one notice counting what waits with it, with Open, Copy and Discard', async () => {
   const ondiscard = vi.fn()
   const sector = {

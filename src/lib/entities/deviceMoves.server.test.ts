@@ -4,9 +4,10 @@
  */
 import { reachable, sql } from '$lib/db/testDb'
 import { areaMoveQueue } from '$lib/entities/area/queue'
-import { blockMoveQueue } from '$lib/entities/block/queue'
+import { blockMoveQueue, blockReorderQueue } from '$lib/entities/block/queue'
 import { moveNames } from '$lib/entities/deviceMoves'
 import { routeMoveQueue } from '$lib/entities/route/queue'
+import { topoReorderQueue } from '$lib/entities/topo/queue'
 import { loadDevice } from '$lib/powersync/evaluate.server'
 import { deviceSchema } from '$lib/powersync/localTables'
 import type { QueueEntry } from '$lib/powersync/queue'
@@ -38,7 +39,7 @@ const load = (db: PowerSyncDatabase) =>
  *  write leaves. */
 const guidebook = async (db: PowerSyncDatabase) => {
   const held: Record<string, unknown[]> = {}
-  for (const table of ['areas', 'blocks', 'routes', 'topo_routes']) {
+  for (const table of ['areas', 'blocks', 'routes', 'topo_routes', 'topos']) {
     const rows = await db.getAll<Record<string, unknown>>(`select * from ${table} where region_fk = ? order by nid`, [
       fx.regionId,
     ])
@@ -173,5 +174,27 @@ describe.skipIf(!reachable)('a move on the device and on the server', () => {
 
     expect(await device.getAll('select 1 from topo_routes where route_fk = ?', [route.id])).toHaveLength(1)
     expect(await guidebook(device)).toEqual(await guidebook(server))
+  })
+
+  it('reorders part of an area, the named blocks in the slots they held', async () => {
+    await sql`insert into public.blocks (name, area_fk, region_fk, created_by, "order")
+      values ('__dm_n3__', ${at.north}, ${fx.regionId}, ${fx.user.userId}, 9)`
+    const blocks = await sql<{ id: number }[]>`
+      select id from public.blocks where area_fk = ${at.north} and deleted_at is null order by "order", id`
+    const [, second, third] = blocks.map((row) => row.id)
+    await bothMove('blocks.reorder', blockReorderQueue, { areaId: at.north, orderedIds: [third, second] })
+  })
+
+  it('reorders the photos of a block, ties in their stored order', async () => {
+    const topos: number[] = []
+    for (const file of ['__dm_topo2__', '__dm_topo3__']) {
+      await sql`insert into public.files (id, region_fk, path, block_fk) values (${file}, ${fx.regionId}, '/y', ${at.staying})`
+      const [row] = await sql<{ id: number }[]>`
+        insert into public.topos (region_fk, block_fk, file_fk) values (${fx.regionId}, ${at.staying}, ${file}) returning id`
+      topos.push(row.id)
+    }
+    const topo = { id: topos[1] }
+    await sql`update public.topos set "order" = 0 where block_fk = ${at.staying}`
+    await bothMove('topos.reorder', topoReorderQueue, { blockId: at.staying, orderedIds: [topo.id] })
   })
 })

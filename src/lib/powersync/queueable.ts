@@ -6,6 +6,7 @@ import {
   blockGeolocationQueue,
   blockMoveQueue,
   blockQueue,
+  blockReorderQueue,
   blockRestoreQueue,
 } from '$lib/entities/block/queue'
 import { favoriteQueue } from '$lib/entities/favorite/queue'
@@ -18,7 +19,7 @@ import {
   routeQueue,
   routeRestoreQueue,
 } from '$lib/entities/route/queue'
-import { topoLinesQueue } from '$lib/entities/topo/queue'
+import { topoLinesQueue, topoReorderQueue } from '$lib/entities/topo/queue'
 import type { QueueEntry } from './queue'
 
 /** The mutators queued on the device instead of sending at once, by name. Each one must deduplicate on a key in
@@ -35,6 +36,7 @@ export const queueable: Record<string, QueueEntry<never>> = {
   'blocks.create': blockCreateQueue as QueueEntry<never>,
   'blocks.delete': blockDeleteQueue as QueueEntry<never>,
   'blocks.move': blockMoveQueue as QueueEntry<never>,
+  'blocks.reorder': blockReorderQueue as QueueEntry<never>,
   'blocks.restore': blockRestoreQueue as QueueEntry<never>,
   'blocks.setGeolocation': blockGeolocationQueue as QueueEntry<never>,
   'blocks.update': blockQueue as QueueEntry<never>,
@@ -50,6 +52,7 @@ export const queueable: Record<string, QueueEntry<never>> = {
   'routes.move': routeMoveQueue as QueueEntry<never>,
   'routes.restore': routeRestoreQueue as QueueEntry<never>,
   'routes.update': routeQueue as QueueEntry<never>,
+  'topos.reorder': topoReorderQueue as QueueEntry<never>,
   'topos.saveLines': topoLinesQueue as QueueEntry<never>,
 }
 

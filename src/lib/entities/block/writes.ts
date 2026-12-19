@@ -38,8 +38,9 @@ export const setBlockGeolocation = (pin: z.input<typeof setBlockGeolocationSchem
 /** A rough pin from a topo photo; a no-op once the block has one. Stays on the screen. */
 export const estimateBlockGeolocation = (pin: Pin) => write(mutators.blocks.estimateGeolocation(pin))
 
-export const reorderBlocks = (areaId: number, orderedIds: number[]) =>
-  write(mutators.blocks.reorder({ areaId, orderedIds }), { redirectTo: entityHref('areas', areaId) })
+/** Names the area and its blocks by uuid, so a reorder queued offline reaches rows made offline too. */
+export const reorderBlocks = (area: { id: number; uuid: string }, orderedIds: string[], was: string) =>
+  write(mutators.blocks.reorder({ areaId: area.uuid, orderedIds, was }), { redirectTo: entityHref('areas', area.id) })
 
 /** Leaves for the block's area. Queued by its uuid, unless a moderator removes it. */
 export const deleteBlock = (...[block, removal]: Deletion<{ areaFk: number; id: number }>) =>

@@ -71,17 +71,22 @@ export async function onDevice(db: AbstractPowerSyncDatabase, table: RowTable, i
   return (await db.getOptional(`select 1 from ${table} where ${where}`, [value])) != null
 }
 
-/** A move's queue fields, its rows under `ids` and their new parent under `parent`: it places each row, waits on any
+/** A move's queue fields, its rows under `ids` and their new parent under `parent`: it places each row and the parent, waits on any
  *  made on the device, and reopens the first row's page, where it can be moved again. */
 export const moveEntry = <Ids extends string, Parent extends string>(
   table: 'areas' | 'blocks' | 'routes',
   ids: Ids,
   parent: Parent,
 ) => {
+  const parents = table === 'routes' ? 'blocks' : 'areas'
   type Args = Record<Ids, (number | string)[]> & Record<Parent, null | number | string> & { undoes?: string }
   return {
     describe: (args: Args, db: AbstractPowerSyncDatabase) => describeRow(db, table, args[ids][0], 'move'),
-    places: (args: Args) => args[ids].map((id) => placeKey(table, id)),
+    // The destination too: a reorder of it waits on, and is refused with, a move into it.
+    places: (args: Args) => [
+      ...args[ids].map((id) => placeKey(table, id)),
+      ...(args[parent] == null ? [] : [placeKey(parents, args[parent])]),
+    ],
     refersTo: (args: Args) => deviceRefs(args[parent], ...args[ids]),
     reopen: async (args: Args, db: AbstractPowerSyncDatabase) =>
       (await onDevice(db, table, args[ids][0])) ? `/${table}/${args[ids][0]}` : undefined,

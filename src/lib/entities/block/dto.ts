@@ -121,7 +121,12 @@ export type DeleteBlockSnapshot =
   | { blockId: number | string; mode: 'soft' }
 
 /** What the reorder screen submits: the ids it could see, top to bottom. */
-export const reorderBlocksSchema = z.object({ areaId: z.number(), orderedIds: z.array(z.number()) })
+export const reorderBlocksSchema = z.object({
+  areaId: rowId,
+  orderedIds: z.array(rowId),
+  /** `orderFingerprint` of the block uuids in the order the page started from: refused when it changed since. */
+  was: z.optional(z.string()),
+})
 
 /** `blocks.merge`. `values` carries only what the person was asked about; `geolocationFk` names the pin kept.
  *  Strict, because the server writes it past RLS. */

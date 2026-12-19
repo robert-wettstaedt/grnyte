@@ -43,7 +43,12 @@ export const createTopoSchema = z.object({ blockId: z.number(), fileId: fileIdSc
 
 export const replaceTopoImageSchema = z.object({ fileId: fileIdSchema, topoId: z.number() })
 
-export const reorderToposSchema = z.object({ blockId: z.number(), orderedIds: z.array(z.number()) })
+export const reorderToposSchema = z.object({
+  blockId: rowId,
+  orderedIds: z.array(z.number()),
+  /** `orderFingerprint` of the topo ids in the stored order before the drop: refused when it changed since. */
+  was: z.optional(z.string()),
+})
 
 const topoLineSchema = z.object({
   // `M x,y L x,y … Z`, and nothing else. The feed encodes a set of these into one string

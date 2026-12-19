@@ -136,7 +136,7 @@ export type Subject = {
   name: string
   /** The entity page that shows it (`blocks:3` for a topo's lines). */
   page: string
-  what: 'ascent' | 'comment' | 'create' | 'edit' | 'lines' | 'move'
+  what: 'ascent' | 'comment' | 'create' | 'edit' | 'lines' | 'move' | 'reorder'
 }
 
 /** What the server answered write `id`, once it arrives within `ms`; `undefined` past that. Any tab may upload, so
