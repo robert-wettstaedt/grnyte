@@ -14,7 +14,7 @@
 import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
 import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { blockPinFingerprint } from './fingerprint'
+import { blockGeolocationFingerprint } from './fingerprint'
 
 const REGION = '__blocks_remote_region__'
 const BLOCK = '__blocks_remote_block__'
@@ -153,7 +153,7 @@ describe.skipIf(!reachable)('block descriptions', () => {
       areaId: String(sectorId),
       description: `Flat landing, out of the sun by three. Ask ${mention}.`,
       id: String(blockId),
-      known: blockPinFingerprint(null),
+      known: blockGeolocationFingerprint(null),
       name: BLOCK,
     })
 
@@ -167,7 +167,7 @@ describe.skipIf(!reachable)('block descriptions', () => {
       id: String(blockId),
       // This block was created without a location, so that is what the save replaces. Without it
       // `updateBlock` refuses: an omitted fingerprint cannot match a real one, by design.
-      known: blockPinFingerprint(null),
+      known: blockGeolocationFingerprint(null),
       name: BLOCK,
     })
 
@@ -179,7 +179,7 @@ describe.skipIf(!reachable)('block descriptions', () => {
       areaId: String(sectorId),
       description: '',
       id: String(blockId),
-      known: blockPinFingerprint(null),
+      known: blockGeolocationFingerprint(null),
       name: BLOCK,
     })
 
@@ -223,7 +223,7 @@ describe.skipIf(!reachable)('block pins', () => {
         areaId: String(sectorId),
         description: '',
         id: String(id),
-        known: blockPinFingerprint(null),
+        known: blockGeolocationFingerprint(null),
         lat,
         long: '11.5',
         name,
@@ -231,7 +231,7 @@ describe.skipIf(!reachable)('block pins', () => {
     const results = await Promise.all([save(client, '49.1'), save(rival, '49.2')])
 
     // One lands and the loser is refused for the pin it never saw, so both reached the pin.
-    expect(results.map((result) => pushRefusal(result).message).sort()).toEqual(['blocks_pinStale', undefined])
+    expect(results.map((result) => pushRefusal(result).message).sort()).toEqual(['blocks_locationStale', undefined])
 
     expect(await pinIds(id)).toEqual(await linkedPin(id))
   })
@@ -248,17 +248,17 @@ describe.skipIf(!reachable)('block pins', () => {
         areaId: String(sectorId),
         description: '',
         id: String(id),
-        known: blockPinFingerprint(null),
+        known: blockGeolocationFingerprint(null),
         lat: '49.1',
         long: '11.5',
         name,
       }),
-      rival.push('blocks.estimateLocation', { id, lat: 49.2, long: 11.5 }),
+      rival.push('blocks.estimateGeolocation', { id, lat: 49.2, long: 11.5 }),
     ])
 
     // The estimate is never refused; the save is, only when the estimate placed its pin first.
     expect(estimated).toEqual({})
-    expect([undefined, 'blocks_pinStale']).toContain(pushRefusal(saved).message)
+    expect([undefined, 'blocks_locationStale']).toContain(pushRefusal(saved).message)
 
     expect(await pinIds(id)).toEqual(await linkedPin(id))
   })
@@ -471,12 +471,12 @@ describe.skipIf(!reachable)('a block edit writes only what it changed', () => {
     await moveTo(id, 49.3)
     const was = { lat: 49.1, long: 11.5 }
 
-    const stale = await client.push('blocks.setLocation', { id, lat: 49.2, long: 11.5, was })
+    const stale = await client.push('blocks.setGeolocation', { id, lat: 49.2, long: 11.5, was })
     expect(pushRefusal(stale).message).toBe('queued_fieldChanged')
     expect(stale.details).toEqual({ conflicts: [{ at: null, by: null, field: 'pin' }], field: 'pin' })
     expect((await blockRow(id)).lat).toBe(49.3)
 
-    const done = await client.push('blocks.setLocation', { id, lat: 49.3, long: 11.5, was })
+    const done = await client.push('blocks.setGeolocation', { id, lat: 49.3, long: 11.5, was })
     expect(pushRefusal(done).message).toBeUndefined()
   })
 })

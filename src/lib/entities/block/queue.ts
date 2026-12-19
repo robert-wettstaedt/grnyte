@@ -13,7 +13,7 @@ import {
 import { createEntry, editEntry } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../deviceRemoval'
-import { createBlockSchema, setBlockLocationSchema, updateBlockSchema } from './dto'
+import { createBlockSchema, setBlockGeolocationSchema, updateBlockSchema } from './dto'
 
 /** Editing a block joins the device queue: its changes and pin show at once, the block marked until uploaded. */
 export const blockQueue: QueueEntry<z.input<typeof updateBlockSchema>> = {
@@ -30,9 +30,9 @@ export const blockQueue: QueueEntry<z.input<typeof updateBlockSchema>> = {
 }
 
 /** The pin picker's move: the block's pin at once, a moved one keeping its estimate as the server does. */
-export const blockLocationQueue: QueueEntry<z.input<typeof setBlockLocationSchema>> = {
+export const blockGeolocationQueue: QueueEntry<z.input<typeof setBlockGeolocationSchema>> = {
   apply: async (tx, args) => {
-    const { id, lat, long } = z.parse(setBlockLocationSchema, args)
+    const { id, lat, long } = z.parse(setBlockGeolocationSchema, args)
     await markPending(tx, 'blocks', id)
     await writePin(tx, await nidOf(tx, 'blocks', id), { lat, long })
   },
@@ -80,7 +80,7 @@ export const blockCreateQueue: QueueEntry<z.input<typeof createBlockSchema>> = {
   },
 }
 
-/** As the server's `attachPin` / `movePin` / `removePin`: a first pin gets a device row the block points at. */
+/** As the server's `attachGeolocation` / `moveGeolocation` / `removeGeolocation`: a first pin gets a device row the block points at. */
 async function writePin(
   tx: Transaction,
   blockId: number,

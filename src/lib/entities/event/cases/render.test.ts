@@ -53,6 +53,7 @@ const render = (caseId: string) => {
       /** Missing for good, which reads differently from a name that is simply absent. */
       entityUnnamed: view.entityUnnamed,
       files: view.files.length,
+      geolocation: view.geolocation != null,
       headline: resolveMessage(view.headline.key, {
         ...view.headline.params,
         actor: view.actor.name,
@@ -61,7 +62,6 @@ const render = (caseId: string) => {
       }),
       mine: view.mine,
       overflowCount: view.overflowCount,
-      pin: view.pin != null,
       /**
        * Each row, and what hangs off it.
        *

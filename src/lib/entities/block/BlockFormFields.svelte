@@ -10,7 +10,7 @@
   import type { MapData } from '$lib/map/types'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
-  import BlockLocationField from './BlockLocationField.svelte'
+  import BlockGeolocationField from './BlockGeolocationField.svelte'
   import type { BlockFormInput } from './dto'
 
   type Coords = { lat: number; long: number }
@@ -87,7 +87,7 @@
   {/snippet}
 </FieldWrapper>
 
-<BlockLocationField
+<BlockGeolocationField
   clash={pinConflict}
   conflict={pinConflict && {
     other: pinConflict.other as null | { lat: number; long: number },

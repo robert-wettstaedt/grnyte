@@ -11,7 +11,7 @@ import type {
   mergeBlocksSchema,
   moveBlocksSchema,
   restoreBlockSchema,
-  setBlockLocationSchema,
+  setBlockGeolocationSchema,
   updateBlockSchema,
 } from './dto'
 
@@ -32,11 +32,11 @@ export const createBlock = (values: BlockFormInput & { uuid: string }) =>
 export const updateBlock = (values: BlockFormInput, was: NonNullable<z.input<typeof updateBlockSchema>['was']>) =>
   write(mutators.blocks.update({ ...values, was }), { redirectTo: entityHref('blocks', values.id!) })
 
-export const setBlockLocation = (pin: z.input<typeof setBlockLocationSchema>) =>
-  write(mutators.blocks.setLocation(pin), { redirectTo: entityHref('blocks', pin.id) })
+export const setBlockGeolocation = (pin: z.input<typeof setBlockGeolocationSchema>) =>
+  write(mutators.blocks.setGeolocation(pin), { redirectTo: entityHref('blocks', pin.id) })
 
 /** A rough pin from a topo photo; a no-op once the block has one. Stays on the screen. */
-export const estimateBlockLocation = (pin: Pin) => write(mutators.blocks.estimateLocation(pin))
+export const estimateBlockGeolocation = (pin: Pin) => write(mutators.blocks.estimateGeolocation(pin))
 
 export const reorderBlocks = (areaId: number, orderedIds: number[]) =>
   write(mutators.blocks.reorder({ areaId, orderedIds }), { redirectTo: entityHref('areas', areaId) })

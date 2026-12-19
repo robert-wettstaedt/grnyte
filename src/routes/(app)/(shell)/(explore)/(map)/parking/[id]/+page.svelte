@@ -4,7 +4,7 @@
   import Breadcrumb from '$lib/components/Breadcrumb/Breadcrumb.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
-  import { createLocationState } from '$lib/entities/geolocation/location.svelte'
+  import { createDistanceState } from '$lib/entities/geolocation/distance.svelte'
   import { parkingDetail } from '$lib/entities/geolocation/resources.svelte'
   import { m } from '$lib/paraglide/messages'
   import { createCopyButton } from '$lib/state/clipboard.svelte'
@@ -15,7 +15,7 @@
   const global = getGlobalState()
   const parking = parkingDetail(() => Number(page.params.id))
 
-  const location = createLocationState(() => {
+  const location = createDistanceState(() => {
     const data = parking.data
     return data == null ? undefined : { lat: data.lat, long: data.long }
   })

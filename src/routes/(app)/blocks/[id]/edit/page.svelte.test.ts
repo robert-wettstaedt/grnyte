@@ -8,7 +8,7 @@ import BlockEditor from '../BlockEditor.svelte'
 import Page from './+page.svelte'
 
 const updateBlock = vi.hoisted(() => vi.fn(async (..._: unknown[]) => ({})))
-const setBlockLocation = vi.hoisted(() => vi.fn(async (..._: unknown[]): Promise<object> => ({})))
+const setBlockGeolocation = vi.hoisted(() => vi.fn(async (..._: unknown[]): Promise<object> => ({})))
 /** The device's copy of the block's pin. */
 const device = vi.hoisted(() => ({
   geolocation: { estimated: false, lat: 49.1, long: 11.5 } as null | { estimated: boolean; lat: number; long: number },
@@ -40,23 +40,23 @@ vi.mock('$lib/entities/area/resources.svelte', () => ({
   areaDetail: () => ({ data: { areas: [], id: 2, name: 'Sektor', regionFk: 1 }, phase: { kind: 'answered' } }),
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/entities/block/BlockLocationField.svelte', async () => ({
-  default: (await import('$lib/entities/block/BlockLocationField.fixture.svelte')).default,
+vi.mock('$lib/entities/block/BlockGeolocationField.svelte', async () => ({
+  default: (await import('$lib/entities/block/BlockGeolocationField.fixture.svelte')).default,
 }))
-vi.mock('$lib/map/picker/LocationPickerScreen.svelte', async () => ({
-  default: (await import('$lib/entities/block/LocationPickerScreen.fixture.svelte')).default,
+vi.mock('$lib/map/picker/GeolocationPickerScreen.svelte', async () => ({
+  default: (await import('$lib/entities/block/GeolocationPickerScreen.fixture.svelte')).default,
 }))
 vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/map/explore/exploreData.svelte', () => ({
   createAreaPickerMapData: () => ({ areaExtent: undefined, mapData: {} }),
 }))
-vi.mock('$lib/map/geolocation.svelte', () => ({ userLocation: () => ({ current: undefined }) }))
+vi.mock('$lib/map/userLocation.svelte', () => ({ userLocation: () => ({ current: undefined }) }))
 vi.mock('$lib/entities/block/permissions', () => ({ canEditBlock: () => true }))
 vi.mock('$lib/entities/user/resources.svelte', () => ({
   userById: () => ({ data: { id: 4, username: 'ada' }, phase: { kind: 'answered' } }),
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/entities/block/writes', () => ({ setBlockLocation, updateBlock }))
+vi.mock('$lib/entities/block/writes', () => ({ setBlockGeolocation, updateBlock }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/state/engine', () => ({
   awaitsServer: () => false,
@@ -93,7 +93,7 @@ it('restores a refused rename and a later pin move over the device row, and dism
 
 it('leaves the pin picker for the block once a move is kept on the device', async () => {
   vi.mocked(exit).mockClear()
-  setBlockLocation.mockResolvedValueOnce({ queued: true })
+  setBlockGeolocation.mockResolvedValueOnce({ queued: true })
   render(BlockEditor, { initialStep: 'pin', title: 'Move block' })
   await fireEvent.click(await screen.findByRole('button', { name: 'Done' }))
 
@@ -101,14 +101,14 @@ it('leaves the pin picker for the block once a move is kept on the device', asyn
 })
 
 it('sends one move for two taps on Done while the first waits for its answer', async () => {
-  setBlockLocation.mockClear()
-  setBlockLocation.mockReturnValueOnce(new Promise(() => {}))
+  setBlockGeolocation.mockClear()
+  setBlockGeolocation.mockReturnValueOnce(new Promise(() => {}))
   render(BlockEditor, { initialStep: 'pin', title: 'Move block' })
   const done = await screen.findByRole('button', { name: 'Done' })
   await fireEvent.click(done)
   await fireEvent.click(done)
 
-  expect(setBlockLocation).toHaveBeenCalledTimes(1)
+  expect(setBlockGeolocation).toHaveBeenCalledTimes(1)
 })
 
 const pinClash = [{ at: null, by: 4, field: 'pin' }]
@@ -218,21 +218,21 @@ it('stays on Theirs over a pin the other member removed, and Mine brings the mov
 
 it('moves the pin from the one a refused move clashed with on the next Done', async () => {
   engine.refusals.mockReturnValue([])
-  setBlockLocation.mockClear()
-  setBlockLocation.mockImplementationOnce(() => {
+  setBlockGeolocation.mockClear()
+  setBlockGeolocation.mockImplementationOnce(() => {
     device.geolocation = { estimated: false, lat: 49.3, long: 11.7 }
     return Promise.reject(refusal(formError('queued_fieldChanged'), 'pin', pinClash))
   })
   render(BlockEditor, { initialStep: 'pin', title: 'Move block' })
   const done = await screen.findByRole('button', { name: 'Done' })
   await fireEvent.click(done)
-  await vi.waitFor(() => expect(setBlockLocation).toHaveBeenCalledTimes(1))
+  await vi.waitFor(() => expect(setBlockGeolocation).toHaveBeenCalledTimes(1))
   await new Promise((resolve) => setTimeout(resolve))
   await fireEvent.click(done)
-  await vi.waitFor(() => expect(setBlockLocation).toHaveBeenCalledTimes(2))
+  await vi.waitFor(() => expect(setBlockGeolocation).toHaveBeenCalledTimes(2))
 
-  expect(setBlockLocation.mock.calls[0][0]).toMatchObject({ was: { lat: 49.1, long: 11.5 } })
-  expect(setBlockLocation.mock.calls[1][0]).toMatchObject({ was: { lat: 49.3, long: 11.7 } })
+  expect(setBlockGeolocation.mock.calls[0][0]).toMatchObject({ was: { lat: 49.1, long: 11.5 } })
+  expect(setBlockGeolocation.mock.calls[1][0]).toMatchObject({ was: { lat: 49.3, long: 11.7 } })
   device.geolocation = { estimated: false, lat: 49.1, long: 11.5 }
 })
 
@@ -243,11 +243,11 @@ it('names a block made offline by its uuid when saving the form and moving its p
   render(Page)
   await screen.findByLabelText(/Block name/)
   const [values] = await saved()
-  setBlockLocation.mockClear()
+  setBlockGeolocation.mockClear()
   render(BlockEditor, { initialStep: 'pin', title: 'Move block' })
   await fireEvent.click(await screen.findByRole('button', { name: 'Done' }))
 
   expect(values).toMatchObject({ id: device.uuid })
-  await vi.waitFor(() => expect(setBlockLocation).toHaveBeenCalledWith(expect.objectContaining({ id: device.uuid })))
+  await vi.waitFor(() => expect(setBlockGeolocation).toHaveBeenCalledWith(expect.objectContaining({ id: device.uuid })))
   device.id = 3
 })

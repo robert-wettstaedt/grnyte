@@ -24,7 +24,7 @@
   import { blockDetail, blockList, blockRouteList } from '$lib/entities/block/resources.svelte'
   import { rowNid, uploaded } from '$lib/entities/deviceId.svelte'
   import { createSaveState } from '$lib/entities/favorite/save.svelte'
-  import { createLocationState } from '$lib/entities/geolocation/location.svelte'
+  import { createDistanceState } from '$lib/entities/geolocation/distance.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
   import { entityHref } from '$lib/entities/href'
   import { subjectKey } from '$lib/entities/subject'
@@ -87,7 +87,7 @@
   const ascentStatus = userAscentStatus(() => global.user?.id)
 
   const geolocation = $derived(block.data?.geolocation)
-  const location = createLocationState(() =>
+  const location = createDistanceState(() =>
     geolocation == null ? undefined : { lat: geolocation.lat, long: geolocation.long },
   )
   const save = createSaveState(

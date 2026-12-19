@@ -12,9 +12,9 @@ import { storedName } from '../event/storedName'
 import { resolved } from '../merge/fields'
 import { lockPair, repoint, repointLevel } from '../merge/repoint.server'
 import { mergeBlocksSchema } from './dto'
+import { removeGeolocation } from './geolocation.server'
 import { liveIdsIn, renumberArea } from './order.server'
 import { canDeleteBlock, canEditBlock } from './permissions'
-import { removePin } from './pin.server'
 
 // The pin is resolved on its own, below.
 const BLOCK_MERGE_FIELDS = (
@@ -60,17 +60,18 @@ export async function planBlockMerge(
         [survivor.geolocationFk, pin].filter((id) => id != null),
       ),
     )
-  const locationOf = (id: null | number) => {
+  const geolocationOf = (id: null | number) => {
     const row = pins.find((p) => p.id === id)
     return row == null ? null : stringifyCoords(row, row.estimated)
   }
   const patch: Partial<Block> = { ...(resolved(survivor, source, BLOCK_MERGE_FIELDS, chosen) as Partial<Block>) }
   if (source.geolocationFk != null && source.geolocationFk !== pin) {
-    await removePin(db, { geolocationFk: source.geolocationFk, id: source.id })
+    await removeGeolocation(db, { geolocationFk: source.geolocationFk, id: source.id })
   }
   if (pin !== survivor.geolocationFk) {
     await db.update(blocks).set({ geolocationFk: null }).where(eq(blocks.id, source.id))
-    if (survivor.geolocationFk != null) await removePin(db, { geolocationFk: survivor.geolocationFk, id: survivor.id })
+    if (survivor.geolocationFk != null)
+      await removeGeolocation(db, { geolocationFk: survivor.geolocationFk, id: survivor.id })
     if (pin != null) await db.update(geolocations).set({ blockFk: survivor.id }).where(eq(geolocations.id, pin))
     patch.geolocationFk = pin
   }
@@ -92,14 +93,14 @@ export async function planBlockMerge(
     actorFk: user.id,
     newEntity: {
       description: patch.description,
-      location: locationOf(pin),
+      location: geolocationOf(pin),
       mergedFrom: storedName(source.name, source.order),
       name: patch.name,
     },
     object: { id: survivor.id, type: 'block' },
     oldEntity: {
       description: patch.description === undefined ? undefined : survivor.description,
-      location: locationOf(survivor.geolocationFk),
+      location: geolocationOf(survivor.geolocationFk),
       mergedFrom: null,
       name: patch.name === undefined ? undefined : survivor.name,
     },

@@ -57,7 +57,7 @@
             type="button"
           >
             <Icon name="map-pin" size={18} />
-            {m.blocks_add_pinNow()}
+            {m.blocks_add_setLocationNow()}
           </button>
           <button
             class="btn border-surface-400-600 text-surface-950-50 hover:bg-surface-300-700 h-12 rounded-xl border bg-transparent text-base font-semibold"

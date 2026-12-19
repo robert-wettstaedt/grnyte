@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { toDisplayName } from '$lib/entities/displayName'
+  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
   import type { ParkingDetail } from '$lib/entities/geolocation/dto'
-  import type { LocationState } from '$lib/entities/geolocation/location.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { ADMIN, MEMBER, USER } from '../../../../../../../../.storybook/regions'
   import { sheetState } from '../../../Modal/sheetState.svelte'
@@ -25,7 +25,7 @@
   }
 
   const { Story } = defineMeta({
-    args: { location: { distance: '18 km', isHere: false } satisfies LocationState, parking },
+    args: { location: { distance: '18 km', isHere: false } satisfies DistanceState, parking },
     component: ParkingActions,
     parameters: { backgrounds: { value: 'card' }, globalState: { user: USER, userRegions: MEMBER }, width: 343 },
     play: framable,

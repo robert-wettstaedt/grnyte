@@ -138,6 +138,14 @@ the source. The source is retired, not deleted: it cannot be restored, its addre
 and references to it in stored text are rewritten to name the survivor. History keeps what was
 written. Copy says "Merge into", and never "combine" or "deduplicate".
 
+**geolocation**
+Where a block or parking spot sits on the map: a `geolocations` row, its fk, and every code name
+for it (`blockGeolocationSchema`, `block/geolocation.ts`, `blocks.setGeolocation`). Copy says
+"location" ("Standort"), never "pin". Only the marker drawn on a map is a pin, in code too
+(`MapPin`, a change line's `variant: 'pin'`). Not the device's own position, which is
+`userLocation` in code and "your location" in copy. Kept on purpose: a change row's
+`column_name` stays `location` / `parkingLocation` (feed field names, not DB columns).
+
 ## Internal terms
 
 These name concepts in code and in prose here, never in UI copy. They are in this file so that one

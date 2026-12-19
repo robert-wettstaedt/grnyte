@@ -3,7 +3,7 @@
   import { blockName } from '$lib/entities/block/mapper'
   import { toDisplayName } from '$lib/entities/displayName'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
-  import type { LocationState } from '$lib/entities/geolocation/location.svelte'
+  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { ADMIN, MAINTAINER, MEMBER, USER } from '../../../../../../../../.storybook/regions'
   import { sheetState } from '../../../Modal/sheetState.svelte'
@@ -31,8 +31,8 @@
   })
 
   const save: SaveState = { count: 0, pending: false, saved: false, toggle: async () => {} }
-  const location: LocationState = { distance: '340 m', isHere: false }
-  const noFix: LocationState = { distance: undefined, isHere: false }
+  const location: DistanceState = { distance: '340 m', isHere: false }
+  const noFix: DistanceState = { distance: undefined, isHere: false }
 
   // The Show square is gated on layout state Storybook never mounts, so each story states what the
   // map could frame. The autodocs page shares one flag across every story and shows no Show square,

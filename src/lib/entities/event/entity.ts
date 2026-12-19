@@ -72,6 +72,11 @@ export interface EventEntity {
   description?: string
   /** Media the card renders full width above the rows. */
   files?: MediaFile[]
+  /**
+   * The block's pin, drawn as a map thumbnail on the card that created it. The create row
+   * carries no coordinates of its own, so this is the pin as it stands today.
+   */
+  geolocation?: Geolocation
   /** Already-resolved row link. */
   href?: string
   /** The ascent's humidity, half of the conditions pill in the same strip as the grade. */
@@ -86,11 +91,6 @@ export interface EventEntity {
    * parking change. Only areas carry any, which is what keeps a block's location line pathless.
    */
   paths?: Coords[][]
-  /**
-   * The block's pin, drawn as a map thumbnail on the card that created it. The create row
-   * carries no coordinates of its own, so this is the pin as it stands today.
-   */
-  pin?: Geolocation
   /** The route the row renders, for `route` rows. */
   route?: EntityRoute
   /** Which entity row the card renders. `none` renders the name alone. */

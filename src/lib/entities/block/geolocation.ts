@@ -2,8 +2,8 @@ import { resolve } from '$app/paths'
 import { imageMimeOf } from '$lib/entities/file/upload'
 import type { BlockDetail } from './dto'
 
-/** How much is known about a block's location, as `LocationMeta` renders it. */
-export type BlockPin = 'estimated' | 'missing' | 'set'
+/** How much is known about a block's location, as `GeolocationMeta` renders it. */
+export type BlockGeolocationStatus = 'estimated' | 'missing' | 'set'
 
 /** How a scan of freshly uploaded photos for a pin ended. `failed` means a read or a save went
  *  wrong, so the reader must not be told the photos carry no location. */
@@ -13,7 +13,7 @@ export type PhotoLocationOutcome = 'failed' | 'none' | 'saved'
  *  absence of a location, not a failure. */
 const EXIF_UNREADABLE_TYPES = new Set(['image/png', 'image/webp'])
 
-export function blockPin(block: BlockDetail): BlockPin {
+export function blockGeolocationStatus(block: BlockDetail): BlockGeolocationStatus {
   if (block.geolocation == null) {
     return 'missing'
   }
@@ -28,7 +28,7 @@ export function blockRepairHref(block: BlockDetail, canEdit: boolean): string | 
   if (!canEdit) {
     return undefined
   }
-  const pin = blockPin(block)
+  const pin = blockGeolocationStatus(block)
   if (pin === 'missing') {
     return resolve('/(app)/blocks/[id]/move', { id: String(block.id) })
   }

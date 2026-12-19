@@ -1,7 +1,7 @@
 import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/db/testDb'
 import { seedWriter } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { blockPinFingerprint } from './fingerprint'
+import { blockGeolocationFingerprint } from './fingerprint'
 
 // The block mutators' wiring: what each answers and how a refusal arrives. The bodies are
 // covered by `blocks.server.test.ts`, `pinStale.server.test.ts` and `reorder.server.test.ts`.
@@ -55,19 +55,27 @@ describe.skipIf(!reachable)('block mutators', () => {
     const id = idOf(await create('__block_mutators_stale__'))!
     const result = await client.push('blocks.update', { areaId: String(areaId), id: String(id), known: 'stale' })
 
-    expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'blocks_pinStale' })
+    expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'blocks_locationStale' })
     expect(result.details).toEqual({ field: null })
   })
 
   it('sets a pin, after which a photo estimate changes nothing', async () => {
     const id = idOf(await create('__block_mutators_pin__'))!
 
-    expect(await client.push('blocks.setLocation', { id, lat: 47.1, long: 11.2 })).toEqual({})
+    expect(await client.push('blocks.setGeolocation', { id, lat: 47.1, long: 11.2 })).toEqual({})
     const pinned = (await stored(id))?.geolocation_fk
 
     expect(pinned).toBeTypeOf('number')
-    expect(await client.push('blocks.estimateLocation', { id, lat: 1, long: 1 })).toEqual({})
+    expect(await client.push('blocks.estimateGeolocation', { id, lat: 1, long: 1 })).toEqual({})
     expect((await stored(id))?.geolocation_fk).toBe(pinned)
+  })
+
+  it('still answers the deprecated location mutator names', async () => {
+    const id = idOf(await create('__block_mutators_pin_old__'))!
+
+    expect(await client.push('blocks.setLocation', { id, lat: 47.1, long: 11.2 })).toEqual({})
+    expect(await client.push('blocks.estimateLocation', { id, lat: 1, long: 1 })).toEqual({})
+    expect((await stored(id))?.geolocation_fk).toBeTypeOf('number')
   })
 
   it('moves a pin named by the device id, and refuses a block of another region so named', async () => {
@@ -83,9 +91,9 @@ describe.skipIf(!reachable)('block mutators', () => {
       insert into public.blocks (area_fk, name, "order", region_fk, created_by)
       select id, name, 0, region_fk, created_by from sector returning uuid`
 
-    expect(await client.push('blocks.setLocation', { id: uuid, lat: 47.2, long: 11.3 })).toEqual({})
+    expect(await client.push('blocks.setGeolocation', { id: uuid, lat: 47.2, long: 11.3 })).toEqual({})
     expect((await stored(id))?.geolocation_fk).toBeTypeOf('number')
-    const refused = await client.push('blocks.setLocation', { id: other.uuid, lat: 47.2, long: 11.3 })
+    const refused = await client.push('blocks.setGeolocation', { id: other.uuid, lat: 47.2, long: 11.3 })
     expect(JSON.parse(refused.message ?? '{}')).toMatchObject({ message: 'blocks_notFound' })
     await dropGuidebookRegion(elsewhere.regionId)
   })
@@ -95,7 +103,7 @@ describe.skipIf(!reachable)('block mutators', () => {
     const result = await client.push('blocks.update', {
       areaId: String(areaId),
       id: String(id),
-      known: blockPinFingerprint(null),
+      known: blockGeolocationFingerprint(null),
       name: '__block_mutators_edited__',
     })
 

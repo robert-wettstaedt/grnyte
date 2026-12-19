@@ -20,7 +20,6 @@
   import { createBaseMap } from './base.svelte'
   import { createCamera } from './camera.svelte'
   import { createMapData } from './data.svelte'
-  import { setupGeolocation } from './geolocation'
   import {
     AREA_TIER_LOOK,
     buildBlockFeatures,
@@ -47,6 +46,7 @@
     type BlocksMapProps,
     type LayerEntry,
   } from './types'
+  import { setupUserLocation } from './userLocation'
 
   const props: BlocksMapProps = $props()
 
@@ -75,7 +75,7 @@
   // The base map owns the size latch: fitting before layout lands on a nonsense zoom.
   let baseMap = $state<ReturnType<typeof createBaseMap>>()
   const mapHasSize = $derived(baseMap?.hasSize === true)
-  let geolocationErrorCode = $state<number>()
+  let userLocationErrorCode = $state<number>()
   let isLayersSheetOpen = $state(false)
   let isAttributionOpen = $state(false)
   let layerEntries = $state<LayerEntry[]>([])
@@ -467,11 +467,11 @@
     }
     viewport.addEventListener('keydown', onKeyDown)
 
-    const cleanupGeolocation = setupGeolocation(mapInstance, {
+    const cleanupUserLocation = setupUserLocation(mapInstance, {
       onFix: (position) => camera.followFix(mapInstance.getView(), position),
       onFollowEnded: () => camera.followEnded(),
       setError: (code) => {
-        geolocationErrorCode = code
+        userLocationErrorCode = code
         const wasRequested = didRequestLocation
         didRequestLocation = false
         if (code != null && wasRequested) {
@@ -492,7 +492,7 @@
       viewport.removeEventListener('pointerup', cancelPress)
       viewport.removeEventListener('pointercancel', cancelPress)
       cancelPress()
-      cleanupGeolocation()
+      cleanupUserLocation()
       base.destroy()
       map = undefined
       baseMap = undefined
@@ -540,12 +540,12 @@
           CONTROL_CLASS,
           isFollowingLocation
             ? 'preset-filled-primary-500'
-            : geolocationErrorCode != null
+            : userLocationErrorCode != null
               ? 'preset-filled-error-500'
               : 'preset-filled-surface-100-900',
         ]}
         onclick={handleGeolocate}
-        title={geolocationErrorCode == null ? undefined : locationErrorMessage(geolocationErrorCode)}
+        title={userLocationErrorCode == null ? undefined : locationErrorMessage(userLocationErrorCode)}
       >
         <Icon name="locate" size={16} />
       </button>

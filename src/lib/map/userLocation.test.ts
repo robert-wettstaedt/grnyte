@@ -1,7 +1,7 @@
 import type OlMap from 'ol/Map.js'
 import View from 'ol/View.js'
 import { afterEach, expect, it, vi } from 'vitest'
-import { setupGeolocation } from './geolocation'
+import { setupUserLocation } from './userLocation'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -13,7 +13,7 @@ it('does not start a watch when cleanup ran before the permission answered', asy
     permissions: { query: () => new Promise((r) => (resolve = r)) },
   })
 
-  const cleanup = setupGeolocation({ addOverlay() {}, getView: () => new View(), set() {} } as unknown as OlMap, {
+  const cleanup = setupUserLocation({ addOverlay() {}, getView: () => new View(), set() {} } as unknown as OlMap, {
     onFix: () => {},
     onFollowEnded: () => {},
     setError: () => {},

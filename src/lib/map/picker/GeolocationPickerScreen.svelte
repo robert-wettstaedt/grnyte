@@ -1,7 +1,7 @@
 <script lang="ts">
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import PageHeaderAction from '$lib/components/PageHeader/PageHeaderAction.svelte'
-  import LocationPicker from '$lib/map/picker/LocationPicker.svelte'
+  import GeolocationPicker from '$lib/map/picker/GeolocationPicker.svelte'
   import type { Bounds, MapData } from '$lib/map/types'
   import { m } from '$lib/paraglide/messages'
 
@@ -49,5 +49,5 @@
     {/snippet}
   </PageHeader>
 
-  <LocationPicker {mapData} {areaExtent} {placedCenter} bind:mode bind:latText bind:lngText bind:picked />
+  <GeolocationPicker {mapData} {areaExtent} {placedCenter} bind:mode bind:latText bind:lngText bind:picked />
 </div>

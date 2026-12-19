@@ -1,7 +1,7 @@
 /** `usablePhotoCoordinates` is the gate between a photo's EXIF and a block's pin. Android returns
  *  the GPS tags zero-filled rather than absent, which an `== null` guard waves through. */
 import { describe, expect, it, vi } from 'vitest'
-import { locateFromPhotos, usablePhotoCoordinates } from './pin'
+import { locateFromPhotos, usablePhotoCoordinates } from './geolocation'
 
 describe('usablePhotoCoordinates', () => {
   it('accepts a real pair', () => {

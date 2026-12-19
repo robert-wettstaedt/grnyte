@@ -1,6 +1,6 @@
 import { areaQueue } from '$lib/entities/area/queue'
 import { ascentEditQueue } from '$lib/entities/ascent/queue'
-import { blockLocationQueue, blockQueue } from '$lib/entities/block/queue'
+import { blockGeolocationQueue, blockQueue } from '$lib/entities/block/queue'
 import { toRouteDetail } from '$lib/entities/route/mapper'
 import { routeQueue } from '$lib/entities/route/queue'
 import { toRouteRow, type SyncedRoute } from '$lib/entities/route/resources.svelte'
@@ -206,7 +206,7 @@ describe('the route entry', () => {
 describe('the block entries', () => {
   type BlockEdit = Record<string, unknown> & { id: number | string; was?: null | Record<string, unknown> }
   const update = blockQueue as QueueEntry<BlockEdit>
-  const setLocation = blockLocationQueue as QueueEntry<BlockEdit>
+  const setLocation = blockGeolocationQueue as QueueEntry<BlockEdit>
   const form = { areaId: '2', description: 'Old.', id: '7', name: 'Ufo' }
   /** The pin as the explore map reads it. */
   const mapPin = async (): Promise<Record<string, unknown>> => {
@@ -223,7 +223,7 @@ describe('the block entries', () => {
   })
 
   it('gives a block its first pin under a device id the map reads at once', async () => {
-    await enqueue(db, 'blocks.setLocation', setLocation, { id: 7, lat: 49.1, long: 11.5, was: null }, 'account')
+    await enqueue(db, 'blocks.setGeolocation', setLocation, { id: 7, lat: 49.1, long: 11.5, was: null }, 'account')
 
     const pin = await mapPin()
     expect(pin).toMatchObject({ estimated: 0, lat: 49.1, long: 11.5, pending: 1 })
@@ -238,7 +238,7 @@ describe('the block entries', () => {
 
     await enqueue(
       db,
-      'blocks.setLocation',
+      'blocks.setGeolocation',
       setLocation,
       { id: 7, lat: 49.1, long: 11.5, was: { lat: 1, long: 2 } },
       'account',

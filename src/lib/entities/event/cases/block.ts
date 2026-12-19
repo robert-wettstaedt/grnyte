@@ -17,15 +17,15 @@ import { BLOCK_ORDER_METADATA } from '$lib/entities/block/order'
 import { stringifyCoords } from '$lib/map/coords'
 import { stringifyDeletionScale } from '../metadata'
 import type { EventCase } from './types'
-import { blockEntity, change, eventAgo, ME, PIN } from './world'
+import { blockEntity, change, eventAgo, GEOLOCATION, ME } from './world'
 
 /**
- * A second pin, a nudge from {@link PIN}, for the changes that have to show a pin MOVING.
+ * A second pin, a nudge from {@link GEOLOCATION}, for the changes that have to show a pin MOVING.
  *
  * About 70 m apart, which is what the "Moved" caption reads out. The world holds one pin on purpose,
  * so this is deliberately close enough to read as the same block rather than as a second place.
  */
-const NUDGED = { lat: PIN.lat + 0.00045, long: PIN.long + 0.0006 }
+const NUDGED = { lat: GEOLOCATION.lat + 0.00045, long: GEOLOCATION.long + 0.0006 }
 
 export const BLOCK_CASES: EventCase[] = [
   {
@@ -144,7 +144,7 @@ export const BLOCK_CASES: EventCase[] = [
       eventAgo(425, {
         actorFk: ME,
         changes: [
-          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(PIN) }),
+          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(GEOLOCATION) }),
         ],
         objectId: 400,
         objectType: 'block',
@@ -161,13 +161,13 @@ export const BLOCK_CASES: EventCase[] = [
     events: [
       eventAgo(420, {
         actorFk: ME,
-        changes: [change({ columnName: 'location', newValue: stringifyCoords(PIN) })],
+        changes: [change({ columnName: 'location', newValue: stringifyCoords(GEOLOCATION) })],
         objectId: 400,
         objectType: 'block',
       }),
     ],
     expected:
-      'Same headline, different caption: with nothing on the old side the line reads "Pin added" and draws one pin. The device fix is stored unflagged, so the pin is solid rather than dashed.',
+      'Same headline, different caption: with nothing on the old side the line reads "Location set" and draws one pin. The device fix is stored unflagged, so the pin is solid rather than dashed.',
     id: 'BLOCK-02c',
     writer: 'save.server.ts:189',
   },
@@ -181,14 +181,18 @@ export const BLOCK_CASES: EventCase[] = [
         // banner links to the form rather than to the picker precisely because moving a pin is not
         // the same as vouching for one.
         changes: [
-          change({ columnName: 'location', newValue: stringifyCoords(PIN), oldValue: stringifyCoords(PIN, true) }),
+          change({
+            columnName: 'location',
+            newValue: stringifyCoords(GEOLOCATION),
+            oldValue: stringifyCoords(GEOLOCATION, true),
+          }),
         ],
         objectId: 400,
         objectType: 'block',
       }),
     ],
     expected:
-      'Single card, "You updated the location of Nordblock", captioned "Approximate pin confirmed". A pin that did not move must not say "Moved 0 m", and the chip that marks a pin approximate keys on the new side, so it is gone here.',
+      'Single card, "You updated the location of Nordblock", captioned "Approximate location confirmed". A pin that did not move must not say "Moved 0 m", and the chip that marks a pin approximate keys on the new side, so it is gone here.',
     id: 'BLOCK-02d',
     writer: 'save.server.ts:189',
   },
@@ -198,7 +202,7 @@ export const BLOCK_CASES: EventCase[] = [
     events: [
       eventAgo(410, {
         actorFk: ME,
-        changes: [change({ columnName: 'location', oldValue: stringifyCoords(PIN) })],
+        changes: [change({ columnName: 'location', oldValue: stringifyCoords(GEOLOCATION) })],
         objectId: 400,
         objectType: 'block',
       }),
@@ -234,7 +238,7 @@ export const BLOCK_CASES: EventCase[] = [
         // The order the writer diffs them in: `createUpdateEvent` walks the keys of
         // `{ description, location, name }`, and the rows are read back in the order they were written.
         changes: [
-          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(PIN) }),
+          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(GEOLOCATION) }),
           change({ columnName: 'name', newValue: 'Nordblock', oldValue: 'Nordwand' }),
         ],
         objectId: 400,
@@ -290,7 +294,7 @@ export const BLOCK_CASES: EventCase[] = [
       eventAgo(380, {
         actorFk: ME,
         changes: [
-          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(PIN) }),
+          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(GEOLOCATION) }),
         ],
         objectId: 400,
         objectType: 'block',
@@ -299,7 +303,7 @@ export const BLOCK_CASES: EventCase[] = [
     expected:
       'Indistinguishable from the same move made in the edit form (BLOCK-02b): "You updated the location of Nordblock", captioned with the distance. Two screens, one sentence, which is right here since the reader did the same thing.',
     id: 'BLOCK-03a',
-    writer: 'pin.server.ts:46',
+    writer: 'geolocation.server.ts:46',
   },
   {
     action: 'Block page with no pin -> "Add location" -> place the pin -> Done',
@@ -307,15 +311,15 @@ export const BLOCK_CASES: EventCase[] = [
     events: [
       eventAgo(375, {
         actorFk: ME,
-        changes: [change({ columnName: 'location', newValue: stringifyCoords(PIN) })],
+        changes: [change({ columnName: 'location', newValue: stringifyCoords(GEOLOCATION) })],
         objectId: 400,
         objectType: 'block',
       }),
     ],
     expected:
-      '"Pin added", solid rather than dashed: the picker never sets the rough-guess flag, so a first pin placed here is a claim rather than a guess.',
+      '"Location set", solid rather than dashed: the picker never sets the rough-guess flag, so a first pin placed here is a claim rather than a guess.',
     id: 'BLOCK-03b',
-    writer: 'pin.server.ts:46',
+    writer: 'geolocation.server.ts:46',
   },
   {
     action: 'Move an estimated pin on the map (the block was pinned from a photo, see BLOCK-04a)',
@@ -329,7 +333,7 @@ export const BLOCK_CASES: EventCase[] = [
           change({
             columnName: 'location',
             newValue: stringifyCoords(NUDGED, true),
-            oldValue: stringifyCoords(PIN, true),
+            oldValue: stringifyCoords(GEOLOCATION, true),
           }),
         ],
         objectId: 400,
@@ -339,7 +343,7 @@ export const BLOCK_CASES: EventCase[] = [
     expected:
       'Captioned "Moved", with the approximate chip still on it, and the block keeps its warning banner. Compare BLOCK-02d: only the form\'s checkbox takes the flag off, which is the distinction worth checking on the wall.',
     id: 'BLOCK-03c',
-    writer: 'pin.server.ts:46',
+    writer: 'geolocation.server.ts:46',
   },
   {
     action: 'Nudge the pin, look at it, nudge it again a minute later',
@@ -348,7 +352,7 @@ export const BLOCK_CASES: EventCase[] = [
       eventAgo(365, {
         actorFk: ME,
         changes: [
-          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(PIN) }),
+          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(GEOLOCATION) }),
         ],
         objectId: 400,
         objectType: 'block',
@@ -357,7 +361,7 @@ export const BLOCK_CASES: EventCase[] = [
     expected:
       'One card, one line, from where the pin started to where it ended. The intermediate spot was never somewhere the block was left, so it is not on the card and the distance is measured end to end.',
     id: 'BLOCK-03d',
-    writer: 'pin.server.ts:46',
+    writer: 'geolocation.server.ts:46',
   },
   {
     action: 'Add a block, then fix its pin two minutes later from the map',
@@ -369,7 +373,7 @@ export const BLOCK_CASES: EventCase[] = [
         // `create` rather than opening a second event, which is what makes a create absorb its own
         // corrections. Moved TO the pin the entity holds, since that is where the block ends up.
         changes: [
-          change({ columnName: 'location', newValue: stringifyCoords(PIN), oldValue: stringifyCoords(NUDGED) }),
+          change({ columnName: 'location', newValue: stringifyCoords(GEOLOCATION), oldValue: stringifyCoords(NUDGED) }),
         ],
         entity: blockEntity('Nordblock', false),
         objectId: 400,
@@ -380,7 +384,7 @@ export const BLOCK_CASES: EventCase[] = [
     expected:
       'One card, "You added the block Nordblock", dated from the nudge rather than the create. The correction is INVISIBLE: only an `update` expands into one row per column, so a create that absorbed a change row renders exactly one sentence and no change line. The map redraws at the corrected spot, which is the only trace. Arguable both ways: it keeps a card per action, and it silently drops a recorded edit.',
     id: 'BLOCK-03e',
-    writer: 'pin.server.ts:46',
+    writer: 'geolocation.server.ts:46',
   },
   {
     action: 'Add a block, drag the pin, drag it back to exactly where you placed it',
@@ -397,7 +401,7 @@ export const BLOCK_CASES: EventCase[] = [
     expected:
       'The create card, unchanged and NOT refloated to the top. The undone change row is deleted, and the event survives holding nothing because it is a create rather than an update, so the timestamp the join bumped is put back.',
     id: 'BLOCK-03f',
-    writer: 'pin.server.ts:46',
+    writer: 'geolocation.server.ts:46',
   },
 
   {
@@ -406,15 +410,15 @@ export const BLOCK_CASES: EventCase[] = [
     events: [
       eventAgo(340, {
         actorFk: ME,
-        changes: [change({ columnName: 'location', newValue: stringifyCoords(PIN, true) })],
+        changes: [change({ columnName: 'location', newValue: stringifyCoords(GEOLOCATION, true) })],
         objectId: 400,
         objectType: 'block',
       }),
     ],
     expected:
-      '"You updated the location of Nordblock", captioned "Pin added" with the approximate chip. The reader never asked for this: they uploaded a photo, and the card credits them with a location edit. Rarely stands alone either, since the topo upload writes its own events on the same block and a burst keys on the actor plus the place.',
+      '"You updated the location of Nordblock", captioned "Location set" with the approximate chip. The reader never asked for this: they uploaded a photo, and the card credits them with a location edit. Rarely stands alone either, since the topo upload writes its own events on the same block and a burst keys on the actor plus the place.',
     id: 'BLOCK-04a',
-    writer: 'pin.server.ts:99',
+    writer: 'geolocation.server.ts:99',
   },
   {
     action: 'The same upload onto a block that already has a pin',
@@ -423,7 +427,7 @@ export const BLOCK_CASES: EventCase[] = [
     expected:
       'Nothing, by the guard above the write: an existing pin is never overridden by a guess, so the backfill is safe to fire on every topo upload and silent on all but the first.',
     id: 'BLOCK-04b',
-    writer: 'pin.server.ts:41',
+    writer: 'geolocation.server.ts:41',
   },
 
   {
@@ -607,7 +611,7 @@ export const BLOCK_CASES: EventCase[] = [
         // change row joins it.
         changes: [
           change({ columnName: 'name', newValue: 'Nordblock', oldValue: 'Nordwand' }),
-          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(PIN) }),
+          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(GEOLOCATION) }),
         ],
         objectId: 400,
         objectType: 'block',
@@ -616,7 +620,7 @@ export const BLOCK_CASES: EventCase[] = [
     expected:
       'Same headline and sub line as BLOCK-02f, "You edited Nordblock" with "2 edits", even though the reader used two screens. The only difference is the order of the two change lines, Name then Location here because the rows are read back in the order the two calls wrote them, against 02f\'s Location then Name from one submit diffing `{ description, location, name }`: nothing a reader could read as two screens, and the timestamp is the second call\'s. This is the server fold rather than the client grouping, so it holds even if the two land in different feed windows.',
     id: 'BLOCK-08b',
-    writer: 'pin.server.ts:46',
+    writer: 'geolocation.server.ts:46',
   },
   {
     action: 'You rename a block while somebody else moves its pin, in the same minute',
@@ -625,7 +629,7 @@ export const BLOCK_CASES: EventCase[] = [
       eventAgo(260, {
         actorFk: 3,
         changes: [
-          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(PIN) }),
+          change({ columnName: 'location', newValue: stringifyCoords(NUDGED), oldValue: stringifyCoords(GEOLOCATION) }),
         ],
         objectId: 400,
         objectType: 'block',

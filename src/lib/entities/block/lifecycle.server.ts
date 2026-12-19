@@ -22,8 +22,8 @@ import { canHardDelete, deleteEvent, insertEvent } from '../event/event.server'
 import { stringifyDeletionScale } from '../event/metadata'
 import { refuseMerged } from '../merge/restore.server'
 import { restoreBlockSchema, type DeleteBlockSnapshot } from './dto'
+import { attachGeolocation, removeGeolocation } from './geolocation.server'
 import { canDeleteBlock } from './permissions'
-import { attachPin, removePin } from './pin.server'
 
 type Caller = Pick<Context, 'db' | 'user' | 'userRegions'>
 
@@ -109,7 +109,7 @@ export async function hardDeleteBlock(db: Context['db'], block: Block): Promise<
       : await db.query.geolocations.findFirst({ where: eq(geolocations.id, block.geolocationFk) })
 
   if (block.geolocationFk != null) {
-    await removePin(db, { geolocationFk: block.geolocationFk, id: block.id })
+    await removeGeolocation(db, { geolocationFk: block.geolocationFk, id: block.id })
   }
   await db.delete(blocks).where(eq(blocks.id, block.id))
 
@@ -156,9 +156,9 @@ export async function hardRestoreBlock(
   await shiftBlockOrdersUp(db, area.id, snapshot.block.order, created.id)
 
   if (snapshot.geolocation != null) {
-    // Named fields only, never a spread: `attachPin` never sets `areaFk`, which would make it a parking.
+    // Named fields only, never a spread: `attachGeolocation` never sets `areaFk`, which would make it a parking.
     const { estimated, lat, long } = snapshot.geolocation
-    await attachPin(db, { id: created.id, regionFk: area.regionFk }, { estimated, lat, long })
+    await attachGeolocation(db, { id: created.id, regionFk: area.regionFk }, { estimated, lat, long })
   }
 
   return created

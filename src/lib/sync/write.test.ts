@@ -517,7 +517,7 @@ describe('a write that joins the queue', () => {
       'ascents.update',
       () => mutators.ascents.update({ dateTime: '2026-10-01', id: '9', routeId: '4', type: 'flash', was: {} }),
     ],
-    ['blocks.setLocation', () => mutators.blocks.setLocation({ id: 7, lat: 49.1, long: 11.5 })],
+    ['blocks.setGeolocation', () => mutators.blocks.setGeolocation({ id: 7, lat: 49.1, long: 11.5 })],
     ['blocks.update', () => mutators.blocks.update({ areaId: '2', id: '7', name: 'Ufo' })],
     ['routes.update', () => mutators.routes.update({ blockId: '3', id: '4', name: 'Karma' })],
     ['topos.saveLines', () => mutators.topos.saveLines({ lines: [], topoId: 9 })],

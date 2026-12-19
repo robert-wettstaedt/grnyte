@@ -43,7 +43,7 @@ export const PEOPLE: Record<number, string> = {
 }
 
 /** The coordinates every pinned fixture uses, so two cases never read as two places. */
-export const PIN = { lat: 47.123456, long: 8.56789 }
+export const GEOLOCATION = { lat: 47.123456, long: 8.56789 }
 
 /**
  * Wall-clock base, read once so every event in one run dates off the same moment.
@@ -104,9 +104,9 @@ export function ascentEntity(
 export function blockEntity(name = 'Nordblock', estimated?: boolean): EventEntity {
   return {
     crumbs: [toDisplayName('Steinbruch'), toDisplayName('Westwand')],
+    geolocation: estimated == null ? undefined : { estimated, id: 1, ...GEOLOCATION },
     href: '#',
     name,
-    pin: estimated == null ? undefined : { estimated, id: 1, ...PIN },
     row: 'block',
   }
 }

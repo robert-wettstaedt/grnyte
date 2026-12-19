@@ -220,9 +220,9 @@ function entityOf(row: EventRow, userRegions: RegionMembership[]): EventEntity |
     return {
       crumbs: crumbs(block.regionFk, [block.area == null ? undefined : toDisplayName(block.area.name)]),
       description: block.description ?? undefined,
+      geolocation: block.geolocation == null ? undefined : toGeolocation(block.geolocation),
       href: entityHref('blocks', block.id),
       name,
-      pin: block.geolocation == null ? undefined : toGeolocation(block.geolocation),
       row: 'block',
       // The first topo that HAS a file, not the first topo: indexing before filtering renders a
       // block flat whenever its leading topo lost its image, even though a later one has it.

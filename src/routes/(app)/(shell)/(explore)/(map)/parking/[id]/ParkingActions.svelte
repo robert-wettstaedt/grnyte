@@ -6,9 +6,9 @@
   import ShareButton from '$lib/components/ShareButton/ShareButton.svelte'
   import { canDeleteParking } from '$lib/entities/area/permissions'
   import { deleteParking, restoreParking } from '$lib/entities/area/writes'
+  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
   import type { ParkingDetail } from '$lib/entities/geolocation/dto'
-  import type { LocationState } from '$lib/entities/geolocation/location.svelte'
-  import LocationMeta from '$lib/entities/geolocation/LocationMeta.svelte'
+  import GeolocationMeta from '$lib/entities/geolocation/GeolocationMeta.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { withUndo } from '$lib/state/toast/toast'
@@ -16,7 +16,7 @@
 
   /** Directions keeps the labelled slot here and nowhere else: it is all a parking pin is for. */
   interface Props {
-    location: LocationState
+    location: DistanceState
     parking: ParkingDetail
   }
 
@@ -34,7 +34,7 @@
 </script>
 
 <div>
-  <LocationMeta distance={location.distance} isHere={location.isHere} pin="set" />
+  <GeolocationMeta distance={location.distance} isHere={location.isHere} pin="set" />
 
   <ActionBar>
     {#snippet cta()}

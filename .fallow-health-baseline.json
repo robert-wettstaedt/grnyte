@@ -448,7 +448,7 @@
         "count": 1
       }
     },
-    "src/lib/map/picker/LocationPicker.svelte": {
+    "src/lib/map/picker/GeolocationPicker.svelte": {
       "crap_moderate": {
         "count": 1
       }

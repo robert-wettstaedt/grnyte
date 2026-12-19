@@ -64,7 +64,7 @@ describe('batch card', () => {
     expect(view.rows.map((row) => row.entity)).toEqual([region])
     expect(view.overflowCount).toBe(0)
     expect(view.changes).toEqual([])
-    expect(view.pin).toBeUndefined()
+    expect(view.geolocation).toBeUndefined()
   })
 
   it('counts the batch off its head, not the rows a window happened to load', () => {
@@ -768,11 +768,11 @@ describe('create cards', () => {
     const entities = entityMap([
       [
         { id: '400', type: 'block' },
-        { name: 'Nordblock', pin, row: 'block' },
+        { geolocation: pin, name: 'Nordblock', row: 'block' },
       ],
     ])
 
-    expect(card([blockRow()], entities).pin).toEqual(pin)
+    expect(card([blockRow()], entities).geolocation).toEqual(pin)
   })
 
   it('draws no pin for a block created without one', () => {
@@ -783,18 +783,20 @@ describe('create cards', () => {
       ],
     ])
 
-    expect(card([blockRow()], entities).pin).toBeUndefined()
+    expect(card([blockRow()], entities).geolocation).toBeUndefined()
   })
 
   it('draws no pin on an edit, which renders its own before-and-after map', () => {
     const entities = entityMap([
       [
         { id: '400', type: 'block' },
-        { name: 'Nordblock', pin, row: 'block' },
+        { geolocation: pin, name: 'Nordblock', row: 'block' },
       ],
     ])
 
-    expect(card([blockRow({ columnName: 'name', newValue: 'Sudblock', verb: 'update' })], entities).pin).toBeUndefined()
+    expect(
+      card([blockRow({ columnName: 'name', newValue: 'Sudblock', verb: 'update' })], entities).geolocation,
+    ).toBeUndefined()
   })
 
   it("carries the climber's own grade, rating and conditions", () => {

@@ -304,10 +304,10 @@
        as the reader would find it today; a later move draws its own before-and-after change
        line, which is the card that says the pin moved.
        ponytail: today's pin, not the pin as placed. Upgrade = write the coordinates into the row. -->
-    {#if view.pin != null}
+    {#if view.geolocation != null}
       <StaticMap
         height={120}
-        points={[{ estimated: view.pin.estimated, lat: view.pin.lat, long: view.pin.long }]}
+        points={[{ estimated: view.geolocation.estimated, lat: view.geolocation.lat, long: view.geolocation.long }]}
         width={200}
       />
     {/if}
