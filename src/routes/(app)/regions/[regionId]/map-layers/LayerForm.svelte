@@ -1,5 +1,5 @@
-<!-- One layer's form, for its page and for adding one. It seeds and submits the region's whole list,
-     so the save path and its `known` guard stay as they were; it renders one row. -->
+<!-- One layer's form, for its page and for adding one. It sends that layer only, with `was` the stored layer it
+     loaded, so other layers are never written back. -->
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
@@ -8,26 +8,33 @@
   import { blockMapList } from '$lib/entities/block/resources.svelte'
   import { regionAdminScreen } from '$lib/entities/region/adminScreen.svelte'
   import { readCoverage } from '$lib/entities/region/coverage'
-  import { regionMapLayersSchema } from '$lib/entities/region/dto'
+  import { regionMapLayerFormSchema } from '$lib/entities/region/dto'
   import {
     layerUrl,
     mapLayerKey,
     mapLayerSchema,
     mapLayerSegment,
-    mapLayersFingerprint,
+    mapLayersText,
     toLayerForm,
     type LonLatBounds,
     type MapLayer,
   } from '$lib/entities/region/settings'
   import { updateRegionMapLayers } from '$lib/entities/region/writes'
+  import { createConflicts } from '$lib/forms/conflicts.svelte'
   import EditKeys from '$lib/forms/EditKeys.svelte'
+  import ConflictFrame from '$lib/forms/fields/ConflictFrame.svelte'
+  import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
   import Form from '$lib/forms/Form.svelte'
   import { formError } from '$lib/forms/schemas'
   import { seedFollowingRows } from '$lib/forms/seed.svelte'
   import { createFormStore } from '$lib/forms/store.svelte'
   import type * as z from '$lib/forms/zod'
   import { m } from '$lib/paraglide/messages'
+  import { motion } from '$lib/state/motion.svelte'
+  import { exit } from '$lib/state/navigation.svelte'
+  import { notifyError } from '$lib/state/toast/toast'
   import { untrack } from 'svelte'
+  import { slide } from 'svelte/transition'
   import LayerFields from './LayerFields.svelte'
   import LayerPreview from './LayerPreview.svelte'
   import MapLayersGate from './MapLayersGate.svelte'
@@ -42,7 +49,7 @@
   const DEBOUNCE_MS = 500
 
   const screen = regionAdminScreen()
-  const store = createFormStore(regionMapLayersSchema)
+  const store = createFormStore(regionMapLayerFormSchema)
   const fields = store.fields
   const stored = $derived(screen.membership?.settings.mapLayers ?? [])
   const listHref = $derived(resolve('/(app)/regions/[regionId]/map-layers', { regionId: String(screen.regionId) }))
@@ -51,12 +58,34 @@
    *  values (typing the address would lose it) nor the live list (it moves on under an edit). */
   let seeded = $state<MapLayer[]>([])
   let shown = $state<number>()
-  let removing = $state(false)
   let confirming = $state(false)
   let capOpen = $state(false)
-  let anchor = $state<HTMLElement>()
 
-  const row = $derived(shown == null || shown < 0 || removing ? undefined : fields.mapLayers[shown])
+  const row = $derived(shown == null || shown < 0 ? undefined : fields.layer)
+  /** The stored layer this form loaded, null on the add page. */
+  const loaded = $derived(shown == null ? null : (seeded[shown] ?? null))
+
+  /** The address of the last refused save: Theirs may sit there when another admin moved the layer to it too. */
+  let refusedKey = $state<string>()
+  // fallow-ignore-next-line complexity -- the two places Theirs can be, verified by driving
+  const theirs = (): MapLayer | null =>
+    stored.find((layer) => loaded != null && mapLayerKey(layer) === mapLayerKey(loaded)) ??
+    stored.find((layer) => mapLayerKey(layer) === refusedKey) ??
+    null
+  // One whole-layer conflict. Theirs null reads "Removed or address changed".
+  const conflicts = createConflicts(() => screen.membership?.synced === true && { layer: theirs() })
+  const layerAccess = {
+    set: (value: unknown) => {
+      // A stored layer from Theirs, or the held form values back for Mine; a removed Theirs leaves the fields.
+      if (value == null) return
+      fields.layer.set('type' in (value as object) ? toLayerForm(value as MapLayer) : (value as never))
+    },
+    value: () => $state.snapshot(fields.layer.value()),
+  }
+  const conflict = $derived(conflicts.view('layer', layerAccess))
+  const theirsGone = $derived(conflict?.side === 'theirs' && theirs() == null)
+  /** What a save sends as `was`: the loaded layer, or past a conflict the stored one (null re-adds it). */
+  const wasNow = () => conflicts.basis({ layer: loaded }).layer
 
   seedFollowingRows(
     // fallow-ignore-next-line complexity -- the seed gate, verified by driving (13.3)
@@ -64,17 +93,15 @@
       screen.membership?.synced === true && screen.membership.layersComplete
         ? `${screen.regionId}:${segment ?? 'add'}`
         : undefined,
-    () => mapLayersFingerprint(stored),
+    () => mapLayersText(stored),
     () => fields.value(),
     // fallow-ignore-next-line complexity -- the seed, verified by driving (13.3)
     () => {
       seeded = [...stored]
       shown = segment == null ? stored.length : stored.findIndex((layer) => mapLayerSegment(layer) === segment)
-      removing = false
       fields.set({
         id: String(screen.regionId),
-        known: mapLayersFingerprint(stored),
-        mapLayers: [...stored.map(toLayerForm), ...(segment == null ? [BLANK] : [])],
+        layer: segment == null || shown < 0 ? BLANK : toLayerForm(stored[shown]),
       })
       capOpen = shown >= 0 && stored[shown]?.maxZoom != null
       startRead()
@@ -150,8 +177,7 @@
     reading?.abort()
   })
 
-  /** Other rows the form would refuse. The store files their issues at form level with no path,
-   *  so they are checked here, where the layer can still be named. */
+  /** Other stored layers the form would refuse: named with a link, though this save leaves them as they are. */
   const hiddenInvalid = $derived(
     seeded.filter((layer, index) => index !== shown && !mapLayerSchema.safeParse(toLayerForm(layer)).success),
   )
@@ -169,10 +195,9 @@
 
   // fallow-ignore-next-line complexity -- page logic, verified by driving (13.3); pages have no component tests by agreement
   const beforeSubmit = async () => {
-    if (removing) return true
-    if (shown == null || hiddenInvalid.length > 0) return false
+    if (shown == null) return false
     if (duplicate) {
-      store.setIssue(`mapLayers.${shown}.url`, formError('regions_mapLayerDuplicate'))
+      store.setIssue('layer.url', formError('regions_mapLayerDuplicate'))
       return false
     }
     waiting = true
@@ -186,23 +211,27 @@
     return true
   }
 
-  /** The rows as they were before a remove, to put back if that save does not go through. */
-  let beforeRemove: undefined | z.input<typeof regionMapLayersSchema>['mapLayers']
-
-  const remove = () => {
-    if (shown == null || shown < 0) return
-    const index = shown
-    beforeRemove = $state.snapshot(fields.mapLayers.value()) ?? []
-    removing = true
-    // The rows only, never `fields.set`, which would also clear a refusal's message.
-    fields.mapLayers.set(beforeRemove.filter((_, at) => at !== index))
-    anchor?.closest('form')?.requestSubmit()
+  const submit = async (values: z.input<typeof regionMapLayerFormSchema>) => {
+    // Keeping a gone Theirs sends nothing, and the form leaves.
+    if (theirsGone) return
+    const address = addressLayer()
+    refusedKey = address == null ? undefined : mapLayerKey(address)
+    return updateRegionMapLayers({ ...values, was: wasNow() }).catch(conflicts.note)
   }
 
-  const restore = () => {
-    if (!removing || beforeRemove == null) return
-    fields.mapLayers.set(beforeRemove)
-    removing = false
+  let removing = $state(false)
+  const remove = async () => {
+    if (loaded == null) return
+    removing = true
+    try {
+      await updateRegionMapLayers({ id: String(screen.regionId), layer: null, was: wasNow() }).catch(conflicts.note)
+      await exit(listHref)
+    } catch (cause) {
+      // A conflict shows on the layer; anything else says so.
+      if (conflict == null) notifyError(cause)
+    } finally {
+      removing = false
+    }
   }
 
   // At every zoom: framed on a whole state it sits far below a typical "show from zoom".
@@ -246,17 +275,13 @@
     cancelTo={listHref}
     fill
     onBeforeSubmit={beforeSubmit}
-    onUnsaved={restore}
-    submit={updateRegionMapLayers}
-    submitDisabled={waiting || hiddenInvalid.length > 0}
+    {submit}
+    submitDisabled={waiting || removing}
     submitLabel={m.common_save()}
     {title}
   >
-    <div
-      {@attach (node) => void (anchor = node)}
-      class="mx-auto grid w-full max-w-5xl gap-6 px-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10"
-    >
-      <EditKeys id={fields.id} known={fields.known} />
+    <div class="mx-auto grid w-full max-w-5xl gap-6 px-4 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10">
+      <EditKeys id={fields.id} />
 
       <div class="md:order-2">
         <div class="md:sticky md:top-4">
@@ -266,22 +291,42 @@
 
       {#if row != null}
         <div class="flex min-w-0 flex-col gap-5 md:order-1">
-          <LayerFields
-            bind:capOpen
-            {hasAddress}
-            {hiddenInvalid}
-            {onAddressInput}
-            read={readResult}
-            regionId={screen.regionId}
-            {row}
-          />
+          <ConflictStrip {conflicts} />
+          <ConflictFrame class="flex flex-col gap-5" {conflict}>
+            {#snippet header()}
+              <!-- Always laid out, so picking a side never moves the switch. -->
+              <p
+                class="text-surface-700-300 text-sm font-semibold"
+                class:invisible={!theirsGone}
+                aria-hidden={!theirsGone}
+              >
+                {m.regions_mapLayerTheirsGone()}
+              </p>
+            {/snippet}
+            <!-- A gone Theirs has nothing to edit; Mine's values stay held in the store. -->
+            {#if !theirsGone}
+              <div class="flex flex-col gap-5" transition:slide={{ duration: motion(150) }}>
+                <LayerFields
+                  bind:capOpen
+                  {hasAddress}
+                  {hiddenInvalid}
+                  {onAddressInput}
+                  read={readResult}
+                  regionId={screen.regionId}
+                  {row}
+                />
+              </div>
+            {/if}
+          </ConflictFrame>
 
-          {#if segment != null}
+          {#if segment != null && !theirsGone}
+            <!-- A gone Theirs has nothing left to remove. -->
             <button
               class="btn preset-tonal-error w-full sm:w-auto sm:self-start"
-              disabled={waiting}
+              disabled={waiting || removing}
               onclick={() => (confirming = true)}
               type="button"
+              transition:slide={{ duration: motion(150) }}
             >
               <Icon name="trash" size={16} />
               {m.regions_mapLayerRemove()}

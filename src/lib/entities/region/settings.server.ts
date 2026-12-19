@@ -3,8 +3,6 @@
  * independently edited keys, so every write locks the row, proves the key read whole, and merges.
  *
  * Separate from `settings.ts` because that one is isomorphic and cannot import drizzle.
- * The lock makes concurrent tag edits serialise; `mapLayersFingerprint` in the handler refuses a
- * stale whole-array replacement, which a lock alone cannot catch.
  */
 import * as schema from '$lib/db/schema'
 import { regions } from '$lib/db/schema'

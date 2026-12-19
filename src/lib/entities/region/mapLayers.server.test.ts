@@ -1,17 +1,11 @@
 /**
- * `regions.updateMapLayers` through the mutate endpoint, in a real RLS transaction.
- *
- * It replaces the whole layer list, so an empty submit is indistinguishable from a form that
- * rendered before its data arrived, and the payload has to prove which layers it replaces. Nothing
- * covered any of that: the staleness refusal, the two refusals either side of it and the write were
- * all unreached, which a mutation run is how we found out.
- *
- * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
+ * `regions.updateMapLayers` through the mutate endpoint, in a real RLS transaction: one layer per save, each
+ * add, edit, remove, resend and conflict case. Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
 import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
 import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { emptyRegionSettings, mapLayersFingerprint, toLayerForm, type MapLayer, type RegionSettings } from './settings'
+import { emptyRegionSettings, toLayerForm, type MapLayer, type RegionSettings } from './settings'
 
 const REGION = '__map_layers_region__'
 const UNREADABLE = '__map_layers_unreadable_region__'
@@ -81,111 +75,163 @@ afterAll(async () => {
   await sql.end()
 })
 
-/**
- * `'saved'`, or the i18n key of the refusal.
- *
- * The key and not a boolean: every refusal here writes nothing, so a test asserting only "refused"
- * would pass just as happily on a validation error it never meant to trigger. That is exactly what
- * the first draft of this file did, while every URL was being rejected as malformed.
- */
+/** `'saved'`, or the i18n key of the refusal: every refusal writes nothing, so "refused" alone would pass on a
+ *  validation error the test never meant to trigger. */
 async function submit(client: typeof admin, data: Record<string, unknown>): Promise<string | undefined> {
   const result = await client.push('regions.updateMapLayers', data)
 
   return result.error == null ? 'saved' : pushRefusal(result).message
 }
 
-describe.skipIf(!reachable)('updateRegionMapLayers staleness guard', () => {
-  it('accepts a save whose fingerprint still describes the stored layers', async () => {
-    // The positive control for every refusal below: same call shape, and it lands.
-    const known = mapLayersFingerprint([STORED])
+/** What the form writes for `layer`: absent optionals filled in. */
+const written = (layer: MapLayer) => ({ attributions: null, minZoom: null, opacity: null, ...layer })
+const save = (was: MapLayer | null, layer: MapLayer | null) =>
+  submit(admin, { id: String(regionId), layer: layer == null ? null : toLayerForm(layer), was })
+const storeLayers = (layers: unknown[]) =>
+  sql`update public.regions set settings = ${sql.json(settingsWith(layers as MapLayer[]) as never)} where id = ${regionId}`
+const RENAMED: MapLayer = { ...STORED, name: 'Contours 2' }
+const MOVED: MapLayer = { ...STORED, url: 'https://ex.test/wms2' }
 
-    expect(await submit(admin, { id: String(regionId), known, mapLayers: [toLayerForm(SUBMITTED)] })).toBe('saved')
-    expect(await storedLayers(regionId)).toEqual([{ ...SUBMITTED, attributions: null, minZoom: null, opacity: null }])
+describe.skipIf(!reachable)('updateRegionMapLayers, one layer per save', () => {
+  it('replaces the layer it loaded', async () => {
+    expect(await save(STORED, RENAMED)).toBe('saved')
+    expect(await storedLayers(regionId)).toEqual([written(RENAMED)])
   })
 
-  it('refuses a save that describes a different set, and writes nothing', async () => {
-    // Another admin saved between this form rendering and its submit. Holding the row says nothing
-    // about what was on this admin's screen.
-    const stale = mapLayersFingerprint([])
+  it('appends an added layer', async () => {
+    expect(await save(null, SUBMITTED)).toBe('saved')
+    expect(await storedLayers(regionId)).toEqual([STORED, written(SUBMITTED)])
+  })
 
-    expect(await submit(admin, { id: String(regionId), known: stale, mapLayers: [toLayerForm(SUBMITTED)] })).toBe(
-      'regions_mapLayersStale',
-    )
+  it('removes the layer it loaded', async () => {
+    expect(await save(STORED, null)).toBe('saved')
+    expect(await storedLayers(regionId)).toEqual([])
+  })
+
+  it('answers a removal of a layer already gone as applied', async () => {
+    await storeLayers([SUBMITTED])
+
+    expect(await save(STORED, null)).toBe('saved')
+    expect(await storedLayers(regionId)).toEqual([SUBMITTED])
+  })
+
+  it('refuses a removal of a layer changed since, on the layer, naming no one', async () => {
+    await storeLayers([{ ...STORED, opacity: 0.5 }])
+    const result = await admin.push('regions.updateMapLayers', { id: String(regionId), layer: null, was: STORED })
+
+    expect(pushRefusal(result).message).toBe('queued_fieldChanged')
+    expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'layer' }], field: 'layer' })
+    expect(await storedLayers(regionId)).toEqual([{ ...STORED, opacity: 0.5 }])
+  })
+
+  it('answers an add sent again as applied, once', async () => {
+    await save(null, SUBMITTED)
+
+    expect(await save(null, SUBMITTED)).toBe('saved')
+    expect(await storedLayers(regionId)).toEqual([STORED, written(SUBMITTED)])
+  })
+
+  it('answers an address change sent again as applied, once', async () => {
+    await save(STORED, MOVED)
+
+    expect(await save(STORED, MOVED)).toBe('saved')
+    expect(await storedLayers(regionId)).toEqual([written(MOVED)])
+  })
+
+  it('answers an edit already stored as applied', async () => {
+    await storeLayers([written(RENAMED)])
+
+    expect(await save(STORED, RENAMED)).toBe('saved')
+    expect(await storedLayers(regionId)).toEqual([written(RENAMED)])
+  })
+
+  it('refuses an edit of a layer removed since', async () => {
+    await storeLayers([])
+
+    expect(await save(STORED, RENAMED)).toBe('queued_fieldChanged')
+    expect(await storedLayers(regionId)).toEqual([])
+  })
+
+  it('refuses an edit of a layer another admin changed since', async () => {
+    await storeLayers([{ ...STORED, name: 'Theirs' }])
+
+    expect(await save(STORED, RENAMED)).toBe('queued_fieldChanged')
+    expect(await storedLayers(regionId)).toEqual([{ ...STORED, name: 'Theirs' }])
+  })
+
+  it("keeps another admin's change to a different layer", async () => {
+    await storeLayers([STORED, { ...SUBMITTED, opacity: 0.4 }])
+
+    expect(await save(STORED, RENAMED)).toBe('saved')
+    expect(await storedLayers(regionId)).toEqual([written(RENAMED), { ...SUBMITTED, opacity: 0.4 }])
+  })
+
+  it('refuses an address another layer uses, on the address field', async () => {
+    await storeLayers([STORED, SUBMITTED])
+    const result = await admin.push('regions.updateMapLayers', {
+      id: String(regionId),
+      layer: toLayerForm({ ...STORED, params: SUBMITTED.params, url: SUBMITTED.url }),
+      was: STORED,
+    })
+
+    expect(pushRefusal(result).message).toBe('regions_mapLayerDuplicate')
+    expect(result.details).toEqual({ field: 'layer.url' })
+    expect(await storedLayers(regionId)).toEqual([STORED, SUBMITTED])
+  })
+
+  it('refuses a layer whose address the form would refuse', async () => {
+    const result = await admin.push('regions.updateMapLayers', {
+      id: String(regionId),
+      layer: { ...toLayerForm(STORED), url: 'javascript:alert(1)' },
+      was: STORED,
+    })
+
+    expect(result.error).toBeDefined()
     expect(await storedLayers(regionId)).toEqual([STORED])
   })
 
-  it('refuses a save that omits the fingerprint, so a tab loaded before this deployed is stale', async () => {
-    expect(await submit(admin, { id: String(regionId), mapLayers: [] })).toBe('regions_mapLayersStale')
+  it('removes a stored layer the form would refuse', async () => {
+    // No `LAYERS`: the form cannot parse this address, so the layer could never be saved again.
+    const broken: MapLayer = { name: 'Broken', params: {}, type: 'wms', url: 'https://ex.test/broken' }
+    await storeLayers([broken, STORED])
+
+    expect(await save(broken, null)).toBe('saved')
+    expect(await storedLayers(regionId)).toEqual([STORED])
+  })
+
+  it('refuses a save without `was`, and one naming no layer', async () => {
+    expect(await submit(admin, { id: String(regionId), layer: toLayerForm(SUBMITTED) })).not.toBe('saved')
+    expect(await submit(admin, { id: String(regionId), layer: null, was: null })).not.toBe('saved')
     expect(await storedLayers(regionId)).toEqual([STORED])
   })
 
   it('refuses an admin of no region at all, before it reads anything', async () => {
-    expect(
-      await submit(outsider, {
-        id: String(regionId),
-        known: mapLayersFingerprint([STORED]),
-        mapLayers: [toLayerForm(SUBMITTED)],
-      }),
-    ).toBe('form_noPermission')
+    expect(await submit(outsider, { id: String(regionId), layer: toLayerForm(SUBMITTED), was: null })).toBe(
+      'form_noPermission',
+    )
     expect(await storedLayers(regionId)).toEqual([STORED])
   })
 
   it('stores a bbox template layer as pasted, and lets the next save replace it', async () => {
-    expect(
-      await submit(admin, {
-        id: String(regionId),
-        known: mapLayersFingerprint([STORED]),
-        mapLayers: [toLayerForm(TEMPLATE)],
-      }),
-    ).toBe('saved')
+    expect(await save(STORED, TEMPLATE)).toBe('saved')
     expect(await storedLayers(regionId)).toEqual([TEMPLATE])
 
     // Saving again proves the server reads the stored template whole, or it would refuse as unreadable.
-    expect(
-      await submit(admin, {
-        id: String(regionId),
-        known: mapLayersFingerprint([TEMPLATE]),
-        mapLayers: [toLayerForm(SUBMITTED)],
-      }),
-    ).toBe('saved')
+    expect(await save(TEMPLATE, SUBMITTED)).toBe('saved')
   })
 
   it('stores a coverage, reads it back whole, and saves again over it', async () => {
     const covered: MapLayer = { ...TEMPLATE, bounds: [12.03, 46.93, 14.04, 48.06] }
 
-    expect(
-      await submit(admin, {
-        id: String(regionId),
-        known: mapLayersFingerprint([STORED]),
-        mapLayers: [toLayerForm(covered)],
-      }),
-    ).toBe('saved')
+    expect(await save(STORED, covered)).toBe('saved')
     expect(await storedLayers(regionId)).toEqual([covered])
-
-    expect(
-      await submit(admin, {
-        id: String(regionId),
-        known: mapLayersFingerprint([covered]),
-        mapLayers: [toLayerForm(SUBMITTED)],
-      }),
-    ).toBe('saved')
+    expect(await save(covered, SUBMITTED)).toBe('saved')
   })
 
-  it('refuses a stale save over a stored template layer, and writes nothing', async () => {
-    await sql`update public.regions set settings = ${sql.json(settingsWith([TEMPLATE]) as never)} where id = ${regionId}`
-
-    expect(await submit(admin, { id: String(regionId), known: mapLayersFingerprint([STORED]), mapLayers: [] })).toBe(
-      'regions_mapLayersStale',
+  it('refuses a blob it cannot read whole, rather than calling it a conflict', async () => {
+    expect(await submit(admin, { id: String(unreadableRegionId), layer: toLayerForm(SUBMITTED), was: null })).toBe(
+      'regions_mapLayersUnreadableBody',
     )
-    expect(await storedLayers(regionId)).toEqual([TEMPLATE])
-  })
-
-  it('refuses a blob it cannot read whole, rather than calling it stale', async () => {
-    // Two refusals, two answers: an unreadable blob is not "someone else changed this", and a
-    // fingerprint over an empty list would otherwise match a blob that merely read as empty.
-    expect(
-      await submit(admin, { id: String(unreadableRegionId), known: mapLayersFingerprint([]), mapLayers: [] }),
-    ).toBe('regions_mapLayersUnreadableBody')
     expect(await storedLayers(unreadableRegionId)).toBe('not a list')
   })
 })

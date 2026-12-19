@@ -1,18 +1,17 @@
 import { regions } from '$lib/db/schema'
-import { formError, type FormMessage } from '$lib/forms/schemas'
-import { fieldEdit, type Conflict } from '$lib/forms/was'
+import { formError } from '$lib/forms/schemas'
+import { fieldEdit } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { error, invalid } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'
+import type { MergeRefuse } from '../merge/pair.server'
 import type { regionMapLayersSchema, regionTagSchema, renameRegionTagSchema, updateRegionSchema } from './dto'
 import { canEditRegion, canReadRegion } from './permissions'
-import { mapLayersFingerprint } from './settings'
+import { mapLayerKey, sameLayer, type MapLayer } from './settings'
 import { currentValue, lockRegionSettings, writableKey, writeRegionSettings, type WritableKey } from './settings.server'
 import { addTag, removeTag, renameTag } from './tags.server'
 import { MAX_TAGS } from './tagVocabulary'
-
-export type Refuse = (message: FormMessage, field?: string, conflicts?: Conflict[]) => never
 
 type Caller = Pick<Context, 'db' | 'userRegions'>
 
@@ -82,15 +81,13 @@ export async function renameRegionTagRow({ from, regionFk, to }: z.output<typeof
   assertWritten(await renameTag(ctx.db, writable, from, to))
 }
 
-/**
- * Replace a region's WMS map overlays. Removing them all is legitimate, so an empty submission is
- * indistinguishable from a form that rendered before its data arrived: the payload has to prove
- * which layers it replaces. A fingerprint and not a count, because a delete plus an add leaves
- * three as three.
- */
+/** Add, edit or remove one of a region's map layers: a layer is known by its address, and one changed
+ *  or removed since the form loaded is a conflict. Every other layer is written back as stored. */
+// fallow-ignore-next-line complexity -- one branch per add, edit, remove, resend and conflict case
 export async function updateRegionMapLayersRow(
-  { id, known, mapLayers }: z.output<typeof regionMapLayersSchema>,
+  { id, layer, was }: z.output<typeof regionMapLayersSchema>,
   ctx: Caller,
+  refuse: MergeRefuse,
 ) {
   const { db } = ctx
 
@@ -100,8 +97,6 @@ export async function updateRegionMapLayersRow(
     invalid(formError('form_noPermission'))
   }
 
-  // Locked, not merely read. Also what makes a missing row safe: an absent blob reads as complete
-  // and empty, so a matching `known` once answered a write against nothing with a success.
   const locked = await lockRegionSettings(db, id)
   if (locked == null) {
     invalid(formError('regions_notFound'))
@@ -114,13 +109,28 @@ export async function updateRegionMapLayersRow(
     invalid(formError('regions_mapLayersUnreadableBody'))
   }
 
-  // The lock stops a concurrent writer; this stops a stale HUMAN, whose form rendered before
-  // somebody else's save. Holding the row says nothing about what was on their screen.
-  if (mapLayersFingerprint(currentValue(writable)) !== known) {
-    invalid(formError('regions_mapLayersStale'))
+  const stored = currentValue(writable)
+  const at = was == null ? -1 : stored.findIndex((row) => mapLayerKey(row) === mapLayerKey(was))
+  const target = stored[at]
+  const conflict = () => refuse(formError('queued_fieldChanged'), 'layer', [{ at: null, by: null, field: 'layer' }])
+
+  let next: MapLayer[]
+  if (layer == null) {
+    // Already gone, by a resend or by someone else.
+    if (target == null) return
+    if (!sameLayer(target, was!)) conflict()
+    next = stored.filter((_, index) => index !== at)
+  } else {
+    // Applied: a resend, or an edit that moved the address and so has no `target` after it applied.
+    if (target == null ? stored.some((row) => sameLayer(row, layer)) : sameLayer(target, layer)) return
+    if (was != null && (target == null || !sameLayer(target, was))) conflict()
+    if (stored.some((row, index) => index !== at && mapLayerKey(row) === mapLayerKey(layer))) {
+      refuse(formError('regions_mapLayerDuplicate'), 'layer.url')
+    }
+    next = target == null ? [...stored, layer] : stored.map((row, index) => (index === at ? layer : row))
   }
 
-  if ((await writeRegionSettings(db, writable, mapLayers)) === 'zero') {
+  if ((await writeRegionSettings(db, writable, next)) === 'zero') {
     // The row went away, or an admin was demoted mid-request. Both read as gone here; the next
     // request re-reads `userRegions` and refuses with `form_noPermission`.
     invalid(formError('regions_notFound'))
@@ -130,7 +140,7 @@ export async function updateRegionMapLayersRow(
 export async function updateRegionRow(
   { id, name, was }: z.output<typeof updateRegionSchema>,
   { db, userRegions }: Caller,
-  refuse: Refuse,
+  refuse: MergeRefuse,
 ) {
   if (!canEditRegion(userRegions, id)) {
     invalid(formError('form_noPermission'))

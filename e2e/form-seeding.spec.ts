@@ -162,8 +162,7 @@ test('edit route drops the previous grade, description and first ascensionists',
   await expect(page.getByRole('button', { name: fixture.routeTag, pressed: true })).toHaveCount(0)
 })
 
-test('adding a map layer reseeds the list and its staleness key with the region', async () => {
-  // The add page seeds the region's whole list and shows only the blank row after it.
+test('adding a map layer reseeds the blank layer with the region', async () => {
   await visit(page, `/regions/${fixture.altRegionId}/map-layers/add`)
   await markDocument(page)
   const before = await readForm(
@@ -172,7 +171,7 @@ test('adding a map layer reseeds the list and its staleness key with the region'
     'id',
     String(fixture.altRegionId),
   )
-  expect(before['mapLayers[1].name']).toBe('')
+  expect(before['layer.name']).toBe('')
 
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(page).toHaveURL(new RegExp(`/regions/${fixture.altRegionId}/map-layers$`))
@@ -190,12 +189,7 @@ test('adding a map layer reseeds the list and its staleness key with the region'
     'id',
     String(fixture.regionId),
   )
-  // The blank row is the first here: the other region's layer must not ride along before it.
-  expect(values['mapLayers[0].name']).toBe('')
-  expect(values['mapLayers[1].name']).toBeUndefined()
-  // The guard the settings writer compares against, so carrying the other region's would wedge
-  // every save of this row.
-  expect(values.known).not.toBe(before.known)
+  expect(values['layer.name']).toBe('')
 })
 
 test('region name reseeds between regions', async () => {

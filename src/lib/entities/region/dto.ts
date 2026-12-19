@@ -3,7 +3,7 @@ import { assignableRoles, type AppRole, type AssignableRole, type Permission } f
 import { formError, nameSchema, stringToInt } from '$lib/forms/schemas'
 import * as z from '$lib/forms/zod'
 import { locales } from '$lib/paraglide/runtime'
-import { mapLayerSchema, type RegionSettings } from './settings'
+import { mapLayerSchema, storedMapLayerSchema, type RegionSettings } from './settings'
 import { tagNameSchema } from './tagVocabulary'
 
 /** How many regions one account may found. Anyone may start a region (the `regions` insert policy
@@ -102,14 +102,14 @@ export const updateRegionSchema = z.extend(regionActionSchema, {
   was: z.strictObject({ name: z.optional(z.string()) }),
 })
 
-export const regionMapLayersSchema = z.object({
-  id: stringToInt,
-  /** Fingerprint of the layers the form was seeded with, so a save proves what it replaces.
-   *  Defaulted, so a tab loaded before this deployed lands on the stale refusal rather than
-   *  an unrenderable invalid_type issue. */
-  known: z._default(z.optional(z.string()), ''),
-  mapLayers: z._default(z.optional(z.array(mapLayerSchema)), []),
-})
+/** `regions.updateMapLayers`: one layer per save. `was` is the stored layer the form loaded (null when adding),
+ *  `layer` its new values (null when removing). `was` parses as stored, so a layer the form would refuse can go. */
+export const regionMapLayersSchema = z
+  .object({ id: stringToInt, layer: z.nullable(mapLayerSchema), was: z.nullable(storedMapLayerSchema) })
+  .check(z.refine(({ layer, was }) => layer != null || was != null))
+
+/** The layer form's fields; `was` is held beside the form, and a removal is sent without it. */
+export const regionMapLayerFormSchema = z.object({ id: stringToInt, layer: mapLayerSchema })
 
 export const regionTagSchema = z.object({ name: tagNameSchema, regionFk: z.number() })
 

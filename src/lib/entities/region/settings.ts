@@ -52,7 +52,7 @@ const wmsShape = { ...sharedShape, params: z.nullish(z.record(z.string(), z.stri
 const templateShape = { ...sharedShape, type: z.literal('template') }
 
 /** Reading, which is deliberately forgiving: an unknown key is dropped and the layer still draws. */
-const storedMapLayerSchema = z.discriminatedUnion('type', [z.object(wmsShape), z.object(templateShape)])
+export const storedMapLayerSchema = z.discriminatedUnion('type', [z.object(wmsShape), z.object(templateShape)])
 
 /** The same shape, but rejecting a layer carrying anything else. Only ever used to answer whether
  *  a layer can be written BACK, never to decide what the map draws. */
@@ -105,27 +105,25 @@ export function mapLayerSegment(layer: MapLayer): string {
   return fingerprint(mapLayerKey(layer))
 }
 
-/** A fingerprint of the layers a form loaded, so a save proves what it replaces. A count cannot:
- *  a delete plus an add leaves it unchanged. Order and content both matter. */
-export function mapLayersFingerprint(layers: MapLayer[]): string {
-  const canonical = JSON.stringify(
-    layers.map((layer) => [
-      layer.name,
-      layer.type,
-      layer.url,
-      layer.attributions ?? null,
-      layer.minZoom ?? null,
-      layer.opacity ?? null,
-      sortedParams(layer),
-      // Only when set, so every fingerprint from before these fields existed stays the same. Keyed,
-      // so a lone cap never reads as a lone coverage.
-      ...(layer.maxZoom == null ? [] : [layer.maxZoom]),
-      ...(layer.bounds == null ? [] : [{ bounds: layer.bounds }]),
-    ]),
-  )
+/** A layer's canonical tuple: what two copies of one layer agree on after any round trip through the form. */
+const layerTuple = (layer: MapLayer) => [
+  layer.name,
+  layer.type,
+  layer.url,
+  layer.attributions ?? null,
+  layer.minZoom ?? null,
+  layer.opacity ?? null,
+  sortedParams(layer),
+  // Keyed, so a lone cap never reads as a lone coverage.
+  ...(layer.maxZoom == null ? [] : [layer.maxZoom]),
+  ...(layer.bounds == null ? [] : [{ bounds: layer.bounds }]),
+]
 
-  return `${layers.length}-${fingerprint(canonical)}`
-}
+/** A stored list as canonical text: a key that changes whenever any layer does. */
+export const mapLayersText = (layers: MapLayer[]) => JSON.stringify(layers.map(layerTuple))
+
+/** Whether two layers are the same layer with the same values. */
+export const sameLayer = (a: MapLayer, b: MapLayer) => mapLayersText([a]) === mapLayersText([b])
 
 /**
  * Layers from every region the user belongs to, with an overlay stored in more than one region

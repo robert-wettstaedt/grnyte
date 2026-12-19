@@ -32,7 +32,7 @@ export function conflictAuthor(view: () => ConflictView | undefined) {
 export const theirsLabel = (author: Author, you: boolean) =>
   author.id != null && !you && author.name !== '' ? author.name : m.queued_theirs()
 
-/** One conflicting field as its form shows it (design D8): who changed it and when, and the Mine | Theirs switch. */
+/** One conflicting field as its form shows it: who changed it and when, and the Mine | Theirs switch. */
 export interface ConflictView {
   at: null | string
   by: null | number

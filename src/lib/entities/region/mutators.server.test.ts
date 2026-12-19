@@ -2,7 +2,7 @@ import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, typ
 import type { SendEmailInput } from '$lib/email/send.server'
 import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mapLayersFingerprint } from './settings'
+import { toLayerForm } from './settings'
 
 // The region mutators' wiring: settings writers, invitations with the mail after commit, members,
 // and the two privileged paths. The bodies' own rules are covered by the `*.server.test.ts` beside them.
@@ -107,20 +107,16 @@ describe.skipIf(!reachable)('region mutators: name', () => {
 })
 
 describe.skipIf(!reachable)('region mutators: settings', () => {
-  it('refuses a map-layer save that does not name what it loaded', async () => {
+  it('refuses a map-layer edit of a layer removed since, naming the layer', async () => {
+    const layer = { name: 'Gone', params: { LAYERS: 'gone' }, type: 'wms', url: 'https://ex.test/gone' } as const
     const result = await adminClient.push('regions.updateMapLayers', {
       id: String(regionId),
-      known: 'stale',
-      mapLayers: [],
+      layer: toLayerForm({ ...layer, name: 'Renamed' }),
+      was: layer,
     })
-    expect(messageOf(result)).toBe('regions_mapLayersStale')
 
-    const saved = await adminClient.push('regions.updateMapLayers', {
-      id: String(regionId),
-      known: mapLayersFingerprint([]),
-      mapLayers: [],
-    })
-    expect(saved).toEqual({})
+    expect(messageOf(result)).toBe('queued_fieldChanged')
+    expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'layer' }], field: 'layer' })
   })
 
   it('adds, refuses a duplicate of, renames and removes a tag', async () => {

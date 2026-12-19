@@ -80,11 +80,11 @@ shapes, its i18n removals and the rule text it makes true go in the same commit.
 
 ## 5. One map layer per save
 
-- [ ] 5.1 Add `sameLayer` to `region/settings.ts` (the per-layer canonical tuple) with a test that a stored layer
+- [x] 5.1 Add `sameLayer` to `region/settings.ts` (the per-layer canonical tuple) with a test that a stored layer
   round-trips through `toLayerForm` and the schema and still compares equal, including template layers
   - Apply note: also export the canonical text (or a fingerprint over the canonical tuples) that `sameLayer` compares,
     since `seedFollowingRows` in task 5.3 needs a string key, not a comparator.
-- [ ] 5.2 Reshape `regionMapLayersSchema` to `{ id, was, layer }` (`layer` through `mapLayerSchema`, `was` through the
+- [x] 5.2 Reshape `regionMapLayersSchema` to `{ id, was, layer }` (`layer` through `mapLayerSchema`, `was` through the
   exported stored shape) and rewrite `updateRegionMapLayersRow` by design decision 4's table, passing `refuseWithField`
   from `region/mutators.server.ts`; add server tests for each table row, another admin's change to a different layer
   surviving, a duplicate address refused on the address field, a forged layer with an invalid address refused, and a
@@ -94,7 +94,7 @@ shapes, its i18n removals and the rule text it makes true go in the same commit.
     the duplicate refusal at `layer.url`.
   - Apply note: drop the comments describing `known` and `mapLayersFingerprint` at `region/edit.server.ts:101` and
     `region/settings.server.ts:6`.
-- [ ] 5.3 `LayerForm.svelte` seeds `was` from the page's stored layer and submits one layer (Remove sends
+- [x] 5.3 `LayerForm.svelte` seeds `was` from the page's stored layer and submits one layer (Remove sends
   `layer: null`), shows a whole-layer conflict with Mine | Theirs and Theirs as removed when the layer is gone, drops
   the `hiddenInvalid` submit refusal, and keys `seedFollowingRows` on the canonical stored list; remove
   `mapLayersFingerprint` and its uses; update `e2e/form-seeding.spec.ts`'s map-layer assertions (`known`,
@@ -102,9 +102,9 @@ shapes, its i18n removals and the rule text it makes true go in the same commit.
   layer saves while another stored layer is invalid
   - Apply note: when the conflict comes from an address the admin's own edit also moved to, fill Theirs from the stored
     layer with `mapLayerKey(layer)` and rebase `was` on it, so Mine does not re-add a duplicate the server refuses.
-- [ ] 5.4 i18n: remove `regions_mapLayersStale` and add a key for "Removed or address changed" on Theirs, in both
+- [x] 5.4 i18n: remove `regions_mapLayersStale` and add a key for "Removed or address changed" on Theirs, in both
   locales; verify `npm run lint:unused` passes
-- [ ] 5.5 Remove `EditKeys`'s `known` prop and its uses (`BlockFormFields`, `RouteFormFields`, `LayerForm`); verify
+- [x] 5.5 Remove `EditKeys`'s `known` prop and its uses (`BlockFormFields`, `RouteFormFields`, `LayerForm`); verify
   svelte-check passes
 
 ## 6. Topo lines per line
