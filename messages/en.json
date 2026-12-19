@@ -1847,6 +1847,7 @@
       }
     }
   ],
+  "moves_undoLinesGone": "Its lines on the photo were already removed, so the move stays.",
   "moves_where": "Where you are",
   "notices_appeal": "If you think this was wrong, write to me within a month of the removal, name the reference and say why. I look at it again myself, answer within fourteen days or tell you why it will take longer, and restore what was removed where that is still possible.",
   "notices_appealSubject": "Appeal against removal {reference}",

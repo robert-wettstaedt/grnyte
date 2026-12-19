@@ -78,12 +78,13 @@ export const moveEntry = <Ids extends string, Parent extends string>(
   ids: Ids,
   parent: Parent,
 ) => {
-  type Args = Record<Ids, (number | string)[]> & Record<Parent, null | number | string>
+  type Args = Record<Ids, (number | string)[]> & Record<Parent, null | number | string> & { undoes?: string }
   return {
     describe: (args: Args, db: AbstractPowerSyncDatabase) => describeRow(db, table, args[ids][0], 'move'),
     places: (args: Args) => args[ids].map((id) => placeKey(table, id)),
     refersTo: (args: Args) => deviceRefs(args[parent], ...args[ids]),
     reopen: async (args: Args, db: AbstractPowerSyncDatabase) =>
       (await onDevice(db, table, args[ids][0])) ? `/${table}/${args[ids][0]}` : undefined,
+    undoes: (args: Args) => args.undoes,
   }
 }

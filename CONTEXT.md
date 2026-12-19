@@ -241,7 +241,8 @@ completed unsent together with every intent naming its row (`queued_rows` keeps 
 decision, a day for an Undo, which then goes out as the create); and once an edit of an entity (its **subject**,
 `routes:<id>`) is refused, the later edits of it queued behind are refused unsent under that one. A move
 **places** each row it names (`routes:<id>:place`): once one is refused, later moves of that row are refused with it,
-while its edits still go. A row made on the device is named by its **device
+while its edits still go. A move never sent and then undone (its Undo names it, `undoes`) is skipped, and the Undo
+goes out alone. A row made on the device is named by its **device
 id**, a uuid its create carries; the server answers a resent create with the first row.
 
 **refusal**

@@ -24,7 +24,7 @@ export const mergeAreas = (values: z.input<typeof mergeAreasSchema>) =>
 
 /** Answers each moved area's old parent, which is what its Undo moves it back under. */
 export const moveAreas = (values: z.input<typeof moveAreasSchema>) =>
-  write<{ previous: { id: number; parentId: null | number }[] }>(mutators.areas.move(values))
+  write<{ previous: { id: number | string; parentId: null | number | string }[] }>(mutators.areas.move(values))
 
 /** Queued under its device id, so it lands on the new area's page offline too. */
 export const createArea = (values: z.input<typeof createAreaSchema> & { uuid: string }) =>

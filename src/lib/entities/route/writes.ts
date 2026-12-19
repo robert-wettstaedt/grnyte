@@ -47,7 +47,9 @@ export const restoreRoute = (snapshot: z.input<typeof restoreRouteSchema>) =>
 
 /** Answers each moved route's previous block, which is what its Undo moves them back to. */
 export const moveRoutes = (values: z.input<typeof moveRoutesSchema>) =>
-  write<{ linesRemoved: number; previous: { blockId: number; id: number }[] }>(mutators.routes.move(values))
+  write<{ linesRemoved: number; previous: { blockId: number | string; id: number | string }[] }>(
+    mutators.routes.move(values),
+  )
 
 /** Lands on the survivor: the source is gone once this answers. */
 export const mergeRoutes = (values: z.input<typeof mergeRoutesSchema>) =>

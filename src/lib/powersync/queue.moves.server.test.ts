@@ -10,12 +10,18 @@ const applied = { json: { data: null }, ok: true, status: 200 }
 
 describe('writes on one place', () => {
   const quiet = { apply: async () => {}, reopen: async () => undefined }
-  const entries: Record<string, QueueEntry<{ ids: number[] }>> = {
+  const entries: Record<string, QueueEntry<{ ids: number[]; undoes?: string }>> = {
     'routes.merge': { ...quiet, places: ({ ids }) => ids.map((id) => placeKey('routes', id)) },
-    'routes.move': { ...quiet, places: ({ ids }) => ids.map((id) => placeKey('routes', id)) },
+    'routes.move': {
+      ...quiet,
+      places: ({ ids }) => ids.map((id) => placeKey('routes', id)),
+      undoes: ({ undoes }) => undoes,
+    },
     'routes.update': { ...quiet, subject: ({ ids }) => `routes:${ids[0]}` },
   }
   const queue = (name: keyof typeof entries, ...ids: number[]) => enqueue(db, name, entries[name], { ids }, 'account')
+  const undo = (undoes: string, ...ids: number[]) =>
+    enqueue(db, 'routes.move', entries['routes.move'], { ids, undoes }, 'account')
   const uploadAll = () => createUploader({ entries, send })(db)
 
   it('refuses a later write sharing a place with a refused one unsent, and sends the rest', async () => {
@@ -38,6 +44,27 @@ describe('writes on one place', () => {
     await uploadAll()
 
     expect(sent.at(-1)?.id).toBe(edit)
+  })
+
+  it('skips a move undone before it was sent, and sends only the Undo', async () => {
+    state.answers = [applied]
+    const moved = await queue('routes.move', 4)
+    const undone = await undo(moved, 4)
+
+    await uploadAll()
+
+    expect(sent.map((body) => body.id)).toEqual([undone])
+  })
+
+  it('sends a move tried without an answer again before its Undo', async () => {
+    state.answers = [undefined, applied]
+    const moved = await queue('routes.move', 4)
+    await expect(uploadAll()).rejects.toThrow()
+    const undone = await undo(moved, 4)
+
+    await uploadAll()
+
+    expect(sent.map((body) => body.id)).toEqual([moved, moved, undone])
   })
 
   it('sends a write queued on the place after the pass that refused one', async () => {
