@@ -1,4 +1,5 @@
 import '$lib/forms/screen.fixture'
+import { setBlockGeolocationSchema } from '$lib/entities/block/dto'
 import { formError } from '$lib/forms/schemas'
 import { exit } from '$lib/state/navigation.svelte'
 import { refusal } from '$lib/sync/writeResult'
@@ -98,6 +99,15 @@ it('leaves the pin picker for the block once a move is kept on the device', asyn
   await fireEvent.click(await screen.findByRole('button', { name: 'Done' }))
 
   await vi.waitFor(() => expect(exit).toHaveBeenCalledWith('/blocks/3'))
+})
+
+it('sends a move of an uploaded block that its mutator accepts', async () => {
+  setBlockGeolocation.mockClear()
+  render(BlockEditor, { initialStep: 'pin', title: 'Move block' })
+  await fireEvent.click(await screen.findByRole('button', { name: 'Done' }))
+
+  await vi.waitFor(() => expect(setBlockGeolocation).toHaveBeenCalledTimes(1))
+  expect(setBlockGeolocationSchema.safeParse(setBlockGeolocation.mock.calls[0][0]).error).toBeUndefined()
 })
 
 it('sends one move for two taps on Done while the first waits for its answer', async () => {

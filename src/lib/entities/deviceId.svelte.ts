@@ -59,5 +59,8 @@ export function swapSegment(url: URL, from: string, to: number | string): string
 /** How a write names a row: its serial, or its device id while it has none (made offline, not uploaded). */
 export const rowRef = (row: { id: number; uuid: string }): string => (row.id < 0 ? row.uuid : String(row.id))
 
+/** The same for a mutator arg, which takes the serial as a number: `rowRef`'s string is for form fields. */
+export const rowArg = (row: { id: number; uuid: string }): number | string => (row.id < 0 ? row.uuid : row.id)
+
 /** Whether the server holds the row: a device-made row has a negative serial until its copy syncs back. */
 export const uploaded = (row: { id: number }): boolean => row.id > 0

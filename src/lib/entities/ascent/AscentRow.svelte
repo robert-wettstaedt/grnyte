@@ -10,6 +10,7 @@
   import { keptEdit } from '$lib/components/WriteOutcomes/kept'
   import ReviewLine from '$lib/components/WriteOutcomes/ReviewLine.svelte'
   import ConditionsPill from '$lib/entities/ascent/ConditionsPill.svelte'
+  import { rowArg } from '$lib/entities/deviceId.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
   import { gradeLabel } from '$lib/entities/grade/label'
   import { entityHref } from '$lib/entities/href'
@@ -82,7 +83,7 @@
   const onDelete = async () => {
     try {
       // Not uploaded yet: named by its device uuid, which the queue pairs with its create.
-      await deleteAscent(ascent.id < 0 ? ascent.uuid : ascent.id)
+      await deleteAscent(rowArg(ascent))
     } catch (cause) {
       // Not `withUndo`, so the failure has to be reported here.
       notifyError(cause)
