@@ -112,7 +112,7 @@
     <p class="text-surface-500 px-0.5 text-xs leading-relaxed">{m.blocks_add_locationNote()}</p>
   {:else}
     <div class="border-surface-200-800 bg-surface-100-900 overflow-hidden rounded-2xl border">
-      <div class="relative h-36">
+      <div class="relative isolate h-36">
         <Map
           {...pickerMapProps(mapData)}
           static
