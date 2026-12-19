@@ -1,4 +1,5 @@
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
+import { offBlockLinesFingerprint, type OffBlockLine } from '$lib/entities/topo/fingerprint'
 import { writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -155,6 +156,56 @@ describe.skipIf(!reachable)('routes.move', () => {
       expect(result.error).toBe('app')
       expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'routes_moveTopoLinesChanged' })
       expect(await lines(id)).toBe(1)
+      expect((await placed(id)).blockFk).toBe(ids.northBlock)
+    })
+  })
+
+  describe('topo lines by fingerprint', () => {
+    const offBlock = async (routeId: number) =>
+      (
+        await sql<OffBlockLine[]>`
+          select tr.topo_fk as "topoId", r.uuid as route, tr.path from public.topo_routes tr
+          join public.routes r on r.id = tr.route_fk where tr.route_fk = ${routeId}`
+      ).map((line) => ({ ...line, topoId: Number(line.topoId) }))
+
+    async function drawn(routeId: number) {
+      const fileId = `__route_move_fp_${routeId}__`
+      await sql`insert into public.files (id, region_fk, path, block_fk) values (${fileId}, ${regionId}, '/x', ${ids.northBlock})`
+      const [topo] = await sql<{ id: number }[]>`
+        insert into public.topos (region_fk, block_fk, file_fk) values (${regionId}, ${ids.northBlock}, ${fileId}) returning id`
+      await sql`insert into public.topo_routes (region_fk, top_type, topo_fk, route_fk, path)
+        values (${regionId}, 'start', ${topo.id}, ${routeId}, 'M0 0')`
+    }
+
+    it('applies when the lines are the ones the confirmation saw', async () => {
+      const id = await route('__route_move_fp_same__', ids.northBlock, ids.north)
+      await drawn(id)
+      const topoLines = offBlockLinesFingerprint(await offBlock(id))
+
+      const result = await client.push('routes.move', {
+        blockId: ids.southBlock,
+        knownTopoLines: 1,
+        routeIds: [id],
+        topoLines,
+      })
+
+      expect(result.error).toBeUndefined()
+    })
+
+    it('refuses a line redrawn since, though the count is the same', async () => {
+      const id = await route('__route_move_fp_redrawn__', ids.northBlock, ids.north)
+      await drawn(id)
+      const topoLines = offBlockLinesFingerprint(await offBlock(id))
+      await sql`update public.topo_routes set path = 'M9 9' where route_fk = ${id}`
+
+      const result = await client.push('routes.move', {
+        blockId: ids.southBlock,
+        knownTopoLines: 1,
+        routeIds: [id],
+        topoLines,
+      })
+
+      expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'routes_moveTopoLinesChanged' })
       expect((await placed(id)).blockFk).toBe(ids.northBlock)
     })
   })

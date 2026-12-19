@@ -17,12 +17,14 @@
     type MergeKind,
     type MergeSide,
   } from '$lib/entities/merge/sides'
+  import { mergeTopoLines } from '$lib/entities/route/offBlockLines'
   import { routeDetailList } from '$lib/entities/route/resources.svelte'
   import { mergeRoutes } from '$lib/entities/route/writes'
   import { nameCollator } from '$lib/i18n/collator'
   import { resolveMessage } from '$lib/i18n/message'
   import { formatCoord } from '$lib/map/map'
   import { m } from '$lib/paraglide/messages'
+  import { getPowerSync } from '$lib/powersync/db.svelte'
   import { runCommand } from '$lib/remote/mutation'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { quietly } from '$lib/state/pill.svelte'
@@ -205,7 +207,11 @@
           ? mergeAreas(args)
           : kind === 'blocks'
             ? mergeBlocks(args)
-            : mergeRoutes({ ...args, knownTopoLines: preview?.topoLinesRemoved ?? 0 }),
+            : mergeRoutes({
+                ...args,
+                knownTopoLines: preview?.topoLinesRemoved ?? 0,
+                topoLines: await mergeTopoLines(getPowerSync(), args.sourceId, args.survivorId),
+              }),
       )
     } catch (cause) {
       notifyError(cause)

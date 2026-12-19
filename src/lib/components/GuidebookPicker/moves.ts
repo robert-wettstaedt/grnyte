@@ -1,8 +1,10 @@
 import { moveAreas } from '$lib/entities/area/writes'
 import { moveBlocks } from '$lib/entities/block/writes'
 import type { MergeKind } from '$lib/entities/merge/sides'
+import { moveTopoLines } from '$lib/entities/route/offBlockLines'
 import { moveRoutes } from '$lib/entities/route/writes'
 import { m } from '$lib/paraglide/messages'
+import { getPowerSync } from '$lib/powersync/db.svelte'
 import { withUndo } from '$lib/state/toast/toast'
 
 export type MoveKind = MergeKind
@@ -11,7 +13,7 @@ export type MoveKind = MergeKind
 const MOVE_UNDO_MS = 10_000
 
 /** Move, then offer Undo, which moves each row back to where the server said it was. */
-export function moveWithUndo(
+export async function moveWithUndo(
   kind: MoveKind,
   selected: readonly number[],
   to: null | number,
@@ -22,7 +24,9 @@ export function moveWithUndo(
   const ids = [...selected]
   const message = m.moves_moved({ name: destination })
   if (kind === 'routes') {
-    return withUndo(moveRoutes({ blockId: to!, knownTopoLines: topoLines, routeIds: ids }), {
+    // Both, the count for a server that predates the fingerprint.
+    const known = { knownTopoLines: topoLines, topoLines: await moveTopoLines(getPowerSync(), ids, to!) }
+    return withUndo(moveRoutes({ blockId: to!, routeIds: ids, ...known }), {
       duration: MOVE_UNDO_MS,
       message,
       onUndo: async ({ previous }) => {

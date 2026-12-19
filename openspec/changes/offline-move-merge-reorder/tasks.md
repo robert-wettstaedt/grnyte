@@ -26,12 +26,12 @@ Queue internals (`hooks()`, `watchQueued`) are tested only through seams 2 and 7
 
 ## 2. Topo-line guard by fingerprint (commit 2)
 
-- [ ] 2.1 Write failing server tests in `route/move.server.test.ts` and `route/merge.server.test.ts`: with `topoLines` sent, a redrawn line with an unchanged count refuses and an unchanged set applies; with only `knownTopoLines`, the count still guards; verify they fail today.
-- [ ] 2.2 Add `offBlockLinesFingerprint` to `topo/fingerprint.ts` (sorted by topo id, route uuid, path; through `forms/fingerprint.ts`); verify a unit test that two lines of one route on two topos hash the same in either input order and differently when a line moves between topos.
-- [ ] 2.3 Widen `moveRoutesSchema` and `mergeRoutesSchema` with optional `topoLines`, keeping `knownTopoLines` required; hash the rows `linesOffBlock` (`route/move.server.ts:15`) returns and check `topoLines` when present, the count otherwise; verify 2.1 passes.
+- [x] 2.1 Write failing server tests in `route/move.server.test.ts` and `route/merge.server.test.ts`: with `topoLines` sent, a redrawn line with an unchanged count refuses and an unchanged set applies; with only `knownTopoLines`, the count still guards; verify they fail today.
+- [x] 2.2 Add `offBlockLinesFingerprint` to `topo/fingerprint.ts` (sorted by topo id, route uuid, path; through `forms/fingerprint.ts`); verify a unit test that two lines of one route on two topos hash the same in either input order and differently when a line moves between topos.
+- [x] 2.3 Widen `moveRoutesSchema` and `mergeRoutesSchema` with optional `topoLines`, keeping `knownTopoLines` required; hash the rows `linesOffBlock` (`route/move.server.ts:15`) returns and check `topoLines` when present, the count otherwise; verify 2.1 passes.
   - Apply note (R2-G2): `linesOffBlock` returns a WHERE condition (`route/move.server.ts:15-25`), not rows; write the select over `topo_routes` that feeds the hash.
-- [ ] 2.4 Send `topoLines` beside `knownTopoLines` from `MoveSheet.svelte` and `MergeSheet.svelte`; verify by driving a route move whose line was redrawn in a second tab, refused with `routes_moveTopoLinesChanged`.
-- [ ] 2.5 Note on the `knownTopoLines` dto comment that clients keep sending it for rollback and native builds until `app_versions.required` passes the last build relying on the count; verify the comment says so.
+- [x] 2.4 Send `topoLines` beside `knownTopoLines` from `MoveSheet.svelte` and `MergeSheet.svelte`; verify by driving a route move whose line was redrawn in a second tab, refused with `routes_moveTopoLinesChanged`.
+- [x] 2.5 Note on the `knownTopoLines` dto comment that clients keep sending it for rollback and native builds until `app_versions.required` passes the last build relying on the count; verify the comment says so.
 
 ## 3. Merge preview on the device (commit 3)
 

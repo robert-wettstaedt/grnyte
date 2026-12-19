@@ -3,7 +3,7 @@
  * is what the delete is keyed on: membership changes the value, a moved line does not.
  */
 import { describe, expect, it } from 'vitest'
-import { keyedByUuid, topoLinesFingerprint } from './fingerprint'
+import { keyedByUuid, offBlockLinesFingerprint, topoLinesFingerprint } from './fingerprint'
 
 describe('topoLinesFingerprint', () => {
   it('is stable across two reads of the same routes', () => {
@@ -64,5 +64,22 @@ describe('keyedByUuid', () => {
 
   it('keeps the serial of a route the device does not hold', () => {
     expect(keyedByUuid(save(42), new Map()).lines[0].routeFk).toBe(42)
+  })
+})
+
+describe('offBlockLinesFingerprint', () => {
+  const a = { path: 'M0 0', route: 'r-1', topoId: 4 }
+  const b = { path: 'M1 1', route: 'r-1', topoId: 9 }
+
+  it('hashes two lines of one route on two topos the same in either order', () => {
+    expect(offBlockLinesFingerprint([a, b])).toBe(offBlockLinesFingerprint([b, a]))
+  })
+
+  it('changes when a line moves to another topo', () => {
+    expect(offBlockLinesFingerprint([a, b])).not.toBe(offBlockLinesFingerprint([a, { ...b, topoId: 5 }]))
+  })
+
+  it('changes when a line is redrawn', () => {
+    expect(offBlockLinesFingerprint([a, b])).not.toBe(offBlockLinesFingerprint([a, { ...b, path: 'M2 2' }]))
   })
 })
