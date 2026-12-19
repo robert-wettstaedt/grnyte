@@ -22,7 +22,7 @@ type Args = z.input<typeof updateRouteSchema>
 /** Editing a route joins the device queue: its changes show at once, the route marked until uploaded. */
 export const routeQueue: QueueEntry<Args> = {
   apply: async (tx, args, account) => {
-    const { id, was = {}, ...value } = z.parse(updateRouteSchema, args)
+    const { id, was, ...value } = z.parse(updateRouteSchema, args)
     const routeId = await nidOf(tx, 'routes', id!)
     await writeEdit(
       tx,

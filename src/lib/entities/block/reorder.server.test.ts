@@ -267,6 +267,7 @@ describe.skipIf(!reachable)('blocks.reorder history', () => {
       name: '__blocks_reorder_renamed__',
       parentFk: '',
       regionFk: String(regionId),
+      was: { name: '__blocks_reorder_crag__' },
     })
     await reorder([ids.B, ids.A])
 

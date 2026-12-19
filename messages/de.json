@@ -322,7 +322,6 @@
   "blocks_empty_cta": "Erste Route anlegen",
   "blocks_empty_title": "{name} hat noch keine Routen",
   "blocks_estimatedLocation": "Ungefährer Standort",
-  "blocks_locationStale": "Der Standort hat sich geändert, während diese Seite offen war. Öffne sie erneut und nimm die Änderung noch einmal vor.",
   "blocks_merged": "Block {name} wurde mit {into} zusammengeführt.",
   "blocks_move": "Auf der Karte verschieben",
   "blocks_movedFirst": "Jemand hat diesen Block verschoben, bevor deine Änderung ankam. Prüfe, wo er jetzt ist, und verschiebe ihn noch einmal.",
@@ -2431,7 +2430,6 @@
       }
     }
   ],
-  "routes_listsStale": "Die Tags oder Erstbegeher haben sich geändert, während diese Seite offen war. Öffne sie erneut und nimm die Änderung noch einmal vor.",
   "routes_logAscent": "Begehung eintragen",
   "routes_matchingCount": [
     {

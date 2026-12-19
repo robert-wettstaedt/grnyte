@@ -1,7 +1,6 @@
 import { dropGuidebookRegion, reachable, seedBlock, seedMember, sql, type SeedUser } from '$lib/db/testDb'
 import { seedWriter } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { routeListsFingerprint } from './fingerprint'
 
 // The route mutators' wiring: what each answers and how a refusal arrives. The bodies are
 // covered by `routes.server.test.ts` and the restore suites.
@@ -143,16 +142,6 @@ describe.skipIf(!reachable)('a route edit writes only what it changed', () => {
       select count(*)::int as count from public.changes c join public.events e on e.id = c.event_fk
       where e.route_fk = ${id} and c.column_name = 'name'`
     expect(changes.count).toBe(1)
-  })
-
-  it('writes the whole form without `was`, as a tab from before the release does', async () => {
-    const id = idOf(await create('__route_old_tab__'))!
-    await sql`update public.routes set description = 'theirs' where id = ${id}`
-
-    expect(
-      (await update(id, '__route_old_tab__', undefined, { known: routeListsFingerprint([], []) })).error,
-    ).toBeUndefined()
-    expect(await routeRow(id)).toEqual({ description: null, grade_fk: null, name: '__route_old_tab__' })
   })
 
   it('refuses a `was` naming the block, writing nothing', async () => {

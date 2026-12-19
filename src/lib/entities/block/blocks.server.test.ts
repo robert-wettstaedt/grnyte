@@ -14,7 +14,6 @@
 import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
 import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { blockGeolocationFingerprint } from './fingerprint'
 
 const REGION = '__blocks_remote_region__'
 const BLOCK = '__blocks_remote_block__'
@@ -153,8 +152,8 @@ describe.skipIf(!reachable)('block descriptions', () => {
       areaId: String(sectorId),
       description: `Flat landing, out of the sun by three. Ask ${mention}.`,
       id: String(blockId),
-      known: blockGeolocationFingerprint(null),
       name: BLOCK,
+      was: { description: await storedDescription() },
     })
 
     // That seeding save's row is dropped because the unique index would collapse a second write to
@@ -165,10 +164,8 @@ describe.skipIf(!reachable)('block descriptions', () => {
       areaId: String(sectorId),
       description: `Flat landing, out of the sun by three. Ask ${mention} or ${secondMention}.`,
       id: String(blockId),
-      // This block was created without a location, so that is what the save replaces. Without it
-      // `updateBlock` refuses: an omitted fingerprint cannot match a real one, by design.
-      known: blockGeolocationFingerprint(null),
       name: BLOCK,
+      was: { description: await storedDescription() },
     })
 
     expect(await mentionRows()).toEqual([{ blockFk: blockId, userFk: second.userId }])
@@ -179,8 +176,8 @@ describe.skipIf(!reachable)('block descriptions', () => {
       areaId: String(sectorId),
       description: '',
       id: String(blockId),
-      known: blockGeolocationFingerprint(null),
       name: BLOCK,
+      was: { description: await storedDescription() },
     })
 
     expect(await storedDescription()).toBeNull()
@@ -210,7 +207,7 @@ describe.skipIf(!reachable)('block pins', () => {
     expect(row).toMatchObject({ blockFk: row.blockId, estimated: true, pinRegion: regionId })
   })
 
-  // Both saves start from "no pin", so both carry the same `known`. Unlocked, both attached a pin
+  // Both saves start from "no pin", so both carry the same `was`. Unlocked, both attached a pin
   // and the block kept only the second, orphaning the first.
   it('keeps one pin when two saves place the first pin at once', async () => {
     const name = '__blocks_remote_race__'
@@ -223,15 +220,15 @@ describe.skipIf(!reachable)('block pins', () => {
         areaId: String(sectorId),
         description: '',
         id: String(id),
-        known: blockGeolocationFingerprint(null),
         lat,
         long: '11.5',
         name,
+        was: { pin: null },
       })
     const results = await Promise.all([save(client, '49.1'), save(rival, '49.2')])
 
     // One lands and the loser is refused for the pin it never saw, so both reached the pin.
-    expect(results.map((result) => pushRefusal(result).message).sort()).toEqual(['blocks_locationStale', undefined])
+    expect(results.map((result) => pushRefusal(result).message).sort()).toEqual(['queued_fieldChanged', undefined])
 
     expect(await pinIds(id)).toEqual(await linkedPin(id))
   })
@@ -248,17 +245,17 @@ describe.skipIf(!reachable)('block pins', () => {
         areaId: String(sectorId),
         description: '',
         id: String(id),
-        known: blockGeolocationFingerprint(null),
         lat: '49.1',
         long: '11.5',
         name,
+        was: { pin: null },
       }),
       rival.push('blocks.estimateGeolocation', { id, lat: 49.2, long: 11.5 }),
     ])
 
     // The estimate is never refused; the save is, only when the estimate placed its pin first.
     expect(estimated).toEqual({})
-    expect([undefined, 'blocks_locationStale']).toContain(pushRefusal(saved).message)
+    expect([undefined, 'queued_fieldChanged']).toContain(pushRefusal(saved).message)
 
     expect(await pinIds(id)).toEqual(await linkedPin(id))
   })

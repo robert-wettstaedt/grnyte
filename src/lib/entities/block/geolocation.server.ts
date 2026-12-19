@@ -94,14 +94,12 @@ export async function setBlockGeolocationRow(
       : await db.query.geolocations.findFirst({ where: eq(geolocations.id, block.geolocationFk) })
 
   // Lat and long only: a drag carries no `estimated` and keeps the stored flag.
-  if (was !== undefined) {
-    const at = (pin: null | undefined | { lat: number; long: number }) =>
-      blockGeolocationFingerprint(pin == null ? null : { estimated: false, lat: pin.lat, long: pin.long })
-    if (at(existing) === at(value)) return
-    if (at(existing) !== at(was)) {
-      const conflicts = await lastChanges(db, { id: block.id, type: 'block' }, ['pin'], { pin: 'location' })
-      refuse(formError('queued_fieldChanged'), 'pin', conflicts)
-    }
+  const at = (pin: null | undefined | { lat: number; long: number }) =>
+    blockGeolocationFingerprint(pin == null ? null : { estimated: false, lat: pin.lat, long: pin.long })
+  if (at(existing) === at(value)) return
+  if (at(existing) !== at(was)) {
+    const conflicts = await lastChanges(db, { id: block.id, type: 'block' }, ['pin'], { pin: 'location' })
+    refuse(formError('queued_fieldChanged'), 'pin', conflicts)
   }
 
   if (existing == null) {

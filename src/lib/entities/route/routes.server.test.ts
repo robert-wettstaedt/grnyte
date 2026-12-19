@@ -1,13 +1,10 @@
 /**
- * `routes.update`'s staleness refusal, through the mutate endpoint in a real RLS transaction.
- *
- * An unloaded tag list and a deliberately cleared one are identical on the wire; `known` is what
- * tells them apart. A refusal is asserted by its key and by the database it left alone.
+ * `routes.update`'s lists, through the mutate endpoint in a real RLS transaction: an edit applies only its own adds and
+ * removes, read off its `was`, so an unloaded list and a list changed meanwhile both survive a save.
  */
 import { dropGuidebookRegion, reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
 import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { routeListsFingerprint } from './fingerprint'
 
 const REGION = '__routes_remote_region__'
 const TAG = 'benchmark'
@@ -99,14 +96,17 @@ afterAll(async () => {
 
 const submit = (data: Record<string, unknown>) => client.push('routes.update', data)
 
-/** The submit a loaded form makes: both lists as they are stored, plus whatever `known` is given. */
-const editWith = (known: string | undefined, name: string) => ({
+/** The submit a loaded form makes: both lists as they are stored, its `was` the row it loaded. */
+const editWith = (
+  name: string,
+  was: object = { firstAscensionists: [{ name: CLIMBER }], name: 'Stale Probe', tags: [TAG] },
+) => ({
   blockId: String(blockId),
   firstAscensionists: [{ name: CLIMBER }],
   id: String(routeId),
-  known,
   name,
   tags: [TAG],
+  was,
 })
 
 const storedName = async () =>
@@ -126,76 +126,53 @@ const storedClimbers = async () =>
       where rfa.route_fk = ${routeId} order by fa.name`
   ).map((row) => row.name)
 
-const currentFingerprint = async () => routeListsFingerprint(await storedTags(), [{ name: CLIMBER }])
-
-async function expectUntouched() {
-  expect(await storedName()).toBe('Stale Probe')
-  expect(await storedTags()).toEqual([TAG])
-  expect(await storedClimbers()).toEqual([CLIMBER])
-}
-
-describe.skipIf(!reachable)('updateRoute staleness guard', () => {
-  it('counts a first ascensionist’s linked account, so a route that has one still saves', async () => {
+describe.skipIf(!reachable)('updateRoute lists', () => {
+  it('keeps a first ascensionist with a linked account', async () => {
     await sql`
       insert into public.routes_to_first_ascensionists (region_fk, first_ascensionist_fk, route_fk)
       values (${regionId}, ${linkedClimberId}, ${routeId})`
-    const known = routeListsFingerprint(await storedTags(), [
-      { name: CLIMBER },
-      { name: LINKED_CLIMBER, userFk: maintainer.userId },
-    ])
+    const loaded = [{ name: CLIMBER }, { name: LINKED_CLIMBER }]
 
     await submit({
-      ...editWith(known, 'Linked Probe'),
-      firstAscensionists: [{ name: CLIMBER }, { name: LINKED_CLIMBER }],
+      ...editWith('Linked Probe', { firstAscensionists: loaded, name: 'Stale Probe', tags: [TAG] }),
+      firstAscensionists: loaded,
     })
 
     expect(await storedName()).toBe('Linked Probe')
+    expect(await storedClimbers()).toEqual([CLIMBER, LINKED_CLIMBER])
   })
 
-  it('accepts a submit whose fingerprint still describes the stored lists', async () => {
-    await submit(editWith(await currentFingerprint(), 'Renamed Probe'))
-
-    // The positive control for every refusal below: this is the same call shape, and it lands.
-    expect(await storedName()).toBe('Renamed Probe')
-    expect(await storedTags()).toEqual([TAG])
-    expect(await storedClimbers()).toEqual([CLIMBER])
-  })
-
-  it('refuses a submit whose lists changed underneath it, and writes nothing at all', async () => {
-    // The form loaded one tag and computed `known` from it. Another admin tagged the route while
-    // the page sat open, which is d6's `renameRegionTag` scenario with the names left alone.
-    const known = await currentFingerprint()
+  it('keeps a tag another admin added while the form was open', async () => {
     await sql`
       insert into public.routes_to_tags (region_fk, route_fk, tag_fk) values (${regionId}, ${routeId}, 'defined')`
 
-    expect(pushRefusal(await submit(editWith(known, 'Should Not Land'))).message).toBe('routes_listsStale')
+    expect(pushRefusal(await submit(editWith('Renamed Probe')))).toEqual({})
 
-    // The refusal has to precede the first write, not merely the list diffs: a handler that renamed
-    // the route and then refused would leave the reader looking at a save that half happened.
-    expect(await storedName()).toBe('Stale Probe')
+    expect(await storedName()).toBe('Renamed Probe')
     expect(await storedTags()).toEqual([TAG, 'defined'])
     expect(await storedClimbers()).toEqual([CLIMBER])
   })
 
-  it('refuses a submit that omits the fingerprint, so the optional field is not a way around it', async () => {
-    // Optional in the schema because `createRoute` shares it. `undefined` never equals a real
-    // fingerprint, which always carries a count prefix, so the omission is refused.
-    expect(pushRefusal(await submit(editWith(undefined, 'Should Not Land Either'))).message).toBe('routes_listsStale')
+  it('refuses a submit without `was`, writing nothing', async () => {
+    const noWas: Record<string, unknown> = editWith('Should Not Land')
+    delete noWas.was
 
-    await expectUntouched()
+    expect(pushRefusal(await submit(noWas)).message).toBeDefined()
+
+    expect(await storedName()).toBe('Stale Probe')
+    expect(await storedTags()).toEqual([TAG])
+    expect(await storedClimbers()).toEqual([CLIMBER])
   })
 
-  it('refuses the empty-list fingerprint a never-loaded form would post', async () => {
-    // The actual shipped bug, reduced: the form opened on a bare route row, so both lists were
-    // empty and it posted them back. Without the guard this deleted the tag and the climber.
+  it('keeps both lists when a form that never loaded them posts them empty', async () => {
     const result = await submit({
-      ...editWith(routeListsFingerprint([], []), 'Wiped'),
+      ...editWith('Unloaded', { firstAscensionists: [], name: 'Stale Probe', tags: [] }),
       firstAscensionists: [],
       tags: [],
     })
 
-    expect(pushRefusal(result).message).toBe('routes_listsStale')
-
-    await expectUntouched()
+    expect(pushRefusal(result)).toEqual({})
+    expect(await storedTags()).toEqual([TAG])
+    expect(await storedClimbers()).toEqual([CLIMBER])
   })
 })

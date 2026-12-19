@@ -1,14 +1,13 @@
 /**
- * `blocks.update`'s pin staleness refusal, through the mutate endpoint in a real RLS transaction.
+ * `blocks.update`'s pin `was`, through the mutate endpoint in a real RLS transaction.
  *
  * A submit with no coordinates deletes the pin, and a block with no pin posts the same fields as
- * one whose pin never loaded. The removal cases keep it honest: a guard that refused every location
+ * one whose pin never loaded. The removal cases keep it honest: a check that refused every location
  * change would pass every refusal test and break the feature.
  */
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { blockGeolocationFingerprint } from './fingerprint'
 
 const REGION = '__block_pin_region__'
 /**
@@ -81,13 +80,13 @@ afterAll(async () => {
 
 const submit = (data: Record<string, unknown>) => client.push('blocks.update', data)
 
-const edit = (known: string | undefined, extra: Record<string, unknown> = {}) => ({
+const edit = (was: Record<string, unknown> | undefined, extra: Record<string, unknown> = {}) => ({
   areaId: String(sectorId),
   id: String(blockId),
-  known,
   lat: String(LAT),
   long: String(LONG),
   name: '__block_pin_block__',
+  ...(was == null ? {} : { was }),
   ...extra,
 })
 
@@ -108,7 +107,7 @@ const storedName = async () =>
  * wrong the canonical form was. The client's value comes from Zero, which never went through
  * Postgres' text output, and these literals are that value.
  */
-const CLIENT_KNOWN = blockGeolocationFingerprint({ estimated: false, lat: LAT, long: LONG })
+const CLIENT_WAS = { name: '__block_pin_block__', pin: { estimated: false, lat: LAT, long: LONG } }
 
 async function expectUntouched() {
   expect(await storedName()).toBe('__block_pin_block__')
@@ -117,56 +116,59 @@ async function expectUntouched() {
   expect((await storedPin())?.long).toBeCloseTo(LONG, 7)
 }
 
-describe.skipIf(!reachable)('updateBlock pin staleness guard', () => {
-  it('accepts a fingerprint built from the exact double, not from what the driver read back', async () => {
-    // The blocker's regression test: raw floats make this refuse, and with it ~99% of located
-    // blocks. Also the positive control for every refusal below.
-    await submit(edit(CLIENT_KNOWN, { name: 'Renamed Block' }))
+describe.skipIf(!reachable)('updateBlock pin was', () => {
+  it('accepts a pin `was` built from the exact double, not from what the driver read back', async () => {
+    // Raw floats would refuse ~99% of located blocks here. Also the positive control for every refusal below.
+    expect(pushRefusal(await submit(edit(CLIENT_WAS, { name: 'Renamed Block' })))).toEqual({})
 
     expect(await storedName()).toBe('Renamed Block')
     expect(await storedPin()).toMatchObject({ lat: LAT })
   })
 
   it('refuses a submit that never saw somebody else moving the pin', async () => {
-    const known = CLIENT_KNOWN
     await sql`update public.geolocations set lat = 48.1 where block_fk = ${blockId}`
 
-    expect(pushRefusal(await submit(edit(known, { name: 'Should Not Land' }))).message).toBe('blocks_locationStale')
+    const result = await submit(edit(CLIENT_WAS, { lat: '46.5', name: 'Should Not Land' }))
 
+    expect(pushRefusal(result).message).toBe('queued_fieldChanged')
+    expect(result.details).toMatchObject({ field: 'pin' })
     expect(await storedName()).toBe('__block_pin_block__')
     expect(await storedPin()).toMatchObject({ lat: 48.1 })
   })
 
   it('refuses a submit claiming there was no pin, which is the deletion this guards', async () => {
-    // The shipped route bug in its block shape: a form that never loaded the geolocation posts no
-    // coordinates, and without the guard `updateBlock` deletes the row.
-    const result = await submit({ ...edit(blockGeolocationFingerprint(null), { name: 'Wiped' }), lat: '', long: '' })
+    // A form that never loaded the geolocation posts no coordinates and a `was` of no pin.
+    const result = await submit({ ...edit({ ...CLIENT_WAS, pin: null }, { name: 'Wiped' }), lat: '', long: '' })
 
-    expect(pushRefusal(result).message).toBe('blocks_locationStale')
-
+    expect(pushRefusal(result).message).toBe('queued_fieldChanged')
+    expect(result.details).toMatchObject({ field: 'pin' })
     await expectUntouched()
   })
 
-  it('refuses a submit that omits the fingerprint, so an old tab cannot bypass it', async () => {
-    expect(pushRefusal(await submit(edit(undefined, { name: 'Should Not Land Either' }))).message).toBe(
-      'blocks_locationStale',
-    )
+  it('refuses a submit without `was`', async () => {
+    expect(pushRefusal(await submit(edit(undefined, { name: 'Should Not Land Either' }))).message).toBeDefined()
 
     await expectUntouched()
   })
 
   it('still lets a reader remove the pin on purpose', async () => {
-    // Why the refusal is about the fingerprint and not "the submit had no coordinates": a guard
-    // failing this passes every test above and deletes the Remove button's behaviour.
-    await submit({ ...edit(CLIENT_KNOWN, { name: 'Pinless' }), lat: '', long: '' })
+    await submit({ ...edit(CLIENT_WAS, { name: 'Pinless' }), lat: '', long: '' })
 
     expect(await storedName()).toBe('Pinless')
     expect(await storedPin()).toBeUndefined()
   })
 
   it('still lets a reader move the pin', async () => {
-    await submit(edit(CLIENT_KNOWN, { lat: '46.5', long: '9.5' }))
+    await submit(edit(CLIENT_WAS, { lat: '46.5', long: '9.5' }))
 
     expect(await storedPin()).toMatchObject({ lat: 46.5, long: 9.5 })
+  })
+
+  it('refuses a location set over no pin onto a block that has one', async () => {
+    const result = await client.push('blocks.setGeolocation', { id: blockId, lat: 46.5, long: 9.5, was: null })
+
+    expect(pushRefusal(result).message).toBe('queued_fieldChanged')
+    expect(result.details).toMatchObject({ field: 'pin' })
+    await expectUntouched()
   })
 })

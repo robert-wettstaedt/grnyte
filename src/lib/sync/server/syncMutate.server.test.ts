@@ -10,7 +10,6 @@ import {
   type SeedUser,
 } from '$lib/db/testDb'
 import { zero } from '$lib/entities/event/testContext'
-import { routeListsFingerprint } from '$lib/entities/route/fingerprint'
 import { getUserPermissions } from '$lib/hooks/auth.server'
 import { newSession, sessionToken, signAccessToken } from '$lib/remote/testHarness'
 import { queries } from '$lib/sync/queries'
@@ -88,11 +87,11 @@ const routeName = async (id: number) =>
   ((await read(queries.listRoutes, { routeId: id })) as { id: number; name: string }[]).find((row) => row.id === id)
     ?.name
 
-const edit = (id: number, name: string) => ({
+const edit = (id: number, from: string, name: string) => ({
   blockId: String(blockId),
   id: String(id),
-  known: routeListsFingerprint([], []),
   name,
+  was: { name: from },
 })
 
 const createEvents = (areaFk: number) =>
@@ -252,7 +251,9 @@ describe.skipIf(!reachable)('who may write, and what a request is', () => {
   it('refuses a member who may not edit, and changes nothing', async () => {
     const routeId = await newRoute('Kept Name')
 
-    expect((await send('routes.update', edit(routeId, 'Taken Over'), { as: memberToken })).status).toBe(400)
+    expect((await send('routes.update', edit(routeId, 'Kept Name', 'Taken Over'), { as: memberToken })).status).toBe(
+      400,
+    )
     expect(await routeName(routeId)).toBe('Kept Name')
   })
 })
@@ -301,10 +302,10 @@ describe.skipIf(!reachable)('a write sent more than once', () => {
     const id = randomUUID()
     const taken = await newRoute('Taken')
     const routeId = await newRoute('Waiting')
-    expect((await send('routes.update', edit(routeId, 'Taken'), { id })).status).toBe(400)
+    expect((await send('routes.update', edit(routeId, 'Waiting', 'Taken'), { id })).status).toBe(400)
     await sql`update public.routes set name = 'Freed' where id = ${taken}`
 
-    expect((await send('routes.update', edit(routeId, 'Taken'), { id })).status).toBe(200)
+    expect((await send('routes.update', edit(routeId, 'Waiting', 'Taken'), { id })).status).toBe(200)
     expect(await routeName(routeId)).toBe('Taken')
   })
 })
@@ -312,7 +313,7 @@ describe.skipIf(!reachable)('a write sent more than once', () => {
 describe.skipIf(!reachable)('a refusal', () => {
   it('names the field and our message', async () => {
     await newRoute('Occupied')
-    const { body, status } = await send('routes.update', edit(await newRoute('Renaming'), 'Occupied'))
+    const { body, status } = await send('routes.update', edit(await newRoute('Renaming'), 'Renaming', 'Occupied'))
 
     expect(status).toBe(400)
     expect(body.field).toBe('name')
@@ -462,14 +463,15 @@ describe.skipIf(!reachable)('the transaction a write runs in', () => {
     expect(heard(body.message)).toBe(`app_writer|${user.authId}`)
   })
 
-  it('refuses a stale fingerprint as a form-level error and writes nothing', async () => {
-    const id = await newRoute('Fingerprinted')
-    const { body, status } = await send('routes.update', { ...edit(id, 'Stale'), known: 'stale' })
+  it('refuses a field changed meanwhile, naming it, and writes nothing', async () => {
+    const id = await newRoute('Loaded')
+    await sql`update public.routes set name = 'Theirs' where id = ${id}`
+    const { body, status } = await send('routes.update', edit(id, 'Loaded', 'Mine'))
 
     expect(status).toBe(400)
-    expect(body.field).toBeNull()
-    expect(JSON.parse(body.message!)).toMatchObject({ message: 'routes_listsStale' })
-    expect(await routeName(id)).toBe('Fingerprinted')
+    expect(body.field).toBe('name')
+    expect(JSON.parse(body.message!)).toMatchObject({ message: 'queued_fieldChanged' })
+    expect(await routeName(id)).toBe('Theirs')
   })
 })
 

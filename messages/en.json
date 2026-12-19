@@ -322,7 +322,6 @@
   "blocks_empty_cta": "Add the first route",
   "blocks_empty_title": "{name} has no routes yet",
   "blocks_estimatedLocation": "Approximate location",
-  "blocks_locationStale": "The location changed while this page was open. Reopen it and make the change again.",
   "blocks_merged": "Block {name} was merged into {into}.",
   "blocks_move": "Move on the map",
   "blocks_movedFirst": "Someone moved this block before your move arrived. Check where it is now and move it again.",
@@ -2422,7 +2421,6 @@
       }
     }
   ],
-  "routes_listsStale": "The tags or first ascensionists changed while this page was open. Reopen it and make the change again.",
   "routes_logAscent": "Log ascent",
   "routes_matchingCount": [
     {

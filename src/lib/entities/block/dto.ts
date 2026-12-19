@@ -50,9 +50,6 @@ export const blockActionSchema = z.object({
   ),
   // A block made offline is named by its device id.
   id: z.optional(rowIdFromString),
-  /** Fingerprint of the pin the form loaded. Defaulted, not optional: '' never equals a real one,
-   *  so a client that sends none is refused. `createBlock` shares this schema and ignores it. */
-  known: z._default(z.optional(z.string()), ''),
   lat: optionalCoordinate(90),
   long: optionalCoordinate(180),
   name: z._default(z.optional(z.string().check(z.trim())), ''),
@@ -70,18 +67,16 @@ const wasText = z.optional(z.nullable(z.string()))
 
 /** `blocks.update`: `was` holds the seeded values of the fields it changed; `pin` null is "no pin" (design D1, D2). */
 export const updateBlockSchema = z.extend(blockActionSchema, {
-  was: z.optional(
-    z.strictObject({
-      description: wasText,
-      name: wasText,
-      pin: z.optional(z.nullable(z.strictObject({ estimated: z.boolean(), lat: z.number(), long: z.number() }))),
-    }),
-  ),
+  was: z.strictObject({
+    description: wasText,
+    name: wasText,
+    pin: z.optional(z.nullable(z.strictObject({ estimated: z.boolean(), lat: z.number(), long: z.number() }))),
+  }),
 })
 
 /** `blocks.setGeolocation`: `was` is the seeded pin's coordinates, null when it had none. */
 export const setBlockGeolocationSchema = z.extend(blockGeolocationSchema, {
-  was: z.optional(z.nullable(z.strictObject({ lat: z.number(), long: z.number() }))),
+  was: z.nullable(z.strictObject({ lat: z.number(), long: z.number() })),
 })
 
 export const restoreBlockSchema = z.discriminatedUnion('mode', [

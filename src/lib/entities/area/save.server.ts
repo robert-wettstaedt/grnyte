@@ -121,8 +121,7 @@ export async function updateAreaRow(
   const stored = { description: area.description, name: area.name }
   const next = { description: value.description, name: value.name }
 
-  // Without `was` (a tab from before changed-fields saves) the whole form writes, as before.
-  const { conflicting, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, was ?? stored)
+  const { conflicting, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, was)
   if (conflicting.length > 0) {
     refuse(
       formError('queued_fieldChanged'),

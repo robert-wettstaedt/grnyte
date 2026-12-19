@@ -50,7 +50,7 @@ type Edit = z.input<typeof updateAscentSchema>
 /** Editing an uploaded ascent joins the device queue: the fields it changed show at once, the row marked (design D10). */
 export const ascentEditQueue: QueueEntry<Edit> = {
   apply: async (tx, args) => {
-    const { id, was = {}, ...value } = z.parse(updateAscentSchema, args)
+    const { id, was, ...value } = z.parse(updateAscentSchema, args)
     await writeEdit(
       tx,
       'ascents',

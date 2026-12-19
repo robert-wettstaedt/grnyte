@@ -31,7 +31,7 @@ export interface Fixture {
   regionId: number
   richAscentId: number
   /** Graded, described, rated, tagged and with a first ascensionist, so a leak into the sparse
-   *  side shows in either half of `routeListsFingerprint`. */
+   *  side shows in its tags and its first ascensionists. */
   richRouteId: number
   rootAreaId: number
   /** The tag on `richRoute`, from the region's own vocabulary. */
@@ -299,8 +299,8 @@ async function linkFirstAscensionist(sql: Sql, regionId: number, routeFk: number
     values (${regionId}, ${person.id}, ${routeFk})`
 }
 
-/** One tag on a route, so the rich route differs from the sparse one in BOTH halves of
- *  `routeListsFingerprint`. Free text keyed to `regions.settings.tags`, so it has to be a word the
+/** One tag on a route, so the rich route differs from the sparse one in its tags too.
+ *  Free text keyed to `regions.settings.tags`, so it has to be a word the
  *  region offers or the chip never renders. */
 async function linkTag(sql: Sql, regionId: number, routeFk: number, tag: string): Promise<void> {
   await sql`

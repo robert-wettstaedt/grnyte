@@ -122,9 +122,8 @@ export async function updateAscentRow(
     temperature: value.temperature ?? null,
     type: value.type,
   }
-  // Without `was` (a tab from before changed-fields saves) the whole form writes, as before.
   // fallow-ignore-next-line code-duplication -- each entity's changed-fields save reads alike (design D1)
-  const { conflicting, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, was ?? stored)
+  const { conflicting, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, was)
   if (conflicting.length > 0) {
     refuse(
       formError('queued_fieldChanged'),

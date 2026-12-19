@@ -90,7 +90,12 @@ afterAll(async () => {
   await sql.end()
 })
 
-const submit = (data: Record<string, unknown>) => client.push('areas.update', data)
+// Each submit replaces what it loads, so its `was` is the stored row.
+async function submit(data: Record<string, unknown>) {
+  const [was] = await sql<{ description: null | string; name: string }[]>`
+    select name, description from public.areas where id = ${Number(data.id)}`
+  return client.push('areas.update', { was, ...data })
+}
 
 describe.skipIf(!reachable)('areas.update', () => {
   it('renames the area', async () => {

@@ -30,7 +30,7 @@ import { reorderedSlots } from './order'
 /** Editing a block joins the device queue: its changes and pin show at once, the block marked until uploaded. */
 export const blockQueue: QueueEntry<z.input<typeof updateBlockSchema>> = {
   apply: async (tx, args) => {
-    const { description, estimated, id, lat, long, name, was = {} } = z.parse(updateBlockSchema, args)
+    const { description, estimated, id, lat, long, name, was } = z.parse(updateBlockSchema, args)
     await writeEdit(tx, 'blocks', id!, { description: ['description', description || null], name: ['name', name] }, was)
     // The pin is one value, written whole when the form changed it.
     if ('pin' in was) {
