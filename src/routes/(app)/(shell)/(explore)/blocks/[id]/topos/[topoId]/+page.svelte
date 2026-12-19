@@ -122,7 +122,7 @@
     )
     return base == null
       ? null
-      : { ...base, next: { ...base.next, label: m.topo_next() }, prev: { ...base.prev, label: m.topo_previous() } }
+      : { ...base, next: { ...base.next, label: m.topos_next() }, prev: { ...base.prev, label: m.topos_previous() } }
   })
 
   const toposCount = $derived(summaryOf(topos.phase, topos.data.length))
@@ -134,7 +134,7 @@
   $effect(() => {
     const index = topos.data.findIndex((view) => view.id === topoId)
     sheetState.title =
-      index === -1 || toposCount == null ? m.topo_alt() : m.topo_position({ position: index + 1, total: toposCount })
+      index === -1 || toposCount == null ? m.topos_alt() : m.topos_position({ position: index + 1, total: toposCount })
     sheetState.subtitle = block.data == null ? null : breadcrumb
     sheetState.nav = nav
     return () => (sheetState.nav = null)
@@ -191,7 +191,7 @@
       imagePath={topo.imagePath}
       width={topo.imageWidth}
       height={topo.imageHeight}
-      alt={m.topo_alt()}
+      alt={m.topos_alt()}
       interactive
       linesWithoutPhoto
       zoomable
@@ -209,11 +209,11 @@
 
 <!-- `dismiss`, not a goto: a dismissed sheet must not be somewhere the back button can return to. -->
 <Panel bind:open onclose={() => dismiss(blockHref)}>
-  <QueryState notFound={m.topo_notFound()} resource={topos}>
+  <QueryState notFound={m.topos_notFound()} resource={topos}>
     {#snippet ready()}
       <!-- The topos are a relation of the block row, so `ready` can arrive before this one has. -->
       {#if topo == null && topos.phase.kind === 'answered'}
-        <ErrorState type="notfound" title={m.topo_notFound()} />
+        <ErrorState type="notfound" title={m.topos_notFound()} />
       {:else if topo == null && !expectingMore(topos.phase)}
         <OfflineNotice />
       {:else if topo == null || block.data == null}
@@ -224,7 +224,7 @@
           <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- editHref is resolve() + ?topo query. -->
           <a class="btn preset-outlined-surface-200-800 mb-2 h-11 w-full" href={editHref}>
             <Icon name="image" size={15} />
-            {m.topo_editTopos()}
+            {m.topos_editTopos()}
           </a>
         {/if}
         <nav class="flex flex-col gap-1.5">

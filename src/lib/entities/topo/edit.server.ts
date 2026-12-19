@@ -80,12 +80,12 @@ async function requireFreeBlockImage(
   await lockKey(db, LOCK.topoFile, fileId)
   const file = await db.query.files.findFirst({ columns: { blockFk: true }, where: eq(files.id, fileId) })
   if (blockFk == null || file?.blockFk !== blockFk) {
-    error(404, formError('files_notFound'))
+    error(404, formError('media_notFound'))
   }
 
   const claimed = await db.query.topos.findFirst({ columns: { id: true }, where: eq(topos.fileFk, fileId) })
   if (claimed != null) {
-    error(409, formError('topo_alreadyTopo'))
+    error(409, formError('topos_alreadyTopo'))
   }
 }
 
@@ -133,7 +133,7 @@ export async function createTopoRow(
     .returning()
   // `topos.file_fk` is unique: a concurrent create for the same image lands here, not in the check above.
   if (created == null) {
-    error(409, formError('topo_alreadyTopo'))
+    error(409, formError('topos_alreadyTopo'))
   }
 
   await insertTopoEvent(db, user, 'photoAdded', {
@@ -273,7 +273,7 @@ export async function saveTopoLinesRow(
   const liveRouteIds = new Set(blockRoutes.filter((route) => route.deletedAt == null).map((route) => route.id))
   const lines = sent.map((line) => ({ ...line, routeFk: serialOf.get(line.routeFk) ?? 0 }))
   if (lines.some((line) => !liveRouteIds.has(line.routeFk))) {
-    error(400, formError('topo_routeNotOnBlock'))
+    error(400, formError('topos_routeNotOnBlock'))
   }
 
   // Last-writer-wins dedupe: a payload with the same routeFk twice must not create two rows
@@ -298,7 +298,7 @@ export async function saveTopoLinesRow(
     const storedDrawn = existing.flatMap((row) => (visible(row) ? [row.routeFk] : []))
     const byUuid = storedDrawn.map((route) => uuidOf.get(route)!)
     if (known !== topoLinesFingerprint(storedDrawn) && known !== topoLinesFingerprint(byUuid)) {
-      error(409, formError('topo_linesStale'))
+      error(409, formError('topos_linesStale'))
     }
   } else {
     // Stored text as sent, so a resend finds its own lines and answers applied.

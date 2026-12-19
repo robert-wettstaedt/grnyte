@@ -62,7 +62,7 @@
   // rather than relative, because it only ever appears when it disagrees with the clock beside
   // it, and "3 days ago · 4 days ago" is a puzzle. UTC: the stored value is a calendar date.
   const climbedOn = $derived(
-    view.climbedAt == null ? undefined : m.event_summaryClimbedOn({ date: dayDate(view.climbedAt) }),
+    view.climbedAt == null ? undefined : m.events_summaryClimbedOn({ date: dayDate(view.climbedAt) }),
   )
 
   const summary = $derived(
@@ -128,7 +128,7 @@
          put words in their mouth, and the label would claim an opinion nobody gave. -->
     {#if ascent.gradeFk != null || rating != null}
       <span class="flex items-center gap-2">
-        <span class="text-surface-600-400 text-xs font-semibold">{m.event_ascentOpinion()}</span>
+        <span class="text-surface-600-400 text-xs font-semibold">{m.events_ascentOpinion()}</span>
 
         {#if ascent.gradeFk != null}
           <RouteGrade
@@ -225,9 +225,9 @@
         {#if view.accolade.accolade.kind === 'project'}
           {projectBanner(view.accolade.accolade, view.accolade.name)}
         {:else if view.accolade.accolade.kind === 'ceiling'}
-          {m.event_accoladeCeiling({ name: view.accolade.name })}
+          {m.events_accoladeCeiling({ name: view.accolade.name })}
         {:else}
-          {m.event_accoladeCommunity()}
+          {m.events_accoladeCommunity()}
         {/if}
       </p>
     {/if}
@@ -339,7 +339,7 @@
         {/each}
 
         {#if view.overflowCount > 0}
-          <p class="text-surface-600-400 px-1 text-xs">{m.event_moreEntities({ count: view.overflowCount })}</p>
+          <p class="text-surface-600-400 px-1 text-xs">{m.events_moreEntities({ count: view.overflowCount })}</p>
         {/if}
       </div>
     {/if}
@@ -370,7 +370,7 @@
             }}
           >
             <Icon name={expanded ? 'chevron-down' : 'chevron-right'} size={14} />
-            {expanded ? m.event_hideChanges() : m.event_showChanges()}
+            {expanded ? m.events_hideChanges() : m.events_showChanges()}
           </button>
         {/if}
 

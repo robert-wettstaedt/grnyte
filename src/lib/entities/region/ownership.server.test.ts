@@ -112,7 +112,7 @@ describe.skipIf(!reachable)('transferRegionOwnership', () => {
 
   it('refuses handing the region to yourself', async () => {
     await expect(handOver(owner)).rejects.toMatchObject({
-      body: { message: expect.stringContaining('region_cannotChangeOwnRole') },
+      body: { message: expect.stringContaining('regions_cannotChangeOwnRole') },
       status: 409,
     })
     expect(notice.notify).not.toHaveBeenCalled()

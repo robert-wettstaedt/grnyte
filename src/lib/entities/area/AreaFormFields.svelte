@@ -93,7 +93,7 @@
        top-level) and offered a region move that was then dropped on the floor, answered with the
        same redirect a real edit gets. Moving an area between regions is not a rename: it would have
        to carry the subtree and gate on both regions. -->
-  <FieldWrapper class="space-y-2" field={form.fields.regionFk} id="area-region" label={m.region_title()} required>
+  <FieldWrapper class="space-y-2" field={form.fields.regionFk} id="area-region" label={m.regions_title()} required>
     {#snippet children(props)}
       <!-- Sized to match the name input above it, not the default `select` metrics: on the
            top-level form these two sit directly under each other and the mismatch shows. -->
@@ -105,7 +105,7 @@
         <!-- Not `disabled`: a disabled option cannot be selected, so with nothing preselected the
              browser showed an empty box instead of the prompt. Submitting it blank is still
              refused, by the schema rather than by hiding the option. -->
-        <option value="">{m.region_select()}</option>
+        <option value="">{m.regions_select()}</option>
         {#each global.userRegions as region (region.regionFk)}
           <option
             disabled={!canAddArea(global.userRegions, { regionFk: region.regionFk, type: 'area' })}
@@ -121,7 +121,7 @@
   {#if isNewTopLevel}
     <!-- One region, already chosen: shown rather than offered. Through the same wrapper as every
          other field so an issue raised on `regionFk` still surfaces. -->
-    <FieldWrapper class="space-y-2" field={form.fields.regionFk} label={m.region_title()} required>
+    <FieldWrapper class="space-y-2" field={form.fields.regionFk} label={m.regions_title()} required>
       <!-- Deliberately not boxed like the inputs around it: there is nothing to choose here, and a
            field's border reads as an invitation to type. -->
       <!-- Narrowed rather than asserted: `showRegionSelect` sends the null case to the select

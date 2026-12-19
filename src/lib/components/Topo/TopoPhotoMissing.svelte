@@ -18,6 +18,6 @@
        the box it sits in. Narrow keeps the icon and hides the words from sight only: a query on the
        topo's own width, since the same component draws at both sizes on one screen. -->
   <span class="sr-only @min-[16rem]:not-sr-only">
-    {failure === 'offline' ? m.topo_photoOffline() : m.topo_photoMissing()}
+    {failure === 'offline' ? m.topos_photoOffline() : m.topos_photoMissing()}
   </span>
 </div>

@@ -16,15 +16,15 @@
 </script>
 
 <svelte:head>
-  <title>{m.region_mapLayers()} – {PUBLIC_APPLICATION_NAME}</title>
+  <title>{m.regions_mapLayers()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
 <MapLayersGate backTo={regionHref}>
-  <PageHeader onback={() => back(regionHref)} title={m.region_mapLayers()} />
+  <PageHeader onback={() => back(regionHref)} title={m.regions_mapLayers()} />
 
   <div class="container mx-auto flex max-w-2xl flex-col gap-4 px-4 py-8 pb-24 md:pb-8">
     {#if layers.length === 0}
-      <p class="text-surface-600-400 text-sm">{m.region_mapLayersEmpty()}</p>
+      <p class="text-surface-600-400 text-sm">{m.regions_mapLayersEmpty()}</p>
     {:else}
       <ul class="flex flex-col gap-2">
         {#each layers as layer, index (index)}
@@ -38,7 +38,7 @@
       href={resolve('/(app)/regions/[regionId]/map-layers/add', { regionId: String(screen.regionId) })}
     >
       <Icon name="plus" size={16} />
-      {m.region_mapLayerAdd()}
+      {m.regions_mapLayerAdd()}
     </a>
   </div>
 </MapLayersGate>

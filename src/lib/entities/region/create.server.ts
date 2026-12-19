@@ -38,7 +38,7 @@ export async function assertBelowOwnedCap(tx: Db, userId: number, refusal: FormM
  * is membership-scoped, so nobody, including its creator, could ever see it again.
  */
 export async function createRegionIn(tx: Db, { authUserId, name, userId }: Founder): Promise<{ id: number }> {
-  await assertBelowOwnedCap(tx, userId, formError('region_capReached', { count: MAX_OWNED_REGIONS }))
+  await assertBelowOwnedCap(tx, userId, formError('regions_capReached', { count: MAX_OWNED_REGIONS }))
 
   const [region] = await tx.insert(regions).values({ createdBy: userId, name }).returning({ id: regions.id })
 

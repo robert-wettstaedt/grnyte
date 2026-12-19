@@ -34,7 +34,7 @@ export function toActor(
   settled = false,
   locale?: Locale,
 ): Author {
-  if (fk != null && username == null && settled) return { id: null, name: m.users_unknown({}, { locale }) }
+  if (fk != null && username == null && settled) return { id: null, name: m.profile_unknown({}, { locale }) }
   return toAuthor(fk, username, locale)
 }
 
@@ -45,7 +45,7 @@ export function toAuthor(fk: null | number | undefined, username: null | string 
 }
 
 /** What every surface calls an author who deleted their account. */
-export const deletedUserName = (locale?: Locale): string => m.users_deleted({}, { locale })
+export const deletedUserName = (locale?: Locale): string => m.profile_deleted({}, { locale })
 
 /** Mint one. For mappers and the server digest; a renderer calling this holds a second opinion
  *  about what a nameless thing is called. Trimmed, because legacy rows are not. */

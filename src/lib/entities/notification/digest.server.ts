@@ -116,7 +116,7 @@ export async function digestCopy(
       newest.actorFk == null ? undefined : actorNames.get(newest.actorFk),
       locale,
     ).name
-    return { body, title: m.event_groupImport({ actor, count: count(newest.events), person: 'other' }, { locale }) }
+    return { body, title: m.events_groupImport({ actor, count: count(newest.events), person: 'other' }, { locale }) }
   }
 
   // Through the catalogue adapter, exactly as the card does: an update expands to one row per

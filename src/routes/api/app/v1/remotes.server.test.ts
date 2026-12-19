@@ -213,11 +213,11 @@ describe.skipIf(!reachable)('regions', () => {
     expect((await call(deletionPreview, 'regions/deletion-preview', member, { regionFk })).status).toBe(403)
 
     const wrongName = await call(regionDelete, 'regions/delete', owner, { name: 'not it', regionFk })
-    expect(wrongName.body.error).toEqual({ code: 'region_deleteWrongName', field: 'name' })
+    expect(wrongName.body.error).toEqual({ code: 'regions_deleteWrongName', field: 'name' })
     expect((await call(regionDelete, 'regions/delete', member, { name: REGION, regionFk })).status).toBe(403)
 
     const handOver = await call(transfer, 'regions/transfer', owner, { regionFk, userFk: member.userId })
-    expect(handOver.body.error).toEqual({ code: 'region_handOverAdminOnly' })
+    expect(handOver.body.error).toEqual({ code: 'regions_handOverAdminOnly' })
     expect((await call(transfer, 'regions/transfer', member, { regionFk, userFk: member.userId })).status).toBe(403)
   })
 })

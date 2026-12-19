@@ -86,7 +86,7 @@
         : 'bg-surface-200-800 text-surface-950-50',
     ]}
   >
-    {value == null || value.length === 0 ? m.event_valueNotSet() : value}
+    {value == null || value.length === 0 ? m.events_valueNotSet() : value}
   </span>
 {/snippet}
 
@@ -157,10 +157,10 @@
     <RouteRating rating={change.after} />
   {:else if change.kind === 'tags'}
     {#each change.added as tag (tag)}
-      <span class="preset-tonal-success rounded-lg px-2 py-0.5 text-xs">{m.event_changeTagAdded({ tag })}</span>
+      <span class="preset-tonal-success rounded-lg px-2 py-0.5 text-xs">{m.events_changeTagAdded({ tag })}</span>
     {/each}
     {#each change.removed as tag (tag)}
-      <span class="preset-tonal-error rounded-lg px-2 py-0.5 text-xs">{m.event_changeTagRemoved({ tag })}</span>
+      <span class="preset-tonal-error rounded-lg px-2 py-0.5 text-xs">{m.events_changeTagRemoved({ tag })}</span>
     {/each}
   {:else if change.kind === 'chips'}
     {#each change.before as entry (entry)}{@render chip(entry)}{:else}{@render chip(undefined)}{/each}
@@ -190,7 +190,7 @@
              thumbnail simply went solid. -->
         {#if change.approximate}
           <span class="bg-surface-200-800 text-surface-950-50 rounded-lg px-2 py-0.5 text-xs">
-            {m.event_changeLocationApproximate()}
+            {m.events_changeLocationApproximate()}
           </span>
         {/if}
       </span>
@@ -206,7 +206,7 @@
              never overflows at 375 or sits in a frame of dark bars. -->
         <div class="flex w-full" style:max-width={width && height ? `calc(10rem * ${width / height})` : undefined}>
           <Topo
-            alt={m.topo_alt()}
+            alt={m.topos_alt()}
             class={width && height ? 'w-full' : 'h-40 w-auto max-w-full'}
             {height}
             imagePath={change.image.path}
@@ -227,19 +227,19 @@
 
         {#each change.added as line (line.routeFk)}
           <span class="preset-tonal-success rounded-lg px-2 py-0.5 text-xs">
-            {m.event_changeTopoLineAdded({ route: lineName(line.name) })}
+            {m.events_changeTopoLineAdded({ route: lineName(line.name) })}
           </span>
         {/each}
 
         {#each change.redrawn as line (line.routeFk)}
           <span class="bg-surface-200-800 text-surface-950-50 rounded-lg px-2 py-0.5 text-xs">
-            {m.event_changeTopoLineRedrawn({ route: lineName(line.name) })}
+            {m.events_changeTopoLineRedrawn({ route: lineName(line.name) })}
           </span>
         {/each}
 
         {#each change.removed as line (line.routeFk)}
           <span class="preset-tonal-error rounded-lg px-2 py-0.5 text-xs">
-            {m.event_changeTopoLineRemoved({ route: lineName(line.name) })}
+            {m.events_changeTopoLineRemoved({ route: lineName(line.name) })}
           </span>
         {/each}
       </span>
@@ -251,7 +251,7 @@
     {@render arrow()}
     {@render sourceChip(change.after)}
   {:else if change.kind === 'file'}
-    <span class="text-surface-600-400 text-xs">{m.event_changeFileRemoved({ media: change.media })}</span>
+    <span class="text-surface-600-400 text-xs">{m.events_changeFileRemoved({ media: change.media })}</span>
   {:else}
     <!-- The plain pair, read through the formatter its entry declares. -->
     {@const format = FORMATTERS[change.format]}

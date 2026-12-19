@@ -69,7 +69,7 @@
       <span class="block truncate font-semibold">{member.username}</span>
       {#if member.invitedBy != null}
         <span class="text-surface-600-400 block truncate text-xs">
-          {m.region_invitedBy({ name: member.invitedBy })}
+          {m.regions_invitedBy({ name: member.invitedBy })}
         </span>
       {/if}
     </span>
@@ -83,13 +83,13 @@
   <MenuRow
     href={resolve('/(app)/users/[id]', { id: String(member.userId) })}
     icon="user"
-    label={m.region_viewProfile()}
+    label={m.regions_viewProfile()}
     onclick={close}
   />
 
   {#if canManage}
     <h3 class="text-surface-600-400 px-1 pt-3 pb-1 text-xs font-semibold tracking-wide uppercase">
-      {m.region_role()}
+      {m.regions_role()}
     </h3>
 
     {#each assignableRoles as option (option)}
@@ -107,7 +107,7 @@
     <!-- Ruled off: directly under the role choices it reads as a fourth role. -->
     <div class="border-surface-200-800 mt-2 border-t pt-2">
       {#if makeOwnerHref != null}
-        <MenuRow href={makeOwnerHref} icon="crown" label={m.region_handOver()} onclick={close} />
+        <MenuRow href={makeOwnerHref} icon="crown" label={m.regions_handOver()} onclick={close} />
       {/if}
       <MenuRow
         destructive
@@ -126,7 +126,7 @@
       <MenuRow
         destructive
         icon="log-out"
-        label={m.region_leave()}
+        label={m.regions_leave()}
         onclick={() => {
           close()
           leaveOpen = true
@@ -144,12 +144,12 @@
     destructive
     open={leaveOpen}
     onOpenChange={(details) => (leaveOpen = details.open)}
-    title={m.region_leave()}
-    saveText={m.region_leave()}
+    title={m.regions_leave()}
+    saveText={m.regions_leave()}
     onsave={onLeave}
   >
     {#snippet content()}
-      {m.region_leaveConfirm({ name: regionName })}
+      {m.regions_leaveConfirm({ name: regionName })}
     {/snippet}
   </Dialog>
 {/if}

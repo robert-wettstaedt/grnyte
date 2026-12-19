@@ -79,7 +79,7 @@
     class="bg-surface-200-800 relative aspect-[4/3] w-full overflow-hidden rounded-xl md:aspect-square"
   ></div>
   <figcaption class="text-surface-600-400 flex flex-col gap-1 text-xs">
-    <span>{m.region_mapLayerPreview()}</span>
+    <span>{m.regions_mapLayerPreview()}</span>
     <span>
       &copy;
       <a

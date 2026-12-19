@@ -184,7 +184,7 @@
                 {...press(() => toggle(line.id))}
                 style="pointer-events: stroke; cursor: pointer"
                 aria-pressed={line.id === highlightId}
-                aria-label={m.topo_toggleLine()}
+                aria-label={m.topos_toggleLine()}
               />
             {/if}
 
@@ -198,7 +198,7 @@
                 ? {
                     class: 'select-none svg-press',
                     ...press(() => toggle(line.id)),
-                    'aria-label': m.topo_toggleLine(),
+                    'aria-label': m.topos_toggleLine(),
                     'aria-pressed': line.id === highlightId,
                   }
                 : { class: 'select-none pointer-events-none' }}
@@ -214,7 +214,7 @@
             opacity={dimmed ? 0.25 : 1}
             {...interactive ? press(() => cycleHold(hold.ids)) : {}}
             aria-pressed={interactive ? !dimmed && highlightId != null : undefined}
-            aria-label={interactive ? m.topo_toggleLine() : undefined}
+            aria-label={interactive ? m.topos_toggleLine() : undefined}
           >
             <circle
               cx={hold.x}

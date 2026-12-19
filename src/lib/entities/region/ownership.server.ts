@@ -89,11 +89,11 @@ async function assertCanHandOver(tx: Db, ownerFk: number, { regionFk, userFk }: 
     ),
   })
   if (userFk === ownerFk) {
-    error(409, formError('region_cannotChangeOwnRole'))
+    error(409, formError('regions_cannotChangeOwnRole'))
   }
   if (recipient == null) {
-    error(409, formError('region_handOverAdminOnly'))
+    error(409, formError('regions_handOverAdminOnly'))
   }
-  await assertBelowOwnedCap(tx, userFk, formError('region_handOverCapReached', { count: MAX_OWNED_REGIONS }))
+  await assertBelowOwnedCap(tx, userFk, formError('regions_handOverCapReached', { count: MAX_OWNED_REGIONS }))
   return region
 }

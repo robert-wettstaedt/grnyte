@@ -45,7 +45,7 @@ const render = (caseId: string) => {
               })
             : undefined,
         kind: change.kind,
-        // Through the line's OWN params, not a hardcoded word: `event_fieldFile` selects on
+        // Through the line's OWN params, not a hardcoded word: `events_fieldFile` selects on
         // `media`, so passing 'none' rendered "Media" for every removal.
         label: resolveMessage(change.field.labelKey, change.labelParams),
       })),

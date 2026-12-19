@@ -82,7 +82,7 @@ describe.skipIf(!reachable)('region mutators: settings', () => {
       known: 'stale',
       mapLayers: [],
     })
-    expect(messageOf(result)).toBe('region_mapLayersStale')
+    expect(messageOf(result)).toBe('regions_mapLayersStale')
 
     const saved = await adminClient.push('regions.updateMapLayers', {
       id: String(regionId),
@@ -95,7 +95,7 @@ describe.skipIf(!reachable)('region mutators: settings', () => {
   it('adds, refuses a duplicate of, renames and removes a tag', async () => {
     expect(await adminClient.push('regions.addTag', { name: 'Mutated', regionFk: regionId })).toEqual({})
     expect(messageOf(await adminClient.push('regions.addTag', { name: 'Mutated', regionFk: regionId }))).toBe(
-      'region_tagDuplicate',
+      'regions_tagDuplicate',
     )
     expect(await adminClient.push('regions.renameTag', { from: 'Mutated', regionFk: regionId, to: 'Renamed' })).toEqual(
       {},

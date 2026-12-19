@@ -96,7 +96,7 @@
           >
             <span>{region.name}</span>
             <a href={entityHref('regions', region.id)} class="text-primary-600-400 py-1.5 text-[13.5px] font-bold">
-              {m.region_handOverAction()}
+              {m.regions_handOverAction()}
             </a>
           </li>
         {/each}

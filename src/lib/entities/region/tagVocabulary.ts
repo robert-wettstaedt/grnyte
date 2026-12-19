@@ -36,7 +36,7 @@ export const tagNameSchema = z.string({ error: formError('form_required') }).che
   z.trim(),
   z.minLength(1, { error: formError('form_required') }),
   z.maxLength(30, { error: formError('form_charsMax', { count: 30 }) }),
-  z.refine((value) => !value.includes(','), { error: formError('region_tagComma') }),
+  z.refine((value) => !value.includes(','), { error: formError('regions_tagComma') }),
 )
 
 /**

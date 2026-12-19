@@ -74,7 +74,7 @@ export async function inviteRegionMemberRow(
 
   const region = await db.query.regions.findFirst({ columns: { name: true }, where: eq(regions.id, regionFk) })
   if (region == null) {
-    error(404, formError('region_notFound'))
+    error(404, formError('regions_notFound'))
   }
 
   const address = normalizeEmail(email)

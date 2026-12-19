@@ -191,14 +191,14 @@
                     id: String(block.id),
                     topoId: String(image.id),
                   })}
-                  aria-label={m.topo_alt()}
+                  aria-label={m.topos_alt()}
                 >
                   <Topo
                     class="w-full"
                     imagePath={image.path}
                     width={image.width}
                     height={image.height}
-                    alt={m.topo_alt()}
+                    alt={m.topos_alt()}
                     lines={blockRoutes
                       .filter((route) => route.topoImagePath === image.path && route.topoPoints != null)
                       .map((route) => ({
@@ -211,7 +211,7 @@
               {/each}
             </div>
           {:else if settled}
-            <p class="text-surface-600-400 text-sm">{m.topo_none()}</p>
+            <p class="text-surface-600-400 text-sm">{m.topos_none()}</p>
           {/if}
         {:else if blockRoutes.length > 0}
           <RouteList
@@ -223,7 +223,7 @@
           <div class="flex items-center gap-2">
             {#each block.topoImages as image (image.id)}
               <span class="size-13 flex-none overflow-hidden rounded-xl">
-                <Image path={image.path} alt={m.topo_alt()} class="h-full w-full" previewWidth={256} />
+                <Image path={image.path} alt={m.topos_alt()} class="h-full w-full" previewWidth={256} />
               </span>
             {/each}
 

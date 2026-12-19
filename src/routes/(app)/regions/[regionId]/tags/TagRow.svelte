@@ -37,7 +37,7 @@
   // is mid-retype: an error on every cleared field would fire before they have done anything wrong.
   const issue = $derived.by(() => {
     if (trimmed === tag || trimmed === '') return undefined
-    if (taken) return m.region_tagDuplicate()
+    if (taken) return m.regions_tagDuplicate()
     return parsed.success ? undefined : resolveIssueMessage(parsed.error.issues[0].message)
   })
 
@@ -75,7 +75,7 @@
       rename()
     }}
   >
-    <label class="text-surface-700-300 block text-sm font-semibold" for="tag-{tag}-name">{m.region_tagName()}</label>
+    <label class="text-surface-700-300 block text-sm font-semibold" for="tag-{tag}-name">{m.regions_tagName()}</label>
 
     <input
       id="tag-{tag}-name"
@@ -91,11 +91,11 @@
     {:else if canRename && usage != null && usage > 0}
       <!-- Said here rather than only in the section hint: this is the moment the admin is deciding,
            and a rename that silently moved 31 routes would be the surprising outcome. -->
-      <p class="text-surface-600-400 text-xs">{m.region_tagRenameHint({ count: usage })}</p>
+      <p class="text-surface-600-400 text-xs">{m.regions_tagRenameHint({ count: usage })}</p>
     {/if}
 
     <button type="submit" class="btn preset-filled-primary-500 w-full" disabled={!canRename}>
-      {m.region_tagRename()}
+      {m.regions_tagRename()}
     </button>
   </form>
 
@@ -106,7 +106,7 @@
       destructive
       disabled={usage == null}
       icon="trash"
-      label={m.region_tagRemove()}
+      label={m.regions_tagRemove()}
       onclick={() => {
         open = false
         confirming = true
@@ -122,14 +122,14 @@
     destructive
     open
     onOpenChange={() => (confirming = false)}
-    title={m.region_tagRemove()}
+    title={m.regions_tagRemove()}
     saveText={m.common_remove()}
     onsave={onRemove}
   >
     {#snippet content()}
       {usage === 0
-        ? m.region_tagRemoveUnused({ name: tag })
-        : m.region_tagRemoveConfirm({ count: usage ?? 0, name: tag })}
+        ? m.regions_tagRemoveUnused({ name: tag })
+        : m.regions_tagRemoveConfirm({ count: usage ?? 0, name: tag })}
     {/snippet}
   </Dialog>
 {/if}

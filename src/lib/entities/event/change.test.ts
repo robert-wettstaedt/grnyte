@@ -113,12 +113,12 @@ describe('pair', () => {
       expect(change({ columnName: 'parent', newValue: 'Südwand', objectType, oldValue: 'Nordwand' })).toMatchObject({
         after: 'Südwand',
         before: 'Nordwand',
-        field: { labelKey: 'event_fieldParent' },
+        field: { labelKey: 'events_fieldParent' },
         kind: 'pair',
       })
       expect(change({ columnName: 'mergedFrom', newValue: 'Kante', objectType })).toMatchObject({
         after: 'Kante',
-        field: { labelKey: 'event_fieldMergedFrom' },
+        field: { labelKey: 'events_fieldMergedFrom' },
         single: true,
       })
     }
@@ -216,7 +216,7 @@ describe('location', () => {
   it('says a pin was set when there was none before', () => {
     expect(pin({ newValue: stringifyCoords({ lat: 47.1, long: 8.5 }) })).toMatchObject({
       approximate: false,
-      captionKey: 'event_changeLocationSet',
+      captionKey: 'events_changeLocationSet',
       kind: 'location',
       metres: undefined,
     })
@@ -230,7 +230,7 @@ describe('location', () => {
       oldValue: stringifyCoords({ lat: 47.1, long: 8.5 }),
     })
 
-    expect(moved.captionKey).toBe('event_changeLocationMoved')
+    expect(moved.captionKey).toBe('events_changeLocationMoved')
     // Raw metres, because the unit belongs to whoever is reading.
     expect(Math.round(moved.metres ?? 0)).toBe(1112)
   })
@@ -240,7 +240,7 @@ describe('location', () => {
   it('reads confirmed when the pin stayed put', () => {
     expect(
       pin({ newValue: '47.100000,8.500000', oldValue: stringifyCoords({ lat: 47.1, long: 8.5 }, true) }),
-    ).toMatchObject({ captionKey: 'event_changeLocationConfirmed', metres: undefined })
+    ).toMatchObject({ captionKey: 'events_changeLocationConfirmed', metres: undefined })
   })
 
   it('keeps the approximate flag off the old side', () => {
@@ -253,7 +253,7 @@ describe('location', () => {
 
   // Still true, and as vague as it always was.
   it('degrades to an update for a row written before coordinates were stored', () => {
-    expect(pin({})).toMatchObject({ captionKey: 'event_changeLocationUpdated', points: [] })
+    expect(pin({})).toMatchObject({ captionKey: 'events_changeLocationUpdated', points: [] })
   })
 
   it('draws the old pin as gone when the location was cleared', () => {
@@ -265,7 +265,7 @@ describe('location', () => {
         oldValue: stringifyCoords({ lat: 47.1, long: 8.5 }),
       }),
     ).toMatchObject({
-      captionKey: 'event_changeLocationRemoved',
+      captionKey: 'events_changeLocationRemoved',
       points: [{ estimated: false, lat: 47.1, long: 8.5, variant: 'gone' }],
     })
   })
@@ -344,12 +344,12 @@ describe('topo', () => {
   const metadata = (action: TopoAction, topoId?: number) => stringifyTopoChange({ action, topoId })
 
   it('names the four photo actions and lets a redraw speak through its chips', () => {
-    expect(topo({ metadata: metadata('photoAdded', 700) }).captionKey).toBe('event_changeTopoPhotoAdded')
-    expect(topo({ metadata: metadata('photoReplaced', 700) }).captionKey).toBe('event_changeTopoPhotoReplaced')
-    expect(topo({ metadata: metadata('reordered') }).captionKey).toBe('event_changeTopoReordered')
+    expect(topo({ metadata: metadata('photoAdded', 700) }).captionKey).toBe('events_changeTopoPhotoAdded')
+    expect(topo({ metadata: metadata('photoReplaced', 700) }).captionKey).toBe('events_changeTopoPhotoReplaced')
+    expect(topo({ metadata: metadata('reordered') }).captionKey).toBe('events_changeTopoReordered')
     // The same sentence a pulled route photo gets: it is the same event to a reader.
     expect(topo({ columnName: 'topo', metadata: metadata('photoRemoved', 701), verb: 'remove' }).captionKey).toBe(
-      'event_changeFileRemoved',
+      'events_changeFileRemoved',
     )
   })
 
@@ -357,7 +357,7 @@ describe('topo', () => {
   it('degrades for a row that named no topo change', () => {
     expect(topo({})).toMatchObject({
       added: [],
-      captionKey: 'event_changeTopoUpdated',
+      captionKey: 'events_changeTopoUpdated',
       image: undefined,
       lines: [],
     })
@@ -380,7 +380,7 @@ describe('topo', () => {
     const lines = stringifyTopoLines([LINE(501, 'Kante direkt', 0.2)])
 
     expect(topo({ metadata: metadata('lines', 700), newValue: lines, oldValue: lines }, topoView())).toMatchObject({
-      captionKey: 'event_changeTopoLinesUpdated',
+      captionKey: 'events_changeTopoLinesUpdated',
     })
   })
 

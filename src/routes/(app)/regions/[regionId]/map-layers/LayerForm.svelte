@@ -172,7 +172,7 @@
     if (removing) return true
     if (shown == null || hiddenInvalid.length > 0) return false
     if (duplicate) {
-      store.setIssue(`mapLayers.${shown}.url`, formError('region_mapLayerDuplicate'))
+      store.setIssue(`mapLayers.${shown}.url`, formError('regions_mapLayerDuplicate'))
       return false
     }
     waiting = true
@@ -231,7 +231,9 @@
     ),
   )
 
-  const title = $derived(segment == null ? m.region_mapLayerAdd() : (seeded[shown ?? -1]?.name ?? m.region_mapLayers()))
+  const title = $derived(
+    segment == null ? m.regions_mapLayerAdd() : (seeded[shown ?? -1]?.name ?? m.regions_mapLayers()),
+  )
 </script>
 
 <svelte:head>
@@ -282,7 +284,7 @@
               type="button"
             >
               <Icon name="trash" size={16} />
-              {m.region_mapLayerRemove()}
+              {m.regions_mapLayerRemove()}
             </button>
           {/if}
         </div>
@@ -298,10 +300,10 @@
       onsave={remove}
       open
       saveText={m.common_remove()}
-      title={m.region_mapLayerRemove()}
+      title={m.regions_mapLayerRemove()}
     >
       {#snippet content()}
-        {m.region_mapLayerRemoveConfirm({ name: seeded[shown ?? -1]?.name ?? '' })}
+        {m.regions_mapLayerRemoveConfirm({ name: seeded[shown ?? -1]?.name ?? '' })}
       {/snippet}
     </Dialog>
   {/if}

@@ -118,7 +118,7 @@
   <form class="w-full space-y-3" onsubmit={(event) => add(event, true)}>
     <FormError form={store} />
 
-    <p class="text-surface-600-400 text-center text-xs font-bold tracking-wide uppercase">{m.topo_orCreateNew()}</p>
+    <p class="text-surface-600-400 text-center text-xs font-bold tracking-wide uppercase">{m.topos_orCreateNew()}</p>
 
     <div class="grid grid-cols-2 gap-2">
       <button
@@ -126,8 +126,8 @@
         type="submit"
         disabled={submitting}
       >
-        <span class="block text-sm font-bold">{m.topo_quickLine()}</span>
-        <span class="text-surface-600-400 mt-0.5 block text-xs">{m.topo_quickLineSub()}</span>
+        <span class="block text-sm font-bold">{m.topos_quickLine()}</span>
+        <span class="text-surface-600-400 mt-0.5 block text-xs">{m.topos_quickLineSub()}</span>
       </button>
 
       <button
@@ -135,8 +135,8 @@
         type="button"
         onclick={() => (newRouteOpen = true)}
       >
-        <span class="block text-sm font-bold">{m.topo_newRoute()}</span>
-        <span class="mt-0.5 block text-xs opacity-80">{m.topo_newRouteSub()}</span>
+        <span class="block text-sm font-bold">{m.topos_newRoute()}</span>
+        <span class="mt-0.5 block text-xs opacity-80">{m.topos_newRouteSub()}</span>
       </button>
     </div>
   </form>
@@ -169,7 +169,7 @@
 
 {#snippet drawSimilar(route: RouteListItem, close: () => void)}
   <button class="btn preset-filled-primary-500 w-full" type="button" onclick={() => pickSimilar(route.id, close)}>
-    {m.topo_addRouteToPhoto()}
+    {m.topos_addRouteToPhoto()}
   </button>
 {/snippet}
 
@@ -178,7 +178,7 @@
      stacks it over that one. Either way only one surface is ever visible. -->
 <Modal
   bind:open
-  title={newRouteOpen ? m.topo_newRoute() : m.topo_addRouteToPhoto()}
+  title={newRouteOpen ? m.topos_newRoute() : m.topos_addRouteToPhoto()}
   backdrop
   panel
   panelClass="fixed inset-y-0 right-0 z-50"
@@ -191,7 +191,7 @@
   {#snippet trigger(props)}
     <button {...props} class="btn preset-filled-primary-500 h-11 w-full" type="button" onclick={openSheet}>
       <Icon name="plus" size={18} />
-      {m.topo_addRouteToPhoto()}
+      {m.topos_addRouteToPhoto()}
     </button>
   {/snippet}
 
@@ -230,7 +230,7 @@
         <input
           class="input h-11 pr-10 [&::-webkit-search-cancel-button]:appearance-none"
           type="search"
-          placeholder={m.topo_searchRoutes()}
+          placeholder={m.topos_searchRoutes()}
           bind:value={query}
         />
         {#if query}
@@ -246,7 +246,7 @@
       </div>
 
       {#if filtered.length === 0}
-        <p class="text-surface-600-400 py-4 text-center text-sm">{m.topo_selectRoutePrompt()}</p>
+        <p class="text-surface-600-400 py-4 text-center text-sm">{m.topos_selectRoutePrompt()}</p>
       {:else}
         <!-- No inner max-height/scroll: the sheet (mobile) and panel body (desktop) already scroll.
              A cap here would truncate the list mid-panel with dead space below. -->

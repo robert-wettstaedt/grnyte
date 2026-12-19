@@ -18,7 +18,7 @@ describe('metaLine', () => {
         ...imported,
         latest: line({ actor: { id: 1, name: 'mara' }, columnName: 'gradeFk', createdAt: RECENT, verb: 'update' }),
       }),
-    ).toEqual({ actor: { id: 1, name: 'mara' }, key: 'event_metaUpdated', timestamp: RECENT })
+    ).toEqual({ actor: { id: 1, name: 'mara' }, key: 'events_metaUpdated', timestamp: RECENT })
   })
 
   it('reads the entity s own creation row as a creation', () => {
@@ -26,7 +26,7 @@ describe('metaLine', () => {
       metaLine({ ...imported, latest: line({ actor: { id: 1, name: 'mara' }, createdAt: RECENT, verb: 'create' }) }),
     ).toEqual({
       actor: { id: 1, name: 'mara' },
-      key: 'event_metaCreated',
+      key: 'events_metaCreated',
       timestamp: RECENT,
     })
   })
@@ -45,7 +45,7 @@ describe('metaLine', () => {
           verb: 'add',
         }),
       })?.key,
-    ).toBe('event_metaUpdated')
+    ).toBe('events_metaUpdated')
   })
 
   it('reads a photo removal as an update', () => {
@@ -54,7 +54,7 @@ describe('metaLine', () => {
         ...imported,
         latest: line({ actor: { id: 1, name: 'mara' }, columnName: 'file', createdAt: RECENT, verb: 'remove' }),
       })?.key,
-    ).toBe('event_metaUpdated')
+    ).toBe('events_metaUpdated')
   })
 
   // Past a week `formatUploadedAt` renders a date, and "Updated Jan 12, 2026 by mara" is missing
@@ -62,17 +62,17 @@ describe('metaLine', () => {
   it('takes the preposition once the time reads as a date', () => {
     expect(
       metaLine({ ...imported, latest: line({ actor: { id: 1, name: 'mara' }, createdAt: OLD.getTime() }) })?.key,
-    ).toBe('event_metaUpdatedOn')
+    ).toBe('events_metaUpdatedOn')
   })
 
   it('takes the preposition on a dated creation with no actor', () => {
-    expect(metaLine({ ...imported, creator: { id: 2, name: '' } })?.key).toBe('event_metaCreatedOnUnknown')
+    expect(metaLine({ ...imported, creator: { id: 2, name: '' } })?.key).toBe('events_metaCreatedOnUnknown')
   })
 
   it('falls back to the entity s own stamp when nothing is logged', () => {
     expect(metaLine(imported)).toEqual({
       actor: { id: 2, name: 'ada' },
-      key: 'event_metaCreatedOn',
+      key: 'events_metaCreatedOn',
       timestamp: OLD.getTime(),
     })
   })
@@ -91,7 +91,7 @@ describe('metaLine', () => {
 
   it('drops the actor from the sentence while the row s user has not synced', () => {
     expect(metaLine({ ...imported, latest: line({ actor: { id: 1, name: '' }, createdAt: RECENT }) })?.key).toBe(
-      'event_metaUpdatedUnknown',
+      'events_metaUpdatedUnknown',
     )
   })
 

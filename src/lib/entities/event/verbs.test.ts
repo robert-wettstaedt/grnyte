@@ -108,16 +108,16 @@ describe('VERBS', () => {
 describe('verbKey', () => {
   it('degrades an unwritten update column to the entity verb', () => {
     // Vaguer, but still true: something about the route changed.
-    expect(verbKey(line({ columnName: 'retired' }))).toBe('event_routeUpdated')
+    expect(verbKey(line({ columnName: 'retired' }))).toBe('events_routeUpdated')
   })
 
   it('never degrades a delete to "deleted the entity"', () => {
     // `favorite` deletes are legacy rows: no mutation writes them today. Degrading one to
-    // `event_routeDeleted` would claim a route that is still there is gone.
-    expect(verbKey(line({ columnName: 'favorite', verb: 'delete' }))).toBe('event_genericChange')
+    // `events_routeDeleted` would claim a route that is still there is gone.
+    expect(verbKey(line({ columnName: 'favorite', verb: 'delete' }))).toBe('events_genericChange')
   })
 
   it('falls back to the generic verb when the entity has no vaguer one either', () => {
-    expect(verbKey(line({ columnName: 'role', objectType: 'user', verb: 'create' }))).toBe('event_genericChange')
+    expect(verbKey(line({ columnName: 'role', objectType: 'user', verb: 'create' }))).toBe('events_genericChange')
   })
 })

@@ -127,7 +127,7 @@
 
       {#if topo != null}
         <Topo
-          alt={m.topo_alt()}
+          alt={m.topos_alt()}
           class="max-h-56 w-full"
           height={previewed.topoImageHeight}
           highlightId={previewed.id}

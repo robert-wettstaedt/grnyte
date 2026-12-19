@@ -114,7 +114,7 @@ describe.skipIf(!reachable)('assertMemberChangeAllowed', () => {
     await promoteSecond()
 
     // Told the owner is protected, not "You own this region", which is about somebody else.
-    const protectedOwner = { body: { message: expect.stringContaining('region_ownerProtected') }, status: 409 }
+    const protectedOwner = { body: { message: expect.stringContaining('regions_ownerProtected') }, status: 409 }
     await expect(change('second', 'admin', 'region_user')).rejects.toMatchObject(protectedOwner)
     await expect(change('second', 'admin', null)).rejects.toMatchObject(protectedOwner)
   })
@@ -135,12 +135,12 @@ describe.skipIf(!reachable)('assertMemberChangeAllowed', () => {
     await sql`update public.region_members set role = 'region_admin' where region_fk = ${regionId} and user_fk = ${users.second.userId}`
 
     await expect(change('admin', 'admin', 'region_user')).rejects.toMatchObject(
-      refusal(403, 'region_cannotChangeOwnRole'),
+      refusal(403, 'regions_cannotChangeOwnRole'),
     )
     await expect(change('admin', 'admin', 'region_admin')).rejects.toMatchObject(
-      refusal(403, 'region_cannotChangeOwnRole'),
+      refusal(403, 'regions_cannotChangeOwnRole'),
     )
-    await expect(change('member', 'member', null)).rejects.toMatchObject(refusal(403, 'region_cannotChangeOwnRole'))
+    await expect(change('member', 'member', null)).rejects.toMatchObject(refusal(403, 'regions_cannotChangeOwnRole'))
   })
 
   it('lets a plain member be changed or removed freely', async () => {
@@ -157,13 +157,13 @@ describe.skipIf(!reachable)('findActiveMember', () => {
   it('refuses a deactivated membership rather than treating it as live', async () => {
     await sql`update public.region_members set is_active = false where region_fk = ${regionId} and user_fk = ${users.member.userId}`
     await expect(findActiveMember(db, regionId, users.member.userId)).rejects.toMatchObject(
-      refusal(404, 'region_memberNotFound'),
+      refusal(404, 'regions_memberNotFound'),
     )
   })
 
   it('refuses a membership of a different region', async () => {
     await expect(findActiveMember(db, regionId, users.outsider.userId)).rejects.toMatchObject(
-      refusal(404, 'region_memberNotFound'),
+      refusal(404, 'regions_memberNotFound'),
     )
   })
 })
@@ -173,14 +173,14 @@ describe.skipIf(!reachable)('resolveRestore', () => {
     // The whole point: without proof of a removal this is an admin-only "add any user to my
     // region" primitive, skipping the invitation flow and the seat limit entirely.
     await expect(resolveRestore(db, regionId, users.outsider.userId)).rejects.toMatchObject(
-      refusal(404, 'region_nothingToRestore'),
+      refusal(404, 'regions_nothingToRestore'),
     )
   })
 
   it('refuses a removal logged against a different region', async () => {
     await logRemoval(otherRegionId, users.outsider.userId)
     await expect(resolveRestore(db, regionId, users.outsider.userId)).rejects.toMatchObject(
-      refusal(404, 'region_nothingToRestore'),
+      refusal(404, 'regions_nothingToRestore'),
     )
   })
 
@@ -188,7 +188,7 @@ describe.skipIf(!reachable)('resolveRestore', () => {
     await logRemoval(regionId, users.outsider.userId, 'outsider@grnyte.rocks')
 
     await expect(resolveRestore(db, regionId, users.outsider.userId)).rejects.toMatchObject(
-      refusal(404, 'region_nothingToRestore'),
+      refusal(404, 'regions_nothingToRestore'),
     )
   })
 
@@ -219,7 +219,7 @@ describe.skipIf(!reachable)('resolveRestore', () => {
     await sql`insert into public.events (verb, subject_fk, region_fk, actor_fk) values ('leave', ${users.member.userId}, ${regionId}, ${users.member.userId})`
 
     await expect(resolveRestore(db, regionId, users.member.userId)).rejects.toMatchObject(
-      refusal(404, 'region_nothingToRestore'),
+      refusal(404, 'regions_nothingToRestore'),
     )
   })
 
@@ -239,7 +239,7 @@ describe.skipIf(!reachable)('resolveRestore', () => {
 describe.skipIf(!reachable)('assertNotOwner', () => {
   it('refuses the owner and nobody else', async () => {
     await expect(assertNotOwner(db, regionId, users.admin.userId)).rejects.toMatchObject(
-      refusal(409, 'region_ownerMustHandOver'),
+      refusal(409, 'regions_ownerMustHandOver'),
     )
     await expect(assertNotOwner(db, regionId, users.second.userId)).resolves.toBeUndefined()
   })

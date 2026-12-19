@@ -29,8 +29,8 @@
   // them is rare enough not to guess which one they meant.
   const title = $derived(
     global.userRegions.length === 1
-      ? m.region_emptyTitle({ name: regionDisplayName(global.userRegions[0]) })
-      : m.region_emptyTitleAny(),
+      ? m.regions_emptyTitle({ name: regionDisplayName(global.userRegions[0]) })
+      : m.regions_emptyTitleAny(),
   )
 
   // Prefills the form's region select when only one of their regions can take an area.
@@ -56,17 +56,17 @@
           <p class="text-surface-600-400 text-pretty">{m.explore_noRegionBody()}</p>
         </div>
       {:else if addable.length > 0}
-        <EmptyState motif="region" {title} body={m.region_emptyBody()}>
+        <EmptyState motif="region" {title} body={m.regions_emptyBody()}>
           <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve()'d above, plus a query string -->
           <a class={EMPTY_CTA_PRIMARY} href={addHref}>
             <Icon name="area" size={20} />
-            {m.region_emptyCta()}
+            {m.regions_emptyCta()}
           </a>
         </EmptyState>
       {:else}
         <!-- A read-only member of a region nobody has filled in yet: nothing to offer them, but
              say why the map is blank rather than leaving them to guess. -->
-        <p class="text-surface-600-400 px-6 py-7 text-center text-pretty">{m.region_emptyReadOnly()}</p>
+        <p class="text-surface-600-400 px-6 py-7 text-center text-pretty">{m.regions_emptyReadOnly()}</p>
       {/if}
     </div>
   </div>

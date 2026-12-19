@@ -21,20 +21,20 @@ export interface MergeSide {
 /** The fields each level asks about, in the order the sheet lists them, with their labels. */
 export const MERGE_FIELDS: Record<MergeKind, readonly { key: string; label: MessageKey }[]> = {
   areas: [
-    { key: 'name', label: 'event_fieldName' },
-    { key: 'description', label: 'event_fieldDescription' },
+    { key: 'name', label: 'events_fieldName' },
+    { key: 'description', label: 'events_fieldDescription' },
   ],
   blocks: [
-    { key: 'name', label: 'event_fieldName' },
-    { key: 'description', label: 'event_fieldDescription' },
-    { key: 'geolocationFk', label: 'event_fieldLocation' },
+    { key: 'name', label: 'events_fieldName' },
+    { key: 'description', label: 'events_fieldDescription' },
+    { key: 'geolocationFk', label: 'events_fieldLocation' },
   ],
   routes: [
-    { key: 'name', label: 'event_fieldName' },
-    { key: 'gradeFk', label: 'event_fieldGrade' },
-    { key: 'description', label: 'event_fieldDescription' },
-    { key: 'firstAscentYear', label: 'event_fieldFirstAscentYear' },
-    { key: 'rating', label: 'event_fieldRating' },
+    { key: 'name', label: 'events_fieldName' },
+    { key: 'gradeFk', label: 'events_fieldGrade' },
+    { key: 'description', label: 'events_fieldDescription' },
+    { key: 'firstAscentYear', label: 'events_fieldFirstAscentYear' },
+    { key: 'rating', label: 'events_fieldRating' },
   ],
 }
 

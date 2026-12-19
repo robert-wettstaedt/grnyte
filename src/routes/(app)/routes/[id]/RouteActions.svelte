@@ -117,7 +117,7 @@
           {/if}
 
           {#if canEditTopos}
-            <MenuRow href={editLineHref} icon="route" label={m.topo_editLine()} onclick={close} />
+            <MenuRow href={editLineHref} icon="route" label={m.topos_editLine()} onclick={close} />
           {/if}
 
           <RestructureRows

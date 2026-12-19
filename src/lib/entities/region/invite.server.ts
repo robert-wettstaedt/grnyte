@@ -161,7 +161,7 @@ export async function acceptInvitationIn(
   })
 
   if (user == null) {
-    error(404, formError('users_notFound'))
+    error(404, formError('profile_notFound'))
   }
 
   // Before the membership and seat reads, so a double tap or two joiners cannot both pass them.
@@ -184,7 +184,7 @@ export async function acceptInvitationIn(
       .where(and(eq(regionMembers.regionFk, invitation.regionFk), eq(regionMembers.isActive, true)))
 
     if (members >= invitation.region.maxMembers) {
-      error(409, formError('region_seatsFull', { total: invitation.region.maxMembers }))
+      error(409, formError('regions_seatsFull', { total: invitation.region.maxMembers }))
     }
 
     await tx.insert(regionMembers).values({
@@ -231,7 +231,7 @@ export async function acceptInvitationIn(
 /** Throws 429 when the last send is too recent. Split out so a test can drive it without a clock. */
 export function assertResendAllowed(lastSentAt: Date | null, now = Date.now()) {
   if (lastSentAt != null && now - lastSentAt.getTime() < RESEND_THROTTLE_MS) {
-    error(429, formError('region_inviteResendWait'))
+    error(429, formError('regions_inviteResendWait'))
   }
 }
 
@@ -255,11 +255,11 @@ export async function assertSeatFree(db: Db, regionFk: number): Promise<void> {
   ])
 
   if (region == null) {
-    error(404, formError('region_notFound'))
+    error(404, formError('regions_notFound'))
   }
 
   if (members + invitations >= region.maxMembers) {
-    error(409, formError('region_seatsFull', { total: region.maxMembers }))
+    error(409, formError('regions_seatsFull', { total: region.maxMembers }))
   }
 }
 
@@ -279,7 +279,7 @@ export async function createInvitation(
 
   // Skipping this would leave a pending row that can never resolve into anything.
   if (await isActiveMemberByEmail(db, regionFk, address)) {
-    error(409, formError('region_inviteAlreadyMember'))
+    error(409, formError('regions_inviteAlreadyMember'))
   }
 
   // Reuse rather than stack: there is no unique constraint on (region, email) to lean on, and a

@@ -26,12 +26,12 @@
   // "Sent five minutes ago, give it a moment" vs "sent last week, resend it".
   const sentAt = $derived.by(() => {
     const delivery = invitationDelivery(invitation, now())
-    if (invitation.lastSentAt == null || delivery === 'pending') return m.region_invitePending()
-    if (delivery === 'sending') return m.region_inviteSending()
+    if (invitation.lastSentAt == null || delivery === 'pending') return m.regions_invitePending()
+    if (delivery === 'sending') return m.regions_inviteSending()
     // The latest attempt never reached the provider: say so, and the sheet offers Resend.
-    if (delivery === 'failed') return m.region_inviteNotDelivered()
+    if (delivery === 'failed') return m.regions_inviteNotDelivered()
 
-    return m.region_inviteSentAt({ time: timeAgo(invitation.lastSentAt.getTime()) })
+    return m.regions_inviteSentAt({ time: timeAgo(invitation.lastSentAt.getTime()) })
   })
 </script>
 
@@ -41,7 +41,7 @@
       <span class="block truncate">{invitation.email}</span>
       {#if invitation.invitedBy != null}
         <span class="text-surface-600-400 block truncate text-xs">
-          {m.region_invitedBy({ name: invitation.invitedBy })}
+          {m.regions_invitedBy({ name: invitation.invitedBy })}
         </span>
       {/if}
     </span>
@@ -54,7 +54,7 @@
 
   <MenuRow
     icon="sync"
-    label={m.region_inviteResend()}
+    label={m.regions_inviteResend()}
     onclick={() => {
       close()
       onResend()
@@ -65,7 +65,7 @@
     <MenuRow
       destructive
       icon="close"
-      label={m.region_inviteRevoke()}
+      label={m.regions_inviteRevoke()}
       onclick={() => {
         close()
         onRevoke()

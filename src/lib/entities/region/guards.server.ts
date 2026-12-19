@@ -45,7 +45,7 @@ export async function assertMemberChangeAllowed(
   { nextRole, regionFk, userFk }: { nextRole: null | string; regionFk: number; userFk: number },
 ) {
   if (userFk === actorUserFk) {
-    error(403, formError('region_cannotChangeOwnRole'))
+    error(403, formError('regions_cannotChangeOwnRole'))
   }
 
   if (nextRole === 'region_admin') {
@@ -64,7 +64,7 @@ export async function assertNotOwner(db: Db, regionFk: number, userFk: number, a
 
   const region = await db.query.regions.findFirst({ columns: { createdBy: true }, where: eq(regions.id, regionFk) })
   if (region?.createdBy === userFk) {
-    error(409, formError(actorFk === userFk ? 'region_ownerMustHandOver' : 'region_ownerProtected'))
+    error(409, formError(actorFk === userFk ? 'regions_ownerMustHandOver' : 'regions_ownerProtected'))
   }
 }
 
@@ -82,7 +82,7 @@ export async function findActiveMember(db: Db, regionFk: number, userFk: number)
   })
 
   if (member == null) {
-    error(404, formError('region_memberNotFound'))
+    error(404, formError('regions_memberNotFound'))
   }
 
   return member
@@ -94,7 +94,7 @@ export async function requireOwner(db: Db, regionFk: number, userFk: number) {
     where: eq(regions.id, regionFk),
   })
   if (region == null || region.createdBy !== userFk) {
-    error(403, formError('region_ownerOnly'))
+    error(403, formError('regions_ownerOnly'))
   }
   return region
 }
@@ -123,7 +123,7 @@ export async function resolveRestore(
   })
 
   if (latest?.verb !== 'remove') {
-    error(404, formError('region_nothingToRestore'))
+    error(404, formError('regions_nothingToRestore'))
   }
 
   // Neither of these feeds the other, so they go together rather than one round-trip after the
@@ -146,7 +146,7 @@ export async function resolveRestore(
   ])
 
   if (user == null) {
-    error(404, formError('users_notFound'))
+    error(404, formError('profile_notFound'))
   }
 
   return { alreadyMember: existing != null, authUserFk: user.authUserFk, invitedByFk: invitation?.invitedByFk ?? null }

@@ -67,7 +67,7 @@ describe.skipIf(!reachable)('regions.restoreMember', () => {
       values (${regionId}, '__member_restore_invitee__@grnyte.test', ${admin.userId}, gen_random_uuid(),
         'pending', now() + interval '7 days')`
 
-    expect(pushRefusal(await restore()).message).toBe('region_seatsFull')
+    expect(pushRefusal(await restore()).message).toBe('regions_seatsFull')
     expect(await isMember()).toBe(false)
   })
 })

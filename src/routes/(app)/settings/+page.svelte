@@ -217,7 +217,7 @@
               <span class="block truncate">{invitation.regionName}</span>
               {#if invitation.invitedBy != null}
                 <span class="text-surface-600-400 block truncate text-xs">
-                  {m.region_invitedBy({ name: invitation.invitedBy })}
+                  {m.regions_invitedBy({ name: invitation.invitedBy })}
                 </span>
               {/if}
             </span>
@@ -248,7 +248,7 @@
         />
       {/each}
 
-      <SettingLink href={resolve('/(app)/regions/new')} label={m.region_new()} />
+      <SettingLink href={resolve('/(app)/regions/new')} label={m.regions_new()} />
     </div>
   </SettingSection>
 
@@ -272,7 +272,7 @@
       <div class="divide-surface-200-800 border-surface-200-800 divide-y rounded-xl border">
         <SettingLink href={resolve('/settings/feedback/inbox')} label={m.feedback_inbox()} />
         <SettingLink href={resolve('/settings/moderation')} label={m.moderation_decisions()} />
-        <SettingLink href={resolve('/(app)/regions')} label={m.region_statsAll()} />
+        <SettingLink href={resolve('/(app)/regions')} label={m.regions_statsAll()} />
         <SettingLink href={resolve('/settings/errors')} label={m.settings_errorLogs()} />
         <SettingLink href={resolve('/settings/sync')} label={m.settings_syncHealth()} />
       </div>

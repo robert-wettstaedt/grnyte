@@ -112,7 +112,7 @@
             <MenuRow
               href={resolve('/(app)/blocks/[id]/topos/edit', { id: String(block.id) })}
               icon="image"
-              label={m.topo_editTopos()}
+              label={m.topos_editTopos()}
               onclick={close}
               {waiting}
             />

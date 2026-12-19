@@ -861,7 +861,7 @@ export const GROUPING_CASES: EventCase[] = [
       }),
     ],
     expected:
-      'One KIND `burst` card, "You edited Nordblock", sub line "6 edits". Six subjects and MAX_ROWS is 4, so four route rows render and the card ends with "2 more" (`event_moreEntities`). The two rows behind that count carry no reaction bar of their own: a bar rides a rendered row, and only an event that already holds a reaction or a comment falls through to the footer.',
+      'One KIND `burst` card, "You edited Nordblock", sub line "6 edits". Six subjects and MAX_ROWS is 4, so four route rows render and the card ends with "2 more" (`events_moreEntities`). The two rows behind that count carry no reaction bar of their own: a bar rides a rendered row, and only an event that already holds a reaction or a comment falls through to the footer.',
     id: 'GROUP-07a',
     writer: 'save.server.ts:135',
   },

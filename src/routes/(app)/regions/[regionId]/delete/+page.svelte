@@ -48,12 +48,12 @@
       return { redirectTo: resolve('/settings') }
     })
   const onSubmitted = () => {
-    toaster.create({ title: m.region_deleted({ name: shown.data?.name ?? '' }), type: 'info' })
+    toaster.create({ title: m.regions_deleted({ name: shown.data?.name ?? '' }), type: 'info' })
   }
 </script>
 
 <svelte:head>
-  <title>{m.region_delete()} – {PUBLIC_APPLICATION_NAME}</title>
+  <title>{m.regions_delete()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
 <Form
@@ -66,11 +66,11 @@
   {submit}
   submitDisabled={preview?.phase.kind !== 'answered' || !confirmed}
   submitLabel={m.common_delete()}
-  title={m.region_delete()}
-  waitFor={[{ notFound: m.region_notFound(), resource: shown, whole: false }]}
+  title={m.regions_delete()}
+  waitFor={[{ notFound: m.regions_notFound(), resource: shown, whole: false }]}
 >
   {#snippet fields([detail])}
-    <p class="text-surface-600-400 text-[14.5px] leading-normal">{m.region_deleteIntro({ region: detail.name })}</p>
+    <p class="text-surface-600-400 text-[14.5px] leading-normal">{m.regions_deleteIntro({ region: detail.name })}</p>
 
     {#key regionId}
       <ReauthStep
@@ -93,9 +93,9 @@
         role="status"
         transition:slide={{ duration: motion(150) }}
       >
-        <p>{m.region_deleteMembers({ count: counts.members })}</p>
+        <p>{m.regions_deleteMembers({ count: counts.members })}</p>
         {#if counts.ascents > 0}
-          <p>{m.region_deleteAscents({ count: counts.ascents })}</p>
+          <p>{m.regions_deleteAscents({ count: counts.ascents })}</p>
         {/if}
       </div>
     {/if}
@@ -104,7 +104,7 @@
       <div transition:slide={{ duration: motion(150) }}>
         <AuthField
           field={store.fields.name}
-          label={m.region_deleteNameLabel({ region: detail.name })}
+          label={m.regions_deleteNameLabel({ region: detail.name })}
           type="text"
           autocomplete="off"
           enterkeyhint="go"

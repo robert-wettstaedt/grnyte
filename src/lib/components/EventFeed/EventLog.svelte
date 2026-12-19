@@ -53,7 +53,7 @@
       {#if emptyLabel != null}
         <p class="text-surface-950-50 font-semibold">{emptyLabel}</p>
       {/if}
-      <p class="text-surface-600-400 text-sm">{m.event_metaNoChanges()}</p>
+      <p class="text-surface-600-400 text-sm">{m.events_metaNoChanges()}</p>
     </div>
   {/snippet}
 </QueryState>

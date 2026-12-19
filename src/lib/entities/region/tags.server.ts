@@ -25,7 +25,7 @@ function assertNotStored(stored: string[], name: string): void {
   }
 }
 
-/** An invariant, not a refusal: the callers already answer a missing tag with `region_tagGone`.
+/** An invariant, not a refusal: the callers already answer a missing tag with `regions_tagGone`.
  *  Deliberately duplicated with them, because the writers below destroy junction rows
  *  unconditionally and this is the half that still holds for a caller added without the check. */
 function assertStored(stored: string[], name: string): void {

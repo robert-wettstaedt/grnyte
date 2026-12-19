@@ -64,7 +64,7 @@ describe.skipIf(!reachable)('topo mutators', () => {
     const fileId = await blockImage()
     await client.push('topos.create', { blockId, fileId })
 
-    expect(messageOf(await client.push('topos.create', { blockId, fileId }))).toBe('topo_alreadyTopo')
+    expect(messageOf(await client.push('topos.create', { blockId, fileId }))).toBe('topos_alreadyTopo')
   })
 
   it('replaces the image and deletes the topo', async () => {
@@ -95,7 +95,7 @@ describe.skipIf(!reachable)('topo mutators', () => {
     expect(await sql`select 1 from public.topo_routes where topo_fk = ${id}`).toHaveLength(1)
 
     const stale = await client.push('topos.saveLines', { known: topoLinesFingerprint([]), lines: [], topoId: id })
-    expect(messageOf(stale)).toBe('topo_linesStale')
+    expect(messageOf(stale)).toBe('topos_linesStale')
     expect(await sql`select 1 from public.topo_routes where topo_fk = ${id}`).toHaveLength(1)
   })
 })

@@ -42,8 +42,8 @@
 
   const addIssue = $derived.by(() => {
     if (trimmed === '') return undefined
-    if (tags.includes(trimmed)) return m.region_tagDuplicate()
-    if (full) return m.region_tagsTooMany({ count: MAX_TAGS })
+    if (tags.includes(trimmed)) return m.regions_tagDuplicate()
+    if (full) return m.regions_tagsTooMany({ count: MAX_TAGS })
     return parsed.success ? undefined : resolveIssueMessage(parsed.error.issues[0].message)
   })
 
@@ -62,7 +62,7 @@
       // Cleared but never blurred: adding several tags in a row is one field and one Return each.
       // Only if the field still holds what was sent, so a fast typist does not lose the next word.
       if (draft.trim() === name) draft = ''
-      toaster.create({ title: m.region_tagAdded({ name }), type: 'success' })
+      toaster.create({ title: m.regions_tagAdded({ name }), type: 'success' })
     } catch (cause) {
       notifyError(cause)
     } finally {
@@ -74,7 +74,7 @@
     try {
       await renameRegionTag(screen.regionId, from, to)
       await refreshUsage()
-      toaster.create({ title: m.region_tagRenamed({ from, to }), type: 'success' })
+      toaster.create({ title: m.regions_tagRenamed({ from, to }), type: 'success' })
     } catch (cause) {
       notifyError(cause)
     }
@@ -87,7 +87,7 @@
     try {
       await removeRegionTag(screen.regionId, name)
       await refreshUsage()
-      toaster.create({ title: m.region_tagRemoved({ name }), type: 'info' })
+      toaster.create({ title: m.regions_tagRemoved({ name }), type: 'info' })
     } catch (cause) {
       notifyError(cause)
     }
@@ -95,36 +95,36 @@
 </script>
 
 <svelte:head>
-  <title>{m.region_tags()} – {PUBLIC_APPLICATION_NAME}</title>
+  <title>{m.regions_tags()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
 {#if !screen.isAdmin}
-  <RegionScreen backTo={entityHref('regions', screen.regionId)} title={m.region_tags()}>
+  <RegionScreen backTo={entityHref('regions', screen.regionId)} title={m.regions_tags()}>
     <RegionAdminRequired regionId={screen.regionId} />
   </RegionScreen>
 {:else if screen.membership?.synced !== true}
   <!-- No editor until the region row is here. `isAdmin` reads the role off the membership, which
        arrives first, so this screen opened early and listed the DEFAULT vocabulary as the region's
        own, with live rename and remove controls. -->
-  <RegionScreen backTo={entityHref('regions', screen.regionId)} title={m.region_tags()} />
+  <RegionScreen backTo={entityHref('regions', screen.regionId)} title={m.regions_tags()} />
 {:else if !screen.membership.tagsComplete}
   <!-- Refused before rendering, the way the map-layers screen is. `editableTags` already refuses
        the write, but listing the seven defaults as though they were this region's own, with
        working-looking rename and remove controls, invites an admin to act on tags that are not
        theirs and then answers the press with a 409. -->
-  <RegionScreen backTo={entityHref('regions', screen.regionId)} title={m.region_tags()}>
-    <ErrorState type="generic" title={m.region_tagsUnreadableTitle()} description={m.region_tagsUnreadableBody()} />
+  <RegionScreen backTo={entityHref('regions', screen.regionId)} title={m.regions_tags()}>
+    <ErrorState type="generic" title={m.regions_tagsUnreadableTitle()} description={m.regions_tagsUnreadableBody()} />
   </RegionScreen>
 {:else}
-  <PageHeader onback={goBack} title={m.region_tags()} />
+  <PageHeader onback={goBack} title={m.regions_tags()} />
 
   <div class="container mx-auto max-w-2xl px-4 py-8 pb-24 md:pb-8">
-    <SettingSection title={m.region_tags()}>
+    <SettingSection title={m.regions_tags()}>
       {#snippet aside()}
-        <span class="text-surface-600-400 text-xs">{m.region_tagsCount({ count: tags.length, max: MAX_TAGS })}</span>
+        <span class="text-surface-600-400 text-xs">{m.regions_tagsCount({ count: tags.length, max: MAX_TAGS })}</span>
       {/snippet}
 
-      <p class="text-surface-600-400 text-sm">{m.region_tagsHint()}</p>
+      <p class="text-surface-600-400 text-sm">{m.regions_tagsHint()}</p>
 
       <!-- Above the list rather than below it: at the 30-tag cap a trailing field sits a screen and
            a half down and under the keyboard. Same joined input-group as the invite field on the
@@ -140,14 +140,14 @@
       >
         <div class="input-group min-h-11 grid-cols-[1fr_auto]">
           <input
-            aria-label={m.region_tagAdd()}
+            aria-label={m.regions_tagAdd()}
             autocapitalize="none"
             autocomplete="off"
             bind:value={draft}
             class="ig-input"
             disabled={full}
             maxlength={30}
-            placeholder={m.region_tagName()}
+            placeholder={m.regions_tagName()}
           />
           <button type="submit" class="ig-btn preset-filled-primary-500" disabled={!canAdd || adding}>
             {m.common_add()}
@@ -160,7 +160,7 @@
       {/if}
 
       {#if tags.length === 0}
-        <p class="text-surface-600-400 text-sm">{m.region_tagsEmpty()}</p>
+        <p class="text-surface-600-400 text-sm">{m.regions_tagsEmpty()}</p>
       {:else}
         <div class="divide-surface-200-800 border-surface-200-800 divide-y rounded-xl border">
           {#each tags as tag (tag)}

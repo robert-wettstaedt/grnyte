@@ -129,7 +129,7 @@ describe('SimilarRoutes', () => {
     await fireEvent.click(screen.getByRole('button', { name: /Karrma/ }))
     await screen.findByRole('dialog')
 
-    expect(screen.queryAllByRole('img', { name: m.topo_alt() })).toHaveLength(count)
+    expect(screen.queryAllByRole('img', { name: m.topos_alt() })).toHaveLength(count)
   })
 
   const useAction = createRawSnippet<[RouteListItem, () => void]>((item) => ({

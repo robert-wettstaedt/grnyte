@@ -58,7 +58,7 @@ describe('batch card', () => {
     const region: EventEntity = { name: 'Frankenjura', row: 'area' }
     const view = cardView({ ...group(rows, 'batch'), region }, undefined, undefined)
 
-    expect(view.headline.key).toBe('event_groupImport')
+    expect(view.headline.key).toBe('events_groupImport')
     expect(view.headline.params.count).toBe(6)
     expect(view.summary).toBeUndefined()
     expect(view.rows.map((row) => row.entity)).toEqual([region])
@@ -80,35 +80,35 @@ describe('batch card', () => {
   it('keeps the import headline when every change names one entity', () => {
     const same = [line({ columnName: 'name', id: 1 }), line({ columnName: 'name', id: 2 })]
 
-    expect(card(same, undefined, undefined, undefined, 'batch').headline.key).toBe('event_groupImport')
+    expect(card(same, undefined, undefined, undefined, 'batch').headline.key).toBe('events_groupImport')
   })
 })
 
 describe('headline keys', () => {
   it('takes a single card s verb from the column that changed', () => {
-    expect(card([line({ columnName: 'gradeFk' })]).headline.key).toBe('event_routeUpdatedGradeFk')
+    expect(card([line({ columnName: 'gradeFk' })]).headline.key).toBe('events_routeUpdatedGradeFk')
   })
 
   it('reads a new ascent s verb from its ascent type rather than a column', () => {
     expect(card([line({ objectType: 'ascent', value: 'redpoint', verb: 'create' })]).headline.key).toBe(
-      'event_ascentCreatedRedpoint',
+      'events_ascentCreatedRedpoint',
     )
   })
 
   it('uses the whole-entity verb when nothing scopes the change', () => {
-    expect(card([line({ verb: 'delete' })]).headline.key).toBe('event_routeDeleted')
+    expect(card([line({ verb: 'delete' })]).headline.key).toBe('events_routeDeleted')
   })
 
   it('summarises a group rather than speaking one of its rows verbs', () => {
     const rows = burstRows(2, (index) => ({ columnName: 'name', objectId: String(index) }))
-    expect(card(rows).headline.key).toBe('event_groupEdits')
+    expect(card(rows).headline.key).toBe('events_groupEdits')
   })
 
   // One person, one entity, one kind of change. "Edited" is true of four topo saves and of
   // three photo removals alike, and says nothing about either.
   it('speaks the shared verb when a group is one kind of change on one entity', () => {
     const rows = burstRows(4, () => ({ columnName: 'topo', objectId: '400', objectType: 'block' as const }))
-    expect(card(rows).headline.key).toBe('event_blockUpdatedTopo')
+    expect(card(rows).headline.key).toBe('events_blockUpdatedTopo')
   })
 
   // The guard on the above: a row's own sentence puts its entity in `{name}`, and a group over
@@ -119,7 +119,7 @@ describe('headline keys', () => {
       objectId: String(400 + index),
       objectType: 'block' as const,
     }))
-    expect(card(rows).headline.key).toBe('event_groupEdits')
+    expect(card(rows).headline.key).toBe('events_groupEdits')
   })
 
   it('says media when a grouped removal took both a photo and a video', () => {
@@ -130,7 +130,7 @@ describe('headline keys', () => {
       verb: 'remove' as const,
     }))
 
-    expect(card(rows).headline).toMatchObject({ key: 'event_routeDeletedFile', params: { media: 'none' } })
+    expect(card(rows).headline).toMatchObject({ key: 'events_routeDeletedFile', params: { media: 'none' } })
   })
 
   // A route added with two photos is one event: its own verb, and a summary counting the media
@@ -159,8 +159,8 @@ describe('headline keys', () => {
     // The create leads, which is what the feed's merge does: a card speaks the verb at its front.
     const view = card([created, ...files], undefined, undefined, undefined, 'upload')
 
-    expect(view.headline.key).toBe('event_routeCreated')
-    expect(view.summary).toEqual([{ key: 'event_summaryFiles', params: { count: 2, media: 'none' } }])
+    expect(view.headline.key).toBe('events_routeCreated')
+    expect(view.summary).toEqual([{ key: 'events_summaryFiles', params: { count: 2, media: 'none' } }])
   })
 
   // Three edits to one ascent are not a session and are not three ascents. Once the headline
@@ -171,8 +171,8 @@ describe('headline keys', () => {
     )
     const view = card(rows, undefined, undefined, undefined, 'session')
 
-    expect(view.headline.key).toBe('event_ascentUpdated')
-    expect(view.summary).toEqual([{ key: 'event_summaryEdits', params: { count: 3 } }])
+    expect(view.headline.key).toBe('events_ascentUpdated')
+    expect(view.summary).toEqual([{ key: 'events_summaryEdits', params: { count: 3 } }])
   })
 
   // A real session still counts ascents, and an ascent edited as well as logged is one ascent.
@@ -184,7 +184,7 @@ describe('headline keys', () => {
     ]
 
     expect(card(rows, undefined, undefined, undefined, 'session').summary).toEqual([
-      { key: 'event_summaryAscents', params: { count: 2 } },
+      { key: 'events_summaryAscents', params: { count: 2 } },
     ])
   })
 
@@ -200,8 +200,8 @@ describe('headline keys', () => {
     }))
 
     expect(card(rows).summary).toEqual([
-      { key: 'event_summaryBlocks', params: { count: 3 } },
-      { key: 'event_summaryRoutes', params: { count: 20 } },
+      { key: 'events_summaryBlocks', params: { count: 3 } },
+      { key: 'events_summaryRoutes', params: { count: 20 } },
     ])
   })
 
@@ -218,9 +218,9 @@ describe('headline keys', () => {
 
   it('says a group of deletions deleted rather than edited', () => {
     const rows = burstRows(2, (index) => ({ objectId: String(index), verb: 'delete' as const }))
-    expect(card(rows, undefined, undefined, undefined, 'removal').headline.key).toBe('event_groupRemovals')
+    expect(card(rows, undefined, undefined, undefined, 'removal').headline.key).toBe('events_groupRemovals')
     expect(card(rows, undefined, undefined, undefined, 'removal').summary).toEqual([
-      { key: 'event_summaryRemovals', params: { count: 2 } },
+      { key: 'events_summaryRemovals', params: { count: 2 } },
     ])
   })
 
@@ -230,7 +230,7 @@ describe('headline keys', () => {
     const degraded = WRITTEN_ROWS.map((partial) => ({
       key: card([line(partial)]).headline.key,
       partial,
-    })).filter(({ key }) => key === 'event_genericChange')
+    })).filter(({ key }) => key === 'events_genericChange')
 
     expect(degraded).toEqual([])
   })
@@ -391,7 +391,7 @@ describe('rows', () => {
 
     expect(view.rows).toEqual([])
     // The sentence still names it: the headline is one translated string, not a fragment.
-    expect(view.headline.key).toBe('event_routeUpdatedGradeFk')
+    expect(view.headline.key).toBe('events_routeUpdatedGradeFk')
   })
 
   it('keeps the rows that are not the entity the card is rendered on', () => {
@@ -435,7 +435,7 @@ describe('summary', () => {
     const entities = entityMap([[{ id: '5', type: 'route' }, route('Westwand')]])
 
     expect(card(session(3), entities, undefined, undefined, 'session').summary).toEqual([
-      { key: 'event_summaryAscents', params: { count: 3 } },
+      { key: 'events_summaryAscents', params: { count: 3 } },
       { text: 'Westwand' },
     ])
   })
@@ -468,7 +468,7 @@ describe('summary', () => {
     const view = card(rows, entities)
 
     expect(view.entityName).toBe('Nordblock')
-    expect(view.summary).toEqual([{ key: 'event_summaryEdits', params: { count: 2 } }])
+    expect(view.summary).toEqual([{ key: 'events_summaryEdits', params: { count: 2 } }])
   })
 
   it('counts files, not edits, on a card that only removed media', () => {
@@ -492,13 +492,13 @@ describe('summary', () => {
         undefined,
         'entity',
       ).summary,
-    ).toEqual([{ key: 'event_summaryFiles', params: { count: 2, media: 'photo' } }])
+    ).toEqual([{ key: 'events_summaryFiles', params: { count: 2, media: 'photo' } }])
 
     // A photo and a video agree on neither word, which is the arm that says "files".
     expect(
       card([removal({ createdAt: 2, id: 1, oldValue: 'photo' }), removal({ createdAt: 1, id: 2, oldValue: 'video' })])
         .summary,
-    ).toEqual([{ key: 'event_summaryFiles', params: { count: 2, media: 'none' } }])
+    ).toEqual([{ key: 'events_summaryFiles', params: { count: 2, media: 'none' } }])
   })
 
   it('speaks one shared verb for a group of one person s edits to one entity', () => {
@@ -510,8 +510,8 @@ describe('summary', () => {
     ]
     const view = card(rows)
 
-    expect(view.headline.key).toBe('event_userUpdatedRole')
-    expect(view.summary).toEqual([{ key: 'event_summaryEdits', params: { count: 2 } }])
+    expect(view.headline.key).toBe('events_userUpdatedRole')
+    expect(view.summary).toEqual([{ key: 'events_summaryEdits', params: { count: 2 } }])
   })
 })
 
@@ -623,7 +623,7 @@ describe('uploads', () => {
     // A file's own id is a cuid, so borrowing it for the headline would read as noise.
     const view = card([upload({ id: 1, objectId: 'f1' })], block)
 
-    expect(view.headline.key).toBe('event_fileUploaded')
+    expect(view.headline.key).toBe('events_fileUploaded')
     expect(view.entityName).toBe('Nordblock')
   })
 
@@ -631,8 +631,8 @@ describe('uploads', () => {
     const rows = [1, 2, 3].map((n) => upload({ createdAt: 60_000 * n, id: n, objectId: `f${n}` }))
     const view = card(rows, block, undefined, undefined, 'upload')
 
-    expect(view.headline.key).toBe('event_groupUploads')
-    expect(view.summary).toEqual([{ key: 'event_summaryFiles', params: { count: 3, media: 'none' } }])
+    expect(view.headline.key).toBe('events_groupUploads')
+    expect(view.summary).toEqual([{ key: 'events_summaryFiles', params: { count: 3, media: 'none' } }])
     expect(view.entityName).toBe('Nordblock')
   })
 

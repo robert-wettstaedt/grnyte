@@ -26,7 +26,7 @@ export async function requireEditableTopo(db: Db, userRegions: UserRegion[], top
   const topo = await requireRow(
     () => db.query.topos.findFirst({ where: eq(topos.id, topoId), with: liveBlock }),
     (row) => canEditTopo(userRegions, row),
-    formError('topo_notFound'),
+    formError('topos_notFound'),
   )
 
   return assertBlockLive(topo)
@@ -51,7 +51,7 @@ export async function requireEditableTopoWithFile(db: Db, userRegions: UserRegio
         with: { ...liveBlock, file: { columns: topoFileColumns } },
       }),
     (row) => canEditTopo(userRegions, row),
-    formError('topo_notFound'),
+    formError('topos_notFound'),
   )
 
   return assertBlockLive(topo)
