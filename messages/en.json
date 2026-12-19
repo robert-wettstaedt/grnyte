@@ -2650,6 +2650,8 @@
   "theme_system": "System",
   "time_justNow": "just now",
   "topo_addPhoto": "Add photo",
+  "topo_addPhotoOffline": "Photos need a connection.",
+  "topo_addPhotoOfflineShort": "Offline",
   "topo_addRoute": "Add route",
   "topo_addRouteToPhoto": "Add route to this photo",
   "topo_addTopos": "Add topos",
