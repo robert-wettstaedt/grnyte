@@ -4,7 +4,7 @@ import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { byIdOrUuid, movedFirst, requireRow } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
-import { and, count, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { blockIsStranded, chainRoutes } from '../area/area.server'
 import { createUpdateEvent } from '../event/event.server'
 import { storedName } from '../event/storedName'
@@ -24,6 +24,27 @@ export const linesOffBlock = (db: Pick<Context['db'], 'select'>, routeIds: numbe
         .where(sql`${topos.blockFk} is distinct from ${blockId}`),
     ),
   )
+
+/** How many lines `offBlock` selects, or null when they differ from what the confirmation showed: by fingerprint,
+ *  else by count. */
+export async function knownOffBlockLines(
+  db: Pick<Context['db'], 'select'>,
+  offBlock: ReturnType<typeof linesOffBlock>,
+  known: { knownTopoLines: number; topoLines?: string },
+) {
+  const lines = await db
+    .select({ path: topoRoutes.path, route: routes.uuid, topoId: topoRoutes.topoFk })
+    .from(topoRoutes)
+    .innerJoin(routes, eq(routes.id, topoRoutes.routeFk))
+    .where(offBlock)
+  const changed =
+    known.topoLines == null
+      ? lines.length !== known.knownTopoLines
+      : offBlockLinesFingerprint(
+          lines.flatMap(({ topoId, ...line }) => (topoId == null ? [] : [{ ...line, topoId }])),
+        ) !== known.topoLines
+  return changed ? null : lines.length
+}
 
 export async function moveRoutesRow(
   { blockId, knownTopoLines, routeIds, topoLines, was }: z.output<typeof moveRoutesSchema>,
@@ -54,10 +75,8 @@ export async function moveRoutesRow(
 
   const ids = moving.map((row) => row.id)
   const offBlock = linesOffBlock(db, ids, destination.id)
-  const [{ lines }] = await db.select({ lines: count() }).from(topoRoutes).where(offBlock)
-  if (await offBlockLinesChanged(db, offBlock, { knownTopoLines, topoLines })) {
-    error(409, formError('routes_moveTopoLinesChanged'))
-  }
+  const lines = await knownOffBlockLines(db, offBlock, { knownTopoLines, topoLines })
+  if (lines == null) error(409, formError('routes_moveTopoLinesChanged'))
   await db.delete(topoRoutes).where(offBlock)
 
   await db.update(routes).set({ blockFk: destination.id }).where(inArray(routes.id, ids))
@@ -79,22 +98,4 @@ export async function moveRoutesRow(
   }
 
   return { linesRemoved: lines, previous: moving.map((row) => ({ blockId: row.blockFk, id: row.id })) }
-}
-
-/** Whether the lines `offBlock` selects differ from what the confirmation showed: by fingerprint, else by count. */
-export async function offBlockLinesChanged(
-  db: Pick<Context['db'], 'select'>,
-  offBlock: ReturnType<typeof linesOffBlock>,
-  known: { knownTopoLines: number; topoLines?: string },
-) {
-  const lines = await db
-    .select({ path: topoRoutes.path, route: routes.uuid, topoId: topoRoutes.topoFk })
-    .from(topoRoutes)
-    .innerJoin(routes, eq(routes.id, topoRoutes.routeFk))
-    .where(offBlock)
-  return known.topoLines == null
-    ? lines.length !== known.knownTopoLines
-    : offBlockLinesFingerprint(
-        lines.flatMap(({ topoId, ...line }) => (topoId == null ? [] : [{ ...line, topoId }])),
-      ) !== known.topoLines
 }

@@ -10,7 +10,7 @@ import { chainRoutes, refreshAreaType, stampDeletedAt } from '../area/area.serve
 import { createUpdateEvent } from '../event/event.server'
 import { storedName } from '../event/storedName'
 import { resolved } from '../merge/fields'
-import { mergePair, refuseChangedSurvivor, type MergeRefuse } from '../merge/pair.server'
+import { mergePair, refuseChangedSurvivor, refuseNewConflicts, type MergeRefuse } from '../merge/pair.server'
 import { repoint, repointLevel } from '../merge/repoint.server'
 import { mergeBlocksSchema } from './dto'
 import { removeGeolocation } from './geolocation.server'
@@ -20,7 +20,7 @@ import { canDeleteBlock, canEditBlock } from './permissions'
 // The pin is resolved on its own, below.
 const BLOCK_MERGE_FIELDS = (
   Object.keys(mergeBlocksSchema.shape.values.shape) as (keyof z.output<typeof mergeBlocksSchema>['values'])[]
-).filter((key) => key !== 'geolocationFk')
+).filter((key) => key !== 'geolocationFk' && key !== 'geolocationFrom')
 
 type Plan = { source: Block; survivor: Block }
 
@@ -44,7 +44,8 @@ export async function planBlockMerge(
   if (pair == null) return null
   const { source, survivor } = pair
 
-  const { geolocationFk: chosenPin, ...chosen } = values
+  const { geolocationFk, geolocationFrom, ...chosen } = values
+  const chosenPin = geolocationFrom == null ? geolocationFk : { source, survivor }[geolocationFrom].geolocationFk
   if (chosenPin != null && chosenPin !== source.geolocationFk && chosenPin !== survivor.geolocationFk) {
     error(400, formError('blocks_notFound'))
   }
@@ -67,6 +68,16 @@ export async function planBlockMerge(
   const patch: Partial<Block> = { ...(resolved(survivor, source, BLOCK_MERGE_FIELDS, chosen) as Partial<Block>) }
   const pinPatch = pin === survivor.geolocationFk ? {} : { geolocationFk: pin }
   await refuseChangedSurvivor(db, 'blocks', survivor, { ...patch, ...pinPatch }, was, refuse)
+  const pinAnswered = geolocationFk == null && geolocationFrom == null ? [] : ['geolocationFk']
+  await refuseNewConflicts(
+    db,
+    'blocks',
+    { source, survivor },
+    [...BLOCK_MERGE_FIELDS, 'geolocationFk'],
+    [...Object.keys(chosen), ...pinAnswered],
+    was,
+    refuse,
+  )
   await keepOnePin(db, source, survivor, pin)
   if (pin !== survivor.geolocationFk) patch.geolocationFk = pin
   if (Object.keys(patch).length > 0)
@@ -76,7 +87,7 @@ export async function planBlockMerge(
         description: patch.description,
         geolocationFk: patch.geolocationFk,
         name: patch.name,
-      } satisfies Record<keyof typeof values, unknown>)
+      } satisfies Record<Exclude<keyof typeof values, 'geolocationFrom'>, unknown>)
       .where(eq(blocks.id, survivor.id))
 
   // Every route, deleted ones too, so a later restore lands it under the survivor.
@@ -127,6 +138,7 @@ async function keepOnePin(db: Context['db'], source: Block, survivor: Block, pin
   }
   if (pin === survivor.geolocationFk) return
   await db.update(blocks).set({ geolocationFk: null }).where(eq(blocks.id, source.id))
-  if (survivor.geolocationFk != null) await removeGeolocation(db, { geolocationFk: survivor.geolocationFk, id: survivor.id })
+  if (survivor.geolocationFk != null)
+    await removeGeolocation(db, { geolocationFk: survivor.geolocationFk, id: survivor.id })
   if (pin != null) await db.update(geolocations).set({ blockFk: survivor.id }).where(eq(geolocations.id, pin))
 }

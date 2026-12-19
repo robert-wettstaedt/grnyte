@@ -4,11 +4,12 @@ import type { Context } from '$lib/remote/authed.server'
 import { requireRow } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { lastChanges } from '../event/event.server'
+import { conflicts } from './fields'
 import { lockPair } from './repoint.server'
 import type { MergeKind } from './sides'
 
 export type MergeRefuse = (message: FormMessage, field?: string, conflicts?: Conflict[]) => never
-type Side = { deletedAt: Date | null; id: number; mergedInto: null | number; regionFk: number }
+type Side = { id: number; mergedInto: null | number; regionFk: number }
 
 const TYPE = { areas: 'area', blocks: 'block', routes: 'route' } as const
 
@@ -33,7 +34,7 @@ export async function mergePair<Row extends Side>(
   )
   const into = source.mergedInto
   if (into != null && (into === survivor.id || into === survivor.mergedInto)) return null
-  if (source.deletedAt != null || survivor.deletedAt != null) error(404, notFound)
+  // A deleted side fails the lock too, so a source deleted or merged elsewhere answers not found.
   if (!(await lockPair(db, kind, source.id, survivor.id))) error(409, notFound)
   return { source, survivor }
 }
@@ -54,5 +55,26 @@ export async function refuseChangedSurvivor(
     formError('queued_fieldChanged'),
     clashes[0],
     await lastChanges(db, { id: survivor.id, type: TYPE[kind] }, clashes),
+  )
+}
+
+/** Refuses a queued merge when a source field became a conflict the device never asked about: nobody chose, so keeping
+ *  the survivor's value would drop the source's unseen. */
+export async function refuseNewConflicts(
+  db: Context['db'],
+  kind: MergeKind,
+  { source, survivor }: { source: Record<string, unknown> & { id: number }; survivor: Record<string, unknown> },
+  keys: readonly string[],
+  answered: readonly string[],
+  was: Record<string, unknown> | undefined,
+  refuse: MergeRefuse,
+) {
+  if (was == null) return
+  const unasked = conflicts(survivor, source, keys).filter((key) => !answered.includes(key))
+  if (unasked.length === 0) return
+  refuse(
+    formError('queued_fieldChanged'),
+    unasked[0],
+    await lastChanges(db, { id: source.id, type: TYPE[kind] }, unasked),
   )
 }

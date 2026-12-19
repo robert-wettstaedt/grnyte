@@ -128,7 +128,8 @@ export const reorderBlocksSchema = z.object({
   was: z.optional(z.string()),
 })
 
-/** `blocks.merge`. `values` carries only what the person was asked about; `geolocationFk` names the pin kept.
+/** `blocks.merge`. `values` carries only what the person was asked about; `geolocationFrom` names the side whose
+ *  geolocation is kept (a device-made one has no id the server knows), `geolocationFk` its id from older clients.
  *  Strict, because the server writes it past RLS. */
 export const mergeBlocksSchema = z.object({
   sourceId: rowId,
@@ -136,6 +137,7 @@ export const mergeBlocksSchema = z.object({
   values: z.strictObject({
     description: z.optional(z.string()),
     geolocationFk: z.optional(z.number()),
+    geolocationFrom: z.optional(z.enum(['source', 'survivor'])),
     name: z.optional(z.string().check(z.trim())),
   }),
   /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
