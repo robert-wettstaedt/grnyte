@@ -56,6 +56,33 @@ export async function madeBefore(
   return { data: { id: made.id as number } }
 }
 
+/** Whether a row a queued move names was moved by someone else first: under neither the parent the device saw
+ *  (`was`, by serial or uuid) nor the destination. Without `was` (an older client), never. */
+export async function movedFirst(
+  db: PostgresJsDatabase<typeof schema>,
+  parents: PgTable & { id: PgColumn; uuid: PgColumn },
+  stored: null | number,
+  destination: null | number,
+  was: null | number | string | undefined,
+): Promise<boolean> {
+  if (was === undefined || stored === destination) return false
+  return stored !== (was == null ? null : await serialOf(db, parents, was))
+}
+
+/** The serial of the row an arg names, or undefined when no row has that uuid. */
+export async function serialOf(
+  db: PostgresJsDatabase<typeof schema>,
+  table: PgTable & { id: PgColumn; uuid: PgColumn },
+  id: number | string,
+): Promise<number | undefined> {
+  if (typeof id === 'number') return id
+  const [row] = await db
+    .select({ id: table.id })
+    .from(table as PgTable)
+    .where(eq(table.uuid, id))
+  return row?.id as number | undefined
+}
+
 /** A create naming a retired uuid (`GU001`, `0159_device_uuids.sql`) is refused as `notFound`. */
 export const refuseRetired =
   (notFound: FormMessage) =>

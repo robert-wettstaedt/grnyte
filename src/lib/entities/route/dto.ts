@@ -57,11 +57,15 @@ export const updateRouteSchema = z.extend(routeActionSchema, {
  *  the confirmation said would go; clients keep sending it beside `topoLines` until `app_versions.required`
  *  passes the last build that relies on the count, so a rolled-back server still checks it. */
 export const moveRoutesSchema = z.object({
-  blockId: z.number(),
+  blockId: rowId,
   knownTopoLines: z.int().check(z.gte(0)),
-  routeIds: z.array(z.number()).check(z.minLength(1)),
+  routeIds: z.array(rowId).check(z.minLength(1)),
   /** `offBlockLinesFingerprint` of the lines the confirmation showed; checked instead of the count when sent. */
   topoLines: z.optional(z.string()),
+  /** The Undo of a queued move it cancels, by write id; the server ignores it. */
+  undoes: z.optional(z.string()),
+  /** Each route's block as the device showed it, keyed as `routeIds` names it: refused when it moved first. */
+  was: z.optional(z.record(z.string(), rowId)),
 })
 
 /** `routes.merge`. `values` carries only the fields the person was asked about, as the values they picked;

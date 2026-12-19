@@ -377,7 +377,7 @@ describe('the PowerSync shell', () => {
     expect(awaitsServer('routes', 4)).toBe(false)
   })
 
-  it('does not wait on a device row while its create or an edit naming its uuid is still queued', async () => {
+  it('does not wait on a device row while its create, an edit or a move naming its uuid is still queued', async () => {
     const { awaitsServer, initPowerSync } = await import('./db.svelte')
     const uuid = '0b9c6a52-4f7e-4a1e-9d55-2f0c1f6c9a11'
     const intent = (name: string, args: object) => ({
@@ -393,6 +393,10 @@ describe('the PowerSync shell', () => {
     changed('grnyte-a.sqlite', 'blocks')
     await settle()
     expect(awaitsServer('blocks', -7, uuid)).toBe(false)
+    engine.crud = [intent('blocks.move', { areaId: 3, blockIds: [uuid] })]
+    changed('grnyte-a.sqlite', 'blocks')
+    await settle()
+    expect([awaitsServer('blocks', -7, uuid), awaitsServer('areas', 3)]).toEqual([false, true])
     engine.crud = []
     changed('grnyte-a.sqlite', 'blocks')
     await settle()

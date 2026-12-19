@@ -124,8 +124,12 @@ export const mergeAreasSchema = z.object({
 
 /** `areas.move`. `parentId` null moves the areas to the top level of their region. */
 export const moveAreasSchema = z.object({
-  areaIds: z.array(z.number()).check(z.minLength(1)),
-  parentId: z.nullable(z.number()),
+  areaIds: z.array(rowId).check(z.minLength(1)),
+  parentId: z.nullable(rowId),
+  /** The Undo of a queued move it cancels, by write id; the server ignores it. */
+  undoes: z.optional(z.string()),
+  /** Each area's parent as the device showed it (null: the top level), keyed as `areaIds` names it. */
+  was: z.optional(z.record(z.string(), z.nullable(rowId))),
 })
 
 export const addParkingSchema = z.object({

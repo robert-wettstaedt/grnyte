@@ -16,7 +16,7 @@
     ondelete: () => void
     onmerge: () => void
     onmove: () => void
-    /** Not uploaded yet: Move and Merge wait for the server's copy. */
+    /** Not uploaded yet: Merge waits for the server's copy. */
     waiting?: boolean
   }
 
@@ -34,7 +34,7 @@
 </script>
 
 {#if canMove}
-  <MenuRow {waiting} icon="folder-input" label={m.moves_moveTo()} onclick={() => openAfter(close, onmove)} />
+  <MenuRow icon="folder-input" label={m.moves_moveTo()} onclick={() => openAfter(close, onmove)} />
 {/if}
 {#if canMerge}
   <MenuRow {waiting} icon="merge" label={m.merges_mergeInto()} onclick={() => openAfter(close, onmerge)} />

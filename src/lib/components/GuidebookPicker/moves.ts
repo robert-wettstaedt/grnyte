@@ -1,5 +1,6 @@
 import { moveAreas } from '$lib/entities/area/writes'
 import { moveBlocks } from '$lib/entities/block/writes'
+import { moveNames } from '$lib/entities/deviceMoves'
 import type { MergeKind } from '$lib/entities/merge/sides'
 import { moveTopoLines } from '$lib/entities/route/offBlockLines'
 import { moveRoutes } from '$lib/entities/route/writes'
@@ -22,11 +23,14 @@ export async function moveWithUndo(
 ) {
   // A plain copy: a $state selection arrives as a proxy, and Zero freezes mutation arguments.
   const ids = [...selected]
+  const db = getPowerSync()
+  const names = await moveNames(db, kind, ids, to)
   const message = m.moves_moved({ name: destination })
   if (kind === 'routes') {
     // Both, the count for a server that predates the fingerprint.
-    const known = { knownTopoLines: topoLines, topoLines: await moveTopoLines(getPowerSync(), ids, to!) }
-    return withUndo(moveRoutes({ blockId: to!, routeIds: ids, ...known }), {
+    const known = { knownTopoLines: topoLines, topoLines: await moveTopoLines(db, ids, to!) }
+    const was = names.was as Record<string, string>
+    return withUndo(moveRoutes({ blockId: names.to!, routeIds: names.ids, was, ...known }), {
       duration: MOVE_UNDO_MS,
       message,
       onUndo: async ({ previous }) => {
@@ -39,7 +43,8 @@ export async function moveWithUndo(
     })
   }
   if (kind === 'blocks') {
-    return withUndo(moveBlocks({ areaId: to!, blockIds: ids }), {
+    const was = names.was as Record<string, string>
+    return withUndo(moveBlocks({ areaId: names.to!, blockIds: names.ids, was }), {
       duration: MOVE_UNDO_MS,
       message,
       onUndo: async ({ previous }) => {
@@ -49,7 +54,7 @@ export async function moveWithUndo(
       },
     })
   }
-  return withUndo(moveAreas({ areaIds: ids, parentId: to }), {
+  return withUndo(moveAreas({ areaIds: names.ids, parentId: names.to, was: names.was }), {
     duration: MOVE_UNDO_MS,
     message,
     onUndo: async ({ previous }) => {

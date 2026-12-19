@@ -115,4 +115,41 @@ describe.skipIf(!reachable)('blocks.move', () => {
       where e.block_fk = ${only} and c.column_name = 'parent'`
     expect(changes).toEqual([{ newValue: '__block_move_to__', oldValue: '__block_move_from__' }])
   })
+
+  describe('sent from a device queue', () => {
+    const uuidOf = async (table: 'areas' | 'blocks', id: number) =>
+      (await sql<{ uuid: string }[]>`select uuid from ${sql('public.' + table)} where id = ${id}`)[0].uuid
+
+    it('names the blocks, the area and the Undo order by uuid', async () => {
+      const north = await area('__block_move_q_n__', 'sector')
+      const south = await area('__block_move_q_s__', 'sector')
+      const [a, b] = await blocksIn(north, ['qa', 'qb'])
+
+      await fx.client.push('blocks.move', {
+        areaId: await uuidOf('areas', south),
+        blockIds: [await uuidOf('blocks', a)],
+      })
+      const undone = await fx.client.push('blocks.move', {
+        areaId: north,
+        blockIds: [a],
+        restoreOrder: [await uuidOf('blocks', a), await uuidOf('blocks', b)],
+      })
+
+      expect(undone.error).toBeUndefined()
+      expect(await slots(north)).toEqual([a, b])
+    })
+
+    it('refuses a block someone moved elsewhere first, before any write', async () => {
+      const north = await area('__block_move_f_n__', 'sector')
+      const south = await area('__block_move_f_s__', 'sector')
+      const third = await area('__block_move_f_t__', 'sector')
+      const [a] = await blocksIn(north, ['fa'])
+      await sql`update public.blocks set area_fk = ${third} where id = ${a}`
+
+      const result = await fx.client.push('blocks.move', { areaId: south, blockIds: [a], was: { [a]: north } })
+
+      expect(JSON.parse(result.message ?? '{}').message).toBe('blocks_movedFirst')
+      expect(await slots(third)).toEqual([a])
+    })
+  })
 })

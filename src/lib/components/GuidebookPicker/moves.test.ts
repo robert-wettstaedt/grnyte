@@ -6,6 +6,8 @@ vi.mock('$lib/entities/block/writes', () => ({ moveBlocks: vi.fn() }))
 vi.mock('$lib/entities/area/writes', () => ({ moveAreas: vi.fn() }))
 vi.mock('$lib/entities/route/offBlockLines', () => ({ moveTopoLines: async () => '1-abc' }))
 vi.mock('$lib/powersync/db.svelte', () => ({ getPowerSync: () => ({}) }))
+const names = { ids: ['u7'], to: 'u2', was: { u7: 'u1' } }
+vi.mock('$lib/entities/deviceMoves', () => ({ moveNames: async () => names }))
 
 const { toaster } = await import('$lib/state/toast/toast')
 const { moveWithUndo } = await import('./moves')
@@ -24,10 +26,16 @@ describe('moveWithUndo for routes', () => {
     expect(create.mock.calls[0][0].action).toBeDefined()
   })
 
-  it('sends the fingerprint of the lines it removes beside their count', async () => {
+  it('names the routes by uuid with the block each was on, and the lines it removes by count and fingerprint', async () => {
     moved(0)
     await moveWithUndo('routes', [7], 2, 1, 'South')
-    expect(moveRoutes).toHaveBeenLastCalledWith({ blockId: 2, knownTopoLines: 1, routeIds: [7], topoLines: '1-abc' })
+    expect(moveRoutes).toHaveBeenLastCalledWith({
+      blockId: 'u2',
+      knownTopoLines: 1,
+      routeIds: ['u7'],
+      topoLines: '1-abc',
+      was: { u7: 'u1' },
+    })
   })
 
   // Undo would put the route back without the lines the move deleted.
@@ -36,5 +44,12 @@ describe('moveWithUndo for routes', () => {
     await moveWithUndo('routes', [7], 2, 1, 'South')
     expect(create).toHaveBeenCalledOnce()
     expect(create.mock.calls[0][0].action).toBeUndefined()
+  })
+
+  it('confirms a move queued on the device, before the server answered', async () => {
+    moveRoutes.mockResolvedValue({ queued: true, writeId: 'w1' })
+    await moveWithUndo('routes', [7], 2, 0, 'South')
+    expect(create).toHaveBeenCalledOnce()
+    expect(create.mock.calls[0][0].title).toContain('South')
   })
 })

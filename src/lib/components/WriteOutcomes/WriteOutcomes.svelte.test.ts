@@ -118,6 +118,21 @@ it('says an edit whose subject is gone cannot be opened, and offers its words to
   expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy()
 })
 
+it('names a refused move with the reason the server gave', () => {
+  const move = {
+    args: '{}',
+    href: '/routes/7',
+    id: 'w3',
+    message: '{"message":"routes_movedFirst"}',
+    name: 'routes.move',
+    subject: { kind: 'route', name: 'Kante', page: 'routes:7', what: 'move' },
+  } as const
+  render(WriteOutcomes, { ondiscard: () => {}, ondismiss: () => {}, refusals: [move] })
+
+  expect(screen.getByText('Route Kante: not moved')).toBeTruthy()
+  expect(screen.getByText(/Someone moved this route before your move arrived/)).toBeTruthy()
+})
+
 it('shows a refused sector as one notice counting what waits with it, with Open, Copy and Discard', async () => {
   const ondiscard = vi.fn()
   const sector = {

@@ -32,6 +32,7 @@
     if (what === 'ascent') return m.queued_subjectAscent(params)
     if (what === 'comment') return m.queued_subjectComment(params)
     if (what === 'create') return m.queued_subjectCreate(params)
+    if (what === 'move') return m.queued_subjectMove(params)
     return what === 'lines' ? m.queued_subjectLines(params) : m.queued_subjectEdit(params)
   }
   let copiedId = $state<string>()

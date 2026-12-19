@@ -110,4 +110,35 @@ describe.skipIf(!reachable)('areas.move', () => {
       where e.area_fk = ${child} and c.column_name = 'parent'`
     expect(changes).toEqual([{ newValue: REGION_NAME, oldValue: '__area_move_ev_p__' }])
   })
+
+  describe('sent from a device queue', () => {
+    const uuidOf = async (id: number) =>
+      (await sql<{ uuid: string }[]>`select uuid from public.areas where id = ${id}`)[0].uuid
+
+    it('names the areas and the parent by uuid', async () => {
+      const from = await area('__area_move_q_from__', 'area')
+      const to = await area('__area_move_q_to__', 'area')
+      const moved = await area('__area_move_q_moved__', 'sector', from)
+
+      const result = await fx.client.push('areas.move', { areaIds: [await uuidOf(moved)], parentId: await uuidOf(to) })
+
+      expect(result.error).toBeUndefined()
+      expect(await parentOf(moved)).toBe(to)
+    })
+
+    it('refuses an area someone moved elsewhere first, and applies one already under the parent', async () => {
+      const from = await area('__area_move_f_from__', 'area')
+      const to = await area('__area_move_f_to__', 'area')
+      const third = await area('__area_move_f_third__', 'area')
+      const moved = await area('__area_move_f_moved__', 'sector', third)
+      const there = await area('__area_move_f_there__', 'sector', to)
+
+      const refused = await fx.client.push('areas.move', { areaIds: [moved], parentId: to, was: { [moved]: from } })
+      const again = await fx.client.push('areas.move', { areaIds: [there], parentId: to, was: { [there]: from } })
+
+      expect(JSON.parse(refused.message ?? '{}').message).toBe('areas_movedFirst')
+      expect(await parentOf(moved)).toBe(third)
+      expect(again.error).toBeUndefined()
+    })
+  })
 })

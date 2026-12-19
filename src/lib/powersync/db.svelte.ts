@@ -1,6 +1,6 @@
 import { browser } from '$app/environment'
 import type { ResumeState } from '$lib/components/StatusBar/statusBar'
-import { subjectKey, type SubjectTable } from '$lib/entities/subject'
+import { placedSubject, subjectKey, type SubjectTable } from '$lib/entities/subject'
 import { parseConflicts } from '$lib/forms/was'
 import { m } from '$lib/paraglide/messages'
 import { isOnline, reportConnectionState, withdrawConnectionState } from '$lib/state/online.svelte'
@@ -644,7 +644,7 @@ function watchQueued(opened: PowerSyncDatabase): void {
       .flatMap((intent) => {
         const entry = queueable[intent.name]
         const args = JSON.parse(intent.args) as never
-        return [entry?.subject?.(args), entry?.creates?.(args)]
+        return [entry?.subject?.(args), entry?.creates?.(args), ...(entry?.places?.(args) ?? []).map(placedSubject)]
       })
       .filter((subject) => subject != null)
     // A slower older read must not overwrite a newer one; an equal list keeps every reader still.

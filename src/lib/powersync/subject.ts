@@ -1,6 +1,6 @@
 import { blockName } from '$lib/entities/block/mapper'
 import { toDisplayName } from '$lib/entities/displayName'
-import { subjectKey, type RowTable } from '$lib/entities/subject'
+import { placeKey, subjectKey, type RowTable } from '$lib/entities/subject'
 import type { AbstractPowerSyncDatabase } from '@powersync/web'
 import { createdWords, deviceRefs, rowWhere, type Subject } from './queue'
 
@@ -69,4 +69,21 @@ export const createEntry = <Parent extends string>(table: RowTable, parent: Pare
 export async function onDevice(db: AbstractPowerSyncDatabase, table: RowTable, id: unknown) {
   const [where, value] = rowWhere(id)
   return (await db.getOptional(`select 1 from ${table} where ${where}`, [value])) != null
+}
+
+/** A move's queue fields, its rows under `ids` and their new parent under `parent`: it places each row, waits on any
+ *  made on the device, and reopens the first row's page, where it can be moved again. */
+export const moveEntry = <Ids extends string, Parent extends string>(
+  table: 'areas' | 'blocks' | 'routes',
+  ids: Ids,
+  parent: Parent,
+) => {
+  type Args = Record<Ids, (number | string)[]> & Record<Parent, null | number | string>
+  return {
+    describe: (args: Args, db: AbstractPowerSyncDatabase) => describeRow(db, table, args[ids][0], 'move'),
+    places: (args: Args) => args[ids].map((id) => placeKey(table, id)),
+    refersTo: (args: Args) => deviceRefs(args[parent], ...args[ids]),
+    reopen: async (args: Args, db: AbstractPowerSyncDatabase) =>
+      (await onDevice(db, table, args[ids][0])) ? `/${table}/${args[ids][0]}` : undefined,
+  }
 }

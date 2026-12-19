@@ -137,7 +137,11 @@ export const mergeBlocksSchema = z.object({
 
 /** `blocks.move`. `restoreOrder` is an Undo's: the area's slot order from before the move. */
 export const moveBlocksSchema = z.object({
-  areaId: z.number(),
-  blockIds: z.array(z.number()).check(z.minLength(1)),
-  restoreOrder: z.optional(z.array(z.number())),
+  areaId: rowId,
+  blockIds: z.array(rowId).check(z.minLength(1)),
+  restoreOrder: z.optional(z.array(rowId)),
+  /** The Undo of a queued move it cancels, by write id; the server ignores it. */
+  undoes: z.optional(z.string()),
+  /** Each block's area as the device showed it, keyed as `blockIds` names it: refused when it moved first. */
+  was: z.optional(z.record(z.string(), rowId)),
 })
