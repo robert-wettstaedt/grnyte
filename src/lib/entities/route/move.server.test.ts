@@ -61,8 +61,15 @@ afterAll(async () => {
   await dropGuidebookRegion(otherRegionId)
 })
 
-const move = (routeIds: number[], blockId: number, knownTopoLines = 0) =>
-  client.push('routes.move', { blockId, knownTopoLines, routeIds })
+const NO_LINES = offBlockLinesFingerprint([])
+
+/** A move from where each route is stored now, as a device that saw it there sends it. */
+async function move(routeIds: number[], blockId: number, topoLines = NO_LINES) {
+  const rows = await sql<{ blockFk: number; id: number }[]>`
+    select id, block_fk as "blockFk" from public.routes where id in ${sql(routeIds)}`
+  const was = Object.fromEntries(rows.map((row) => [row.id, row.blockFk]))
+  return client.push('routes.move', { blockId, routeIds, topoLines, was })
+}
 
 describe.skipIf(!reachable)('routes.move', () => {
   it('puts the route on the new block with the new area chain, and answers where it was', async () => {
@@ -125,41 +132,6 @@ describe.skipIf(!reachable)('routes.move', () => {
     expect(await sql`select 1 from public.events where route_fk = ${id}`).toHaveLength(0)
   })
 
-  describe('topo lines', () => {
-    async function drawnOnNorth(routeId: number) {
-      const fileId = `__route_move_file_${routeId}__`
-      await sql`insert into public.files (id, region_fk, path, block_fk) values (${fileId}, ${regionId}, '/x', ${ids.northBlock})`
-      const [topo] = await sql<{ id: number }[]>`
-        insert into public.topos (region_fk, block_fk, file_fk) values (${regionId}, ${ids.northBlock}, ${fileId}) returning id`
-      await sql`insert into public.topo_routes (region_fk, top_type, topo_fk, route_fk) values (${regionId}, 'start', ${topo.id}, ${routeId})`
-    }
-    const lines = async (routeId: number) =>
-      (await sql`select 1 from public.topo_routes where route_fk = ${routeId}`).length
-
-    it('drops the lines on the old block when the count matches what the person saw', async () => {
-      const id = await route('__route_move_drawn__', ids.northBlock, ids.north)
-      await drawnOnNorth(id)
-
-      const result = await move([id], ids.southBlock, 1)
-
-      expect(result.error).toBeUndefined()
-      expect(result.data).toMatchObject({ linesRemoved: 1 })
-      expect(await lines(id)).toBe(0)
-    })
-
-    it('refuses before any write when a line was drawn after the confirmation', async () => {
-      const id = await route('__route_move_stale__', ids.northBlock, ids.north)
-      await drawnOnNorth(id)
-
-      const result = await move([id], ids.southBlock, 0)
-
-      expect(result.error).toBe('app')
-      expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'routes_moveTopoLinesChanged' })
-      expect(await lines(id)).toBe(1)
-      expect((await placed(id)).blockFk).toBe(ids.northBlock)
-    })
-  })
-
   describe('topo lines by fingerprint', () => {
     const offBlock = async (routeId: number) =>
       (
@@ -182,14 +154,22 @@ describe.skipIf(!reachable)('routes.move', () => {
       await drawn(id)
       const topoLines = offBlockLinesFingerprint(await offBlock(id))
 
-      const result = await client.push('routes.move', {
-        blockId: ids.southBlock,
-        knownTopoLines: 1,
-        routeIds: [id],
-        topoLines,
-      })
+      const result = await move([id], ids.southBlock, topoLines)
 
       expect(result.error).toBeUndefined()
+      expect(result.data).toMatchObject({ linesRemoved: 1 })
+      expect(await sql`select 1 from public.topo_routes where route_fk = ${id}`).toHaveLength(0)
+    })
+
+    it('refuses before any write when a line was drawn after the confirmation', async () => {
+      const id = await route('__route_move_fp_new__', ids.northBlock, ids.north)
+      await drawn(id)
+
+      const result = await move([id], ids.southBlock)
+
+      expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'routes_moveTopoLinesChanged' })
+      expect(await sql`select 1 from public.topo_routes where route_fk = ${id}`).toHaveLength(1)
+      expect((await placed(id)).blockFk).toBe(ids.northBlock)
     })
 
     it('refuses a line redrawn since, though the count is the same', async () => {
@@ -198,12 +178,7 @@ describe.skipIf(!reachable)('routes.move', () => {
       const topoLines = offBlockLinesFingerprint(await offBlock(id))
       await sql`update public.topo_routes set path = 'M9 9' where route_fk = ${id}`
 
-      const result = await client.push('routes.move', {
-        blockId: ids.southBlock,
-        knownTopoLines: 1,
-        routeIds: [id],
-        topoLines,
-      })
+      const result = await move([id], ids.southBlock, topoLines)
 
       expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'routes_moveTopoLinesChanged' })
       expect((await placed(id)).blockFk).toBe(ids.northBlock)
@@ -218,10 +193,12 @@ describe.skipIf(!reachable)('routes.move', () => {
     it('names the route and its block by uuid', async () => {
       const id = await route('__route_move_uuid__', ids.northBlock, ids.north)
 
+      const routeUuid = await uuidOf('routes', id)
       const result = await client.push('routes.move', {
         blockId: await uuidOf('blocks', ids.southBlock),
-        knownTopoLines: 0,
-        routeIds: [await uuidOf('routes', id)],
+        routeIds: [routeUuid],
+        topoLines: NO_LINES,
+        was: { [routeUuid]: await uuidOf('blocks', ids.northBlock) },
       })
 
       expect(result.error).toBeUndefined()
@@ -231,8 +208,9 @@ describe.skipIf(!reachable)('routes.move', () => {
     it('answers not found for a uuid it does not hold', async () => {
       const result = await client.push('routes.move', {
         blockId: ids.southBlock,
-        knownTopoLines: 0,
         routeIds: [crypto.randomUUID()],
+        topoLines: NO_LINES,
+        was: {},
       })
 
       expect(refusal(result)).toBe('routes_notFound')
@@ -245,8 +223,8 @@ describe.skipIf(!reachable)('routes.move', () => {
 
       const result = await client.push('routes.move', {
         blockId: ids.southBlock,
-        knownTopoLines: 0,
         routeIds: [id],
+        topoLines: NO_LINES,
         was: { [id]: ids.northBlock },
       })
 
@@ -254,9 +232,18 @@ describe.skipIf(!reachable)('routes.move', () => {
       expect((await placed(id)).blockFk).toBe(third)
     })
 
+    it('refuses a move without `was`, before any write', async () => {
+      const id = await route('__route_move_nowas__', ids.northBlock, ids.north)
+
+      const result = await client.push('routes.move', { blockId: ids.southBlock, routeIds: [id], topoLines: NO_LINES })
+
+      expect(result.error).toBeDefined()
+      expect((await placed(id)).blockFk).toBe(ids.northBlock)
+    })
+
     it('answers a move sent again once it applied, without a second event', async () => {
       const id = await route('__route_move_twice__', ids.northBlock, ids.north)
-      const args = { blockId: ids.southBlock, knownTopoLines: 0, routeIds: [id], was: { [id]: ids.northBlock } }
+      const args = { blockId: ids.southBlock, routeIds: [id], topoLines: NO_LINES, was: { [id]: ids.northBlock } }
       await client.push('routes.move', args)
 
       const again = await client.push('routes.move', args)

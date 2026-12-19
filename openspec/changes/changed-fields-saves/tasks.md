@@ -54,16 +54,16 @@ shapes, its i18n removals and the rule text it makes true go in the same commit.
 
 ## 3. `was` required on moves, merges and reorders
 
-- [ ] 3.1 Make `was` required in the area, block and route move schemas and in `movedFirst`; verify each move test
+- [x] 3.1 Make `was` required in the area, block and route move schemas and in `movedFirst`; verify each move test
   and a move without `was` refused (seen red)
-- [ ] 3.2 Make `was` required in the area, block and route merge schemas and in `refuseChangedSurvivor` /
+- [x] 3.2 Make `was` required in the area, block and route merge schemas and in `refuseChangedSurvivor` /
   `refuseNewConflicts`, and replace the stored `areas.merge`, `blocks.merge` and `routes.merge` shapes without `was` in
   `queueable.contract.json`; verify merge tests and `queueable.contract.server.test.ts` pass and a merge without `was`
   is refused (seen red)
-- [ ] 3.3 Make `was` required in the block and topo reorder schemas and in `orderChanged`, and replace the stored
+- [x] 3.3 Make `was` required in the block and topo reorder schemas and in `orderChanged`, and replace the stored
   `topos.reorder` and `blocks.reorder` shapes without `was` in `queueable.contract.json`; verify reorder tests and
   `queueable.contract.server.test.ts` pass and a reorder without `was` is refused (seen red)
-- [ ] 3.4 Make `topoLines` required and remove `knownTopoLines` from the route move and merge schemas,
+- [x] 3.4 Make `topoLines` required and remove `knownTopoLines` from the route move and merge schemas,
   `knownOffBlockLines`, `MergeSheet.svelte` and `GuidebookPicker/moves.ts` (the Undo sends
   `offBlockLinesFingerprint([])`), and update the stored shapes carrying `knownTopoLines` or `known` in
   `queueable.contract.json`; verify a route move and merge that would delete an off-block line drawn meanwhile is

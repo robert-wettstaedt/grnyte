@@ -120,7 +120,7 @@ export const reorderBlocksSchema = z.object({
   areaId: rowId,
   orderedIds: z.array(rowId),
   /** `orderFingerprint` of the block uuids in the order the page started from: refused when it changed since. */
-  was: z.optional(z.string()),
+  was: z.string(),
 })
 
 /** `blocks.merge`. `values` carries only what the person was asked about; `geolocationFrom` names the side whose
@@ -136,9 +136,7 @@ export const mergeBlocksSchema = z.object({
     name: z.optional(z.string().check(z.trim())),
   }),
   /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
-  was: z.optional(
-    z.strictObject({ description: wasText, geolocationFk: z.optional(z.nullable(z.number())), name: wasText }),
-  ),
+  was: z.strictObject({ description: wasText, geolocationFk: z.optional(z.nullable(z.number())), name: wasText }),
 })
 
 /** `blocks.move`. `restoreOrder` is an Undo's: the area's slot order from before the move. */
@@ -149,5 +147,5 @@ export const moveBlocksSchema = z.object({
   /** The Undo of a queued move it cancels, by write id; the server ignores it. */
   undoes: z.optional(z.string()),
   /** Each block's area as the device showed it, keyed as `blockIds` names it: refused when it moved first. */
-  was: z.optional(z.record(z.string(), rowId)),
+  was: z.record(z.string(), rowId),
 })

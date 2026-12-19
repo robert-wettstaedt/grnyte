@@ -11,6 +11,7 @@ vi.mock('$lib/entities/deviceMoves', () => ({ moveNames: async () => names }))
 
 const { toaster } = await import('$lib/state/toast/toast')
 const { moveWithUndo } = await import('./moves')
+const { offBlockLinesFingerprint } = await import('$lib/entities/topo/fingerprint')
 
 describe('moveWithUndo for routes', () => {
   const create = vi.spyOn(toaster, 'create').mockReturnValue('')
@@ -21,17 +22,16 @@ describe('moveWithUndo for routes', () => {
 
   it('offers Undo when no topo line was removed', async () => {
     moved(0)
-    await moveWithUndo('routes', [7], 2, 0, 'South')
+    await moveWithUndo('routes', [7], 2, 'South')
     expect(create).toHaveBeenCalledOnce()
     expect(create.mock.calls[0][0].action).toBeDefined()
   })
 
-  it('names the routes by uuid with the block each was on, and the lines it removes by count and fingerprint', async () => {
+  it('names the routes by uuid with the block each was on, and the lines it removes by fingerprint', async () => {
     moved(0)
-    await moveWithUndo('routes', [7], 2, 1, 'South')
+    await moveWithUndo('routes', [7], 2, 'South')
     expect(moveRoutes).toHaveBeenLastCalledWith({
       blockId: 'u2',
-      knownTopoLines: 1,
       routeIds: ['u7'],
       topoLines: '1-abc',
       was: { u7: 'u1' },
@@ -41,21 +41,21 @@ describe('moveWithUndo for routes', () => {
   // Undo would put the route back without the lines the move deleted.
   it('confirms without Undo once a topo line was removed', async () => {
     moved(1)
-    await moveWithUndo('routes', [7], 2, 1, 'South')
+    await moveWithUndo('routes', [7], 2, 'South')
     expect(create).toHaveBeenCalledOnce()
     expect(create.mock.calls[0][0].action).toBeUndefined()
   })
 
   it('offers Undo for a move queued on the device, which moves it back as the device showed it', async () => {
     moveRoutes.mockResolvedValueOnce({ queued: true, writeId: 'w1' }).mockResolvedValue({ queued: true, writeId: 'w2' })
-    await moveWithUndo('routes', [7], 2, 0, 'South')
+    await moveWithUndo('routes', [7], 2, 'South')
 
     await create.mock.calls[0][0].action!.onClick()
 
     expect(moveRoutes).toHaveBeenLastCalledWith({
       blockId: 'u1',
-      knownTopoLines: 0,
       routeIds: ['u7'],
+      topoLines: offBlockLinesFingerprint([]),
       undoes: 'w1',
       was: { u7: 'u2' },
     })

@@ -18,6 +18,6 @@ export const orderFingerprint = (ids: readonly (number | string)[]) => fingerpri
 export const orderChanged = (
   before: readonly (number | string)[],
   after: readonly (number | string)[],
-  was: string | undefined,
+  was: string,
   seen: readonly (number | string)[] = before,
-) => !after.every((id, index) => id === before[index]) && was != null && orderFingerprint(seen) !== was
+) => !after.every((id, index) => id === before[index]) && orderFingerprint(seen) !== was

@@ -213,7 +213,6 @@
             : mergeRoutes(
                 {
                   ...args,
-                  knownTopoLines: preview?.topoLinesRemoved ?? 0,
                   topoLines: await mergeTopoLines(getPowerSync(), source.id, page),
                 },
                 page,

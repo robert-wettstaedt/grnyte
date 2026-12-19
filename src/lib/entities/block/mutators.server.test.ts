@@ -1,4 +1,5 @@
 import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/db/testDb'
+import { orderFingerprint } from '$lib/forms/fingerprint'
 import { seedWriter } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -118,7 +119,11 @@ describe.skipIf(!reachable)('block mutators', () => {
     const first = idOf(await create('__block_mutators_order_a__'))!
     const second = idOf(await create('__block_mutators_order_b__'))!
 
-    expect(await client.push('blocks.reorder', { areaId, orderedIds: [second, first] })).toEqual({})
+    const rows = await sql<{ uuid: string }[]>`
+      select uuid from public.blocks where area_fk = ${areaId} and deleted_at is null order by "order", id`
+    const was = orderFingerprint(rows.map((row) => row.uuid))
+
+    expect(await client.push('blocks.reorder', { areaId, orderedIds: [second, first], was })).toEqual({})
     expect((await stored(second))!.order).toBeLessThan((await stored(first))!.order)
   })
 

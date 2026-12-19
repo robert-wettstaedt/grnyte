@@ -37,7 +37,7 @@ export async function moveBlocksRow(
       (block) => canEditBlock(userRegions, block) && block.regionFk === destination.regionFk,
       formError('blocks_notFound'),
     )
-    if (await movedFirst(db, areas, row.areaFk, destination.id, was?.[String(id)])) {
+    if (await movedFirst(db, areas, row.areaFk, destination.id, was[String(id)])) {
       error(409, formError('blocks_movedFirst'))
     }
     if (row.areaFk !== destination.id) moving.push(row)

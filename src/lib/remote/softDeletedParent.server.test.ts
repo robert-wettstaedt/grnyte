@@ -10,6 +10,7 @@ import { REFERENCE_TOMBSTONE } from '$lib/components/Markdown/lib/remark-referen
 import { db } from '$lib/db/db.server'
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import { hasDeletedAncestor } from '$lib/entities/area/area.server'
+import { orderFingerprint } from '$lib/forms/fingerprint'
 import { deleteRoute, restoreArea, restoreBlock, restoreRoute } from '$lib/remote/testCommands'
 import { asRequest, pushRefusal, statusOf, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -439,11 +440,18 @@ describe.skipIf(!reachable)('parking refuses as a pair, and says why', () => {
 })
 
 describe.skipIf(!reachable)('blocks.reorder', () => {
+  const reorder = async () => {
+    const rows = await sql<{ uuid: string }[]>`
+      select uuid from public.blocks where area_fk = ${sectorAreaId} and deleted_at is null order by "order", id`
+    const was = orderFingerprint(rows.map((row) => row.uuid))
+    return client.push('blocks.reorder', { areaId: sectorAreaId, orderedIds: [blockId], was })
+  }
+
   it('refuses a cleared sector', async () => {
     await sql`update public.areas set deleted_at = now() where id = ${sectorAreaId}`
 
     try {
-      const refused = await client.push('blocks.reorder', { areaId: sectorAreaId, orderedIds: [blockId] })
+      const refused = await reorder()
       expect(pushRefusal(refused)).toEqual({ message: 'areas_notFound' })
     } finally {
       await sql`update public.areas set deleted_at = null where id = ${sectorAreaId}`
@@ -451,7 +459,7 @@ describe.skipIf(!reachable)('blocks.reorder', () => {
   })
 
   it('still reorders a live sector', async () => {
-    expect(await client.push('blocks.reorder', { areaId: sectorAreaId, orderedIds: [blockId] })).toEqual({})
+    expect(await reorder()).toEqual({})
   })
 })
 

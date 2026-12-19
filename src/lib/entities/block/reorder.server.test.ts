@@ -56,6 +56,42 @@ afterAll(async () => {
   await sql.end()
 })
 
+interface LoggedChange {
+  blockFk: null | number
+  columnName: string
+  newValue: null | string
+  oldValue: null | string
+}
+
+interface LoggedEvent {
+  areaFk: null | number
+  changes: LoggedChange[]
+  id: number
+  verb: string
+}
+
+/** One entity's log as the app reads it: `listEvents` scoped to it, under the maintainer's RLS. */
+async function log(scope: { id: number; type: 'area' | 'block' }): Promise<LoggedEvent[]> {
+  const ctx = { authUserId: maintainer.authId, pageState: await getUserPermissions(maintainer.authId) }
+  const query = queries.listEvents.fn({ args: { limit: 100, regionFk: regionId, scope }, ctx })
+  return (await zero.run(query as never)) as LoggedEvent[]
+}
+
+/** Each moved block's `old -> new` position, by name, as the area's reorder event carries them. */
+function moves(event: LoggedEvent, ids: Record<string, number>): Record<string, string> {
+  const nameOf = new Map(Object.entries(ids).map(([name, id]) => [id, name]))
+  return Object.fromEntries(
+    event.changes.map((change) => [nameOf.get(change.blockFk!), `${change.oldValue} -> ${change.newValue}`]),
+  )
+}
+
+/** A reorder from the order the area is stored in now, as a device that read it there sends it. */
+async function reorder(orderedIds: number[], area = areaId) {
+  const rows = await sql<{ uuid: string }[]>`
+    select uuid from public.blocks where area_fk = ${area} and deleted_at is null order by "order", id`
+  const was = orderFingerprint(rows.map((row) => row.uuid))
+  return client.push('blocks.reorder', { areaId: area, orderedIds, was })
+}
 /**
  * Replaces the area's blocks with four rows at the given `order` values, ids ascending in the
  * order `names` lists them. Pass names descending to tell an `id` tie-break from a `name` one:
@@ -94,37 +130,16 @@ async function storedOrders(): Promise<number[]> {
   return rows.map((row) => row.order)
 }
 
-const reorder = (orderedIds: number[]) => client.push('blocks.reorder', { areaId, orderedIds })
-
-interface LoggedChange {
-  blockFk: null | number
-  columnName: string
-  newValue: null | string
-  oldValue: null | string
-}
-interface LoggedEvent {
-  areaFk: null | number
-  changes: LoggedChange[]
-  id: number
-  verb: string
-}
-
-/** One entity's log as the app reads it: `listEvents` scoped to it, under the maintainer's RLS. */
-async function log(scope: { id: number; type: 'area' | 'block' }): Promise<LoggedEvent[]> {
-  const ctx = { authUserId: maintainer.authId, pageState: await getUserPermissions(maintainer.authId) }
-  const query = queries.listEvents.fn({ args: { limit: 100, regionFk: regionId, scope }, ctx })
-  return (await zero.run(query as never)) as LoggedEvent[]
-}
-
-/** Each moved block's `old -> new` position, by name, as the area's reorder event carries them. */
-function moves(event: LoggedEvent, ids: Record<string, number>): Record<string, string> {
-  const nameOf = new Map(Object.entries(ids).map(([name, id]) => [id, name]))
-  return Object.fromEntries(
-    event.changes.map((change) => [nameOf.get(change.blockFk!), `${change.oldValue} -> ${change.newValue}`]),
-  )
-}
-
 describe.skipIf(!reachable)('blocks.reorder', () => {
+  it('refuses a reorder without `was`, before any write', async () => {
+    const ids = await seedBlocks()
+
+    const result = await client.push('blocks.reorder', { areaId, orderedIds: [ids.D, ids.C, ids.B, ids.A] })
+
+    expect(result.error).toBeDefined()
+    expect(await storedNames()).toEqual(['A', 'B', 'C', 'D'])
+  })
+
   it('writes the submitted sequence and leaves the area contiguous', async () => {
     const ids = await seedBlocks()
 
@@ -291,7 +306,7 @@ describe.skipIf(!reachable)('blocks.reorder history', () => {
       values ('A', ${newArea}, ${regionId}, ${maintainer.userId}, 0), ('B', ${newArea}, ${regionId}, ${maintainer.userId}, 1)
       returning id`
 
-    await client.push('blocks.reorder', { areaId: newArea, orderedIds: [b.id, a.id] })
+    await reorder([b.id, a.id], newArea)
 
     const verbs = (await log({ id: newArea, type: 'area' })).map((event) => event.verb)
     expect(verbs.sort()).toEqual(['create', 'update'])

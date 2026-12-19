@@ -5,13 +5,18 @@
 import { reachable, sql } from '$lib/db/testDb'
 import { areaMergeQueue } from '$lib/entities/area/queue'
 import { blockMergeQueue } from '$lib/entities/block/queue'
+import { mergeTopoLines } from '$lib/entities/route/offBlockLines'
 import { routeMergeQueue } from '$lib/entities/route/queue'
 import { useMaintainerRegion } from '$lib/remote/testRegion'
 import { afterAll, describe, expect, it } from 'vitest'
 import { deviceParity } from './deviceParity.fixture'
 
 const fx = useMaintainerRegion('__device_merges__')
-const { both: bothMerge, dbs } = deviceParity(fx, [
+const {
+  both: bothMerge,
+  dbs,
+  load,
+} = deviceParity(fx, [
   'areas',
   'ascents',
   'blocks',
@@ -87,11 +92,13 @@ describe.skipIf(!reachable)('a merge on the device and on the server', () => {
       values (${fx.regionId}, ${source}) returning id`)
     await sql`update public.routes set external_resources_fk = ${links} where id = ${source}`
 
+    await load(dbs.device)
     await bothMerge('routes.merge', routeMergeQueue, {
-      knownTopoLines: 1,
       sourceId: source,
       survivorId: survivor,
-      values: { gradeFk: 12 },
+      topoLines: await mergeTopoLines(dbs.device, source, survivor),
+      values: { gradeFk: 12, name: '__dg_r_keep__' },
+      was: {},
     })
     expect(await dbs.device.getAll('select route_fk from topo_routes where topo_fk = ?', [shared])).toEqual([
       { route_fk: survivor },
@@ -127,6 +134,7 @@ describe.skipIf(!reachable)('a merge on the device and on the server', () => {
         sourceId: source,
         survivorId: survivor,
         values: { ...(by === 'id' ? { geolocationFk: pins[kept] } : { geolocationFrom: kept }), name: 'Ufo' },
+        was: {},
       })
     },
   )
@@ -144,6 +152,7 @@ describe.skipIf(!reachable)('a merge on the device and on the server', () => {
       sourceId: source,
       survivorId: survivor,
       values: { name: 'Kessel' },
+      was: {},
     })
   })
 })

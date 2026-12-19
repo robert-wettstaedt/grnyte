@@ -116,10 +116,10 @@ describe('a block move', () => {
   })
 
   it('refuses a reorder of its sector unsent once the move into it was refused', async () => {
-    const reorder = blockReorderQueue as QueueEntry<{ areaId: number; orderedIds: number[] }>
+    const reorder = blockReorderQueue as QueueEntry<{ areaId: number; orderedIds: number[]; was: string }>
     await db.execute(`update blocks set area_fk = 3 where id = '7'`)
     await enqueue(db, 'blocks.move', move, { areaId: 5, blockIds: [7], was: { 7: 3 } } as never, 'account')
-    const reordered = await enqueue(db, 'blocks.reorder', reorder, { areaId: 5, orderedIds: [] }, 'account')
+    const reordered = await enqueue(db, 'blocks.reorder', reorder, { areaId: 5, orderedIds: [], was: 'x' }, 'account')
     state.answers = [{ json: { data: null }, ok: true, status: 200 }, refused, applied]
 
     await createUploader({ entries: queueable, send })(db)
@@ -132,8 +132,13 @@ describe('a block move', () => {
 describe('a block merge', () => {
   const BLOCK = '1c7a3d4e-8f9b-4c0d-9e2f-3a4b5c6d7e82'
   const create = blockCreateQueue as QueueEntry<{ areaId: string; name: string; uuid: string }>
-  const merge = blockMergeQueue as QueueEntry<{ sourceId: string; survivorId: number; values: { name?: string } }>
-  const args = { sourceId: BLOCK, survivorId: 7, values: { name: 'Ufo' } }
+  const merge = blockMergeQueue as QueueEntry<{
+    sourceId: string
+    survivorId: number
+    values: { name?: string }
+    was: object
+  }>
+  const args = { sourceId: BLOCK, survivorId: 7, values: { name: 'Ufo' }, was: {} }
 
   beforeEach(async () => {
     await db.execute(`insert into users (id, nid, auth_user_fk) values ('2', 2, 'account')`)

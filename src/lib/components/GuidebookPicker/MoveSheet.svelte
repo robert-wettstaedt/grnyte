@@ -190,7 +190,7 @@
   const commit = async (id: null | number, name: string) => {
     open = false
     if (onpicked != null) return onpicked({ id, name })
-    await moveWithUndo(kind, ids, id, topoLines, name)
+    await moveWithUndo(kind, ids, id, name)
     onmoved?.()
   }
 

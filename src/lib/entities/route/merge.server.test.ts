@@ -1,4 +1,5 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
+import { survivorAnswers } from '$lib/entities/merge/answers.fixture'
 import { offBlockLinesFingerprint } from '$lib/entities/topo/fingerprint'
 import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { useMaintainerRegion } from '$lib/remote/testRegion'
@@ -42,6 +43,21 @@ afterAll(async () => {
   await dropThrowawayUser(climber)
 })
 
+/** A merge as the sheet sends it: every conflict answered, the survivor's value unless `values` picks one. */
+async function merge(
+  sourceId: number,
+  survivorId: number,
+  values: Record<string, unknown> = {},
+  client = fx.client,
+  topoLines = NO_LINES,
+) {
+  const rows = await sql<Record<string, unknown>[]>`
+    select id, name, description, grade_fk as "gradeFk", rating, first_ascent_year as "firstAscentYear"
+    from public.routes where id in (${sourceId}, ${survivorId})`
+  const asked = Object.fromEntries(survivorAnswers(rows, survivorId, sourceId, FIELDS))
+  return client.push('routes.merge', { sourceId, survivorId, topoLines, values: { ...asked, ...values }, was: {} })
+}
+
 async function route(name: string, extra: { blockId?: number; description?: string; gradeFk?: number } = {}) {
   const [row] = await sql<{ id: number }[]>`
     insert into public.routes (name, block_fk, region_fk, created_by, grade_fk, description)
@@ -50,13 +66,8 @@ async function route(name: string, extra: { blockId?: number; description?: stri
   return row.id
 }
 
-const merge = (
-  sourceId: number,
-  survivorId: number,
-  values: Record<string, unknown> = {},
-  client = fx.client,
-  knownTopoLines = 0,
-) => client.push('routes.merge', { knownTopoLines, sourceId, survivorId, values })
+const NO_LINES = offBlockLinesFingerprint([])
+const FIELDS = ['description', 'firstAscentYear', 'gradeFk', 'name', 'rating']
 
 const one = async <T>(query: Promise<T[]>) => (await query)[0]
 
@@ -183,16 +194,19 @@ describe.skipIf(!reachable)('routes.merge', () => {
       values (${fx.regionId}, 'start', ${shared}, ${survivor}), (${fx.regionId}, 'sit', ${shared}, ${source}),
              (${fx.regionId}, 'start', ${elsewhere}, ${source})`
 
-    // The confirmation counted none: a line drawn since is refused, not deleted unasked.
+    // The confirmation showed none: a line drawn since is refused, not deleted unasked.
     expect((await merge(source, survivor)).error).toBe('app')
-    expect((await merge(source, survivor, {}, fx.client, 1)).error).toBeUndefined()
+    const shown = await sql<{ path: string; route: string; topoId: number }[]>`
+      select tr.path, r.uuid as route, tr.topo_fk as "topoId" from public.topo_routes tr
+      join public.routes r on r.id = tr.route_fk where tr.topo_fk = ${elsewhere}`
+    expect((await merge(source, survivor, {}, fx.client, offBlockLinesFingerprint(shown))).error).toBeUndefined()
 
     const lines = await sql<{ topoFk: number; topType: string }[]>`
       select topo_fk as "topoFk", top_type as "topType" from public.topo_routes where route_fk in ${sql([source, survivor])}`
     expect(lines).toEqual([{ topoFk: shared, topType: 'start' }])
   })
 
-  it('refuses a source line redrawn since the confirmation, though the count is the same', async () => {
+  it('refuses a source line redrawn since the confirmation', async () => {
     const survivor = await route('__rm_fp_keep__')
     const source = await route('__rm_fp_moved__', { blockId: at.otherBlock })
     const key = `__rm_fp_${source}__`
@@ -206,21 +220,21 @@ describe.skipIf(!reachable)('routes.merge', () => {
     await sql`update public.topo_routes set path = 'M9 9' where route_fk = ${source}`
 
     const result = await fx.client.push('routes.merge', {
-      knownTopoLines: 1,
       sourceId: source,
       survivorId: survivor,
       topoLines,
-      values: {},
+      values: { name: '__rm_fp_keep__' },
+      was: {},
     })
 
     expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'merges_topoLinesChanged' })
     await sql`update public.topo_routes set path = 'M0 0' where route_fk = ${source}`
     const applied = await fx.client.push('routes.merge', {
-      knownTopoLines: 1,
       sourceId: source,
       survivorId: survivor,
       topoLines,
-      values: {},
+      values: { name: '__rm_fp_keep__' },
+      was: {},
     })
     expect(applied.error).toBeUndefined()
   })
@@ -291,10 +305,11 @@ describe.skipIf(!reachable)('routes.merge', () => {
       const source = await route('__rm_q_dupe__')
 
       const result = await fx.client.push('routes.merge', {
-        knownTopoLines: 0,
         sourceId: await uuidOf(source),
         survivorId: await uuidOf(survivor),
-        values: {},
+        topoLines: NO_LINES,
+        values: { name: '__rm_q_keep__' },
+        was: {},
       })
 
       expect(result.error).toBeUndefined()
@@ -307,7 +322,7 @@ describe.skipIf(!reachable)('routes.merge', () => {
       const survivor = await route('__rm_nc_keep__', { description: 'Ours' })
       const source = await route('__rm_nc_dupe__', { description: 'Theirs' })
       const push = (values: object) =>
-        fx.client.push('routes.merge', { knownTopoLines: 0, sourceId: source, survivorId: survivor, values, was: {} })
+        fx.client.push('routes.merge', { sourceId: source, survivorId: survivor, topoLines: NO_LINES, values, was: {} })
 
       const refused = await push({ name: '__rm_nc_keep__' })
       expect(pushRefusal(refused).message).toBe('queued_fieldChanged')
@@ -321,9 +336,9 @@ describe.skipIf(!reachable)('routes.merge', () => {
       await sql`update public.routes set description = 'Newer', grade_fk = 13 where id = ${survivor}`
       const push = (was: Record<string, unknown>) =>
         fx.client.push('routes.merge', {
-          knownTopoLines: 0,
           sourceId: source,
           survivorId: survivor,
+          topoLines: NO_LINES,
           // The names differ, so the device asked about them too.
           values: { gradeFk: 12, name: '__rm_q_was_keep__' },
           was,
