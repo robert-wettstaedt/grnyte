@@ -210,6 +210,62 @@ describe.skipIf(!reachable)('routes.move', () => {
     })
   })
 
+  describe('sent from a device queue', () => {
+    const uuidOf = async (table: 'blocks' | 'routes', id: number) =>
+      (await sql<{ uuid: string }[]>`select uuid from ${sql('public.' + table)} where id = ${id}`)[0].uuid
+    const refusal = (result: { message?: string }) => JSON.parse(result.message ?? '{}').message
+
+    it('names the route and its block by uuid', async () => {
+      const id = await route('__route_move_uuid__', ids.northBlock, ids.north)
+
+      const result = await client.push('routes.move', {
+        blockId: await uuidOf('blocks', ids.southBlock),
+        knownTopoLines: 0,
+        routeIds: [await uuidOf('routes', id)],
+      })
+
+      expect(result.error).toBeUndefined()
+      expect((await placed(id)).blockFk).toBe(ids.southBlock)
+    })
+
+    it('answers not found for a uuid it does not hold', async () => {
+      const result = await client.push('routes.move', {
+        blockId: ids.southBlock,
+        knownTopoLines: 0,
+        routeIds: [crypto.randomUUID()],
+      })
+
+      expect(refusal(result)).toBe('routes_notFound')
+    })
+
+    it('refuses a route someone moved elsewhere first, before any write', async () => {
+      const id = await route('__route_move_first__', ids.northBlock, ids.north)
+      const third = await block('__route_move_third__', ids.north, regionId, 7)
+      await sql`update public.routes set block_fk = ${third} where id = ${id}`
+
+      const result = await client.push('routes.move', {
+        blockId: ids.southBlock,
+        knownTopoLines: 0,
+        routeIds: [id],
+        was: { [id]: ids.northBlock },
+      })
+
+      expect(refusal(result)).toBe('routes_movedFirst')
+      expect((await placed(id)).blockFk).toBe(third)
+    })
+
+    it('answers a move sent again once it applied, without a second event', async () => {
+      const id = await route('__route_move_twice__', ids.northBlock, ids.north)
+      const args = { blockId: ids.southBlock, knownTopoLines: 0, routeIds: [id], was: { [id]: ids.northBlock } }
+      await client.push('routes.move', args)
+
+      const again = await client.push('routes.move', args)
+
+      expect(again.error).toBeUndefined()
+      expect(await sql`select 1 from public.events where route_fk = ${id}`).toHaveLength(1)
+    })
+  })
+
   it('records the move as a parent change naming both blocks', async () => {
     const id = await route('__route_move_event__', ids.northBlock, ids.north)
 

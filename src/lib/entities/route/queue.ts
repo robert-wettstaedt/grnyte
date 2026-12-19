@@ -9,11 +9,12 @@ import {
   writeEdit,
   type QueueEntry,
 } from '$lib/powersync/queue'
-import { createEntry, editEntry } from '$lib/powersync/subject'
+import { createEntry, editEntry, moveEntry } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { areaIdsOf } from '../area/areaIds'
+import { areaChain, moveRoutesOnDevice } from '../deviceMoves'
 import { deleteEntry, restoreEntry } from '../deviceRemoval'
-import { createRouteSchema, climberKey as key, updateRouteSchema } from './dto'
+import { createRouteSchema, climberKey as key, moveRoutesSchema, updateRouteSchema } from './dto'
 
 type Args = z.input<typeof updateRouteSchema>
 
@@ -171,20 +172,11 @@ async function applyTags(
   }
 }
 
-/** The area chain from the top down, as the server's `areaAncestry`. */
-async function areaChain(tx: Transaction, areaNid: number) {
-  const chain: number[] = []
-  let current: null | number = areaNid
-  while (current != null && !chain.includes(current)) {
-    chain.unshift(current)
-    const area: null | { parent_fk: null | number } = await tx.getOptional(
-      'select parent_fk from areas where nid = ?',
-      [current],
-    )
-    current = area?.parent_fk ?? null
-  }
-  return chain
-}
-
 export const routeDeleteQueue = deleteEntry('routes')
 export const routeRestoreQueue = restoreEntry('routeId')
+
+/** A route move joins the device queue: the routes show on their new block at once, marked until uploaded. */
+export const routeMoveQueue: QueueEntry<z.input<typeof moveRoutesSchema>> = {
+  apply: (tx, args) => moveRoutesOnDevice(tx, z.parse(moveRoutesSchema, args)),
+  ...moveEntry('routes', 'routeIds', 'blockId'),
+}

@@ -2,7 +2,7 @@ import { blocks, routes, topoRoutes, topos } from '$lib/db/schema'
 import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRow } from '$lib/remote/require.server'
+import { byIdOrUuid, movedFirst, requireRow } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { blockIsStranded, chainRoutes } from '../area/area.server'
@@ -26,11 +26,11 @@ export const linesOffBlock = (db: Pick<Context['db'], 'select'>, routeIds: numbe
   )
 
 export async function moveRoutesRow(
-  { blockId, knownTopoLines, routeIds, topoLines }: z.output<typeof moveRoutesSchema>,
+  { blockId, knownTopoLines, routeIds, topoLines, was }: z.output<typeof moveRoutesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ): Promise<{ linesRemoved: number; previous: { blockId: number; id: number }[] }> {
   const destination = await requireRow(
-    () => db.query.blocks.findFirst({ where: and(eq(blocks.id, blockId), isNull(blocks.deletedAt)) }),
+    () => db.query.blocks.findFirst({ where: and(byIdOrUuid(blocks, blockId), isNull(blocks.deletedAt)) }),
     (row) => canAddRoute(userRegions, row),
     formError('blocks_notFound'),
   )
@@ -41,10 +41,13 @@ export async function moveRoutesRow(
   const moving = []
   for (const id of new Set(routeIds)) {
     const row = await requireRow(
-      () => db.query.routes.findFirst({ where: and(eq(routes.id, id), isNull(routes.deletedAt)) }),
+      () => db.query.routes.findFirst({ where: and(byIdOrUuid(routes, id), isNull(routes.deletedAt)) }),
       (route) => canEditRoute(userRegions, route) && route.regionFk === destination.regionFk,
       formError('routes_notFound'),
     )
+    if (await movedFirst(db, blocks, row.blockFk, destination.id, was?.[String(id)])) {
+      error(409, formError('routes_movedFirst'))
+    }
     if (row.blockFk !== destination.id) moving.push(row)
   }
   if (moving.length === 0) return { linesRemoved: 0, previous: [] }

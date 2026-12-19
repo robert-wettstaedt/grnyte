@@ -35,10 +35,11 @@ Supabase, Drizzle ORM.
   through the entity's `writes.ts`, never `mutators` or `write` directly. `write()` posts to
   `/api/sync/mutate` (no Zero push processor, so no `tx.retryOn`); a write id makes a resend apply once.
   A mutator listed in `$lib/powersync/queueable.ts` is queued on the device instead (offline too) and sent by
-  `uploadData`: creates, edits, deletes and restores of areas, blocks and routes, a block's location, ascents
+  `uploadData`: creates, edits, deletes, restores and moves of areas, blocks and routes, a block's location, ascents
   (create, edit, delete), topo lines, comments and reactions, favorites and notification read marks. Its entry
   writes the optimistic row, and it must deduplicate on a key in its args (`ascents.uuid`; an edit on its `was` and
-  new values; a delete answers a row already deleted, `deletedBefore`), since an intent can arrive after its write
+  new values; a delete answers a row already deleted, `deletedBefore`; a move applies once its rows sit under the
+  destination and refuses one moved first, off its `was`), since an intent can arrive after its write
   id expired. Its name and args stay accepted for as long as a device may
   hold an intent, not just one release.
 - A mutation on an existing row gates through `requireRow` / `requireRowForm`

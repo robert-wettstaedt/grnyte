@@ -32,6 +32,13 @@ export const BLOCK_ORDER_METADATA = 'blockOrder'
 export const acrossAreasKeys = ['name', 'nid'] as const
 export const inAreaKeys = ['order', 'nid'] as const
 
+/** An area's block order after a move into it: moved blocks last, or an Undo's `restoreOrder` first, with anything
+ *  added since keeping its place after them. The server and the device both renumber by it. */
+export function destinationOrder<Id>(staying: readonly Id[], moved: readonly Id[], restoreOrder?: readonly Id[]): Id[] {
+  const target = restoreOrder == null ? [...staying, ...moved] : [...restoreOrder, ...staying, ...moved]
+  return [...new Set(target)].filter((id) => staying.includes(id) || moved.includes(id))
+}
+
 /**
  * Blocks within one area: their slot, then `id`, which keeps anything else from getting in front.
  * A tie is reachable (`order` has no unique constraint) but unobserved; `reorderBlocks` renumbering

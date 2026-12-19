@@ -10,10 +10,11 @@ import {
   writeEdit,
   type QueueEntry,
 } from '$lib/powersync/queue'
-import { createEntry, editEntry } from '$lib/powersync/subject'
+import { createEntry, editEntry, moveEntry } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
+import { moveBlocksOnDevice } from '../deviceMoves'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../deviceRemoval'
-import { createBlockSchema, setBlockGeolocationSchema, updateBlockSchema } from './dto'
+import { createBlockSchema, moveBlocksSchema, setBlockGeolocationSchema, updateBlockSchema } from './dto'
 
 /** Editing a block joins the device queue: its changes and pin show at once, the block marked until uploaded. */
 export const blockQueue: QueueEntry<z.input<typeof updateBlockSchema>> = {
@@ -113,3 +114,9 @@ async function writePin(
 
 export const blockDeleteQueue = deleteEntry('blocks')
 export const blockRestoreQueue = restoreEntry('blockId')
+
+/** A block move joins the device queue: the blocks show last in their new area at once, marked until uploaded. */
+export const blockMoveQueue: QueueEntry<z.input<typeof moveBlocksSchema>> = {
+  apply: (tx, args) => moveBlocksOnDevice(tx, z.parse(moveBlocksSchema, args)),
+  ...moveEntry('blocks', 'blockIds', 'areaId'),
+}

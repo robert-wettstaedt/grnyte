@@ -2,7 +2,7 @@ import { areas, regions } from '$lib/db/schema'
 import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRow } from '$lib/remote/require.server'
+import { byIdOrUuid, movedFirst, requireRow } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { createUpdateEvent } from '../event/event.server'
@@ -13,14 +13,14 @@ import { canAddArea, canEditArea } from './permissions'
 
 /** `parentId` null is the top level; each moved area answers its old parent for the Undo. */
 export async function moveAreasRow(
-  { areaIds, parentId }: z.output<typeof moveAreasSchema>,
+  { areaIds, parentId, was }: z.output<typeof moveAreasSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ): Promise<{ previous: { id: number; parentId: null | number }[] }> {
   const parent =
     parentId == null
       ? null
       : await requireRow(
-          () => db.query.areas.findFirst({ where: and(eq(areas.id, parentId), isNull(areas.deletedAt)) }),
+          () => db.query.areas.findFirst({ where: and(byIdOrUuid(areas, parentId), isNull(areas.deletedAt)) }),
           (row) => canAddArea(userRegions, row),
           formError('areas_notFound'),
         )
@@ -32,12 +32,15 @@ export async function moveAreasRow(
   const moving = []
   for (const id of new Set(areaIds)) {
     const row = await requireRow(
-      () => db.query.areas.findFirst({ where: and(eq(areas.id, id), isNull(areas.deletedAt)) }),
+      () => db.query.areas.findFirst({ where: and(byIdOrUuid(areas, id), isNull(areas.deletedAt)) }),
       (area) => canEditArea(userRegions, area) && (parent == null || area.regionFk === parent.regionFk),
       formError('areas_notFound'),
     )
     if (above.includes(row.id)) {
       error(400, formError('areas_moveIntoItself'))
+    }
+    if (await movedFirst(db, areas, row.parentFk, parent?.id ?? null, was?.[String(id)])) {
+      error(409, formError('areas_movedFirst'))
     }
     if (row.parentFk !== (parent?.id ?? null)) moving.push(row)
   }

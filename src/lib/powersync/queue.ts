@@ -18,6 +18,9 @@ export interface QueueEntry<Args> {
   describe?(args: Args, db: AbstractPowerSyncDatabase): Promise<Subject | undefined>
   /** A create refused with its dependents keeps them all until it is saved again or discarded. */
   keepsGroup?: true
+  /** The rows it places (`placeKey`): a move, merge or reorder. Once one is refused, the later ones queued on any of
+   *  them are refused unsent; plain edits of those rows still go. */
+  places?(args: Args): string[] | undefined
   /** The device-made rows it needs, such as a reply's parent or an edit's own row; a delete or restore names its row below. */
   refersTo?(args: Args): string[] | undefined
   /** The row it deletes. */
@@ -131,7 +134,7 @@ export type Subject = {
   name: string
   /** The entity page that shows it (`blocks:3` for a topo's lines). */
   page: string
-  what: 'ascent' | 'comment' | 'create' | 'edit' | 'lines'
+  what: 'ascent' | 'comment' | 'create' | 'edit' | 'lines' | 'move'
 }
 
 /** What the server answered write `id`, once it arrives within `ms`; `undefined` past that. Any tab may upload, so
@@ -227,16 +230,18 @@ export function createUploader({
     }
   }
 
-  /** Sends an edit unless an earlier edit of its subject was refused, and marks the subject when this one is. */
-  const sendEdit = async (db: AbstractPowerSyncDatabase, subject: string, intent: Intent, txId?: number) => {
-    const refused = await rowOf(db, subject)
-    // An edit queued after the refusal was made with it on screen, so it goes out.
-    if (refused?.state === 'refused' && (txId == null || refused.through == null || txId <= refused.through)) {
-      await keep(db, { ...intent, cause: refused.root, status: 'refused' })
-      return false
+  /** Sends an edit unless an earlier edit of one of its subjects was refused, and marks them all when this one is. */
+  const sendEdit = async (db: AbstractPowerSyncDatabase, subjects: string[], intent: Intent, txId?: number) => {
+    for (const subject of subjects) {
+      const refused = await rowOf(db, subject)
+      // An edit queued after the refusal was made with it on screen, so it goes out.
+      if (refused?.state === 'refused' && (txId == null || refused.through == null || txId <= refused.through)) {
+        await keep(db, { ...intent, cause: refused.root, status: 'refused' })
+        return false
+      }
     }
     const ok = await deliver(db, intent)
-    if (!ok) await mark(db, subject, 'refused', intent.id, intent)
+    if (!ok) for (const subject of subjects) await mark(db, subject, 'refused', intent.id, intent)
     return ok
   }
 
@@ -247,6 +252,7 @@ export function createUploader({
     return {
       cascades: entry?.cascades,
       creates: entry?.creates?.(parsed),
+      places: entry?.places?.(parsed),
       refersTo: entry?.refersTo?.(parsed),
       removes: entry?.removes?.(parsed),
       restores: entry?.restores?.(parsed),
@@ -272,7 +278,8 @@ export function createUploader({
       if (own.creates != null) await mark(db, own.creates, 'dropped', droppedNeed.root, intent)
       return false
     }
-    if (own.subject != null) return sendEdit(db, own.subject, intent, txId)
+    if (own.subject != null) return sendEdit(db, [own.subject], intent, txId)
+    if (own.places != null) return sendEdit(db, own.places, intent, txId)
     const names = own.removes ?? own.restores
     if (own.creates == null && names == null) return deliver(db, intent)
     const named = names == null ? undefined : await rowOf(db, names)

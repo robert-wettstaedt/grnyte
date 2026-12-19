@@ -233,18 +233,22 @@ for the caller a Bearer token names, and never reads a cookie.
 **intent**
 A mutator call waiting on the device to be sent: its name, its args and the write id it goes under. A
 **queued write** is the intent plus the optimistic row it shows; that row is **not uploaded** until the
-server's copy replaces it. Only mutators in `$lib/powersync/queueable.ts` queue (adding, editing, deleting and restoring areas, blocks and
-routes, ascents, comments, favorites).
+server's copy replaces it. Only mutators in `$lib/powersync/queueable.ts` queue (adding, editing, deleting, restoring and moving areas, blocks
+and routes, ascents, comments, favorites).
 Every intent is sent as made, in order, with two exceptions: a create never tried and deleted before upload, with no
 queued create naming it (or deleted by an area, block, route or ascent delete, which takes what was made under it), is
 completed unsent together with every intent naming its row (`queued_rows` keeps that
 decision, a day for an Undo, which then goes out as the create); and once an edit of an entity (its **subject**,
-`routes:<id>`) is refused, the later edits of it queued behind are refused unsent under that one. A row made on the device is named by its **device
+`routes:<id>`) is refused, the later edits of it queued behind are refused unsent under that one. A move
+**places** each row it names (`routes:<id>:place`): once one is refused, later moves of that row are refused with it,
+while its edits still go. A row made on the device is named by its **device
 id**, a uuid its create carries; the server answers a resent create with the first row.
 
 **refusal**
 A queued write the server would not apply (the route went, the permission ended), kept on the device
-with its values until the person dismisses it, and offered for correcting while its subject is still there. Every
+with its values until the person dismisses it, and offered for correcting while its subject is still there. A move is
+refused when a row sits under neither the parent the device showed (its `was`) nor the destination: someone moved it
+first. Every
 queued write naming a refused create, and every later queued edit of a refused edit's subject, is refused with it,
 unsent, and shown under that one notice. A refused create of an area, block or route keeps that group until it is
 saved again from its add form (then the group is queued again, in order) or discarded.

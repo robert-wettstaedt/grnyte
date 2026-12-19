@@ -2,14 +2,15 @@ import { areas, blocks, routes } from '$lib/db/schema'
 import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRow } from '$lib/remote/require.server'
+import { byIdOrUuid, movedFirst, requireRow, serialOf } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
-import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { and, inArray, isNull } from 'drizzle-orm'
 import { chainRoutes, hasDeletedAncestor, refreshAreaType } from '../area/area.server'
 import { canAddBlock } from '../area/permissions'
 import { createUpdateEvent } from '../event/event.server'
 import { storedName } from '../event/storedName'
 import type { moveBlocksSchema } from './dto'
+import { destinationOrder } from './order'
 import { liveIdsIn, renumberArea } from './order.server'
 import { canEditBlock } from './permissions'
 
@@ -17,11 +18,11 @@ type Caller = Pick<Context, 'db' | 'user' | 'userRegions'>
 
 /** Each source area's slot order before the move, which `restoreOrder` hands back on Undo. */
 export async function moveBlocksRow(
-  { areaId, blockIds, restoreOrder }: z.output<typeof moveBlocksSchema>,
+  { areaId, blockIds, restoreOrder, was }: z.output<typeof moveBlocksSchema>,
   { db, user, userRegions }: Caller,
 ): Promise<{ previous: { areaId: number; order: number[] }[] }> {
   const destination = await requireRow(
-    () => db.query.areas.findFirst({ where: and(eq(areas.id, areaId), isNull(areas.deletedAt)) }),
+    () => db.query.areas.findFirst({ where: and(byIdOrUuid(areas, areaId), isNull(areas.deletedAt)) }),
     (row) => canAddBlock(userRegions, row),
     formError('areas_notFound'),
   )
@@ -32,10 +33,13 @@ export async function moveBlocksRow(
   const moving = []
   for (const id of new Set(blockIds)) {
     const row = await requireRow(
-      () => db.query.blocks.findFirst({ where: and(eq(blocks.id, id), isNull(blocks.deletedAt)) }),
+      () => db.query.blocks.findFirst({ where: and(byIdOrUuid(blocks, id), isNull(blocks.deletedAt)) }),
       (block) => canEditBlock(userRegions, block) && block.regionFk === destination.regionFk,
       formError('blocks_notFound'),
     )
+    if (await movedFirst(db, areas, row.areaFk, destination.id, was?.[String(id)])) {
+      error(409, formError('blocks_movedFirst'))
+    }
     if (row.areaFk !== destination.id) moving.push(row)
   }
   if (moving.length === 0) return { previous: [] }
@@ -48,12 +52,9 @@ export async function moveBlocksRow(
   const staying = (await liveIdsIn(db, destination.id)).filter((id) => !ids.includes(id))
   await db.update(blocks).set({ areaFk: destination.id }).where(inArray(blocks.id, ids))
 
-  // An Undo slots the blocks back where they were; anything added there since keeps its place after them.
-  const target = restoreOrder == null ? [...staying, ...ids] : [...restoreOrder, ...staying, ...ids]
-  await renumberArea(
-    db,
-    [...new Set(target)].filter((id) => staying.includes(id) || ids.includes(id)),
-  )
+  const restore =
+    restoreOrder && (await Promise.all(restoreOrder.map((id) => serialOf(db, blocks, id)))).filter((id) => id != null)
+  await renumberArea(db, destinationOrder(staying, ids, restore))
   for (const sourceId of sourceIds) {
     await renumberArea(db, await liveIdsIn(db, sourceId))
     await refreshAreaType(db, sourceId)
