@@ -88,15 +88,20 @@ Queue internals (`hooks()`, `watchQueued`) are tested only through seams 2 and 7
   - Apply note (R2-2): the per-kind repoint also covers `routes_to_tags` and `routes_to_first_ascensionists` (`route/merge.server.ts:90-91`), and `favorites`, `events`, `changes` and `notifications` as `repointShared` moves them (`repoint.server.ts:97-107`); the parity test excludes the event and change rows the handler creates with server ids.
 - [x] 7.4 Send `was` from `MergeSheet.svelte` and drop `waiting` from Merge in `RestructureRows.svelte`; verify by driving an offline route merge where a climber's ascent stays in their logbook, a merge of a route made offline, and a refused merge, at 375x667 and 1280x800.
   - Subtract: with Merge ungated too, delete `RestructureRows`'s `waiting` prop and its doc comment (`RestructureRows.svelte:19-20, 32, 37, 40`) and the `{waiting}` passed at `BlockActions.svelte:128`, `AreaActions.svelte:171`, `RouteActions.svelte:124`.
+- [x] 7.4a Refuse a merge whose source gained a value that conflicts with the survivor's after it was queued and that it does not answer (`refuseNewConflicts`, `merge/pair.server.ts`), for all three kinds; a block merge names its kept location by side (`geolocationFrom`); verify one server test per kind, seen red with the rule removed.
 - [x] 7.5 Add the `what: 'merge'` refusal wording in en and de; verify no missing key and no em-dash.
 - [x] 7.6 Update AGENTS.md's queueable list and CONTEXT.md for merges; verify the docs name them and that the `x-paths` in `.openspec.yaml` cover every touched path.
   - Done in apply: the gates live once in `merge/pair.server.ts` (`mergePair`, `refuseChangedSurvivor`); a caller who may not delete the source gets `form_noPermission`, as a live merge answers; `was` is a strict per-kind object. The device side is `entities/deviceMerges.ts`, with the parity harness shared in `deviceParity.fixture.ts`; moved tags take the `route_fk-tag_fk` id the sync rules give them. The sheet builds its args with `mergeArgs` (`merge/sides.ts`). Not covered by a parity test: the device repoint of events, changes, notifications, reports and markdown references (the handler's own event rows carry server ids). The refused merge restoring the source after the drain, and the drives, run in the 8.3 sweep.
 
 ## 8. Verification sweep
 
-- [ ] 8.1 Over the touched paths: `npx prettier --write`, `npx eslint`, `npx vitest run --project server` and `--project browser`, typecheck (`./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json` beside a live server), `npm run lint:unused`, `lint:duplication`, `lint:health`; verify all pass.
-- [ ] 8.2 `npm run test:mutation -- --mutate` on `queue.ts`'s upload path and `test:mutation:server` on the move, merge and reorder handlers; verify the survivor list is empty or each survivor is explained.
-- [ ] 8.3 Drive the whole flow on the local PowerSync stack at 375x667 and 1280x800: offline move, reorder and merge, back online, each applied once; a refusal of each with its notice and Open; the service log shows `POST /sync/checkpoint-request` answered 200.
+- [x] 8.1 Over the touched paths: `npx prettier --write`, `npx eslint`, `npx vitest run --project server` and `--project browser`, typecheck (`./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json` beside a live server), `npm run lint:unused`, `lint:duplication`, `lint:health`; verify all pass.
+- [x] 8.2 `npm run test:mutation -- --mutate` on `queue.ts`'s upload path and `test:mutation:server` on the move, merge and reorder handlers; verify the survivor list is empty or each survivor is explained.
+- [x] 8.3 Drive the whole flow on the local PowerSync stack at 375x667 and 1280x800: offline move, reorder and merge, back online, each applied once; a refusal of each with its notice and Open; the service log shows `POST /sync/checkpoint-request` answered 200.
+  - Apply note: 8.2 survivors are either covered by tests added here, equivalent, unreachable from the picker,
+    or artifacts of Stryker running a stateful parity test alone (killed when the whole file runs). Left open: the device
+    repoint of events, changes, notifications, reports and markdown refs (no parity: the server writes its own events),
+    and `upload` answering true for a held or skipped intent (fires only the `applied` callback).
 
 ## Workflow follow-up
 
