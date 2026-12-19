@@ -129,23 +129,23 @@ shapes, its i18n removals and the rule text it makes true go in the same commit.
 
 ## 7. Photo delete offline
 
-- [ ] 7.1 `deleteTopoRow` answers applied when the topo is gone and no `removal` is given (404 kept with `removal`);
+- [x] 7.1 `deleteTopoRow` answers applied when the topo is gone and no `removal` is given (404 kept with `removal`);
   add a server test of a resend after the delete applied, seen red
-- [ ] 7.2 Add a `topos.delete` queue entry (device delete of the topo and its lines; no `subject`, `removes` or
+- [x] 7.2 Add a `topos.delete` queue entry (device delete of the topo and its lines; no `subject`, `removes` or
   `creates`) to `queueable.ts` and its stored shape to `queueable.contract.json`; `deleteTopo` writes direct with
   `removal`; add a parity test and a queue test that a line save queued before the delete is sent first and the photo
   ends deleted with its lines
-- [ ] 7.3 The topo editor's Delete photo works offline for an own photo; the removal choice for another member's photo
+- [x] 7.3 The topo editor's Delete photo works offline for an own photo; the removal choice for another member's photo
   shows disabled offline with a connection hint (i18n key in both locales if no existing one fits); verify by a page
   test with the device offline
-- [ ] 7.4 Add topo photo deletes to AGENTS.md's queue bullet and CONTEXT.md's intent entry; verify both name it
+- [x] 7.4 Add topo photo deletes to AGENTS.md's queue bullet and CONTEXT.md's intent entry; verify both name it
 
 ## 8. Verification sweep
 
-- [ ] 8.1 Over the touched paths: `npx prettier --write`, `npx eslint`, `npx vitest run --project server` and
+- [x] 8.1 Over the touched paths: `npx prettier --write`, `npx eslint`, `npx vitest run --project server` and
   `--project browser`, `npm run test:e2e`, and the typecheck (`./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json` beside a
   live server)
-- [ ] 8.2 `npm run lint:unused`, `npm run lint:duplication`, `npm run lint:health`; no new baseline entries
-- [ ] 8.3 Drive the running app at 375x667 and 1280x800: a route edit beside another member's change to a different
+- [x] 8.2 `npm run lint:unused`, `npm run lint:duplication`, `npm run lint:health`; no new baseline entries
+- [x] 8.3 Drive the running app at 375x667 and 1280x800: a route edit beside another member's change to a different
   field, the region name conflict, a map layer saved beside another admin's layer change and a same-layer conflict,
   two routes' lines drawn on one photo from two sessions, and a photo deleted offline and synced

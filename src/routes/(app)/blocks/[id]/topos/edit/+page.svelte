@@ -482,9 +482,14 @@
     }
   }
 
+  // An own photo's delete queues offline; the removal choice for someone else's needs a connection.
+  const deleteOffersChoice = $derived(
+    currentTopo != null && offersChoice(global.user?.id != null && currentTopo.createdBy === global.user.id),
+  )
+
   async function deleteCurrentTopo() {
     if (currentTopo == null) return
-    if (offersChoice(global.user?.id != null && currentTopo.createdBy === global.user.id)) {
+    if (deleteOffersChoice) {
       const id = currentTopo.id
       return choose({ id, kind: 'topo', ontidy: () => removeTopo(id), title: m.topos_deletePhotoConfirm() })
     }
@@ -811,6 +816,7 @@
         onSelect={(topoId) => (editor.topoId = topoId)}
         onAddPhoto={() => pickPhoto()}
         onReplacePhoto={(topoId) => pickPhoto(topoId)}
+        deleteNeedsConnection={deleteOffersChoice}
         onDeletePhoto={deleteCurrentTopo}
         onReorder={topos.phase.kind === 'answered' ? persistReorder : undefined}
         total={toposCount}

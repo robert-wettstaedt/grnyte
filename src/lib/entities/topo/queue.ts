@@ -85,6 +85,17 @@ async function applyChange(
 const blockOf = async (db: Parameters<QueueEntry<never>['reopen']>[1], topoId: number) =>
   (await db.getOptional<{ block_fk: number }>('select block_fk from topos where nid = ?', [topoId]))?.block_fk
 
+/** Deleting an own photo joins the device queue: it leaves the device with its lines at once. No `subject`: a line
+ *  save queued before it is sent first and applies, then the delete takes the photo with its lines. */
+export const topoDeleteQueue: QueueEntry<{ id: number }> = {
+  apply: async (tx, { id }) => {
+    await tx.execute('delete from topo_routes where topo_fk = ?', [id])
+    await tx.execute('delete from topos where nid = ?', [id])
+  },
+  // The photo is gone from the device, so a refusal has no form to reopen.
+  reopen: async () => undefined,
+}
+
 type Reorder = z.input<typeof reorderToposSchema>
 
 /** A topo reorder joins the device queue: the block's photos show in their new order at once, marked until uploaded. */

@@ -208,3 +208,41 @@ describe('a subtree made and deleted on the device', () => {
     expect(names()).toEqual(['areas.create', 'blocks.create', 'blocks.create', 'routes.create', 'areas.delete'])
   })
 })
+
+describe('a photo deleted on the device', () => {
+  const upload = () => createUploader({ entries: queueable, send })(db)
+  const lines = async () => (await db.getAll('select 1 from topo_routes where topo_fk = 9')).length
+
+  beforeEach(async () => {
+    await db.execute(`insert into blocks (id, nid, area_fk, name, "order", region_fk) values (?, 5, 3, 'Ufo', 0, 1)`, [
+      BLOCK,
+    ])
+    await db.execute(`insert into routes (id, nid, block_fk, name, region_fk) values (?, 7, 5, 'Karma', 1)`, [ROUTE])
+    await db.execute(`insert into topos (id, nid, block_fk, region_fk) values ('9', 9, 5, 1)`)
+    await db.execute(
+      `insert into topo_routes (id, nid, path, route_fk, topo_fk, top_type, region_fk) values ('91', 91, 'M0.1,0.9 L0.4,0.1', 7, 9, 'top', 1)`,
+    )
+    state.answers = []
+  })
+
+  it('leaves with its lines at once, and sends a line save queued before it first', async () => {
+    const was = { path: 'M0.1,0.9 L0.4,0.1', topType: 'top' }
+    const line = { path: 'M0.2,0.9 L0.5,0.1', topType: 'top' }
+    await run('topos.saveLines', queueable['topos.saveLines'], { changes: [{ line, routeFk: ROUTE, was }], topoId: 9 })
+    await run('topos.delete', queueable['topos.delete'], { id: 9 })
+
+    expect(await db.getAll('select 1 from topos where nid = 9')).toEqual([])
+    expect(await lines()).toBe(0)
+
+    state.answers = [
+      { json: {}, ok: true, status: 200 },
+      { json: {}, ok: true, status: 200 },
+    ]
+    await upload()
+
+    expect(sent.map((body) => [body.name, body.args])).toEqual([
+      ['topos.saveLines', { changes: [{ line, routeFk: ROUTE, was }], topoId: 9 }],
+      ['topos.delete', { id: 9 }],
+    ])
+  })
+})

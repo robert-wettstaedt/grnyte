@@ -13,6 +13,8 @@
 
   interface Props {
     currentTopoId: number | undefined
+    /** Deleting offers the removal choice, which needs a connection: offline the row shows disabled. */
+    deleteNeedsConnection?: boolean
     onAddPhoto: () => void
     onDeletePhoto: () => void
     /** Persist a new photo order (called once a drag-reorder gesture settles). Omitted, no grip:
@@ -29,6 +31,7 @@
 
   const {
     currentTopoId,
+    deleteNeedsConnection = false,
     onAddPhoto,
     onDeletePhoto,
     onReorder,
@@ -155,7 +158,10 @@
                 destructive
                 icon="trash"
                 label={m.topos_deletePhoto()}
-                description={m.topos_deletePhotoSub()}
+                description={deleteNeedsConnection && !isOnline()
+                  ? m.topos_deletePhotoOffline()
+                  : m.topos_deletePhotoSub()}
+                disabled={deleteNeedsConnection && !isOnline()}
                 onclick={() => {
                   photoMenuOpen = false
                   onDeletePhoto()

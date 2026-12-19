@@ -39,7 +39,7 @@ Supabase, Drizzle ORM.
   A mutator listed in `$lib/powersync/queueable.ts` is queued on the device instead (offline too) and sent by
   `uploadData`: creates, edits, deletes, restores, moves and merges of areas, blocks and routes, block and topo reorders, a
   block's location, ascents
-  (create, edit, delete), topo lines, comments and reactions, favorites and notification read marks. Its entry
+  (create, edit, delete), topo lines, deletes of own topo photos, comments and reactions, favorites and notification read marks. Its entry
   writes the optimistic row, and it must deduplicate on a key in its args (`ascents.uuid`; an edit on its `was` and
   new values; a delete answers a row already deleted, `deletedBefore`; a move applies once its rows sit under the
   destination and refuses one moved first, off its `was`; a reorder applies once the order is as asked and refuses one

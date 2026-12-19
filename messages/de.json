@@ -2677,6 +2677,7 @@
   "topos_alt": "Kletter-Topo",
   "topos_deletePhoto": "Foto löschen",
   "topos_deletePhotoConfirm": "Dieses Foto und seine Linien löschen?",
+  "topos_deletePhotoOffline": "Das Foto eines anderen Mitglieds zu entfernen braucht eine Verbindung.",
   "topos_deletePhotoSub": "Dieses Foto und seine Linien entfernen",
   "topos_deletePoint": "Punkt löschen",
   "topos_deleteRoute": "Route überall löschen",

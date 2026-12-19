@@ -203,3 +203,20 @@ describe.skipIf(!reachable)('topo images', () => {
     expect(rows).toHaveLength(1)
   })
 })
+
+describe.skipIf(!reachable)('deleting a photo', () => {
+  it('answers a resend after the delete applied, and keeps the 404 for a removal', async () => {
+    const [file] = await sql<{ id: string }[]>`
+      insert into public.files (id, path, region_fk, created_by, block_fk)
+      values (gen_random_uuid()::text, '/topos/deleted.jpg', ${regionId}, ${maintainer.userId}, ${blockId})
+      returning id`
+    const [topo] = await sql<{ id: number }[]>`
+      insert into public.topos (region_fk, block_fk, file_fk, "order")
+      values (${regionId}, ${blockId}, ${file.id}, 0) returning id`
+
+    expect(await client.push('topos.delete', { id: topo.id })).toEqual({})
+    expect(await client.push('topos.delete', { id: topo.id })).toEqual({})
+    const removal = { ground: 'spam', reason: 'Advertising' }
+    expect(refusedWith(await client.push('topos.delete', { id: topo.id, removal }))).toBe('topos_notFound')
+  })
+})
