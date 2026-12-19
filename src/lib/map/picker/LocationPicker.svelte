@@ -191,7 +191,7 @@
       <p class="text-surface-600-400 mt-3 text-xs leading-relaxed">{m.parking_coordinatesHint()}</p>
 
       <!-- Preview of the entered spot: a static map centred on the typed coordinates. -->
-      <div class="border-surface-300-700 relative mt-5 h-46 overflow-hidden rounded-2xl border">
+      <div class="border-surface-300-700 relative isolate mt-5 h-46 overflow-hidden rounded-2xl border">
         {#if picked != null}
           <Map {...pickerMapProps(mapData)} static focus={{ center: [picked.lat, picked.long], zoom: 15 }} pickMode />
 
