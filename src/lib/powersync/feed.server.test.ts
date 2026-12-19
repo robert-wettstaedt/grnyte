@@ -17,12 +17,12 @@ import { loadDevice } from './evaluate.server'
 import { toEventRow, windowAnswer, windowParameters, type WindowRow } from './eventRows'
 import { appSchema } from './schema'
 import * as statements from './sql'
-import { ascentEvents, dropCrags, newCrag, settle, type Crag } from './syncFlags.fixture'
+import { ascentEvents, dropSeededRegions, seedFeedRegion, settle, type SeededRegion } from './syncFlags.fixture'
 
 type Args = Parameters<typeof queries.listEvents>[0]
 type Region = NonNullable<Awaited<ReturnType<typeof seedEventRegion>>>
 
-const CRAG = '__feed_device_crag__'
+const REGION_NAME = '__feed_device_region__'
 
 let dir: string
 let db: PowerSyncDatabase
@@ -37,7 +37,7 @@ beforeAll(async () => {
   })
   await db.waitForReady()
   if (!reachable) return
-  await dropCrags([CRAG])
+  await dropSeededRegions([REGION_NAME])
   region = (await seedEventRegion('feed_device'))!
   reactor = await createThrowawayUser('feed_reactor')
   await sql`
@@ -58,7 +58,7 @@ afterAll(async () => {
   await db?.close()
   rmSync(dir, { force: true, recursive: true })
   if (reachable) {
-    await dropCrags([CRAG])
+    await dropSeededRegions([REGION_NAME])
     await sql`delete from public.reactions where region_fk = ${region.regionId}`
     await sql`delete from public.region_members where user_fk = ${reactor.userId}`
     await region.drop()
@@ -254,9 +254,9 @@ describe.skipIf(!reachable)('the last edited line and the event page on the devi
   })
 })
 
-/** A crag whose ascent and update windows are both full: 101 events each, newest last, settled. */
-async function fullCrag(): Promise<Crag> {
-  const c = await newCrag(CRAG, { authId: region.ctx.authUserId, userId: region.memberId } as SeedUser)
+/** A region whose ascent and update windows are both full: 101 events each, newest last, settled. */
+async function fullRegion(): Promise<SeededRegion> {
+  const c = await seedFeedRegion(REGION_NAME, { authId: region.ctx.authUserId, userId: region.memberId } as SeedUser)
   await ascentEvents(c, { userId: region.memberId } as SeedUser, 101, { endsAgo: 300 })
   await sql`
     insert into public.events (region_fk, route_fk, actor_fk, verb, created_at)
@@ -267,31 +267,31 @@ async function fullCrag(): Promise<Crag> {
 }
 
 describe.skipIf(!reachable)('the horizon', () => {
-  let crag: Crag
+  let seeded: SeededRegion
 
   beforeAll(async () => {
-    crag = await fullCrag()
+    seeded = await fullRegion()
     await syncDevice(region.ctx.authUserId)
   }, 120_000)
 
   it('answers exactly down to the horizon and says when it cannot go further', async () => {
     const ids = (items: EventListItem[]) => items.map((item) => item.id)
     for (const category of ['ascent', 'update'] as const) {
-      const args = { category, limit: 100, regionFk: crag.region }
+      const args = { category, limit: 100, regionFk: seeded.region }
       const ours = await device(args)
       expect([category, ours.complete, ids(ours.items)]).toEqual([category, true, ids(await server(args))])
       expect((await device({ ...args, limit: 101 })).complete).toBe(false)
     }
     // Merged: the update window's 100th is newer than the ascent window's, so the merged list stops there.
-    const merged = await device({ limit: 150, regionFk: crag.region })
+    const merged = await device({ limit: 150, regionFk: seeded.region })
     expect(merged.complete).toBe(false)
-    expect(ids(merged.items)).toEqual(ids(await server({ limit: merged.items.length, regionFk: crag.region })))
+    expect(ids(merged.items)).toEqual(ids(await server({ limit: merged.items.length, regionFk: seeded.region })))
   })
 
   it('answers the rows newer than a cursor at or above the horizon itself, however few', async () => {
-    const [newest, second] = await server({ limit: 2, regionFk: crag.region })
+    const [newest, second] = await server({ limit: 2, regionFk: seeded.region })
     const after = { createdAt: second!.createdAt, id: second!.id }
-    const ours = await device({ after, limit: 50, regionFk: crag.region })
+    const ours = await device({ after, limit: 50, regionFk: seeded.region })
     expect([ours.complete, ours.items.map((item) => item.id)]).toEqual([true, [newest!.id]])
   })
 
@@ -299,9 +299,9 @@ describe.skipIf(!reachable)('the horizon', () => {
     // A bulk import's tail: never feed-visible, yet the newest event naming this block, so held through `latest`.
     const [{ id: lone }] = await sql<{ id: number }[]>`
       insert into public.events (region_fk, block_fk, actor_fk, verb, batch)
-      values (${crag.region}, ${crag.block}, ${region.memberId}, 'update', '__feed_tail__') returning id`
+      values (${seeded.region}, ${seeded.block}, ${region.memberId}, 'update', '__feed_tail__') returning id`
     try {
-      await settle([crag.region])
+      await settle([seeded.region])
       await syncDevice(region.ctx.authUserId)
       const [heldLatest] = await db.getAll<{ latest: number }>('select latest from events where nid = ?', [lone])
       expect(heldLatest?.latest).toBe(1)
@@ -311,10 +311,10 @@ describe.skipIf(!reachable)('the horizon', () => {
       const [byId] = await db.getAll<{ feed_recent: number }>(statements.EVENTS_BY_ID_SQL, [JSON.stringify([lone])])
       expect(byId?.feed_recent).toBe(0)
       // Yet it is the block's "last edited" line, as the server's log lists it first.
-      expect(await newest('block', crag.block)).toEqual([lone, lone])
+      expect(await newest('block', seeded.block)).toEqual([lone, lone])
     } finally {
       await sql`delete from public.events where id = ${lone}`
-      await settle([crag.region])
+      await settle([seeded.region])
       await syncDevice(region.ctx.authUserId)
     }
   })
