@@ -169,6 +169,8 @@ export async function withUndo<T, U>(
     duration?: number
     message: string
     onUndo: (snapshot: T) => Promise<MutationResult<U> | void>
+    /** False when the write cannot be fully reverted: confirm it without Undo. */
+    undoable?: (snapshot: T) => boolean
     waitFor?: (data: U) => unknown
   },
 ): Promise<void> {
@@ -185,7 +187,9 @@ export async function withUndo<T, U>(
     return
   }
 
-  if (snapshot != null) {
+  if (snapshot != null && opts.undoable?.(snapshot) === false) {
+    toaster.create({ duration: opts.duration, title: opts.message, type: 'info' })
+  } else if (snapshot != null) {
     await offerUndo(snapshot, writeId, {
       ...opts,
       // Run the undo through `runCommand` too, so a restore that returns `redirectTo` navigates.

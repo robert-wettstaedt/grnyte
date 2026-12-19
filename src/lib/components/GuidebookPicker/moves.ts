@@ -30,6 +30,8 @@ export function moveWithUndo(
           await moveRoutes({ blockId: blockId!, knownTopoLines: 0, routeIds: rows.map((row) => row.id) })
         }
       },
+      // The lines a move removed are gone; moving back would not restore them.
+      undoable: ({ linesRemoved }) => linesRemoved === 0,
     })
   }
   if (kind === 'blocks') {

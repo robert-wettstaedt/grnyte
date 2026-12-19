@@ -27,7 +27,7 @@ export const linesOffBlock = (db: Pick<Context['db'], 'select'>, routeIds: numbe
 export async function moveRoutesRow(
   { blockId, knownTopoLines, routeIds }: z.output<typeof moveRoutesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
-): Promise<{ previous: { blockId: number; id: number }[] }> {
+): Promise<{ linesRemoved: number; previous: { blockId: number; id: number }[] }> {
   const destination = await requireRow(
     () => db.query.blocks.findFirst({ where: and(eq(blocks.id, blockId), isNull(blocks.deletedAt)) }),
     (row) => canAddRoute(userRegions, row),
@@ -46,7 +46,7 @@ export async function moveRoutesRow(
     )
     if (row.blockFk !== destination.id) moving.push(row)
   }
-  if (moving.length === 0) return { previous: [] }
+  if (moving.length === 0) return { linesRemoved: 0, previous: [] }
 
   const ids = moving.map((row) => row.id)
   const offBlock = linesOffBlock(db, ids, destination.id)
@@ -74,5 +74,5 @@ export async function moveRoutesRow(
     })
   }
 
-  return { previous: moving.map((row) => ({ blockId: row.blockFk, id: row.id })) }
+  return { linesRemoved: lines, previous: moving.map((row) => ({ blockId: row.blockFk, id: row.id })) }
 }
