@@ -68,6 +68,8 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 
 - [ ] 7.1 #1256 Split the email and notification language from the UI language (web; before the
   first native build reaches testers outside the team)
+- [ ] 7.2 #1339 PWA skeletons shaped like their content, as decision 28 does for the app (it lists the pages and splits into one pull request per page). Check per page: no
+  layout shift when data lands, at 375x667 and 1280x800.
 
 ## 8. Foundations (#1299)
 
@@ -101,3 +103,96 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 
 - [x] 9.1 Plan review of this merged change (`/grnyte:review-loop plan add-native-app`), after #1264
   has decided the map sheet. Verify `review.md` says clean.
+- [ ] 9.2 Post the planning notes on their issues: #1298 (Gesture Handler 3 needs
+  `InterceptingGestureDetector` with `VirtualGestureDetector` inside SVG), #1290 (check Android 17's
+  location button policy and whether `expo-location` supports it; unverified), and the
+  `Stack.Toolbar.View` accessibility crash (decision 26) where the toolbar is next used.
+- [x] 9.3 Keep the shell prototype: `prototypes/mobile-shell/` (commit `c52b1065`), outside the
+  root tooling.
+- [x] 9.4 Create the issues of section 10 under #1314 (#1322 to #1338) and 7.2 (#1339), with their
+  blocked-by links and roadmap dates.
+- [x] 9.5 Plan review of the guidebook additions (`/grnyte:review-loop plan add-native-app`).
+
+## 10. Guidebook screens (#1314)
+
+Sub-issues of #1314; each issue holds its steps and checks, and its blocked-by links name the
+issues below by number. Each ports from the shell
+prototype, `prototypes/mobile-shell/` at commit `c52b1065`, where the design says "Proven in the
+prototype"; prototype paths below are relative to it. App paths are under the app package #1146
+creates (`app/`). A screen issue is done by design decision 38; an issue that moves PWA code into
+the shared library also runs the AGENTS.md sweep (prettier, eslint, the matching vitest project,
+typecheck, `lint:duplication`, `lint:unused`, `lint:health`, and driving the PWA at 375x667 and 1280x800 where a
+page imports the moved code). Every screen issue adds its own strings to the shared catalogue in
+English and German (decision 19, after #1300) and records itself as the first native reader of the
+tables and the mutator it uses (AGENTS.md deploy-skew rule).
+
+- [ ] 10.1 #1322 Icons (decision 25). Create: the library's icon list, `app/` `Icon` and `nativeIcon`, the
+  app's Lucide map and the generator script. Modify: `src/lib/components/Icon/icons.ts` and
+  `Icon.svelte` (typed against the list), AGENTS.md's icon line. Check: the type check fails for a
+  name missing from either map; the PWA sweep; a device screenshot of a symbol, a fallback and an
+  active state on each platform.
+- [ ] 10.2 #1323 Loading placeholders (decision 28). Create: `app/` section, row, text and image
+  placeholders. Check: a test that a placeholder and its loaded section have the same height; reduced
+  motion stops the pulse; VoiceOver and TalkBack hear one announcement.
+  - Apply note: an image without stored width and height (`schema.ts` allows null) reserves a fixed
+    4:3 box.
+- [ ] 10.3 #1324 Sibling pill (decision 26). Create: `app/` `SiblingPill.ios.tsx` and
+  `SiblingPill.android.tsx`. Port: `src/shell/ExpoPill.tsx`, `ExpoPill.android.tsx`,
+  `src/app/explore/place/bar/[mode].tsx` (fade). Modify: move `toSheetNav` and the pure query-phase helpers (`QueryPhase`, `summaryOf`,
+  `expectingMore`, decision 37) to the library. Check:
+  the Maestro flow steps next and back on both platforms; the accessibility tree lists Previous,
+  position, Next and the primary action; the pill hides at the smallest height.
+  The route page's placement is 10.17.
+- [ ] 10.4 #1325 Action row and more menu by role (decision 27). Create: `app/` `ActionRow`, `MoreMenu`.
+  Modify: move the permission helpers to the library. Check: a test per role and screen against
+  decision 27's table.
+- [ ] 10.5 #1326 Gaps for later screens (decision 32). Create: `app/` `notYet` and its union. Modify:
+  `.github/workflows/release-app.yml` (#1304). Check: the type check fails when a name is removed
+  while still used; a production run refuses while a name remains and a tester run does not.
+- [ ] 10.6 #1327 Markdown (decision 30). Modify: move `src/lib/components/Markdown/lib/` plugins and the
+  pure reference helpers to the library. Create: the app's reference resolver over PowerSync and the
+  tree renderer. Port: `src/shell/mdProbe/`, `src/app/explore/place/md.tsx`. Check: the PWA's
+  `markdown.test.ts` passes from the library; the prototype's 10 samples render alike; a
+  resolver test over the phases: still loading emits nothing for a missing id, answered gives "not
+  found", partial, error or unavailable gives "unavailable", a found id gives its name; the same check on
+  Android.
+- [ ] 10.7 #1328 Topo thumbnails (decision 31; after #1298's drawing component). Create: `app/`
+  `TopoThumbnail`. Check: a thumbnail and the viewer drawn from the same topo match in a screenshot.
+- [ ] 10.8 #1329 Area and sector screen (decisions 33, 37). Create: the `app/` route. Blocked by 10.1 to
+  10.7, 10.14, 10.15 and #1289 (map filter). Check: decision 38.
+- [ ] 10.9 #1330 Block screen. Blocked as 10.8. Check: decision 38.
+- [ ] 10.10 #1331 Parking screen. Blocked by 10.1, 10.2, 10.4, 10.5, 10.14 and 10.15. Modify: add `/parking` to `APP_LINK_PREFIXES`
+  (`src/lib/auth/app/constants.ts`) and the Android intent filters. Check: decision 38, including the
+  link flow.
+- [ ] 10.11 #1332 All routes of an area: FlashList, search, sort and filter per platform (decisions 29,
+  36). Port: `src/shell/routesProbe/`, `src/app/explore/place/routes.tsx`, `src/shell/listProbe/`.
+  Blocked by 10.1, 10.2, 10.4, 10.7, 10.15 and #1289 (the filter screen). Check: decision 38, the
+  2,000-route measurement, and an iPhone run. Search uses `matchesText` from the library.
+- [ ] 10.12 #1333 Route page. Create: the route screen in a group shared by the tab stacks (decision 24).
+  Blocked by 10.1 to 10.7, 10.14, 10.15, #1294 and #1295 (media). Check: decision 38, including a
+  route link opened while Feed shows.
+- [ ] 10.13 #1334 Route ascents list. Create: the ascents screen in the same shared group as the route
+  (decision 24). Blocked by 10.1, 10.2, 10.4, 10.5 and 10.6. Check: decision 38, including a link
+  opened while Feed shows.
+- [ ] 10.14 #1335 Save, share and directions handoffs (decision 34). Create: `app/` handoff helpers.
+  Check: on each platform, share sends the link, directions opens Apple Maps or the Android chooser,
+  save is unavailable offline.
+- [ ] 10.15 #1336 Distance line (decision 35). Blocked by #1290. Check: no prompt on open; "Show distance"
+  asks; denied and approximate show nothing.
+  - Apply note: a last known position older than 10 minutes counts as none, so the line shows
+    "Show distance" again instead of a stale distance.
+- [ ] 10.16 #1337 Copy shared by the building blocks: the pill's position ("3 of 12"), "Show distance", the
+  not-built-yet notice and the placeholders' loading announcement, in `en.json` and `de.json` of the
+  shared catalogue. Check: a test that both catalogues hold the same keys (`machine-translate` only fills
+  gaps, it reports nothing); both languages on a device.
+- [ ] 10.17 #1338 Route page placement (decision 26, review D11 and D14). Modify: the iOS tabs component
+  (#1267): `NativeTabs.BottomAccessory` set by the route page on focus and cleared on blur, and
+  `minimizeBehavior` `onScrollDown` only while it shows; the Android tab bar (#1255): hidden on the
+  route page with the floating toolbar in its place; the expanded-width placements. Port:
+  `src/shell/RouteAccessory.tsx`, `src/shell/StockTabs.tsx`, `src/app/explore/route/[id].tsx`.
+  Blocked by #1267, #1255, 10.3 and 10.12 (the route page it attaches to). Check: VoiceOver
+  reaches the accessory's controls in both placements; the compact form fits both chevrons and the
+  primary action beside the minimized bar; the feed keeps its full bar after a route page; the
+  iOS placements on an iPad and on a large iPhone in landscape, and the Android rail
+  placement, on devices.
+  - Apply note: on a top tab bar the page-bottom bar is capped at decision 17's readable width.

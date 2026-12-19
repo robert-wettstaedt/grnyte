@@ -15,12 +15,32 @@ The native app SHALL have three tabs, Explore, Feed and Profile, each with a lab
 
 ### Requirement: Pushed pages keep the tab bar
 
-A page pushed inside a tab SHALL keep the tab bar visible, and so SHALL the map's side panel on wide windows. Only the map sheet, a form, an editor, the media viewer and modal overlays (filter and comment sheets, menus, dialogs, the share sheet) SHALL cover it. When the map sheet closes, the tab bar SHALL return.
+A page pushed inside a tab SHALL keep the tab bar visible, and so SHALL the map's side panel on wide windows, except a route page on Android while the tab bar is the bottom bar, where Material's floating toolbar takes its place; with the rail, the rail stays and the toolbar sits at the bottom of the page. On iOS, while the tab bar is at the bottom of the screen, the route page's previous and next bar SHALL sit above it as its attached accessory, and the tab bar SHALL shrink on scroll only while that accessory shows; while the tab bar is at the top, the bar SHALL float at the bottom of the page. Only the map sheet, a form, an editor, the media viewer and modal overlays (filter and comment sheets, menus, dialogs, the share sheet) SHALL cover it. When the map sheet closes, the tab bar SHALL return.
+
+#### Scenario: A route page on an iPad
+
+- **WHEN** a person opens a route on an iPad in landscape, where the tab bar is at the top
+- **THEN** the route's pill floats at the bottom of the page
+
+#### Scenario: A route page on an iPhone in landscape
+
+- **WHEN** a person opens a route on a large iPhone turned to landscape, where the tab bar stays at the bottom
+- **THEN** the route's bar is the tab bar's attached accessory
+
+#### Scenario: A route page on a wide Android window
+
+- **WHEN** a person opens a route on an Android tablet with the rail
+- **THEN** the rail stays and the floating toolbar sits at the bottom of the page
+
+#### Scenario: Scrolling the feed
+
+- **WHEN** a person on iOS scrolls down the feed
+- **THEN** the tab bar stays at full size
 
 #### Scenario: A route page
 
 - **WHEN** a person opens a route from a block in Explore
-- **THEN** the tab bar stays visible below the route page
+- **THEN** on iOS the tab bar stays visible below the route page with the route's pill attached above it; on Android the floating toolbar shows instead of the navigation bar
 
 #### Scenario: A place on the map
 

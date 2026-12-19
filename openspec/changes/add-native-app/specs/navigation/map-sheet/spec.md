@@ -43,7 +43,7 @@ The close button SHALL close the sheet or panel and return to the map with no pl
 
 ### Requirement: Back walks the places opened in the sheet
 
-Back SHALL return to the place opened before the current one. On Android this is the system back gesture and button, and back from the first place SHALL close the sheet or panel. On iOS it is the swipe-back gesture, which SHALL NOT conflict with resizing the sheet and SHALL do nothing on the first place, where the close button is the only way out. Neither platform SHALL show its own back button in the sheet or over the map.
+Back SHALL return to the place opened before the current one. A step to a sibling with the previous and next pill replaces the current place and adds no step to walk back through. On Android this is the system back gesture and button, and back from the first place SHALL close the sheet or panel. On iOS it is the swipe-back gesture, which SHALL NOT conflict with resizing the sheet and SHALL do nothing on the first place, where the close button is the only way out. Neither platform SHALL show its own back button in the sheet or over the map.
 
 #### Scenario: Back on Android
 
@@ -80,7 +80,7 @@ A place with a parent SHALL show, as the first row of its scrollable body, one f
 
 ### Requirement: The sheet belongs to Explore
 
-An open map sheet SHALL belong to the Explore tab. When a link, a notification or the app shows another tab, that tab SHALL show without the sheet, and returning to Explore SHALL show the sheet again with the same places and height. A page opened from the sheet, such as a route, SHALL show as a full page above the map with the tab bar, and back SHALL return to the sheet as it was.
+An open map sheet SHALL belong to the Explore tab. When a link, a notification or the app shows another tab, that tab SHALL show without the sheet, and returning to Explore SHALL show the sheet again with the same places and height. A page opened from the sheet, such as a route, SHALL show as a full page above the map with the tab bar (on Android, while the tab bar is the bottom bar, the route page's floating toolbar takes its place, `navigation/native-tabs`), and back SHALL return to the sheet as it was.
 
 #### Scenario: A notification opens the feed
 
@@ -90,7 +90,7 @@ An open map sheet SHALL belong to the Explore tab. When a link, a notification o
 #### Scenario: A route from a block
 
 - **WHEN** a person opens a route from a block in the sheet
-- **THEN** the route shows as a full page with the tab bar, and back shows the block in the sheet at the height it had
+- **THEN** the route shows as a full page (on iOS with the tab bar, on an Android phone with the floating toolbar in the tab bar's place), and back shows the block in the sheet at the height it had
 
 #### Scenario: A place link while a place is open
 

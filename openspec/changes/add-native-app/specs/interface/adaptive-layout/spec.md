@@ -4,6 +4,15 @@ Decides how the native app adapts to the window it gets: phones, tablets, foldab
 
 ## ADDED Requirements
 
+### Requirement: The app runs on iOS 26 and Android 13 or later
+
+The native app SHALL install on iOS 26 or later and Android 13 or later, and on nothing older.
+
+#### Scenario: An iPhone on iOS 18
+
+- **WHEN** a person with an iPhone on iOS 18 looks for the app in the App Store
+- **THEN** the store shows that it needs iOS 26 or later
+
 ### Requirement: Layout follows the window, never the device
 
 The native app SHALL choose its layout from the current window's width and height only. It SHALL NOT choose a layout from the device model, the platform's idiom or the orientation, and it SHALL re-lay out without losing state when the window changes size.

@@ -92,7 +92,7 @@ the device facts were seen on a Pixel 5 running Android 14.
 - Apple: lay out by size class, never by device. The iPhone Duo's inner display is regular in both
   dimensions and ignores orientation locks.
 
-**Device check on the Pixel 5** (prototype in a scratch app outside this repo):
+**Device check on the Pixel 5** (the shell prototype, now `prototypes/mobile-shell/`):
 - The headless tabs pill and rail work.
 - Content scrolls under the floating pill.
 - Pushed pages keep the bar.
@@ -128,6 +128,8 @@ recorded `formSheet` quirks are listed under Risks; nothing else from it is assu
 - A navigation structure every later screen change slots into without new decisions.
 - One adaptive rule for the map surface and the rest, valid on phones, tablets and foldables.
 - A sheet built on evidence from a prototype, not on what docs leave unsaid.
+- Building blocks (icons, skeletons, the sibling pill, action placement, lists, Markdown) decided
+  once, so the guidebook screens and every later screen reuse them.
 
 - Translations, builds and releases, error reports and content links settled once, before the first
   screen needs them.
@@ -138,7 +140,8 @@ recorded `formSheet` quirks are listed under Risks; nothing else from it is assu
 - Porting Svelte components. UI is rebuilt in React Native; only framework-free TypeScript moves.
 - The app shell, navigation, PowerSync wiring and the #1238 levers (#1147).
 
-- Building screens beyond the shell and the four feature areas.
+- Building screens beyond the shell, the four feature areas and the guidebook screens (decisions
+  25 to 38).
 - Changing the PWA's shell (the PWA's error reporting moves with decision 23).
 - Reads, writes and server calls. Those follow decision 2.
 - No schema change, no backfill, no new `/api/app/v1/` route.
@@ -407,8 +410,11 @@ platform-neutral contract, as the reference app does. Call sites never branch on
 - Feed: SF symbol `newspaper`.
 - Profile: the avatar image, falling back to `person.crop.circle`.
 
-No `minimizeBehavior` and no sidebar. The HIG prefers a tab bar for three tabs, and the map tab has
-no scroll that could collapse the bar.
+No sidebar: the HIG prefers a tab bar for three tabs. `minimizeBehavior` is `never`, except while
+the route page's bottom accessory shows (decision 26), when it is `onScrollDown`: the route page
+gives the accessory's room back on scroll, and every other list keeps the full bar, so the other
+tabs stay one tap away. The switch at runtime was probed on iOS 27.3: the feed keeps its bar before
+and after a route page minimized it.
 
 **Android:** `expo-router/ui` headless tabs, in one component (`CustomTabs.android.tsx`):
 - A floating pill: 64 dp high, inset 16 dp from the sides and 12 dp above the system bar, capped at
@@ -530,8 +536,7 @@ system tab bar by itself; on Android the pill bar hides while a sheet is open an
 closes. Switching tabs is therefore not offered while a place is open; close returns to the map
 with the bar. On wide windows the place opens in the panel beside the map, and the rail stays.
 
-**Siblings.** Previous and next stay. Their placement is decided by the area and block screen
-change.
+**Siblings.** Previous and next stay, in a floating pill at the bottom of the place (decision 26).
 
 **Implementation: the router `formSheet` (option A) on both platforms,** decided by the prototype
 (#1264, 2026-12-17; iOS 27.2 simulator and a Pixel 5 on Android 14, Release builds):
@@ -620,7 +625,7 @@ replaced, never stacked.
 
 | PWA | Native iOS | Native Android |
 |---|---|---|
-| `MoreMenu` | `Stack.Toolbar.Menu` | toolbar menu (Material) |
+| `MoreMenu` | `Menu` at the end of the action row on places and routes (decision 27); `Stack.Toolbar.Menu` elsewhere | `DropdownMenu` there; toolbar menu (Material) elsewhere |
 | `Dialog` confirm | `Alert`; `ConfirmationDialog` for destructive choices | `AlertDialog` |
 | `ShareSheet` | system share sheet | system share sheet |
 | Who reacted (`contextGesture`) | `ContextMenu` | `DropdownMenu` |
@@ -631,7 +636,8 @@ replaced, never stacked.
 | Toast with undo | grnyte toast (glass banner) | `Snackbar` |
 | `StatusPill` | grnyte status pill | grnyte status pill |
 
-The toast and the pill are the only custom overlays. The toast keeps the PWA's rules (bottom, at
+The toast and the status pill are the only custom overlays, beside the sibling pill on iOS
+(decision 26). The toast keeps the PWA's rules (bottom, at
 most 3, 5 s; `src/lib/state/toast/toast.ts`). The pill keeps its 250 ms show delay and 200 ms linger
 (`src/lib/components/StatusPill/PillHost.svelte`) and everything screens offer through it on the
 web: sync and loading state, the feed's new-activity action (`EventFeed.svelte`), and the map's
@@ -649,6 +655,10 @@ reads the device model, the idiom or the orientation.
 - no `requireFullScreen` (ignored from iOS 27 anyway);
 - Android `minSdkVersion` 33 (Android 13), the first version with a per-app language setting.
   Expo SDK 58 itself supports Android 7.
+- iOS deployment target 26: the iOS design rests on Liquid Glass and iOS 26 APIs (the tab bar's
+  bottom accessory, `integratedButton` search and its toolbar slot, glass headers and the glass
+  pill), none tested below it. Expo SDK 58's default is 16.4. Apple's last count (June 2026): 86%
+  of iPhones from the last four years ran iOS 26.
 - `android.predictiveBackGestureEnabled: false` (decision 14).
 
 **Stack pages** keep a readable maximum width, centred.
@@ -887,7 +897,8 @@ enters the PWA bundle. Two things stay:
 
 **Paths are the PWA's, one to one.** The app's routes mirror the PWA's URLs, so an opened link's path
 is an app path. `+native-intent.tsx` (`redirectSystemPath`) decides where it opens:
-- **Places** (`/areas`, `/blocks`) open in Explore's map sheet or panel (decision 14). A route is
+- **Places** (`/areas`, `/blocks`, `/parking`) open in Explore's map sheet or panel (decision 14).
+  A route is
   a page, not a place (decision 14), and opens like the pages below.
 - **`/feed`** selects the Feed tab.
 - **Anything else** (`/users`, `/ascents`, `/events`, `/notices`) is pushed on the tab that is
@@ -943,6 +954,453 @@ someone else's region and never says whether the thing exists. Its wording reuse
 A bare prefix with no page behaves as on the web: `/ascents`, `/events` and `/notices` answer 404 in
 both clients. `/f/:id`, the public file share page, stays on
 the web, since it is the one page a non-member may open.
+
+### The guidebook screens
+
+Decisions 25 to 32 are the building blocks every content screen reuses; decisions 33 to 38 apply
+them to the first six screens, which follow the PWA's guidebook pages:
+
+| Screen | PWA page it maps from |
+|---|---|
+| Area (a plain area or a sector) | `src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/+page.svelte` |
+| Block | `src/routes/(app)/(shell)/(explore)/(map)/blocks/[id]/+page.svelte` |
+| Parking | `src/routes/(app)/(shell)/(explore)/(map)/parking/[id]/+page.svelte` |
+| All routes of an area | `src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/routes/+page.svelte` (with `sort.ts`) |
+| Route | `src/routes/(app)/routes/[id]/+page.svelte` |
+| Route ascents | `src/routes/(app)/routes/[id]/ascents/+page.svelte` |
+
+Area, block and parking are places in the map sheet (decision 14), and the routes list of an area
+opens in the sheet too (decision 36). The route and its ascents are pages pushed on the tab that is showing (decision 24), usually Explore. Not in these screens: the topo viewer (#1298), the map's filters and
+search (#1289), and media viewing (#1294, #1295); the screens link to them.
+
+Facts this rests on, read and probed on 2026-12-17 to 2026-12-19 in the shell prototype (#1264,
+`prototypes/mobile-shell/`; its README lists what each route probes), Release builds on an
+iPhone 18 Pro simulator with iOS 27.3 and a Pixel 5 with Android 14 unless a line says Debug:
+
+- Expo SDK 58 pins `@shopify/flash-list` ~2.3, `react-native-svg` 15.16, `react-native-gesture-handler`
+  ~3.3, `react-native-reanimated` 4.7, `expo-image` ~58.0, `react-native-screens` ~4.31, `@expo/ui` 58.
+- Gesture Handler 3's `GestureDetector` is a host view and its docs say it disrupts SVG; inside an
+  SVG it takes `InterceptingGestureDetector` with `VirtualGestureDetector`. This matters to #1298's
+  topo viewer, not to the thumbnails here, which take no gestures.
+- React Native's `Share.share`: `url` is iOS only, so on Android the link goes in `message`.
+  `expo-sharing` shares files only.
+- Material 3 asks to show content at once under about 200 ms and has no skeleton component; the HIG
+  allows placeholder text, graphics or animations while content loads.
+- Location permission: on iOS one denial is final until the person changes it in Settings; Android
+  stops asking after two denials. Approximate location is accurate to about 3 km².
+- react-native-screens #4994: a scroll view mounted after the sheet laid out can drag the sheet
+  instead of scrolling. The shared sheet scroll component (decision 14) mounts with the screen.
+- Material 3 menus are "positioned relative to the window edge" and appear "below, next to, or in
+  front of the element that generates it", moving above it when they would be cut off
+  (m3.material.io, Menus, Placement). The prototype's Android menus did exactly that at both heights.
+- Apple: without `searchBarPlacementBarButtonItem`, a toolbar search "defaults to trailingmost";
+  `.integratedButton` shows the inactive search as a button "even when space permits a search field"
+  (UIKit `UINavigationItem`).
+
+### 25. Building blocks: Icons
+
+**One icon list, both clients.** The shared library holds the icon names as plain data: per name the
+Lucide icon's name as a string (`'arrow-left'`), and optionally an SF Symbol and a Material Symbol
+name. It cannot hold the icons themselves: the PWA's `src/lib/components/Icon/icons.ts` imports 88
+Svelte components from `@lucide/svelte/icons/*`, which decision 1 keeps out of the library. Each
+client keeps its own name-to-component map (`icons.ts` for Svelte, a new one for
+`lucide-react-native`), typed so it covers every name in the list, and both `Icon` components take
+`name` from the list. AGENTS.md's icon line then names both maps as the only lucide importers. Both
+maps use deep imports, since a barrel import loads every icon.
+
+**The app adds per name, optionally:** an SF Symbol (iOS) and a Material Symbol (Android). One
+`<Icon name>` component draws the platform's symbol when the name has one, otherwise the Lucide
+icon (through `lucide-react-native` over `react-native-svg`). Each platform takes its own symbol on
+its own: a name with only an SF Symbol is a symbol on iOS and Lucide on Android.
+
+**Native controls** (`Stack.Toolbar` buttons, Expo UI `Icon`, menus) take `nativeIcon(name)`, which
+returns the SF Symbol name on iOS and the Material Symbol's vector drawable
+(`@expo/material-symbols/<name>.xml`) on Android. Its type accepts only names that have both, so a
+native control never falls back to an image it cannot draw.
+
+**Own icons** (grade donut, topo markers) are a third kind of entry: an SVG component the app owns,
+drawn on both platforms.
+
+**Look.** Each platform's default weight and size for its role (toolbar, list row, inline text);
+the filled variant marks an active state (a saved item, an active filter). Lucide has no filled
+variants, so a name used for an active state needs a platform symbol on both platforms; the type of
+the active-state prop accepts only such names.
+
+**Android symbols as SVG.** The path of each Material Symbol the app draws as SVG is read from
+`@expo/material-symbols/<name>.xml` by the generator script that writes the map, not at runtime.
+
+**Swappable.** Call sites name icons only. Changing the system later (another icon set, a symbol
+set) is a change to the map and the one component.
+
+**Proven in the prototype:**
+- On Android a Material Symbol inside a React Native row is drawn as SVG from its path, not through a
+  Compose `Host`: a `Host` at a leaf swallows the row's touches (seen in the reference app).
+- Expo UI's Android `Icon` takes a drawable through `require('…/name.xml')`; the prototype's
+  `assets/icons/*.xml` are 24 dp vector drawables with one path each.
+
+Alternative rejected: separate icon lists per client. Both clients name the same concepts, and two
+lists drift.
+
+### 26. Building blocks: The sibling pill
+
+**What it is.** A floating pill at the bottom of a place or route with up and down chevrons and a
+position ("3 of 12"). Up opens the previous sibling, down the next; both ends wrap, as on the web.
+It replaces the PWA's `SiblingNav.svelte`.
+
+**Order and stepping logic.** The order is each screen's own, as on the web: sub-areas by name
+(`areaList`), blocks by `block/order.ts`, routes by `orderRoutesByTopo`; those move to the shared
+library with the screens that need them (decision 37). The step itself is `toSheetNav` from
+`siblingNav.ts`, which moves alone; the file's keyboard helpers (`isNavKeyExempt`,
+`isTypingInField`, `isInOtherDialog`) use DOM types and stay in the PWA. Counts and the position
+read `summaryOf` (AGENTS.md's collection-summary rule), never a partial list.
+
+**Primary action.** With the pill sits the screen's one primary action (inside the bar on iOS,
+beside the toolbar on Android), when the person may use it:
+"Add" on an area or block for maintainers and admins, "Log ascent" on a route for everyone. It does
+not depend on siblings: with fewer than two siblings the action shows alone, without chevrons.
+
+**Loading.** The bar floats over the content and reserves no space, so it moves nothing when it
+appears. The primary action shows with the screen, since it depends only on the role; the chevrons
+and position fade in once the sibling summary has answered, inside the same bar.
+
+**Stepping replaces.** A step replaces the current place or route instead of pushing, so back never
+walks siblings: it returns to where the person came from. This departs from the PWA, whose sibling
+link pushes a history entry, and from the sheet's "back walks the places" rule, which
+`navigation/map-sheet` now limits to places opened, not stepped to.
+
+**Where it sits.**
+- In the map sheet: floating at the bottom of the sheet, as below.
+- In the tablet panel: at the bottom of the panel.
+- On a route page (a page with the tab bar, on whichever tab it was pushed; decision 24 pushes a
+  route link on the tab that is showing, so the route screen is shared by the tab stacks) the
+  platforms differ, each by its own guideline:
+  - iOS: the pill is the tab bar's bottom accessory (`NativeTabs.BottomAccessory`, iOS 26), the
+    HIG's "tab bar with an attached accessory" pattern; the tab bar stays, so tapping the active tab still
+    returns to its root in one tap. The route page sets the accessory on focus and clears it on blur
+    (the accessory belongs to the whole tab view), and turns on `minimizeBehavior="onScrollDown"`
+    meanwhile (decision 12). Scrolled, the bar shrinks and the accessory sits inline beside it in a
+    compact form (previous and next chevrons and the primary action, no position); two instances render, one per placement, so
+    its state comes from outside it.
+  - Android: the tab bar (grnyte's Material navigation bar, not the system navigation bar) hides on
+    the route page and the floating toolbar shows in its place.
+    Material 3: "The toolbar and navigation bar are both placed at the bottom of the window, so
+    should not be shown at the same time. Show the navigation bar on primary pages, and toolbars on
+    subsequent pages with actions." Back returns to the screen below; from Explore, back then close
+    returns to the map with the bar.
+- The rule follows where the tab bar is, never the device (decision 17):
+  - iOS, tab bar at the top (as on an iPad in most layouts; an iPhone keeps a bottom bar even in a
+    regular-width landscape): no bottom bar to attach to, so the bar floats at the bottom of the
+    page, as in the sheet, capped at decision 17's readable width. The app follows where UIKit
+    actually places the tab bar, not the size class alone; how it reads that is settled in 10.17.
+  - Android with the rail (840 dp wide and 480 dp high, decision 12): the rail stays, since it does
+    not share the bottom edge, which is Material's reason to hide the bar; the floating toolbar sits
+    at the bottom of the page. With the bottom bar, at any width, the toolbar takes its place.
+  - Both unprobed; checked in 10.17's runs on a tablet and an iPhone in landscape.
+
+**Hiding.** The pill hides at the sheet's smallest height and returns above it, sliding down and up.
+With reduced motion it appears and disappears without sliding or fading.
+
+**iOS: one shape, the tab bar accessory's.** On the route page iOS draws the accessory's container
+itself: a full-width glass bar attached to the tab bar, which the app cannot split (review D15). The
+sheet and the page-bottom placements draw the same shape so the control reads as one thing: a
+`GlassView` (`expo-glass-effect`, `isInteractive`) bar, 48 pt high with fully rounded ends, inset
+20 pt from the sides, with `SymbolView` chevrons (`chevron.up`, `chevron.down`, 16 pt, semibold) in
+40 by 44 pt pressables and the position as 15 pt semibold text on the leading side, and the primary
+action as violet tinted text with a `plus` symbol on the trailing side. The sheet resizes its content
+to the visible height, so a bar pinned to the bottom follows the sheet's edge while it is dragged.
+
+**Android: Expo UI's `HorizontalFloatingToolbar`** at 48 dp (the default is 64 dp), with
+`IconButton`s and the position as text, and the primary action as a filled `Button` 48 dp high
+beside it. Android lays the sheet's content out at full height and moves it, so the pill is lifted
+by the hidden part (`window height × (1 − detent)`); it fades out when a drag starts and fades back
+when the sheet settles.
+
+**Proven in the prototype:**
+- Android: lift by `win.height * (1 - DETENTS[index])`; hide while `sheetDetentChange` reports
+  `stable: false` (a drag) and at index 0; show on `stable: true`. `sheetDetentChange` does not fire
+  when the sheet opens, so the first position comes from the initial detent. Of the three motions
+  tried (follow the drag with `measure()` on the UI thread, settle then move, fade), only the fade
+  looked right on the Pixel.
+- Android: the toolbar needs vector drawables, not symbols; `height(48)` on the toolbar and the
+  button; the label in a `Box` with `fillMaxHeight()` and 4 dp side padding centres it.
+- iOS: the three motions looked the same, since the content follows the sheet.
+- iOS route page: the accessory showed above the tab bar, went inline beside the minimized bar on
+  scroll, came back on scrolling to the top, and disappeared on tapping Explore (back at the map
+  root). VoiceOver on the accessory is unchecked.
+- Accessibility (iOS, accessibility tree dumped with the pill shown): Previous, the position and Next
+  are separate elements. The primary action must be one `Pressable` with
+  `accessibilityRole="button"` and a label ("Add route"), or VoiceOver reads the symbol and the text
+  as two items. The chevrons also carry `accessibilityRole="button"` with "Previous" and "Next".
+
+**Alternatives rejected:**
+- The router's `Stack.Toolbar placement="bottom"`: on iOS it works in the sheet, but a `Text` in
+  `Stack.Toolbar.View` crashed iOS 27.3 in accessibility traversal (a stack overflow in
+  `_UIFloatingBarContainerView accessibilityLabel`) and did not show. On Android it sat off screen at
+  half height, its height is fixed at 64 dp and its buttons need images.
+- Chevrons in the header: the header holds title, facts and close only (decision 14).
+- A split pair of capsules (position capsule plus a violet action capsule) in the sheet, as first
+  probed: it looked unlike the route page's accessory, which iOS draws as one bar (review D15).
+- Left and right chevrons as in the PWA: the pill reads as a vertical list position, and left and
+  right swipes already mean back on iOS.
+
+### 27. Building blocks: Where actions sit
+
+Four places, the same on every screen:
+
+1. **Action row** in the body, under the header: Show on map, Directions (labelled "Maps"), Save,
+   Share. The same for every role. Directions appears where the PWA's `DirectionsButton` does (a
+   place with parking or a location). The row maps the PWA's `ActionBar` with `EntityTools`.
+2. **More menu**, the last item of the action row: the screen's role-dependent entries (edit, move,
+   merge, delete, report). It is hidden when the person's role has no entry. iOS: a pull-down
+   `Menu`; Android: `DropdownMenu`. This replaces the "`MoreMenu` as `Stack.Toolbar.Menu`" row of
+   decision 16 for place and route screens: the header holds title, facts and close only.
+3. **Pill**: previous, position, next, and the primary action (decision 26).
+4. **Inline**, in the section it acts on: Select on a list, the pin warning, the media tile, an
+   ascent row's menu.
+
+**Parking** has no pill and no Save; Directions is the wide button, Show on map and Share are small
+beside it.
+
+**Who sees what.** The roles are the PWA's (`region_user`: read; `region_maintainer`: read and edit;
+`region_admin`: read, edit, delete, admin; the region's owner is an admin). The rules come from the
+PWA's helpers: an entry needs the permission its screen needs; delete and merge need DELETE, or EDIT
+on a row the person created (`canDeleteCreatedRow`); report needs READ, not being the author and no
+DELETE (`canReport`); deleting a parking spot needs admin. `app_admin` adds nothing on these
+screens.
+
+**Per screen and role** (User: `region_user`; Maint.: maintainer on a row someone else created;
+Creator: maintainer on a row they created; Admin: `region_admin` or owner; "later" names the change
+that builds the screen):
+
+| Screen | Action row | More menu | Pill | Inline |
+|---|---|---|---|---|
+| Area | Show on map, Save, Share (all) | Edit, Move to (Maint., Creator, Admin); Merge, Delete (Creator, Admin); Report (User, Maint.); later: editors, moderation | siblings; Add area (Maint., Creator, Admin; later: editors) | Select sub-areas (editors); edit history (moderation) |
+| Sector | Show on map, Maps, Save, Share | Add parking, Edit, Reorder blocks, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.) | siblings; Add block | Routes or Topos view (all); pin warning, Select blocks (editors); edit history |
+| Block | Show on map, Maps, Save, Share | Edit topos, Edit, Move on the map, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.) | siblings; Add route | topo viewer link (all); pin warning, add topos, Select routes (editors); edit history |
+| Parking | Directions (wide), Show on map, Share | Delete (Admin) | none | copy coordinates (all) |
+| Route | Show on map, Maps, Save, Share | Edit, Edit line, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.) | siblings; Log ascent (all; later: logbook) | topo viewer link, see all ascents (all); draw route, pin warning, add media (editors); ascent row edit or delete (own; Admin any; logbook), report (others'; moderation); edit history |
+
+Report never shows to a row's author or to an admin (`canReport`); the creator of a block therefore
+sees no report entry.
+
+**Arrives later.** Entries marked later open screens of the editor, logbook and moderation changes.
+They are placed now and go through decision 32 until their screen exists.
+
+### 28. Building blocks: Loading skeletons
+
+The PWA's skeletons (`src/lib/components/Skeleton/`, `QueryState`'s default of three rows) are
+generic. The app draws skeletons that are the shape of what replaces them:
+
+- **Per section**, each with the fixed height of the real section, so nothing moves when data lands.
+- **The header shows real text** when the tapped row carried it (name, counts); only missing parts
+  are placeholders.
+- **Counts set the rows**: a list whose count is known draws that many placeholder rows, capped at
+  one screen.
+- **The 250 ms hold stays** (AGENTS.md's loading rule): nothing is drawn for a section that answers
+  sooner, which also meets Material's "under 200 ms, show content".
+- **Images** reserve their box from the stored width and height and fade in. No blurred previews.
+- **Late values** (a section from a non-primary query) reserve their space when known and render
+  nothing otherwise, as on the web.
+- **Reduced motion** turns the pulse off. Screen readers hear one "loading" announcement per screen,
+  not one per placeholder.
+
+The rule binds every later screen change. Improving the PWA's skeletons the same way is a separate
+web issue.
+
+### 29. Building blocks: Long lists
+
+**FlashList 2.3** for every list that can be long (routes, blocks, ascents). Short fixed lists (a
+block's routes on a topo, a handful of sectors) stay plain views.
+
+Measured in the prototype with 2,000 route rows in 150 block sections (prod's largest area has
+about 2,000 routes), with sticky block headers, thumbnails and SVG lines, Release builds inside the
+sheet, a scripted scroll:
+
+| | Core `SectionList` | Legend List 3.9.4 | FlashList 2.3.3 |
+|---|---|---|---|
+| Pixel 5: janky frames | 31% | 1.7% | 1.0% |
+| Pixel 5: 99th percentile frame | 200 ms | 30 ms | 26 ms |
+| Pixel 5: memory | 426 MB | 263 MB | 240 MB |
+| iPhone simulator: UI fps | 11 to 13 | 41 to 50 | 52 to 57 |
+
+Without the SVG lines the core list was still 23% janky. FlashList supports iOS bounce, pull to
+refresh and sticky headers through the underlying scroll view.
+
+**Proven in the prototype:** in the sheet on Android the list sets `nestedScrollEnabled`
+(decision 14); one flat array with header items and `stickyHeaderIndices`, `getItemType` per kind,
+memoized rows.
+
+### 30. Building blocks: Markdown
+
+The app renders descriptions with **the PWA's remark pipeline** from the shared library
+(`src/lib/components/Markdown/lib/`: `remark-references`, `remark-grades`, `remark-safe-urls`,
+`remark-disable-links`, over `unified`, `remark-parse`, `remark-gfm`). It stops at the transformed
+Markdown tree and renders that with React Native components (text, strong, emphasis, links, lists,
+tables, the grade badge from `data.hName`/`hProperties`), instead of HTML. Server enrichment
+(`enrich.server.ts`) stays on the server.
+
+**References are resolved on the device first**, as the PWA's `Markdown.svelte` does: stored
+descriptions hold bare `!routes:12!` tokens. The pure parts move to the library
+(`getReferences`, `enrichMarkdownWithReferences`, the tombstone and offline markers). The resolver
+itself, today `references.svelte.ts` over runes and the entity resources (`areaList`, `blockList`,
+`routesByIds`, `usersByIds`), is rebuilt in the app over PowerSync reads with the same rules
+(`references.svelte.ts:83-97`): while a read still expects more rows (`expectingMore`) it emits
+nothing for the missing ids, so no placeholder flashes mid-sentence and the name arrives; once it has
+answered authoritatively, a missing id is "not found" (offline too, since a stream that synced before
+answers from disk); after any other answer (partial, error, unavailable) a missing id is
+"unavailable". The
+prototype fed already enriched tokens, so this step is unprobed.
+
+**Proven in the prototype** (iOS simulator, Debug build): the four plugins, copied unchanged with
+their `$lib` imports pointed at stubs, gave HTML identical to Node's for 10 samples (GFM tables, task
+lists, footnotes, references with non-Latin names and emoji, tombstones, offline markers, grade
+badges, `javascript:` links). Hermes has everything they use: `TextDecoder` with `fatal`, `\p{L}`,
+`toReversed`, `btoa`, `URL().protocol`. A 4 KB text took 89 ms in Debug, a short one 2.4 ms; the
+tree is computed once per text and cached. Android uses the same engine; its check is in the
+screen's device flow.
+
+So the move to the shared library replaces the plugins' `$lib` imports (messages, grade colours,
+entity types) with the library's own, the only change to the plugins.
+
+Fallback, not needed: `react-native-marked` 8.4, which would mean writing the token rules a second
+time.
+
+### 31. Building blocks: Topo thumbnails
+
+The block's topo strip, a sector's Topos view, the route's hero and the route row thumbnail draw the
+topo with the viewer's drawing component (#1298) with zoom and taps off: the photo through
+`expo-image`, the lines as SVG from the topo path model (`path.ts`, 0 to 1 fractions,
+`"M x,y L x,y … Z"`). One drawing component, so a thumbnail and the viewer never disagree.
+
+### 32. Building blocks: Screens not built yet
+
+The app is not released with an entry that leads nowhere (no "open in browser" stopgap). During
+development an entry whose screen belongs to a later change calls `notYet(name)`:
+
+- `name` comes from one fixed union (`'add-area' | 'audit-log' | …`); `notYet` shows a short
+  "not built yet" notice in development and tester builds.
+- Each later change deletes its names from the union; every call site still using one then fails the
+  type check.
+- The release workflow (decision 21) refuses a production release while the union is not empty.
+  Tester builds (TestFlight, the Play testing tracks) still go out, showing the notice where a gap
+  is, so the closed test is not held up by later changes.
+
+**Gaps this change opens** (removed by the change that builds the screen):
+
+| Name | Entry | Arrives with |
+|---|---|---|
+| `add-area`, `add-block`, `add-route`, `add-parking` | pill primary action, More menu | editors (#1319) |
+| `edit`, `edit-topos`, `edit-line`, `reorder-blocks` | More menu | editors |
+| `move`, `move-on-map`, `merge`, `delete` | More menu | editors |
+| `select-move` | Select on a list | editors |
+| `pin-fix`, `draw-route`, `add-topos`, `add-media` | inline | editors |
+| `log-ascent`, `ascent-edit` | route pill, ascent row | logbook (#1315) |
+| `report`, `audit-log` | More menu, ascent row, last row | moderation (#1318) |
+
+### 33. Guidebook screens: Parity with the PWA
+
+Each screen has the PWA page's sections in the PWA's order, with native controls. Kept: the Routes
+and Topos toggle of a sector's blocks, the grade histogram, Referenced by, tags, first ascent, grade
+opinions, the collapsible description. "Last edited by" (`EventMeta`) is plain text until the audit
+screen exists. Dropped: the install prompt (`InstallApp`) and the admin's first-route card. Each
+deviation is listed in the screen's issue.
+
+**Header** (decision 14's one fact line) is the type and counts: "Area · 124 routes",
+"Sector · 12 blocks · 124 routes", "Block · 8 routes", "Parking". Distance is not in the header; it
+sits in the body's location line (decision 35).
+
+**Map filter.** When the map's route filter (#1289) is active, rows it excludes are dimmed and lists
+show "n of N". Area and block screens have no filter control of their own.
+
+### 34. Guidebook screens: Save, Share, Directions, Show on map
+
+The only writes and outside handoffs these screens make:
+
+- **Save** writes like the PWA's `SaveButton`. It is disabled while offline until the offline queue
+  (#1148) makes it queueable; that change, not this one, adds it to the queue.
+- **Share** uses React Native's `Share.share`: on iOS `url`, on Android the link in `message`. The
+  link is the PWA URL (decision 24).
+- **Directions** opens Apple Maps on iOS; on Android a `geo:` intent, so any installed map app can
+  answer (Google Maps is a poor fit for outdoor spots).
+- **Show on map** keeps the map's camera rules (`map/camera-ownership`).
+
+### 35. Guidebook screens: Location and distance
+
+Detail screens never ask for location when they open (the PWA asks on load; that stays on the web).
+
+- Granted (precise): the location line shows the distance from the last known position.
+- Not asked yet: a "Show distance" link asks on tap; choosing the Distance sort also asks.
+- Denied, or approximate only: nothing is shown, and the Distance sort is left out.
+
+The location permission and heading are #1290's; this adds only the screens' use of it.
+
+### 36. Guidebook screens: The routes list controls
+
+Search, sort and filter for "all routes of an area", per platform:
+
+**iOS**
+- Search: `Stack.SearchBar` with `placement="integratedButton"`, and a bottom `Stack.Toolbar` with
+  `Stack.Toolbar.Spacer` then `Stack.Toolbar.SearchBarSlot`: a magnifying-glass button at the
+  bottom trailing edge that expands into the field.
+- Sort: a `Stack.Toolbar.Menu` in the header (`arrow.up.arrow.down`) with an inline "Sort by"
+  section (Grade, Name, Rating, Distance; `isOn` checkmark) and an inline "Order" section
+  (Ascending, Descending).
+- Filter: a header `Stack.Toolbar.Button` with the filter symbol, filled while a filter is active,
+  and a `Stack.Toolbar.Badge` with the count of active filters. It opens #1289's filter screen
+  inside the sheet (one sheet at a time, HIG).
+- Close: the header's toolbar replaces the stack's `headerRight`, so close is a toolbar item there.
+
+**Android** (the sheet's header is the stack's, decision 18, with no room for a search bar)
+- Search: Expo UI `DockedSearchBar` at the top of the list content, full width, 16 dp margins.
+- Sort: a `FilterChip` showing the current sort ("Grade ↑") with a trailing drop-down icon, opening
+  a `DropdownMenu` of `SelectableDropdownMenuItem`s (the sorts, then Ascending and Descending).
+- Filter: a "Filters" `FilterChip`, selected while a filter is active ("Filters · 2"), opening
+  #1289's filter screen.
+
+**Both:** focusing search takes the sheet to full height (the system did it on both platforms);
+the list shows "n of N". The search matches name or description as a substring, as the PWA's
+PowerSync build does with `matchesText` (`src/lib/powersync/text.ts`, locale-aware lowercasing,
+since SQLite's `LIKE` folds ASCII only), and keeps the chosen sort; there is no ranking. Distance is
+offered when at least one block of the area has coordinates (as the PWA's `blockGeo`) and location
+is granted or not asked yet; choosing it asks first; it is left out once location is denied or
+approximate (decision 35). The sort rules
+(`sort.ts`) come from the shared library.
+
+**Proven in the prototype** (2,000 routes, Debug builds):
+- iOS 27.3: without a placement the search sat at the bottom centred as a full field; with
+  `integratedButton` alone, a centred button. The spacer then slot put it trailing, and tapping it
+  expanded in place with the keyboard, no jump (expo#42707 did not show here).
+- Android: each chip needs its own `Host matchContents` inside a React Native row, and every menu
+  item needs its text in the `SelectableDropdownMenuItem.Text` slot, or the item renders blank. At
+  half height the menu opens above the chip (no room below), at full height below it: Material's
+  placement rule.
+
+The final look is the person's call after seeing the screen on devices; the issue's check includes
+that.
+
+### 37. Guidebook screens: Shared logic
+
+Every PWA rule these screens need moves to the shared library in the issue that first needs it, with
+its tests, and the PWA imports it back (decision 1's rule): grade labels and colours, route order on
+a topo (`orderRoutesByTopo`), block order (`block/order.ts`), the routes-list sort (`sort.ts`),
+filter matching (`map/explore/filter.ts`), `toSheetNav`, the text-search rule
+`matchesText` (`src/lib/powersync/text.ts`), the Markdown pipeline's pure parts (decision 30), the permission helpers
+(`canDeleteCreatedRow`, `checkRegionPermission`, the entities' `permissions.ts`, `canReport`), and
+the distance helpers (`haversineMetres`, `pickDistanceUnit`; `formatMetres` reads the PWA's locale
+and unit state, so it moves with those passed in). The pure query-phase helpers (`QueryPhase`,
+`summaryOf`, `expectingMore`) are extracted from `src/lib/sync/resource.svelte.ts`, which also holds
+runes and the pill, into the library; the PWA's resource module imports them back. No copy in the app.
+
+### 38. Guidebook screens: Done means
+
+Each screen's issue is done when:
+- a Maestro flow on iOS and Android opens it the way people reach it (a place from the map, a page
+  from its place) and from a link;
+- it was checked in light and dark, English and German, on a phone and on a tablet (a place in the
+  panel, a page full width);
+- VoiceOver and TalkBack reach every action, the pill included;
+- for lists: 2,000 routes scroll on the Pixel 5 with under 5% janky frames, measured as in
+  decision 29.
 
 ## Risks / Trade-offs
 
@@ -1029,6 +1487,24 @@ the web, since it is the one page a non-member may open.
 - *Risk:* without over-the-air updates, a server or sync change can break a version people still
   use.
 - *Mitigation:* the compatibility rule of decision 20 and `app_versions.required`.
+
+### The guidebook screens
+
+**Prototype numbers are from one phone and a simulator**
+- *Risk:* the list and Markdown timings come from a Pixel 5 and an iOS simulator; a real iPhone and
+  a slower Android phone were not measured.
+- *Mitigation:* decision 38's list check runs on the Pixel 5 for every list screen; an iPhone run is
+  part of the route list issue.
+
+**Expo UI and router toolbar APIs move between SDKs**
+- *Risk:* the pill and the list controls lean on `HorizontalFloatingToolbar`, `DockedSearchBar`,
+  `FilterChip`, `Stack.Toolbar.SearchBarSlot` and `Badge`, all young.
+- *Mitigation:* each sits in one `.ios.tsx` / `.android.tsx` wrapper (decision 11), and the Maestro
+  flows of decision 38 catch a break on upgrade.
+
+**Gaps left in a release**
+- *Risk:* an entry to a later screen ships as a dead end.
+- *Mitigation:* `notYet` fails the release workflow while any name is left (decision 32).
 
 ## Migration Plan
 

@@ -26,7 +26,7 @@ grnyte SHALL serve `/.well-known/apple-app-site-association` and `/.well-known/a
 
 ### Requirement: App links never claim sign-in or API paths
 
-The Apple file SHALL exclude `/auth/*` and `/api/*` before any rule that includes paths, then include only grnyte's content paths (areas, blocks, routes, the feed, public profiles, ascents, events, moderation notices and listed region pages), the same list Android's link filters use. A content path SHALL join the list only once the native app can show it. Region pages SHALL be listed one by one, never as a `/regions` prefix. Neither file SHALL claim a page a web flow ends on, the web home (`/explore`), the own-profile tab, invitations, `/settings`, `/notifications`, another account screen or the whole site, so a web flow never jumps into the app mid-flow.
+The Apple file SHALL exclude `/auth/*` and `/api/*` before any rule that includes paths, then include only grnyte's content paths (areas, blocks, parking spots, routes, the feed, public profiles, ascents, events, moderation notices and listed region pages), the same list Android's link filters use. A content path SHALL join the list only once the native app can show it. Region pages SHALL be listed one by one, never as a `/regions` prefix. Neither file SHALL claim a page a web flow ends on, the web home (`/explore`), the own-profile tab, invitations, `/settings`, `/notifications`, another account screen or the whole site, so a web flow never jumps into the app mid-flow.
 
 #### Scenario: Plain web sign-in with the app installed
 

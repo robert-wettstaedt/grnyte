@@ -61,7 +61,7 @@ A screen SHALL behave the same on iOS and Android. Its presentation MAY differ w
 
 ### Requirement: Each overlay is the nearest operating-system primitive
 
-Each overlay the PWA builds itself SHALL be the nearest operating-system primitive in the native app: a toolbar menu for the more menu, the system share sheet for sharing, a context menu for who reacted, a sheet for filters and comments, and the platform's dialog for a confirm step. The only custom overlays SHALL be the status pill and, on iOS, a toast that can carry an undo action. On Android that toast SHALL be a Material snackbar.
+Each overlay the PWA builds itself SHALL be the nearest operating-system primitive in the native app: a menu at the end of a place's or route's action row, and a toolbar menu elsewhere, for the more menu, the system share sheet for sharing, a context menu for who reacted, a sheet for filters and comments, and the platform's dialog for a confirm step. The only custom overlays SHALL be the status pill, the previous and next bar on iOS (a full-width Liquid Glass bar shaped like the tab bar's accessory; Android uses Material's floating toolbar), and, on iOS, a toast that can carry an undo action. On Android that toast SHALL be a Material snackbar.
 
 #### Scenario: Undo after deleting an ascent
 

@@ -6,7 +6,7 @@ Decides where a grnyte link opened from outside lands in the native app, what ha
 
 ### Requirement: A link opens the same page as on the web
 
-A grnyte link the native app receives SHALL open the page at the same path as the web. A place (an area or block) SHALL open in Explore's map sheet or panel; a route is a page, not a place. `/feed` SHALL select the Feed tab. Any other page SHALL open on the tab that is showing, as an in-app link would.
+A grnyte link the native app receives SHALL open the page at the same path as the web. A place (an area, block or parking spot) SHALL open in Explore's map sheet or panel; a route is a page, not a place. `/feed` SHALL select the Feed tab. Any other page SHALL open on the tab that is showing, as an in-app link would.
 
 #### Scenario: A block link
 

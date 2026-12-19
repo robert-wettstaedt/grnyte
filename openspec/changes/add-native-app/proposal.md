@@ -15,6 +15,8 @@ checks moved here from `add-native-auth-handoff` on 2026-11-17.
   overlays and adaptive layout (see "The app shell" below).
 - The foundations every screen builds on: translations, builds and releases, error reports and
   content links (see "The foundations" below).
+- The guidebook screens and the building blocks every content screen reuses (see "The guidebook
+  screens" below).
 - Map: MapLibre React Native on the same OSM raster tiles as the web, with a distinct
   `grnyte/<version>` User-Agent, tile caching of at least 7 days and visible OSM attribution. Region
   layers (WMS and `{bbox-epsg-3857}` templates) carry over unchanged. Location is while-in-use only,
@@ -122,6 +124,20 @@ checks moved here from `add-native-auth-handoff` on 2026-11-17.
   screens land; the region pages a web flow ends on (new, deletion, ownership) and `/notifications` stay
   unclaimed.
 
+### The guidebook screens
+
+- **Building blocks.** One icon list shared with the PWA, drawn as SF Symbols and Material Symbols
+  where they exist. Loading placeholders shaped like their content. A floating pill at the bottom of
+  a place or route for previous and next, with the screen's primary action. Actions in
+  four fixed places (action row, more menu, pill, inline), shown by role. FlashList for long lists.
+  Descriptions rendered from the PWA's own Markdown rules. Topo thumbnails from the topo viewer's
+  drawing. Entries to later screens kept out of production releases.
+- **Screens.** Area or sector, block, parking, all routes of an area, route, and route ascents, with
+  the PWA's sections. Their writes are save, share, directions and show on map; adding, editing,
+  logging and reporting arrive with the editor, logbook and moderation changes. Location is asked
+  only when a person wants a distance. The routes list searches, sorts and filters the way each
+  platform does.
+
 No URL, remote function export or `manifest.id` changes. Apart from the foundations' error ingest
 (a new route), the PWA's move to the same error format and the link files growing with the app's
 screens, this change plans the native client only. Already-loaded tabs keep working across each of
@@ -129,7 +145,7 @@ those deploys: the old error remote function stays until they are gone.
 
 ## Non-goals
 
-- The app's other screens and features (guidebook, logbook, feed and comments, settings beyond
+- The app's other screens and features (the guidebook's editors, logbook, feed and comments, settings beyond
   notifications and sign-in, regions, moderation, admin and ops), the topo editor, the location
   picker, the parking path editor, the block reorder map and the region-layer admin pages. Each is
   planned in its own later change over the foundations laid here.
@@ -159,6 +175,13 @@ those deploys: the old error remote function stays until they are gone.
   switch stay as they are. Splitting the PWA's language picker into UI and email language is its own
   change (`split-contact-language`).
 - Android 12 and older.
+
+### The guidebook screens
+
+- Adding, editing, moving, merging, deleting, logging an ascent and reporting: their entries are
+  placed, their screens come with the editor, logbook and moderation changes.
+- Queuing save while offline: the offline queue epic (#1148) adds it.
+- Changing the PWA's guidebook pages. Better skeletons on the web are a separate issue.
 
 ### The foundations
 
@@ -194,6 +217,12 @@ those deploys: the old error remote function stays until they are gone.
   and multi-step forms.
 - `interface/adaptive-layout`: how the native app adapts to window size, orientation, tablets and
   foldables.
+
+- `interface/screen-building-blocks`: icons, loading placeholders, the previous and next pill,
+  where actions sit, long lists, rendered descriptions, topo thumbnails, and keeping entries to
+  unbuilt screens out of a release.
+- `guidebook/native-screens`: the native area, block, parking, routes list, route and ascents
+  screens: sections, header, actions, location use, and the routes list's search, sort and filter.
 
 - `navigation/content-links`: where an opened grnyte link lands in the native app, what happens to a
   path it cannot show, a link opened signed out, and data not on the device.
@@ -269,6 +298,7 @@ those deploys: the old error remote function stays until they are gone.
   - `ios.supportsTablet: true`;
   - no `requireFullScreen`;
   - Android `minSdkVersion` 33 (Android 13);
+  - iOS deployment target 26 (Liquid Glass and the iOS 26 APIs the design uses);
   - Android predictive back off: with it on, back leaves the app from inside the sheet (#1264).
 - **Copy:** native settings drop the theme and install strings from use. This change adds the strings
   for the pieces it builds (the parent row, the link to the system's notification settings, the email and notification
@@ -302,3 +332,26 @@ those deploys: the old error remote function stays until they are gone.
   API key, the Play upload key and service account, the update signing key in Bitwarden, a demo
   region and review account, and the store listings with their privacy answers (error reports
   collected for app function).
+
+### The guidebook screens
+
+- **PWA pieces it maps, as reference only:** the six pages in design "The guidebook screens";
+  `src/lib/components/` `ActionBar`, `MoreMenu`, `SaveButton`, `ShareButton`, `DirectionsButton`,
+  `ShowOnMapButton`, `SiblingNav`, `Skeleton`, `QueryState`, `ReferencedBy`, `GradeHistogram`,
+  `Markdown`; `src/lib/components/Icon/icons.ts`.
+- **Moves into the shared library:** the icon list (names only; each client keeps its own Lucide
+  map), `toSheetNav`, the sibling orders (`block/order.ts`, `orderRoutesByTopo`), the routes list's
+  `sort.ts`, filter matching, the text-search rule, grade labels, the permission and distance
+  helpers, the reference helpers, and `src/lib/components/Markdown/lib/` (the remark
+  plugins); the PWA imports each back.
+- **Dependencies (app package):** `@shopify/flash-list`, `lucide-react-native`, `react-native-svg`,
+  and the remark packages through the shared library (`unified`, `remark-parse`, `remark-gfm`,
+  `mdast-util-find-and-replace`, `unist-util-visit`).
+- **Copy:** the strings of the six screens reuse the PWA's keys where the wording is the same; new
+  ones (the pill's position, "Show distance", the not-built-yet notice) follow the existing
+  prefixes.
+- **Release workflow:** refuses a production release while any not-built-yet entry remains
+  (`notYet`); tester builds still go out.
+- **Content links:** `/parking` joins the link list and the Android intent filters with the parking
+  screen.
+- **AGENTS.md:** the icon rule names the app's Lucide map beside `icons.ts`.

@@ -71,7 +71,7 @@ round's notes):
 | P8 | reader | design.md:52-57, tasks 6.3, 8.9, 10.1 | major | fingerprint and canonicalizers not extracted; `known` capture point unchecked | fixed | design 1 and 2; task 3.6; tasks 8.10 and 10.1 verify `known` |
 | P9 | reader, security | proposal.md:88 vs design.md:194 | apply-note | "own-row RLS" vs no policies | fixed | resolved with P15: proposal now says server-only, no client policies |
 | P10 | grounding, reader | design.md:101 | major | routing `sendTestPush` through `deliver` changes the web and buzzes phones; the app has no test push | fixed | `notifications.remote.ts:19-61`. Web unchanged; new `push/test` route and spec requirement; tasks 4.3, 7.4 |
-| P11 | reader | design.md:124,136,46 | apply-note | undefined terms (w63 hook, `resume()`, #1238 levers) | fixed | Context defines `resume()` and the levers; the w63 reference is replaced by the behavior |
+| P11 | reader | design.md:124,136,46 | apply-note | undefined terms (an outside project's hook, `resume()`, #1238 levers) | fixed | Context defines `resume()` and the levers; the outside reference is replaced by the behavior |
 | P12 | reader | design.md:115-118,191-193 | apply-note | both `installation_id` and `token` unique; YAGNI columns | apply-note | design 4 deletes the other row holding the token first; tasks 4.1 note on `last_seen_at`; `keys` stays (room for another transport, proposal Non-goals) |
 | P13 | grounding | design.md:45,52-53, tasks 3.1 | blocker | `polyline.ts` imports OpenLayers | fixed | design 1 makes it new pure code; task 3.2 with byte-identical note |
 | P14 | grounding | design.md:54,77-78, tasks 3.1 | blocker | no WMS URL builder exists; `TileWMS` builds it | fixed | design 1 new builder tested against `TileWMS` URLs; task 3.3 |
@@ -312,3 +312,83 @@ each other. Reviewers: reader (fresh) and grounding. Finding ids continue from P
 - **D7 (P73):** answered 2026-12-17: a route page is a full page pushed on Explore over the map and sheet, as in the PWA.
 - **D8 (P74):** answered 2026-12-17 after an iOS probe: the sheet belongs to Explore. iOS presents it over the whole tab view, so the app closes it, keeping its places and height, before another tab or a full page shows, and reopens it on return (option (a), as the reference app does). Android, probed the same day, already keeps the sheet in Explore and shows pushed pages above it, with no close and reopen.
 - **D9 (P75):** answered 2026-12-17: the current place moves across and stays open; its back history starts over.
+
+## Guidebook review (task 9.5, 2026-12-19)
+
+Scope: the guidebook additions (design "The guidebook screens" and decisions 25 to 38, the edits to
+decisions 14 and 16, goals, non-goals and risks; the specs `interface/screen-building-blocks` and
+`guidebook/native-screens`; the proposal's guidebook sections; tasks 7.2, 9.2 to 9.5 and section 10)
+and the prototype they cite, `prototypes/mobile-shell/` (commit `2c809d98`, rebased and amended to `7eaf192e` before round 2, and to `c01835d4` with the D15 bar; the probe thumbnails later moved to a generator script, now `c52b1065`). Reviewers also check the
+plan and the prototype for personal data and client names, since the repository is public. Finding
+ids continue from P79. Security not triggered: the additions name no auth, hook, server or schema path.
+
+### Rounds
+
+- Round 1: snapshot `ff0e00bd1931a8bea9e179fcc07ccbcbd3cba4d4`, reviewers reader (fresh), grounding (both opus). 3 blockers and 9 majors fixed, 2 majors to decisions (D10, D11), apply notes and a nit fixed in the text. Personal data: the plan and the prototype are clean; two older review rows named an outside company and a client project (P87).
+- Round 2: snapshot `73fa46ae3bf2da42c0acb16658e381b266d6f41f` (after D10 to D14 and a rebase onto `origin/develop`), reviewers reader (fresh), grounding (resumed). P81, P82 and P96 reopened in part and fixed (P99, P103, P106); 2 blockers and 4 majors fixed, apply notes and nits fixed in the text. No personal data.
+- Round 3: snapshot `603ad2111bc8e349e51e6f0f2c275d71c75d6ad9`, reviewers reader (fresh), grounding (resumed). Grounding clean apart from 2 apply notes. Reader: P91 and P109 reopened (P116, P117) and one new major on task order (P119), all fixed after the round; apply notes and nits fixed. No personal data. Cap reached (3 rounds).
+- Closed 2026-12-19 by the maintainer's choice (a): the round-3 fixes align spec wording and task order with decided points and are accepted without a fourth round. Review marked clean.
+- Round 4 (scoped to the round-3 fixes and D15): snapshot `120fdf4aa86bd2a8c91589b24820c94b7a4810f2`, reviewers reader (fresh), grounding (resumed). Grounding clean; P116 to P124 confirmed. Reader: two majors on round-3 wording (P125, P126), fixed in the text without changing a decision, so closed by the convergence stop; an apply note and a nit fixed. No personal data. Review marked clean.
+
+### Findings
+
+| # | raised by | file:line | severity | claim | status | reason/evidence |
+|---|---|---|---|---|---|---|
+| P80 | grounding | design.md d26, proposal | blocker | sibling order does not come from `siblingNav.ts`; it only steps over an ordered list and holds DOM helpers | fixed | `siblingNav.ts:30-53`; d26 names each screen's order (`areaList`, `block/order.ts`, `orderRoutesByTopo`), only `toSheetNav` moves, wrap kept |
+| P81 | grounding, reader | design.md d36, d37, native-screens spec | blocker | the routes list search is `applyTextFilters` (name or description, ILIKE, sort kept), not search scoring | fixed (round 2: the client rule is `matchesText`) | `src/lib/sync/filters.ts:18-23` (moved from `src/lib/zero/` upstream); d36, d37, spec and proposal now say so |
+| P82 | grounding, reader | design.md d30, spec, task 10.6 | major | the PWA resolves `!type:id!` references on the client before the plugins; the plan had no resolver | fixed (round 2: rules corrected, P99) | `Markdown.svelte:21-34`, `references.svelte.ts`; d30 adds the app resolver over PowerSync, 10.6 checks bare tokens; marked unprobed |
+| P83 | grounding, reader | design.md d25, proposal, task 10.1 | major | `icons.ts` imports Svelte components and cannot move; Lucide has no filled variants | fixed | `icons.ts:1-12`; the list holds names only, each client its map, AGENTS.md icon line in 10.1, active states need symbols |
+| P84 | grounding | tasks.md section 10, 7.2 | major | tasks mark no files, most lack a check, 10.4 and 10.14 bundle two decisions, 7.2 is unbounded | fixed | each task names create, modify or port and a check; 10.4 split (10.5), 10.14 split (10.15); 7.2 bounded to one issue split per page |
+| P85 | grounding, reader | tasks.md 10.13 | apply-note | strings named in files #1300 moves, and after the screens | fixed | section 10's lead: each screen adds its strings to the shared catalogue; 10.16 holds the shared ones |
+| P86 | grounding | screen-building-blocks spec:66 | apply-note | a creator never sees report (`canReport`), "also holds" implies it | fixed | scenario says "but not report"; d27 states it |
+| P87 | grounding, reader | review.md:74, :164 | blocker | an outside company and a client project named in a public file | fixed | both rows reworded; older commits still hold them, see D12 |
+| P88 | reader | map-sheet spec back requirement vs d26 | major | sibling steps replace, but map-sheet says back returns to the previous place; PWA deviation unlisted | fixed | map-sheet back requirement excludes sibling steps; d26 lists the PWA deviation |
+| P89 | reader | d32 vs d21 | major | failing every release while gaps remain blocks all tester builds until three later changes | fixed | D10: d32, the spec and 10.5 gate production releases only |
+| P90 | reader | native-look spec vs d26, d27 | major | the spec still requires a toolbar more menu and allows no custom pill | fixed | native-look overlay requirement names the action-row menu and the iOS pill |
+| P91 | reader | d26, spec | major | the pill on route pages with a tab bar, and in the tablet panel, is undefined | fixed (round 3: map-sheet spec aligned, P116) | D11, D14: d26 places it per context; native-tabs spec and d12 updated |
+| P92 | reader | d26, spec | major | the primary action disappears with fewer than two siblings and appears late while they load | fixed | d26: the action does not depend on siblings, chevrons fade in after `summaryOf`; new scenario |
+| P93 | reader | d27 | apply-note | "design boards" are not in the repo | fixed | d27 holds the per-screen, per-role table |
+| P94 | reader | d24, content-links, app-links vs d33 parking | major | parking is a place but not a content link | fixed | d24, content-links and app-links name parking; task 10.10 adds `/parking` |
+| P95 | reader | d37 | apply-note | move list misses permission, save and distance helpers; sibling wrap undecided | fixed | d37 lists them; d26 keeps the wrap |
+| P96 | reader | tasks, proposal, d25, d28, d35 | apply-note | blocked-by links, reduced motion, null image sizes, position age, symbol paths | fixed | tasks 10.8 to 10.15 blocked-by and apply notes; d26 reduced motion; d25 generator reads symbol paths |
+| P97 | reader | d36 vs d35 | apply-note | d36 made the Distance sort unreachable before asking | fixed | d36: offered until denied or approximate, choosing it asks |
+| P98 | reader | d38, screen table | nit | done criteria and placement prose did not fit pages and the routes list | fixed | d38 and the table prose reworded |
+| P99 | grounding | design.md d30, task 10.6 | blocker | the resolver rules contradicted `references.svelte.ts:83-97` (loading emits nothing; authoritative answer tombstones offline) | fixed | d30 states the three phases; 10.6 tests them |
+| P100 | grounding | tasks.md 10.16 | blocker | `machine-translate` fills gaps and reports nothing | fixed | 10.16 checks key parity between the catalogues |
+| P101 | grounding | tasks.md 10.3 | major | 10.3 also edited #1267's and #1255's tab bars without blocked-by links | fixed | new 10.17 blocked by #1267, #1255 and 10.3 |
+| P102 | grounding | d37, proposal | apply-note | `formatMetres` reads the PWA's locale and unit state; only `haversineMetres` and `pickDistanceUnit` are pure | fixed | d37 says it moves with those passed in |
+| P103 | reader | d36, d37, 10.11 | apply-note | the client search rule is `matchesText` (`src/lib/powersync/text.ts`), not the Zero query builder | fixed | d36, d37 and 10.11 name it |
+| P104 | reader | proposal.md:134 | nit | "kept out of every release" after D10 | fixed | "production releases" |
+| P105 | reader | design.md:639 (d16) | nit | "toast and pill are the only custom overlays" omits the iOS sibling pill | fixed | d16 names it |
+| P106 | reader | tasks 10.8, 10.12, 10.13 | apply-note | blocked-by links missing (P96 reopened) | fixed | 10.8, 10.10 to 10.13 list theirs, 10.14 included |
+| P107 | reader | d26, d24 | major | a route link opens on the showing tab, but d26 placed the route pill only on Explore | fixed | d26 covers a route page on any tab (shared screen); 10.12 creates it shared and checks a link from Feed |
+| P108 | reader | d26 vs screen-building-blocks spec | major | the compact accessory form drops next and the position the spec requires | fixed | the spec allows a compact form with both chevrons and the primary action; d26 matches |
+| P109 | reader | d26, native-tabs spec | major | no placement for the route pill at expanded widths | fixed (round 3: one rule by tab bar position, P117) | d26: iPad uses the glass capsule (top tab bar), Android keeps the rail with the toolbar at the bottom; unprobed, checked in 10.17 |
+| P110 | reader | tasks 10.17, d26 | apply-note | "Android navigation bar" reads as the system bar | fixed | "tab bar (grnyte's Material navigation bar)" |
+| P111 | reader | d36 | apply-note | Distance needs blocks with coordinates (`blockGeo`) | fixed | d36 says so |
+| P112 | reader | d26, d37 | apply-note | `summaryOf` has no source for the app | fixed | d37: from #1147's PowerSync resources |
+| P113 | reader | tasks section 10 lead | apply-note | the sweep omits `lint:health` | fixed | added |
+| P114 | reader | tasks.md:118 | nit | 9.4 and 9.5 swapped | fixed | |
+| P115 | reader | design.md:656-660 | nit | the Android 7 line under the iOS bullet | fixed | moved |
+| P116 | reader | map-sheet spec:83, :93 | major | the route page "with the tab bar" contradicts D11 on Android (P91 reopened) | fixed | requirement and scenario name the Android toolbar |
+| P117 | reader | native-tabs spec, d26 | major | the spec's iOS accessory and Android hide rules contradict d26's wide placements, and "iPad" reads the device (P109 reopened) | fixed | one rule by where the tab bar is (iOS size class, Android 840 dp), two new scenarios |
+| P118 | reader, grounding | d37, 10.3 | apply-note | `summaryOf` and `QueryPhase` are not delivered by #1147 (P112 reopened, G13) | fixed | d37 extracts `QueryPhase`, `summaryOf`, `expectingMore` into the library; 10.3 lists it |
+| P119 | reader | tasks 10.12, 10.17 | major | 10.17 needs the route page 10.12 creates, but 10.12 was blocked by 10.17 | fixed | 10.17 is blocked by 10.12 |
+| P120 | reader | d26 | nit | the tablet check sits in 10.17, not the route page issue | fixed | |
+| P121 | reader | tasks 10.8 to 10.13 | apply-note | distance line (10.15) and `notYet` (10.5) missing as blockers | fixed | added |
+| P122 | reader | 10.13, design intro | apply-note | ascents links also open on the showing tab | fixed | 10.13 creates the ascents screen shared; intro reworded |
+| P123 | grounding | d26, 10.17 | apply-note | the compact form with both chevrons was not probed | fixed | 10.17's check covers the fit |
+| P124 | reader | d30, 10.6 | nit | the `unavailable` phase also leads to "unavailable" | fixed | named |
+| P125 | reader | native-tabs spec:18, design.md:1093, map-sheet spec:83 | major | "below 840 dp" and "compact window" misdescribe when Android shows the bottom bar (the rail needs 480 dp height too) | fixed | all three say "while the tab bar is the bottom bar" |
+| P126 | reader | design.md:1090-1092, native-tabs spec | major | the size class alone misplaces the bar on a large iPhone in landscape, whose tab bar stays at the bottom | fixed | the rule follows where UIKit places the tab bar; iPhone landscape scenario; 10.17 checks it |
+| P127 | reader | design.md:1103 | apply-note | a page-bottom bar on a wide iPad spans the full width | fixed | capped at d17's readable width; apply note in 10.17 |
+| P128 | reader | d26, proposal, spec | nit | "beside" is true on Android only | fixed | "with", inside the bar on iOS |
+
+### Decisions for the user
+
+- **D10 (P89):** answered 2026-12-19: production releases only; tester builds go out with the not-built-yet notices.
+- **D11 (P91):** answered 2026-12-19 after reading the guidelines and an iOS probe: on the route page iOS attaches the pill to the tab bar as its bottom accessory, Android hides the navigation bar and shows the floating toolbar (Material 3's toolbar rule); in the tablet panel the pill sits at the panel's bottom.
+- **D13 (from D11's probe):** answered 2026-12-19: the app requires iOS 26 (decision 17).
+- **D14 (from D11's probe):** answered 2026-12-19 after a probe: the tab bar minimizes on scroll only while the route accessory shows.
+- **D12 (P87):** the outside company's name is in `fd3414b4`, already on `origin/develop`; the client project's name is in `ff67530c`, not pushed yet, so it can still be removed from history before the push. Answered 2026-12-19: `develop` rebased onto `origin/develop` and the shell plan commit amended (now `5d25c3f0`) without the client name; the pushed commit stays.
+- **D15 (raised by the maintainer after testing, 2026-12-19):** the iOS pill had two shapes, split capsules in the sheet and the system's full-width accessory bar on the route page. Answered: one shape everywhere, the accessory's; decision 26 and the `interface/native-look` spec updated. This edit came after the clean review, so the status is stale.
