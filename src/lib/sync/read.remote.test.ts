@@ -10,7 +10,6 @@ import {
 import { zero } from '$lib/entities/event/testContext'
 import { getUserPermissions } from '$lib/hooks/auth.server'
 import { asRequest, newSession, requestLocals, statusOf, withLocals } from '$lib/remote/testHarness'
-import { readQuery as previousReadQuery } from '$lib/zero/read.remote'
 import { mustGetQuery } from '@rocicorp/zero'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { queries } from './queries'
@@ -96,14 +95,6 @@ describe.skipIf(!reachable)('readQuery', () => {
         regionFk: regionId,
       }),
     ])
-  })
-
-  it("answers through the previous release's endpoint the same", async () => {
-    const stale = await asRequest(member.authId, () =>
-      previousReadQuery({ args: {}, as: member.authId, name: 'listEvents' }),
-    )
-
-    expect(stale).toEqual(await read(member, 'listEvents'))
   })
 
   it("answers a member of another region none of that region's events", async () => {

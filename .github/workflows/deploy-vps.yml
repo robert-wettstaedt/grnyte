@@ -1,4 +1,4 @@
-name: Deploy Zero
+name: Deploy VPS
 
 permissions:
   contents: read
@@ -9,7 +9,6 @@ on:
     branches: [main, master]
     paths:
       - 'deployment/**'
-      - 'src/lib/sync/**'
   workflow_dispatch:
 
 jobs:
@@ -50,7 +49,7 @@ jobs:
       - name: Setup deployment repository
         run: |
           ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=3 "$VPS_USER@$VPS_HOST" << 'ENDSSH'
-            DEPLOY_DIR="$HOME/zero-deployment"
+            DEPLOY_DIR="$HOME/vps-deployment"
 
             # Clean up and setup fresh repository
             rm -rf "$DEPLOY_DIR"
@@ -79,24 +78,8 @@ jobs:
     timeout-minutes: 30
     environment: 'Production – grnyte.rocks'
     env:
-      # The allowlist, reviewable in a diff. Deliberately not every ZERO_* the project holds, and not
-      # a count either: the step below writes whichever ones are listed here.
-      #
-      # `docker-compose.zero.yml` still sets ZERO_REPLICA_FILE and ZERO_SCHEMA_PATH itself, and
-      # correctly: they are the other half of the volume and bind mounts declared beside them, so the
-      # vault has no business holding a second opinion. The tunables used to be there too, which meant
-      # editing them in the vault did nothing, because `environment:` overrides `env_file:`.
+      # The allowlist, reviewable in a diff: the step below writes whichever PS_* ones are listed here.
       SECRET_IDS: |
-        76a2770c-07be-43cf-9e3b-b4b1008f6fea > ZERO_UPSTREAM_DB
-        7a043971-9431-44ed-a111-b50200ef7428 > ZERO_AUTH_JWKS_URL
-        51211711-cad0-4fb0-8b1f-b4b1008ea602 > ZERO_ADMIN_PASSWORD
-        400816f4-0057-445e-918e-b4b1008e2bb0 > ZERO_GET_QUERIES_URL
-        771a3ac5-99f8-443f-b067-b4e700b0af23 > ZERO_MUTATE_URL
-        987da712-d3a3-4a2c-a2fb-b4cb014e9092 > ZERO_CVR_DB
-        201ace10-29dd-4501-9727-b4f6009f81dc > ZERO_CVR_GARBAGE_COLLECTION_INACTIVITY_THRESHOLD_HOURS
-        db33aff4-7994-4cfe-bc01-b4b1008ddc21 > ZERO_NUM_SYNC_WORKERS
-        a6c1d4f6-a8b8-47bc-b3a0-b4b1008dd02d > ZERO_CVR_MAX_CONNS
-        cc7bb4d8-6654-4b89-b306-b4b1008dd661 > ZERO_UPSTREAM_MAX_CONNS
         cbc7c9dd-a224-4d65-b472-b4fc015d3af2 > PS_DATA_SOURCE_URI
         882b57e6-e4e6-4394-92a2-b50200ef67aa > PS_JWKS_URI
         0fbd9c6d-1363-489e-aec9-b4fc015e1e80 > PS_ADMIN_TOKEN
@@ -139,43 +122,28 @@ jobs:
       # can read the grnyte-prod project and nothing else.
       - name: Prepare prod environment
         run: |
-          # Only the Zero server's half reaches the VPS: the app's secrets (DATABASE_URL, the
-          # service role key) have no business sitting there, and now they are never fetched at all
-          # rather than fetched and filtered.
-          #
-          # Which keys to send is READ OFF THE ALLOWLIST rather than repeated here. A second copy
-          # of the list is a copy that drifts, and it did within a day: a ZERO_* added to SECRET_IDS
-          # above but not to a hardcoded list here would be fetched and then silently dropped, so
-          # the VPS would run without it and nothing would say so.
-          #
-          # Quoted values, matching what `secrets.mjs pull` used to render, so the file on the box
-          # keeps the exact shape docker compose already reads. A missing value fails here instead
-          # of writing an empty one, which the old `grep || exit` could not catch per key.
-          : > env.zero
-          for key in $(printf '%s\n' "$SECRET_IDS" | awk '/>/ { print $NF }' | grep -E '^(ZERO|PS)_'); do
+          # Only PowerSync's PS_* half reaches the VPS: the app's secrets (DATABASE_URL, the service
+          # role key) are never fetched at all. Which keys to send is read off the allowlist, so a key
+          # added there cannot be fetched and then silently dropped here. A missing value fails here
+          # instead of writing an empty one.
+          : > env.vps
+          for key in $(printf '%s\n' "$SECRET_IDS" | awk '/>/ { print $NF }' | grep -E '^PS_'); do
             value="${!key}"
             if [ -z "$value" ]; then
               echo "❌ $key is empty: its SECRET_IDS mapping is missing"
               exit 1
             fi
-            printf '%s="%s"\n' "$key" "$value" >> env.zero
+            printf '%s="%s"\n' "$key" "$value" >> env.vps
           done
 
-          # zero-cache checks tokens only when exactly one key option is set; two set means no check.
-          auth_options=$(grep -cE '^ZERO_AUTH_(SECRET|JWKS_URL|JWK)=' env.zero || true)
-          if [ "$auth_options" != 1 ]; then
-            echo "❌ env.zero sets $auth_options of ZERO_AUTH_SECRET, ZERO_AUTH_JWKS_URL, ZERO_AUTH_JWK; zero-cache needs exactly one"
-            exit 1
-          fi
-
           ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=3 "$VPS_USER@$VPS_HOST" \
-            "cat > \$HOME/zero-deployment/deployment/.env.prod" < env.zero
+            "cat > \$HOME/vps-deployment/deployment/.env.prod" < env.vps
 
-          # sync-health-prod gets the admin token and nothing else; empty until PS_ADMIN_TOKEN is allowlisted.
-          grep '^PS_ADMIN_TOKEN=' env.zero > env.health || true
+          # sync-health-prod gets the admin token and nothing else.
+          grep '^PS_ADMIN_TOKEN=' env.vps > env.health || true
           ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=3 "$VPS_USER@$VPS_HOST" \
-            "cat > \$HOME/zero-deployment/deployment/.env.health" < env.health
-          rm -f env.zero env.health
+            "cat > \$HOME/vps-deployment/deployment/.env.health" < env.health
+          rm -f env.vps env.health
 
           echo "✅ Environment configured for prod"
 
@@ -239,66 +207,52 @@ jobs:
             fi
           ENDSSH
 
-      - name: Deploy Zero Infrastructure
+      - name: Deploy the VPS stack
         run: |
           ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=3 "$VPS_USER@$VPS_HOST" << 'ENDSSH'
             set -e
-            cd $HOME/zero-deployment/deployment
+            cd $HOME/vps-deployment/deployment
 
-            echo "🚀 Deploying Zero infrastructure..."
-
-            # Verify docker-compose file exists
-            if [ ! -f "docker-compose.zero.yml" ]; then
-              echo "❌ docker-compose.zero.yml not found"
-              exit 1
-            fi
+            echo "🚀 Deploying PowerSync and nginx..."
 
             # Parse the file BEFORE the teardown below, which is unconditional and succeeds on its
             # own. A missing env file only fails at `up`, once prod is already stopped.
-            if ! docker compose -f docker-compose.zero.yml config --quiet; then
-              echo "❌ docker-compose.zero.yml does not resolve; leaving the running stack alone"
+            if ! docker compose -f docker-compose.vps.yml config --quiet; then
+              echo "❌ docker-compose.vps.yml does not resolve; leaving the running stack alone"
               exit 1
             fi
 
-            # Stop existing services
-            docker compose -f docker-compose.zero.yml down --remove-orphans || true
-
-            # Clean up Docker resources
+            # --remove-orphans also stops the retired zero-cache and CVR containers. Their volumes stay:
+            # remove them with `docker volume rm`, never `down -v` (the old project is this one, `deployment`).
+            docker compose -f docker-compose.vps.yml down --remove-orphans || true
             docker network prune -f || true
-            docker rm -f zero-server-prod zero-cvr-prod nginx-main || true
+            docker rm -f nginx-main || true
 
-            # Start services
-            echo "Starting Zero servers and nginx..."
-            docker compose -f docker-compose.zero.yml up -d
+            docker compose -f docker-compose.vps.yml up -d
 
-            # Wait for Zero servers to be ready
-            echo "⏳ Waiting for Zero servers..."
-            for i in {1..30}; do
-                if docker exec zero-server-prod curl -f http://localhost:4848 >/dev/null 2>&1; then
-                    echo "✅ Zero server is ready"
+            echo "⏳ Waiting for PowerSync..."
+            for i in {1..40}; do
+                status=$(docker inspect -f '{{.State.Health.Status}}' powersync-prod 2>/dev/null || echo missing)
+                if [ "$status" = healthy ]; then
+                    echo "✅ PowerSync is healthy"
                     break
                 fi
-                if [ $i -eq 30 ]; then
-                    echo "❌ Zero server failed to start"
-                    docker logs zero-server-prod | tail -5
+                if [ $i -eq 40 ]; then
+                    # No `docker logs` here: the run log is public and masks only whole secrets.
+                    echo "❌ PowerSync is $status after 200 s; read docker logs powersync-prod on the VPS"
                     exit 1
                 fi
-                sleep 2
+                sleep 5
             done
 
-            # Test HTTP accessibility
-            echo "🧪 Testing HTTP accessibility..."
-            for domain in "zero.grnyte.rocks"; do
-                if curl -f -m 10 "http://$domain/" >/dev/null 2>&1; then
-                    echo "✅ $domain is accessible via HTTP"
-                else
-                    echo "⚠️  $domain not accessible (might be normal if DNS hasn't propagated)"
-                fi
-            done
+            if curl -fsS -m 10 https://sync.grnyte.rocks/health/sync >/dev/null; then
+                echo "✅ sync.grnyte.rocks answers through nginx"
+            else
+                echo "⚠️  sync.grnyte.rocks/health/sync did not answer (DNS or certificate?)"
+            fi
 
             echo "🎉 Deployment completed!"
-            echo "Services status:"
-            docker ps --filter "name=zero-server\|nginx-main" --format "table {{.Names}}\t{{.Status}}"
+            docker compose -f docker-compose.vps.yml ps
           ENDSSH
 
       - name: Cleanup
