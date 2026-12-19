@@ -140,6 +140,7 @@ describe.skipIf(!reachable)('ascent mutators', () => {
       notes: '__ascent_mutators_edited__',
       routeId: String(routeId),
       type: 'redpoint',
+      was: { notes: null, type: 'flash' },
     })
 
     expect(result.data).toEqual({ id, routeFk: routeId })
@@ -153,6 +154,7 @@ describe.skipIf(!reachable)('ascent mutators', () => {
       id: String(id),
       routeId: String(routeId),
       type: 'attempt',
+      was: { type: 'flash' },
     })
 
     expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'form_noPermission' })
@@ -190,9 +192,16 @@ describe.skipIf(!reachable)('an ascent edit writes only what it changed', () => 
         where user_fk = ${admin.userId} and source_type = 'mention' and region_fk = ${regionId}`
     )[0].count
 
+  it('refuses an edit without `was` and writes nothing', async () => {
+    const id = idOf(await log(climberClient))!
+
+    expect((await edit(climberClient, id, { notes: '__ascent_nowas__' })).error).toBeDefined()
+    expect(await stored(id)).toEqual({ notes: null, type: 'flash' })
+  })
+
   it('refuses a field an admin changed meanwhile, naming the admin', async () => {
     const id = idOf(await log(climberClient))!
-    expect((await edit(adminClient, id, { notes: '__ascent_admin_notes__' })).error).toBeUndefined()
+    expect((await edit(adminClient, id, { notes: '__ascent_admin_notes__' }, { notes: null })).error).toBeUndefined()
 
     const result = await edit(climberClient, id, { notes: '__ascent_mine__' }, { notes: '' })
 
@@ -203,7 +212,9 @@ describe.skipIf(!reachable)('an ascent edit writes only what it changed', () => 
 
   it('keeps a field an admin changed when the edit changed another', async () => {
     const id = idOf(await log(climberClient))!
-    expect((await edit(adminClient, id, { notes: '__ascent_kept__', rating: '3' })).error).toBeUndefined()
+    expect(
+      (await edit(adminClient, id, { notes: '__ascent_kept__', rating: '3' }, { notes: null, rating: null })).error,
+    ).toBeUndefined()
 
     const result = await edit(climberClient, id, { type: 'redpoint' }, { type: 'flash' })
 
@@ -214,7 +225,7 @@ describe.skipIf(!reachable)('an ascent edit writes only what it changed', () => 
 
   it('applies a rating changed over the stored one', async () => {
     const id = idOf(await log(climberClient))!
-    expect((await edit(adminClient, id, { rating: '3' })).error).toBeUndefined()
+    expect((await edit(adminClient, id, { rating: '3' }, { rating: null })).error).toBeUndefined()
 
     const result = await edit(climberClient, id, { rating: '1' }, { rating: '3' })
 

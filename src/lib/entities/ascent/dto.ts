@@ -82,17 +82,15 @@ const wasScalar = z.optional(z.nullable(z.union([z.string(), z.number()])))
 /** `ascents.update`: `was` holds the seeded values of the fields it changed (design D1, D10). */
 export const updateAscentSchema = z.extend(ascentActionSchema, {
   id: z.optional(rowIdFromString),
-  was: z.optional(
-    z.strictObject({
-      dateTime: wasScalar,
-      gradeFk: wasScalar,
-      humidity: wasScalar,
-      notes: wasScalar,
-      rating: wasScalar,
-      temperature: wasScalar,
-      type: wasScalar,
-    }),
-  ),
+  was: z.strictObject({
+    dateTime: wasScalar,
+    gradeFk: wasScalar,
+    humidity: wasScalar,
+    notes: wasScalar,
+    rating: wasScalar,
+    temperature: wasScalar,
+    type: wasScalar,
+  }),
 })
 
 /** Field shape the shared add/edit-ascent form binds to, `id` is set only when editing. */

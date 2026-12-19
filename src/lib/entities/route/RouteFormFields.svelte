@@ -122,7 +122,7 @@
 
 <input {...form.fields.blockId.as('hidden')} />
 
-<EditKeys id={form.fields.id} known={form.fields.known} />
+<EditKeys id={form.fields.id} />
 
 <div class="flex items-center gap-2 whitespace-nowrap">
   <Breadcrumb area={breadcrumbArea} userRegions={global.userRegions} />

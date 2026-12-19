@@ -36,20 +36,20 @@ shapes, its i18n removals and the rule text it makes true go in the same commit.
 
 ## 2. `was` required on edits; `known` retires
 
-- [ ] 2.1 Make `was` required in `updateAreaSchema` and `updateAscentSchema`, and drop `was ?? stored` in their
+- [x] 2.1 Make `was` required in `updateAreaSchema` and `updateAscentSchema`, and drop `was ?? stored` in their
   handlers; add a server test that a write without `was` is refused by validation and writes nothing, seen red by
   restoring `z.optional`
-- [ ] 2.2 Make `was` required in `updateRouteSchema`, remove `known` and the `routeListsFingerprint` branch from
+- [x] 2.2 Make `was` required in `updateRouteSchema`, remove `known` and the `routeListsFingerprint` branch from
   `route/save.server.ts`, the route form and `routeListsFingerprint` itself, and drop `known` from the stored
   `routes.update` shapes in `queueable.contract.json`; verify the route mutator and form tests
   pass and a write without `was` is refused (seen red)
   - Apply note: delete `route/fingerprint.ts` and `route/fingerprint.test.ts` whole (`FingerprintClimber` has no other
     user), and drop the `routeListsFingerprint` mentions in `e2e/fixtures.ts` (:34, :303).
-- [ ] 2.3 Make `was` required in `updateBlockSchema` and `nullable`-required in `setBlockGeolocationSchema`, remove
+- [x] 2.3 Make `was` required in `updateBlockSchema` and `nullable`-required in `setBlockGeolocationSchema`, remove
   `known` (also from the stored `blocks.update` shapes in `queueable.contract.json`), the `blocks_locationStale` branch and the unconditional write in `block/geolocation.server.ts:97`; verify
   block save and location tests pass, including a location set with `was: null` onto a block that gained a pin (refused)
   - Apply note: drop the old-tab comment at `block/save.server.ts:141-142`.
-- [ ] 2.4 i18n: remove `routes_listsStale` and `blocks_locationStale` from `messages/en.json` and `messages/de.json`;
+- [x] 2.4 i18n: remove `routes_listsStale` and `blocks_locationStale` from `messages/en.json` and `messages/de.json`;
   verify `git grep -n "listsStale\|locationStale" -- src messages` is empty and `npm run lint:unused` passes
 
 ## 3. `was` required on moves, merges and reorders

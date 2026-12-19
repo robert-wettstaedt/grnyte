@@ -11,7 +11,7 @@ type Args = z.input<typeof updateAreaSchema>
 /** Editing an area joins the device queue: the fields it changed show at once, the area marked until uploaded. */
 export const areaQueue: QueueEntry<Args> = {
   apply: async (tx, args) => {
-    const { description, id, name, was = {} } = z.parse(updateAreaSchema, args)
+    const { description, id, name, was } = z.parse(updateAreaSchema, args)
     await writeEdit(tx, 'areas', id!, { description: ['description', description || null], name: ['name', name] }, was)
   },
   ...editEntry('areas'),

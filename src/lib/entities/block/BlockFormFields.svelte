@@ -60,7 +60,7 @@
 <input {...form.fields.long.as('hidden')} />
 <input {...form.fields.estimated.as('hidden')} />
 
-<EditKeys id={form.fields.id} known={form.fields.known} />
+<EditKeys id={form.fields.id} />
 
 <Breadcrumb {area} includeSelf userRegions={global.userRegions} />
 

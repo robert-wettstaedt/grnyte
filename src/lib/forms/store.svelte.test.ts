@@ -38,11 +38,11 @@ describe('createFormStore', () => {
     form.fields.name.as('text')
 
     form.setIssue('name', 'routes_nameExists')
-    form.setIssue('tags', 'routes_listsStale')
+    form.setIssue('tags', 'routes_notFound')
 
     expect(form.fields.name.issues()).toEqual([{ message: 'routes_nameExists', path: ['name'] }])
     expect(form.fields.allIssues()?.filter((issue) => issue.path.length === 0)).toEqual([
-      { message: 'routes_listsStale', path: [] },
+      { message: 'routes_notFound', path: [] },
     ])
   })
 

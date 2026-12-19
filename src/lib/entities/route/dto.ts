@@ -25,9 +25,6 @@ export const routeActionSchema = z.object({
   gradeFk: stringToIntOptional,
   // A route made offline is named by its device id.
   id: z.union([stringToIntOptional, z.uuid()]),
-  /** Fingerprint of the tags and first ascensionists the form loaded. Optional because
-   *  `createRoute` shares this schema and replaces nothing; `updateRoute` insists on it. */
-  known: z.optional(z.string()),
   name: z._default(z.optional(z.string().check(z.trim())), ''),
   // 1–3 stars; the field is absent when unrated (0 stars → no rating, not "0 stars").
   rating: z.pipe(stringToIntOptional, z.optional(z.int().check(z.gte(1), z.lte(3)))),
@@ -40,17 +37,15 @@ const wasScalar = z.optional(z.nullable(z.union([z.string(), z.number()])))
 
 /** `routes.update`: `was` holds the seeded values of the fields it changed, only the editable ones (design D1). */
 export const updateRouteSchema = z.extend(routeActionSchema, {
-  was: z.optional(
-    z.strictObject({
-      description: wasScalar,
-      firstAscensionists: z.optional(z.array(faClimberSchema)),
-      firstAscentYear: wasScalar,
-      gradeFk: wasScalar,
-      name: wasScalar,
-      rating: wasScalar,
-      tags: z.optional(z.array(z.string())),
-    }),
-  ),
+  was: z.strictObject({
+    description: wasScalar,
+    firstAscensionists: z.optional(z.array(faClimberSchema)),
+    firstAscentYear: wasScalar,
+    gradeFk: wasScalar,
+    name: wasScalar,
+    rating: wasScalar,
+    tags: z.optional(z.array(z.string())),
+  }),
 })
 
 /** `routes.move`: one block for one or several routes. `knownTopoLines` is the count of topo lines

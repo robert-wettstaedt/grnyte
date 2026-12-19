@@ -70,12 +70,12 @@ describe.skipIf(!reachable)('a row named by its device uuid', () => {
         name: '__by_uuid_area__',
         parentFk: '',
         regionFk: String(regionId),
+        was: (await sql<{ name: string }[]>`select name from public.areas where id = ${rows.area.id}`)[0],
       }),
       await client.push('blocks.update', {
         areaId: String(rows.area.id),
         description: '',
         id: rows.block.uuid,
-        known: 'none',
         name: '__by_uuid_block__',
         was: { name: '__byuuidupdate_block__' },
       }),

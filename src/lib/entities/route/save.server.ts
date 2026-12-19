@@ -12,7 +12,6 @@ import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.serv
 import { notifyMentions } from '../notification/notification.server'
 import { regionTags } from '../region/tagVocabulary'
 import { climberKey, type createRouteSchema, type RouteFormValue, type updateRouteSchema } from './dto'
-import { routeListsFingerprint } from './fingerprint'
 import { resolveFirstAscensionists } from './firstAscensionist.server'
 import { canAddRoute, canEditRoute } from './permissions'
 import { recalcUserGradeAndRating } from './user-grade.server'
@@ -176,19 +175,8 @@ export async function updateRouteRow(
     where: eq(routesToFirstAscensionists.routeFk, route.id),
     with: { firstAscensionist: true },
   })
-  const storedFa = oldFaRows.map((row) => ({
-    name: row.firstAscensionist.name,
-    userFk: row.firstAscensionist.userFk ?? undefined,
-  }))
 
-  // A tab from before changed-fields saves sends no `was` and replaces both lists, so it proves which
-  // lists it replaces; past that gate it is a `was` of the stored values. Read before the first write.
-  if (was == null && value.known !== routeListsFingerprint(oldTags, storedFa)) refuse(formError('routes_listsStale'))
-  const {
-    firstAscensionists: wasFa,
-    tags: wasTags,
-    ...wasScalars
-  } = was ?? { ...stored, firstAscensionists: storedFa, tags: oldTags }
+  const { firstAscensionists: wasFa, tags: wasTags, ...wasScalars } = was
   const { conflicting, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, wasScalars)
   if (conflicting.length > 0) {
     refuse(

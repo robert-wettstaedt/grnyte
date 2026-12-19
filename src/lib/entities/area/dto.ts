@@ -70,7 +70,7 @@ export const createAreaSchema = z.extend(areaActionSchema, {
 
 /** `areas.update`: `was` holds the seeded values of the fields it changed, only the editable ones (design D1). */
 export const updateAreaSchema = z.extend(areaActionSchema, {
-  was: z.optional(z.strictObject({ description: wasText, name: wasText })),
+  was: z.strictObject({ description: wasText, name: wasText }),
 })
 
 export const restoreAreaSchema = z.discriminatedUnion('mode', [

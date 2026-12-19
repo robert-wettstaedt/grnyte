@@ -117,8 +117,7 @@ export async function createBlockRow(value: Value, { afterCommit, db, user, user
   return { data: { id: block.id } }
 }
 
-/** Edit a block's name, description and/or location. Without `was` every one of the three is written,
- *  so an omitted field is CLEARED; with `was` only the fields it names. */
+/** Edit a block's name, description and/or location: only the fields `was` names. */
 // fallow-ignore-next-line complexity -- the per-field `was` compare (design D1), one branch per field inside one transaction
 export async function updateBlockRow(
   { id, was, ...value }: z.output<typeof updateBlockSchema>,
@@ -133,15 +132,12 @@ export async function updateBlockRow(
 
   const stored = { description: block.description, name: block.name }
   const next = { description: value.description, name: value.name }
-  // Read once: both the staleness proof's subject and the change line's `oldValue`.
+  // Read once: the pin `was` compares with and the change line's `oldValue`.
   const storedPin =
     block.geolocationFk == null
       ? null
       : ((await db.query.geolocations.findFirst({ where: eq(geolocations.id, block.geolocationFk) })) ?? null)
-  // A tab from before changed-fields saves sends no `was` and replaces every field, pin included,
-  // so it proves the pin it replaces; past that gate it is a `was` of the stored values.
-  if (was == null && value.known !== blockGeolocationFingerprint(storedPin)) refuse(formError('blocks_locationStale'))
-  const { pin: wasPin, ...wasScalars } = was ?? { ...stored, pin: storedPin }
+  const { pin: wasPin, ...wasScalars } = was
   const { conflicting, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, wasScalars)
   const newPin =
     value.lat != null && value.long != null ? { estimated: value.estimated, lat: value.lat, long: value.long } : null

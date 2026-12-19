@@ -141,7 +141,7 @@ describe('the block create entry', () => {
 
   it('moves the pin of a block made offline by its device id, which the move waits for', async () => {
     await enqueue(db, 'blocks.create', blockEntry, block('3'), 'account')
-    const move = { id: BLOCK, lat: 49.2, long: 11.6 }
+    const move = { id: BLOCK, lat: 49.2, long: 11.6, was: null }
     await enqueue(db, 'blocks.setGeolocation', blockGeolocationQueue, move, 'account')
 
     expect(

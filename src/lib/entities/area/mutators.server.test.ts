@@ -85,6 +85,15 @@ describe.skipIf(!reachable)('an area edit writes only what it changed', () => {
     expect(await areaRow(id)).toEqual({ description: null, name: '__area_conflict_theirs__' })
   })
 
+  it('refuses an edit without `was` and writes nothing', async () => {
+    const id = idOf(await create('__area_nowas_a__'))!
+
+    const result = await update(id, '__area_nowas_b__')
+
+    expect(result.error).toBeDefined()
+    expect(await areaRow(id)).toEqual({ description: null, name: '__area_nowas_a__' })
+  })
+
   it('answers a resend whose result is already stored as applied, recording the change once', async () => {
     const id = idOf(await create('__area_resend_a__'))!
     const was = { name: '__area_resend_a__' }
@@ -97,14 +106,6 @@ describe.skipIf(!reachable)('an area edit writes only what it changed', () => {
       select count(*)::int as count from public.changes c join public.events e on e.id = c.event_fk
       where e.area_fk = ${id} and c.column_name = 'name'`
     expect(changes.count).toBe(1)
-  })
-
-  it('writes the whole form without `was`, as a tab from before the release does', async () => {
-    const id = idOf(await create('__area_old_tab__'))!
-    await sql`update public.areas set description = 'theirs' where id = ${id}`
-
-    expect((await update(id, '__area_old_tab__')).error).toBeUndefined()
-    expect(await areaRow(id)).toEqual({ description: null, name: '__area_old_tab__' })
   })
 
   it('refuses a name a sibling area has, naming it, on the name field', async () => {
