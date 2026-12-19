@@ -20,9 +20,9 @@ Queue internals (`hooks()`, `watchQueued`) are tested only through seams 2 and 7
 
 ## 1. No Undo once a route move removed topo lines (commit 1)
 
-- [ ] 1.1 Write a failing `route/move.server.test.ts` case: a route move that deletes one off-block line answers `linesRemoved: 1`, one that deletes none answers `0`; verify it fails today.
-- [ ] 1.2 Return `linesRemoved` from `moveRoutesRow` (`route/move.server.ts`) and widen the `moveRoutes` result type; verify 1.1 passes.
-- [ ] 1.3 In `GuidebookPicker/moves.ts`, drop Undo from the toast once a route move answered `linesRemoved > 0`; verify with a `moves` unit test (seen red first) and by driving a route move with a topo line at 375x667 and 1280x800.
+- [x] 1.1 Write a failing `route/move.server.test.ts` case: a route move that deletes one off-block line answers `linesRemoved: 1`, one that deletes none answers `0`; verify it fails today.
+- [x] 1.2 Return `linesRemoved` from `moveRoutesRow` (`route/move.server.ts`) and widen the `moveRoutes` result type; verify 1.1 passes.
+- [x] 1.3 In `GuidebookPicker/moves.ts`, drop Undo from the toast once a route move answered `linesRemoved > 0`; verify with a `moves` unit test (seen red first) and by driving a route move with a topo line at 375x667 and 1280x800.
 
 ## 2. Topo-line guard by fingerprint (commit 2)
 

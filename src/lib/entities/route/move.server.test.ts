@@ -70,7 +70,7 @@ describe.skipIf(!reachable)('routes.move', () => {
     const result = await move([id], ids.southBlock)
 
     expect(result.error).toBeUndefined()
-    expect(result.data).toEqual({ previous: [{ blockId: ids.northBlock, id }] })
+    expect(result.data).toEqual({ linesRemoved: 0, previous: [{ blockId: ids.northBlock, id }] })
     expect(await placed(id)).toEqual({ areaFks: [ids.south], areaIds: `^${ids.south}$`, blockFk: ids.southBlock })
   })
 
@@ -120,7 +120,7 @@ describe.skipIf(!reachable)('routes.move', () => {
 
     const result = await move([id], ids.northBlock)
 
-    expect(result.data).toEqual({ previous: [] })
+    expect(result.data).toEqual({ linesRemoved: 0, previous: [] })
     expect(await sql`select 1 from public.events where route_fk = ${id}`).toHaveLength(0)
   })
 
@@ -142,6 +142,7 @@ describe.skipIf(!reachable)('routes.move', () => {
       const result = await move([id], ids.southBlock, 1)
 
       expect(result.error).toBeUndefined()
+      expect(result.data).toMatchObject({ linesRemoved: 1 })
       expect(await lines(id)).toBe(0)
     })
 

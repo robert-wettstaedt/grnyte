@@ -1,0 +1,32 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const moveRoutes = vi.fn()
+vi.mock('$lib/entities/route/writes', () => ({ moveRoutes }))
+vi.mock('$lib/entities/block/writes', () => ({ moveBlocks: vi.fn() }))
+vi.mock('$lib/entities/area/writes', () => ({ moveAreas: vi.fn() }))
+
+const { toaster } = await import('$lib/state/toast/toast')
+const { moveWithUndo } = await import('./moves')
+
+describe('moveWithUndo for routes', () => {
+  const create = vi.spyOn(toaster, 'create').mockReturnValue('')
+  beforeEach(() => create.mockClear())
+
+  const moved = (linesRemoved: number) =>
+    moveRoutes.mockResolvedValue({ data: { linesRemoved, previous: [{ blockId: 1, id: 7 }] } })
+
+  it('offers Undo when no topo line was removed', async () => {
+    moved(0)
+    await moveWithUndo('routes', [7], 2, 0, 'South')
+    expect(create).toHaveBeenCalledOnce()
+    expect(create.mock.calls[0][0].action).toBeDefined()
+  })
+
+  // Undo would put the route back without the lines the move deleted.
+  it('confirms without Undo once a topo line was removed', async () => {
+    moved(1)
+    await moveWithUndo('routes', [7], 2, 1, 'South')
+    expect(create).toHaveBeenCalledOnce()
+    expect(create.mock.calls[0][0].action).toBeUndefined()
+  })
+})
