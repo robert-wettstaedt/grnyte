@@ -103,10 +103,10 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 
 - [x] 9.1 Plan review of this merged change (`/grnyte:review-loop plan add-native-app`), after #1264
   has decided the map sheet. Verify `review.md` says clean.
-- [ ] 9.2 Post the planning notes on their issues: #1298 (Gesture Handler 3 needs
+- [x] 9.2 Post the planning notes on their issues: #1298 (Gesture Handler 3 needs
   `InterceptingGestureDetector` with `VirtualGestureDetector` inside SVG), #1290 (check Android 17's
   location button policy and whether `expo-location` supports it; unverified), and the
-  `Stack.Toolbar.View` accessibility crash (decision 26) where the toolbar is next used.
+  `Stack.Toolbar.View` accessibility crash (decision 26) on #1268.
 - [x] 9.3 Keep the shell prototype: `prototypes/mobile-shell/` (commit `c52b1065`), outside the
   root tooling.
 - [x] 9.4 Create the issues of section 10 under #1314 (#1322 to #1338) and 7.2 (#1339), with their
