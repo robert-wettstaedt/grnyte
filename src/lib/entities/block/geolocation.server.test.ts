@@ -1,12 +1,12 @@
 /**
- * The block pin's two-way link through `pin.server.ts`: attach sets both foreign keys, move keeps or
+ * The block pin's two-way link through `geolocation.server.ts`: attach sets both foreign keys, move keeps or
  * writes `estimated`, remove clears both. Skipped without DATABASE_URL.
  */
 import * as schema from '$lib/db/schema'
 import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/db/testDb'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { attachPin, movePin, removePin } from './pin.server'
+import { attachGeolocation, moveGeolocation, removeGeolocation } from './geolocation.server'
 
 const db = drizzle(sql, { schema })
 const NAME = '__pin_server__'
@@ -43,9 +43,13 @@ afterAll(async () => {
   await sql.end()
 })
 
-describe.skipIf(!reachable)('pin.server', () => {
+describe.skipIf(!reachable)('geolocation.server', () => {
   it('attaches a pin linked both ways, in the block region', async () => {
-    const pin = await attachPin(db, { id: blockId, regionFk: regionId }, { estimated: true, lat: 49.1, long: 12.1 })
+    const pin = await attachGeolocation(
+      db,
+      { id: blockId, regionFk: regionId },
+      { estimated: true, lat: 49.1, long: 12.1 },
+    )
     const { geolocationFk, pins } = await state()
     expect(geolocationFk).toBe(pin.id)
     expect(pins).toEqual([{ blockFk: blockId, estimated: true, id: pin.id, lat: 49.1, long: 12.1, regionFk: regionId }])
@@ -53,19 +57,19 @@ describe.skipIf(!reachable)('pin.server', () => {
 
   it('moves a pin, keeping estimated when none is given', async () => {
     const [{ id }] = (await state()).pins
-    await movePin(db, id, { lat: 49.2, long: 12.2 })
+    await moveGeolocation(db, id, { lat: 49.2, long: 12.2 })
     expect((await state()).pins[0]).toMatchObject({ estimated: true, lat: 49.2, long: 12.2 })
   })
 
   it('moves a pin, writing estimated when given', async () => {
     const [{ id }] = (await state()).pins
-    await movePin(db, id, { estimated: false, lat: 49.3, long: 12.3 })
+    await moveGeolocation(db, id, { estimated: false, lat: 49.3, long: 12.3 })
     expect((await state()).pins[0]).toMatchObject({ estimated: false, lat: 49.3, long: 12.3 })
   })
 
   it('removes a pin from both sides', async () => {
     const { geolocationFk } = await state()
-    await removePin(db, { geolocationFk: geolocationFk!, id: blockId })
+    await removeGeolocation(db, { geolocationFk: geolocationFk!, id: blockId })
     expect(await state()).toEqual({ geolocationFk: null, pins: [] })
   })
 })

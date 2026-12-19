@@ -14,8 +14,8 @@
   import { deleteArea, restoreArea } from '$lib/entities/area/writes'
   import { uploaded } from '$lib/entities/deviceId.svelte'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
-  import type { LocationState } from '$lib/entities/geolocation/location.svelte'
-  import LocationMeta from '$lib/entities/geolocation/LocationMeta.svelte'
+  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
+  import GeolocationMeta from '$lib/entities/geolocation/GeolocationMeta.svelte'
   import { areaSide } from '$lib/entities/merge/sides'
   import { createRemovalChoice } from '$lib/entities/moderation/choice.svelte'
   import RemovalChoice from '$lib/entities/moderation/RemovalChoice.svelte'
@@ -35,7 +35,7 @@
     destination: Coords | undefined
     /** No parking, and the blocks whose centroid stands in for it have not all arrived. */
     locating: boolean
-    location: LocationState
+    location: DistanceState
     save: SaveState
   }
 
@@ -87,7 +87,7 @@
   <!-- Only a sector has a location. While locating it claims nothing; a "no location" line then slides
        in above the bar, a deliberate exception: holding it would collapse for most sectors. -->
   {#if area.type === 'sector'}
-    <LocationMeta
+    <GeolocationMeta
       distance={location.distance}
       href={destination == null && canAddParkingHere && !waiting ? parkingHref : undefined}
       isHere={location.isHere}

@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { m } from '$lib/paraglide/messages'
   import { defineMeta } from '@storybook/addon-svelte-csf'
-  import BlockLocationConfirm from './BlockLocationConfirm.svelte'
+  import BlockGeolocationConfirm from './BlockGeolocationConfirm.svelte'
 
   // The dialog portals into <body>, so the canvas stays empty and gets no padding. No autodocs:
   // a docs page renders every story into one document, and three portalled modal dialogs would
@@ -13,9 +13,9 @@
 
   const { Story } = defineMeta({
     args: { onCancel: noop, onConfirm: noop, onPinNow: noop, open: true },
-    component: BlockLocationConfirm,
+    component: BlockGeolocationConfirm,
     parameters: { layout: 'fullscreen' },
-    title: 'Entities/Block/BlockLocationConfirm',
+    title: 'Entities/Block/BlockGeolocationConfirm',
   })
 </script>
 

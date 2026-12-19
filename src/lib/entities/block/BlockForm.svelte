@@ -6,15 +6,15 @@
   import { seedOnKeyChange } from '$lib/forms/seed.svelte'
   import type { FormStore } from '$lib/forms/store.svelte'
   import { createAreaPickerMapData } from '$lib/map/explore/exploreData.svelte'
-  import { userLocation } from '$lib/map/geolocation.svelte'
-  import LocationPickerScreen from '$lib/map/picker/LocationPickerScreen.svelte'
+  import GeolocationPickerScreen from '$lib/map/picker/GeolocationPickerScreen.svelte'
+  import { userLocation } from '$lib/map/userLocation.svelte'
   import { m } from '$lib/paraglide/messages'
   import type { MutationResult } from '$lib/remote/mutation'
   import { getGlobalState } from '$lib/state/global.svelte'
   import { back } from '$lib/state/navigation.svelte'
   import { toaster } from '$lib/state/toast/toast'
   import BlockFormFields from './BlockFormFields.svelte'
-  import BlockLocationConfirm from './BlockLocationConfirm.svelte'
+  import BlockGeolocationConfirm from './BlockGeolocationConfirm.svelte'
   import type { BlockFormInput } from './dto'
 
   type Coords = { lat: number; long: number }
@@ -181,7 +181,7 @@
 </script>
 
 {#if step === 'pin'}
-  <LocationPickerScreen
+  <GeolocationPickerScreen
     mapData={picker.mapData}
     areaExtent={picker.areaExtent}
     initial={committed}
@@ -217,7 +217,7 @@
     />
   </Form>
 
-  <BlockLocationConfirm
+  <BlockGeolocationConfirm
     open={confirmOpen}
     title={editing ? m.blocks_edit_confirmTitle() : undefined}
     confirmLabel={editing ? m.blocks_edit_saveWithoutLocation() : undefined}

@@ -493,7 +493,7 @@ export async function integrityCounts(
          where bs.region_fk in (${regions}) and bs.region_fk <> f.region_fk`,
     ],
     [
-      'a pin whose area or block is in another region',
+      'a geolocation whose area or block is in another region',
       tx`select count(*)::int as c from geolocations g
          left join areas a on a.id = g.area_fk left join blocks b on b.id = g.block_fk
          where g.region_fk in (${regions}) and g.region_fk <> coalesce(b.region_fk, a.region_fk)`,

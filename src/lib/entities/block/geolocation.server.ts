@@ -9,19 +9,19 @@ import { byIdOrUuid, requireRow } from '$lib/remote/require.server'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { createUpdateEvent, lastChanges } from '../event/event.server'
-import type { blockPinSchema, setBlockLocationSchema } from './dto'
-import { blockPinFingerprint } from './fingerprint'
+import type { blockGeolocationSchema, setBlockGeolocationSchema } from './dto'
+import { blockGeolocationFingerprint } from './fingerprint'
 import { canEditBlock } from './permissions'
 
 type Caller = Pick<Context, 'db' | 'user' | 'userRegions'>
 
 type Db = PostgresJsDatabase<typeof schema>
 
-type PinValue = z.output<typeof blockPinSchema>
+type GeolocationValue = z.output<typeof blockGeolocationSchema>
 
 /** A block's pin is a geolocation row it points at, which points back. Never `areaFk`: that marks a
  *  parking, which `deleteParking` removes under a different permission. */
-export async function attachPin(
+export async function attachGeolocation(
   db: Db,
   block: { id: number; regionFk: number },
   at: { estimated: boolean; lat: number; long: number },
@@ -36,12 +36,12 @@ export async function attachPin(
 
 /** Backfill a rough pin from a topo photo's GPS EXIF when the block has none yet. Marked
  *  `estimated`, and a no-op once the block has any geolocation, so it never overrides a real pin. */
-export async function estimateBlockLocationRow(value: PinValue, { db, user, userRegions }: Caller) {
+export async function estimateBlockGeolocationRow(value: GeolocationValue, { db, user, userRegions }: Caller) {
   const block = await requireEditableBlock(db, value.id, userRegions)
 
   if (block.geolocationFk != null) return
 
-  await attachPin(db, block, { estimated: true, lat: value.lat, long: value.long })
+  await attachGeolocation(db, block, { estimated: true, lat: value.lat, long: value.long })
 
   // Always the first pin (the guard above returns when the block has one), so no old value.
   await createUpdateEvent(db, {
@@ -67,22 +67,22 @@ export async function lockLiveBlock(db: Context['db'], id: number | string) {
 
 /** Move a pin in place. An omitted `estimated` keeps the stored flag (drizzle skips undefined): a map
  *  drag confirms nothing. */
-export async function movePin(db: Db, pinId: number, at: { estimated?: boolean; lat: number; long: number }) {
+export async function moveGeolocation(db: Db, pinId: number, at: { estimated?: boolean; lat: number; long: number }) {
   await db
     .update(geolocations)
     .set({ estimated: at.estimated, lat: at.lat, long: at.long })
     .where(eq(geolocations.id, pinId))
 }
 /** Drop a pin: the block's link first, so the row it points at can be deleted. */
-export async function removePin(db: Db, block: { geolocationFk: number; id: number }) {
+export async function removeGeolocation(db: Db, block: { geolocationFk: number; id: number }) {
   await db.update(blocks).set({ geolocationFk: null }).where(eq(blocks.id, block.id))
   await db.delete(geolocations).where(eq(geolocations.id, block.geolocationFk))
 }
 
 /** Move-on-the-map shortcut: set the block's pin straight from the picker, skipping the
  *  edit form. Upserts the geolocation (and links it on first set). */
-export async function setBlockLocationRow(
-  { was, ...value }: z.output<typeof setBlockLocationSchema>,
+export async function setBlockGeolocationRow(
+  { was, ...value }: z.output<typeof setBlockGeolocationSchema>,
   { db, user, userRegions }: Caller,
   refuse: (message: FormMessage, field: 'pin', conflicts: Conflict[]) => never,
 ) {
@@ -96,7 +96,7 @@ export async function setBlockLocationRow(
   // Lat and long only: a drag carries no `estimated` and keeps the stored flag.
   if (was !== undefined) {
     const at = (pin: null | undefined | { lat: number; long: number }) =>
-      blockPinFingerprint(pin == null ? null : { estimated: false, lat: pin.lat, long: pin.long })
+      blockGeolocationFingerprint(pin == null ? null : { estimated: false, lat: pin.lat, long: pin.long })
     if (at(existing) === at(value)) return
     if (at(existing) !== at(was)) {
       const conflicts = await lastChanges(db, { id: block.id, type: 'block' }, ['pin'], { pin: 'location' })
@@ -105,9 +105,9 @@ export async function setBlockLocationRow(
   }
 
   if (existing == null) {
-    await attachPin(db, block, { estimated: false, lat: value.lat, long: value.long })
+    await attachGeolocation(db, block, { estimated: false, lat: value.lat, long: value.long })
   } else {
-    await movePin(db, existing.id, { lat: value.lat, long: value.long })
+    await moveGeolocation(db, existing.id, { lat: value.lat, long: value.long })
   }
 
   // The pin dragged on the map keeps whatever `estimated` flag it had: this move confirms

@@ -39,7 +39,7 @@
 
 <!-- Tap the map to trace a walking path from the parking to the area. -->
 <div class="relative min-h-0 flex-1">
-  <!-- Fill via absolute inset-0 (same as LocationPicker): the map's own height:100%
+  <!-- Fill via absolute inset-0 (same as GeolocationPicker): the map's own height:100%
        can't resolve through the flex-grown parents, so give it a positioned box instead. -->
   <div class="absolute inset-0">
     <Map {...pickerMapProps(mapData)} drawPath focus={pathFocus} onpathpoint={addWaypoint} pathLine={pathPoints} />

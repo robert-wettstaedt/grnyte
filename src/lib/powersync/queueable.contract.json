@@ -162,7 +162,7 @@
       "mode": "soft"
     }
   ],
-  "blocks.setLocation": {
+  "blocks.setGeolocation": {
     "id": 7,
     "lat": 49.1,
     "long": 11.5,

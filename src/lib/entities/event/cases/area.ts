@@ -8,7 +8,7 @@
 import { stringifyCoords } from '$lib/map/coords'
 import { stringifyDeletionScale } from '../metadata'
 import type { EventCase } from './types'
-import { areaEntity, change, eventAgo, ME, PIN } from './world'
+import { areaEntity, change, eventAgo, GEOLOCATION, ME } from './world'
 
 export const AREA_CASES: EventCase[] = [
   {
@@ -198,7 +198,7 @@ export const AREA_CASES: EventCase[] = [
     events: [
       eventAgo(120, {
         actorFk: ME,
-        metadata: stringifyCoords(PIN),
+        metadata: stringifyCoords(GEOLOCATION),
         objectId: 300,
         objectType: 'area',
         verb: 'add',
@@ -215,7 +215,7 @@ export const AREA_CASES: EventCase[] = [
     events: [
       eventAgo(115, {
         actorFk: ME,
-        metadata: stringifyCoords(PIN, true),
+        metadata: stringifyCoords(GEOLOCATION, true),
         objectId: 300,
         objectType: 'area',
         verb: 'remove',

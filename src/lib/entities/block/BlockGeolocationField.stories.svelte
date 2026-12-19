@@ -1,7 +1,7 @@
 <script module lang="ts">
   import type { MapData } from '$lib/map/types'
   import { defineMeta } from '@storybook/addon-svelte-csf'
-  import BlockLocationField from './BlockLocationField.svelte'
+  import BlockGeolocationField from './BlockGeolocationField.svelte'
 
   const noop = () => {}
 
@@ -21,11 +21,11 @@
       onRemove: noop,
       onUseCurrentLocation: noop,
     },
-    component: BlockLocationField,
+    component: BlockGeolocationField,
     // A form column on a phone, the width this field is filled in at.
     parameters: { layout: 'centered', width: 380 },
     tags: ['autodocs'],
-    title: 'Entities/Block/BlockLocationField',
+    title: 'Entities/Block/BlockGeolocationField',
   })
 
   // Frankenjura, northern and eastern, so the formatter prints N and E.

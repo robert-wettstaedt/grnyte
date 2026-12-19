@@ -8,7 +8,7 @@
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { blockPinFingerprint } from './fingerprint'
+import { blockGeolocationFingerprint } from './fingerprint'
 
 const REGION = '__block_pin_region__'
 /**
@@ -108,7 +108,7 @@ const storedName = async () =>
  * wrong the canonical form was. The client's value comes from Zero, which never went through
  * Postgres' text output, and these literals are that value.
  */
-const CLIENT_KNOWN = blockPinFingerprint({ estimated: false, lat: LAT, long: LONG })
+const CLIENT_KNOWN = blockGeolocationFingerprint({ estimated: false, lat: LAT, long: LONG })
 
 async function expectUntouched() {
   expect(await storedName()).toBe('__block_pin_block__')
@@ -131,7 +131,7 @@ describe.skipIf(!reachable)('updateBlock pin staleness guard', () => {
     const known = CLIENT_KNOWN
     await sql`update public.geolocations set lat = 48.1 where block_fk = ${blockId}`
 
-    expect(pushRefusal(await submit(edit(known, { name: 'Should Not Land' }))).message).toBe('blocks_pinStale')
+    expect(pushRefusal(await submit(edit(known, { name: 'Should Not Land' }))).message).toBe('blocks_locationStale')
 
     expect(await storedName()).toBe('__block_pin_block__')
     expect(await storedPin()).toMatchObject({ lat: 48.1 })
@@ -140,16 +140,16 @@ describe.skipIf(!reachable)('updateBlock pin staleness guard', () => {
   it('refuses a submit claiming there was no pin, which is the deletion this guards', async () => {
     // The shipped route bug in its block shape: a form that never loaded the geolocation posts no
     // coordinates, and without the guard `updateBlock` deletes the row.
-    const result = await submit({ ...edit(blockPinFingerprint(null), { name: 'Wiped' }), lat: '', long: '' })
+    const result = await submit({ ...edit(blockGeolocationFingerprint(null), { name: 'Wiped' }), lat: '', long: '' })
 
-    expect(pushRefusal(result).message).toBe('blocks_pinStale')
+    expect(pushRefusal(result).message).toBe('blocks_locationStale')
 
     await expectUntouched()
   })
 
   it('refuses a submit that omits the fingerprint, so an old tab cannot bypass it', async () => {
     expect(pushRefusal(await submit(edit(undefined, { name: 'Should Not Land Either' }))).message).toBe(
-      'blocks_pinStale',
+      'blocks_locationStale',
     )
 
     await expectUntouched()

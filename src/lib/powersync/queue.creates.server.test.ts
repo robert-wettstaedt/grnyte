@@ -1,6 +1,6 @@
 import { areaCreateQueue, areaQueue } from '$lib/entities/area/queue'
 import { ascentQueue } from '$lib/entities/ascent/queue'
-import { blockCreateQueue, blockLocationQueue } from '$lib/entities/block/queue'
+import { blockCreateQueue, blockGeolocationQueue } from '$lib/entities/block/queue'
 import { routeCreateQueue } from '$lib/entities/route/queue'
 import { topoLinesQueue } from '$lib/entities/topo/queue'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -142,7 +142,7 @@ describe('the block create entry', () => {
   it('moves the pin of a block made offline by its device id, which the move waits for', async () => {
     await enqueue(db, 'blocks.create', blockEntry, block('3'), 'account')
     const move = { id: BLOCK, lat: 49.2, long: 11.6 }
-    await enqueue(db, 'blocks.setLocation', blockLocationQueue, move, 'account')
+    await enqueue(db, 'blocks.setGeolocation', blockGeolocationQueue, move, 'account')
 
     expect(
       await db.get(
@@ -150,7 +150,7 @@ describe('the block create entry', () => {
         [BLOCK],
       ),
     ).toEqual({ lat: 49.2, long: 11.6 })
-    expect(blockLocationQueue.refersTo?.(move)).toEqual([BLOCK])
+    expect(blockGeolocationQueue.refersTo?.(move)).toEqual([BLOCK])
   })
 
   it('keeps one row when saved again after a refusal', async () => {

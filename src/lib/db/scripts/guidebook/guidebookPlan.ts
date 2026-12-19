@@ -14,7 +14,7 @@ const int = z.nullable(z.int())
 const ref = z.union([z.strictObject({ id }), z.strictObject({ key: z.string() })])
 const pair = <T extends z.ZodMiniType>(value: T) => z.strictObject({ new: value, old: value })
 const point = z.strictObject({ estimated: z.boolean(), lat: z.number(), lng: z.number() })
-const pin = z.nullable(z.strictObject({ lat: z.number(), lng: z.number() }))
+const geolocation = z.nullable(z.strictObject({ lat: z.number(), lng: z.number() }))
 /** A place as the snapshot held it: always a row that exists, or no parent at all. */
 const oldRef = z.strictObject({ id: z.nullable(id) })
 const areaType = z.enum(['area', 'sector'])
@@ -57,7 +57,7 @@ const opSchema = z.discriminatedUnion('op', [
       description: z.optional(pair(text)),
       name: z.optional(pair(text)),
       order: z.optional(z.strictObject({ new: z.int(), old: int })),
-      point: z.optional(z.strictObject({ new: point, old: pin })),
+      point: z.optional(z.strictObject({ new: point, old: geolocation })),
     }),
   }),
   z.strictObject({

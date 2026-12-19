@@ -107,20 +107,20 @@ export async function splitRegion(tx: Tx, preflight: Preflight, options: SplitRe
     // NOT NULL DEFAULT 'area', so prod may carry a root typed 'area' that holds blocks anyway.
     // Deleting it would dangle `blocks.area_fk`, which is NOT NULL, and replica mode would not
     // complain.
-    const ownContent = await tx<{ blocks: number; files: number; id: number; pins: number; prose: number }[]>`
+    const ownContent = await tx<{ blocks: number; files: number; geolocations: number; id: number; prose: number }[]>`
       select
         a.id,
         (select count(*)::int from blocks b where b.area_fk = a.id) as blocks,
         (select count(*)::int from files f where f.area_fk = a.id) as files,
-        (select count(*)::int from geolocations g where g.area_fk = a.id) as pins,
+        (select count(*)::int from geolocations g where g.area_fk = a.id) as geolocations,
         (case when coalesce(a.description, '') <> '' or a.geo_paths is not null
                    or a.walking_paths is not null then 1 else 0 end) as prose
       from areas a where a.id in ${tx(rootIds)}`
-    for (const row of ownContent.filter((r) => r.blocks + r.files + r.pins + r.prose > 0)) {
+    for (const row of ownContent.filter((r) => r.blocks + r.files + r.geolocations + r.prose > 0)) {
       const parts = [
         row.blocks > 0 && `${row.blocks} block(s) directly attached`,
         row.files > 0 && `${row.files} file(s)`,
-        row.pins > 0 && `${row.pins} parking pin(s)`,
+        row.geolocations > 0 && `${row.geolocations} parking geolocation(s)`,
         row.prose > 0 && 'a description, geo paths or walking paths',
       ].filter(Boolean)
       fail(`root area ${row.id} carries content of its own (${parts.join(', ')}), which a region cannot hold`)

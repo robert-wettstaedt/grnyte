@@ -1,13 +1,13 @@
-import { userLocation } from '$lib/map/geolocation.svelte'
 import { formatMetres, haversineMetres, type Coords } from '$lib/map/map'
+import { userLocation } from '$lib/map/userLocation.svelte'
 
-export type LocationState = {
+export type DistanceState = {
   readonly distance: string | undefined
   readonly isHere: boolean
 }
 
 /** Live distance to an entity, for the location meta line. Call during component init. */
-export function createLocationState(destination: () => Coords | undefined): LocationState {
+export function createDistanceState(destination: () => Coords | undefined): DistanceState {
   // Gated so a page with nowhere to go never prompts for location permission.
   const location = userLocation(() => destination() != null)
 

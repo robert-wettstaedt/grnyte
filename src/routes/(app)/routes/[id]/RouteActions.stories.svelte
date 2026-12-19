@@ -3,7 +3,7 @@
   import { blockName } from '$lib/entities/block/mapper'
   import { toDisplayName } from '$lib/entities/displayName'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
-  import type { LocationState } from '$lib/entities/geolocation/location.svelte'
+  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
   import type { RouteDetail } from '$lib/entities/route/dto'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { ADMIN, MAINTAINER, MEMBER, USER } from '../../../../../.storybook/regions'
@@ -50,7 +50,7 @@
   }
 
   const save: SaveState = { count: 0, pending: false, saved: false, toggle: async () => {} }
-  const location: LocationState = { distance: '340 m', isHere: false }
+  const location: DistanceState = { distance: '340 m', isHere: false }
 
   const { Story } = defineMeta({
     args: { block, location, route, save },

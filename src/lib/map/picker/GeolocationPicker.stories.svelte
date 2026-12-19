@@ -2,7 +2,7 @@
   import type { BlockDetail } from '$lib/entities/block/dto'
   import { blockName } from '$lib/entities/block/mapper'
   import { toDisplayName } from '$lib/entities/displayName'
-  import LocationPicker from '$lib/map/picker/LocationPicker.svelte'
+  import GeolocationPicker from '$lib/map/picker/GeolocationPicker.svelte'
   import type { MapData } from '$lib/map/types'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'
@@ -46,18 +46,18 @@
 
   const { Story } = defineMeta({
     args: { areaExtent, mapData, placedCenter: null },
-    component: LocationPicker,
+    component: GeolocationPicker,
     parameters: { backgrounds: { value: 'card' }, layout: 'centered', width: 400 },
     tags: ['autodocs'],
-    title: 'Map/LocationPicker',
+    title: 'Map/GeolocationPicker',
   })
 </script>
 
 <!-- The picker fills a flex column in the app (a full-screen editor step), so give it a definite
      box here: without one the map's absolutely positioned fill has nothing to resolve against. -->
-{#snippet frame(args: ComponentProps<typeof LocationPicker>)}
+{#snippet frame(args: ComponentProps<typeof GeolocationPicker>)}
   <div class="bg-surface-50-950 border-surface-200-800 flex h-140 flex-col overflow-hidden rounded-2xl border">
-    <LocationPicker {...args} />
+    <GeolocationPicker {...args} />
   </div>
 {/snippet}
 

@@ -2,7 +2,7 @@ import OlGeolocation from 'ol/Geolocation.js'
 import type OlMap from 'ol/Map.js'
 import Overlay from 'ol/Overlay.js'
 
-interface GeolocationCallbacks {
+interface UserLocationCallbacks {
   /** Every fix, in the view's projection. Whether it moves the camera is the camera's decision. */
   onFix: (position: number[]) => void
   /** Following ended for a reason only this module knows about, so the camera is released. */
@@ -11,7 +11,7 @@ interface GeolocationCallbacks {
   setError: (code: number | undefined) => void
 }
 
-export function setupGeolocation(mapInstance: OlMap, callbacks: GeolocationCallbacks): () => void {
+export function setupUserLocation(mapInstance: OlMap, callbacks: UserLocationCallbacks): () => void {
   const geolocation = new OlGeolocation({
     projection: mapInstance.getView().getProjection(),
     // ponytail: 10s timeout so a device that can never get a high-accuracy fix (indoors,
@@ -21,11 +21,11 @@ export function setupGeolocation(mapInstance: OlMap, callbacks: GeolocationCallb
   })
   mapInstance.set('geolocation', geolocation)
 
-  const geolocationOverlay = new Overlay({
+  const userLocationOverlay = new Overlay({
     positioning: 'center-center',
     stopEvent: false,
   })
-  mapInstance.addOverlay(geolocationOverlay)
+  mapInstance.addOverlay(userLocationOverlay)
 
   let markerEl: HTMLDivElement | null = null
   // Unwrapped so the cone takes the short way round at 359° -> 0° instead of spinning back.
@@ -58,10 +58,10 @@ export function setupGeolocation(mapInstance: OlMap, callbacks: GeolocationCallb
       const cone = document.createElement('div')
       cone.className = 'geolocation-marker__heading'
       markerEl.append(cone)
-      geolocationOverlay.setElement(markerEl)
+      userLocationOverlay.setElement(markerEl)
     }
 
-    geolocationOverlay.setPosition(position)
+    userLocationOverlay.setPosition(position)
     applyHeading()
     callbacks.setError(undefined)
 

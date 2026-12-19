@@ -2,7 +2,7 @@
   import type { AreaDetail } from '$lib/entities/area/dto'
   import { toDisplayName } from '$lib/entities/displayName'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
-  import type { LocationState } from '$lib/entities/geolocation/location.svelte'
+  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { ADMIN, MAINTAINER, MEMBER, USER } from '../../../../../../../../.storybook/regions'
   import { sheetState } from '../../../Modal/sheetState.svelte'
@@ -28,7 +28,7 @@
   })
 
   const save: SaveState = { count: 0, pending: false, saved: false, toggle: async () => {} }
-  const location: LocationState = { distance: '1.2 km', isHere: false }
+  const location: DistanceState = { distance: '1.2 km', isHere: false }
   const parked = { estimated: false, id: 1, lat: 48.4104, long: 2.6118 }
 
   // The Show square is gated on layout state Storybook never mounts, so each story states what the

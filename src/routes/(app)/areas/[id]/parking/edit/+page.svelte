@@ -13,7 +13,7 @@
   import { createFormStore } from '$lib/forms/store.svelte'
   import { createAreaPickerMapData } from '$lib/map/explore/exploreData.svelte'
   import { coordsFromParams } from '$lib/map/map'
-  import LocationPicker from '$lib/map/picker/LocationPicker.svelte'
+  import GeolocationPicker from '$lib/map/picker/GeolocationPicker.svelte'
   import { encodePath } from '$lib/map/polyline'
   import type { MapFocus } from '$lib/map/types'
   import { m } from '$lib/paraglide/messages'
@@ -164,7 +164,7 @@
 </Form>
 
 {#snippet placeStep()}
-  <LocationPicker
+  <GeolocationPicker
     mapData={picker.mapData}
     areaExtent={picker.areaExtent}
     {placedCenter}

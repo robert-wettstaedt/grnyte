@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { MapData } from '$lib/map/types'
-  import BlockLocationField from './BlockLocationField.svelte'
+  import BlockGeolocationField from './BlockGeolocationField.svelte'
 
   const { changes }: { changes: boolean[] } = $props()
   let estimated = $state(true)
 </script>
 
-<BlockLocationField
+<BlockGeolocationField
   {estimated}
   locating={false}
   location={{ lat: 49.1, long: 12.1 }}

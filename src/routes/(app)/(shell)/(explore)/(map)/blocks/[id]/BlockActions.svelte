@@ -9,14 +9,14 @@
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
   import MoreMenu from '$lib/components/MoreMenu/MoreMenu.svelte'
   import type { BlockDetail } from '$lib/entities/block/dto'
+  import { blockGeolocationStatus, blockRepairHref } from '$lib/entities/block/geolocation'
   import { canDeleteBlock, canEditBlock } from '$lib/entities/block/permissions'
-  import { blockPin, blockRepairHref } from '$lib/entities/block/pin'
   import { waitForBlock } from '$lib/entities/block/resources.svelte'
   import { deleteBlock, restoreBlock } from '$lib/entities/block/writes'
   import { uploaded } from '$lib/entities/deviceId.svelte'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
-  import type { LocationState } from '$lib/entities/geolocation/location.svelte'
-  import LocationMeta from '$lib/entities/geolocation/LocationMeta.svelte'
+  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
+  import GeolocationMeta from '$lib/entities/geolocation/GeolocationMeta.svelte'
   import { blockSide } from '$lib/entities/merge/sides'
   import { createRemovalChoice } from '$lib/entities/moderation/choice.svelte'
   import RemovalChoice from '$lib/entities/moderation/RemovalChoice.svelte'
@@ -31,7 +31,7 @@
 
   interface Props {
     block: BlockDetail
-    location: LocationState
+    location: DistanceState
     /** Routes on this block: with none, `BlockEmpty` already offers the add. */
     routeCount: number
     save: SaveState
@@ -58,7 +58,7 @@
   const editHref = $derived(resolve('/(app)/blocks/[id]/edit', { id: String(block.id) }))
   const moveHref = $derived(resolve('/(app)/blocks/[id]/move', { id: String(block.id) }))
 
-  const pin = $derived(blockPin(block))
+  const pin = $derived(blockGeolocationStatus(block))
   const repairHref = $derived(blockRepairHref(block, canEdit))
 
   const onDelete = () =>
@@ -74,7 +74,7 @@
 </script>
 
 <div>
-  <LocationMeta distance={location.distance} href={repairHref} isHere={location.isHere} {pin} />
+  <GeolocationMeta distance={location.distance} href={repairHref} isHere={location.isHere} {pin} />
 
   <ActionBar>
     <!-- A square, not the labelled `cta` slot: six actions only clear a 360px row as squares. -->

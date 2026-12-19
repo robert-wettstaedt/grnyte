@@ -12,12 +12,12 @@
   import ShareButton from '$lib/components/ShareButton/ShareButton.svelte'
   import ShowOnMapButton from '$lib/components/ShowOnMapButton/ShowOnMapButton.svelte'
   import type { BlockDetail } from '$lib/entities/block/dto'
+  import { blockGeolocationStatus, blockRepairHref } from '$lib/entities/block/geolocation'
   import { canEditBlock } from '$lib/entities/block/permissions'
-  import { blockPin, blockRepairHref } from '$lib/entities/block/pin'
   import { uploaded } from '$lib/entities/deviceId.svelte'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
-  import type { LocationState } from '$lib/entities/geolocation/location.svelte'
-  import LocationMeta from '$lib/entities/geolocation/LocationMeta.svelte'
+  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
+  import GeolocationMeta from '$lib/entities/geolocation/GeolocationMeta.svelte'
   import { entityHref } from '$lib/entities/href'
   import { routeSide } from '$lib/entities/merge/sides'
   import { createRemovalChoice } from '$lib/entities/moderation/choice.svelte'
@@ -37,7 +37,7 @@
   interface Props {
     /** The block the route sits on: its pin is the directions target. */
     block: BlockDetail | undefined
-    location: LocationState
+    location: DistanceState
     route: RouteDetail
     save: SaveState
   }
@@ -66,7 +66,7 @@
   )
 
   // 'set' while the block loads, so the line stays empty instead of claiming a missing pin.
-  const pin = $derived(block == null ? 'set' : blockPin(block))
+  const pin = $derived(block == null ? 'set' : blockGeolocationStatus(block))
 
   // The pin belongs to the block, so the repair does too.
   const repairHref = $derived(
@@ -86,7 +86,7 @@
 </script>
 
 <div>
-  <LocationMeta distance={location.distance} href={repairHref} isHere={location.isHere} {pin} />
+  <GeolocationMeta distance={location.distance} href={repairHref} isHere={location.isHere} {pin} />
 
   <ActionBar>
     <!-- The block's sheet frames it, so Show is just the way there; Back returns here. -->

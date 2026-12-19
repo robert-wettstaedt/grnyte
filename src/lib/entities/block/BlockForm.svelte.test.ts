@@ -7,17 +7,17 @@ import BlockForm from './BlockForm.svelte'
 import { blockActionSchema } from './dto'
 
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('./BlockLocationField.svelte', async () => ({
-  default: (await import('./BlockLocationField.fixture.svelte')).default,
+vi.mock('./BlockGeolocationField.svelte', async () => ({
+  default: (await import('./BlockGeolocationField.fixture.svelte')).default,
 }))
-vi.mock('$lib/map/picker/LocationPickerScreen.svelte', async () => ({
-  default: (await import('./LocationPickerScreen.fixture.svelte')).default,
+vi.mock('$lib/map/picker/GeolocationPickerScreen.svelte', async () => ({
+  default: (await import('./GeolocationPickerScreen.fixture.svelte')).default,
 }))
 vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/map/explore/exploreData.svelte', () => ({
   createAreaPickerMapData: () => ({ areaExtent: undefined, mapData: {} }),
 }))
-vi.mock('$lib/map/geolocation.svelte', () => ({ userLocation: () => ({ current: undefined }) }))
+vi.mock('$lib/map/userLocation.svelte', () => ({ userLocation: () => ({ current: undefined }) }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
 vi.mock('$lib/state/global.svelte', () => ({

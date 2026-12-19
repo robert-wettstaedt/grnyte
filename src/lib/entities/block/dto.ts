@@ -64,7 +64,7 @@ export const createBlockSchema = z.extend(blockActionSchema, { uuid: deviceUuid 
 export type BlockFormInput = z.input<typeof blockActionSchema>
 
 /** Coordinates aimed at one live block, the shape both pin-only commands take. */
-export const blockPinSchema = z.object({ id: rowId, lat: boundedDegrees(90), long: boundedDegrees(180) })
+export const blockGeolocationSchema = z.object({ id: rowId, lat: boundedDegrees(90), long: boundedDegrees(180) })
 
 const wasText = z.optional(z.nullable(z.string()))
 
@@ -79,8 +79,8 @@ export const updateBlockSchema = z.extend(blockActionSchema, {
   ),
 })
 
-/** `blocks.setLocation`: `was` is the seeded pin's coordinates, null when it had none. */
-export const setBlockLocationSchema = z.extend(blockPinSchema, {
+/** `blocks.setGeolocation`: `was` is the seeded pin's coordinates, null when it had none. */
+export const setBlockGeolocationSchema = z.extend(blockGeolocationSchema, {
   was: z.optional(z.nullable(z.strictObject({ lat: z.number(), long: z.number() }))),
 })
 
@@ -95,7 +95,7 @@ export const restoreBlockSchema = z.discriminatedUnion('mode', [
     }),
     blockId: z.number(),
     // Bounded like every other coordinate this app accepts (`coordinate(90)` on the block form,
-    // `blockPinSchema` on the pin mutators). `geolocations` has no CHECK constraint,
+    // `blockGeolocationSchema` on the pin mutators). `geolocations` has no CHECK constraint,
     // so an unbounded snapshot was the one door that could park a block at lat 999.
     geolocation: z.nullable(z.object({ estimated: z.boolean(), lat: boundedDegrees(90), long: boundedDegrees(180) })),
     mode: z.literal('hard'),

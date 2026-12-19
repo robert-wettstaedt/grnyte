@@ -12,9 +12,9 @@ import { canAddBlock, canEditArea } from '../area/permissions'
 import { createUpdateEvent, insertEvent, lastChanges } from '../event/event.server'
 import { notifyMentions } from '../notification/notification.server'
 import type { createBlockSchema, updateBlockSchema } from './dto'
-import { blockPinFingerprint } from './fingerprint'
+import { blockGeolocationFingerprint } from './fingerprint'
+import { attachGeolocation, lockLiveBlock, moveGeolocation, removeGeolocation } from './geolocation.server'
 import { canEditBlock } from './permissions'
-import { attachPin, lockLiveBlock, movePin, removePin } from './pin.server'
 
 export type Refuse = (
   message: FormMessage,
@@ -91,7 +91,7 @@ export async function createBlockRow(value: Value, { afterCommit, db, user, user
   const block = created.row
 
   if (value.lat != null && value.long != null) {
-    await attachPin(db, block, { estimated: value.estimated, lat: value.lat, long: value.long })
+    await attachGeolocation(db, block, { estimated: value.estimated, lat: value.lat, long: value.long })
   }
 
   await refreshAreaType(db, area.id)
@@ -140,16 +140,19 @@ export async function updateBlockRow(
       : ((await db.query.geolocations.findFirst({ where: eq(geolocations.id, block.geolocationFk) })) ?? null)
   // A tab from before changed-fields saves sends no `was` and replaces every field, pin included,
   // so it proves the pin it replaces; past that gate it is a `was` of the stored values.
-  if (was == null && value.known !== blockPinFingerprint(storedPin)) refuse(formError('blocks_pinStale'))
+  if (was == null && value.known !== blockGeolocationFingerprint(storedPin)) refuse(formError('blocks_locationStale'))
   const { pin: wasPin, ...wasScalars } = was ?? { ...stored, pin: storedPin }
   const { clashes, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, wasScalars)
   const newPin =
     value.lat != null && value.long != null ? { estimated: value.estimated, lat: value.lat, long: value.long } : null
   // The pin writes only when `was` names it and it moved; one moved by someone else since is a clash.
-  const writePin = wasPin !== undefined && blockPinFingerprint(storedPin) !== blockPinFingerprint(newPin)
+  const writePin =
+    wasPin !== undefined && blockGeolocationFingerprint(storedPin) !== blockGeolocationFingerprint(newPin)
   const clashed = [
     ...clashes,
-    ...(writePin && blockPinFingerprint(storedPin) !== blockPinFingerprint(wasPin) ? (['pin'] as const) : []),
+    ...(writePin && blockGeolocationFingerprint(storedPin) !== blockGeolocationFingerprint(wasPin)
+      ? (['pin'] as const)
+      : []),
   ]
   if (clashed.length > 0) {
     const conflicts = await lastChanges(db, { id: block.id, type: 'block' }, clashed, { pin: 'location' })
@@ -182,12 +185,12 @@ export async function updateBlockRow(
     newLocation = stringifyCoords(newPin, newPin.estimated)
 
     if (storedPin == null) {
-      await attachPin(db, block, newPin)
+      await attachGeolocation(db, block, newPin)
     } else {
-      await movePin(db, storedPin.id, newPin)
+      await moveGeolocation(db, storedPin.id, newPin)
     }
   } else if (writePin && block.geolocationFk != null) {
-    await removePin(db, { geolocationFk: block.geolocationFk, id: block.id })
+    await removeGeolocation(db, { geolocationFk: block.geolocationFk, id: block.id })
   }
 
   if (writes.length > 0) {

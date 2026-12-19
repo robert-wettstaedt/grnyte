@@ -16,7 +16,7 @@ import { verbEntry, type VerbField } from './verbs'
  *
  * The same contract the card view keeps (see `card.ts`): message keys and raw values come out
  * of here, never resolved copy and never a formatted string. A test can assert that a nudged
- * pin reads `event_changeLocationConfirmed` rather than that it reads "Approximate pin
+ * pin reads `event_changeLocationConfirmed` rather than that it reads "Approximate location
  * confirmed" in whichever language ran. Formatting is the markup's half, because it is the
  * half that legitimately needs the reader: their locale, their unit preference, their grading
  * scale.

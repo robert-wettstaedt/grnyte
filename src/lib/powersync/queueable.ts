@@ -3,7 +3,7 @@ import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '$lib/entities/a
 import {
   blockCreateQueue,
   blockDeleteQueue,
-  blockLocationQueue,
+  blockGeolocationQueue,
   blockQueue,
   blockRestoreQueue,
 } from '$lib/entities/block/queue'
@@ -27,7 +27,7 @@ export const queueable: Record<string, QueueEntry<never>> = {
   'blocks.create': blockCreateQueue as QueueEntry<never>,
   'blocks.delete': blockDeleteQueue as QueueEntry<never>,
   'blocks.restore': blockRestoreQueue as QueueEntry<never>,
-  'blocks.setLocation': blockLocationQueue as QueueEntry<never>,
+  'blocks.setGeolocation': blockGeolocationQueue as QueueEntry<never>,
   'blocks.update': blockQueue as QueueEntry<never>,
   'favorites.set': favoriteQueue as QueueEntry<never>,
   'notifications.markFeedSeen': markFeedSeenQueue as QueueEntry<never>,

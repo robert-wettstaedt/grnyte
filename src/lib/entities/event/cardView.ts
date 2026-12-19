@@ -119,6 +119,8 @@ export interface CardView {
    */
   entityUnnamed: boolean
   files: MediaFile[]
+  /** The pin a block was placed with, when this is the card that placed it. */
+  geolocation: Geolocation | undefined
   headline: CardHeadline
   /** `{#each}` key. Carried through from the group so a card keeps its expand state. */
   id: string
@@ -126,8 +128,6 @@ export interface CardView {
   mine: boolean
   /** Rows beyond {@link MAX_ROWS}, reported as a count instead of rendered. */
   overflowCount: number
-  /** The pin a block was placed with, when this is the card that placed it. */
-  pin: Geolocation | undefined
   rows: CardRow[]
   summary: MessagePart[] | undefined
 }
@@ -325,6 +325,7 @@ export function cardView(
     entityName,
     entityUnnamed,
     files,
+    geolocation: lone?.geolocation,
     headline: {
       key: spoken == null ? groupVerbKey(group) : verbKey(spoken),
       params: { media, owner, person: mine ? 'self' : 'other' },
@@ -332,7 +333,6 @@ export function cardView(
     id: group.id,
     mine,
     overflowCount: Math.max(0, rowRefs.length - MAX_ROWS),
-    pin: lone?.pin,
     rows,
     summary: summaryParts(group, placeName, media, spoken, verb),
   }
@@ -383,6 +383,7 @@ function batchView(group: CardGroup, currentUserFk: number | undefined): CardVie
     entityName: undefined,
     entityUnnamed: false,
     files: [],
+    geolocation: undefined,
     headline: {
       key: 'event_groupImport',
       // Off the head, since an unscoped list holds no other event of the batch.
@@ -396,7 +397,6 @@ function batchView(group: CardGroup, currentUserFk: number | undefined): CardVie
     id: group.id,
     mine,
     overflowCount: 0,
-    pin: undefined,
     // On the newest line's ref, so the row claims that event's reaction bar the way a footer would.
     rows:
       group.region == null

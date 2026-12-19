@@ -24,7 +24,7 @@
   import { blockList } from '$lib/entities/block/resources.svelte'
   import { rowNid } from '$lib/entities/deviceId.svelte'
   import { createSaveState } from '$lib/entities/favorite/save.svelte'
-  import { createLocationState } from '$lib/entities/geolocation/location.svelte'
+  import { createDistanceState } from '$lib/entities/geolocation/distance.svelte'
   import { countRoutesByGrade } from '$lib/entities/grade/counts'
   import { entityHref } from '$lib/entities/href'
   import { regionCrumb } from '$lib/entities/region/mapper'
@@ -114,7 +114,7 @@
   })
 
   const locating = $derived(destination == null && blocks.phase.kind !== 'answered')
-  const location = createLocationState(() => destination)
+  const location = createDistanceState(() => destination)
   const save = createSaveState(
     () => global.user?.id,
     () => 'area',

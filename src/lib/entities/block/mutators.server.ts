@@ -3,21 +3,29 @@ import { recordPlanned } from '$lib/entities/moderation/record.server'
 import { refuseWhileRemoved } from '$lib/entities/moderation/undo.server'
 import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/sync/server/serverMutator.server'
 import {
-  blockPinSchema,
+  blockGeolocationSchema,
   createBlockSchema,
   mergeBlocksSchema,
   moveBlocksSchema,
   reorderBlocksSchema,
   restoreBlockSchema,
-  setBlockLocationSchema,
+  setBlockGeolocationSchema,
   updateBlockSchema,
 } from './dto'
+import { estimateBlockGeolocationRow, setBlockGeolocationRow } from './geolocation.server'
 import { deleteBlockRow, restoreBlockRow } from './lifecycle.server'
 import { planBlockMerge, repointBlockMerge } from './merge.server'
 import { moveBlocksRow } from './move.server'
 import { reorderBlocksRow } from './order.server'
-import { estimateBlockLocationRow, setBlockLocationRow } from './pin.server'
 import { createBlockRow, updateBlockRow } from './save.server'
+
+const estimateGeolocation = defineServerMutator(blockGeolocationSchema, async ({ args, ctx, tx }) => {
+  await asCaller(tx, ctx, (db) => estimateBlockGeolocationRow(args, { ...ctx, db }))
+})
+
+const setGeolocation = defineServerMutator(setBlockGeolocationSchema, async ({ args, ctx, tx }) => {
+  await asCaller(tx, ctx, (db) => setBlockGeolocationRow(args, { ...ctx, db }, refuseWithField))
+})
 
 export const blocksServerMutatorDefs = {
   blocks: {
@@ -31,9 +39,9 @@ export const blocksServerMutatorDefs = {
       await recordPlanned(tx, ctx, removal)
       return data
     }),
-    estimateLocation: defineServerMutator(blockPinSchema, async ({ args, ctx, tx }) => {
-      await asCaller(tx, ctx, (db) => estimateBlockLocationRow(args, { ...ctx, db }))
-    }),
+    estimateGeolocation,
+    /** @deprecated Use `estimateGeolocation`; kept one release for open tabs. */
+    estimateLocation: estimateGeolocation,
     merge: defineServerMutator(mergeBlocksSchema, async ({ args, ctx, tx }) => {
       const plan = await asCaller(tx, ctx, (db) => planBlockMerge(args, { ...ctx, db }))
       await asPrivileged(tx, (db) => repointBlockMerge(db, plan, ctx))
@@ -50,9 +58,9 @@ export const blocksServerMutatorDefs = {
         await asPrivileged(tx, (db) => refuseWhileRemoved(db, 'block', data?.blockId ?? args.blockId))
       return data
     }),
-    setLocation: defineServerMutator(setBlockLocationSchema, async ({ args, ctx, tx }) => {
-      await asCaller(tx, ctx, (db) => setBlockLocationRow(args, { ...ctx, db }, refuseWithField))
-    }),
+    setGeolocation,
+    /** @deprecated Use `setGeolocation`; kept one release for open tabs. */
+    setLocation: setGeolocation,
     update: defineServerMutator(updateBlockSchema, async ({ args, ctx, tx }) => {
       await asCaller(tx, ctx, (db) => updateBlockRow(args, { ...ctx, db }, refuseWithField))
     }),

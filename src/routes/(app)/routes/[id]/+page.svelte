@@ -31,7 +31,7 @@
   import { rowNid, uploaded } from '$lib/entities/deviceId.svelte'
   import { createSaveState } from '$lib/entities/favorite/save.svelte'
   import { routeFileList } from '$lib/entities/file/resources.svelte'
-  import { createLocationState } from '$lib/entities/geolocation/location.svelte'
+  import { createDistanceState } from '$lib/entities/geolocation/distance.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
   import { gradeLabel } from '$lib/entities/grade/label'
   import { entityHref } from '$lib/entities/href'
@@ -71,7 +71,7 @@
 
   // The route's approach is its block's.
   const blockGeolocation = $derived(block.data?.geolocation)
-  const location = createLocationState(() =>
+  const location = createDistanceState(() =>
     blockGeolocation == null ? undefined : { lat: blockGeolocation.lat, long: blockGeolocation.long },
   )
   const save = createSaveState(

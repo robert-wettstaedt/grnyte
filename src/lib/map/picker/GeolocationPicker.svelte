@@ -1,10 +1,10 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import { userLocation } from '$lib/map/geolocation.svelte'
   import { formatCoord } from '$lib/map/map'
   import Map from '$lib/map/Map.svelte'
   import { pickerMapProps } from '$lib/map/picker/pickerMapProps'
   import type { Bounds, MapData, MapFocus } from '$lib/map/types'
+  import { userLocation } from '$lib/map/userLocation.svelte'
   import { m } from '$lib/paraglide/messages'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import { untrack } from 'svelte'
