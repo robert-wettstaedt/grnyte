@@ -19,7 +19,8 @@
   ],
   "ignoreFindings": ["brand/**"],
   // The local Expo test app (gitignored, its own package.json); deleted once the native project has auth.
-  "ignorePatterns": ["expo-auth-test/**"],
+  // The native shell prototype (#1264, `add-native-app`): its own package.json, never built here.
+  "ignorePatterns": ["expo-auth-test/**", "prototypes/**"],
   // memlab runs as a binary from `test:memory`; Stryker loads its runner by name.
   "ignoreDependencies": ["memlab", "@stryker-mutator/vitest-runner"],
   "ignoreExportsUsedInFile": true,

@@ -27,6 +27,9 @@ bun.lockb
 # Agent worktrees: whole checkouts of this repo, so every file in them shows up twice.
 /.claude/
 
+# Native prototypes: their own Expo projects and formatting (`add-native-app`).
+/prototypes/
+
 # Mutation testing output
 /reports/
 # Written by `v1.contract.test.ts`; reformatting it would fight the test.

@@ -1,0 +1,2635 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "appReturn_goBack": "Go back to the grnyte app.",
+  "appReturn_startAgain": "If it did not open, start the sign-in again there.",
+  "appReturn_title": "Back to the app",
+  "appReturn_toWeb": "Open grnyte in the browser",
+  "areas_addArea": "Add area",
+  "areas_addParkingLocation": "Add parking",
+  "areas_addSubArea": "Add sub-area",
+  "areas_allRoutes": "All routes",
+  "areas_allRoutesCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "View all {count} route",
+        "countPlural=other": "View all {count} routes"
+      }
+    }
+  ],
+  "areas_allRoutesHint": "Browse, sort & filter",
+  "areas_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} area",
+        "countPlural=other": "{count} areas"
+      }
+    }
+  ],
+  "areas_createAreaError": "Could not create the area. Please try again.",
+  "areas_createdBy": "Created by {username}",
+  "areas_delete": "Delete area",
+  "areas_deleted": "Area deleted",
+  "areas_distanceAway": "{distance} away",
+  "areas_editArea": "Edit area",
+  "areas_empty_areaHint": "Split this up before adding routes.",
+  "areas_empty_blockHint": "Start logging routes right away.",
+  "areas_empty_title": "Start building {name}",
+  "areas_gradedCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} route graded",
+        "countPlural=other": "{count} routes graded"
+      }
+    }
+  ],
+  "areas_grades": "Grades",
+  "areas_manage": "Manage",
+  "areas_mergeIntoOwnArea": "An area can't merge into anything inside it.",
+  "areas_mergeMixedChildren": "These areas hold different things: one has blocks, the other has areas or sectors. Move them first so both hold the same kind.",
+  "areas_moveIntoItself": "An area can't go inside itself or anything inside it.",
+  "areas_nameExists": "An area named “{name}” already exists here",
+  "areas_nameHint": "You can rename it anytime",
+  "areas_namePlaceholder": "Area name",
+  "areas_nameQuestion": "What’s this area called?",
+  "areas_newArea": "New area",
+  "areas_newAreaIn": "New area in {name}",
+  "areas_noAddableRegion": "None of your regions take new areas from you. Ask an admin of the region for edit access.",
+  "areas_noAreas": "No areas yet.",
+  "areas_noBlocks": "No blocks yet.",
+  "areas_noRoutes": "No routes yet.",
+  "areas_notASectorBody": "This area holds other areas. Open one of its sectors to add a block.",
+  "areas_notASectorTitle": "Blocks go in sectors",
+  "areas_notAnAreaBody": "This one is a sector, which holds blocks instead.",
+  "areas_notAnAreaTitle": "Sub-areas go in areas",
+  "areas_notFound": "Area not found",
+  "areas_parentNotFound": "The parent area no longer exists.",
+  "areas_parkingLocations": "Parking",
+  "areas_parkingNeedsSectorBody": "This area holds other areas. Open one of its sectors to set parking.",
+  "areas_parkingNeedsSectorTitle": "Parking goes on a sector",
+  "areas_regionRequired": "Choose a region",
+  "areas_title": "Areas",
+  "areas_typeArea": "Area",
+  "areas_typeSector": "Sector",
+  "areas_ungraded": "Ungraded",
+  "areas_ungradedCount": "+{count} ungraded",
+  "areas_viewArea": "View area",
+  "areas_youAreHere": "You’re here",
+  "ascents_community": "Community",
+  "ascents_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} ascent",
+        "countPlural=other": "{count} ascents"
+      }
+    }
+  ],
+  "ascents_delete": "Delete ascent",
+  "ascents_deleteConfirm": [
+    {
+      "declarations": ["input climber", "input name", "input owner"],
+      "selectors": ["owner"],
+      "match": {
+        "owner=self": "Deleting your ascent of “{name}” also removes your grade and rating opinions and every photo and video on it. This cannot be undone.",
+        "owner=*": "Deleting {climber}’s ascent of “{name}” also removes their grade and rating opinions and every photo and video on it. This cannot be undone."
+      }
+    }
+  ],
+  "ascents_deleteOf": "{climber}’s ascent of {name}",
+  "ascents_deleted": "Ascent deleted",
+  "ascents_editAscent": "Edit ascent",
+  "ascents_empty": "No ascents yet.",
+  "ascents_filterAll": "All",
+  "ascents_form_conditionDown": "Lower {label}",
+  "ascents_form_conditionUp": "Raise {label}",
+  "ascents_form_conditionsHint": "Helps others pick their day, and puts your grade opinion in context.",
+  "ascents_form_conditionsLabel": "Conditions",
+  "ascents_form_dateLabel": "When",
+  "ascents_form_dateToday": "Today",
+  "ascents_form_dateYesterday": "Yesterday",
+  "ascents_form_gradeHint": "Your opinion, not the final word. The route’s grade settles on the average of everyone’s take.",
+  "ascents_form_gradeLabel": "Your grade",
+  "ascents_form_humidityLabel": "Humidity",
+  "ascents_form_insertNote": "Insert",
+  "ascents_form_mediaHint": "Uploads run in the background. Save whenever you’re ready.",
+  "ascents_form_mediaOffline": "Photos and videos need a connection.",
+  "ascents_form_notesHint": "Beta, session story, who you climbed with. @mention your partners.",
+  "ascents_form_notesLabel": "Notes",
+  "ascents_form_previousNotes": "Your previous notes",
+  "ascents_form_ratingLabel": "Your rating",
+  "ascents_form_temperatureLabel": "Temperature",
+  "ascents_form_typeAttempt": "Attempt",
+  "ascents_form_typeFlash": "Flash",
+  "ascents_form_typeLabel": "How did it go?",
+  "ascents_form_typeRedpoint": "Redpoint",
+  "ascents_form_typeRepeat": "Repeat",
+  "ascents_notFound": "Ascent not found",
+  "ascents_notYours": "Only the person who logged this ascent, or a region admin, can change it.",
+  "ascents_seeAll": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "See {count} ascent",
+        "countPlural=other": "See all {count} ascents"
+      }
+    }
+  ],
+  "ascents_seeAllUncounted": "See all ascents",
+  "ascents_statusFlashed": "Flashed",
+  "ascents_statusRedpointed": "Redpointed",
+  "ascents_statusRepeated": "Repeated",
+  "ascents_statusTried": "Tried",
+  "ascents_title": "Ascents",
+  "ascents_viewAscent": "View ascent",
+  "ascents_waitingToUpload": "Waiting to upload. You can change it once it’s uploaded.",
+  "ascents_yourLogbook": "Your logbook",
+  "auth_accountDeleted": "This account was deleted. Signing in with it no longer works.",
+  "auth_backToSignIn": "Back to sign in",
+  "auth_brandHeadline": "Your areas, topos and sessions. Kept private.",
+  "auth_brandSubtext": "Pick up where your community left off. Your areas, topos and logbook stay visible only inside your region.",
+  "auth_chooseSubtitle": "Your email is confirmed. Choose a password to finish. Any earlier password for this address no longer works.",
+  "auth_chooseTitle": "Choose your password",
+  "auth_codeChecking": "Checking…",
+  "auth_codeContinue": "Continue",
+  "auth_codeExpired": "This code has expired. Send a new one to continue.",
+  "auth_codeGoBack": "Go back",
+  "auth_codeLabel": "Code",
+  "auth_codeLength6": "Enter the 6-digit code",
+  "auth_codeLength8": "Enter the 8-digit code",
+  "auth_codeLifetime": "It works for 10 minutes.",
+  "auth_codeLocked": "Too many tries. Request a new code.",
+  "auth_codeResend": "Send a new code",
+  "auth_codeResendAvailable": "You can request a new code now.",
+  "auth_codeResendIn": "Resend code in {time}",
+  "auth_codeSentTo": "We sent an 8-digit code to {email}.",
+  "auth_codeSentToIfAccount": "If there’s an account for {email}, we sent it an 8-digit code.",
+  "auth_codeSentToSignIn": "We sent an 8-digit code to {email}. Enter it to finish signing in.",
+  "auth_codeTitle": "Check your email",
+  "auth_codeWrong": "That code doesn’t match. Check the mail and try again.",
+  "auth_codeWrongAddress": "Wrong address?",
+  "auth_confirmEmailTitle": "Confirm your email",
+  "auth_confirmWithApple": "Confirm with Apple",
+  "auth_confirmWithAppleRevokes": "This also disconnects grnyte from your Apple ID.",
+  "auth_continueLink": "Continue",
+  "auth_continueTitle": "Taking you there…",
+  "auth_continueWithApple": "Continue with Apple",
+  "auth_continueWithEmail": "Continue with email",
+  "auth_continueWithGoogle": "Continue with Google",
+  "auth_createAccount": "Create account",
+  "auth_email": "Email",
+  "auth_emailInvalid": "Enter a valid email address",
+  "auth_emailNotConfirmed": "Confirm your email address first, check your inbox for the link",
+  "auth_emailTaken": "That email address already belongs to an account",
+  "auth_forgot": "Forgot?",
+  "auth_forgotCodeSubtitle": "Enter your email and we’ll send you a code.",
+  "auth_forgotContestedSubtitle": "Your earlier password no longer works. Request a code and choose a new one.",
+  "auth_forgotTitle": "Reset your password",
+  "auth_haveAccount": "Already have an account?",
+  "auth_invalidCredentials": "Wrong email or password",
+  "auth_lastUsed": "Last used",
+  "auth_linkInvalid": "This link no longer works",
+  "auth_linkInvalidBody": "It’s invalid or has expired.",
+  "auth_mailUnavailable": "We could not send the mail right now. Try again later.",
+  "auth_mailUndeliverable": "We cannot mail you a code: mail forwarding for your address is turned off in your Apple ID. Confirm with Apple instead.",
+  "auth_mailUndeliverableSupport": "We cannot mail you a code: mail forwarding for your address is turned off. Turn it back on in your Apple ID settings, or send us a message through Feedback while signed in.",
+  "auth_newPassword": "New password",
+  "auth_newPasswordSubtitle": "Saving it signs out your other devices.",
+  "auth_newPasswordTitle": "Choose a new password",
+  "auth_noAccount": "New to {name}?",
+  "auth_notSignedIn": "Not signed in",
+  "auth_oauthBackToSettings": "Back to settings",
+  "auth_oauthConflictEmailBodyApple": "The address of this Apple ID belongs to a different grnyte account, so we can’t add Apple here.",
+  "auth_oauthConflictEmailBodyGoogle": "The address of this Google account belongs to a different grnyte account, so we can’t add Google here.",
+  "auth_oauthConflictEmailTitle": "That email belongs to another account",
+  "auth_oauthConflictIdentityBodyApple": "It already signs in to a different grnyte account. Sign in there and delete that account or remove Apple from it, then try again.",
+  "auth_oauthConflictIdentityBodyGoogle": "It already signs in to a different grnyte account. Sign in there and delete that account or remove Google from it, then try again.",
+  "auth_oauthConflictIdentityTitleApple": "This Apple ID is on another account",
+  "auth_oauthConflictIdentityTitleGoogle": "This Google account is on another account",
+  "auth_oauthExistsBody": "There’s already a grnyte account for this email. Sign in the way you usually do, then add it under Settings › Sign-in methods.",
+  "auth_oauthExistsTitle": "You already have an account",
+  "auth_oauthExpiredBody": "The sign-in expired before you came back. Try again.",
+  "auth_oauthExpiredTitle": "That took too long",
+  "auth_oauthFailedBody": "Apple or Google couldn’t finish signing you in. Try again.",
+  "auth_oauthFailedTitle": "Sign-in didn’t work",
+  "auth_oauthOfflineBody": "Connect to the internet and try again.",
+  "auth_oauthOfflineTitle": "You’re offline",
+  "auth_oauthTryAgain": "Try again",
+  "auth_offline": "You’re offline. Connect to the internet to continue with Apple or Google.",
+  "auth_openSource": "Open source · made for climbers",
+  "auth_or": "or",
+  "auth_otherWays": "Other ways to sign in",
+  "auth_otherWaysSignUp": "Other ways to sign up",
+  "auth_password": "Password",
+  "auth_passwordBreached": "This password showed up in a data breach. Choose a different one.",
+  "auth_passwordHide": "Hide",
+  "auth_passwordHint": "At least 8 characters.",
+  "auth_passwordPlaceholder": "Your password",
+  "auth_passwordPlaceholderNew": "At least 8 characters",
+  "auth_passwordSame": "Pick a password you’re not already using",
+  "auth_passwordShow": "Show",
+  "auth_passwordSpaces": "A password can’t start or end with a space.",
+  "auth_passwordTooLong": "That’s too long. Use 72 characters at most, fewer with accents or emoji.",
+  "auth_passwordTooShort": "Use at least 8 characters.",
+  "auth_passwordUpdated": "Password updated",
+  "auth_passwordUpdatedBody": "Password changed. You can sign in now.",
+  "auth_passwordWeak": "That password is too weak, try a longer one",
+  "auth_profileScaleHint": "You can change it in settings any time.",
+  "auth_profileSubmit": "Continue",
+  "auth_profileSubtitle": "Pick how others see you.",
+  "auth_profileTerms": "By continuing you accept the {terms} and the {privacy}.",
+  "auth_profileTitle": "Almost done",
+  "auth_providerHint": "Signed up with Apple or Google?",
+  "auth_providerHintBack": "Go back and choose it there.",
+  "auth_rateLimited": "Too many attempts, wait a moment and try again",
+  "auth_reauthCodeSent": "Enter the 6-digit code we sent to {email}.",
+  "auth_reauthConfirmed": "Confirmed for the next 5 minutes.",
+  "auth_reauthFresh": "This needs a fresh confirmation. We sent you a new code.",
+  "auth_reauthHint": "We’ll email a 6-digit code to {email}.",
+  "auth_reauthNeeded": "For your security, use “Forgot?” to get a reset link by email",
+  "auth_reauthRequired": "Confirm it’s you first",
+  "auth_reauthSendCode": "Send code",
+  "auth_reauthTitle": "Confirm it’s you",
+  "auth_reloadPage": "This page is out of date. Reload it and try again.",
+  "auth_resetLinkInvalid": "This reset link is invalid or has expired.",
+  "auth_savePassword": "Save password",
+  "auth_sendResetCode": "Send code",
+  "auth_serviceUnavailable": "Something went wrong on our side. Try again in a minute.",
+  "auth_sessionEnded": "You were signed out on this device. Sign in again.",
+  "auth_signIn": "Sign in",
+  "auth_signInSubtitle": "Sign in to your areas, topos and session logs.",
+  "auth_signUpFailed": "Could not create the account, please try again",
+  "auth_signUpSubtitle": "Join your community’s private guidebook, or start your own region.",
+  "auth_signupRefused": "This account can't be created. Write to us if you think that's wrong.",
+  "auth_termsAgree": "By continuing you agree to {name}’s",
+  "auth_tooManyStarts": "Too many sign-ins started at once. Wait a few minutes, then try again.",
+  "auth_tooManyTries": "Too many tries. Try again later.",
+  "auth_unexpectedError": "Something went wrong, please try again",
+  "auth_username": "Username",
+  "auth_usernameHint": "Letters, numbers, dashes and underscores.",
+  "auth_usernameInvalid": "Use letters, numbers, dashes and underscores. Start with a letter or number",
+  "auth_usernamePlaceholder": "Your display name",
+  "auth_verificationFailed": "Couldn’t verify this request, reload the page and try again",
+  "auth_welcomeSignIn": "I already have an account",
+  "blocks_addBlock": "Add block",
+  "blocks_add_addWithoutLocation": "Add without location",
+  "blocks_add_chooseOnMap": "Choose on map",
+  "blocks_add_confirmBody": "Climbers won’t see this block on the map, and you can’t build a topo until you place it. You can add a location anytime.",
+  "blocks_add_confirmTitle": "Add without a location?",
+  "blocks_add_estimatedHint": "The map marks it with a “?”, so climbers know to search around.",
+  "blocks_add_estimatedLabel": "I’m not sure about the exact spot",
+  "blocks_add_locateError": "Couldn’t get your location",
+  "blocks_add_located": "Located",
+  "blocks_add_locating": "Locating…",
+  "blocks_add_locationBody": "Others can find it on the crag, and you can build a topo right here.",
+  "blocks_add_locationNote": "You can add this later, but a block on the map is easier to find and share.",
+  "blocks_add_locationSet": "Location set",
+  "blocks_add_locationTitle": "Pin this block on the map",
+  "blocks_add_nameHint": "Leave blank to number it by position (e.g. Block 2).",
+  "blocks_add_nameLabel": "Block name",
+  "blocks_add_namePlaceholder": "e.g. The Arch",
+  "blocks_add_pinNow": "Pin location now",
+  "blocks_add_removeLocation": "Remove location",
+  "blocks_add_setLocationTitle": "Set location",
+  "blocks_add_useCurrentLocation": "Use current location",
+  "blocks_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} block",
+        "countPlural=other": "{count} blocks"
+      }
+    }
+  ],
+  "blocks_delete": "Delete block",
+  "blocks_deleted": "Block deleted",
+  "blocks_editBlock": "Edit block",
+  "blocks_edit_confirmTitle": "Save without a location?",
+  "blocks_edit_saveWithoutLocation": "Save without location",
+  "blocks_empty_body": "A route is one climb on this block, with a name and a grade.",
+  "blocks_empty_cta": "Add the first route",
+  "blocks_empty_title": "{name} has no routes yet",
+  "blocks_estimatedLocation": "Approximate location",
+  "blocks_move": "Move on the map",
+  "blocks_nameExists": "A block named “{name}” already exists here",
+  "blocks_noLocation": "No location set",
+  "blocks_noRoutes": "No routes yet",
+  "blocks_notFound": "Block not found",
+  "blocks_order_drag": "Drag to reorder",
+  "blocks_order_hint": "Drag into the order you pass them",
+  "blocks_order_select": "Highlight on map",
+  "blocks_order_sortByDistance": "Sort by distance",
+  "blocks_order_title": "Reorder blocks",
+  "blocks_photoLocationFailed": "Couldn’t use this photo’s location. Set it on the map instead.",
+  "blocks_photoNoLocation": "This photo has no location. Set it on the map instead.",
+  "blocks_pinStale": "The location changed while this page was open. Reopen it and make the change again.",
+  "blocks_viewBlock": "View block",
+  "blocks_viewRoutes": "Routes",
+  "blocks_viewTopos": "Topos",
+  "comments_cancelReply": "Cancel reply",
+  "comments_delete": "Delete comment",
+  "comments_deleted": "Comment deleted",
+  "comments_deletedByAuthor": "Deleted by its author",
+  "comments_empty": "No comments yet",
+  "comments_emptyBody": "Be the first to say something.",
+  "comments_failed": "That didn’t send. Try again.",
+  "comments_loadEarlier": "Show earlier comments",
+  "comments_notFound": "Comment not found",
+  "comments_placeholder": "Say something",
+  "comments_post": "Post",
+  "comments_remove": "Remove comment",
+  "comments_removedByAdmin": "Removed by a region admin",
+  "comments_reply": "Reply",
+  "comments_replyingTo": "Replying to {name}",
+  "comments_show": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} comment",
+        "countPlural=*": "{count} comments"
+      }
+    }
+  ],
+  "comments_title": "Comments",
+  "comments_tooLong": "That’s too long. Keep it under {max} characters.",
+  "common_add": "Add",
+  "common_adjust": "Adjust",
+  "common_any": "Any",
+  "common_apply": "Apply",
+  "common_area": "Area",
+  "common_areas": "Areas",
+  "common_ascent": "Ascent",
+  "common_back": "Back",
+  "common_block": "Block",
+  "common_blocks": "Blocks",
+  "common_cancel": "Cancel",
+  "common_clear": "Clear",
+  "common_close": "Close",
+  "common_comingSoon": "Coming soon.",
+  "common_delete": "Delete",
+  "common_deleting": "Deleting…",
+  "common_details": "Details",
+  "common_directions": "Directions",
+  "common_directionsShort": "Maps",
+  "common_done": "Done",
+  "common_edit": "Edit",
+  "common_filter": "Filter",
+  "common_home": "Home",
+  "common_location": "Location",
+  "common_me": "Me",
+  "common_media": "Media",
+  "common_more": "More",
+  "common_next": "Next",
+  "common_ok": "OK",
+  "common_person": "Person",
+  "common_playVideo": "Play video",
+  "common_recommended": "Recommended",
+  "common_refresh": "Refresh",
+  "common_remove": "Remove",
+  "common_reset": "Reset",
+  "common_retry": "Retry",
+  "common_route": "Route",
+  "common_routes": "Routes",
+  "common_save": "Save",
+  "common_saved": "Saved",
+  "common_search": "Search areas, blocks, routes",
+  "common_showLess": "Show less",
+  "common_showMore": "Show more",
+  "common_syncing": "Loading…",
+  "common_undo": "Undo",
+  "common_unnamed": "Unnamed",
+  "editor_bold": "Bold",
+  "editor_bulletList": "Bullet list",
+  "editor_descriptionHint": "Add directions, conditions, access notes",
+  "editor_descriptionLabel": "Description",
+  "editor_groupAreas": "Areas",
+  "editor_groupBlocks": "Blocks",
+  "editor_groupPeople": "People",
+  "editor_groupRoutes": "Routes",
+  "editor_insertLink": "Insert",
+  "editor_italic": "Italic",
+  "editor_linkText": "Text",
+  "editor_linkTitle": "Add link",
+  "editor_linkUrl": "URL",
+  "editor_mention": "Mention",
+  "editor_noMatches": "No matches",
+  "editor_placeholder": "Add a description…",
+  "editor_redo": "Redo",
+  "editor_undo": "Undo",
+  "email_accountDeletedAppleRevoked": "We also disconnected grnyte from your Apple ID.",
+  "email_accountDeletedBody1": "Your grnyte account, which signed in with {methods}, was deleted together with its data.",
+  "email_accountDeletedBody2": "Regions you shared stay with their other members.",
+  "email_accountDeletedMeta": "ACCOUNT DELETED",
+  "email_accountDeletedNotMe": "Not you? Someone signed in with {methods} and deleted it. Reply to this mail so we can look into it.",
+  "email_accountDeletedPreheader": "Your account and its data are gone.",
+  "email_accountDeletedSubject": "Your grnyte account was deleted",
+  "email_alreadyHasAccountAction": "Forgot password",
+  "email_alreadyHasAccountBody1": "Someone tried to create a grnyte account with this address, but it already has one. It signs in with {methods}.",
+  "email_alreadyHasAccountBody2": "Lost your password, or never set one? Use Forgot password on the sign-in screen to set one.",
+  "email_alreadyHasAccountMeta": "ACCOUNT",
+  "email_alreadyHasAccountPreheader": "Someone tried to create an account with this address.",
+  "email_alreadyHasAccountSubject": "You already have a grnyte account",
+  "email_appleRemovedBody": "Apple told us you stopped using Sign in with Apple for grnyte or deleted your Apple ID, so Apple can no longer sign in to your account. You can still sign in with {methods}. Every signed-in device was signed out.",
+  "email_appleRemovedMeta": "APPLE REMOVED",
+  "email_appleRemovedNotMe": "Not you? Sign in with {methods} and check your account, or reply to this mail so we can look into it.",
+  "email_appleRemovedPreheader": "You can no longer sign in with Apple.",
+  "email_appleRemovedSubject": "Apple was removed from your grnyte account",
+  "email_authSpikeBody": "More than {count} auth events of kind {kind} in the last hour.",
+  "email_authSpikeMeta": "AUTH SPIKE",
+  "email_authSpikePreheader": "Failed confirmations are piling up.",
+  "email_errorAlertBody": [
+    {
+      "declarations": ["input count", "input excerpt", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "The app recorded {count} new error since the last alert: {excerpt}",
+        "countPlural=other": "The app recorded {count} new errors since the last alert: {excerpt}"
+      }
+    }
+  ],
+  "email_errorAlertMeta": "NEW ERRORS",
+  "email_errorAlertPreheader": "Something in grnyte failed and was recorded.",
+  "email_fallbackHint": "Button not working? Paste this into your browser:",
+  "email_feedbackAlertBody1": "{username} sent feedback ({kind}).",
+  "email_feedbackAlertBody2": "They were on {pathname}.",
+  "email_feedbackAlertMeta": "FEEDBACK",
+  "email_feedbackAlertPreheader": "{username} sent feedback about the app.",
+  "email_feedbackAlertSubject": "Feedback from {username}",
+  "email_feedbackAlertTitle": "Feedback from {username}",
+  "email_feedbackReplyMeta": "FEEDBACK · REPLY",
+  "email_feedbackReplyPreheader": "There is an answer to the feedback you sent.",
+  "email_feedbackReplyQuoteLabel": "You wrote:",
+  "email_feedbackReplySubject": "Re: your feedback",
+  "email_feedbackReplyTitle": "About your feedback",
+  "email_footerReasonAccount": "You got this because a grnyte account uses this address.",
+  "email_footerReasonInvite": "You got this because somebody invited this address to a region on grnyte.",
+  "email_footerReasonSignup": "You got this because somebody signed up for grnyte with this address.",
+  "email_footerSecurity": "grnyte never asks for your password by email.",
+  "email_inviteAction": "Join {region}",
+  "email_inviteBody1": "{inviter} invited you to join {region} on grnyte.",
+  "email_inviteBody2": "grnyte is a private guidebook and logbook for bouldering. Open the link to join the region and see its areas, topos and routes. If you don’t have an account yet, you can create one on the way in.",
+  "email_inviteFootnote": "The link expires in 7 days and only works for this address. If you weren’t expecting this, ignore this email.",
+  "email_inviteMeta": "INVITE · LINK EXPIRES IN 7 DAYS",
+  "email_invitePreheader": "One link to join {region} on grnyte.",
+  "email_inviteSubject": "{inviter} invited you to {region}",
+  "email_inviteTitle": "Join {region}",
+  "email_membershipRemovedBody1": "You no longer have access to {region} on grnyte.",
+  "email_membershipRemovedBody2": "Its areas, topos and entries are no longer visible to you. Your account and everything you logged stay as they are.",
+  "email_membershipRemovedMeta": "MEMBERSHIP · ACCESS REMOVED",
+  "email_membershipRemovedPreheader": "You’re no longer in {region}.",
+  "email_membershipRemovedSubject": "You’re no longer in {region}",
+  "email_membershipRemovedTitle": "Your access ended",
+  "email_methodApple": "Apple",
+  "email_methodForgotPassword": "Forgot password",
+  "email_methodGoogle": "Google",
+  "email_methodPassword": "your password",
+  "email_notMe": "Not you? Sign in with {methods}, change your password and sign out other devices in settings.",
+  "email_openApp": "Open grnyte",
+  "email_ownershipHandedOverBody": "You handed over {region} to {owner}. You stay an admin of the region.",
+  "email_ownershipHandedOverMeta": "OWNER",
+  "email_ownershipHandedOverPreheader": "{owner} is now the owner of {region}.",
+  "email_ownershipHandedOverSubject": "You handed over {region}",
+  "email_passwordChangedBody": "The password of your grnyte account was just changed. Every other signed-in device was signed out.",
+  "email_passwordChangedMeta": "PASSWORD CHANGED",
+  "email_passwordChangedPreheader": "Your account has a new password.",
+  "email_passwordChangedSubject": "Your password changed",
+  "email_reauthActionAccountDelete": "delete your account",
+  "email_reauthActionIdentityLink": "add a sign-in method",
+  "email_reauthActionIdentityUnlink": "remove a sign-in method",
+  "email_reauthActionPasswordChange": "change your password",
+  "email_reauthActionRegionDelete": "delete a region",
+  "email_reauthActionRegionTransfer": "hand over a region",
+  "email_reauthCodeBody": "Enter this code in grnyte to {action}. It is valid for 10 minutes.",
+  "email_reauthCodeMeta": "CONFIRMATION",
+  "email_reauthCodePreheader": "Your code is valid for 10 minutes.",
+  "email_reauthCodeSubject": "{code} is your grnyte code",
+  "email_reauthCodeTitle": "Confirm it's you",
+  "email_regionDeletedBody1": "The owner of {region} deleted it on grnyte.",
+  "email_regionDeletedBody2": "Its areas, topos and entries are gone. So are the ascents logged in it, yours too. Your account and your other regions stay as they are.",
+  "email_regionDeletedMeta": "MEMBERSHIP · REGION DELETED",
+  "email_regionDeletedPreheader": "{region} no longer exists.",
+  "email_regionDeletedSubject": "The owner deleted {region}",
+  "email_regionDeletedTitle": "A region you were in is gone",
+  "email_roleChangedBody1": "{actor} made you {role} in {region}.",
+  "email_roleChangedBody1Plain": "{actor} changed your role in {region}.",
+  "email_roleChangedBody2": "What you can do in the region changed with it.",
+  "email_roleChangedMeta": "MEMBERSHIP · ROLE CHANGED",
+  "email_roleChangedPreheader": "Your role in {region} changed.",
+  "email_roleChangedSubject": "Your role in {region} changed",
+  "email_roleChangedTitle": "Your role changed",
+  "email_signupAlertBody": "{username} created a grnyte account.",
+  "email_signupAlertMeta": "NEW ACCOUNT",
+  "email_signupAlertPreheader": "Somebody signed up for grnyte.",
+  "error_copyReference": "Copy reference",
+  "error_generic_body": "Something unexpected happened. Try again.",
+  "error_generic_title": "Something went wrong",
+  "error_notDownloaded_body": "This isn’t on your device yet. Connect once and it downloads for next time.",
+  "error_notDownloaded_title": "Not downloaded",
+  "error_notfound_body": "It moved or is gone, or the link is out of date.",
+  "error_notfound_title": "Not found",
+  "error_offline_body": "This needs a connection. Anything you’ve downloaded is still available.",
+  "error_offline_title": "You’re offline",
+  "error_reload": "Reload",
+  "error_server_body": "This one’s on us, not you. Give it a moment and try again.",
+  "error_server_title": "Something went wrong on our end",
+  "error_serviceUnavailable": "Service temporarily unavailable",
+  "error_storeBlocked_body": "Switch to the other tab or close it. This tab then continues by itself.",
+  "error_storeBlocked_title": "Open in another tab",
+  "error_storeCold_bodyFirstRun": "Connect once to download your guidebook. After that it stays available without a signal.",
+  "error_storeCold_bodyRestore": "The copy on this device is gone. Connect once to download it again.",
+  "error_storeCold_title": "Nothing downloaded yet",
+  "event_accoladeCeiling": "Hardest of its kind: {name} in twelve months",
+  "event_accoladeCommunity": "Community favorite",
+  "event_accoladeProject": [
+    {
+      "declarations": ["input days", "input name", "input sessions", "local daysPlural = days: plural"],
+      "selectors": ["days", "daysPlural"],
+      "match": {
+        "days=0,daysPlural=*": "Project {name} sent, {sessions} sessions",
+        "days=*,daysPlural=one": "Project {name} sent, {sessions} sessions over {days} day",
+        "days=*,daysPlural=other": "Project {name} sent, {sessions} sessions over {days} days"
+      }
+    }
+  ],
+  "event_accoladeProjectMonths": "Project {name} sent, {sessions} sessions over {months} months",
+  "event_accoladeProjectYears": [
+    {
+      "declarations": [
+        "input name",
+        "input sessions",
+        "input years",
+        "local yearsLabel = years: number",
+        "local yearsPlural = years: plural"
+      ],
+      "selectors": ["yearsPlural"],
+      "match": {
+        "yearsPlural=one": "Project {name} sent, {sessions} sessions over {yearsLabel} year",
+        "yearsPlural=*": "Project {name} sent, {sessions} sessions over {yearsLabel} years"
+      }
+    }
+  ],
+  "event_areaCreated": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You added the area {name}",
+        "person=*": "{actor} added the area {name}"
+      }
+    }
+  ],
+  "event_areaDeleted": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You deleted the area {name}",
+        "person=*": "{actor} deleted the area {name}"
+      }
+    }
+  ],
+  "event_areaDeletedFile": [
+    {
+      "declarations": ["input actor", "input media", "input name", "input person"],
+      "selectors": ["person", "media"],
+      "match": {
+        "person=self,media=photo": "You removed a photo from {name}",
+        "person=self,media=video": "You removed a video from {name}",
+        "person=self,media=*": "You removed media from {name}",
+        "person=*,media=photo": "{actor} removed a photo from {name}",
+        "person=*,media=video": "{actor} removed a video from {name}",
+        "person=*,media=*": "{actor} removed media from {name}"
+      }
+    }
+  ],
+  "event_areaDeletedParkingLocation": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You removed the parking for {name}",
+        "person=*": "{actor} removed the parking for {name}"
+      }
+    }
+  ],
+  "event_areaUpdated": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You edited the area {name}",
+        "person=*": "{actor} edited the area {name}"
+      }
+    }
+  ],
+  "event_areaUpdatedDescription": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You edited the description of {name}",
+        "person=*": "{actor} edited the description of {name}"
+      }
+    }
+  ],
+  "event_areaUpdatedMergedFrom": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You merged a duplicate into {name}",
+        "person=*": "{actor} merged a duplicate into {name}"
+      }
+    }
+  ],
+  "event_areaUpdatedName": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You renamed {name}",
+        "person=*": "{actor} renamed {name}"
+      }
+    }
+  ],
+  "event_areaUpdatedParent": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You moved {name}",
+        "person=*": "{actor} moved {name}"
+      }
+    }
+  ],
+  "event_areaUpdatedParkingLocation": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You set the parking for {name}",
+        "person=*": "{actor} set the parking for {name}"
+      }
+    }
+  ],
+  "event_ascentCreated": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You logged an ascent of {name}",
+        "person=*": "{actor} logged an ascent of {name}"
+      }
+    }
+  ],
+  "event_ascentCreatedAttempt": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You attempted {name}",
+        "person=*": "{actor} attempted {name}"
+      }
+    }
+  ],
+  "event_ascentCreatedFlash": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You flashed {name}",
+        "person=*": "{actor} flashed {name}"
+      }
+    }
+  ],
+  "event_ascentCreatedRedpoint": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You redpointed {name}",
+        "person=*": "{actor} redpointed {name}"
+      }
+    }
+  ],
+  "event_ascentCreatedRepeat": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You repeated {name}",
+        "person=*": "{actor} repeated {name}"
+      }
+    }
+  ],
+  "event_ascentDeleted": [
+    {
+      "declarations": ["input actor", "input climber", "input name", "input owner", "input person"],
+      "selectors": ["person", "owner"],
+      "match": {
+        "person=self,owner=self": "You removed your ascent of {name}",
+        "person=self,owner=none": "You removed an ascent of {name}",
+        "person=self,owner=*": "You removed {climber}’s ascent of {name}",
+        "person=*,owner=self": "{actor} removed their own ascent of {name}",
+        "person=*,owner=none": "{actor} removed an ascent of {name}",
+        "person=*,owner=*": "{actor} removed {climber}’s ascent of {name}"
+      }
+    }
+  ],
+  "event_ascentDeletedFile": [
+    {
+      "declarations": ["input actor", "input climber", "input media", "input name", "input owner", "input person"],
+      "selectors": ["person", "owner", "media"],
+      "match": {
+        "person=self,owner=self,media=photo": "You removed a photo from your ascent of {name}",
+        "person=self,owner=self,media=video": "You removed a video from your ascent of {name}",
+        "person=self,owner=self,media=*": "You removed media from your ascent of {name}",
+        "person=self,owner=none,media=photo": "You removed a photo from an ascent of {name}",
+        "person=self,owner=none,media=video": "You removed a video from an ascent of {name}",
+        "person=self,owner=none,media=*": "You removed media from an ascent of {name}",
+        "person=self,owner=*,media=photo": "You removed a photo from {climber}’s ascent of {name}",
+        "person=self,owner=*,media=video": "You removed a video from {climber}’s ascent of {name}",
+        "person=self,owner=*,media=*": "You removed media from {climber}’s ascent of {name}",
+        "person=*,owner=self,media=photo": "{actor} removed a photo from their own ascent of {name}",
+        "person=*,owner=self,media=video": "{actor} removed a video from their own ascent of {name}",
+        "person=*,owner=self,media=*": "{actor} removed media from their own ascent of {name}",
+        "person=*,owner=none,media=photo": "{actor} removed a photo from an ascent of {name}",
+        "person=*,owner=none,media=video": "{actor} removed a video from an ascent of {name}",
+        "person=*,owner=none,media=*": "{actor} removed media from an ascent of {name}",
+        "person=*,owner=*,media=photo": "{actor} removed a photo from {climber}’s ascent of {name}",
+        "person=*,owner=*,media=video": "{actor} removed a video from {climber}’s ascent of {name}",
+        "person=*,owner=*,media=*": "{actor} removed media from {climber}’s ascent of {name}"
+      }
+    }
+  ],
+  "event_ascentOpinion": "Opinion",
+  "event_ascentUpdated": [
+    {
+      "declarations": ["input actor", "input climber", "input name", "input owner", "input person"],
+      "selectors": ["person", "owner"],
+      "match": {
+        "person=self,owner=self": "You edited your ascent of {name}",
+        "person=self,owner=none": "You edited an ascent of {name}",
+        "person=self,owner=*": "You edited {climber}’s ascent of {name}",
+        "person=*,owner=self": "{actor} edited their own ascent of {name}",
+        "person=*,owner=none": "{actor} edited an ascent of {name}",
+        "person=*,owner=*": "{actor} edited {climber}’s ascent of {name}"
+      }
+    }
+  ],
+  "event_blockCreated": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You added the block {name}",
+        "person=*": "{actor} added the block {name}"
+      }
+    }
+  ],
+  "event_blockDeleted": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You deleted the block {name}",
+        "person=*": "{actor} deleted the block {name}"
+      }
+    }
+  ],
+  "event_blockDeletedFile": [
+    {
+      "declarations": ["input actor", "input media", "input name", "input person"],
+      "selectors": ["person", "media"],
+      "match": {
+        "person=self,media=photo": "You removed a photo from {name}",
+        "person=self,media=video": "You removed a video from {name}",
+        "person=self,media=*": "You removed media from {name}",
+        "person=*,media=photo": "{actor} removed a photo from {name}",
+        "person=*,media=video": "{actor} removed a video from {name}",
+        "person=*,media=*": "{actor} removed media from {name}"
+      }
+    }
+  ],
+  "event_blockDeletedLocation": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You removed the location of {name}",
+        "person=*": "{actor} removed the location of {name}"
+      }
+    }
+  ],
+  "event_blockDeletedTopo": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You removed a topo photo from {name}",
+        "person=*": "{actor} removed a topo photo from {name}"
+      }
+    }
+  ],
+  "event_blockUpdated": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You edited the block {name}",
+        "person=*": "{actor} edited the block {name}"
+      }
+    }
+  ],
+  "event_blockUpdatedDescription": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You edited the description of {name}",
+        "person=*": "{actor} edited the description of {name}"
+      }
+    }
+  ],
+  "event_blockUpdatedLocation": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You updated the location of {name}",
+        "person=*": "{actor} updated the location of {name}"
+      }
+    }
+  ],
+  "event_blockUpdatedMergedFrom": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You merged a duplicate into {name}",
+        "person=*": "{actor} merged a duplicate into {name}"
+      }
+    }
+  ],
+  "event_blockUpdatedName": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You renamed {name}",
+        "person=*": "{actor} renamed {name}"
+      }
+    }
+  ],
+  "event_blockUpdatedOrder": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You reordered the blocks in {name}",
+        "person=*": "{actor} reordered the blocks in {name}"
+      }
+    }
+  ],
+  "event_blockUpdatedParent": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You moved {name}",
+        "person=*": "{actor} moved {name}"
+      }
+    }
+  ],
+  "event_blockUpdatedTopo": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You updated the topo on {name}",
+        "person=*": "{actor} updated the topo on {name}"
+      }
+    }
+  ],
+  "event_changeFileRemoved": [
+    {
+      "declarations": ["input media"],
+      "selectors": ["media"],
+      "match": {
+        "media=photo": "Photo removed",
+        "media=video": "Video removed",
+        "media=*": "Media removed"
+      }
+    }
+  ],
+  "event_changeLocationApproximate": "Approximate",
+  "event_changeLocationConfirmed": "Approximate pin confirmed",
+  "event_changeLocationMoved": "Moved {distance}",
+  "event_changeLocationRemoved": "Location removed",
+  "event_changeLocationSet": "Pin added",
+  "event_changeLocationUpdated": "Location updated",
+  "event_changeTagAdded": "Added {tag}",
+  "event_changeTagRemoved": "Removed {tag}",
+  "event_changeTopoLineAdded": "Drew {route}",
+  "event_changeTopoLineRedrawn": "Redrew {route}",
+  "event_changeTopoLineRemoved": "Erased {route}",
+  "event_changeTopoLinesUpdated": "Lines updated",
+  "event_changeTopoPhotoAdded": "Photo added",
+  "event_changeTopoPhotoReplaced": "Photo replaced",
+  "event_changeTopoReordered": "Photos reordered",
+  "event_changeTopoUpdated": "Topo redrawn",
+  "event_compareCharacters": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Compare, {count} character",
+        "countPlural=other": "Compare, {count} characters"
+      }
+    }
+  ],
+  "event_fieldDateTime": "Date",
+  "event_fieldDescription": "Description",
+  "event_fieldFile": [
+    {
+      "declarations": ["input media"],
+      "selectors": ["media"],
+      "match": {
+        "media=photo": "Photo",
+        "media=video": "Video",
+        "media=*": "Media"
+      }
+    }
+  ],
+  "event_fieldFirstAscensionist": "First ascensionist",
+  "event_fieldFirstAscensionists": "First ascensionists",
+  "event_fieldFirstAscentYear": "First ascent year",
+  "event_fieldGrade": "Grade",
+  "event_fieldHumidity": "Humidity",
+  "event_fieldLocation": "Location",
+  "event_fieldMergedFrom": "Merged",
+  "event_fieldName": "Name",
+  "event_fieldNotes": "Notes",
+  "event_fieldParent": "Moved",
+  "event_fieldParkingLocation": "Parking",
+  "event_fieldRating": "Rating",
+  "event_fieldRole": "Role",
+  "event_fieldSource": "Source",
+  "event_fieldTags": "Tags",
+  "event_fieldTemperature": "Temperature",
+  "event_fieldTopo": "Topo",
+  "event_fieldType": "Type",
+  "event_fieldUsername": "Username",
+  "event_fileUpdatedSource": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You updated the video source on {name}",
+        "person=*": "{actor} updated the video source on {name}"
+      }
+    }
+  ],
+  "event_fileUploaded": [
+    {
+      "declarations": ["input actor", "input media", "input name", "input owner", "input person"],
+      "selectors": ["person", "owner", "media"],
+      "match": {
+        "person=self,owner=self,media=photo": "You added a photo to your ascent of {name}",
+        "person=self,owner=self,media=video": "You added a video to your ascent of {name}",
+        "person=self,owner=self,media=*": "You added media to your ascent of {name}",
+        "person=self,owner=*,media=photo": "You added a photo to {name}",
+        "person=self,owner=*,media=video": "You added a video to {name}",
+        "person=self,owner=*,media=*": "You added media to {name}",
+        "person=*,owner=self,media=photo": "{actor} added a photo to their ascent of {name}",
+        "person=*,owner=self,media=video": "{actor} added a video to their ascent of {name}",
+        "person=*,owner=self,media=*": "{actor} added media to their ascent of {name}",
+        "person=*,owner=*,media=photo": "{actor} added a photo to {name}",
+        "person=*,owner=*,media=video": "{actor} added a video to {name}",
+        "person=*,owner=*,media=*": "{actor} added media to {name}"
+      }
+    }
+  ],
+  "event_genericChange": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You made a change to {name}",
+        "person=*": "{actor} made a change to {name}"
+      }
+    }
+  ],
+  "event_groupEdits": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You edited {name}",
+        "person=*": "{actor} edited {name}"
+      }
+    }
+  ],
+  "event_groupFilesRemoved": [
+    {
+      "declarations": ["input actor", "input media", "input person"],
+      "selectors": ["person", "media"],
+      "match": {
+        "person=self,media=photo": "You removed photos",
+        "person=self,media=video": "You removed videos",
+        "person=self,media=*": "You removed media",
+        "person=*,media=photo": "{actor} removed photos",
+        "person=*,media=video": "{actor} removed videos",
+        "person=*,media=*": "{actor} removed media"
+      }
+    }
+  ],
+  "event_groupImport": [
+    {
+      "declarations": [
+        "input actor",
+        "input count",
+        "input person",
+        "local countPlural = count: plural",
+        "local countLabel = count: number"
+      ],
+      "selectors": ["person", "countPlural"],
+      "match": {
+        "person=self,countPlural=one": "You imported {countLabel} change from the guidebook",
+        "person=self,countPlural=*": "You imported {countLabel} changes from the guidebook",
+        "person=*,countPlural=one": "{actor} imported {countLabel} change from the guidebook",
+        "person=*,countPlural=*": "{actor} imported {countLabel} changes from the guidebook"
+      }
+    }
+  ],
+  "event_groupRemovals": [
+    {
+      "declarations": ["input actor", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You deleted entries",
+        "person=*": "{actor} deleted entries"
+      }
+    }
+  ],
+  "event_groupSession": [
+    {
+      "declarations": ["input actor", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You logged a session",
+        "person=*": "{actor} logged a session"
+      }
+    }
+  ],
+  "event_groupUploads": [
+    {
+      "declarations": ["input actor", "input media", "input name", "input owner", "input person"],
+      "selectors": ["person", "owner", "media"],
+      "match": {
+        "person=self,owner=self,media=photo": "You added photos to your ascent of {name}",
+        "person=self,owner=self,media=video": "You added videos to your ascent of {name}",
+        "person=self,owner=self,media=*": "You added media to your ascent of {name}",
+        "person=self,owner=*,media=photo": "You added photos to {name}",
+        "person=self,owner=*,media=video": "You added videos to {name}",
+        "person=self,owner=*,media=*": "You added media to {name}",
+        "person=*,owner=self,media=photo": "{actor} added photos to their ascent of {name}",
+        "person=*,owner=self,media=video": "{actor} added videos to their ascent of {name}",
+        "person=*,owner=self,media=*": "{actor} added media to their ascent of {name}",
+        "person=*,owner=*,media=photo": "{actor} added photos to {name}",
+        "person=*,owner=*,media=video": "{actor} added videos to {name}",
+        "person=*,owner=*,media=*": "{actor} added media to {name}"
+      }
+    }
+  ],
+  "event_hideChanges": "Hide changes",
+  "event_metaCreated": "Created {time} by {actor}",
+  "event_metaCreatedOn": "Created on {time} by {actor}",
+  "event_metaCreatedOnUnknown": "Created on {time}",
+  "event_metaCreatedUnknown": "Created {time}",
+  "event_metaNoChanges": "No changes recorded since.",
+  "event_metaUpdated": "Updated {time} by {actor}",
+  "event_metaUpdatedOn": "Updated on {time} by {actor}",
+  "event_metaUpdatedOnUnknown": "Updated on {time}",
+  "event_metaUpdatedUnknown": "Updated {time}",
+  "event_moreEntities": "{count} more",
+  "event_notFound": "This entry is gone",
+  "event_notFoundBody": "Somebody deleted it, or it belongs to a community you’re not in.",
+  "event_routeCreated": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You added the route {name}",
+        "person=*": "{actor} added the route {name}"
+      }
+    }
+  ],
+  "event_routeDeleted": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You deleted the route {name}",
+        "person=*": "{actor} deleted the route {name}"
+      }
+    }
+  ],
+  "event_routeDeletedFile": [
+    {
+      "declarations": ["input actor", "input media", "input name", "input person"],
+      "selectors": ["person", "media"],
+      "match": {
+        "person=self,media=photo": "You removed a photo from {name}",
+        "person=self,media=video": "You removed a video from {name}",
+        "person=self,media=*": "You removed media from {name}",
+        "person=*,media=photo": "{actor} removed a photo from {name}",
+        "person=*,media=video": "{actor} removed a video from {name}",
+        "person=*,media=*": "{actor} removed media from {name}"
+      }
+    }
+  ],
+  "event_routeUpdated": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You edited the route {name}",
+        "person=*": "{actor} edited the route {name}"
+      }
+    }
+  ],
+  "event_routeUpdatedDescription": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You edited the description of {name}",
+        "person=*": "{actor} edited the description of {name}"
+      }
+    }
+  ],
+  "event_routeUpdatedFirstAscensionists": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You changed the first ascensionists of {name}",
+        "person=*": "{actor} changed the first ascensionists of {name}"
+      }
+    }
+  ],
+  "event_routeUpdatedFirstAscentYear": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You changed the first ascent year of {name}",
+        "person=*": "{actor} changed the first ascent year of {name}"
+      }
+    }
+  ],
+  "event_routeUpdatedGradeFk": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You changed the grade of {name}",
+        "person=*": "{actor} changed the grade of {name}"
+      }
+    }
+  ],
+  "event_routeUpdatedMergedFrom": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You merged a duplicate into {name}",
+        "person=*": "{actor} merged a duplicate into {name}"
+      }
+    }
+  ],
+  "event_routeUpdatedName": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You renamed {name}",
+        "person=*": "{actor} renamed {name}"
+      }
+    }
+  ],
+  "event_routeUpdatedParent": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You moved {name}",
+        "person=*": "{actor} moved {name}"
+      }
+    }
+  ],
+  "event_routeUpdatedRating": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You changed the rating of {name}",
+        "person=*": "{actor} changed the rating of {name}"
+      }
+    }
+  ],
+  "event_routeUpdatedTags": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You changed the tags of {name}",
+        "person=*": "{actor} changed the tags of {name}"
+      }
+    }
+  ],
+  "event_showChanges": "Show changes",
+  "event_summaryAreas": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} area",
+        "countPlural=other": "{count} areas"
+      }
+    }
+  ],
+  "event_summaryAscents": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} ascent",
+        "countPlural=other": "{count} ascents"
+      }
+    }
+  ],
+  "event_summaryBlocks": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} block",
+        "countPlural=other": "{count} blocks"
+      }
+    }
+  ],
+  "event_summaryClimbedOn": "Climbed on {date}",
+  "event_summaryEdits": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} edit",
+        "countPlural=other": "{count} edits"
+      }
+    }
+  ],
+  "event_summaryFiles": [
+    {
+      "declarations": ["input count", "input media", "local countPlural = count: plural"],
+      "selectors": ["media", "countPlural"],
+      "match": {
+        "media=photo,countPlural=one": "{count} photo",
+        "media=photo,countPlural=other": "{count} photos",
+        "media=video,countPlural=one": "{count} video",
+        "media=video,countPlural=other": "{count} videos",
+        "media=*,countPlural=one": "{count} file",
+        "media=*,countPlural=other": "{count} files"
+      }
+    }
+  ],
+  "event_summaryRemovals": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} deletion",
+        "countPlural=other": "{count} deletions"
+      }
+    }
+  ],
+  "event_summaryRoutes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} route",
+        "countPlural=other": "{count} routes"
+      }
+    }
+  ],
+  "event_userCreatedInvitation": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You invited {name}",
+        "person=*": "{actor} invited {name}"
+      }
+    }
+  ],
+  "event_userDeletedInvitation": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You revoked the invite for {name}",
+        "person=*": "{actor} revoked the invite for {name}"
+      }
+    }
+  ],
+  "event_userDeletedMembership": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You left the region",
+        "person=*": "{actor} left the region"
+      }
+    }
+  ],
+  "event_userDeletedRole": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You removed {name} from the region",
+        "person=*": "{actor} removed {name} from the region"
+      }
+    }
+  ],
+  "event_userUpdatedFirstAscensionist": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You linked yourself to the first ascensionist {name}",
+        "person=*": "{actor} linked themselves to the first ascensionist {name}"
+      }
+    }
+  ],
+  "event_userUpdatedInvitation": [
+    {
+      "declarations": ["input actor", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You joined",
+        "person=*": "{actor} joined"
+      }
+    }
+  ],
+  "event_userUpdatedRole": [
+    {
+      "declarations": ["input actor", "input name", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You changed the role of {name}",
+        "person=*": "{actor} changed the role of {name}"
+      }
+    }
+  ],
+  "event_userUpdatedUsername": [
+    {
+      "declarations": ["input actor", "input person"],
+      "selectors": ["person"],
+      "match": {
+        "person=self": "You changed your name",
+        "person=*": "{actor} changed their name"
+      }
+    }
+  ],
+  "event_valueNotSet": "Not set",
+  "explore_noRegionBody": "Areas, topos and routes live inside a region. If somebody invited you, ask them for a fresh link.",
+  "explore_noRegionTitle": "You’re not in a region yet",
+  "explore_openArea": "Open {name}",
+  "explore_title": "Explore",
+  "export_pdf": "Export PDF",
+  "faq_metaDescription": "Common questions about {name}: who can see your region, what it costs, how to get your data out, and why there is no public side to it.",
+  "faq_overview": "All questions",
+  "faq_title": "FAQ",
+  "favorite_add": "Add favorite",
+  "favorite_addWithCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Add favorite. {count} favorite.",
+        "countPlural=other": "Add favorite. {count} favorites."
+      }
+    }
+  ],
+  "favorite_label": "Favorite",
+  "favorite_labelWithCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Favorite. {count} favorite.",
+        "countPlural=other": "Favorite. {count} favorites."
+      }
+    }
+  ],
+  "favorite_remove": "Remove favorite",
+  "favorite_removeWithCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Remove favorite. {count} favorite.",
+        "countPlural=other": "Remove favorite. {count} favorites."
+      }
+    }
+  ],
+  "feed_allRegions": "All regions",
+  "feed_empty": "No activity yet",
+  "feed_emptyBody": "Ascents and guidebook edits from your regions show up here.",
+  "feed_emptyFiltered": "No activity matches these filters",
+  "feed_everyone": "Everyone",
+  "feed_filterTitle": "Filter activity",
+  "feed_justMe": "Only me",
+  "feed_loadOlder": "Load older",
+  "feed_newActivity": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} new activity",
+        "countPlural=other": "{count} new activities"
+      }
+    }
+  ],
+  "feed_notFound": "Activity not found",
+  "feed_olderNeedConnection": "Older entries need a connection",
+  "feed_person": "Person",
+  "feed_region": "Region",
+  "feed_segmentAll": "All",
+  "feed_segmentAscents": "Ascents",
+  "feed_segmentUpdates": "Updates",
+  "feed_title": "Activity",
+  "feedback_alreadyAnswered": "Feedback already answered",
+  "feedback_body": "What happened",
+  "feedback_bodyHint": "Which screen you were on, what you did, and what you expected instead.",
+  "feedback_bodyPlaceholder": "I wanted to log an ascent and…",
+  "feedback_contextNote": "Your language, your browser and the last screen you had open are sent along.",
+  "feedback_inbox": "Feedback inbox",
+  "feedback_inboxHint": "Unanswered first, then newest. Replying sends an email and marks it answered.",
+  "feedback_kind": "Type",
+  "feedback_kindBug": "The app is not working",
+  "feedback_kindIdea": "An idea",
+  "feedback_kindOther": "Something else",
+  "feedback_kindRegression": "This worked in the old app",
+  "feedback_kindSelect": "Choose a type",
+  "feedback_notFound": "Feedback not found",
+  "feedback_reply": "Reply",
+  "feedback_replyNoMail": "The email didn’t go out. Your reply is still here, so you can try again.",
+  "feedback_replyNoRecipient": "Reply saved. Their account is deleted, so no email went out.",
+  "feedback_replyPlaceholder": "Answer in the language they wrote in.",
+  "feedback_replySend": "Send reply",
+  "feedback_replySent": "Reply sent",
+  "feedback_replyUndeliverable": "Reply saved. Their address no longer receives mail, so no email went out.",
+  "feedback_reportIllegal": "Report illegal content",
+  "feedback_send": "Send",
+  "feedback_sent": "Thanks, that reached me",
+  "feedback_statusAnswered": "Answered",
+  "feedback_statusOpen": "Unanswered",
+  "feedback_title": "Send feedback",
+  "files_notFound": "File not found",
+  "files_sharedFile": "Shared file",
+  "filter_ascent": "Ascents",
+  "filter_ascentDone": "Sent",
+  "filter_ascentProject": "Projects",
+  "filter_ascentTodo": "To do",
+  "filter_favorites": "Favorites",
+  "filter_favoritesOnly": "Favorites only",
+  "filter_filterAndSort": "Filter & sort",
+  "filter_firstAscensionists": "First ascensionists",
+  "filter_firstAscensionistsMore": "{count} more. Refine your search",
+  "filter_firstAscentByMe": "First ascent by me",
+  "filter_grade": "Grade",
+  "filter_hasBeta": "Has beta",
+  "filter_hasTopo": "Has topo",
+  "filter_media": "Media",
+  "filter_noResults": "No matches",
+  "filter_rating": "Rating",
+  "filter_ratingMin": "{count}+ stars",
+  "filter_searchFirstAscensionists": "Search first ascensionists",
+  "filter_selectedCount": "{count} selected",
+  "filter_tags": "Tags",
+  "form_boundsInvalid": "Enter west, south, east, north in degrees, with west below east and south below north",
+  "form_charsMax": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Must be at most {count} character",
+        "countPlural=other": "Must be at most {count} characters"
+      }
+    }
+  ],
+  "form_charsMin": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Must be at least {count} character",
+        "countPlural=other": "Must be at least {count} characters"
+      }
+    }
+  ],
+  "form_leaveConfirm": "Leave without saving your changes?",
+  "form_noAdminPermission": "You can view this, but changing it needs admin access in this region. Ask a region admin.",
+  "form_noEditPermission": "You can view this, but changing it needs edit access in this region. Ask a region admin.",
+  "form_noPermission": "You don’t have permission to do this.",
+  "form_noPermissionTitle": "No permission",
+  "form_numInvalid": "Enter a valid number",
+  "form_required": "This field is required",
+  "form_savedOnDevice": "Saved on this device. It uploads once you’re back online.",
+  "form_urlInvalid": "Enter a valid web address",
+  "form_wmsUrlInvalid": "Enter a WMS request URL with its LAYERS parameter, or an https address containing {placeholder}",
+  "install_body": "Full screen, one tap from your home screen, and no browser bar in the way.",
+  "install_cta": "Install",
+  "install_dismiss": "Dismiss",
+  "install_manualAdd": "Choose “Add to Home Screen”",
+  "install_manualShare": "Tap the share button in the browser bar",
+  "install_manualTitle": "Add grnyte to your home screen",
+  "install_menuAdd": "Choose “Install app”",
+  "install_menuOpen": "Open your browser menu",
+  "install_offlineBody": "Install the app and the guidebook stays on your phone, ready at the crag with no signal.",
+  "install_title": "Install the app",
+  "invite_accept": "Join",
+  "invite_accepted": "You joined {region}.",
+  "invite_addressMismatch": "You’re signed in as {current}. This invite is for {email}. Continue with that email, or ask {inviter} to invite the address you use.",
+  "invite_addressMismatchAdmin": "an admin of {region}",
+  "invite_alreadyUsed": "Somebody already used this invitation.",
+  "invite_continue": "Continue to grnyte",
+  "invite_expired": "Ask {inviter} for a new link.",
+  "invite_full": "Ask {inviter} to free a seat, then open this link again.",
+  "invite_fullTitle": "{region} is full",
+  "invite_invalidTitle": "Invitation not valid",
+  "invite_invitedBy": "{inviter} invited you to join {region}.",
+  "invite_join": "Join {region}",
+  "invite_missing": "Invitation not found",
+  "invite_notFound": "Check the link from your invitation email, or ask the person who invited you for a new one.",
+  "invite_notNow": "Not now, this invitation stays in your settings",
+  "invite_signInCta": "Sign in to join",
+  "invite_signOutCta": "Sign out and switch account",
+  "invite_signUpCta": "Create account",
+  "invite_title": "You’re invited",
+  "landing_ctaBody": "Free, no card, no trial. Invite the people who should be there and nobody else.",
+  "landing_ctaStar": "Star on GitHub",
+  "landing_ctaTitle": "Your first region takes about five minutes.",
+  "landing_featureGuidebookBody": "Areas, sectors, blocks and routes with grades, conditions and descriptions. Structured, not a list of names.",
+  "landing_featureGuidebookTitle": "A complete guidebook",
+  "landing_featureLogbookBody": "Sessions, sends, projects and first ascents. The history of the area is built out of them.",
+  "landing_featureLogbookTitle": "Logbook included",
+  "landing_featureMapsBody": "Every boulder and every parking spot on one map, so you don’t get lost searching for them.",
+  "landing_featureMapsTitle": "Maps and approach",
+  "landing_featureOfflineBody": "Install it like an app. No signal at the boulders is the normal case, not the edge case.",
+  "landing_featureOfflineTitle": "Works offline",
+  "landing_featurePrivateBody": "A region is invisible until you’re invited into it. No public map, no search result, no crawler.",
+  "landing_featurePrivateTitle": "Private by default",
+  "landing_featureTopoBody": "Draw the line straight onto the photo of the boulder. As many photos and as many lines as the boulder needs.",
+  "landing_featureTopoTitle": "Topos on the real rock",
+  "landing_featuresTitle": "Everything you expect from a bouldering app.",
+  "landing_footerCopyright": "© 2026 grnyte. No commercial intent.",
+  "landing_footerDesc": "An open-source guidebook and logbook for bouldering. Your region is visible only to the people you invite. Anyone can sign up and start one.",
+  "landing_footerHelp": "Help",
+  "landing_footerLegal": "Legal",
+  "landing_footerMadeWith": "Made with <3 for climbers",
+  "landing_footerStatus": "Service status",
+  "landing_getStarted": "Get started",
+  "landing_heroBadge": "Open source · self-hostable",
+  "landing_heroCaption": "Your boulders, your topos, your data",
+  "landing_heroSubtitle": "Full area and topo management plus a complete logbook, tailored to bouldering. Visible only to the people in your region.",
+  "landing_heroTrust": "Free · no commercial intent · made for climbers",
+  "landing_metaDescription": "An open-source guidebook and logbook for bouldering. Areas, topos, maps and ascents, visible only to the people you invite. No public map, no search results.",
+  "landing_nameDefinitionEm": "Granite",
+  "landing_nameDefinitionRest": "with the vowels chipped off. A home for the lines that aren’t on any public map.",
+  "landing_nameEyebrow": "What’s in a name",
+  "landing_nameNoun": "noun",
+  "landing_navSource": "Source",
+  "landing_navToApp": "Open the app",
+  "landing_ogImageAlt": "The grnyte logo beside the tagline Private topos for private crags, next to a phone showing a topo.",
+  "landing_peekEyebrow": "A look inside",
+  "landing_peekPause": "Pause",
+  "landing_peekPlatform": "No app store. Open grnyte in your browser and add it to your home screen.",
+  "landing_peekPlay": "Play",
+  "landing_peekTitle": "Designed around your phone, right there at the boulders.",
+  "landing_shotLogbookCaption": "Your sends and sessions, and your community’s activity.",
+  "landing_shotLogbookLabel": "Logbook",
+  "landing_shotMapCaption": "Every sector and every boulder in your region.",
+  "landing_shotMapLabel": "Map",
+  "landing_shotTopoCaption": "Every line on the boulder, colored by grade.",
+  "landing_shotTopoLabel": "Topo",
+  "landing_stewardBody": "Clubs, alpine club sections and the groups that negotiate access. A bigger group needs more than a signup form.",
+  "landing_stewardCta": "Tell me what yours needs and we’ll work it out together.",
+  "landing_stewardCtaLabel": "Get in touch",
+  "landing_stewardEyebrow": "For clubs and access groups",
+  "landing_stewardTitle": "I’ll set your region up with you.",
+  "landing_tagline": "Private topos for private crags",
+  "landing_whyAccessBody": "Access holds as long as the place stays hard to find.",
+  "landing_whyAccessTitle": "A landowner’s patience",
+  "landing_whyClose": "grnyte is a guidebook and a logbook that never publishes. Areas, topos, maps and ascents, visible only to the people you invite.",
+  "landing_whyEyebrow": "Why grnyte",
+  "landing_whyFragileBody": "Traffic alone can close it, without anyone damaging anything.",
+  "landing_whyFragileTitle": "Fragile ground",
+  "landing_whyProjectBody": "Projects still being worked, and not ready for anyone else yet.",
+  "landing_whyProjectTitle": "Unfinished lines",
+  "landing_whyTitle": "If an area can’t go public, it still deserves an organized guidebook.",
+  "legal_disclaimer_metaDescription": "What the climbing information on {name} is, what it is not, and what nobody checks.",
+  "legal_disclaimer_title": "Disclaimer",
+  "legal_imprint_metaDescription": "Who runs {name}, the address for legal notices, and the contact points for users and authorities.",
+  "legal_imprint_title": "Imprint",
+  "legal_noCommercialIntent": "No commercial intent.",
+  "legal_privacy_metaDescription": "What {name} stores about you, who processes it, and the rights you can exercise.",
+  "legal_privacy_title": "Privacy Policy",
+  "legal_report_metaDescription": "How to report unlawful content on {name}, and how a landowner can raise an access or property objection.",
+  "legal_report_title": "Reporting Content",
+  "legal_terms_metaDescription": "The rules for using {name}: your content stays yours, the licence I need, and how liability works.",
+  "legal_terms_title": "Terms of Service",
+  "map_attribution": "Map data",
+  "map_clearFilters": "Clear filters",
+  "map_clearSearch": "Clear search",
+  "map_clearSearchAndFilters": "Clear search and filters",
+  "map_create_areaInsideArea": "Inside an area",
+  "map_create_chooseArea": "Choose an area",
+  "map_create_chooseSector": "Choose a sector",
+  "map_create_mapSection": "Place on the map",
+  "map_create_noAreasFound": "No areas found",
+  "map_create_noSectorNearby": "No sector nearby",
+  "map_create_noSectorsFound": "No sectors found",
+  "map_create_regionSection": "Add to the region",
+  "map_create_searchAreas": "Search areas…",
+  "map_create_searchSectors": "Search sectors…",
+  "map_create_sector": "Sector",
+  "map_create_title": "Create",
+  "map_create_withoutLocation": "No location yet",
+  "map_filtersMatch": "Map shows routes matching your filters",
+  "map_filtersOn": "Filters on",
+  "map_keyboardPannable": "Map. Use the arrow keys to pan.",
+  "map_layers": "Layers",
+  "map_layersInView": "In view",
+  "map_layersOutOfView": "Out of view",
+  "map_loading": "Loading map…",
+  "map_locationBlocked": "Your browser is blocking location access. Allow it for this site in your browser settings, then try again.",
+  "map_locationTimeout": "Finding your location took too long. Try again, ideally outdoors with a clear view of the sky.",
+  "map_locationUnavailable": "Your location is unavailable. Check that location services are switched on, then try again.",
+  "map_markers": "Markers",
+  "map_searchAndFilters": "{query} + filters",
+  "map_searchAndFiltersMatch": "Map shows matches for {query} within your filters",
+  "map_searchMatches": "Map shows matches for {query}",
+  "map_show": "Show",
+  "map_showAttribution": "Show map data",
+  "map_showMyLocation": "Show my location",
+  "map_showOnMap": "Show on map",
+  "map_thumbnailLabel": "Map of the location",
+  "map_toggleLayers": "Toggle layers",
+  "map_zoomIn": "Zoom in",
+  "map_zoomOut": "Zoom out",
+  "media_delete": "Delete media",
+  "media_deleteConfirm": "This permanently deletes the file. This cannot be undone.",
+  "media_deleted": "Media deleted",
+  "media_editSource": "Edit source",
+  "media_loading": "Loading…",
+  "media_mute": "Mute",
+  "media_next": "Next",
+  "media_onlyAscentAuthor": "Only the person who logged the ascent can add media to it",
+  "media_openImage": "Open image",
+  "media_pause": "Pause",
+  "media_play": "Play",
+  "media_preparing": "Preparing",
+  "media_preparingHint": "This can take a while. The video will appear here on its own once it is ready.",
+  "media_previous": "Previous",
+  "media_repeat": "Repeat",
+  "media_seek": "Seek",
+  "media_sharePending": "This video is still being prepared. The link will not play yet.",
+  "media_shareUnavailable": "This video could not be prepared. The link will never play.",
+  "media_source": "Source",
+  "media_sourceVideoOnly": "Only videos have a source",
+  "media_speed": "Speed",
+  "media_stepBack": "Step back",
+  "media_stepForward": "Step forward",
+  "media_unavailable": "Video unavailable",
+  "media_unavailableHint": "This video could not be prepared and cannot be played.",
+  "media_unknownVideo": "Unknown video",
+  "media_unmute": "Unmute",
+  "media_videoPreparing": "Video, being prepared",
+  "media_videoServiceFailed": "The video service rejected the request",
+  "media_videoUnavailable": "Video, unavailable",
+  "merges_confirm": "Merge",
+  "merges_confirmBody": "{source} will be merged into {survivor}. Everything attached to it moves over:",
+  "merges_countAscents": "Ascents",
+  "merges_countChildren": "Entries inside",
+  "merges_countPhotos": "Photos and videos",
+  "merges_countTopos": "Topos",
+  "merges_empty": "No match in this region",
+  "merges_fieldsIntro": "Both have a value here. Pick the one to keep.",
+  "merges_less": "Less",
+  "merges_mergeInto": "Merge into…",
+  "merges_more": "More",
+  "merges_next": "Continue",
+  "merges_noUndo": "This can’t be undone. The duplicate is retired, and links to it will show “not found”.",
+  "merges_onSource": "From {name}",
+  "merges_onSurvivor": "On {name}, which stays",
+  "merges_reasonInside": "It’s inside the one you’re merging",
+  "merges_restoreRefused": "This was merged into another entry and can’t come back. Everything attached to it is on that entry now.",
+  "merges_search": "Search by name",
+  "merges_searchHint": "Nothing next to it. Search the region by name.",
+  "merges_siblingsAreas": "Next to it",
+  "merges_siblingsBlocks": "In the same sector",
+  "merges_siblingsRoutes": "In the same sector",
+  "merges_title": "Merge {name} into",
+  "merges_topoLines": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} line on the duplicate’s block photos will be removed, because it traces that boulder.",
+        "countPlural=other": "{count} lines on the duplicate’s block photos will be removed, because they trace that boulder."
+      }
+    }
+  ],
+  "merges_topoLinesChanged": "The duplicate’s lines on the photos changed since you opened this. Check the merge again.",
+  "moderation_alreadyReversed": "This removal was already undone.",
+  "moderation_breaksRules": "Breaks the rules…",
+  "moderation_byline": "By {name}",
+  "moderation_choiceBody": "Tidy up deletes it now, like any other edit. Breaks the rules lets you say why, and whoever added it is told.",
+  "moderation_decisions": "Moderation decisions",
+  "moderation_decisionsEmpty": "No removals for breaking the rules yet.",
+  "moderation_decisionsHint": "Every removal for breaking the rules in the last three years, newest first. Undo one when an appeal shows it was wrong.",
+  "moderation_ground": "Which rule does it break?",
+  "moderation_groundHarassment": "Harassment or threats",
+  "moderation_groundImpersonation": "Impersonation or a false ascent claim",
+  "moderation_groundPersonalData": "Someone’s personal data, or a photo without consent",
+  "moderation_groundSpam": "Spam or advertising",
+  "moderation_groundTermsBreach": "Another breach of the terms",
+  "moderation_groundUnlawful": "Unlawful content",
+  "moderation_kindComment": "Comment",
+  "moderation_kindTopo": "Topo",
+  "moderation_log": "Moderation",
+  "moderation_logAdminOnly": "Only the admins of this region see its moderation.",
+  "moderation_logHint": "Removals for breaking the rules in this region over the last three years, newest first, with the admin who made each. Undo one that was a mistake.",
+  "moderation_notFound": "This is gone already, or not yours to remove.",
+  "moderation_nothingOfOthers": "Nothing here was added by another member, so there is nobody to tell. Tidy it up instead.",
+  "moderation_photo": "The photo being removed",
+  "moderation_reason": "Reason",
+  "moderation_reasonHint": "Whoever added it reads this word for word. Say what is wrong and where.",
+  "moderation_reasonHintTerms": "Whoever added it reads this word for word. Name the clause of the terms it breaks, and say what is wrong and where.",
+  "moderation_removed": "Removed. Whoever added it was told why.",
+  "moderation_restoreRefused": "This was removed for breaking the rules. Only a region admin can bring it back, from the region’s moderation log.",
+  "moderation_statusReversed": "Undone",
+  "moderation_statusStanding": "In effect",
+  "moderation_submit": "Remove and notify",
+  "moderation_tidyUp": "Tidy up",
+  "moderation_title": "Remove for breaking the rules",
+  "moderation_toldMany": "{name} and {count} more will be told why, and can appeal.",
+  "moderation_toldNobody": "Nobody will be told: whoever added it deleted their account.",
+  "moderation_toldOne": "{name} will be told why, and can appeal.",
+  "moderation_undoBody": "Anything that can come back returns. Unread notifications disappear, and anyone who already read theirs hears it was restored. Photos and topos are gone for good, so for them only the decision changes.",
+  "moderation_undoTitle": "Undo {reference}?",
+  "moderation_undone": "Undone.",
+  "moderation_undoneBy": "Undone by {name}",
+  "moves_confirm": "Move",
+  "moves_empty": "Nothing to move it to",
+  "moves_emptyHere": "Nothing here yet",
+  "moves_into": "Move to {name}",
+  "moves_moveSelected": "Move {count} to…",
+  "moves_moveTo": "Move to…",
+  "moves_moved": "Moved to {name}",
+  "moves_openBlock": "Open a block first",
+  "moves_openResult": "Open a result first",
+  "moves_openSector": "Open a sector first",
+  "moves_reasonCurrent": "It’s already here",
+  "moves_reasonNoEdit": "You can’t add to this one",
+  "moves_reasonSelf": "Can’t go inside itself",
+  "moves_searchAreas": "Search areas and sectors",
+  "moves_searchBlocks": "Search blocks",
+  "moves_select": "Select",
+  "moves_titleMany": "Move {count} selected",
+  "moves_titleNamed": "Move “{name}”",
+  "moves_topLevel": "Move to the top level",
+  "moves_topoWarning": [
+    {
+      "declarations": ["input count", "input name", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} line on the old block’s photos will be removed, because it traces that boulder. Undo won’t bring it back. Move to {name}?",
+        "countPlural=other": "{count} lines on the old block’s photos will be removed, because they trace that boulder. Undo won’t bring them back. Move to {name}?"
+      }
+    }
+  ],
+  "moves_where": "Where you are",
+  "notices_appeal": "If you think this was wrong, write to me within a month of the removal, name the reference and say why. I look at it again myself, answer within fourteen days or tell you why it will take longer, and restore what was removed where that is still possible.",
+  "notices_appealSubject": "Appeal against removal {reference}",
+  "notices_automation": "No automated tool found it or made the decision.",
+  "notices_ground": "Rule broken",
+  "notices_noEnd": "The removal has no end date.",
+  "notices_reason": "Why the region admin removed it",
+  "notices_reference": "Reference {reference}",
+  "notices_removed": "What was removed",
+  "notices_reversed": "This decision was reversed, and what could be restored is back.",
+  "notices_rule": "The rule is in clause 7 of the terms.",
+  "notices_ruleTerms": "If the reason above names a clause of the terms, that is the rule broken.",
+  "notices_ruleUnlawful": "This removal relies on clause 7 of the terms; it names no particular law.",
+  "notices_terms": "Read the terms",
+  "notices_title": "Why this was removed",
+  "notices_trigger": "A region admin decided this on their own. No report triggered it.",
+  "notices_where": "Removed by a region admin in {region}",
+  "notices_whereGone": "Removed by a region admin in a region that no longer exists",
+  "notices_writeToUs": "Write to me",
+  "notifications_ascentDeleted": "{actor} deleted your ascent",
+  "notifications_ascentEdited": "{actor} edited your ascent",
+  "notifications_comment": "{actor} commented on your entry",
+  "notifications_commentReaction": "{actor} reacted to your comment",
+  "notifications_commentReply": "{actor} replied to you",
+  "notifications_communityFavorite": "Your entry is now a Community favorite",
+  "notifications_contentRemoved": "A region admin removed “{name}”",
+  "notifications_contentRemovedAscent": "A region admin removed your ascent of “{name}”",
+  "notifications_contentRemovedFile": "A region admin removed your photo or video on “{name}”",
+  "notifications_contentRemovedMany": "A region admin removed {count} of your items",
+  "notifications_contentRemovedTopo": "A region admin removed your topo photo of “{name}”",
+  "notifications_contentReported": "New report about “{name}”",
+  "notifications_contentReportedAscent": "New report about an ascent of “{name}”",
+  "notifications_contentReportedComment": "New report about a comment",
+  "notifications_contentReportedFile": "New report about a photo or video on “{name}”",
+  "notifications_contentReportedTopo": "New report about the topo of “{name}”",
+  "notifications_contentRestored": "“{name}” was restored",
+  "notifications_contentRestoredAscent": "Your ascent of “{name}” was restored",
+  "notifications_contentRestoredMany": "{count} of your items were restored",
+  "notifications_contentReversedFile": "The removal of your photo or video on “{name}” was reversed",
+  "notifications_contentReversedTopo": "The removal of your topo photo of “{name}” was reversed",
+  "notifications_empty": "Nothing for you yet",
+  "notifications_emptyAction": "Back to the feed",
+  "notifications_emptyBody": "Mentions, changes to your ascents and role updates land here.",
+  "notifications_invitationReceived": "{actor} invited you to {region}",
+  "notifications_inviteAccepted": "{actor} accepted your invitation",
+  "notifications_membershipRemoved": "You’re no longer in {region}",
+  "notifications_mention": "{actor} mentioned you",
+  "notifications_pushDeviceTaken": "Another account already uses this device for notifications",
+  "notifications_reaction": "{actor} reacted to your entry",
+  "notifications_reportActedOn": "What you reported about “{name}” was removed",
+  "notifications_reportActedOnAscent": "The ascent of “{name}” you reported was removed",
+  "notifications_reportActedOnComment": "The comment you reported was removed",
+  "notifications_reportActedOnFile": "The photo or video on “{name}” you reported was removed",
+  "notifications_reportActedOnTopo": "The topo of “{name}” you reported was removed",
+  "notifications_reportStays": "Your report about “{name}” was reviewed, and it stays up",
+  "notifications_reportStaysAscent": "Your report about an ascent of “{name}” was reviewed, and it stays up",
+  "notifications_reportStaysComment": "The comment you reported was reviewed, and it stays up",
+  "notifications_reportStaysFile": "Your report about a photo or video on “{name}” was reviewed, and it stays up",
+  "notifications_reportStaysTopo": "Your report about the topo of “{name}” was reviewed, and it stays up",
+  "notifications_roleChanged": "{actor} made you {role}",
+  "notifications_roleChangedPlain": "{actor} changed your role",
+  "notifications_title": "Notifications",
+  "notifications_unread": "{count} unread",
+  "notifications_videoReady": "Your video is ready",
+  "notifications_videoReadyNamed": "Your video is ready: {name}",
+  "onboarding_inviteBody": "An invitation only reaches the one address the sender typed. If your community invited another address, change yours to match.",
+  "onboarding_inviteCta": "Change your email address",
+  "onboarding_inviteSignedInAs": "Signed in as {email}",
+  "onboarding_inviteTitle": "Waiting for an invite?",
+  "onboarding_nameHint": "Name the whole place, not a single sector. Areas and sectors go inside it.",
+  "onboarding_namePlaceholder": "Frankenjura",
+  "onboarding_subtitle": "A region is the shared guidebook of one climbing community.",
+  "onboarding_title": "Start a region",
+  "optional": "optional",
+  "parking_approach": "Approach",
+  "parking_byCoordinates": "Coordinates",
+  "parking_clearPath": "Clear path",
+  "parking_coordinatesHint": "Decimal degrees. Paste a “lat, lng” pair straight from any maps app.",
+  "parking_copyCoordinates": "Copy coordinates",
+  "parking_delete": "Delete parking",
+  "parking_deleted": "Parking deleted",
+  "parking_latitude": "Latitude",
+  "parking_longitude": "Longitude",
+  "parking_mapHint": "Move the map to position the pin",
+  "parking_notFound": "Parking not found",
+  "parking_pathDrawHint": "Tap to trace the trail",
+  "parking_pathHint": "Optional. Trace the trail from the parking, or save without one.",
+  "parking_previewEmpty": "Enter valid coordinates to preview the spot",
+  "parking_selectOnMap": "Select on map",
+  "parking_stepPath": "Draw path",
+  "parking_stepPlace": "Place parking",
+  "parking_title": "Parking",
+  "parking_undoPoint": "Undo last point",
+  "profile_activity": "Activity",
+  "profile_activityHint": "Tap a day to see details",
+  "profile_allSends": "All sends",
+  "profile_climbsCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} climb",
+        "countPlural=other": "{count} climbs"
+      }
+    }
+  ],
+  "profile_completedProjects": "Completed projects",
+  "profile_contributions": "Contributions",
+  "profile_favorites": "Favorites",
+  "profile_firstAscentNudge": "Log your first ascent",
+  "profile_firstAscentNudgeBody": "Find the route you climbed and log it.",
+  "profile_firstAscents": "First ascents",
+  "profile_flashes": "Flashes",
+  "profile_gradePyramid": "Grade pyramid",
+  "profile_hardest": "Hardest",
+  "profile_noAscents": "No climbs logged yet",
+  "profile_noFavorites": "No favorites yet",
+  "profile_noFirstAscents": "No first ascents yet",
+  "profile_noProjects": "No projects",
+  "profile_openProjects": "Open projects",
+  "profile_recentSessions": "Recent sessions",
+  "profile_removeAll": "Remove all",
+  "profile_removeAllConfirm": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Remove your {count} favorite? This cannot be undone.",
+        "countPlural=other": "Remove all {count} favorites? This cannot be undone."
+      }
+    }
+  ],
+  "profile_sends": "Sends",
+  "profile_sessionsCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} session",
+        "countPlural=other": "{count} sessions"
+      }
+    }
+  ],
+  "profile_sortRecent": "Recent",
+  "profile_sortSessions": "Sessions",
+  "profile_title": "Profile",
+  "push_authSpikeTitle": "Spike in {kind}",
+  "push_deniedBody": "Your browser is blocking notifications for this site. Turn them back on in your browser settings, then come back here.",
+  "push_deniedTitle": "Notifications are blocked",
+  "push_digestMore": "and {count} more updates",
+  "push_dismiss": "Not now",
+  "push_enable": "Turn on notifications",
+  "push_errorAlertTitle": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} new error",
+        "countPlural=other": "{count} new errors"
+      }
+    }
+  ],
+  "push_feedbackTitle": "{username} sent feedback",
+  "push_installFirst": "Add the app to your home screen first. Notifications only work from there.",
+  "push_promptBody": "Get notified when somebody mentions you, edits your ascent, or your community is busy.",
+  "push_promptTitle": "Stay in the loop",
+  "push_signupTitle": "{username} signed up",
+  "push_testBody": "Push is working on this device.",
+  "push_testTitle": "Test notification",
+  "push_unsupported": "This browser can’t receive notifications.",
+  "queryState_empty": "Nothing here yet.",
+  "queryState_error": "Something went wrong while loading this.",
+  "queued_copy": "Copy",
+  "queued_dismiss": "Dismiss",
+  "queued_notUploaded": "Not uploaded yet",
+  "queued_open": "Open",
+  "queued_refusedTitle": "A change from this device wasn’t saved",
+  "reactions_add": "Add a reaction",
+  "reactions_all": "All emoji",
+  "reactions_pick": "Pick a reaction",
+  "reactions_who": "Reacted with {emoji}",
+  "reference_areaNotFound": "Area not found",
+  "reference_areaUnavailable": "Area unavailable offline",
+  "reference_blockNotFound": "Block not found",
+  "reference_blockUnavailable": "Block unavailable offline",
+  "reference_referencedBy": "Referenced by",
+  "reference_routeNotFound": "Route not found",
+  "reference_routeUnavailable": "Route unavailable offline",
+  "reference_userNotFound": "User not found",
+  "reference_userUnavailable": "User unavailable offline",
+  "region_cannotChangeOwnRole": "You can’t change your own role",
+  "region_capBody": "That’s the limit for one account. Open one of them to rename or manage it.",
+  "region_capReached": "You can start at most {count} regions.",
+  "region_capTitle": "You already own {count} regions",
+  "region_createdAt": "Created",
+  "region_delete": "Delete region",
+  "region_deleteAscents": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Their {count} ascent goes too.",
+        "countPlural=other": "Their {count} ascents go too."
+      }
+    }
+  ],
+  "region_deleteIntro": "This deletes {region} and everything in it for every member: areas, blocks, routes, topos, media, comments and ascents. You can’t undo it.",
+  "region_deleteMembers": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} other member loses access and gets an email.",
+        "countPlural=other": "{count} other members lose access and get an email."
+      }
+    }
+  ],
+  "region_deleteNameLabel": "Type {region} to confirm",
+  "region_deleteWrongName": "That isn’t the region’s name",
+  "region_deleted": "You deleted {name}",
+  "region_emptyBody": "Give it its first area, one named place to climb, like a patch of forest or a crag.",
+  "region_emptyCta": "Add the first area",
+  "region_emptyReadOnly": "Nobody has added an area to this region yet.",
+  "region_emptyTitle": "{name} is empty",
+  "region_emptyTitleAny": "No areas yet",
+  "region_handOver": "Make owner",
+  "region_handOverAction": "Hand over",
+  "region_handOverAdminOnly": "Only an admin can become the owner. Make them an admin first.",
+  "region_handOverCapReached": "They already own {count} regions. Nobody can own more.",
+  "region_handOverIntro": "{name} becomes the owner of {region}. Only the owner can delete the region or hand it over. You stay an admin.",
+  "region_handOverNext": "Press Hand over to make {name} the owner.",
+  "region_handOverRole": "Admin of {region}",
+  "region_handOverTitle": "Make owner",
+  "region_handedOver": "{name} now owns this region",
+  "region_invite": "Invite",
+  "region_inviteAlreadyMember": "That address is already a member of this region",
+  "region_inviteEmail": "Email address",
+  "region_inviteMember": "Invite someone",
+  "region_inviteNotDelivered": "Not delivered",
+  "region_invitePending": "Pending",
+  "region_inviteResend": "Resend invitation",
+  "region_inviteResendWait": "Sent a moment ago. Wait before sending it again",
+  "region_inviteResending": "Resending to {email}",
+  "region_inviteRevoke": "Revoke invitation",
+  "region_inviteRevoked": "Invitation for {email} revoked",
+  "region_inviteSaved": "Invitation saved for {email}",
+  "region_inviteSending": "Sending…",
+  "region_inviteSentAt": "Sent {time}",
+  "region_invitedBy": "Invited by {name}",
+  "region_leave": "Leave region",
+  "region_leaveConfirm": "Leave {name}? You lose access to everything in it until somebody invites you back.",
+  "region_left": "You left {name}",
+  "region_leftUnnamed": "You left the region",
+  "region_live_body": "Your first route is up. Invite your community and their ascents will show up here.",
+  "region_live_dismiss": "Back to your route",
+  "region_live_invite": "Invite people",
+  "region_live_title": "{name} is live",
+  "region_mapLayerAdd": "Add layer",
+  "region_mapLayerAllZooms": "All zooms",
+  "region_mapLayerAttributions": "Attributions",
+  "region_mapLayerAttributionsHint": "One credit per line, shown in the map’s attribution box.",
+  "region_mapLayerCoverage": "Coverage",
+  "region_mapLayerCoverageEast": "East",
+  "region_mapLayerCoverageHint": "West, south, east, north, in degrees.",
+  "region_mapLayerCoverageNone": "This service doesn’t say where it has data, so enter it here. Without it, the map requests this layer’s tiles everywhere.",
+  "region_mapLayerCoverageNorth": "North",
+  "region_mapLayerCoverageRead": "Read from the service. The map loads no tiles outside it.",
+  "region_mapLayerCoverageReading": "Reading the coverage from the service…",
+  "region_mapLayerCoverageSouth": "South",
+  "region_mapLayerCoverageWest": "West",
+  "region_mapLayerDuplicate": "Another layer of this region already uses this address. Remove the duplicate instead of saving it twice.",
+  "region_mapLayerFromZoom": "From zoom {zoom}",
+  "region_mapLayerHiddenInvalid": "Another layer of this region holds a value this form refuses, so nothing can be saved until it is fixed:",
+  "region_mapLayerMaxZoom": "Detail ends at zoom",
+  "region_mapLayerMaxZoomHint": "Past this zoom the service has no real data. The map enlarges this zoom’s tiles instead of asking for more.",
+  "region_mapLayerMinZoom": "Show from zoom",
+  "region_mapLayerMinZoomHint": "Hidden further out.",
+  "region_mapLayerName": "Layer name",
+  "region_mapLayerNotFoundBody": "It was removed, or its address changed.",
+  "region_mapLayerNotFoundTitle": "This map layer is gone",
+  "region_mapLayerOpacity": "Opacity",
+  "region_mapLayerPlaceholderSection": "Shows a placeholder when zoomed in?",
+  "region_mapLayerPreview": "Only this layer, over the base map. Updates a moment after you stop typing.",
+  "region_mapLayerRemove": "Remove layer",
+  "region_mapLayerRemoveConfirm": "The map stops showing {name} for everyone in this region.",
+  "region_mapLayerTypeTemplate": "Template",
+  "region_mapLayerTypeWms": "WMS",
+  "region_mapLayerUrl": "Request URL",
+  "region_mapLayerUrlHint": "Paste a full WMS request URL, or an https address containing {placeholder} that requests 256 px images.",
+  "region_mapLayers": "Map layers",
+  "region_mapLayersEmpty": "No map layers yet. Add one to draw it over the map for everyone in this region.",
+  "region_mapLayersStale": "The map layers changed while this page was open. Reopen it and make the change again.",
+  "region_mapLayersUnreadableBody": "This version of the app can’t read all of this region’s map layers, and saving here would remove the ones it can’t. Updating the app may help.",
+  "region_mapLayersUnreadableTitle": "Some of these map layers can’t be read",
+  "region_memberGone": "They aren’t in this region anymore, or the link is out of date.",
+  "region_memberNotFound": "Member not found",
+  "region_memberRemoved": "{name} removed",
+  "region_members": "Members",
+  "region_new": "New region",
+  "region_notFound": "Region not found",
+  "region_notMember": "You are not a member of this region. Ask someone in it for an invitation.",
+  "region_nothingToRestore": "Nothing to restore",
+  "region_ownedCount": "You own {owned} of {total} regions.",
+  "region_ownerMustHandOver": "You own this region. Hand it over to another admin first.",
+  "region_ownerOnly": "Only the owner of this region can do that.",
+  "region_ownerProtected": "The owner can’t be demoted or removed. Only they can hand the region over.",
+  "region_removeMember": "Remove {name}",
+  "region_role": "Role",
+  "region_roleUpdated": "Role updated",
+  "region_seatsFull": "All {total} seats are in use",
+  "region_seatsOneLeft": "{used} of {total} seats used, 1 left",
+  "region_seatsUsed": "{used} of {total} seats used",
+  "region_select": "Select a region",
+  "region_stats": "Stats",
+  "region_statsActivity": "Activity",
+  "region_statsActivityCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} activity",
+        "countPlural=other": "{count} activities"
+      }
+    }
+  ],
+  "region_statsActivityHint": "One bar per month. Several edits to the same thing within minutes count once.",
+  "region_statsAll": "All regions",
+  "region_statsAllTime": "All time",
+  "region_statsAscents": "Logged ascents",
+  "region_statsBlocks": "Blocks",
+  "region_statsContributors": "Contributors",
+  "region_statsGuidebook": "Guidebook",
+  "region_statsLastActivity": "Last activity",
+  "region_statsLastMonths": "Last 12 months",
+  "region_statsMedia": "Media",
+  "region_statsNoActivity": "Nothing has happened here yet.",
+  "region_statsNoCoordinates": "Blocks without coordinates",
+  "region_statsNoTopo": "Routes without a topo",
+  "region_statsPending": "Pending invitations",
+  "region_statsPhotos": "Photos",
+  "region_statsRoutes": "Routes",
+  "region_statsRoutesByGrade": "Routes by grade",
+  "region_statsSectors": "Sectors",
+  "region_statsUngraded": "Ungraded routes",
+  "region_statsVideos": "Videos",
+  "region_tagAdd": "Add tag",
+  "region_tagAdded": "Added “{name}”",
+  "region_tagComma": "A tag can’t contain a comma",
+  "region_tagDuplicate": "Each tag can only appear once",
+  "region_tagGone": "That tag is no longer in this region’s list",
+  "region_tagName": "Tag name",
+  "region_tagRemove": "Remove tag",
+  "region_tagRemoveConfirm": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Remove “{name}”? It comes off {count} route, and that cannot be undone.",
+        "countPlural=other": "Remove “{name}”? It comes off {count} routes, and that cannot be undone."
+      }
+    }
+  ],
+  "region_tagRemoveUnused": "Remove “{name}”? No route carries it.",
+  "region_tagRemoved": "Removed “{name}”",
+  "region_tagRename": "Rename",
+  "region_tagRenameHint": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Stays on {count} route.",
+        "countPlural=other": "Stays on all {count} routes."
+      }
+    }
+  ],
+  "region_tagRenamed": "Renamed “{from}” to “{to}”",
+  "region_tags": "Tags",
+  "region_tagsCount": "{count} of {max}",
+  "region_tagsEmpty": "No tags yet. Add the ones your community uses to describe routes.",
+  "region_tagsHint": "Renaming a tag keeps it on every route that already carries it.",
+  "region_tagsTooMany": "At most {count} tags",
+  "region_tagsUnreadable": "This version of the app can’t read all of this region’s tags, so they can’t be changed here.",
+  "region_tagsUnreadableBody": "This version of the app can’t read all of this region’s tags, and saving here would replace the ones it can’t. Updating the app may help.",
+  "region_tagsUnreadableTitle": "These tags can’t be read",
+  "region_title": "Region",
+  "region_viewProfile": "View profile",
+  "region_viewRegion": "View region",
+  "reports_alreadyReported": "You reported this already. Sending again updates your report.",
+  "reports_dismiss": "Dismiss",
+  "reports_dismissBody": "It stays up. Everyone who reported it is told so, and their reports are deleted.",
+  "reports_dismissTitle": "Dismiss and keep it up?",
+  "reports_dismissed": "Dismissed. Everyone who reported it is told it stays up.",
+  "reports_entry": "Report…",
+  "reports_ground": "Which rule does it break?",
+  "reports_legalHint": "This report goes to the region’s admins. For a legal claim, you can also write to the operator.",
+  "reports_legalLink": "How to report unlawful content",
+  "reports_notFound": "This is gone already, or you can’t report it.",
+  "reports_note": "Note",
+  "reports_noteHint": "Only the region’s admins read it, and they see that you sent it. Say what is wrong and where.",
+  "reports_ownHint": "You added this, and no other admin can review it. You see only the rules named, never who reported or what they wrote.",
+  "reports_photo": "The photo being reported",
+  "reports_queue": "Reports",
+  "reports_queueEmpty": "No open reports.",
+  "reports_queueHint": "What members reported in this region, newest first. Only admins see who reported. The person reported is never told who.",
+  "reports_remove": "Remove…",
+  "reports_report": "Report",
+  "reports_reported": "Reported",
+  "reports_sent": "Sent. The region’s admins will review it.",
+  "reports_statsMany": "Open reports: {count}, oldest {oldest}, newest {newest}",
+  "reports_statsOne": "Open reports: 1, {age}",
+  "reports_submit": "Send report",
+  "reports_title": "Report",
+  "reports_update": "Update report",
+  "reports_view": "View",
+  "roles_admin": "Admin",
+  "roles_maintainer": "Maintainer",
+  "roles_owner": "Owner",
+  "roles_user": "User",
+  "routes_addRoute": "Add route",
+  "routes_delete": "Delete route",
+  "routes_deleteNote": "Removes its ascents and grade opinions too.",
+  "routes_deleted": "Route deleted",
+  "routes_drawOnTopo": "Draw this route on a topo",
+  "routes_editRoute": "Edit route",
+  "routes_form_descriptionHint": "Where does the line go, and how does it climb? A bit of history is welcome too.",
+  "routes_form_descriptionLabel": "Description",
+  "routes_form_faAddNew": "Add “{name}”",
+  "routes_form_faClimbersLabel": "First ascensionists",
+  "routes_form_faHint": "“Me” logs it under your profile. New names are fine and don’t need an account.",
+  "routes_form_faLabel": "First ascent",
+  "routes_form_faMeHint": "Adds you ({name})",
+  "routes_form_faNewBadge": "new",
+  "routes_form_faNewHint": "New climber, no account needed",
+  "routes_form_faPlaceholder": "“Me”, a friend, a legend…",
+  "routes_form_faPlaceholderMore": "Add another…",
+  "routes_form_faYearHint": "Roughly is fine.",
+  "routes_form_faYearLabel": "Year",
+  "routes_form_gradeEasier": "One grade easier",
+  "routes_form_gradeHarder": "One grade harder",
+  "routes_form_gradeHint": "A suggestion to get it started. Everyone who logs an ascent gives their opinion, and the grade settles on the average.",
+  "routes_form_gradeLabel": "Grade",
+  "routes_form_gradeNone": "No grade",
+  "routes_form_gradePick": "Add a grade",
+  "routes_form_mediaHint": "Everything uploads in the background. You can save meanwhile.",
+  "routes_form_mediaLabel": "Photos & videos",
+  "routes_form_nameHint": "Unknown? Leave it blank.",
+  "routes_form_nameLabel": "Route name",
+  "routes_form_namePlaceholder": "e.g. Karma",
+  "routes_form_optionalNote": "Everything here is optional. Add what you know, the community fills the gaps.",
+  "routes_form_rating0": "No rating",
+  "routes_form_rating0Hint": "Most routes have none. That’s fine.",
+  "routes_form_rating1": "Good",
+  "routes_form_rating1Hint": "Worth doing.",
+  "routes_form_rating2": "Very good",
+  "routes_form_rating2Hint": "Worth seeking out.",
+  "routes_form_rating3": "Classic",
+  "routes_form_rating3Hint": "One of the best around. Worth travelling for.",
+  "routes_form_ratingGuide1": "Quality of the rock and holds",
+  "routes_form_ratingGuide2": "Quality of the landing area",
+  "routes_form_ratingGuide3": "The climbing movement",
+  "routes_form_ratingGuide4": "Beauty of the surrounding area",
+  "routes_form_ratingGuide5": "Topout, or only a dropoff?",
+  "routes_form_ratingGuideIntro": "Rate the line, not your send. Weigh:",
+  "routes_form_ratingGuideTitle": "How to rate: stay objective",
+  "routes_form_ratingLabel": "Rating",
+  "routes_form_similarAnnouncement": "Routes with a similar name are listed below.",
+  "routes_form_similarExact": "This block already has a route called “{name}”.",
+  "routes_form_similarHeading": "Is your route one of these?",
+  "routes_form_tagsHint": "Tap all that fit",
+  "routes_form_tagsLabel": "Tags",
+  "routes_form_tagsSelected": "{count} selected",
+  "routes_gradeOpinions": "Grade opinions",
+  "routes_gradeVotes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} vote",
+        "countPlural=other": "{count} votes"
+      }
+    }
+  ],
+  "routes_listsStale": "The tags or first ascensionists changed while this page was open. Reopen it and make the change again.",
+  "routes_logAscent": "Log ascent",
+  "routes_matchingCount": [
+    {
+      "declarations": ["input matching", "input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{matching} of {count} route",
+        "countPlural=other": "{matching} of {count} routes"
+      }
+    }
+  ],
+  "routes_moveTopoLinesChanged": "This route's lines on the photo changed since you opened this. Check the move again.",
+  "routes_nameExists": "A route named “{name}” already exists on this block",
+  "routes_noOpinions": "No opinions yet",
+  "routes_notFound": "Route not found",
+  "routes_openTopo": "Open topo",
+  "routes_originalGrade": "Original grade",
+  "routes_outsideFilters": "outside your filters",
+  "routes_routesCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} route",
+        "countPlural=other": "{count} routes"
+      }
+    }
+  ],
+  "routes_searchPlaceholder": "Search routes",
+  "routes_showDetails": "Details",
+  "routes_viewRoute": "View route",
+  "search_hint": "Search areas, blocks, routes and people",
+  "search_newlyAdded": "Newly added",
+  "search_noResults": "No results for “{query}”",
+  "search_recent": "Recent searches",
+  "search_recentlyViewed": "Recently viewed",
+  "search_removeRecent": "Remove search",
+  "search_showAll": "Show all {count}",
+  "search_topResults": "Top results",
+  "settings_account": "Account",
+  "settings_admin": "Admin",
+  "settings_app": "App",
+  "settings_changeEmail": "Change email",
+  "settings_changePassword": "Change password",
+  "settings_changeRegionName": "Change region name",
+  "settings_changeUsername": "Change username",
+  "settings_deleteAccount": "Delete account",
+  "settings_deleteAccountBlocked": "You own {regions}. Make another admin the owner there first.",
+  "settings_deleteAccountBlockedBody": [
+    {
+      "declarations": ["input count", "input regions", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "You own {regions}. Make another admin the owner there first.",
+        "countPlural=other": "You own {regions}. Make another admin the owner there first."
+      }
+    }
+  ],
+  "settings_deleteAccountBlockedTitle": "Hand over your regions first",
+  "settings_deleteAccountDone": "Your account is deleted",
+  "settings_deleteAccountGoes": "Your profile, your ascents with their photos and videos, your favorites, settings and notifications.",
+  "settings_deleteAccountGoesTitle": "What goes",
+  "settings_deleteAccountIntro": "Deleting your account takes effect at once. You can’t undo it.",
+  "settings_deleteAccountNext": "Press Delete to delete your account.",
+  "settings_deleteAccountRegionsGone": "Nobody else uses these regions, so they’re deleted with everything in them:",
+  "settings_deleteAccountStays": "If other members still use a region, what you added there stays: the areas, blocks, routes, topos, photos and comments, and your updates in its feed. Each one shows “Deleted user” in place of your name.",
+  "settings_deleteAccountStaysTitle": "What stays",
+  "settings_deviceActive": "Last active {time}",
+  "settings_deviceActiveOn": "Last active on {date}",
+  "settings_deviceSignOut": "Sign out",
+  "settings_deviceSignedIn": "Signed in on {date}",
+  "settings_deviceThis": "This device",
+  "settings_devices": "Signed-in devices",
+  "settings_emailAlreadySent": "We sent this code together with the first one, so it may already be waiting.",
+  "settings_emailChanged": "Email changed. Your other devices are signed out.",
+  "settings_emailCodeTo": "Code sent to {email}",
+  "settings_emailCodesResent": "Both addresses got a new code. Start again with the one sent to your current address.",
+  "settings_emailConfirm": "Confirm",
+  "settings_emailCurrent": "Current email",
+  "settings_emailCurrentConfirmed": "Current address confirmed.",
+  "settings_emailIntro": "We’ll send a code to your current address and one to the new address. You enter them one after the other.",
+  "settings_emailNew": "New email",
+  "settings_emailSendCodes": "Send codes",
+  "settings_emailStepCurrent": "Step 1 of 2 · Confirm it’s you",
+  "settings_emailStepNew": "Step 2 of 2 · Confirm the new address",
+  "settings_emailUnchanged": "That is already your email address",
+  "settings_errorLogs": "Error logs",
+  "settings_errorLogsHint": "Grouped by message, newest first. Client and server.",
+  "settings_feedback": "Feedback",
+  "settings_gradeScale": "Grade scale",
+  "settings_gradeScaleFB": "Font",
+  "settings_gradeScaleV": "V-scale",
+  "settings_invitations": "Invitations",
+  "settings_language": "Language",
+  "settings_languageHint": "Applies to emails and notifications too.",
+  "settings_legal": "Legal",
+  "settings_mailForwardingOff": "Mail to this address does not reach you",
+  "settings_mailForwardingOffBody": "{address} is the private address Apple made for grnyte, and mail forwarding for it is turned off in your Apple ID. To use another address, first turn forwarding back on in your Apple ID settings under Sign in with Apple, then change the address here.",
+  "settings_mailForwardingOffSupportBody": "{address} is the private address Apple made for grnyte, and mail forwarding for it is turned off. If your Apple ID still exists, turn forwarding back on in its settings under Sign in with Apple, then change the address here. If it does not, send us a message through Feedback while signed in, and we will help you move to another address.",
+  "settings_notifications": "Notifications",
+  "settings_notificationsDelivery": "Delivery",
+  "settings_notificationsTypes": "Send me a push about",
+  "settings_notifyAscents": "Ascents",
+  "settings_notifyAscentsHint": "When somebody in your community logs a climb",
+  "settings_notifyComments": "Comments",
+  "settings_notifyCommentsHint": "When somebody comments on an entry you wrote or joined",
+  "settings_notifyCommunity": "Community",
+  "settings_notifyCommunityHint": "When somebody joins or their role changes",
+  "settings_notifyDirected": "Aimed at you",
+  "settings_notifyDirectedHint": "Mentions, changes to your ascents, your role",
+  "settings_notifyGuidebookEdits": "Guidebook edits",
+  "settings_notifyGuidebookEditsHint": "New areas, blocks, routes, topos and photos",
+  "settings_notifyReactions": "Reactions",
+  "settings_notifyReactionsHint": "When somebody reacts to something you logged or edited",
+  "settings_notifyScope": "All devices",
+  "settings_otherDevices": "Other devices",
+  "settings_otherDevicesHint": "Signs you out everywhere except here.",
+  "settings_passwordIncorrect": "Current password is incorrect",
+  "settings_passwordIntro": "Confirm it’s you, then choose a new password. Saving signs out your other devices.",
+  "settings_push": "Push on this device",
+  "settings_pushTest": "Send a test notification",
+  "settings_pushTestFailed": "The test notification didn’t reach this device.",
+  "settings_pushTestSent": "Test notification sent.",
+  "settings_regionName": "Region name",
+  "settings_regions": "Regions",
+  "settings_resumeLog": "Reconnects on this device",
+  "settings_resumeLogClear": "Clear",
+  "settings_resumeLogEmpty": "Nothing recorded yet. An entry appears when reopening the app needed a reconnect.",
+  "settings_resumeLogEntry": "Took {seconds}s to reconnect",
+  "settings_resumeLogHint": "Stored on this device only, never sent. Newest first.",
+  "settings_setPassword": "Set a password",
+  "settings_signInMethods": "Sign-in methods",
+  "settings_signInMethodsAdd": "Add",
+  "settings_signInMethodsAddProvider": "Add {provider}",
+  "settings_signInMethodsAdded": "{provider} added",
+  "settings_signInMethodsChange": "Change",
+  "settings_signInMethodsConfirmAdd": "Confirm it’s you to add {provider}",
+  "settings_signInMethodsConfirmRemove": "Confirm it’s you to remove {provider}",
+  "settings_signInMethodsConnected": "Connected",
+  "settings_signInMethodsLastMethod": "Set a password or add another method before removing {provider}.",
+  "settings_signInMethodsNotConnected": "Not connected",
+  "settings_signInMethodsNotSet": "Not set",
+  "settings_signInMethodsNowAdd": "Press Add {provider} to connect it.",
+  "settings_signInMethodsNowRemove": "Press Remove {provider} to disconnect it.",
+  "settings_signInMethodsOthersSignedOut": "Signed out other devices",
+  "settings_signInMethodsPassword": "Password",
+  "settings_signInMethodsRelinks": "You can still sign in with {provider}, because {provider} manages this address.",
+  "settings_signInMethodsRemove": "Remove",
+  "settings_signInMethodsRemoveProvider": "Remove {provider}",
+  "settings_signInMethodsRemoved": "{provider} removed",
+  "settings_signInMethodsRemovedSignedOut": "{provider} removed. Your other devices are signed out.",
+  "settings_signInMethodsSet": "Set",
+  "settings_signOut": "Sign out",
+  "settings_signOutAnyway": "Sign out anyway",
+  "settings_signOutQueued": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} change on this device hasn’t uploaded yet. Signing out deletes it.",
+        "countPlural=other": "{count} changes on this device haven’t uploaded yet. Signing out deletes them."
+      }
+    }
+  ],
+  "settings_signOutQueuedTitle": "Sign out before uploading?",
+  "settings_syncDevice": "This device",
+  "settings_syncDeviceConnected": "Connected",
+  "settings_syncDeviceError": "Sync error",
+  "settings_syncDeviceLastSynced": "Last synced",
+  "settings_syncDeviceNotConnected": "Not connected",
+  "settings_syncErrors": "Errors",
+  "settings_syncFailed": "failed",
+  "settings_syncHealth": "Sync health",
+  "settings_syncHealthHint": "Replication status of the sync service: lag, WAL headroom, the last checkpoint and errors. In the PowerSync build, also this device's own sync.",
+  "settings_syncHealthy": "Healthy",
+  "settings_syncLag": "Replication lag",
+  "settings_syncLastCheckpoint": "Last checkpoint",
+  "settings_syncNever": "Never",
+  "settings_syncUnauthorized": "The sync service refused the health check's token.",
+  "settings_syncUnhealthy": "Unhealthy",
+  "settings_syncUnreachable": "Unreachable",
+  "settings_syncUnreachableHint": "The health check got no answer from the sync service.",
+  "settings_syncWalHeadroom": "WAL headroom",
+  "settings_syncWalStatus": "WAL status",
+  "settings_title": "Settings",
+  "settings_units": "Units",
+  "settings_unitsAuto": "Automatic",
+  "settings_unitsImperial": "Imperial",
+  "settings_unitsMetric": "Metric",
+  "settings_usernameTaken": "Someone in your regions already uses this name",
+  "settings_usernameUpdated": "Username updated",
+  "share_copyLink": "Copy link",
+  "share_linkCopied": "Link copied",
+  "share_publicLink": "Public link",
+  "share_share": "Share",
+  "share_sharePhoto": "Share photo",
+  "share_shareVideo": "Share video",
+  "share_statusPrivate": "Only people with access can see this.",
+  "share_statusPublic": "Anyone with the link can view this.",
+  "share_turnOn": "Turn on to share a link anyone can open.",
+  "sort_ascending": "Ascending",
+  "sort_descending": "Descending",
+  "sort_distance": "Distance",
+  "sort_name": "Name",
+  "sort_order": "Order",
+  "sort_sortBy": "Sort by",
+  "status_catchingUp": "Catching up. You might not see the latest changes yet.",
+  "status_notSyncing": "Not getting updates.",
+  "status_offline": "You’re offline. Changes won’t save.",
+  "status_reconnecting": "Reconnecting. You might not see the latest changes.",
+  "status_reload": "Reload",
+  "status_updateReady": "A new version is ready.",
+  "sync_externalResources": "Sync external resources",
+  "tab_explore": "Explore",
+  "tab_feed": "Feed",
+  "tab_profile": "Profile",
+  "theme_dark": "Dark",
+  "theme_label": "Theme",
+  "theme_light": "Light",
+  "theme_system": "System",
+  "time_justNow": "just now",
+  "topo_addPhoto": "Add photo",
+  "topo_addRoute": "Add route",
+  "topo_addRouteToPhoto": "Add route to this photo",
+  "topo_addTopos": "Add topos",
+  "topo_alreadyTopo": "That image is already a topo",
+  "topo_alt": "Climbing topo",
+  "topo_deletePhoto": "Delete photo",
+  "topo_deletePhotoConfirm": "Delete this photo and its lines?",
+  "topo_deletePhotoSub": "Remove this photo and its lines",
+  "topo_deletePoint": "Delete point",
+  "topo_deleteRoute": "Delete route everywhere",
+  "topo_discard": "Discard",
+  "topo_done": "Done",
+  "topo_dragToReorder": "Drag to reorder",
+  "topo_editLine": "Edit line",
+  "topo_editRoute": "Edit route",
+  "topo_editRouteShort": "Edit route",
+  "topo_editTopos": "Edit topos",
+  "topo_emptyState": "No photos yet. Add a photo of the block to start drawing route lines.",
+  "topo_exitFullscreen": "Exit fullscreen",
+  "topo_fullscreen": "Fullscreen",
+  "topo_hideLines": "Hide lines",
+  "topo_insertPoint": "Insert point",
+  "topo_leaveConfirm": "Leave without saving your changes?",
+  "topo_legacyReadOnly": "This topo was drawn in an older format. You can’t edit it yet.",
+  "topo_linesStale": "The lines on this photo changed while the editor was open. Reopen it and draw the change again.",
+  "topo_magnifier": "Magnifier",
+  "topo_middle": "Middle",
+  "topo_movePoint": "Select or move point",
+  "topo_newRoute": "New route",
+  "topo_newRouteSub": "Name and grade first",
+  "topo_next": "Next topo",
+  "topo_noRoutesDrawn": "No routes on this photo yet",
+  "topo_none": "No topo for this block yet.",
+  "topo_notFound": "Topo not found",
+  "topo_orCreateNew": "Or create new",
+  "topo_photoMissing": "Photo unavailable",
+  "topo_photoOffline": "Photo not available offline",
+  "topo_position": "Topo {position} / {total}",
+  "topo_positionUncounted": "Topo {position}",
+  "topo_previous": "Previous topo",
+  "topo_quickLine": "Unnamed line",
+  "topo_quickLineSub": "Draw now, name it later",
+  "topo_removeLine": "Remove line",
+  "topo_replacePhoto": "Replace photo",
+  "topo_replacePhotoSub": "Swap the photo, keep the lines",
+  "topo_resetZoom": "Reset zoom",
+  "topo_routeNotOnBlock": "That route is not on this block",
+  "topo_routes": "Routes",
+  "topo_routesCount": "Routes ({count})",
+  "topo_routesOnPhoto": "Routes on this photo",
+  "topo_searchRoutes": "Search routes",
+  "topo_selectLine": "Select or move route line",
+  "topo_selectRoutePrompt": "Select a route to draw its line",
+  "topo_showLines": "Show lines",
+  "topo_start": "Start",
+  "topo_toggleLine": "Toggle route line",
+  "topo_top": "Top",
+  "topo_topFinish": "Finish hold",
+  "topo_topout": "Top out",
+  "topo_unsaved": "Unsaved changes",
+  "topo_unsavedShort": "Unsaved",
+  "upload_addMediaTitle": "Add photos or videos",
+  "upload_addPhotos": "Upload photos",
+  "upload_addPhotosHint": "From your library, they upload in the background",
+  "upload_addVideo": "Upload a video",
+  "upload_addVideoConfirm": "Add video",
+  "upload_addVideoHint": "With its source (YouTube, Instagram, …)",
+  "upload_browse": "browse",
+  "upload_change": "Change",
+  "upload_chooseVideo": "Choose a video",
+  "upload_chooseVideoHint": "MP4, MOV or WebM from your library",
+  "upload_constraints": "JPG, PNG, WebP or HEIC, up to {size} each",
+  "upload_constraintsVideo": "MP4, MOV or WebM, up to {size} each",
+  "upload_dropPrompt": "Drag images here or",
+  "upload_dropPromptMedia": "Drag images or videos here or",
+  "upload_dropPromptVideo": "Drag videos here or",
+  "upload_failed": "Upload failed",
+  "upload_hdrWarning": "This clip is in HDR, so colors may look washed out after upload. Recording with 10-bit HDR off avoids it.",
+  "upload_invalidType": "Unsupported file type",
+  "upload_networkError": "Network error. Check your connection",
+  "upload_someFailed": "Some uploads failed",
+  "upload_sourceHint": "Leave empty for your own footage.",
+  "upload_sourceInvalid": "That doesn’t look like a link yet.",
+  "upload_sourceLabel": "Source",
+  "upload_sourcePlaceholder": "e.g. youtube.com/watch?v=…",
+  "upload_stagedMissing": "Uploaded file not found",
+  "upload_tooLarge": "File is too large (max. {size})",
+  "upload_tooMany": "Too many files (max. {count} at a time)",
+  "upload_unreadableImage": "Could not read that image",
+  "upload_videoSheetBody": "Grabbed it from YouTube or Instagram? Say where it’s from. The route page credits the source.",
+  "users_deleted": "Deleted user",
+  "users_notFound": "User not found",
+  "users_unknown": "Someone"
+}
