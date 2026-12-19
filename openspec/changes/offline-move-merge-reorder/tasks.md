@@ -35,11 +35,11 @@ Queue internals (`hooks()`, `watchQueued`) are tested only through seams 2 and 7
 
 ## 3. Merge preview on the device (commit 3)
 
-- [ ] 3.1 Write a failing parity test: the device preview query and `merge/preview.server.ts` give the same counts (ascents, photos, topos, children, topo lines removed) and the same `offBlockLinesFingerprint` for area, block and route merges on one fixture.
-- [ ] 3.2 Add the device preview query in `src/lib/entities/merge/` over the synced tables; verify 3.1 passes.
-- [ ] 3.3 Make `MergeSheet.svelte` read the device preview instead of `mergePreview`; verify by driving a block merge in airplane mode, the counts matching the online sheet, at 375x667 and 1280x800.
-- [ ] 3.4 Remove `merge/preview` from `src/lib/auth/app/v1.ts`, `v1.contract.json` and `src/routes/api/app/v1/merge/preview/+server.ts`, and its cases in `remotes.server.test.ts`; verify the contract test passes and `grep -rn "merge/preview" src` finds nothing.
-- [ ] 3.5 Mark `mergePreview` in `merge.remote.ts` as kept one release for loaded tabs; verify `npm run lint:unused` passes (fallow-ignore with reason if needed).
+- [x] 3.1 Write a failing parity test: the device preview query and `merge/preview.server.ts` give the same counts (ascents, photos, topos, children, topo lines removed) and the same `offBlockLinesFingerprint` for area, block and route merges on one fixture.
+- [x] 3.2 Add the device preview query in `src/lib/entities/merge/` over the synced tables; verify 3.1 passes.
+- [x] 3.3 Make `MergeSheet.svelte` read the device preview instead of `mergePreview`; verify by driving a block merge in airplane mode, the counts matching the online sheet, at 375x667 and 1280x800.
+- [x] 3.4 Remove `merge/preview` from `src/lib/auth/app/v1.ts`, `v1.contract.json` and `src/routes/api/app/v1/merge/preview/+server.ts`, and its cases in `remotes.server.test.ts`; verify the contract test passes and `grep -rn "merge/preview" src` finds nothing.
+- [x] 3.5 Mark `mergePreview` in `merge.remote.ts` as kept one release for loaded tabs; verify `npm run lint:unused` passes (fallow-ignore with reason if needed).
 
 ## 4. Queue moves (commit 4)
 

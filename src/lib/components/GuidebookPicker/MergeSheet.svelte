@@ -7,8 +7,9 @@
   import { blockMapList } from '$lib/entities/block/resources.svelte'
   import { mergeBlocks } from '$lib/entities/block/writes'
   import { gradeLabel } from '$lib/entities/grade/label'
+  import type { MergePreview } from '$lib/entities/merge/dto'
   import { conflicts, stepAfterPick } from '$lib/entities/merge/fields'
-  import { mergePreview, type MergePreview } from '$lib/entities/merge/merge.remote'
+  import { devicePreview } from '$lib/entities/merge/preview'
   import {
     areaSide,
     blockSide,
@@ -181,13 +182,13 @@
     ...(kind === 'routes' ? [] : [m.merges_countTopos(), m.merges_countChildren()]),
   ])
 
-  // Counts come from the server: a block's or area's ascents are never all on the device.
+  // Counted on the device, so the confirmation works offline.
   $effect(() => {
     if (step !== 'confirm' || survivor == null) return
     const args = { kind, sourceId: source.id, survivorId: survivor.id }
     untrack(() => {
       preview = null
-      mergePreview(args)
+      devicePreview(getPowerSync(), args)
         .then((answer) => (preview = answer))
         .catch(notifyError)
     })

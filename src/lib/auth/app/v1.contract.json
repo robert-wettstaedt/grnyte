@@ -741,62 +741,6 @@
         "additionalProperties": false
       }
     },
-    "merge/preview": {
-      "request": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "areas",
-              "blocks",
-              "routes"
-            ]
-          },
-          "sourceId": {
-            "type": "number"
-          },
-          "survivorId": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "kind",
-          "sourceId",
-          "survivorId"
-        ]
-      },
-      "response": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "type": "object",
-        "properties": {
-          "ascents": {
-            "type": "number"
-          },
-          "children": {
-            "type": "number"
-          },
-          "photos": {
-            "type": "number"
-          },
-          "topoLinesRemoved": {
-            "type": "number"
-          },
-          "topos": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "ascents",
-          "children",
-          "photos",
-          "topoLinesRemoved",
-          "topos"
-        ],
-        "additionalProperties": false
-      }
-    },
     "moderation/region-decisions": {
       "request": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
