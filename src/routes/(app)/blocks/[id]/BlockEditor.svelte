@@ -7,7 +7,7 @@
   import { canEditBlock } from '$lib/entities/block/permissions'
   import { blockDetail } from '$lib/entities/block/resources.svelte'
   import { setBlockGeolocation, updateBlock } from '$lib/entities/block/writes'
-  import { rowNid, rowRef } from '$lib/entities/deviceId.svelte'
+  import { rowArg, rowNid, rowRef } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import { editSession } from '$lib/forms/gate/editSession.svelte'
   import FormGate from '$lib/forms/gate/FormGate.svelte'
@@ -119,7 +119,7 @@
               // Done stays live while the move waits up to 10 s for its answer: a second tap would refuse as stale.
               if (moving) return
               moving = true
-              void setBlockGeolocation({ id: rowRef(detail), lat: coords.lat, long: coords.long, was })
+              void setBlockGeolocation({ id: rowArg(detail), lat: coords.lat, long: coords.long, was })
                 .then(async (result) => {
                   session.dismiss()
                   // Kept on the device: leave and say so, as `Form` does, or Done just sits there.
