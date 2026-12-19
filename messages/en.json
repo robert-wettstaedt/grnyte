@@ -2110,6 +2110,7 @@
   "queued_subjectEdit": "{kind} {name}: edit not saved",
   "queued_subjectGone": "It was deleted meanwhile, so your edit cannot be opened again.",
   "queued_subjectLines": "{kind} {name}: topo lines not saved",
+  "queued_subjectMerge": "{kind} {name}: not merged",
   "queued_subjectMove": "{kind} {name}: not moved",
   "queued_subjectReorder": "{kind} {name}: order not saved",
   "queued_theirs": "Theirs",

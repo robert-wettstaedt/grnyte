@@ -90,4 +90,18 @@ describe.skipIf(!reachable)('areas.merge', () => {
       { areaFk: survivor },
     ])
   })
+
+  it('sent from a device queue: names areas by uuid, refuses a name changed since, answers a resend applied', async () => {
+    const survivor = await area('__am_q_keep__', 'sector')
+    const source = await area('__am_q_dupe__', 'sector')
+    const [{ uuid }] = await sql<{ uuid: string }[]>`select uuid from public.areas where id = ${source}`
+    const push = (was?: object) =>
+      fx.client.push('areas.merge', { sourceId: uuid, survivorId: survivor, values: { name: '__am_q_dupe__' }, was })
+    await sql`update public.areas set name = '__am_q_theirs__' where id = ${survivor}`
+
+    refusedWith(await push({ name: '__am_q_keep__' }), 'queued_fieldChanged')
+    expect((await push()).error).toBeUndefined()
+    expect((await push()).error).toBeUndefined()
+    expect(await sql`select 1 from public.events where area_fk = ${survivor} and verb = 'update'`).toHaveLength(1)
+  })
 })

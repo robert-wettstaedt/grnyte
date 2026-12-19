@@ -2,14 +2,15 @@ import { routeExternalResources, routes, topoRoutes, type Route } from '$lib/db/
 import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRow } from '$lib/remote/require.server'
+import { byIdOrUuid } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
-import { and, eq, isNull } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { stampDeletedAt } from '../area/area.server'
 import { createUpdateEvent } from '../event/event.server'
 import { storedName } from '../event/storedName'
 import { before, resolved } from '../merge/fields'
-import { lockPair, repoint, repointLevel } from '../merge/repoint.server'
+import { mergePair, refuseChangedSurvivor, type MergeRefuse } from '../merge/pair.server'
+import { repoint, repointLevel } from '../merge/repoint.server'
 import { mergeRoutesSchema } from './dto'
 import { linesOffBlock, offBlockLinesChanged } from './move.server'
 import { canDeleteRoute, canEditRoute } from './permissions'
@@ -24,29 +25,29 @@ type Plan = { source: Route; survivor: Route }
 
 /** The caller's half: gates on both stored rows, the survivor's own fields, the event, the retirement. */
 export async function planRouteMerge(
-  { knownTopoLines, sourceId, survivorId, topoLines, values }: z.output<typeof mergeRoutesSchema>,
+  { knownTopoLines, sourceId, survivorId, topoLines, values, was }: z.output<typeof mergeRoutesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
-): Promise<Plan> {
-  const live = (id: number) => () =>
-    db.query.routes.findFirst({ where: and(eq(routes.id, id), isNull(routes.deletedAt)) })
-  const source = await requireRow(
-    live(sourceId),
-    (row) => canDeleteRoute(userRegions, user.id, row),
-    formError('routes_notFound'),
+  refuse: MergeRefuse,
+): Promise<null | Plan> {
+  const pair = await mergePair(
+    db,
+    'routes',
+    (id) => db.query.routes.findFirst({ where: byIdOrUuid(routes, id) }),
+    { sourceId, survivorId },
+    {
+      canDelete: (row) => canDeleteRoute(userRegions, user.id, row),
+      canEdit: (row) => canEditRoute(userRegions, row),
+      notFound: formError('routes_notFound'),
+    },
   )
-  const survivor = await requireRow(
-    live(survivorId),
-    (row) => canEditRoute(userRegions, row) && row.regionFk === source.regionFk && row.id !== source.id,
-    formError('routes_notFound'),
-  )
-  if (!(await lockPair(db, 'routes', source.id, survivor.id))) {
-    error(409, formError('routes_notFound'))
-  }
+  if (pair == null) return null
+  const { source, survivor } = pair
   if (await offBlockLinesChanged(db, linesOffBlock(db, [source.id], survivor.blockFk), { knownTopoLines, topoLines })) {
     error(409, formError('merges_topoLinesChanged'))
   }
 
   const patch = resolved(survivor, source, ROUTE_MERGE_FIELDS, values) as Partial<Route>
+  await refuseChangedSurvivor(db, 'routes', survivor, patch, was, refuse)
   if (Object.keys(patch).length > 0)
     await db
       .update(routes)

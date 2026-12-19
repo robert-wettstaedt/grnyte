@@ -17,9 +17,9 @@ import type {
 
 type Pin = { id: number; lat: number; long: number }
 
-/** Lands on the survivor: the source is gone once this answers. */
-export const mergeBlocks = (values: z.input<typeof mergeBlocksSchema>) =>
-  write(mutators.blocks.merge(values), { redirectTo: entityHref('blocks', values.survivorId) })
+/** Queued by both rows' uuids; lands on the survivor's page, `survivor` its page id. */
+export const mergeBlocks = (values: z.input<typeof mergeBlocksSchema>, survivor: number) =>
+  write(mutators.blocks.merge(values), { redirectTo: entityHref('blocks', survivor) })
 
 /** Answers each source area's slot order from before, which its Undo passes back as `restoreOrder`. */
 export const moveBlocks = (values: z.input<typeof moveBlocksSchema>) =>

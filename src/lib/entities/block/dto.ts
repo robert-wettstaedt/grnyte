@@ -131,13 +131,17 @@ export const reorderBlocksSchema = z.object({
 /** `blocks.merge`. `values` carries only what the person was asked about; `geolocationFk` names the pin kept.
  *  Strict, because the server writes it past RLS. */
 export const mergeBlocksSchema = z.object({
-  sourceId: z.number(),
-  survivorId: z.number(),
+  sourceId: rowId,
+  survivorId: rowId,
   values: z.strictObject({
     description: z.optional(z.string()),
     geolocationFk: z.optional(z.number()),
     name: z.optional(z.string().check(z.trim())),
   }),
+  /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
+  was: z.optional(
+    z.strictObject({ description: wasText, geolocationFk: z.optional(z.nullable(z.number())), name: wasText }),
+  ),
 })
 
 /** `blocks.move`. `restoreOrder` is an Undo's: the area's slot order from before the move. */

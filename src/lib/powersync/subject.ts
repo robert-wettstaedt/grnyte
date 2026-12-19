@@ -71,6 +71,20 @@ export async function onDevice(db: AbstractPowerSyncDatabase, table: RowTable, i
   return (await db.getOptional(`select 1 from ${table} where ${where}`, [value])) != null
 }
 
+/** A merge's queue fields: it places both rows, waits on either made on the device, and names and reopens the source,
+ *  the survivor while the source is off the device. */
+export const mergeEntry = (table: 'areas' | 'blocks' | 'routes') => {
+  type Args = { sourceId: number | string; survivorId: number | string }
+  return {
+    describe: async (args: Args, db: AbstractPowerSyncDatabase) =>
+      (await describeRow(db, table, args.sourceId, 'merge')) ?? describeRow(db, table, args.survivorId, 'merge'),
+    places: (args: Args) => [placeKey(table, args.sourceId), placeKey(table, args.survivorId)],
+    refersTo: (args: Args) => deviceRefs(args.sourceId, args.survivorId),
+    reopen: async (args: Args, db: AbstractPowerSyncDatabase) =>
+      (await onDevice(db, table, args.sourceId)) ? `/${table}/${args.sourceId}` : undefined,
+  }
+}
+
 /** A move's queue fields, its rows under `ids` and their new parent under `parent`: it places each row and the parent, waits on any
  *  made on the device, and reopens the first row's page, where it can be moved again. */
 export const moveEntry = <Ids extends string, Parent extends string>(

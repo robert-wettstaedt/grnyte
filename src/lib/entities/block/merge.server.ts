@@ -3,14 +3,15 @@ import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import { stringifyCoords } from '$lib/map/coords'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRow } from '$lib/remote/require.server'
+import { byIdOrUuid } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
-import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { chainRoutes, refreshAreaType, stampDeletedAt } from '../area/area.server'
 import { createUpdateEvent } from '../event/event.server'
 import { storedName } from '../event/storedName'
 import { resolved } from '../merge/fields'
-import { lockPair, repoint, repointLevel } from '../merge/repoint.server'
+import { mergePair, refuseChangedSurvivor, type MergeRefuse } from '../merge/pair.server'
+import { repoint, repointLevel } from '../merge/repoint.server'
 import { mergeBlocksSchema } from './dto'
 import { removeGeolocation } from './geolocation.server'
 import { liveIdsIn, renumberArea } from './order.server'
@@ -25,24 +26,23 @@ type Plan = { source: Block; survivor: Block }
 
 /** The caller's half: gates, the survivor's fields and one pin, the source's routes, the retirement. */
 export async function planBlockMerge(
-  { sourceId, survivorId, values }: z.output<typeof mergeBlocksSchema>,
+  { sourceId, survivorId, values, was }: z.output<typeof mergeBlocksSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
-): Promise<Plan> {
-  const live = (id: number) => () =>
-    db.query.blocks.findFirst({ where: and(eq(blocks.id, id), isNull(blocks.deletedAt)) })
-  const source = await requireRow(
-    live(sourceId),
-    (row) => canDeleteBlock(userRegions, user.id, row),
-    formError('blocks_notFound'),
+  refuse: MergeRefuse,
+): Promise<null | Plan> {
+  const pair = await mergePair(
+    db,
+    'blocks',
+    (id) => db.query.blocks.findFirst({ where: byIdOrUuid(blocks, id) }),
+    { sourceId, survivorId },
+    {
+      canDelete: (row) => canDeleteBlock(userRegions, user.id, row),
+      canEdit: (row) => canEditBlock(userRegions, row),
+      notFound: formError('blocks_notFound'),
+    },
   )
-  const survivor = await requireRow(
-    live(survivorId),
-    (row) => canEditBlock(userRegions, row) && row.regionFk === source.regionFk && row.id !== source.id,
-    formError('blocks_notFound'),
-  )
-  if (!(await lockPair(db, 'blocks', source.id, survivor.id))) {
-    error(409, formError('blocks_notFound'))
-  }
+  if (pair == null) return null
+  const { source, survivor } = pair
 
   const { geolocationFk: chosenPin, ...chosen } = values
   if (chosenPin != null && chosenPin !== source.geolocationFk && chosenPin !== survivor.geolocationFk) {
@@ -65,16 +65,10 @@ export async function planBlockMerge(
     return row == null ? null : stringifyCoords(row, row.estimated)
   }
   const patch: Partial<Block> = { ...(resolved(survivor, source, BLOCK_MERGE_FIELDS, chosen) as Partial<Block>) }
-  if (source.geolocationFk != null && source.geolocationFk !== pin) {
-    await removeGeolocation(db, { geolocationFk: source.geolocationFk, id: source.id })
-  }
-  if (pin !== survivor.geolocationFk) {
-    await db.update(blocks).set({ geolocationFk: null }).where(eq(blocks.id, source.id))
-    if (survivor.geolocationFk != null)
-      await removeGeolocation(db, { geolocationFk: survivor.geolocationFk, id: survivor.id })
-    if (pin != null) await db.update(geolocations).set({ blockFk: survivor.id }).where(eq(geolocations.id, pin))
-    patch.geolocationFk = pin
-  }
+  const pinPatch = pin === survivor.geolocationFk ? {} : { geolocationFk: pin }
+  await refuseChangedSurvivor(db, 'blocks', survivor, { ...patch, ...pinPatch }, was, refuse)
+  await keepOnePin(db, source, survivor, pin)
+  if (pin !== survivor.geolocationFk) patch.geolocationFk = pin
   if (Object.keys(patch).length > 0)
     await db
       .update(blocks)
@@ -124,4 +118,15 @@ export async function repointBlockMerge(
   await repoint(db, 'topos', 'block_fk', source.id, survivor.id)
   await repoint(db, 'files', 'block_fk', source.id, survivor.id)
   await repointLevel(db, 'blocks', source.id, survivor, { afterCommit, user })
+}
+
+/** One pin survives on the survivor; the source's other pin and the survivor's replaced one are deleted. */
+async function keepOnePin(db: Context['db'], source: Block, survivor: Block, pin: null | number) {
+  if (source.geolocationFk != null && source.geolocationFk !== pin) {
+    await removeGeolocation(db, { geolocationFk: source.geolocationFk, id: source.id })
+  }
+  if (pin === survivor.geolocationFk) return
+  await db.update(blocks).set({ geolocationFk: null }).where(eq(blocks.id, source.id))
+  if (survivor.geolocationFk != null) await removeGeolocation(db, { geolocationFk: survivor.geolocationFk, id: survivor.id })
+  if (pin != null) await db.update(geolocations).set({ blockFk: survivor.id }).where(eq(geolocations.id, pin))
 }

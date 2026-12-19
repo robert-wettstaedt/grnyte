@@ -4,7 +4,7 @@ x-issue: 1243
 x-paths:
   - src/lib/powersync/**
   - src/lib/entities/{area,block,route,topo,merge}/**
-  - src/lib/entities/{deviceRemoval,subject}.ts
+  - src/lib/entities/{deviceRemoval,deviceMoves,deviceMerges,deviceParity,subject}*.ts
   - src/lib/sync/write*.ts
   - src/lib/state/toast/toast.ts
   - src/lib/remote/require.server.ts

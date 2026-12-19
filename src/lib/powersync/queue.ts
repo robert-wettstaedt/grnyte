@@ -136,7 +136,7 @@ export type Subject = {
   name: string
   /** The entity page that shows it (`blocks:3` for a topo's lines). */
   page: string
-  what: 'ascent' | 'comment' | 'create' | 'edit' | 'lines' | 'move' | 'reorder'
+  what: 'ascent' | 'comment' | 'create' | 'edit' | 'lines' | 'merge' | 'move' | 'reorder'
 }
 
 /** What the server answered write `id`, once it arrives within `ms`; `undefined` past that. Any tab may upload, so
@@ -233,6 +233,14 @@ export function createUploader({
   }
 
   /** Sends an edit unless an earlier edit of one of its subjects was refused, and marks them all when this one is. */
+  // Undone before upload: the pair cancels, and the Undo still goes out, applied as standing. Once tried, the server
+  // may have applied it, so it goes again and the Undo waits for its answer.
+  const cancelledUnsent = async (db: AbstractPowerSyncDatabase, intent: Intent, undone: boolean) => {
+    if (undone && (await rowOf(db, intent.id)) == null) return true
+    await mark(db, intent.id, 'sent', intent.id, intent)
+    return false
+  }
+
   const sendEdit = async (db: AbstractPowerSyncDatabase, subjects: string[], intent: Intent, txId?: number) => {
     for (const subject of subjects) {
       const refused = await rowOf(db, subject)
@@ -283,11 +291,8 @@ export function createUploader({
     }
     if (own.subject != null) return sendEdit(db, [own.subject], intent, txId)
     if (own.places != null) {
-      // Moved and undone before upload: skipped, and the Undo goes out, applied as standing. Once tried, the server
-      // may have applied it, so it goes again and the Undo waits for its answer.
       const undone = (await queuedIntents(db)).some((other) => hooks(other).undoes === intent.id)
-      if (undone && (await rowOf(db, intent.id)) == null) return false
-      await mark(db, intent.id, 'sent', intent.id, intent)
+      if (await cancelledUnsent(db, intent, undone)) return false
       return sendEdit(db, own.places, intent, txId)
     }
     const names = own.removes ?? own.restores
@@ -314,10 +319,14 @@ export function createUploader({
     }
     if (named?.state === 'dropped') return false
     if (own.removes != null) {
-      // Deleted and undone before upload: the pair cancels, and the restore still goes out, applied as standing.
-      // Once tried, the server may have applied it, so it goes again and the Undo waits for its answer.
-      if ((await rowOf(db, intent.id)) == null && later.some((other) => other.restores === own.removes)) return false
-      await mark(db, intent.id, 'sent', intent.id, intent)
+      if (
+        await cancelledUnsent(
+          db,
+          intent,
+          later.some((other) => other.restores === own.removes),
+        )
+      )
+        return false
     }
     return deliver(db, intent)
   }

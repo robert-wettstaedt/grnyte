@@ -133,18 +133,21 @@ it('names a refused move with the reason the server gave', () => {
   expect(screen.getByText(/Someone moved this route before your move arrived/)).toBeTruthy()
 })
 
-it('names a refused reorder', () => {
-  const reorder = {
+it.each([
+  ['blocks.reorder', 'reorder', 'Sector Nord: order not saved'],
+  ['areas.merge', 'merge', 'Sector Nord: not merged'],
+] as const)('names a refused %s', (name, what, line) => {
+  const refusal = {
     args: '{}',
-    href: '/areas/3/blocks/order',
+    href: '/areas/3',
     id: 'w4',
-    message: '{"message":"blocks_orderChanged"}',
-    name: 'blocks.reorder',
-    subject: { kind: 'sector', name: 'Nord', page: 'areas:3', what: 'reorder' },
+    message: '{"message":"queued_fieldChanged"}',
+    name,
+    subject: { kind: 'sector', name: 'Nord', page: 'areas:3', what },
   } as const
-  render(WriteOutcomes, { ondiscard: () => {}, ondismiss: () => {}, refusals: [reorder] })
+  render(WriteOutcomes, { ondiscard: () => {}, ondismiss: () => {}, refusals: [refusal] })
 
-  expect(screen.getByText('Sector Nord: order not saved')).toBeTruthy()
+  expect(screen.getByText(line)).toBeTruthy()
 })
 
 it('shows a refused sector as one notice counting what waits with it, with Open, Copy and Discard', async () => {

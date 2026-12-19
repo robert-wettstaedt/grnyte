@@ -38,8 +38,8 @@ export const areasServerMutatorDefs = {
       return data
     }),
     merge: defineServerMutator(mergeAreasSchema, async ({ args, ctx, tx }) => {
-      const plan = await asCaller(tx, ctx, (db) => planAreaMerge(args, { ...ctx, db }))
-      await asPrivileged(tx, (db) => repointAreaMerge(db, plan, ctx))
+      const plan = await asCaller(tx, ctx, (db) => planAreaMerge(args, { ...ctx, db }, refuseWithField))
+      if (plan != null) await asPrivileged(tx, (db) => repointAreaMerge(db, plan, ctx))
     }),
     move: defineServerMutator(moveAreasSchema, async ({ args, ctx, tx }) =>
       asCaller(tx, ctx, (db) => moveAreasRow(args, { ...ctx, db })),

@@ -43,8 +43,8 @@ export const blocksServerMutatorDefs = {
     /** @deprecated Use `estimateGeolocation`; kept one release for open tabs. */
     estimateLocation: estimateGeolocation,
     merge: defineServerMutator(mergeBlocksSchema, async ({ args, ctx, tx }) => {
-      const plan = await asCaller(tx, ctx, (db) => planBlockMerge(args, { ...ctx, db }))
-      await asPrivileged(tx, (db) => repointBlockMerge(db, plan, ctx))
+      const plan = await asCaller(tx, ctx, (db) => planBlockMerge(args, { ...ctx, db }, refuseWithField))
+      if (plan != null) await asPrivileged(tx, (db) => repointBlockMerge(db, plan, ctx))
     }),
     move: defineServerMutator(moveBlocksSchema, async ({ args, ctx, tx }) =>
       asCaller(tx, ctx, (db) => moveBlocksRow(args, { ...ctx, db })),

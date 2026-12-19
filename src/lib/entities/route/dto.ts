@@ -73,8 +73,8 @@ export const moveRoutesSchema = z.object({
 export const mergeRoutesSchema = z.object({
   /** The lines the confirmation said the merge removes; refused when that count has changed. */
   knownTopoLines: z.int().check(z.gte(0)),
-  sourceId: z.number(),
-  survivorId: z.number(),
+  sourceId: rowId,
+  survivorId: rowId,
   /** As `moveRoutesSchema.topoLines`. */
   topoLines: z.optional(z.string()),
   values: z.strictObject({
@@ -84,6 +84,16 @@ export const mergeRoutesSchema = z.object({
     name: z.optional(z.string().check(z.trim(), z.minLength(1))),
     rating: z.optional(z.int().check(z.gte(1), z.lte(3))),
   }),
+  /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
+  was: z.optional(
+    z.strictObject({
+      description: wasScalar,
+      firstAscentYear: wasScalar,
+      gradeFk: wasScalar,
+      name: wasScalar,
+      rating: wasScalar,
+    }),
+  ),
 })
 
 /** What `restoreRoute` accepts. Placement and authorship are never in it: they come from the block. */

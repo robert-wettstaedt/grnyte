@@ -9,12 +9,13 @@ import {
   writeEdit,
   type QueueEntry,
 } from '$lib/powersync/queue'
-import { createEntry, editEntry, moveEntry } from '$lib/powersync/subject'
+import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { areaIdsOf } from '../area/areaIds'
+import { mergeRoutesOnDevice } from '../deviceMerges'
 import { areaChain, moveRoutesOnDevice } from '../deviceMoves'
 import { deleteEntry, restoreEntry } from '../deviceRemoval'
-import { createRouteSchema, climberKey as key, moveRoutesSchema, updateRouteSchema } from './dto'
+import { createRouteSchema, climberKey as key, mergeRoutesSchema, moveRoutesSchema, updateRouteSchema } from './dto'
 
 type Args = z.input<typeof updateRouteSchema>
 
@@ -179,4 +180,11 @@ export const routeRestoreQueue = restoreEntry('routeId')
 export const routeMoveQueue: QueueEntry<z.input<typeof moveRoutesSchema>> = {
   apply: (tx, args) => moveRoutesOnDevice(tx, z.parse(moveRoutesSchema, args)),
   ...moveEntry('routes', 'routeIds', 'blockId'),
+}
+
+/** A merge joins the device queue: the survivor takes the source's rows at once, the source leaves, marked until
+ *  uploaded. */
+export const routeMergeQueue: QueueEntry<z.input<typeof mergeRoutesSchema>> = {
+  apply: (tx, args) => mergeRoutesOnDevice(tx, z.parse(mergeRoutesSchema, args)),
+  ...mergeEntry('routes'),
 }

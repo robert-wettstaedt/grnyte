@@ -51,6 +51,6 @@ export const moveRoutes = (values: z.input<typeof moveRoutesSchema>) =>
     mutators.routes.move(values),
   )
 
-/** Lands on the survivor: the source is gone once this answers. */
-export const mergeRoutes = (values: z.input<typeof mergeRoutesSchema>) =>
-  write(mutators.routes.merge(values), { redirectTo: entityHref('routes', values.survivorId) })
+/** Queued by both rows' uuids; lands on the survivor's page, `survivor` its page id. */
+export const mergeRoutes = (values: z.input<typeof mergeRoutesSchema>, survivor: number) =>
+  write(mutators.routes.merge(values), { redirectTo: entityHref('routes', survivor) })

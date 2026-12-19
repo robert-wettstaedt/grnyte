@@ -28,35 +28,33 @@ export async function moveWithUndo(
   // A plain copy: a $state selection arrives as a proxy, and Zero freezes mutation arguments.
   const ids = [...selected]
   const db = getPowerSync()
-  const names = await moveNames(db, kind, ids, to)
   const message = m.moves_moved({ name: destination })
-  let writeId: string | undefined
-  /** Queued, the move answers what the device showed before it; its Undo takes back the move by `writeId`. */
+  /** Queued, the move answers what the device showed before it. */
   const asQueued = <T>(pending: Promise<MutationResult<T>>, before: T) =>
-    pending.then((result) => ((writeId = result.queued ? result.writeId : undefined), undoOfQueued(result, before)))
-  // Each row back under its old parent, where the move put it under `names.to`.
-  const was = (rows: Id[]) => Object.fromEntries(rows.map((id) => [id, names.to!]))
-  const mine = new Set<Id>([...ids, ...names.ids])
+    pending.then((result) => undoOfQueued(result, before))
+  // Each row back under its old parent, where the move put it under `parent`.
+  const was = <P>(rows: Id[], parent: P) => Object.fromEntries(rows.map((id) => [id, parent]))
 
   if (kind === 'routes') {
+    const names = await moveNames(db, 'routes', ids, to!)
     // Both, the count for a server that predates the fingerprint.
     const known = { knownTopoLines: topoLines, topoLines: await moveTopoLines(db, ids, to!) }
     const moved = moveRoutes({
-      blockId: names.to!,
+      blockId: names.to,
       routeIds: names.ids,
-      was: names.was as Record<string, string>,
+      was: names.was,
       ...known,
     })
-    const before = { linesRemoved: 0, previous: names.ids.map((id) => ({ blockId: names.was[id]!, id })) }
+    const before = { linesRemoved: 0, previous: names.ids.map((id) => ({ blockId: names.was[id], id })) }
     return withUndo(asQueued(moved, before), {
       duration: MOVE_UNDO_MS,
       message,
-      onUndo: async ({ linesRemoved, previous }) => {
+      onUndo: async ({ linesRemoved, previous }, writeId) => {
         // Sent before the Undo, and the server took lines off: moving back would not bring them.
         if (linesRemoved > 0) return void toaster.create({ title: m.moves_undoLinesGone(), type: 'info' })
         for (const [blockId, rows] of groupBy(previous, (row) => row.blockId)) {
           const routeIds = rows.map((row) => row.id)
-          await moveRoutes({ blockId, knownTopoLines: 0, routeIds, undoes: writeId, was: was(routeIds) })
+          await moveRoutes({ blockId, knownTopoLines: 0, routeIds, undoes: writeId, was: was(routeIds, names.to) })
         }
       },
       // The lines a move removed are gone; moving back would not restore them.
@@ -64,27 +62,30 @@ export async function moveWithUndo(
     })
   }
   if (kind === 'blocks') {
-    const moved = moveBlocks({ areaId: names.to!, blockIds: names.ids, was: names.was as Record<string, string> })
-    return withUndo(asQueued(moved, { previous: names.orders as { areaId: Id; order: Id[] }[] }), {
+    const names = await moveNames(db, 'blocks', ids, to!)
+    const mine = new Set<Id>([...ids, ...names.ids])
+    const moved = moveBlocks({ areaId: names.to, blockIds: names.ids, was: names.was })
+    return withUndo(asQueued(moved, { previous: names.orders }), {
       duration: MOVE_UNDO_MS,
       message,
-      onUndo: async ({ previous }) => {
+      onUndo: async ({ previous }, writeId) => {
         for (const { areaId, order } of previous) {
           const blockIds = order.filter((id) => mine.has(id))
-          await moveBlocks({ areaId, blockIds, restoreOrder: order, undoes: writeId, was: was(blockIds) })
+          await moveBlocks({ areaId, blockIds, restoreOrder: order, undoes: writeId, was: was(blockIds, names.to) })
         }
       },
     })
   }
+  const names = await moveNames(db, 'areas', ids, to)
   const moved = moveAreas({ areaIds: names.ids, parentId: names.to, was: names.was })
   const before = { previous: names.ids.map((id) => ({ id, parentId: names.was[id] })) }
   return withUndo(asQueued(moved, before), {
     duration: MOVE_UNDO_MS,
     message,
-    onUndo: async ({ previous }) => {
+    onUndo: async ({ previous }, writeId) => {
       for (const [parentId, rows] of groupBy(previous, (row) => row.parentId)) {
         const areaIds = rows.map((row) => row.id)
-        await moveAreas({ areaIds, parentId, undoes: writeId, was: was(areaIds) })
+        await moveAreas({ areaIds, parentId, undoes: writeId, was: was(areaIds, names.to) })
       }
     },
   })
