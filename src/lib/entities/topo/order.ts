@@ -7,6 +7,14 @@ export const anchorX = (line: Pick<TopoLine, 'points'>): number => {
   return points.length === 0 ? Infinity : Math.min(...points.map((point) => point.x))
 }
 
+/** A block's topos with the listed ones first, the rest in their stored order: the device and the server both. */
+export function listedFirst(own: readonly number[], orderedIds: readonly number[]) {
+  const listed = new Set(own)
+  const wanted = orderedIds.filter((id) => listed.has(id))
+  const picked = new Set(wanted)
+  return [...wanted, ...own.filter((id) => !picked.has(id))]
+}
+
 /**
  * Order routes the way they read across a block's topos: topos in their given
  * order, and within each topo left-to-right by the leftmost start hold. A route's

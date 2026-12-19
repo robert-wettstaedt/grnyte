@@ -521,6 +521,9 @@ describe('a write that joins the queue', () => {
     ['blocks.update', () => mutators.blocks.update({ areaId: '2', id: '7', name: 'Ufo' })],
     ['routes.update', () => mutators.routes.update({ blockId: '3', id: '4', name: 'Karma' })],
     ['topos.saveLines', () => mutators.topos.saveLines({ lines: [], topoId: 9 })],
+    ['routes.move', () => mutators.routes.move({ blockId: 3, knownTopoLines: 0, routeIds: [4] })],
+    ['blocks.reorder', () => mutators.blocks.reorder({ areaId: 3, orderedIds: [4] })],
+    ['topos.reorder', () => mutators.topos.reorder({ blockId: 3, orderedIds: [4] })],
   ] as const)('queues %s while offline', async (name, call) => {
     online = false
 
@@ -540,13 +543,6 @@ describe('a write that joins the queue', () => {
       queued: true,
       writeId: 'w1',
     })
-  })
-
-  it('refuses a route move offline, never queued', async () => {
-    online = false
-
-    await expect(write(mutators.routes.move({ blockId: 3, knownTopoLines: 0, routeIds: [4] }))).rejects.toEqual(offline)
-    expect(queue.enqueue).not.toHaveBeenCalled()
   })
 
   it('is refused offline, never queued, for a removal that must reach the server now', async () => {

@@ -1,4 +1,5 @@
 import { dropGuidebookRegion, reachable, seedBlock, sql, type SeedUser } from '$lib/db/testDb'
+import { orderFingerprint } from '$lib/forms/fingerprint'
 import { seedWriter } from '$lib/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { topoLinesFingerprint } from './fingerprint'
@@ -76,11 +77,26 @@ describe.skipIf(!reachable)('topo mutators', () => {
     expect(await sql`select 1 from public.topos where id = ${id}`).toHaveLength(0)
   })
 
-  it('reorders the block s topos', async () => {
+  it('reorders by the block s uuid, proving the order it saw, ties read by id', async () => {
+    await sql`delete from public.topos where block_fk = ${blockId}`
     const first = await topo()
     const second = await topo()
+    await sql`update public.topos set "order" = 0 where block_fk = ${blockId}`
+    const [{ uuid }] = await sql<{ uuid: string }[]>`select uuid from public.blocks where id = ${blockId}`
 
-    expect(await client.push('topos.reorder', { blockId, orderedIds: [second, first] })).toEqual({})
+    const stale = await client.push('topos.reorder', {
+      blockId: uuid,
+      orderedIds: [second, first],
+      was: orderFingerprint([second, first]),
+    })
+    const fresh = await client.push('topos.reorder', {
+      blockId: uuid,
+      orderedIds: [second, first],
+      was: orderFingerprint([first, second]),
+    })
+
+    expect(messageOf(stale)).toBe('topos_orderChanged')
+    expect(fresh).toEqual({})
     const rows = await sql<{ id: number }[]>`select id from public.topos where block_fk = ${blockId} order by "order"`
     expect(rows.map((row) => row.id)).toEqual([second, first])
   })

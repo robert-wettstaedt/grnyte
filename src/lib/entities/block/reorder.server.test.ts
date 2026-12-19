@@ -7,6 +7,7 @@
  */
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
 import { zero } from '$lib/entities/event/testContext'
+import { orderFingerprint } from '$lib/forms/fingerprint'
 import { getUserPermissions } from '$lib/hooks/auth.server'
 import { writeClient } from '$lib/remote/testHarness'
 import { queries } from '$lib/sync/queries'
@@ -303,5 +304,42 @@ describe.skipIf(!reachable)('blocks.reorder history', () => {
     expect(await log({ id: ids.A, type: 'block' })).toHaveLength(1)
     expect(await log({ id: ids.B, type: 'block' })).toHaveLength(1)
     expect(await log({ id: ids.C, type: 'block' })).toEqual([])
+  })
+
+  describe('sent from a device queue', () => {
+    const uuids = async (ids: number[]) =>
+      Promise.all(
+        ids.map(async (id) => (await sql<{ uuid: string }[]>`select uuid from public.blocks where id = ${id}`)[0].uuid),
+      )
+    const areaUuid = async () =>
+      (await sql<{ uuid: string }[]>`select uuid from public.areas where id = ${areaId}`)[0].uuid
+    const refusal = (result: { message?: string }) => JSON.parse(result.message ?? '{}').message
+
+    it('names the area and its blocks by uuid, proving the order it saw', async () => {
+      const ids = await seedBlocks()
+      const was = orderFingerprint(await uuids([ids.A, ids.B, ids.C, ids.D]))
+      const orderedIds = await uuids([ids.D, ids.C, ids.B, ids.A])
+
+      expect(await client.push('blocks.reorder', { areaId: await areaUuid(), orderedIds, was })).toEqual({})
+      expect(await storedNames()).toEqual(['D', 'C', 'B', 'A'])
+    })
+
+    it('refuses an order that changed since the device saw it, before any write', async () => {
+      const ids = await seedBlocks()
+      const was = orderFingerprint(await uuids([ids.B, ids.A, ids.C, ids.D]))
+
+      const result = await client.push('blocks.reorder', { areaId, orderedIds: [ids.D, ids.C, ids.B, ids.A], was })
+
+      expect(refusal(result)).toBe('blocks_orderChanged')
+      expect(await storedNames()).toEqual(['A', 'B', 'C', 'D'])
+    })
+
+    it('answers a reorder the stored order already holds, whatever it saw', async () => {
+      const ids = await seedBlocks()
+
+      const result = await client.push('blocks.reorder', { areaId, orderedIds: [ids.A, ids.B, ids.C, ids.D], was: 'x' })
+
+      expect(result).toEqual({})
+    })
   })
 })

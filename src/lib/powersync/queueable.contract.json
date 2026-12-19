@@ -192,6 +192,17 @@
       }
     }
   ],
+  "blocks.reorder": [
+    {
+      "areaId": 3,
+      "orderedIds": [8, 7],
+      "was": "1x2y3z"
+    },
+    {
+      "areaId": "6c2f3a4b-9e0a-4b1c-8d3e-4f5a6b7c8d92",
+      "orderedIds": ["5b1e2f3a-9e0a-4b1c-8d3e-4f5a6b7c8d91", 7]
+    }
+  ],
   "blocks.restore": [
     {
       "blockId": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90",
@@ -414,6 +425,17 @@
         "rating": "",
         "tags": ["crimpy", "roof"]
       }
+    }
+  ],
+  "topos.reorder": [
+    {
+      "blockId": 3,
+      "orderedIds": [12, 11],
+      "was": "1x2y3z"
+    },
+    {
+      "blockId": "6c2f3a4b-9e0a-4b1c-8d3e-4f5a6b7c8d92",
+      "orderedIds": [11]
     }
   ],
   "topos.saveLines": [

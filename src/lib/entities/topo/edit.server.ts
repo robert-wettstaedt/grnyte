@@ -1,15 +1,17 @@
 import * as schema from '$lib/db/schema'
-import { files, routes, topoRoutes, topos } from '$lib/db/schema'
+import { blocks, files, routes, topoRoutes, topos } from '$lib/db/schema'
 import { createUpdateEvent, insertEvent } from '$lib/entities/event/event.server'
 import type { RemovalInput } from '$lib/entities/moderation/dto'
 import { planRemoval } from '$lib/entities/moderation/subjects.server'
+import { orderChanged } from '$lib/forms/fingerprint'
 import { formError, type FormMessage } from '$lib/forms/schemas'
 import type { Conflict } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { LOCK, lockKey } from '$lib/remote/lock.server'
+import { serialOf } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
-import { and, desc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { deleteFileRows, removeFileStorage } from '../file/cleanup.server'
 import { parseTopoLines, stringifyTopoChange, stringifyTopoLines, type TopoAction } from './change'
@@ -17,6 +19,7 @@ import type { createTopoSchema, reorderToposSchema, replaceTopoImageSchema, save
 import { topoLinesFingerprint, topoLinesWasFingerprint } from './fingerprint'
 import { requireEditableTopo, requireEditableTopoBlock, requireEditableTopoWithFile } from './guards.server'
 import { convertPathToPoints } from './mapper'
+import { listedFirst } from './order'
 
 /** Where a topo change lands in the feed: on the block, since a topo has no page or row of its
  *  own. The area is reachable from there through `blocks.area_fk`. */
@@ -173,28 +176,29 @@ export async function deleteTopoRow(
 
 /** Persist a new photo order for a block (drag-reorder). Order = index in the given list. */
 export async function reorderToposRow(
-  { blockId, orderedIds }: z.output<typeof reorderToposSchema>,
+  { blockId, orderedIds, was }: z.output<typeof reorderToposSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ) {
-  const block = await requireEditableTopoBlock(db, userRegions, blockId)
+  const block = await requireEditableTopoBlock(db, userRegions, (await serialOf(db, blocks, blockId)) ?? -1)
 
   // Only reorder the block's own topos: a stale client snapshot (or a crafted call)
   // may contain ids of deleted topos or of another block entirely.
-  const own = await db.query.topos.findMany({ columns: { id: true, order: true }, where: eq(topos.blockFk, blockId) })
-  const ownIds = new Set(own.map((topo) => topo.id))
+  // `order, id`, as the device reads `order, nid`: `order` defaults to 0, so slots can be shared.
+  const own = await db.query.topos.findMany({
+    columns: { id: true },
+    orderBy: [asc(topos.order), asc(topos.id)],
+    where: eq(topos.blockFk, block.id),
+  })
+  const before = own.map((topo) => topo.id)
 
-  // Renumber ALL of the block's topos 0..n-1: the client's order first, then any own topos
-  // it omitted (a stale snapshot missing a newly created photo) appended in their current order.
-  // Numbering only the listed ids would leave an omitted topo on a stale `order` that collides
-  // with a new index.
-  const wanted = orderedIds.filter((id) => ownIds.has(id))
-  const wantedSet = new Set(wanted)
-  const tail = own
-    .filter((topo) => !wantedSet.has(topo.id))
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-    .map((topo) => topo.id)
+  // Renumber ALL of the block's topos: an omitted one (a stale snapshot missing a new photo) left on its old `order`
+  // would collide with a new index.
+  const after = listedFirst(before, orderedIds)
+  if (orderChanged(before, after, was)) error(409, formError('topos_orderChanged'))
+  // Already as asked: applied whatever order the device started from.
+  if (after.every((id, index) => id === before[index])) return
 
-  for (const [index, id] of [...wanted, ...tail].entries()) {
+  for (const [index, id] of after.entries()) {
     await db.update(topos).set({ order: index }).where(eq(topos.id, id))
   }
 

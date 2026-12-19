@@ -1,9 +1,10 @@
-import { subjectKey } from '$lib/entities/subject'
+import { placeKey, subjectKey } from '$lib/entities/subject'
 import * as z from '$lib/forms/zod'
-import { deviceNid, deviceRefs, markPending, type QueueEntry } from '$lib/powersync/queue'
-import { describeRow } from '$lib/powersync/subject'
-import { saveTopoLinesSchema } from './dto'
+import { deviceNid, deviceRefs, markPending, nidOf, type QueueEntry } from '$lib/powersync/queue'
+import { describeRow, onDevice } from '$lib/powersync/subject'
+import { reorderToposSchema, saveTopoLinesSchema } from './dto'
 import { convertPathToPoints } from './mapper'
+import { listedFirst } from './order'
 
 type StoredLine = { id: string; live: number; path: null | string; route_fk: null | number; top_type: string }
 
@@ -78,3 +79,25 @@ export const topoLinesQueue: QueueEntry<z.input<typeof saveTopoLinesSchema>> = {
 
 const blockOf = async (db: Parameters<QueueEntry<never>['reopen']>[1], topoId: number) =>
   (await db.getOptional<{ block_fk: number }>('select block_fk from topos where nid = ?', [topoId]))?.block_fk
+
+type Reorder = z.input<typeof reorderToposSchema>
+
+/** A topo reorder joins the device queue: the block's photos show in their new order at once, marked until uploaded. */
+export const topoReorderQueue: QueueEntry<Reorder> = {
+  apply: async (tx, args) => {
+    const { blockId, orderedIds } = z.parse(reorderToposSchema, args)
+    const block = await nidOf(tx, 'blocks', blockId)
+    const own = (
+      await tx.getAll<{ nid: number }>('select nid from topos where block_fk = ? order by "order", nid', [block])
+    ).map((row) => row.nid)
+    for (const [order, topo] of listedFirst(own, orderedIds).entries()) {
+      await tx.execute('update topos set "order" = ? where nid = ?', [order, topo])
+    }
+    await markPending(tx, 'blocks', block)
+  },
+  describe: (args, db) => describeRow(db, 'blocks', args.blockId, 'reorder'),
+  places: (args) => [placeKey('blocks', args.blockId), ...args.orderedIds.map((id) => placeKey('topos', id))],
+  refersTo: (args) => deviceRefs(args.blockId),
+  reopen: async (args, db) =>
+    (await onDevice(db, 'blocks', args.blockId)) ? `/blocks/${args.blockId}/topos/edit` : undefined,
+}

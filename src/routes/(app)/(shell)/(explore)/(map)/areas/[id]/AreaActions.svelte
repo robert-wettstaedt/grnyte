@@ -162,7 +162,6 @@
                 icon="grip-vertical"
                 label={m.blocks_order_title()}
                 onclick={close}
-                {waiting}
               />
             {/if}
           {/if}

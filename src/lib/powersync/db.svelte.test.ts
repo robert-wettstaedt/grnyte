@@ -396,7 +396,11 @@ describe('the PowerSync shell', () => {
     engine.crud = [intent('blocks.move', { areaId: 3, blockIds: [uuid] })]
     changed('grnyte-a.sqlite', 'blocks')
     await settle()
-    expect([awaitsServer('blocks', -7, uuid), awaitsServer('areas', 3)]).toEqual([false, true])
+    expect([awaitsServer('blocks', -7, uuid), awaitsServer('areas', 3), awaitsServer('areas', 4)]).toEqual([
+      false,
+      false,
+      true,
+    ])
     engine.crud = []
     changed('grnyte-a.sqlite', 'blocks')
     await settle()

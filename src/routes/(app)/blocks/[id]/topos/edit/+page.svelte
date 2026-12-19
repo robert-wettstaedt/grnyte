@@ -38,6 +38,7 @@
   import { createTopo, deleteTopo, reorderTopos, replaceTopoImage, saveTopoLines } from '$lib/entities/topo/writes'
   import { createConflicts, type Conflicts } from '$lib/forms/conflicts.svelte'
   import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
+  import { orderFingerprint } from '$lib/forms/fingerprint'
   import { dropRestoreParam, keptRefusal, restoreParam } from '$lib/forms/gate/editSession.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
   import { serverWait } from '$lib/forms/gate/serverWait.svelte'
@@ -506,7 +507,9 @@
   async function persistReorder(orderedIds: number[]) {
     if (block.data == null) return
     try {
-      await reorderTopos({ blockId: block.data.id, orderedIds })
+      // `was`: the stored order the drop was made on, so a reorder synced in meanwhile refuses.
+      const was = orderFingerprint(topos.data.map((topo) => topo.id))
+      await reorderTopos({ blockId: block.data.uuid, orderedIds, was })
     } catch (cause) {
       notifyError(cause)
     }
