@@ -19,6 +19,7 @@ const { both: bothMerge, dbs } = deviceParity(fx, [
   'files',
   'geolocations',
   'routes',
+  'routes_to_first_ascensionists',
   'routes_to_tags',
   'topo_routes',
   'topos',
@@ -44,9 +45,18 @@ const line = (topoId: number, routeId: number) =>
 
 afterAll(async () => {
   if (reachable) {
-    for (const table of ['ascents', 'favorites', 'routes_to_tags', 'notifications', 'content_reports'])
+    for (const table of [
+      'ascents',
+      'favorites',
+      'routes_to_tags',
+      'routes_to_first_ascensionists',
+      'first_ascensionists',
+      'notifications',
+      'content_reports',
+    ])
       await sql`delete from ${sql('public.' + table)} where region_fk = ${fx.regionId}`
-    await sql`update public.routes set merged_into = null where region_fk = ${fx.regionId}`
+    await sql`update public.routes set merged_into = null, external_resources_fk = null where region_fk = ${fx.regionId}`
+    await sql`delete from public.route_external_resources where region_fk = ${fx.regionId}`
     await sql`update public.blocks set merged_into = null where region_fk = ${fx.regionId}`
     await sql`update public.areas set merged_into = null where region_fk = ${fx.regionId}`
   }
@@ -67,7 +77,15 @@ describe.skipIf(!reachable)('a merge on the device and on the server', () => {
     await sql`insert into public.routes_to_tags (region_fk, route_fk, tag_fk)
       values (${fx.regionId}, ${source}, 'crimpy'), (${fx.regionId}, ${survivor}, 'crimpy'), (${fx.regionId}, ${source}, 'tall')`
     await sql`insert into public.favorites (region_fk, auth_user_fk, user_fk, route_fk)
-      values (${fx.regionId}, ${fx.user.authId}, ${fx.user.userId}, ${source})`
+      values (${fx.regionId}, ${fx.user.authId}, ${fx.user.userId}, ${source}),
+             (${fx.regionId}, ${fx.user.authId}, ${fx.user.userId}, ${survivor})`
+    const fa = await one(sql`insert into public.first_ascensionists (region_fk, name)
+      values (${fx.regionId}, '__dg_r_fa__') returning id`)
+    await sql`insert into public.routes_to_first_ascensionists (region_fk, first_ascensionist_fk, route_fk)
+      values (${fx.regionId}, ${fa}, ${source}), (${fx.regionId}, ${fa}, ${survivor})`
+    const links = await one(sql`insert into public.route_external_resources (region_fk, route_fk)
+      values (${fx.regionId}, ${source}) returning id`)
+    await sql`update public.routes set external_resources_fk = ${links} where id = ${source}`
 
     await bothMerge('routes.merge', routeMergeQueue, {
       knownTopoLines: 1,
@@ -80,23 +98,38 @@ describe.skipIf(!reachable)('a merge on the device and on the server', () => {
     ])
   })
 
-  it('merges a block across sectors: one pin, routes rechained, topos moved, the source sector renumbered', async () => {
-    const [north, south] = [await fx.area('__dg_b_north__', 'sector'), await fx.area('__dg_b_south__', 'sector')]
-    const survivor = await block('__dg_b_keep__', south, 0)
-    const source = await block('__dg_b_dupe__', north, 0)
-    await block('__dg_b_after__', north, 1)
-    await route('__dg_b_route__', source, [north], { gradeFk: 12 })
-    await topo(source, '__dg_b_topo__')
-    const pin = await one(sql`insert into public.geolocations (region_fk, block_fk, lat, long)
-      values (${fx.regionId}, ${source}, 47, 9) returning id`)
-    await sql`update public.blocks set geolocation_fk = ${pin} where id = ${source}`
+  it.each([
+    ['survivor', 'id'],
+    ['source', 'id'],
+    ['survivor', 'side'],
+    ['source', 'side'],
+  ] as const)(
+    'merges a block across sectors keeping the %s s pin named by %s: routes rechained, topos moved, the source sector renumbered',
+    async (kept, by) => {
+      const [north, south] = [
+        await fx.area(`__dg_b_n_${kept}_${by}__`, 'sector'),
+        await fx.area(`__dg_b_s_${kept}_${by}__`, 'sector'),
+      ]
+      const survivor = await block('__dg_b_keep__', south, 0)
+      const source = await block('__dg_b_dupe__', north, 0)
+      await block('__dg_b_after__', north, 1)
+      await route('__dg_b_route__', source, [north], { gradeFk: 12 })
+      await topo(source, `__dg_b_topo_${kept}_${by}__`)
+      const pins = { source: 0, survivor: 0 }
+      for (const side of ['source', 'survivor'] as const) {
+        const id = side === 'source' ? source : survivor
+        pins[side] = await one(sql`insert into public.geolocations (region_fk, block_fk, lat, long)
+          values (${fx.regionId}, ${id}, 47, 9) returning id`)
+        await sql`update public.blocks set geolocation_fk = ${pins[side]} where id = ${id}`
+      }
 
-    await bothMerge('blocks.merge', blockMergeQueue, {
-      sourceId: source,
-      survivorId: survivor,
-      values: { name: 'Ufo' },
-    })
-  })
+      await bothMerge('blocks.merge', blockMergeQueue, {
+        sourceId: source,
+        survivorId: survivor,
+        values: { ...(by === 'id' ? { geolocationFk: pins[kept] } : { geolocationFrom: kept }), name: 'Ufo' },
+      })
+    },
+  )
 
   it('merges a sector: blocks after the survivor s, parking and files moved, chains rewritten', async () => {
     const top = await fx.area('__dg_a_top__', 'area')
@@ -107,6 +140,10 @@ describe.skipIf(!reachable)('a merge on the device and on the server', () => {
     await sql`insert into public.geolocations (region_fk, area_fk, lat, long) values (${fx.regionId}, ${source}, 47, 9)`
     await sql`insert into public.files (id, region_fk, path, area_fk) values ('__dg_a_file__', ${fx.regionId}, '/x', ${source})`
 
-    await bothMerge('areas.merge', areaMergeQueue, { sourceId: source, survivorId: survivor, values: {} })
+    await bothMerge('areas.merge', areaMergeQueue, {
+      sourceId: source,
+      survivorId: survivor,
+      values: { name: 'Kessel' },
+    })
   })
 })
