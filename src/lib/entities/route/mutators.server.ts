@@ -21,8 +21,8 @@ export const routesServerMutatorDefs = {
       return data
     }),
     merge: defineServerMutator(mergeRoutesSchema, async ({ args, ctx, tx }) => {
-      const plan = await asCaller(tx, ctx, (db) => planRouteMerge(args, { ...ctx, db }))
-      await asPrivileged(tx, (db) => repointRouteMerge(db, plan, ctx))
+      const plan = await asCaller(tx, ctx, (db) => planRouteMerge(args, { ...ctx, db }, refuseWithField))
+      if (plan != null) await asPrivileged(tx, (db) => repointRouteMerge(db, plan, ctx))
     }),
     move: defineServerMutator(moveRoutesSchema, async ({ args, ctx, tx }) =>
       asCaller(tx, ctx, (db) => moveRoutesRow(args, { ...ctx, db })),

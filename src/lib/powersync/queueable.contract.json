@@ -2,7 +2,7 @@
   "areas.create": [
     {
       "description": "Sunny slabs.",
-      "name": "B\u00e4renschlucht",
+      "name": "Bärenschlucht",
       "parentFk": "2",
       "regionFk": "1",
       "uuid": "6bcf8c9d-3e4a-4b5c-8d7e-8f9a0b1c2d34"
@@ -18,6 +18,23 @@
   "areas.delete": [
     {
       "id": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90"
+    }
+  ],
+  "areas.merge": [
+    {
+      "sourceId": 5,
+      "survivorId": 4,
+      "values": {
+        "name": "Wolfsschlucht"
+      },
+      "was": {
+        "name": "Wolfschlucht"
+      }
+    },
+    {
+      "sourceId": "7d3e4f5a-9e0a-4b1c-8d3e-4f5a6b7c8d93",
+      "survivorId": 4,
+      "values": {}
     }
   ],
   "areas.move": [
@@ -59,7 +76,7 @@
     {
       "description": "Sunny slabs.",
       "id": "5",
-      "name": "B\u00e4renschlucht",
+      "name": "Bärenschlucht",
       "parentFk": "2",
       "regionFk": "1",
       "was": {
@@ -70,7 +87,7 @@
     {
       "description": "Sunny slabs.",
       "id": "0b6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
-      "name": "B\u00e4renschlucht",
+      "name": "Bärenschlucht",
       "parentFk": "2",
       "regionFk": "1",
       "was": {
@@ -171,6 +188,26 @@
   "blocks.delete": [
     {
       "id": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90"
+    }
+  ],
+  "blocks.merge": [
+    {
+      "sourceId": 7,
+      "survivorId": 6,
+      "values": {
+        "description": "",
+        "geolocationFk": 12,
+        "name": "Ufo"
+      },
+      "was": {
+        "geolocationFk": null,
+        "name": "UFO"
+      }
+    },
+    {
+      "sourceId": "7d3e4f5a-9e0a-4b1c-8d3e-4f5a6b7c8d93",
+      "survivorId": 6,
+      "values": {}
     }
   ],
   "blocks.move": [
@@ -294,7 +331,7 @@
   },
   "reactions.toggle": {
     "commentId": 17,
-    "emoji": "\ud83d\udd25",
+    "emoji": "🔥",
     "eventId": 42,
     "on": true,
     "userId": 3
@@ -327,6 +364,28 @@
   "routes.delete": [
     {
       "id": "c125e2f3-9e0a-4b1c-8d3e-4f5a6b7c8d90"
+    }
+  ],
+  "routes.merge": [
+    {
+      "knownTopoLines": 1,
+      "sourceId": 9,
+      "survivorId": 8,
+      "topoLines": "1-5f2a",
+      "values": {
+        "gradeFk": 12,
+        "rating": 2
+      },
+      "was": {
+        "gradeFk": 11,
+        "rating": null
+      }
+    },
+    {
+      "knownTopoLines": 0,
+      "sourceId": "7d3e4f5a-9e0a-4b1c-8d3e-4f5a6b7c8d93",
+      "survivorId": 8,
+      "values": {}
     }
   ],
   "routes.move": [

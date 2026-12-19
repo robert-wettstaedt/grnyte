@@ -1,9 +1,10 @@
 import * as z from '$lib/forms/zod'
 import { callerUser, deviceNid, editedWords, rowWhere, writeEdit, type QueueEntry } from '$lib/powersync/queue'
-import { createEntry, editEntry, moveEntry } from '$lib/powersync/subject'
+import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/powersync/subject'
+import { mergeAreasOnDevice } from '../deviceMerges'
 import { moveAreasOnDevice } from '../deviceMoves'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../deviceRemoval'
-import { createAreaSchema, moveAreasSchema, updateAreaSchema } from './dto'
+import { createAreaSchema, mergeAreasSchema, moveAreasSchema, updateAreaSchema } from './dto'
 
 type Args = z.input<typeof updateAreaSchema>
 
@@ -61,4 +62,11 @@ export const areaRestoreQueue = restoreEntry('areaId')
 export const areaMoveQueue: QueueEntry<z.input<typeof moveAreasSchema>> = {
   apply: (tx, args) => moveAreasOnDevice(tx, z.parse(moveAreasSchema, args)),
   ...moveEntry('areas', 'areaIds', 'parentId'),
+}
+
+/** A merge joins the device queue: the survivor takes the source's rows at once, the source leaves, marked until
+ *  uploaded. */
+export const areaMergeQueue: QueueEntry<z.input<typeof mergeAreasSchema>> = {
+  apply: (tx, args) => mergeAreasOnDevice(tx, z.parse(mergeAreasSchema, args)),
+  ...mergeEntry('areas'),
 }

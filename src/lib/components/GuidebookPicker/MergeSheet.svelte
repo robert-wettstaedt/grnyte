@@ -14,6 +14,7 @@
     areaSide,
     blockSide,
     MERGE_FIELDS,
+    mergeArgs,
     routeSide,
     type MergeKind,
     type MergeSide,
@@ -200,19 +201,23 @@
     const values = Object.fromEntries(
       asking.map((key) => [key, (chosen[key] === 'source' ? source : survivor!).fields[key]]),
     )
-    const args = { sourceId: source.id, survivorId: survivor.id, values }
+    const args = mergeArgs(kind, source, survivor, values)
+    const page = survivor.id
     try {
       open = false
       await runCommand(
         kind === 'areas'
-          ? mergeAreas(args)
+          ? mergeAreas(args, page)
           : kind === 'blocks'
-            ? mergeBlocks(args)
-            : mergeRoutes({
-                ...args,
-                knownTopoLines: preview?.topoLinesRemoved ?? 0,
-                topoLines: await mergeTopoLines(getPowerSync(), args.sourceId, args.survivorId),
-              }),
+            ? mergeBlocks(args, page)
+            : mergeRoutes(
+                {
+                  ...args,
+                  knownTopoLines: preview?.topoLinesRemoved ?? 0,
+                  topoLines: await mergeTopoLines(getPowerSync(), source.id, page),
+                },
+                page,
+              ),
       )
     } catch (cause) {
       notifyError(cause)

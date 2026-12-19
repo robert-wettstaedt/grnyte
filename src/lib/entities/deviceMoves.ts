@@ -1,4 +1,4 @@
-import { rowWhere } from '$lib/powersync/queue'
+import { nidOf, rowWhere } from '$lib/powersync/queue'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
 import { areaIdsOf, areaToken } from './area/areaIds'
 import { destinationOrder } from './block/order'
@@ -34,14 +34,11 @@ async function rows(tx: Transaction, table: string, parent: string, ids: readonl
   return found
 }
 
-const nidOrNull = async (tx: Transaction, table: string, id: null | number | string) => {
-  if (id == null) return null
-  const [where, value] = rowWhere(id)
-  return (await tx.get<{ nid: number }>(`select nid from ${table} where ${where}`, [value])).nid
-}
+const nidOrNull = (tx: Transaction, table: 'areas' | 'blocks', id: null | number | string) =>
+  id == null ? null : nidOf(tx, table, id)
 
 /** Each route `where` selects gets the chain of its block's area, as the server's `chainRoutes`. */
-async function rechain(tx: Transaction, where: string, params: unknown[]) {
+export async function rechain(tx: Transaction, where: string, params: unknown[]) {
   const routes = await tx.getAll<{ area: number; nid: number }>(
     `select r.nid, b.area_fk as area from routes r join blocks b on b.nid = r.block_fk where ${where}`,
     params,
@@ -56,15 +53,15 @@ async function rechain(tx: Transaction, where: string, params: unknown[]) {
   }
 }
 
-const inList = (nids: readonly number[]) => `(${nids.map(() => '?').join(', ')})`
+const inList = (nids: readonly unknown[]) => `(${nids.map(() => '?').join(', ')})`
 
-/** An area's live blocks in slot order, renumbered from 0. */
-async function renumber(tx: Transaction, nids: readonly number[]) {
+/** Numbers `nids` from 0, writing only the blocks whose slot changed. */
+export async function renumber(tx: Transaction, nids: readonly number[]) {
   for (const [order, nid] of nids.entries())
-    await tx.execute('update blocks set "order" = ? where nid = ?', [order, nid])
+    await tx.execute('update blocks set "order" = ?1 where nid = ?2 and "order" is not ?1', [order, nid])
 }
 
-const liveBlocksIn = async (tx: Transaction, area: number) =>
+export const liveBlocksIn = async (tx: Transaction, area: number) =>
   (
     await tx.getAll<{ nid: number }>(
       'select nid from blocks where area_fk = ? and deleted_at is null order by "order", nid',
@@ -83,7 +80,6 @@ export async function moveAreasOnDevice(
   await tx.execute(`update areas set parent_fk = ?, pending = 1 where nid in ${inList(nids)}`, [parent, ...nids])
   const parents = [...new Set([...moving.map((row) => row.parent), parent])].filter((nid) => nid != null)
   for (const nid of parents) await refreshDeviceAreaType(tx, nid)
-  // Every route beneath a moved area carries it in its chain.
   await rechain(tx, nids.map(() => 'instr(r.area_ids, ?) > 0').join(' or '), nids.map(areaToken))
 }
 
@@ -163,14 +159,18 @@ export async function moveRoutesOnDevice(
        where tr.route_fk = ? and t.block_fk is not ?`,
       [route.nid, block],
     )
-    if (lines.length === 0) continue
+    if (lines.length === 0) {
+      // An older move's lines must not come back with this move's Undo.
+      await tx.execute('delete from removed_rows where id = ?', [movedLinesKey(route.uuid)])
+      continue
+    }
     await tx.execute('insert or replace into removed_rows (id, created_at, rows) values (?, ?, ?)', [
       movedLinesKey(route.uuid),
       new Date().toISOString(),
       JSON.stringify(lines),
     ])
     await tx.execute(
-      `delete from topo_routes where id in ${inList(lines.map(() => 0))}`,
+      `delete from topo_routes where id in ${inList(lines)}`,
       lines.map((line) => line.id),
     )
   }
@@ -183,12 +183,33 @@ const PARENTS = { areas: ['parent_fk', 'areas'], blocks: ['area_fk', 'areas'], r
 
 /** A move's ids as the device holds them, by uuid so a queued intent names rows made offline too, with each row's
  *  parent as the device shows it now (`was`): the server refuses a row someone moved first. */
+type MoveNames<Parent> = {
+  ids: string[]
+  orders: { areaId: string; order: string[] }[]
+  to: Parent
+  was: Record<string, Parent>
+}
+type Reader = Pick<AbstractPowerSyncDatabase, 'getAll' | 'getOptional'>
+
+/** Blocks and routes always sit under a parent; an area may be top level. */
 export async function moveNames(
-  db: Pick<AbstractPowerSyncDatabase, 'getAll' | 'getOptional'>,
+  db: Reader,
+  table: 'blocks' | 'routes',
+  nids: readonly number[],
+  to: number,
+): Promise<MoveNames<number | string>>
+export async function moveNames(
+  db: Reader,
+  table: 'areas',
+  nids: readonly number[],
+  to: null | number,
+): Promise<MoveNames<null | number | string>>
+export async function moveNames(
+  db: Reader,
   table: keyof typeof PARENTS,
   nids: readonly number[],
   to: null | number,
-) {
+): Promise<MoveNames<null | number | string>> {
   const [column, parents] = PARENTS[table]
   const rows = (
     await db.getAll<{ nid: number; parent: null | string; uuid: string }>(

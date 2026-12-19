@@ -168,7 +168,7 @@ export async function withUndo<T, U>(
   opts: {
     duration?: number
     message: string
-    onUndo: (snapshot: T) => Promise<MutationResult<U> | void>
+    onUndo: (snapshot: T, writeId?: string) => Promise<MutationResult<U> | void>
     /** False when the write cannot be fully reverted: confirm it without Undo. */
     undoable?: (snapshot: T) => boolean
     waitFor?: (data: U) => unknown
@@ -194,7 +194,7 @@ export async function withUndo<T, U>(
       ...opts,
       // Run the undo through `runCommand` too, so a restore that returns `redirectTo` navigates.
       onUndo: (from) =>
-        runCommand(opts.onUndo(from), {
+        runCommand(opts.onUndo(from, writeId), {
           beforeRedirect: (data) => (data == null ? undefined : opts.waitFor?.(data)),
         }),
     })

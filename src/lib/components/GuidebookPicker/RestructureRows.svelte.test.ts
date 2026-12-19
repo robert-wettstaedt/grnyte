@@ -11,11 +11,11 @@ const rows = {
 }
 const noop = { ondelete: () => {}, onmerge: () => {}, onmove: () => {} }
 
-it('holds Merge until the row is uploaded, and leaves Move and Delete, which queue on the device', () => {
-  render(RestructureRows, { ...rows, ...noop, waiting: true })
+it('offers Move, Merge and Delete at once, all of which queue on the device', () => {
+  render(RestructureRows, { ...rows, ...noop })
 
   expect(screen.getByRole('button', { name: /Move to/ })).toHaveProperty('disabled', false)
-  expect(screen.getByRole('button', { name: /Merge/ })).toHaveProperty('disabled', true)
-  expect(screen.getAllByText('Available once it’s uploaded')).toHaveLength(1)
+  expect(screen.getByRole('button', { name: /Merge/ })).toHaveProperty('disabled', false)
+  expect(screen.queryByText('Available once it’s uploaded')).toBeNull()
   expect(screen.getByRole('button', { name: 'Delete block' })).toHaveProperty('disabled', false)
 })

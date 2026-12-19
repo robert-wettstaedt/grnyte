@@ -8,59 +8,21 @@ import { blockMoveQueue, blockReorderQueue } from '$lib/entities/block/queue'
 import { moveNames } from '$lib/entities/deviceMoves'
 import { routeMoveQueue } from '$lib/entities/route/queue'
 import { topoReorderQueue } from '$lib/entities/topo/queue'
-import { loadDevice } from '$lib/powersync/evaluate.server'
-import { deviceSchema } from '$lib/powersync/localTables'
-import type { QueueEntry } from '$lib/powersync/queue'
 import { useMaintainerRegion } from '$lib/remote/testRegion'
-import { PowerSyncDatabase } from '@powersync/node'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { deviceParity } from './deviceParity.fixture'
 
 const fx = useMaintainerRegion('__device_moves__')
-let dir: string
-let device: PowerSyncDatabase
-let server: PowerSyncDatabase
 const at = { a: 0, b: 0, block: 0, line: 0, north: 0, south: 0, southBlock: 0, staying: 0 }
 
-const open = async (name: string) => {
-  const db = new PowerSyncDatabase({
-    database: { dbFilename: `${name}.sqlite`, dbLocation: dir, implementation: { type: 'node:sqlite' } },
-    schema: deviceSchema,
-  })
-  await db.waitForReady()
-  return db
-}
-const load = (db: PowerSyncDatabase) =>
-  loadDevice(db, fx.user.authId, (table) => sql`select * from ${sql('public.' + table)}`)
-
-/** What a device holds of this suite's region (other suites write theirs meanwhile), without the mark an optimistic
- *  write leaves. */
-const guidebook = async (db: PowerSyncDatabase) => {
-  const held: Record<string, unknown[]> = {}
-  for (const table of ['areas', 'blocks', 'routes', 'topo_routes', 'topos']) {
-    const rows = await db.getAll<Record<string, unknown>>(`select * from ${table} where region_fk = ? order by nid`, [
-      fx.regionId,
-    ])
-    held[table] = rows.map(({ pending: _, ...row }) => row)
-  }
-  return held
-}
-
-async function bothMove<Args>(name: string, entry: QueueEntry<Args>, args: Args) {
-  await load(device)
-  await device.writeTransaction((tx) => entry.apply(tx, args, fx.user.authId))
-  const result = await fx.client.push(name, args)
-  expect(result.error).toBeUndefined()
-  await load(server)
-  expect(await guidebook(device)).toEqual(await guidebook(server))
-}
+const {
+  both: bothMove,
+  dbs,
+  held: guidebook,
+  load,
+} = deviceParity(fx, ['areas', 'blocks', 'routes', 'topo_routes', 'topos'])
 
 beforeAll(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'grnyte-device-moves-'))
-  device = await open('device')
-  server = await open('server')
   if (!reachable) return
   at.a = await fx.area('__dm_a__', 'area')
   at.b = await fx.area('__dm_b__', 'area')
@@ -90,12 +52,6 @@ beforeAll(async () => {
     values (${fx.regionId}, 'start', ${topo.id}, ${route.id}, 'M0 0')`
 })
 
-afterAll(async () => {
-  await device.close()
-  await server.close()
-  rmSync(dir, { force: true, recursive: true })
-})
-
 describe.skipIf(!reachable)('a move on the device and on the server', () => {
   it('moves a route off a block with a topo line', async () => {
     await bothMove('routes.move', routeMoveQueue, { blockId: at.southBlock, knownTopoLines: 1, routeIds: [at.line] })
@@ -109,7 +65,7 @@ describe.skipIf(!reachable)('a move on the device and on the server', () => {
     const [n2] = await sql<{ id: number }[]>`select id from public.blocks where name = '__dm_n2__'`
     const restoreOrder = [at.block, at.staying, n2.id]
     await bothMove('blocks.move', blockMoveQueue, { areaId: at.north, blockIds: [at.block], restoreOrder })
-    expect(await device.getAll('select nid from blocks where area_fk = ? order by "order"', [at.north])).toEqual(
+    expect(await dbs.device.getAll('select nid from blocks where area_fk = ? order by "order"', [at.north])).toEqual(
       restoreOrder.map((nid) => ({ nid })),
     )
   })
@@ -127,11 +83,11 @@ describe.skipIf(!reachable)('a move on the device and on the server', () => {
   })
 
   it("names a move by uuid in the order selected, with each row's parent as the device shows it", async () => {
-    await load(device)
+    await load(dbs.device)
     const uuid = async (table: string, id: number) =>
       (await sql<{ uuid: string }[]>`select uuid from ${sql('public.' + table)} where id = ${id}`)[0].uuid
 
-    const names = await moveNames(device, 'blocks', [at.staying, at.block], at.south)
+    const names = await moveNames(dbs.device, 'blocks', [at.staying, at.block], at.south)
 
     const [n1, n2, s0] = await sql<{ uuid: string }[]>`
       select uuid from public.blocks where name in ('__dm_n1__', '__dm_n2__', '__dm_s0__') order by name`
@@ -161,19 +117,19 @@ describe.skipIf(!reachable)('a move on the device and on the server', () => {
       from chain returning id, uuid`
     await sql`insert into public.topo_routes (region_fk, top_type, topo_fk, route_fk, path)
       select ${fx.regionId}, 'start', id, ${route.id}, 'M1 1' from public.topos where block_fk = ${at.staying}`
-    await load(device)
-    await load(server)
+    await load(dbs.device)
+    await load(dbs.server)
     const blockUuid = async (nid: number) =>
-      (await device.get<{ uuid: string }>('select uuid from blocks where nid = ?', [nid])).uuid
+      (await dbs.device.get<{ uuid: string }>('select uuid from blocks where nid = ?', [nid])).uuid
     const away = { blockId: at.southBlock, knownTopoLines: 1, routeIds: [route.uuid] }
-    await device.writeTransaction((tx) => routeMoveQueue.apply(tx, away, fx.user.authId))
-    expect(await device.getAll('select 1 from topo_routes where route_fk = ?', [route.id])).toHaveLength(0)
+    await dbs.device.writeTransaction((tx) => routeMoveQueue.apply(tx, away, fx.user.authId))
+    expect(await dbs.device.getAll('select 1 from topo_routes where route_fk = ?', [route.id])).toHaveLength(0)
 
     const back = { blockId: await blockUuid(at.staying), knownTopoLines: 0, routeIds: [route.uuid], undoes: 'w1' }
-    await device.writeTransaction((tx) => routeMoveQueue.apply(tx, back, fx.user.authId))
+    await dbs.device.writeTransaction((tx) => routeMoveQueue.apply(tx, back, fx.user.authId))
 
-    expect(await device.getAll('select 1 from topo_routes where route_fk = ?', [route.id])).toHaveLength(1)
-    expect(await guidebook(device)).toEqual(await guidebook(server))
+    expect(await dbs.device.getAll('select 1 from topo_routes where route_fk = ?', [route.id])).toHaveLength(1)
+    expect(await guidebook(dbs.device)).toEqual(await guidebook(dbs.server))
   })
 
   it('reorders part of an area, the named blocks in the slots they held', async () => {

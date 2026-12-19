@@ -114,12 +114,14 @@ export type DeleteAreaSnapshot =
 /** `areas.merge`. `values` carries only what the person was asked about; strict, because the server writes it
  *  past RLS. */
 export const mergeAreasSchema = z.object({
-  sourceId: z.number(),
-  survivorId: z.number(),
+  sourceId: rowId,
+  survivorId: rowId,
   values: z.strictObject({
     description: z.optional(z.string()),
     name: z.optional(z.string().check(z.trim(), z.minLength(1))),
   }),
+  /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
+  was: z.optional(z.strictObject({ description: wasText, name: wasText })),
 })
 
 /** `areas.move`. `parentId` null moves the areas to the top level of their region. */

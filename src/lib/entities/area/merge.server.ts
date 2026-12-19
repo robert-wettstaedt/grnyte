@@ -2,14 +2,15 @@ import { areas, blocks, geolocations, type Area } from '$lib/db/schema'
 import { formError } from '$lib/forms/schemas'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
-import { requireRow } from '$lib/remote/require.server'
+import { byIdOrUuid } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, isNull, ne } from 'drizzle-orm'
 import { liveIdsIn, renumberArea } from '../block/order.server'
 import { createUpdateEvent } from '../event/event.server'
 import { storedName } from '../event/storedName'
 import { before, resolved } from '../merge/fields'
-import { lockPair, repoint, repointLevel } from '../merge/repoint.server'
+import { mergePair, refuseChangedSurvivor, type MergeRefuse } from '../merge/pair.server'
+import { repoint, repointLevel } from '../merge/repoint.server'
 import { areaAncestry, recomputeAreaChains, refreshAreaType, stampDeletedAt } from './area.server'
 import { mergeAreasSchema } from './dto'
 import { canDeleteArea, canEditArea } from './permissions'
@@ -23,23 +24,23 @@ type Plan = { source: Area; survivor: Area }
 
 /** The caller's half: gates, the tree rules, the survivor's fields, the source's children, the retirement. */
 export async function planAreaMerge(
-  { sourceId, survivorId, values }: z.output<typeof mergeAreasSchema>,
+  { sourceId, survivorId, values, was }: z.output<typeof mergeAreasSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
-): Promise<Plan> {
-  const live = (id: number) => () => db.query.areas.findFirst({ where: and(eq(areas.id, id), isNull(areas.deletedAt)) })
-  const source = await requireRow(
-    live(sourceId),
-    (row) => canDeleteArea(userRegions, user.id, row),
-    formError('areas_notFound'),
+  refuse: MergeRefuse,
+): Promise<null | Plan> {
+  const pair = await mergePair(
+    db,
+    'areas',
+    (id) => db.query.areas.findFirst({ where: byIdOrUuid(areas, id) }),
+    { sourceId, survivorId },
+    {
+      canDelete: (row) => canDeleteArea(userRegions, user.id, row),
+      canEdit: (row) => canEditArea(userRegions, row),
+      notFound: formError('areas_notFound'),
+    },
   )
-  const survivor = await requireRow(
-    live(survivorId),
-    (row) => canEditArea(userRegions, row) && row.regionFk === source.regionFk && row.id !== source.id,
-    formError('areas_notFound'),
-  )
-  if (!(await lockPair(db, 'areas', source.id, survivor.id))) {
-    error(409, formError('areas_notFound'))
-  }
+  if (pair == null) return null
+  const { source, survivor } = pair
   if ((await areaAncestry(db, survivor.id)).includes(source.id)) {
     error(400, formError('areas_mergeIntoOwnArea'))
   }
@@ -63,6 +64,7 @@ export async function planAreaMerge(
   }
 
   const patch = resolved(survivor, source, AREA_MERGE_FIELDS, values) as Partial<Area>
+  await refuseChangedSurvivor(db, 'areas', survivor, patch, was, refuse)
   if (Object.keys(patch).length > 0)
     await db
       .update(areas)

@@ -12,12 +12,14 @@ import {
   writeEdit,
   type QueueEntry,
 } from '$lib/powersync/queue'
-import { createEntry, describeRow, editEntry, moveEntry, onDevice } from '$lib/powersync/subject'
+import { createEntry, describeRow, editEntry, mergeEntry, moveEntry, onDevice } from '$lib/powersync/subject'
 import type { Transaction } from '@powersync/web'
-import { moveBlocksOnDevice } from '../deviceMoves'
+import { mergeBlocksOnDevice } from '../deviceMerges'
+import { moveBlocksOnDevice, renumber } from '../deviceMoves'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../deviceRemoval'
 import {
   createBlockSchema,
+  mergeBlocksSchema,
   moveBlocksSchema,
   reorderBlocksSchema,
   setBlockGeolocationSchema,
@@ -136,8 +138,7 @@ type Reorder = z.input<typeof reorderBlocksSchema>
 export const blockReorderQueue: QueueEntry<Reorder> = {
   apply: async (tx, args) => {
     const { areaId, orderedIds } = z.parse(reorderBlocksSchema, args)
-    const [where, value] = rowWhere(areaId)
-    const { nid: area } = await tx.get<{ nid: number }>(`select nid from areas where ${where}`, [value])
+    const area = await nidOf(tx, 'areas', areaId)
     const stored = await tx.getAll<{ nid: number; uuid: string }>(
       'select nid, uuid from blocks where area_fk = ? and deleted_at is null order by "order", nid',
       [area],
@@ -149,9 +150,7 @@ export const blockReorderQueue: QueueEntry<Reorder> = {
       stored.map((row) => row.nid),
       orderedIds.flatMap((id) => nid.get(id) ?? []),
     )
-    for (const [order, block] of after.entries()) {
-      await tx.execute('update blocks set "order" = ? where nid = ?', [order, block])
-    }
+    await renumber(tx, after)
     await markPending(tx, 'areas', area)
   },
   describe: (args, db) => describeRow(db, 'areas', args.areaId, 'reorder'),
@@ -159,4 +158,11 @@ export const blockReorderQueue: QueueEntry<Reorder> = {
   refersTo: (args) => deviceRefs(args.areaId, ...args.orderedIds),
   reopen: async (args, db) =>
     (await onDevice(db, 'areas', args.areaId)) ? `/areas/${args.areaId}/blocks/order` : undefined,
+}
+
+/** A merge joins the device queue: the survivor takes the source's rows at once, the source leaves, marked until
+ *  uploaded. */
+export const blockMergeQueue: QueueEntry<z.input<typeof mergeBlocksSchema>> = {
+  apply: (tx, args) => mergeBlocksOnDevice(tx, z.parse(mergeBlocksSchema, args)),
+  ...mergeEntry('blocks'),
 }

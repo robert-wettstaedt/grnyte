@@ -2,6 +2,7 @@ import type { AreaDetail } from '$lib/entities/area/dto'
 import type { BlockDetail } from '$lib/entities/block/dto'
 import type { RouteDetail } from '$lib/entities/route/dto'
 import type { MessageKey } from '$lib/i18n/message'
+import { resolved } from './fields'
 
 export type MergeKind = 'areas' | 'blocks' | 'routes'
 
@@ -16,6 +17,8 @@ export interface MergeSide {
   /** The parent its siblings share: the area of an area or block, the block of a route. */
   parentId: null | number
   regionFk: number
+  /** What a queued merge names it by, so a row made offline works too. */
+  uuid: string
 }
 
 /** The fields each level asks about, in the order the sheet lists them, with their labels. */
@@ -47,6 +50,7 @@ export const areaSide = (area: AreaDetail): MergeSide => ({
   name: area.name,
   parentId: area.parentFk ?? null,
   regionFk: area.regionFk,
+  uuid: area.uuid,
 })
 
 export const blockSide = (block: BlockDetail): MergeSide => ({
@@ -57,6 +61,7 @@ export const blockSide = (block: BlockDetail): MergeSide => ({
   name: block.name,
   parentId: block.areaFk,
   regionFk: block.regionFk,
+  uuid: block.uuid,
 })
 
 /** The set grade, never the community one, and no rating as null rather than 0 stars. */
@@ -73,4 +78,20 @@ export const routeSide = (route: RouteDetail): MergeSide => ({
   name: route.name,
   parentId: route.blockFk,
   regionFk: route.regionFk,
+  uuid: route.uuid,
 })
+
+/** A merge's args: both rows by uuid, and the survivor's shown value of each field the server's patch overwrites
+ *  (`resolved`), so a field changed since refuses it. */
+export function mergeArgs(kind: MergeKind, source: MergeSide, survivor: MergeSide, values: Record<string, unknown>) {
+  const keys = MERGE_FIELDS[kind].map((field) => field.key)
+  const patched = Object.keys(resolved(survivor.fields, source.fields, keys, values))
+  const was = Object.fromEntries(patched.map((key) => [key, survivor.fields[key] ?? null]))
+  if (!('geolocationFk' in values)) return { sourceId: source.uuid, survivorId: survivor.uuid, values, was }
+  // A geolocation made on the device has a negative id the server never sees, so it is named by side.
+  const { geolocationFk, ...rest } = values
+  const geolocationFrom = geolocationFk === survivor.fields.geolocationFk ? 'survivor' : 'source'
+  // shortcut: a device-made survivor geolocation goes unchecked; upgrade if geolocations get a uuid.
+  if (typeof was.geolocationFk === 'number' && was.geolocationFk < 0) delete was.geolocationFk
+  return { sourceId: source.uuid, survivorId: survivor.uuid, values: { ...rest, geolocationFrom }, was }
+}

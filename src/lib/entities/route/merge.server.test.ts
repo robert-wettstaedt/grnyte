@@ -1,6 +1,6 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
 import { offBlockLinesFingerprint } from '$lib/entities/topo/fingerprint'
-import { writeClient } from '$lib/remote/testHarness'
+import { pushRefusal, writeClient } from '$lib/remote/testHarness'
 import { useMaintainerRegion } from '$lib/remote/testRegion'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -263,6 +263,75 @@ describe.skipIf(!reachable)('routes.merge', () => {
     ])
     expect(await one(sql`select user_grade_fk as "userGradeFk" from public.routes where id = ${survivor}`)).toEqual({
       userGradeFk: 14,
+    })
+  })
+
+  describe('sent from a device queue', () => {
+    const uuidOf = async (id: number) =>
+      (await one(sql<{ uuid: string }[]>`select uuid from public.routes where id = ${id}`)).uuid
+    const events = (id: number) => sql`select 1 from public.events where route_fk = ${id} and verb = 'update'`
+
+    it('names both routes by uuid', async () => {
+      const survivor = await route('__rm_q_keep__')
+      const source = await route('__rm_q_dupe__')
+
+      const result = await fx.client.push('routes.merge', {
+        knownTopoLines: 0,
+        sourceId: await uuidOf(source),
+        survivorId: await uuidOf(survivor),
+        values: {},
+      })
+
+      expect(result.error).toBeUndefined()
+      expect(await one(sql`select merged_into as "mergedInto" from public.routes where id = ${source}`)).toEqual({
+        mergedInto: survivor,
+      })
+    })
+
+    it('refuses a survivor field changed since the device saw it, and applies over a kept one changed', async () => {
+      const survivor = await route('__rm_q_was_keep__', { description: 'Old', gradeFk: 11 })
+      const source = await route('__rm_q_was_dupe__', { gradeFk: 12 })
+      await sql`update public.routes set description = 'Newer', grade_fk = 13 where id = ${survivor}`
+      const push = (was: Record<string, unknown>) =>
+        fx.client.push('routes.merge', {
+          knownTopoLines: 0,
+          sourceId: source,
+          survivorId: survivor,
+          values: { gradeFk: 12 },
+          was,
+        })
+
+      const refused = await push({ gradeFk: 11 })
+      expect(pushRefusal(refused).message).toBe('queued_fieldChanged')
+      expect(refused.details).toMatchObject({ field: 'gradeFk' })
+      expect(await one(sql`select deleted_at from public.routes where id = ${source}`)).toEqual({ deleted_at: null })
+
+      expect((await push({ gradeFk: 13 })).error).toBeUndefined()
+    })
+
+    it('answers a merge sent again applied, once, and after the survivor was merged on', async () => {
+      const survivor = await route('__rm_q_twice_keep__')
+      const source = await route('__rm_q_twice_dupe__')
+      const later = await route('__rm_q_twice_later__')
+      await merge(source, survivor)
+
+      expect((await merge(source, survivor)).error).toBeUndefined()
+      expect(await events(survivor)).toHaveLength(1)
+      await merge(survivor, later)
+      expect((await merge(source, survivor)).error).toBeUndefined()
+    })
+
+    it('refuses a source merged elsewhere, and a caller who may not delete it', async () => {
+      const survivor = await route('__rm_q_else_keep__')
+      const elsewhere = await route('__rm_q_else_other__')
+      const source = await route('__rm_q_else_dupe__')
+      await merge(source, elsewhere)
+
+      expect(pushRefusal(await merge(source, survivor)).message).toBe('routes_notFound')
+      const theirs = await route('__rm_q_else_theirs__')
+      await sql`update public.routes set created_by = ${climber.userId}, deleted_at = now(), merged_into = ${elsewhere}
+        where id = ${theirs}`
+      expect(pushRefusal(await merge(theirs, elsewhere)).message).toBe('form_noPermission')
     })
   })
 })

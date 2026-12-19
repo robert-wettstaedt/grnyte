@@ -2119,6 +2119,7 @@
   "queued_subjectEdit": "{kind} {name}: Änderung nicht gespeichert",
   "queued_subjectGone": "Es wurde inzwischen gelöscht, deine Änderung lässt sich nicht mehr öffnen.",
   "queued_subjectLines": "{kind} {name}: Topo-Linien nicht gespeichert",
+  "queued_subjectMerge": "{kind} {name}: nicht zusammengeführt",
   "queued_subjectMove": "{kind} {name}: nicht verschoben",
   "queued_subjectReorder": "{kind} {name}: Reihenfolge nicht gespeichert",
   "queued_theirs": "Andere",

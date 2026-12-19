@@ -18,9 +18,9 @@ import type {
   updateAreaSchema,
 } from './dto'
 
-/** Lands on the survivor: the source is gone once this answers. */
-export const mergeAreas = (values: z.input<typeof mergeAreasSchema>) =>
-  write(mutators.areas.merge(values), { redirectTo: entityHref('areas', values.survivorId) })
+/** Queued by both rows' uuids; lands on the survivor's page, `survivor` its page id. */
+export const mergeAreas = (values: z.input<typeof mergeAreasSchema>, survivor: number) =>
+  write(mutators.areas.merge(values), { redirectTo: entityHref('areas', survivor) })
 
 /** Answers each moved area's old parent, which is what its Undo moves it back under. */
 export const moveAreas = (values: z.input<typeof moveAreasSchema>) =>

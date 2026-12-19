@@ -122,4 +122,26 @@ describe.skipIf(!reachable)('blocks.merge', () => {
       where e.block_fk = ${survivor} and c.column_name = 'mergedFrom'`
     expect(readStoredName(row.newValue)).toBe('Block 3')
   })
+
+  it('sent from a device queue: names blocks by uuid, refuses a pin set since, answers a resend applied', async () => {
+    const survivor = await block('__bm_q_keep__', at.south, 0)
+    const source = await block('__bm_q_dupe__', at.south, 1)
+    const sourcePin = await pin(source, 47)
+    const [{ uuid }] = await sql<{ uuid: string }[]>`select uuid from public.blocks where id = ${source}`
+    const push = (was?: object) =>
+      fx.client.push('blocks.merge', {
+        sourceId: uuid,
+        survivorId: survivor,
+        values: { geolocationFk: sourcePin },
+        was,
+      })
+    await pin(survivor, 48)
+
+    expect(JSON.parse((await push({ geolocationFk: null })).message ?? '{}')).toMatchObject({
+      message: 'queued_fieldChanged',
+    })
+    const [first, resend] = [await push(), await push()]
+    expect([first.error, resend.error]).toEqual([undefined, undefined])
+    expect(await sql`select 1 from public.events where block_fk = ${survivor} and verb = 'update'`).toHaveLength(1)
+  })
 })

@@ -1,4 +1,4 @@
-import { blockCreateQueue, blockMoveQueue, blockReorderQueue } from '$lib/entities/block/queue'
+import { blockCreateQueue, blockMergeQueue, blockMoveQueue, blockReorderQueue } from '$lib/entities/block/queue'
 import { placeKey } from '$lib/entities/subject'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createUploader, enqueue, type QueueEntry } from './queue'
@@ -126,5 +126,37 @@ describe('a block move', () => {
 
     expect(sent.map((body) => body.name)).toEqual(['blocks.create', 'blocks.move'])
     expect((await outcomes(reordered))[0]?.status).toBe('refused')
+  })
+})
+
+describe('a block merge', () => {
+  const BLOCK = '1c7a3d4e-8f9b-4c0d-9e2f-3a4b5c6d7e82'
+  const create = blockCreateQueue as QueueEntry<{ areaId: string; name: string; uuid: string }>
+  const merge = blockMergeQueue as QueueEntry<{ sourceId: string; survivorId: number; values: { name?: string } }>
+  const args = { sourceId: BLOCK, survivorId: 7, values: { name: 'Ufo' } }
+
+  beforeEach(async () => {
+    await db.execute(`insert into users (id, nid, auth_user_fk) values ('2', 2, 'account')`)
+    await db.execute(`insert into areas (id, nid, name, region_fk, type) values ('5', 5, 'Süd', 1, 'sector')`)
+    await db.execute(`insert into blocks (id, nid, area_fk, name, "order", region_fk) values ('7', 7, 5, 'Riff', 0, 1)`)
+    await enqueue(db, 'blocks.create', create, { areaId: '5', name: 'Ufo', uuid: BLOCK }, 'account')
+  })
+
+  it('takes a block made offline into the survivor at once: the source leaves, the survivor is marked', async () => {
+    await enqueue(db, 'blocks.merge', merge, args, 'account')
+
+    expect(await db.getAll('select id, name, "order", pending from blocks where area_fk = 5')).toEqual([
+      { id: '7', name: 'Ufo', order: 0, pending: 1 },
+    ])
+  })
+
+  it('goes after the create it names, and is refused unsent with it', async () => {
+    const merged = await enqueue(db, 'blocks.merge', merge, args, 'account')
+    state.answers = [{ json: { message: '{"message":"blocks_notFound"}' }, ok: false, status: 404 }]
+
+    await createUploader({ entries: queueable, send })(db)
+
+    expect(sent.map((body) => body.name)).toEqual(['blocks.create'])
+    expect((await outcomes(merged))[0]?.status).toBe('refused')
   })
 })

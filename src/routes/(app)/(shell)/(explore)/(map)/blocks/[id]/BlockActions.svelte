@@ -125,7 +125,6 @@
           {/if}
 
           <RestructureRows
-            {waiting}
             canMerge={canDelete}
             canMove={canEdit}
             {close}
