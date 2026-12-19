@@ -54,7 +54,7 @@ export function editSession<R extends { pending: boolean }, S extends Record<str
     get restoreId() {
       return restoreId
     },
-    /** Sends a save from what the form loaded, or past a clash from the device's row. */
+    /** Sends a save from what the form loaded, or past a conflict from the device's row. */
     async save<T>(send: (basis: S) => Promise<T>) {
       const saved = await send(conflicts.basis(seeded)).catch(conflicts.note)
       dismiss()

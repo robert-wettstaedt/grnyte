@@ -158,7 +158,7 @@
 
   const samePin = (a: null | Pin, b: null | Pin) =>
     a == null || b == null ? a === b : a.lat === b.lat && a.long === b.long && a.estimated === b.estimated
-  // Past a pin clash Mine replaces the device's pin, and Theirs shows it, so nothing is sent.
+  // Past a pin conflict Mine replaces the device's pin, and Theirs shows it, so nothing is sent.
   const submitWithPin = (values: BlockFormInput) => {
     const was = conflicts ? conflicts.basis({ pin: seededPin }).pin : seededPin
     return submit(values, samePin(was, pinOf(committed, estimated)) ? {} : { pin: was })

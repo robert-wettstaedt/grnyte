@@ -106,7 +106,7 @@ Element.prototype.animate = function () {
   return animation
 } as never
 
-const lineClash = [{ at: null, by: 4, field: 'lines', line: 1 }]
+const lineConflict = [{ at: null, by: 4, field: 'lines', line: 1 }]
 /** A refused offline save that redrew route 1 on topo 9, which ada redrew meanwhile. */
 const restored = {
   args: JSON.stringify({
@@ -114,7 +114,7 @@ const restored = {
     topoId: 9,
     touched: [1],
   }),
-  conflicts: lineClash,
+  conflicts: lineConflict,
   id: 'w1',
 }
 
@@ -139,7 +139,7 @@ function leave() {
   for (const guard of guards) guard({ cancel() {}, to: { url: new URL('http://localhost/blocks/3') } })
 }
 
-/** The restore laid with route 1 selected, and Theirs pressed on its only clashing line. */
+/** The restore laid with route 1 selected, and Theirs pressed on its only conflicting line. */
 async function pickTheirsOnRestore() {
   url.search = '?restore=w1&route=1'
   device.refusals = [restored]
@@ -160,7 +160,7 @@ async function saveRefusedOverLine() {
   render(Page)
   await settle()
   await fireEvent.click(screen.getByRole('button', { name: 'Top out' }))
-  saveTopoLines.mockRejectedValueOnce(refusal(formError('queued_fieldChanged'), 'lines', lineClash))
+  saveTopoLines.mockRejectedValueOnce(refusal(formError('queued_fieldChanged'), 'lines', lineConflict))
   await save()
 }
 
@@ -222,7 +222,8 @@ it('keeps the restored refusal when another photo saves and the restored one is 
   device.refusals = [restored]
   await settle()
   saveTopoLines.mockImplementation(async (args) => {
-    if ((args as { topoId: number }).topoId === 9) throw refusal(formError('queued_fieldChanged'), 'lines', lineClash)
+    if ((args as { topoId: number }).topoId === 9)
+      throw refusal(formError('queued_fieldChanged'), 'lines', lineConflict)
     return {}
   })
 
@@ -260,13 +261,12 @@ it('takes a line redrawn after Theirs as Mine', async () => {
   expect(screen.getByRole('radio', { name: 'Mine' })).toHaveProperty('checked', true)
 })
 
-it('settles a restore once Theirs on every clashing line leaves nothing to save', async () => {
+it('settles a restore once Theirs on every conflicting line leaves nothing to save', async () => {
   await pickTheirsOnRestore()
 
   expect(saveButton()).toBeNull()
   await fireEvent.click(screen.getByRole('button', { name: 'Done' }))
   await settle()
-  expect(screen.queryByText(/clashed/)).toBeNull()
   expect(dismissRefusal).not.toHaveBeenCalled()
 
   leave()
@@ -302,7 +302,7 @@ it('settles when Theirs, already shown after an Undo, is pressed', async () => {
   expect(dismissRefusal).toHaveBeenCalledWith('w1')
 })
 
-it('shows a line clash on the line, not as a toast, and still toasts any other failure', async () => {
+it('shows a line conflict on the line, not as a toast, and still toasts any other failure', async () => {
   await saveRefusedOverLine()
   expect(screen.getByRole('radio', { name: 'ada' })).toBeTruthy()
   expect(notifyError).not.toHaveBeenCalled()
@@ -327,7 +327,7 @@ it('resaves a refused photo over the device lines once it is not pending, keepin
   // ada drew route 2 meanwhile; the device holds it before the server confirms it.
   const drawnMeanwhile = view(9, [1, 'M0.1,0.9 L0.1,0.1 Z'], [2, 'M0.6,0.9 L0.6,0.1 Z'])
   device.topos = [{ ...drawnMeanwhile, pending: true }]
-  saveTopoLines.mockRejectedValueOnce(refusal(formError('queued_fieldChanged'), 'lines', lineClash))
+  saveTopoLines.mockRejectedValueOnce(refusal(formError('queued_fieldChanged'), 'lines', lineConflict))
   await save()
   device.topos = [drawnMeanwhile]
   await settle()

@@ -10,7 +10,7 @@ import { sql } from 'drizzle-orm'
 import type { Schema } from '../zql-schema'
 
 /** What a refusal says beside its message: the field it concerns (null for the whole form), or its status,
- *  and for a clash who changed each clashing field and when. */
+ *  and for a conflict who changed each conflicting field and when. */
 export type RefusalDetails = { conflicts?: Conflict[]; field?: null | string; status?: number }
 
 export type ServerMutatorContext = {

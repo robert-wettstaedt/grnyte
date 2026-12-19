@@ -91,7 +91,7 @@ beforeEach(() => {
   updateAscent.mockClear()
 })
 
-/** Opens the form on refusal `w1` of an edit that changed `changed` over `was`, clashing on `field`. */
+/** Opens the form on refusal `w1` of an edit that changed `changed` over `was`, conflicting on `field`. */
 async function restore(changed: Record<string, string>, was: Record<string, string>, field: string) {
   const refused = { dateTime: '2026-10-01', id: '5', routeId: '4', type: 'flash', ...changed, was }
   engine.restore = 'w1'
@@ -161,8 +161,8 @@ it('takes a star picked after Theirs as Mine', async () => {
   expect(screen.getByRole('radio', { name: 'Mine' })).toHaveProperty('checked', true)
 })
 
-it('opens the conditions on a temperature clash, with its note and switch', async () => {
-  // fallow-ignore-next-line code-duplication -- the route form's conditions-free clash test reads alike over another entity
+it('opens the conditions on a temperature conflict, with its note and switch', async () => {
+  // fallow-ignore-next-line code-duplication -- the route form's conditions-free conflict test reads alike over another entity
   await restore({ temperature: '20' }, { temperature: '' }, 'temperature')
 
   expect(screen.getByText('ada changed this while you were offline')).toBeTruthy()

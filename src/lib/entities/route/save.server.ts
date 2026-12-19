@@ -189,12 +189,12 @@ export async function updateRouteRow(
     tags: wasTags,
     ...wasScalars
   } = was ?? { ...stored, firstAscensionists: storedFa, tags: oldTags }
-  const { clashes, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, wasScalars)
-  if (clashes.length > 0) {
+  const { conflicting, newEntity, oldEntity, writes, wrote } = fieldEdit(stored, next, wasScalars)
+  if (conflicting.length > 0) {
     refuse(
       formError('queued_fieldChanged'),
-      clashes[0],
-      await lastChanges(db, { id: route.id, type: 'route' }, clashes),
+      conflicting[0],
+      await lastChanges(db, { id: route.id, type: 'route' }, conflicting),
     )
   }
 

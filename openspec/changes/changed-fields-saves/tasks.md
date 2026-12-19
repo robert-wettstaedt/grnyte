@@ -19,18 +19,18 @@ shapes, its i18n removals and the rule text it makes true go in the same commit.
 
 ## 1. "Clash" becomes "conflict" (first commit, no behaviour change)
 
-- [ ] 1.1 Rename `fieldEdit`'s `clashes` to `conflicting` in `src/lib/forms/was.ts` and every caller (`area`, `block`,
+- [x] 1.1 Rename `fieldEdit`'s `clashes` to `conflicting` in `src/lib/forms/was.ts` and every caller (`area`, `block`,
   `route`, `ascent` `save.server.ts`, `merge/pair.server.ts`); verify `git grep -n -w "clashes\|clashed" -- src/lib/forms/was.ts src/lib/entities/*/save.server.ts src/lib/entities/merge | grep -v "Name clashes"` is empty and the server vitest project passes
-- [ ] 1.2 Rename the refused-edit "clash" in the remaining comments, locals and components listed in design decision 1
+- [x] 1.2 Rename the refused-edit "clash" in the remaining comments, locals and components listed in design decision 1
   (`conflicts.svelte.ts`, `store.svelte.ts:178`, `editSession`, `ConflictNote`, `ConflictFrame`, `FieldWrapper`, `ConflictStrip`,
   `TopoEditorStage`, `localTables.ts`, `powersync/queue.ts`, `serverMutator.server.ts`, `topo/edit.server.ts`,
   `BlockForm`, `AscentFormFields`, `BlockEditor`, the topo edit page) and `BlockGeolocationField`'s `clash` prop to
   `conflictView` with its fixture and `BlockFormFields`; verify svelte-check passes
-- [ ] 1.3 Rename "clash" in test names, identifiers (`pinClash`, `restorePinClash`, `lineClash`, `clash()`) and
+- [x] 1.3 Rename "clash" in test names, identifiers (`pinClash`, `restorePinClash`, `lineClash`, `clash()`) and
   fixtures (`__area_clash_*__`, `__route_clash_*__`, `__block_clash_*__`); replace the vacuous `queryByText(/clashed/)`
   in `blocks/[id]/topos/edit/page.svelte.test.ts` with an assertion on the shown copy and see it red once by breaking
   that copy; verify the browser and server vitest projects pass
-- [ ] 1.4 Reword `openspec/specs/sync/offline-edits/spec.md` lines with "clashing"/"clashed" to "conflicting"/
+- [x] 1.4 Reword `openspec/specs/sync/offline-edits/spec.md` lines with "clashing"/"clashed" to "conflicting"/
   "conflicted", and add "conflict" (with "clash" as the word to avoid) to CONTEXT.md; verify
   `git grep -n -i clash -- src e2e openspec/specs` shows only the collision-sense uses named in design decision 1
 

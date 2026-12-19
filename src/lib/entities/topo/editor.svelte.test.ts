@@ -503,7 +503,7 @@ describe('TopoEditor staleness basis', () => {
     expect(editor.wasLinesFor(1)).toEqual({ 1: NON_CANONICAL_PATH, 3: line(3).path, 4: null })
   })
 
-  it('shows the device’s line for a clashing route on Theirs, out of the save, and the drawn one again on Mine', () => {
+  it('shows the device’s line for a conflicting route on Theirs, out of the save, and the drawn one again on Mine', () => {
     const { editor } = setup([line(1), line(2, 'M0.3,0.9 L0.3,0.2 Z')])
     const mine = { path: 'M0.1,0.9 L0.5,0.5 Z', routeFk: 1, topType: 'top' as const }
     editor.restore(1, [{ lines: [mine, { path: 'M0.6,0.9 L0.6,0.1 Z', routeFk: 2, topType: 'top' }], touched: [1, 2] }])

@@ -128,7 +128,7 @@
                     await exit(blockHref)
                   } else await runCommand(Promise.resolve(result))
                 })
-                // A clash is told, and kept so the next Done moves the pin from the one it was refused over.
+                // A conflict is told, and kept so the next Done moves the pin from the one it was refused over.
                 .catch((cause) => {
                   try {
                     session.conflicts.note(cause)

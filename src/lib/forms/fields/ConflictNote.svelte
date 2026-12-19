@@ -25,7 +25,7 @@
   // Skeleton re-reads `value` while tearing down, after a saved form's rows are gone: it gets a copy.
   // svelte-ignore state_referenced_locally
   let side = $state(view.side)
-  // The click and the switch both pick; the first can end the clash and the caller drop `view` mid-slide.
+  // The click and the switch both pick; the first can end the conflict and the caller drop `view` mid-slide.
   // svelte-ignore state_referenced_locally
   let shown = view
   $effect.pre(() => {
@@ -84,6 +84,6 @@
     </span>
   </div>
   <p class="sr-only">{@render said()} {@render when()}</p>
-  <!-- The label row is there with or without a clash: only the switch is new. -->
+  <!-- The label row is there with or without a conflict: only the switch is new. -->
   <div transition:slide={{ duration: motion(150) }}>{@render sideSwitch()}</div>
 </div>

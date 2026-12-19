@@ -46,7 +46,7 @@ describe('routeEditSeed', () => {
     expect(routeEditSeed(detail({ firstAscentYear: undefined })).firstAscentYear).toBe('')
   })
 
-  it('seeds an unrated route as no rating, so a first rating is no clash', () => {
+  it('seeds an unrated route as no rating, so a first rating is no conflict', () => {
     const seed = routeEditSeed(detail({ rawRating: 0 }))
     expect(routeEditWas(seed, { ...seed, rating: '2' })).toEqual({ rating: '' })
   })

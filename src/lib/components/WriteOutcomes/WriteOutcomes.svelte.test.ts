@@ -80,7 +80,7 @@ it('keeps the topo the editor reopens on, beside the restore', () => {
   expect(screen.getByRole('link', { name: 'Open' }).getAttribute('href')).toBe('/blocks/7/topos/edit?topo=9&restore=w1')
 })
 
-it('says a field clash', () => {
+it('says a field conflict', () => {
   const message = JSON.stringify({ message: 'queued_fieldChanged' })
   render(WriteOutcomes, {
     ondiscard: () => {},

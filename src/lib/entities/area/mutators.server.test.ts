@@ -73,16 +73,16 @@ describe.skipIf(!reachable)('an area edit writes only what it changed', () => {
     })
 
   it('refuses the whole edit when the same field changed meanwhile', async () => {
-    const id = idOf(await create('__area_clash_a__'))!
-    await sql`update public.areas set name = '__area_clash_theirs__' where id = ${id}`
+    const id = idOf(await create('__area_conflict_a__'))!
+    await sql`update public.areas set name = '__area_conflict_theirs__' where id = ${id}`
 
-    // fallow-ignore-next-line code-duplication -- each entity's clash test drives its own mutator
-    const result = await update(id, '__area_clash_mine__', { name: '__area_clash_a__' }, { description: 'mine' })
+    // fallow-ignore-next-line code-duplication -- each entity's conflict test drives its own mutator
+    const result = await update(id, '__area_conflict_mine__', { name: '__area_conflict_a__' }, { description: 'mine' })
 
     expect(JSON.parse(result.message ?? '{}')).toEqual({ message: 'queued_fieldChanged' })
     // Changed outside the app: no logged change names an author or a time.
     expect(result.details).toEqual({ conflicts: [{ at: null, by: null, field: 'name' }], field: 'name' })
-    expect(await areaRow(id)).toEqual({ description: null, name: '__area_clash_theirs__' })
+    expect(await areaRow(id)).toEqual({ description: null, name: '__area_conflict_theirs__' })
   })
 
   it('answers a resend whose result is already stored as applied, recording the change once', async () => {

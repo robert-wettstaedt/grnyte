@@ -3,7 +3,7 @@
   import type { Snippet } from 'svelte'
   import FieldConflict from './FieldConflict.svelte'
 
-  // A field without a `<label>` of its own: its header row, and on a clash the inset with who and when on it.
+  // A field without a `<label>` of its own: its header row, and on a conflict the inset with who and when on it.
   const {
     children,
     class: className,

@@ -10,7 +10,7 @@ export type ConflictSide = 'mine' | 'theirs'
 
 export const conflictInset = 'bg-warning-500/10 border-warning-500/30 rounded-2xl border p-3'
 
-/** Who a clash names, read live. A null `by` or a member the device no longer holds is nobody we can name. */
+/** Who a conflict names, read live. A null `by` or a member the device no longer holds is nobody we can name. */
 export function conflictAuthor(view: () => ConflictView | undefined) {
   const global = getGlobalState()
   const by = () => view()?.by ?? null
@@ -32,7 +32,7 @@ export function conflictAuthor(view: () => ConflictView | undefined) {
 export const theirsLabel = (author: Author, you: boolean) =>
   author.id != null && !you && author.name !== '' ? author.name : m.queued_theirs()
 
-/** One clashing field as its form shows it (design D8): who changed it and when, and the Mine | Theirs switch. */
+/** One conflicting field as its form shows it (design D8): who changed it and when, and the Mine | Theirs switch. */
 export interface ConflictView {
   at: null | string
   by: null | number
@@ -54,7 +54,7 @@ export interface FieldAccess {
   value(): unknown
 }
 
-/** A form's clashing fields. `device` is the row's current values in the form's shape, false while pending. */
+/** A form's conflicting fields. `device` is the row's current values in the form's shape, false while pending. */
 export function createConflicts(device: () => false | Record<string, unknown>) {
   // `picked`: Theirs was pressed, not reached by an Undo; only that settles a refused edit.
   let list = $state<(Conflict & { offline: boolean; picked: boolean; side: ConflictSide })[]>([])
@@ -72,12 +72,12 @@ export function createConflicts(device: () => false | Record<string, unknown>) {
 
   return {
     add,
-    /** The seed with each clashing field taken from the device: Mine then writes over theirs, Theirs sends nothing. */
+    /** The seed with each conflicting field taken from the device: Mine then writes over theirs, Theirs sends nothing. */
     basis<T extends Record<string, unknown>>(seed: T): T {
       const current = device()
       if (!current) return seed
-      const clashing = list.filter((conflict) => conflict.line == null && conflict.field in current)
-      return { ...seed, ...Object.fromEntries(clashing.map(({ field }) => [field, current[field]])) }
+      const conflicting = list.filter((conflict) => conflict.line == null && conflict.field in current)
+      return { ...seed, ...Object.fromEntries(conflicting.map(({ field }) => [field, current[field]])) }
     },
     get list() {
       return list
@@ -87,7 +87,7 @@ export function createConflicts(device: () => false | Record<string, unknown>) {
       add((cause as { body?: { conflicts?: Conflict[] } })?.body?.conflicts ?? [], false)
       throw cause
     },
-    /** A topo line's clash passes its route as `line`: the device then holds that route's line under its id. */
+    /** A topo line's conflict passes its route as `line`: the device then holds that route's line under its id. */
     view(field: string, access: FieldAccess, line?: number): ConflictView | undefined {
       const entry = list.find((conflict) => conflict.field === field && (conflict.line ?? undefined) === line)
       if (entry == null) return undefined
@@ -128,7 +128,7 @@ export function createConflicts(device: () => false | Record<string, unknown>) {
   }
 }
 
-/** A clash on component state: steppers, stars and segments set it without an input event, so the view follows it. */
+/** A conflict on component state: steppers, stars and segments set it without an input event, so the view follows it. */
 export function followConflict(conflicts: () => Conflicts | undefined, field: string, access: FieldAccess) {
   const view = $derived(conflicts()?.view(field, access))
   // A change after Theirs is Mine again.

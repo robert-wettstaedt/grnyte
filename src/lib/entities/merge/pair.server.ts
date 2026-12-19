@@ -49,12 +49,12 @@ export async function refuseChangedSurvivor(
   refuse: MergeRefuse,
 ) {
   if (was == null) return
-  const { clashes } = fieldEdit(survivor, patch, was)
-  if (clashes.length === 0) return
+  const { conflicting } = fieldEdit(survivor, patch, was)
+  if (conflicting.length === 0) return
   refuse(
     formError('queued_fieldChanged'),
-    clashes[0],
-    await lastChanges(db, { id: survivor.id, type: TYPE[kind] }, clashes),
+    conflicting[0],
+    await lastChanges(db, { id: survivor.id, type: TYPE[kind] }, conflicting),
   )
 }
 
