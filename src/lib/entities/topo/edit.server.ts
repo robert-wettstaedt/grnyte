@@ -16,7 +16,6 @@ import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { deleteFileRows, removeFileStorage } from '../file/cleanup.server'
 import { parseTopoLines, stringifyTopoChange, stringifyTopoLines, type TopoAction } from './change'
 import type { createTopoSchema, reorderToposSchema, replaceTopoImageSchema, saveTopoLinesSchema } from './dto'
-import { topoLinesFingerprint, topoLinesWasFingerprint } from './fingerprint'
 import { requireEditableTopo, requireEditableTopoBlock, requireEditableTopoWithFile } from './guards.server'
 import { convertPathToPoints } from './mapper'
 import { listedFirst } from './order'
@@ -243,12 +242,11 @@ export async function replaceTopoImageRow(
 }
 
 /**
- * Save the full line set for a topo in one shot: the batched dirty session's Save. Upserts each
- * line by `routeFk` (a route has at most one line per photo) and deletes lines no longer present.
+ * Save the routes a topo editor drew, redrew or erased, one change per route (a route has at most one line per
+ * photo). Each applies off its `was`; any conflict refuses the save before its first write.
  */
-// fallow-ignore-next-line complexity -- the lines `was` and `known` checks and the upsert/erase pass share one transaction
 export async function saveTopoLinesRow(
-  { known, lines: sent, topoId, was, wasLines }: z.output<typeof saveTopoLinesSchema>,
+  { changes: sent, topoId }: z.output<typeof saveTopoLinesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
   refuse: (message: FormMessage, field: 'lines', conflicts: Conflict[]) => never,
 ) {
@@ -256,7 +254,7 @@ export async function saveTopoLinesRow(
 
   // Lines may only reference one of the block's own LIVE routes: regionFk is stamped from
   // the topo, so an unchecked routeFk would let a crafted call attach a foreign route, and a
-  // soft-deleted route must not gain a fresh line (it is on its way out, see the delete loop).
+  // soft-deleted route must not gain a fresh line (its line must survive for a restore).
   const blockRoutes =
     topo.blockFk == null
       ? []
@@ -273,120 +271,68 @@ export async function saveTopoLinesRow(
       [route.uuid, route.id],
     ]),
   )
-  const uuidOf = new Map(blockRoutes.map((route) => [route.id, route.uuid]))
   const liveRouteIds = new Set(blockRoutes.filter((route) => route.deletedAt == null).map((route) => route.id))
-  const lines = sent.map((line) => ({ ...line, routeFk: serialOf.get(line.routeFk) ?? 0 }))
-  if (lines.some((line) => !liveRouteIds.has(line.routeFk))) {
+  // The last change per route wins: one route, one row.
+  const changes = new Map(sent.map((change) => [serialOf.get(change.routeFk) ?? 0, change]))
+  if ([...changes].some(([route, change]) => change.line != null && !liveRouteIds.has(route))) {
     error(400, formError('topos_routeNotOnBlock'))
   }
 
-  // Last-writer-wins dedupe: a payload with the same routeFk twice must not create two rows
-  // for one route on one photo (the UI can't then remove the duplicate).
-  const linesByRoute = new Map(lines.map((line) => [line.routeFk, line]))
-  const desiredRoutes = new Set(linesByRoute.keys())
-
   const existing = await db.query.topoRoutes.findMany({ where: eq(topoRoutes.topoFk, topoId) })
-
-  // A replacement, not a patch: the delete loop below drops every drawn line the submit omits, so
-  // it has to prove which set it replaces. Read before the first write.
-  //
-  // Measured over the rows the EDITOR can see: path-less rows, soft-deleted routes' lines and
-  // unparseable paths are all invisible there, so counting one would refuse that photo forever.
-  // One predicate for the proof and the delete, so they can never measure different sets.
+  // What the editor can see: path-less rows, soft-deleted routes' lines and unparseable paths are none of it, so
+  // an erase there is already done and never deletes them.
   const visible = (row: { path: null | string; routeFk: null | number }): row is { path: string; routeFk: number } =>
     row.routeFk != null &&
     liveRouteIds.has(row.routeFk) &&
     (row.path?.trim() ?? '') !== '' &&
     convertPathToPoints(row.path!).length > 0
-  if (was == null) {
-    const storedDrawn = existing.flatMap((row) => (visible(row) ? [row.routeFk] : []))
-    const byUuid = storedDrawn.map((route) => uuidOf.get(route)!)
-    if (known !== topoLinesFingerprint(storedDrawn) && known !== topoLinesFingerprint(byUuid)) {
-      error(409, formError('topos_linesStale'))
+  const storedOf = (route: number) => existing.find((row) => row.routeFk === route && visible(row))
+  const same = (
+    row: undefined | { path: null | string; topType: string },
+    value: null | { path: string; topType: string },
+  ) => (row == null ? value == null : value != null && row.path === value.path && row.topType === value.topType)
+
+  // Stored as sent is a resend, done; stored as `was` writes; anything else changed since.
+  const writes = [...changes].filter(([route, change]) => !same(storedOf(route), change.line))
+  const conflicting = writes.filter(([route, change]) => !same(storedOf(route), change.was)).map(([route]) => route)
+  if (conflicting.length > 0) {
+    refuse(formError('queued_fieldChanged'), 'lines', await lineChanges(db, topo.blockFk, topoId, conflicting))
+  }
+  if (writes.length === 0) return
+
+  for (const [route, { line }] of writes) {
+    if (line == null) {
+      await db.delete(topoRoutes).where(eq(topoRoutes.id, storedOf(route)!.id))
+      continue
     }
-  } else {
-    // Stored text as sent, so a resend finds its own lines and answers applied.
-    const storedLines = existing.flatMap((row) => (visible(row) ? [row] : []))
-    const stored = topoLinesWasFingerprint(storedLines)
-    if (stored === topoLinesWasFingerprint([...linesByRoute.values()])) return
-    const storedByUuid = topoLinesWasFingerprint(
-      storedLines.map((row) => ({ ...row, routeFk: uuidOf.get(row.routeFk)! })),
-    )
-    if (was !== stored && was !== storedByUuid) {
-      // A touched line conflicts when the stored one is neither what the editor captured nor what it sends.
-      const storedPaths = new Map(existing.flatMap((row) => (visible(row) ? [[row.routeFk, row.path] as const] : [])))
-      const conflicting = Object.entries(wasLines ?? {})
-        .map(([route, path]) => [serialOf.get(/^\d+$/.test(route) ? Number(route) : route) ?? 0, path] as const)
-        .filter(([route, path]) => {
-          const now = storedPaths.get(route) ?? null
-          return now !== path && now !== (linesByRoute.get(route)?.path ?? null)
-        })
-        .map(([route]) => route)
-      refuse(formError('queued_fieldChanged'), 'lines', await lineChanges(db, topo.blockFk, topoId, conflicting))
-    }
+    // Unique on (topo, route): a path-less row, or a concurrent save that inserted first, becomes an update.
+    await db
+      .insert(topoRoutes)
+      .values({ path: line.path, regionFk: topo.regionFk, routeFk: route, topoFk: topoId, topType: line.topType })
+      .onConflictDoUpdate({
+        set: { path: line.path, topType: line.topType },
+        target: [topoRoutes.topoFk, topoRoutes.routeFk],
+      })
   }
 
-  const existingByRoute = new Map(existing.map((row) => [row.routeFk, row]))
-
-  for (const line of linesByRoute.values()) {
-    const row = existingByRoute.get(line.routeFk)
-    if (row == null || row.path !== line.path || row.topType !== line.topType) {
-      // Unique on (topo, route): a concurrent save that inserted first becomes an update.
-      await db
-        .insert(topoRoutes)
-        .values({
-          path: line.path,
-          regionFk: topo.regionFk,
-          routeFk: line.routeFk,
-          topoFk: topoId,
-          topType: line.topType,
-        })
-        .onConflictDoUpdate({
-          set: { path: line.path, topType: line.topType },
-          target: [topoRoutes.topoFk, topoRoutes.routeFk],
-        })
-    }
-  }
-
-  // Delete only lines the user could see and remove: a `visible` line (non-empty, parseable path)
-  // on a live route that is no longer in the set. Path-less association rows and rows for
-  // soft-deleted routes are invisible in the editor, so leave them (a path-less row would be
-  // hard-deleted out from under `deleteRoute`; a deleted route's line must survive for restore).
-  const erased = (row: { path: null | string; routeFk: null | number }) =>
-    visible(row) && !desiredRoutes.has(row.routeFk)
-
-  for (const row of existing) {
-    if (erased(row)) {
-      await db.delete(topoRoutes).where(eq(topoRoutes.id, row.id))
-    }
-  }
-
-  // The lines this photo carried before and after, which is the one topo change that has a
-  // real before/after pair. `createUpdateEvent` writes only when the two differ (so a
-  // Save that moved nothing logs nothing) and folds a second save within the window into
-  // the first row, keeping its original `oldValue`: draw, save, redraw, save reads as one
-  // change from where the photo started to where it ended up.
-  //
-  // The after side is the rows this call LEAVES BEHIND rather than the payload it was
-  // handed, and neither side is filtered by what is live. A route soft-deleted between two
-  // saves drops out of the editor and out of the second payload, but its line row survives
-  // (the loop above skips it), so reading the payload would report it as erased. Under the
-  // fold that reaches a reader: the first row keeps an `oldValue` that still names the
-  // route, and the card grows a red "Erased X" chip for an erase nobody performed.
+  // After is the rows this call leaves behind, not the payload: a route soft-deleted between saves drops
+  // out of the payload but keeps its line, so the payload would log an erase nobody made.
   const routeNames = new Map(blockRoutes.map((route) => [route.id, route.name]))
   const drawn = (line: { path: null | string; routeFk: null | number; topType: string }) =>
     line.routeFk != null && line.path != null && line.path.trim() !== ''
       ? [{ name: routeNames.get(line.routeFk) ?? '', path: line.path, routeFk: line.routeFk, topType: line.topType }]
       : []
 
-  // The upserted lines speak for the rows they replaced, so those are dropped from the kept set.
-  const kept = existing.filter((row) => !erased(row) && !(row.routeFk != null && desiredRoutes.has(row.routeFk)))
+  // The written routes' rows give way to what this call stored for them.
+  const written = new Set(writes.map(([route]) => route))
+  const kept = existing.filter((row) => row.routeFk == null || !written.has(row.routeFk))
+  const stored = writes.flatMap(([routeFk, { line }]) => (line == null ? [] : [{ ...line, routeFk }]))
 
   if (topo.blockFk != null) {
     await createUpdateEvent(db, {
       actorFk: user.id,
       metadata: stringifyTopoChange({ action: 'lines', topoId }),
-      newEntity: { topo: stringifyTopoLines([...kept, ...linesByRoute.values()].flatMap(drawn)) },
+      newEntity: { topo: stringifyTopoLines([...kept, ...stored].flatMap(drawn)) },
       object: { id: topo.blockFk, type: 'block' },
       oldEntity: { topo: stringifyTopoLines(existing.flatMap(drawn)) },
       regionFk: topo.regionFk,

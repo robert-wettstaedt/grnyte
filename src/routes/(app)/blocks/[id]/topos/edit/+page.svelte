@@ -29,7 +29,6 @@
   import { deleteRoute, restoreRoute } from '$lib/entities/route/writes'
   import { subjectKey } from '$lib/entities/subject'
   import { TopoEditor, type LineValue } from '$lib/entities/topo/editor.svelte'
-  import { keyedByNid } from '$lib/entities/topo/fingerprint'
   import { convertPathToPoints, selectTopoForRoute } from '$lib/entities/topo/mapper'
   import { anchorX } from '$lib/entities/topo/order'
   import { canEditPoints, normalizePoints } from '$lib/entities/topo/path'
@@ -42,7 +41,6 @@
   import { dropRestoreParam, keptRefusal, restoreParam } from '$lib/forms/gate/editSession.svelte'
   import { noEditPermission } from '$lib/forms/gate/gate'
   import { serverWait } from '$lib/forms/gate/serverWait.svelte'
-  import { formErrorKey } from '$lib/forms/schemas'
   import { reportIfOnline } from '$lib/logging/report'
   import { m } from '$lib/paraglide/messages.js'
   import { awaitsServer, dismissRefusal, refusals } from '$lib/state/engine'
@@ -174,17 +172,19 @@
     // A queued save names its routes by uuid (`saveTopoLines`); the editor keys them by serial.
     const nids = new Map(routes.data.map((route) => [route.uuid, route.id]))
     const saves = (refused.writes ?? [refused.args]).map(
-      (args) =>
-        JSON.parse(args) as {
-          lines: (LineValue & { routeFk: number | string })[]
-          topoId: number
-          touched?: (number | string)[]
-        },
+      (args) => JSON.parse(args) as { changes: { line: LineValue | null; routeFk: number | string }[]; topoId: number },
     )
     restoredTopo = saves[0].topoId
+    // A route the device no longer holds drops out.
+    const nid = (key: number | string) => (typeof key === 'number' ? key : nids.get(key))
     editor.restore(
       restoredTopo,
-      saves.map((save) => keyedByNid(save, nids)),
+      saves.map((save) => ({
+        changes: save.changes.flatMap(({ line, routeFk }) => {
+          const local = nid(routeFk)
+          return local == null ? [] : [{ line, routeFk: local }]
+        }),
+      })),
     )
     conflictsOf(restoredTopo).add(refused.conflicts ?? [], true)
   })
@@ -526,7 +526,7 @@
   let pendingSync = $state<number[]>([])
   // The stage's photo is offline: points cannot be placed against it, so the HUD holds its actions.
   let photoOffline = $state(false)
-  // Topos a save was refused over as stale: the next save, once, replaces the lines now on the device.
+  // Topos a save was refused over a line conflict: the next save, once, changes the lines now on the device.
   const stale: number[] = []
 
   function saved(id: number) {
@@ -542,8 +542,8 @@
   }
 
   function refusedSave(id: number, cause: unknown) {
-    const { field, message }: Partial<WriteRejection['body']> = Object(cause).body ?? {}
-    if ((field === 'lines' || formErrorKey(message) === 'topos_linesStale') && !stale.includes(id)) stale.push(id)
+    const { field }: Partial<WriteRejection['body']> = Object(cause).body ?? {}
+    if (field === 'lines' && !stale.includes(id)) stale.push(id)
   }
 
   async function save() {
@@ -555,13 +555,9 @@
     for (const id of editor.dirtyTopoIds) {
       rebaseIfStale(id)
       try {
-        await saveTopoLines({
-          lines: editor.savedLinesFor(id),
-          topoId: id,
-          touched: editor.touchedFor(id),
-          was: editor.basisFor(id),
-          wasLines: editor.wasLinesFor(id),
-        }).catch((cause) => conflictsOf(id).note(cause))
+        await saveTopoLines({ changes: editor.changesFor(id), topoId: id }).catch((cause) =>
+          conflictsOf(id).note(cause),
+        )
         saved(id)
       } catch (cause) {
         // A line conflict shows on its line: a toast would only send the user to this screen.

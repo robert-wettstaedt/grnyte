@@ -1,12 +1,8 @@
 import { createConflicts, type ConflictSide } from '$lib/forms/conflicts.svelte'
 import { describe, expect, it } from 'vitest'
-import { TopoEditor, type EditLine, type SavedLine } from './editor.svelte'
-import { topoLinesWasFingerprint } from './fingerprint'
+import { TopoEditor, type EditLine } from './editor.svelte'
 import { NON_CANONICAL_PATH } from './lines.fixture'
 import { convertPathToPoints } from './mapper'
-
-/** The basis as the save hashes it. */
-const hashed = (basis: SavedLine[] | undefined) => basis && topoLinesWasFingerprint(basis)
 
 /** A fresh editor over an empty topo (id 1), plus its committed store. */
 function setup(committed: EditLine[] = []) {
@@ -388,11 +384,11 @@ describe('TopoEditor route deletion', () => {
 })
 
 /**
- * The staleness basis, and the one way it can be wrong. `#committedFor` reads live, so a
- * fingerprint taken at Save would match its own source every time and protect nothing, invisibly.
- * Only moving the committed set underneath a dirty editor tells the two apart.
+ * What a save sends per route. `#committedFor` reads live, so a `was` taken at Save would match
+ * its own source every time and protect nothing, invisibly. Only moving the committed set
+ * underneath a dirty editor tells the two apart.
  */
-describe('TopoEditor staleness basis', () => {
+describe('TopoEditor changes', () => {
   /** A drawn line as synced: its points and the stored text they came from. */
   const line = (routeFk: number, path = `M0.1,0.9 L0.2,0.${routeFk} Z`): EditLine => ({
     path,
@@ -400,59 +396,82 @@ describe('TopoEditor staleness basis', () => {
     routeFk,
     topType: 'top',
   })
-  /** What the handler hashes: the stored rows' own text. */
-  const stored = (...lines: EditLine[]) =>
-    topoLinesWasFingerprint(lines.map(({ path, routeFk, topType }) => ({ path: path!, routeFk, topType })))
 
-  it('has nothing to report for a topo that was never edited', () => {
-    // An untouched topo is never in `dirtyTopoIds`, so it is never saved.
+  it('is not dirty for a topo that was never edited, so the page never saves it', () => {
+    // `changesFor` has no capture here and reads every drawn line as new: only `isDirty` gates a save.
     const { editor } = setup([line(1)])
 
-    expect(editor.basisFor(1)).toBeUndefined()
+    expect(editor.isDirty(1)).toBe(false)
+    expect(editor.hasDoc(1)).toBe(false)
   })
 
-  it('stamps the committed set at the first edit', () => {
+  it('reports the line stored at the first edit as was, and the line drawn now as line', () => {
     const { editor } = setup([line(1), line(2)])
 
-    editor.addLine(3)
+    editor.movePointBy('1-0', 0.01, 0)
 
-    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2)))
+    expect(editor.changesFor(1)).toEqual([
+      {
+        line: { path: 'M0.11,0.9 L0.2,0.1 Z', topType: 'top' },
+        routeFk: 1,
+        was: { path: 'M0.1,0.9 L0.2,0.1 Z', topType: 'top' },
+      },
+    ])
   })
 
-  it('hashes a stored path as synced, never its re-serialised points', () => {
+  it('never lists a route the doc did not touch', () => {
+    const { editor } = setup([line(1), line(2, NON_CANONICAL_PATH), line(3)])
+
+    editor.movePointBy('1-0', 0.01, 0)
+
+    expect(editor.changesFor(1).map((change) => change.routeFk)).toEqual([1])
+  })
+
+  it('reports a stored path as synced, never its re-serialised points', () => {
     const { editor } = setup([line(1), line(2, NON_CANONICAL_PATH)])
 
-    editor.addLine(3)
+    editor.movePointBy('2-0', 0.01, 0)
 
-    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2, NON_CANONICAL_PATH)))
+    expect(editor.changesFor(1)[0].was?.path).toBe(NON_CANONICAL_PATH)
   })
 
   it('does NOT follow the committed set once the topo is dirty', () => {
     // Somebody else's line syncs in while this editor holds unsaved work. `lines()` is already
-    // frozen to the local doc; the basis has to be too, or Save claims to replace what arrived.
+    // frozen to the local doc; `was` has to be too, or Save claims to replace what arrived.
     const { editor, store } = setup([line(1), line(2)])
 
-    editor.addLine(3)
-    store[1] = [line(1), line(2), line(4)]
+    editor.movePointBy('1-0', 0.01, 0)
+    store[1] = [line(1, 'M0.9,0.9 L0.9,0.1 Z'), line(2), line(4)]
 
-    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2)))
+    expect(editor.changesFor(1)[0].was).toEqual({ path: 'M0.1,0.9 L0.2,0.1 Z', topType: 'top' })
   })
 
-  it('counts only drawn lines, because an empty one is never stored', () => {
+  it('reports null as was for a route whose empty line was never stored', () => {
     const { editor } = setup([line(1), { points: [], routeFk: 2, topType: 'top' }])
 
-    editor.addLine(3)
+    editor.selectedRouteFk = 2
+    editor.pointType = 'start'
+    editor.place(0.6, 0.9)
 
-    expect(hashed(editor.basisFor(1))).toBe(stored(line(1)))
+    expect(editor.changesFor(1)).toEqual([{ line: { path: 'M0.6,0.9', topType: 'top' }, routeFk: 2, was: null }])
   })
 
-  it('re-stamps on the sent text after a save, so a second save in the same session is not refused', () => {
+  it('reports nothing once saved, and a second edit’s was is the text the first save sent', () => {
     const { editor } = setup([line(1)])
 
-    editor.addLine(2)
+    editor.movePointBy('1-0', 0.01, 0)
     editor.markSaved(1)
+    expect(editor.changesFor(1)).toEqual([])
 
-    expect(hashed(editor.basisFor(1))).toBe(topoLinesWasFingerprint(editor.savedLinesFor(1)))
+    editor.movePointBy('1-0', 0.01, 0)
+
+    expect(editor.changesFor(1)).toEqual([
+      {
+        line: { path: 'M0.12,0.9 L0.2,0.1 Z', topType: 'top' },
+        routeFk: 1,
+        was: { path: 'M0.11,0.9 L0.2,0.1 Z', topType: 'top' },
+      },
+    ])
   })
 
   it('after a refused save, rebases on the lines now on the device, keeping only the routes it touched', () => {
@@ -464,21 +483,15 @@ describe('TopoEditor staleness basis', () => {
     store[1] = [line(1), line(2, NON_CANONICAL_PATH), line(3)]
     editor.rebase(1)
 
-    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2, NON_CANONICAL_PATH), line(3)))
     expect(editor.savedLinesFor(1).map((saved) => saved.routeFk)).toEqual([1, 2, 3])
     expect(editor.savedLinesFor(1)[0]).toEqual(mine)
-    expect(editor.wasLinesFor(1)).toEqual({ 1: line(1).path })
-  })
-
-  it('names a redrawn line by the text it saved, not the text it was synced with', () => {
-    const { editor } = setup([line(1)])
-
-    editor.movePointBy('1-0', 0.01, 0)
-    const sent = editor.savedLinesFor(1)[0].path
-    editor.markSaved(1)
-    editor.movePointBy('1-0', 0.01, 0)
-
-    expect(editor.wasLinesFor(1)).toEqual({ 1: sent })
+    expect(editor.changesFor(1)).toEqual([
+      {
+        line: { path: 'M0.11,0.9 L0.2,0.1 Z', topType: 'top' },
+        routeFk: 1,
+        was: { path: 'M0.1,0.9 L0.2,0.1 Z', topType: 'top' },
+      },
+    ])
   })
 
   it('names as touched only the lines it redrew or erased, never an untouched non-canonical one', () => {
@@ -490,7 +503,7 @@ describe('TopoEditor staleness basis', () => {
     expect(editor.touchedFor(1)).toEqual([1, 3])
   })
 
-  it('sends each touched line’s stored text from the first edit, null for a new one', () => {
+  it('sends each touched line’s stored text from the first edit, null as line for an erased one and null as was for a new one', () => {
     const { editor, store } = setup([line(1, NON_CANONICAL_PATH), line(2), line(3)])
 
     editor.movePointBy('1-0', 0.01, 0)
@@ -500,13 +513,25 @@ describe('TopoEditor staleness basis', () => {
     editor.place(0.6, 0.9)
     store[1] = [line(1, 'M0.9,0.9 L0.9,0.1 Z'), line(2), line(3)]
 
-    expect(editor.wasLinesFor(1)).toEqual({ 1: NON_CANONICAL_PATH, 3: line(3).path, 4: null })
+    const changes = editor.changesFor(1)
+    expect(changes.map((change) => [change.routeFk, change.was?.path ?? null, change.line == null])).toEqual([
+      [1, NON_CANONICAL_PATH, false],
+      [3, 'M0.1,0.9 L0.2,0.3 Z', true],
+      [4, null, false],
+    ])
   })
 
   it('shows the device’s line for a conflicting route on Theirs, out of the save, and the drawn one again on Mine', () => {
     const { editor } = setup([line(1), line(2, 'M0.3,0.9 L0.3,0.2 Z')])
     const mine = { path: 'M0.1,0.9 L0.5,0.5 Z', routeFk: 1, topType: 'top' as const }
-    editor.restore(1, [{ lines: [mine, { path: 'M0.6,0.9 L0.6,0.1 Z', routeFk: 2, topType: 'top' }], touched: [1, 2] }])
+    editor.restore(1, [
+      {
+        changes: [
+          { line: { path: mine.path, topType: 'top' }, routeFk: 1 },
+          { line: { path: 'M0.6,0.9 L0.6,0.1 Z', topType: 'top' }, routeFk: 2 },
+        ],
+      },
+    ])
 
     const conflicts = createConflicts(() => editor.deviceLines(1) ?? false)
     conflicts.add([{ at: null, by: 4, field: 'lines', line: 1 }], true)
@@ -516,7 +541,13 @@ describe('TopoEditor staleness basis', () => {
 
     expect(editor.savedLinesFor(1)).toContainEqual({ path: line(1).path, routeFk: 1, topType: 'top' })
     expect(editor.touchedFor(1)).toEqual([2])
-    expect(editor.wasLinesFor(1)).toEqual({ 2: 'M0.3,0.9 L0.3,0.2 Z' })
+    expect(editor.changesFor(1)).toEqual([
+      {
+        line: { path: 'M0.6,0.9 L0.6,0.1 Z', topType: 'top' },
+        routeFk: 2,
+        was: { path: 'M0.3,0.9 L0.3,0.2 Z', topType: 'top' },
+      },
+    ])
     expect(conflicts.view('lines', editor.lineAccess(1, 1), 1)?.other).toEqual({ path: mine.path, topType: 'top' })
 
     pick('mine')
@@ -537,35 +568,47 @@ describe('TopoEditor staleness basis', () => {
     expect(editor.touchedFor(1)).toEqual([])
   })
 
-  it('restores two refused saves over the device lines: each one’s touched lines, the later one winning', () => {
-    // Device now: 1 and 2 as another member left them. Refused: redraw 1 and erase 2, then redraw 1 again and draw 4.
+  it('restores two refused saves over the device lines: each one’s changes, the later one winning, null erasing', () => {
+    // Device now: 1, 2 and 3 as another member left them. Refused: redraw 1 and erase 2, then redraw 1 again and draw 4.
     const { editor } = setup([line(1), line(2, 'M0.3,0.9 L0.3,0.2 Z'), line(3)])
-    const first = { lines: [{ path: 'M0.1,0.9 L0.5,0.5 Z', routeFk: 1, topType: 'top' as const }], touched: [1, 2] }
-    const second = {
-      lines: [
-        { path: 'M0.1,0.9 L0.6,0.6 Z', routeFk: 1, topType: 'top' as const },
-        { path: 'M0.7,0.9 L0.7,0.1 Z', routeFk: 4, topType: 'topout' as const },
+    const first = {
+      changes: [
+        { line: { path: 'M0.1,0.9 L0.5,0.5 Z', topType: 'top' as const }, routeFk: 1 },
+        { line: null, routeFk: 2 },
       ],
-      touched: [1, 4],
+    }
+    const second = {
+      changes: [
+        { line: { path: 'M0.1,0.9 L0.6,0.6 Z', topType: 'top' as const }, routeFk: 1 },
+        { line: { path: 'M0.7,0.9 L0.7,0.1 Z', topType: 'topout' as const }, routeFk: 4 },
+      ],
     }
 
     editor.restore(1, [first, second])
 
-    // Route 3, in no save's `touched`, keeps the device's line.
+    // Route 3, in no save's changes, keeps the device's line; route 2 is gone.
     expect(editor.savedLinesFor(1)).toEqual([
       { path: 'M0.1,0.9 L0.6,0.6 Z', routeFk: 1, topType: 'top' },
       { path: 'M0.1,0.9 L0.2,0.3 Z', routeFk: 3, topType: 'top' },
       { path: 'M0.7,0.9 L0.7,0.1 Z', routeFk: 4, topType: 'topout' },
     ])
-    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2, 'M0.3,0.9 L0.3,0.2 Z'), line(3)))
-    expect(editor.touchedFor(1)).toEqual([1, 2, 4])
+    // The capture stays the device's, so was is what is there now.
+    expect(editor.changesFor(1)).toEqual([
+      {
+        line: { path: 'M0.1,0.9 L0.6,0.6 Z', topType: 'top' },
+        routeFk: 1,
+        was: { path: 'M0.1,0.9 L0.2,0.1 Z', topType: 'top' },
+      },
+      { line: null, routeFk: 2, was: { path: 'M0.3,0.9 L0.3,0.2 Z', topType: 'top' } },
+      { line: { path: 'M0.7,0.9 L0.7,0.1 Z', topType: 'topout' }, routeFk: 4, was: null },
+    ])
     editor.undo()
     expect(editor.isDirty(1)).toBe(false)
   })
 
   it('refuses to open a working doc while the committed set is not knowable', () => {
-    // `undefined` is "cannot say yet", not "no lines". A basis stamped then is frozen for the
-    // session, so every Save would refuse.
+    // `undefined` is "cannot say yet", not "no lines". A capture taken then is frozen for the
+    // session, so every Save would report against nothing.
     const committed: EditLine[] | undefined = undefined
     const editor = new TopoEditor(() => committed)
     editor.topoId = 1
@@ -573,7 +616,7 @@ describe('TopoEditor staleness basis', () => {
     editor.addLine(3)
 
     expect(editor.hasDoc(1)).toBe(false)
-    expect(editor.basisFor(1)).toBeUndefined()
+    expect(editor.changesFor(1)).toEqual([])
     expect(editor.isDirty(1)).toBe(false)
   })
 
@@ -589,10 +632,10 @@ describe('TopoEditor staleness basis', () => {
     editor.removeLine(1)
 
     expect(editor.hasDoc(1)).toBe(false)
-    expect(editor.basisFor(1)).toBeUndefined()
+    expect(editor.changesFor(1)).toEqual([])
   })
 
-  it('opens and stamps normally once the committed set becomes knowable', () => {
+  it('opens and captures normally once the committed set becomes knowable', () => {
     // A holder rather than a reassigned `let`, which `prefer-const` misreads through the closure.
     const source: { lines: EditLine[] | undefined } = { lines: undefined }
     const editor = new TopoEditor(() => source.lines)
@@ -600,19 +643,20 @@ describe('TopoEditor staleness basis', () => {
 
     editor.addLine(3)
     source.lines = [line(1), line(2)]
-    editor.addLine(3)
+    editor.movePointBy('1-0', 0.01, 0)
 
     expect(editor.hasDoc(1)).toBe(true)
-    expect(hashed(editor.basisFor(1))).toBe(stored(line(1), line(2)))
+    expect(editor.changesFor(1)[0].was).toEqual({ path: 'M0.1,0.9 L0.2,0.1 Z', topType: 'top' })
   })
 
-  it('drops the basis when the working doc is discarded', () => {
+  it('drops the doc, and with it the dirt, when the working doc is discarded', () => {
     const { editor } = setup([line(1)])
 
-    editor.addLine(2)
+    editor.movePointBy('1-0', 0.01, 0)
     editor.forget(1)
 
-    expect(editor.basisFor(1)).toBeUndefined()
+    expect(editor.hasDoc(1)).toBe(false)
+    expect(editor.isDirty(1)).toBe(false)
   })
 })
 

@@ -63,12 +63,12 @@ Supabase, Drizzle ORM.
   `updateRoute` deletes what the submit omits, so an unloaded list is data loss
   (`routes/[id]/edit`, `e2e/form-seeding.spec.ts`). Outside a gate use `seedOnKeyChange`
   (`$lib/forms/seed.svelte.ts`).
-- A handler that REPLACES a list or related row requires a `known` fingerprint of what the form
-  loaded and refuses a mismatch before its first write (`updateRoute`, `updateBlock`,
-  `saveTopoLines`, `updateRegionMapLayers`). One hash function only (`$lib/forms/fingerprint.ts`),
-  never a count. Measure exactly what the handler can DELETE (topo `known` omits paths: `erased()` keys on
-  route ids; its `was` adds the stored path text, so a line someone else redrew refuses too). Capture it where the loaded value stops being observable: the seed for a form, the
-  FIRST EDIT for the topo editor. Computed at submit time it protects nothing.
+- A write that sends more than one field, or one entry of a list, sends `was` (the values it
+  replaces, `wasOf`) and the server writes only what `was` names, refusing a field changed since
+  before its first write (`fieldEdit`, `$lib/forms/was.ts`). A whole value that cannot be split (an
+  order) sends its fingerprint as `was` (`$lib/forms/fingerprint.ts`, never a count). Capture `was`
+  where the loaded value stops being observable: the seed for a form, the FIRST EDIT for the topo
+  editor (its stored path text). Computed at submit time it protects nothing.
 - Code comments are one or two lines: the non-obvious fact, then stop. Existing long comments are
   not a model. Reasoning goes here, in `CONTEXT.md`, or a `schema.ts` column comment.
 - i18n: keys in BOTH `messages/en.json` and `messages/de.json` (`domain_camelCase`, sorted), one

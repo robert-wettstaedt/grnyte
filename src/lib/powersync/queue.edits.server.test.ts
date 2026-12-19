@@ -285,15 +285,21 @@ describe('the block entries', () => {
 })
 
 describe('the topo lines entry', () => {
-  type Save = { lines: { path: string; routeFk: number; topType: 'top' | 'topout' }[]; topoId: number; was?: string }
+  type Line = { path: string; topType: 'top' | 'topout' }
+  type Save = { changes: { line: Line | null; routeFk: number | string; was: Line | null }[]; topoId: number }
   const entry = topoLinesQueue as QueueEntry<Save>
   const args: Save = {
-    lines: [
-      { path: 'M0.1,0.9 L0.5,0.1 Z', routeFk: 4, topType: 'topout' },
-      { path: 'M0.2,0.9 L0.6,0.1 Z', routeFk: 8, topType: 'top' },
+    changes: [
+      {
+        line: { path: 'M0.1,0.9 L0.5,0.1 Z', topType: 'topout' },
+        routeFk: 4,
+        was: { path: 'M0.1,0.9 L0.4,0.1 Z', topType: 'top' },
+      },
+      { line: { path: 'M0.2,0.9 L0.6,0.1 Z', topType: 'top' }, routeFk: 8, was: null },
+      // The editor never shows the path-less row: an erase leaves it, as the server does.
+      { line: null, routeFk: 6, was: null },
     ],
     topoId: 9,
-    was: 'basis',
   }
   const lines = () =>
     db.getAll<{ nid: number; path: null | string; route_fk: number; top_type: string }>(
@@ -308,7 +314,6 @@ describe('the topo lines entry', () => {
     const stored = [
       [41, 4, 'M0.1,0.9 L0.4,0.1 Z'],
       [51, 5, 'M0.3,0.9 L0.3,0.1 Z'],
-      // A path-less row the editor never shows: a save leaves it, as the server does.
       [61, 6, ''],
     ] as const
     for (const [nid, route, path] of stored) {
@@ -319,28 +324,43 @@ describe('the topo lines entry', () => {
     }
   })
 
-  it('redraws, draws under a device id and erases on the device at once, and marks the topo', async () => {
+  it('redraws and draws under a device id at once, leaving routes it does not name, and marks the topo', async () => {
     await enqueue(db, 'topos.saveLines', entry, args, 'account')
 
     const rows = await lines()
     expect(rows.map(({ path, route_fk, top_type }) => [route_fk, path, top_type])).toEqual([
       [4, 'M0.1,0.9 L0.5,0.1 Z', 'topout'],
+      [5, 'M0.3,0.9 L0.3,0.1 Z', 'top'],
       [6, '', 'top'],
       [8, 'M0.2,0.9 L0.6,0.1 Z', 'top'],
     ])
     expect(rows[0].nid).toBe(41)
-    expect(rows[2].nid).toBeLessThan(0)
+    expect(rows[3].nid).toBeLessThan(0)
     expect(await db.get('select pending from topos where nid = 9')).toEqual({ pending: 1 })
+  })
+
+  it('erases a line it names', async () => {
+    const erase = {
+      changes: [{ line: null, routeFk: 5, was: { path: 'M0.3,0.9 L0.3,0.1 Z', topType: 'top' } }],
+      topoId: 9,
+    }
+
+    await enqueue(db, 'topos.saveLines', entry, erase as Save, 'account')
+
+    expect((await lines()).map((row) => row.route_fk)).toEqual([4, 6])
   })
 
   it('draws a line for a route named by its uuid under the device serial it joins on', async () => {
     const uuid = '3e9c5f6a-0b1d-4e2f-9a4b-5c6d7e8f9a01'
     await db.execute('insert into routes (id, nid, block_fk, region_fk) values (?, -3, 7, 1)', [uuid])
-    const byUuid = { ...args, lines: [...args.lines, { path: 'M0.4,0.9 L0.7,0.1 Z', routeFk: uuid, topType: 'top' }] }
+    const byUuid: Save = {
+      changes: [{ line: { path: 'M0.4,0.9 L0.7,0.1 Z', topType: 'top' }, routeFk: uuid, was: null }],
+      topoId: 9,
+    }
 
-    await enqueue(db, 'topos.saveLines', entry, byUuid as never, 'account')
+    await enqueue(db, 'topos.saveLines', entry, byUuid, 'account')
 
-    expect((await lines()).map((row) => row.route_fk)).toEqual([-3, 4, 6, 8])
+    expect((await lines()).map((row) => row.route_fk)).toEqual([-3, 4, 5, 6])
   })
 
   it('chains on the topo, and reopens the editor on that photo while it is on the device', async () => {

@@ -334,7 +334,7 @@
 </script>
 
 <!-- The stage stays hard-gated with no photo: a point placed against a placeholder is a coordinate
-     chosen blind, and `saveTopoLines` replaces what it is given. Say why instead of a dead box. -->
+     chosen blind, and `saveTopoLines` stores what it is given. Say why instead of a dead box. -->
 {#snippet missingPhoto()}
   <TopoPhotoMissing failure={box.failure} />
 {/snippet}

@@ -110,9 +110,14 @@ const lineConflict = [{ at: null, by: 4, field: 'lines', line: 1 }]
 /** A refused offline save that redrew route 1 on topo 9, which ada redrew meanwhile. */
 const restored = {
   args: JSON.stringify({
-    lines: [{ path: 'M0.5,0.9 L0.5,0.1 Z', routeFk: 1, topType: 'top' }],
+    changes: [
+      {
+        line: { path: 'M0.5,0.9 L0.5,0.1 Z', topType: 'top' },
+        routeFk: 1,
+        was: { path: 'M0.1,0.9 L0.1,0.1 Z', topType: 'top' },
+      },
+    ],
     topoId: 9,
-    touched: [1],
   }),
   conflicts: lineConflict,
   id: 'w1',
@@ -335,11 +340,12 @@ it('resaves a refused photo over the device lines once it is not pending, keepin
   await save()
 
   const [first, held, rebased] = saveTopoLines.mock.calls.map(
-    ([args]) => args as { lines: { routeFk: number }[]; was: string },
+    ([args]) => args as { changes: { routeFk: number; was: unknown }[] },
   )
-  expect(held.was).toBe(first.was)
-  expect(rebased.was).not.toBe(first.was)
-  expect(rebased.lines.map((line) => line.routeFk)).toEqual([1, 2])
+  expect(held.changes).toEqual(first.changes)
+  expect(rebased.changes.map((change) => change.routeFk)).toEqual([1])
+  // Route 2, drawn meanwhile and not touched here, is not named, so the resave replaces nothing of it.
+  expect(rebased.changes[0].was).toEqual({ path: 'M0.1,0.9 L0.1,0.1 Z', topType: 'top' })
 })
 
 it('deletes a route made on this device by its uuid, so the queued create is dropped', async () => {
@@ -367,15 +373,14 @@ it("offers a queued delete's Undo from its answer, not the soft fallback", async
 })
 
 it('lays a kept save that names its routes by uuid on the device line, not beside it', async () => {
-  const args = JSON.parse(restored.args) as { lines: { routeFk: number | string }[]; touched: (number | string)[] }
-  args.lines[0].routeFk = '5a1e7c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c'
-  args.touched = ['5a1e7c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c']
+  const args = JSON.parse(restored.args) as { changes: { routeFk: number | string }[] }
+  args.changes[0].routeFk = '5a1e7c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c'
   device.refusals = [{ ...restored, args: JSON.stringify(args) }]
   render(Page)
   await settle()
 
   await save()
 
-  const [[saved]] = saveTopoLines.mock.calls as [[{ lines: { path: string; routeFk: number }[] }]]
-  expect(saved.lines.map((line) => [line.routeFk, line.path])).toEqual([[1, 'M0.5,0.9 L0.5,0.1 Z']])
+  const [[saved]] = saveTopoLines.mock.calls as [[{ changes: { line: null | { path: string }; routeFk: number }[] }]]
+  expect(saved.changes.map((change) => [change.routeFk, change.line?.path])).toEqual([[1, 'M0.5,0.9 L0.5,0.1 Z']])
 })

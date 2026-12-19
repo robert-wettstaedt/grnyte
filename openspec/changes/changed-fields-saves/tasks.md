@@ -109,22 +109,22 @@ shapes, its i18n removals and the rule text it makes true go in the same commit.
 
 ## 6. Topo lines per line
 
-- [ ] 6.1 Reshape `saveTopoLinesSchema` to `{ topoId, changes }` and rewrite `saveTopoLinesRow` to write only the named
+- [x] 6.1 Reshape `saveTopoLinesSchema` to `{ topoId, changes }` and rewrite `saveTopoLinesRow` to write only the named
   routes (resend, conflict per route with `lineChanges`, no erase-all loop); add server tests: another member's line
   for a different route on the same photo survives, the same route conflicts, a resend applies once, an erase of a line
   someone else redrew conflicts, a line whose stored text the editor would re-serialise saves; each seen red
   - Apply note: drop the "(design D2)" comment at `topo/dto.ts:72` and the `fallow-ignore-next-line complexity` at
     `topo/edit.server.ts:249`; add one back only if `npm run lint:health` flags the new handler.
-- [ ] 6.2 The editor and topo writes build `changes` from `touchedFor`, the captured basis (path text and top type) and
+- [x] 6.2 The editor and topo writes build `changes` from `touchedFor`, the captured basis (path text and top type) and
   `savedLinesFor`; `restore` applies a refused save's `changes`; move `EditorSave`, `keyedByUuid`, `keyedByNid` and the
   page's refusal parse to `changes`; remove `topoLinesFingerprint`, `topoLinesWasFingerprint`, `wasLinesFor` and the
   `stale` rebase for `topos_linesStale`, keeping the rebase after a `lines` conflict; verify the editor and topo page
   tests pass
-- [ ] 6.3 The `topos.saveLines` queue entry applies per-route upsert or delete on the device and reads `refersTo` from
+- [x] 6.3 The `topos.saveLines` queue entry applies per-route upsert or delete on the device and reads `refersTo` from
   `changes`, and its stored shapes in `queueable.contract.json` move to `changes`; verify the device parity test for
   line saves matches the server and `queueable.contract.server.test.ts` passes
-- [ ] 6.4 i18n: remove `topos_linesStale` from both locales; verify `npm run lint:unused` passes
-- [ ] 6.5 Replace AGENTS.md's fingerprint bullet with the `was` rule from design decision 7 and update the
+- [x] 6.4 i18n: remove `topos_linesStale` from both locales; verify `npm run lint:unused` passes
+- [x] 6.5 Replace AGENTS.md's fingerprint bullet with the `was` rule from design decision 7 and update the
   `queueable.ts` comment; verify `git grep -n "known\` fingerprint\|REPLACES a list" AGENTS.md` is empty
 
 ## 7. Photo delete offline
