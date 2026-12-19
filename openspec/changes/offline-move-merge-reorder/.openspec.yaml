@@ -1,0 +1,20 @@
+schema: spec-driven
+created: 2026-12-19
+x-issue: 1243
+x-paths:
+  - src/lib/powersync/**
+  - src/lib/entities/{area,block,route,topo,merge}/**
+  - src/lib/entities/{deviceRemoval,subject}.ts
+  - src/lib/sync/write*.ts
+  - src/lib/state/toast/toast.ts
+  - src/lib/remote/require.server.ts
+  - src/lib/forms/{fingerprint,was}.ts
+  - src/lib/components/{GuidebookPicker,WriteOutcomes,MenuRow}/**
+  - src/lib/auth/app/v1.ts
+  - src/lib/auth/app/v1.contract.json
+  - src/routes/api/app/v1/**
+  - src/routes/(app)/{areas,blocks,routes}/**
+  - src/routes/(app)/(shell)/(explore)/(map)/{areas,blocks}/**
+  - messages/*.json
+  - CONTEXT.md
+  - AGENTS.md
