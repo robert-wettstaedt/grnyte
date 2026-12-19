@@ -40,7 +40,7 @@
 {#snippet confirm(args: Args)}
   <Dialog {...args}>
     {#snippet content()}
-      {m.region_tagRemoveConfirm({ count: 12, name: 'Slab' })}
+      {m.regions_tagRemoveConfirm({ count: 12, name: 'Slab' })}
     {/snippet}
   </Dialog>
 {/snippet}
@@ -65,7 +65,7 @@
 {#snippet leave(args: Args)}
   <Dialog {...args}>
     {#snippet content()}
-      {m.region_leaveConfirm({ name: 'Frankenjura' })}
+      {m.regions_leaveConfirm({ name: 'Frankenjura' })}
     {/snippet}
   </Dialog>
 {/snippet}
@@ -90,7 +90,7 @@
 <!-- Remove a tag: the confirm every settings screen shows. -->
 <Story
   name="Confirm"
-  args={{ onsave: noop, open: true, saveText: m.common_remove(), title: m.region_tagRemove() }}
+  args={{ onsave: noop, open: true, saveText: m.common_remove(), title: m.regions_tagRemove() }}
   template={confirm}
 />
 
@@ -98,18 +98,18 @@
      label, so the button grows an inline child that is not an icon. The save never settles. -->
 <Story
   name="Saving"
-  args={{ onsave: () => new Promise(() => {}), open: true, saveText: m.common_remove(), title: m.region_tagRemove() }}
+  args={{ onsave: () => new Promise(() => {}), open: true, saveText: m.common_remove(), title: m.regions_tagRemove() }}
   play={pressConfirm}
   template={confirm}
 />
 
 <!-- Default save label (`common_save`), which a caller that is not deleting anything keeps. -->
-<Story name="Default save label" args={{ onsave: noop, open: true, title: m.region_leave() }} template={leave} />
+<Story name="Default save label" args={{ onsave: noop, open: true, title: m.regions_leave() }} template={leave} />
 
 <!-- Destructive: the main action in the error colour, Cancel left plain. -->
 <Story
   name="Destructive"
-  args={{ destructive: true, onsave: noop, open: true, saveText: m.common_remove(), title: m.region_tagRemove() }}
+  args={{ destructive: true, onsave: noop, open: true, saveText: m.common_remove(), title: m.regions_tagRemove() }}
   template={confirm}
 />
 
@@ -129,7 +129,7 @@
 />
 
 <!-- No `onsave`: the whole footer is gone and the header close button is the only way out. -->
-<Story name="Message only" args={{ open: true, title: m.region_tagRemove() }} template={confirm} />
+<Story name="Message only" args={{ open: true, title: m.regions_tagRemove() }} template={confirm} />
 
 <!-- The one interactive story: uncontrolled, so the trigger opens it and Cancel closes it. -->
 <Story

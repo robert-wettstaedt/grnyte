@@ -119,7 +119,7 @@ describe.skipIf(!reachable)('topo images', () => {
   })
 
   it('refuses to create a topo pointing at a file that is not the block s', async () => {
-    expect(refusedWith(await create(victimFileId))).toBe('files_notFound')
+    expect(refusedWith(await create(victimFileId))).toBe('media_notFound')
 
     const rows = await sql`select id from public.files where id = ${victimFileId}`
     expect(rows).toHaveLength(1)
@@ -130,7 +130,7 @@ describe.skipIf(!reachable)('topo images', () => {
 
     // The shorter route to the same end: point the topo at the victim's file, then delete the topo
     // and its bytes go with it.
-    expect(refusedWith(await replace(topoId, victimFileId))).toBe('files_notFound')
+    expect(refusedWith(await replace(topoId, victimFileId))).toBe('media_notFound')
 
     const [topo] = await sql<{ fileFk: string }[]>`
       select file_fk as "fileFk" from public.topos where id = ${topoId}`
@@ -152,7 +152,7 @@ describe.skipIf(!reachable)('topo images', () => {
       returning id`
     const sibling = idOf(await create(second.id))
 
-    expect(refusedWith(await replace(topoId, second.id))).toBe('topo_alreadyTopo')
+    expect(refusedWith(await replace(topoId, second.id))).toBe('topos_alreadyTopo')
 
     const [topo] = await sql<{ fileFk: string }[]>`
       select file_fk as "fileFk" from public.topos where id = ${topoId}`
@@ -190,7 +190,7 @@ describe.skipIf(!reachable)('topo images', () => {
 
     const results = await Promise.all([replace(first, target.id), replace(second, target.id, rival)])
 
-    expect(results.map(refusedWith).sort()).toEqual(['topo_alreadyTopo', undefined])
+    expect(results.map(refusedWith).sort()).toEqual(['topos_alreadyTopo', undefined])
     const rows = await sql`select id from public.topos where file_fk = ${target.id}`
     expect(rows).toHaveLength(1)
   })
@@ -198,7 +198,7 @@ describe.skipIf(!reachable)('topo images', () => {
   it('keeps one topo per image when two creates race', async () => {
     const results = await Promise.all([create(ownFileId), create(ownFileId, rival)])
 
-    expect(results.map(refusedWith).sort()).toEqual(['topo_alreadyTopo', undefined])
+    expect(results.map(refusedWith).sort()).toEqual(['topos_alreadyTopo', undefined])
     const rows = await sql`select id from public.topos where file_fk = ${ownFileId}`
     expect(rows).toHaveLength(1)
   })

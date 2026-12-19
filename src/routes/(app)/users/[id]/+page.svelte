@@ -47,7 +47,7 @@
     </div>
   {/if}
 
-  <QueryState notFound={m.users_notFound()} resource={user}>
+  <QueryState notFound={m.profile_notFound()} resource={user}>
     {#snippet ready(data)}
       <ProfileView userId={data.id} username={data.username} isSelf={data.id === global.user?.id} onBack={goBack} />
     {/snippet}

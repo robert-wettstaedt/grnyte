@@ -89,7 +89,7 @@
 
     try {
       await updateRegionMemberRole({ regionFk: regionId, role, userFk: member.userId })
-      toaster.create({ title: m.region_roleUpdated(), type: 'success' })
+      toaster.create({ title: m.regions_roleUpdated(), type: 'success' })
     } catch (cause) {
       roleOverrides[member.userId] = previous
       notifyError(cause)
@@ -101,7 +101,7 @@
       // Bounded on purpose: the removal queues a notice, and undoing inside the window takes
       // it back before it goes out. See MEMBERSHIP_UNDO_MS.
       duration: MEMBERSHIP_UNDO_MS,
-      message: m.region_memberRemoved({ name: member.username }),
+      message: m.regions_memberRemoved({ name: member.username }),
       onUndo: (snapshot) => restoreRegionMember(snapshot),
     })
   }
@@ -114,7 +114,7 @@
     try {
       await runCommand(leaveRegion(regionId))
       toaster.create({
-        title: leaving == null ? m.region_leftUnnamed() : m.region_left({ name: leaving }),
+        title: leaving == null ? m.regions_leftUnnamed() : m.regions_left({ name: leaving }),
         type: 'info',
       })
     } catch (cause) {
@@ -148,7 +148,7 @@
     }
   }
 
-  const afterInviteSaved = async (email: string, title = m.region_inviteSaved({ email })) => {
+  const afterInviteSaved = async (email: string, title = m.regions_inviteSaved({ email })) => {
     toaster.create({ title, type: 'success' })
     await refreshInvitations()
     void settleInvitations(email)
@@ -184,7 +184,7 @@
   const onResend = async (invitation: RegionInvitationItem) => {
     try {
       await resendRegionInvitation(invitation.id)
-      await afterInviteSaved(invitation.email, m.region_inviteResending({ email: invitation.email }))
+      await afterInviteSaved(invitation.email, m.regions_inviteResending({ email: invitation.email }))
     } catch (cause) {
       notifyError(cause)
     }
@@ -193,7 +193,7 @@
   const onRevoke = async (invitation: RegionInvitationItem) => {
     // No catch: `withUndo` reports the failure itself. The refresh runs either way.
     await withUndo(revokeRegionInvitation(invitation.id), {
-      message: m.region_inviteRevoked({ email: invitation.email }),
+      message: m.regions_inviteRevoked({ email: invitation.email }),
       onUndo: async (snapshot) => {
         const result = await restoreRegionInvitation(snapshot)
         await refreshInvitations()
@@ -205,19 +205,19 @@
 </script>
 
 <svelte:head>
-  <title>{name ?? m.region_title()} – {PUBLIC_APPLICATION_NAME}</title>
+  <title>{name ?? m.regions_title()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
-<PageHeader onback={() => back(resolve('/settings'))} title={name ?? m.region_title()} />
+<PageHeader onback={() => back(resolve('/settings'))} title={name ?? m.regions_title()} />
 
 <div class="container mx-auto max-w-2xl px-4 py-8 pb-24 md:pb-8">
-  <QueryState notFound={m.region_notFound()} resource={region}>
+  <QueryState notFound={m.regions_notFound()} resource={region}>
     {#snippet ready(detail)}
       <!-- space-y-8 lives here, not on the container: QueryState is a single child there, so the
              sections it renders would get no spacing between them. -->
       <div class="space-y-8">
         <!-- Region -->
-        <SettingSection title={m.region_title()}>
+        <SettingSection title={m.regions_title()}>
           <div class="divide-surface-200-800 border-surface-200-800 divide-y rounded-xl border">
             <!-- Without an href the row is read-only rather than a disabled control: a
                    greyed-out field reads as "temporarily unavailable" instead of "not yours
@@ -229,7 +229,7 @@
             />
 
             {#if detail.createdAt != null}
-              <SettingLink label={m.region_createdAt()} value={timeAgo(detail.createdAt.getTime())} />
+              <SettingLink label={m.regions_createdAt()} value={timeAgo(detail.createdAt.getTime())} />
             {/if}
 
             <!-- Always there: every region has an owner, and the name is a relation that lands after the row. -->
@@ -239,7 +239,7 @@
                  snapshot number would drift within one tap. -->
             <SettingLink
               href={resolve('/(app)/regions/[regionId]/stats', { regionId: String(regionId) })}
-              label={m.region_stats()}
+              label={m.regions_stats()}
             />
 
             <!-- Admin-only rather than read-only like the name row above: a layer count is not
@@ -247,7 +247,7 @@
             {#if isAdmin}
               <SettingLink
                 href={resolve('/(app)/regions/[regionId]/map-layers', { regionId: String(regionId) })}
-                label={m.region_mapLayers()}
+                label={m.regions_mapLayers()}
                 value={String(mapLayerCount)}
               />
 
@@ -255,7 +255,7 @@
                      edit: deciding what the community's vocabulary is, is an admin call. -->
               <SettingLink
                 href={resolve('/(app)/regions/[regionId]/tags', { regionId: String(regionId) })}
-                label={m.region_tags()}
+                label={m.regions_tags()}
                 value={String(tagCount)}
               />
             {/if}
@@ -271,14 +271,14 @@
             {#if detail.owner.id === global.user?.id}
               <SettingLink
                 href={resolve('/(app)/regions/[regionId]/delete', { regionId: String(regionId) })}
-                label={m.region_delete()}
+                label={m.regions_delete()}
               />
             {/if}
           </div>
         </SettingSection>
 
         <!-- Members -->
-        <SettingSection title={m.region_members()}>
+        <SettingSection title={m.regions_members()}>
           {#snippet aside()}
             <!-- A pending invitation holds a seat, so the count waits for them as well. -->
             {#if detail.maxMembers > 0 && members.phase.kind === 'answered' && invitations.current != null}
@@ -298,11 +298,11 @@
                   <Icon name="alert-triangle" size={14} />
                 {/if}
                 {#if seats === 'full'}
-                  {m.region_seatsFull({ total: detail.maxMembers })}
+                  {m.regions_seatsFull({ total: detail.maxMembers })}
                 {:else if seats === 'oneLeft'}
-                  {m.region_seatsOneLeft({ total: detail.maxMembers, used })}
+                  {m.regions_seatsOneLeft({ total: detail.maxMembers, used })}
                 {:else}
-                  {m.region_seatsUsed({ total: detail.maxMembers, used })}
+                  {m.regions_seatsUsed({ total: detail.maxMembers, used })}
                 {/if}
               </span>
             {/if}
@@ -344,7 +344,7 @@
 
         <!-- Invitations -->
         {#if isAdmin}
-          <SettingSection title={m.region_inviteMember()}>
+          <SettingSection title={m.regions_inviteMember()}>
             <!-- One joined input-group at every width rather than stacked-then-inline: a
                    full-width filled button under a full-width field read as a page-level CTA that
                    happened to sit below an input, not as the field's action. The section heading is
@@ -357,14 +357,14 @@
                   aria-describedby="invite-issues"
                   aria-invalid={inviteIssues.length > 0 || undefined}
                   class="ig-input"
-                  aria-label={m.region_inviteEmail()}
+                  aria-label={m.regions_inviteEmail()}
                   autocomplete="email"
-                  placeholder={m.region_inviteEmail()}
+                  placeholder={m.regions_inviteEmail()}
                   required
                   disabled={seats === 'full' || inviting}
                 />
                 <button type="submit" class="ig-btn preset-filled-primary-500" disabled={seats === 'full' || inviting}>
-                  {m.region_invite()}
+                  {m.regions_invite()}
                 </button>
               </div>
             </form>

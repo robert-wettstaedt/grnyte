@@ -122,8 +122,8 @@
                 <Icon name="messageCircle" size={24} />
               </span>
 
-              <p class="text-surface-950-50 font-semibold">{m.event_notFound()}</p>
-              <p class="text-surface-600-400 text-sm">{m.event_notFoundBody()}</p>
+              <p class="text-surface-950-50 font-semibold">{m.events_notFound()}</p>
+              <p class="text-surface-600-400 text-sm">{m.events_notFoundBody()}</p>
 
               <a class="btn preset-tonal-surface mt-3" href={resolve('/(app)/(shell)/feed')}>
                 {m.notifications_emptyAction()}

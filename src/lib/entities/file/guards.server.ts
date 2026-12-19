@@ -35,7 +35,7 @@ export async function requireEditableFile(
     with: { ascent: { columns: { createdBy: true } } },
   })
   if (file == null) {
-    error(404, formError('files_notFound'))
+    error(404, formError('media_notFound'))
   }
   if (
     !canEditFile(userRegions, userId, {

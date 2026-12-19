@@ -38,7 +38,7 @@ export async function deleteMediaFileRow(
         ascentCreatedBy: row.ascent?.createdBy ?? undefined,
         regionFk: row.regionFk,
       }),
-    formError('files_notFound'),
+    formError('media_notFound'),
   )
   const planned = await planRemoval(db, { id, kind: 'file', regionFk: file.regionFk }, removal, { user, userRegions })
 

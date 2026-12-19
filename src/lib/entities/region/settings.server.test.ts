@@ -295,7 +295,7 @@ describe.skipIf(!reachable)('the tag mutators end to end', () => {
               values (${routeId}, 'SD', ${regionId})`
     forced.zero = true
 
-    expect(pushRefusal(await removeTag()).message).toBe('region_notFound')
+    expect(pushRefusal(await removeTag()).message).toBe('regions_notFound')
 
     // And the transaction took the junction delete back with it.
     expect(await tagsOn(routeId)).toEqual(['SD'])
@@ -307,7 +307,7 @@ describe.skipIf(!reachable)('the tag mutators end to end', () => {
               values (${routeId}, 'SD', ${regionId})`
     await sql`update public.regions set settings = '{"tags":["SD",5]}'::jsonb where id = ${regionId}`
 
-    expect(pushRefusal(await removeTag()).message).toBe('region_tagsUnreadable')
+    expect(pushRefusal(await removeTag()).message).toBe('regions_tagsUnreadable')
 
     expect(await tagsOn(routeId)).toEqual(['SD'])
   })

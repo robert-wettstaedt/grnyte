@@ -81,9 +81,9 @@
       </span>
 
       <h2 class="mt-4 text-xl font-bold tracking-tight">
-        {m.region_live_title({ name: regionDisplayName(region) })}
+        {m.regions_live_title({ name: regionDisplayName(region) })}
       </h2>
-      <p class="text-surface-600-400 mt-2 max-w-70 text-pretty">{m.region_live_body()}</p>
+      <p class="text-surface-600-400 mt-2 max-w-70 text-pretty">{m.regions_live_body()}</p>
 
       <a
         class="btn preset-filled-primary-500 mt-5 h-13 w-full rounded-2xl text-base font-bold shadow-[0_10px_24px_-10px_var(--color-primary-500)]"
@@ -91,14 +91,14 @@
         onclick={dismiss}
       >
         <Icon name="users-round" size={20} />
-        {m.region_live_invite()}
+        {m.regions_live_invite()}
       </a>
 
       <button
         class="text-surface-600-400 hover:text-surface-950-50 mt-1 px-4 py-3 text-sm font-medium"
         onclick={dismiss}
       >
-        {m.region_live_dismiss()}
+        {m.regions_live_dismiss()}
       </button>
     </div>
   </dialog>

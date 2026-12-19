@@ -36,40 +36,40 @@ export interface VerbField {
  * gave `role` one entry across every entity and change type that names that column.
  */
 const FIELD = {
-  dateTime: { format: 'date', icon: 'history', kind: 'pair', labelKey: 'event_fieldDateTime' },
-  description: { icon: 'file-text', kind: 'prose', labelKey: 'event_fieldDescription' },
-  file: { icon: 'image', kind: 'file', labelKey: 'event_fieldFile' },
-  firstAscensionist: { format: 'text', icon: 'user', kind: 'pair', labelKey: 'event_fieldFirstAscensionist' },
-  firstAscensionists: { icon: 'users', kind: 'chips', labelKey: 'event_fieldFirstAscensionists' },
-  firstAscentYear: { format: 'text', icon: 'history', kind: 'pair', labelKey: 'event_fieldFirstAscentYear' },
-  grade: { icon: 'trending-up', kind: 'grade', labelKey: 'event_fieldGrade' },
-  humidity: { format: 'humidity', icon: 'info', kind: 'pair', labelKey: 'event_fieldHumidity' },
-  location: { icon: 'map-pin', kind: 'location', labelKey: 'event_fieldLocation' },
+  dateTime: { format: 'date', icon: 'history', kind: 'pair', labelKey: 'events_fieldDateTime' },
+  description: { icon: 'file-text', kind: 'prose', labelKey: 'events_fieldDescription' },
+  file: { icon: 'image', kind: 'file', labelKey: 'events_fieldFile' },
+  firstAscensionist: { format: 'text', icon: 'user', kind: 'pair', labelKey: 'events_fieldFirstAscensionist' },
+  firstAscensionists: { icon: 'users', kind: 'chips', labelKey: 'events_fieldFirstAscensionists' },
+  firstAscentYear: { format: 'text', icon: 'history', kind: 'pair', labelKey: 'events_fieldFirstAscentYear' },
+  grade: { icon: 'trending-up', kind: 'grade', labelKey: 'events_fieldGrade' },
+  humidity: { format: 'humidity', icon: 'info', kind: 'pair', labelKey: 'events_fieldHumidity' },
+  location: { icon: 'map-pin', kind: 'location', labelKey: 'events_fieldLocation' },
   /** A cleared pin. See {@link VerbField.cleared}. */
-  locationGone: { cleared: true, icon: 'map-pin', kind: 'location', labelKey: 'event_fieldLocation' },
+  locationGone: { cleared: true, icon: 'map-pin', kind: 'location', labelKey: 'events_fieldLocation' },
   /** The duplicate's name, stored at the time: a retired row needs no lookup, and two rows of one name still differ. */
-  mergedFrom: { format: 'name', icon: 'merge', kind: 'pair', labelKey: 'event_fieldMergedFrom', single: true },
-  name: { format: 'text', icon: 'edit', kind: 'pair', labelKey: 'event_fieldName' },
-  notes: { icon: 'file-text', kind: 'prose', labelKey: 'event_fieldNotes' },
+  mergedFrom: { format: 'name', icon: 'merge', kind: 'pair', labelKey: 'events_fieldMergedFrom', single: true },
+  name: { format: 'text', icon: 'edit', kind: 'pair', labelKey: 'events_fieldName' },
+  notes: { icon: 'file-text', kind: 'prose', labelKey: 'events_fieldNotes' },
   /** The old and new parent's display names, stored at the time of the move. */
-  parent: { format: 'name', icon: 'folder-input', kind: 'pair', labelKey: 'event_fieldParent' },
-  parkingLocation: { icon: 'parking', kind: 'location', labelKey: 'event_fieldParkingLocation' },
-  parkingLocationGone: { cleared: true, icon: 'parking', kind: 'location', labelKey: 'event_fieldParkingLocation' },
-  rating: { icon: 'star', kind: 'rating', labelKey: 'event_fieldRating' },
+  parent: { format: 'name', icon: 'folder-input', kind: 'pair', labelKey: 'events_fieldParent' },
+  parkingLocation: { icon: 'parking', kind: 'location', labelKey: 'events_fieldParkingLocation' },
+  parkingLocationGone: { cleared: true, icon: 'parking', kind: 'location', labelKey: 'events_fieldParkingLocation' },
+  rating: { icon: 'star', kind: 'rating', labelKey: 'events_fieldRating' },
   /** The stored value is the `region_*` enum member, which is a database detail. Its own
    *  format so the chips read Admin, Maintainer and User like the member list does. */
-  role: { format: 'role', icon: 'users-round', kind: 'pair', labelKey: 'event_fieldRole' },
+  role: { format: 'role', icon: 'users-round', kind: 'pair', labelKey: 'events_fieldRole' },
   /** A video's origin URL. Its own kind because the stored value is a whole URL and a reader
    *  only wants the host it was reposted from. */
-  source: { icon: 'link', kind: 'source', labelKey: 'event_fieldSource' },
-  tags: { icon: 'bookmark', kind: 'tags', labelKey: 'event_fieldTags' },
-  temperature: { format: 'temperature', icon: 'info', kind: 'pair', labelKey: 'event_fieldTemperature' },
-  topo: { icon: 'route', kind: 'topo', labelKey: 'event_fieldTopo' },
+  source: { icon: 'link', kind: 'source', labelKey: 'events_fieldSource' },
+  tags: { icon: 'bookmark', kind: 'tags', labelKey: 'events_fieldTags' },
+  temperature: { format: 'temperature', icon: 'info', kind: 'pair', labelKey: 'events_fieldTemperature' },
+  topo: { icon: 'route', kind: 'topo', labelKey: 'events_fieldTopo' },
   /** Its own kind, not a text pair: the stored member (`redpoint`) is neither localised nor
    *  what the rest of the app shows for it, and a card whose row already carries the glyph
    *  read "attempt to redpoint" in English under a German headline. */
-  type: { icon: 'pickaxe', kind: 'ascentType', labelKey: 'event_fieldType' },
-  username: { format: 'text', icon: 'user', kind: 'pair', labelKey: 'event_fieldUsername' },
+  type: { icon: 'pickaxe', kind: 'ascentType', labelKey: 'events_fieldType' },
+  username: { format: 'text', icon: 'user', kind: 'pair', labelKey: 'events_fieldUsername' },
 } as const satisfies Record<string, VerbField>
 
 /**
@@ -138,18 +138,18 @@ export interface VerbEntry {
  * `cases/coverage.test.ts`, which reads every write site in the app and fails when one has no card.
  */
 export const VERBS = [
-  { key: 'event_areaCreated', objectType: 'area', tombstone: 'newValue', verb: 'create' },
+  { key: 'events_areaCreated', objectType: 'area', tombstone: 'newValue', verb: 'create' },
   {
     columnName: 'description',
     field: FIELD.description,
-    key: 'event_areaUpdatedDescription',
+    key: 'events_areaUpdatedDescription',
     objectType: 'area',
     verb: 'update',
   },
   {
     columnName: 'name',
     field: FIELD.name,
-    key: 'event_areaUpdatedName',
+    key: 'events_areaUpdatedName',
     objectType: 'area',
     tombstone: 'newValue',
     verb: 'update',
@@ -157,7 +157,7 @@ export const VERBS = [
   {
     columnName: 'parking location',
     field: FIELD.parkingLocation,
-    key: 'event_areaUpdatedParkingLocation',
+    key: 'events_areaUpdatedParkingLocation',
     objectType: 'area',
     verb: 'add',
   },
@@ -169,29 +169,29 @@ export const VERBS = [
   {
     columnName: 'parking location',
     field: FIELD.parkingLocation,
-    key: 'event_areaUpdatedParkingLocation',
+    key: 'events_areaUpdatedParkingLocation',
     objectType: 'area',
     verb: 'update',
   },
   {
     columnName: 'parking location',
     field: FIELD.parkingLocationGone,
-    key: 'event_areaDeletedParkingLocation',
+    key: 'events_areaDeletedParkingLocation',
     objectType: 'area',
     verb: 'remove',
   },
-  { columnName: 'parent', field: FIELD.parent, key: 'event_areaUpdatedParent', objectType: 'area', verb: 'update' },
+  { columnName: 'parent', field: FIELD.parent, key: 'events_areaUpdatedParent', objectType: 'area', verb: 'update' },
   {
     columnName: 'mergedFrom',
     field: FIELD.mergedFrom,
-    key: 'event_areaUpdatedMergedFrom',
+    key: 'events_areaUpdatedMergedFrom',
     objectType: 'area',
     verb: 'update',
   },
-  { key: 'event_areaDeleted', objectType: 'area', tombstone: 'oldValue', verb: 'delete' },
+  { key: 'events_areaDeleted', objectType: 'area', tombstone: 'oldValue', verb: 'delete' },
 
   {
-    key: 'event_blockCreated',
+    key: 'events_blockCreated',
     objectType: 'block',
     tombstone: 'newValue',
     verb: 'create',
@@ -199,14 +199,14 @@ export const VERBS = [
   {
     columnName: 'description',
     field: FIELD.description,
-    key: 'event_blockUpdatedDescription',
+    key: 'events_blockUpdatedDescription',
     objectType: 'block',
     verb: 'update',
   },
   {
     columnName: 'location',
     field: FIELD.location,
-    key: 'event_blockUpdatedLocation',
+    key: 'events_blockUpdatedLocation',
     objectType: 'block',
     verb: 'update',
   },
@@ -214,7 +214,7 @@ export const VERBS = [
     cleared: true,
     columnName: 'location',
     field: FIELD.locationGone,
-    key: 'event_blockDeletedLocation',
+    key: 'events_blockDeletedLocation',
     objectType: 'block',
     verb: 'update',
   },
@@ -224,67 +224,67 @@ export const VERBS = [
   {
     columnName: 'location',
     field: FIELD.locationGone,
-    key: 'event_blockDeletedLocation',
+    key: 'events_blockDeletedLocation',
     objectType: 'block',
     verb: 'remove',
   },
   {
     columnName: 'name',
     field: FIELD.name,
-    key: 'event_blockUpdatedName',
+    key: 'events_blockUpdatedName',
     objectType: 'block',
     tombstone: 'newValue',
     verb: 'update',
   },
-  { columnName: 'topo', field: FIELD.topo, key: 'event_blockUpdatedTopo', objectType: 'block', verb: 'update' },
+  { columnName: 'topo', field: FIELD.topo, key: 'events_blockUpdatedTopo', objectType: 'block', verb: 'update' },
   // A pulled photo is its own sentence, the way a cleared pin is: "updated the topo" for a
   // deletion is true only in the sense that everything is an update.
-  { columnName: 'topo', field: FIELD.topo, key: 'event_blockDeletedTopo', objectType: 'block', verb: 'remove' },
-  { columnName: 'parent', field: FIELD.parent, key: 'event_blockUpdatedParent', objectType: 'block', verb: 'update' },
+  { columnName: 'topo', field: FIELD.topo, key: 'events_blockDeletedTopo', objectType: 'block', verb: 'remove' },
+  { columnName: 'parent', field: FIELD.parent, key: 'events_blockUpdatedParent', objectType: 'block', verb: 'update' },
   // A block reorder: one row per moved block under the area's event, named after the area.
-  { columnName: 'order', key: 'event_blockUpdatedOrder', names: 'parent', objectType: 'block', verb: 'update' },
+  { columnName: 'order', key: 'events_blockUpdatedOrder', names: 'parent', objectType: 'block', verb: 'update' },
   {
     columnName: 'mergedFrom',
     field: FIELD.mergedFrom,
-    key: 'event_blockUpdatedMergedFrom',
+    key: 'events_blockUpdatedMergedFrom',
     objectType: 'block',
     verb: 'update',
   },
-  { key: 'event_blockDeleted', objectType: 'block', tombstone: 'oldValue', verb: 'delete' },
+  { key: 'events_blockDeleted', objectType: 'block', tombstone: 'oldValue', verb: 'delete' },
 
-  { key: 'event_routeCreated', objectType: 'route', tombstone: 'newValue', verb: 'create' },
+  { key: 'events_routeCreated', objectType: 'route', tombstone: 'newValue', verb: 'create' },
   {
     columnName: 'description',
     field: FIELD.description,
-    key: 'event_routeUpdatedDescription',
+    key: 'events_routeUpdatedDescription',
     objectType: 'route',
     verb: 'update',
   },
   {
     columnName: 'firstAscensionists',
     field: FIELD.firstAscensionists,
-    key: 'event_routeUpdatedFirstAscensionists',
+    key: 'events_routeUpdatedFirstAscensionists',
     objectType: 'route',
     verb: 'update',
   },
   {
     columnName: 'firstAscentYear',
     field: FIELD.firstAscentYear,
-    key: 'event_routeUpdatedFirstAscentYear',
+    key: 'events_routeUpdatedFirstAscentYear',
     objectType: 'route',
     verb: 'update',
   },
   {
     columnName: 'gradeFk',
     field: FIELD.grade,
-    key: 'event_routeUpdatedGradeFk',
+    key: 'events_routeUpdatedGradeFk',
     objectType: 'route',
     verb: 'update',
   },
   {
     columnName: 'name',
     field: FIELD.name,
-    key: 'event_routeUpdatedName',
+    key: 'events_routeUpdatedName',
     objectType: 'route',
     tombstone: 'newValue',
     verb: 'update',
@@ -292,43 +292,43 @@ export const VERBS = [
   {
     columnName: 'rating',
     field: FIELD.rating,
-    key: 'event_routeUpdatedRating',
+    key: 'events_routeUpdatedRating',
     objectType: 'route',
     verb: 'update',
   },
-  { columnName: 'tags', field: FIELD.tags, key: 'event_routeUpdatedTags', objectType: 'route', verb: 'update' },
-  { columnName: 'parent', field: FIELD.parent, key: 'event_routeUpdatedParent', objectType: 'route', verb: 'update' },
+  { columnName: 'tags', field: FIELD.tags, key: 'events_routeUpdatedTags', objectType: 'route', verb: 'update' },
+  { columnName: 'parent', field: FIELD.parent, key: 'events_routeUpdatedParent', objectType: 'route', verb: 'update' },
   {
     columnName: 'mergedFrom',
     field: FIELD.mergedFrom,
-    key: 'event_routeUpdatedMergedFrom',
+    key: 'events_routeUpdatedMergedFrom',
     objectType: 'route',
     verb: 'update',
   },
-  { key: 'event_routeDeleted', objectType: 'route', tombstone: 'oldValue', verb: 'delete' },
+  { key: 'events_routeDeleted', objectType: 'route', tombstone: 'oldValue', verb: 'delete' },
 
   // A new ascent's value column holds its ascent type, never a name, so no `tombstone`: a
   // deleted ascent's card says "an ascent" rather than borrowing "redpoint" as one.
   {
-    key: 'event_ascentCreatedAttempt',
+    key: 'events_ascentCreatedAttempt',
     objectType: 'ascent',
     value: 'attempt',
     verb: 'create',
   },
   {
-    key: 'event_ascentCreatedFlash',
+    key: 'events_ascentCreatedFlash',
     objectType: 'ascent',
     value: 'flash',
     verb: 'create',
   },
   {
-    key: 'event_ascentCreatedRedpoint',
+    key: 'events_ascentCreatedRedpoint',
     objectType: 'ascent',
     value: 'redpoint',
     verb: 'create',
   },
   {
-    key: 'event_ascentCreatedRepeat',
+    key: 'events_ascentCreatedRepeat',
     objectType: 'ascent',
     value: 'repeat',
     verb: 'create',
@@ -338,39 +338,39 @@ export const VERBS = [
   {
     columnName: 'dateTime',
     field: FIELD.dateTime,
-    key: 'event_ascentUpdated',
+    key: 'events_ascentUpdated',
     objectType: 'ascent',
     verb: 'update',
   },
-  { columnName: 'gradeFk', field: FIELD.grade, key: 'event_ascentUpdated', objectType: 'ascent', verb: 'update' },
+  { columnName: 'gradeFk', field: FIELD.grade, key: 'events_ascentUpdated', objectType: 'ascent', verb: 'update' },
   {
     columnName: 'humidity',
     field: FIELD.humidity,
-    key: 'event_ascentUpdated',
+    key: 'events_ascentUpdated',
     objectType: 'ascent',
     verb: 'update',
   },
-  { columnName: 'notes', field: FIELD.notes, key: 'event_ascentUpdated', objectType: 'ascent', verb: 'update' },
-  { columnName: 'rating', field: FIELD.rating, key: 'event_ascentUpdated', objectType: 'ascent', verb: 'update' },
+  { columnName: 'notes', field: FIELD.notes, key: 'events_ascentUpdated', objectType: 'ascent', verb: 'update' },
+  { columnName: 'rating', field: FIELD.rating, key: 'events_ascentUpdated', objectType: 'ascent', verb: 'update' },
   {
     columnName: 'temperature',
     field: FIELD.temperature,
-    key: 'event_ascentUpdated',
+    key: 'events_ascentUpdated',
     objectType: 'ascent',
     verb: 'update',
   },
-  { columnName: 'type', field: FIELD.type, key: 'event_ascentUpdated', objectType: 'ascent', verb: 'update' },
-  { key: 'event_ascentDeleted', objectType: 'ascent', verb: 'delete' },
+  { columnName: 'type', field: FIELD.type, key: 'events_ascentUpdated', objectType: 'ascent', verb: 'update' },
+  { key: 'events_ascentDeleted', objectType: 'ascent', verb: 'delete' },
 
   // Uploads point at the file and name what it was attached to as the parent; deletes are the
   // other way round, because by then the file is gone and only the parent is left to name.
-  { key: 'event_fileUploaded', names: 'parent', objectType: 'file', verb: 'add' },
+  { key: 'events_fileUploaded', names: 'parent', objectType: 'file', verb: 'add' },
   // A source edit points at the file too, so the card can draw the clip it is about, and
   // borrows the same parent name: the file's own is a cuid either way.
   {
     columnName: 'source',
     field: FIELD.source,
-    key: 'event_fileUpdatedSource',
+    key: 'events_fileUpdatedSource',
     names: 'parent',
     objectType: 'file',
     verb: 'update',
@@ -378,28 +378,28 @@ export const VERBS = [
   {
     columnName: 'file',
     field: FIELD.file,
-    key: 'event_areaDeletedFile',
+    key: 'events_areaDeletedFile',
     objectType: 'area',
     verb: 'remove',
   },
   {
     columnName: 'file',
     field: FIELD.file,
-    key: 'event_ascentDeletedFile',
+    key: 'events_ascentDeletedFile',
     objectType: 'ascent',
     verb: 'remove',
   },
   {
     columnName: 'file',
     field: FIELD.file,
-    key: 'event_blockDeletedFile',
+    key: 'events_blockDeletedFile',
     objectType: 'block',
     verb: 'remove',
   },
   {
     columnName: 'file',
     field: FIELD.file,
-    key: 'event_routeDeletedFile',
+    key: 'events_routeDeletedFile',
     objectType: 'route',
     verb: 'remove',
   },
@@ -407,7 +407,7 @@ export const VERBS = [
   {
     columnName: 'first ascensionist',
     field: FIELD.firstAscensionist,
-    key: 'event_userUpdatedFirstAscensionist',
+    key: 'events_userUpdatedFirstAscensionist',
     objectType: 'user',
     tombstone: 'newValue',
     verb: 'add',
@@ -418,7 +418,7 @@ export const VERBS = [
   {
     columnName: 'first ascensionist',
     field: FIELD.firstAscensionist,
-    key: 'event_userUpdatedFirstAscensionist',
+    key: 'events_userUpdatedFirstAscensionist',
     objectType: 'user',
     tombstone: 'newValue',
     verb: 'update',
@@ -428,21 +428,21 @@ export const VERBS = [
   // No `field` either: the headline already is the address, so a change line would repeat it.
   {
     columnName: 'invitation',
-    key: 'event_userCreatedInvitation',
+    key: 'events_userCreatedInvitation',
     names: 'stored',
     objectType: 'user',
     verb: 'invite',
   },
   {
     columnName: 'invitation',
-    key: 'event_userUpdatedInvitation',
+    key: 'events_userUpdatedInvitation',
     names: 'stored',
     objectType: 'user',
     verb: 'accept',
   },
   {
     columnName: 'invitation',
-    key: 'event_userDeletedInvitation',
+    key: 'events_userDeletedInvitation',
     names: 'stored',
     objectType: 'user',
     verb: 'remove',
@@ -450,7 +450,7 @@ export const VERBS = [
   {
     columnName: 'role',
     field: FIELD.role,
-    key: 'event_userUpdatedRole',
+    key: 'events_userUpdatedRole',
     objectType: 'user',
     tombstone: 'newValue',
     verb: 'update',
@@ -459,7 +459,7 @@ export const VERBS = [
   // give it one anyway, rendering "Role: maintainer to Not set" under "removed from the region".
   {
     columnName: 'role',
-    key: 'event_userDeletedRole',
+    key: 'events_userDeletedRole',
     objectType: 'user',
     row: 'none',
     tombstone: 'newValue',
@@ -467,11 +467,11 @@ export const VERBS = [
   },
   // Leaving is its own event, kept apart from a role removal. No `tombstone`: the sentence names
   // only the actor, who is also the subject.
-  { columnName: 'membership', key: 'event_userDeletedMembership', objectType: 'user', row: 'none', verb: 'leave' },
+  { columnName: 'membership', key: 'events_userDeletedMembership', objectType: 'user', row: 'none', verb: 'leave' },
   {
     columnName: 'username',
     field: FIELD.username,
-    key: 'event_userUpdatedUsername',
+    key: 'events_userUpdatedUsername',
     objectType: 'user',
     tombstone: 'newValue',
     verb: 'update',
@@ -498,15 +498,15 @@ export const WRITTEN_ROWS: Partial<VerbEntry>[] = (VERBS as readonly VerbEntry[]
  * vaguer truth. Those fall straight through to {@link GENERIC}.
  */
 const DEGRADED: Partial<Record<`${EventObjectType}:${EventVerb}`, MessageKey>> = {
-  'area:update': 'event_areaUpdated',
-  'ascent:create': 'event_ascentCreated',
-  'ascent:update': 'event_ascentUpdated',
-  'block:update': 'event_blockUpdated',
-  'route:update': 'event_routeUpdated',
+  'area:update': 'events_areaUpdated',
+  'ascent:create': 'events_ascentCreated',
+  'ascent:update': 'events_ascentUpdated',
+  'block:update': 'events_blockUpdated',
+  'route:update': 'events_routeUpdated',
 }
 
 /** True of any row whatsoever, which is all that is left to say about one nothing above matches. */
-const GENERIC: MessageKey = 'event_genericChange'
+const GENERIC: MessageKey = 'events_genericChange'
 
 /**
  * Entities whose `newValue` scopes the verb rather than a column. Derived from the entries

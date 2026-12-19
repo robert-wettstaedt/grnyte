@@ -138,14 +138,14 @@
                 id: String(detail.id),
                 topoId: String(topo.id),
               })}
-              aria-label={m.topo_alt()}
+              aria-label={m.topos_alt()}
             >
               <Topo
                 class="h-60 w-auto"
                 imagePath={topo.imagePath}
                 width={topo.imageWidth}
                 height={topo.imageHeight}
-                alt={m.topo_alt()}
+                alt={m.topos_alt()}
                 lines={topo.lines.map((line) => ({
                   band: getGradeBand(line.gradeFk),
                   id: line.id,
@@ -172,7 +172,7 @@
           title={toposHint}
         >
           <Icon name="image" size={18} />
-          {m.topo_addTopos()}
+          {m.topos_addTopos()}
         </a>
       {/if}
 

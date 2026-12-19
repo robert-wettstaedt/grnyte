@@ -230,5 +230,5 @@ function add(refs: Map<string, EventEntityRef>, ref: EventEntityRef | undefined)
 /** Keyed insertion order, which is how each role stays newest-first with no duplicates. */
 /** A reorder is about the area: its rows name each moved block, but the card has one subject. */
 function subjectRef(line: CardLine, key: string | undefined): EventEntityRef | undefined {
-  return key === 'event_blockUpdatedOrder' ? catalogueParentRef(line) : lineRef(line)
+  return key === 'events_blockUpdatedOrder' ? catalogueParentRef(line) : lineRef(line)
 }

@@ -101,11 +101,11 @@
         <button
           type="button"
           class="h-full w-full"
-          aria-label={m.topo_alt()}
+          aria-label={m.topos_alt()}
           aria-pressed={topo.id === currentTopoId}
           onclick={() => onSelect(topo.id)}
         >
-          <Image path={topo.imagePath} alt={m.topo_alt()} class="h-full w-full" fit="cover" previewWidth={256} />
+          <Image path={topo.imagePath} alt={m.topos_alt()} class="h-full w-full" fit="cover" previewWidth={256} />
         </button>
 
         <span
@@ -119,8 +119,8 @@
             backdrop
             bind:open={photoMenuOpen}
             title={total == null
-              ? m.topo_positionUncounted({ position: index + 1 })
-              : m.topo_position({ position: index + 1, total })}
+              ? m.topos_positionUncounted({ position: index + 1 })
+              : m.topos_position({ position: index + 1, total })}
           >
             {#snippet trigger(props)}
               <button
@@ -143,8 +143,8 @@
             <div class="flex flex-col gap-1 pb-2">
               <MenuRow
                 icon="image"
-                label={m.topo_replacePhoto()}
-                description={isOnline() ? m.topo_replacePhotoSub() : m.topo_addPhotoOffline()}
+                label={m.topos_replacePhoto()}
+                description={isOnline() ? m.topos_replacePhotoSub() : m.topos_addPhotoOffline()}
                 disabled={!isOnline()}
                 onclick={() => {
                   photoMenuOpen = false
@@ -154,8 +154,8 @@
               <MenuRow
                 destructive
                 icon="trash"
-                label={m.topo_deletePhoto()}
-                description={m.topo_deletePhotoSub()}
+                label={m.topos_deletePhoto()}
+                description={m.topos_deletePhotoSub()}
                 onclick={() => {
                   photoMenuOpen = false
                   onDeletePhoto()
@@ -172,9 +172,9 @@
         <button
           type="button"
           class="bg-surface-950/60 flex h-6 w-16 cursor-grab touch-none items-center justify-center rounded-lg text-white shadow disabled:cursor-default disabled:opacity-40"
-          aria-label={m.topo_dragToReorder()}
+          aria-label={m.topos_dragToReorder()}
           disabled={onReorder == null}
-          title={m.topo_dragToReorder()}
+          title={m.topos_dragToReorder()}
           onpointerdown={(event) => onReorder != null && onThumbPointerDown(event, index)}
           transition:fly={{ duration: motion(150), y: -12 }}
         >
@@ -187,8 +187,8 @@
   <button
     type="button"
     class="bg-surface-950/40 flex h-16 min-w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed border-white/40 px-2 text-white shadow-lg disabled:opacity-40"
-    aria-label={m.topo_addPhoto()}
-    title={isOnline() ? m.topo_addPhoto() : m.topo_addPhotoOffline()}
+    aria-label={m.topos_addPhoto()}
+    title={isOnline() ? m.topos_addPhoto() : m.topos_addPhotoOffline()}
     disabled={addDisabled}
     onclick={onAddPhoto}
   >
@@ -201,7 +201,7 @@
       <span class="grid text-[0.6rem] font-bold tracking-wide whitespace-nowrap uppercase">
         <span class="col-start-1 row-start-1 text-center" class:invisible={!isOnline()}>{m.common_add()}</span>
         <span class="col-start-1 row-start-1 text-center" class:invisible={isOnline()}>
-          {m.topo_addPhotoOfflineShort()}
+          {m.topos_addPhotoOfflineShort()}
         </span>
       </span>
     {/if}

@@ -43,8 +43,8 @@
   const mod = isMac ? '⌘' : 'Ctrl+'
   const shift = isMac ? '⇧' : 'Shift+'
 
-  const linesLabel = $derived(linesHidden ? m.topo_showLines() : m.topo_hideLines())
-  const fullscreenLabel = $derived(isFullscreen ? m.topo_exitFullscreen() : m.topo_fullscreen())
+  const linesLabel = $derived(linesHidden ? m.topos_showLines() : m.topos_hideLines())
+  const fullscreenLabel = $derived(isFullscreen ? m.topos_exitFullscreen() : m.topos_fullscreen())
   const canFullscreen = browser && document.fullscreenEnabled
 </script>
 
@@ -127,13 +127,13 @@
       </KbdTooltip>
     {/if}
     {#if !viewAtRest}
-      <KbdTooltip label={m.topo_resetZoom()}>
+      <KbdTooltip label={m.topos_resetZoom()}>
         {#snippet trigger(attributes)}
           <button
             {...attributes}
             class="preset-filled-surface-50-950 flex items-center rounded-lg p-2 text-xs font-bold tabular-nums shadow-lg"
             transition:scale|global={{ duration: 150, start: 0.8 }}
-            aria-label={m.topo_resetZoom()}
+            aria-label={m.topos_resetZoom()}
             onclick={onResetZoom}
           >
             {(Math.round(zoom * 10) / 10).toFixed(1)}x
@@ -156,13 +156,13 @@
         transition:scale={{ duration: 200, start: 0.8 }}
       >
         <span class="bg-warning-500 ml-1.5 size-2 rounded-full"></span>
-        <span class="px-1 text-xs font-semibold max-sm:sr-only">{m.topo_unsavedShort()}</span>
+        <span class="px-1 text-xs font-semibold max-sm:sr-only">{m.topos_unsavedShort()}</span>
         <button
           class="btn btn-sm preset-tonal-surface rounded-full"
           disabled={saving || photoOffline}
           onclick={() => editor.discardAll()}
         >
-          {m.topo_discard()}
+          {m.topos_discard()}
         </button>
         <KbdTooltip label={m.common_save()} key={`${mod}S`}>
           {#snippet trigger(attributes)}

@@ -47,7 +47,7 @@
 </script>
 
 {#snippet lineLabel()}
-  <span class="text-surface-700-300 text-sm font-semibold">{m.topo_line()}</span>
+  <span class="text-surface-700-300 text-sm font-semibold">{m.topos_line()}</span>
 {/snippet}
 
 <!-- Selected-route editing card: overlays the photo strip and slides up like a sheet. -->
@@ -77,7 +77,7 @@
         {/snippet}
       </KbdTooltip>
       <button class="btn preset-filled-primary-500" onclick={() => editor.selectRoute(undefined)}>
-        {m.topo_done()}
+        {m.topos_done()}
       </button>
     </div>
 
@@ -102,7 +102,7 @@
             disabled={startCount >= 2}
             onclick={() => togglePointType('start')}
           >
-            {m.topo_start()}
+            {m.topos_start()}
             <span class="text-xs font-bold tabular-nums opacity-70">{startCount}/2</span>
           </button>
 
@@ -115,7 +115,7 @@
             ]}
             onclick={() => togglePointType('middle')}
           >
-            {m.topo_middle()}
+            {m.topos_middle()}
             <span class="text-xs font-bold tabular-nums opacity-70">{middleCount}</span>
           </button>
 
@@ -129,7 +129,7 @@
             disabled={hasTop}
             onclick={() => togglePointType('top')}
           >
-            {m.topo_top()}
+            {m.topos_top()}
             <span class="text-xs font-bold tabular-nums opacity-70">{hasTop ? 1 : 0}</span>
           </button>
 
@@ -140,12 +140,12 @@
                are on screen together. -->
           {#if selectedPoint != null}
             <div transition:slide={{ axis: 'x', duration }}>
-              <KbdTooltip label={m.topo_deletePoint()}>
+              <KbdTooltip label={m.topos_deletePoint()}>
                 {#snippet trigger(attributes)}
                   <button
                     {...attributes}
                     class="btn-icon preset-tonal-error"
-                    aria-label={m.topo_deletePoint()}
+                    aria-label={m.topos_deletePoint()}
                     onclick={() => editor.deletePoint(selectedPoint.id)}
                   >
                     <Icon name="close" size={16} />
@@ -166,7 +166,7 @@
             ]}
             onclick={() => editor.setTopType('top')}
           >
-            {m.topo_topFinish()}
+            {m.topos_topFinish()}
           </button>
           <button
             class={[
@@ -177,7 +177,7 @@
             ]}
             onclick={() => editor.setTopType('topout')}
           >
-            {m.topo_topout()}
+            {m.topos_topout()}
           </button>
         </div>
 
@@ -189,21 +189,21 @@
           {#if canEdit}
             <button class="btn preset-tonal-surface border-surface-300-700 grow border" onclick={onEditRoute}>
               <Icon name="edit" size={16} />
-              {m.topo_editRouteShort()}
+              {m.topos_editRouteShort()}
             </button>
           {/if}
 
           <button class="btn preset-tonal-error grow" onclick={() => editor.removeLine(route.id)}>
-            {m.topo_removeLine()}
+            {m.topos_removeLine()}
           </button>
 
           {#if canDelete}
-            <KbdTooltip label={m.topo_deleteRoute()}>
+            <KbdTooltip label={m.topos_deleteRoute()}>
               {#snippet trigger(attributes)}
                 <button
                   {...attributes}
                   class="btn-icon preset-tonal-error"
-                  aria-label={m.topo_deleteRoute()}
+                  aria-label={m.topos_deleteRoute()}
                   onclick={onDeleteRoute}
                 >
                   <Icon name="trash" size={16} />

@@ -53,12 +53,12 @@ export type CardTier = 'compact' | 'hero' | 'standard'
 /** Rounded to nearest, since "over" states a span. Years take over at 351, where months would say 12. */
 export function projectBanner({ days, sessions }: Extract<Accolade, { kind: 'project' }>, name: string): string {
   if (days >= 351) {
-    return m.event_accoladeProjectYears({ name, sessions, years: Math.round((days / 365) * 2) / 2 })
+    return m.events_accoladeProjectYears({ name, sessions, years: Math.round((days / 365) * 2) / 2 })
   }
 
   return days >= 61
-    ? m.event_accoladeProjectMonths({ months: Math.round(days / 30.44), name, sessions })
-    : m.event_accoladeProject({ days, name, sessions })
+    ? m.events_accoladeProjectMonths({ months: Math.round(days / 30.44), name, sessions })
+    : m.events_accoladeProject({ days, name, sessions })
 }
 
 /**

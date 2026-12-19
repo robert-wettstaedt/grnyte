@@ -76,7 +76,7 @@
 </script>
 
 <svelte:head>
-  <title>{welcome ? m.onboarding_title() : m.region_new()} – {PUBLIC_APPLICATION_NAME}</title>
+  <title>{welcome ? m.onboarding_title() : m.regions_new()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
 {#snippet signOutForm(className: string)}
@@ -129,9 +129,9 @@
            the cap existed (or one founded after it was lowered) is over it, and the headline must
            not contradict the list right below. -->
       <h1 class="mt-5 text-[25px] font-bold tracking-tight text-balance">
-        {m.region_capTitle({ count: data.owned.length })}
+        {m.regions_capTitle({ count: data.owned.length })}
       </h1>
-      <p class="text-surface-600-400 mt-2 text-pretty">{m.region_capBody({ count: MAX_OWNED_REGIONS })}</p>
+      <p class="text-surface-600-400 mt-2 text-pretty">{m.regions_capBody({ count: MAX_OWNED_REGIONS })}</p>
 
       <nav class="mt-7 flex w-full flex-col gap-2">
         {#each reachable as region (region.id)}
@@ -232,12 +232,12 @@
     {store}
     {submit}
     submitLabel={m.common_add()}
-    title={m.region_new()}
+    title={m.regions_new()}
   >
     {@render nameField()}
 
     <p class="text-surface-500 mt-3 text-xs">
-      {m.region_ownedCount({ owned: data.owned.length, total: MAX_OWNED_REGIONS })}
+      {m.regions_ownedCount({ owned: data.owned.length, total: MAX_OWNED_REGIONS })}
     </p>
   </Form>
 {/if}

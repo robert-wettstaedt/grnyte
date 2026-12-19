@@ -18,6 +18,6 @@
   {description}
   primaryAction={{
     href: entityHref('regions', regionId),
-    label: m.region_viewRegion(),
+    label: m.regions_viewRegion(),
   }}
 />

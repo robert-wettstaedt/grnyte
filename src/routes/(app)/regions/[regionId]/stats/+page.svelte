@@ -61,10 +61,10 @@
 </script>
 
 <svelte:head>
-  <title>{stats.data?.name ?? m.region_stats()} – {PUBLIC_APPLICATION_NAME}</title>
+  <title>{stats.data?.name ?? m.regions_stats()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
-<PageHeader onback={() => back(backHref)} title={stats.data?.name ?? m.region_stats()} />
+<PageHeader onback={() => back(backHref)} title={stats.data?.name ?? m.regions_stats()} />
 
 <div class="container mx-auto max-w-3xl px-4 py-8 pb-24 md:pb-8">
   <QueryState resource={stats}>
@@ -78,11 +78,11 @@
       {@const active = roles.reduce((total, role) => total + data.members[role], 0)}
 
       <div class="space-y-8">
-        <SettingSection title={m.region_members()}>
+        <SettingSection title={m.regions_members()}>
           {#snippet aside()}
             {#if data.maxMembers > 0}
               <span class="text-surface-600-400 text-xs">
-                {m.region_seatsUsed({ total: data.maxMembers, used: active + data.pendingInvitations })}
+                {m.regions_seatsUsed({ total: data.maxMembers, used: active + data.pendingInvitations })}
               </span>
             {/if}
           {/snippet}
@@ -92,30 +92,30 @@
               <StatTile label={roleLabel(role)} value={count.format(data.members[role])} />
             {/each}
 
-            <StatTile label={m.region_statsPending()} value={count.format(data.pendingInvitations)} />
+            <StatTile label={m.regions_statsPending()} value={count.format(data.pendingInvitations)} />
           </dl>
         </SettingSection>
 
-        <SettingSection title={m.region_statsGuidebook()}>
+        <SettingSection title={m.regions_statsGuidebook()}>
           <dl class={grid}>
-            <StatTile label={m.region_statsSectors()} value={count.format(data.sectors)} />
-            <StatTile label={m.region_statsBlocks()} value={count.format(data.blocks)} />
-            <StatTile label={m.region_statsRoutes()} value={count.format(data.routes)} />
-            <StatTile label={m.region_statsUngraded()} value={count.format(data.ungraded)} />
-            <StatTile label={m.region_statsNoTopo()} value={count.format(data.routesWithoutTopo)} />
-            <StatTile label={m.region_statsNoCoordinates()} value={count.format(data.blocksWithoutCoordinates)} />
+            <StatTile label={m.regions_statsSectors()} value={count.format(data.sectors)} />
+            <StatTile label={m.regions_statsBlocks()} value={count.format(data.blocks)} />
+            <StatTile label={m.regions_statsRoutes()} value={count.format(data.routes)} />
+            <StatTile label={m.regions_statsUngraded()} value={count.format(data.ungraded)} />
+            <StatTile label={m.regions_statsNoTopo()} value={count.format(data.routesWithoutTopo)} />
+            <StatTile label={m.regions_statsNoCoordinates()} value={count.format(data.blocksWithoutCoordinates)} />
           </dl>
         </SettingSection>
 
-        <SettingSection title={m.region_statsMedia()}>
+        <SettingSection title={m.regions_statsMedia()}>
           <dl class={grid}>
-            <StatTile label={m.region_statsPhotos()} value={count.format(data.photos)} />
-            <StatTile label={m.region_statsVideos()} value={count.format(data.videos)} />
+            <StatTile label={m.regions_statsPhotos()} value={count.format(data.photos)} />
+            <StatTile label={m.regions_statsVideos()} value={count.format(data.videos)} />
           </dl>
         </SettingSection>
 
         {#if data.routes > 0}
-          <SettingSection title={m.region_statsRoutesByGrade()}>
+          <SettingSection title={m.regions_statsRoutesByGrade()}>
             {#snippet aside()}
               {#if pickedGrade != null}
                 <span class="text-surface-600-400 text-xs" in:fade={{ duration }}>
@@ -136,37 +136,37 @@
           </SettingSection>
         {/if}
 
-        <SettingSection title={m.region_statsActivity()}>
+        <SettingSection title={m.regions_statsActivity()}>
           {#snippet aside()}
             {#if pickedMonth != null}
               <span class="text-surface-600-400 text-xs" in:fade={{ duration }}>
-                {monthName.format(pickedMonth.month)} · {m.region_statsActivityCount({ count: pickedMonth.count })}
+                {monthName.format(pickedMonth.month)} · {m.regions_statsActivityCount({ count: pickedMonth.count })}
               </span>
             {/if}
           {/snippet}
 
           <dl class={grid}>
             <StatTile
-              label="{m.region_statsAscents()} ({m.region_statsAllTime()})"
+              label="{m.regions_statsAscents()} ({m.regions_statsAllTime()})"
               value={count.format(data.ascents)}
             />
             <StatTile
-              label="{m.region_statsContributors()} ({m.region_statsLastMonths()})"
+              label="{m.regions_statsContributors()} ({m.regions_statsLastMonths()})"
               value={count.format(data.contributors)}
             />
 
             <!-- Never `createdAt` under the "last activity" label: a blank reads as a bug and a
                  stand-in date reads as a lie, so the label changes with the value. -->
             {#if data.lastActivityAt != null}
-              <StatTile animate label={m.region_statsLastActivity()} value={timeAgo(data.lastActivityAt)} />
+              <StatTile animate label={m.regions_statsLastActivity()} value={timeAgo(data.lastActivityAt)} />
             {:else}
-              <StatTile animate label={m.region_createdAt()} value={timeAgo(data.createdAt)} />
+              <StatTile animate label={m.regions_createdAt()} value={timeAgo(data.createdAt)} />
             {/if}
           </dl>
 
           <div class="border-surface-200-800 bg-surface-50-950 rounded-xl border p-4">
             <ActivityChart
-              caption={data.lastActivityAt == null ? m.region_statsNoActivity() : m.region_statsActivityHint()}
+              caption={data.lastActivityAt == null ? m.regions_statsNoActivity() : m.regions_statsActivityHint()}
               months={data.activityByMonth}
               onselect={(picked) => (pickedMonth = picked)}
             />

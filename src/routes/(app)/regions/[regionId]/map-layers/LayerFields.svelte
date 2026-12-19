@@ -32,7 +32,7 @@
 
 {#if hiddenInvalid.length > 0}
   <div class="preset-tonal-warning rounded-lg p-3 text-sm" role="alert">
-    <p>{m.region_mapLayerHiddenInvalid()}</p>
+    <p>{m.regions_mapLayerHiddenInvalid()}</p>
     <ul class="mt-1 list-disc pl-5">
       {#each hiddenInvalid as layer, index (index)}
         <li>
@@ -51,7 +51,7 @@
   </div>
 {/if}
 
-<FieldWrapper field={row.name} id="layer-name" label={m.region_mapLayerName()} required>
+<FieldWrapper field={row.name} id="layer-name" label={m.regions_mapLayerName()} required>
   {#snippet children(props)}
     <input {...row.name.as('text')} {...props} autocomplete="off" class="input" />
   {/snippet}
@@ -59,9 +59,9 @@
 
 <FieldWrapper
   field={row.url}
-  hint={m.region_mapLayerUrlHint({ placeholder: BBOX_PLACEHOLDER })}
+  hint={m.regions_mapLayerUrlHint({ placeholder: BBOX_PLACEHOLDER })}
   id="layer-url"
-  label={m.region_mapLayerUrl()}
+  label={m.regions_mapLayerUrl()}
   required
 >
   {#snippet children(props)}
@@ -81,7 +81,7 @@
 <LayerCoverage field={row.bounds} {hasAddress} {read} />
 
 <div class="grid items-start gap-4 sm:grid-cols-2">
-  <FieldWrapper field={row.opacity} id="layer-opacity" label={m.region_mapLayerOpacity()}>
+  <FieldWrapper field={row.opacity} id="layer-opacity" label={m.regions_mapLayerOpacity()}>
     {#snippet children(props)}
       <input
         {...row.opacity.as('text')}
@@ -96,9 +96,9 @@
 
   <FieldWrapper
     field={row.minZoom}
-    hint={m.region_mapLayerMinZoomHint()}
+    hint={m.regions_mapLayerMinZoomHint()}
     id="layer-minZoom"
-    label={m.region_mapLayerMinZoom()}
+    label={m.regions_mapLayerMinZoom()}
   >
     {#snippet children(props)}
       <input
@@ -115,9 +115,9 @@
 
 <FieldWrapper
   field={row.attributions}
-  hint={m.region_mapLayerAttributionsHint()}
+  hint={m.regions_mapLayerAttributionsHint()}
   id="layer-attributions"
-  label={m.region_mapLayerAttributions()}
+  label={m.regions_mapLayerAttributions()}
 >
   {#snippet children(props)}
     <textarea {...row.attributions.as('text')} {...props} class="textarea" rows="2"></textarea>
@@ -127,15 +127,15 @@
 <Disclosure bind:open={capOpen} class="bg-surface-100-900 rounded-lg" panelClass="px-3 pb-3" summaryClass="w-full">
   {#snippet summary(open)}
     <span class="flex min-h-11 w-full items-center gap-2 px-3 text-left text-sm font-semibold">
-      <span class="flex-1">{m.region_mapLayerPlaceholderSection()}</span>
+      <span class="flex-1">{m.regions_mapLayerPlaceholderSection()}</span>
       <Icon name={open ? 'chevron-down' : 'chevron-right'} size={16} />
     </span>
   {/snippet}
   <FieldWrapper
     field={row.maxZoom}
-    hint={m.region_mapLayerMaxZoomHint()}
+    hint={m.regions_mapLayerMaxZoomHint()}
     id="layer-maxZoom"
-    label={m.region_mapLayerMaxZoom()}
+    label={m.regions_mapLayerMaxZoom()}
   >
     {#snippet children(props)}
       <input

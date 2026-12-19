@@ -16,10 +16,10 @@
   const { field, hasAddress, read }: Props = $props()
 
   const LABELS = [
-    m.region_mapLayerCoverageWest(),
-    m.region_mapLayerCoverageSouth(),
-    m.region_mapLayerCoverageEast(),
-    m.region_mapLayerCoverageNorth(),
+    m.regions_mapLayerCoverageWest(),
+    m.regions_mapLayerCoverageSouth(),
+    m.regions_mapLayerCoverageEast(),
+    m.regions_mapLayerCoverageNorth(),
   ]
 
   const typed = $derived(String(field.value() ?? ''))
@@ -27,20 +27,20 @@
 </script>
 
 <section aria-labelledby="layer-coverage" class="flex flex-col gap-2">
-  <h2 id="layer-coverage" class="text-sm font-semibold">{m.region_mapLayerCoverage()}</h2>
+  <h2 id="layer-coverage" class="text-sm font-semibold">{m.regions_mapLayerCoverage()}</h2>
   {#if read === null}
     {#if hasAddress}
       <p class="preset-tonal-warning flex gap-2 rounded-lg p-3 text-sm">
         <Icon class="mt-0.5 flex-none" name="info" size={16} />
-        {m.region_mapLayerCoverageNone()}
+        {m.regions_mapLayerCoverageNone()}
       </p>
     {/if}
-    <FieldWrapper {field} hint={m.region_mapLayerCoverageHint()} id="layer-bounds">
+    <FieldWrapper {field} hint={m.regions_mapLayerCoverageHint()} id="layer-bounds">
       {#snippet children(props)}
         <input
           {...field.as('text')}
           {...props}
-          aria-label={m.region_mapLayerCoverage()}
+          aria-label={m.regions_mapLayerCoverage()}
           autocomplete="off"
           class="input font-mono"
           inputmode="decimal"
@@ -52,7 +52,7 @@
   {:else}
     {#if shown == null}
       <div class="bg-surface-100-900 text-surface-600-400 grid h-[50px] place-items-center rounded-lg text-sm">
-        {m.region_mapLayerCoverageReading()}
+        {m.regions_mapLayerCoverageReading()}
       </div>
     {:else}
       <dl class="bg-surface-200-800 grid grid-cols-4 gap-px overflow-hidden rounded-lg">
@@ -67,7 +67,7 @@
     <!-- Invisible, not absent, while reading: its line is held so nothing below moves. -->
     <p class={['text-surface-600-400 flex items-start gap-1.5 text-sm', read == null && 'invisible']}>
       <Icon class="text-primary-500 mt-0.5 flex-none" name="check" size={16} />
-      {m.region_mapLayerCoverageRead()}
+      {m.regions_mapLayerCoverageRead()}
     </p>
   {/if}
 </section>

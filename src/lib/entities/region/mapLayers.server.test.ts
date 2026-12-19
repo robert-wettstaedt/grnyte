@@ -109,13 +109,13 @@ describe.skipIf(!reachable)('updateRegionMapLayers staleness guard', () => {
     const stale = mapLayersFingerprint([])
 
     expect(await submit(admin, { id: String(regionId), known: stale, mapLayers: [toLayerForm(SUBMITTED)] })).toBe(
-      'region_mapLayersStale',
+      'regions_mapLayersStale',
     )
     expect(await storedLayers(regionId)).toEqual([STORED])
   })
 
   it('refuses a save that omits the fingerprint, so a tab loaded before this deployed is stale', async () => {
-    expect(await submit(admin, { id: String(regionId), mapLayers: [] })).toBe('region_mapLayersStale')
+    expect(await submit(admin, { id: String(regionId), mapLayers: [] })).toBe('regions_mapLayersStale')
     expect(await storedLayers(regionId)).toEqual([STORED])
   })
 
@@ -175,7 +175,7 @@ describe.skipIf(!reachable)('updateRegionMapLayers staleness guard', () => {
     await sql`update public.regions set settings = ${sql.json(settingsWith([TEMPLATE]) as never)} where id = ${regionId}`
 
     expect(await submit(admin, { id: String(regionId), known: mapLayersFingerprint([STORED]), mapLayers: [] })).toBe(
-      'region_mapLayersStale',
+      'regions_mapLayersStale',
     )
     expect(await storedLayers(regionId)).toEqual([TEMPLATE])
   })
@@ -185,7 +185,7 @@ describe.skipIf(!reachable)('updateRegionMapLayers staleness guard', () => {
     // fingerprint over an empty list would otherwise match a blob that merely read as empty.
     expect(
       await submit(admin, { id: String(unreadableRegionId), known: mapLayersFingerprint([]), mapLayers: [] }),
-    ).toBe('region_mapLayersUnreadableBody')
+    ).toBe('regions_mapLayersUnreadableBody')
     expect(await storedLayers(unreadableRegionId)).toBe('not a list')
   })
 })

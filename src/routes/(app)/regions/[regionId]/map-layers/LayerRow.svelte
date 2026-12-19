@@ -20,7 +20,7 @@
   // about 512 px, and a blank image cannot be detected, since it loads without CORS.
   const image = $derived(coverageImageUrl(layer, 512, 512))
   const zoom = $derived(
-    layer.minZoom == null ? m.region_mapLayerAllZooms() : m.region_mapLayerFromZoom({ zoom: layer.minZoom }),
+    layer.minZoom == null ? m.regions_mapLayerAllZooms() : m.regions_mapLayerFromZoom({ zoom: layer.minZoom }),
   )
 </script>
 
@@ -42,7 +42,7 @@
   {#snippet description()}
     <span class="text-surface-600-400 mt-0.5 flex items-center gap-2 text-[12.5px]">
       <span class="badge preset-tonal-surface text-xs">
-        {layer.type === 'template' ? m.region_mapLayerTypeTemplate() : m.region_mapLayerTypeWms()}
+        {layer.type === 'template' ? m.regions_mapLayerTypeTemplate() : m.regions_mapLayerTypeWms()}
       </span>
       <span>{zoom}</span>
     </span>

@@ -84,7 +84,7 @@ it('holds the deletion while the counts are unknown', async () => {
 
 it('puts a refused name on the name field', async () => {
   command.mockRejectedValueOnce({
-    body: { field: 'name', message: JSON.stringify({ message: 'region_deleteWrongName' }) },
+    body: { field: 'name', message: JSON.stringify({ message: 'regions_deleteWrongName' }) },
   })
   render(Page)
   await settle()

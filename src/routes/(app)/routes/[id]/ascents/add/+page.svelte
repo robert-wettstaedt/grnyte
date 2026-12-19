@@ -47,7 +47,7 @@
     route.data == null || canLogAscent(global.userRegions, route.data)
       ? undefined
       : {
-          description: m.region_notMember(),
+          description: m.regions_notMember(),
           primaryAction: { href: routeHref, label: m.routes_viewRoute() },
           title: m.form_noPermissionTitle(),
         },

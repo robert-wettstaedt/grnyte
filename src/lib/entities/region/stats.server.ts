@@ -208,7 +208,7 @@ export async function regionStats({ regionFk }: { regionFk: number }, locale: Lo
     : await pinnedTx((tx) => collectRegionStats(tx, regionFk, locale, now))
 
   if (stats == null) {
-    error(404, formError('region_notFound'))
+    error(404, formError('regions_notFound'))
   }
 
   return stats

@@ -51,7 +51,7 @@
     onclick={() => (open = !open)}
   >
     <Icon name={open ? 'chevron-down' : 'chevron-right'} size={12} />
-    {m.event_compareCharacters({ count: (change.after ?? '').length })}
+    {m.events_compareCharacters({ count: (change.after ?? '').length })}
   </button>
 
   {#if open}
@@ -81,14 +81,14 @@
             {#if change.before}
               <p class="whitespace-pre-wrap">{change.before}</p>
             {:else}
-              <p>{m.event_valueNotSet()}</p>
+              <p>{m.events_valueNotSet()}</p>
             {/if}
           </div>
           <div class="text-surface-950-50">
             {#if change.after}
               <p class="whitespace-pre-wrap">{change.after}</p>
             {:else}
-              <p>{m.event_valueNotSet()}</p>
+              <p>{m.events_valueNotSet()}</p>
             {/if}
           </div>
         </div>

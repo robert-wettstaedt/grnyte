@@ -20,15 +20,15 @@
   const action = $derived(
     count > 0
       ? saved
-        ? m.favorite_removeWithCount({ count })
-        : m.favorite_addWithCount({ count })
+        ? m.favorites_removeWithCount({ count })
+        : m.favorites_addWithCount({ count })
       : saved
-        ? m.favorite_remove()
-        : m.favorite_add(),
+        ? m.favorites_remove()
+        : m.favorites_add(),
   )
 
   // The accessible name stays put: `aria-pressed` carries the state, and flipping both announces it twice.
-  const name = $derived(count > 0 ? m.favorite_labelWithCount({ count }) : m.favorite_label())
+  const name = $derived(count > 0 ? m.favorites_labelWithCount({ count }) : m.favorites_label())
 </script>
 
 <KbdTooltip label={action}>
@@ -56,7 +56,7 @@
         {/if}
       </span>
 
-      <span class={ACTION_TOOL_LABEL}>{m.favorite_label()}</span>
+      <span class={ACTION_TOOL_LABEL}>{m.favorites_label()}</span>
     </button>
   {/snippet}
 </KbdTooltip>

@@ -186,7 +186,7 @@ describe.skipIf(!reachable)('requireEditableFile on a file with no ascent behind
   it('404s a file that is not there', async () => {
     await expect(
       requireEditableFile(db, [userRegion(regionId, 'region.edit')], users.stranger.userId, '__file_authz_missing__'),
-    ).rejects.toMatchObject({ body: { message: formError('files_notFound') }, status: 404 })
+    ).rejects.toMatchObject({ body: { message: formError('media_notFound') }, status: 404 })
   })
 })
 

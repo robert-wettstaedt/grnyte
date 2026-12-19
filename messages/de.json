@@ -394,6 +394,7 @@
   "common_more": "Mehr",
   "common_next": "Weiter",
   "common_ok": "OK",
+  "common_optional": "optional",
   "common_person": "Person",
   "common_playVideo": "Video abspielen",
   "common_recommended": "Empfohlen",
@@ -551,9 +552,9 @@
   "error_storeCold_bodyFirstRun": "Verbinde dich einmal, um deine Gebiete, Topos und Routen zu laden. Danach bleiben sie auch ohne Empfang verfügbar.",
   "error_storeCold_bodyRestore": "Die Kopie auf diesem Gerät ist weg. Verbinde dich einmal, um sie neu zu laden.",
   "error_storeCold_title": "Noch nichts heruntergeladen",
-  "event_accoladeCeiling": "Schwerste ihrer Art: {name} in zwölf Monaten",
-  "event_accoladeCommunity": "Beliebt in der Community",
-  "event_accoladeProject": [
+  "events_accoladeCeiling": "Schwerste ihrer Art: {name} in zwölf Monaten",
+  "events_accoladeCommunity": "Beliebt in der Community",
+  "events_accoladeProject": [
     {
       "declarations": ["input days", "input name", "input sessions", "local daysPlural = days: plural"],
       "selectors": ["days", "daysPlural"],
@@ -564,8 +565,8 @@
       }
     }
   ],
-  "event_accoladeProjectMonths": "Projekt {name} durchgestiegen, {sessions} Sessions über {months} Monate",
-  "event_accoladeProjectYears": [
+  "events_accoladeProjectMonths": "Projekt {name} durchgestiegen, {sessions} Sessions über {months} Monate",
+  "events_accoladeProjectYears": [
     {
       "declarations": [
         "input name",
@@ -581,7 +582,7 @@
       }
     }
   ],
-  "event_areaCreated": [
+  "events_areaCreated": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -591,7 +592,7 @@
       }
     }
   ],
-  "event_areaDeleted": [
+  "events_areaDeleted": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -601,7 +602,7 @@
       }
     }
   ],
-  "event_areaDeletedFile": [
+  "events_areaDeletedFile": [
     {
       "declarations": ["input actor", "input media", "input name", "input person"],
       "selectors": ["person", "media"],
@@ -615,7 +616,7 @@
       }
     }
   ],
-  "event_areaDeletedParkingLocation": [
+  "events_areaDeletedParkingLocation": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -625,7 +626,7 @@
       }
     }
   ],
-  "event_areaUpdated": [
+  "events_areaUpdated": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -635,7 +636,7 @@
       }
     }
   ],
-  "event_areaUpdatedDescription": [
+  "events_areaUpdatedDescription": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -645,7 +646,7 @@
       }
     }
   ],
-  "event_areaUpdatedMergedFrom": [
+  "events_areaUpdatedMergedFrom": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -655,7 +656,7 @@
       }
     }
   ],
-  "event_areaUpdatedName": [
+  "events_areaUpdatedName": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -665,7 +666,7 @@
       }
     }
   ],
-  "event_areaUpdatedParent": [
+  "events_areaUpdatedParent": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -675,7 +676,7 @@
       }
     }
   ],
-  "event_areaUpdatedParkingLocation": [
+  "events_areaUpdatedParkingLocation": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -685,7 +686,7 @@
       }
     }
   ],
-  "event_ascentCreated": [
+  "events_ascentCreated": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -695,7 +696,7 @@
       }
     }
   ],
-  "event_ascentCreatedAttempt": [
+  "events_ascentCreatedAttempt": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -705,7 +706,7 @@
       }
     }
   ],
-  "event_ascentCreatedFlash": [
+  "events_ascentCreatedFlash": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -715,7 +716,7 @@
       }
     }
   ],
-  "event_ascentCreatedRedpoint": [
+  "events_ascentCreatedRedpoint": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -725,7 +726,7 @@
       }
     }
   ],
-  "event_ascentCreatedRepeat": [
+  "events_ascentCreatedRepeat": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -735,7 +736,7 @@
       }
     }
   ],
-  "event_ascentDeleted": [
+  "events_ascentDeleted": [
     {
       "declarations": ["input actor", "input climber", "input name", "input owner", "input person"],
       "selectors": ["person", "owner"],
@@ -749,7 +750,7 @@
       }
     }
   ],
-  "event_ascentDeletedFile": [
+  "events_ascentDeletedFile": [
     {
       "declarations": ["input actor", "input climber", "input media", "input name", "input owner", "input person"],
       "selectors": ["person", "owner", "media"],
@@ -775,8 +776,8 @@
       }
     }
   ],
-  "event_ascentOpinion": "Meinung",
-  "event_ascentUpdated": [
+  "events_ascentOpinion": "Meinung",
+  "events_ascentUpdated": [
     {
       "declarations": ["input actor", "input climber", "input name", "input owner", "input person"],
       "selectors": ["person", "owner"],
@@ -790,7 +791,7 @@
       }
     }
   ],
-  "event_blockCreated": [
+  "events_blockCreated": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -800,7 +801,7 @@
       }
     }
   ],
-  "event_blockDeleted": [
+  "events_blockDeleted": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -810,7 +811,7 @@
       }
     }
   ],
-  "event_blockDeletedFile": [
+  "events_blockDeletedFile": [
     {
       "declarations": ["input actor", "input media", "input name", "input person"],
       "selectors": ["person", "media"],
@@ -824,7 +825,7 @@
       }
     }
   ],
-  "event_blockDeletedLocation": [
+  "events_blockDeletedLocation": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -834,7 +835,7 @@
       }
     }
   ],
-  "event_blockDeletedTopo": [
+  "events_blockDeletedTopo": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -844,7 +845,7 @@
       }
     }
   ],
-  "event_blockUpdated": [
+  "events_blockUpdated": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -854,7 +855,7 @@
       }
     }
   ],
-  "event_blockUpdatedDescription": [
+  "events_blockUpdatedDescription": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -864,7 +865,7 @@
       }
     }
   ],
-  "event_blockUpdatedLocation": [
+  "events_blockUpdatedLocation": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -874,7 +875,7 @@
       }
     }
   ],
-  "event_blockUpdatedMergedFrom": [
+  "events_blockUpdatedMergedFrom": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -884,7 +885,7 @@
       }
     }
   ],
-  "event_blockUpdatedName": [
+  "events_blockUpdatedName": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -894,7 +895,7 @@
       }
     }
   ],
-  "event_blockUpdatedOrder": [
+  "events_blockUpdatedOrder": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -904,7 +905,7 @@
       }
     }
   ],
-  "event_blockUpdatedParent": [
+  "events_blockUpdatedParent": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -914,7 +915,7 @@
       }
     }
   ],
-  "event_blockUpdatedTopo": [
+  "events_blockUpdatedTopo": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -924,7 +925,7 @@
       }
     }
   ],
-  "event_changeFileRemoved": [
+  "events_changeFileRemoved": [
     {
       "declarations": ["input media"],
       "selectors": ["media"],
@@ -935,23 +936,23 @@
       }
     }
   ],
-  "event_changeLocationApproximate": "Ungefähr",
-  "event_changeLocationConfirmed": "Ungefährer Standort bestätigt",
-  "event_changeLocationMoved": "Um {distance} verschoben",
-  "event_changeLocationRemoved": "Standort entfernt",
-  "event_changeLocationSet": "Standort gesetzt",
-  "event_changeLocationUpdated": "Standort aktualisiert",
-  "event_changeTagAdded": "{tag} hinzugefügt",
-  "event_changeTagRemoved": "{tag} entfernt",
-  "event_changeTopoLineAdded": "{route} gezeichnet",
-  "event_changeTopoLineRedrawn": "{route} neu gezeichnet",
-  "event_changeTopoLineRemoved": "{route} gelöscht",
-  "event_changeTopoLinesUpdated": "Linien aktualisiert",
-  "event_changeTopoPhotoAdded": "Foto hinzugefügt",
-  "event_changeTopoPhotoReplaced": "Foto ersetzt",
-  "event_changeTopoReordered": "Fotos neu sortiert",
-  "event_changeTopoUpdated": "Topo neu gezeichnet",
-  "event_compareCharacters": [
+  "events_changeLocationApproximate": "Ungefähr",
+  "events_changeLocationConfirmed": "Ungefährer Standort bestätigt",
+  "events_changeLocationMoved": "Um {distance} verschoben",
+  "events_changeLocationRemoved": "Standort entfernt",
+  "events_changeLocationSet": "Standort gesetzt",
+  "events_changeLocationUpdated": "Standort aktualisiert",
+  "events_changeTagAdded": "{tag} hinzugefügt",
+  "events_changeTagRemoved": "{tag} entfernt",
+  "events_changeTopoLineAdded": "{route} gezeichnet",
+  "events_changeTopoLineRedrawn": "{route} neu gezeichnet",
+  "events_changeTopoLineRemoved": "{route} gelöscht",
+  "events_changeTopoLinesUpdated": "Linien aktualisiert",
+  "events_changeTopoPhotoAdded": "Foto hinzugefügt",
+  "events_changeTopoPhotoReplaced": "Foto ersetzt",
+  "events_changeTopoReordered": "Fotos neu sortiert",
+  "events_changeTopoUpdated": "Topo neu gezeichnet",
+  "events_compareCharacters": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -961,9 +962,9 @@
       }
     }
   ],
-  "event_fieldDateTime": "Datum",
-  "event_fieldDescription": "Beschreibung",
-  "event_fieldFile": [
+  "events_fieldDateTime": "Datum",
+  "events_fieldDescription": "Beschreibung",
+  "events_fieldFile": [
     {
       "declarations": ["input media"],
       "selectors": ["media"],
@@ -974,26 +975,26 @@
       }
     }
   ],
-  "event_fieldFirstAscensionist": "Erstbegeher",
-  "event_fieldFirstAscensionists": "Erstbegeher",
-  "event_fieldFirstAscentYear": "Jahr der Erstbegehung",
-  "event_fieldGrade": "Schwierigkeit",
-  "event_fieldHumidity": "Luftfeuchtigkeit",
-  "event_fieldLocation": "Standort",
-  "event_fieldMergedFrom": "Vereint",
-  "event_fieldName": "Name",
-  "event_fieldNotes": "Notizen",
-  "event_fieldParent": "Verschoben",
-  "event_fieldParkingLocation": "Parkplatz",
-  "event_fieldRating": "Bewertung",
-  "event_fieldRole": "Rolle",
-  "event_fieldSource": "Quelle",
-  "event_fieldTags": "Tags",
-  "event_fieldTemperature": "Temperatur",
-  "event_fieldTopo": "Topo",
-  "event_fieldType": "Art",
-  "event_fieldUsername": "Benutzername",
-  "event_fileUpdatedSource": [
+  "events_fieldFirstAscensionist": "Erstbegeher",
+  "events_fieldFirstAscensionists": "Erstbegeher",
+  "events_fieldFirstAscentYear": "Jahr der Erstbegehung",
+  "events_fieldGrade": "Schwierigkeit",
+  "events_fieldHumidity": "Luftfeuchtigkeit",
+  "events_fieldLocation": "Standort",
+  "events_fieldMergedFrom": "Vereint",
+  "events_fieldName": "Name",
+  "events_fieldNotes": "Notizen",
+  "events_fieldParent": "Verschoben",
+  "events_fieldParkingLocation": "Parkplatz",
+  "events_fieldRating": "Bewertung",
+  "events_fieldRole": "Rolle",
+  "events_fieldSource": "Quelle",
+  "events_fieldTags": "Tags",
+  "events_fieldTemperature": "Temperatur",
+  "events_fieldTopo": "Topo",
+  "events_fieldType": "Art",
+  "events_fieldUsername": "Benutzername",
+  "events_fileUpdatedSource": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1003,7 +1004,7 @@
       }
     }
   ],
-  "event_fileUploaded": [
+  "events_fileUploaded": [
     {
       "declarations": ["input actor", "input media", "input name", "input owner", "input person"],
       "selectors": ["person", "owner", "media"],
@@ -1023,7 +1024,7 @@
       }
     }
   ],
-  "event_genericChange": [
+  "events_genericChange": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1033,7 +1034,7 @@
       }
     }
   ],
-  "event_groupEdits": [
+  "events_groupEdits": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1043,7 +1044,7 @@
       }
     }
   ],
-  "event_groupFilesRemoved": [
+  "events_groupFilesRemoved": [
     {
       "declarations": ["input actor", "input media", "input person"],
       "selectors": ["person", "media"],
@@ -1057,7 +1058,7 @@
       }
     }
   ],
-  "event_groupImport": [
+  "events_groupImport": [
     {
       "declarations": [
         "input actor",
@@ -1075,7 +1076,7 @@
       }
     }
   ],
-  "event_groupRemovals": [
+  "events_groupRemovals": [
     {
       "declarations": ["input actor", "input person"],
       "selectors": ["person"],
@@ -1085,7 +1086,7 @@
       }
     }
   ],
-  "event_groupSession": [
+  "events_groupSession": [
     {
       "declarations": ["input actor", "input person"],
       "selectors": ["person"],
@@ -1095,7 +1096,7 @@
       }
     }
   ],
-  "event_groupUploads": [
+  "events_groupUploads": [
     {
       "declarations": ["input actor", "input media", "input name", "input owner", "input person"],
       "selectors": ["person", "owner", "media"],
@@ -1115,20 +1116,20 @@
       }
     }
   ],
-  "event_hideChanges": "Änderungen ausblenden",
-  "event_metaCreated": "Erstellt {time} von {actor}",
-  "event_metaCreatedOn": "Erstellt am {time} von {actor}",
-  "event_metaCreatedOnUnknown": "Erstellt am {time}",
-  "event_metaCreatedUnknown": "Erstellt {time}",
-  "event_metaNoChanges": "Seitdem keine Änderungen erfasst.",
-  "event_metaUpdated": "Aktualisiert {time} von {actor}",
-  "event_metaUpdatedOn": "Aktualisiert am {time} von {actor}",
-  "event_metaUpdatedOnUnknown": "Aktualisiert am {time}",
-  "event_metaUpdatedUnknown": "Aktualisiert {time}",
-  "event_moreEntities": "{count} weitere",
-  "event_notFound": "Dieser Eintrag ist weg",
-  "event_notFoundBody": "Jemand hat ihn gelöscht, oder er gehört zu einer Community, in der du nicht bist.",
-  "event_routeCreated": [
+  "events_hideChanges": "Änderungen ausblenden",
+  "events_metaCreated": "Erstellt {time} von {actor}",
+  "events_metaCreatedOn": "Erstellt am {time} von {actor}",
+  "events_metaCreatedOnUnknown": "Erstellt am {time}",
+  "events_metaCreatedUnknown": "Erstellt {time}",
+  "events_metaNoChanges": "Seitdem keine Änderungen erfasst.",
+  "events_metaUpdated": "Aktualisiert {time} von {actor}",
+  "events_metaUpdatedOn": "Aktualisiert am {time} von {actor}",
+  "events_metaUpdatedOnUnknown": "Aktualisiert am {time}",
+  "events_metaUpdatedUnknown": "Aktualisiert {time}",
+  "events_moreEntities": "{count} weitere",
+  "events_notFound": "Dieser Eintrag ist weg",
+  "events_notFoundBody": "Jemand hat ihn gelöscht, oder er gehört zu einer Community, in der du nicht bist.",
+  "events_routeCreated": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1138,7 +1139,7 @@
       }
     }
   ],
-  "event_routeDeleted": [
+  "events_routeDeleted": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1148,7 +1149,7 @@
       }
     }
   ],
-  "event_routeDeletedFile": [
+  "events_routeDeletedFile": [
     {
       "declarations": ["input actor", "input media", "input name", "input person"],
       "selectors": ["person", "media"],
@@ -1162,7 +1163,7 @@
       }
     }
   ],
-  "event_routeUpdated": [
+  "events_routeUpdated": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1172,7 +1173,7 @@
       }
     }
   ],
-  "event_routeUpdatedDescription": [
+  "events_routeUpdatedDescription": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1182,7 +1183,7 @@
       }
     }
   ],
-  "event_routeUpdatedFirstAscensionists": [
+  "events_routeUpdatedFirstAscensionists": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1192,7 +1193,7 @@
       }
     }
   ],
-  "event_routeUpdatedFirstAscentYear": [
+  "events_routeUpdatedFirstAscentYear": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1202,7 +1203,7 @@
       }
     }
   ],
-  "event_routeUpdatedGradeFk": [
+  "events_routeUpdatedGradeFk": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1212,7 +1213,7 @@
       }
     }
   ],
-  "event_routeUpdatedMergedFrom": [
+  "events_routeUpdatedMergedFrom": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1222,7 +1223,7 @@
       }
     }
   ],
-  "event_routeUpdatedName": [
+  "events_routeUpdatedName": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1232,7 +1233,7 @@
       }
     }
   ],
-  "event_routeUpdatedParent": [
+  "events_routeUpdatedParent": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1242,7 +1243,7 @@
       }
     }
   ],
-  "event_routeUpdatedRating": [
+  "events_routeUpdatedRating": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1252,7 +1253,7 @@
       }
     }
   ],
-  "event_routeUpdatedTags": [
+  "events_routeUpdatedTags": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1262,8 +1263,8 @@
       }
     }
   ],
-  "event_showChanges": "Änderungen anzeigen",
-  "event_summaryAreas": [
+  "events_showChanges": "Änderungen anzeigen",
+  "events_summaryAreas": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -1273,7 +1274,7 @@
       }
     }
   ],
-  "event_summaryAscents": [
+  "events_summaryAscents": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -1283,7 +1284,7 @@
       }
     }
   ],
-  "event_summaryBlocks": [
+  "events_summaryBlocks": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -1293,8 +1294,8 @@
       }
     }
   ],
-  "event_summaryClimbedOn": "Begangen am {date}",
-  "event_summaryEdits": [
+  "events_summaryClimbedOn": "Begangen am {date}",
+  "events_summaryEdits": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -1304,7 +1305,7 @@
       }
     }
   ],
-  "event_summaryFiles": [
+  "events_summaryFiles": [
     {
       "declarations": ["input count", "input media", "local countPlural = count: plural"],
       "selectors": ["media", "countPlural"],
@@ -1318,7 +1319,7 @@
       }
     }
   ],
-  "event_summaryRemovals": [
+  "events_summaryRemovals": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -1328,7 +1329,7 @@
       }
     }
   ],
-  "event_summaryRoutes": [
+  "events_summaryRoutes": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -1338,7 +1339,7 @@
       }
     }
   ],
-  "event_userCreatedInvitation": [
+  "events_userCreatedInvitation": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1348,7 +1349,7 @@
       }
     }
   ],
-  "event_userDeletedInvitation": [
+  "events_userDeletedInvitation": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1358,7 +1359,7 @@
       }
     }
   ],
-  "event_userDeletedMembership": [
+  "events_userDeletedMembership": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1368,7 +1369,7 @@
       }
     }
   ],
-  "event_userDeletedRole": [
+  "events_userDeletedRole": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1378,7 +1379,7 @@
       }
     }
   ],
-  "event_userUpdatedFirstAscensionist": [
+  "events_userUpdatedFirstAscensionist": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1388,7 +1389,7 @@
       }
     }
   ],
-  "event_userUpdatedInvitation": [
+  "events_userUpdatedInvitation": [
     {
       "declarations": ["input actor", "input person"],
       "selectors": ["person"],
@@ -1398,7 +1399,7 @@
       }
     }
   ],
-  "event_userUpdatedRole": [
+  "events_userUpdatedRole": [
     {
       "declarations": ["input actor", "input name", "input person"],
       "selectors": ["person"],
@@ -1408,7 +1409,7 @@
       }
     }
   ],
-  "event_userUpdatedUsername": [
+  "events_userUpdatedUsername": [
     {
       "declarations": ["input actor", "input person"],
       "selectors": ["person"],
@@ -1418,7 +1419,7 @@
       }
     }
   ],
-  "event_valueNotSet": "Nicht gesetzt",
+  "events_valueNotSet": "Nicht gesetzt",
   "explore_noRegionBody": "Gebiete, Topos und Routen gibt es nur innerhalb einer Region. Wenn dich jemand eingeladen hat, bitte ihn um einen neuen Link.",
   "explore_noRegionTitle": "Du bist noch in keiner Region",
   "explore_openArea": "{name} öffnen",
@@ -1427,8 +1428,8 @@
   "faq_metaDescription": "Häufige Fragen zu {name}: wer deine Region sehen kann, was es kostet, wie du an deine Daten kommst, und warum es keine öffentliche Seite gibt.",
   "faq_overview": "Alle Fragen",
   "faq_title": "FAQ",
-  "favorite_add": "Favorit hinzufügen",
-  "favorite_addWithCount": [
+  "favorites_add": "Favorit hinzufügen",
+  "favorites_addWithCount": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -1438,8 +1439,8 @@
       }
     }
   ],
-  "favorite_label": "Favorit",
-  "favorite_labelWithCount": [
+  "favorites_label": "Favorit",
+  "favorites_labelWithCount": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -1449,8 +1450,8 @@
       }
     }
   ],
-  "favorite_remove": "Favorit entfernen",
-  "favorite_removeWithCount": [
+  "favorites_remove": "Favorit entfernen",
+  "favorites_removeWithCount": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -1513,8 +1514,6 @@
   "feedback_statusAnswered": "Beantwortet",
   "feedback_statusOpen": "Unbeantwortet",
   "feedback_title": "Feedback senden",
-  "files_notFound": "Datei nicht gefunden",
-  "files_sharedFile": "Geteilte Datei",
   "filter_ascent": "Begehungen",
   "filter_ascentDone": "Geklettert",
   "filter_ascentProject": "Projekte",
@@ -1715,6 +1714,7 @@
   "media_loading": "Wird geladen…",
   "media_mute": "Stummschalten",
   "media_next": "Nächstes",
+  "media_notFound": "Datei nicht gefunden",
   "media_offline": "Fotos und Videos brauchen eine Verbindung.",
   "media_onlyAscentAuthor": "Nur wer die Begehung eingetragen hat, kann Medien hinzufügen",
   "media_openImage": "Bild öffnen",
@@ -1727,6 +1727,7 @@
   "media_seek": "Spulen",
   "media_sharePending": "Dieses Video wird noch vorbereitet. Der Link kann noch nicht abgespielt werden.",
   "media_shareUnavailable": "Dieses Video konnte nicht vorbereitet werden. Der Link wird nie abgespielt werden.",
+  "media_sharedFile": "Geteilte Datei",
   "media_source": "Quelle",
   "media_sourceVideoOnly": "Nur Videos haben eine Quelle",
   "media_speed": "Geschwindigkeit",
@@ -1926,7 +1927,6 @@
   "onboarding_namePlaceholder": "Frankenjura",
   "onboarding_subtitle": "Eine Region ist der gemeinsame Kletterführer einer Community.",
   "onboarding_title": "Region starten",
-  "optional": "optional",
   "parking_approach": "Zustieg",
   "parking_byCoordinates": "Koordinaten",
   "parking_clearPath": "Weg löschen",
@@ -1961,6 +1961,7 @@
   ],
   "profile_completedProjects": "Abgeschlossene Projekte",
   "profile_contributions": "Beiträge",
+  "profile_deleted": "Gelöschtes Konto",
   "profile_favorites": "Favoriten",
   "profile_firstAscentNudge": "Logge deine erste Begehung",
   "profile_firstAscentNudgeBody": "Finde die Route, die du geklettert hast, und logge sie.",
@@ -1972,6 +1973,7 @@
   "profile_noFavorites": "Noch keine Favoriten",
   "profile_noFirstAscents": "Noch keine Erstbegehungen",
   "profile_noProjects": "Keine Projekte",
+  "profile_notFound": "Benutzer nicht gefunden",
   "profile_openProjects": "Offene Projekte",
   "profile_recentSessions": "Letzte Sessions",
   "profile_removeAll": "Alle entfernen",
@@ -1999,6 +2001,7 @@
   "profile_sortRecent": "Neueste",
   "profile_sortSessions": "Sessions",
   "profile_title": "Profil",
+  "profile_unknown": "Jemand",
   "push_authSpikeTitle": "Häufung von {kind}",
   "push_deniedBody": "Dein Browser blockiert Benachrichtigungen für diese Seite. Aktiviere sie in deinen Browser-Einstellungen und komm dann zurück.",
   "push_deniedTitle": "Benachrichtigungen sind blockiert",
@@ -2129,13 +2132,13 @@
   "reference_routeUnavailable": "Route offline nicht verfügbar",
   "reference_userNotFound": "Benutzer nicht gefunden",
   "reference_userUnavailable": "Benutzer offline nicht verfügbar",
-  "region_cannotChangeOwnRole": "Du kannst deine eigene Rolle nicht ändern",
-  "region_capBody": "Das ist das Limit pro Konto. Öffne eine davon, um sie umzubenennen oder zu verwalten.",
-  "region_capReached": "Du kannst höchstens {count} Regionen starten.",
-  "region_capTitle": "Du hast bereits {count} Regionen",
-  "region_createdAt": "Erstellt",
-  "region_delete": "Region löschen",
-  "region_deleteAscents": [
+  "regions_cannotChangeOwnRole": "Du kannst deine eigene Rolle nicht ändern",
+  "regions_capBody": "Das ist das Limit pro Konto. Öffne eine davon, um sie umzubenennen oder zu verwalten.",
+  "regions_capReached": "Du kannst höchstens {count} Regionen starten.",
+  "regions_capTitle": "Du hast bereits {count} Regionen",
+  "regions_createdAt": "Erstellt",
+  "regions_delete": "Region löschen",
+  "regions_deleteAscents": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -2145,8 +2148,8 @@
       }
     }
   ],
-  "region_deleteIntro": "Damit löschst du {region} und alles darin für alle Mitglieder: Gebiete, Blöcke, Routen, Topos, Medien, Kommentare und Begehungen. Das lässt sich nicht rückgängig machen.",
-  "region_deleteMembers": [
+  "regions_deleteIntro": "Damit löschst du {region} und alles darin für alle Mitglieder: Gebiete, Blöcke, Routen, Topos, Medien, Kommentare und Begehungen. Das lässt sich nicht rückgängig machen.",
+  "regions_deleteMembers": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -2156,105 +2159,105 @@
       }
     }
   ],
-  "region_deleteNameLabel": "Gib {region} ein, um zu bestätigen",
-  "region_deleteWrongName": "Das ist nicht der Name der Region",
-  "region_deleted": "Du hast {name} gelöscht",
-  "region_emptyBody": "Leg ihr erstes Gebiet an, einen benannten Ort zum Klettern, etwa ein Waldstück oder einen Felsen.",
-  "region_emptyCta": "Erstes Gebiet anlegen",
-  "region_emptyReadOnly": "In dieser Region hat noch niemand ein Gebiet angelegt.",
-  "region_emptyTitle": "{name} ist leer",
-  "region_emptyTitleAny": "Noch keine Gebiete",
-  "region_handOver": "Zur Inhaber:in machen",
-  "region_handOverAction": "Übergeben",
-  "region_handOverAdminOnly": "Nur ein Admin kann Inhaber:in werden. Mach die Person zuerst zum Admin.",
-  "region_handOverCapReached": "Der Person gehören schon {count} Regionen. Mehr geht nicht.",
-  "region_handOverIntro": "{name} wird Inhaber:in von {region}. Nur die Inhaber:in kann die Region löschen oder übergeben. Du bleibst Admin.",
-  "region_handOverNext": "Tipp auf Übergeben, um {name} zur Inhaber:in zu machen.",
-  "region_handOverRole": "Admin von {region}",
-  "region_handOverTitle": "Region übergeben",
-  "region_handedOver": "{name} ist jetzt Inhaber:in dieser Region",
-  "region_invite": "Einladen",
-  "region_inviteAlreadyMember": "Diese Adresse ist bereits Mitglied dieser Region",
-  "region_inviteEmail": "E-Mail-Adresse",
-  "region_inviteMember": "Jemanden einladen",
-  "region_inviteNotDelivered": "Nicht zugestellt",
-  "region_invitePending": "Ausstehend",
-  "region_inviteResend": "Einladung erneut senden",
-  "region_inviteResendWait": "Vor einem Moment gesendet. Warte, bevor du es erneut sendest",
-  "region_inviteResending": "Wird erneut an {email} gesendet",
-  "region_inviteRevoke": "Einladung zurückziehen",
-  "region_inviteRevoked": "Einladung für {email} zurückgezogen",
-  "region_inviteSaved": "Einladung für {email} gespeichert",
-  "region_inviteSending": "Wird gesendet…",
-  "region_inviteSentAt": "Gesendet {time}",
-  "region_invitedBy": "Eingeladen von {name}",
-  "region_leave": "Region verlassen",
-  "region_leaveConfirm": "{name} verlassen? Du verlierst den Zugriff auf alles darin, bis dich jemand wieder einlädt.",
-  "region_left": "Du hast {name} verlassen",
-  "region_leftUnnamed": "Du hast die Region verlassen",
-  "region_live_body": "Deine erste Route steht. Lade deine Community ein, dann erscheinen ihre Begehungen hier.",
-  "region_live_dismiss": "Zurück zu deiner Route",
-  "region_live_invite": "Leute einladen",
-  "region_live_title": "{name} ist live",
-  "region_mapLayerAdd": "Ebene hinzufügen",
-  "region_mapLayerAllZooms": "Alle Zoomstufen",
-  "region_mapLayerAttributions": "Quellenangaben",
-  "region_mapLayerAttributionsHint": "Eine Angabe pro Zeile, wird im Quellenfeld der Karte angezeigt.",
-  "region_mapLayerCoverage": "Abdeckung",
-  "region_mapLayerCoverageEast": "Ost",
-  "region_mapLayerCoverageHint": "West, Süd, Ost, Nord, in Grad.",
-  "region_mapLayerCoverageNone": "Dieser Dienst sagt nicht, wo er Daten hat, also gib es hier ein. Ohne Angabe fordert die Karte die Kacheln dieser Ebene überall an.",
-  "region_mapLayerCoverageNorth": "Nord",
-  "region_mapLayerCoverageRead": "Vom Dienst gelesen. Außerhalb davon lädt die Karte keine Kacheln.",
-  "region_mapLayerCoverageReading": "Abdeckung wird vom Dienst gelesen…",
-  "region_mapLayerCoverageSouth": "Süd",
-  "region_mapLayerCoverageWest": "West",
-  "region_mapLayerDuplicate": "Eine andere Ebene dieser Region nutzt diese Adresse schon. Entferne das Duplikat, statt sie doppelt zu speichern.",
-  "region_mapLayerFromZoom": "Ab Zoomstufe {zoom}",
-  "region_mapLayerHiddenInvalid": "Eine andere Ebene dieser Region enthält einen Wert, den dieses Formular ablehnt. Bis er korrigiert ist, lässt sich nichts speichern:",
-  "region_mapLayerMaxZoom": "Details enden bei Zoomstufe",
-  "region_mapLayerMaxZoomHint": "Jenseits dieser Zoomstufe hat der Dienst keine echten Daten. Die Karte vergrößert dann die Kacheln dieser Stufe, statt weitere anzufordern.",
-  "region_mapLayerMinZoom": "Ab Zoomstufe",
-  "region_mapLayerMinZoomHint": "Weiter herausgezoomt ausgeblendet.",
-  "region_mapLayerName": "Name der Ebene",
-  "region_mapLayerNotFoundBody": "Sie wurde entfernt, oder ihre Adresse hat sich geändert.",
-  "region_mapLayerNotFoundTitle": "Diese Kartenebene gibt es nicht mehr",
-  "region_mapLayerOpacity": "Deckkraft",
-  "region_mapLayerPlaceholderSection": "Zeigt beim Hineinzoomen einen Platzhalter?",
-  "region_mapLayerPreview": "Nur diese Ebene, über der Grundkarte. Aktualisiert sich kurz, nachdem du aufhörst zu tippen.",
-  "region_mapLayerRemove": "Ebene entfernen",
-  "region_mapLayerRemoveConfirm": "Die Karte zeigt {name} dann für niemanden in dieser Region mehr.",
-  "region_mapLayerTypeTemplate": "Vorlage",
-  "region_mapLayerTypeWms": "WMS",
-  "region_mapLayerUrl": "Anfrage-URL",
-  "region_mapLayerUrlHint": "Füge eine vollständige WMS-Anfrage-URL ein oder eine https-Adresse mit {placeholder}, die Bilder mit 256 px anfordert.",
-  "region_mapLayers": "Kartenebenen",
-  "region_mapLayersEmpty": "Noch keine Kartenebenen. Füge eine hinzu, um sie für alle in dieser Region über die Karte zu legen.",
-  "region_mapLayersStale": "Die Kartenebenen haben sich geändert, während diese Seite offen war. Öffne sie erneut und nimm die Änderung noch einmal vor.",
-  "region_mapLayersUnreadableBody": "Diese Version der App kann nicht alle Kartenebenen dieser Region lesen, und ein Speichern würde die unlesbaren entfernen. Ein Update der App hilft womöglich.",
-  "region_mapLayersUnreadableTitle": "Einige dieser Kartenebenen sind nicht lesbar",
-  "region_memberGone": "Die Person ist nicht mehr in dieser Region, oder der Link ist veraltet.",
-  "region_memberNotFound": "Mitglied nicht gefunden",
-  "region_memberRemoved": "{name} entfernt",
-  "region_members": "Mitglieder",
-  "region_new": "Neue Region",
-  "region_notFound": "Region nicht gefunden",
-  "region_notMember": "Du bist kein Mitglied dieser Region. Bitte jemanden darin um eine Einladung.",
-  "region_nothingToRestore": "Nichts zum Wiederherstellen",
-  "region_ownedCount": "Du hast {owned} von {total} Regionen.",
-  "region_ownerMustHandOver": "Dir gehört diese Region. Übergib sie zuerst an einen anderen Admin.",
-  "region_ownerOnly": "Das kann nur die Inhaber:in dieser Region.",
-  "region_ownerProtected": "Die Inhaber:in lässt sich nicht herabstufen oder entfernen. Nur sie selbst kann die Region übergeben.",
-  "region_removeMember": "{name} entfernen",
-  "region_role": "Rolle",
-  "region_roleUpdated": "Rolle aktualisiert",
-  "region_seatsFull": "Alle {total} Plätze sind belegt",
-  "region_seatsOneLeft": "{used} von {total} Plätzen belegt, 1 frei",
-  "region_seatsUsed": "{used} von {total} Plätzen belegt",
-  "region_select": "Region auswählen",
-  "region_stats": "Statistik",
-  "region_statsActivity": "Aktivität",
-  "region_statsActivityCount": [
+  "regions_deleteNameLabel": "Gib {region} ein, um zu bestätigen",
+  "regions_deleteWrongName": "Das ist nicht der Name der Region",
+  "regions_deleted": "Du hast {name} gelöscht",
+  "regions_emptyBody": "Leg ihr erstes Gebiet an, einen benannten Ort zum Klettern, etwa ein Waldstück oder einen Felsen.",
+  "regions_emptyCta": "Erstes Gebiet anlegen",
+  "regions_emptyReadOnly": "In dieser Region hat noch niemand ein Gebiet angelegt.",
+  "regions_emptyTitle": "{name} ist leer",
+  "regions_emptyTitleAny": "Noch keine Gebiete",
+  "regions_handOver": "Zur Inhaber:in machen",
+  "regions_handOverAction": "Übergeben",
+  "regions_handOverAdminOnly": "Nur ein Admin kann Inhaber:in werden. Mach die Person zuerst zum Admin.",
+  "regions_handOverCapReached": "Der Person gehören schon {count} Regionen. Mehr geht nicht.",
+  "regions_handOverIntro": "{name} wird Inhaber:in von {region}. Nur die Inhaber:in kann die Region löschen oder übergeben. Du bleibst Admin.",
+  "regions_handOverNext": "Tipp auf Übergeben, um {name} zur Inhaber:in zu machen.",
+  "regions_handOverRole": "Admin von {region}",
+  "regions_handOverTitle": "Region übergeben",
+  "regions_handedOver": "{name} ist jetzt Inhaber:in dieser Region",
+  "regions_invite": "Einladen",
+  "regions_inviteAlreadyMember": "Diese Adresse ist bereits Mitglied dieser Region",
+  "regions_inviteEmail": "E-Mail-Adresse",
+  "regions_inviteMember": "Jemanden einladen",
+  "regions_inviteNotDelivered": "Nicht zugestellt",
+  "regions_invitePending": "Ausstehend",
+  "regions_inviteResend": "Einladung erneut senden",
+  "regions_inviteResendWait": "Vor einem Moment gesendet. Warte, bevor du es erneut sendest",
+  "regions_inviteResending": "Wird erneut an {email} gesendet",
+  "regions_inviteRevoke": "Einladung zurückziehen",
+  "regions_inviteRevoked": "Einladung für {email} zurückgezogen",
+  "regions_inviteSaved": "Einladung für {email} gespeichert",
+  "regions_inviteSending": "Wird gesendet…",
+  "regions_inviteSentAt": "Gesendet {time}",
+  "regions_invitedBy": "Eingeladen von {name}",
+  "regions_leave": "Region verlassen",
+  "regions_leaveConfirm": "{name} verlassen? Du verlierst den Zugriff auf alles darin, bis dich jemand wieder einlädt.",
+  "regions_left": "Du hast {name} verlassen",
+  "regions_leftUnnamed": "Du hast die Region verlassen",
+  "regions_live_body": "Deine erste Route steht. Lade deine Community ein, dann erscheinen ihre Begehungen hier.",
+  "regions_live_dismiss": "Zurück zu deiner Route",
+  "regions_live_invite": "Leute einladen",
+  "regions_live_title": "{name} ist live",
+  "regions_mapLayerAdd": "Ebene hinzufügen",
+  "regions_mapLayerAllZooms": "Alle Zoomstufen",
+  "regions_mapLayerAttributions": "Quellenangaben",
+  "regions_mapLayerAttributionsHint": "Eine Angabe pro Zeile, wird im Quellenfeld der Karte angezeigt.",
+  "regions_mapLayerCoverage": "Abdeckung",
+  "regions_mapLayerCoverageEast": "Ost",
+  "regions_mapLayerCoverageHint": "West, Süd, Ost, Nord, in Grad.",
+  "regions_mapLayerCoverageNone": "Dieser Dienst sagt nicht, wo er Daten hat, also gib es hier ein. Ohne Angabe fordert die Karte die Kacheln dieser Ebene überall an.",
+  "regions_mapLayerCoverageNorth": "Nord",
+  "regions_mapLayerCoverageRead": "Vom Dienst gelesen. Außerhalb davon lädt die Karte keine Kacheln.",
+  "regions_mapLayerCoverageReading": "Abdeckung wird vom Dienst gelesen…",
+  "regions_mapLayerCoverageSouth": "Süd",
+  "regions_mapLayerCoverageWest": "West",
+  "regions_mapLayerDuplicate": "Eine andere Ebene dieser Region nutzt diese Adresse schon. Entferne das Duplikat, statt sie doppelt zu speichern.",
+  "regions_mapLayerFromZoom": "Ab Zoomstufe {zoom}",
+  "regions_mapLayerHiddenInvalid": "Eine andere Ebene dieser Region enthält einen Wert, den dieses Formular ablehnt. Bis er korrigiert ist, lässt sich nichts speichern:",
+  "regions_mapLayerMaxZoom": "Details enden bei Zoomstufe",
+  "regions_mapLayerMaxZoomHint": "Jenseits dieser Zoomstufe hat der Dienst keine echten Daten. Die Karte vergrößert dann die Kacheln dieser Stufe, statt weitere anzufordern.",
+  "regions_mapLayerMinZoom": "Ab Zoomstufe",
+  "regions_mapLayerMinZoomHint": "Weiter herausgezoomt ausgeblendet.",
+  "regions_mapLayerName": "Name der Ebene",
+  "regions_mapLayerNotFoundBody": "Sie wurde entfernt, oder ihre Adresse hat sich geändert.",
+  "regions_mapLayerNotFoundTitle": "Diese Kartenebene gibt es nicht mehr",
+  "regions_mapLayerOpacity": "Deckkraft",
+  "regions_mapLayerPlaceholderSection": "Zeigt beim Hineinzoomen einen Platzhalter?",
+  "regions_mapLayerPreview": "Nur diese Ebene, über der Grundkarte. Aktualisiert sich kurz, nachdem du aufhörst zu tippen.",
+  "regions_mapLayerRemove": "Ebene entfernen",
+  "regions_mapLayerRemoveConfirm": "Die Karte zeigt {name} dann für niemanden in dieser Region mehr.",
+  "regions_mapLayerTypeTemplate": "Vorlage",
+  "regions_mapLayerTypeWms": "WMS",
+  "regions_mapLayerUrl": "Anfrage-URL",
+  "regions_mapLayerUrlHint": "Füge eine vollständige WMS-Anfrage-URL ein oder eine https-Adresse mit {placeholder}, die Bilder mit 256 px anfordert.",
+  "regions_mapLayers": "Kartenebenen",
+  "regions_mapLayersEmpty": "Noch keine Kartenebenen. Füge eine hinzu, um sie für alle in dieser Region über die Karte zu legen.",
+  "regions_mapLayersStale": "Die Kartenebenen haben sich geändert, während diese Seite offen war. Öffne sie erneut und nimm die Änderung noch einmal vor.",
+  "regions_mapLayersUnreadableBody": "Diese Version der App kann nicht alle Kartenebenen dieser Region lesen, und ein Speichern würde die unlesbaren entfernen. Ein Update der App hilft womöglich.",
+  "regions_mapLayersUnreadableTitle": "Einige dieser Kartenebenen sind nicht lesbar",
+  "regions_memberGone": "Die Person ist nicht mehr in dieser Region, oder der Link ist veraltet.",
+  "regions_memberNotFound": "Mitglied nicht gefunden",
+  "regions_memberRemoved": "{name} entfernt",
+  "regions_members": "Mitglieder",
+  "regions_new": "Neue Region",
+  "regions_notFound": "Region nicht gefunden",
+  "regions_notMember": "Du bist kein Mitglied dieser Region. Bitte jemanden darin um eine Einladung.",
+  "regions_nothingToRestore": "Nichts zum Wiederherstellen",
+  "regions_ownedCount": "Du hast {owned} von {total} Regionen.",
+  "regions_ownerMustHandOver": "Dir gehört diese Region. Übergib sie zuerst an einen anderen Admin.",
+  "regions_ownerOnly": "Das kann nur die Inhaber:in dieser Region.",
+  "regions_ownerProtected": "Die Inhaber:in lässt sich nicht herabstufen oder entfernen. Nur sie selbst kann die Region übergeben.",
+  "regions_removeMember": "{name} entfernen",
+  "regions_role": "Rolle",
+  "regions_roleUpdated": "Rolle aktualisiert",
+  "regions_seatsFull": "Alle {total} Plätze sind belegt",
+  "regions_seatsOneLeft": "{used} von {total} Plätzen belegt, 1 frei",
+  "regions_seatsUsed": "{used} von {total} Plätzen belegt",
+  "regions_select": "Region auswählen",
+  "regions_stats": "Statistik",
+  "regions_statsActivity": "Aktivität",
+  "regions_statsActivityCount": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -2264,34 +2267,34 @@
       }
     }
   ],
-  "region_statsActivityHint": "Ein Balken pro Monat. Mehrere Änderungen am Gleichen innerhalb von Minuten zählen einmal.",
-  "region_statsAll": "Alle Regionen",
-  "region_statsAllTime": "Gesamt",
-  "region_statsAscents": "Notierte Begehungen",
-  "region_statsBlocks": "Blöcke",
-  "region_statsContributors": "Mitwirkende",
-  "region_statsGuidebook": "Fels",
-  "region_statsLastActivity": "Zuletzt aktiv",
-  "region_statsLastMonths": "Letzte 12 Monate",
-  "region_statsMedia": "Medien",
-  "region_statsNoActivity": "Hier ist noch nichts passiert.",
-  "region_statsNoCoordinates": "Blöcke ohne Koordinaten",
-  "region_statsNoTopo": "Routen ohne Topo",
-  "region_statsPending": "Offene Einladungen",
-  "region_statsPhotos": "Fotos",
-  "region_statsRoutes": "Routen",
-  "region_statsRoutesByGrade": "Routen nach Schwierigkeit",
-  "region_statsSectors": "Sektoren",
-  "region_statsUngraded": "Routen ohne Schwierigkeit",
-  "region_statsVideos": "Videos",
-  "region_tagAdd": "Tag hinzufügen",
-  "region_tagAdded": "„{name}“ hinzugefügt",
-  "region_tagComma": "Ein Tag darf kein Komma enthalten",
-  "region_tagDuplicate": "Jedes Tag darf nur einmal vorkommen",
-  "region_tagGone": "Dieses Tag steht nicht mehr in der Liste dieser Region",
-  "region_tagName": "Tag-Name",
-  "region_tagRemove": "Tag entfernen",
-  "region_tagRemoveConfirm": [
+  "regions_statsActivityHint": "Ein Balken pro Monat. Mehrere Änderungen am Gleichen innerhalb von Minuten zählen einmal.",
+  "regions_statsAll": "Alle Regionen",
+  "regions_statsAllTime": "Gesamt",
+  "regions_statsAscents": "Notierte Begehungen",
+  "regions_statsBlocks": "Blöcke",
+  "regions_statsContributors": "Mitwirkende",
+  "regions_statsGuidebook": "Fels",
+  "regions_statsLastActivity": "Zuletzt aktiv",
+  "regions_statsLastMonths": "Letzte 12 Monate",
+  "regions_statsMedia": "Medien",
+  "regions_statsNoActivity": "Hier ist noch nichts passiert.",
+  "regions_statsNoCoordinates": "Blöcke ohne Koordinaten",
+  "regions_statsNoTopo": "Routen ohne Topo",
+  "regions_statsPending": "Offene Einladungen",
+  "regions_statsPhotos": "Fotos",
+  "regions_statsRoutes": "Routen",
+  "regions_statsRoutesByGrade": "Routen nach Schwierigkeit",
+  "regions_statsSectors": "Sektoren",
+  "regions_statsUngraded": "Routen ohne Schwierigkeit",
+  "regions_statsVideos": "Videos",
+  "regions_tagAdd": "Tag hinzufügen",
+  "regions_tagAdded": "„{name}“ hinzugefügt",
+  "regions_tagComma": "Ein Tag darf kein Komma enthalten",
+  "regions_tagDuplicate": "Jedes Tag darf nur einmal vorkommen",
+  "regions_tagGone": "Dieses Tag steht nicht mehr in der Liste dieser Region",
+  "regions_tagName": "Tag-Name",
+  "regions_tagRemove": "Tag entfernen",
+  "regions_tagRemoveConfirm": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -2301,10 +2304,10 @@
       }
     }
   ],
-  "region_tagRemoveUnused": "„{name}“ entfernen? Keine Route trägt es.",
-  "region_tagRemoved": "„{name}“ entfernt",
-  "region_tagRename": "Umbenennen",
-  "region_tagRenameHint": [
+  "regions_tagRemoveUnused": "„{name}“ entfernen? Keine Route trägt es.",
+  "regions_tagRemoved": "„{name}“ entfernt",
+  "regions_tagRename": "Umbenennen",
+  "regions_tagRenameHint": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
@@ -2314,18 +2317,18 @@
       }
     }
   ],
-  "region_tagRenamed": "„{from}“ in „{to}“ umbenannt",
-  "region_tags": "Tags",
-  "region_tagsCount": "{count} von {max}",
-  "region_tagsEmpty": "Noch keine Tags. Füge die hinzu, mit denen eure Community Routen beschreibt.",
-  "region_tagsHint": "Wenn du ein Tag umbenennst, bleibt es auf allen Routen erhalten, die es bereits tragen.",
-  "region_tagsTooMany": "Höchstens {count} Tags",
-  "region_tagsUnreadable": "Diese Version der App kann nicht alle Tags dieser Region lesen, deshalb lassen sie sich hier nicht ändern.",
-  "region_tagsUnreadableBody": "Diese Version der App kann nicht alle Tags dieser Region lesen, und ein Speichern würde die unlesbaren ersetzen. Ein Update der App hilft womöglich.",
-  "region_tagsUnreadableTitle": "Diese Tags sind nicht lesbar",
-  "region_title": "Region",
-  "region_viewProfile": "Profil ansehen",
-  "region_viewRegion": "Region ansehen",
+  "regions_tagRenamed": "„{from}“ in „{to}“ umbenannt",
+  "regions_tags": "Tags",
+  "regions_tagsCount": "{count} von {max}",
+  "regions_tagsEmpty": "Noch keine Tags. Füge die hinzu, mit denen eure Community Routen beschreibt.",
+  "regions_tagsHint": "Wenn du ein Tag umbenennst, bleibt es auf allen Routen erhalten, die es bereits tragen.",
+  "regions_tagsTooMany": "Höchstens {count} Tags",
+  "regions_tagsUnreadable": "Diese Version der App kann nicht alle Tags dieser Region lesen, deshalb lassen sie sich hier nicht ändern.",
+  "regions_tagsUnreadableBody": "Diese Version der App kann nicht alle Tags dieser Region lesen, und ein Speichern würde die unlesbaren ersetzen. Ein Update der App hilft womöglich.",
+  "regions_tagsUnreadableTitle": "Diese Tags sind nicht lesbar",
+  "regions_title": "Region",
+  "regions_viewProfile": "Profil ansehen",
+  "regions_viewRegion": "Region ansehen",
   "reports_alreadyReported": "Du hast das schon gemeldet. Wenn du erneut sendest, aktualisierst du deine Meldung.",
   "reports_dismiss": "Verwerfen",
   "reports_dismissBody": "Der Inhalt bleibt. Alle, die ihn gemeldet haben, erfahren das, und ihre Meldungen werden gelöscht.",
@@ -2658,71 +2661,71 @@
   "theme_light": "Hell",
   "theme_system": "System",
   "time_justNow": "gerade eben",
-  "topo_addPhoto": "Foto hinzufügen",
-  "topo_addPhotoOffline": "Fotos brauchen eine Verbindung.",
-  "topo_addPhotoOfflineShort": "Offline",
-  "topo_addRoute": "Route hinzufügen",
-  "topo_addRouteToPhoto": "Route zu diesem Foto hinzufügen",
-  "topo_addTopos": "Topos hinzufügen",
-  "topo_alreadyTopo": "Dieses Bild ist bereits ein Topo",
-  "topo_alt": "Kletter-Topo",
-  "topo_deletePhoto": "Foto löschen",
-  "topo_deletePhotoConfirm": "Dieses Foto und seine Linien löschen?",
-  "topo_deletePhotoSub": "Dieses Foto und seine Linien entfernen",
-  "topo_deletePoint": "Punkt löschen",
-  "topo_deleteRoute": "Route überall löschen",
-  "topo_discard": "Verwerfen",
-  "topo_done": "Fertig",
-  "topo_dragToReorder": "Zum Umsortieren ziehen",
-  "topo_editLine": "Linie bearbeiten",
-  "topo_editRoute": "Route bearbeiten",
-  "topo_editRouteShort": "Bearbeiten",
-  "topo_editTopos": "Topos bearbeiten",
-  "topo_emptyState": "Noch keine Fotos. Füge ein Foto des Blocks hinzu, um Routenlinien zu zeichnen.",
-  "topo_exitFullscreen": "Vollbild verlassen",
-  "topo_fullscreen": "Vollbild",
-  "topo_hideLines": "Linien ausblenden",
-  "topo_insertPoint": "Punkt einfügen",
-  "topo_leaveConfirm": "Ohne Speichern der Änderungen verlassen?",
-  "topo_legacyReadOnly": "Dieses Topo nutzt alte Koordinaten und lässt sich noch nicht bearbeiten.",
-  "topo_line": "Linie",
-  "topo_linesStale": "Die Linien auf diesem Foto haben sich geändert, während der Editor offen war. Öffne ihn erneut und zeichne die Änderung noch einmal.",
-  "topo_magnifier": "Lupe",
-  "topo_middle": "Mitte",
-  "topo_movePoint": "Punkt auswählen oder verschieben",
-  "topo_newRoute": "Neue Route",
-  "topo_newRouteSub": "Name und Grad zuerst",
-  "topo_next": "Nächstes Topo",
-  "topo_noRoutesDrawn": "Noch keine Routen auf diesem Foto",
-  "topo_none": "Noch kein Topo für diesen Block.",
-  "topo_notFound": "Topo nicht gefunden",
-  "topo_orCreateNew": "Oder neu erstellen",
-  "topo_photoMissing": "Foto nicht verfügbar",
-  "topo_photoOffline": "Foto offline nicht verfügbar",
-  "topo_position": "Topo {position} / {total}",
-  "topo_positionUncounted": "Topo {position}",
-  "topo_previous": "Vorheriges Topo",
-  "topo_quickLine": "Unbenannte Linie",
-  "topo_quickLineSub": "Jetzt zeichnen, später benennen",
-  "topo_removeLine": "Linie entfernen",
-  "topo_replacePhoto": "Foto ersetzen",
-  "topo_replacePhotoSub": "Foto tauschen, Linien behalten",
-  "topo_resetZoom": "Zoom zurücksetzen",
-  "topo_routeNotOnBlock": "Diese Route gehört nicht zu diesem Block",
-  "topo_routes": "Routen",
-  "topo_routesCount": "Routen ({count})",
-  "topo_routesOnPhoto": "Routen auf diesem Foto",
-  "topo_searchRoutes": "Routen suchen",
-  "topo_selectLine": "Linie auswählen oder verschieben",
-  "topo_selectRoutePrompt": "Wähle eine Route, um ihre Linie zu zeichnen",
-  "topo_showLines": "Linien anzeigen",
-  "topo_start": "Start",
-  "topo_toggleLine": "Routenlinie ein- oder ausblenden",
-  "topo_top": "Top",
-  "topo_topFinish": "Endgriff",
-  "topo_topout": "Ausstieg",
-  "topo_unsaved": "Nicht gespeicherte Änderungen",
-  "topo_unsavedShort": "Ungespeichert",
+  "topos_addPhoto": "Foto hinzufügen",
+  "topos_addPhotoOffline": "Fotos brauchen eine Verbindung.",
+  "topos_addPhotoOfflineShort": "Offline",
+  "topos_addRoute": "Route hinzufügen",
+  "topos_addRouteToPhoto": "Route zu diesem Foto hinzufügen",
+  "topos_addTopos": "Topos hinzufügen",
+  "topos_alreadyTopo": "Dieses Bild ist bereits ein Topo",
+  "topos_alt": "Kletter-Topo",
+  "topos_deletePhoto": "Foto löschen",
+  "topos_deletePhotoConfirm": "Dieses Foto und seine Linien löschen?",
+  "topos_deletePhotoSub": "Dieses Foto und seine Linien entfernen",
+  "topos_deletePoint": "Punkt löschen",
+  "topos_deleteRoute": "Route überall löschen",
+  "topos_discard": "Verwerfen",
+  "topos_done": "Fertig",
+  "topos_dragToReorder": "Zum Umsortieren ziehen",
+  "topos_editLine": "Linie bearbeiten",
+  "topos_editRoute": "Route bearbeiten",
+  "topos_editRouteShort": "Bearbeiten",
+  "topos_editTopos": "Topos bearbeiten",
+  "topos_emptyState": "Noch keine Fotos. Füge ein Foto des Blocks hinzu, um Routenlinien zu zeichnen.",
+  "topos_exitFullscreen": "Vollbild verlassen",
+  "topos_fullscreen": "Vollbild",
+  "topos_hideLines": "Linien ausblenden",
+  "topos_insertPoint": "Punkt einfügen",
+  "topos_leaveConfirm": "Ohne Speichern der Änderungen verlassen?",
+  "topos_legacyReadOnly": "Dieses Topo nutzt alte Koordinaten und lässt sich noch nicht bearbeiten.",
+  "topos_line": "Linie",
+  "topos_linesStale": "Die Linien auf diesem Foto haben sich geändert, während der Editor offen war. Öffne ihn erneut und zeichne die Änderung noch einmal.",
+  "topos_magnifier": "Lupe",
+  "topos_middle": "Mitte",
+  "topos_movePoint": "Punkt auswählen oder verschieben",
+  "topos_newRoute": "Neue Route",
+  "topos_newRouteSub": "Name und Grad zuerst",
+  "topos_next": "Nächstes Topo",
+  "topos_noRoutesDrawn": "Noch keine Routen auf diesem Foto",
+  "topos_none": "Noch kein Topo für diesen Block.",
+  "topos_notFound": "Topo nicht gefunden",
+  "topos_orCreateNew": "Oder neu erstellen",
+  "topos_photoMissing": "Foto nicht verfügbar",
+  "topos_photoOffline": "Foto offline nicht verfügbar",
+  "topos_position": "Topo {position} / {total}",
+  "topos_positionUncounted": "Topo {position}",
+  "topos_previous": "Vorheriges Topo",
+  "topos_quickLine": "Unbenannte Linie",
+  "topos_quickLineSub": "Jetzt zeichnen, später benennen",
+  "topos_removeLine": "Linie entfernen",
+  "topos_replacePhoto": "Foto ersetzen",
+  "topos_replacePhotoSub": "Foto tauschen, Linien behalten",
+  "topos_resetZoom": "Zoom zurücksetzen",
+  "topos_routeNotOnBlock": "Diese Route gehört nicht zu diesem Block",
+  "topos_routes": "Routen",
+  "topos_routesCount": "Routen ({count})",
+  "topos_routesOnPhoto": "Routen auf diesem Foto",
+  "topos_searchRoutes": "Routen suchen",
+  "topos_selectLine": "Linie auswählen oder verschieben",
+  "topos_selectRoutePrompt": "Wähle eine Route, um ihre Linie zu zeichnen",
+  "topos_showLines": "Linien anzeigen",
+  "topos_start": "Start",
+  "topos_toggleLine": "Routenlinie ein- oder ausblenden",
+  "topos_top": "Top",
+  "topos_topFinish": "Endgriff",
+  "topos_topout": "Ausstieg",
+  "topos_unsaved": "Nicht gespeicherte Änderungen",
+  "topos_unsavedShort": "Ungespeichert",
   "upload_addMediaTitle": "Fotos oder Videos hinzufügen",
   "upload_addPhotos": "Fotos hochladen",
   "upload_addPhotosHint": "Aus deiner Mediathek, sie laden im Hintergrund hoch",
@@ -2751,8 +2754,5 @@
   "upload_tooLarge": "Datei ist zu groß (max. {size})",
   "upload_tooMany": "Zu viele Dateien (max. {count} auf einmal)",
   "upload_unreadableImage": "Das Bild konnte nicht gelesen werden",
-  "upload_videoSheetBody": "Von YouTube oder Instagram? Sag, woher es stammt. Die Quelle wird auf der Routenseite genannt.",
-  "users_deleted": "Gelöschtes Konto",
-  "users_notFound": "Benutzer nicht gefunden",
-  "users_unknown": "Jemand"
+  "upload_videoSheetBody": "Von YouTube oder Instagram? Sag, woher es stammt. Die Quelle wird auf der Routenseite genannt."
 }

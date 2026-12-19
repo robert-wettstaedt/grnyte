@@ -98,7 +98,7 @@ describe.skipIf(!reachable)('file mutators', () => {
 
   it('refuses a delete of a file that is not there', async () => {
     expect(messageOf(await adminClient.push('files.delete', { id: '__file_mutators_missing__' }))).toBe(
-      'files_notFound',
+      'media_notFound',
     )
   })
 })

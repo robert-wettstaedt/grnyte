@@ -18,7 +18,7 @@
   const query = listAllRegions()
   const regions = remoteResource(query)
 
-  const lastActive = (at: number | undefined) => (at == null ? m.region_statsNoActivity() : timeAgo(at))
+  const lastActive = (at: number | undefined) => (at == null ? m.regions_statsNoActivity() : timeAgo(at))
 
   // How long reports have waited, never what they say: the operator reads no report.
   const reportAges = ({ oldestReportAt, openReports, youngestReportAt }: RegionSummary) => {
@@ -31,10 +31,10 @@
 </script>
 
 <svelte:head>
-  <title>{m.region_statsAll()} – {PUBLIC_APPLICATION_NAME}</title>
+  <title>{m.regions_statsAll()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
-<PageHeader onback={() => back(resolve('/settings'))} title={m.region_statsAll()} />
+<PageHeader onback={() => back(resolve('/settings'))} title={m.regions_statsAll()} />
 
 <div class="container mx-auto max-w-2xl px-4 py-8 pb-24 md:pb-8">
   <QueryState resource={regions}>
@@ -50,7 +50,7 @@
       <div class="space-y-2">
         {#each rows as region (region.id)}
           <Row
-            description="{m.region_members()}: {region.members} · {lastActive(region.lastActivityAt)}{reportAges(
+            description="{m.regions_members()}: {region.members} · {lastActive(region.lastActivityAt)}{reportAges(
               region,
             )}"
             href={resolve('/(app)/regions/[regionId]/stats', { regionId: String(region.id) })}

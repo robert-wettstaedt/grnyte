@@ -54,7 +54,7 @@
   const file = $derived(visibilityOverride == null ? data.file : { ...data.file, visibility: visibilityOverride })
 
   // Already a display name: the loader runs it through `toDisplayName`.
-  const title = $derived(data.file.route == null ? m.files_sharedFile() : data.file.route.name)
+  const title = $derived(data.file.route == null ? m.media_sharedFile() : data.file.route.name)
   // No image for a video, deliberately. The host's poster cannot serve as one: the pull zone has
   // hotlink protection, so a request carrying no Referer (which is every unfurl crawler) gets 403,
   // whether or not the poster exists. `ready` would not have been a safe test anyway, since webhook

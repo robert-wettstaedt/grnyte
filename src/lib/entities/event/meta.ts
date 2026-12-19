@@ -44,12 +44,12 @@ export interface MetaSource {
  */
 const KEYS = {
   created: {
-    dated: { known: 'event_metaCreatedOn', unknown: 'event_metaCreatedOnUnknown' },
-    relative: { known: 'event_metaCreated', unknown: 'event_metaCreatedUnknown' },
+    dated: { known: 'events_metaCreatedOn', unknown: 'events_metaCreatedOnUnknown' },
+    relative: { known: 'events_metaCreated', unknown: 'events_metaCreatedUnknown' },
   },
   updated: {
-    dated: { known: 'event_metaUpdatedOn', unknown: 'event_metaUpdatedOnUnknown' },
-    relative: { known: 'event_metaUpdated', unknown: 'event_metaUpdatedUnknown' },
+    dated: { known: 'events_metaUpdatedOn', unknown: 'events_metaUpdatedOnUnknown' },
+    relative: { known: 'events_metaUpdated', unknown: 'events_metaUpdatedUnknown' },
   },
 } as const satisfies Record<string, Record<string, Record<string, MessageKey>>>
 

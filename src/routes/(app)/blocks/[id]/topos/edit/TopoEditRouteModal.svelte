@@ -67,7 +67,7 @@
      card owns the button, and the keyboard opens it too. -->
 <Modal
   bind:open
-  title={m.topo_editRoute()}
+  title={m.topos_editRoute()}
   backdrop
   panel
   panelClass="fixed inset-y-0 right-0 z-50"

@@ -255,7 +255,7 @@
               imagePath={hit.view.imagePath}
               width={hit.view.imageWidth}
               height={hit.view.imageHeight}
-              alt={m.topo_alt()}
+              alt={m.topos_alt()}
               highlightId={hit.line.id}
               linesWithoutPhoto
               lines={hit.view.lines.map((line) => ({

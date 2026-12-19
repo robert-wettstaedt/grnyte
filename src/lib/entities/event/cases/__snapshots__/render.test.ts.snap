@@ -786,7 +786,7 @@ exports[`the case catalogue renders what it claims > ASCENT-01i: A create whose 
       "summary": [],
     },
   ],
-  "expected": "The vaguer sentence, "You logged an ascent of Unnamed", with a tombstone row. This is the ONLY way to reach \`event_ascentCreated\`: the type that scopes the four real sentences is read off the resolved ascent, so a create with nothing to read from falls through to the degraded key. Not reachable while \`events.ascent_fk\` holds, since it cascades; this is what the card degrades to if the relation ever arrives empty.",
+  "expected": "The vaguer sentence, "You logged an ascent of Unnamed", with a tombstone row. This is the ONLY way to reach \`events_ascentCreated\`: the type that scopes the four real sentences is read off the resolved ascent, so a create with nothing to read from falls through to the degraded key. Not reachable while \`events.ascent_fk\` holds, since it cascades; this is what the card degrades to if the relation ever arrives empty.",
 }
 `;
 
@@ -4245,7 +4245,7 @@ exports[`the case catalogue renders what it claims > GROUP-07a: Rename six route
       ],
     },
   ],
-  "expected": "One KIND \`burst\` card, "You edited Nordblock", sub line "6 edits". Six subjects and MAX_ROWS is 4, so four route rows render and the card ends with "2 more" (\`event_moreEntities\`). The two rows behind that count carry no reaction bar of their own: a bar rides a rendered row, and only an event that already holds a reaction or a comment falls through to the footer.",
+  "expected": "One KIND \`burst\` card, "You edited Nordblock", sub line "6 edits". Six subjects and MAX_ROWS is 4, so four route rows render and the card ends with "2 more" (\`events_moreEntities\`). The two rows behind that count carry no reaction bar of their own: a bar rides a rendered row, and only an event that already holds a reaction or a comment falls through to the footer.",
 }
 `;
 

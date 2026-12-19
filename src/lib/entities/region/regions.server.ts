@@ -107,6 +107,6 @@ export async function deleteRegionCommand({ name, password, regionFk }: z.output
     await reauthCaller(),
     new URL(PUBLIC_ORIGIN).origin,
   )
-  if (result.kind === 'wrongName') refuseCommand(formError('region_deleteWrongName'), 'name')
+  if (result.kind === 'wrongName') refuseCommand(formError('regions_deleteWrongName'), 'name')
   if (result.kind === 'reauthRequired') refuseCommand(formError('auth_reauthRequired'), 'code')
 }

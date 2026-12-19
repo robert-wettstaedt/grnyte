@@ -109,7 +109,7 @@ async function save(
     topoId,
   })
   if (result.error == null) return 'ok'
-  if (pushRefusal(result).message === 'topo_linesStale') return 'refused'
+  if (pushRefusal(result).message === 'topos_linesStale') return 'refused'
   throw new Error(result.message)
 }
 

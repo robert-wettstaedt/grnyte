@@ -20,11 +20,11 @@ export async function addRegionTagRow({ name, regionFk }: z.output<typeof region
 
   // Nothing else catches this: a jsonb array has no unique constraint.
   if (stored.includes(name)) {
-    error(409, formError('region_tagDuplicate'))
+    error(409, formError('regions_tagDuplicate'))
   }
 
   if (stored.length >= MAX_TAGS) {
-    error(409, formError('region_tagsTooMany', { count: MAX_TAGS }))
+    error(409, formError('regions_tagsTooMany', { count: MAX_TAGS }))
   }
 
   assertWritten(await addTag(ctx.db, writable, name))
@@ -53,7 +53,7 @@ export async function removeRegionTagRow({ name, regionFk }: { name: string; reg
   // The delete underneath is unconditional, so a name this region does not have would take
   // real junction rows with it.
   if (!stored.includes(name)) {
-    error(404, formError('region_tagGone'))
+    error(404, formError('regions_tagGone'))
   }
 
   assertWritten(await removeTag(ctx.db, writable, name))
@@ -65,7 +65,7 @@ export async function renameRegionTagRow({ from, regionFk, to }: z.output<typeof
   const stored = currentValue(writable)
 
   if (!stored.includes(from)) {
-    error(404, formError('region_tagGone'))
+    error(404, formError('regions_tagGone'))
   }
 
   if (from === to) {
@@ -73,7 +73,7 @@ export async function renameRegionTagRow({ from, regionFk, to }: z.output<typeof
   }
 
   if (stored.includes(to)) {
-    error(409, formError('region_tagDuplicate'))
+    error(409, formError('regions_tagDuplicate'))
   }
 
   assertWritten(await renameTag(ctx.db, writable, from, to))
@@ -101,26 +101,26 @@ export async function updateRegionMapLayersRow(
   // and empty, so a matching `known` once answered a write against nothing with a success.
   const locked = await lockRegionSettings(db, id)
   if (locked == null) {
-    invalid(formError('region_notFound'))
+    invalid(formError('regions_notFound'))
   }
 
   // Two refusals, two answers: an unreadable blob is not "someone else changed this", and that
   // message would send the admin round a loop reopening cannot leave.
   const writable = writableKey(locked, 'mapLayers')
   if (writable == null) {
-    invalid(formError('region_mapLayersUnreadableBody'))
+    invalid(formError('regions_mapLayersUnreadableBody'))
   }
 
   // The lock stops a concurrent writer; this stops a stale HUMAN, whose form rendered before
   // somebody else's save. Holding the row says nothing about what was on their screen.
   if (mapLayersFingerprint(currentValue(writable)) !== known) {
-    invalid(formError('region_mapLayersStale'))
+    invalid(formError('regions_mapLayersStale'))
   }
 
   if ((await writeRegionSettings(db, writable, mapLayers)) === 'zero') {
     // The row went away, or an admin was demoted mid-request. Both read as gone here; the next
     // request re-reads `userRegions` and refuses with `form_noPermission`.
-    invalid(formError('region_notFound'))
+    invalid(formError('regions_notFound'))
   }
 }
 
@@ -134,7 +134,7 @@ export async function updateRegionRow({ id, name }: z.output<typeof regionAction
   const [updated] = await db.update(regions).set({ name }).where(eq(regions.id, id)).returning({ id: regions.id })
 
   if (updated == null) {
-    error(404, formError('region_notFound'))
+    error(404, formError('regions_notFound'))
   }
 
   // No event row: object columns have no 'region' member, and the feed renders content changes.
@@ -144,7 +144,7 @@ export async function updateRegionRow({ id, name }: z.output<typeof regionAction
  *  one: the junction rows had already moved, so a retired tag vanished while the screen showed it. */
 function assertWritten(outcome: 'ok' | 'zero') {
   if (outcome === 'zero') {
-    error(404, formError('region_notFound'))
+    error(404, formError('regions_notFound'))
   }
 }
 
@@ -160,14 +160,14 @@ async function lockEditableTags(ctx: Caller, regionFk: number): Promise<Writable
 
   const locked = await lockRegionSettings(ctx.db, regionFk)
   if (locked == null) {
-    error(404, formError('region_notFound'))
+    error(404, formError('regions_notFound'))
   }
 
   // Refused before any junction row moves. A blob this build cannot read whole would have its
   // real tags permanently replaced by whatever was readable.
   const writable = writableKey(locked, 'tags')
   if (writable == null) {
-    error(409, formError('region_tagsUnreadable'))
+    error(409, formError('regions_tagsUnreadable'))
   }
 
   return writable

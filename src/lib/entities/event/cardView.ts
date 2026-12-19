@@ -89,7 +89,7 @@ export interface CardRow {
  * Everything a card says, decided before any markup touches it.
  *
  * Message keys and their params come out of here, never resolved copy: a test can then
- * assert that a removed photo picks `event_routeDeletedFile` without asserting on the
+ * assert that a removed photo picks `events_routeDeletedFile` without asserting on the
  * English or German sentence that key happens to hold this week. What stays in the
  * component is what genuinely cannot leave it: the relative clock, the grade labels that
  * need `globalState`, and the expand toggle.
@@ -385,7 +385,7 @@ function batchView(group: CardGroup, currentUserFk: number | undefined): CardVie
     files: [],
     geolocation: undefined,
     headline: {
-      key: 'event_groupImport',
+      key: 'events_groupImport',
       // Off the head, since an unscoped list holds no other event of the batch.
       params: {
         count: group.batchSize ?? new Set(group.rows.map((line) => line.id)).size,
@@ -482,9 +482,9 @@ function deletionScaleParts(group: CardGroup): MessagePart[] | undefined {
   // above zero, so a card with no scale on it and a card whose scale is all zeroes are the same
   // card, and the empty list below is what both of them mean.
   const parts: MessagePart[] = [
-    ...(totals.areas > 0 ? [{ key: 'event_summaryAreas' as const, params: { count: totals.areas } }] : []),
-    ...(totals.blocks > 0 ? [{ key: 'event_summaryBlocks' as const, params: { count: totals.blocks } }] : []),
-    ...(totals.routes > 0 ? [{ key: 'event_summaryRoutes' as const, params: { count: totals.routes } }] : []),
+    ...(totals.areas > 0 ? [{ key: 'events_summaryAreas' as const, params: { count: totals.areas } }] : []),
+    ...(totals.blocks > 0 ? [{ key: 'events_summaryBlocks' as const, params: { count: totals.blocks } }] : []),
+    ...(totals.routes > 0 ? [{ key: 'events_summaryRoutes' as const, params: { count: totals.routes } }] : []),
   ]
 
   return parts.length === 0 ? undefined : parts
@@ -497,29 +497,29 @@ function deletionScaleParts(group: CardGroup): MessagePart[] | undefined {
  */
 function groupVerbKey(group: CardGroup): MessageKey {
   if (group.kind === 'session') {
-    return 'event_groupSession'
+    return 'events_groupSession'
   }
 
   if (group.kind === 'upload') {
-    return 'event_groupUploads'
+    return 'events_groupUploads'
   }
 
   // No `{name}`: what a removal card would name is exactly what it deleted, so the slot
   // would be the `common_unnamed` placeholder on every card that did not stash a name.
   if (group.kind === 'removal') {
-    return 'event_groupRemovals'
+    return 'events_groupRemovals'
   }
 
   // A card that only pulled files says so, in the media word the sub line is already counting in.
   // Without this the headline reads "You edited Nordblock" over "2 photos", which is byte for byte
   // what an UPLOAD card says: the reader sees photos gained where two are gone for good. Not
-  // `event_groupRemovals` either, which is about entities ("You deleted entries") and reads as a
+  // `events_groupRemovals` either, which is about entities ("You deleted entries") and reads as a
   // route or a block having gone rather than a photo.
   if (group.rows.every((row) => row.columnName === 'file' && row.verb === 'remove')) {
-    return 'event_groupFilesRemoved'
+    return 'events_groupFilesRemoved'
   }
 
-  return 'event_groupEdits'
+  return 'events_groupEdits'
 }
 
 /**
@@ -684,14 +684,14 @@ function summaryParts(
   // A create that picked up media counts the media, not the rows. "3 edits" for one route and
   // two photos counts the create as an edit and says nothing about what is on the card.
   if (verb.media != null) {
-    return [{ key: 'event_summaryFiles', params: { count: verb.media.length, media } }]
+    return [{ key: 'events_summaryFiles', params: { count: verb.media.length, media } }]
   }
 
   // Same idea from the other end: a card that only pulled files counts files. "2 edits" under
   // "You removed media from Kante direkt" reaches for the generic word for a card that already
   // knows it is about media, and `media` is the mixed-aware one the headline computed.
   if (group.rows.every((line) => line.columnName === 'file' && line.verb === 'remove')) {
-    return [{ key: 'event_summaryFiles', params: { count: group.rows.length, media } }]
+    return [{ key: 'events_summaryFiles', params: { count: group.rows.length, media } }]
   }
 
   // Once the headline speaks the change itself ("You edited your ascent of Rampe"), the count is of
@@ -712,14 +712,14 @@ function summaryParts(
   const count = edits ?? (group.kind === 'session' ? climbs : group.rows.length)
   const countKey: MessageKey =
     edits != null
-      ? 'event_summaryEdits'
+      ? 'events_summaryEdits'
       : group.kind === 'session'
-        ? 'event_summaryAscents'
+        ? 'events_summaryAscents'
         : group.kind === 'upload'
-          ? 'event_summaryFiles'
+          ? 'events_summaryFiles'
           : group.kind === 'removal'
-            ? 'event_summaryRemovals'
-            : 'event_summaryEdits'
+            ? 'events_summaryRemovals'
+            : 'events_summaryEdits'
 
   // Only the file count says what it counted; the other three count one thing each. A spoken
   // sentence with nothing to count keeps no sub line at all, the way a card of one does.
@@ -735,7 +735,7 @@ function summaryParts(
   // The clips hung on those climbs, which a session card holds since the merge stopped leaving
   // them on cards of their own. The count says what it counted, the same as an upload card's.
   if (group.kind === 'session' && verb.uploads != null) {
-    parts.push({ key: 'event_summaryFiles', params: verb.uploads })
+    parts.push({ key: 'events_summaryFiles', params: verb.uploads })
   }
 
   return parts

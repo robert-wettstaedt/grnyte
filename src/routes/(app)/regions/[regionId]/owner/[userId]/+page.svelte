@@ -40,9 +40,9 @@
 
   const refusal = $derived.by(() => {
     if (members.phase.kind !== 'answered') return undefined
-    if (recipient.data == null) return regionDenied(regionId, m.region_memberGone(), m.region_memberNotFound())
-    if (userId === global.user?.id) return regionDenied(regionId, m.region_cannotChangeOwnRole())
-    return recipient.data.role === 'region_admin' ? undefined : regionDenied(regionId, m.region_handOverAdminOnly())
+    if (recipient.data == null) return regionDenied(regionId, m.regions_memberGone(), m.regions_memberNotFound())
+    if (userId === global.user?.id) return regionDenied(regionId, m.regions_cannotChangeOwnRole())
+    return recipient.data.role === 'region_admin' ? undefined : regionDenied(regionId, m.regions_handOverAdminOnly())
   })
   const denied = $derived(ownerOnlyDenied(region.data, global.user?.id) ?? refusal)
 
@@ -56,12 +56,12 @@
     return withReauth(step, () => submitCommand(() => transferRegionOwnershipCommand(values)))
   }
   const onSubmitted = () => {
-    toaster.create({ title: m.region_handedOver({ name: handingTo }), type: 'success' })
+    toaster.create({ title: m.regions_handedOver({ name: handingTo }), type: 'success' })
   }
 </script>
 
 <svelte:head>
-  <title>{m.region_handOverTitle()} – {PUBLIC_APPLICATION_NAME}</title>
+  <title>{m.regions_handOverTitle()} – {PUBLIC_APPLICATION_NAME}</title>
 </svelte:head>
 
 <Form
@@ -73,11 +73,11 @@
   {submit}
   submitDisabled={!confirmed}
   submitIcon="user-check"
-  submitLabel={m.region_handOverAction()}
-  title={m.region_handOverTitle()}
+  submitLabel={m.regions_handOverAction()}
+  title={m.regions_handOverTitle()}
   waitFor={[
-    { notFound: m.region_notFound(), resource: region, whole: false },
-    { notFound: m.region_memberNotFound(), resource: recipient, whole: false },
+    { notFound: m.regions_notFound(), resource: region, whole: false },
+    { notFound: m.regions_memberNotFound(), resource: recipient, whole: false },
   ]}
 >
   {#snippet fields([detail, member])}
@@ -87,11 +87,11 @@
       <Avatar name={member.username} size={40} />
       <span class="flex flex-col">
         <strong class="text-[15px]">{member.username}</strong>
-        <span class="text-surface-600-400 text-[12.5px]">{m.region_handOverRole({ region: detail.name })}</span>
+        <span class="text-surface-600-400 text-[12.5px]">{m.regions_handOverRole({ region: detail.name })}</span>
       </span>
     </div>
     <p class="text-surface-600-400 text-[14.5px] leading-normal">
-      {m.region_handOverIntro({ name: member.username, region: detail.name })}
+      {m.regions_handOverIntro({ name: member.username, region: detail.name })}
     </p>
 
     <!-- One route serves every recipient, so the step starts over per region and member. -->
@@ -101,7 +101,7 @@
         bind:confirmed
         action="region.transfer"
         email={page.data.session?.user.email ?? ''}
-        next={m.region_handOverNext({ name: member.username })}
+        next={m.regions_handOverNext({ name: member.username })}
         target={`${regionId}:${userId}`}
       />
     {/key}

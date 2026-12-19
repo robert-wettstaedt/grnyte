@@ -401,7 +401,7 @@
                 style="pointer-events: stroke; cursor: pointer"
                 role="button"
                 tabindex="-1"
-                aria-label={m.topo_selectLine()}
+                aria-label={m.topos_selectLine()}
                 onpointerdown={(event) => onLineDown(event, line.routeFk)}
                 onmousedown={stopPan}
                 ontouchstart={stopPan}
@@ -508,7 +508,7 @@
               style="cursor: grab; touch-action: none; pointer-events: all"
               role="button"
               tabindex="-1"
-              aria-label={m.topo_movePoint()}
+              aria-label={m.topos_movePoint()}
               onpointerdown={(event) => onPointHandleDown(event, point.id)}
               onmousedown={stopPan}
               ontouchstart={stopPan}
@@ -527,7 +527,7 @@
             style="cursor: copy"
             role="button"
             tabindex="-1"
-            aria-label={m.topo_insertPoint()}
+            aria-label={m.topos_insertPoint()}
             onpointerdown={(event) => {
               event.stopPropagation()
               beginGesture(event)

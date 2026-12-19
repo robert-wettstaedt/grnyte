@@ -32,7 +32,7 @@
 <div class="space-y-2">
   <BarChart
     {bars}
-    label={m.region_statsActivity()}
+    label={m.regions_statsActivity()}
     onselect={(bar) => onselect?.(bar == null ? null : { count: bar.value, month: months[bar.index].month })}
   />
   <p class="text-surface-600-400 text-xs">{caption}</p>

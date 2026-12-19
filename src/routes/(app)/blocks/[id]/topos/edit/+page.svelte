@@ -485,9 +485,9 @@
     if (currentTopo == null) return
     if (offersChoice(global.user?.id != null && currentTopo.createdBy === global.user.id)) {
       const id = currentTopo.id
-      return choose({ id, kind: 'topo', ontidy: () => removeTopo(id), title: m.topo_deletePhotoConfirm() })
+      return choose({ id, kind: 'topo', ontidy: () => removeTopo(id), title: m.topos_deletePhotoConfirm() })
     }
-    if (!confirm(m.topo_deletePhotoConfirm())) return
+    if (!confirm(m.topos_deletePhotoConfirm())) return
     await removeTopo(currentTopo.id)
   }
 
@@ -540,7 +540,7 @@
 
   function refusedSave(id: number, cause: unknown) {
     const { field, message }: Partial<WriteRejection['body']> = Object(cause).body ?? {}
-    if ((field === 'lines' || formErrorKey(message) === 'topo_linesStale') && !stale.includes(id)) stale.push(id)
+    if ((field === 'lines' || formErrorKey(message) === 'topos_linesStale') && !stale.includes(id)) stale.push(id)
   }
 
   async function save() {
@@ -596,7 +596,7 @@
   // Guards every way out (back button, browser back, breadcrumbs), not only `leave`.
   beforeNavigate((navigation) => {
     // Nothing to lose behind the permission screen.
-    if (editorLive && editor.dirty && !confirm(m.topo_leaveConfirm())) {
+    if (editorLive && editor.dirty && !confirm(m.topos_leaveConfirm())) {
       navigation.cancel()
       return
     }
@@ -621,7 +621,7 @@
 
 <svelte:head>
   <title>
-    {blockEmpty ? m.blocks_notFound() : `${m.topo_editTopos()} – ${block.data?.name ?? m.common_block()}`} – {PUBLIC_APPLICATION_NAME}
+    {blockEmpty ? m.blocks_notFound() : `${m.topos_editTopos()} – ${block.data?.name ?? m.common_block()}`} – {PUBLIC_APPLICATION_NAME}
   </title>
 </svelte:head>
 
@@ -655,17 +655,17 @@
       </div>
     {:else if currentTopo == null}
       <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <p class="text-surface-600-400 max-w-xs text-sm">{m.topo_emptyState()}</p>
+        <p class="text-surface-600-400 max-w-xs text-sm">{m.topos_emptyState()}</p>
         <button class="btn preset-filled-primary-500" disabled={photoBusy || !isOnline()} onclick={() => pickPhoto()}>
           {#if photoBusy}
             <LoadingIndicator />
           {:else}
             <Icon name="image" size={18} />
           {/if}
-          {m.topo_addPhoto()}
+          {m.topos_addPhoto()}
         </button>
         {#if !isOnline()}
-          <p class="text-surface-600-400 text-sm">{m.topo_addPhotoOffline()}</p>
+          <p class="text-surface-600-400 text-sm">{m.topos_addPhotoOffline()}</p>
         {/if}
       </div>
     {:else if currentTopoEditable}
@@ -674,7 +674,7 @@
         imagePath={currentTopo.imagePath}
         width={currentTopo.imageWidth}
         height={currentTopo.imageHeight}
-        alt={m.topo_alt()}
+        alt={m.topos_alt()}
         lines={linesHidden ? [] : stageLines}
         ghosts={linesHidden ? [] : ghosts}
         onPhotoFailure={(failure) => (photoOffline = failure === 'offline')}
@@ -693,13 +693,13 @@
           imagePath={currentTopo.imagePath}
           width={currentTopo.imageWidth}
           height={currentTopo.imageHeight}
-          alt={m.topo_alt()}
+          alt={m.topos_alt()}
           lines={linesHidden ? [] : readOnlyLines}
         />
       </div>
       <div class="pointer-events-none absolute inset-x-0 top-16 z-20 flex justify-center px-3">
         <p class="preset-filled-surface-50-950 rounded-full px-3 py-1.5 text-center text-xs shadow-lg">
-          {m.topo_legacyReadOnly()}
+          {m.topos_legacyReadOnly()}
         </p>
       </div>
     {/if}
@@ -750,9 +750,9 @@
             panel
             panelClass="fixed inset-y-0 right-0 z-40"
             contentClass="h-full w-94 rounded-none border-y-0 border-r-0 lg:w-105"
-            title={m.topo_routesOnPhoto()}
+            title={m.topos_routesOnPhoto()}
             subtitle={toposCount != null
-              ? m.topo_position({ position: currentTopoIndex + 1, total: toposCount })
+              ? m.topos_position({ position: currentTopoIndex + 1, total: toposCount })
               : undefined}
             snapPoints={[0.7]}
           >
@@ -764,7 +764,7 @@
                 onclick={() => (routesOpen = true)}
               >
                 <Icon name="list" size={18} />
-                {m.topo_routes()}
+                {m.topos_routes()}
                 {#if topoRouteCount != null}
                   <span class="tabular-nums opacity-60">{topoRouteCount}</span>
                 {/if}
@@ -772,7 +772,7 @@
             {/snippet}
 
             {#if topoRoutes.length === 0 && topos.phase.kind === 'answered'}
-              <p class="text-surface-600-400 py-6 text-center text-sm">{m.topo_noRoutesDrawn()}</p>
+              <p class="text-surface-600-400 py-6 text-center text-sm">{m.topos_noRoutesDrawn()}</p>
             {:else if topoRoutes.length === 0 && expectingMore(topos.phase)}
               <SkeletonRows count={2} lines={1} />
             {:else if topoRoutes.length === 0 && topos.phase.kind === 'error'}

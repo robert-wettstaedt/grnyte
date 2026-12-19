@@ -16,7 +16,7 @@ import { verbEntry, type VerbField } from './verbs'
  *
  * The same contract the card view keeps (see `card.ts`): message keys and raw values come out
  * of here, never resolved copy and never a formatted string. A test can assert that a nudged
- * pin reads `event_changeLocationConfirmed` rather than that it reads "Approximate location
+ * pin reads `events_changeLocationConfirmed` rather than that it reads "Approximate location
  * confirmed" in whichever language ran. Formatting is the markup's half, because it is the
  * half that legitimately needs the reader: their locale, their unit preference, their grading
  * scale.
@@ -301,14 +301,14 @@ function locationChange(
 
   const captionKey: MessageKey =
     field.cleared === true
-      ? 'event_changeLocationRemoved'
+      ? 'events_changeLocationRemoved'
       : to == null
-        ? 'event_changeLocationUpdated'
+        ? 'events_changeLocationUpdated'
         : from == null
-          ? 'event_changeLocationSet'
+          ? 'events_changeLocationSet'
           : moved
-            ? 'event_changeLocationMoved'
-            : 'event_changeLocationConfirmed'
+            ? 'events_changeLocationMoved'
+            : 'events_changeLocationConfirmed'
 
   return {
     // The chip keys on the new side: a pin that stays approximate says so, and one that stops
@@ -393,19 +393,19 @@ function sourceSide(value: string | undefined): SourceSide {
 function topoCaption(action: string, diff: TopoLineDiff): MessageKey | undefined {
   switch (action) {
     case 'photoAdded':
-      return 'event_changeTopoPhotoAdded'
+      return 'events_changeTopoPhotoAdded'
     // The same sentence a removed route photo gets: it is the same event to a reader. Always a
     // photo here, since a topo is an image.
     case 'photoRemoved':
-      return 'event_changeFileRemoved'
+      return 'events_changeFileRemoved'
     case 'photoReplaced':
-      return 'event_changeTopoPhotoReplaced'
+      return 'events_changeTopoPhotoReplaced'
     case 'reordered':
-      return 'event_changeTopoReordered'
+      return 'events_changeTopoReordered'
     default:
       return diff.added.length + diff.redrawn.length + diff.removed.length > 0
         ? undefined
-        : 'event_changeTopoLinesUpdated'
+        : 'events_changeTopoLinesUpdated'
   }
 }
 
@@ -436,7 +436,7 @@ function topoChange(
   if (change == null) {
     return {
       added: [],
-      captionKey: 'event_changeTopoUpdated',
+      captionKey: 'events_changeTopoUpdated',
       image: undefined,
       lines: [],
       redrawn: [],
