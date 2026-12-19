@@ -71,10 +71,10 @@ shapes, its i18n removals and the rule text it makes true go in the same commit.
 
 ## 4. Region name
 
-- [ ] 4.1 `regions.update` takes `was: { name }`; `updateRegionRow` runs `fieldEdit` after `canEditRegion` and refuses
+- [x] 4.1 `regions.update` takes `was: { name }`; `updateRegionRow` runs `fieldEdit` after `canEditRegion` and refuses
   a conflict with `by: null`; add server tests for a conflict, a resend (stored equals new) and a different-member
   rename, each seen red
-- [ ] 4.2 The name page submits `wasOf(seed, values, ['name'])` and shows the conflict note and Mine | Theirs on the
+- [x] 4.2 The name page submits `wasOf(seed, values, ['name'])` and shows the conflict note and Mine | Theirs on the
   name field through the conflicts store; add a page test that a refused save keeps the typed name and Mine resaves
   over the stored one (seen red)
 

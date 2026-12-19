@@ -1,15 +1,18 @@
 import { regions } from '$lib/db/schema'
-import { formError } from '$lib/forms/schemas'
+import { formError, type FormMessage } from '$lib/forms/schemas'
+import { fieldEdit, type Conflict } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import type { Context } from '$lib/remote/authed.server'
 import { error, invalid } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'
-import type { regionActionSchema, regionMapLayersSchema, regionTagSchema, renameRegionTagSchema } from './dto'
+import type { regionMapLayersSchema, regionTagSchema, renameRegionTagSchema, updateRegionSchema } from './dto'
 import { canEditRegion, canReadRegion } from './permissions'
 import { mapLayersFingerprint } from './settings'
 import { currentValue, lockRegionSettings, writableKey, writeRegionSettings, type WritableKey } from './settings.server'
 import { addTag, removeTag, renameTag } from './tags.server'
 import { MAX_TAGS } from './tagVocabulary'
+
+export type Refuse = (message: FormMessage, field?: string, conflicts?: Conflict[]) => never
 
 type Caller = Pick<Context, 'db' | 'userRegions'>
 
@@ -124,18 +127,25 @@ export async function updateRegionMapLayersRow(
   }
 }
 
-export async function updateRegionRow({ id, name }: z.output<typeof regionActionSchema>, { db, userRegions }: Caller) {
+export async function updateRegionRow(
+  { id, name, was }: z.output<typeof updateRegionSchema>,
+  { db, userRegions }: Caller,
+  refuse: Refuse,
+) {
   if (!canEditRegion(userRegions, id)) {
     invalid(formError('form_noPermission'))
   }
 
-  // One statement: `returning` says whether the row was there, and under RLS an invisible
-  // region is the same "not found" either way.
-  const [updated] = await db.update(regions).set({ name }).where(eq(regions.id, id)).returning({ id: regions.id })
-
-  if (updated == null) {
+  // Locked, so two renames from the same name cannot both pass `fieldEdit`. Under RLS an invisible region is not found.
+  const [stored] = await db.select({ name: regions.name }).from(regions).where(eq(regions.id, id)).for('update')
+  if (stored == null) {
     error(404, formError('regions_notFound'))
   }
+  const { conflicting, writes } = fieldEdit(stored, { name }, was)
+  // Region writes log no event, so the note names no one.
+  if (conflicting.length > 0) refuse(formError('queued_fieldChanged'), 'name', [{ at: null, by: null, field: 'name' }])
+  if (writes.length === 0) return
+  await db.update(regions).set({ name }).where(eq(regions.id, id))
 
   // No event row: object columns have no 'region' member, and the feed renders content changes.
 }
