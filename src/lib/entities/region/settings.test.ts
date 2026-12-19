@@ -9,6 +9,7 @@ import {
   mergeMapLayers,
   readRegionSettings,
   regionSettingsSchema,
+  sameLayer,
   toLayerForm,
   type MapLayer,
 } from './settings'
@@ -45,6 +46,30 @@ const BARE: MapLayer = {
   type: 'wms',
   url: 'https://wms.example.com/service',
 }
+
+describe('sameLayer', () => {
+  it.each([
+    ['a full WMS layer', FULL],
+    ['a template layer', TEMPLATE],
+    ['a bare layer', BARE],
+    [
+      'a layer stored without its optional fields',
+      {
+        ...BARE,
+        attributions: undefined,
+        minZoom: undefined,
+        opacity: undefined,
+      } as MapLayer,
+    ],
+  ])('finds %s the same after a round trip through the form', (_, stored) => {
+    expect(sameLayer(stored, mapLayerSchema.parse(toLayerForm(stored)))).toBe(true)
+  })
+
+  it('tells layers apart by any value', () => {
+    expect(sameLayer(FULL, { ...FULL, opacity: 0.6 })).toBe(false)
+    expect(sameLayer(TEMPLATE, { ...TEMPLATE, maxZoom: 18 })).toBe(false)
+  })
+})
 
 describe('mapLayerSchema', () => {
   it('round-trips a layer with every field set', () => {

@@ -7,7 +7,7 @@ import { entityHref } from '../href'
 import type {
   inviteMemberSchema,
   memberRoleSchema,
-  regionActionSchema,
+  RegionActionInput,
   regionCreateSchema,
   regionMapLayersSchema,
   RemovedMemberSnapshot,
@@ -19,11 +19,10 @@ import type {
 export const createRegion = (values: z.input<typeof regionCreateSchema>) =>
   write<{ regionId: number }>(mutators.regions.create(values))
 
-export const updateRegion = (
-  values: z.input<typeof regionActionSchema>,
-  was: z.input<typeof updateRegionSchema>['was'],
-) => write(mutators.regions.update({ ...values, was }), { redirectTo: entityHref('regions', Number(values.id)) })
+export const updateRegion = (values: RegionActionInput, was: z.input<typeof updateRegionSchema>['was']) =>
+  write(mutators.regions.update({ ...values, was }), { redirectTo: entityHref('regions', Number(values.id)) })
 
+/** One layer: `was` the stored layer the form loaded (null when adding), `layer` null to remove it. */
 export const updateRegionMapLayers = (values: z.input<typeof regionMapLayersSchema>) =>
   write(mutators.regions.updateMapLayers(values), {
     redirectTo: resolve('/(app)/regions/[regionId]/map-layers', { regionId: values.id }),

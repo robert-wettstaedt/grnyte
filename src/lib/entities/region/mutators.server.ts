@@ -99,7 +99,7 @@ export const regionsServerMutatorDefs = {
       await asCaller(tx, ctx, (db) => updateRegionRow(args, { ...ctx, db }, refuseWithField))
     }),
     updateMapLayers: defineServerMutator(regionMapLayersSchema, async ({ args, ctx, tx }) => {
-      await asCaller(tx, ctx, (db) => updateRegionMapLayersRow(args, { ...ctx, db }))
+      await asCaller(tx, ctx, (db) => updateRegionMapLayersRow(args, { ...ctx, db }, refuseWithField))
     }),
     updateMemberRole: defineServerMutator(memberRoleSchema, async ({ args, ctx, tx }) => {
       await asCaller(tx, ctx, (db) => updateRegionMemberRoleRow(args, { ...ctx, db }))
