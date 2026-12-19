@@ -39,7 +39,7 @@ export async function moveAreasRow(
     if (above.includes(row.id)) {
       error(400, formError('areas_moveIntoItself'))
     }
-    if (await movedFirst(db, areas, row.parentFk, parent?.id ?? null, was?.[String(id)])) {
+    if (await movedFirst(db, areas, row.parentFk, parent?.id ?? null, was[String(id)])) {
       error(409, formError('areas_movedFirst'))
     }
     if (row.parentFk !== (parent?.id ?? null)) moving.push(row)

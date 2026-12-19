@@ -48,30 +48,25 @@ export const updateRouteSchema = z.extend(routeActionSchema, {
   }),
 })
 
-/** `routes.move`: one block for one or several routes. `knownTopoLines` is the count of topo lines
- *  the confirmation said would go; clients keep sending it beside `topoLines` until `app_versions.required`
- *  passes the last build that relies on the count, so a rolled-back server still checks it. */
+/** `routes.move`: one block for one or several routes. */
 export const moveRoutesSchema = z.object({
   blockId: rowId,
-  knownTopoLines: z.int().check(z.gte(0)),
   routeIds: z.array(rowId).check(z.minLength(1)),
-  /** `offBlockLinesFingerprint` of the lines the confirmation showed; checked instead of the count when sent. */
-  topoLines: z.optional(z.string()),
+  /** `offBlockLinesFingerprint` of the lines the confirmation showed: refused when they changed since. */
+  topoLines: z.string(),
   /** The Undo of a queued move it cancels, by write id; the server ignores it. */
   undoes: z.optional(z.string()),
   /** Each route's block as the device showed it, keyed as `routeIds` names it: refused when it moved first. */
-  was: z.optional(z.record(z.string(), rowId)),
+  was: z.record(z.string(), rowId),
 })
 
 /** `routes.merge`. `values` carries only the fields the person was asked about, as the values they picked;
  *  strict, because the server writes them past RLS. */
 export const mergeRoutesSchema = z.object({
-  /** The lines the confirmation said the merge removes; refused when that count has changed. */
-  knownTopoLines: z.int().check(z.gte(0)),
   sourceId: rowId,
   survivorId: rowId,
   /** As `moveRoutesSchema.topoLines`. */
-  topoLines: z.optional(z.string()),
+  topoLines: z.string(),
   values: z.strictObject({
     description: z.optional(z.string()),
     firstAscentYear: z.optional(z.int().check(z.gte(1900), z.lte(2100))),
@@ -80,15 +75,13 @@ export const mergeRoutesSchema = z.object({
     rating: z.optional(z.int().check(z.gte(1), z.lte(3))),
   }),
   /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
-  was: z.optional(
-    z.strictObject({
-      description: wasScalar,
-      firstAscentYear: wasScalar,
-      gradeFk: wasScalar,
-      name: wasScalar,
-      rating: wasScalar,
-    }),
-  ),
+  was: z.strictObject({
+    description: wasScalar,
+    firstAscentYear: wasScalar,
+    gradeFk: wasScalar,
+    name: wasScalar,
+    rating: wasScalar,
+  }),
 })
 
 /** What `restoreRoute` accepts. Placement and authorship are never in it: they come from the block. */

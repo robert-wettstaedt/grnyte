@@ -57,7 +57,7 @@ export async function madeBefore(
 }
 
 /** Whether a row a queued move names was moved by someone else first: under neither the parent the device saw
- *  (`was`, by serial or uuid) nor the destination. Without `was` (an older client), never. */
+ *  (`was`, by serial or uuid) nor the destination. A row `was` leaves out counts as moved. */
 export async function movedFirst(
   db: PostgresJsDatabase<typeof schema>,
   parents: PgTable & { id: PgColumn; uuid: PgColumn },
@@ -65,7 +65,8 @@ export async function movedFirst(
   destination: null | number,
   was: null | number | string | undefined,
 ): Promise<boolean> {
-  if (was === undefined || stored === destination) return false
+  if (stored === destination) return false
+  if (was === undefined) return true
   return stored !== (was == null ? null : await serialOf(db, parents, was))
 }
 

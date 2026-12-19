@@ -4,6 +4,7 @@ import { moveNames } from '$lib/entities/deviceMoves'
 import type { MergeKind } from '$lib/entities/merge/sides'
 import { moveTopoLines } from '$lib/entities/route/offBlockLines'
 import { moveRoutes } from '$lib/entities/route/writes'
+import { offBlockLinesFingerprint } from '$lib/entities/topo/fingerprint'
 import { m } from '$lib/paraglide/messages'
 import { getPowerSync } from '$lib/powersync/db.svelte'
 import type { MutationResult } from '$lib/remote/mutation'
@@ -22,7 +23,6 @@ export async function moveWithUndo(
   kind: MoveKind,
   selected: readonly number[],
   to: null | number,
-  topoLines: number,
   destination: string,
 ) {
   // A plain copy: a $state selection arrives as a proxy, and Zero freezes mutation arguments.
@@ -37,13 +37,11 @@ export async function moveWithUndo(
 
   if (kind === 'routes') {
     const names = await moveNames(db, 'routes', ids, to!)
-    // Both, the count for a server that predates the fingerprint.
-    const known = { knownTopoLines: topoLines, topoLines: await moveTopoLines(db, ids, to!) }
     const moved = moveRoutes({
       blockId: names.to,
       routeIds: names.ids,
+      topoLines: await moveTopoLines(db, ids, to!),
       was: names.was,
-      ...known,
     })
     const before = { linesRemoved: 0, previous: names.ids.map((id) => ({ blockId: names.was[id], id })) }
     return withUndo(asQueued(moved, before), {
@@ -54,7 +52,13 @@ export async function moveWithUndo(
         if (linesRemoved > 0) return void toaster.create({ title: m.moves_undoLinesGone(), type: 'info' })
         for (const [blockId, rows] of groupBy(previous, (row) => row.blockId)) {
           const routeIds = rows.map((row) => row.id)
-          await moveRoutes({ blockId, knownTopoLines: 0, routeIds, undoes: writeId, was: was(routeIds, names.to) })
+          await moveRoutes({
+            blockId,
+            routeIds,
+            topoLines: offBlockLinesFingerprint([]),
+            undoes: writeId,
+            was: was(routeIds, names.to),
+          })
         }
       },
       // The lines a move removed are gone; moving back would not restore them.

@@ -1,5 +1,6 @@
 import { reachable, sql } from '$lib/db/testDb'
 import { readStoredName } from '$lib/entities/event/storedName'
+import { survivorAnswers } from '$lib/entities/merge/answers.fixture'
 import { useMaintainerRegion } from '$lib/remote/testRegion'
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -30,10 +31,33 @@ async function pin(blockId: number, lat: number) {
   return row.id
 }
 
-const merge = (sourceId: number, survivorId: number, values: Record<string, unknown> = {}) =>
-  fx.client.push('blocks.merge', { sourceId, survivorId, values })
+const FIELDS = ['description', 'geolocationFk', 'name']
+
+/** A merge as the sheet sends it: every conflict answered, the survivor's value unless `values` picks one. */
+async function merge(sourceId: number, survivorId: number, values: Record<string, unknown> = {}) {
+  const rows = await sql<Record<string, unknown>[]>`
+    select id, name, description, geolocation_fk as "geolocationFk" from public.blocks
+    where id in (${sourceId}, ${survivorId})`
+  const asked: Record<string, unknown> = {}
+  for (const [key, value] of survivorAnswers(rows, survivorId, sourceId, FIELDS)) {
+    if (key !== 'geolocationFk') asked[key] = value
+    else if (!('geolocationFk' in values || 'geolocationFrom' in values)) asked.geolocationFrom = 'survivor'
+  }
+  return fx.client.push('blocks.merge', { sourceId, survivorId, values: { ...asked, ...values }, was: {} })
+}
 
 describe.skipIf(!reachable)('blocks.merge', () => {
+  it('refuses a merge without `was`, before any write', async () => {
+    const survivor = await block('__bm_nowas_keep__', at.south, 20)
+    const source = await block('__bm_nowas_dupe__', at.south, 21)
+
+    // fallow-ignore-next-line code-duplication -- the area merge's same refusal, on its own table
+    const result = await fx.client.push('blocks.merge', { sourceId: source, survivorId: survivor, values: {} })
+
+    expect(result.error).toBeDefined()
+    expect(await sql`select merged_into from public.blocks where id = ${source}`).toEqual([{ merged_into: null }])
+  })
+
   it('moves the routes and topos to the survivor, with chains for its sector', async () => {
     const survivor = await block('__bm_keep__', at.south, 0)
     const source = await block('__bm_dupe__', at.north, 0)
@@ -158,11 +182,11 @@ describe.skipIf(!reachable)('blocks.merge', () => {
     const source = await block('__bm_q_dupe__', at.south, 1)
     const sourcePin = await pin(source, 47)
     const [{ uuid }] = await sql<{ uuid: string }[]>`select uuid from public.blocks where id = ${source}`
-    const push = (was?: object) =>
+    const push = (was: object = {}) =>
       fx.client.push('blocks.merge', {
         sourceId: uuid,
         survivorId: survivor,
-        values: { geolocationFk: sourcePin },
+        values: { geolocationFk: sourcePin, name: '__bm_q_keep__' },
         was,
       })
     await pin(survivor, 48)

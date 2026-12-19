@@ -25,7 +25,7 @@ type Plan = { source: Route; survivor: Route }
 
 /** The caller's half: gates on both stored rows, the survivor's own fields, the event, the retirement. */
 export async function planRouteMerge(
-  { knownTopoLines, sourceId, survivorId, topoLines, values, was }: z.output<typeof mergeRoutesSchema>,
+  { sourceId, survivorId, topoLines, values, was }: z.output<typeof mergeRoutesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
   refuse: MergeRefuse,
 ): Promise<null | Plan> {
@@ -43,7 +43,7 @@ export async function planRouteMerge(
   if (pair == null) return null
   const { source, survivor } = pair
   const offBlock = linesOffBlock(db, [source.id], survivor.blockFk)
-  if ((await knownOffBlockLines(db, offBlock, { knownTopoLines, topoLines })) == null) {
+  if ((await knownOffBlockLines(db, offBlock, topoLines)) == null) {
     error(409, formError('merges_topoLinesChanged'))
   }
 

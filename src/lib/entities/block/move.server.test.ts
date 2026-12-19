@@ -36,10 +36,26 @@ const orders = async (areaId: number) =>
   ).map((row) => row.order)
 
 type Previous = { previous: { areaId: number; order: number[] }[] }
-const move = (blockIds: number[], areaId: number, restoreOrder?: number[]) =>
-  fx.client.push('blocks.move', { areaId, blockIds, restoreOrder })
+/** A move from where each block is stored now, as a device that saw it there sends it. */
+async function move(blockIds: number[], areaId: number, restoreOrder?: number[]) {
+  const rows = await sql<{ areaFk: number; id: number }[]>`
+    select id, area_fk as "areaFk" from public.blocks where id in ${sql(blockIds)}`
+  const was = Object.fromEntries(rows.map((row) => [row.id, row.areaFk]))
+  return fx.client.push('blocks.move', { areaId, blockIds, restoreOrder, was })
+}
 
 describe.skipIf(!reachable)('blocks.move', () => {
+  it('refuses a move without `was`, before any write', async () => {
+    const north = await area('__block_move_nowas_n__', 'sector')
+    const south = await area('__block_move_nowas_s__', 'sector')
+    const [a] = await blocksIn(north, ['na'])
+
+    const result = await fx.client.push('blocks.move', { areaId: south, blockIds: [a] })
+
+    expect(result.error).toBeDefined()
+    expect(await slots(north)).toEqual([a])
+  })
+
   it('appends the blocks to the new sector in the order given and closes the gaps they leave', async () => {
     const north = await area('__block_move_north__', 'sector')
     const south = await area('__block_move_south__', 'sector')
@@ -125,14 +141,17 @@ describe.skipIf(!reachable)('blocks.move', () => {
       const south = await area('__block_move_q_s__', 'sector')
       const [a, b] = await blocksIn(north, ['qa', 'qb'])
 
+      const aUuid = await uuidOf('blocks', a)
       await fx.client.push('blocks.move', {
         areaId: await uuidOf('areas', south),
-        blockIds: [await uuidOf('blocks', a)],
+        blockIds: [aUuid],
+        was: { [aUuid]: await uuidOf('areas', north) },
       })
       const undone = await fx.client.push('blocks.move', {
         areaId: north,
         blockIds: [a],
-        restoreOrder: [await uuidOf('blocks', a), await uuidOf('blocks', b)],
+        restoreOrder: [aUuid, await uuidOf('blocks', b)],
+        was: { [a]: south },
       })
 
       expect(undone.error).toBeUndefined()

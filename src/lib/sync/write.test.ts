@@ -524,9 +524,9 @@ describe('a write that joins the queue', () => {
     ['blocks.update', () => mutators.blocks.update({ areaId: '2', id: '7', name: 'Ufo', was: {} })],
     ['routes.update', () => mutators.routes.update({ blockId: '3', id: '4', name: 'Karma', was: {} })],
     ['topos.saveLines', () => mutators.topos.saveLines({ lines: [], topoId: 9 })],
-    ['routes.move', () => mutators.routes.move({ blockId: 3, knownTopoLines: 0, routeIds: [4] })],
-    ['blocks.reorder', () => mutators.blocks.reorder({ areaId: 3, orderedIds: [4] })],
-    ['topos.reorder', () => mutators.topos.reorder({ blockId: 3, orderedIds: [4] })],
+    ['routes.move', () => mutators.routes.move({ blockId: 3, routeIds: [4], topoLines: '0-x', was: { 4: 2 } })],
+    ['blocks.reorder', () => mutators.blocks.reorder({ areaId: 3, orderedIds: [4], was: 'x' })],
+    ['topos.reorder', () => mutators.topos.reorder({ blockId: 3, orderedIds: [4], was: 'x' })],
   ] as const)('queues %s while offline', async (name, call) => {
     online = false
 

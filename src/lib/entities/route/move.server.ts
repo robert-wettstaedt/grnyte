@@ -25,12 +25,11 @@ export const linesOffBlock = (db: Pick<Context['db'], 'select'>, routeIds: numbe
     ),
   )
 
-/** How many lines `offBlock` selects, or null when they differ from what the confirmation showed: by fingerprint,
- *  else by count. */
+/** How many lines `offBlock` selects, or null when they differ from what the confirmation showed. */
 export async function knownOffBlockLines(
   db: Pick<Context['db'], 'select'>,
   offBlock: ReturnType<typeof linesOffBlock>,
-  known: { knownTopoLines: number; topoLines?: string },
+  topoLines: string,
 ) {
   const lines = await db
     .select({ path: topoRoutes.path, route: routes.uuid, topoId: topoRoutes.topoFk })
@@ -38,16 +37,13 @@ export async function knownOffBlockLines(
     .innerJoin(routes, eq(routes.id, topoRoutes.routeFk))
     .where(offBlock)
   const changed =
-    known.topoLines == null
-      ? lines.length !== known.knownTopoLines
-      : offBlockLinesFingerprint(
-          lines.flatMap(({ topoId, ...line }) => (topoId == null ? [] : [{ ...line, topoId }])),
-        ) !== known.topoLines
+    offBlockLinesFingerprint(lines.flatMap(({ topoId, ...line }) => (topoId == null ? [] : [{ ...line, topoId }]))) !==
+    topoLines
   return changed ? null : lines.length
 }
 
 export async function moveRoutesRow(
-  { blockId, knownTopoLines, routeIds, topoLines, was }: z.output<typeof moveRoutesSchema>,
+  { blockId, routeIds, topoLines, was }: z.output<typeof moveRoutesSchema>,
   { db, user, userRegions }: Pick<Context, 'db' | 'user' | 'userRegions'>,
 ): Promise<{ linesRemoved: number; previous: { blockId: number; id: number }[] }> {
   const destination = await requireRow(
@@ -66,7 +62,7 @@ export async function moveRoutesRow(
       (route) => canEditRoute(userRegions, route) && route.regionFk === destination.regionFk,
       formError('routes_notFound'),
     )
-    if (await movedFirst(db, blocks, row.blockFk, destination.id, was?.[String(id)])) {
+    if (await movedFirst(db, blocks, row.blockFk, destination.id, was[String(id)])) {
       error(409, formError('routes_movedFirst'))
     }
     if (row.blockFk !== destination.id) moving.push(row)
@@ -75,7 +71,7 @@ export async function moveRoutesRow(
 
   const ids = moving.map((row) => row.id)
   const offBlock = linesOffBlock(db, ids, destination.id)
-  const lines = await knownOffBlockLines(db, offBlock, { knownTopoLines, topoLines })
+  const lines = await knownOffBlockLines(db, offBlock, topoLines)
   if (lines == null) error(409, formError('routes_moveTopoLinesChanged'))
   await db.delete(topoRoutes).where(offBlock)
 

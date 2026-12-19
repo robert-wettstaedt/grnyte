@@ -121,7 +121,7 @@ export const mergeAreasSchema = z.object({
     name: z.optional(z.string().check(z.trim(), z.minLength(1))),
   }),
   /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
-  was: z.optional(z.strictObject({ description: wasText, name: wasText })),
+  was: z.strictObject({ description: wasText, name: wasText }),
 })
 
 /** `areas.move`. `parentId` null moves the areas to the top level of their region. */
@@ -131,7 +131,7 @@ export const moveAreasSchema = z.object({
   /** The Undo of a queued move it cancels, by write id; the server ignores it. */
   undoes: z.optional(z.string()),
   /** Each area's parent as the device showed it (null: the top level), keyed as `areaIds` names it. */
-  was: z.optional(z.record(z.string(), z.nullable(rowId))),
+  was: z.record(z.string(), z.nullable(rowId)),
 })
 
 export const addParkingSchema = z.object({

@@ -47,7 +47,7 @@ export const reorderToposSchema = z.object({
   blockId: rowId,
   orderedIds: z.array(z.number()),
   /** `orderFingerprint` of the topo ids in the stored order before the drop: refused when it changed since. */
-  was: z.optional(z.string()),
+  was: z.string(),
 })
 
 const topoLineSchema = z.object({

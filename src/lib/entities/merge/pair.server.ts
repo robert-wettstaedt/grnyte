@@ -45,10 +45,9 @@ export async function refuseChangedSurvivor(
   kind: MergeKind,
   survivor: Record<string, unknown> & { id: number },
   patch: Record<string, unknown>,
-  was: Record<string, unknown> | undefined,
+  was: Record<string, unknown>,
   refuse: MergeRefuse,
 ) {
-  if (was == null) return
   const { conflicting } = fieldEdit(survivor, patch, was)
   if (conflicting.length === 0) return
   refuse(
@@ -66,10 +65,9 @@ export async function refuseNewConflicts(
   { source, survivor }: { source: Record<string, unknown> & { id: number }; survivor: Record<string, unknown> },
   keys: readonly string[],
   answered: readonly string[],
-  was: Record<string, unknown> | undefined,
+  was: Record<string, unknown>,
   refuse: MergeRefuse,
 ) {
-  if (was == null) return
   const unasked = conflicts(survivor, source, keys).filter((key) => !answered.includes(key))
   if (unasked.length === 0) return
   refuse(

@@ -33,9 +33,35 @@ const parentOf = async (id: number) =>
   (await sql<{ parentFk: null | number }[]>`select parent_fk as "parentFk" from public.areas where id = ${id}`)[0]
     .parentFk
 
-const move = (areaIds: number[], parentId: null | number) => fx.client.push('areas.move', { areaIds, parentId })
+/** A move from where each area is stored now, as a device that saw it there sends it. */
+async function move(areaIds: number[], parentId: null | number) {
+  const rows = await sql<{ id: number; parentFk: null | number }[]>`
+    select id, parent_fk as "parentFk" from public.areas where id in ${sql(areaIds)}`
+  const was = Object.fromEntries(rows.map((row) => [row.id, row.parentFk]))
+  return fx.client.push('areas.move', { areaIds, parentId, was })
+}
 
 describe.skipIf(!reachable)('areas.move', () => {
+  it('refuses a move without `was`, before any write', async () => {
+    const parent = await area('__area_move_nowas_p__', 'area')
+    const child = await area('__area_move_nowas_c__', 'area', parent)
+
+    const result = await fx.client.push('areas.move', { areaIds: [child], parentId: null })
+
+    expect(result.error).toBeDefined()
+    expect(await parentOf(child)).toBe(parent)
+  })
+
+  it('refuses a top-level area its `was` leaves out, before any write', async () => {
+    const top = await area('__area_move_unnamed__', 'area')
+    const parent = await area('__area_move_unnamed_p__', 'area')
+
+    const result = await fx.client.push('areas.move', { areaIds: [top], parentId: parent, was: {} })
+
+    expect(JSON.parse(result.message ?? '{}')).toMatchObject({ message: 'areas_movedFirst' })
+    expect(await parentOf(top)).toBeNull()
+  })
+
   it('moves an area with its subtree, rewriting every chain beneath and both parents types', async () => {
     const from = await area('__area_move_from__', 'area')
     const to = await area('__area_move_to__', null)
@@ -120,7 +146,12 @@ describe.skipIf(!reachable)('areas.move', () => {
       const to = await area('__area_move_q_to__', 'area')
       const moved = await area('__area_move_q_moved__', 'sector', from)
 
-      const result = await fx.client.push('areas.move', { areaIds: [await uuidOf(moved)], parentId: await uuidOf(to) })
+      const movedUuid = await uuidOf(moved)
+      const result = await fx.client.push('areas.move', {
+        areaIds: [movedUuid],
+        parentId: await uuidOf(to),
+        was: { [movedUuid]: await uuidOf(from) },
+      })
 
       expect(result.error).toBeUndefined()
       expect(await parentOf(moved)).toBe(to)

@@ -34,7 +34,8 @@
     {
       "sourceId": "7d3e4f5a-9e0a-4b1c-8d3e-4f5a6b7c8d93",
       "survivorId": 4,
-      "values": {}
+      "values": {},
+      "was": {}
     }
   ],
   "areas.move": [
@@ -215,7 +216,8 @@
     {
       "sourceId": "7d3e4f5a-9e0a-4b1c-8d3e-4f5a6b7c8d93",
       "survivorId": 6,
-      "values": {}
+      "values": {},
+      "was": {}
     }
   ],
   "blocks.move": [
@@ -245,7 +247,8 @@
     },
     {
       "areaId": "6c2f3a4b-9e0a-4b1c-8d3e-4f5a6b7c8d92",
-      "orderedIds": ["5b1e2f3a-9e0a-4b1c-8d3e-4f5a6b7c8d91", 7]
+      "orderedIds": ["5b1e2f3a-9e0a-4b1c-8d3e-4f5a6b7c8d91", 7],
+      "was": "4a5b6c"
     }
   ],
   "blocks.restore": [
@@ -374,7 +377,6 @@
   ],
   "routes.merge": [
     {
-      "knownTopoLines": 1,
       "sourceId": 9,
       "survivorId": 8,
       "topoLines": "1-5f2a",
@@ -388,16 +390,16 @@
       }
     },
     {
-      "knownTopoLines": 0,
       "sourceId": "7d3e4f5a-9e0a-4b1c-8d3e-4f5a6b7c8d93",
       "survivorId": 8,
-      "values": {}
+      "topoLines": "0-0",
+      "values": {},
+      "was": {}
     }
   ],
   "routes.move": [
     {
       "blockId": 3,
-      "knownTopoLines": 1,
       "routeIds": [7],
       "topoLines": "1-5f2a",
       "undoes": "0b5c1a2e",
@@ -407,8 +409,8 @@
     },
     {
       "blockId": "6c2f3a4b-9e0a-4b1c-8d3e-4f5a6b7c8d92",
-      "knownTopoLines": 0,
       "routeIds": ["5b1e2f3a-9e0a-4b1c-8d3e-4f5a6b7c8d91"],
+      "topoLines": "0-0",
       "was": {
         "5b1e2f3a-9e0a-4b1c-8d3e-4f5a6b7c8d91": "6c2f3a4b-9e0a-4b1c-8d3e-4f5a6b7c8d92"
       }
@@ -498,7 +500,8 @@
     },
     {
       "blockId": "6c2f3a4b-9e0a-4b1c-8d3e-4f5a6b7c8d92",
-      "orderedIds": [11]
+      "orderedIds": [11],
+      "was": "4a5b6c"
     }
   ],
   "topos.saveLines": [

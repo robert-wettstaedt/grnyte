@@ -1,4 +1,5 @@
 import { reachable, sql } from '$lib/db/testDb'
+import { survivorAnswers } from '$lib/entities/merge/answers.fixture'
 import { useMaintainerRegion } from '$lib/remote/testRegion'
 import { describe, expect, it } from 'vitest'
 
@@ -14,8 +15,15 @@ async function block(areaId: number, order: number) {
   return row.id
 }
 
-const merge = (sourceId: number, survivorId: number, values: Record<string, unknown> = {}) =>
-  fx.client.push('areas.merge', { sourceId, survivorId, values })
+const FIELDS = ['description', 'name']
+
+/** A merge as the sheet sends it: every conflict answered, the survivor's value unless `values` picks one. */
+async function merge(sourceId: number, survivorId: number, values: Record<string, unknown> = {}) {
+  const rows = await sql<Record<string, unknown>[]>`
+    select id, name, description from public.areas where id in (${sourceId}, ${survivorId})`
+  const asked = Object.fromEntries(survivorAnswers(rows, survivorId, sourceId, FIELDS))
+  return fx.client.push('areas.merge', { sourceId, survivorId, values: { ...asked, ...values }, was: {} })
+}
 
 const refusedWith = (result: { error?: string; message?: string }, key: string) => {
   expect(result.error).toBe('app')
@@ -23,6 +31,16 @@ const refusedWith = (result: { error?: string; message?: string }, key: string) 
 }
 
 describe.skipIf(!reachable)('areas.merge', () => {
+  it('refuses a merge without `was`, before any write', async () => {
+    const survivor = await area('__am_nowas_keep__', 'sector')
+    const source = await area('__am_nowas_dupe__', 'sector')
+
+    const result = await fx.client.push('areas.merge', { sourceId: source, survivorId: survivor, values: {} })
+
+    expect(result.error).toBeDefined()
+    expect(await sql`select merged_into from public.areas where id = ${source}`).toEqual([{ merged_into: null }])
+  })
+
   it('refuses a survivor inside the source', async () => {
     const source = await area('__am_outer__', 'area')
     const inner = await area('__am_inner__', 'sector', source)
@@ -108,7 +126,7 @@ describe.skipIf(!reachable)('areas.merge', () => {
     const survivor = await area('__am_q_keep__', 'sector')
     const source = await area('__am_q_dupe__', 'sector')
     const [{ uuid }] = await sql<{ uuid: string }[]>`select uuid from public.areas where id = ${source}`
-    const push = (was?: object) =>
+    const push = (was: object = {}) =>
       fx.client.push('areas.merge', { sourceId: uuid, survivorId: survivor, values: { name: '__am_q_dupe__' }, was })
     await sql`update public.areas set name = '__am_q_theirs__' where id = ${survivor}`
 
