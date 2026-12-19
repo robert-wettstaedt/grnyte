@@ -2150,7 +2150,7 @@
       }
     }
   ],
-  "regions_deleteNameLabel": "Type {region} to confirm",
+  "regions_deleteNameLabel": "Type {region} to delete it",
   "regions_deleteWrongName": "That isn’t the region’s name",
   "regions_deleted": "You deleted {name}",
   "regions_emptyBody": "Give it its first area, one named place to climb, like a patch of forest or a crag.",
