@@ -5,17 +5,17 @@
  */
 import { sql, type SeedUser } from '$lib/db/testDb'
 
+/** The pool, or one connection or transaction of it. */
+export type Db = typeof sql
+
 /** A region with one member and one area, block, route and ascent to hang events off. */
-export interface Crag {
+export interface SeededRegion {
   area: number
   ascent: number
   block: number
   region: number
   route: number
 }
-
-/** The pool, or one connection or transaction of it. */
-export type Db = typeof sql
 
 /** Runs `inside` in a transaction (`begin`'s, else the pool's) and holds its commit until `commit` is called. */
 export function holdOpen<T, Tx = Db>(
@@ -42,7 +42,7 @@ export function holdOpen<T, Tx = Db>(
   }
 }
 
-export async function newCrag(name: string, member: SeedUser, role = 'region_user'): Promise<Crag> {
+export async function seedFeedRegion(name: string, member: SeedUser, role = 'region_user'): Promise<SeededRegion> {
   const [{ id: region }] = await sql<{ id: number }[]>`
     insert into public.regions (name, created_by, max_members) values (${name}, ${member.userId}, 10) returning id`
   await sql`
@@ -80,8 +80,8 @@ export async function workerRun(db: Db = sql): Promise<number> {
   return row.done
 }
 
-/** Every table a crag's rows live in, children first. */
-const CRAG_TABLES = [
+/** Every table a seeded region's rows live in, children first. */
+const SEEDED_REGION_TABLES = [
   'notifications',
   'reactions',
   'changes',
@@ -98,14 +98,14 @@ const CRAG_TABLES = [
  * Returns their ids oldest first.
  */
 export async function ascentEvents(
-  crag: Crag,
+  seeded: SeededRegion,
   actor: SeedUser,
   count: number,
   { db = sql, endsAgo = 0 }: { db?: Db; endsAgo?: number } = {},
 ): Promise<number[]> {
   const rows = await db<{ id: number }[]>`
     insert into public.events (region_fk, ascent_fk, actor_fk, verb, created_at)
-    select ${crag.region}, ${crag.ascent}, ${actor.userId}, 'create',
+    select ${seeded.region}, ${seeded.ascent}, ${actor.userId}, 'create',
       now() - make_interval(secs => ${endsAgo}::int + ${count}::int - g)
     from generate_series(1, ${count}::int) g
     order by g
@@ -113,8 +113,9 @@ export async function ascentEvents(
   return rows.map((row) => row.id)
 }
 
-export async function dropCrags(names: string[]): Promise<void> {
+export async function dropSeededRegions(names: string[]): Promise<void> {
   const regions = sql`(select id from public.regions where name = any(${names}))`
-  for (const table of CRAG_TABLES) await sql`delete from ${sql('public.' + table)} where region_fk in ${regions}`
+  for (const table of SEEDED_REGION_TABLES)
+    await sql`delete from ${sql('public.' + table)} where region_fk in ${regions}`
   await sql`delete from public.regions where name = any(${names})`
 }

@@ -23,7 +23,16 @@ import postgres from 'postgres'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { POST } from '../../routes/api/tasks/cleanup/+server'
 import { SyncedWorld, type Held } from './evaluate.server'
-import { ascentEvents, dropCrags, holdOpen, newCrag, settle, workerRun, type Crag, type Db } from './syncFlags.fixture'
+import {
+  ascentEvents,
+  dropSeededRegions,
+  holdOpen,
+  seedFeedRegion,
+  settle,
+  workerRun,
+  type Db,
+  type SeededRegion,
+} from './syncFlags.fixture'
 
 const alertAppAdmins = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 vi.mock('$lib/entities/notification/adminAlert.server', () => ({ alertAppAdmins }))
@@ -42,7 +51,7 @@ vi.mock('$lib/entities/file/cleanup.server', async (original) => ({
 }))
 vi.mock('$lib/entities/file/readiness.server', () => ({ reconcileReadiness: async () => 0 }))
 
-const CRAG = '__flags_crag__'
+const REGION_NAME = '__flags_region__'
 type Category = 'ascent' | 'update'
 
 let member: SeedUser
@@ -50,14 +59,14 @@ let other: SeedUser
 
 beforeAll(async () => {
   if (!reachable) return
-  await dropCrags([CRAG])
+  await dropSeededRegions([REGION_NAME])
   member = await createThrowawayUser('flags_member')
   other = await createThrowawayUser('flags_other')
 }, 60_000)
 
 afterAll(async () => {
   if (reachable) {
-    await dropCrags([CRAG])
+    await dropSeededRegions([REGION_NAME])
     await sql`delete from public.client_error_logs where error = ${SYNC_QUEUE_STUCK}`
     await dropThrowawayUser(member)
     await dropThrowawayUser(other)
@@ -65,7 +74,7 @@ afterAll(async () => {
   await sql.end()
 }, 120_000)
 
-const crag = (by = member) => newCrag(CRAG, by)
+const seeded = (by = member) => seedFeedRegion(REGION_NAME, by)
 
 /** Re-checks a region as `enqueue_region` does, drains it, and returns what the member then holds. */
 async function afterRebuild(region: number): Promise<Held[]> {
@@ -108,17 +117,17 @@ async function windowOf(region: number, category: Category, by = member): Promis
 const sorted = (ids: number[]) => [...ids].sort((a, b) => a - b)
 const newest100 = (ids: number[]) => sorted(ids).slice(-100)
 
-/** A crag whose ascent window is full: 100 events, settled. */
-async function fullCrag(by = member): Promise<{ crag: Crag; ids: number[] }> {
-  const made = await crag(by)
+/** A region whose ascent window is full: 100 events, settled. */
+async function fullRegion(by = member): Promise<{ ids: number[]; seeded: SeededRegion }> {
+  const made = await seeded(by)
   const ids = await ascentEvents(made, by, 100, { endsAgo: 100 })
   await settle([made.region])
-  return { crag: made, ids }
+  return { ids, seeded: made }
 }
 
 describe.skipIf(!reachable)('concurrent writers and the worker', () => {
   it('holds exactly 100 after one run when two writers add to one category at once', async () => {
-    const { crag: c, ids } = await fullCrag()
+    const { ids, seeded: c } = await fullRegion()
     const writers = [
       holdOpen((tx) => ascentEvents(c, member, 1, { db: tx })),
       holdOpen((tx) => ascentEvents(c, member, 1, { db: tx })),
@@ -131,7 +140,7 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
   })
 
   it('skips a row a writer holds instead of waiting for it, and finishes once it is released', async () => {
-    const { crag: c, ids } = await fullCrag()
+    const { ids, seeded: c } = await fullRegion()
     // The window's boundary (rank 100), held by an uncommitted delete.
     const deleting = holdOpen((tx) => tx`delete from public.events where id = ${ids[0]}`)
     await deleting.opened
@@ -157,7 +166,7 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
     const asDrizzle = (tx: Db) =>
       drizzle(Object.assign(tx, { options: sql.options }) as unknown as postgres.Sql, { schema })
     /** A writer and an insert into the same category, committed together. */
-    const together = async (c: Crag, write: ReturnType<typeof holdOpen>, category: Category) => {
+    const together = async (c: SeededRegion, write: ReturnType<typeof holdOpen>, category: Category) => {
       const inserting = holdOpen(async (tx) => {
         if (category === 'ascent') await ascentEvents(c, member, 1, { db: tx })
         else
@@ -171,17 +180,17 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
     }
 
     // An emoji swap (`toggleReactionRow`), by a second member on the window's oldest event.
-    const swap = await fullCrag()
+    const swap = await fullRegion()
     await sql`
       insert into public.region_members (region_fk, role, is_active, auth_user_fk, user_fk)
-      values (${swap.crag.region}, 'region_user', true, ${other.authId}, ${other.userId})`
+      values (${swap.seeded.region}, 'region_user', true, ${other.authId}, ${other.userId})`
     const reactor = { authUserFk: other.authId, id: other.userId } as never
     type HandlerDb = Parameters<typeof toggleReactionRow>[1]['db']
     const toggle = (emoji: string, tx: HandlerDb) =>
       toggleReactionRow({ emoji, eventId: swap.ids[0] }, { afterCommit: () => {}, db: tx, user: reactor })
     await db.transaction((tx) => toggle('🔥', tx))
     await together(
-      swap.crag,
+      swap.seeded,
       holdOpen(
         (tx: HandlerDb) => toggle('👍', tx),
         (body) => db.transaction(body),
@@ -190,32 +199,32 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
     )
 
     // A boundary delete (`deleteEvent`) and a refloat (`insertEvent` joining an open event).
-    const boundary = await fullCrag()
+    const boundary = await fullRegion()
     const [{ id: lone }] = await sql<{ id: number }[]>`
       insert into public.ascents (region_fk, created_by, route_fk, type)
-      values (${boundary.crag.region}, ${member.userId}, ${boundary.crag.route}, 'flash') returning id`
+      values (${boundary.seeded.region}, ${member.userId}, ${boundary.seeded.route}, 'flash') returning id`
     await sql`update public.events set ascent_fk = ${lone} where id = ${boundary.ids[0]}`
-    await settle([boundary.crag.region])
+    await settle([boundary.seeded.region])
     const object = { id: lone, type: 'ascent' } as const
     await together(
-      boundary.crag,
-      holdOpen((tx) => deleteEvent(asDrizzle(tx), { object, regionFk: boundary.crag.region })),
+      boundary.seeded,
+      holdOpen((tx) => deleteEvent(asDrizzle(tx), { object, regionFk: boundary.seeded.region })),
       'ascent',
     )
     const refloat = {
       actorFk: member.userId,
-      object: { id: boundary.crag.ascent, type: 'ascent' },
-      regionFk: boundary.crag.region,
+      object: { id: boundary.seeded.ascent, type: 'ascent' },
+      regionFk: boundary.seeded.region,
       verb: 'create',
     } as const
     await together(
-      boundary.crag,
+      boundary.seeded,
       holdOpen((tx) => insertEvent(asDrizzle(tx), refloat)),
       'ascent',
     )
 
     // An entity merge (`repoint`) of a route whose events fill the update window.
-    const merging = await crag()
+    const merging = await seeded()
     const [{ id: gone }] = await sql<{ id: number }[]>`
       insert into public.routes (name, block_fk, region_fk, created_by)
       values ('__flags_gone__', ${merging.block}, ${merging.region}, ${member.userId}) returning id`
@@ -235,35 +244,35 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
     )
 
     // A hard ascent delete, whose events (the window's oldest ten) cascade.
-    const hard = await fullCrag()
+    const hard = await fullRegion()
     const [{ id: logged }] = await sql<{ id: number }[]>`
       insert into public.ascents (region_fk, created_by, route_fk, type)
-      values (${hard.crag.region}, ${member.userId}, ${hard.crag.route}, 'flash') returning id`
+      values (${hard.seeded.region}, ${member.userId}, ${hard.seeded.route}, 'flash') returning id`
     await sql`update public.events set ascent_fk = ${logged} where id = any(${hard.ids.slice(0, 10)})`
-    await settle([hard.crag.region])
+    await settle([hard.seeded.region])
     await together(
-      hard.crag,
+      hard.seeded,
       holdOpen((tx) => tx`delete from public.ascents where id = ${logged}`),
       'ascent',
     )
 
     // Two account deletions (`deleteAccountData`) of members who share the region.
-    const shared = await fullCrag()
+    const shared = await fullRegion()
     const leaving = [await createThrowawayUser('flags_leaving_a'), await createThrowawayUser('flags_leaving_b')]
     try {
       for (const user of leaving) {
         await sql`
           insert into public.region_members (region_fk, role, is_active, auth_user_fk, user_fk)
-          values (${shared.crag.region}, 'region_user', true, ${user.authId}, ${user.userId})`
+          values (${shared.seeded.region}, 'region_user', true, ${user.authId}, ${user.userId})`
         const [{ id: theirs }] = await sql<{ id: number }[]>`
           insert into public.ascents (region_fk, created_by, route_fk, type)
-          values (${shared.crag.region}, ${user.userId}, ${shared.crag.route}, 'flash') returning id`
+          values (${shared.seeded.region}, ${user.userId}, ${shared.seeded.route}, 'flash') returning id`
         await sql`
-          insert into public.events (region_fk, ascent_fk, actor_fk, verb) values (${shared.crag.region}, ${theirs}, ${user.userId}, 'create')`
+          insert into public.events (region_fk, ascent_fk, actor_fk, verb) values (${shared.seeded.region}, ${theirs}, ${user.userId}, 'create')`
       }
-      await settle([shared.crag.region])
+      await settle([shared.seeded.region])
       // The two deletions share rows (the route's grade), so they run to commit while the insert is held open.
-      const inserting = holdOpen((tx) => ascentEvents(shared.crag, member, 1, { db: tx }))
+      const inserting = holdOpen((tx) => ascentEvents(shared.seeded, member, 1, { db: tx }))
       await inserting.opened
       await Promise.all([
         ...leaving.map((user) =>
@@ -273,9 +282,9 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
         ),
         inserting.commit(),
       ])
-      await settle([shared.crag.region])
+      await settle([shared.seeded.region])
 
-      expect(await windowOf(shared.crag.region, 'ascent')).toEqual(await serverWindow(shared.crag.region, 'ascent'))
+      expect(await windowOf(shared.seeded.region, 'ascent')).toEqual(await serverWindow(shared.seeded.region, 'ascent'))
     } finally {
       for (const user of leaving) {
         await sql`delete from public.region_members where user_fk = ${user.userId}`
@@ -285,7 +294,7 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
   }, 60_000)
 
   it('skips a key whose newest event is deleted before the run records it, and settles it on a later run', async () => {
-    const c = await crag()
+    const c = await seeded()
     const [{ id: newest }] = await sql<{ id: number }[]>`
       insert into public.events (region_fk, route_fk, actor_fk, verb) values (${c.region}, ${c.route}, ${member.userId}, 'update')
       returning id`
@@ -314,7 +323,7 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
   })
 
   it('changes nothing while another run is open, and the open run lands on commit', async () => {
-    const { crag: c, ids } = await fullCrag()
+    const { ids, seeded: c } = await fullRegion()
     const [added] = await ascentEvents(c, member, 1)
     const first = holdOpen((tx) => workerRun(tx))
     await first.opened
@@ -328,14 +337,14 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
   })
 
   it('spreads more work than one run may do over a few runs, none over 0.8 s', async () => {
-    const crags: Crag[] = []
+    const seededRegions: SeededRegion[] = []
     for (let i = 0; i < 12; i++) {
-      const c = await crag()
+      const c = await seeded()
       // Flagged at insert; each pair's run unflags 2,900.
       await ascentEvents(c, member, 3000, { endsAgo: 10 })
-      crags.push(c)
+      seededRegions.push(c)
     }
-    const regions = crags.map((c) => c.region)
+    const regions = seededRegions.map((c) => c.region)
     const timings: number[] = []
     for (let run = 0; run < 30; run++) {
       const started = Date.now()
@@ -350,14 +359,14 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
         select count(*)::int as left from sync_internal.sync_flag_queue where region_fk = any(${regions})`
       if (left === 0) break
     }
-    const windows = await Promise.all(crags.map((c) => windowOf(c.region, 'ascent')))
+    const windows = await Promise.all(seededRegions.map((c) => windowOf(c.region, 'ascent')))
 
     expect(Math.max(...timings)).toBeLessThan(800)
-    expect(windows.map((ids) => ids.length)).toEqual(crags.map(() => 100))
+    expect(windows.map((ids) => ids.length)).toEqual(seededRegions.map(() => 100))
   }, 120_000)
 
   it('applies a write committed while a run worked its key', async () => {
-    const { crag: c, ids } = await fullCrag()
+    const { ids, seeded: c } = await fullRegion()
     const late = holdOpen((tx) => ascentEvents(c, member, 1, { db: tx }))
     const [held] = await late.opened
     const [early] = await ascentEvents(c, member, 1)
@@ -371,9 +380,9 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
   it('lets a key queued behind ten blocked ones settle within a few runs', async () => {
     // Ten held transactions: more than the test pool's two connections.
     const holders = postgres(process.env.DATABASE_URL ?? '', { max: 10, onnotice: () => {} })
-    const blocked: { crag: Crag; holder: ReturnType<typeof holdOpen> }[] = []
+    const blocked: { holder: ReturnType<typeof holdOpen>; seeded: SeededRegion }[] = []
     for (let i = 0; i < 10; i++) {
-      const { crag: c, ids } = await fullCrag()
+      const { ids, seeded: c } = await fullRegion()
       await ascentEvents(c, member, 1)
       // The row the run must unflag, held.
       const holder = holdOpen(
@@ -381,10 +390,10 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
         (body) => holders.begin((tx) => body(tx as unknown as Db)),
       )
       await holder.opened
-      blocked.push({ crag: c, holder })
+      blocked.push({ holder, seeded: c })
     }
-    const { crag: last, ids } = await fullCrag()
-    // Queued after the ten: fullCrag settled its own, so only this insert waits.
+    const { ids, seeded: last } = await fullRegion()
+    // Queued after the ten: fullRegion settled its own, so only this insert waits.
     const [added] = await ascentEvents(last, member, 1)
     let runs = 0
     try {
@@ -396,19 +405,19 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
       for (const { holder } of blocked) await holder.commit()
       await holders.end()
     }
-    await settle(blocked.map(({ crag: c }) => c.region))
+    await settle(blocked.map(({ seeded: c }) => c.region))
 
     expect(runs).toBeLessThan(4)
     expect(await windowOf(last.region, 'ascent')).toEqual([...ids.slice(1), added])
-    for (const { crag: c } of blocked) expect(await windowOf(c.region, 'ascent')).toHaveLength(100)
+    for (const { seeded: c } of blocked) expect(await windowOf(c.region, 'ascent')).toHaveLength(100)
   }, 60_000)
 
   it("settles a member's write within two runs while whole regions wait for a rebuild", async () => {
-    const big = await crag()
+    const big = await seeded()
     await sql`
       insert into public.routes (name, block_fk, region_fk, created_by)
       select '__flags_many__', ${big.block}, ${big.region}, ${member.userId} from generate_series(1, 3000)`
-    const { crag: c, ids } = await fullCrag()
+    const { ids, seeded: c } = await fullRegion()
     // Over 3,000 rebuild keys, queued before the member's write.
     await sql`select sync_internal.enqueue_region(${big.region}::int)`
     const [added] = await ascentEvents(c, member, 1)
@@ -433,7 +442,13 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
       drizzle(Object.assign(tx, { options: one.options }) as unknown as postgres.Sql, { schema })
 
     /** After the bulk transaction: another member's write, then one on the bulk connection, each settled by one run. */
-    async function othersSettle({ crag: c, ids }: { crag: Crag; ids: number[] }): Promise<[boolean, boolean]> {
+    async function othersSettle({
+      ids,
+      seeded: c,
+    }: {
+      ids: number[]
+      seeded: SeededRegion
+    }): Promise<[boolean, boolean]> {
       const [theirs] = await ascentEvents(c, member, 1)
       await workerRun()
       const first = (await windowOf(c.region, 'ascent')).join() === [...ids.slice(1), theirs].join()
@@ -446,8 +461,8 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
     }
 
     /** A region of 3,000 routes, each with its newest event. */
-    async function bigRegion(owner: SeedUser): Promise<Crag> {
-      const big = await crag(owner)
+    async function bigRegion(owner: SeedUser): Promise<SeededRegion> {
+      const big = await seeded(owner)
       await sql`
         with r as (
           insert into public.routes (name, block_fk, region_fk, created_by)
@@ -462,7 +477,7 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
       const leaving = await createThrowawayUser('flags_bulk')
       try {
         const big = await bigRegion(leaving)
-        const others = await fullCrag()
+        const others = await fullRegion()
         await one.begin((tx) =>
           deleteAccountData(asDrizzle(tx), { authUserFk: leaving.authId, id: leaving.userId }, [big.region]),
         )
@@ -474,8 +489,8 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
     }, 120_000)
 
     it('lets another member settle within one run after a guidebook import', async () => {
-      const target = await crag()
-      const others = await fullCrag()
+      const target = await seeded()
+      const others = await fullRegion()
       const ops = parseOps({
         fp: {},
         ops: Array.from({ length: 1500 }, (_, i) => ({
@@ -569,11 +584,11 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
   })
 })
 
-/** A crag with both categories past 100, edits naming areas, blocks and routes, a reorder and an import. */
-async function mixedCrag(
+/** A region with both categories past 100, edits naming areas, blocks and routes, a reorder and an import. */
+async function mixedRegion(
   insert: (body: (tx: Db) => Promise<void>) => Promise<unknown> = (body) => body(sql),
-): Promise<Crag & { blocks: number[]; routes: number[] }> {
-  const c = await crag()
+): Promise<SeededRegion & { blocks: number[]; routes: number[] }> {
+  const c = await seeded()
   const [{ id: block2 }] = await sql<{ id: number }[]>`
     insert into public.blocks (name, "order", area_fk, region_fk, created_by)
     values ('__flags_block2__', 1, ${c.area}, ${c.region}, ${member.userId}) returning id`
@@ -628,7 +643,7 @@ describe.skipIf(!reachable)('agreement with the server read', () => {
     ['as written', undefined],
     ['after rows written with triggers off and a rebuild', triggersOff],
   ] as const)("holds each category's window as listEvents reads it, %s", async (_, insert) => {
-    const c = await mixedCrag(insert)
+    const c = await mixedRegion(insert)
     if (insert != null) await sql`select sync_internal.enqueue_region(${c.region}::int)`
     await settle([c.region])
 
@@ -638,7 +653,7 @@ describe.skipIf(!reachable)('agreement with the server read', () => {
   })
 
   it('repairs a wrong emoji or change mark under a correctly marked event in a rebuild', async () => {
-    const { crag: c, ids } = await fullCrag()
+    const { ids, seeded: c } = await fullRegion()
     const [{ id: windowed }] = await sql<{ id: number }[]>`
       insert into public.reactions (region_fk, event_fk, type, body, auth_user_fk, user_fk)
       values (${c.region}, ${ids[99]}, 'emoji', '🔥', ${member.authId}, ${member.userId}) returning id`
@@ -658,7 +673,7 @@ describe.skipIf(!reachable)('agreement with the server read', () => {
   })
 
   it("repairs a change's latest mark under a correctly marked event outside the window in a rebuild", async () => {
-    const c = await crag()
+    const c = await seeded()
     const event = async (column: 'area_fk' | 'block_fk', id: number, ago: number) => {
       const [row] = await sql<{ id: number }[]>`
         insert into public.events (region_fk, actor_fk, verb, ${sql(column)}, created_at)
@@ -707,7 +722,7 @@ describe.skipIf(!reachable)('the newest event of every area, block and route, ag
       .map((row) => Number(row.data.id))[0]
   }
 
-  async function expectNewestAgrees(c: Awaited<ReturnType<typeof mixedCrag>>) {
+  async function expectNewestAgrees(c: Awaited<ReturnType<typeof mixedRegion>>) {
     const held = await holdingsOf(member.authId, [c.region])
     const ctx = { authUserId: member.authId, pageState: await getUserPermissions(member.authId) }
     const objects = [
@@ -724,13 +739,13 @@ describe.skipIf(!reachable)('the newest event of every area, block and route, ag
   }
 
   it('holds as newest what an entity log lists first', async () => {
-    const c = await mixedCrag()
+    const c = await mixedRegion()
     await settle([c.region])
     await expectNewestAgrees(c)
   })
 
   it('agrees on the newest after rows written with triggers off and a rebuild', async () => {
-    const c = await mixedCrag(triggersOff)
+    const c = await mixedRegion(triggersOff)
     await sql`select sync_internal.enqueue_region(${c.region}::int)`
     await settle([c.region])
     await expectNewestAgrees(c)
