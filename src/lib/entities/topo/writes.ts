@@ -12,7 +12,9 @@ export const createTopo = (blockId: number, fileId: string) =>
 export const replaceTopoImage = (topoId: number, fileId: string) =>
   write<{ id: number }>(mutators.topos.replaceImage({ fileId, topoId }))
 
-export const deleteTopo = (id: number, removal?: RemovalInput) => write(mutators.topos.delete({ id, removal }))
+/** An own photo's delete queues on the device; a moderator's removal of someone else's writes direct. */
+export const deleteTopo = (id: number, removal?: RemovalInput) =>
+  write(mutators.topos.delete({ id, removal }), { direct: removal != null })
 
 export const reorderTopos = (args: z.input<typeof reorderToposSchema>) => write(mutators.topos.reorder(args))
 

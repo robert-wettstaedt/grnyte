@@ -64,3 +64,19 @@ it('turns replacing a photo off offline', async () => {
   expect(replace.disabled).toBe(true)
   expect(replace).toHaveTextContent('Photos need a connection.')
 })
+
+it('keeps deleting an own photo offline, and turns the removal choice off offline', async () => {
+  connection.online = false
+  const { unmount } = render(TopoPhotoStrip, { props: { ...props, currentTopoId: photo.id, topos: [photo] } })
+  await fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+  expect((await screen.findByRole<HTMLButtonElement>('button', { name: /Delete photo/ })).disabled).toBe(false)
+  unmount()
+
+  render(TopoPhotoStrip, {
+    props: { ...props, currentTopoId: photo.id, deleteNeedsConnection: true, topos: [photo] },
+  })
+  await fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+  const remove = await screen.findByRole<HTMLButtonElement>('button', { name: /Delete photo/ })
+  expect(remove.disabled).toBe(true)
+  expect(remove).toHaveTextContent('Removing someone else’s photo needs a connection.')
+})

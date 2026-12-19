@@ -28,7 +28,7 @@ import {
   routeQueue,
   routeRestoreQueue,
 } from '$lib/entities/route/queue'
-import { topoLinesQueue, topoReorderQueue } from '$lib/entities/topo/queue'
+import { topoDeleteQueue, topoLinesQueue, topoReorderQueue } from '$lib/entities/topo/queue'
 import type { QueueEntry } from './queue'
 
 /** The mutators queued on the device instead of sending at once, by name. Each one must deduplicate on a key in
@@ -64,6 +64,7 @@ export const queueable: Record<string, QueueEntry<never>> = {
   'routes.move': routeMoveQueue as QueueEntry<never>,
   'routes.restore': routeRestoreQueue as QueueEntry<never>,
   'routes.update': routeQueue as QueueEntry<never>,
+  'topos.delete': topoDeleteQueue as QueueEntry<never>,
   'topos.reorder': topoReorderQueue as QueueEntry<never>,
   'topos.saveLines': topoLinesQueue as QueueEntry<never>,
 }

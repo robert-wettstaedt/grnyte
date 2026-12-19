@@ -2668,6 +2668,7 @@
   "topos_alt": "Climbing topo",
   "topos_deletePhoto": "Delete photo",
   "topos_deletePhotoConfirm": "Delete this photo and its lines?",
+  "topos_deletePhotoOffline": "Removing someone else’s photo needs a connection.",
   "topos_deletePhotoSub": "Remove this photo and its lines",
   "topos_deletePoint": "Delete point",
   "topos_deleteRoute": "Delete route everywhere",

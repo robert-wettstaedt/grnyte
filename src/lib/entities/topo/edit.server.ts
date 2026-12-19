@@ -155,6 +155,10 @@ export async function deleteTopoRow(
   { id, removal }: { id: number; removal?: RemovalInput },
   { afterCommit, db, user, userRegions }: Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>,
 ) {
+  // Serials are never reused, so a topo gone was deleted: a queued resend applies once. A removal keeps its 404.
+  if (removal == null && (await db.query.topos.findFirst({ columns: { id: true }, where: eq(topos.id, id) })) == null) {
+    return { removal: undefined }
+  }
   const topo = await requireEditableTopoWithFile(db, userRegions, id)
   const planned = await planRemoval(db, { id, kind: 'topo', regionFk: topo.regionFk }, removal, { user, userRegions })
 
