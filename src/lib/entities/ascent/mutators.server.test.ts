@@ -147,6 +147,31 @@ describe.skipIf(!reachable)('ascent mutators', () => {
     expect(await stored(id)).toEqual({ notes: '__ascent_mutators_edited__', type: 'redpoint' })
   })
 
+  it('folds an edit named by the device id, sent behind its create, into the logging, telling nobody', async () => {
+    const uuid = crypto.randomUUID()
+    await climberClient.push('ascents.create', {
+      dateTime: '2026-10-01',
+      routeId: String(routeId),
+      type: 'flash',
+      uuid,
+    })
+    const result = await climberClient.push('ascents.update', {
+      dateTime: '2026-10-01',
+      id: uuid,
+      notes: '__ascent_mutators_device_edit__',
+      routeId: String(routeId),
+      type: 'flash',
+      was: { notes: null },
+    })
+
+    const id = (result.data as { id: number }).id
+    expect(await stored(id)).toEqual({ notes: '__ascent_mutators_device_edit__', type: 'flash' })
+    expect(await sql`select verb from public.events where ascent_fk = ${id}`).toEqual([{ verb: 'create' }])
+    const notices =
+      await sql`select 1 from public.notifications where source_type = 'ascent_edited' and ascent_fk = ${id}`
+    expect(notices).toHaveLength(0)
+  })
+
   it('refuses an edit of somebody else ascent', async () => {
     const id = idOf(await log(adminClient))!
     const result = await climberClient.push('ascents.update', {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
+  import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/WriteOutcomes/kept'
   import AscentFormFields from '$lib/entities/ascent/AscentFormFields.svelte'
   import { ascentActionSchema, type AscentFormInput } from '$lib/entities/ascent/dto'
   import { canLogAscent } from '$lib/entities/ascent/permissions'
@@ -14,7 +15,6 @@
   import { randomId } from '$lib/forms/randomId'
   import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { dismissRefusal, refusals } from '$lib/state/engine'
   import { getGlobalState } from '$lib/state/global.svelte'
 
   const global = getGlobalState()
@@ -25,20 +25,20 @@
 
   let uploads = $state<MediaUpload[]>([])
 
-  // `remove()` and not just dropping the array:
-  // it is the only thing that aborts the transfer, deletes the staged object and revokes the preview.
-  // Opened from the refusal notice: the values that were refused, to correct and save again.
+  // Opened from its refusal notice: the refused create under its own uuid, read in the seed.
   const restoreId = $derived(page.url.searchParams.get('restore'))
-  const restored = () => refusals().find((refusal) => refusal.id === restoreId)
+  let reopened: Reopened<AscentFormInput> | undefined
 
   const seed = (): Partial<AscentFormInput> => {
+    // `remove()` and not just dropping the array: it alone aborts the transfer, deletes the staged object and
+    // revokes the preview.
     for (const upload of uploads) {
       upload.remove()
     }
     uploads = []
-    uuid = randomId()
-    const refused = restored()
-    return refused == null ? {} : JSON.parse(refused.args)
+    reopened = reopenCreate(store, restoreId)
+    uuid = reopened?.args.uuid ?? randomId()
+    return reopened?.args ?? {}
   }
 
   const routeHref = $derived(entityHref('routes', page.params.id!))
@@ -60,7 +60,7 @@
 
   const submit = async (values: AscentFormInput) => {
     const created = await createAscent({ ...values, uuid }, { direct: uploads.length > 0 })
-    if (restoreId != null) void dismissRefusal(restoreId)
+    await reopened?.requeue()
     const id = created.data?.id
     if (id != null) void finalizeMediaUploads(uploads, { id, type: 'ascent' })
     return created
@@ -84,6 +84,7 @@
     waitFor={[
       { notFound: m.routes_notFound(), resource: route, whole: false },
       { notFound: m.blocks_notFound(), resource: block, whole: false },
+      refusalsWait(restoreId),
     ]}
   >
     {#snippet fields([route, block])}

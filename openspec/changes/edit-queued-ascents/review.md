@@ -1,0 +1,63 @@
+# Plan review
+
+Status: clean
+
+## Rounds
+
+- Round 1: snapshot `df31d3e0268187c892d77a9193021a871afc72fe`. Reader and grounding. 1 blocker, 2 major, 4 apply-notes; all hold.
+- Round 2: snapshot `ee4c60dfef2a664ec8a56198d731429774fc7b11`. Fresh reader, resumed grounding. P1 to P3 confirmed fixed; one apply-note (P8). Clean.
+- After round 2: test seams, subtraction apply-notes and task 3.4 added, task 2.3 removed; marked clean by the developer without a third round.
+
+## Paraphrases
+
+### Round 2 (reader)
+
+**What this proposes:** An ascent that has not uploaded yet gets Edit beside delete, opening the existing `/ascents/[id]/edit` through `rowNid`. The form names the ascent by its device uuid (`rowRef`, `uuid` kept on `AscentDetail`, `ascentActionSchema.id` widened to serial-or-uuid), so the edit chains behind its create and joins its group. `MediaGrid` gets `waiting` for a device row, and the waiting line drops "you can change it once it's uploaded". The server folds the edit into the create's activity entry. A refused ascent create keeps its group (`keepsGroup` plus notes `text`), reopened through `refusalsWait` + `reopenCreate` + `requeue` under the same uuid.
+
+**How the existing system works, per this plan:** `ascents.update` is already queueable through `editEntry`; it waits on a device-made create only when its id is that create's uuid, since `deviceRefs` ignores numbers, and the server resolves a uuid through `byIdOrUuid`. Today the edit form sends `String(ascent.id)`, the negative nid for a waiting row; `AscentRow` offers only delete for `id < 0`; the edit page reads `Number(params.id)`; `ascentQueue` has no `keepsGroup`; the add form reseeds a refusal under a fresh uuid. Areas, blocks and routes already keep refused groups through `createEntry`, `refusalsWait`, `reopenCreate` and `requeue`, and `MediaGrid` already has `waiting`.
+
+### Round 1 (reader)
+
+**What this proposes:** An ascent logged offline that has not uploaded yet gets Edit beside delete. Edit opens the existing `/ascents/[id]/edit`, which reads its id through `rowNid`, so a negative nid or a uuid works. The edit is queued behind the create, and the form offers no media until upload. On the server the edit folds into the creation's activity entry, with no "ascent edited" notice. A refused ascent create keeps its queued edits as one group, like areas, blocks and routes: one notice; Open reseeds the add form under the same uuid via `reopenCreate`; saving requeues the group; Copy offers the create's notes, then the edit's.
+
+**How the existing system works, per this plan:** `ascents.update` is already queueable through `editEntry('ascents')`. It chains on its subject, waits on a create made on the device through `refersTo: deviceRefs`, and the server resolves a uuid with `byIdOrUuid`. The plan says the gap is only in the UI: `AscentRow` shows only delete for `id < 0`, the edit page reads `Number(params.id)`, `ascentQueue` has no `keepsGroup`/`text`, and the add form reseeds a refusal under a fresh uuid. Areas, blocks and routes already keep refused groups through `createEntry`, `refusalsWait`, `reopenCreate` and `requeue`.
+
+## Claims (round 1, grounding)
+
+| Claim (artifact:line)                                                                 | Status                         | Evidence                                                            |
+| ------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------- |
+| `ascents.update` is queueable via `ascentEditQueue` (design:7)                        | holds                          | `ascent/queue.ts:51`                                                |
+| `editEntry` chains on its subject, `refersTo: deviceRefs` (design:7)                  | holds for uuid args only       | `subject.ts:40-47`; `queue.ts:522` ignores numbers (#P1)            |
+| The device apply writes by uuid or nid (design:7)                                     | holds                          | `writeEdit` → `rowWhere`, `queue.ts:528, 558`                       |
+| `updateAscentRow` resolves through `byIdOrUuid` (design:7)                            | holds                          | `save.server.ts:101`                                                |
+| `AscentRow` shows only delete for `id < 0` (design:8)                                 | holds                          | `AscentRow.svelte:231-239`                                          |
+| The edit page reads `Number(page.params.id)` (design:8)                               | holds                          | `ascents/[id]/edit/+page.svelte:21`                                 |
+| `ascentQueue` has no `keepsGroup` (design:8)                                          | holds                          | `queue.ts:8-46`                                                     |
+| The add form seeds refusal args with a fresh uuid (design:8)                          | holds                          | `routes/[id]/ascents/add/+page.svelte:34-42`                        |
+| The ascent is read from a synced stream via `ascentDetail` (design:9)                 | holds                          | `resources.svelte.ts:33`                                            |
+| `rowNid('ascents', …)` accepts negative nids and uuids (design:21)                    | holds                          | `deviceId.svelte.ts:14-53`                                          |
+| `editHref` passes `ascent.id`, the negative nid (design:21)                           | holds                          | `AscentRow.svelte:76`                                               |
+| The edit session and `was` don't depend on the id's form (design:21)                  | contradicted for the seed      | #P1                                                                 |
+| `AscentFormFields` disables `MediaDropZone` offline (design:30)                       | contradicted for the edit form | #P2                                                                 |
+| `createEntry`'s `describe` is name-based (design:34)                                  | partly                         | the misfit is `text: createdWords` (`subject.ts:50-65`)             |
+| `blocks/[id]/routes/add` uses `refusalsWait` + `reopenCreate` + `requeue` (design:34) | holds                          | that page :45-57, :79                                               |
+| `reopenCreate` needs `dependents != null`, which `keepsGroup` sets even at 0          | holds                          | `kept.ts:47`; `db.svelte.ts:699`                                    |
+| `createUpdateEvent` folds an update into an open create (design:39)                   | holds within 15 min            | `event.server.ts:64, 149-150`                                       |
+| `notify` drops the actor (design:39)                                                  | holds                          | `notification.server.ts:83-84`                                      |
+| Tabs from before the deploy never show Edit on a waiting row                          | holds                          | old `AscentRow` `id < 0` branch                                     |
+| `ascents.update` already accepts a device uuid                                        | holds                          | `dto.ts:84`, `rowIdFromString`                                      |
+| A refused edit refuses later edits of the same ascent                                 | holds                          | `subject` from `editEntry`; `sendEdit`                              |
+| Kept-group copy exists for ascents                                                    | holds                          | `queued_subjectAscent`, `queued_dependents`, `queued_discardCreate` |
+
+## Findings
+
+| #   | raised by         | file:line                 | severity   | claim                                                                                                                                                                                                                          | status     | reason/evidence                                                                                                                                                           |
+| --- | ----------------- | ------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1  | reader, grounding | design.md:21, tasks.md:5  | blocker    | The edit form names a waiting ascent by its negative nid (`editSeed.ts:16`, `AscentFormFields.svelte:131`); `AscentDetail` drops `uuid`, the schema's `id` takes no uuid, so `deviceRefs` ignores it and the server refuses it | fixed      | Confirmed at the snapshot. Design names the uuid via `rowRef`, keeps `uuid` on `AscentDetail`, widens `id`; new task 1.1 asserts the submitted args name the uuid         |
+| P2  | reader, grounding | design.md:30, tasks.md:7  | major      | Edit mode renders `MediaGrid`, not `MediaDropZone`; `MediaGrid` already has `waiting` with `queued_afterUpload`                                                                                                                | fixed      | Confirmed (`AscentFormFields.svelte:371-376`, `MediaGrid.svelte:30, 80, 100`). Design, spec and task 1.4 use `waiting`: disabled with the after-upload hint, as routes do |
+| P3  | reader            | tasks.md:6, design.md:26  | major      | `ascents_waitingToUpload` says it can be changed once uploaded, beside the new Edit                                                                                                                                            | fixed      | Confirmed (`en.json:156`, `de.json:156`). Task 1.3 changes both locales                                                                                                   |
+| P4  | reader            | design.md:34, tasks.md:13 | apply-note | Add page `dismissRefusal(restoreId)` after save must go when `requeue` comes in                                                                                                                                                | apply-note | Written under task 2.2                                                                                                                                                    |
+| P5  | reader            | design.md:21              | apply-note | Pre-load `routeHref` is `/ascents/NaN` for a uuid param                                                                                                                                                                        | apply-note | Written under task 1.2                                                                                                                                                    |
+| P6  | reader            | proposal.md:32            | apply-note | `CONTEXT.md` limits kept groups to area, block, route                                                                                                                                                                          | apply-note | Written under task 2.1; `CONTEXT.md` added to `x-paths`                                                                                                                   |
+| P7  | reader            | tasks.md:5-14             | apply-note | Only one task names the red step                                                                                                                                                                                               | apply-note | Rule stated once at the top of `tasks.md`                                                                                                                                 |
+| P8  | reader, grounding | tasks.md:11, design.md:44 | apply-note | Online, `ascents_form_mediaHint` ("Uploads run in the background...") shows under `MediaGrid`'s "Available once it's uploaded" for a waiting ascent                                                                            | apply-note | Confirmed (`AscentFormFields.svelte:378-379`). Written under task 1.4                                                                                                     |

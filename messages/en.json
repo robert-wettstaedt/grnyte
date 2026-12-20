@@ -153,7 +153,7 @@
   "ascents_statusTried": "Tried",
   "ascents_title": "Ascents",
   "ascents_viewAscent": "View ascent",
-  "ascents_waitingToUpload": "Waiting to upload. You can change it once it’s uploaded.",
+  "ascents_waitingToUpload": "Waiting to upload.",
   "ascents_yourLogbook": "Your logbook",
   "auth_accountDeleted": "This account was deleted. Signing in with it no longer works.",
   "auth_backToSignIn": "Back to sign in",

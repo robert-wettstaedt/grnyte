@@ -5,32 +5,39 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
 
 const updateAscent = vi.hoisted(() => vi.fn((..._: unknown[]): Promise<unknown> => Promise.resolve()))
-const stored = vi.hoisted(() => ({ gradeFk: 10 as number | undefined, rating: 1 as number | undefined }))
+const stored = vi.hoisted(() => ({
+  gradeFk: 10 as number | undefined,
+  id: 5,
+  rating: 1 as number | undefined,
+  uuid: '0b0e4f4e-5c1a-4d8e-9a51-2f7d3c9e1a10',
+}))
 // fallow-ignore-next-line code-duplication -- vi.hoisted is per file: each form test declares its own
 const engine = vi.hoisted(() => ({
   refusals: vi.fn((): unknown[] => []),
   restore: null as null | string,
 }))
 
+const route = vi.hoisted(() => ({ id: '5', read: undefined as (() => number) | undefined }))
 vi.mock('$app/state', () => ({
   page: {
     data: {},
-    params: { id: '5' },
+    params: route,
     get url() {
       return new URL(`http://localhost/ascents/5/edit${engine.restore == null ? '' : `?restore=${engine.restore}`}`)
     },
   },
 }))
 vi.mock('$lib/entities/ascent/resources.svelte', () => ({
-  ascentDetail: () => ({
+  ascentDetail: (nid: () => number) => ({
     get data() {
+      route.read = nid
       return {
         createdBy: 7,
         dateTime: Date.UTC(2026, 9, 1),
         files: [],
         gradeFk: stored.gradeFk,
         humidity: undefined,
-        id: 5,
+        id: stored.id,
         notes: '',
         pending: false,
         rating: stored.rating,
@@ -38,6 +45,7 @@ vi.mock('$lib/entities/ascent/resources.svelte', () => ({
         routeFk: 4,
         temperature: 12,
         type: 'flash',
+        uuid: stored.uuid,
       } satisfies AscentDetail
     },
     phase: { kind: 'answered' },
@@ -64,7 +72,12 @@ vi.mock('$lib/entities/user/resources.svelte', () => ({
 // Zero-backed or editor-heavy, and none of them holds a value under test.
 vi.mock('$lib/components/Breadcrumb/Breadcrumb.svelte', () => ({ CRUMB_LINK: '', default: () => {} }))
 vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/components/Media/MediaGrid.svelte', () => ({ default: () => {} }))
+const grid = vi.hoisted(() => ({ waiting: undefined as boolean | undefined }))
+vi.mock('$lib/components/Media/MediaGrid.svelte', () => ({
+  default: (_: unknown, props: { waiting?: boolean }) => {
+    grid.waiting = props.waiting
+  },
+}))
 vi.mock('$lib/components/MediaDropZone/MediaDropZone.svelte', () => ({ default: () => {} }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/state/engine', () => ({
@@ -79,12 +92,17 @@ vi.mock('$lib/state/navigation.svelte', async (original) => ({
   exit: vi.fn(),
   syncSearchParams: vi.fn(),
 }))
+vi.mock('$lib/powersync/resource.svelte', () => ({
+  psResource: () => ({ data: { id: stored.uuid, nid: -9 }, phase: { kind: 'answered' } }),
+}))
 vi.mock('$lib/state/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', regions: [], user: { id: 7 }, userRegions: [] }),
 }))
 
 beforeEach(() => {
-  Object.assign(stored, { gradeFk: 10, rating: 1 })
+  Object.assign(stored, { gradeFk: 10, id: 5, rating: 1 })
+  route.id = '5'
+  grid.waiting = undefined
   permission.edit = true
   engine.restore = null
   engine.refusals.mockReturnValue([])
@@ -131,6 +149,39 @@ it('sends `was` with only the rating when only the rating changed', async () => 
   const [values, was] = await saved()
   expect(values).toMatchObject({ gradeFk: '10', id: '5', rating: '2', routeId: '4', temperature: '12' })
   expect(was).toEqual({ rating: '1' })
+})
+
+it('names an ascent not uploaded yet by its device uuid', async () => {
+  stored.id = -9
+  render(Page)
+  await fireEvent.click(await screen.findByRole('radio', { name: 'Very good' }))
+
+  const [values] = await saved()
+  expect(values).toMatchObject({ id: stored.uuid, rating: '2' })
+})
+
+it.each([
+  ['its device nid', '-9'],
+  ['its device uuid', '0b0e4f4e-5c1a-4d8e-9a51-2f7d3c9e1a10'],
+])('reads an ascent not uploaded yet named by %s', async (_, id) => {
+  route.id = id
+  stored.id = -9
+  render(Page)
+  await screen.findByRole('radio', { name: 'Very good' })
+
+  expect(route.read?.()).toBe(-9)
+})
+
+it.each([
+  ['not uploaded yet', -9, true],
+  ['uploaded', 5, false],
+])('lets an ascent %s take photos once uploaded', async (_, id, waiting) => {
+  stored.id = id
+  render(Page)
+  await screen.findByRole('radio', { name: 'Very good' })
+
+  expect(grid.waiting ?? false).toBe(waiting)
+  expect(screen.queryByText(/Uploads run in the background/) == null).toBe(waiting)
 })
 
 it('restores a refused grade over the device ascent, and saving it replaces the device grade', async () => {

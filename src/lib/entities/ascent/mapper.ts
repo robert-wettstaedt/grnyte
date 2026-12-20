@@ -26,6 +26,7 @@ export function toAscentDetail(row: AscentRow): AscentDetail {
     routeFk: row.routeFk,
     temperature: row.temperature ?? undefined,
     type: row.type,
+    uuid: row.uuid ?? '',
   }
 }
 

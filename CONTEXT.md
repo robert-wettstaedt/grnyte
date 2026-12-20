@@ -253,7 +253,7 @@ first. A reorder is refused when the order changed since the reader started arra
 starting order), unless it already stands as asked. A merge is refused when a survivor field its patch overwrites
 changed since the device showed it (its `was`). Every
 queued write naming a refused create, and every later queued edit of a refused edit's subject, is refused with it,
-unsent, and shown under that one notice. A refused create of an area, block or route keeps that group until it is
+unsent, and shown under that one notice. A refused create of an area, block, route or ascent keeps that group until it is
 saved again from its add form (then the group is queued again, in order) or discarded.
 
 **conflict**

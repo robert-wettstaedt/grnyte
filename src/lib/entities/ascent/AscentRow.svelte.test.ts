@@ -38,12 +38,14 @@ it('offers Edit on an uploaded ascent with an edit waiting to upload', async () 
   expect(screen.getByRole('link', { name: 'Edit' }).getAttribute('href')).toBe('/ascents/9/edit')
 })
 
-it('offers no Edit on an ascent logged offline and not uploaded', async () => {
+it('offers Edit and delete on an ascent logged offline and not uploaded, and no page of its own', async () => {
   render(AscentRow, { ascent: { ...ascent, id: -5, pending: true }, expanded: true, routeName: 'Karma' })
 
-  expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull()
-  expect(screen.getByText(/Waiting to upload/)).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Edit' }).getAttribute('href')).toBe('/ascents/-5/edit')
+  expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy()
+  expect(screen.getByText('Waiting to upload.')).toBeTruthy()
   expect(screen.getByText('Not uploaded yet')).toBeTruthy()
+  expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).not.toContain('/ascents/-5')
 })
 
 it("shows a refused edit's review line under its row, naming the editor, with Review opening the restore form", () => {

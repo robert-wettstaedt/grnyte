@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-20
+x-issue: 1346
+x-paths:
+  - src/lib/entities/ascent/**
+  - src/routes/(app)/ascents/[id]/**
+  - src/routes/(app)/routes/[id]/ascents/add/**
+  - src/lib/powersync/**
+  - src/lib/components/WriteOutcomes/**
+  - messages/en.json
+  - messages/de.json
+  - CONTEXT.md

@@ -94,6 +94,18 @@ describe('the ascent edit entry', () => {
     await db.execute(`delete from ascents where id = '9'`)
     expect(await entry.reopen(args, db)).toBeUndefined()
   })
+
+  it('refuses a second edit unsent under the first when the server refuses the first', async () => {
+    state.answers = [{ json: { message: 'nope' }, ok: false, status: 400 }]
+    const first = await enqueue(db, 'ascents.update', entry, args, 'account')
+    const second = await enqueue(db, 'ascents.update', entry, { ...args, notes: 'Toe hook.' }, 'account')
+
+    await createUploader({ entries: { 'ascents.update': entry }, send })(db)
+
+    expect(sent.map((body) => body.id)).toEqual([first])
+    const held = await db.get<{ cause: null | string }>('select cause from write_outcomes where id = ?', [second])
+    expect(held.cause).toBe(first)
+  })
 })
 
 describe('the route entry', () => {
