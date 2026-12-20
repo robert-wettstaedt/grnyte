@@ -18,9 +18,9 @@ import {
   topoRoutes,
   type Block,
   type Route,
-} from '$lib/infra/db/schema'
-import { type Context } from '$lib/infra/remote/authed.server'
-import type { MutationResult } from '$lib/infra/remote/mutation'
+} from '$lib/infra/db/schema/schema'
+import { type Context } from '$lib/infra/remote/access/authed.server'
+import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import {
   assertReplayedRestore,
   byIdOrUuid,
@@ -28,7 +28,7 @@ import {
   refuseRetired,
   requireIssuedId,
   requireRow,
-} from '$lib/infra/remote/require.server'
+} from '$lib/infra/remote/access/require.server'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { canHardDelete, deleteEvent, insertEvent } from '../../../feed/event/emit/event.server'

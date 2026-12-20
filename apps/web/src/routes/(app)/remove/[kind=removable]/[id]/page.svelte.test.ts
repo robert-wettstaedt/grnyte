@@ -23,13 +23,13 @@ vi.mock('$lib/entities/moderation/moderation.remote', () => ({
 }))
 vi.mock('$lib/entities/guidebook/route/write/writes', () => writes)
 const nav = vi.hoisted(() => ({ exit: vi.fn(async () => {}) }))
-vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
-  ...(await original<typeof import('$lib/ui/state/navigation.svelte')>()),
+vi.mock('$lib/ui/navigation/navigation.svelte', async (original) => ({
+  ...(await original<typeof import('$lib/ui/navigation/navigation.svelte')>()),
   exit: nav.exit,
 }))
 vi.mock('$lib/entities/moderation/moderation/write/writes', () => ({ undoRemoval: undo.undoRemoval }))
-vi.mock('$lib/ui/state/toast/toast', async (original) => ({
-  ...(await original<typeof import('$lib/ui/state/toast/toast')>()),
+vi.mock('$lib/ui/context/toast/toast', async (original) => ({
+  ...(await original<typeof import('$lib/ui/context/toast/toast')>()),
   notifyUndo: undo.notifyUndo,
 }))
 vi.mock('$lib/components/display/text/Markdown/Markdown.svelte', () => ({ default: () => {} }))

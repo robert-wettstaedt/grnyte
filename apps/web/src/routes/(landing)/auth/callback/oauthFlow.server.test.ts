@@ -1,5 +1,4 @@
-import type { VerifiedToken } from '$lib/auth'
-import { cookieJar } from '$lib/auth/oauth/cookieJar.fixture'
+import { cookieJar } from '$lib/auth/oauth/flow/cookieJar.fixture'
 import {
   confirmedAccount as confirmedAccountIn,
   cookieClient,
@@ -10,9 +9,16 @@ import {
   SUPABASE,
   type Account,
   type GoTrueCall,
-} from '$lib/auth/oauth/goTrue.fixture'
-import { fakeIssuer, PROVIDER_ENV, RAW_NONCE, RAW_NONCE_DIGEST, signIdToken } from '$lib/auth/oauth/issuer.fixture'
-import { reachable, sql } from '$lib/infra/db/testDb'
+} from '$lib/auth/oauth/providers/goTrue.fixture'
+import {
+  fakeIssuer,
+  PROVIDER_ENV,
+  RAW_NONCE,
+  RAW_NONCE_DIGEST,
+  signIdToken,
+} from '$lib/auth/oauth/providers/issuer.fixture'
+import type { VerifiedToken } from '$lib/auth/session'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { createServerClient } from '@supabase/ssr'
 import type { RequestEvent } from '@sveltejs/kit'
 import { with_request_store } from '@sveltejs/kit/internal/server'
@@ -27,23 +33,23 @@ vi.mock('$env/dynamic/private', () => ({ env }))
 vi.mock('$lib/entities/feed/notification/alerts/adminAlert.server', () => ({ alertAppAdmins: vi.fn() }))
 vi.mock('$env/static/public', async (actual) => ({
   ...(await actual()),
-  ...(await import('$lib/auth/oauth/testEnv.fixture')).PUBLIC_ENV,
+  ...(await import('$lib/auth/oauth/flow/testEnv.fixture')).PUBLIC_ENV,
 }))
 vi.mock('$env/static/private', async (actual) => ({ ...(await actual()), SUPABASE_SECRET_KEY: 'sb_secret_test' }))
 const nonce = vi.hoisted(() => ({ fixed: undefined as string | undefined }))
 vi.mock('openid-client', async (actual) =>
-  (await import('$lib/auth/oauth/testEnv.fixture')).withFixedNonce(await actual(), nonce),
+  (await import('$lib/auth/oauth/flow/testEnv.fixture')).withFixedNonce(await actual(), nonce),
 )
 
 const { match } = await import('../../../../params/oauthProvider')
 const { POST: start } = await import('../oauth/[provider=oauthProvider]/+server')
 const { GET: googleCallback } = await import('./google/+server')
 const { GET: appleCallback, POST: applePost } = await import('./apple/+server')
-const { dispatchIntent } = await import('$lib/auth/oauth/flow.server')
-const { supabaseAuthServer } = await import('$lib/auth/server/authServer.server')
-const { verifyAccessToken } = await import('$lib/auth/server/verify.server')
+const { dispatchIntent } = await import('$lib/auth/oauth/flow/flow.server')
+const { supabaseAuthServer } = await import('$lib/auth/session/authServer.server')
+const { verifyAccessToken } = await import('$lib/auth/session/verify.server')
 const { spendGrant, writeGrant } = await import('$lib/auth/reauth/reauth.server')
-const { pinnedTx } = await import('$lib/infra/db/pinned.server')
+const { pinnedTx } = await import('$lib/infra/db/connection/pinned.server')
 
 let gotrue: GoTrueCall[] = []
 /** GoTrue refuses the user lookup `setSession` makes, so no cookie session can be written. */

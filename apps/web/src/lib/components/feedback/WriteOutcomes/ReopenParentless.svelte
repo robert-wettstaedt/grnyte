@@ -1,14 +1,14 @@
 <script lang="ts">
   import { page } from '$app/state'
-  import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
+  import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth/session'
   import ErrorState from '$lib/components/feedback/states/ErrorState.svelte'
   import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
   import type { MoveKind } from '$lib/entities/guidebook/merge/move/moves'
   import BelongsTo from '$lib/entities/guidebook/merge/picker/BelongsTo.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { refusals, refusalsAnswered } from '$lib/ui/state/engine'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { back, replaceUrl } from '$lib/ui/state/navigation.svelte'
+  import { refusals, refusalsAnswered } from '$lib/ui/connectivity/engine'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { back, replaceUrl } from '$lib/ui/navigation/navigation.svelte'
 
   // A create refused for its parent, opened from its notice (`?restore`): once a place is picked, its add form there
   // reopens it with what was typed.

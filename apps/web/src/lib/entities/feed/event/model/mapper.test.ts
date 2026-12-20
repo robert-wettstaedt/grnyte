@@ -8,7 +8,7 @@
  *
  * Skipped when DATABASE_URL is unreachable, so `npm test` still passes without a local stack.
  */
-import { sql } from '$lib/infra/db/testDb'
+import { sql } from '$lib/infra/db/connection/testDb'
 import { queries } from '$lib/sync/zero/query/queries'
 import { afterAll, describe, expect, it } from 'vitest'
 import { eventRow } from '../emit/fixture'

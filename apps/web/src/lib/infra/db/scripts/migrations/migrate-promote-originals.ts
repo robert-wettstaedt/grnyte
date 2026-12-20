@@ -23,7 +23,7 @@
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import sharp from 'sharp'
 import { isDerivableImage } from '../../../media/images/derivatives'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 import {
   connectNextcloud,
   inParallel,

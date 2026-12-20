@@ -5,7 +5,7 @@ import { toEvent, type EventListItem } from '$lib/entities/feed/event/model/mapp
  * device would hold (`SyncedWorld`, PowerSync's own rules engine) loaded into a Node PowerSync database, and the
  * `sql.ts` event statements run there, both answers mapped through `toEvent`.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { queries } from '$lib/sync/zero/query/queries'
 import { appSchema } from '@grnyte/shared/powersync/schema'

@@ -6,11 +6,11 @@ import { createMediaChrome } from './chrome.svelte'
 import MediaStage from './MediaStage.svelte'
 
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each component test declares its own
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', user: undefined }),
 }))
 // jsdom has no matchMedia.
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('$lib/components/overlay/Modal/Modal.svelte', () => ({ default: () => {} }))
 // jsdom has no ResizeObserver, and these gestures are driven in the real app.
 let onZoom: (scale: number) => void = () => {}

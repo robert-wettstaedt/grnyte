@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { DERIVATIVE_SIZES, imageSrc, type DerivativeSize } from '$lib/infra/media/images/derivatives'
-  import { isOnline } from '$lib/ui/state/online.svelte'
+  import { isOnline } from '$lib/ui/connectivity/online.svelte'
   import type { Snippet } from 'svelte'
   import type { ClassValue, HTMLImgAttributes } from 'svelte/elements'
   import type { ImageFailure } from './failure'

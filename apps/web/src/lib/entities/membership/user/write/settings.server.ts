@@ -1,5 +1,5 @@
-import * as schema from '$lib/infra/db/schema'
-import { users, userSettings } from '$lib/infra/db/schema'
+import * as schema from '$lib/infra/db/schema/schema'
+import { users, userSettings } from '$lib/infra/db/schema/schema'
 import { eq, type SQL } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 

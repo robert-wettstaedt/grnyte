@@ -17,8 +17,8 @@
  * over the superuser connection, which bypasses RLS. Skipped when DATABASE_URL is unreachable so
  * `npm test` still passes without a local database.
  */
-import { db } from '$lib/infra/db/db.server'
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { db } from '$lib/infra/db/connection/db.server'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { imageStoragePaths } from '$lib/infra/media/images/derivatives'
 import { sql as drizzleSql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'

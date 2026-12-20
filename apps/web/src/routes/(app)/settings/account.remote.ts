@@ -1,6 +1,6 @@
 import { resolve } from '$app/paths'
 import { command, getRequestEvent, query } from '$app/server'
-import { refuseCommand } from '$lib/infra/remote/authed.server'
+import { refuseCommand } from '$lib/infra/remote/access/authed.server'
 import * as body from './account.server'
 import { deleteAccountSchema, emailChangeCodeSchema, updateEmailSchema, updatePasswordSchema } from './schemas'
 

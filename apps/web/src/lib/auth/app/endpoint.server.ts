@@ -1,10 +1,10 @@
 import type * as z from '$lib/components/forms/validation/zod'
-import { refuseCommand } from '$lib/infra/remote/authed.server'
+import { refuseCommand } from '$lib/infra/remote/access/authed.server'
 import { kitRefusal } from '$lib/sync/write/serverMutator.server'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import { json, type RequestHandler } from '@sveltejs/kit'
-import { outdatedRefusal } from './outdated.server'
-import { APP_ERROR_CODES, appError, NO_STORE, V1, type AppError } from './v1'
+import { outdatedRefusal } from './contract/outdated.server'
+import { APP_ERROR_CODES, appError, NO_STORE, V1, type AppError } from './contract/v1'
 
 /** Set on every handler `appEndpoint` builds; the ratchet in `src/routes/api/app/gates.test.ts` reads it. */
 export const APP_ENDPOINT = Symbol.for('grnyte.appEndpoint')

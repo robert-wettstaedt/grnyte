@@ -1,7 +1,7 @@
 import type { ResolvedPathname } from '$app/types'
 import type { SubjectTable } from '$lib/entities/ref/subject'
 import { m } from '$lib/paraglide/messages'
-import { awaitsServer } from '$lib/ui/state/engine'
+import { awaitsServer } from '$lib/ui/connectivity/engine'
 
 /** Holds a form on a `pending` row whose queued edits have left the device, until the server's copy arrives.
  *  Decided before the form opens: a form already shown is never switched to waiting. */

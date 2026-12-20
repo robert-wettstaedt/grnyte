@@ -12,9 +12,9 @@
 <script lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { installPromoMode } from '$lib/ui/state/pwa/install.svelte'
-  import { dismissPushPrompt, enablePush, promptDismissed, pushState } from '$lib/ui/state/pwa/push.svelte'
-  import { notifyError } from '$lib/ui/state/toast/toast'
+  import { notifyError } from '$lib/ui/context/toast/toast'
+  import { installPromoMode } from '$lib/ui/pwa/install.svelte'
+  import { dismissPushPrompt, enablePush, promptDismissed, pushState } from '$lib/ui/pwa/push.svelte'
 
   interface Props {
     /** Whether the card may retire itself once dismissed. A surface somebody navigated to on

@@ -1,4 +1,4 @@
-import { receiveAppleNotification } from '$lib/auth/oauth/appleSignInEvents.server'
+import { receiveAppleNotification } from '$lib/auth/oauth/providers/appleSignInEvents.server'
 import type { RequestHandler } from './$types'
 
 /** Sign in with Apple's account notifications. Registered at Apple, so this path never moves; the JWS is the only authorization. */

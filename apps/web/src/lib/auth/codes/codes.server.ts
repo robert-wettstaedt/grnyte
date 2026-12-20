@@ -1,8 +1,8 @@
 import { clearCodeTries, takeCodeTry, type CodeKind } from '$lib/auth/codes/codeAttempts.server'
-import { supabaseAuthServer } from '$lib/auth/server/authServer.server'
-import { gotrueRefusal } from '$lib/auth/server/mail.server'
+import { gotrueRefusal } from '$lib/auth/codes/mail.server'
+import { supabaseAuthServer } from '$lib/auth/session/authServer.server'
 import { formError } from '$lib/components/forms/validation/schemas'
-import { refuseCommand } from '$lib/infra/remote/authed.server'
+import { refuseCommand } from '$lib/infra/remote/access/authed.server'
 import type { EmailOtpType } from '@supabase/supabase-js'
 import type { RequestEvent } from '@sveltejs/kit'
 

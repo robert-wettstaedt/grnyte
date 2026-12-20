@@ -1,5 +1,5 @@
 import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
-import * as schema from '$lib/infra/db/schema'
+import * as schema from '$lib/infra/db/schema/schema'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { describe, expect, it, vi } from 'vitest'
 import { convertMarkdownToHtml } from './enrich.server'

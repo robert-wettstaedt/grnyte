@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('$lib/infra/db/db.server.ts', () => ({}))
+vi.mock('$lib/infra/db/connection/db.server.ts', () => ({}))
 
 // The provider memoizes one WebDAV client, so all tests share these spies.
 const { deleteFile, getFileContents } = vi.hoisted(() => ({ deleteFile: vi.fn(), getFileContents: vi.fn() }))

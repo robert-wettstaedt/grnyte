@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
+  import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth/session'
   import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/feedback/WriteOutcomes/kept'
   import Form from '$lib/components/forms/core/Form.svelte'
   import { randomId } from '$lib/components/forms/core/randomId'
@@ -15,7 +15,7 @@
   import { createArea } from '$lib/entities/guidebook/area/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
 
   const store = createFormStore(createAreaSchema)
   // Opened from its refusal notice: the refused create under its own uuid, read in the seed.

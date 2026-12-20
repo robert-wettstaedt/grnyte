@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   /** A picked climber, an existing first ascensionist, the signed-in user, or a new name. */
   export interface FaClimber {
     name: string
@@ -15,8 +15,8 @@
   import { firstAscensionistList } from '$lib/entities/guidebook/attributes/firstAscensionist/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
   import { expectingMore } from '$lib/sync/resource/resource.svelte'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { quietly } from '$lib/ui/state/pill.svelte'
+  import { quietly } from '$lib/ui/connectivity/pill.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { fly } from 'svelte/transition'
 
   // Chips-in-a-box climber picker with typeahead over the region's first ascensionists.

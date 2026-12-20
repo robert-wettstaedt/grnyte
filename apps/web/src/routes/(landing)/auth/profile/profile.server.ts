@@ -1,8 +1,8 @@
 import { getRequestEvent } from '$app/server'
-import { requireLiveSession } from '$lib/auth/server/session.server'
+import { requireLiveSession } from '$lib/auth/session/session.server'
 import { formError } from '$lib/components/forms/validation/schemas'
 import { provisionProfile } from '$lib/entities/membership/user/account/provision.server'
-import { refuseCommand } from '$lib/infra/remote/authed.server'
+import { refuseCommand } from '$lib/infra/remote/access/authed.server'
 import { getLocale } from '$lib/paraglide/runtime'
 import { error } from '@sveltejs/kit'
 

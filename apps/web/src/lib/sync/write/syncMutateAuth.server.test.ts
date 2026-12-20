@@ -3,12 +3,12 @@ import type { RequestEvent } from '@sveltejs/kit'
 import { isHttpError } from '@sveltejs/kit'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('$lib/infra/db/db.server', () => ({ db: {}, PINNED_SEARCH_PATH: '' }))
+vi.mock('$lib/infra/db/connection/db.server', () => ({ db: {}, PINNED_SEARCH_PATH: '' }))
 const verifyAccessToken = vi.fn()
-vi.mock('$lib/auth/server/verify.server', () => ({ verifyAccessToken }))
+vi.mock('$lib/auth/session/verify.server', () => ({ verifyAccessToken }))
 const getUserPermissions = vi.fn()
 const pinnedTx = vi.fn()
-vi.mock('$lib/infra/db/pinned.server', () => ({ pinnedTx }))
+vi.mock('$lib/infra/db/connection/pinned.server', () => ({ pinnedTx }))
 vi.mock('$lib/infra/hooks/auth.server', async (original) => ({
   ...(await original<typeof import('$lib/infra/hooks/auth.server')>()),
   getUserPermissions,

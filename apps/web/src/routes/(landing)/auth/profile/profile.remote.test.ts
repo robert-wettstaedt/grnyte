@@ -1,6 +1,6 @@
-import { deleteAccountRows } from '$lib/infra/db/testAccounts'
-import { reachable, sql } from '$lib/infra/db/testDb'
-import { asRequest } from '$lib/infra/remote/testHarness'
+import { deleteAccountRows } from '$lib/infra/db/connection/testAccounts'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import { asRequest } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { completeProfile } from './profile.remote'
 

@@ -8,9 +8,9 @@
  *
  * Skipped when DATABASE_URL is unreachable, so `npm test` still passes without a local stack.
  */
-import { db } from '$lib/infra/db/db.server'
-import * as schema from '$lib/infra/db/schema'
-import { reachable, sql } from '$lib/infra/db/testDb'
+import { db } from '$lib/infra/db/connection/db.server'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import * as schema from '$lib/infra/db/schema/schema'
 import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { changed } from '../change/changed'

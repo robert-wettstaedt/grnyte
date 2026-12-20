@@ -13,8 +13,8 @@
   import { entityHref } from '$lib/entities/ref/href'
   import { transferRegionOwnershipCommand } from '$lib/entities/region/regions.remote'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { toaster } from '$lib/ui/state/toast/toast'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { toaster } from '$lib/ui/context/toast/toast'
 
   const global = getGlobalState()
   const regionId = $derived(Number(page.params.regionId))

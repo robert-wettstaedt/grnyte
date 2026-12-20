@@ -1,8 +1,8 @@
 <script lang="ts">
   import RelativeTime from '$lib/components/display/text/RelativeTime.svelte'
   import { m } from '$lib/paraglide/messages'
-  import type { DeviceSync } from '$lib/ui/state/engine'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import type { DeviceSync } from '$lib/ui/connectivity/engine'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { slide } from 'svelte/transition'
 
   const { device }: { device: DeviceSync } = $props()

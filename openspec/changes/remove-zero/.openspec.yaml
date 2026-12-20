@@ -6,7 +6,7 @@ x-paths:
   - apps/web/src/lib/sync/**
   - apps/web/src/lib/sync/powersync/**
   - apps/web/src/lib/entities/**
-  - apps/web/src/lib/ui/state/**
+  - apps/web/src/lib/ui/**
   - apps/web/src/lib/infra/hooks/**
   - apps/web/src/lib/infra/remote/**
   - apps/web/src/lib/auth/**

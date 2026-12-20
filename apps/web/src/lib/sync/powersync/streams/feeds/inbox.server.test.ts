@@ -5,7 +5,14 @@ import { toNotification, type NotificationRow } from '$lib/entities/feed/notific
  * The inbox and the unread count on the device against the server's reads: real rows on the throwaway DB, what the
  * reader's device would hold loaded into a Node PowerSync database, both answers mapped through `toNotification`.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
+import {
+  createThrowawayUser,
+  dropThrowawayUser,
+  reachable,
+  seedRegion,
+  sql,
+  type SeedUser,
+} from '$lib/infra/db/connection/testDb'
 import { queries } from '$lib/sync/zero/query/queries'
 import { cardRow, NOTIFICATION_ROW } from '@grnyte/shared/powersync/cardTree'
 import { appSchema } from '@grnyte/shared/powersync/schema'

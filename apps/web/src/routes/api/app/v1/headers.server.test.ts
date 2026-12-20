@@ -1,7 +1,7 @@
 /** Every app endpoint, found by glob: no cookie written and no CORS header, whatever cookies ride along. */
 import { appCall } from '$lib/auth/app/appRequest.fixture'
-import { reachable, seedUsers, type SeedUser } from '$lib/infra/db/testDb'
-import { requestLocals } from '$lib/infra/remote/testHarness'
+import { reachable, seedUsers, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { requestLocals } from '$lib/infra/remote/harness/testHarness'
 import type { RequestHandler } from '@sveltejs/kit'
 import { beforeAll, describe, expect, it } from 'vitest'
 

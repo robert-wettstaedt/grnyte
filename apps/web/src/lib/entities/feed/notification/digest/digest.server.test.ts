@@ -12,7 +12,7 @@ import { BLOCK_ORDER_METADATA } from '$lib/entities/guidebook/block/order/order'
  *
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { m } from '$lib/paraglide/messages'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { digestCopy, entityNames, type DigestEvent } from './digest.server'

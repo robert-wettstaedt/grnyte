@@ -7,7 +7,7 @@
   import { listDecisions } from '$lib/entities/moderation/moderation.remote'
   import DecisionList from '$lib/entities/moderation/moderation/decision/DecisionList.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { back } from '$lib/ui/state/navigation.svelte'
+  import { back } from '$lib/ui/navigation/navigation.svelte'
 
   const query = listDecisions()
   const decisions = remoteResource(query)

@@ -4,8 +4,8 @@
   import type { RegionInvitationItem } from '$lib/entities/membership/region/model/dto'
   import { invitationDelivery } from '$lib/entities/membership/region/model/mapper'
   import { m } from '$lib/paraglide/messages'
+  import { now } from '$lib/ui/device/now.svelte'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
-  import { now } from '$lib/ui/state/now.svelte'
   import SettingsSheetRow from './SettingsSheetRow.svelte'
 
   // A pending invitation as a settings row, built the way MemberRow builds its own so the two

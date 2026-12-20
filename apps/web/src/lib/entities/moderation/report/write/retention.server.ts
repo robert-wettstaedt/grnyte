@@ -1,5 +1,5 @@
-import { pinnedTx } from '$lib/infra/db/pinned.server'
-import { contentReports, type ContentReport } from '$lib/infra/db/schema'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
+import { contentReports, type ContentReport } from '$lib/infra/db/schema/schema'
 import { inArray } from 'drizzle-orm'
 import { reportRef } from '../model/dto'
 import { reportTarget } from '../model/target.server'

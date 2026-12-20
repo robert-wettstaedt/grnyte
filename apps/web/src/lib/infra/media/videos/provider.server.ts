@@ -1,5 +1,5 @@
 import type { HostAnswer, VideoReadiness } from '$lib/entities/guidebook/file/model/dto'
-import { getBunnyVideoProvider } from './bunny.provider.server'
+import { getBunnyVideoProvider } from './bunny/bunny.provider.server'
 
 /**
  * The app's single video-hosting boundary, mirroring {@link ImageProvider}.

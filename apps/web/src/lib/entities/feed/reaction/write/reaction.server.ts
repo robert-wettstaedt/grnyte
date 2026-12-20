@@ -13,9 +13,9 @@ import {
   retractNotifications,
 } from '$lib/entities/feed/notification/write/notification.server'
 import { fileParent } from '$lib/entities/guidebook/file/model/mapper'
-import { pinnedTx } from '$lib/infra/db/pinned.server'
-import type * as schema from '$lib/infra/db/schema'
-import { files, reactions } from '$lib/infra/db/schema'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
+import type * as schema from '$lib/infra/db/schema/schema'
+import { files, reactions } from '$lib/infra/db/schema/schema'
 import { and, eq, isNull } from 'drizzle-orm'
 
 /** The event columns the fan-out reads. A row straight from the table satisfies it. */

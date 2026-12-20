@@ -20,8 +20,8 @@
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import type postgres from 'postgres'
-import * as schema from '../../schema'
-import { connect, Preflight, runTransaction } from '../region/regionMove'
+import * as schema from '../../schema/schema'
+import { connect, Preflight, runTransaction } from '../region/move/regionMove'
 import { applyOps } from './guidebookApply'
 import { parseOps } from './guidebookPlan'
 

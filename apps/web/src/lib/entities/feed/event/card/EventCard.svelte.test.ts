@@ -9,11 +9,11 @@ import { expect, it, onTestFinished, vi } from 'vitest'
 import EventCard from './EventCard.svelte'
 
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each component test declares its own
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', user: undefined }),
 }))
 // jsdom has no matchMedia.
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('$lib/entities/feed/reaction/emoji/Reactions.svelte', () => ({ default: () => {} }))
 
 const view = EVENT_CASES.flatMap((entry) =>

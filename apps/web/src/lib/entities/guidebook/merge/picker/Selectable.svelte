@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import type { Snippet } from 'svelte'
   import { scale } from 'svelte/transition'
   import type { Selection } from './selection.svelte'

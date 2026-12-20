@@ -1,6 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 import type { EntityKind } from './guidebookPlan'
 
 export interface ImportRefEntry {

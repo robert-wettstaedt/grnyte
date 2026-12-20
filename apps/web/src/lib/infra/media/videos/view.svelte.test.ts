@@ -13,7 +13,7 @@ vi.mock('$env/static/public', () => ({
 // there is nothing here for it to reach. Left real, every assertion below would pass with the gate
 // shut for the wrong reason.
 const gate = vi.hoisted(() => ({ online: true }))
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => gate.online }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => gate.online }))
 
 /** The observed set is module-level and outlives a case, so each one needs its own guid. */
 const freshGuid = () => `guid-${Math.random().toString(36).slice(2)}`

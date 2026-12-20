@@ -4,9 +4,9 @@ import { offBlockLinesFingerprint, type OffBlockLine } from '$lib/entities/guide
  * The merge confirmation counted on the device against the server's `mergePreview`: one fixture on the throwaway DB,
  * what its maintainer holds loaded into a Node PowerSync database, both asked about the same merges.
  */
-import { reachable, sql } from '$lib/infra/db/testDb'
-import { asRequest } from '$lib/infra/remote/testHarness'
-import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import { asRequest } from '$lib/infra/remote/harness/testHarness'
+import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { loadDevice } from '$lib/sync/powersync/streams/evaluate.server'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import { PowerSyncDatabase } from '@powersync/node'

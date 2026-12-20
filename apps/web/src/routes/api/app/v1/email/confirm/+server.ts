@@ -1,5 +1,5 @@
+import { withSession } from '$lib/auth/app/contract/v1'
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
-import { withSession } from '$lib/auth/app/v1'
 import { confirmEmailChangeCode } from '../../../../../(app)/settings/account.server'
 
 export const POST = appEndpoint('email/confirm', {

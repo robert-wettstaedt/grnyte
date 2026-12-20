@@ -20,10 +20,10 @@ vi.mock('$lib/entities/membership/region/admin/adminScreen.svelte', () => ({
     regionId: 3,
   }),
 }))
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ regions: [], user: { id: 7 }, userRegions: [] }),
 }))
-vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
+vi.mock('$lib/ui/navigation/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
 }))

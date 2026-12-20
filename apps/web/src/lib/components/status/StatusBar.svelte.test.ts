@@ -1,4 +1,4 @@
-import { promptInstall } from '$lib/ui/state/pwa/install.svelte'
+import { promptInstall } from '$lib/ui/pwa/install.svelte'
 import { fireEvent, render } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import StatusBar from './StatusBar.svelte'
@@ -45,8 +45,8 @@ it('comes back collapsed after the bar was hidden, even with the same detail', a
 })
 
 // jsdom has no matchMedia.
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
-vi.mock('$lib/ui/state/pwa/install.svelte', async (load) => ({
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/pwa/install.svelte', async (load) => ({
   ...(await load<object>()),
   promptInstall: vi.fn(async () => {}),
 }))

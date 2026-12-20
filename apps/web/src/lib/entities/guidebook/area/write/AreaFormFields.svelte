@@ -8,7 +8,7 @@
   import Breadcrumb from '$lib/components/shell/page/Breadcrumb.svelte'
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
   import type { AreaDetail, AreaFormInput } from '../model/dto'
   import { canAddArea } from '../model/permissions'
 

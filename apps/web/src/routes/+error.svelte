@@ -4,7 +4,7 @@
   import { page } from '$app/state'
   import ErrorState from '$lib/components/feedback/states/ErrorState.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { isOnline } from '$lib/ui/state/online.svelte'
+  import { isOnline } from '$lib/ui/connectivity/online.svelte'
 
   // The boundary outside the app shell: unmatched routes, (landing), /legal, /help, /f.
   const type = $derived(

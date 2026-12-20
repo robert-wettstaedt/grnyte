@@ -8,10 +8,10 @@ import { defaultSource, refreshReads, setReadUser } from './source.svelte'
 
 /** The exit: jsdom cannot follow it. */
 const exit = vi.hoisted(() => ({ left: 0 }))
-vi.mock('$lib/ui/state/pwa/wipe', () => ({ wipeAndLeave: async () => void (exit.left += 1) }))
+vi.mock('$lib/ui/pwa/worker/wipe', () => ({ wipeAndLeave: async () => void (exit.left += 1) }))
 
 const network = vi.hoisted(() => ({ online: undefined as unknown as { value: boolean } }))
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => network.online.value }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => network.online.value }))
 
 // One object for the whole file: the source watches it once.
 const online = $state({ value: true })

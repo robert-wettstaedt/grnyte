@@ -6,8 +6,8 @@
   import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
   import { m } from '$lib/paraglide/messages.js'
-  import { motion } from '$lib/ui/state/motion.svelte'
-  import { isOnline } from '$lib/ui/state/online.svelte'
+  import { isOnline } from '$lib/ui/connectivity/online.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { flip } from 'svelte/animate'
   import { fade, fly } from 'svelte/transition'
 

@@ -1,6 +1,6 @@
 import { settle } from '$lib/components/forms/core/screen.fixture'
 import { formError } from '$lib/components/forms/validation/schemas'
-import { wipeAndLeave } from '$lib/ui/state/pwa/wipe'
+import { wipeAndLeave } from '$lib/ui/pwa/worker/wipe'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { enterCode, methods, reauthRemote as remote, resetReauthRemote } from './reauth.fixture'
@@ -8,7 +8,7 @@ import Fixture from './ReauthStepFixture.svelte'
 
 vi.mock('./reauth.remote', async () => (await import('./reauth.fixture')).reauthRemote)
 vi.mock('../methods/identities.remote', async () => (await import('./reauth.fixture')).identitiesRemote)
-vi.mock('$lib/ui/state/pwa/wipe', () => ({ wipeAndLeave: vi.fn(async () => {}) }))
+vi.mock('$lib/ui/pwa/worker/wipe', () => ({ wipeAndLeave: vi.fn(async () => {}) }))
 
 let onformsubmit = vi.fn()
 beforeEach(() => {

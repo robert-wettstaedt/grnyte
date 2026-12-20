@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { hasGrant, writeGrant } from '$lib/auth/reauth/reauth.server'
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { transferRegionOwnership } from './ownership.server'
 
 const notice = vi.hoisted(() => ({ notify: vi.fn(async () => {}) }))
 const mails = vi.hoisted(() => [] as { body: string[]; to: string }[])
 vi.mock('../../../../feed/notification/write/notification.server', () => ({ notify: notice.notify }))
-vi.mock('$lib/infra/email/send.server', () => ({
+vi.mock('$lib/infra/email/delivery/send.server', () => ({
   sendEmail: async (mail: { body: string[]; to: string }) => {
     mails.push(mail)
     return true

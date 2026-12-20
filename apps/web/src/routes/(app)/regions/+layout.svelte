@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { createScrollSurface } from '$lib/ui/state/scroll'
+  import { createScrollSurface } from '$lib/ui/navigation/scroll'
 
   const { children } = $props()
 

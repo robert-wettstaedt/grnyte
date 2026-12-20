@@ -9,7 +9,7 @@
   import PageHeaderAction from '$lib/components/shell/page/PageHeaderAction.svelte'
   import OfflineNotice from '$lib/components/status/OfflineNotice.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { back } from '$lib/ui/state/navigation.svelte'
+  import { back } from '$lib/ui/navigation/navigation.svelte'
   import { untrack, type ComponentProps, type Snippet } from 'svelte'
   import type { ClassValue } from 'svelte/elements'
   import FormSteps from '../../core/FormSteps.svelte'

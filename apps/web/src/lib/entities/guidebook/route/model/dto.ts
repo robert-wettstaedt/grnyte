@@ -8,7 +8,7 @@ import {
 import * as z from '$lib/components/forms/validation/zod'
 import type { TopoPoint } from '$lib/entities/guidebook/topo/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
-import type { Route } from '$lib/infra/db/schema'
+import type { Route } from '$lib/infra/db/schema/schema'
 
 const faClimberSchema = z.object({
   name: z

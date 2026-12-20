@@ -30,8 +30,8 @@
   import DirectionsButton from '$lib/map/locate/DirectionsButton.svelte'
   import ShowOnMapButton from '$lib/map/locate/ShowOnMapButton.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { withUndo } from '$lib/ui/state/toast/toast'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { withUndo } from '$lib/ui/context/toast/toast'
 
   /** No labelled action: "Log ascent" is the page's primary action and lives in the sticky footer. */
   interface Props {

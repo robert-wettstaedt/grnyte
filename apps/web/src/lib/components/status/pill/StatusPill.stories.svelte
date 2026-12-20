@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import type { PillOffer } from '$lib/ui/state/pill.svelte'
+  import type { PillOffer } from '$lib/ui/connectivity/pill.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import StatusPill from './StatusPill.svelte'
 

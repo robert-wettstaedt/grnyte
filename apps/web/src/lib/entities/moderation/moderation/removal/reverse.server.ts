@@ -3,7 +3,7 @@ import {
   REGION_PERMISSION_DELETE,
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
-} from '$lib/auth'
+} from '$lib/auth/session'
 import { formError } from '$lib/components/forms/validation/schemas'
 import { deleteEvent } from '$lib/entities/feed/event/emit/event.server'
 import { restoreAreaRow } from '$lib/entities/guidebook/area/lifecycle/lifecycle.server'
@@ -22,9 +22,9 @@ import {
   reactions,
   routes,
   users,
-} from '$lib/infra/db/schema'
-import type { ModerationDecision } from '$lib/infra/db/schema'
-import type { Context } from '$lib/infra/remote/authed.server'
+} from '$lib/infra/db/schema/schema'
+import type { ModerationDecision } from '$lib/infra/db/schema/schema'
+import type { Context } from '$lib/infra/remote/access/authed.server'
 import { error } from '@sveltejs/kit'
 import { and, eq, isNotNull, isNull } from 'drizzle-orm'
 import { goneForGood, type RemovedItem } from '../model/dto'

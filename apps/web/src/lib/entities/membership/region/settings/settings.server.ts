@@ -4,8 +4,8 @@
  *
  * Separate from `settings.ts` because that one is isomorphic and cannot import drizzle.
  */
-import * as schema from '$lib/infra/db/schema'
-import { regions } from '$lib/infra/db/schema'
+import * as schema from '$lib/infra/db/schema/schema'
+import { regions } from '$lib/infra/db/schema/schema'
 import { eq, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { readRegionSettings, type RegionSettings, type StoredSettings } from './settings'

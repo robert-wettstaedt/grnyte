@@ -7,9 +7,9 @@ import {
   reachable,
   sql,
   type SeedUser,
-} from '$lib/infra/db/testDb'
+} from '$lib/infra/db/connection/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
-import { asRequest, newSession, requestLocals, statusOf, withLocals } from '$lib/infra/remote/testHarness'
+import { asRequest, newSession, requestLocals, statusOf, withLocals } from '$lib/infra/remote/harness/testHarness'
 import { mustGetQuery } from '@rocicorp/zero'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readQuery } from './read.remote'

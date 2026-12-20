@@ -27,8 +27,8 @@
   import type { DisplayName } from '$lib/entities/ref/displayName'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { compareNames } from '$lib/ui/i18n/collator'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { sheetState } from '../../Modal/sheetState.svelte'
   import { matchScore } from './score'
 

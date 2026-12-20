@@ -19,7 +19,7 @@ vi.mock('$lib/entities/feed/reaction/write/writes', () => ({
     )
   },
 }))
-vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1, username: 'ada' } }) }))
+vi.mock('$lib/ui/context/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1, username: 'ada' } }) }))
 
 const chip = (emoji: string, names: string[], mine = false): ReactionChip => ({
   count: names.length,

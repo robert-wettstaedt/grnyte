@@ -3,7 +3,7 @@ import { alertOnNewErrors } from '$lib/entities/feed/notification/alerts/errorAl
 import { sendDigests } from '$lib/entities/feed/notification/digest/digestRun.server'
 import { sendDirected } from '$lib/entities/feed/notification/inbox/directed.server'
 import { isPushConfigured } from '$lib/entities/feed/notification/push/push.server'
-import { isCronAuthorized } from '$lib/infra/remote/cron.server'
+import { isCronAuthorized } from '$lib/infra/remote/access/cron.server'
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 

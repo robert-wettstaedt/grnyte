@@ -12,7 +12,7 @@
   import { updateRegion } from '$lib/entities/membership/region/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
-  import { toaster } from '$lib/ui/state/toast/toast'
+  import { toaster } from '$lib/ui/context/toast/toast'
   import RegionAdminRequired from '../RegionAdminRequired.svelte'
   import RegionScreen from '../RegionScreen.svelte'
 

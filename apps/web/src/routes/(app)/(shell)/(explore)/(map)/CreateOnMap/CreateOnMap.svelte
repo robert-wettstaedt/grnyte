@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
+  import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth/session'
   import { searchOutcome } from '$lib/components/display/entity/EntitySearch/search.svelte'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import Modal from '$lib/components/overlay/Modal/Modal.svelte'
@@ -14,9 +14,9 @@
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { formatCoord, formatMetres } from '$lib/map/base/map'
   import { m } from '$lib/paraglide/messages'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { nameCollator } from '$lib/ui/i18n/collator'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { push } from '$lib/ui/state/navigation.svelte'
+  import { push } from '$lib/ui/navigation/navigation.svelte'
   import { ancestorDistances, findNearestSector, sectorDistances } from './sectorLocator'
 
   // The create entry point on the /explore map: a FAB (editors only) opens the region's create

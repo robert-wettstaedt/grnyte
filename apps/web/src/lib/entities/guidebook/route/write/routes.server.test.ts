@@ -2,8 +2,8 @@
  * `routes.update`'s lists, through the mutate endpoint in a real RLS transaction: an edit applies only its own adds and
  * removes, read off its `was`, so an unloaded list and a list changed meanwhile both survive a save.
  */
-import { dropGuidebookRegion, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const REGION = '__routes_remote_region__'

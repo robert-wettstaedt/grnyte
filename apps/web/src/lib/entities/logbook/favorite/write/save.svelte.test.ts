@@ -32,7 +32,7 @@ vi.mock('./writes', () => ({
   },
 }))
 const notifyError = vi.hoisted(() => vi.fn())
-vi.mock('$lib/ui/state/toast/toast', () => ({ notifyError }))
+vi.mock('$lib/ui/context/toast/toast', () => ({ notifyError }))
 
 let state: SaveState
 let cleanup: () => void

@@ -12,7 +12,7 @@
  *
  * Skips itself when no database is reachable, the same way the other server suites here do.
  */
-import * as schema from '$lib/infra/db/schema'
+import * as schema from '$lib/infra/db/schema/schema'
 import { sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import Database from 'postgres'

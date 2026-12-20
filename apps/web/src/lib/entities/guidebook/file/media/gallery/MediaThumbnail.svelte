@@ -4,7 +4,7 @@
   import type { DerivativeSize } from '$lib/infra/media/images/derivatives'
   import { videoView } from '$lib/infra/media/videos/view.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { openMedia } from '$lib/ui/state/navigation.svelte'
+  import { openMedia } from '$lib/ui/navigation/navigation.svelte'
   import type { ClassValue } from 'svelte/elements'
   import MediaTile from './MediaTile.svelte'
 

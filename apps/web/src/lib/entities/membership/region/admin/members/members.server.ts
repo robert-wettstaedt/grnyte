@@ -1,6 +1,6 @@
 import type * as z from '$lib/components/forms/validation/zod'
-import { regionMembers } from '$lib/infra/db/schema'
-import type { Context } from '$lib/infra/remote/authed.server'
+import { regionMembers } from '$lib/infra/db/schema/schema'
+import type { Context } from '$lib/infra/remote/access/authed.server'
 import { eq } from 'drizzle-orm'
 import { createUpdateEvent, deleteEvent, insertEvent } from '../../../../feed/event/emit/event.server'
 import { notify, notifyOutOfBand, retractOutOfBand } from '../../../../feed/notification/write/notification.server'

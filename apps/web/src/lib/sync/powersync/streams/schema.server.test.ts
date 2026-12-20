@@ -3,7 +3,7 @@
  * declare is dropped without an error, so every row the engine routes from the real database must fit the schema.
  * Skipped without DATABASE_URL.
  */
-import { reachable, sql } from '$lib/infra/db/testDb'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import { afterAll, describe, expect, it } from 'vitest'
 import { syncedTables, SyncedWorld } from './evaluate.server'

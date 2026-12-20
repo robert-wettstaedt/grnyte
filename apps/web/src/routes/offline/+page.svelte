@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
-  import { replaceUrl } from '$lib/ui/state/navigation.svelte'
+  import { replaceUrl } from '$lib/ui/navigation/navigation.svelte'
   import { onMount } from 'svelte'
 
   // This component only renders when somebody is genuinely on `/offline`. The service worker serves

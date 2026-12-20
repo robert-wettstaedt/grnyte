@@ -1,5 +1,5 @@
-import { deleteAccountRows } from '$lib/infra/db/testAccounts'
-import { reachable, sql } from '$lib/infra/db/testDb'
+import { deleteAccountRows } from '$lib/infra/db/connection/testAccounts'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { hasDeletionMarker, provisionProfile } from './provision.server'
 

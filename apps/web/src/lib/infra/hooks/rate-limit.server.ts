@@ -1,5 +1,5 @@
 import { building } from '$app/environment'
-import { APP_ERROR_CODES, appError } from '$lib/auth/app/v1'
+import { APP_ERROR_CODES, appError } from '$lib/auth/app/contract/v1'
 import { isAppApi, isSyncMutate } from '$lib/infra/hooks/auth.server'
 import type { Handle } from '@sveltejs/kit'
 

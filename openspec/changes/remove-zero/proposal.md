@@ -87,7 +87,7 @@ None.
 - **Code**: `apps/web/src/lib/zero/**` (52 files), about 110 files in `apps/web/src/lib/entities/*` (every `resources.svelte.ts` and its
   twin, `mutators*.ts`, `queries.ts`), `apps/web/src/lib/ui/state/` (`engine*`, `online.svelte.ts`, `global.svelte.ts`,
   `wanted.svelte.ts`, `pwa/wipe.ts`), `apps/web/src/lib/components/` (`StatusBar`, `QueryState`, `EntitySearch`,
-  `OfflineNotice`, `Profile`), `apps/web/src/lib/map/explore/`, `apps/web/src/lib/components/forms/`, `apps/web/src/lib/infra/hooks/`, `apps/web/src/lib/infra/remote/testHarness.ts`,
+  `OfflineNotice`, `Profile`), `apps/web/src/lib/map/explore/`, `apps/web/src/lib/components/forms/`, `apps/web/src/lib/infra/hooks/`, `apps/web/src/lib/infra/remote/harness/testHarness.ts`,
   `apps/web/src/lib/auth/app/endpoint.server.ts`, `apps/web/src/routes/api/zero/**`.
 - **Routes**: `/api/zero/get-queries` and `/api/zero/mutate` removed. No page URL changes. `manifest.id` unchanged.
 - **Remote functions**: `readQuery` moves path (stub kept one release, as above). No export is renamed.

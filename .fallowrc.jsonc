@@ -3,8 +3,8 @@
   "entry": [
     "apps/web/src/sw.ts",
     "apps/web/src/lib/infra/db/scripts/**/*.ts",
-    "apps/web/src/lib/infra/email/push-templates.ts",
-    "apps/web/src/lib/infra/email/test-send.ts",
+    "apps/web/src/lib/infra/email/templates/push-templates.ts",
+    "apps/web/src/lib/infra/email/templates/test-send.ts",
     "apps/web/src/**/*.stories.svelte",
     "deployment/announce.ts",
     // Run with tsx from the issues:* npm scripts and the launchd agent.

@@ -17,7 +17,7 @@
   import type { MediaUpload } from '$lib/entities/guidebook/file/upload/upload-manager.svelte'
   import { regionTags } from '$lib/entities/membership/region/settings/tagVocabulary'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
   import RouteRatingInput from '../attributes/RouteRatingInput.svelte'
   import RouteTagsInput from '../attributes/RouteTagsInput.svelte'
   import type { RouteDetail, RouteFormInput } from '../model/dto'

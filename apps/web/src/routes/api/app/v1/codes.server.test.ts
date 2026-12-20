@@ -1,12 +1,12 @@
-import { CONTESTED_SIGNUP } from '$lib/auth'
 /**
  * GoTrue test: the app's code, password and session endpoints on the branch's GoTrue, codes read
  * from its mail catcher. Skips visibly without the stack (always in CI).
  */
 import { appCall } from '$lib/auth/app/appRequest.fixture'
-import { bearerSession } from '$lib/auth/app/bearer.server'
-import { V1 } from '$lib/auth/app/v1'
+import { V1 } from '$lib/auth/app/contract/v1'
+import { bearerSession } from '$lib/auth/app/identity/bearer.server'
 import { sessionCaller, writeGrant } from '$lib/auth/reauth/reauth.server'
+import { CONTESTED_SIGNUP } from '$lib/auth/session'
 import {
   codeDevice,
   codeFor,
@@ -14,12 +14,12 @@ import {
   gotrueReachable,
   mailCount,
   publicClient,
-} from '$lib/auth/server/gotrue.fixture'
-import { verifyAccessToken } from '$lib/auth/server/verify.server'
+} from '$lib/auth/session/gotrue/gotrue.fixture'
+import { verifyAccessToken } from '$lib/auth/session/verify.server'
 import { solvedProofOfWork } from '$lib/components/forms/bot/proofOfWorkFixture'
-import { sql } from '$lib/infra/db/testDb'
+import { sql } from '$lib/infra/db/connection/testDb'
 import { getPageState } from '$lib/infra/hooks/auth.server'
-import { asAnonymousRequest } from '$lib/infra/remote/testHarness'
+import { asAnonymousRequest } from '$lib/infra/remote/harness/testHarness'
 import type { RequestHandler } from '@sveltejs/kit'
 import { afterAll, describe, expect, it } from 'vitest'
 import { confirmSignupCode } from '../../../(landing)/auth/(tabs)/signup/signup.remote'

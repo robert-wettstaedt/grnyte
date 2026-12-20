@@ -61,7 +61,7 @@ vi.mock('$lib/entities/moderation/moderation.remote', () => ({
 vi.mock('$lib/entities/moderation/moderation/write/writes', () => writes)
 vi.mock('$lib/entities/report/reports.remote', () => ({ listRegionReports: () => reports.query }))
 vi.mock('$lib/entities/moderation/report/write/writes', () => ({ dismissReports: reports.dismissReports }))
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ user: { id: 3 }, userRegions: [{ permissions: ['region.delete'], regionFk: 1 }] }),
 }))
 

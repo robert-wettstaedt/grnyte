@@ -1,10 +1,10 @@
-import { notifyUndo } from '$lib/ui/state/toast/toast'
+import { notifyUndo } from '$lib/ui/context/toast/toast'
 import { fireEvent, render } from '@testing-library/svelte'
 import { describe, expect, it, vi } from 'vitest'
 import Toaster from './Toaster.svelte'
 
 // jsdom has no matchMedia.
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 
 describe('an Undo toast', () => {
   it('stays open with its button pending until the undo finished, then closes', async () => {

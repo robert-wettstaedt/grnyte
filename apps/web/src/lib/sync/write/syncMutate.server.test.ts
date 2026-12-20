@@ -9,9 +9,9 @@ import {
   seedRegion,
   sql,
   type SeedUser,
-} from '$lib/infra/db/testDb'
+} from '$lib/infra/db/connection/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
-import { newSession, sessionToken, signAccessToken } from '$lib/infra/remote/testHarness'
+import { newSession, sessionToken, signAccessToken } from '$lib/infra/remote/harness/testHarness'
 import { queries } from '$lib/sync/zero/query/queries'
 import { ApplicationError, defineMutators, mustGetMutator } from '@rocicorp/zero'
 import { isHttpError } from '@sveltejs/kit'

@@ -1,5 +1,5 @@
-import { pinnedTx } from '$lib/infra/db/pinned.server'
-import { userRoles, users, userSettings } from '$lib/infra/db/schema'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
+import { userRoles, users, userSettings } from '$lib/infra/db/schema/schema'
 import { eq } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import { authUsers } from 'drizzle-orm/supabase'

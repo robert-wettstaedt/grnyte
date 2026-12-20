@@ -11,7 +11,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { formatLocalDate } from '$lib/ui/i18n/relativeTime'
-  import { back } from '$lib/ui/state/navigation.svelte'
+  import { back } from '$lib/ui/navigation/navigation.svelte'
 
   const statement = $derived(remoteResource(removalStatement(Number(page.params.decisionId))))
 

@@ -11,8 +11,8 @@
  *
  * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const HOME = '__areas_remote_home__'

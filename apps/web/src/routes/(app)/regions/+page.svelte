@@ -9,9 +9,9 @@
   import type { RegionSummary } from '$lib/entities/membership/region/admin/stats'
   import { listAllRegions } from '$lib/entities/region/stats.remote'
   import { m } from '$lib/paraglide/messages'
+  import { now } from '$lib/ui/device/now.svelte'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
-  import { back } from '$lib/ui/state/navigation.svelte'
-  import { now } from '$lib/ui/state/now.svelte'
+  import { back } from '$lib/ui/navigation/navigation.svelte'
 
   // Created outside a $derived: the query takes no arguments, so nothing can change it. Kept
   // alongside the resource because only it carries the status a refusal has to be told apart by.

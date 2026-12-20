@@ -20,7 +20,7 @@ import Database from 'postgres'
 import drizzleConfig from '../../../../../../drizzle.config'
 import { deriveAccolade } from '../../../../entities/logbook/ascent/summary/accolade'
 import { toAccoladeAscent } from '../../../../entities/logbook/ascent/summary/accolade.server'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 
 export const migrate = async (db: PostgresJsDatabase<typeof schema>) => {
   const rows = await db

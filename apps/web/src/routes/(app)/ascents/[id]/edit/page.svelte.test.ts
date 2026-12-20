@@ -80,14 +80,14 @@ vi.mock('$lib/entities/guidebook/file/media/gallery/MediaGrid.svelte', () => ({
 }))
 vi.mock('$lib/entities/guidebook/file/upload/dropzone/MediaDropZone.svelte', () => ({ default: () => {} }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/ui/state/engine', () => ({
+vi.mock('$lib/ui/connectivity/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal: vi.fn(),
   // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
   refusals: engine.refusals,
   refusalsAnswered: () => true,
 }))
-vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
+vi.mock('$lib/ui/navigation/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
   redirectTo: vi.fn(),
@@ -96,7 +96,7 @@ vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
 vi.mock('$lib/sync/powersync/live/resource.svelte', () => ({
   psResource: () => ({ data: { id: stored.uuid, nid: -9 }, phase: { kind: 'answered' } }),
 }))
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', regions: [], user: { id: 7 }, userRegions: [] }),
 }))
 

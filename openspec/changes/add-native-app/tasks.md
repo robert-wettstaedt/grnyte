@@ -162,7 +162,7 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
       10.7, 10.14, 10.15 and #1289 (map filter). Check: decision 38.
 - [ ] 10.9 #1330 Block screen. Blocked as 10.8. Check: decision 38.
 - [ ] 10.10 #1331 Parking screen. Blocked by 10.1, 10.2, 10.4, 10.5, 10.14 and 10.15. Modify: add `/parking` to `APP_LINK_PREFIXES`
-      (`apps/web/src/lib/auth/app/constants.ts`) and the Android intent filters. Check: decision 38, including the
+      (`apps/web/src/lib/auth/app/contract/constants.ts`) and the Android intent filters. Check: decision 38, including the
       link flow.
 - [ ] 10.11 #1332 All routes of an area: FlashList, search, sort and filter per platform (decisions 29,
       36). Port: `src/shell/routesProbe/`, `src/app/explore/place/routes.tsx`, `src/shell/listProbe/`.

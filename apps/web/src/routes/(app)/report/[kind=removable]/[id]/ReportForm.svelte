@@ -17,9 +17,9 @@
   import { fileReport } from '$lib/entities/moderation/report/write/writes'
   import { reportPreview } from '$lib/entities/report/reports.remote'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
-  import { back } from '$lib/ui/state/navigation.svelte'
-  import { toaster } from '$lib/ui/state/toast/toast'
+  import { motion } from '$lib/ui/context/motion.svelte'
+  import { toaster } from '$lib/ui/context/toast/toast'
+  import { back } from '$lib/ui/navigation/navigation.svelte'
   import { slide } from 'svelte/transition'
 
   interface Props {

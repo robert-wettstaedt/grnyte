@@ -7,8 +7,8 @@ import { routeQueue } from '$lib/entities/guidebook/route/write/queue'
  * POWERSYNC_QUEUE_LOCAL=1 (POWERSYNC_URL names the service).
  */
 import { ascentQueue } from '$lib/entities/logbook/ascent/write/queue'
-import { reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { sessionToken } from '$lib/infra/remote/testHarness'
+import { reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { sessionToken } from '$lib/infra/remote/harness/testHarness'
 import { handleSyncMutate } from '$lib/sync/write/syncMutate.server'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { PowerSyncDatabase } from '@powersync/node'

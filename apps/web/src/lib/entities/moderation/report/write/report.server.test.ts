@@ -1,6 +1,6 @@
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
-import { writeClient } from '$lib/infra/remote/testHarness'
+import { writeClient } from '$lib/infra/remote/harness/testHarness'
 import { queries } from '$lib/sync/zero/query/queries'
 import { schema } from '$lib/sync/zero/zql-schema'
 import { zeroPostgresJS } from '@rocicorp/zero/server/adapters/postgresjs'

@@ -24,22 +24,22 @@ See proposal.md for why. The facts that shape the approach:
   `sendTestPush` (`notifications.remote.ts`) sends to one web endpoint and reports its result.
 - `/image/*` (`apps/web/src/routes/image/[...resourcePath]/+server.ts`) authorizes from `locals.userRegions`,
   which the auth hook (`apps/web/src/lib/infra/hooks/auth.server.ts`) fills from the cookie session only. The app API
-  (`/api/app/`) is Bearer-only and cookie-blind. The PWA's `wipeDeviceData` (`apps/web/src/lib/ui/state/pwa/wipe.ts`)
+  (`/api/app/`) is Bearer-only and cookie-blind. The PWA's `wipeDeviceData` (`apps/web/src/lib/ui/pwa/worker/wipe.ts`)
   clears the image cache and local data on every sign-out.
-- Bunny's pull zone authorizes every poster, preview and playlist by Referer (`apps/web/src/lib/infra/media/videos/bunny.ts`).
+- Bunny's pull zone authorizes every poster, preview and playlist by Referer (`apps/web/src/lib/infra/media/videos/bunny/bunny.ts`).
 - Uploads: staging PUT to Supabase Storage, then `/api/app/v1/uploads/image`; video through
   `uploads/video/start`, TUS to Bunny, then `uploads/video`. The staging cron removes objects older
   than 24 h.
 - The native auth contract is built (`add-native-auth-handoff`): `oauth/start`, `oauth/exchange`,
   `reauth/apple/*`, `LargeSecureStore`, `X-App-Version`. The app carrier
-  (`apps/web/src/lib/auth/app/carrier.server.ts`) claims only `signin` and `link` flows and keeps Apple's
+  (`apps/web/src/lib/auth/app/identity/carrier.server.ts`) claims only `signin` and `link` flows and keeps Apple's
   refresh token out of the sealed proof. The web's Apple confirmation (`flow.server.ts`) needs the
   request's own verified token. GoTrue session ids are on the access token (`session_id`), and
-  `isSessionLive` (`apps/web/src/lib/auth/server/session.server.ts`) checks one session in `auth.sessions`.
+  `isSessionLive` (`apps/web/src/lib/auth/session/session.server.ts`) checks one session in `auth.sessions`.
 - The queue's `createUploader` (`apps/web/src/lib/sync/powersync/queue/queue.ts`) takes `applied`, `entries`, `outdated`
   and `send`; a refusal is written to `write_outcomes` only. `resume()` is #1238's one resend of a
   write held on `app_update_required`, called on start and on return to the foreground.
-- Server-only tables (RLS on, no policies, not in the Zero schema) live in `apps/web/src/lib/infra/db/serverOnly.ts`, which
+- Server-only tables (RLS on, no policies, not in the Zero schema) live in `apps/web/src/lib/infra/db/connection/serverOnly.ts`, which
   `generate:zero` does not read.
 
 **Preconditions.** #1146 creates the monorepo: the PWA, the Expo app package, and a shared library
@@ -116,8 +116,8 @@ recorded `formSheet` quirks are listed under Risks; nothing else from it is assu
 - map sheet: `apps/web/src/routes/(app)/(shell)/(explore)/Modal/*` and `(map)/+layout.svelte`;
 - forms: `apps/web/src/lib/components/forms/core/Form.svelte`;
 - overlays: `apps/web/src/lib/components/overlay/Modal/` and `overlay/Dialog.svelte`;
-- toast: `apps/web/src/lib/ui/state/toast/`;
-- status pill: `apps/web/src/lib/ui/state/pill.svelte.ts`;
+- toast: `apps/web/src/lib/ui/context/toast/`;
+- status pill: `apps/web/src/lib/ui/connectivity/pill.svelte.ts`;
 - the settings cog in `apps/web/src/lib/entities/membership/user/profile/ProfileHeader.svelte`.
 
 ## Goals / Non-Goals
@@ -333,7 +333,7 @@ appVersion, bundleId }` with its Bearer. `bundleId` must be one of `APP_BUNDLE_I
 
 ### 8. Schema
 
-`device_push_tokens` (new, in `apps/web/src/lib/infra/db/serverOnly.ts`, so `generate:zero` never emits it; drizzle
+`device_push_tokens` (new, in `apps/web/src/lib/infra/db/connection/serverOnly.ts`, so `generate:zero` never emits it; drizzle
 migration through the pipeline; no backfill, the table starts empty):
 
 - `id`, base fields, `user_fk` and `auth_user_fk` (cascade on delete), `installation_id` uuid unique,
@@ -478,10 +478,10 @@ password, email, feedback, account deletion) is a modal from there (decision 15)
 - `InstallApp`.
 
 **Email and notification language.** One select writing `user_settings.contact_locale` (the
-language grnyte writes to the account in; `apps/web/src/lib/infra/db/schema.ts`). It reaches what grnyte renders
+language grnyte writes to the account in; `apps/web/src/lib/infra/db/schema/schema.ts`). It reaches what grnyte renders
 itself: push notifications and the digest, re-authentication codes and account notices. GoTrue's own
 mails (sign-up confirmation, recovery, email change) stay one English template whatever it says
-(`apps/web/src/lib/infra/email/templates.ts`).
+(`apps/web/src/lib/infra/email/templates/templates.ts`).
 
 Sign-up sets it once from the request's language (`completeProfile` uses `getLocale()`, cookie
 then `Accept-Language`). The app has no Paraglide cookie, so every app API call sends the app's
@@ -661,7 +661,7 @@ replaced, never stacked.
 
 The toast and the status pill are the only custom overlays, beside the sibling pill on iOS
 (decision 26). The toast keeps the PWA's rules (bottom, at
-most 3, 5 s; `apps/web/src/lib/ui/state/toast/toast.ts`). The pill keeps its 250 ms show delay and 200 ms linger
+most 3, 5 s; `apps/web/src/lib/ui/context/toast/toast.ts`). The pill keeps its 250 ms show delay and 200 ms linger
 (`apps/web/src/lib/components/status/pill/PillHost.svelte`) and everything screens offer through it on the
 web: sync and loading state, the feed's new-activity action (`EventFeed.svelte`), and the map's
 loading state and search or filter dismiss (`(map)/+layout.svelte`).
@@ -920,7 +920,7 @@ platform's source map to the GitHub release, and `npm run symbolicate -- <releas
 stored error's frames back to files and lines with `metro-symbolicate`. The repository is public, so
 the maps disclose nothing new.
 
-**The PWA keeps its reporter** (`reportClientError` in `apps/web/src/lib/infra/logging/report.ts`, with its
+**The PWA keeps its reporter** (`reportClientError` in `apps/web/src/lib/infra/logging/capture/report.ts`, with its
 once-per-page dedupe and storm cap) and only changes what it sends: one Sentry envelope with one
 error event, posted to the same ingest, instead of the `logClientError` remote call. No Sentry SDK
 enters the PWA bundle. Two things stay:

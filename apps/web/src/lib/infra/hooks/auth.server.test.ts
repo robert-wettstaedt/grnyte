@@ -1,5 +1,5 @@
-import { APP_HOME_PATH, AUTH_PATH } from '$lib/auth'
-import { appError } from '$lib/auth/app/v1'
+import { appError } from '$lib/auth/app/contract/v1'
+import { APP_HOME_PATH, AUTH_PATH } from '$lib/auth/session'
 import { acceptPath, REGION_CREATE_PATH } from '$lib/entities/membership/region/model/paths'
 import { isHttpError, isRedirect, type Handle, type RequestEvent } from '@sveltejs/kit'
 import { with_request_store } from '@sveltejs/kit/internal/server'
@@ -8,16 +8,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // The module connects to Postgres at import time, and nothing here reaches a query: every session
 // this suite drives is stubbed, and the one DB call `authGuard` can make is the invitation lookup
 // below.
-vi.mock('$lib/infra/db/db.server', () => ({ db: {} }))
+vi.mock('$lib/infra/db/connection/db.server', () => ({ db: {} }))
 vi.mock('$lib/entities/membership/region/admin/members/invite.server', () => ({ findLiveInvitationByEmail: vi.fn() }))
-vi.mock('$lib/auth/server/verify.server', async (actual) => ({ ...(await actual()), verifyAccessToken: vi.fn() }))
+vi.mock('$lib/auth/session/verify.server', async (actual) => ({ ...(await actual()), verifyAccessToken: vi.fn() }))
 const live = vi.hoisted(() => ({ sessions: new Set<string>() }))
-vi.mock('$lib/auth/server/session.server', () => ({
+vi.mock('$lib/auth/session/session.server', () => ({
   isSessionLive: vi.fn(async (_db: unknown, claims: { session_id?: string }) =>
     live.sessions.has(claims.session_id ?? ''),
   ),
 }))
-vi.mock('$lib/infra/db/pinned.server', () => ({
+vi.mock('$lib/infra/db/connection/pinned.server', () => ({
   pinnedTx: vi.fn(async () => ({ user: { id: 1 }, userPermissions: undefined, userRegions: [], userRole: undefined })),
 }))
 vi.mock('$lib/entities/membership/user/account/provision.server', () => ({ hasDeletionMarker: vi.fn() }))
@@ -26,7 +26,7 @@ vi.mock('@supabase/ssr', () => ({ createServerClient: vi.fn(() => ({ auth: { get
 vi.mock('@supabase/supabase-js', async (actual) => ({ ...(await actual()), createClient: vi.fn(() => ({ auth: {} })) }))
 
 const { findLiveInvitationByEmail } = await import('$lib/entities/membership/region/admin/members/invite.server')
-const { verifyAccessToken } = await import('$lib/auth/server/verify.server')
+const { verifyAccessToken } = await import('$lib/auth/session/verify.server')
 const { hasDeletionMarker } = await import('$lib/entities/membership/user/account/provision.server')
 const { createServerClient } = await import('@supabase/ssr')
 const { authGuard, supabase } = await import('$lib/infra/hooks/auth.server')

@@ -7,7 +7,7 @@ import type { Sql } from 'postgres'
 import { areaIdsOf } from '../src/lib/entities/guidebook/area/model/areaIds'
 // Type only, so it is erased before this runs: the Playwright process has no vite aliases.
 import type { RegionSettings } from '../src/lib/entities/membership/region/settings/settings'
-import type { SeedUser } from '../src/lib/infra/db/testAccounts'
+import type { SeedUser } from '../src/lib/infra/db/connection/testAccounts'
 
 export interface Fixture {
   alphaBlockId: number

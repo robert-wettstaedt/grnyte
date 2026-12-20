@@ -1,13 +1,13 @@
 import { removableKind } from '$lib/entities/moderation/moderation/model/dto'
 // @vitest-environment node
-import { connect } from '$lib/infra/db/testAccounts'
-import { reachable, seedUsers } from '$lib/infra/db/testDb'
-import { LOCK } from '$lib/infra/remote/lock.server'
+import { connect } from '$lib/infra/db/connection/testAccounts'
+import { reachable, seedUsers } from '$lib/infra/db/connection/testDb'
+import { LOCK } from '$lib/infra/remote/access/lock.server'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { moveArea } from './moveArea'
-import { purgeRegion } from './purgeRegion'
-import { Preflight, type Tx } from './regionMove'
-import { splitRegion } from './splitRegion'
+import { moveArea } from './move/moveArea'
+import { Preflight, type Tx } from './move/regionMove'
+import { purgeRegion } from './purge/purgeRegion'
+import { splitRegion } from './split/splitRegion'
 
 const pool = connect()
 afterAll(() => pool.end())

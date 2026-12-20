@@ -1,13 +1,13 @@
-import { PillSurface } from '$lib/ui/state/pill.svelte'
+import { PillSurface } from '$lib/ui/connectivity/pill.svelte'
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PillHost from './PillHost.svelte'
 
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 const upload = vi.hoisted(() => ({ online: true, progress: undefined as undefined | { done: number; total: number } }))
-vi.mock('$lib/ui/state/engine', () => ({ uploadProgress: () => upload.progress }))
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => upload.online }))
+vi.mock('$lib/ui/connectivity/engine', () => ({ uploadProgress: () => upload.progress }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => upload.online }))
 // jsdom has no ResizeObserver; nothing here depends on a measured size.
 vi.stubGlobal(
   'ResizeObserver',

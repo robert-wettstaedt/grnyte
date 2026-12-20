@@ -30,4 +30,4 @@ package-lock.json
 /apps/web/reports/
 /packages/shared/reports/
 # Written by `v1.contract.test.ts`; reformatting it would fight the test.
-/apps/web/src/lib/auth/app/v1.contract.json
+/apps/web/src/lib/auth/app/contract/v1.contract.json

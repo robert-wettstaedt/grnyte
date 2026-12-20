@@ -1,5 +1,5 @@
-import { sql } from '$lib/infra/db/testDb'
-import type { useMaintainerRegion } from '$lib/infra/remote/testRegion'
+import { sql } from '$lib/infra/db/connection/testDb'
+import type { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import type { QueueEntry } from '$lib/sync/powersync/queue/queue'
 import { loadDevice } from '$lib/sync/powersync/streams/evaluate.server'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'

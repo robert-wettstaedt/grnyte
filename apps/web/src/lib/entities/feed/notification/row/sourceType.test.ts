@@ -1,4 +1,4 @@
-import { notificationSourceType } from '$lib/infra/db/schema'
+import { notificationSourceType } from '$lib/infra/db/schema/schema'
 import { describe, expect, it } from 'vitest'
 import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY, sourceTraits } from './sourceType'
 

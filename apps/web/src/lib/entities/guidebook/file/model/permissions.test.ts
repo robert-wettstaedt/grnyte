@@ -3,7 +3,7 @@ import {
   REGION_PERMISSION_DELETE,
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
-} from '$lib/auth'
+} from '$lib/auth/session'
 import { describe, expect, it } from 'vitest'
 import { userRegion } from '../../../membership/region/write/fixture'
 import { canDeleteFile, canEditFile } from './permissions'

@@ -33,8 +33,8 @@
   import { createThread } from '$lib/entities/feed/reaction/comments/thread.svelte'
   import { toposByBlockIds } from '$lib/entities/guidebook/topo/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { back } from '$lib/ui/state/navigation.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { back } from '$lib/ui/navigation/navigation.svelte'
 
   const global = getGlobalState()
 

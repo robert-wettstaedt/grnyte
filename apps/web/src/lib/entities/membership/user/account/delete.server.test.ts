@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { hasGrant, writeGrant } from '$lib/auth/reauth/reauth.server'
-import { db } from '$lib/infra/db/db.server'
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { db } from '$lib/infra/db/connection/db.server'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { sql as drizzleSql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lockRegionMembers } from '../../region/admin/ownership/guards.server'
@@ -12,8 +12,8 @@ const auth = vi.hoisted(() => ({ deleteUser: vi.fn(async (_id: string) => ({ err
 const storage = vi.hoisted(() => ({ remove: vi.fn(async () => {}) }))
 const mails = vi.hoisted(() => [] as { body: string[]; to: string }[])
 
-vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({ supabaseAdmin: () => ({ auth: { admin: auth } }) }))
-vi.mock('$lib/infra/email/send.server', () => ({
+vi.mock('$lib/infra/db/connection/supabaseAdmin.server', () => ({ supabaseAdmin: () => ({ auth: { admin: auth } }) }))
+vi.mock('$lib/infra/email/delivery/send.server', () => ({
   sendEmail: async (mail: { body: string[]; to: string }) => {
     mails.push(mail)
     return true

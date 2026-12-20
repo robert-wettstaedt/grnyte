@@ -8,8 +8,8 @@ import {
   seedRegion,
   sql,
   type SeedUser,
-} from '$lib/infra/db/testDb'
-import { asRequest } from '$lib/infra/remote/testHarness'
+} from '$lib/infra/db/connection/testDb'
+import { asRequest } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { deleteRegionCommand, transferRegionOwnershipCommand } from './regions.remote'
 

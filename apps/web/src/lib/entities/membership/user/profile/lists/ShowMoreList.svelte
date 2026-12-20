@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import type { Snippet } from 'svelte'
   import { slide } from 'svelte/transition'
 

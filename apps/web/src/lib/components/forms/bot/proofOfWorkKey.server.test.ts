@@ -1,6 +1,6 @@
 /** Challenge keys derive from the secret key: a challenge from before a key switch fails once. */
-import { withSecretKey } from '$lib/infra/db/secretKey.fixture'
-import { reachable, sql } from '$lib/infra/db/testDb'
+import { withSecretKey } from '$lib/infra/db/connection/secretKey.fixture'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { solveChallenge } from 'altcha-lib'
 import { deriveKey } from 'altcha-lib/algorithms/pbkdf2'
 import { afterAll, describe, expect, it } from 'vitest'

@@ -11,11 +11,11 @@ const env = $state({ confirmed: [] as Key[], online: true, synced: [] as Key[] }
 const held = vi.hoisted(() => ({ events: [] as number[], released: [] as number[] }))
 const watches: FakeWatch[] = []
 
-vi.mock('$lib/ui/state/online.svelte', async (original) => ({
+vi.mock('$lib/ui/connectivity/online.svelte', async (original) => ({
   ...(await original<object>()),
   isOnline: () => env.online,
 }))
-vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1 } }) }))
+vi.mock('$lib/ui/context/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1 } }) }))
 vi.mock('$lib/sync/powersync/live/threads', () => ({
   holdThread: (event: number) => {
     held.events.push(event)
@@ -37,8 +37,8 @@ vi.mock('$lib/sync/powersync/db/db.svelte', async (original) => ({
   streamConfirmed: (name: string, parameters?: Record<string, unknown>) =>
     env.confirmed.includes(key(name, parameters)),
 }))
-vi.mock('$lib/ui/state/pill.svelte', async (original) => {
-  const actual = await original<typeof import('$lib/ui/state/pill.svelte')>()
+vi.mock('$lib/ui/connectivity/pill.svelte', async (original) => {
+  const actual = await original<typeof import('$lib/ui/connectivity/pill.svelte')>()
   const surface = new actual.PillSurface()
   return { ...actual, pillSurface: () => surface }
 })

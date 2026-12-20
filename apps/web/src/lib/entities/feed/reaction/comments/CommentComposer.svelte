@@ -12,9 +12,9 @@
   import { COMMENT_MAX_LENGTH } from '$lib/entities/feed/reaction/model/dto'
   import { postComment } from '$lib/entities/feed/reaction/write/writes'
   import { m } from '$lib/paraglide/messages'
-  import { dismissRefusal, refusals } from '$lib/ui/state/engine'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { dismissRefusal, refusals } from '$lib/ui/connectivity/engine'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { slide } from 'svelte/transition'
   import type { CommentThread } from './thread.svelte'
 

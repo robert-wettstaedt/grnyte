@@ -15,8 +15,8 @@
   import type { EventEntityRef } from '$lib/entities/feed/event/model/entity'
   import MediaTile from '$lib/entities/guidebook/file/media/gallery/MediaTile.svelte'
   import { regionCrumb } from '$lib/entities/membership/region/model/mapper'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
   import type { NotificationListItem } from '../model/dto'
   import { isReportNotice, notificationView } from './caption'
 

@@ -21,10 +21,10 @@
   import { formatMetres } from '$lib/map/base/map'
   import StaticMap from '$lib/map/base/StaticMap.svelte'
   import { m } from '$lib/paraglide/messages'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { dayDate } from '$lib/ui/i18n/ago.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'
   import { formatCelsius, formatHumidity } from '$lib/ui/i18n/units.svelte'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
   import ProseDiff from './ProseDiff.svelte'
 
   interface Props {

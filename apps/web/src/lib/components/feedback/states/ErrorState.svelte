@@ -4,7 +4,7 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { IconName } from '$lib/components/display/visual/Icon/icons'
   import { m } from '$lib/paraglide/messages'
-  import { back, canGoBack } from '$lib/ui/state/navigation.svelte'
+  import { back, canGoBack } from '$lib/ui/navigation/navigation.svelte'
 
   type ErrorType = 'blocked' | 'generic' | 'notfound' | 'offline' | 'server'
 

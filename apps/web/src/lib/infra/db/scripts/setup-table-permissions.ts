@@ -1,8 +1,8 @@
 import { getTableName, isTable, sql } from 'drizzle-orm'
 import { getTableConfig } from 'drizzle-orm/pg-core'
 import { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import * as retired from '../retired'
-import * as schema from '../schema'
+import * as retired from '../schema/retired'
+import * as schema from '../schema/schema'
 
 /**
  * The tables that declare a write policy, which are the only ones the writer role has any business

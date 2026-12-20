@@ -26,7 +26,7 @@ import {
   isDerivableImage,
   orientedDimensions,
 } from '../../../media/images/derivatives'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 import { connectNextcloud, listingCache, rethrowUnlessMissing } from '../guidebook/nextcloud'
 import { logSkipped, runStandalone } from './standalone'
 

@@ -38,19 +38,19 @@ vi.mock('$lib/components/shell/page/Breadcrumb.svelte', () => ({ CRUMB_LINK: '',
 vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/entities/guidebook/file/upload/dropzone/MediaDropZone.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/entities/guidebook/file/upload/upload-manager.svelte', () => ({ finalizeMediaUploads: vi.fn() }))
-vi.mock('$lib/ui/state/engine', () => ({
+vi.mock('$lib/ui/connectivity/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal: engine.dismissRefusal,
   refusals: () => engine.kept,
   refusalsAnswered: () => true,
   requeueRefusal: engine.requeueRefusal,
 }))
-vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
+vi.mock('$lib/ui/navigation/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
   syncSearchParams: vi.fn(),
 }))
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', regions: [], user: { id: 7 }, userRegions: [] }),
 }))
 

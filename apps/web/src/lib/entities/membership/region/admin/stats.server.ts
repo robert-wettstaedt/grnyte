@@ -6,12 +6,12 @@
  * an app admin under the privileged pool, and a second copy of this SQL would be the copy that
  * forgets which it is.
  */
-import { APP_PERMISSION_ADMIN } from '$lib/auth'
+import { APP_PERMISSION_ADMIN } from '$lib/auth/session'
 import { formError } from '$lib/components/forms/validation/schemas'
 import type { AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
 import { toDisplayName } from '$lib/entities/ref/displayName'
-import { pinnedTx } from '$lib/infra/db/pinned.server'
-import * as schema from '$lib/infra/db/schema'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
+import * as schema from '$lib/infra/db/schema/schema'
 import {
   areas,
   ascents,
@@ -24,9 +24,9 @@ import {
   regions,
   routes,
   topoRoutes,
-} from '$lib/infra/db/schema'
-import { authedRls } from '$lib/infra/remote/authed.server'
-import { requireAppAdmin } from '$lib/infra/remote/require.server'
+} from '$lib/infra/db/schema/schema'
+import { authedRls } from '$lib/infra/remote/access/authed.server'
+import { requireAppAdmin } from '$lib/infra/remote/access/require.server'
 import type { Locale } from '$lib/paraglide/runtime'
 import { error } from '@sveltejs/kit'
 import { and, count, countDistinct, eq, gte, isNotNull, isNull, notExists, sql } from 'drizzle-orm'

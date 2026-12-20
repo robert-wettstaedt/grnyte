@@ -259,7 +259,7 @@ those deploys: the old error remote function stays until they are gone.
   `expo-file-system`, `expo-background-task`, `react-native-svg`, `react-native-gesture-handler`,
   `react-native-reanimated`, `@shopify/react-native-skia`, `tus-js-client`. One custom native module
   for Android user-initiated upload jobs.
-- Server: new server-only table `device_push_tokens` in `apps/web/src/lib/infra/db/serverOnly.ts` (RLS on, no
+- Server: new server-only table `device_push_tokens` in `apps/web/src/lib/infra/db/connection/serverOnly.ts` (RLS on, no
   client policies, never synced); new `apns.server.ts` and `fcm.server.ts` beside
   `apps/web/src/lib/entities/feed/notification/push/push.server.ts` over `node:http2`, `fetch` and `jose`, with the
   cron's push gate per transport; `/api/app/v1/` routes to register and remove a token and to send a
@@ -283,7 +283,7 @@ those deploys: the old error remote function stays until they are gone.
     `apps/web/src/routes/(app)/(shell)/(explore)/Modal/*` (`sheetState.svelte.ts`, `SheetHeading.svelte`);
   - forms: `apps/web/src/lib/components/forms/core/Form.svelte`;
   - overlays: `apps/web/src/lib/components/overlay/Modal/`, `apps/web/src/lib/components/overlay/Dialog.svelte`,
-    `apps/web/src/lib/ui/state/toast/`, `apps/web/src/lib/ui/state/pill.svelte.ts`;
+    `apps/web/src/lib/ui/context/toast/`, `apps/web/src/lib/ui/connectivity/pill.svelte.ts`;
   - profile and settings: `apps/web/src/lib/entities/membership/user/profile/ProfileHeader.svelte` (the settings cog),
     `apps/web/src/routes/(app)/settings/+page.svelte` (theme switch, language, `InstallApp`).
 - **Dependencies (app package):**
@@ -319,11 +319,11 @@ those deploys: the old error remote function stays until they are gone.
   `expo-dev-client` (development variant only).
 - **Server:** a new route for the Sentry-format error ingest, writing `client_error_logs` (no schema
   change); a new endpoint answering the update check; `APP_LINK_PREFIXES` in
-  `apps/web/src/lib/auth/app/constants.ts` grows with the screens; `APP_BUNDLE_ID` becomes the configured
+  `apps/web/src/lib/auth/app/contract/constants.ts` grows with the screens; `APP_BUNDLE_ID` becomes the configured
   `APP_BUNDLE_IDS` in `constants.ts`, `association.server.ts`, the native Apple sign-in audience
   check, `appleReauth.server.ts`, `oauth/appleSignInEvents.server.ts`, `APP_RETURNS` and push
   registration; `oauth/start` gains an optional `appId` in `v1.contract.json` (a widening).
-- **PWA:** `apps/web/src/lib/infra/logging/report.ts` posts a Sentry envelope to the ingest instead of calling
+- **PWA:** `apps/web/src/lib/infra/logging/capture/report.ts` posts a Sentry envelope to the ingest instead of calling
   `logClientError`; `apps/web/src/lib/logging/errors.remote.ts` and `/api/app/v1/client-errors` stay.
 - **Repository:** `.github/workflows/ci.yml` gains the app job, a new
   `.github/workflows/release-app.yml`, a `release` environment with required review, a

@@ -7,9 +7,9 @@ vi.mock('$lib/paraglide/messages', async (original) => {
   const { m } = await original<typeof import('$lib/paraglide/messages')>()
   return { m: { ...m, common_me: () => 'Ich' } }
 })
-vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7, username: 'climber' } }) }))
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0 }))
-vi.mock('$lib/ui/state/pill.svelte', () => ({ quietly: (build: () => unknown) => build() }))
+vi.mock('$lib/ui/context/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7, username: 'climber' } }) }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0 }))
+vi.mock('$lib/ui/connectivity/pill.svelte', () => ({ quietly: (build: () => unknown) => build() }))
 vi.mock('./resources.svelte', () => ({
   firstAscensionistList: () => ({
     data: [

@@ -1,8 +1,15 @@
 // @vitest-environment node
 import { getRequestEvent } from '$app/server'
 import { formError } from '$lib/components/forms/validation/schemas'
-import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
+import {
+  createThrowawayUser,
+  dropThrowawayUser,
+  reachable,
+  seedUsers,
+  sql,
+  type SeedUser,
+} from '$lib/infra/db/connection/testDb'
+import { asRequest, statusOf } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { signedInDevices, signOutDevice, signOutOthers } from './session.remote'
 
@@ -13,7 +20,7 @@ beforeAll(async () => {
   ;({ user } = await seedUsers({ user: 'user@grnyte.rocks' }))
 })
 
-vi.mock('$lib/auth/server/authServer.server', () => ({
+vi.mock('$lib/auth/session/authServer.server', () => ({
   // The session client a test passes in stands for the caller's GoTrue client (`callerAuthServer`).
   supabaseAuthServerAs: () => getRequestEvent().locals.supabase.auth,
 }))

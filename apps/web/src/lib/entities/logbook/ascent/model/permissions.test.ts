@@ -1,4 +1,4 @@
-import { REGION_PERMISSION_ADMIN, REGION_PERMISSION_EDIT, REGION_PERMISSION_READ } from '$lib/auth'
+import { REGION_PERMISSION_ADMIN, REGION_PERMISSION_EDIT, REGION_PERMISSION_READ } from '$lib/auth/session'
 import { describe, expect, it } from 'vitest'
 import { userRegion } from '../../../membership/region/write/fixture'
 import { canEditAscent, canLogAscent } from './permissions'

@@ -1,5 +1,5 @@
-import { APP_AUTH_FLOW_GRACE_MS, sweepAppAuthFlows } from '$lib/auth/app/carrier.server'
-import { AUTH_LOG_MAX_AGE_MS, CODE_ATTEMPT_MAX_AGE_MS, sweepAuthLogs } from '$lib/auth/server/retention.server'
+import { APP_AUTH_FLOW_GRACE_MS, sweepAppAuthFlows } from '$lib/auth/app/identity/carrier.server'
+import { AUTH_LOG_MAX_AGE_MS, CODE_ATTEMPT_MAX_AGE_MS, sweepAuthLogs } from '$lib/auth/session/gotrue/retention.server'
 import { sweepSpentChallenges } from '$lib/components/forms/bot/proofOfWork.server'
 import { alertOnStuckSyncQueue } from '$lib/entities/feed/notification/alerts/errorAlert.server'
 import {
@@ -25,7 +25,7 @@ import { DECISION_MAX_AGE_MS, sweepDecisions } from '$lib/entities/moderation/mo
 import { closeGoneReports } from '$lib/entities/moderation/report/write/retention.server'
 import { ERROR_LOG_MAX_AGE_MS, sweepErrorLogs } from '$lib/infra/logging/retention.server'
 import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
-import { isCronAuthorized } from '$lib/infra/remote/cron.server'
+import { isCronAuthorized } from '$lib/infra/remote/access/cron.server'
 import { APPLIED_WRITE_MAX_AGE_MS, sweepAppliedWrites } from '$lib/sync/write/syncMutate.server'
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'

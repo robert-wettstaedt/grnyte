@@ -6,8 +6,8 @@
  * A bare `string[]` off the request's memberships was the bug: the auth hook parses those on
  * another connection, so two admins editing at once each wrote a stale copy back.
  */
-import * as schema from '$lib/infra/db/schema'
-import { routesToTags } from '$lib/infra/db/schema'
+import * as schema from '$lib/infra/db/schema/schema'
+import { routesToTags } from '$lib/infra/db/schema/schema'
 import { and, count, eq, inArray, ne } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { currentValue, writeRegionSettings, type WritableKey } from './settings.server'

@@ -2,8 +2,7 @@ import { zero } from '$lib/entities/feed/event/emit/testContext'
 import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY } from '$lib/entities/feed/notification/row/sourceType'
 import { writeCommentDelete } from '$lib/entities/feed/reaction/write/edit.server'
 import { ERASED_COMMENT } from '$lib/entities/membership/user/account/delete.server'
-import { db } from '$lib/infra/db/db.server'
-import { reactions } from '$lib/infra/db/schema'
+import { db } from '$lib/infra/db/connection/db.server'
 /**
  * The tenancy boundary of synced reads: `deployment/powersync/sync-config.yaml`, evaluated by PowerSync's own
  * sync-rules engine the way the service does (parameter rows build the lookup index, the token picks the buckets,
@@ -19,7 +18,8 @@ import {
   seedUsers,
   sql,
   type SeedUser,
-} from '$lib/infra/db/testDb'
+} from '$lib/infra/db/connection/testDb'
+import { reactions } from '$lib/infra/db/schema/schema'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { queries } from '$lib/sync/zero/query/queries'
 import type { RequestedStream } from '@powersync/service-sync-rules'

@@ -24,8 +24,8 @@ vi.mock('$lib/entities/moderation/report/model/resources.svelte', () => ({
   myOpenReport: () => ({ data: mine.report, phase: { empty: mine.report == null, kind: 'answered' } }),
 }))
 vi.mock('$lib/entities/moderation/report/write/writes', () => writes)
-vi.mock('$lib/ui/state/toast/toast', async (original) => ({
-  ...(await original<typeof import('$lib/ui/state/toast/toast')>()),
+vi.mock('$lib/ui/context/toast/toast', async (original) => ({
+  ...(await original<typeof import('$lib/ui/context/toast/toast')>()),
   toaster: toast,
 }))
 vi.mock('$lib/components/display/text/Markdown/Markdown.svelte', () => ({ default: () => {} }))

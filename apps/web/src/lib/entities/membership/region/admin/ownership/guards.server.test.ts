@@ -15,9 +15,9 @@ import { formError } from '$lib/components/forms/validation/schemas'
  *
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
-import { db } from '$lib/infra/db/db.server'
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { LOCK } from '$lib/infra/remote/lock.server'
+import { db } from '$lib/infra/db/connection/db.server'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { LOCK } from '$lib/infra/remote/access/lock.server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { stallsOnLock } from '../../write/testLock'
 import { assertMemberChangeAllowed, assertNotOwner, findActiveMember, resolveRestore } from './guards.server'

@@ -1,7 +1,7 @@
+import { connect } from '$lib/infra/db/connection/testAccounts'
+import { reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 // @vitest-environment node
-import * as schema from '$lib/infra/db/schema'
-import { connect } from '$lib/infra/db/testAccounts'
-import { reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
+import * as schema from '$lib/infra/db/schema/schema'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { importRefsOf, recordImportRefs } from './importRefs.server'

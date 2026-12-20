@@ -7,9 +7,9 @@ import { zero } from '$lib/entities/feed/event/emit/testContext'
  *
  * Skipped when DATABASE_URL is unreachable.
  */
-import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
-import { writeClient } from '$lib/infra/remote/testHarness'
+import { writeClient } from '$lib/infra/remote/harness/testHarness'
 import { queries } from '$lib/sync/zero/query/queries'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 

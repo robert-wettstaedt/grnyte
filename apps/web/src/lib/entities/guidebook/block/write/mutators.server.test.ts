@@ -1,6 +1,6 @@
 import { orderFingerprint } from '$lib/components/forms/seed/fingerprint'
-import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/infra/db/testDb'
-import { seedWriter } from '$lib/infra/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/infra/db/connection/testDb'
+import { seedWriter } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The block mutators' wiring: what each answers and how a refusal arrives. The bodies are

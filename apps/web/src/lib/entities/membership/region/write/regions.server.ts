@@ -1,11 +1,16 @@
 import { getRequestEvent } from '$app/server'
 import { PUBLIC_ORIGIN } from '$env/static/public'
 import { reauthCaller } from '$lib/auth/reauth/reauth.server'
-import { requireLiveSession } from '$lib/auth/server/session.server'
+import { requireLiveSession } from '$lib/auth/session/session.server'
 import { formError } from '$lib/components/forms/validation/schemas'
 import type * as z from '$lib/components/forms/validation/zod'
-import { regionInvitations } from '$lib/infra/db/schema'
-import { refuseCommand, requireAuthed, requireVerifiedEmail, type Context } from '$lib/infra/remote/authed.server'
+import { regionInvitations } from '$lib/infra/db/schema/schema'
+import {
+  refuseCommand,
+  requireAuthed,
+  requireVerifiedEmail,
+  type Context,
+} from '$lib/infra/remote/access/authed.server'
 import { error } from '@sveltejs/kit'
 import { and, eq } from 'drizzle-orm'
 import { acceptInvitation, listInvitationsForEmail, livePredicate } from '../admin/members/invite.server'

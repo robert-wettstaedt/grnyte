@@ -6,7 +6,7 @@ import * as z from '../validation/zod'
 import { createFormStore } from './store.svelte'
 
 let online = true
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => online }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => online }))
 afterEach(() => (online = true))
 
 const store = () => createFormStore(routeActionSchema)

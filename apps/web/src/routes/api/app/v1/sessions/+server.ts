@@ -1,5 +1,5 @@
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
-import { signedInDevices } from '$lib/auth/server/session.server'
+import { signedInDevices } from '$lib/auth/session/session.server'
 
 export const GET = appEndpoint('sessions', {
   auth: 'bearer',

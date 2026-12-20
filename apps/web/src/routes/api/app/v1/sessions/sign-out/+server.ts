@@ -1,5 +1,5 @@
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
-import { signOutDevice } from '$lib/auth/server/session.server'
+import { signOutDevice } from '$lib/auth/session/session.server'
 
 export const POST = appEndpoint('sessions/sign-out', {
   auth: 'bearer',

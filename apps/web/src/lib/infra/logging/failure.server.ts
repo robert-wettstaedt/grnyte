@@ -1,7 +1,7 @@
-import { db, PINNED_SEARCH_PATH } from '$lib/infra/db/db.server'
-import { clientErrorLogs } from '$lib/infra/db/schema'
+import { db, PINNED_SEARCH_PATH } from '$lib/infra/db/connection/db.server'
+import { clientErrorLogs } from '$lib/infra/db/schema/schema'
 import { and, eq, gt, sql } from 'drizzle-orm'
-import { MAX_ERROR_LENGTH } from './stringify'
+import { MAX_ERROR_LENGTH } from './capture/stringify'
 
 /** How long an identical message counts as already recorded. A cron runs every five minutes and
  *  the condition that failed it is usually still there, so one stuck row would be 288 a day. */

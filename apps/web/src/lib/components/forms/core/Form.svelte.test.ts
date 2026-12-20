@@ -1,5 +1,5 @@
-import { exit } from '$lib/ui/state/navigation.svelte'
-import { toaster } from '$lib/ui/state/toast/toast'
+import { toaster } from '$lib/ui/context/toast/toast'
+import { exit } from '$lib/ui/navigation/navigation.svelte'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { createRawSnippet, flushSync } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
@@ -9,9 +9,9 @@ import Form from './Form.svelte'
 import { createFormStore } from './store.svelte'
 
 const net = $state({ online: true })
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => net.online }))
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
-vi.mock('$lib/ui/state/navigation.svelte', () => ({ back: vi.fn(), canGoBack: () => false, exit: vi.fn() }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => net.online }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/navigation/navigation.svelte', () => ({ back: vi.fn(), canGoBack: () => false, exit: vi.fn() }))
 // jsdom has no ResizeObserver; nothing here depends on a measured size.
 vi.stubGlobal(
   'ResizeObserver',

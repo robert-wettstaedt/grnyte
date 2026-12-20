@@ -2,8 +2,8 @@
  * `topos.saveLines` through the mutate endpoint in a real RLS transaction: one change per route, each off its `was`.
  * Two writers on one photo are enough to conflict; no sync lag needed.
  */
-import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { NON_CANONICAL_PATH } from './lines.fixture'
 

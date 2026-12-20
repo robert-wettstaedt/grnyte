@@ -1,4 +1,4 @@
-import { applyRls } from '$lib/infra/db/db.server'
+import { applyRls } from '$lib/infra/db/connection/db.server'
 import { asCaller, asPrivileged, defineServerMutator } from '$lib/sync/write/serverMutator.server'
 import {
   markEventFeedSeenRow,

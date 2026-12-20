@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/svelte'
 import { flushSync, tick, type Component } from 'svelte'
 import { expect, vi } from 'vitest'
 
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: vi.fn(() => true) }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: vi.fn(() => true) }))
 
 const inert = { addEventListener: vi.fn(), disconnect: vi.fn(), observe: vi.fn(), removeEventListener: vi.fn() }
 vi.stubGlobal(

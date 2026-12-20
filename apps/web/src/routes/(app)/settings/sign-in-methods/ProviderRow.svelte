@@ -1,12 +1,12 @@
 <script lang="ts">
   import { page } from '$app/state'
-  import { PROVIDER_NAMES, type OAuthProvider } from '$lib/auth'
-  import AppleLogo from '$lib/auth/methods/AppleLogo.svelte'
-  import GoogleLogo from '$lib/auth/methods/GoogleLogo.svelte'
+  import AppleLogo from '$lib/auth/methods/providers/AppleLogo.svelte'
+  import GoogleLogo from '$lib/auth/methods/providers/GoogleLogo.svelte'
   import ReauthStep from '$lib/auth/reauth/ReauthStep.svelte'
+  import { PROVIDER_NAMES, type OAuthProvider } from '$lib/auth/session'
   import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { slide } from 'svelte/transition'
   import MethodRow, { rowAction } from './MethodRow.svelte'
 

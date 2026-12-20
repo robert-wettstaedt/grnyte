@@ -2,11 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import WriteOutcomes from './WriteOutcomes.svelte'
 
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 const page = vi.hoisted(() => ({ url: new URL('http://localhost/') }))
 vi.mock('$app/state', () => ({ page }))
 const replaceUrl = vi.hoisted(() => vi.fn())
-vi.mock('$lib/ui/state/navigation.svelte', () => ({ replaceUrl }))
+vi.mock('$lib/ui/navigation/navigation.svelte', () => ({ replaceUrl }))
 
 const group = {
   args: JSON.stringify({ body: 'first', eventId: 3, uuid: crypto.randomUUID() }),

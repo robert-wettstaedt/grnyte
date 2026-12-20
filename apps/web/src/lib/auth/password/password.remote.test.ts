@@ -10,8 +10,8 @@ import {
   reachable,
   sql,
   type SeedUser,
-} from '$lib/infra/db/testDb'
-import { asRequest } from '$lib/infra/remote/testHarness'
+} from '$lib/infra/db/connection/testDb'
+import { asRequest } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setNewPassword } from './password.remote'
 
@@ -21,10 +21,10 @@ vi.mock('$lib/auth/password/passwordPolicy.server', () => ({
   checkPassword: async () => (policy.breached ? 'breached' : 'ok'),
 }))
 // The harness token carries no `amr`; the code-session rule has its own GoTrue tests.
-vi.mock('$lib/auth', async (original) => ({ ...(await original<object>()), isFreshCodeSession: () => true }))
+vi.mock('$lib/auth/session', async (original) => ({ ...(await original<object>()), isFreshCodeSession: () => true }))
 
 // The body acts through the caller's server client; here it answers the request's stub.
-vi.mock('$lib/auth/server/authServer.server', () => ({
+vi.mock('$lib/auth/session/authServer.server', () => ({
   supabaseAuthServerAs: () => getRequestEvent().locals.supabase.auth,
 }))
 

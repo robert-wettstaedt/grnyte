@@ -7,7 +7,7 @@ import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { EntityKind } from '$lib/entities/ref/href'
 import { m } from '$lib/paraglide/messages'
 import { expectingMore, type QueryPhase } from '$lib/sync/resource/resource.svelte'
-import { quietly } from '$lib/ui/state/pill.svelte'
+import { quietly } from '$lib/ui/connectivity/pill.svelte'
 import { entityItemMappers } from './entityItems'
 
 /** A lightweight entity reference: the shape the `@` picker suggests and inserts. */

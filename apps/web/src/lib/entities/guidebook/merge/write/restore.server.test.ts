@@ -1,5 +1,5 @@
-import { reachable, sql } from '$lib/infra/db/testDb'
-import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { describe, expect, it } from 'vitest'
 
 // A merged source refuses every restore request, at every level, and stays deleted.

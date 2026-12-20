@@ -1,5 +1,5 @@
 import '$lib/components/forms/core/screen.fixture'
-import type { DeviceSync } from '$lib/ui/state/engine'
+import type { DeviceSync } from '$lib/ui/connectivity/engine'
 import { render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -15,7 +15,7 @@ const remote = vi.hoisted(() => ({
 const device = vi.hoisted(() => ({ sync: undefined as DeviceSync | undefined }))
 
 vi.mock('./syncHealth.remote', () => ({ syncHealth: () => remote }))
-vi.mock('$lib/ui/state/engine', () => ({ deviceSync: () => device.sync }))
+vi.mock('$lib/ui/connectivity/engine', () => ({ deviceSync: () => device.sync }))
 
 beforeEach(() => {
   Object.assign(remote, { current: healthy, error: undefined, ready: true })

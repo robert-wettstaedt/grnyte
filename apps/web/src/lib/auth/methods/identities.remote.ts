@@ -1,5 +1,5 @@
 import { command, query } from '$app/server'
-import { IDENTITY_TARGETS } from '$lib/auth'
+import { IDENTITY_TARGETS } from '$lib/auth/session'
 import * as z from '$lib/components/forms/validation/zod'
 import * as body from './identities.server'
 

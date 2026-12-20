@@ -1,18 +1,18 @@
 <script module lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { RECONNECT_HOLD_MS, type ConnectionName } from '$lib/sync/resource/connection'
-  import { isInstalled } from '$lib/ui/state/device.svelte'
-  import { motion } from '$lib/ui/state/motion.svelte'
-  import { isOnline } from '$lib/ui/state/online.svelte'
-  import { installPromoMode, promptInstall } from '$lib/ui/state/pwa/install.svelte'
-  import { isUpdateReady } from '$lib/ui/state/pwa/updateReady.svelte'
+  import { isOnline } from '$lib/ui/connectivity/online.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
+  import { isInstalled } from '$lib/ui/device/device.svelte'
+  import { installPromoMode, promptInstall } from '$lib/ui/pwa/install.svelte'
+  import { isUpdateReady } from '$lib/ui/pwa/worker/updateReady.svelte'
   import { slide } from 'svelte/transition'
   import { resolveStatus, type Queued, type ResumeState } from './statusBar'
 </script>
 
 <script lang="ts">
   import { m } from '$lib/paraglide/messages'
-  import { connection as engineConnection, resume as engineResume, queuedCount } from '$lib/ui/state/engine'
+  import { connection as engineConnection, resume as engineResume, queuedCount } from '$lib/ui/connectivity/engine'
   // These props exist only so the story can show states that are hard to trigger live
   // (a stalled catch-up, a deploy mid-session). Unset, the bar reads the
   // real device, the real sync connection and the real service worker.

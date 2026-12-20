@@ -1,11 +1,11 @@
+import { connect } from '$lib/infra/db/connection/testAccounts'
+import { reachable, seedUsers } from '$lib/infra/db/connection/testDb'
 // @vitest-environment node
-import * as schema from '$lib/infra/db/schema'
-import { connect } from '$lib/infra/db/testAccounts'
-import { reachable, seedUsers } from '$lib/infra/db/testDb'
+import * as schema from '$lib/infra/db/schema/schema'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import type postgres from 'postgres'
 import { afterAll, describe, expect, it } from 'vitest'
-import { Preflight, type Tx } from '../region/regionMove'
+import { Preflight, type Tx } from '../region/move/regionMove'
 import { applyOps } from './guidebookApply'
 import { parseOps, type Op } from './guidebookPlan'
 

@@ -1,7 +1,7 @@
 import { userById } from '$lib/entities/membership/user/model/resources.svelte'
 import { toActor, type Author } from '$lib/entities/ref/displayName'
 import { m } from '$lib/paraglide/messages'
-import { getGlobalState } from '$lib/ui/state/global.svelte'
+import { getGlobalState } from '$lib/ui/context/global.svelte'
 import type { Conflict } from './was'
 
 export type Conflicts = ReturnType<typeof createConflicts>

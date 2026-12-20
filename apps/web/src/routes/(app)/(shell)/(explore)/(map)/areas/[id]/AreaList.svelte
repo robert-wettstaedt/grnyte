@@ -5,7 +5,7 @@
   import Selectable from '$lib/entities/guidebook/merge/picker/Selectable.svelte'
   import type { Selection } from '$lib/entities/guidebook/merge/picker/selection.svelte'
   import { m } from '$lib/paraglide/messages.js'
-  import { isOnline } from '$lib/ui/state/online.svelte'
+  import { isOnline } from '$lib/ui/connectivity/online.svelte'
   import type { Snippet } from 'svelte'
   import AreaListItem from './AreaListItem.svelte'
 

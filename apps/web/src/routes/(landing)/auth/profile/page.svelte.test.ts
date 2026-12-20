@@ -1,6 +1,6 @@
 import '$lib/components/forms/core/screen.fixture'
 import { setLocale } from '$lib/paraglide/runtime'
-import { isOnline } from '$lib/ui/state/online.svelte'
+import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -8,8 +8,8 @@ import { completeProfile } from './profile.remote'
 
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/auth/profile') } }))
 vi.mock('$app/navigation', () => ({ invalidate: vi.fn() }))
-vi.mock('$lib/ui/state/navigation.svelte', () => ({ replaceUrl: vi.fn() }))
-vi.mock('$lib/ui/state/pwa/wipe', () => ({ wipeAndLeave: vi.fn() }))
+vi.mock('$lib/ui/navigation/navigation.svelte', () => ({ replaceUrl: vi.fn() }))
+vi.mock('$lib/ui/pwa/worker/wipe', () => ({ wipeAndLeave: vi.fn() }))
 vi.mock('$lib/auth/session.remote', () => ({
   signOut: {
     enhance: () => ({ action: '?/signOut', method: 'POST' }),

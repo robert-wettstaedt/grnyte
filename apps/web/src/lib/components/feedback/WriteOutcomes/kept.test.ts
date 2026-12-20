@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { refusalsWait, reopenCreate, shownOnPage } from './kept'
 
 const engine = vi.hoisted(() => ({ answered: true, kept: [] as unknown[], requeueRefusal: vi.fn(async () => {}) }))
-vi.mock('$lib/ui/state/engine', () => ({
+vi.mock('$lib/ui/connectivity/engine', () => ({
   refusals: () => engine.kept,
   refusalsAnswered: () => engine.answered,
   requeueRefusal: engine.requeueRefusal,

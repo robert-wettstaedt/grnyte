@@ -5,7 +5,7 @@
  * Not in `fixture.ts`, which is pure data that Storybook imports and so must stay free of
  * `postgres`. Vitest isolates modules per file, so each suite still owns its pool.
  */
-import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/infra/db/testDb'
+import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/infra/db/connection/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import type { QueryContext } from '$lib/sync/zero/query/permissions'
 import { schema } from '$lib/sync/zero/zql-schema'

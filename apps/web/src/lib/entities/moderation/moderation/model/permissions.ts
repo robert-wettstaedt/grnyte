@@ -1,4 +1,4 @@
-import { checkRegionPermission, REGION_PERMISSION_DELETE } from '$lib/auth'
+import { checkRegionPermission, REGION_PERMISSION_DELETE } from '$lib/auth/session'
 import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 
 export function canModerate(userRegions: UserRegion[], regionFk: number): boolean {

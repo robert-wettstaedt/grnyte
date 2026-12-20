@@ -10,7 +10,7 @@
  *
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without one.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const sendPushToUser = vi.fn<() => Promise<boolean>>()
@@ -21,7 +21,7 @@ vi.mock('../push/push.server', () => ({
   subscriptionsFor: () => Promise.resolve([]),
 }))
 
-vi.mock('$lib/infra/email/send.server', () => ({
+vi.mock('$lib/infra/email/delivery/send.server', () => ({
   sendEmail: (...args: unknown[]) => sendEmail(...(args as [])),
 }))
 

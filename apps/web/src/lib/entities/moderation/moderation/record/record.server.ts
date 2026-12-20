@@ -1,8 +1,8 @@
 import { notify } from '$lib/entities/feed/notification/write/notification.server'
 import { closeReportsOn } from '$lib/entities/moderation/report/write/report.server'
-import { moderationDecisions, moderationDecisionSubjects } from '$lib/infra/db/schema'
-import type { Context } from '$lib/infra/remote/authed.server'
-import type { MutationResult } from '$lib/infra/remote/mutation'
+import { moderationDecisions, moderationDecisionSubjects } from '$lib/infra/db/schema/schema'
+import type { Context } from '$lib/infra/remote/access/authed.server'
+import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import { asPrivileged, type ServerMutatorContext } from '$lib/sync/write/serverMutator.server'
 import type { ModerationGround, RemovableKind, RemovedItem } from '../model/dto'
 

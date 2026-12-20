@@ -5,7 +5,7 @@ import { toComment, type ReactionRow } from '$lib/entities/feed/reaction/model/m
  * A thread on the device against the server's `listComments`: real writes on the throwaway DB, what a member holding
  * the event's `thread` subscription would hold loaded into a Node PowerSync database, both answers through `toComment`.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { queries } from '$lib/sync/zero/query/queries'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import * as statements from '@grnyte/shared/powersync/sql'

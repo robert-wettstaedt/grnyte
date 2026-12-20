@@ -4,7 +4,7 @@ import {
   REGION_PERMISSION_DELETE,
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
-} from '$lib/auth'
+} from '$lib/auth/session'
 import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import type { MediaFile } from './dto'
 

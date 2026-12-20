@@ -42,7 +42,7 @@
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import { oauthReturnTarget } from '$lib/auth'
+  import { oauthReturnTarget } from '$lib/auth/session'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
 
   // Where /auth/confirm sends every old emailed link (no `reason`), and where a sign-in with

@@ -124,7 +124,7 @@ const restrictedImports = {
       // A raw `goto` is a push by default, which is how a saved form stayed reachable by
       // back. The doc comment that used to say this was ignored in four places.
       importNames: ['goto'],
-      message: "Use `push`, `replaceUrl` or `exit` from '$lib/ui/state/navigation.svelte'.",
+      message: "Use `push`, `replaceUrl` or `exit` from '$lib/ui/navigation/navigation.svelte'.",
       name: '$app/navigation',
     },
   ],
@@ -157,9 +157,9 @@ const noDynamicPrivateEnv = [
   },
 ]
 const SECRET_KEY_READERS = [
-  'apps/web/src/lib/auth/server/authServer.server.ts',
-  'apps/web/src/lib/infra/db/supabaseAdmin.server.ts',
-  'apps/web/src/lib/auth/server/keys.server.ts',
+  'apps/web/src/lib/auth/session/authServer.server.ts',
+  'apps/web/src/lib/infra/db/connection/supabaseAdmin.server.ts',
+  'apps/web/src/lib/auth/session/gotrue/keys.server.ts',
   'apps/web/e2e/**',
 ]
 
@@ -216,7 +216,7 @@ export default defineConfig(
   },
   {
     // The one file allowed to reach `goto`: it is what the rule above points everybody else at.
-    files: ['apps/web/src/lib/ui/state/navigation.svelte.ts'],
+    files: ['apps/web/src/lib/ui/navigation/navigation.svelte.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {

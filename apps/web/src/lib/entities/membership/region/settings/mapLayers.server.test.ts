@@ -2,8 +2,8 @@
  * `regions.updateMapLayers` through the mutate endpoint, in a real RLS transaction: one layer per save, each
  * add, edit, remove, resend and conflict case. Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { emptyRegionSettings, toLayerForm, type MapLayer, type RegionSettings } from './settings'
 

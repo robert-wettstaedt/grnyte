@@ -2,7 +2,7 @@ import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { pathToFileURL } from 'node:url'
 import Database from 'postgres'
 import drizzleConfig from '../../../../../../drizzle.config'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 
 type Migrate = (db: PostgresJsDatabase<typeof schema>, options: { dryRun?: boolean }) => Promise<unknown>
 

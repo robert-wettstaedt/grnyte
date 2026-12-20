@@ -2,7 +2,7 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { Conflicts } from '$lib/components/forms/seed/conflicts.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { slide } from 'svelte/transition'
 
   // Counts the fields someone else changed meanwhile, above the form's fields (design D8).

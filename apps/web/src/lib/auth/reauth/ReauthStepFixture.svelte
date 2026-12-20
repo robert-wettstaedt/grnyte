@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ReauthAction } from '$lib/auth'
+  import type { ReauthAction } from '$lib/auth/session'
   import ReauthStep from './ReauthStep.svelte'
 
   // A screen's use of ReauthStep: keyed on action and target, inside its <form>, `require()` on a refusal.

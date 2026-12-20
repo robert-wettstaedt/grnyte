@@ -1,17 +1,17 @@
 ---
 name: schema-change
-description: Run this app's schema migration pipeline after any change to apps/web/src/lib/infra/db/schema.ts: generate the Drizzle migration, hand-append data backfill SQL, regenerate the ZQL and PowerSync schemas, and migrate. Use when adding or altering a column/table, adding RLS policies, when the user says "add a column", "change the schema", "migrate", or "backfill", or immediately after editing schema.ts. Covers the schema regeneration and the DB backfill gotchas.
+description: Run this app's schema migration pipeline after any change to apps/web/src/lib/infra/db/schema/schema.ts: generate the Drizzle migration, hand-append data backfill SQL, regenerate the ZQL and PowerSync schemas, and migrate. Use when adding or altering a column/table, adding RLS policies, when the user says "add a column", "change the schema", "migrate", or "backfill", or immediately after editing schema.ts. Covers the schema regeneration and the DB backfill gotchas.
 ---
 
 # Schema change → migrate pipeline
 
-Drizzle is the source of truth (`apps/web/src/lib/infra/db/schema.ts`); the ZQL schema (server reads and mutators) and the
+Drizzle is the source of truth (`apps/web/src/lib/infra/db/schema/schema.ts`); the ZQL schema (server reads and mutators) and the
 PowerSync client schema are generated from it.
 A schema change is a fixed sequence, not just a `schema.ts` edit.
 
 ## Steps
 
-1. **Edit `apps/web/src/lib/infra/db/schema.ts`.** Column helpers: `baseFields` = serial `id` + `createdAt`;
+1. **Edit `apps/web/src/lib/infra/db/schema/schema.ts`.** Column helpers: `baseFields` = serial `id` + `createdAt`;
    `baseRegionFields` = `regionFk` only; `softDeleteFields` = `deletedAt`. Media/`files` opt out of
    `baseFields` (they keep a cuid2 `id`), so add per-column fields explicitly there.
    For a **new table**, add its RLS `policy(...)` calls (region-scoped via

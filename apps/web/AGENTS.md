@@ -22,7 +22,7 @@ Supabase, Drizzle ORM.
   handler from `<entity>/*.server.ts` in `asCaller` (RLS), or `asPrivileged` only where the body
   used `pinnedTx` or a merge repoints other people's rows after caller-run gates; `gates.test.ts`
   holds both to a named gate. Toggles write optimistically (a toggle on a synced row shows its tap
-  through `createWanted`, `$lib/ui/state/wanted.svelte`); forms,
+  through `createWanted`, `$lib/ui/connectivity/wanted.svelte`); forms,
   creates and deletes await `.server` (ids are serial; a queued create carries a device uuid: `areas`, `blocks`,
   `routes`, `ascents` and `reactions` `.uuid`). Remote functions remain for auth/account, upload steps, `sendTestPush`, `replyToFeedback` and remote reads; every new server-owned auth step also gets an
   `/api/app/v1/` endpoint through `appEndpoint`, over the same handler body. Components write
@@ -40,7 +40,7 @@ Supabase, Drizzle ORM.
   id expired. Its name and args stay accepted for as long as a device may
   hold an intent, not just one release.
 - A mutation on an existing row gates through `requireRow` / `requireRowForm`
-  (`$lib/infra/remote/require.server`), so the permission check sees stored data, never request input.
+  (`$lib/infra/remote/access/require.server`), so the permission check sees stored data, never request input.
   Never hand-roll `findFirst` + 404 + `can*`. Exception: writers of `regions.settings`, which need a lock.
 - Every write to `regions.settings` goes through `entities/membership/region/settings/settings.server.ts` (locks, proves
   the key read whole, merges). Read it first. Only `e2e/fixtures.ts` inserting a region skips it,
@@ -70,7 +70,7 @@ Supabase, Drizzle ORM.
   href prop) comes from `entityHref(kind, id)` (`$lib/entities/ref/href`). An `<a href>` that
   `svelte/no-navigation-without-resolve` can trace keeps its literal `resolve()`, as do routes
   without params (`/settings`, `/explore`, `/legal/*`). Both spellings coexist on purpose.
-- Scroll containers come from `$lib/ui/state/scroll`: `createScrollSurface()` on the layout's `<main>`
+- Scroll containers come from `$lib/ui/navigation/scroll`: `createScrollSurface()` on the layout's `<main>`
   (re-exported as `snapshot`), or `resetOnNavigate` for surfaces without a history entry (explore
   sheet and panel). The PATHNAME decides reset vs keep. Forwarding to a canonical URL uses
   `redirectTo`. Sheets reset, never restore.
@@ -79,7 +79,7 @@ Supabase, Drizzle ORM.
   `attributions` to an OL layer (admin-written HTML, so XSS); `$lib/map/layers/attribution` parses them.
 - Conditional UI an `{#if}` toggles on a press gets a `svelte/transition`: `slide` disclosure or
   row, `fade` overlay or swap, `scale` badge, `fly` from an edge. 150ms unless a neighbour differs,
-  duration always from `motion(base)` (`$lib/ui/state/motion.svelte`), `prefersStill()` to skip.
+  duration always from `motion(base)` (`$lib/ui/context/motion.svelte`), `prefersStill()` to skip.
   Never build your own media query. Tailwind `transition-*` only for already-mounted elements.
   Example: `EventCard.svelte`.
 - A section backed by a non-primary query decides its space before it loads: known from on-screen
@@ -90,7 +90,7 @@ Supabase, Drizzle ORM.
 - Collection summaries (counts, charts, "n of N", sibling nav) read `summaryOf(phase, value)`
   (`$lib/sync/resource/resource.svelte`), never `phase.kind === 'answered'`, which is for absence claims,
   form seeds and action gates. No component draws its own syncing pill: use
-  `createPillSurface` / `pillSurface().offer` (`$lib/ui/state/pill.svelte`); incidental lookups use `quietly`.
+  `createPillSurface` / `pillSurface().offer` (`$lib/ui/connectivity/pill.svelte`); incidental lookups use `quietly`.
 - Page chrome renders in every state: `PageHeader` and the width container sit outside
   `QueryState`. Form screens get this from `Form`'s `waitFor`; one seeding at mount outside `Form`
   (`BlockForm`) is wrapped in `FormGate` by its caller.

@@ -8,7 +8,7 @@ import SignUp from './signup/+page.svelte'
 import { signUp } from './signup/signup.remote'
 
 vi.mock('$app/state', async () => ({ page: (await import('$lib/components/forms/core/page.fixture.svelte')).at }))
-vi.mock('$lib/ui/state/navigation.svelte', () => ({ replaceUrl: vi.fn() }))
+vi.mock('$lib/ui/navigation/navigation.svelte', () => ({ replaceUrl: vi.fn() }))
 vi.mock('./signin/signin.remote', async () => ({
   signIn: (await import('$lib/components/forms/core/page.fixture.svelte')).fakeRemoteForm(),
 }))

@@ -24,7 +24,7 @@ export interface ProviderClients {
   googleClientId: string
 }
 
-/** `APP_BUNDLE_ID` in `src/lib/auth/app/constants.ts`, which this script cannot import (`$env`). */
+/** `APP_BUNDLE_ID` in `src/lib/auth/app/contract/constants.ts`, which this script cannot import (`$env`). */
 const APP_BUNDLE_ID = 'rocks.grnyte'
 
 const clientIds = (value: unknown) => (typeof value === 'string' ? value.split(',').map((id) => id.trim()) : [])

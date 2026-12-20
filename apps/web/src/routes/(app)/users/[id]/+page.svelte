@@ -13,8 +13,8 @@
   import { userById } from '$lib/entities/membership/user/model/resources.svelte'
   import ProfileView from '$lib/entities/membership/user/profile/ProfileView.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { back } from '$lib/ui/state/navigation.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { back } from '$lib/ui/navigation/navigation.svelte'
 
   const global = getGlobalState()
   const userId = $derived(Number(page.params.id))

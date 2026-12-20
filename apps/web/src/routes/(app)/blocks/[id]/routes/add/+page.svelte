@@ -16,7 +16,7 @@
   import { createRoute } from '$lib/entities/guidebook/route/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
 
   const global = getGlobalState()
   const store = createFormStore(routeActionSchema)

@@ -4,7 +4,7 @@ import type { ResumeState } from '$lib/components/status/statusBar'
 import { placedSubject, subjectKey, type SubjectTable } from '$lib/entities/ref/subject'
 import { m } from '$lib/paraglide/messages'
 import type { ConnectionName } from '$lib/sync/resource/connection'
-import { isOnline, reportConnectionState, withdrawConnectionState } from '$lib/ui/state/online.svelte'
+import { isOnline, reportConnectionState, withdrawConnectionState } from '$lib/ui/connectivity/online.svelte'
 import {
   localStoreLoaded,
   markStoreLoaded,
@@ -12,8 +12,8 @@ import {
   markSynced,
   trackSyncFor,
   type SyncStamp,
-} from '$lib/ui/state/sync.svelte'
-import { notifyUndo, provideQueuedUndo } from '$lib/ui/state/toast/toast'
+} from '$lib/ui/connectivity/sync.svelte'
+import { notifyUndo, provideQueuedUndo } from '$lib/ui/context/toast/toast'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import {

@@ -44,7 +44,7 @@ npm workspaces. `apps/web` is the SvelteKit PWA: read `apps/web/AGENTS.md` befor
     `app_update_required` and `api_version_retired`. Every app build sends `X-App-Version`, also
     to `/api/sync/mutate`, a compatibility lever under `app_versions.required`, never a security
     control. Raise it before deploying what it guards (read once a minute); the web sends none.
-    `apps/web/src/lib/auth/app/v1.contract.json` and its test hold the shapes.
+    `apps/web/src/lib/auth/app/contract/v1.contract.json` and its test hold the shapes.
 - A new test is evidence only once seen red: make the one production edit that should break it, run,
   revert. Check the fixture for vacuity, and grep that the mutation applied. `npm run test:mutation
 -- --mutate <file>` (`test:mutation:server` for DB tests) does it mechanically; read

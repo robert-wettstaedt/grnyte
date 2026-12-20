@@ -15,7 +15,7 @@
   import { createAscent } from '$lib/entities/logbook/ascent/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
 
   const global = getGlobalState()
   const store = createFormStore(ascentActionSchema)

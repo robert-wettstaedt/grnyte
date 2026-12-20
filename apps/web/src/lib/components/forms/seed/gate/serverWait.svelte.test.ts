@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest'
 import { serverWait } from './serverWait.svelte'
 
 // Waits only when nothing queued names the row: here, nothing names a row asked for without its uuid.
-vi.mock('$lib/ui/state/engine', () => ({ awaitsServer: (_: string, __: number, uuid?: string) => uuid == null }))
+vi.mock('$lib/ui/connectivity/engine', () => ({ awaitsServer: (_: string, __: number, uuid?: string) => uuid == null }))
 
 const back = { href: '/blocks/-7' as never, label: 'View block' }
 

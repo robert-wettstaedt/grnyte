@@ -1,4 +1,4 @@
-import { checkRegionPermission, REGION_PERMISSION_ADMIN, REGION_PERMISSION_READ } from '$lib/auth'
+import { checkRegionPermission, REGION_PERMISSION_ADMIN, REGION_PERMISSION_READ } from '$lib/auth/session'
 import type { UserRegion } from './dto'
 
 /**
