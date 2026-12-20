@@ -78,8 +78,13 @@ single field.
 
 #### Scenario: Stale lists
 
-- **WHEN** a person saves a route whose tags changed elsewhere after the form loaded
-- **THEN** the form stays open and says at the top that the lists changed, and nothing is saved
+- **WHEN** a person adds a tag to a route and saves, after another member removed a different tag from it since the form loaded
+- **THEN** the save is not refused, and the route has the added tag and lacks the removed one
+
+#### Scenario: A field changed elsewhere
+
+- **WHEN** a person changes a route's name and saves, after another member changed that name since the form loaded
+- **THEN** the form stays open with every typed value, and the name field shows the conflict, and nothing is saved
 
 ### Requirement: Saving a form never drops what it did not show
 
