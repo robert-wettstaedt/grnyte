@@ -11,9 +11,9 @@ import { regionCrumb, regionDisplayName } from '$lib/entities/membership/region/
 import { toActor, toDisplayName, type Author } from '$lib/entities/ref/displayName'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import { entityHref } from '$lib/entities/ref/href'
-import { decodeApproach } from '$lib/map/polyline'
-import type { queries } from '$lib/sync/queries'
-import type { QueryRow } from '$lib/sync/types'
+import { decodeApproach } from '$lib/map/base/polyline'
+import type { queries } from '$lib/sync/zero/query/queries'
+import type { QueryRow } from '$lib/sync/zero/types'
 import { objectOf, type EventObjectType } from './dto'
 
 export interface EventChangeItem {

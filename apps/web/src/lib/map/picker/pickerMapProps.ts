@@ -1,4 +1,4 @@
-import type { MapData } from '../types'
+import type { MapData } from '../base/types'
 
 /** The props a location picker hands `<Map>`: the explore dataset without its area donuts. Getters, so a spread prop
  *  tracks only its own field. */

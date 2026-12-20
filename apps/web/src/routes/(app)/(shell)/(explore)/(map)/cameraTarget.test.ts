@@ -1,4 +1,4 @@
-import { ENTITY_FOCUS_ZOOM } from '$lib/map/types'
+import { ENTITY_FOCUS_ZOOM } from '$lib/map/base/types'
 import { describe, expect, it } from 'vitest'
 import { cameraTarget, entityOf, type TargetBlock, type TargetInput } from './cameraTarget'
 

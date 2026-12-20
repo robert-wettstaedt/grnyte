@@ -93,7 +93,7 @@ vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
   redirectTo: vi.fn(),
   syncSearchParams: vi.fn(),
 }))
-vi.mock('$lib/sync/powersync/resource.svelte', () => ({
+vi.mock('$lib/sync/powersync/live/resource.svelte', () => ({
   psResource: () => ({ data: { id: stored.uuid, nid: -9 }, phase: { kind: 'answered' } }),
 }))
 vi.mock('$lib/ui/state/global.svelte', () => ({

@@ -7,7 +7,7 @@ import { blocksQueryDefs } from '$lib/entities/guidebook/block/model/queries'
  * inlining the ordering back into `queries.ts` green, which is the failure to prevent.
  */
 import { blocks } from '$lib/infra/db/schema'
-import type { QueryContext } from '$lib/sync/permissions'
+import type { QueryContext } from '$lib/sync/zero/query/permissions'
 import { sql } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
 import { describe, expect, it } from 'vitest'

@@ -33,7 +33,7 @@
   import { entityHref } from '$lib/entities/ref/href'
   import { subjectKey } from '$lib/entities/ref/subject'
   import { m } from '$lib/paraglide/messages.js'
-  import { summaryOf } from '$lib/sync/resource.svelte'
+  import { summaryOf } from '$lib/sync/resource/resource.svelte'
   import { refusalsAnswered } from '$lib/ui/state/engine'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { isOnline } from '$lib/ui/state/online.svelte'

@@ -1,7 +1,7 @@
 import '$lib/components/forms/core/screen.fixture'
 import { formError } from '$lib/components/forms/validation/schemas'
 import { setBlockGeolocationSchema } from '$lib/entities/guidebook/block/model/dto'
-import { refusal } from '$lib/sync/writeResult'
+import { refusal } from '$lib/sync/write/writeResult'
 import { exit } from '$lib/ui/state/navigation.svelte'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
@@ -51,7 +51,7 @@ vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () 
 vi.mock('$lib/map/explore/exploreData.svelte', () => ({
   createAreaPickerMapData: () => ({ areaExtent: undefined, mapData: {} }),
 }))
-vi.mock('$lib/map/userLocation.svelte', () => ({ userLocation: () => ({ current: undefined }) }))
+vi.mock('$lib/map/locate/userLocation.svelte', () => ({ userLocation: () => ({ current: undefined }) }))
 vi.mock('$lib/entities/guidebook/block/model/permissions', () => ({ canEditBlock: () => true }))
 vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   userById: () => ({ data: { id: 4, username: 'ada' }, phase: { kind: 'answered' } }),

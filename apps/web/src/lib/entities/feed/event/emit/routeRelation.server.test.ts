@@ -1,4 +1,4 @@
-import type { QueryContext } from '$lib/sync/permissions'
+import type { QueryContext } from '$lib/sync/zero/query/permissions'
 /**
  * The feed's route relation must carry everything `toRouteListItem` reads. `EventRow['route']` is
  * `any`, so the two query shapes can drift with no error: drop a `related` from `listEvents` and
@@ -6,7 +6,7 @@ import type { QueryContext } from '$lib/sync/permissions'
  *
  * A SUPERSET check, one direction: relating more than the mapper needs is not a defect.
  */
-import { queries } from '$lib/sync/queries'
+import { queries } from '$lib/sync/zero/query/queries'
 import { describe, expect, it } from 'vitest'
 
 /** Nothing here executes a query; it only inspects the one that was built. */

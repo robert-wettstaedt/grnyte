@@ -1,7 +1,14 @@
 import * as z from '$lib/components/forms/validation/zod'
 import { deleteEntry } from '$lib/entities/device/deviceRemoval'
-import { callerUser, deviceNid, deviceRefs, rowWhere, writeEdit, type QueueEntry } from '$lib/sync/powersync/queue'
-import { describeRow, editEntry, onDevice } from '$lib/sync/powersync/subject'
+import { describeRow, editEntry, onDevice } from '$lib/sync/powersync/queue/contract/subject'
+import {
+  callerUser,
+  deviceNid,
+  deviceRefs,
+  rowWhere,
+  writeEdit,
+  type QueueEntry,
+} from '$lib/sync/powersync/queue/queue'
 import { ascentActionSchema, updateAscentSchema, type AscentFormInput } from '../model/dto'
 
 /** Logging an ascent joins the device queue: the row shows at once, marked, until the server's copy replaces it. */

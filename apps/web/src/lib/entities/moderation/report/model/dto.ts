@@ -8,7 +8,7 @@ import {
   type RemovableKind,
   type RemovalItem,
 } from '$lib/entities/moderation/moderation/model/dto'
-import type { QueryPhase } from '$lib/sync/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
 
 export const reportSchema = z.object({
   ground: z.enum(moderationGround, { error: formError('form_required') }),

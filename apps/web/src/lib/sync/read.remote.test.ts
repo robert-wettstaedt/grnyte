@@ -12,8 +12,8 @@ import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { asRequest, newSession, requestLocals, statusOf, withLocals } from '$lib/infra/remote/testHarness'
 import { mustGetQuery } from '@rocicorp/zero'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { queries } from './queries'
 import { readQuery } from './read.remote'
+import { queries } from './zero/query/queries'
 
 type Row = { actor?: { username: string }; id: number; regionFk: number }
 

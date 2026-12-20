@@ -1,4 +1,4 @@
-import { forgetUnanswered } from '$lib/sync/write'
+import { forgetUnanswered } from '$lib/sync/write/write'
 import { notifyError } from '$lib/ui/state/toast/toast'
 import { untrack } from 'svelte'
 

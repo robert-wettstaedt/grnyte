@@ -5,7 +5,7 @@ import { createWanted, type Wanted } from './wanted.svelte'
 const notifyError = vi.hoisted(() => vi.fn())
 vi.mock('$lib/ui/state/toast/toast', () => ({ notifyError }))
 const forgetUnanswered = vi.hoisted(() => vi.fn())
-vi.mock('$lib/sync/write', () => ({ forgetUnanswered }))
+vi.mock('$lib/sync/write/write', () => ({ forgetUnanswered }))
 
 const row = $state({ id: 'a', on: false })
 let wanted: Wanted<boolean>

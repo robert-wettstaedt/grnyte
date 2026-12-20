@@ -173,7 +173,7 @@ what lets a client observation correct a stale row without ever corrupting it. I
 "Preparing", never "processing", which is the host's word for its own machinery.
 
 **phase**
-What a synced query may claim, as `QueryResource.phase` (`$lib/sync/resource.svelte`), the one
+What a synced query may claim, as `QueryResource.phase` (`$lib/sync/resource/resource.svelte`), the one
 answer a screen reads. **answered**: confirmed whole, by the server or offline by a finished
 preload; latched, so a parked socket does not undo it. Only an answered query may state an absence
 or a total. **arriving**: rows on screen, more expected, connection up; shown with an affordance and
@@ -241,7 +241,7 @@ for the caller a Bearer token names, and never reads a cookie.
 **intent**
 A mutator call waiting on the device to be sent: its name, its args and the write id it goes under. A
 **queued write** is the intent plus the optimistic row it shows; that row is **not uploaded** until the
-server's copy replaces it. Only mutators in `$lib/sync/powersync/queueable.ts` queue (adding, editing, deleting, restoring, moving and merging areas, blocks
+server's copy replaces it. Only mutators in `$lib/sync/powersync/queue/contract/queueable.ts` queue (adding, editing, deleting, restoring, moving and merging areas, blocks
 and routes, reordering blocks and topos, topo lines, deleting own topo photos, ascents, comments, favorites).
 Every intent is sent as made, in order, with two exceptions: a create never tried and deleted before upload, with no
 queued create naming it (or deleted by an area, block, route or ascent delete, which takes what was made under it), is

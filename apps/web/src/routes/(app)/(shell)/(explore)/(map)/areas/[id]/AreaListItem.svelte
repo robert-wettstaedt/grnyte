@@ -5,7 +5,7 @@
   import { countRoutesByGrade } from '$lib/entities/guidebook/attributes/grade/chart/counts'
   import NotUploadedBadge from '$lib/entities/guidebook/file/upload/dropzone/NotUploadedBadge.svelte'
   import { areaRouteList } from '$lib/entities/guidebook/route/model/resources.svelte'
-  import { summaryOf } from '$lib/sync/resource.svelte'
+  import { summaryOf } from '$lib/sync/resource/resource.svelte'
 
   interface Props {
     area: AreaDetail

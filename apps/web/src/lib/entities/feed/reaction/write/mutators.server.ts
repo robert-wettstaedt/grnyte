@@ -1,4 +1,4 @@
-import { asCaller, asPrivileged, defineServerMutator } from '$lib/sync/server/serverMutator.server'
+import { asCaller, asPrivileged, defineServerMutator } from '$lib/sync/write/serverMutator.server'
 import { commentIdSchema, deleteCommentSchema, postCommentSchema, toggleReactionSchema } from '../model/dto'
 import {
   commentMadeBefore,

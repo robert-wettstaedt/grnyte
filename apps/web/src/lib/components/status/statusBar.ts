@@ -6,7 +6,7 @@
  */
 import type { IconName } from '$lib/components/display/visual/Icon/icons'
 import { m } from '$lib/paraglide/messages'
-import type { ConnectionName } from '$lib/sync/connection'
+import type { ConnectionName } from '$lib/sync/resource/connection'
 
 /** The person's queued changes (read marks aside), and whether a browser tab could lose them. */
 export interface Queued {

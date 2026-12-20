@@ -5,7 +5,7 @@ import { getTableColumns, getTableName, isTable } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import { writeFileSync } from 'node:fs'
 import * as schema from '../src/lib/infra/db/schema'
-import { syncedTables as synced } from '../src/lib/sync/powersync/evaluate.server'
+import { syncedTables as synced } from '../src/lib/sync/powersync/streams/evaluate.server'
 
 const OUT = '../../packages/shared/src/powersync/schema.ts'
 const tables = new Map(

@@ -2,8 +2,8 @@
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
   import { blockName } from '$lib/entities/guidebook/block/model/mapper'
   import { toDisplayName } from '$lib/entities/ref/displayName'
+  import type { MapData } from '$lib/map/base/types'
   import GeolocationPicker from '$lib/map/picker/GeolocationPicker.svelte'
-  import type { MapData } from '$lib/map/types'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'
 

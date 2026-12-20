@@ -6,7 +6,7 @@
   import { usersByIds } from '$lib/entities/membership/user/model/resources.svelte'
   import { toActor, type Author } from '$lib/entities/ref/displayName'
   import { m } from '$lib/paraglide/messages'
-  import type { Refusal } from '$lib/sync/powersync/queue'
+  import type { Refusal } from '$lib/sync/powersync/queue/queue'
   import type { MessageKey } from '$lib/ui/i18n/message'
   import { discardRefusal } from '$lib/ui/state/engine'
   import { getGlobalState } from '$lib/ui/state/global.svelte'

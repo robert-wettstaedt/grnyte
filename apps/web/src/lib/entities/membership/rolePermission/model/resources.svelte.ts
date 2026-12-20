@@ -1,5 +1,5 @@
-import { collections } from '$lib/sync/powersync/collections'
-import { psResource } from '$lib/sync/powersync/resource.svelte'
+import { collections } from '$lib/sync/powersync/live/collections'
+import { psResource } from '$lib/sync/powersync/live/resource.svelte'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { toRolePermission, type RolePermissionRow } from './mapper'
 

@@ -12,7 +12,7 @@
   import { blockMapList } from '$lib/entities/guidebook/block/model/resources.svelte'
   import GuidebookPicker, { type PickerItem } from '$lib/entities/guidebook/merge/picker/GuidebookPicker.svelte'
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
-  import { formatCoord, formatMetres } from '$lib/map/map'
+  import { formatCoord, formatMetres } from '$lib/map/base/map'
   import { m } from '$lib/paraglide/messages'
   import { nameCollator } from '$lib/ui/i18n/collator'
   import { getGlobalState } from '$lib/ui/state/global.svelte'

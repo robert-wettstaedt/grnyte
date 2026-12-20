@@ -1,6 +1,6 @@
 import type { FormStore } from '$lib/components/forms/core/store.svelte'
 import type { FormWait } from '$lib/components/forms/seed/gate/gate'
-import type { Refusal } from '$lib/sync/powersync/queue'
+import type { Refusal } from '$lib/sync/powersync/queue/queue'
 import { refusals, refusalsAnswered, requeueRefusal } from '$lib/ui/state/engine'
 
 /** The refused edit's form, restoring it. */

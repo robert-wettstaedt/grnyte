@@ -1,4 +1,4 @@
-import type { QueryPhase } from '$lib/sync/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
 
 /** Whether the first window may be marked read. Only once confirmed: rows another query left on the
  *  device are not this window's newest, and marking them sends the real newest behind the pill. */

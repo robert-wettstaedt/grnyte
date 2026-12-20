@@ -26,7 +26,7 @@
   import type { RouteDetail } from '$lib/entities/guidebook/route/model/dto'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
-  import { summaryOf } from '$lib/sync/resource.svelte'
+  import { summaryOf } from '$lib/sync/resource/resource.svelte'
   import { localIsoDay } from '$lib/ui/i18n/relativeTime'
   import { formatConditions, formatHumidity, temperatureField } from '$lib/ui/i18n/units.svelte'
   import { getGlobalState } from '$lib/ui/state/global.svelte'

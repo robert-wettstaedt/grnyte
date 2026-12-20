@@ -26,7 +26,7 @@ import { closeGoneReports } from '$lib/entities/moderation/report/write/retentio
 import { ERROR_LOG_MAX_AGE_MS, sweepErrorLogs } from '$lib/infra/logging/retention.server'
 import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
 import { isCronAuthorized } from '$lib/infra/remote/cron.server'
-import { APPLIED_WRITE_MAX_AGE_MS, sweepAppliedWrites } from '$lib/sync/server/syncMutate.server'
+import { APPLIED_WRITE_MAX_AGE_MS, sweepAppliedWrites } from '$lib/sync/write/syncMutate.server'
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 

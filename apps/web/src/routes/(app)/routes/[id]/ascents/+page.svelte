@@ -19,7 +19,7 @@
   import { ASCENT_TYPES, STATUS } from '$lib/entities/logbook/ascent/type/AscentType.svelte'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
-  import { expectingMore, summaryOf } from '$lib/sync/resource.svelte'
+  import { expectingMore, summaryOf } from '$lib/sync/resource/resource.svelte'
   import { refusalsAnswered } from '$lib/ui/state/engine'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { motion, prefersStill } from '$lib/ui/state/motion.svelte'

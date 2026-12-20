@@ -1,5 +1,5 @@
-import { collections } from '$lib/sync/powersync/collections'
-import { psResource } from '$lib/sync/powersync/resource.svelte'
+import { collections } from '$lib/sync/powersync/live/collections'
+import { psResource } from '$lib/sync/powersync/live/resource.svelte'
 import { byNameOrder } from '$lib/ui/i18n/collator'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { eq, toArray } from '@tanstack/db'

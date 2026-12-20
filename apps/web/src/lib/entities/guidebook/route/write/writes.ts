@@ -1,11 +1,11 @@
 import type * as z from '$lib/components/forms/validation/zod'
 import type { Deletion } from '$lib/entities/moderation/moderation/model/dto'
-import { whileDeleting } from '$lib/sync/deleting.svelte'
-import { mutators } from '$lib/sync/mutators'
-import { getPowerSync } from '$lib/sync/powersync/db.svelte'
-import { nidOf } from '$lib/sync/powersync/queue'
-import { write } from '$lib/sync/write'
-import { undoOfQueued } from '$lib/sync/writeResult'
+import { getPowerSync } from '$lib/sync/powersync/db/db.svelte'
+import { nidOf } from '$lib/sync/powersync/queue/queue'
+import { whileDeleting } from '$lib/sync/resource/deleting.svelte'
+import { write } from '$lib/sync/write/write'
+import { undoOfQueued } from '$lib/sync/write/writeResult'
+import { mutators } from '$lib/sync/zero/mutators'
 import { entityHref } from '../../../ref/href'
 import type {
   DeleteRouteSnapshot,

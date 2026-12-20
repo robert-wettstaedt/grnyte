@@ -25,7 +25,7 @@ A schema change is a fixed sequence, not just a `schema.ts` edit.
    WHERE "a"."type" = 'uploaded' AND "a"."entity_type" = 'file' AND "a"."entity_id" = "files"."id";
    ```
    Keeping the backfill in the migration makes `npm run migrate` atomic.
-4. `npm run generate:zql` → regenerates `apps/web/src/lib/sync/zql-schema.gen.ts`; `npm run generate:powersync` →
+4. `npm run generate:zql` → regenerates `apps/web/src/lib/sync/zero/zql-schema.gen.ts`; `npm run generate:powersync` →
    regenerates `packages/shared/src/powersync/schema.ts`. A synced table also needs its stream query in
    `deployment/powersync/sync-config.yaml` (the tenancy boundary, pinned by `streams.server.test.ts`).
 5. `npm run migrate` → applies the SQL migrations, then re-runs `setup-table-permissions`.
@@ -69,7 +69,7 @@ your problem. Before dropping anything:
   for every defaulted column (benign).** The real consequence: a `NOT NULL DEFAULT` column becomes
   **`T | null` in the row type**. Coerce it in the entity mapper (`row.createdAt ?? 0`), don't
   fight the generated type.
-- New region-scoped tables must be added to `regionTables` in `apps/web/src/lib/sync/permissions.ts` (see the
+- New region-scoped tables must be added to `regionTables` in `apps/web/src/lib/sync/zero/query/permissions.ts` (see the
   `scaffold-entity` skill). `tenancy.test.ts` sweeps that list, so a table left off it is both
   unprotected and untested.
 - The generated migration + `apps/web/drizzle/meta/*` snapshot are part of the change; commit them.

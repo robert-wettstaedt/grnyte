@@ -1,7 +1,6 @@
 <script lang="ts">
   import MenuRow from '$lib/components/controls/MenuRow.svelte'
   import ShareButton from '$lib/components/controls/ShareButton.svelte'
-  import DirectionsButton from '$lib/components/DirectionsButton/DirectionsButton.svelte'
   import ActionBar from '$lib/components/overlay/ActionBar.svelte'
   import MoreMenu from '$lib/components/overlay/MoreMenu.svelte'
   import { canDeleteParking } from '$lib/entities/guidebook/area/model/permissions'
@@ -9,6 +8,7 @@
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
   import type { ParkingDetail } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
   import GeolocationMeta from '$lib/entities/guidebook/attributes/geolocation/model/GeolocationMeta.svelte'
+  import DirectionsButton from '$lib/map/locate/DirectionsButton.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { withUndo } from '$lib/ui/state/toast/toast'

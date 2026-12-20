@@ -11,7 +11,7 @@ import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
 import { APP_HOME_PATH } from './lib/auth'
 import { isPushPayload, type PushPayload } from './lib/entities/feed/notification/push/push'
 import { IMAGE_CACHE, isDerivativeRequest } from './lib/infra/media/images/derivatives'
-import { isStorableTile, OSM_TILE_HOST } from './lib/map/tiles'
+import { isStorableTile, OSM_TILE_HOST } from './lib/map/layers/tiles'
 import { CLAIM_CHECK } from './lib/ui/state/pwa/serviceWorkerMessages'
 
 declare let self: ServiceWorkerGlobalScope

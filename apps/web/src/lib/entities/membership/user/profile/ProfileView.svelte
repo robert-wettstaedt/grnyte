@@ -21,7 +21,7 @@
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
-  import { expectingMore, summaryOf } from '$lib/sync/resource.svelte'
+  import { expectingMore, summaryOf } from '$lib/sync/resource/resource.svelte'
   import { dayAgo } from '$lib/ui/i18n/ago.svelte'
   import { refusalsAnswered } from '$lib/ui/state/engine'
   import { getGlobalState } from '$lib/ui/state/global.svelte'

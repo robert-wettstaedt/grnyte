@@ -10,7 +10,7 @@
   import { allRegionTags } from '$lib/entities/membership/region/settings/tagVocabulary'
   import { FILTER_PARAM_KEYS, isFilterActive, parseRouteFilter, writeRouteFilter } from '$lib/map/explore/filter'
   import { m } from '$lib/paraglide/messages'
-  import { summaryOf, type QueryPhase } from '$lib/sync/resource.svelte'
+  import { summaryOf, type QueryPhase } from '$lib/sync/resource/resource.svelte'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { replaceUrl } from '$lib/ui/state/navigation.svelte'
   import { SvelteURL } from 'svelte/reactivity'

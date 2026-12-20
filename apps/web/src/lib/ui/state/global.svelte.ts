@@ -9,7 +9,7 @@ import type { AppRole, Permission } from '$lib/entities/membership/rolePermissio
 import { rolePermissionList } from '$lib/entities/membership/rolePermission/model/resources.svelte'
 import type { GradingScale, User } from '$lib/entities/membership/user/model/dto'
 import { currentUser, currentUserRole } from '$lib/entities/membership/user/model/resources.svelte'
-import type { QueryResource } from '$lib/sync/resource.svelte'
+import type { QueryResource } from '$lib/sync/resource/resource.svelte'
 import { downloadRefused } from '$lib/ui/state/engine'
 import { isOnline } from '$lib/ui/state/online.svelte'
 import { quietly } from '$lib/ui/state/pill.svelte'

@@ -2,7 +2,7 @@ import * as z from '$lib/components/forms/validation/zod'
 import type { EventObjectType } from '$lib/entities/feed/event/model/dto'
 import type { EventEntity } from '$lib/entities/feed/event/model/entity'
 import type { Author } from '$lib/entities/ref/displayName'
-import type { Notification } from '$lib/sync/zql-schema.gen'
+import type { Notification } from '$lib/sync/zero/zql-schema.gen'
 
 /**
  * One row of the inbox, ready to render.

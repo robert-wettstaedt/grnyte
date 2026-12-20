@@ -19,16 +19,16 @@ const NODE_ENVIRONMENT_TESTS = [
   'src/lib/infra/db/regionPolicies.test.ts',
   'src/lib/infra/db/scripts/migrations/migrate-promote-originals.test.ts',
   'src/lib/entities/feed/event/cases/coverage.test.ts',
-  'src/lib/sync/tenancy.test.ts',
+  'src/lib/sync/zero/tenancy.test.ts',
   'svelte.config.test.ts',
 ]
 
 /** Server tests that count rows across a whole table or lock one: they run alone, after everything else. */
 const SERIAL_TESTS = [
   'src/lib/auth/server/events.server.test.ts',
-  'src/lib/sync/powersync/syncFlags.server.test.ts',
+  'src/lib/sync/powersync/streams/syncFlags.server.test.ts',
   'src/lib/sync/readSlots.remote.test.ts',
-  'src/lib/sync/server/syncMutate.server.test.ts',
+  'src/lib/sync/write/syncMutate.server.test.ts',
 ]
 
 /** ngrok's free static domains, which local Apple sign-in tests need for an https callback. */
@@ -165,7 +165,7 @@ export default defineConfig({
     // palette uses it, so Safari 16.4 to 17.4 would lose the theme colours.
     //
     // firefox115 rather than the default's 114: `Array.prototype.toSorted` is Firefox 115, and
-    // map/Map.svelte, CreateOnMap.svelte and Markdown/lib/remark-grades.ts use it with no
+    // map/base/Map.svelte, CreateOnMap.svelte and Markdown/remark/remark-grades.ts use it with no
     // fallback. Firefox 114 gets a TypeError, not a cosmetic degradation.
     //
     // Raising this past safari26.2 and firefox147 makes the Navigation API available everywhere,

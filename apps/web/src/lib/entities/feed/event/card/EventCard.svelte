@@ -25,7 +25,7 @@
   import RouteRating from '$lib/entities/guidebook/route/attributes/RouteRating.svelte'
   import ConditionsPill from '$lib/entities/logbook/ascent/form/ConditionsPill.svelte'
   import { authorHref } from '$lib/entities/ref/href'
-  import StaticMap from '$lib/map/StaticMap.svelte'
+  import StaticMap from '$lib/map/base/StaticMap.svelte'
   import { m } from '$lib/paraglide/messages'
   import { dayDate } from '$lib/ui/i18n/ago.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'

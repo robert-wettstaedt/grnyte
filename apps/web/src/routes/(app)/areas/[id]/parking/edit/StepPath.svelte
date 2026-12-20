@@ -1,9 +1,9 @@
 <script lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
-  import { formatMetres, haversineMetres } from '$lib/map/map'
-  import Map from '$lib/map/Map.svelte'
+  import { formatMetres, haversineMetres } from '$lib/map/base/map'
+  import Map from '$lib/map/base/Map.svelte'
+  import type { MapData, MapFocus } from '$lib/map/base/types'
   import { pickerMapProps } from '$lib/map/picker/pickerMapProps'
-  import type { MapData, MapFocus } from '$lib/map/types'
   import { m } from '$lib/paraglide/messages'
 
   interface Props {

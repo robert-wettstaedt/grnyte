@@ -1,7 +1,7 @@
 import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
 import { recordPlanned } from '$lib/entities/moderation/moderation/record/record.server'
 import { refuseWhileRemoved } from '$lib/entities/moderation/moderation/removal/undo.server'
-import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/sync/server/serverMutator.server'
+import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/sync/write/serverMutator.server'
 import {
   createRouteSchema,
   mergeRoutesSchema,

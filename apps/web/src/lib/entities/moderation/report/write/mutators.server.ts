@@ -1,5 +1,5 @@
 import { removalTargetSchema } from '$lib/entities/moderation/moderation/model/dto'
-import { asPrivileged, defineServerMutator } from '$lib/sync/server/serverMutator.server'
+import { asPrivileged, defineServerMutator } from '$lib/sync/write/serverMutator.server'
 import { fileReportSchema } from '../model/dto'
 import { dismissReportsRow, fileReportRow } from './report.server'
 

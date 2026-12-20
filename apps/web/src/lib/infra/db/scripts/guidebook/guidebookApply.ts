@@ -8,7 +8,7 @@ import { blank } from '../../../../components/forms/validation/schemas'
 import { objectColumns } from '../../../../entities/feed/event/emit/event.server'
 import { refreshAreaType, stampDeletedAt } from '../../../../entities/guidebook/area/model/area.server'
 import { recalcUserGradeAndRating } from '../../../../entities/guidebook/route/attributes/user-grade.server'
-import { stringifyCoords } from '../../../../map/coords'
+import { stringifyCoords } from '../../../../map/locate/coords'
 import * as schema from '../../schema'
 import { countOf, type Preflight, type Tx } from '../region/regionMove'
 import {

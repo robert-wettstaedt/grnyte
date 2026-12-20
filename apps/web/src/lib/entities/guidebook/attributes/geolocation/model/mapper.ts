@@ -1,4 +1,4 @@
-import type { Row } from '$lib/sync/types'
+import type { Row } from '$lib/sync/zero/types'
 import type { Geolocation } from './dto'
 
 export function toGeolocation(row: Row<'geolocations'>): Geolocation {

@@ -1,4 +1,4 @@
-import { asCaller, defineServerMutator } from '$lib/sync/server/serverMutator.server'
+import { asCaller, defineServerMutator } from '$lib/sync/write/serverMutator.server'
 import { favoriteSetArgs } from '../model/dto'
 import { setFavorite } from './favorite.server'
 

@@ -8,7 +8,7 @@
   import ShowMoreList from '$lib/entities/membership/user/profile/lists/ShowMoreList.svelte'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
-  import type { QueryResource } from '$lib/sync/resource.svelte'
+  import type { QueryResource } from '$lib/sync/resource/resource.svelte'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
 
   // A list of route rows (projects, first ascents, favorite routes) sharing the

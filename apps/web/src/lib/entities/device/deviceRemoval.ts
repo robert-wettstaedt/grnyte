@@ -1,4 +1,4 @@
-import { deviceRefs, rowWhere, type QueueEntry } from '$lib/sync/powersync/queue'
+import { deviceRefs, rowWhere, type QueueEntry } from '$lib/sync/powersync/queue/queue'
 import type { Transaction } from '@powersync/web'
 import type { RowTable } from '../ref/subject'
 

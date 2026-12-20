@@ -1,4 +1,4 @@
-import { nidOf, rowWhere } from '$lib/sync/powersync/queue'
+import { nidOf, rowWhere } from '$lib/sync/powersync/queue/queue'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
 import { areaIdsOf, areaToken } from '../guidebook/area/model/areaIds'
 import { destinationOrder } from '../guidebook/block/order/order'

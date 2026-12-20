@@ -1,6 +1,6 @@
 import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '$lib/entities/guidebook/topo/editor/change'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
-import { stringifyCoords } from '$lib/map/coords'
+import { stringifyCoords } from '$lib/map/locate/coords'
 import { describe, expect, it } from 'vitest'
 import type { CardLine } from '../card/text/line'
 import { entityMap, line } from '../card/text/line.fixture'

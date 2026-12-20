@@ -3,7 +3,7 @@ import { codeDevice, createAccount, gotrueReachable } from '$lib/auth/server/got
 import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
 import { sql } from '$lib/infra/db/testDb'
 import { withLocals } from '$lib/infra/remote/testHarness'
-import { handleSyncMutate } from '$lib/sync/server/syncMutate.server'
+import { handleSyncMutate } from '$lib/sync/write/syncMutate.server'
 import { isHttpError } from '@sveltejs/kit'
 import { afterAll, describe, expect, it } from 'vitest'
 import { sessionCaller, writeGrant } from '../reauth/reauth.server'

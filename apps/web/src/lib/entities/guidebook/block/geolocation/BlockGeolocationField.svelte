@@ -8,9 +8,9 @@
     type ConflictSide,
     type ConflictView,
   } from '$lib/components/forms/seed/conflicts.svelte'
-  import Map from '$lib/map/Map.svelte'
+  import Map from '$lib/map/base/Map.svelte'
+  import type { MapData } from '$lib/map/base/types'
   import { pickerMapProps } from '$lib/map/picker/pickerMapProps'
-  import type { MapData } from '$lib/map/types'
   import { m } from '$lib/paraglide/messages'
   import { Switch } from '@skeletonlabs/skeleton-svelte'
   import { pinFrame } from './pinFrame'

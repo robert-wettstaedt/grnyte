@@ -1,5 +1,5 @@
-import { formatMetres, haversineMetres, type Coords } from '$lib/map/map'
-import { userLocation } from '$lib/map/userLocation.svelte'
+import { formatMetres, haversineMetres, type Coords } from '$lib/map/base/map'
+import { userLocation } from '$lib/map/locate/userLocation.svelte'
 
 export type DistanceState = {
   readonly distance: string | undefined

@@ -1,9 +1,9 @@
 <script lang="ts">
   import SaveButton from '$lib/components/controls/SaveButton.svelte'
   import ShareButton from '$lib/components/controls/ShareButton.svelte'
-  import DirectionsButton from '$lib/components/DirectionsButton/DirectionsButton.svelte'
   import type { SaveState } from '$lib/entities/logbook/favorite/write/save.svelte'
-  import type { Coords } from '$lib/map/map'
+  import type { Coords } from '$lib/map/base/map'
+  import DirectionsButton from '$lib/map/locate/DirectionsButton.svelte'
   import ShowOnMapButton from './ShowOnMapButton.svelte'
 
   /** The tools a block and a sector share, in the order `ActionBar` asks them to keep. Parking is

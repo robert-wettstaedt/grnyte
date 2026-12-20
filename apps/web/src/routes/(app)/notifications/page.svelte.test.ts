@@ -1,6 +1,6 @@
 import '$lib/components/forms/core/screen.fixture'
 import type { NotificationListItem } from '$lib/entities/feed/notification/model/dto'
-import type { QueryPhase } from '$lib/sync/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { beforeEach, expect, it, vi } from 'vitest'

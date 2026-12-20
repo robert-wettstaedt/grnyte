@@ -28,7 +28,7 @@ See proposal.md for why. The code facts the design rests on (counted on 2026-11-
 
 ### D1. Reads: one resource adapter, mappers unchanged
 
-Extend the trial's `psResource` (`apps/web/src/lib/sync/powersync/resource.svelte.ts`, 40 lines) into the one way a resource is built: a TanStack DB live query plus a `select` that reshapes rows through a `toZeroRow` shim (snake_case ISO rows to camelCase ms timestamps, parsed jsonb, booleans, unwrapped parent chains). Each `entities/<name>/resources.svelte.ts` keeps its exported factories and replaces the `createResource(query, mapper, opts)` bodies in place. The 18 mappers do not change.
+Extend the trial's `psResource` (`apps/web/src/lib/sync/powersync/live/resource.svelte.ts`, 40 lines) into the one way a resource is built: a TanStack DB live query plus a `select` that reshapes rows through a `toZeroRow` shim (snake_case ISO rows to camelCase ms timestamps, parsed jsonb, booleans, unwrapped parent chains). Each `entities/<name>/resources.svelte.ts` keeps its exported factories and replaces the `createResource(query, mapper, opts)` bodies in place. The 18 mappers do not change.
 
 Alternatives: rewrite the mappers against PowerSync rows (a day more now, and the row shape is still in flux until the feed lands in R2); a parallel `apps/web/src/lib/sync/powersync/<entity>.svelte.ts` set as the trial did (AGENTS.md says components read through the entity's resources module, and the trial's aliased imports are the thing to undo).
 
@@ -42,7 +42,7 @@ Per query, three shapes:
 
 ### D2. Sync shell: PowerSync status replaces the hand-built signals
 
-`apps/web/src/lib/sync/powersync/db.svelte.ts` grows into the shell: one `PowerSyncDatabase` per account file (`grnyte-<uid>.sqlite`), the connector pulling its token from `supabase.auth.getSession()` inside `fetchCredentials` (which removes `authRecovery.ts`, its test and the layout's second effect), status into `$state`. Deleted: `z.svelte.ts`, `offline.ts`, `coverage.ts`, `ttlSource.svelte.ts`, `connection.ts`, `apps/web/src/lib/infra/logging/resumeLog.ts` and the `settings/errors` section that renders it, the three sync stamps and their tests. Kept with their public contract: `QueryPhase`/`QueryResource`/`resolvePhase`/`summaryOf` in `resource.svelte.ts` (49 importers; the file moves to `$lib/sync/` in R3 with one mechanical rename), `isOnline` (25 non-test importers), `PillSurface`, `wipe.ts`, `device.svelte.ts`, the status bar shape.
+`apps/web/src/lib/sync/powersync/db/db.svelte.ts` grows into the shell: one `PowerSyncDatabase` per account file (`grnyte-<uid>.sqlite`), the connector pulling its token from `supabase.auth.getSession()` inside `fetchCredentials` (which removes `authRecovery.ts`, its test and the layout's second effect), status into `$state`. Deleted: `z.svelte.ts`, `offline.ts`, `coverage.ts`, `ttlSource.svelte.ts`, `connection.ts`, `apps/web/src/lib/infra/logging/resumeLog.ts` and the `settings/errors` section that renders it, the three sync stamps and their tests. Kept with their public contract: `QueryPhase`/`QueryResource`/`resolvePhase`/`summaryOf` in `resource.svelte.ts` (49 importers; the file moves to `$lib/sync/` in R3 with one mechanical rename), `isOnline` (25 non-test importers), `PillSurface`, `wipe.ts`, `device.svelte.ts`, the status bar shape.
 
 Mappings:
 
@@ -126,7 +126,7 @@ An empty answer is a claim the app acts on: the layout sends a member with no re
 - PowerSync stores a stream's `hasSynced` and `lastSyncedAt` on disk and reports them on open, before it reconnects. They describe the previous session.
 - The TanStack collections copy synced rows in after PowerSync applies them: each collection's diff triggers write to its own TEMP tracking table, flushed on a throttled change callback (on an OPFS store they would be ordinary tables, which the probe would then have to read from `sqlite_master` too). For a moment the stream reads synced while the collection is still empty.
 
-So `psResource` (`apps/web/src/lib/sync/powersync/resource.svelte.ts`) decides from these:
+So `psResource` (`apps/web/src/lib/sync/powersync/live/resource.svelte.ts`) decides from these:
 
 - Online, a resource answers once its stream is confirmed (`streamConfirmed` in `db.svelte.ts`): its `lastSyncedAt` is at or after the moment the file was opened, and a probe under the write lock finds this tab's tracking tables empty. Until then, rows already on the device show as `arriving`: visible, but nothing treats an empty result as true.
 - The probe counts only the tracking tables this tab's collections registered (`registerCollections`, from each collection's `utils.getMeta()`). Desktop tabs share one connection, so a closed tab's tables stay on it and would hold confirmation back for the rest of the browser session.

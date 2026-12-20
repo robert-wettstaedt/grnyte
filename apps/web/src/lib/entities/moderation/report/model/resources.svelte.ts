@@ -1,7 +1,7 @@
 import type { RemovableKind } from '$lib/entities/moderation/moderation/model/dto'
-import { collections } from '$lib/sync/powersync/collections'
-import { psResource } from '$lib/sync/powersync/resource.svelte'
-import type { ContentReport } from '$lib/sync/zql-schema.gen'
+import { collections } from '$lib/sync/powersync/live/collections'
+import { psResource } from '$lib/sync/powersync/live/resource.svelte'
+import type { ContentReport } from '$lib/sync/zero/zql-schema.gen'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'
 
 // The stream holds the caller's own open reports only, so no filter by reporter.

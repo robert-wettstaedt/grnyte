@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ShowOnMapButton from '$lib/components/ShowOnMapButton/ShowOnMapButton.svelte'
+  import ShowOnMapButton from '$lib/map/locate/ShowOnMapButton.svelte'
   import { sheetState } from '../Modal/sheetState.svelte'
 
   // Hands the camera back to the open entity; the map layout says whether it can be framed.
