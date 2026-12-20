@@ -11,12 +11,16 @@
   },
   "scripts": {
     "check": "tsc -p .",
+    "test:mutation": "stryker run stryker.config.mjs",
     "test:run": "vitest run"
   },
   "dependencies": {
     "@powersync/common": "2.5.0"
   },
   "devDependencies": {
+    "@stryker-mutator/api": "^10.0.0",
+    "@stryker-mutator/core": "^10.0.0",
+    "@stryker-mutator/vitest-runner": "^10.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.12"
   }

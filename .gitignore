@@ -210,6 +210,7 @@ __pycache__/
 # Mutation testing sandboxes and reports
 .stryker-tmp
 /apps/web/reports/
+/packages/shared/reports/
 .vite-stryker
 
 # The local Expo test app for the native auth handoff (add-native-auth-handoff)

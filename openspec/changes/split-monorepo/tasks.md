@@ -35,7 +35,7 @@ plus an add, and `git log --follow` on three sampled moved files shows their his
 - [x] 3.3 `git mv` `schema.ts`, `localTables.ts`, `rows.ts`, `cardTree.ts`, `sql.ts`, `text.ts` and the 3.2 tests into `packages/shared/src/powersync/`, changing only import lines: `@powersync/web` to `@powersync/common`, relative imports to `#powersync/*`; the PWA, including `schema.server.test.ts` (which stays: it needs Postgres), imports them as `@grnyte/shared/powersync/<module>`. Verify the move check, the `shared` project passes, `npm run check` passes for the web app, and the library imports nothing outside `@powersync/common`.
 - [x] 3.4 Point `generate:powersync` at `packages/shared/src/powersync/schema.ts`, still reading `deployment/powersync/sync-config.yaml`. Verify `npm run generate:powersync` leaves no diff.
   - Apply note: the generator's template emits `from '@powersync/web'` and hard-codes `../src/lib/...` inputs and the output path; all three change.
-- [ ] 3.5 Add a Stryker config for `packages/shared` and run it over `src/powersync/`. Verify it reports a mutation score and the PR lists its survivors.
+- [x] 3.5 Add a Stryker config for `packages/shared` and run it over `src/powersync/`. Verify it reports a mutation score and the PR lists its survivors.
 - [x] 3.6 Update `tree.md`: the schema files now live in the package and the `COMMENT` edge is gone. Verify `tree.md` names no `src/lib/powersync` schema file.
 - [x] 3.7 Run the e2e suite from `apps/web` and drive offline reads and a queued ascent at 375x667 and 1280x800. Verify both pass and the PowerSync service log shows the client connected.
 
