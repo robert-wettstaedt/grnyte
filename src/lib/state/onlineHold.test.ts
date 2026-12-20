@@ -369,6 +369,28 @@ describe('the navigator.onLine latch', () => {
     await foreground()
     expect(online.isOnline()).toBe(false)
   })
+
+  it('does not let the same connection reporting again override an offline event', async () => {
+    // A socket can outlive the event; a checkpoint on it re-reported `connected` and kept the upload pill spinning.
+    const online = await load()
+    online.reportConnectionState({ name: 'connected' })
+
+    dispatchEvent(new Event('offline'))
+    online.reportConnectionState({ name: 'connected' })
+
+    expect(online.isOnline()).toBe(false)
+  })
+
+  it('lets a connection made after the offline event clear it', async () => {
+    const online = await load()
+    online.reportConnectionState({ name: 'connected' })
+
+    dispatchEvent(new Event('offline'))
+    online.reportConnectionState({ name: 'connecting' })
+    online.reportConnectionState({ name: 'connected' })
+
+    expect(online.isOnline()).toBe(true)
+  })
 })
 
 describe('the foreground replay', () => {

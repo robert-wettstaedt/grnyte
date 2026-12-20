@@ -52,6 +52,8 @@ let timer: null | ReturnType<typeof setTimeout> = null
 // The document resumed and nothing has re-confirmed the connection since, so `currentConnectionState`
 // may have been frozen mid-suspension and is not evidence about the network.
 let unconfirmed = false
+// An `offline` event arrived and no connection has been made since: the open socket may outlive the network.
+let heardOffline = false
 let probeGeneration = 0
 let lastResumeAt = 0
 let retryTimer: null | ReturnType<typeof setTimeout> = null
@@ -59,11 +61,15 @@ let retryStep = 0
 
 if (browser) {
   online = navigator.onLine
-  addEventListener('offline', () => (online = false))
+  addEventListener('offline', () => {
+    online = false
+    heardOffline = true
+  })
   // The browser saying the network is back is a reason to re-check, not proof: this is exactly the
   // event a captive portal fires when you associate with it.
   addEventListener('online', () => {
     online = true
+    heardOffline = false
     void probeReachability()
   })
   // A tab returning to the foreground has missed whatever happened while it was away, including its
@@ -130,7 +136,10 @@ function applyConnectionState(name: ConnectionName): void {
   // `online` too: `navigator.onLine` is read once at load and only moved by transition events, so a
   // false reading at startup (routine for an iOS web app, whose network attaches after the web view)
   // would otherwise stick forever. A live socket outranks it.
-  if (name === 'connected' && !unconfirmed) {
+  if (name !== 'connected') {
+    heardOffline = false
+  }
+  if (name === 'connected' && !unconfirmed && !heardOffline) {
     reachable = true
     online = true
     clearRetry()
@@ -222,6 +231,7 @@ async function probeReachability(): Promise<void> {
     // report the same connection again, so the missed `online` event would otherwise stand.
     if (provenByConnection()) {
       online = true
+      heardOffline = false
     }
   } catch {
     if (generation !== probeGeneration) {
