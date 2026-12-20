@@ -5,13 +5,13 @@ import { expect, it, onTestFinished, vi } from 'vitest'
 import Page from './+page.svelte'
 
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/invite/accept?token=t') } }))
-vi.mock('$lib/auth/session.remote', () => ({
+vi.mock('$lib/auth/session/session.remote', () => ({
   signOut: {
     enhance: () => ({ action: '', method: 'POST' }),
     fields: { redirectTo: { as: (type: string, value: string) => ({ name: 'redirectTo', type, value }) } },
   },
 }))
-vi.mock('$lib/entities/region/regions.remote', () => ({ acceptRegionInvitation: vi.fn() }))
+vi.mock('$lib/entities/membership/region/write/regions.remote', () => ({ acceptRegionInvitation: vi.fn() }))
 vi.mock('$lib/ui/pwa/worker/wipe', () => ({ wipeAndLeave: vi.fn() }))
 
 const bold = () => [...document.querySelectorAll('b')].map((node) => node.textContent)

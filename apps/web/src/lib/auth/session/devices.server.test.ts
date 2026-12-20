@@ -3,8 +3,8 @@ import { supabaseAdmin } from '$lib/infra/db/connection/supabaseAdmin.server'
 import { withLocals } from '$lib/infra/remote/harness/testHarness'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterAll, describe, expect, it } from 'vitest'
-import { signOutOthers } from '../session.remote'
 import { createAccount, codeDevice as device, gotrueReachable } from './gotrue/gotrue.fixture'
+import { signOutOthers } from './session.remote'
 
 const created: string[] = []
 afterAll(async () => {

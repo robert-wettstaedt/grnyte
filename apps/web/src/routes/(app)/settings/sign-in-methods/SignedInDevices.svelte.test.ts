@@ -14,7 +14,7 @@ const held = vi.hoisted(() => ({
   signOutDevice: vi.fn(),
   signOutOthers: vi.fn(async () => {}),
 }))
-vi.mock('$lib/auth/session.remote', () => ({
+vi.mock('$lib/auth/session/session.remote', () => ({
   signedInDevices: () => held.query,
   signOutDevice: held.signOutDevice,
   signOutOthers: held.signOutOthers,

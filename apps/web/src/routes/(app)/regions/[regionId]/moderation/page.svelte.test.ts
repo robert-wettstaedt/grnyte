@@ -52,14 +52,14 @@ const odin = {
 vi.mock('$app/state', () => ({
   page: { params: { regionId: '1' }, url: new URL('http://localhost/regions/1/moderation') },
 }))
-vi.mock('$lib/entities/moderation/moderation.remote', () => ({
+vi.mock('$lib/entities/moderation/moderation/write/moderation.remote', () => ({
   listRegionDecisions: (args: unknown) => {
     remote.args.push(args)
     return remote.query
   },
 }))
 vi.mock('$lib/entities/moderation/moderation/write/writes', () => writes)
-vi.mock('$lib/entities/report/reports.remote', () => ({ listRegionReports: () => reports.query }))
+vi.mock('$lib/entities/moderation/report/write/reports.remote', () => ({ listRegionReports: () => reports.query }))
 vi.mock('$lib/entities/moderation/report/write/writes', () => ({ dismissReports: reports.dismissReports }))
 vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ user: { id: 3 }, userRegions: [{ permissions: ['region.delete'], regionFk: 1 }] }),

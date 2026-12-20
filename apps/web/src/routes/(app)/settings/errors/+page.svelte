@@ -7,7 +7,7 @@
   import Disclosure from '$lib/components/overlay/Disclosure.svelte'
   import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
   import { clearResumeLog, readResumeLog } from '$lib/infra/logging/capture/resumeLog'
-  import { listErrorLogs } from '$lib/logging/errors.remote'
+  import { listErrorLogs } from '$lib/infra/logging/errors.remote'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { formatDateTime } from '$lib/ui/i18n/relativeTime'

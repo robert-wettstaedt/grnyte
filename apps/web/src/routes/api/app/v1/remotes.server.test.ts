@@ -3,10 +3,10 @@
  * remote's answer, a caller the shared body refuses is refused. Skipped without a database.
  */
 import { appCall } from '$lib/auth/app/appRequest.fixture'
-import { userContributionCount } from '$lib/entities/event/events.remote'
-import { listRegionDecisions, removalPreview } from '$lib/entities/moderation/moderation.remote'
-import { regionStats } from '$lib/entities/region/stats.remote'
-import { listRegionReports, reportPreview } from '$lib/entities/report/reports.remote'
+import { userContributionCount } from '$lib/entities/feed/event/emit/events.remote'
+import { regionStats } from '$lib/entities/membership/region/admin/stats.remote'
+import { listRegionDecisions, removalPreview } from '$lib/entities/moderation/moderation/write/moderation.remote'
+import { listRegionReports, reportPreview } from '$lib/entities/moderation/report/write/reports.remote'
 import {
   createThrowawayUser,
   dropGuidebookRegion,
@@ -17,7 +17,7 @@ import {
   type SeedUser,
 } from '$lib/infra/db/connection/testDb'
 import { asRequest, requestLocals } from '$lib/infra/remote/harness/testHarness'
-import { readQuery } from '$lib/sync/read.remote'
+import { readQuery } from '$lib/sync/read/read.remote'
 import type { RequestHandler } from '@sveltejs/kit'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { GET as adminDecisions } from './admin/decisions/+server'

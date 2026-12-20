@@ -15,7 +15,7 @@ const at = vi.hoisted(() => ({
 vi.mock('$app/state', () => ({ page: at }))
 vi.mock('$lib/ui/navigation/navigation.svelte', () => ({ back: vi.fn(), replaceUrl: vi.fn(async () => {}) }))
 vi.mock('$lib/auth/reauth/reauth.remote', async () => (await import('$lib/auth/reauth/reauth.fixture')).reauthRemote)
-vi.mock('$lib/auth/session.remote', () => ({
+vi.mock('$lib/auth/session/session.remote', () => ({
   signedInDevices: () => ({ current: [], error: undefined, ready: true, refresh: async () => {} }),
   signOutDevice: vi.fn(),
   signOutOthers: vi.fn(),

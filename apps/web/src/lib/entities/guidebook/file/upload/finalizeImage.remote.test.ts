@@ -18,7 +18,7 @@ vi.mock('$lib/auth/session/authServer.server', async (original) => ({
   storageAs: () => fakeSupabase.storage,
 }))
 
-const { finalizeImage } = await import('./files.remote')
+const { finalizeImage } = await import('../write/files.remote')
 
 const REGION = '__finalize_image_region__'
 

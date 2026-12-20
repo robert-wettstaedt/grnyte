@@ -14,7 +14,6 @@
   import { deleteRoute } from '$lib/entities/guidebook/route/write/writes'
   import { deleteTopo } from '$lib/entities/guidebook/topo/write/writes'
   import { deleteAscent } from '$lib/entities/logbook/ascent/write/writes'
-  import { removalPreview } from '$lib/entities/moderation/moderation.remote'
   import GroundField from '$lib/entities/moderation/moderation/decision/GroundField.svelte'
   import ItemCard from '$lib/entities/moderation/moderation/decision/ItemCard.svelte'
   import {
@@ -26,6 +25,7 @@
     type RemovalInput,
     type RemovalPreview,
   } from '$lib/entities/moderation/moderation/model/dto'
+  import { removalPreview } from '$lib/entities/moderation/moderation/write/moderation.remote'
   import { undoRemoval } from '$lib/entities/moderation/moderation/write/writes'
   import { m } from '$lib/paraglide/messages'
   import { notifyUndo, toaster } from '$lib/ui/context/toast/toast'

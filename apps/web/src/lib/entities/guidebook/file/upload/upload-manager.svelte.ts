@@ -23,7 +23,7 @@ import { m } from '$lib/paraglide/messages'
 import { toaster } from '$lib/ui/context/toast/toast'
 import { SvelteMap } from 'svelte/reactivity'
 import { Upload as TusUpload } from 'tus-js-client'
-import { createBunnyVideo, finalizeImage, finalizeVideo } from '../../../file/files.remote'
+import { createBunnyVideo, finalizeImage, finalizeVideo } from '../write/files.remote'
 import { imageMimeOf, STAGING_BUCKET, stagingPath, type FileEntityType } from './upload'
 
 // Kit's `HttpError` does not extend `Error`, so an `instanceof` test misses every failure a

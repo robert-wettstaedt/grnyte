@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const logClientError = vi.fn().mockResolvedValue(undefined)
-vi.mock('../../../logging/errors.remote', () => ({ logClientError }))
+vi.mock('../errors.remote', () => ({ logClientError }))
 
 const isOnline = vi.fn()
 vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline }))

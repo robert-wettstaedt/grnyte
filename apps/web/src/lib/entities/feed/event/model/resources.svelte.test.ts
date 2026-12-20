@@ -88,7 +88,7 @@ const windowRows = (limit: number, afterMs: null | number) => {
 /** The server's answers, one per read in order; `undefined` leaves a read unanswered. */
 const serverAnswers: ((args: { limit?: number }) => undefined | { id: number }[])[] = []
 const asked: { limit?: number }[] = []
-vi.mock('$lib/sync/read.remote', () => ({
+vi.mock('$lib/sync/read/read.remote', () => ({
   readQuery: ({ args }: { args: { limit?: number } }) => {
     const proxy = {
       current: undefined as unknown,

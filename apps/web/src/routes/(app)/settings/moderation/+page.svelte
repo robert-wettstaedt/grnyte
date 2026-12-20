@@ -4,8 +4,8 @@
   import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
   import { remoteResource } from '$lib/components/feedback/QueryState/remoteResource'
   import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
-  import { listDecisions } from '$lib/entities/moderation/moderation.remote'
   import DecisionList from '$lib/entities/moderation/moderation/decision/DecisionList.svelte'
+  import { listDecisions } from '$lib/entities/moderation/moderation/write/moderation.remote'
   import { m } from '$lib/paraglide/messages'
   import { back } from '$lib/ui/navigation/navigation.svelte'
 

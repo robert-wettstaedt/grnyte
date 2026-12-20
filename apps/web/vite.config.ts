@@ -27,7 +27,7 @@ const NODE_ENVIRONMENT_TESTS = [
 const SERIAL_TESTS = [
   'src/lib/auth/session/gotrue/events.server.test.ts',
   'src/lib/sync/powersync/streams/syncFlags.server.test.ts',
-  'src/lib/sync/readSlots.remote.test.ts',
+  'src/lib/sync/read/readSlots.remote.test.ts',
   'src/lib/sync/write/syncMutate.server.test.ts',
 ]
 

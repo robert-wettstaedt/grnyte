@@ -14,8 +14,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { mergePreview } from '../../../merge/merge.remote'
 import type { MergeKind } from '../model/sides'
+import { mergePreview } from '../write/merge.remote'
 import { devicePreview } from './preview'
 
 const fx = useMaintainerRegion('__merge_preview_device__')

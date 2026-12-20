@@ -10,7 +10,7 @@ import {
 import { asRequest, statusOf } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readQuery } from './read.remote'
-import { READ_SLOTS } from './read/readSlots.server'
+import { READ_SLOTS } from './readSlots.server'
 
 let member: SeedUser
 let regionId: number

@@ -12,7 +12,7 @@ vi.mock('$app/state', () => ({
   page: { params: { id: '5', kind: 'route' }, url: new URL('http://localhost/remove/route/5') },
 }))
 vi.mock('$app/navigation', () => ({ afterNavigate: () => {}, beforeNavigate: () => {}, goto: async () => {} }))
-vi.mock('$lib/entities/moderation/moderation.remote', () => ({
+vi.mock('$lib/entities/moderation/moderation/write/moderation.remote', () => ({
   removalPreview: () => ({
     current: preview.ready
       ? { item: { body: 'Gym ad', home: '/routes/5', parentFk: 2, title: 'Odin' }, names: ['Ada'], others: 2 }

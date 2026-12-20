@@ -324,7 +324,7 @@ those deploys: the old error remote function stays until they are gone.
   check, `appleReauth.server.ts`, `oauth/appleSignInEvents.server.ts`, `APP_RETURNS` and push
   registration; `oauth/start` gains an optional `appId` in `v1.contract.json` (a widening).
 - **PWA:** `apps/web/src/lib/infra/logging/capture/report.ts` posts a Sentry envelope to the ingest instead of calling
-  `logClientError`; `apps/web/src/lib/logging/errors.remote.ts` and `/api/app/v1/client-errors` stay.
+  `logClientError`; `apps/web/src/lib/infra/logging/errors.remote.ts` and `/api/app/v1/client-errors` stay.
 - **Repository:** `.github/workflows/ci.yml` gains the app job, a new
   `.github/workflows/release-app.yml`, a `release` environment with required review, a
   `symbolicate` script, and the ingest and update-check routes recorded in AGENTS.md's deploy-skew

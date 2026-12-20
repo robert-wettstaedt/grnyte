@@ -4,7 +4,7 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
   import Modal from '$lib/components/overlay/Modal/Modal.svelte'
-  import { userContributionCount } from '$lib/entities/event/events.remote'
+  import { userContributionCount } from '$lib/entities/feed/event/emit/events.remote'
   import { userFirstAscensionists } from '$lib/entities/guidebook/attributes/firstAscensionist/model/resources.svelte'
   import GradeHistogram from '$lib/entities/guidebook/attributes/grade/chart/GradeHistogram.svelte'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'

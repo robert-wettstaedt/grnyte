@@ -28,7 +28,7 @@ vi.mock('$lib/entities/membership/region/model/resources.svelte', () => ({
     phase: { kind: 'answered' },
   }),
 }))
-vi.mock('$lib/entities/region/regions.remote', () => ({
+vi.mock('$lib/entities/membership/region/write/regions.remote', () => ({
   deleteRegionCommand: command,
   regionDeletionPreview: () =>
     state.failed

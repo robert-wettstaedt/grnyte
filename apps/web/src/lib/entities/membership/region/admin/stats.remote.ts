@@ -1,6 +1,6 @@
 import { query } from '$app/server'
-import * as body from '../membership/region/admin/stats.server'
-import { regionFkSchema } from '../membership/region/model/dto'
+import { regionFkSchema } from '../model/dto'
+import * as body from './stats.server'
 
 export const regionStats = query(regionFkSchema, body.regionStatsQuery)
 

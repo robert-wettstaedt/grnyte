@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { signedInDevices, signOutDevice, signOutOthers } from '$lib/auth/session.remote'
+  import { signedInDevices, signOutDevice, signOutOthers } from '$lib/auth/session/session.remote'
   import SettingSection from '$lib/components/controls/SettingSection.svelte'
   import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
   import { remoteResource } from '$lib/components/feedback/QueryState/remoteResource'

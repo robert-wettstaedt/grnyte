@@ -23,7 +23,7 @@ let asked: Asked[] = []
 let answers: (() => Promise<unknown>)[] = []
 
 // The edge: Kit's query proxy, whose `refresh` is one request and whose `current` is its last answer.
-vi.mock('../read.remote', () => ({
+vi.mock('../read/read.remote', () => ({
   readQuery: (arg: Asked) => {
     const proxy = {
       current: undefined as unknown,

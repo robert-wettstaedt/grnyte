@@ -11,8 +11,6 @@
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import Toaster from '$lib/components/status/Toaster.svelte'
-  // Remote functions, not `writes.ts`: this page renders outside `(app)`, with no Zero client.
-  import { deleteFile, setFileVisibility } from '$lib/entities/file/files.remote'
   import MediaDeleteControl from '$lib/entities/guidebook/file/media/tools/MediaDeleteControl.svelte'
   import MediaToolTip from '$lib/entities/guidebook/file/media/tools/MediaToolTip.svelte'
   import ShareSheet from '$lib/entities/guidebook/file/media/tools/ShareSheet.svelte'
@@ -20,6 +18,8 @@
   import MediaStage from '$lib/entities/guidebook/file/media/viewer/MediaStage.svelte'
   import { MEDIA_TOOL } from '$lib/entities/guidebook/file/media/viewer/toolbar'
   import type { FileParent } from '$lib/entities/guidebook/file/model/mapper'
+  // Remote functions, not `writes.ts`: this page renders outside `(app)`, with no Zero client.
+  import { deleteFile, setFileVisibility } from '$lib/entities/guidebook/file/write/files.remote'
   import { legalReportHref } from '$lib/entities/moderation/report/model/href'
   import { entityHref, type EntityKind } from '$lib/entities/ref/href'
   import { imageSrc } from '$lib/infra/media/images/derivatives'
