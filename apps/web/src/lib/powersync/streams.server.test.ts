@@ -26,7 +26,7 @@ import type { RequestedStream } from '@powersync/service-sync-rules'
 import { eq } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { syncedTables, SyncedWorld, type Held } from './evaluate.server'
+import { SYNC_CONFIG_PATH, syncedTables, SyncedWorld, type Held } from './evaluate.server'
 import {
   ascentEvents,
   dropSeededRegions,
@@ -479,7 +479,7 @@ describe.skipIf(!reachable)('synced reads never cross the region boundary', () =
   })
 
   it('names exactly the roles role_permissions grants region.read, wherever a stream reads a region', async () => {
-    const config = readFileSync('deployment/powersync/sync-config.yaml', 'utf8')
+    const config = readFileSync(SYNC_CONFIG_PATH, 'utf8')
     const lists = [...config.matchAll(/role IN '(\[[^']*\])'/g)].map((match) => JSON.parse(match[1]))
     const granted = await sql<{ role: string }[]>`
       select role from public.role_permissions where permission = 'region.read' order by role::text`
@@ -784,7 +784,7 @@ describe.skipIf(!reachable)("the inbox: the account's own readable notifications
   })
 
   it('names exactly the queue-only and outliving kinds of sourceType.ts', () => {
-    const config = readFileSync('deployment/powersync/sync-config.yaml', 'utf8')
+    const config = readFileSync(SYNC_CONFIG_PATH, 'utf8')
     const list = (pattern: RegExp) => JSON.parse(pattern.exec(config)?.[1] ?? 'null')
 
     expect(list(/source_type NOT IN '(\[[^']*\])'/)).toEqual(QUEUE_ONLY)

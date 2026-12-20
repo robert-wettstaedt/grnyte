@@ -1,22 +1,18 @@
 # Package Managers
 package-lock.json
-pnpm-lock.yaml
-yarn.lock
-bun.lock
-bun.lockb
 
 # Miscellaneous
-/static/
-/drizzle/
+/apps/web/static/
+/apps/web/drizzle/
 
 # Generated
-/src/lib/paraglide/
+/apps/web/src/lib/paraglide/
 # `npm run generate:zql` output. drizzle-zero already runs prettier over it (`generate --format`),
 # so reformatting it here only fights the generator on every regeneration.
-/src/lib/sync/zql-schema.gen.ts
+/apps/web/src/lib/sync/zql-schema.gen.ts
 # `npm run generate:emails` output. Reformatting it would fight the generator on every run,
 # and the whitespace is load-bearing: mail clients collapse and re-wrap markup differently.
-/emails/
+/apps/web/emails/
 # `npm run lint:baseline` output, in fallow's own layout.
 /.fallow-dupes-baseline.json
 /.fallow-health-baseline.json
@@ -31,6 +27,6 @@ bun.lockb
 /prototypes/
 
 # Mutation testing output
-/reports/
+/apps/web/reports/
 # Written by `v1.contract.test.ts`; reformatting it would fight the test.
-/src/lib/auth/app/v1.contract.json
+/apps/web/src/lib/auth/app/v1.contract.json

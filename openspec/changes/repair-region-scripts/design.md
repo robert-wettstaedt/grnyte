@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md (Why). The scripts live in `src/lib/db/scripts/region/` and talk raw SQL through postgres.js:
+See proposal.md (Why). The scripts live in `apps/web/src/lib/db/scripts/region/` and talk raw SQL through postgres.js:
 
 - `regionMove.ts` is the shared core: `HANDLED_TABLES`, `assertTableCatalogue`, `carryContent`, `carryLog`,
   `carryFirstAscensionists`, `integrityCounts`, `Preflight`, `runTransaction`.

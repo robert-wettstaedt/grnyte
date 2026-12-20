@@ -1,8 +1,8 @@
-import 'dotenv/config'
+import './env'
 import Database from 'postgres'
 import { Resend } from 'resend'
-import { BRAND } from '../src/lib/email/brand.cli'
-import { renderEmailHtml, renderEmailText, type EmailContent, type EmailLocale } from '../src/lib/email/shell'
+import { BRAND } from '../apps/web/src/lib/email/brand.cli'
+import { renderEmailHtml, renderEmailText, type EmailContent, type EmailLocale } from '../apps/web/src/lib/email/shell'
 
 /**
  * One-off sender for the two v2 migration mails. Delete this file once both have gone out.

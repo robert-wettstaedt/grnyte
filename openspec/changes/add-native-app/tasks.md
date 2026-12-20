@@ -127,7 +127,7 @@ English and German (decision 19, after #1300) and records itself as the first na
 tables and the mutator it uses (AGENTS.md deploy-skew rule).
 
 - [ ] 10.1 #1322 Icons (decision 25). Create: the library's icon list, `app/` `Icon` and `nativeIcon`, the
-  app's Lucide map and the generator script. Modify: `src/lib/components/Icon/icons.ts` and
+  app's Lucide map and the generator script. Modify: `apps/web/src/lib/components/Icon/icons.ts` and
   `Icon.svelte` (typed against the list), AGENTS.md's icon line. Check: the type check fails for a
   name missing from either map; the PWA sweep; a device screenshot of a symbol, a fallback and an
   active state on each platform.
@@ -149,7 +149,7 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
 - [ ] 10.5 #1326 Gaps for later screens (decision 32). Create: `app/` `notYet` and its union. Modify:
   `.github/workflows/release-app.yml` (#1304). Check: the type check fails when a name is removed
   while still used; a production run refuses while a name remains and a tester run does not.
-- [ ] 10.6 #1327 Markdown (decision 30). Modify: move `src/lib/components/Markdown/lib/` plugins and the
+- [ ] 10.6 #1327 Markdown (decision 30). Modify: move `apps/web/src/lib/components/Markdown/lib/` plugins and the
   pure reference helpers to the library. Create: the app's reference resolver over PowerSync and the
   tree renderer. Port: `src/shell/mdProbe/`, `src/app/explore/place/md.tsx`. Check: the PWA's
   `markdown.test.ts` passes from the library; the prototype's 10 samples render alike; a
@@ -162,7 +162,7 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
   10.7, 10.14, 10.15 and #1289 (map filter). Check: decision 38.
 - [ ] 10.9 #1330 Block screen. Blocked as 10.8. Check: decision 38.
 - [ ] 10.10 #1331 Parking screen. Blocked by 10.1, 10.2, 10.4, 10.5, 10.14 and 10.15. Modify: add `/parking` to `APP_LINK_PREFIXES`
-  (`src/lib/auth/app/constants.ts`) and the Android intent filters. Check: decision 38, including the
+  (`apps/web/src/lib/auth/app/constants.ts`) and the Android intent filters. Check: decision 38, including the
   link flow.
 - [ ] 10.11 #1332 All routes of an area: FlashList, search, sort and filter per platform (decisions 29,
   36). Port: `src/shell/routesProbe/`, `src/app/explore/place/routes.tsx`, `src/shell/listProbe/`.

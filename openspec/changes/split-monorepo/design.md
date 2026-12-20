@@ -82,7 +82,7 @@ commits, so the rule holds per PR. Behaviour fixes found on the way go to their 
   plugins, fallow, `tsx`, the OpenSpec CLI), delegating scripts. `apps/web/package.json`: the rest of today's
   `package.json`, with `engines`, `volta` and `repository` (Vercel reads the Node version there).
 - Vitest runs per package, from the package's own folder: `npm test --workspace @grnyte/web -- --project
-  server`. The web app keeps its `server`, `browser` and `server-serial` projects, and its `cwd` is
+server`. The web app keeps its `server`, `browser` and `server-serial` projects, and its `cwd` is
   `apps/web`, so `dotenv/config` finds `apps/web/.env` and the tests that resolve paths from `cwd` keep
   working. A root `vitest.config.ts` with one node project, `repo`, runs only the tests that live at the root
   (`deployment/**`, `scripts/issue-sync/**`). Vitest 4.1 does not expand a nested package's own projects, so a
@@ -90,7 +90,7 @@ commits, so the rule holds per PR. Behaviour fixes found on the way go to their 
 - `.env` moves to `apps/web/.env`, after the agent sandbox's read-deny is widened to `**/.env` (today it names
   the root `.env` only). `deployment/secrets.mjs` writes it there. Its readers load that path: Vite and `$env`
   (cwd `apps/web`), `check:prod`, `deployment/announce.ts`, and the DB test helpers that `import
-  'dotenv/config'` (`testDb.ts`, `testAccounts.ts`, two server tests). `issues:*` read the Keychain or the
+'dotenv/config'` (`testDb.ts`, `testAccounts.ts`, two server tests). `issues:*` read the Keychain or the
   shell, not `.env`.
 - Paths in `ci.yml`, `post-deploy.yml`, `ci/local.sh`, `.fallowrc.jsonc`, both fallow baselines,
   `stryker/vitest.config.ts`, `deployment/announce.ts`, `.prettierignore`, `eslint.config.js`.

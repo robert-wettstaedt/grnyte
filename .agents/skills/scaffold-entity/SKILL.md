@@ -1,12 +1,12 @@
 ---
 name: scaffold-entity
-description: Scaffold a new synced entity module in this app (src/lib/entities/<name>/ with dto, mapper, queries, resources, permissions). Use when adding a new domain entity, exposing a DB table to the client, wiring queries/resources for a table, or when the user says "add an entity", "create the <X> module", "sync X", or "load/query <table> on the client". Writes are custom mutators.
+description: Scaffold a new synced entity module in this app (apps/web/src/lib/entities/<name>/ with dto, mapper, queries, resources, permissions). Use when adding a new domain entity, exposing a DB table to the client, wiring queries/resources for a table, or when the user says "add an entity", "create the <X> module", "sync X", or "load/query <table> on the client". Writes are custom mutators.
 ---
 
 # Scaffold an entity module
 
-A domain entity is a folder under `src/lib/entities/<name>/`. Every module follows the same
-template. **`src/lib/entities/area/` is the reference implementation: read it first and mirror it**,
+A domain entity is a folder under `apps/web/src/lib/entities/<name>/`. Every module follows the same
+template. **`apps/web/src/lib/entities/area/` is the reference implementation: read it first and mirror it**,
 because concrete code drifts and the live module is the source of truth.
 
 ## Files to create (mirror `area/`)
@@ -18,28 +18,28 @@ because concrete code drifts and the live module is the source of truth.
 - `queries.ts`: `export const <name>QueryDefs = { listX: defineQuery(z.object({...}), <perm>(...)) }`.
 - `resources.svelte.ts`: reactive resource factories (`xList(idGetter)`) that map rows via `toX`. A synced
   table reads live through `psResource` over `collections()` (`$lib/powersync/`); rows no stream holds are a
-  server read through `createResource` (`src/lib/sync/resource.svelte.ts`), not live.
+  server read through `createResource` (`apps/web/src/lib/sync/resource.svelte.ts`), not live.
 - `permissions.ts`: only if the UI gates on it. `canEditX`/`canDeleteX` wrapping
   `checkRegionPermission(userRegions, [REGION_PERMISSION_*], x.regionFk)` from `$lib/auth`.
 
 ## Wiring steps
 
-1. Register the query defs in `src/lib/sync/queries.ts` (read it: per-entity `*QueryDefs` are
+1. Register the query defs in `apps/web/src/lib/sync/queries.ts` (read it: per-entity `*QueryDefs` are
    combined into the aggregate `queries` object; `QueryRow<typeof queries.listX>` derives the row type).
-2. Permission wrappers live in `src/lib/sync/permissions.ts`:
+2. Permission wrappers live in `apps/web/src/lib/sync/permissions.ts`:
    - `regionMemberCan(({ args, ctx }) => zql.<table>.where(...))` for region-scoped reads.
    - `relatedRegion(ctx)` → `r`, used to region-filter `.related(...)` sub-queries.
-3. If the table carries a `regionFk`, add it to `regionTables` in `src/lib/sync/permissions.ts`.
+3. If the table carries a `regionFk`, add it to `regionTables` in `apps/web/src/lib/sync/permissions.ts`.
    That one list is both the array and the `RegionTable` union, and being on it is what makes
    `regionMemberCan` / `relatedRegion` accept the table at all.
 4. To sync it, add its stream query to `deployment/powersync/sync-config.yaml` (the tenancy boundary for
-   synced reads, pinned by `src/lib/powersync/streams.server.test.ts`) and run `npm run generate:powersync`.
+   synced reads, pinned by `apps/web/src/lib/powersync/streams.server.test.ts`) and run `npm run generate:powersync`.
 5. Typecheck until clean (beside a running dev server, `./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json`, see AGENTS.md).
 
 ## Gotchas (these are the ones that cost time)
 
 - **Writes are custom mutators**: client def in `mutators.ts`, server def in `mutators.server.ts` wrapping
-  a gated `*.server.ts` body in `asCaller`, both aggregated in `src/lib/sync/mutators*.ts`. Components write
+  a gated `*.server.ts` body in `asCaller`, both aggregated in `apps/web/src/lib/sync/mutators*.ts`. Components write
   through `writes.ts` only. Mirror `area/`; AGENTS.md has the rules.
 - **Cardinality-one `.related()` returns a single object, not an array** (`row.bunnyStream?.source`,
   `topo.file?.path`). Only `cardinality: 'many'` relations are arrays (`(row.files ?? []).map(...)`).

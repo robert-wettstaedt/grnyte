@@ -7,10 +7,10 @@ See proposal.md for why. What shapes the approach:
 - Production builds with `PUBLIC_SYNC_ENGINE=powersync`. The code default is still Zero, enforced by `vite.sync-engine.ts`
   (`syncEngine`, `zeroGuard`, `zeroClientGuard`, `twinResolver`) and read again in `svelte.config.js` for the version
   name (`${commit}-${engine}`).
-- `twinResolver` swaps 23 modules for their `*.powersync.*` twin (`src/lib/powersync/twins.ts`): 17 entity
+- `twinResolver` swaps 23 modules for their `*.powersync.*` twin (`apps/web/src/lib/powersync/twins.ts`): 17 entity
   `resources.svelte.ts`, `favorite/save.svelte.ts`, `EntitySearch/search.svelte.ts`, `map/explore/exploreData.svelte.ts`,
   `zero/source.svelte.ts`, `zero/write.ts`, `state/engine.ts`. Screens import the base path.
-- `src/lib/zero/` mixes Zero-only and shared code, sometimes in one file:
+- `apps/web/src/lib/zero/` mixes Zero-only and shared code, sometimes in one file:
   - Zero client only: `z.svelte.ts` (the only `zero-svelte` import), the Zero `source.svelte.ts` and `write.ts`, and
     `waitForRow.ts` (imported only by Zero entity resources).
   - Mixed: `authRecovery.ts` is Zero's sign-in recovery loop, but `checkSession.ts` (the PowerSync session check)
@@ -25,15 +25,15 @@ See proposal.md for why. What shapes the approach:
     `read.remote.ts`, `server/{caller,serverMutator,syncMutate,readSlots}.server.ts`, `zero-schema*.ts`. Only
     `coverage.ts` has no importer but tests.
 - `deploy-zero.yml` redeploys the whole VPS stack (zero-cache, CVR, PowerSync, Mongo, nginx-main) on any push to main
-  touching `src/lib/zero/**`, and zero-cache bind-mounts `src/lib/zero/zero-schema*.ts`
+  touching `apps/web/src/lib/zero/**`, and zero-cache bind-mounts `apps/web/src/lib/zero/zero-schema*.ts`
   (`deployment/docker-compose.zero.yml:68-69`). zero-cache keeps its change log in the production database
   (`ZERO_UPSTREAM_DB`); only the CVR database runs separately, in its own container.
 - `@rocicorp/zero` is not only a server library: the PowerSync `source.powersync.svelte.ts` uses
   `@rocicorp/zero/bindings` to bind ZQL queries, and `resource.svelte.ts` its types. It stays (issue 1252 replaces it).
-- Mutator tests push through `src/lib/remote/testHarness.ts`, which already has a write-route branch
+- Mutator tests push through `apps/web/src/lib/remote/testHarness.ts`, which already has a write-route branch
   (`MUTATE_ROUTE=sync`, the CI `write-route` job). The default branch posts to `/api/zero/mutate` and cleans `zero_0.*`.
 - e2e: `e2e/support.ts` already accepts a PowerSync stack (`POWERSYNC`) and otherwise demands zero-cache.
-- Sign-out drops Zero's IndexedDB through `dropAllDatabases()` (`src/lib/state/pwa/wipe.ts`). The browser floor is
+- Sign-out drops Zero's IndexedDB through `dropAllDatabases()` (`apps/web/src/lib/state/pwa/wipe.ts`). The browser floor is
   `firefox115`, which lacks `indexedDB.databases()`.
 
 ## Goals / Non-Goals
@@ -41,7 +41,7 @@ See proposal.md for why. What shapes the approach:
 **Goals:**
 
 - One build, PowerSync, with nothing left that starts or talks to Zero's client or server.
-- Every engine-neutral module under `src/lib/sync/`, so the library swap in 1252 stays inside one folder.
+- Every engine-neutral module under `apps/web/src/lib/sync/`, so the library swap in 1252 stays inside one folder.
 - Tests, e2e and drives run the path production runs.
 
 **Non-Goals:**
@@ -63,7 +63,7 @@ users. Slower but working is fixed forward and is no trigger. The rollback itsel
 Zero deployment, which keeps its own build and env; it works for as long as zero-cache runs.
 
 **PR 1 keeps zero-cache deployable.** Merging PR 1 touches the deploy workflow's path trigger, which redeploys the
-whole VPS stack. So PR 1 points `deploy-zero.yml`'s trigger at `src/lib/sync/**` and zero-cache's two schema bind
+whole VPS stack. So PR 1 points `deploy-zero.yml`'s trigger at `apps/web/src/lib/sync/**` and zero-cache's two schema bind
 mounts at the moved files. `zql-schema.ts` stays at the container path `ZERO_SCHEMA_PATH` names
 (`/opt/app/zero-schema.ts`), but its generated file is mounted under its new name (`/opt/app/zql-schema.gen.ts`),
 because the schema imports it by file name at runtime and a wrong name is `ERR_MODULE_NOT_FOUND` at boot. The check
@@ -85,18 +85,18 @@ a failing build in between.
 **Version name is the commit SHA.** `svelte.config.js` drops `-${engine}`. The first deploy is a new commit, so open
 tabs reload once through `state/pwa/serviceWorker.ts`.
 
-**Neutral modules move to `src/lib/sync/`**, `src/lib/sync/server/` for the server ones, keeping file names, except
+**Neutral modules move to `apps/web/src/lib/sync/`**, `apps/web/src/lib/sync/server/` for the server ones, keeping file names, except
 `zero-schema*.ts`, which becomes `zql-schema*.ts`, written by `generate:zql` (the renamed `generate:zero`,
-`drizzle-zero` unchanged). `src/lib/powersync/` keeps the engine. The move is one mechanical commit of path rewrites
+`drizzle-zero` unchanged). `apps/web/src/lib/powersync/` keeps the engine. The move is one mechanical commit of path rewrites
 (`$lib/zero/` to `$lib/sync/`), separate from the deletions, so review can skim it. Rejected: merging into
-`src/lib/powersync/`, or staying in `src/lib/zero/`.
+`apps/web/src/lib/powersync/`, or staying in `apps/web/src/lib/zero/`.
 
-**`readQuery` moves with a one-release stub.** `src/lib/sync/read.remote.ts` holds the remote. Kit hashes the file
-path into the endpoint id and has no override, so `src/lib/zero/read.remote.ts` stays one release with the same
+**`readQuery` moves with a one-release stub.** `apps/web/src/lib/sync/read.remote.ts` holds the remote. Kit hashes the file
+path into the endpoint id and has no override, so `apps/web/src/lib/zero/read.remote.ts` stays one release with the same
 `query(...)` over the same body and a comment naming its removal (tracked on 1252). It is the only file left in
-`src/lib/zero/`. No other `.remote.ts` lives there.
+`apps/web/src/lib/zero/`. No other `.remote.ts` lives there.
 
-**Zero's IndexedDB goes once, without Zero.** A start-up step in `src/lib/state/pwa/` (beside `wipe.ts`) reads the
+**Zero's IndexedDB goes once, without Zero.** A start-up step in `apps/web/src/lib/state/pwa/` (beside `wipe.ts`) reads the
 database names from Zero's registry database `replicache-dbs-v0`, deletes each with `indexedDB.deleteDatabase`, then
 the registry, and sets a `localStorage` marker on success so later starts skip it. A blocked or failed delete leaves the
 marker unset and never awaits on the start path. Its comment gives the removal date 2027-05-16. `wipe.ts` replaces

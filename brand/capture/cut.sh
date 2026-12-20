@@ -50,8 +50,8 @@ TL="$DIR/raw/$NAME.timeline.json"
 REC="$DIR/raw/$NAME.rec.json"
 # --out writes a segment somewhere else, for a clip spliced from more than one take. Its poster
 # is skipped: the finished clip's poster must be frame zero of the SPLICE, not of a segment.
-OUT="${OUT_OVERRIDE:-$DIR/../static/shot-$NAME.mp4}"
-POSTER="$DIR/../static/shot-$NAME.jpg"
+OUT="${OUT_OVERRIDE:-$DIR/../../apps/web/static/shot-$NAME.mp4}"
+POSTER="$DIR/../../apps/web/static/shot-$NAME.jpg"
 DOTDIR="$DIR/raw/$NAME.dots"
 SRC_W="$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$SRC")"
 IDBPY="${IDBPY:-/opt/homebrew/opt/idb-cli/libexec/bin/python3}"

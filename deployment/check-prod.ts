@@ -18,7 +18,7 @@
  * postgres connection, and drift there fails loudly on first use rather than silently. Add it if a
  * migration ever ships late.
  */
-import 'dotenv/config'
+import './env'
 import {
   assertAppleAssociation,
   assertAssetLinks,

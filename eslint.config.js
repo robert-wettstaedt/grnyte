@@ -157,15 +157,23 @@ const noDynamicPrivateEnv = [
   },
 ]
 const SECRET_KEY_READERS = [
-  'src/lib/auth/server/authServer.server.ts',
-  'src/lib/db/supabaseAdmin.server.ts',
-  'src/lib/auth/server/keys.server.ts',
-  'e2e/**',
+  'apps/web/src/lib/auth/server/authServer.server.ts',
+  'apps/web/src/lib/db/supabaseAdmin.server.ts',
+  'apps/web/src/lib/auth/server/keys.server.ts',
+  'apps/web/e2e/**',
 ]
 
 export default defineConfig(
   includeIgnoreFile(gitignorePath),
-  { ignores: ['build/', 'drizzle/', 'prototypes/', 'src/lib/paraglide/', 'src/lib/sync/zql-schema.gen.ts'] },
+  {
+    ignores: [
+      'build/',
+      'apps/web/drizzle/',
+      'prototypes/',
+      'apps/web/src/lib/paraglide/',
+      'apps/web/src/lib/sync/zql-schema.gen.ts',
+    ],
+  },
   js.configs.recommended,
   ts.configs.recommended,
   svelte.configs.recommended,
@@ -193,7 +201,7 @@ export default defineConfig(
   },
   {
     // The clock-reading wrappers themselves, and tests that pin a clock.
-    files: ['src/lib/i18n/ago.svelte.ts', '**/*.test.ts'],
+    files: ['apps/web/src/lib/i18n/ago.svelte.ts', '**/*.test.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -203,17 +211,17 @@ export default defineConfig(
   },
   {
     // The one file allowed to reach `zod/mini`: it is what the rule above points everybody else at.
-    files: ['src/lib/forms/zod.ts'],
+    files: ['apps/web/src/lib/forms/zod.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {
     // The one file allowed to reach `goto`: it is what the rule above points everybody else at.
-    files: ['src/lib/state/navigation.svelte.ts'],
+    files: ['apps/web/src/lib/state/navigation.svelte.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {
     // memlab `require()`s its scenarios, and this package is `type: module`, so they are CommonJS.
-    files: ['memlab/**/*.cjs'],
+    files: ['apps/web/memlab/**/*.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
@@ -223,7 +231,7 @@ export default defineConfig(
         extraFileExtensions: ['.svelte'],
         parser: ts.parser,
         projectService: {
-          allowDefaultProject: ['.storybook/*.svelte'],
+          allowDefaultProject: ['apps/web/.storybook/*.svelte'],
         },
         // Pin the root so a nested worktree (.claude/worktrees/*) isn't a second candidate.
         tsconfigRootDir: import.meta.dirname,
@@ -245,7 +253,7 @@ export default defineConfig(
   {
     // Remote functions and the helpers they throw from. Mass-assignment comes along because flat
     // config replaces a rule's options wholesale rather than merging them.
-    files: ['**/*.remote.ts', 'src/lib/entities/**/*.ts', 'src/lib/remote/**/*.ts'],
+    files: ['**/*.remote.ts', 'apps/web/src/lib/entities/**/*.ts', 'apps/web/src/lib/remote/**/*.ts'],
     rules: {
       'no-restricted-syntax': ['error', ...noDrizzleMassAssignment, ...noRawErrorMessage, ...noDynamicPrivateEnv],
     },
@@ -310,8 +318,8 @@ export default defineConfig(
   // its rules ran. Its story rules only parse CSF `.stories.ts` and every story here is Svelte
   // CSF, which leaves the one check that does apply: an addon listed in main.ts but not installed.
   {
-    files: ['.storybook/main.ts'],
+    files: ['apps/web/.storybook/main.ts'],
     plugins: { storybook },
-    rules: { 'storybook/no-uninstalled-addons': 'error' },
+    rules: { 'storybook/no-uninstalled-addons': ['error', { packageJsonLocation: './apps/web/package.json' }] },
   },
 )

@@ -7,7 +7,7 @@ import { supabaseAdmin } from '$lib/db/supabaseAdmin.server'
 import { sql } from '$lib/db/testDb'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterAll, describe, expect, it } from 'vitest'
-import { GOTRUE_CONTRACT_VERSION } from '../../../../deployment/authConfig'
+import { GOTRUE_CONTRACT_VERSION } from '../../../../../../deployment/authConfig'
 import {
   codeSignedIn,
   createAccount,

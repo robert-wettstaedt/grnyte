@@ -1,23 +1,20 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": [
-    "src/sw.ts",
-    "src/lib/db/scripts/**/*.ts",
-    "src/lib/email/push-templates.ts",
-    "src/lib/email/test-send.ts",
-    "src/**/*.stories.svelte",
+    "apps/web/src/sw.ts",
+    "apps/web/src/lib/db/scripts/**/*.ts",
+    "apps/web/src/lib/email/push-templates.ts",
+    "apps/web/src/lib/email/test-send.ts",
+    "apps/web/src/**/*.stories.svelte",
     "deployment/announce.ts",
     // Run with tsx from the issues:* npm scripts and the launchd agent.
     "scripts/issue-sync/cli/*.ts",
-    "memlab/*.cjs",
-    "stryker/vitest.config.ts",
+    "apps/web/memlab/*.cjs",
+    "apps/web/stryker/vitest.config.ts",
+    // Run by hand to diff two builds' remote ids (`node scripts/remote-ids.mjs`).
+    "apps/web/scripts/remote-ids.mjs",
     // Read by vite-plugin-pwa's `pwaAssets` option, never imported.
-    "pwa-assets.config.ts",
-    // PowerSync twins are swapped in by the engine plugin, never imported by name outside PowerSync code.
-    "src/**/*.powersync.ts",
-    "src/**/*.powersync.svelte.ts",
-    // Type-only: svelte-check reads it to hold each twin to its Zero sibling.
-    "src/lib/powersync/twins.ts",
+    "apps/web/pwa-assets.config.ts",
   ],
   "ignoreFindings": ["brand/**"],
   // The local Expo test app (gitignored, its own package.json); deleted once the native project has auth.
@@ -34,8 +31,8 @@
   },
   "health": {
     "ignore": [
-      "src/lib/db/scripts/**",
-      "e2e/**",
+      "apps/web/src/lib/db/scripts/**",
+      "apps/web/e2e/**",
       // The issue sync's edges call git, the OpenSpec CLI and GitHub; untested by design, checked by its dry run.
       "scripts/issue-sync/edges/**",
       "scripts/issue-sync/cli/sync.ts",
@@ -55,8 +52,6 @@
       "**/paraglide/**",
       "**/*.stories.svelte",
       "brand/**",
-      // A twin and its test repeat their Zero sibling until R3 deletes the Zero side.
-      "src/**/*.powersync.*",
     ],
   },
 }

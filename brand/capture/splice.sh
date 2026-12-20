@@ -15,8 +15,8 @@ set -euo pipefail
 NAME="${1:?usage: splice.sh <name> <segment.mp4>...}"
 shift
 DIR="$(cd "$(dirname "$0")" && pwd)"
-OUT="$DIR/../static/shot-$NAME.mp4"
-POSTER="$DIR/../static/shot-$NAME.jpg"
+OUT="$DIR/../../apps/web/static/shot-$NAME.mp4"
+POSTER="$DIR/../../apps/web/static/shot-$NAME.jpg"
 LIST="$DIR/raw/$NAME.concat.txt"
 
 : > "$LIST"

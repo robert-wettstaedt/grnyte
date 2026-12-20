@@ -178,7 +178,7 @@ would let the publishable key create accounts past the bot checks. The hook does
 creates (GoTrue `v2.197.0`), so the marker on `admin.createUser` is bookkeeping, not a guard.
 
 GoTrue fetches self-hosted templates as URLs. The branch's second local stack
-(`<second stack>/`) serves `emails/gotrue/` from an `nginx:alpine` container named
+(`<second stack>/`) serves `apps/web/emails/gotrue/` from an `nginx:alpine` container named
 `grnyte-mail-templates`; re-copy `subjects.json` into its override after the templates change.
 
 GoTrue's per-IP limits count each person only because grnyte forwards `getClientAddress()` as

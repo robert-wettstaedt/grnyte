@@ -5,16 +5,16 @@
 See proposal.md for why. The facts that shape the approach:
 
 - The web map is OpenLayers on OSM raster tiles, built only through `createBaseMap`
-  (`src/lib/map/base.svelte.ts`). Markers are canvas-drawn tiers switched by zoom
-  (`src/lib/map/layers.svelte.ts`, `types.ts`), fed by PowerSync SQL (`MAP_SQL`, `AREA_MAP_SQL` in
-  `src/lib/powersync/sql.ts`) over the priority-1 `map` stream. Region layers are WMS or
+  (`apps/web/src/lib/map/base.svelte.ts`). Markers are canvas-drawn tiers switched by zoom
+  (`apps/web/src/lib/map/layers.svelte.ts`, `types.ts`), fed by PowerSync SQL (`MAP_SQL`, `AREA_MAP_SQL` in
+  `apps/web/src/lib/powersync/sql.ts`) over the priority-1 `map` stream. Region layers are WMS or
   `{bbox-epsg-3857}` templates in `regions.settings.mapLayers`; WMS URLs are built by OpenLayers'
   `TileWMS` from the layer's params, templates by `bboxTileUrl` (`layers.svelte.ts`) and `fillBbox`
-  (`src/lib/entities/region/settings.ts`). The polyline codec (`src/lib/map/polyline.ts`) wraps
+  (`apps/web/src/lib/entities/region/settings.ts`). The polyline codec (`apps/web/src/lib/map/polyline.ts`) wraps
   OpenLayers' `Polyline` format.
 - Push is Web Push only: `push_subscriptions` (endpoint, p256dh, auth), sent by
-  `src/lib/entities/notification/push.server.ts` from the 5-minute cron
-  (`src/routes/api/tasks/notifications/+server.ts`) through `directed.server.ts`,
+  `apps/web/src/lib/entities/notification/push.server.ts` from the 5-minute cron
+  (`apps/web/src/routes/api/tasks/notifications/+server.ts`) through `directed.server.ts`,
   `digestRun.server.ts` and `adminAlert.server.ts`. The cron gates on `isPushConfigured()` (VAPID
   only). The digest picks its recipients from `push_subscriptions` joined to `user_settings`. The
   payload contract is `push.ts` (`title`, `tag`, `body`, `pathname`, `badge`); deep links come from
@@ -22,24 +22,24 @@ See proposal.md for why. The facts that shape the approach:
   `sourceType.ts` (`directed`, `comments`, `reactions`), and the digest is gated by the `ascents`,
   `community` and `guidebook edits` switches. Dead endpoints are deleted on 403, 404 and 410.
   `sendTestPush` (`notifications.remote.ts`) sends to one web endpoint and reports its result.
-- `/image/*` (`src/routes/image/[...resourcePath]/+server.ts`) authorizes from `locals.userRegions`,
-  which the auth hook (`src/lib/hooks/auth.server.ts`) fills from the cookie session only. The app API
-  (`/api/app/`) is Bearer-only and cookie-blind. The PWA's `wipeDeviceData` (`src/lib/state/pwa/wipe.ts`)
+- `/image/*` (`apps/web/src/routes/image/[...resourcePath]/+server.ts`) authorizes from `locals.userRegions`,
+  which the auth hook (`apps/web/src/lib/hooks/auth.server.ts`) fills from the cookie session only. The app API
+  (`/api/app/`) is Bearer-only and cookie-blind. The PWA's `wipeDeviceData` (`apps/web/src/lib/state/pwa/wipe.ts`)
   clears the image cache and local data on every sign-out.
-- Bunny's pull zone authorizes every poster, preview and playlist by Referer (`src/lib/videos/bunny.ts`).
+- Bunny's pull zone authorizes every poster, preview and playlist by Referer (`apps/web/src/lib/videos/bunny.ts`).
 - Uploads: staging PUT to Supabase Storage, then `/api/app/v1/uploads/image`; video through
   `uploads/video/start`, TUS to Bunny, then `uploads/video`. The staging cron removes objects older
   than 24 h.
 - The native auth contract is built (`add-native-auth-handoff`): `oauth/start`, `oauth/exchange`,
   `reauth/apple/*`, `LargeSecureStore`, `X-App-Version`. The app carrier
-  (`src/lib/auth/app/carrier.server.ts`) claims only `signin` and `link` flows and keeps Apple's
+  (`apps/web/src/lib/auth/app/carrier.server.ts`) claims only `signin` and `link` flows and keeps Apple's
   refresh token out of the sealed proof. The web's Apple confirmation (`flow.server.ts`) needs the
   request's own verified token. GoTrue session ids are on the access token (`session_id`), and
-  `isSessionLive` (`src/lib/auth/server/session.server.ts`) checks one session in `auth.sessions`.
-- The queue's `createUploader` (`src/lib/powersync/queue.ts`) takes `applied`, `entries`, `outdated`
+  `isSessionLive` (`apps/web/src/lib/auth/server/session.server.ts`) checks one session in `auth.sessions`.
+- The queue's `createUploader` (`apps/web/src/lib/powersync/queue.ts`) takes `applied`, `entries`, `outdated`
   and `send`; a refusal is written to `write_outcomes` only. `resume()` is #1238's one resend of a
   write held on `app_update_required`, called on start and on return to the foreground.
-- Server-only tables (RLS on, no policies, not in the Zero schema) live in `src/lib/db/serverOnly.ts`, which
+- Server-only tables (RLS on, no policies, not in the Zero schema) live in `apps/web/src/lib/db/serverOnly.ts`, which
   `generate:zero` does not read.
 
 **Preconditions.** #1146 creates the monorepo: the PWA, the Expo app package, and a shared library
@@ -106,13 +106,13 @@ for multi-step flows, and its platform differences as `.ios.tsx` / `.android.tsx
 recorded `formSheet` quirks are listed under Risks; nothing else from it is assumed.
 
 **The PWA this maps from:**
-- tab bar and rail: `src/lib/components/AppNav/`;
-- map sheet: `src/routes/(app)/(shell)/(explore)/Modal/*` and `(map)/+layout.svelte`;
-- forms: `src/lib/forms/Form.svelte`;
-- overlays: `src/lib/components/Modal/` and `Dialog/`;
-- toast: `src/lib/state/toast/`;
-- status pill: `src/lib/state/pill.svelte.ts`;
-- the settings cog in `src/lib/components/Profile/ProfileHeader.svelte`.
+- tab bar and rail: `apps/web/src/lib/components/AppNav/`;
+- map sheet: `apps/web/src/routes/(app)/(shell)/(explore)/Modal/*` and `(map)/+layout.svelte`;
+- forms: `apps/web/src/lib/forms/Form.svelte`;
+- overlays: `apps/web/src/lib/components/Modal/` and `Dialog/`;
+- toast: `apps/web/src/lib/state/toast/`;
+- status pill: `apps/web/src/lib/state/pill.svelte.ts`;
+- the settings cog in `apps/web/src/lib/components/Profile/ProfileHeader.svelte`.
 
 ## Goals / Non-Goals
 
@@ -327,7 +327,7 @@ screens save a list (forms, the topo editor), since none of the four areas here 
 
 ### 8. Schema
 
-`device_push_tokens` (new, in `src/lib/db/serverOnly.ts`, so `generate:zero` never emits it; drizzle
+`device_push_tokens` (new, in `apps/web/src/lib/db/serverOnly.ts`, so `generate:zero` never emits it; drizzle
 migration through the pipeline; no backfill, the table starts empty):
 
 - `id`, base fields, `user_fk` and `auth_user_fk` (cascade on delete), `installation_id` uuid unique,
@@ -374,7 +374,7 @@ UI.
 - Colours read in JavaScript come from `useMaterialColors`, never from `PlatformColor` references,
   which kept their light values after a runtime switch to dark on the Pixel.
 - Grade colours: the app reads `GRADE_COLORS` and `UNGRADED_COLOR` from
-  `src/lib/entities/grade/color.ts`, which moves to the shared library with `buildGradeDonutSvg`
+  `apps/web/src/lib/entities/grade/color.ts`, which moves to the shared library with `buildGradeDonutSvg`
   (#1261). The module gains one dark ungraded value, mirroring
   `--grade-ungraded`'s dark override in `src/grnyte.css`. The PWA's CSS is untouched.
 - Ascent-status colours: all four move to the same module as fixed values, identical on both
@@ -463,10 +463,10 @@ password, email, feedback, account deletion) is a modal from there (decision 15)
 - `InstallApp`.
 
 **Email and notification language.** One select writing `user_settings.contact_locale` (the
-language grnyte writes to the account in; `src/lib/db/schema.ts`). It reaches what grnyte renders
+language grnyte writes to the account in; `apps/web/src/lib/db/schema.ts`). It reaches what grnyte renders
 itself: push notifications and the digest, re-authentication codes and account notices. GoTrue's own
 mails (sign-up confirmation, recovery, email change) stay one English template whatever it says
-(`src/lib/email/templates.ts`).
+(`apps/web/src/lib/email/templates.ts`).
 
 Sign-up sets it once from the request's language (`completeProfile` uses `getLocale()`, cookie
 then `Accept-Language`). The app has no Paraglide cookie, so every app API call sends the app's
@@ -638,8 +638,8 @@ replaced, never stacked.
 
 The toast and the status pill are the only custom overlays, beside the sibling pill on iOS
 (decision 26). The toast keeps the PWA's rules (bottom, at
-most 3, 5 s; `src/lib/state/toast/toast.ts`). The pill keeps its 250 ms show delay and 200 ms linger
-(`src/lib/components/StatusPill/PillHost.svelte`) and everything screens offer through it on the
+most 3, 5 s; `apps/web/src/lib/state/toast/toast.ts`). The pill keeps its 250 ms show delay and 200 ms linger
+(`apps/web/src/lib/components/StatusPill/PillHost.svelte`) and everything screens offer through it on the
 web: sync and loading state, the feed's new-activity action (`EventFeed.svelte`), and the map's
 loading state and search or filter dismiss (`(map)/+layout.svelte`).
 
@@ -700,8 +700,8 @@ once.
 lists the same supported set for iOS. `Collator`, `DateTimeFormat` and `NumberFormat` with every
 option the PWA uses worked.
 
-- The PWA's formatting helpers move into the library: `src/lib/i18n/relativeTime.ts`,
-  `src/lib/i18n/collator.ts`, the pure part of `src/lib/i18n/units.svelte.ts`, and one list helper
+- The PWA's formatting helpers move into the library: `apps/web/src/lib/i18n/relativeTime.ts`,
+  `apps/web/src/lib/i18n/collator.ts`, the pure part of `apps/web/src/lib/i18n/units.svelte.ts`, and one list helper
   for the inline `Intl.ListFormat` calls in `ProfileView.svelte` and the account deletion page.
 - The app loads the `@formatjs` polyfills for those four APIs, with `en` and `de` data only, before
   the root renders.
@@ -868,7 +868,7 @@ forbids downloaded code that "introduces or changes features or functionality of
   exception type, message and frames, in the text shape today's grouping reads. The event's release,
   platform, operating system and device go into the `navigator` jsonb. No schema change.
 - **Limits:** the existing rate limit, a size cap per envelope, and the same folding server errors
-  use (`noteFailure` in `src/lib/logging/repeats.server.ts`): the first report of an error is stored
+  use (`noteFailure` in `apps/web/src/lib/logging/repeats.server.ts`): the first report of an error is stored
   at once, repeats within the next minute are counted but not stored, and the first repeat after that
   minute is stored with the count. The count is per server instance.
 - **No sign-in needed,** because errors happen signed out too. The DSN's public key is checked but is
@@ -886,7 +886,7 @@ platform's source map to the GitHub release, and `npm run symbolicate -- <releas
 stored error's frames back to files and lines with `metro-symbolicate`. The repository is public, so
 the maps disclose nothing new.
 
-**The PWA keeps its reporter** (`reportClientError` in `src/lib/logging/report.ts`, with its
+**The PWA keeps its reporter** (`reportClientError` in `apps/web/src/lib/logging/report.ts`, with its
 once-per-page dedupe and storm cap) and only changes what it sends: one Sentry envelope with one
 error event, posted to the same ingest, instead of the `logClientError` remote call. No Sentry SDK
 enters the PWA bundle. Two things stay:
@@ -905,7 +905,7 @@ is an app path. `+native-intent.tsx` (`redirectSystemPath`) decides where it ope
   showing, as an in-app link would be. On a cold start that is Explore.
 
 The PWA marks no tab active for those pages either (`isNavItemActive` in
-`src/lib/components/AppNav/items.ts`).
+`apps/web/src/lib/components/AppNav/items.ts`).
 
 **Only grnyte's own https links count.** The router also receives links on the app's scheme
 (`rocks.grnyte:`), which any website or app can fire. It routes only https links on grnyte's origin
@@ -962,12 +962,12 @@ them to the first six screens, which follow the PWA's guidebook pages:
 
 | Screen | PWA page it maps from |
 |---|---|
-| Area (a plain area or a sector) | `src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/+page.svelte` |
-| Block | `src/routes/(app)/(shell)/(explore)/(map)/blocks/[id]/+page.svelte` |
-| Parking | `src/routes/(app)/(shell)/(explore)/(map)/parking/[id]/+page.svelte` |
-| All routes of an area | `src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/routes/+page.svelte` (with `sort.ts`) |
-| Route | `src/routes/(app)/routes/[id]/+page.svelte` |
-| Route ascents | `src/routes/(app)/routes/[id]/ascents/+page.svelte` |
+| Area (a plain area or a sector) | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/+page.svelte` |
+| Block | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/blocks/[id]/+page.svelte` |
+| Parking | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/parking/[id]/+page.svelte` |
+| All routes of an area | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/routes/+page.svelte` (with `sort.ts`) |
+| Route | `apps/web/src/routes/(app)/routes/[id]/+page.svelte` |
+| Route ascents | `apps/web/src/routes/(app)/routes/[id]/ascents/+page.svelte` |
 
 Area, block and parking are places in the map sheet (decision 14), and the routes list of an area
 opens in the sheet too (decision 36). The route and its ascents are pages pushed on the tab that is showing (decision 24), usually Explore. Not in these screens: the topo viewer (#1298), the map's filters and
@@ -1001,7 +1001,7 @@ iPhone 18 Pro simulator with iOS 27.3 and a Pixel 5 with Android 14 unless a lin
 
 **One icon list, both clients.** The shared library holds the icon names as plain data: per name the
 Lucide icon's name as a string (`'arrow-left'`), and optionally an SF Symbol and a Material Symbol
-name. It cannot hold the icons themselves: the PWA's `src/lib/components/Icon/icons.ts` imports 88
+name. It cannot hold the icons themselves: the PWA's `apps/web/src/lib/components/Icon/icons.ts` imports 88
 Svelte components from `@lucide/svelte/icons/*`, which decision 1 keeps out of the library. Each
 client keeps its own name-to-component map (`icons.ts` for Svelte, a new one for
 `lucide-react-native`), typed so it covers every name in the list, and both `Icon` components take
@@ -1188,7 +1188,7 @@ They are placed now and go through decision 32 until their screen exists.
 
 ### 28. Building blocks: Loading skeletons
 
-The PWA's skeletons (`src/lib/components/Skeleton/`, `QueryState`'s default of three rows) are
+The PWA's skeletons (`apps/web/src/lib/components/Skeleton/`, `QueryState`'s default of three rows) are
 generic. The app draws skeletons that are the shape of what replaces them:
 
 - **Per section**, each with the fixed height of the real section, so nothing moves when data lands.
@@ -1233,7 +1233,7 @@ memoized rows.
 ### 30. Building blocks: Markdown
 
 The app renders descriptions with **the PWA's remark pipeline** from the shared library
-(`src/lib/components/Markdown/lib/`: `remark-references`, `remark-grades`, `remark-safe-urls`,
+(`apps/web/src/lib/components/Markdown/lib/`: `remark-references`, `remark-grades`, `remark-safe-urls`,
 `remark-disable-links`, over `unified`, `remark-parse`, `remark-gfm`). It stops at the transformed
 Markdown tree and renders that with React Native components (text, strong, emphasis, links, lists,
 tables, the grade badge from `data.hName`/`hProperties`), instead of HTML. Server enrichment
@@ -1359,7 +1359,7 @@ Search, sort and filter for "all routes of an area", per platform:
 
 **Both:** focusing search takes the sheet to full height (the system did it on both platforms);
 the list shows "n of N". The search matches name or description as a substring, as the PWA's
-PowerSync build does with `matchesText` (`src/lib/powersync/text.ts`, locale-aware lowercasing,
+PowerSync build does with `matchesText` (`apps/web/src/lib/powersync/text.ts`, locale-aware lowercasing,
 since SQLite's `LIKE` folds ASCII only), and keeps the chosen sort; there is no ranking. Distance is
 offered when at least one block of the area has coordinates (as the PWA's `blockGeo`) and location
 is granted or not asked yet; choosing it asks first; it is left out once location is denied or
@@ -1384,11 +1384,11 @@ Every PWA rule these screens need moves to the shared library in the issue that 
 its tests, and the PWA imports it back (decision 1's rule): grade labels and colours, route order on
 a topo (`orderRoutesByTopo`), block order (`block/order.ts`), the routes-list sort (`sort.ts`),
 filter matching (`map/explore/filter.ts`), `toSheetNav`, the text-search rule
-`matchesText` (`src/lib/powersync/text.ts`), the Markdown pipeline's pure parts (decision 30), the permission helpers
+`matchesText` (`apps/web/src/lib/powersync/text.ts`), the Markdown pipeline's pure parts (decision 30), the permission helpers
 (`canDeleteCreatedRow`, `checkRegionPermission`, the entities' `permissions.ts`, `canReport`), and
 the distance helpers (`haversineMetres`, `pickDistanceUnit`; `formatMetres` reads the PWA's locale
 and unit state, so it moves with those passed in). The pure query-phase helpers (`QueryPhase`,
-`summaryOf`, `expectingMore`) are extracted from `src/lib/sync/resource.svelte.ts`, which also holds
+`summaryOf`, `expectingMore`) are extracted from `apps/web/src/lib/sync/resource.svelte.ts`, which also holds
 runes and the pill, into the library; the PWA's resource module imports them back. No copy in the app.
 
 ### 38. Guidebook screens: Done means
