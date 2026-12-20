@@ -1,4 +1,3 @@
-import { toDisplayName } from '$lib/entities/displayName'
 import { cardView, type CardGroup, type CardRow, type CardView } from '$lib/entities/feed/event/card/cardView'
 import {
   eventEntityKey,
@@ -10,6 +9,7 @@ import type { ReactionChip } from '$lib/entities/feed/reaction/model/dto'
 import { reactionChips } from '$lib/entities/feed/reaction/model/mapper'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import type { Accolade } from '$lib/entities/logbook/ascent/summary/accolade'
+import { toDisplayName } from '$lib/entities/ref/displayName'
 import { m } from '$lib/paraglide/messages'
 import type { EventGroup } from '../feed/grouping'
 import { FIELD_EDIT_OBJECT_TYPES } from '../model/dto'

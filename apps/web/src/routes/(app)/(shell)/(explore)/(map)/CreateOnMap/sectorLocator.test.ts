@@ -1,4 +1,4 @@
-import { toDisplayName } from '$lib/entities/displayName'
+import { toDisplayName } from '$lib/entities/ref/displayName'
 import { describe, expect, it } from 'vitest'
 import { ancestorDistances, findNearestSector, sectorDistances, type LocatableBlock } from './sectorLocator'
 

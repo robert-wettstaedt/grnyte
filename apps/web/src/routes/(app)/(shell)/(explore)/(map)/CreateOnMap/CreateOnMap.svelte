@@ -4,7 +4,7 @@
   import { searchOutcome } from '$lib/components/EntitySearch/search.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Modal from '$lib/components/Modal/Modal.svelte'
-  import { uploaded } from '$lib/entities/deviceId.svelte'
+  import { uploaded } from '$lib/entities/device/deviceId.svelte'
   import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
   import { areaTypeLabel } from '$lib/entities/guidebook/area/model/mapper'
   import { canAddArea, canAddBlock, canAddParking } from '$lib/entities/guidebook/area/model/permissions'

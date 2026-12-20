@@ -7,11 +7,16 @@ import {
 } from '$lib/auth'
 import type * as z from '$lib/components/forms/zod'
 import { OUTLIVES_MEMBERSHIP } from '$lib/entities/feed/notification/row/sourceType'
-import { feedbackKind, feedbackStatus } from '$lib/entities/feedback/dto'
 import { videoReadiness } from '$lib/entities/guidebook/file/model/dto'
 import { DEFAULT_MAX_MEMBERS } from '$lib/entities/membership/region/model/limits'
 import type { RegionSettings } from '$lib/entities/membership/region/settings/settings'
-import { commentRemover, moderationGround, removableKind, type RemovedItem } from '$lib/entities/moderation/dto'
+import { feedbackKind, feedbackStatus } from '$lib/entities/moderation/feedback/model/dto'
+import {
+  commentRemover,
+  moderationGround,
+  removableKind,
+  type RemovedItem,
+} from '$lib/entities/moderation/moderation/model/dto'
 import { createId as createCuid2 } from '@paralleldrive/cuid2'
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm'
 import { relations, sql } from 'drizzle-orm'
@@ -2356,7 +2361,7 @@ export const spentChallenges = table('spent_challenges', {
 /**
  * In-app product feedback, read by app admins, answered by email.
  *
- * The `kind`/`status` tuples live in `$lib/entities/feedback/dto`, not here: the form renders them
+ * The `kind`/`status` tuples live in `$lib/entities/moderation/feedback/model/dto`, not here: the form renders them
  * and a `.svelte` importing this module would pull Drizzle into the client bundle.
  *
  * RLS on with no policies, like `client_error_logs`: app-admin is global with no `region_fk` to

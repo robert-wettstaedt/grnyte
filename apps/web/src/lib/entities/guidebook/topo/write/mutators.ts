@@ -1,4 +1,4 @@
-import { removableIdArgs } from '$lib/entities/moderation/dto'
+import { removableIdArgs } from '$lib/entities/moderation/moderation/model/dto'
 import { defineMutator } from '@rocicorp/zero'
 import { createTopoSchema, reorderToposSchema, replaceTopoImageSchema, saveTopoLinesSchema } from '../model/dto'
 

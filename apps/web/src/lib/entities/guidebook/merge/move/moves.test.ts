@@ -7,7 +7,7 @@ vi.mock('$lib/entities/guidebook/area/write/writes', () => ({ moveAreas: vi.fn()
 vi.mock('$lib/entities/guidebook/route/model/offBlockLines', () => ({ moveTopoLines: async () => '1-abc' }))
 vi.mock('$lib/sync/powersync/db.svelte', () => ({ getPowerSync: () => ({}) }))
 const names = { ids: ['u7'], orders: [], to: 'u2', was: { u7: 'u1' } }
-vi.mock('$lib/entities/deviceMoves', () => ({ moveNames: async () => names }))
+vi.mock('$lib/entities/device/deviceMoves', () => ({ moveNames: async () => names }))
 
 const { toaster } = await import('$lib/ui/state/toast/toast')
 const { moveWithUndo } = await import('./moves')

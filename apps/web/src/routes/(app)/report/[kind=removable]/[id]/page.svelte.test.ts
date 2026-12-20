@@ -20,10 +20,10 @@ vi.mock('$lib/entities/report/reports.remote', () => ({
     ready: true,
   }),
 }))
-vi.mock('$lib/entities/report/resources.svelte', () => ({
+vi.mock('$lib/entities/moderation/report/model/resources.svelte', () => ({
   myOpenReport: () => ({ data: mine.report, phase: { empty: mine.report == null, kind: 'answered' } }),
 }))
-vi.mock('$lib/entities/report/writes', () => writes)
+vi.mock('$lib/entities/moderation/report/write/writes', () => writes)
 vi.mock('$lib/ui/state/toast/toast', async (original) => ({
   ...(await original<typeof import('$lib/ui/state/toast/toast')>()),
   toaster: toast,

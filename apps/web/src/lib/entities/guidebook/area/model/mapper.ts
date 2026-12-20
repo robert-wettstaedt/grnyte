@@ -1,5 +1,5 @@
-import { toDisplayName } from '$lib/entities/displayName'
 import { toGeolocation } from '$lib/entities/guidebook/attributes/geolocation/model/mapper'
+import { toDisplayName } from '$lib/entities/ref/displayName'
 import { m } from '$lib/paraglide/messages'
 import type { Locale } from '$lib/paraglide/runtime'
 import type { Row } from '$lib/sync/types'

@@ -4,7 +4,7 @@ import {
   blockMoveQueue,
   blockReorderQueue,
 } from '$lib/entities/guidebook/block/write/queue'
-import { placeKey } from '$lib/entities/subject'
+import { placeKey } from '$lib/entities/ref/subject'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createUploader, enqueue, type QueueEntry } from './queue'
 import { db, outcomes, send, sent, state } from './queue.harness'

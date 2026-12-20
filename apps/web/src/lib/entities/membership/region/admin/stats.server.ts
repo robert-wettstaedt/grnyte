@@ -8,8 +8,8 @@
  */
 import { APP_PERMISSION_ADMIN } from '$lib/auth'
 import { formError } from '$lib/components/forms/schemas'
-import { toDisplayName } from '$lib/entities/displayName'
 import type { AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
+import { toDisplayName } from '$lib/entities/ref/displayName'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import * as schema from '$lib/infra/db/schema'
 import {

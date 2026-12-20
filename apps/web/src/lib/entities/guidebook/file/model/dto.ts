@@ -1,8 +1,8 @@
 import { formError } from '$lib/components/forms/schemas'
 import * as z from '$lib/components/forms/zod'
-import type { Author } from '$lib/entities/displayName'
 import type { AscentType } from '$lib/entities/logbook/ascent/model/dto'
-import { removalSchema } from '$lib/entities/moderation/dto'
+import { removalSchema } from '$lib/entities/moderation/moderation/model/dto'
+import type { Author } from '$lib/entities/ref/displayName'
 import { fileEntityTypes } from '../upload/upload'
 
 /** Whether a video can be played yet. Monotonic: `ready` is a one-way door. See CONTEXT.md. */

@@ -1,5 +1,5 @@
 import * as z from '$lib/components/forms/zod'
-import { placeKey } from '$lib/entities/subject'
+import { placeKey } from '$lib/entities/ref/subject'
 import {
   callerUser,
   deviceNid,
@@ -14,9 +14,9 @@ import {
 } from '$lib/sync/powersync/queue'
 import { createEntry, describeRow, editEntry, mergeEntry, moveEntry, onDevice } from '$lib/sync/powersync/subject'
 import type { Transaction } from '@powersync/web'
-import { mergeBlocksOnDevice } from '../../../deviceMerges'
-import { moveBlocksOnDevice, renumber } from '../../../deviceMoves'
-import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../../../deviceRemoval'
+import { mergeBlocksOnDevice } from '../../../device/deviceMerges'
+import { moveBlocksOnDevice, renumber } from '../../../device/deviceMoves'
+import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../../../device/deviceRemoval'
 import {
   createBlockSchema,
   mergeBlocksSchema,

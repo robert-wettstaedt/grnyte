@@ -1,5 +1,5 @@
-import type { DisplayName } from '$lib/entities/displayName'
 import type { AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
+import type { DisplayName } from '$lib/entities/ref/displayName'
 
 /** How many months of activity the chart shows, ending with the current one. */
 export const ACTIVITY_MONTHS = 12

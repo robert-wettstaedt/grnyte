@@ -19,7 +19,7 @@ vi.mock('$lib/ui/state/global.svelte', () => ({
 }))
 const nav = vi.hoisted(() => ({ goto: vi.fn() }))
 const reported = vi.hoisted(() => ({ answered: true, ids: [] as string[] }))
-vi.mock('$lib/entities/report/resources.svelte', () => ({
+vi.mock('$lib/entities/moderation/report/model/resources.svelte', () => ({
   myReportedIds: () => ({
     get data() {
       return reported.answered ? reported.ids : []

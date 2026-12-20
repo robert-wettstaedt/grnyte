@@ -4,7 +4,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
   import MoreMenu from '$lib/components/MoreMenu/MoreMenu.svelte'
-  import { uploaded } from '$lib/entities/deviceId.svelte'
+  import { uploaded } from '$lib/entities/device/deviceId.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
   import {
     canAddArea,
@@ -23,10 +23,10 @@
   import { RestructureSheets } from '$lib/entities/guidebook/merge/picker/restructure.svelte'
   import RestructureRows from '$lib/entities/guidebook/merge/picker/RestructureRows.svelte'
   import type { SaveState } from '$lib/entities/logbook/favorite/write/save.svelte'
-  import { createRemovalChoice } from '$lib/entities/moderation/choice.svelte'
-  import RemovalChoice from '$lib/entities/moderation/RemovalChoice.svelte'
-  import { canReport } from '$lib/entities/report/permissions'
-  import ReportRow from '$lib/entities/report/ReportRow.svelte'
+  import { createRemovalChoice } from '$lib/entities/moderation/moderation/decision/choice.svelte'
+  import RemovalChoice from '$lib/entities/moderation/moderation/decision/RemovalChoice.svelte'
+  import { canReport } from '$lib/entities/moderation/report/model/permissions'
+  import ReportRow from '$lib/entities/moderation/report/triage/ReportRow.svelte'
   import type { Coords } from '$lib/map/map'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'

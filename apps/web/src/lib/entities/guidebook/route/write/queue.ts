@@ -11,9 +11,9 @@ import {
 } from '$lib/sync/powersync/queue'
 import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/sync/powersync/subject'
 import type { Transaction } from '@powersync/web'
-import { mergeRoutesOnDevice } from '../../../deviceMerges'
-import { areaChain, moveRoutesOnDevice } from '../../../deviceMoves'
-import { deleteEntry, restoreEntry } from '../../../deviceRemoval'
+import { mergeRoutesOnDevice } from '../../../device/deviceMerges'
+import { areaChain, moveRoutesOnDevice } from '../../../device/deviceMoves'
+import { deleteEntry, restoreEntry } from '../../../device/deviceRemoval'
 import { areaIdsOf } from '../../area/model/areaIds'
 import {
   createRouteSchema,

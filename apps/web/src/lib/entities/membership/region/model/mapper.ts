@@ -1,4 +1,4 @@
-import { alreadyDisplayable, toAuthor, toDisplayName, type DisplayName } from '$lib/entities/displayName'
+import { alreadyDisplayable, toAuthor, toDisplayName, type DisplayName } from '$lib/entities/ref/displayName'
 import { m } from '$lib/paraglide/messages'
 import { queries } from '$lib/sync/queries'
 import type { QueryRow } from '$lib/sync/types'

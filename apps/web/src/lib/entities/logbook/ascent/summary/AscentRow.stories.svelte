@@ -1,6 +1,6 @@
 <script module lang="ts">
-  import { toDisplayName } from '$lib/entities/displayName'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
+  import { toDisplayName } from '$lib/entities/ref/displayName'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'
   import { ADMIN, MEMBER, USER } from '../../../../../../.storybook/regions'

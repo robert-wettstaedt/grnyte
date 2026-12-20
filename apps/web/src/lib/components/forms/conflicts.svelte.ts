@@ -1,5 +1,5 @@
-import { toActor, type Author } from '$lib/entities/displayName'
 import { userById } from '$lib/entities/membership/user/model/resources.svelte'
+import { toActor, type Author } from '$lib/entities/ref/displayName'
 import { m } from '$lib/paraglide/messages'
 import { getGlobalState } from '$lib/ui/state/global.svelte'
 import type { Conflict } from './was'

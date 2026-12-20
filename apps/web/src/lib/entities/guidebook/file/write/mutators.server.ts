@@ -1,4 +1,4 @@
-import { recordPlanned } from '$lib/entities/moderation/record.server'
+import { recordPlanned } from '$lib/entities/moderation/moderation/record/record.server'
 import { asCaller, defineServerMutator } from '$lib/sync/server/serverMutator.server'
 import { fileVisibilitySchema, removeFileSchema, videoSourceSchema } from '../model/dto'
 import { deleteMediaFileRow, setFileVisibilityRow, setVideoSourceRow } from './edit.server'

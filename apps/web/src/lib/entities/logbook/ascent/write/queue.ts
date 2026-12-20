@@ -1,5 +1,5 @@
 import * as z from '$lib/components/forms/zod'
-import { deleteEntry } from '$lib/entities/deviceRemoval'
+import { deleteEntry } from '$lib/entities/device/deviceRemoval'
 import { callerUser, deviceNid, deviceRefs, rowWhere, writeEdit, type QueueEntry } from '$lib/sync/powersync/queue'
 import { describeRow, editEntry, onDevice } from '$lib/sync/powersync/subject'
 import { ascentActionSchema, updateAscentSchema, type AscentFormInput } from '../model/dto'

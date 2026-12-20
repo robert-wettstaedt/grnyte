@@ -1,6 +1,6 @@
 import { formError } from '$lib/components/forms/schemas'
-import type { RemovalInput } from '$lib/entities/moderation/dto'
-import { planRemoval } from '$lib/entities/moderation/subjects.server'
+import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
+import { planRemoval } from '$lib/entities/moderation/moderation/model/subjects.server'
 import { ascents, files, users } from '$lib/infra/db/schema'
 import type { Context } from '$lib/infra/remote/authed.server'
 import { byIdOrUuid, deletedBefore, requireRow } from '$lib/infra/remote/require.server'

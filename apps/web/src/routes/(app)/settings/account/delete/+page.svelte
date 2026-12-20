@@ -9,7 +9,7 @@
   import type * as z from '$lib/components/forms/zod'
   import QueryError from '$lib/components/QueryState/QueryError.svelte'
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
-  import { entityHref } from '$lib/entities/href'
+  import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { motion } from '$lib/ui/state/motion.svelte'

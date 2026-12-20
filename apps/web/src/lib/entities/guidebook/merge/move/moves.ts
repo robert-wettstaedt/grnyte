@@ -1,4 +1,4 @@
-import { moveNames } from '$lib/entities/deviceMoves'
+import { moveNames } from '$lib/entities/device/deviceMoves'
 import { moveAreas } from '$lib/entities/guidebook/area/write/writes'
 import { moveBlocks } from '$lib/entities/guidebook/block/write/writes'
 import type { MergeKind } from '$lib/entities/guidebook/merge/model/sides'

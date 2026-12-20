@@ -27,7 +27,7 @@ vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
   ...(await original<typeof import('$lib/ui/state/navigation.svelte')>()),
   exit: nav.exit,
 }))
-vi.mock('$lib/entities/moderation/writes', () => ({ undoRemoval: undo.undoRemoval }))
+vi.mock('$lib/entities/moderation/moderation/write/writes', () => ({ undoRemoval: undo.undoRemoval }))
 vi.mock('$lib/ui/state/toast/toast', async (original) => ({
   ...(await original<typeof import('$lib/ui/state/toast/toast')>()),
   notifyUndo: undo.notifyUndo,

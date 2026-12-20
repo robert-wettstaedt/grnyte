@@ -1,10 +1,10 @@
 <script module lang="ts">
-  import { toDisplayName } from '$lib/entities/displayName'
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
   import { blockName } from '$lib/entities/guidebook/block/model/mapper'
   import type { RouteDetail } from '$lib/entities/guidebook/route/model/dto'
   import type { SaveState } from '$lib/entities/logbook/favorite/write/save.svelte'
+  import { toDisplayName } from '$lib/entities/ref/displayName'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { ADMIN, MAINTAINER, MEMBER, USER } from '../../../../../.storybook/regions'
   import RouteActions from './RouteActions.svelte'

@@ -1,8 +1,8 @@
 import { boundedDegrees, deviceUuid, optionalCoordinate, rowId, rowIdFromString } from '$lib/components/forms/schemas'
 import * as z from '$lib/components/forms/zod'
-import type { DisplayName } from '$lib/entities/displayName'
 import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
+import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Block } from '$lib/infra/db/schema'
 
 export type BlockDetail = BlockListItem & {

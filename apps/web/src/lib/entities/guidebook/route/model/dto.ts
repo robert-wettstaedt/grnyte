@@ -1,7 +1,7 @@
 import { deviceUuid, formError, rowId, rowIdFromString, stringToIntOptional } from '$lib/components/forms/schemas'
 import * as z from '$lib/components/forms/zod'
-import type { DisplayName } from '$lib/entities/displayName'
 import type { TopoPoint } from '$lib/entities/guidebook/topo/model/dto'
+import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Route } from '$lib/infra/db/schema'
 
 const faClimberSchema = z.object({

@@ -9,8 +9,8 @@ import {
   stringToIntOptional,
 } from '$lib/components/forms/schemas'
 import * as z from '$lib/components/forms/zod'
-import type { DisplayName } from '$lib/entities/displayName'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
+import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Area } from '$lib/infra/db/schema'
 
 export interface AreaDetail extends AreaListItem {

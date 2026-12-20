@@ -1,5 +1,4 @@
 import { entityItemMappers } from '$lib/components/EntitySearch/entityItems'
-import type { DisplayName } from '$lib/entities/displayName'
 import { toAreaDetail } from '$lib/entities/guidebook/area/model/mapper'
 import { toAreaRow, toMapArea } from '$lib/entities/guidebook/area/model/resources.svelte'
 import { toFirstAscensionist } from '$lib/entities/guidebook/attributes/firstAscensionist/model/mapper'
@@ -22,6 +21,7 @@ import {
   type CurrentUserRow,
   type UserListRow,
 } from '$lib/entities/membership/user/model/mapper'
+import type { DisplayName } from '$lib/entities/ref/displayName'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { describe, expect, it } from 'vitest'
 

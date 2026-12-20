@@ -6,7 +6,7 @@
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import PillHost from '$lib/components/StatusPill/PillHost.svelte'
   import UpdateBadge from '$lib/components/UpdateBadge/UpdateBadge.svelte'
-  import { rowNid } from '$lib/entities/deviceId.svelte'
+  import { rowNid } from '$lib/entities/device/deviceId.svelte'
   import { createExploreMapData } from '$lib/map/explore/exploreData.svelte'
   import { FILTER_PARAM_KEYS, isParsedFilterActive } from '$lib/map/explore/filter'
   import type { OpenEntity } from '$lib/map/explore/narrow'

@@ -1,8 +1,8 @@
 import { formError } from '$lib/components/forms/schemas'
 import type * as z from '$lib/components/forms/zod'
-import type { RemovalInput } from '$lib/entities/moderation/dto'
-import type { Planned } from '$lib/entities/moderation/record.server'
-import { planRemoval } from '$lib/entities/moderation/subjects.server'
+import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
+import { planRemoval } from '$lib/entities/moderation/moderation/model/subjects.server'
+import type { Planned } from '$lib/entities/moderation/moderation/record/record.server'
 import {
   ascents,
   blocks,

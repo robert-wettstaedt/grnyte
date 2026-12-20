@@ -37,7 +37,7 @@
     updateRegionMemberRole,
   } from '$lib/entities/membership/region/write/writes'
   import type { AppRole, AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
-  import { canModerate } from '$lib/entities/moderation/permissions'
+  import { canModerate } from '$lib/entities/moderation/moderation/model/permissions'
   import { listRegionInvitations } from '$lib/entities/region/regions.remote'
   import { listRegionReports } from '$lib/entities/report/reports.remote'
   import { runCommand } from '$lib/infra/remote/mutation'

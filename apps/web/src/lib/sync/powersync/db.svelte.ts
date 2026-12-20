@@ -1,7 +1,7 @@
 import { browser } from '$app/environment'
 import { parseConflicts } from '$lib/components/forms/was'
 import type { ResumeState } from '$lib/components/StatusBar/statusBar'
-import { placedSubject, subjectKey, type SubjectTable } from '$lib/entities/subject'
+import { placedSubject, subjectKey, type SubjectTable } from '$lib/entities/ref/subject'
 import { m } from '$lib/paraglide/messages'
 import type { ConnectionName } from '$lib/sync/connection'
 import { isOnline, reportConnectionState, withdrawConnectionState } from '$lib/ui/state/online.svelte'

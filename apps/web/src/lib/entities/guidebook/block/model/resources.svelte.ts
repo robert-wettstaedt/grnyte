@@ -1,5 +1,5 @@
-import { toDisplayName } from '$lib/entities/displayName'
 import { areaChain } from '$lib/entities/guidebook/area/model/resources.svelte'
+import { toDisplayName } from '$lib/entities/ref/displayName'
 import { holdWhileDeleting } from '$lib/sync/deleting.svelte'
 import { collections } from '$lib/sync/powersync/collections'
 import { psResource, sqlResource, treeList } from '$lib/sync/powersync/resource.svelte'

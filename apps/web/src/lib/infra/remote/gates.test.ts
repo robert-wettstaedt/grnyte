@@ -237,8 +237,6 @@ const NO_GATE: Record<string, string> = {
     "Deletes by endpoint AND the session user's id, so naming somebody else's device deletes nothing.",
   'lib/entities/feedback/feedback.remote.ts#listFeedback': 'Global, not region scoped; gated on app.admin.',
   'lib/entities/feedback/feedback.remote.ts#replyToFeedback': 'Same app.admin gate; recipient from the stored row.',
-  'lib/entities/feedback/mutators.server.ts#feedback.submit':
-    "Privileged: a new row only, `createdBy` from the session, and the mutate endpoint's verified token is the gate.",
   'lib/entities/file/files.remote.ts#createBunnyVideo':
     "Takes no id at all: it mints an empty video object in the caller's own host collection, and the region gate runs at finalizeVideo, which is where an entity to attach to is finally named.",
   'lib/entities/membership/region/write/mutators.server.ts#regions.create':
@@ -249,6 +247,8 @@ const NO_GATE: Record<string, string> = {
     "The session user's own settings row, through the shared writer, from a preference allowlist that takes no id.",
   'lib/entities/membership/user/write/mutators.server.ts#users.updateUsername':
     "Only the session user's own row, with the collision scope from the caller's own memberships.",
+  'lib/entities/moderation/feedback/write/mutators.server.ts#feedback.submit':
+    "Privileged: a new row only, `createdBy` from the session, and the mutate endpoint's verified token is the gate.",
   'lib/entities/moderation/moderation.remote.ts#listDecisions':
     'Not region scoped: it lists the decisions of every region for the operator. Gated on app.admin through requireAppAdmin, like listErrorLogs.',
   'lib/entities/notification/notifications.remote.ts#sendTestPush':

@@ -1,5 +1,5 @@
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
-import { listRegionReports } from '$lib/entities/report/queue.server'
+import { listRegionReports } from '$lib/entities/moderation/report/triage/queue.server'
 
 export const POST = appEndpoint('reports/region', {
   auth: 'bearer',

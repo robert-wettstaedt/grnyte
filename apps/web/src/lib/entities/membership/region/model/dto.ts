@@ -1,12 +1,12 @@
 import { formError, nameSchema, stringToInt } from '$lib/components/forms/schemas'
 import * as z from '$lib/components/forms/zod'
-import type { Author } from '$lib/entities/displayName'
 import {
   assignableRoles,
   type AppRole,
   type AssignableRole,
   type Permission,
 } from '$lib/entities/membership/rolePermission/model/dto'
+import type { Author } from '$lib/entities/ref/displayName'
 import { locales } from '$lib/paraglide/runtime'
 import { mapLayerSchema, storedMapLayerSchema, type RegionSettings } from '../settings/settings'
 import { tagNameSchema } from '../settings/tagVocabulary'
