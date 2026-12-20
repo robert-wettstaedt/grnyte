@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
+  import Form from '$lib/components/forms/core/Form.svelte'
+  import { createFormStore } from '$lib/components/forms/core/store.svelte'
   import AuthField from '$lib/components/forms/fields/AuthField.svelte'
-  import Form from '$lib/components/forms/Form.svelte'
-  import { createFormStore } from '$lib/components/forms/store.svelte'
   import { updateUsernameSchema } from '$lib/entities/membership/user/model/dto'
   import { updateUsername } from '$lib/entities/membership/user/write/writes'
   import { m } from '$lib/paraglide/messages'

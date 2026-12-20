@@ -1,6 +1,6 @@
 import { getRequestEvent } from '$app/server'
 import type { ReauthAction } from '$lib/auth'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { userSettings } from '$lib/infra/db/schema'
 import { refuseCommand } from '$lib/infra/remote/authed.server'

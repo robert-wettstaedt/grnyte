@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
   import { replaceUrl } from '$lib/ui/state/navigation.svelte'
   import { onMount } from 'svelte'
 

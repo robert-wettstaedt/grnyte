@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import { TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
 import { render, screen } from '@testing-library/svelte'
 import { expect, it } from 'vitest'

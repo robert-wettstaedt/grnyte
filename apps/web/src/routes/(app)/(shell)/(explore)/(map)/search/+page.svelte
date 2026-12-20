@@ -1,15 +1,20 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import AreaRow from '$lib/components/EntityRow/AreaRow.svelte'
-  import BlockRow from '$lib/components/EntityRow/BlockRow.svelte'
-  import RouteRow from '$lib/components/EntityRow/RouteRow.svelte'
-  import UserRow from '$lib/components/EntityRow/UserRow.svelte'
-  import { entityCrumbs } from '$lib/components/EntitySearch/entityItems'
-  import { entityGroupLabel, searchOutcome, sources, type EntityType } from '$lib/components/EntitySearch/search.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import OfflineNotice from '$lib/components/OfflineNotice/OfflineNotice.svelte'
-  import QueryError from '$lib/components/QueryState/QueryError.svelte'
+  import AreaRow from '$lib/components/display/entity/EntityRow/AreaRow.svelte'
+  import BlockRow from '$lib/components/display/entity/EntityRow/BlockRow.svelte'
+  import RouteRow from '$lib/components/display/entity/EntityRow/RouteRow.svelte'
+  import UserRow from '$lib/components/display/entity/EntityRow/UserRow.svelte'
+  import { entityCrumbs } from '$lib/components/display/entity/EntitySearch/entityItems'
+  import {
+    entityGroupLabel,
+    searchOutcome,
+    sources,
+    type EntityType,
+  } from '$lib/components/display/entity/EntitySearch/search.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import QueryError from '$lib/components/feedback/QueryState/QueryError.svelte'
+  import OfflineNotice from '$lib/components/status/OfflineNotice.svelte'
   import { areaList } from '$lib/entities/guidebook/area/model/resources.svelte'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import { blockList } from '$lib/entities/guidebook/block/model/resources.svelte'

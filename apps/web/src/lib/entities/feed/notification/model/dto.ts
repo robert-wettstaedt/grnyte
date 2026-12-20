@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import type { EventObjectType } from '$lib/entities/feed/event/model/dto'
 import type { EventEntity } from '$lib/entities/feed/event/model/entity'
 import type { Author } from '$lib/entities/ref/displayName'

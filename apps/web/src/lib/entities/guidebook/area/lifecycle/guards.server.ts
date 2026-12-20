@@ -1,4 +1,4 @@
-import { formError, type FormMessage } from '$lib/components/forms/schemas'
+import { formError, type FormMessage } from '$lib/components/forms/validation/schemas'
 import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 /**
  * The database-backed authorization for area mutations.

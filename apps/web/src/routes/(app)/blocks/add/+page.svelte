@@ -1,6 +1,6 @@
 <script lang="ts">
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import ReopenParentless from '$lib/components/WriteOutcomes/ReopenParentless.svelte'
+  import ReopenParentless from '$lib/components/feedback/WriteOutcomes/ReopenParentless.svelte'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
 </script>

@@ -1,5 +1,5 @@
 import { resolve } from '$app/paths'
-import type * as z from '$lib/components/forms/zod'
+import type * as z from '$lib/components/forms/validation/zod'
 import { getLocale } from '$lib/paraglide/runtime'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'

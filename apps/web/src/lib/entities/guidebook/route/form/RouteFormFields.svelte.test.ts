@@ -1,5 +1,5 @@
-import '$lib/components/forms/screen.fixture'
-import { createFormStore } from '$lib/components/forms/store.svelte'
+import '$lib/components/forms/core/screen.fixture'
+import { createFormStore } from '$lib/components/forms/core/store.svelte'
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -15,8 +15,8 @@ vi.mock('$lib/ui/state/global.svelte', () => ({
 }))
 vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 // Zero-backed or editor-heavy, and none of them holds one of the four values under test.
-vi.mock('$lib/components/Breadcrumb/Breadcrumb.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/shell/page/Breadcrumb.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/entities/guidebook/attributes/firstAscensionist/model/FirstAscentField.svelte', () => ({
   default: () => {},
 }))
@@ -84,7 +84,7 @@ it('holds the values no text input owns in the store it submits from', async () 
 
 describe('a rating conflict', () => {
   it('takes a star picked after Theirs as Mine', async () => {
-    const { createConflicts } = await import('$lib/components/forms/conflicts.svelte')
+    const { createConflicts } = await import('$lib/components/forms/seed/conflicts.svelte')
     const conflicts = createConflicts(() => ({ rating: '1' }))
     conflicts.add([{ at: null, by: null, field: 'rating' }], false)
     const { getByRole } = render(RouteFormFields, {

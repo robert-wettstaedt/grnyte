@@ -1,5 +1,5 @@
-import { formError, mailedCodeSchema, passwordSchema } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import { formError, mailedCodeSchema, passwordSchema } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 
 // Beside `account.remote.ts`, which may export only remote functions: the store forms need these too.
 

@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import type { DeviceSync } from '$lib/ui/state/engine'
 import { render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'

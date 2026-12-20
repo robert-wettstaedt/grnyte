@@ -1,6 +1,6 @@
 import { getRequestEvent } from '$app/server'
 import { requireLiveSession } from '$lib/auth/server/session.server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { toAuthor, toDisplayName } from '$lib/entities/ref/displayName'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { moderationDecisions, moderationDecisionSubjects, regions, users } from '$lib/infra/db/schema'

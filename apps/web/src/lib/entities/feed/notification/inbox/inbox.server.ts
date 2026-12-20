@@ -1,5 +1,5 @@
-import { formError } from '$lib/components/forms/schemas'
-import type * as z from '$lib/components/forms/zod'
+import { formError } from '$lib/components/forms/validation/schemas'
+import type * as z from '$lib/components/forms/validation/zod'
 import { writeUserSettings } from '$lib/entities/membership/user/write/settings.server'
 import * as schema from '$lib/infra/db/schema'
 import { events, notifications, pushSubscriptions, userSettings } from '$lib/infra/db/schema'

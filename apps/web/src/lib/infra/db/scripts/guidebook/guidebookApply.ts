@@ -4,7 +4,7 @@
  * the list's `old` value, and fails it when a postcondition does not hold.
  */
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import { blank } from '../../../../components/forms/schemas'
+import { blank } from '../../../../components/forms/validation/schemas'
 import { objectColumns } from '../../../../entities/feed/event/emit/event.server'
 import { refreshAreaType, stampDeletedAt } from '../../../../entities/guidebook/area/model/area.server'
 import { recalcUserGradeAndRating } from '../../../../entities/guidebook/route/attributes/user-grade.server'

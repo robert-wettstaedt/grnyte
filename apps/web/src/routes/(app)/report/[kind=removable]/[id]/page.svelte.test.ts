@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -28,7 +28,7 @@ vi.mock('$lib/ui/state/toast/toast', async (original) => ({
   ...(await original<typeof import('$lib/ui/state/toast/toast')>()),
   toaster: toast,
 }))
-vi.mock('$lib/components/Markdown/Markdown.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/display/text/Markdown/Markdown.svelte', () => ({ default: () => {} }))
 Element.prototype.scrollIntoView = () => {}
 
 const legalLink = () => screen.queryByRole('link', { name: /How to report unlawful content/ })

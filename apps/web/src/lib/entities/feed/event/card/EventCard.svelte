@@ -7,13 +7,13 @@
   relative clock, and the grade labels that need `globalState`.
 -->
 <script lang="ts">
-  import Avatar from '$lib/components/Avatar/Avatar.svelte'
-  import HydratedRow from '$lib/components/EntityRow/HydratedRow.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Markdown from '$lib/components/Markdown/Markdown.svelte'
-  import Message from '$lib/components/Message/Message.svelte'
-  import Name from '$lib/components/Message/Name.svelte'
-  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
+  import HydratedRow from '$lib/components/display/entity/EntityRow/row/HydratedRow.svelte'
+  import Markdown from '$lib/components/display/text/Markdown/Markdown.svelte'
+  import RelativeTime from '$lib/components/display/text/RelativeTime.svelte'
+  import Avatar from '$lib/components/display/visual/Avatar.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Message from '$lib/components/feedback/states/Message.svelte'
+  import Name from '$lib/components/feedback/states/Name.svelte'
   import { projectBanner, type EventCardView } from '$lib/entities/feed/event/card/card'
   import type { CardAscent } from '$lib/entities/feed/event/card/cardView'
   import { eventEntityKey } from '$lib/entities/feed/event/model/entity'

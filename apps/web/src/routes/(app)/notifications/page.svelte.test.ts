@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import type { NotificationListItem } from '$lib/entities/feed/notification/model/dto'
 import type { QueryPhase } from '$lib/sync/resource.svelte'
 import { render } from '@testing-library/svelte'

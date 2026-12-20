@@ -1,4 +1,4 @@
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { error } from '@sveltejs/kit'
 
 /** A merged source never comes back. Asked before the write, so the refusal reads as one rather than

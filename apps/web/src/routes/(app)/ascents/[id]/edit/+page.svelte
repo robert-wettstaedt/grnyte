@@ -1,9 +1,9 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import Form from '$lib/components/forms/Form.svelte'
-  import { editSession } from '$lib/components/forms/gate/editSession.svelte'
-  import { createFormStore } from '$lib/components/forms/store.svelte'
+  import Form from '$lib/components/forms/core/Form.svelte'
+  import { createFormStore } from '$lib/components/forms/core/store.svelte'
+  import { editSession } from '$lib/components/forms/seed/gate/editSession.svelte'
   import { rowNid } from '$lib/entities/device/deviceId.svelte'
   import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { routeDetail } from '$lib/entities/guidebook/route/model/resources.svelte'

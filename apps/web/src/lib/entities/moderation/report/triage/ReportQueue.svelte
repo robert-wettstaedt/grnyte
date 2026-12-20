@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
-  import Dialog from '$lib/components/Dialog/Dialog.svelte'
-  import Disclosure from '$lib/components/Disclosure/Disclosure.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Dialog from '$lib/components/overlay/Dialog.svelte'
+  import Disclosure from '$lib/components/overlay/Disclosure.svelte'
   import { GROUND_LABELS, KIND_LABELS } from '$lib/entities/moderation/moderation/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'

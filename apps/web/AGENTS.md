@@ -46,7 +46,7 @@ Supabase, Drizzle ORM.
   the key read whole, merges). Read it first. Only `e2e/fixtures.ts` inserting a region skips it,
   typing the blob as `RegionSettings` (a mistyped `attributions` is silently dropped on read), and
   `split-region` copying the source's blob verbatim into new regions under its row lock.
-- Form fields live in a per-mount `createFormStore` (`$lib/components/forms/store.svelte`). Only auth pages,
+- Form fields live in a per-mount `createFormStore` (`$lib/components/forms/core/store.svelte`). Only auth pages,
   invite accept and sign-out use Kit remote forms.
 - Add/edit forms on a parameterised route seed per entity (`/areas/1/blocks/add` and
   `/areas/2/blocks/add` are one route). Wait on rows through `Form`'s (or `FormGate`'s) `waitFor` +
@@ -54,11 +54,11 @@ Supabase, Drizzle ORM.
   ascensionists, a pin) marks the wait `whole: true`: relations arrive after the row, and
   `updateRoute` deletes what the submit omits, so an unloaded list is data loss
   (`routes/[id]/edit`, `e2e/form-seeding.spec.ts`). Outside a gate use `seedOnKeyChange`
-  (`$lib/components/forms/seed.svelte.ts`).
+  (`$lib/components/forms/seed/seed.svelte.ts`).
 - A write that sends more than one field, or one entry of a list, sends `was` (the values it
   replaces, `wasOf`) and the server writes only what `was` names, refusing a field changed since
-  before its first write (`fieldEdit`, `$lib/components/forms/was.ts`). A whole value that cannot be split (an
-  order) sends its fingerprint as `was` (`$lib/components/forms/fingerprint.ts`, never a count). Capture `was`
+  before its first write (`fieldEdit`, `$lib/components/forms/seed/was.ts`). A whole value that cannot be split (an
+  order) sends its fingerprint as `was` (`$lib/components/forms/seed/fingerprint.ts`, never a count). Capture `was`
   where the loaded value stops being observable: the seed for a form, the FIRST EDIT for the topo
   editor (its stored path text). Computed at submit time it protects nothing.
 - Icons: `<Icon name="...">`; only `icons.ts` and `Icon.svelte` import lucide.

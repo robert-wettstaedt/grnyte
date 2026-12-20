@@ -1,4 +1,4 @@
-import type { IconName } from '$lib/components/Icon/icons'
+import type { IconName } from '$lib/components/display/visual/Icon/icons'
 import { getContext, setContext, untrack } from 'svelte'
 import { SvelteSet } from 'svelte/reactivity'
 

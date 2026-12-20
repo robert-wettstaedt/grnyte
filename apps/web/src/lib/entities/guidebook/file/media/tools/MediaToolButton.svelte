@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import type { IconName } from '$lib/components/Icon/icons'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import type { IconName } from '$lib/components/display/visual/Icon/icons'
   import type { Snippet } from 'svelte'
   import type { ClassValue, HTMLButtonAttributes } from 'svelte/elements'
   import { MEDIA_TOOL } from '../viewer/toolbar'

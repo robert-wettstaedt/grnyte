@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import SourceField from '$lib/entities/guidebook/file/media/tools/SourceField.svelte'
   import { imageRejectionMessage } from '$lib/entities/guidebook/file/upload/rejection'
   import {

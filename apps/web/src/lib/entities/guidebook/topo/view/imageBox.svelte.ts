@@ -1,4 +1,4 @@
-import type { ImageFailure } from '$lib/components/Image/failure'
+import type { ImageFailure } from '$lib/components/display/visual/Image/failure'
 
 /**
  * The coordinate space a topo overlay is drawn in, shared by the viewer and the editor.

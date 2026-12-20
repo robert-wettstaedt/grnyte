@@ -1,5 +1,5 @@
 import { checkRegionPermission, REGION_PERMISSION_READ } from '$lib/auth'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { areas, blocks, favorites, routes } from '$lib/infra/db/schema'
 import type { Context } from '$lib/infra/remote/authed.server'
 import { byIdOrUuid } from '$lib/infra/remote/require.server'

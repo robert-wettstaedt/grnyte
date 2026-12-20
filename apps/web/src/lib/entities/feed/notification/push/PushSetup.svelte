@@ -10,7 +10,7 @@
   One dismissal flag across every surface that shows this, so somebody is asked once in total.
 -->
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
   import { installPromoMode } from '$lib/ui/state/pwa/install.svelte'
   import { dismissPushPrompt, enablePush, promptDismissed, pushState } from '$lib/ui/state/pwa/push.svelte'

@@ -1,4 +1,4 @@
-import { createConflicts, type ConflictSide } from '$lib/components/forms/conflicts.svelte'
+import { createConflicts, type ConflictSide } from '$lib/components/forms/seed/conflicts.svelte'
 import { describe, expect, it } from 'vitest'
 import { NON_CANONICAL_PATH } from '../lines/lines.fixture'
 import { convertPathToPoints } from '../model/mapper'

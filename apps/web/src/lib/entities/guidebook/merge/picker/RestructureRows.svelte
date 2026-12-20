@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { IconName } from '$lib/components/Icon/icons'
-  import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
-  import { openAfter } from '$lib/components/Modal/nested'
+  import MenuRow from '$lib/components/controls/MenuRow.svelte'
+  import type { IconName } from '$lib/components/display/visual/Icon/icons'
+  import { openAfter } from '$lib/components/overlay/Modal/layout/nested'
   import { m } from '$lib/paraglide/messages'
 
   interface Props {

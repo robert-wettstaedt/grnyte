@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { getRequestEvent } from '$app/server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'

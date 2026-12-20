@@ -1,6 +1,6 @@
 <script lang="ts">
   import { PUBLIC_APPLICATION_NAME as name } from '$env/static/public'
-  import ProsePage from '$lib/components/ProsePage/ProsePage.svelte'
+  import ProsePage from '$lib/components/shell/page/ProsePage.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { legalLinks, renderLegal } from '../../legal/links'

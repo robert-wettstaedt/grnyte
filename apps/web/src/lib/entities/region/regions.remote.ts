@@ -1,5 +1,5 @@
 import { command, query } from '$app/server'
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { authedQuery } from '$lib/infra/remote/authed.server'
 import { deleteRegionSchema, handOverSchema, regionFkSchema } from '../membership/region/model/dto'
 import * as body from '../membership/region/write/regions.server'

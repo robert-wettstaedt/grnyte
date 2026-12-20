@@ -1,8 +1,8 @@
 <script lang="ts">
   import { browser } from '$app/environment'
   import { resolve } from '$app/paths'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { mergeMapLayers } from '$lib/entities/membership/region/settings/settings'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'

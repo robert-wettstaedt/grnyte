@@ -11,7 +11,7 @@
   import TermsAgree from '$lib/auth/methods/TermsAgree.svelte'
   import BotCheck from '$lib/components/forms/bot/BotCheck.svelte'
   import AuthField from '$lib/components/forms/fields/AuthField.svelte'
-  import FormError from '$lib/components/forms/fields/FormError.svelte'
+  import FormError from '$lib/components/forms/fields/wrapper/FormError.svelte'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/state/motion.svelte'
   import { fade } from 'svelte/transition'

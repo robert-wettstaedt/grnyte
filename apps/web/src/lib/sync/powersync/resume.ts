@@ -1,4 +1,4 @@
-import type { ResumeState } from '$lib/components/StatusBar/statusBar'
+import type { ResumeState } from '$lib/components/status/statusBar'
 /** Hidden longer than this, a page may have been frozen (Safari froze one after 4 s, design D14), so the sync restarts. */
 export const RESUME_STALE_MS = 3_000
 /** A page that was still live catches up within about this long, so the status bar waits it out. */

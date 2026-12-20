@@ -1,5 +1,5 @@
-import { formError } from '$lib/components/forms/schemas'
-import { settle } from '$lib/components/forms/screen.fixture'
+import { settle } from '$lib/components/forms/core/screen.fixture'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { wipeAndLeave } from '$lib/ui/state/pwa/wipe'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

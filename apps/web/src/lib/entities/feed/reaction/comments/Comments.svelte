@@ -12,11 +12,11 @@
 -->
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import Avatar from '$lib/components/Avatar/Avatar.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Markdown from '$lib/components/Markdown/Markdown.svelte'
-  import QueryState from '$lib/components/QueryState/QueryState.svelte'
-  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
+  import Markdown from '$lib/components/display/text/Markdown/Markdown.svelte'
+  import RelativeTime from '$lib/components/display/text/RelativeTime.svelte'
+  import Avatar from '$lib/components/display/visual/Avatar.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
   import type { CommentListItem } from '$lib/entities/feed/reaction/model/dto'
   import { deleteComment, restoreComment } from '$lib/entities/feed/reaction/write/writes'
   import NotUploadedBadge from '$lib/entities/guidebook/file/upload/dropzone/NotUploadedBadge.svelte'

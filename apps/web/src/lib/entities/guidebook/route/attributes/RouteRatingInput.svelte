@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
 
   // Interactive sibling of RouteRating: 1–3 star quality picker. Tapping the current

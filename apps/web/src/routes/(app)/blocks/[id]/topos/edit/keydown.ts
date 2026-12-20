@@ -1,4 +1,4 @@
-import { isTypingInField } from '$lib/components/SiblingNav/siblingNav'
+import { isTypingInField } from '$lib/components/shell/page/siblingNav'
 import type { TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
 import { anchorX } from '$lib/entities/guidebook/topo/lines/order'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'

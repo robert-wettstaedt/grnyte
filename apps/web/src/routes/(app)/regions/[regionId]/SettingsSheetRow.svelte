@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import type { Snippet } from 'svelte'
 
   // The shape every row on these screens shares: the whole row is the trigger, and its sheet

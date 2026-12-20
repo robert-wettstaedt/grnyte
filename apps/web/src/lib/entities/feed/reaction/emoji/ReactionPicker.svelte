@@ -8,8 +8,8 @@
   phone has no hover and a hidden long-press affordance goes undiscovered.
 -->
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { QUICK_REACTIONS } from '$lib/entities/feed/reaction/model/dto'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/state/motion.svelte'

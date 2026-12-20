@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  import { serverMessage } from '$lib/components/forms/issue'
-  import { formError } from '$lib/components/forms/schemas'
+  import { serverMessage } from '$lib/components/forms/validation/issue'
+  import { formError } from '$lib/components/forms/validation/schemas'
 
   /** Whether a screen's command was refused for want of a confirmation: the screen then calls `require()`. */
   export const isReauthRequired = (cause: unknown): boolean => serverMessage(cause) === formError('auth_reauthRequired')
@@ -24,14 +24,14 @@
 
 <script lang="ts">
   import type { ReauthAction } from '$lib/auth'
-  import Banner from '$lib/components/Banner/Banner.svelte'
-  import { submitCommand } from '$lib/components/forms/command'
-  import FormHint from '$lib/components/forms/fields/FormHint.svelte'
-  import { createFormStore } from '$lib/components/forms/store.svelte'
-  import * as z from '$lib/components/forms/zod'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
-  import SkeletonText from '$lib/components/Skeleton/SkeletonText.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import SkeletonText from '$lib/components/feedback/Skeleton/SkeletonText.svelte'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
+  import { createFormStore } from '$lib/components/forms/core/store.svelte'
+  import FormHint from '$lib/components/forms/fields/wrapper/FormHint.svelte'
+  import { submitCommand } from '$lib/components/forms/submit/command'
+  import * as z from '$lib/components/forms/validation/zod'
+  import Banner from '$lib/components/shell/page/Banner.svelte'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/state/motion.svelte'
   import { leaveIfSessionEnded } from '$lib/ui/state/toast/sessionEnded'

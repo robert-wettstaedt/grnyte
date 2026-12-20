@@ -8,7 +8,7 @@
  * Its own module because the recipient rule is the one thing here worth testing against a real database.
  */
 import { REGION_PERMISSION_READ } from '$lib/auth'
-import { getReferences } from '$lib/components/Markdown/lib/remark-references'
+import { getReferences } from '$lib/components/display/text/Markdown/remark/remark-references'
 import { objectColumns, type EventObject } from '$lib/entities/feed/event/emit/event.server'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { notifications, regionMembers, rolePermissions, users } from '$lib/infra/db/schema'

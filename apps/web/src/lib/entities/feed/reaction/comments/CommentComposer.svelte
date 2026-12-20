@@ -6,9 +6,9 @@
   part of reading a feed, and this component only mounts once a thread is on screen.
 -->
 <script lang="ts">
-  import Avatar from '$lib/components/Avatar/Avatar.svelte'
-  import { randomId } from '$lib/components/forms/randomId'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Avatar from '$lib/components/display/visual/Avatar.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import { randomId } from '$lib/components/forms/core/randomId'
   import { COMMENT_MAX_LENGTH } from '$lib/entities/feed/reaction/model/dto'
   import { postComment } from '$lib/entities/feed/reaction/write/writes'
   import { m } from '$lib/paraglide/messages'
@@ -113,7 +113,7 @@
     <Avatar name={global.user?.username ?? ''} size={36} solid loading={global.user == null} />
 
     <div class="min-w-0 flex-1">
-      {#await import('$lib/components/MarkdownEditor/MarkdownEditor.svelte') then { default: MarkdownEditor }}
+      {#await import('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte') then { default: MarkdownEditor }}
         <MarkdownEditor
           compact
           onsend={() => void send()}

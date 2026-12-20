@@ -1,9 +1,9 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import RouteList from '$lib/components/EntityRow/RouteList.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import QueryState from '$lib/components/QueryState/QueryState.svelte'
+  import RouteList from '$lib/components/display/entity/EntityRow/RouteList.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
   import { rowNid } from '$lib/entities/device/deviceId.svelte'
   import { areaDetail } from '$lib/entities/guidebook/area/model/resources.svelte'
   import { countRoutesByGrade } from '$lib/entities/guidebook/attributes/grade/chart/counts'

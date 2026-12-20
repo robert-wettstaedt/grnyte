@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Toaster from '$lib/components/Toaster/Toaster.svelte'
+  import Toaster from '$lib/components/status/Toaster.svelte'
   import { toaster } from '$lib/ui/state/toast/toast'
 
   let { fix = undefined }: { fix?: null | number } = $props()

@@ -1,5 +1,5 @@
-import { formError } from '$lib/components/forms/schemas'
-import type * as z from '$lib/components/forms/zod'
+import { formError } from '$lib/components/forms/validation/schemas'
+import type * as z from '$lib/components/forms/validation/zod'
 import { areas, blocks, routes } from '$lib/infra/db/schema'
 import type { Context } from '$lib/infra/remote/authed.server'
 import { requireRow } from '$lib/infra/remote/require.server'

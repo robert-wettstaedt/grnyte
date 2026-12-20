@@ -9,9 +9,9 @@
 </script>
 
 <script lang="ts">
-  import Avatar from '$lib/components/Avatar/Avatar.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
+  import Avatar from '$lib/components/display/visual/Avatar.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import SkeletonRows from '$lib/components/feedback/Skeleton/SkeletonRows.svelte'
   import { firstAscensionistList } from '$lib/entities/guidebook/attributes/firstAscensionist/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
   import { expectingMore } from '$lib/sync/resource.svelte'

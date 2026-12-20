@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ConfirmDialog from '$lib/components/Dialog/Dialog.svelte'
+  import ConfirmDialog from '$lib/components/overlay/Dialog.svelte'
   import RemovalChoice from '$lib/entities/moderation/moderation/decision/RemovalChoice.svelte'
   import { m } from '$lib/paraglide/messages'
   import type { HTMLButtonAttributes } from 'svelte/elements'

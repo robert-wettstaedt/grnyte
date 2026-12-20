@@ -1,6 +1,6 @@
 import { getRequestEvent } from '$app/server'
 import { CONTESTED_SIGNUP, isContested } from '$lib/auth'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { db } from '$lib/infra/db/db.server'
 import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
 import { logServerFailure } from '$lib/infra/logging/failure.server'

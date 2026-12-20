@@ -9,8 +9,8 @@
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Toaster from '$lib/components/Toaster/Toaster.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Toaster from '$lib/components/status/Toaster.svelte'
   // Remote functions, not `writes.ts`: this page renders outside `(app)`, with no Zero client.
   import { deleteFile, setFileVisibility } from '$lib/entities/file/files.remote'
   import MediaDeleteControl from '$lib/entities/guidebook/file/media/tools/MediaDeleteControl.svelte'

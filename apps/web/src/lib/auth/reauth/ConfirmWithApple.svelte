@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import { revokes, type ReauthAction } from '$lib/auth'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
   import { m } from '$lib/paraglide/messages'
   import AppleLogo from '../methods/AppleLogo.svelte'
 

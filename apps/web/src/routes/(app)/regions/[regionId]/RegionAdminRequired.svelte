@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
+  import ErrorState from '$lib/components/feedback/states/ErrorState.svelte'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
 

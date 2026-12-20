@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import Avatar from '$lib/components/Avatar/Avatar.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Avatar from '$lib/components/display/visual/Avatar.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { ProfileStats } from '$lib/entities/logbook/ascent/summary/stats'
   import { m } from '$lib/paraglide/messages'
 

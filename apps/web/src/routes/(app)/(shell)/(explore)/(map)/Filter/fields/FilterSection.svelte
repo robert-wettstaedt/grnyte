@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Disclosure from '$lib/components/Disclosure/Disclosure.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Disclosure from '$lib/components/overlay/Disclosure.svelte'
   import type { Snippet } from 'svelte'
 
   interface Props {

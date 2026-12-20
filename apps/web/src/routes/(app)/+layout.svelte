@@ -3,14 +3,14 @@
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
-  import { restoreInUrl } from '$lib/components/forms/gate/editSession.svelte'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
-  import StatusBar from '$lib/components/StatusBar/StatusBar.svelte'
-  import PillHost from '$lib/components/StatusPill/PillHost.svelte'
-  import Toaster from '$lib/components/Toaster/Toaster.svelte'
-  import { shownOnPage } from '$lib/components/WriteOutcomes/kept'
-  import WriteOutcomes from '$lib/components/WriteOutcomes/WriteOutcomes.svelte'
+  import ErrorState from '$lib/components/feedback/states/ErrorState.svelte'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
+  import { shownOnPage } from '$lib/components/feedback/WriteOutcomes/kept'
+  import WriteOutcomes from '$lib/components/feedback/WriteOutcomes/WriteOutcomes.svelte'
+  import { restoreInUrl } from '$lib/components/forms/seed/gate/editSession.svelte'
+  import PillHost from '$lib/components/status/pill/PillHost.svelte'
+  import StatusBar from '$lib/components/status/StatusBar.svelte'
+  import Toaster from '$lib/components/status/Toaster.svelte'
   import { UNREAD_CAP } from '$lib/entities/feed/notification/model/resources.svelte'
   import { REGIONLESS_PATHS } from '$lib/entities/membership/region/model/paths'
   import { reportClientError, reportIfOnline } from '$lib/infra/logging/report'
@@ -222,7 +222,7 @@
     <!-- transform-gpu makes this row the containing block for the app's `fixed` chrome
          (nav rail, tab bar, map overlays), so they sit below the bar instead of under
          it. Dialogs portal to <body> and stay viewport-fixed; panels lined up with this
-         chrome start at `--app-frame-top` (`$lib/components/Modal/placement`).
+         chrome start at `--app-frame-top` (`$lib/components/overlay/Modal/layout/placement`).
          `data-app-frame` is how that chrome measures against this row, not the viewport. -->
     <div class="flex min-h-0 flex-1 transform-gpu" data-app-frame>
       <!-- Walls off client render/effect crashes so one broken page doesn't blank the

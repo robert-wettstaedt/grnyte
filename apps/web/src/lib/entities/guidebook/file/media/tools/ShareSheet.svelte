@@ -8,8 +8,8 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import type { FileVisibility, MediaFile } from '$lib/entities/guidebook/file/model/dto'
   import { setFileVisibility } from '$lib/entities/guidebook/file/write/writes'
   import { videoView } from '$lib/infra/media/videos/view.svelte'

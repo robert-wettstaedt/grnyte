@@ -1,4 +1,4 @@
-import { orderFingerprint } from '$lib/components/forms/fingerprint'
+import { orderFingerprint } from '$lib/components/forms/seed/fingerprint'
 import { dropGuidebookRegion, reachable, seedBlock, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { seedWriter } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'

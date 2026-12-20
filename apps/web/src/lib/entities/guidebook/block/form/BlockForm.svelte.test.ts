@@ -1,5 +1,5 @@
-import '$lib/components/forms/screen.fixture'
-import { createFormStore } from '$lib/components/forms/store.svelte'
+import '$lib/components/forms/core/screen.fixture'
+import { createFormStore } from '$lib/components/forms/core/store.svelte'
 import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ vi.mock('../geolocation/BlockGeolocationField.svelte', async () => ({
 vi.mock('$lib/map/picker/GeolocationPickerScreen.svelte', async () => ({
   default: (await import('../geolocation/GeolocationPickerScreen.fixture.svelte')).default,
 }))
-vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/map/explore/exploreData.svelte', () => ({
   createAreaPickerMapData: () => ({ areaExtent: undefined, mapData: {} }),
 }))

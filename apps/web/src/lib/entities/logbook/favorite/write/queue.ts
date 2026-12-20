@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { deviceNid, deviceRefs, rowWhere, type QueueEntry } from '$lib/sync/powersync/queue'
 import { FAVORITE_TABLE, favoriteSetArgs } from '../model/dto'
 

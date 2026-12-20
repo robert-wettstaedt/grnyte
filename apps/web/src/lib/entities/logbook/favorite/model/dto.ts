@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 
 export type FavoriteEntityType = 'area' | 'block' | 'route'
 

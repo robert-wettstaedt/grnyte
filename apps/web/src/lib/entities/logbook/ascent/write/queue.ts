@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { deleteEntry } from '$lib/entities/device/deviceRemoval'
 import { callerUser, deviceNid, deviceRefs, rowWhere, writeEdit, type QueueEntry } from '$lib/sync/powersync/queue'
 import { describeRow, editEntry, onDevice } from '$lib/sync/powersync/subject'

@@ -1,5 +1,5 @@
 import { PUBLIC_SUPABASE_URL } from '$env/static/public'
-import { clearViewed } from '$lib/components/EntitySearch/recent.svelte'
+import { clearViewed } from '$lib/components/display/entity/EntitySearch/recent.svelte'
 import { IMAGE_CACHE } from '$lib/infra/media/images/derivatives'
 import { clearPowerSync } from '$lib/sync/powersync/db.svelte'
 import { clearHistory } from '../search/searchHistory'

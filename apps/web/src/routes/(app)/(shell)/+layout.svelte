@@ -1,8 +1,8 @@
 <script lang="ts">
-  import NavRail from '$lib/components/AppNav/NavRail.svelte'
-  import TabBar from '$lib/components/AppNav/TabBar.svelte'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
-  import PillHost from '$lib/components/StatusPill/PillHost.svelte'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
+  import NavRail from '$lib/components/shell/AppNav/NavRail.svelte'
+  import TabBar from '$lib/components/shell/AppNav/TabBar.svelte'
+  import PillHost from '$lib/components/status/pill/PillHost.svelte'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { createPillSurface } from '$lib/ui/state/pill.svelte'
   import { createScrollSurface } from '$lib/ui/state/scroll'

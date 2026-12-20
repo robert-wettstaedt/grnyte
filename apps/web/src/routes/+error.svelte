@@ -2,7 +2,7 @@
   import { browser } from '$app/environment'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
-  import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
+  import ErrorState from '$lib/components/feedback/states/ErrorState.svelte'
   import { m } from '$lib/paraglide/messages'
   import { isOnline } from '$lib/ui/state/online.svelte'
 

@@ -13,7 +13,7 @@
   uses, which puts the reader on one idiom rather than two that behave differently.
 -->
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { ChangeView } from '$lib/entities/feed/event/change/change'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/state/motion.svelte'

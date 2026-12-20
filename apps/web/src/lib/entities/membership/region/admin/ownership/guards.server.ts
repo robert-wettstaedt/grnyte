@@ -1,4 +1,4 @@
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 /**
  * The database-backed half of the region mutation guards.
  *

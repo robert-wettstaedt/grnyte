@@ -17,8 +17,8 @@
 </script>
 
 <script lang="ts">
-  import Row from '$lib/components/EntityRow/Row.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Row from '$lib/components/display/entity/EntityRow/row/Row.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { Snippet } from 'svelte'
 
   interface Props {

@@ -6,7 +6,7 @@
   their locale, their unit preference, their grading scale, and the copy behind a message key.
 -->
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { readStoredName } from '$lib/entities/feed/event/card/text/storedName'
   import type { ChangeView, PairFormat, SourceSide } from '$lib/entities/feed/event/change/change'
   import { getGradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'

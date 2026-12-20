@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -34,8 +34,8 @@ vi.mock('$lib/entities/guidebook/route/model/resources.svelte', () => ({
 }))
 vi.mock('$lib/entities/logbook/ascent/model/permissions', () => ({ canLogAscent: () => true }))
 vi.mock('$lib/entities/logbook/ascent/write/writes', () => ({ createAscent }))
-vi.mock('$lib/components/Breadcrumb/Breadcrumb.svelte', () => ({ CRUMB_LINK: '', default: () => {} }))
-vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/shell/page/Breadcrumb.svelte', () => ({ CRUMB_LINK: '', default: () => {} }))
+vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/entities/guidebook/file/upload/dropzone/MediaDropZone.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/entities/guidebook/file/upload/upload-manager.svelte', () => ({ finalizeMediaUploads: vi.fn() }))
 vi.mock('$lib/ui/state/engine', () => ({

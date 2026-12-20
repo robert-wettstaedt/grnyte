@@ -7,7 +7,7 @@
   hydrate it) starts when the reader asks for the log, not on every detail page view.
 -->
 <script lang="ts">
-  import QueryState from '$lib/components/QueryState/QueryState.svelte'
+  import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
   import { eventFeed, type EventFeedFilter } from '$lib/entities/feed/event/feed/feed.svelte'
   import { m } from '$lib/paraglide/messages'
   import EventFeed from './EventFeed.svelte'

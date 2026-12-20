@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import AreaRow from '$lib/components/EntityRow/AreaRow.svelte'
+  import AreaRow from '$lib/components/display/entity/EntityRow/AreaRow.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
   import { countRoutesByGrade } from '$lib/entities/guidebook/attributes/grade/chart/counts'
   import NotUploadedBadge from '$lib/entities/guidebook/file/upload/dropzone/NotUploadedBadge.svelte'

@@ -7,7 +7,7 @@
   scoped one.
 -->
 <script lang="ts">
-  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
+  import RelativeTime from '$lib/components/display/text/RelativeTime.svelte'
   import type { EventCardView } from '$lib/entities/feed/event/card/card'
   import MediaLightbox from '$lib/entities/guidebook/file/media/viewer/MediaLightbox.svelte'
   import { m } from '$lib/paraglide/messages'

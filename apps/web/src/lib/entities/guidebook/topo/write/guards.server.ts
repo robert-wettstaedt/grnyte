@@ -1,4 +1,4 @@
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 /**
  * The load-and-gate pairs the topo mutations share. Every one authorizes on a region_fk, which the

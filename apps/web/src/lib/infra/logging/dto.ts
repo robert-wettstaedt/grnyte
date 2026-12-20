@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { MAX_ERROR_LENGTH } from './stringify'
 
 const MAX_NAVIGATOR_BYTES = 4096

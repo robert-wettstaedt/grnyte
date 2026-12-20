@@ -5,7 +5,7 @@ import {
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
 } from '$lib/auth'
-import type * as z from '$lib/components/forms/zod'
+import type * as z from '$lib/components/forms/validation/zod'
 import { OUTLIVES_MEMBERSHIP } from '$lib/entities/feed/notification/row/sourceType'
 import { videoReadiness } from '$lib/entities/guidebook/file/model/dto'
 import { DEFAULT_MAX_MEMBERS } from '$lib/entities/membership/region/model/limits'

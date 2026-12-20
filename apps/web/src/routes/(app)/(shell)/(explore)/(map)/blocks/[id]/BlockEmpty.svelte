@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import EmptyState, { EMPTY_CTA_PRIMARY } from '$lib/components/EmptyState/EmptyState.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import EmptyState, { EMPTY_CTA_PRIMARY } from '$lib/components/feedback/states/EmptyState.svelte'
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
   import { canAddRoute } from '$lib/entities/guidebook/route/model/permissions'
   import { m } from '$lib/paraglide/messages'

@@ -1,4 +1,4 @@
-import { entityItemMappers } from '$lib/components/EntitySearch/entityItems'
+import { entityItemMappers } from '$lib/components/display/entity/EntitySearch/entityItems'
 import { toAreaDetail } from '$lib/entities/guidebook/area/model/mapper'
 import { toAreaRow, toMapArea } from '$lib/entities/guidebook/area/model/resources.svelte'
 import { toFirstAscensionist } from '$lib/entities/guidebook/attributes/firstAscensionist/model/mapper'

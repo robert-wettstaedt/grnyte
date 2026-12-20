@@ -1,7 +1,7 @@
 <script lang="ts">
-  import RouteRow from '$lib/components/EntityRow/RouteRow.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import QueryState from '$lib/components/QueryState/QueryState.svelte'
+  import RouteRow from '$lib/components/display/entity/EntityRow/RouteRow.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
   import type { AscentType } from '$lib/entities/logbook/ascent/model/dto'

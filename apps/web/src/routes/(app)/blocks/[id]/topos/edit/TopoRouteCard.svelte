@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { conflictInset, type ConflictView } from '$lib/components/forms/conflicts.svelte'
-  import FieldConflict from '$lib/components/forms/fields/FieldConflict.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import KbdTooltip from '$lib/components/KbdTooltip/KbdTooltip.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import FieldConflict from '$lib/components/forms/fields/conflict/FieldConflict.svelte'
+  import { conflictInset, type ConflictView } from '$lib/components/forms/seed/conflicts.svelte'
+  import KbdTooltip from '$lib/components/overlay/KbdTooltip.svelte'
   import { getGradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import RouteGrade from '$lib/entities/guidebook/route/attributes/RouteGrade.svelte'

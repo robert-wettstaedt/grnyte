@@ -1,6 +1,6 @@
 <script lang="ts">
   import { PUBLIC_APPLICATION_NAME, PUBLIC_ORIGIN } from '$env/static/public'
-  import SignOutGuard from '$lib/components/SignOutGuard/SignOutGuard.svelte'
+  import SignOutGuard from '$lib/components/shell/SignOutGuard.svelte'
   import { watchForCrash } from '$lib/infra/logging/crash'
   import { m } from '$lib/paraglide/messages'
   import '../app.css'

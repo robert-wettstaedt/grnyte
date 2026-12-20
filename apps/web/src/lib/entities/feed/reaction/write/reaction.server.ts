@@ -3,7 +3,7 @@
  *
  * Apart from the write bodies because the subscriber rule is the one thing here worth testing.
  */
-import { getReferences } from '$lib/components/Markdown/lib/remark-references'
+import { getReferences } from '$lib/components/display/text/Markdown/remark/remark-references'
 import type { EventObject } from '$lib/entities/feed/event/emit/event.server'
 import { objectOf } from '$lib/entities/feed/event/model/dto'
 import {

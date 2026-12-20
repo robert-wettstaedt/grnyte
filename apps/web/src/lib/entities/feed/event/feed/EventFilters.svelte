@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { EventCategory } from '$lib/entities/feed/event/model/dto'
   import { UNREAD_CAP } from '$lib/entities/feed/notification/model/resources.svelte'
   import type { UserRegion } from '$lib/entities/membership/region/model/dto'

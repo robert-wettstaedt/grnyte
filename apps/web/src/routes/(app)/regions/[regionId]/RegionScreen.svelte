@@ -1,9 +1,9 @@
 <!-- An admin screen in any state but ready: the header and a way back always, then the state given,
      or while the region row is not here a spinner, and offline the notice nothing will resolve. -->
 <script lang="ts">
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
-  import OfflineNotice from '$lib/components/OfflineNotice/OfflineNotice.svelte'
-  import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
+  import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
+  import OfflineNotice from '$lib/components/status/OfflineNotice.svelte'
   import { back } from '$lib/ui/state/navigation.svelte'
   import { isOnline } from '$lib/ui/state/online.svelte'
   import type { Snippet } from 'svelte'

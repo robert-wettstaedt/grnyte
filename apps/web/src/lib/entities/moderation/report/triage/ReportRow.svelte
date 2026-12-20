@@ -1,7 +1,7 @@
 <!-- "Report…" in a More sheet, or "Reported" once the caller has an open report on it. The caller
      shows it only where `canReport` holds. -->
 <script lang="ts">
-  import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
+  import MenuRow from '$lib/components/controls/MenuRow.svelte'
   import type { RemovableKind } from '$lib/entities/moderation/moderation/model/dto'
   import { m } from '$lib/paraglide/messages'
   import { reportClaim } from '../model/dto'

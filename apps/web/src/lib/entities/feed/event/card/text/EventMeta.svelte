@@ -8,11 +8,11 @@
   answer from anything else it renders.
 -->
 <script lang="ts">
-  import Avatar from '$lib/components/Avatar/Avatar.svelte'
-  import Row from '$lib/components/EntityRow/Row.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
-  import { besideSheet } from '$lib/components/Modal/placement'
+  import Row from '$lib/components/display/entity/EntityRow/row/Row.svelte'
+  import Avatar from '$lib/components/display/visual/Avatar.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import { besideSheet } from '$lib/components/overlay/Modal/layout/placement'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { eventLines } from '$lib/entities/feed/event/card/text/line'
   import { metaLine } from '$lib/entities/feed/event/card/text/meta'
   import type { EventObjectType } from '$lib/entities/feed/event/model/dto'

@@ -1,6 +1,6 @@
 import { command, getRequestEvent, query } from '$app/server'
 import { requireLiveSession } from '$lib/auth/server/session.server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import { createRlsClient, db } from '$lib/infra/db/db.server'
 import { logServerFailure } from '$lib/infra/logging/failure.server'

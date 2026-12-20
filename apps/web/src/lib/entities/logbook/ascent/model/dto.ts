@@ -1,5 +1,5 @@
-import { formError, rowIdFromString, stringToIntOptional } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import { formError, rowIdFromString, stringToIntOptional } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 

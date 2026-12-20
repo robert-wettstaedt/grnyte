@@ -1,6 +1,6 @@
 import { resolve } from '$app/paths'
-import { formError } from '$lib/components/forms/schemas'
-import type * as z from '$lib/components/forms/zod'
+import { formError } from '$lib/components/forms/validation/schemas'
+import type * as z from '$lib/components/forms/validation/zod'
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import { fileParent } from '$lib/entities/guidebook/file/model/mapper'
 import { toAuthor, toDisplayName } from '$lib/entities/ref/displayName'

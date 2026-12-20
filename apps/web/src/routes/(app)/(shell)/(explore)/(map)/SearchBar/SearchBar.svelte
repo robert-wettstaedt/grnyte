@@ -1,10 +1,15 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
-  import EntityList from '$lib/components/EntitySearch/EntityList.svelte'
-  import { clearViewed, loadViewed, newEntities, recentlyViewed } from '$lib/components/EntitySearch/recent.svelte'
-  import { entitySearch, type EntityCandidate } from '$lib/components/EntitySearch/search.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import EntityList from '$lib/components/display/entity/EntitySearch/EntityList.svelte'
+  import {
+    clearViewed,
+    loadViewed,
+    newEntities,
+    recentlyViewed,
+  } from '$lib/components/display/entity/EntitySearch/recent.svelte'
+  import { entitySearch, type EntityCandidate } from '$lib/components/display/entity/EntitySearch/search.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { regionCrumb } from '$lib/entities/membership/region/model/mapper'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'

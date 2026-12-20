@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import type { QueueEntry } from '$lib/sync/powersync/queue'
 import { ms } from '@grnyte/shared/powersync/rows'
 import { markFeedSeenSchema, markReadSchema } from '../model/dto'

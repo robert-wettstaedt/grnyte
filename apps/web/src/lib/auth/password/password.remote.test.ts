@@ -1,7 +1,7 @@
 /** `setNewPassword` on a code session: the policy before the write, every code and grant void after it. */
 import { getRequestEvent } from '$app/server'
 import { hasGrant, sessionCaller, writeGrant } from '$lib/auth/reauth/reauth.server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import {
   createThrowawayUser,
   dropThrowawayUser,

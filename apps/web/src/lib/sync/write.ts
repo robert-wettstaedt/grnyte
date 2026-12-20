@@ -1,5 +1,5 @@
-import { randomId } from '$lib/components/forms/randomId'
-import { parseConflicts, type Conflict } from '$lib/components/forms/was'
+import { randomId } from '$lib/components/forms/core/randomId'
+import { parseConflicts, type Conflict } from '$lib/components/forms/seed/was'
 import type { MutationResult } from '$lib/infra/remote/mutation'
 import { catchUp, getPowerSync, noteQueued } from '$lib/sync/powersync/db.svelte'
 import { answerOf, enqueue, settle, type QueueEntry } from '$lib/sync/powersync/queue'

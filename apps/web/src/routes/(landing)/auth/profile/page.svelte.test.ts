@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import { setLocale } from '$lib/paraglide/runtime'
 import { isOnline } from '$lib/ui/state/online.svelte'
 import { fireEvent, render, screen } from '@testing-library/svelte'

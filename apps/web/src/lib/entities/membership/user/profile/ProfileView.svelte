@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
-  import QueryState from '$lib/components/QueryState/QueryState.svelte'
-  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
+  import RelativeTime from '$lib/components/display/text/RelativeTime.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { userContributionCount } from '$lib/entities/event/events.remote'
   import { userFirstAscensionists } from '$lib/entities/guidebook/attributes/firstAscensionist/model/resources.svelte'
   import GradeHistogram from '$lib/entities/guidebook/attributes/grade/chart/GradeHistogram.svelte'

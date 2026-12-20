@@ -1,6 +1,6 @@
 import { signInMethods } from '$lib/auth/methods/methods.server'
 import { spendGrant, type ReauthCaller } from '$lib/auth/reauth/reauth.server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import * as schema from '$lib/infra/db/schema'
 import { notifications, regionMembers, regions } from '$lib/infra/db/schema'

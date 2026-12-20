@@ -1,6 +1,6 @@
 import { resolve } from '$app/paths'
-import { serverMessage } from '$lib/components/forms/issue'
-import { formError } from '$lib/components/forms/schemas'
+import { serverMessage } from '$lib/components/forms/validation/issue'
+import { formError } from '$lib/components/forms/validation/schemas'
 
 const SESSION_ENDED = formError('auth_sessionEnded')
 

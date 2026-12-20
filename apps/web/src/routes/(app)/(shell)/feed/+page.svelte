@@ -7,8 +7,8 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import InstallApp from '$lib/components/InstallApp/InstallApp.svelte'
-  import QueryState from '$lib/components/QueryState/QueryState.svelte'
+  import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
+  import InstallApp from '$lib/components/status/InstallApp.svelte'
   import EventFeed from '$lib/entities/feed/event/feed/EventFeed.svelte'
   import EventFilters from '$lib/entities/feed/event/feed/EventFilters.svelte'
   import { eventFeed } from '$lib/entities/feed/event/feed/feed.svelte'

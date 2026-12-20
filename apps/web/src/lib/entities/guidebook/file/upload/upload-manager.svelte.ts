@@ -17,7 +17,7 @@ import {
   PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   PUBLIC_SUPABASE_URL,
 } from '$env/static/public'
-import { resolveErrorMessage } from '$lib/components/forms/issue'
+import { resolveErrorMessage } from '$lib/components/forms/validation/issue'
 import type { File as FileRow } from '$lib/infra/db/schema'
 import { m } from '$lib/paraglide/messages'
 import { toaster } from '$lib/ui/state/toast/toast'

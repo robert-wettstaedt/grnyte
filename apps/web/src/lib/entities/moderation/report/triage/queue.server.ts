@@ -1,5 +1,5 @@
 import { getRequestEvent } from '$app/server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { moderationGround, type ModerationGround } from '$lib/entities/moderation/moderation/model/dto'
 import { canModerate } from '$lib/entities/moderation/moderation/model/permissions'
 import { toAuthor } from '$lib/entities/ref/displayName'

@@ -1,7 +1,7 @@
 import { command, form } from '$app/server'
 import { botFields } from '$lib/components/forms/bot/botCheck'
-import { formError, mailedCodeSchema, passwordSchema } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import { formError, mailedCodeSchema, passwordSchema } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import { refuseVia } from '$lib/infra/remote/authed.server'
 import * as body from './signup.server'
 

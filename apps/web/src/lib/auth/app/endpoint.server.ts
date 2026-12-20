@@ -1,4 +1,4 @@
-import type * as z from '$lib/components/forms/zod'
+import type * as z from '$lib/components/forms/validation/zod'
 import { refuseCommand } from '$lib/infra/remote/authed.server'
 import { kitRefusal } from '$lib/sync/server/serverMutator.server'
 import type { StandardSchemaV1 } from '@standard-schema/spec'

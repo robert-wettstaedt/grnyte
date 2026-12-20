@@ -12,11 +12,11 @@
 
 <script lang="ts">
   import { resolve } from '$app/paths'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import EmptyState, {
     EMPTY_CHOICE_PRIMARY,
     EMPTY_CHOICE_SECONDARY,
-  } from '$lib/components/EmptyState/EmptyState.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  } from '$lib/components/feedback/states/EmptyState.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
 

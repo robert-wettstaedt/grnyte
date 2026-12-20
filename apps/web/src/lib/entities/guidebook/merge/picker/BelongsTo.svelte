@@ -1,6 +1,6 @@
 <script lang="ts">
-  import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import FieldWrapper from '$lib/components/forms/fields/wrapper/FieldWrapper.svelte'
   import { m } from '$lib/paraglide/messages'
   import type { MoveKind } from '../move/moves'
   import MoveSheet from '../move/MoveSheet.svelte'

@@ -1,6 +1,6 @@
 import { checkRegionPermission, REGION_PERMISSION_DELETE, REGION_PERMISSION_READ } from '$lib/auth'
-import { formError } from '$lib/components/forms/schemas'
-import type * as z from '$lib/components/forms/zod'
+import { formError } from '$lib/components/forms/validation/schemas'
+import type * as z from '$lib/components/forms/validation/zod'
 import { notify } from '$lib/entities/feed/notification/write/notification.server'
 import type { removalTargetSchema } from '$lib/entities/moderation/moderation/model/dto'
 import { canModerate } from '$lib/entities/moderation/moderation/model/permissions'

@@ -3,7 +3,7 @@
   handlers on the button, so spreading the tooltip's onto the same element would break one of them.
 -->
 <script lang="ts">
-  import KbdTooltip from '$lib/components/KbdTooltip/KbdTooltip.svelte'
+  import KbdTooltip from '$lib/components/overlay/KbdTooltip.svelte'
   import type { Snippet } from 'svelte'
   import type { ClassValue } from 'svelte/elements'
 

@@ -1,5 +1,5 @@
-import { formError } from '$lib/components/forms/schemas'
-import type * as z from '$lib/components/forms/zod'
+import { formError } from '$lib/components/forms/validation/schemas'
+import type * as z from '$lib/components/forms/validation/zod'
 import { createUpdateEvent, insertEvent } from '$lib/entities/feed/event/emit/event.server'
 import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
 import { planRemoval } from '$lib/entities/moderation/moderation/model/subjects.server'

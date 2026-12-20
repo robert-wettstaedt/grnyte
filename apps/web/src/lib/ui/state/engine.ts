@@ -1,7 +1,7 @@
 import { dev } from '$app/environment'
 import { resolve } from '$app/paths'
 import { env } from '$env/dynamic/public'
-import type { ResumeState } from '$lib/components/StatusBar/statusBar'
+import type { ResumeState } from '$lib/components/status/statusBar'
 import { checkSession, type Checked } from '$lib/sync/checkSession'
 import type { ConnectionName } from '$lib/sync/connection'
 import {

@@ -4,7 +4,7 @@ import {
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
 } from '$lib/auth'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { deleteEvent } from '$lib/entities/feed/event/emit/event.server'
 import { restoreAreaRow } from '$lib/entities/guidebook/area/lifecycle/lifecycle.server'
 import { restoreBlockRow } from '$lib/entities/guidebook/block/write/lifecycle.server'

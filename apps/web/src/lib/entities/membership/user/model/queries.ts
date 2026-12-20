@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { escapeLikeTerm } from '$lib/sync/filters'
 import { authenticatedUserCan, relatedRegion } from '$lib/sync/permissions'
 import { zql } from '$lib/sync/zql-schema.gen'

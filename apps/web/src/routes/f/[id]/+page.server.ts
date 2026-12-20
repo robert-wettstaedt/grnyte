@@ -1,5 +1,5 @@
 import { checkRegionPermission, REGION_PERMISSION_READ } from '$lib/auth'
-import { enrichMarkdown } from '$lib/components/Markdown/lib/enrich.server'
+import { enrichMarkdown } from '$lib/components/display/text/Markdown/enrich.server'
 import { toGrade } from '$lib/entities/guidebook/attributes/grade/model/mapper'
 import { hasDeletedParent } from '$lib/entities/guidebook/file/cleanup/parentDeleted.server'
 import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'

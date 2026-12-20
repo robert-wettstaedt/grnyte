@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import Dialog from '$lib/components/Dialog/Dialog.svelte'
+  import Dialog from '$lib/components/overlay/Dialog.svelte'
   import { m } from '$lib/paraglide/messages'
   import { push } from '$lib/ui/state/navigation.svelte'
   import type { Snippet } from 'svelte'

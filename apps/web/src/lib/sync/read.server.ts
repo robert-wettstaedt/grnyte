@@ -1,6 +1,6 @@
 import { getRequestEvent } from '$app/server'
 import { requireLiveSession } from '$lib/auth/server/session.server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { applyRls } from '$lib/infra/db/db.server'
 import { requireAuthed } from '$lib/infra/remote/authed.server'
 import { getQuery, InputValidationError, isQuery } from '@rocicorp/zero'

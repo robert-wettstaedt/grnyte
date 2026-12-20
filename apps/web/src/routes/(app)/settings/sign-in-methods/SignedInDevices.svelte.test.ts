@@ -1,5 +1,5 @@
-import '$lib/components/forms/screen.fixture'
-import { settle } from '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
+import { settle } from '$lib/components/forms/core/screen.fixture'
 import { setLocale } from '$lib/paraglide/runtime'
 import { formatMomentDate } from '$lib/ui/i18n/relativeTime'
 import { toaster } from '$lib/ui/state/toast/toast'

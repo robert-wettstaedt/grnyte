@@ -1,4 +1,4 @@
-import { orderFingerprint } from '$lib/components/forms/fingerprint'
+import { orderFingerprint } from '$lib/components/forms/seed/fingerprint'
 import { moveNames } from '$lib/entities/device/deviceMoves'
 import { areaMoveQueue } from '$lib/entities/guidebook/area/write/queue'
 import { blockMoveQueue, blockReorderQueue } from '$lib/entities/guidebook/block/write/queue'

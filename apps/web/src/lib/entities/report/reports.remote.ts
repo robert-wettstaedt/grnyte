@@ -1,5 +1,5 @@
 import { query } from '$app/server'
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { removalTargetSchema } from '$lib/entities/moderation/moderation/model/dto'
 import { authedQuery } from '$lib/infra/remote/authed.server'
 import { listRegionReports as listRegionReportsBody } from '../moderation/report/triage/queue.server'

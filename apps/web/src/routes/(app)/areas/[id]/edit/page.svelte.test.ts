@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -27,7 +27,7 @@ vi.mock('$lib/entities/guidebook/area/model/resources.svelte', () => ({
   }),
   areaList: () => ({ data: [], phase: { kind: 'answered' } }),
 }))
-vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/entities/guidebook/area/model/permissions', () => ({ canAddArea: () => true, canEditArea: () => true }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/entities/guidebook/area/write/writes', () => ({ updateArea }))

@@ -1,4 +1,4 @@
-import { remoteResource } from '$lib/components/QueryState/remoteResource'
+import { remoteResource } from '$lib/components/feedback/QueryState/remoteResource'
 import { signInMethodsQuery } from '../methods/identities.remote'
 
 /** The account has Apple and this origin offers it. */

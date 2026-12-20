@@ -1,5 +1,5 @@
 import { resolve } from '$app/paths'
-import type * as z from '$lib/components/forms/zod'
+import type * as z from '$lib/components/forms/validation/zod'
 import type { Deletion } from '$lib/entities/moderation/moderation/model/dto'
 import { whileDeleting } from '$lib/sync/deleting.svelte'
 import { mutators } from '$lib/sync/mutators'

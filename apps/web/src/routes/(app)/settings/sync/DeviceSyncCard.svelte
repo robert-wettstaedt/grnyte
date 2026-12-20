@@ -1,5 +1,5 @@
 <script lang="ts">
-  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
+  import RelativeTime from '$lib/components/display/text/RelativeTime.svelte'
   import { m } from '$lib/paraglide/messages'
   import type { DeviceSync } from '$lib/ui/state/engine'
   import { motion } from '$lib/ui/state/motion.svelte'

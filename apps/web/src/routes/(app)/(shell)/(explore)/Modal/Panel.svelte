@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { browser } from '$app/environment'
-  import { DESKTOP_QUERY, preloadBranch } from '$lib/components/Modal/branch'
+  import { DESKTOP_QUERY, preloadBranch } from '$lib/components/overlay/Modal/layout/branch'
 
   const loadDesktop = () => import('./Panel.desktop.svelte')
   const loadMobile = () => import('./Modal.mobile.svelte')

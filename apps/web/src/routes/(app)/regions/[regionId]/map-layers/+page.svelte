@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
   import { regionAdminScreen } from '$lib/entities/membership/region/admin/adminScreen.svelte'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'

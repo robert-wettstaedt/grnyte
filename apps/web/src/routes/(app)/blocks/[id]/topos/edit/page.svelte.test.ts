@@ -1,6 +1,6 @@
-import '$lib/components/forms/screen.fixture'
-import { formError } from '$lib/components/forms/schemas'
-import { settle } from '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
+import { settle } from '$lib/components/forms/core/screen.fixture'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { convertPathToPoints } from '$lib/entities/guidebook/topo/model/mapper'
 import { refusal } from '$lib/sync/writeResult'
 import { fireEvent, render, screen } from '@testing-library/svelte'
@@ -84,7 +84,7 @@ vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
 vi.mock('$lib/entities/guidebook/topo/editor/TopoEditorStage.svelte', () => ({ default: () => {} }))
 vi.mock('./TopoPhotoStrip.svelte', () => ({ default: () => {} }))
 vi.mock('./TopoEditRouteModal.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/components/forms/gate/editSession.svelte', () => ({
+vi.mock('$lib/components/forms/seed/gate/editSession.svelte', () => ({
   dropRestoreParam,
   keptRefusal: () => () => null,
   restoreParam: () => () => new URLSearchParams(url.search).get('restore'),

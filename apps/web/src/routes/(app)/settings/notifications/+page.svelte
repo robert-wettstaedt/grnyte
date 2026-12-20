@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
-  import SettingSection from '$lib/components/Setting/SettingSection.svelte'
+  import SettingSection from '$lib/components/controls/SettingSection.svelte'
+  import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
   import PushSetup from '$lib/entities/feed/notification/push/PushSetup.svelte'
   import { updateUserSettings } from '$lib/entities/membership/user/write/writes'
   import { sendTestPush } from '$lib/entities/notification/notifications.remote'

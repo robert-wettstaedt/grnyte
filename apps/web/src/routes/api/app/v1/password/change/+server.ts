@@ -1,6 +1,6 @@
 import { appEndpoint, checkValue } from '$lib/auth/app/endpoint.server'
 import { appSession } from '$lib/auth/app/v1'
-import { passwordSchema } from '$lib/components/forms/schemas'
+import { passwordSchema } from '$lib/components/forms/validation/schemas'
 import { refuseCommand } from '$lib/infra/remote/authed.server'
 import { changePassword } from '../../../../../(app)/settings/account.server'
 

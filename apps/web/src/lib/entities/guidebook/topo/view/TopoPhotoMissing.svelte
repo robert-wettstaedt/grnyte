@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import type { ImageFailure } from '$lib/components/Image/failure'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import type { ImageFailure } from '$lib/components/display/visual/Image/failure'
   import { m } from '$lib/paraglide/messages'
 
   const { failure }: { failure: ImageFailure | undefined } = $props()

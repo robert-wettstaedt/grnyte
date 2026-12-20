@@ -1,5 +1,5 @@
-import { formError } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import { formError } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import {
   moderationGround,
   REASON_MAX,

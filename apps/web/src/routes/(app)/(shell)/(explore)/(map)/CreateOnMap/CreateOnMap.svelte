@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
-  import { searchOutcome } from '$lib/components/EntitySearch/search.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import { searchOutcome } from '$lib/components/display/entity/EntitySearch/search.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { uploaded } from '$lib/entities/device/deviceId.svelte'
   import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
   import { areaTypeLabel } from '$lib/entities/guidebook/area/model/mapper'

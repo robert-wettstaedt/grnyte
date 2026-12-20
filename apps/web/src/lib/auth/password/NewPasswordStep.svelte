@@ -1,12 +1,12 @@
 <script lang="ts">
   import { setNewPassword } from '$lib/auth/password/password.remote'
-  import { submitCommand } from '$lib/components/forms/command'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
+  import { createFormStore } from '$lib/components/forms/core/store.svelte'
   import AuthField from '$lib/components/forms/fields/AuthField.svelte'
-  import FormError from '$lib/components/forms/fields/FormError.svelte'
-  import { formError, passwordSchema } from '$lib/components/forms/schemas'
-  import { createFormStore } from '$lib/components/forms/store.svelte'
-  import * as z from '$lib/components/forms/zod'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
+  import FormError from '$lib/components/forms/fields/wrapper/FormError.svelte'
+  import { submitCommand } from '$lib/components/forms/submit/command'
+  import { formError, passwordSchema } from '$lib/components/forms/validation/schemas'
+  import * as z from '$lib/components/forms/validation/zod'
   import { m } from '$lib/paraglide/messages'
 
   // The new password after a code proved the inbox: a reset, or a contested sign-up.

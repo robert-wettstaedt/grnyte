@@ -1,4 +1,4 @@
-import type { IconName } from '$lib/components/Icon/icons'
+import type { IconName } from '$lib/components/display/visual/Icon/icons'
 import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'

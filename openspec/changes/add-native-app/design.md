@@ -112,10 +112,10 @@ recorded `formSheet` quirks are listed under Risks; nothing else from it is assu
 
 **The PWA this maps from:**
 
-- tab bar and rail: `apps/web/src/lib/components/AppNav/`;
+- tab bar and rail: `apps/web/src/lib/components/shell/AppNav/`;
 - map sheet: `apps/web/src/routes/(app)/(shell)/(explore)/Modal/*` and `(map)/+layout.svelte`;
-- forms: `apps/web/src/lib/components/forms/Form.svelte`;
-- overlays: `apps/web/src/lib/components/Modal/` and `Dialog/`;
+- forms: `apps/web/src/lib/components/forms/core/Form.svelte`;
+- overlays: `apps/web/src/lib/components/overlay/Modal/` and `overlay/Dialog.svelte`;
 - toast: `apps/web/src/lib/ui/state/toast/`;
 - status pill: `apps/web/src/lib/ui/state/pill.svelte.ts`;
 - the settings cog in `apps/web/src/lib/entities/membership/user/profile/ProfileHeader.svelte`.
@@ -662,7 +662,7 @@ replaced, never stacked.
 The toast and the status pill are the only custom overlays, beside the sibling pill on iOS
 (decision 26). The toast keeps the PWA's rules (bottom, at
 most 3, 5 s; `apps/web/src/lib/ui/state/toast/toast.ts`). The pill keeps its 250 ms show delay and 200 ms linger
-(`apps/web/src/lib/components/StatusPill/PillHost.svelte`) and everything screens offer through it on the
+(`apps/web/src/lib/components/status/pill/PillHost.svelte`) and everything screens offer through it on the
 web: sync and loading state, the feed's new-activity action (`EventFeed.svelte`), and the map's
 loading state and search or filter dismiss (`(map)/+layout.svelte`).
 
@@ -941,7 +941,7 @@ is an app path. `+native-intent.tsx` (`redirectSystemPath`) decides where it ope
   showing, as an in-app link would be. On a cold start that is Explore.
 
 The PWA marks no tab active for those pages either (`isNavItemActive` in
-`apps/web/src/lib/components/AppNav/items.ts`).
+`apps/web/src/lib/components/shell/AppNav/items.ts`).
 
 **Only grnyte's own https links count.** The router also receives links on the app's scheme
 (`rocks.grnyte:`), which any website or app can fire. It routes only https links on grnyte's origin
@@ -1039,7 +1039,7 @@ iPhone 18 Pro simulator with iOS 27.3 and a Pixel 5 with Android 14 unless a lin
 
 **One icon list, both clients.** The shared library holds the icon names as plain data: per name the
 Lucide icon's name as a string (`'arrow-left'`), and optionally an SF Symbol and a Material Symbol
-name. It cannot hold the icons themselves: the PWA's `apps/web/src/lib/components/Icon/icons.ts` imports 88
+name. It cannot hold the icons themselves: the PWA's `apps/web/src/lib/components/display/visual/Icon/icons.ts` imports 88
 Svelte components from `@lucide/svelte/icons/*`, which decision 1 keeps out of the library. Each
 client keeps its own name-to-component map (`icons.ts` for Svelte, a new one for
 `lucide-react-native`), typed so it covers every name in the list, and both `Icon` components take
@@ -1230,7 +1230,7 @@ They are placed now and go through decision 32 until their screen exists.
 
 ### 28. Building blocks: Loading skeletons
 
-The PWA's skeletons (`apps/web/src/lib/components/Skeleton/`, `QueryState`'s default of three rows) are
+The PWA's skeletons (`apps/web/src/lib/components/feedback/Skeleton/`, `QueryState`'s default of three rows) are
 generic. The app draws skeletons that are the shape of what replaces them:
 
 - **Per section**, each with the fixed height of the real section, so nothing moves when data lands.
@@ -1275,7 +1275,7 @@ memoized rows.
 ### 30. Building blocks: Markdown
 
 The app renders descriptions with **the PWA's remark pipeline** from the shared library
-(`apps/web/src/lib/components/Markdown/lib/`: `remark-references`, `remark-grades`, `remark-safe-urls`,
+(`apps/web/src/lib/components/display/text/Markdown/`: `remark-references`, `remark-grades`, `remark-safe-urls`,
 `remark-disable-links`, over `unified`, `remark-parse`, `remark-gfm`). It stops at the transformed
 Markdown tree and renders that with React Native components (text, strong, emphasis, links, lists,
 tables, the grade badge from `data.hName`/`hProperties`), instead of HTML. Server enrichment

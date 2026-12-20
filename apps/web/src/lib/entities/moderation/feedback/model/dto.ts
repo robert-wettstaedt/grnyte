@@ -1,5 +1,5 @@
-import { formError } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import { formError } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 
 /**
  * Kinds in the order the form offers them. `regression` is separate because only the author can

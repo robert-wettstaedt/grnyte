@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Image from '$lib/components/Image/Image.svelte'
+  import Image from '$lib/components/display/visual/Image/Image.svelte'
   import type { Snippet } from 'svelte'
   import type { TopoImageBox } from './imageBox.svelte'
 

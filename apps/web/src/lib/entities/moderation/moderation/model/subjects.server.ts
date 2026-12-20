@@ -1,4 +1,4 @@
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { collectAreaSubtreeIds } from '$lib/entities/guidebook/area/model/area.server'
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import { toDisplayName, type DisplayName } from '$lib/entities/ref/displayName'

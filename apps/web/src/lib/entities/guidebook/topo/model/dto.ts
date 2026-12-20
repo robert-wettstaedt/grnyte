@@ -1,5 +1,5 @@
-import { rowId } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import { rowId } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import { fileIdSchema } from '$lib/entities/guidebook/file/model/dto'
 
 export interface TopoLine {
