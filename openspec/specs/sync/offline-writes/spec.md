@@ -125,12 +125,17 @@ A queued write SHALL show its result at once on every screen that shows such row
 
 ### Requirement: A row waiting to upload cannot be edited or deleted
 
-A row created by a queued write SHALL NOT be edited or deleted until the server's copy has reached the device. Trying SHALL say it is waiting to upload. A queued emoji is the exception: tapping it again SHALL queue the new state behind the earlier one. A queued comment is the other exception: it SHALL be possible to answer it and delete it with Undo, each queued behind its create. An area, block, route or ascent with a queued edit SHALL be possible to edit again, the new edit queued behind the earlier one. An area, block or route created by a queued write SHALL be possible to edit, delete with Undo, move, merge, reorder, and add children, ascents, topo lines and a favorite to, each queued behind its create. An area, block or route with a queued edit, move or reorder, or the survivor of a queued merge, SHALL be possible to edit, move, merge, reorder and delete again, each queued behind the earlier write. An ascent created by a queued write SHALL be possible to delete, queued behind its create.
+A row created by a queued write SHALL NOT be edited or deleted until the server's copy has reached the device. Trying SHALL say it is waiting to upload. A queued emoji is the exception: tapping it again SHALL queue the new state behind the earlier one. A queued comment is the other exception: it SHALL be possible to answer it and delete it with Undo, each queued behind its create. An area, block, route or ascent with a queued edit SHALL be possible to edit again, the new edit queued behind the earlier one. An area, block or route created by a queued write SHALL be possible to edit, delete with Undo, move, merge, reorder, and add children, ascents, topo lines and a favorite to, each queued behind its create. An area, block or route with a queued edit, move or reorder, or the survivor of a queued merge, SHALL be possible to edit, move, merge, reorder and delete again, each queued behind the earlier write. An ascent created by a queued write SHALL be possible to edit and delete, each queued behind its create; its edit form SHALL say photos and videos can be added once it has uploaded, and SHALL NOT take any before then.
 
 #### Scenario: An ascent not uploaded yet
 
 - **WHEN** a climber looks at an ascent that has not uploaded yet
-- **THEN** it offers delete but no edit or link to its own page, and says it is waiting to upload
+- **THEN** it offers edit and delete but no link to its own page, and says it is waiting to upload
+
+#### Scenario: Editing an ascent logged offline
+
+- **WHEN** a climber logs an ascent offline, then opens its edit form and changes its notes
+- **THEN** the form opens with what was typed when logging it and says photos and videos are available once it is uploaded, the row shows the new notes at once, and once online the server holds one ascent with the new notes and one activity entry for its logging
 
 #### Scenario: Taking back an emoji offline
 
@@ -414,7 +419,7 @@ When a queued delete removes a row whose queued create was never tried, and no o
 
 ### Requirement: Writes that depend on a refused create are refused with it
 
-When the server refuses a queued create, every later queued write that names the row it would have made, or a row such a refused write would have made, SHALL be refused on the device without being sent. When the server refuses a queued edit of an area, block, route or topo, every later queued edit of that same one SHALL be refused on the device without being sent. When the server refuses a queued move, merge or reorder, every later queued move, merge or reorder naming one of the same areas, blocks, routes or topos SHALL be refused on the device without being sent. They SHALL show under the first refusal as one notice, and dismissing it SHALL dismiss them all. The text such a group offers back SHALL hold every refused comment's text, in the order they were written. A group under a refused create of an area, block or route is the exception: it SHALL be kept until it is saved again or discarded, as "A refused create can be saved again with its dependents" says.
+When the server refuses a queued create, every later queued write that names the row it would have made, or a row such a refused write would have made, SHALL be refused on the device without being sent. When the server refuses a queued edit of an area, block, route, topo or ascent, every later queued edit of that same one SHALL be refused on the device without being sent. When the server refuses a queued move, merge or reorder, every later queued move, merge or reorder naming one of the same areas, blocks, routes or topos SHALL be refused on the device without being sent. They SHALL show under the first refusal as one notice, and dismissing it SHALL dismiss them all. The text such a group offers back SHALL hold every refused comment's text, in the order they were written. A group under a refused create of an area, block, route or ascent is the exception: it SHALL be kept until it is saved again or discarded, as "A refused create can be saved again with its dependents" says.
 
 #### Scenario: A comment with an answer and its delete
 
@@ -455,6 +460,16 @@ When the server refuses a queued create, every later queued write that names the
 
 - **WHEN** a maintainer adds a block offline, moves it to another sector, and the server refuses the block
 - **THEN** the move is not sent and waits with the block under its notice
+
+#### Scenario: An edit of a refused ascent
+
+- **WHEN** a climber logs an ascent offline, edits it, and the server refuses the ascent
+- **THEN** the edit is not sent and waits with the ascent under its notice
+
+#### Scenario: Two edits of one ascent
+
+- **WHEN** a climber edits an uploaded ascent twice offline, and the server refuses the first edit
+- **THEN** the second edit is refused without being sent, under the first one's notice
 
 ### Requirement: Deleting or restoring a comment applies once
 
@@ -572,7 +587,7 @@ Saving or unsaving an area, a block or a route SHALL work offline, also on an en
 
 ### Requirement: A refused create can be saved again with its dependents
 
-A refused create of an area, block or route SHALL keep its dependent writes, unchanged, under one notice that names it and counts them. Open SHALL fill its add form with what was typed and say what to fix. Saving SHALL send it again under the same device id, then its dependents in their original order. Discard SHALL drop the group, with Undo. Copy SHALL offer the group's text.
+A refused create of an area, block, route or ascent SHALL keep its dependent writes, unchanged, under one notice that names it and counts them. Open SHALL fill its add form with what was typed and say what to fix. Saving SHALL send it again under the same device id, then its dependents in their original order. Discard SHALL drop the group, with Undo. Copy SHALL offer the group's text.
 
 #### Scenario: A sector refused for its name
 
@@ -588,6 +603,11 @@ A refused create of an area, block or route SHALL keep its dependent writes, unc
 
 - **WHEN** the maintainer taps Discard on the notice
 - **THEN** the sector and its blocks leave the device, Undo brings them back, and nothing is sent
+
+#### Scenario: An ascent refused with an edit behind it
+
+- **WHEN** a climber logs an ascent offline with the notes "wet", edits the notes to "wet, slopey", and the server refuses the ascent
+- **THEN** one notice says the ascent was not saved and that 1 more change waits with it, Open fills the add form with "wet", Copy offers "wet" and then "wet, slopey", and saving sends the ascent and then the edit, so the server holds "wet, slopey"
 
 ### Requirement: A refused create asks where it belongs when its parent cannot hold it
 
