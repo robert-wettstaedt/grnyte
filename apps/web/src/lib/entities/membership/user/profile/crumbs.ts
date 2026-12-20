@@ -1,4 +1,4 @@
-import type { DisplayName } from '$lib/entities/displayName'
+import type { DisplayName } from '$lib/entities/ref/displayName'
 
 /**
  * "Area · Block" location breadcrumb for a block-scoped entity (route or ascent

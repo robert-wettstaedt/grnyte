@@ -1,5 +1,5 @@
 import type * as z from '$lib/components/forms/zod'
-import type { RemovalInput } from '$lib/entities/moderation/dto'
+import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'
 import type { postCommentSchema, toggleReactionSchema } from '../model/dto'

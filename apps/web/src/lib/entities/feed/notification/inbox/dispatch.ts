@@ -1,4 +1,3 @@
-import { toDisplayName } from '$lib/entities/displayName'
 import { isAscentEvent } from '$lib/entities/feed/event/model/dto'
 import type { DigestEvent } from '$lib/entities/feed/notification/digest/digest.server'
 import type { NotificationSourceType } from '$lib/entities/feed/notification/model/dto'
@@ -10,6 +9,7 @@ import type { NotificationSourceType } from '$lib/entities/feed/notification/mod
  * a scan may mark. None of it is visible from a run that reports success.
  */
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
+import { toDisplayName } from '$lib/entities/ref/displayName'
 import type { Locale } from '$lib/paraglide/runtime'
 import { sourceTraits } from '../row/sourceType'
 

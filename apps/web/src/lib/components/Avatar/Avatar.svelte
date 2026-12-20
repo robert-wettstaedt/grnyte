@@ -1,6 +1,6 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import type { Author } from '$lib/entities/displayName'
+  import type { Author } from '$lib/entities/ref/displayName'
   import type { Snippet } from 'svelte'
 
   // Round initials avatar. Solid fill marks a registered user, tinted a plain name.

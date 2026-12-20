@@ -1,6 +1,6 @@
-import { toAuthor } from '$lib/entities/displayName'
 import { objectOf } from '$lib/entities/feed/event/model/dto'
 import { roleLabelFor } from '$lib/entities/membership/rolePermission/model/mapper'
+import { toAuthor } from '$lib/entities/ref/displayName'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { notifications, regions, users, userSettings } from '$lib/infra/db/schema'
 import { membershipRemovedEmailContent, roleChangedEmailContent } from '$lib/infra/email/membership'

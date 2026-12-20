@@ -1,4 +1,4 @@
-import type { Author } from '$lib/entities/displayName'
+import type { Author } from '$lib/entities/ref/displayName'
 import type { EventObjectType } from '../../model/dto'
 import type { EventChangeItem, EventListItem, EventVerb } from '../../model/mapper'
 import { decodeMetadata, type EventMetadata } from './metadata'

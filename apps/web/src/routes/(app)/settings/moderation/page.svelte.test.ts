@@ -25,7 +25,7 @@ const remote = vi.hoisted(() => ({
 const writes = vi.hoisted(() => ({ undoRemoval: vi.fn(async () => ({})) }))
 
 vi.mock('$lib/entities/moderation/moderation.remote', () => ({ listDecisions: () => remote }))
-vi.mock('$lib/entities/moderation/writes', () => writes)
+vi.mock('$lib/entities/moderation/moderation/write/writes', () => writes)
 
 const undoTheRow = async () => {
   render(Page)

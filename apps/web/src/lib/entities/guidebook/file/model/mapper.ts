@@ -1,4 +1,4 @@
-import { toAuthor } from '../../../displayName'
+import { toAuthor } from '../../../ref/displayName'
 import type { MediaFile, VideoReadiness } from './dto'
 
 /** What a file hangs off. Route beats ascent beats block beats area, and at most one is ever set. */

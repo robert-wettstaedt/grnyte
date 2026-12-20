@@ -3,8 +3,8 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
-  import { entityHref } from '$lib/entities/href'
   import { regionAdminScreen } from '$lib/entities/membership/region/admin/adminScreen.svelte'
+  import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import type { Snippet } from 'svelte'
   import RegionAdminRequired from '../RegionAdminRequired.svelte'

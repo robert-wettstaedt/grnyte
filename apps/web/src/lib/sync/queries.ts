@@ -13,7 +13,7 @@ import { favoritesQueryDefs } from '$lib/entities/logbook/favorite/model/queries
 import { regionsQueryDefs } from '$lib/entities/membership/region/model/queries'
 import { rolePermissionsQueryDefs } from '$lib/entities/membership/rolePermission/model/queries'
 import { usersQueryDefs } from '$lib/entities/membership/user/model/queries'
-import { reportsQueryDefs } from '$lib/entities/report/queries'
+import { reportsQueryDefs } from '$lib/entities/moderation/report/model/queries'
 import { defineQueries } from '@rocicorp/zero'
 import { guidebookQueryDefs } from './guidebook'
 

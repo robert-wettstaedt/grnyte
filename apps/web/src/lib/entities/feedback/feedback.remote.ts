@@ -1,6 +1,6 @@
 import { command, query } from '$app/server'
-import { feedbackReplySchema } from './dto'
-import * as body from './inbox.server'
+import { feedbackReplySchema } from '../moderation/feedback/model/dto'
+import * as body from '../moderation/feedback/model/inbox.server'
 
 export const listFeedback = query(body.listFeedback)
 

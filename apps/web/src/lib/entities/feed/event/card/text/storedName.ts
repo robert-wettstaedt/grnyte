@@ -1,5 +1,5 @@
-import { toDisplayName } from '$lib/entities/displayName'
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
+import { toDisplayName } from '$lib/entities/ref/displayName'
 
 // A name kept in history for a row that may be gone. A nameless row keeps a marker instead of a
 // fallback, so "Unnamed" or "Block 3" is minted in the READER's language, not the writer's.

@@ -4,7 +4,7 @@
   import Message from '$lib/components/Message/Message.svelte'
   import Name from '$lib/components/Message/Name.svelte'
   import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
-  import type { Author } from '$lib/entities/displayName'
+  import type { Author } from '$lib/entities/ref/displayName'
   import { m } from '$lib/paraglide/messages'
   import { resolveMessage, type MessageKey } from '$lib/ui/i18n/message'
   import { motion } from '$lib/ui/state/motion.svelte'

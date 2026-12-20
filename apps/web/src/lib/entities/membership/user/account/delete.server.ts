@@ -1,7 +1,7 @@
 import { signInMethods } from '$lib/auth/methods/methods.server'
 import { appleRevocation } from '$lib/auth/oauth/linking.server'
 import { spendGrant, type ReauthCaller } from '$lib/auth/reauth/reauth.server'
-import { toDisplayName, type DisplayName } from '$lib/entities/displayName'
+import { toDisplayName, type DisplayName } from '$lib/entities/ref/displayName'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { activities } from '$lib/infra/db/retired'
 import * as schema from '$lib/infra/db/schema'

@@ -7,7 +7,6 @@
 -->
 <script lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import { toDisplayName } from '$lib/entities/displayName'
   import { readStoredName } from '$lib/entities/feed/event/card/text/storedName'
   import type { ChangeView, PairFormat, SourceSide } from '$lib/entities/feed/event/change/change'
   import { getGradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'
@@ -18,6 +17,7 @@
   import { ASCENT_TYPES, STATUS } from '$lib/entities/logbook/ascent/type/AscentType.svelte'
   import AscentTypeGlyph from '$lib/entities/logbook/ascent/type/AscentTypeGlyph.svelte'
   import { roleLabelFor } from '$lib/entities/membership/rolePermission/model/mapper'
+  import { toDisplayName } from '$lib/entities/ref/displayName'
   import { formatMetres } from '$lib/map/map'
   import StaticMap from '$lib/map/StaticMap.svelte'
   import { m } from '$lib/paraglide/messages'

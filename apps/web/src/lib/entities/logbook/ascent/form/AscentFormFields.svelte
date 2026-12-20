@@ -12,7 +12,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Markdown from '$lib/components/Markdown/Markdown.svelte'
   import MarkdownEditor from '$lib/components/MarkdownEditor/MarkdownEditor.svelte'
-  import { rowRef, uploaded } from '$lib/entities/deviceId.svelte'
+  import { rowRef, uploaded } from '$lib/entities/device/deviceId.svelte'
   import { getGradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import GradePicker from '$lib/entities/guidebook/attributes/grade/scale/GradePicker.svelte'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'

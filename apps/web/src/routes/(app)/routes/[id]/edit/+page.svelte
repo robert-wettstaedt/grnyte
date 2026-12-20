@@ -4,7 +4,7 @@
   import Form from '$lib/components/forms/Form.svelte'
   import { editSession } from '$lib/components/forms/gate/editSession.svelte'
   import { createFormStore } from '$lib/components/forms/store.svelte'
-  import { rowNid } from '$lib/entities/deviceId.svelte'
+  import { rowNid } from '$lib/entities/device/deviceId.svelte'
   import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { routeEditSeed, routeEditWas, routeRestore } from '$lib/entities/guidebook/route/form/editSeed'
   import RouteFormFields from '$lib/entities/guidebook/route/form/RouteFormFields.svelte'
@@ -13,7 +13,7 @@
   import { canEditRoute } from '$lib/entities/guidebook/route/model/permissions'
   import { routeDetail } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { updateRoute } from '$lib/entities/guidebook/route/write/writes'
-  import { entityHref } from '$lib/entities/href'
+  import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
 

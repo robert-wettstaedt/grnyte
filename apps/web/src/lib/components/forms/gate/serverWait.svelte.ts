@@ -1,5 +1,5 @@
 import type { ResolvedPathname } from '$app/types'
-import type { SubjectTable } from '$lib/entities/subject'
+import type { SubjectTable } from '$lib/entities/ref/subject'
 import { m } from '$lib/paraglide/messages'
 import { awaitsServer } from '$lib/ui/state/engine'
 

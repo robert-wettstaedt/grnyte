@@ -1,4 +1,3 @@
-import { deletedUserName, toDisplayName } from '$lib/entities/displayName'
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 /**
  * The one sector every case points at, and the builders that write events about it.
@@ -26,6 +25,7 @@ import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
 import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '$lib/entities/guidebook/topo/editor/change'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
+import { deletedUserName, toDisplayName } from '$lib/entities/ref/displayName'
 import type { EventObjectType } from '../model/dto'
 import type { EventEntity } from '../model/entity'
 import type { EventChangeItem, EventListItem } from '../model/mapper'

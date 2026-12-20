@@ -5,7 +5,7 @@
   import { createFormStore } from '$lib/components/forms/store.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Modal from '$lib/components/Modal/Modal.svelte'
-  import { rowRef } from '$lib/entities/deviceId.svelte'
+  import { rowRef } from '$lib/entities/device/deviceId.svelte'
   import type { FaClimber } from '$lib/entities/guidebook/attributes/firstAscensionist/model/FirstAscentField.svelte'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'

@@ -6,7 +6,7 @@
   import { randomId } from '$lib/components/forms/randomId'
   import { createFormStore } from '$lib/components/forms/store.svelte'
   import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/WriteOutcomes/kept'
-  import { rowNid, rowRef } from '$lib/entities/deviceId.svelte'
+  import { rowNid, rowRef } from '$lib/entities/device/deviceId.svelte'
   import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { finalizeMediaUploads, type MediaUpload } from '$lib/entities/guidebook/file/upload/upload-manager.svelte'
   import RouteFormFields from '$lib/entities/guidebook/route/form/RouteFormFields.svelte'
@@ -14,7 +14,7 @@
   import { canAddRoute } from '$lib/entities/guidebook/route/model/permissions'
   import { waitForRoute } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { createRoute } from '$lib/entities/guidebook/route/write/writes'
-  import { entityHref } from '$lib/entities/href'
+  import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
 

@@ -3,7 +3,7 @@
   import Form from '$lib/components/forms/Form.svelte'
   import { seedOnKeyChange } from '$lib/components/forms/seed.svelte'
   import type { FormStore } from '$lib/components/forms/store.svelte'
-  import { rowRef } from '$lib/entities/deviceId.svelte'
+  import { rowRef } from '$lib/entities/device/deviceId.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
   import type { MutationResult } from '$lib/infra/remote/mutation'
   import { createAreaPickerMapData } from '$lib/map/explore/exploreData.svelte'

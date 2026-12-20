@@ -3,7 +3,7 @@
  * `map_area (area_id, region_id)`, `map_block (block_id, …)`, `map_route (route_id, …)`.
  */
 import postgres from 'postgres'
-import type { RemovableKind } from '../../../../entities/moderation/dto'
+import type { RemovableKind } from '../../../../entities/moderation/moderation/model/dto'
 import { LOCK } from '../../../remote/lock.server'
 
 export type Tx = postgres.TransactionSql

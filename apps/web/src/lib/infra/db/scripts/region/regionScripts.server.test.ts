@@ -1,4 +1,4 @@
-import { removableKind } from '$lib/entities/moderation/dto'
+import { removableKind } from '$lib/entities/moderation/moderation/model/dto'
 // @vitest-environment node
 import { connect } from '$lib/infra/db/testAccounts'
 import { reachable, seedUsers } from '$lib/infra/db/testDb'

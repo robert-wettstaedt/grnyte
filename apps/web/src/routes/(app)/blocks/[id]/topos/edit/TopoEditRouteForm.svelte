@@ -9,7 +9,7 @@
   import RouteFormFields from '$lib/entities/guidebook/route/form/RouteFormFields.svelte'
   import { routeActionSchema, type RouteDetail } from '$lib/entities/guidebook/route/model/dto'
   import { updateRoute } from '$lib/entities/guidebook/route/write/writes'
-  import { entityHref } from '$lib/entities/href'
+  import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import { untrack } from 'svelte'
   import { showSubmitFailure } from './submitFailure'

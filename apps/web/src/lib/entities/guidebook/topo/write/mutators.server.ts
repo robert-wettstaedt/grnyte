@@ -1,5 +1,5 @@
-import { removableIdArgs } from '$lib/entities/moderation/dto'
-import { recordPlanned } from '$lib/entities/moderation/record.server'
+import { removableIdArgs } from '$lib/entities/moderation/moderation/model/dto'
+import { recordPlanned } from '$lib/entities/moderation/moderation/record/record.server'
 import { asCaller, defineServerMutator, refuseWithField } from '$lib/sync/server/serverMutator.server'
 import { createTopoSchema, reorderToposSchema, replaceTopoImageSchema, saveTopoLinesSchema } from '../model/dto'
 import { createTopoRow, deleteTopoRow, reorderToposRow, replaceTopoImageRow, saveTopoLinesRow } from './edit.server'

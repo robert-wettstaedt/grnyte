@@ -1,6 +1,6 @@
 /** What a route form seeds and what its save says it replaces (`was`). */
 import { describe, expect, it } from 'vitest'
-import { toDisplayName } from '../../../displayName'
+import { toDisplayName } from '../../../ref/displayName'
 import type { RouteDetail } from '../model/dto'
 import { routeEditSeed, routeEditWas } from './editSeed'
 

@@ -1,5 +1,5 @@
 import * as z from '$lib/components/forms/zod'
-import { placeKey, subjectKey } from '$lib/entities/subject'
+import { placeKey, subjectKey } from '$lib/entities/ref/subject'
 import { deviceNid, deviceRefs, markPending, nidOf, type QueueEntry } from '$lib/sync/powersync/queue'
 import { describeRow, onDevice } from '$lib/sync/powersync/subject'
 import { listedFirst } from '../lines/order'

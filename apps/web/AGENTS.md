@@ -67,7 +67,7 @@ Supabase, Drizzle ORM.
   they are the way back out. Text fields
   on a coarse pointer render at 16px or more, or iOS zooms the page on focus.
 - An entity detail URL used as a VALUE (`redirectTo`, `cancelTo`, `back()`/`exit()`/`push()`, an
-  href prop) comes from `entityHref(kind, id)` (`$lib/entities/href`). An `<a href>` that
+  href prop) comes from `entityHref(kind, id)` (`$lib/entities/ref/href`). An `<a href>` that
   `svelte/no-navigation-without-resolve` can trace keeps its literal `resolve()`, as do routes
   without params (`/settings`, `/explore`, `/legal/*`). Both spellings coexist on purpose.
 - Scroll containers come from `$lib/ui/state/scroll`: `createScrollSurface()` on the layout's `<main>`
@@ -108,7 +108,7 @@ Supabase, Drizzle ORM.
   a component owned by one entity sits in that entity's folder. No barrel files. Exempt: `src/routes`,
   generated folders (`paraglide`), and list-like folders (`infra/db/scripts/migrations`, `entities/feed/event/cases`).
 - Display names come from the mapper only, typed as branded `DisplayName`
-  (`entities/displayName.ts`): `toDisplayName`, or an own helper only if it answers differently
+  (`entities/ref/displayName.ts`): `toDisplayName`, or an own helper only if it answers differently
   (`blockName`). Never inline `name ?? ''`; pass `locale` on the server; fixtures use the helpers.
 - Block ordering lives in `entities/guidebook/block/order/order.ts` and `order.server.ts`. Read `order.ts` before changing either.
 - Schema changes: edit `schema.ts`, `generate:drizzle`, append backfill SQL, `generate:zql`, `generate:powersync`,

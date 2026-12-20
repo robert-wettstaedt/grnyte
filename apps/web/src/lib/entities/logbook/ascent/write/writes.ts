@@ -1,8 +1,8 @@
 import type * as z from '$lib/components/forms/zod'
-import type { RemovalInput } from '$lib/entities/moderation/dto'
+import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'
-import { entityHref } from '../../../href'
+import { entityHref } from '../../../ref/href'
 import type { AscentFormInput, updateAscentSchema } from '../model/dto'
 
 /** `direct` when the answer is needed at once (photos to attach): never queued, refused offline. */

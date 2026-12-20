@@ -3,7 +3,7 @@ import type * as z from '$lib/components/forms/zod'
 import { getLocale } from '$lib/paraglide/runtime'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'
-import { entityHref } from '../../../href'
+import { entityHref } from '../../../ref/href'
 import type {
   inviteMemberSchema,
   memberRoleSchema,

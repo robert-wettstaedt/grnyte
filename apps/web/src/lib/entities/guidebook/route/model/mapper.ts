@@ -1,6 +1,6 @@
-import { toDisplayName } from '$lib/entities/displayName'
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import { routeTopoThumb } from '$lib/entities/guidebook/topo/model/mapper'
+import { toDisplayName } from '$lib/entities/ref/displayName'
 import { queries } from '$lib/sync/queries'
 import type { QueryRow } from '$lib/sync/types'
 import type { RouteDetail, RouteListItem } from './dto'

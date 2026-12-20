@@ -1,6 +1,10 @@
 <script lang="ts">
   import { page } from '$app/state'
-  import { moderationGround, type ModerationGround, type RemovableKind } from '$lib/entities/moderation/dto'
+  import {
+    moderationGround,
+    type ModerationGround,
+    type RemovableKind,
+  } from '$lib/entities/moderation/moderation/model/dto'
   import RemovalForm from './RemovalForm.svelte'
 
   // Keyed, so a second removal opened from this one starts from a blank form.

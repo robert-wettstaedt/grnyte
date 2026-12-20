@@ -1,4 +1,4 @@
-import { toDisplayName } from '$lib/entities/displayName'
+import { toDisplayName } from '$lib/entities/ref/displayName'
 import { queries } from '$lib/sync/queries'
 import type { QueryRow } from '$lib/sync/types'
 import type { TopoLine, TopoPoint, TopoView } from './dto'

@@ -1,11 +1,11 @@
 import { resolve } from '$app/paths'
 import type * as z from '$lib/components/forms/zod'
-import type { Deletion } from '$lib/entities/moderation/dto'
+import type { Deletion } from '$lib/entities/moderation/moderation/model/dto'
 import { whileDeleting } from '$lib/sync/deleting.svelte'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'
 import { undoOfQueued } from '$lib/sync/writeResult'
-import { entityHref } from '../../../href'
+import { entityHref } from '../../../ref/href'
 import type {
   addParkingSchema,
   AreaFormInput,

@@ -9,7 +9,7 @@
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
   import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import { listFeedback, replyToFeedback } from '$lib/entities/feedback/feedback.remote'
-  import { FEEDBACK_KIND_KEYS, feedbackExcerpt } from '$lib/entities/feedback/mapper'
+  import { FEEDBACK_KIND_KEYS, feedbackExcerpt } from '$lib/entities/moderation/feedback/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import { resolveMessage } from '$lib/ui/i18n/message'
   import { back } from '$lib/ui/state/navigation.svelte'

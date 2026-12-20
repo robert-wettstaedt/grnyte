@@ -1,6 +1,6 @@
 <script lang="ts">
   import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
-  import { entityHref } from '$lib/entities/href'
+  import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
 
   // Every admin-only region settings screen shows this, which is why it lives here and not in one of them.

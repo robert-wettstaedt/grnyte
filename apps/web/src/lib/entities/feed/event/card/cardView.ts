@@ -1,7 +1,7 @@
-import type { Author } from '$lib/entities/displayName'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import { mediaWord, type MediaFile } from '$lib/entities/guidebook/file/model/dto'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
+import type { Author } from '$lib/entities/ref/displayName'
 import type { MessageKey } from '$lib/ui/i18n/message'
 import { calendarDay } from '$lib/ui/i18n/relativeTime'
 import { changeViews, storedMedia, type ChangeView, type MediaWord } from '../change/change'

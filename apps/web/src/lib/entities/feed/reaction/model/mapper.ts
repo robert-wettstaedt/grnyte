@@ -1,5 +1,5 @@
-import type { CommentRemover } from '$lib/entities/moderation/dto'
-import { toAuthor } from '../../../displayName'
+import type { CommentRemover } from '$lib/entities/moderation/moderation/model/dto'
+import { toAuthor } from '../../../ref/displayName'
 import type { CommentListItem, ReactionChip, ReactionListItem } from './dto'
 
 /** A reaction as Zero syncs it: the row plus the joined author. */

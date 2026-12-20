@@ -1,6 +1,6 @@
-import { toDisplayName } from '$lib/entities/displayName'
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
-import { placeKey, subjectKey, type RowTable } from '$lib/entities/subject'
+import { toDisplayName } from '$lib/entities/ref/displayName'
+import { placeKey, subjectKey, type RowTable } from '$lib/entities/ref/subject'
 import type { AbstractPowerSyncDatabase } from '@powersync/web'
 import { createdWords, deviceRefs, rowWhere, type Subject } from './queue'
 

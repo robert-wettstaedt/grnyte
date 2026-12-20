@@ -1,8 +1,8 @@
-import type { DisplayName } from '$lib/entities/displayName'
 import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
 import type { BlockListItem } from '$lib/entities/guidebook/block/model/dto'
 import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
 import type { UserListItem } from '$lib/entities/membership/user/model/dto'
+import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { EntityCandidate } from './search.svelte'
 
 /**
