@@ -593,7 +593,7 @@ function releaseOnPageHide(): void {
 }
 
 /** Tells the online flag. A status may be raised locally on a socket that has not noticed it died, so the same
- *  connection is told again only with a newer checkpoint, which is proof. */
+ *  connection is told again only with a newer checkpoint. After an `offline` event only a reconnect clears it. */
 function report(): void {
   if (status == null || !localStoreLoaded()) return
   const { connected } = status

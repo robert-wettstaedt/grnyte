@@ -1002,7 +1002,7 @@ describe('the PowerSync shell', () => {
       expect(syncConnection()).toBe('connected')
     })
 
-    it('a status on a connection that has not noticed keeps it offline, and a newer checkpoint brings it back', async () => {
+    it('a status on a connection that has not noticed keeps it offline, even a newer checkpoint, until it reconnects', async () => {
       const { isOnline } = await startShell()
       announce({ ...synced([], false), lastSyncedAt: new Date(1_000) })
       dispatchEvent(new Event('offline'))
@@ -1011,6 +1011,10 @@ describe('the PowerSync shell', () => {
       announce({ ...synced([0], false), lastSyncedAt: new Date(1_000) })
       expect(isOnline()).toBe(false)
 
+      announce({ ...synced([0], false), lastSyncedAt: new Date(2_000) })
+      expect(isOnline()).toBe(false)
+
+      announce({ ...offline(), lastSyncedAt: new Date(2_000) })
       announce({ ...synced([0], false), lastSyncedAt: new Date(2_000) })
       expect(isOnline()).toBe(true)
     })
