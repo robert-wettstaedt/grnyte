@@ -25,7 +25,7 @@
     "test:mutation": "npm run test:mutation --workspace @grnyte/web --",
     "test:mutation:server": "npm run test:mutation:server --workspace @grnyte/web --",
     "coverage": "npm run coverage --workspace @grnyte/web --",
-    "check": "npm run check --workspace @grnyte/web --",
+    "check": "npm run check --workspaces --if-present",
     "check:prod": "npx tsx deployment/check-prod.ts",
     "issues:gate": "tsx scripts/issue-sync/cli/gate.ts",
     "issues:typecheck": "tsc --noEmit -p scripts/issue-sync",

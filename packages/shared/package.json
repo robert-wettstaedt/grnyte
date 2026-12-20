@@ -1,0 +1,23 @@
+{
+  "name": "@grnyte/shared",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./powersync/*": "./src/powersync/*.ts"
+  },
+  "imports": {
+    "#powersync/*": "./src/powersync/*.ts"
+  },
+  "scripts": {
+    "check": "tsc -p .",
+    "test:run": "vitest run"
+  },
+  "dependencies": {
+    "@powersync/common": "2.5.0"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.0",
+    "vitest": "^4.1.12"
+  }
+}

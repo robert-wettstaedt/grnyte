@@ -113,6 +113,11 @@ jobs:
         if: matrix.shard == 1
         run: npx vitest run
 
+      - name: Run the shared package tests
+        if: matrix.shard == 1
+        working-directory: packages/shared
+        run: npx vitest run
+
   build:
     runs-on: ubuntu-latest
     steps:
