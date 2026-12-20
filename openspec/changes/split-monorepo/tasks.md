@@ -26,7 +26,7 @@ plus an add, and `git log --follow` on three sampled moved files shows their his
 
 ## 2. Detach the comment card node from its mapper
 
-- [ ] 2.1 Move the `COMMENT` card node from `commentRows.ts` into `cardTree.ts`; `commentRows.ts` and `sql.ts` import it from there. Verify the comment and thread tests pass and an import-closure check of `sql.ts` reaches no Paraglide, mapper or `forms` module.
+- [x] 2.1 Move the `COMMENT` card node from `commentRows.ts` into `cardTree.ts`; `commentRows.ts` and `sql.ts` import it from there. Verify the comment and thread tests pass and an import-closure check of `sql.ts` reaches no Paraglide, mapper or `forms` module.
 
 ## 3. Create the shared package
 
