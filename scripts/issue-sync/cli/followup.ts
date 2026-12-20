@@ -1,7 +1,6 @@
-// Uses the caller's own `gh` token (Issues write); the sync adds the issue to the project on its next pass.
-import { execFileSync } from 'node:child_process'
+// Files the issue under its parent and on the roadmap project, with the sync's two tokens.
 import { isPrivate } from '../core/guard'
-import { REPO } from '../edges/github'
+import { createSubIssue } from '../edges/github'
 import { DENYLIST_FILE, readDenylist } from '../edges/local'
 
 const [parentArg, title] = process.argv.slice(2)
@@ -23,10 +22,4 @@ if (isPrivate(title, denylist)) {
   process.exit(1)
 }
 
-const created = JSON.parse(
-  execFileSync('gh', ['api', '--method', 'POST', `repos/${REPO}/issues`, '--input', '-'], {
-    encoding: 'utf8',
-    input: JSON.stringify({ body: `follow-up to #${parent}`, title }),
-  }),
-) as { number: number }
-console.log(created.number)
+console.log(createSubIssue(parent, title, `follow-up to #${parent}`))

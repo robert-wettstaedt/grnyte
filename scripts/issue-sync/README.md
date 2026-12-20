@@ -14,7 +14,7 @@ The issue sync shows each OpenSpec change's open tasks on the roadmap issue that
 - `npm run issues:sync -- --once [--issue <n>]`: run one pass, for one issue only with `--issue`.
 - `npm run issues:status`: show each issue's changes, the unlinked changes, the withheld items and the last error.
 - `npm run issues:gate -- <change>`: tell whether a change is ready for a pull request.
-- `npm run issues:followup -- <parent> "<title>"`: create a follow-up issue for a `[later]` item.
+- `npm run issues:followup -- <parent> "<title>"`: create a follow-up issue for a `[later]` item, as a sub-issue of `<parent>` on the roadmap project.
 - `npm run issues:setup-project`: create the Worktree and Open tasks project fields. Run it once.
 
 ## Issue statuses

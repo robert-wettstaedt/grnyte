@@ -29,6 +29,18 @@ export function createComment(issue: number, body: string): void {
   gh('issues', ['--method', 'POST', `repos/${REPO}/issues/${issue}/comments`], { body })
 }
 
+/** A new issue, filed under `parent` as its sub-issue and added to the roadmap project. */
+export function createSubIssue(parent: number, title: string, body: string): number {
+  const created = gh('issues', ['--method', 'POST', `repos/${REPO}/issues`], { body, title }) as {
+    id: number
+    node_id: string
+    number: number
+  }
+  gh('issues', ['--method', 'POST', `repos/${REPO}/issues/${parent}/sub_issues`], { sub_issue_id: created.id })
+  addItem(created.node_id)
+  return created.number
+}
+
 export function graphql<T>(query: string, variables: Record<string, unknown>, kind: TokenKind = 'project'): T {
   const result = gh(kind, ['graphql'], { query, variables }) as { data: T; errors?: { message: string }[] }
   if (result.errors?.length) throw new Error(result.errors.map((error) => error.message).join('; '))
