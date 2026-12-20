@@ -23,6 +23,7 @@ describe('cardSql', () => {
         `'others', json((select json_group_array(json(json_object(${columns('n2')})) order by n2.nid) from users n2 where n2.auth_user_fk = u.auth_user_fk)), ` +
         `'tags', (select 1))`,
     )
+    expect(cardSql({ key: 'tags', text: '(select 1)' }, 'u')).toBe('(select 1)')
   })
 
   it('keeps a fixed alias and nests the comment thread two levels deep', () => {

@@ -65,6 +65,7 @@ describe('unwrapParents', () => {
       id: 1,
       parent: { id: 2, parent: undefined },
     })
+    expect(unwrapParents({ id: 1 })).toEqual({ id: 1, parent: undefined })
     expect(unwrapParents(undefined)).toBeUndefined()
   })
 })
