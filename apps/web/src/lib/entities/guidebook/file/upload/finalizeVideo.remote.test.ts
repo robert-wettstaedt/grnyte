@@ -23,7 +23,7 @@ vi.mock('$lib/infra/media/videos/provider.server', () => ({
   }),
 }))
 
-const { finalizeVideo } = await import('./files.remote')
+const { finalizeVideo } = await import('../write/files.remote')
 
 const REGION = '__finalize_region__'
 const VIDEO_ID = '3f1c9e64-0a2b-4d7e-9c31-8b5a6d2f4e10'

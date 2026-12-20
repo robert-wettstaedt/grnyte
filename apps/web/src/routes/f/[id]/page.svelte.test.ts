@@ -5,7 +5,7 @@ import Page from './+page.svelte'
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/f/abc') } }))
 vi.mock('$lib/entities/guidebook/file/media/viewer/MediaStage.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/components/status/Toaster.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/entities/file/files.remote', () => ({ deleteFile: vi.fn(), setFileVisibility: vi.fn() }))
+vi.mock('$lib/entities/guidebook/file/write/files.remote', () => ({ deleteFile: vi.fn(), setFileVisibility: vi.fn() }))
 // Read at import time, before a plain stub would run.
 vi.hoisted(() => {
   window.matchMedia = (() => ({ addEventListener() {}, matches: false, removeEventListener() {} })) as never

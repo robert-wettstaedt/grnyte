@@ -37,7 +37,7 @@ export function reportClientError(error: unknown, scope?: string): void {
   try {
     // Imported here, not at the top: a static edge to a `.remote.ts` reaches `$app/server`, and
     // `notifyError` puts this module in the graph of everything that toasts.
-    import('../../../logging/errors.remote')
+    import('../errors.remote')
       .catch((cause: unknown) => {
         // The chunk itself failed (a 404 after a deploy), so nothing was sent and this stays
         // retryable. A failing SEND is not undone: retrying that is what the storm cap exists for.

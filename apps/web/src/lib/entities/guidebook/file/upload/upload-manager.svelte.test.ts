@@ -34,7 +34,7 @@ vi.mock('$env/static/public', () => ({
   PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
   PUBLIC_SUPABASE_URL: 'https://supabase.test',
 }))
-vi.mock('../../../file/files.remote', () => ({
+vi.mock('../write/files.remote', () => ({
   createBunnyVideo: vi.fn(),
   finalizeImage: (...args: unknown[]) => finalizeImage(...args),
   finalizeVideo: vi.fn(),

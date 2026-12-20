@@ -19,7 +19,7 @@ import {
 } from '$lib/infra/db/connection/testDb'
 import { asRequest, statusOf } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { ACTIVITY_MONTHS } from '../membership/region/admin/stats'
+import { ACTIVITY_MONTHS } from './stats'
 import { listAllRegions, regionStats } from './stats.remote'
 
 const HOME = '__region_stats_home__'

@@ -21,7 +21,7 @@ import {
 } from '$lib/infra/db/connection/testDb'
 import { asRequest, statusOf } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { userContributionCount } from '../event/events.remote'
+import { userContributionCount } from '../../../feed/event/emit/events.remote'
 import { listRegionInvitations } from './regions.remote'
 
 const HOME = '__regions_remote_home__'

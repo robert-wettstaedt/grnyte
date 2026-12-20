@@ -26,6 +26,7 @@
   import { canEditRegion } from '$lib/entities/membership/region/model/permissions'
   import { regionDetail, regionMemberList } from '$lib/entities/membership/region/model/resources.svelte'
   import { regionTags } from '$lib/entities/membership/region/settings/tagVocabulary'
+  import { listRegionInvitations } from '$lib/entities/membership/region/write/regions.remote'
   import {
     inviteRegionMember,
     leaveRegion,
@@ -38,8 +39,7 @@
   } from '$lib/entities/membership/region/write/writes'
   import type { AppRole, AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
   import { canModerate } from '$lib/entities/moderation/moderation/model/permissions'
-  import { listRegionInvitations } from '$lib/entities/region/regions.remote'
-  import { listRegionReports } from '$lib/entities/report/reports.remote'
+  import { listRegionReports } from '$lib/entities/moderation/report/write/reports.remote'
   import { runCommand } from '$lib/infra/remote/access/mutation'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'

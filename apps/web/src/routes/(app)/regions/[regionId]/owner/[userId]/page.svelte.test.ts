@@ -38,7 +38,7 @@ vi.mock('$lib/entities/membership/region/model/resources.svelte', () => ({
   }),
 }))
 const command = vi.hoisted(() => vi.fn(async (_: unknown) => {}))
-vi.mock('$lib/entities/region/regions.remote', () => ({ transferRegionOwnershipCommand: command }))
+vi.mock('$lib/entities/membership/region/write/regions.remote', () => ({ transferRegionOwnershipCommand: command }))
 vi.mock('$lib/auth/reauth/reauth.remote', async () => (await import('$lib/auth/reauth/reauth.fixture')).reauthRemote)
 vi.mock(
   '$lib/auth/methods/identities.remote',

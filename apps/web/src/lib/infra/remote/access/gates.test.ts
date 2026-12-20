@@ -217,15 +217,15 @@ const NO_GATE: Record<string, string> = {
     "Reads only the caller's own grant for its own session (`reauthCaller`), answering confirmed or not.",
   'lib/auth/reauth/reauth.remote.ts#requestReauthCode':
     "Mails a code to the session's own verified address for its own session (`reauthCaller`), capped at 5 an hour; it grants nothing by itself.",
-  'lib/auth/session.remote.ts#signedInDevices':
+  'lib/auth/session/session.remote.ts#signedInDevices':
     "Reads only the verified caller's own `auth.sessions` rows (`user_id` = `sub`), and never their address or browser.",
-  'lib/auth/session.remote.ts#signOut':
+  'lib/auth/session/session.remote.ts#signOut':
     'Acts on whatever session the request already carries and revokes only that one; the sole input is a redirect path, validated same-origin.',
-  'lib/auth/session.remote.ts#signOutDevice':
+  'lib/auth/session/session.remote.ts#signOutDevice':
     "Deletes a session only where `user_id` is the verified caller's and the id is not the calling session, in one statement.",
-  'lib/auth/session.remote.ts#signOutOthers':
+  'lib/auth/session/session.remote.ts#signOutOthers':
     "Ends the caller's own other sessions at GoTrue, which any live session of the account may do anyway.",
-  'lib/entities/event/events.remote.ts#userContributionCount':
+  'lib/entities/feed/event/emit/events.remote.ts#userContributionCount':
     'Counts on the RLS connection, so the region scope is the "region.read can read events" policy rather than anything the handler restates; the only input is the id of the user whose number is on screen.',
   'lib/entities/feed/notification/write/mutators.server.ts#notifications.markFeedSeen':
     "Moves the caller's own feed watermark: the settings row is addressed by the session user, and `userId` only steers the client's optimistic write.",
@@ -235,33 +235,35 @@ const NO_GATE: Record<string, string> = {
     "Privileged, because the endpoint may be another account's row: every owner column comes from the session, and the keys and `setWhere` refuse a takeover.",
   'lib/entities/feed/notification/write/mutators.server.ts#notifications.unsubscribePush':
     "Deletes by endpoint AND the session user's id, so naming somebody else's device deletes nothing.",
-  'lib/entities/feedback/feedback.remote.ts#listFeedback': 'Global, not region scoped; gated on app.admin.',
-  'lib/entities/feedback/feedback.remote.ts#replyToFeedback': 'Same app.admin gate; recipient from the stored row.',
-  'lib/entities/file/files.remote.ts#createBunnyVideo':
+  'lib/entities/feed/notification/write/notifications.remote.ts#sendTestPush':
+    "Looks the subscription up by endpoint AND the session user's id, so an endpoint belonging to somebody else simply reads back as not found.",
+  'lib/entities/guidebook/file/write/files.remote.ts#createBunnyVideo':
     "Takes no id at all: it mints an empty video object in the caller's own host collection, and the region gate runs at finalizeVideo, which is where an entity to attach to is finally named.",
+  'lib/entities/membership/region/admin/stats.remote.ts#listAllRegions':
+    'Not region scoped: it lists every region for the operator, so there is no region to gate in. Gated on locals.userPermissions holding app.admin before it touches the privileged client, like listErrorLogs and listFeedback.',
   'lib/entities/membership/region/write/mutators.server.ts#regions.create':
     'Privileged: a new region only, its founder from the session, the cap checked under the founder lock.',
   'lib/entities/membership/region/write/mutators.server.ts#regions.leave':
     "Only the caller's own membership, found by regionFk plus ctx.user.id.",
+  'lib/entities/membership/region/write/regions.remote.ts#listMyInvitations':
+    "Takes no input and reads only the invitations addressed to the session's own email, an address the client cannot name.",
   'lib/entities/membership/user/write/mutators.server.ts#users.updateSettings':
     "The session user's own settings row, through the shared writer, from a preference allowlist that takes no id.",
   'lib/entities/membership/user/write/mutators.server.ts#users.updateUsername':
     "Only the session user's own row, with the collision scope from the caller's own memberships.",
+  'lib/entities/moderation/feedback/write/feedback.remote.ts#listFeedback':
+    'Global, not region scoped; gated on app.admin.',
+  'lib/entities/moderation/feedback/write/feedback.remote.ts#replyToFeedback':
+    'Same app.admin gate; recipient from the stored row.',
   'lib/entities/moderation/feedback/write/mutators.server.ts#feedback.submit':
     "Privileged: a new row only, `createdBy` from the session, and the mutate endpoint's verified token is the gate.",
-  'lib/entities/moderation/moderation.remote.ts#listDecisions':
+  'lib/entities/moderation/moderation/write/moderation.remote.ts#listDecisions':
     'Not region scoped: it lists the decisions of every region for the operator. Gated on app.admin through requireAppAdmin, like listErrorLogs.',
-  'lib/entities/notification/notifications.remote.ts#sendTestPush':
-    "Looks the subscription up by endpoint AND the session user's id, so an endpoint belonging to somebody else simply reads back as not found.",
-  'lib/entities/region/regions.remote.ts#listMyInvitations':
-    "Takes no input and reads only the invitations addressed to the session's own email, an address the client cannot name.",
-  'lib/entities/region/stats.remote.ts#listAllRegions':
-    'Not region scoped: it lists every region for the operator, so there is no region to gate in. Gated on locals.userPermissions holding app.admin before it touches the privileged client, like listErrorLogs and listFeedback.',
-  'lib/logging/errors.remote.ts#listErrorLogs':
+  'lib/infra/logging/errors.remote.ts#listErrorLogs':
     'Not region scoped: client_error_logs is global, and the handler gates itself on locals.userPermissions holding app.admin before it touches the privileged client.',
-  'lib/logging/errors.remote.ts#logClientError':
+  'lib/infra/logging/errors.remote.ts#logClientError':
     'Errors happen signed out, so this is open on purpose: it names no id, writes only into the global client_error_logs, and takes createdBy from the session rather than the payload.',
-  'lib/sync/read.remote.ts#readQuery':
+  'lib/sync/read/read.remote.ts#readQuery':
     "Runs a registered query definition, whose own region filter reads the caller's memberships, under row-level security as the caller: nothing outside that caller's regions.",
   'routes/(app)/settings/account.remote.ts#accountDeletionPreview':
     "Reads only the session's own memberships and their regions' member counts, by the session's id; it names no other account.",
@@ -542,7 +544,7 @@ const liveScope = handlers.filter((handler) => AUTH_FILES.test(handler.file) || 
 const PRE_SESSION: Record<string, string> = {
   'lib/auth/password/password.remote.ts#setNewPassword':
     'Runs on the session a reset code just made, and checks its `amr` for that code instead.',
-  'lib/auth/session.remote.ts#signOut':
+  'lib/auth/session/session.remote.ts#signOut':
     'Ends the session the request carries; a revoked one must still clear its cookies.',
   'routes/(landing)/auth/(tabs)/signin/signin.remote.ts#signIn': 'Makes the session.',
   'routes/(landing)/auth/(tabs)/signup/signup.remote.ts#confirmSignupCode': 'Makes the session.',

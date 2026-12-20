@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import { signOut } from '$lib/auth/session.remote'
+  import { signOut } from '$lib/auth/session/session.remote'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import Form from '$lib/components/forms/core/Form.svelte'
   import { createFormStore } from '$lib/components/forms/core/store.svelte'

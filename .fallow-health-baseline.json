@@ -801,7 +801,7 @@
     "apps/web/src/routes/(app)/ascents/[id]/edit/+page.svelte:hidden coupling",
     "apps/web/src/routes/(landing)/auth/(tabs)/signup/signup.remote.ts:hidden coupling",
     "apps/web/src/lib/components/status/StatusBar.svelte:hidden coupling",
-    "apps/web/src/lib/entities/region/regions.remote.ts:hidden coupling",
+    "apps/web/src/lib/entities/membership/region/write/regions.remote.ts:hidden coupling",
     "apps/web/src/lib/entities/guidebook/attributes/grade/chart/GradeHistogram.svelte:complexity",
     "apps/web/src/lib/ui/pwa/worker/zeroStorage.ts:high impact",
     "apps/web/src/routes/(landing)/auth/forgot-password/forgot-password.remote.test.ts:hidden coupling",

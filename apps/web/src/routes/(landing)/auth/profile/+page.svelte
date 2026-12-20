@@ -3,7 +3,7 @@
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import { signOut } from '$lib/auth/session.remote'
+  import { signOut } from '$lib/auth/session/session.remote'
   import Message from '$lib/components/feedback/states/Message.svelte'
   import { createFormStore } from '$lib/components/forms/core/store.svelte'
   import AuthField from '$lib/components/forms/fields/AuthField.svelte'

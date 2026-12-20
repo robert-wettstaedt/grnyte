@@ -10,7 +10,7 @@ vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/auth/profi
 vi.mock('$app/navigation', () => ({ invalidate: vi.fn() }))
 vi.mock('$lib/ui/navigation/navigation.svelte', () => ({ replaceUrl: vi.fn() }))
 vi.mock('$lib/ui/pwa/worker/wipe', () => ({ wipeAndLeave: vi.fn() }))
-vi.mock('$lib/auth/session.remote', () => ({
+vi.mock('$lib/auth/session/session.remote', () => ({
   signOut: {
     enhance: () => ({ action: '?/signOut', method: 'POST' }),
     fields: { redirectTo: { as: (type: string, value: string) => ({ name: 'redirectTo', type, value }) } },

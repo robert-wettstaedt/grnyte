@@ -18,7 +18,7 @@ vi.mock('$lib/ui/pwa/worker/wipe', () => ({
 vi.mock('$env/dynamic/public', () => ({ env: {} }))
 vi.mock('$app/environment', () => ({ browser: true, building: false, dev: true, version: '' }))
 const remote = vi.hoisted(() => ({ error: undefined as unknown }))
-vi.mock('$lib/sync/read.remote', () => ({
+vi.mock('$lib/sync/read/read.remote', () => ({
   readQuery: () => {
     const proxy = { current: [], error: undefined as unknown, refresh: async () => void (proxy.error = remote.error) }
     return proxy

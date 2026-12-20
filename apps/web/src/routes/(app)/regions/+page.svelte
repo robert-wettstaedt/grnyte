@@ -7,7 +7,7 @@
   import { resolveErrorMessage } from '$lib/components/forms/validation/issue'
   import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
   import type { RegionSummary } from '$lib/entities/membership/region/admin/stats'
-  import { listAllRegions } from '$lib/entities/region/stats.remote'
+  import { listAllRegions } from '$lib/entities/membership/region/admin/stats.remote'
   import { m } from '$lib/paraglide/messages'
   import { now } from '$lib/ui/device/now.svelte'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'

@@ -13,7 +13,7 @@ vi.mock('$app/state', () => ({
   page: { params: { id: '5', kind: 'route' }, url: new URL('http://localhost/report/route/5') },
 }))
 vi.mock('$app/navigation', () => ({ afterNavigate: () => {}, beforeNavigate: () => {}, goto: async () => {} }))
-vi.mock('$lib/entities/report/reports.remote', () => ({
+vi.mock('$lib/entities/moderation/report/write/reports.remote', () => ({
   reportPreview: () => ({
     current: { body: 'Gym ad', home: '/blocks/2', href: '/routes/5', title: 'Odin' },
     error: undefined,

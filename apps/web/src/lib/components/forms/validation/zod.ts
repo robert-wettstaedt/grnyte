@@ -37,7 +37,7 @@ import * as zod from 'zod/mini'
  * anyway and costs nothing.
  *
  * Registering it here rather than in `schemas.ts` is what makes it hold: two thirds of the modules
- * that build schemas (every `entities/*[/]queries.ts`, `db/schema/schema.ts`, `auth/session.remote.ts`)
+ * that build schemas (every `entities/*[/]queries.ts`, `db/schema/schema.ts`, `auth/session/session.server.ts`)
  * never import that file, and a locale registered somewhere half the graph misses is worse than
  * none: it makes the copy a user sees depend on which modules a route happened to pull in. Going
  * through this module means there is no way to spell `z` that skips the call. `no-restricted-imports`

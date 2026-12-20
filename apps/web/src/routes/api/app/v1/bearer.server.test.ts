@@ -370,7 +370,7 @@ describe.skipIf(!reachable)('account/delete and sessions/sign-out-others', () =>
     const response = await appCall(signOutOthers, 'sessions/sign-out-others', { locals: await bearer() })
     const appCalls = gotrue.calls
     gotrue.calls = []
-    await web(async () => (await import('$lib/auth/session.remote')).signOutOthers())
+    await web(async () => (await import('$lib/auth/session/session.remote')).signOutOthers())
 
     expect(V1['sessions/sign-out-others'].response.parse(await response.json())).toEqual({ ok: true })
     expect(appCalls).toEqual([['signOut', { scope: 'others' }]])

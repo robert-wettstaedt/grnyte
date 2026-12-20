@@ -7,7 +7,7 @@ import { deliver, forgetUnanswered, setWriteToken, write } from './write'
 let online = true
 vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => online }))
 // Kit's client runtime, which a unit test has no page for.
-vi.mock('../read.remote', () => ({ readQuery: vi.fn() }))
+vi.mock('../read/read.remote', () => ({ readQuery: vi.fn() }))
 const db = { file: 'account' }
 const queue = vi.hoisted(() => ({
   answerOf: vi.fn(),
