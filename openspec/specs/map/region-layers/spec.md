@@ -56,8 +56,8 @@ and credits like a WMS layer, and SHALL get its own row in the layer switcher.
 ### Requirement: A layer can stop at a maximum zoom
 
 An admin MAY set a maximum zoom (a whole number 0 to 28) on any layer; closer in, the map SHALL
-enlarge that zoom's tiles instead of requesting deeper ones. An uncapped layer SHALL be stored and
-fingerprinted as before; a stored cap out of range SHALL drop only its layer; merged duplicates SHALL
+enlarge that zoom's tiles instead of requesting deeper ones. An uncapped layer SHALL be stored as
+before; a stored cap out of range SHALL drop only its layer; merged duplicates SHALL
 take the lowest cap any region sets.
 
 #### Scenario: A capped layer stops requesting deeper tiles
@@ -68,7 +68,7 @@ take the lowest cap any region sets.
 #### Scenario: An uncapped layer is unchanged
 
 - **WHEN** an admin saves a layer with the maximum zoom field empty
-- **THEN** the stored layer carries no maximum zoom key and its save fingerprint is unchanged
+- **THEN** the stored layer carries no maximum zoom key
 
 #### Scenario: The cap sits behind its symptom
 
@@ -87,11 +87,11 @@ layer after merging.
 - **WHEN** a user belongs to two regions that both hold a template layer with the same address
 - **THEN** the map draws it once, as a template layer
 
-### Requirement: Older app versions never delete a template layer
+### Requirement: A layer save never touches another layer
 
 A template layer SHALL be stored in the region settings without changing the shape of existing WMS
-layers. An app version that does not know template layers SHALL skip them when drawing and SHALL
-refuse to save that region's map layers, rather than save the list without them.
+layers. An app version that does not know template layers SHALL skip them when drawing. A save SHALL
+write only its own layer; every other stored layer, template layers included, SHALL stay as stored.
 
 #### Scenario: A saved template survives a read by the same version
 
@@ -100,8 +100,9 @@ refuse to save that region's map layers, rather than save the list without them.
 
 #### Scenario: A stale save is still refused
 
-- **WHEN** an admin saves map layers after another admin changed them since the form loaded
-- **THEN** the save is refused as stale, whether or not the layers include template layers
+- **WHEN** an admin saves a layer after another admin changed that same layer since the page loaded
+- **THEN** the save is refused as a conflict on that layer, and a change another admin made to a different layer
+  meanwhile is kept, whether or not the layers include template layers
 
 ### Requirement: A layer's coverage limits its tile requests
 
@@ -124,7 +125,7 @@ SHALL cover the union of their rectangles, or everywhere when any has none.
 #### Scenario: A layer without coverage is unchanged
 
 - **WHEN** an admin saves a layer whose service gives no coverage and leaves the coverage field empty
-- **THEN** the stored layer carries no coverage key and its save fingerprint is unchanged
+- **THEN** the stored layer carries no coverage key
 
 #### Scenario: Merging keeps every duplicate's ground
 
@@ -194,9 +195,9 @@ SHALL open that layer's page; "Add layer" SHALL open `/regions/[id]/map-layers/a
 ### Requirement: Each layer has its own page
 
 A layer's page SHALL be `/regions/[id]/map-layers/<segment>`, the segment a short hash of the
-layer's address and parameters, holding one form for that layer. Saving SHALL send the region's
-whole list with only this layer changed, added or removed, guarded by the fingerprint of the list
-the page loaded, and SHALL return to the list.
+layer's address and parameters, holding one form for that layer. Saving SHALL send only this layer,
+as the page loaded it and as it should be, and SHALL return to the list. The server SHALL refuse a
+layer whose address and parameters equal another stored layer of the region.
 
 #### Scenario: Saving one layer keeps the others
 
@@ -206,13 +207,15 @@ the page loaded, and SHALL return to the list.
 #### Scenario: Another layer's invalid value is named
 
 - **WHEN** another stored layer of the region holds a value the form refuses, such as a two-letter
-  name
-- **THEN** the page names that layer with a link to its page, and the save is refused
+  name, and an admin saves this layer
+- **THEN** the page names that layer with a link to its page, this layer is stored, and the other
+  layer stays as stored
 
 #### Scenario: An address already in the region is refused
 
 - **WHEN** an admin enters an address and parameters that another layer of the region already has
-- **THEN** the address field shows an error and nothing is saved
+- **THEN** the address field shows an error and nothing is saved, also when the page sent the save
+  before it saw the other layer
 
 #### Scenario: An old segment finds nothing
 
@@ -237,13 +240,13 @@ region's located blocks, else the map's default view, and draw the layer at ever
 
 ### Requirement: Removing a layer asks first and saves at once
 
-"Remove layer" on a layer's page SHALL ask for confirmation. Confirming SHALL save the list without
-that layer straight away, discarding unsaved edits on the page, and return to the list.
+"Remove layer" on a layer's page SHALL ask for confirmation. Confirming SHALL remove that layer
+straight away, discarding unsaved edits on the page, and return to the list.
 
 #### Scenario: Remove after confirming
 
 - **WHEN** an admin presses "Remove layer" and confirms
-- **THEN** the region stores the list without the layer, every other layer unchanged, and the list
+- **THEN** the region no longer stores the layer, every other layer unchanged, and the list
   page shows
 
 #### Scenario: Cancel keeps everything

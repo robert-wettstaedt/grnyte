@@ -83,9 +83,10 @@ edit keeps what an earlier one changed.
 
 ### Requirement: An edit writes only what it changed
 
-An edit SHALL write only the fields it changed, and to a tag or first ascensionist list only the entries it added or
-removed. A field or entry another member changed meanwhile and this edit did not touch SHALL keep the other member's
-value. This holds for edits saved online too.
+An edit SHALL write only the fields it changed, to a tag or first ascensionist list only the entries it added or
+removed, to a region's map layers only the one layer it added, changed or removed, and to a topo's lines only the
+lines it drew, redrew or erased. A field, entry, layer or line another member changed meanwhile and this edit did not
+touch SHALL keep the other member's value. This holds for edits saved online too, and for a region's name.
 
 #### Scenario: Different fields
 
@@ -97,9 +98,19 @@ value. This holds for edits saved online too.
 - **WHEN** a maintainer adds the tag "crimpy" to a route offline while another member adds "slab" online
 - **THEN** once the maintainer's edit is sent, the route has both tags
 
+#### Scenario: Different lines on one photo
+
+- **WHEN** a maintainer redraws route X's line on a topo offline while another member draws route Y's line on the same topo online, and the maintainer's phone comes back online
+- **THEN** the topo has the maintainer's line for route X and the other member's line for route Y
+
+#### Scenario: Different map layers
+
+- **WHEN** an admin changes the opacity of one map layer while another admin adds a second layer to the same region
+- **THEN** the region has the changed opacity and the added layer
+
 ### Requirement: An edit is refused when a field it changed changed first
 
-A queued edit SHALL be refused whole when a field, pin or set of topo lines it changed holds on the server neither
+A queued edit SHALL be refused whole when a field, pin or topo line it changed holds on the server neither
 the value it replaced nor the edit's value, or the entity is gone. Later queued edits of that entity SHALL be refused
 with it, unsent, under one notice that opens the newest of them. Edits of other entities SHALL still be sent.
 
@@ -202,8 +213,8 @@ each labelled Mine or Theirs, with the same note and switch as a field.
 
 #### Scenario: Someone else redrew another line
 
-- **WHEN** a maintainer's offline topo save is refused because another member redrew a line the maintainer did not touch
-- **THEN** opening it shows the maintainer's lines with no conflict panel, and saving keeps the other member's line
+- **WHEN** a maintainer's offline topo save reaches the server after another member redrew a line the maintainer did not touch
+- **THEN** the save is not refused, the maintainer's lines are written, and the other member's line stays
 
 ### Requirement: A refused edit is kept until it is resolved
 
@@ -286,3 +297,30 @@ applies again.
 
 - **WHEN** a queued save of topo lines was applied and is sent again
 - **THEN** it answers as applied, and the topo's lines are as saved, once
+
+### Requirement: A region's name and map layers refuse a conflicting save
+
+Saving a region's name or one of its map layers SHALL be refused when the name, or that layer, holds on the server
+neither the value the form loaded nor the saved value. The form SHALL keep what was typed and show the conflict on
+the name field or the layer form, with Mine | Theirs and no member named. Editing a layer that was removed, or given
+a new address, SHALL show Theirs as "Removed or address changed"; Mine SHALL add it back as its own entry.
+
+#### Scenario: Two admins rename the region
+
+- **WHEN** an admin saves a new region name after another admin renamed the region since the form loaded
+- **THEN** the form stays open with the typed name, the name field shows the conflict with Mine | Theirs, and saving with Mine replaces the other admin's name
+
+#### Scenario: A layer removed meanwhile
+
+- **WHEN** an admin saves a change to a map layer that another admin removed since the page loaded
+- **THEN** the layer form shows the conflict with Theirs as removed, and saving with Mine stores the admin's layer again
+
+#### Scenario: A layer's address changed meanwhile
+
+- **WHEN** an admin saves a new opacity for a map layer whose address another admin changed since the page loaded
+- **THEN** the layer form shows the conflict with Theirs as "Removed or address changed", and saving with Mine keeps the other admin's layer and adds the admin's layer beside it
+
+#### Scenario: Saving the same value again
+
+- **WHEN** an admin's layer save already applied and is sent again
+- **THEN** it answers as applied and the region keeps one copy of the layer
