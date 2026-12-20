@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import type { AscentDetail } from '$lib/entities/logbook/ascent/model/dto'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -70,8 +70,8 @@ vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   }),
 }))
 // Zero-backed or editor-heavy, and none of them holds a value under test.
-vi.mock('$lib/components/Breadcrumb/Breadcrumb.svelte', () => ({ CRUMB_LINK: '', default: () => {} }))
-vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/shell/page/Breadcrumb.svelte', () => ({ CRUMB_LINK: '', default: () => {} }))
+vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 const grid = vi.hoisted(() => ({ waiting: undefined as boolean | undefined }))
 vi.mock('$lib/entities/guidebook/file/media/gallery/MediaGrid.svelte', () => ({
   default: (_: unknown, props: { waiting?: boolean }) => {

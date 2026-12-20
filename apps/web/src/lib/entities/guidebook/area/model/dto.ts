@@ -7,8 +7,8 @@ import {
   rowId,
   rowIdFromString,
   stringToIntOptional,
-} from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+} from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Area } from '$lib/infra/db/schema'

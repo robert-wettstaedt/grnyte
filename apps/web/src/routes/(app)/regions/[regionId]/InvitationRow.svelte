@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
+  import MenuRow from '$lib/components/controls/MenuRow.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { RegionInvitationItem } from '$lib/entities/membership/region/model/dto'
   import { invitationDelivery } from '$lib/entities/membership/region/model/mapper'
   import { m } from '$lib/paraglide/messages'

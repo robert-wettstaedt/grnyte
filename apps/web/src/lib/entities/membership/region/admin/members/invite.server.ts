@@ -1,5 +1,5 @@
-import { formError } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import { formError } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 /**
  * The database-backed half of region invitations: create one, accept one, and work out which
  * language to write to the invitee in.

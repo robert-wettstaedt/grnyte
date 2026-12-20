@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
   import { areaTypeLabel } from '$lib/entities/guidebook/area/model/mapper'
   import { canAddArea, canAddBlock } from '$lib/entities/guidebook/area/model/permissions'

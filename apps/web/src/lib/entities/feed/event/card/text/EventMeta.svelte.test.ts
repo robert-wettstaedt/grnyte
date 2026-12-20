@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import { render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import EventMeta from './EventMeta.svelte'

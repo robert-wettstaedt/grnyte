@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { createFormStore } from '$lib/components/forms/store.svelte'
-  import * as z from '$lib/components/forms/zod'
+  import { createFormStore } from '$lib/components/forms/core/store.svelte'
+  import * as z from '$lib/components/forms/validation/zod'
   import type { ComponentProps } from 'svelte'
   import CodeEntry from './CodeEntry.svelte'
 

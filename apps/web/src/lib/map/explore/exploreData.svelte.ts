@@ -2,7 +2,7 @@
    inside $derived (the new reference is the reactivity) and never mutated afterwards.
    SvelteMap made the counter loops pathological in dev: Svelte captures an Error stack per
    set once a signal updates >5 times per flush, costing >1s on the initial /explore load. */
-import { debouncedQuery } from '$lib/components/EntitySearch/search.svelte'
+import { debouncedQuery } from '$lib/components/display/entity/EntitySearch/search.svelte'
 import { areaMapList } from '$lib/entities/guidebook/area/model/resources.svelte'
 import { blockList, blockMapList } from '$lib/entities/guidebook/block/model/resources.svelte'
 import { routeMapList, routesByIds } from '$lib/entities/guidebook/route/model/resources.svelte'

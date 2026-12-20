@@ -1,9 +1,9 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import Breadcrumb from '$lib/components/Breadcrumb/Breadcrumb.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import QueryState from '$lib/components/QueryState/QueryState.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
+  import Breadcrumb from '$lib/components/shell/page/Breadcrumb.svelte'
   import { createDistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
   import { parkingDetail } from '$lib/entities/guidebook/attributes/geolocation/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'

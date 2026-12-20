@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ImageFailure } from '$lib/components/Image/failure'
+  import type { ImageFailure } from '$lib/components/display/visual/Image/failure'
   import type { GradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import type { PlacementIntent, TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
   import { buildLine } from '$lib/entities/guidebook/topo/lines/path'

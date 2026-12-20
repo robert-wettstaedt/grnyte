@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { placeKey, subjectKey } from '$lib/entities/ref/subject'
 import { deviceNid, deviceRefs, markPending, nidOf, type QueueEntry } from '$lib/sync/powersync/queue'
 import { describeRow, onDevice } from '$lib/sync/powersync/subject'

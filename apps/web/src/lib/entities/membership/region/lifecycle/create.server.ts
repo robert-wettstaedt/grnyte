@@ -1,4 +1,4 @@
-import { formError, type FormMessage } from '$lib/components/forms/schemas'
+import { formError, type FormMessage } from '$lib/components/forms/validation/schemas'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import type * as schema from '$lib/infra/db/schema'
 import { regionMembers, regions } from '$lib/infra/db/schema'

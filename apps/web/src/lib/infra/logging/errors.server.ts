@@ -1,6 +1,6 @@
 import { getRequestEvent } from '$app/server'
 import { requireLiveSession } from '$lib/auth/server/session.server'
-import type * as z from '$lib/components/forms/zod'
+import type * as z from '$lib/components/forms/validation/zod'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { clientErrorLogs } from '$lib/infra/db/schema'
 import { requireAppAdmin } from '$lib/infra/remote/require.server'

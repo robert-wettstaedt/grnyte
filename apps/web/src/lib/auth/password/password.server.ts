@@ -5,7 +5,7 @@ import { checkPassword } from '$lib/auth/password/passwordPolicy.server'
 import { voidReauth } from '$lib/auth/reauth/reauth.server'
 import { gotrueRefusal } from '$lib/auth/server/mail.server'
 import { callerAuthServer } from '$lib/auth/server/session.server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { refuseCommand } from '$lib/infra/remote/authed.server'
 import { error } from '@sveltejs/kit'
 

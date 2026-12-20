@@ -1,5 +1,5 @@
-import { restoreFields, restoreList, wasOf, type RefusedWrite } from '$lib/components/forms/was'
-import type * as z from '$lib/components/forms/zod'
+import { restoreFields, restoreList, wasOf, type RefusedWrite } from '$lib/components/forms/seed/was'
+import type * as z from '$lib/components/forms/validation/zod'
 import { rowRef } from '$lib/entities/device/deviceId.svelte'
 import { climberKey, type RouteDetail, type RouteFormInput, type updateRouteSchema } from '../model/dto'
 

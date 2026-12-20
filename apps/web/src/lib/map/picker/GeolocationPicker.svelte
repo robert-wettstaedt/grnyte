@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { formatCoord } from '$lib/map/map'
   import Map from '$lib/map/Map.svelte'
   import { pickerMapProps } from '$lib/map/picker/pickerMapProps'

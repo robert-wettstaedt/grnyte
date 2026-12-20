@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
   import type { MediaUpload } from '$lib/entities/guidebook/file/upload/upload-manager.svelte'
   import { m } from '$lib/paraglide/messages'
   import type { ClassValue } from 'svelte/elements'

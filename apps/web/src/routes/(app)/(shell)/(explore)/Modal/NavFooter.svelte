@@ -1,7 +1,7 @@
 <!-- Shared desktop sheet footer: centres the prev/next nav controls, reading the current
      siblings from sheetState.nav. Renders nothing while no page has set it. -->
 <script lang="ts">
-  import SiblingNav from '$lib/components/SiblingNav/SiblingNav.svelte'
+  import SiblingNav from '$lib/components/shell/page/SiblingNav.svelte'
   import { sheetState } from './sheetState.svelte'
 </script>
 

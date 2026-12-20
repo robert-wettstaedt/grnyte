@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
 
   interface Props {
     /** Quality rating, 0–3 filled stars; the rest backfill as empty stars. */

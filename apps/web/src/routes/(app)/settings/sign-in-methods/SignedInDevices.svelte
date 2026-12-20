@@ -1,9 +1,9 @@
 <script lang="ts">
   import { signedInDevices, signOutDevice, signOutOthers } from '$lib/auth/session.remote'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
-  import QueryState from '$lib/components/QueryState/QueryState.svelte'
-  import { remoteResource } from '$lib/components/QueryState/remoteResource'
-  import SettingSection from '$lib/components/Setting/SettingSection.svelte'
+  import SettingSection from '$lib/components/controls/SettingSection.svelte'
+  import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
+  import { remoteResource } from '$lib/components/feedback/QueryState/remoteResource'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
   import { m } from '$lib/paraglide/messages'
   import { momentDate, timeAgo } from '$lib/ui/i18n/ago.svelte'
   import { isDatedMoment } from '$lib/ui/i18n/relativeTime'

@@ -1,5 +1,11 @@
-import { boundedDegrees, deviceUuid, optionalCoordinate, rowId, rowIdFromString } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import {
+  boundedDegrees,
+  deviceUuid,
+  optionalCoordinate,
+  rowId,
+  rowIdFromString,
+} from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'

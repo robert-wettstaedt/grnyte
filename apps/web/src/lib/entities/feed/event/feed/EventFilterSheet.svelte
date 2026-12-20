@@ -9,10 +9,10 @@
   and the one in the feed's empty state carry the same label and must mean the same thing.
 -->
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
-  import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
+  import MenuRow from '$lib/components/controls/MenuRow.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import SkeletonRows from '$lib/components/feedback/Skeleton/SkeletonRows.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import type { UserRegion } from '$lib/entities/membership/region/model/dto'
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { roleLabel } from '$lib/entities/membership/rolePermission/model/mapper'

@@ -4,8 +4,8 @@
   link (the inbox row) draws the same tile without nesting a button in an anchor.
 -->
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Image from '$lib/components/Image/Image.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Image from '$lib/components/display/visual/Image/Image.svelte'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
   import type { DerivativeSize } from '$lib/infra/media/images/derivatives'
   import {

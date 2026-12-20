@@ -5,7 +5,7 @@
  * and must not proxy file bytes; the server then moves them to image storage.
  */
 
-import { randomId } from '$lib/components/forms/randomId'
+import { randomId } from '$lib/components/forms/core/randomId'
 
 /** The private Supabase bucket uploads are staged in (created in migration 0075). */
 export const STAGING_BUCKET = 'staging'

@@ -1,6 +1,6 @@
 /** The `/api/app/v1/` contract: shapes only widen (AGENTS.md); `v1.contract.json` holds them. */
 import { IDENTITY_TARGETS, REAUTH_ACTIONS, REAUTH_TARGET_MAX } from '$lib/auth'
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { finalizeImageSchema, finalizeVideoSchema } from '$lib/entities/guidebook/file/model/dto'
 import { regionFkSchema } from '$lib/entities/membership/region/model/dto'
 import { feedbackReplySchema } from '$lib/entities/moderation/feedback/model/dto'

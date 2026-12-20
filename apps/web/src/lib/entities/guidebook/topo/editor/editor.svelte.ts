@@ -1,4 +1,4 @@
-import type { FieldAccess } from '$lib/components/forms/conflicts.svelte'
+import type { FieldAccess } from '$lib/components/forms/seed/conflicts.svelte'
 import { SvelteMap } from 'svelte/reactivity'
 import { serializePoints } from '../lines/path'
 import type { TopoPoint } from '../model/dto'

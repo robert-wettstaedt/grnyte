@@ -1,9 +1,9 @@
 <script lang="ts">
   import { page } from '$app/state'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
-  import { besideSheet, FRAME_BOX } from '$lib/components/Modal/placement'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
+  import { besideSheet, FRAME_BOX } from '$lib/components/overlay/Modal/layout/placement'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { groupFirstAscensionists } from '$lib/entities/guidebook/attributes/firstAscensionist/model/mapper'
   import { firstAscensionistList } from '$lib/entities/guidebook/attributes/firstAscensionist/model/resources.svelte'
   import type { AscentStatus } from '$lib/entities/guidebook/route/model/resources.svelte'

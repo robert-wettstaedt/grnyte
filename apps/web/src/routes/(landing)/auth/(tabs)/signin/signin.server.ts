@@ -2,7 +2,7 @@ import { getRequestEvent } from '$app/server'
 import { supabaseAuthServer } from '$lib/auth/server/authServer.server'
 import { endSession, issueResendToken } from '$lib/auth/server/contested.server'
 import { gotrueRefusal, sendCode } from '$lib/auth/server/mail.server'
-import { normalizePassword } from '$lib/components/forms/schemas'
+import { normalizePassword } from '$lib/components/forms/validation/schemas'
 
 /**
  * The app's sign-in of an unconfirmed account. A confirmed one signs in here after all; nobody

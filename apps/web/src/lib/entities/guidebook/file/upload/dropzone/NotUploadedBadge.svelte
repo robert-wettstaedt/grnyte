@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
 
   /** A row made on this device and not on the server yet. */

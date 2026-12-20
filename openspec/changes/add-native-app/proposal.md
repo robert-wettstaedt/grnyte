@@ -277,12 +277,12 @@ those deploys: the old error remote function stays until they are gone.
 ### The app shell
 
 - **PWA pieces it maps, as reference only:**
-  - tab bar: `apps/web/src/lib/components/AppNav/` (`items.ts`, `TabBar.svelte`, `NavRail.svelte`) and
+  - tab bar: `apps/web/src/lib/components/shell/AppNav/` (`items.ts`, `TabBar.svelte`, `NavRail.svelte`) and
     `apps/web/src/routes/(app)/(shell)/+layout.svelte`;
   - map sheet: `apps/web/src/routes/(app)/(shell)/(explore)/(map)/+layout.svelte` and
     `apps/web/src/routes/(app)/(shell)/(explore)/Modal/*` (`sheetState.svelte.ts`, `SheetHeading.svelte`);
-  - forms: `apps/web/src/lib/components/forms/Form.svelte`;
-  - overlays: `apps/web/src/lib/components/Modal/`, `apps/web/src/lib/components/Dialog/Dialog.svelte`,
+  - forms: `apps/web/src/lib/components/forms/core/Form.svelte`;
+  - overlays: `apps/web/src/lib/components/overlay/Modal/`, `apps/web/src/lib/components/overlay/Dialog.svelte`,
     `apps/web/src/lib/ui/state/toast/`, `apps/web/src/lib/ui/state/pill.svelte.ts`;
   - profile and settings: `apps/web/src/lib/entities/membership/user/profile/ProfileHeader.svelte` (the settings cog),
     `apps/web/src/routes/(app)/settings/+page.svelte` (theme switch, language, `InstallApp`).
@@ -339,11 +339,11 @@ those deploys: the old error remote function stays until they are gone.
 - **PWA pieces it maps, as reference only:** the six pages in design "The guidebook screens";
   `apps/web/src/lib/components/` `ActionBar`, `MoreMenu`, `SaveButton`, `ShareButton`, `DirectionsButton`,
   `ShowOnMapButton`, `SiblingNav`, `Skeleton`, `QueryState`, `ReferencedBy`, `GradeHistogram`,
-  `Markdown`; `apps/web/src/lib/components/Icon/icons.ts`.
+  `Markdown`; `apps/web/src/lib/components/display/visual/Icon/icons.ts`.
 - **Moves into the shared library:** the icon list (names only; each client keeps its own Lucide
   map), `toSheetNav`, the sibling orders (`block/order.ts`, `orderRoutesByTopo`), the routes list's
   `sort.ts`, filter matching, the text-search rule, grade labels, the permission and distance
-  helpers, the reference helpers, and `apps/web/src/lib/components/Markdown/lib/` (the remark
+  helpers, the reference helpers, and `apps/web/src/lib/components/display/text/Markdown/` (the remark
   plugins); the PWA imports each back.
 - **Dependencies (app package):** `@shopify/flash-list`, `lucide-react-native`, `react-native-svg`,
   and the remark packages through the shared library (`unified`, `remark-parse`, `remark-gfm`,

@@ -1,5 +1,5 @@
 import { APP_PERMISSION_ADMIN } from '$lib/auth'
-import { formError, type FormMessage } from '$lib/components/forms/schemas'
+import { formError, type FormMessage } from '$lib/components/forms/validation/schemas'
 import type * as schema from '$lib/infra/db/schema'
 import { areas, blocks, routes } from '$lib/infra/db/schema'
 import { error, invalid } from '@sveltejs/kit'

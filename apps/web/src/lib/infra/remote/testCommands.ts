@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { deleteAreaRow, restoreAreaRow } from '$lib/entities/guidebook/area/lifecycle/lifecycle.server'
 import { restoreAreaSchema } from '$lib/entities/guidebook/area/model/dto'
 import { restoreBlockSchema } from '$lib/entities/guidebook/block/model/dto'

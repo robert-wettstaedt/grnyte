@@ -1,6 +1,6 @@
 import { confirmWithCode, methods, resetReauthRemote, submitNeedingConfirmation } from '$lib/auth/reauth/reauth.fixture'
-import { formError } from '$lib/components/forms/schemas'
-import { settle } from '$lib/components/forms/screen.fixture'
+import { settle } from '$lib/components/forms/core/screen.fixture'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'

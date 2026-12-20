@@ -1,4 +1,4 @@
-import type { Conflict } from '$lib/components/forms/was'
+import type { Conflict } from '$lib/components/forms/seed/was'
 import * as schema from '$lib/infra/db/schema'
 import { events } from '$lib/infra/db/schema'
 import type { Context } from '$lib/infra/remote/authed.server'

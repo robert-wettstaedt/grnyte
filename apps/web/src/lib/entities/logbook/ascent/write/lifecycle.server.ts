@@ -1,4 +1,4 @@
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
 import { planRemoval } from '$lib/entities/moderation/moderation/model/subjects.server'
 import { ascents, files, users } from '$lib/infra/db/schema'

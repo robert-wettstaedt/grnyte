@@ -1,4 +1,4 @@
-import '$lib/components/Modal/sheetTestEnv'
+import '$lib/components/overlay/Modal/sheetTestEnv'
 import { m } from '$lib/paraglide/messages'
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { createRawSnippet, flushSync } from 'svelte'
@@ -17,7 +17,7 @@ vi.mock('$lib/ui/state/global.svelte', () => ({
 }))
 vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 // Renders its text: a silent stub would let "the row leaves the description out" pass whatever the row does.
-vi.mock('$lib/components/Markdown/Markdown.svelte', () => ({
+vi.mock('$lib/components/display/text/Markdown/Markdown.svelte', () => ({
   default: (anchor: Comment, props: { markdown: string }) => anchor.before(props.markdown),
 }))
 
@@ -45,7 +45,7 @@ const block = { areaFk: 10, id: 1, regionFk: 2 }
 const props = { block, focused: true, name: 'Karma' }
 
 // The sheet's chunk loads on first render, and compiling it can outlast `findBy`'s timeout.
-beforeAll(() => import('$lib/components/Modal/Modal.mobile.svelte'), 30_000)
+beforeAll(() => import('$lib/components/overlay/Modal/Modal.mobile.svelte'), 30_000)
 
 afterEach(() => {
   fake.rows = []

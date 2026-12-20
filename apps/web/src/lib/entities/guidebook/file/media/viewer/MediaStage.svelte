@@ -10,12 +10,12 @@
 
 <script lang="ts">
   import { browser } from '$app/environment'
-  import Avatar from '$lib/components/Avatar/Avatar.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Markdown from '$lib/components/Markdown/Markdown.svelte'
-  import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
-  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
+  import MenuRow from '$lib/components/controls/MenuRow.svelte'
+  import Markdown from '$lib/components/display/text/Markdown/Markdown.svelte'
+  import RelativeTime from '$lib/components/display/text/RelativeTime.svelte'
+  import Avatar from '$lib/components/display/visual/Avatar.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { getGradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'

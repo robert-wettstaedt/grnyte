@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import ActionBar, { ACTION_TOOL, ACTION_TOOL_LABEL } from '$lib/components/ActionBar/ActionBar.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
-  import MoreMenu from '$lib/components/MoreMenu/MoreMenu.svelte'
+  import MenuRow from '$lib/components/controls/MenuRow.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import ActionBar, { ACTION_TOOL, ACTION_TOOL_LABEL } from '$lib/components/overlay/ActionBar.svelte'
+  import MoreMenu from '$lib/components/overlay/MoreMenu.svelte'
   import { uploaded } from '$lib/entities/device/deviceId.svelte'
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
   import GeolocationMeta from '$lib/entities/guidebook/attributes/geolocation/model/GeolocationMeta.svelte'

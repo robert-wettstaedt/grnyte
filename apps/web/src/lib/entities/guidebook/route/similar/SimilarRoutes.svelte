@@ -12,10 +12,10 @@
 
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import RouteRow from '$lib/components/EntityRow/RouteRow.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Markdown from '$lib/components/Markdown/Markdown.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import RouteRow from '$lib/components/display/entity/EntityRow/RouteRow.svelte'
+  import Markdown from '$lib/components/display/text/Markdown/Markdown.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { getGradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import Topo from '$lib/entities/guidebook/topo/view/Topo.svelte'

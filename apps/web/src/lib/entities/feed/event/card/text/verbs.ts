@@ -1,4 +1,4 @@
-import type { IconName } from '$lib/components/Icon/icons'
+import type { IconName } from '$lib/components/display/visual/Icon/icons'
 import type { MessageKey } from '$lib/ui/i18n/message'
 import type { ChangeKind, PairFormat } from '../../change/change'
 import type { EventObjectType } from '../../model/dto'

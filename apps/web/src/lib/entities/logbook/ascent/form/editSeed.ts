@@ -1,5 +1,5 @@
-import { restoreFields, wasOf, type RefusedWrite } from '$lib/components/forms/was'
-import type * as z from '$lib/components/forms/zod'
+import { restoreFields, wasOf, type RefusedWrite } from '$lib/components/forms/seed/was'
+import type * as z from '$lib/components/forms/validation/zod'
 import { rowRef } from '$lib/entities/device/deviceId.svelte'
 import type { AscentDetail, AscentFormInput, updateAscentSchema } from '../model/dto'
 

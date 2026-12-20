@@ -1,9 +1,9 @@
 <script lang="ts">
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
-  import { resolveIssueMessage } from '$lib/components/forms/issue'
-  import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
-  import SettingSection from '$lib/components/Setting/SettingSection.svelte'
+  import SettingSection from '$lib/components/controls/SettingSection.svelte'
+  import ErrorState from '$lib/components/feedback/states/ErrorState.svelte'
+  import { resolveIssueMessage } from '$lib/components/forms/validation/issue'
+  import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
   import { regionAdminScreen } from '$lib/entities/membership/region/admin/adminScreen.svelte'
   import { MAX_TAGS, regionTags, tagNameSchema } from '$lib/entities/membership/region/settings/tagVocabulary'
   import { addRegionTag, removeRegionTag, renameRegionTag } from '$lib/entities/membership/region/write/writes'

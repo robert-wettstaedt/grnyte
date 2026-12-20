@@ -5,7 +5,7 @@
   those (see MediaViewer).
 -->
 <script lang="ts">
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
   import { isValidSource, normalizeSource } from '$lib/entities/guidebook/file/upload/upload'
   import { setVideoSource } from '$lib/entities/guidebook/file/write/writes'

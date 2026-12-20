@@ -1,7 +1,7 @@
 <script lang="ts">
-  import FormHint from '$lib/components/forms/fields/FormHint.svelte'
-  import { resolveIssueMessage } from '$lib/components/forms/issue'
-  import type { StoreField } from '$lib/components/forms/store.svelte'
+  import type { StoreField } from '$lib/components/forms/core/store.svelte'
+  import FormHint from '$lib/components/forms/fields/wrapper/FormHint.svelte'
+  import { resolveIssueMessage } from '$lib/components/forms/validation/issue'
   import { m } from '$lib/paraglide/messages'
   import type { RemoteFormField } from '@sveltejs/kit'
   import { flushSync, type Snippet } from 'svelte'

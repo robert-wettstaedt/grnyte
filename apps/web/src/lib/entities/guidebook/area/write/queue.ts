@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { callerUser, deviceNid, editedWords, rowWhere, writeEdit, type QueueEntry } from '$lib/sync/powersync/queue'
 import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/sync/powersync/subject'
 import { mergeAreasOnDevice } from '../../../device/deviceMerges'

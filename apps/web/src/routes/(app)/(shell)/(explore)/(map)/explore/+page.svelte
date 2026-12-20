@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import EmptyState, { EMPTY_CTA_PRIMARY } from '$lib/components/EmptyState/EmptyState.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import EmptyState, { EMPTY_CTA_PRIMARY } from '$lib/components/feedback/states/EmptyState.svelte'
   import { canAddArea } from '$lib/entities/guidebook/area/model/permissions'
   import { anyArea } from '$lib/entities/guidebook/area/model/resources.svelte'
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'

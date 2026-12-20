@@ -1,4 +1,4 @@
-import { recordView, VIEWED_KEY } from '$lib/components/EntitySearch/recent.svelte'
+import { recordView, VIEWED_KEY } from '$lib/components/display/entity/EntitySearch/recent.svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadHistory, saveHistory } from '../search/searchHistory'
 import { markSynced, trackSyncFor } from '../sync.svelte'

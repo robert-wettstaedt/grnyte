@@ -11,7 +11,7 @@ vi.mock('$lib/ui/state/global.svelte', () => ({
 }))
 // jsdom has no matchMedia.
 vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
-vi.mock('$lib/components/Modal/Modal.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/overlay/Modal/Modal.svelte', () => ({ default: () => {} }))
 // jsdom has no ResizeObserver, and these gestures are driven in the real app.
 let onZoom: (scale: number) => void = () => {}
 vi.mock('$lib/entities/guidebook/topo/view/panzoom', () => ({

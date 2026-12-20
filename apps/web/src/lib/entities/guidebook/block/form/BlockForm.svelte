@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { Conflicts } from '$lib/components/forms/conflicts.svelte'
-  import Form from '$lib/components/forms/Form.svelte'
-  import { seedOnKeyChange } from '$lib/components/forms/seed.svelte'
-  import type { FormStore } from '$lib/components/forms/store.svelte'
+  import Form from '$lib/components/forms/core/Form.svelte'
+  import type { FormStore } from '$lib/components/forms/core/store.svelte'
+  import type { Conflicts } from '$lib/components/forms/seed/conflicts.svelte'
+  import { seedOnKeyChange } from '$lib/components/forms/seed/seed.svelte'
   import { rowRef } from '$lib/entities/device/deviceId.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
   import type { MutationResult } from '$lib/infra/remote/mutation'

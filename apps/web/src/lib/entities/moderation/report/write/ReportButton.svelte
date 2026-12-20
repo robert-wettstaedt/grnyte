@@ -2,7 +2,7 @@
      report on it. The caller shows it only where `canReport` holds. -->
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { RemovableKind } from '$lib/entities/moderation/moderation/model/dto'
   import { m } from '$lib/paraglide/messages'
   import { reportClaim } from '../model/dto'

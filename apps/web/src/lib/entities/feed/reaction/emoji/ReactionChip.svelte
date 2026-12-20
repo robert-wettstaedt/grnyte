@@ -7,7 +7,7 @@
   meant a light dismiss closed the popover without the bar ever hearing about it.
 -->
 <script lang="ts">
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import type { ReactionChip } from '$lib/entities/feed/reaction/model/dto'
   import { m } from '$lib/paraglide/messages'
   import { createContextAttachment } from '../comments/contextGesture'

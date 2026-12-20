@@ -1,6 +1,6 @@
 import { browser } from '$app/environment'
-import { parseConflicts } from '$lib/components/forms/was'
-import type { ResumeState } from '$lib/components/StatusBar/statusBar'
+import { parseConflicts } from '$lib/components/forms/seed/was'
+import type { ResumeState } from '$lib/components/status/statusBar'
 import { placedSubject, subjectKey, type SubjectTable } from '$lib/entities/ref/subject'
 import { m } from '$lib/paraglide/messages'
 import type { ConnectionName } from '$lib/sync/connection'

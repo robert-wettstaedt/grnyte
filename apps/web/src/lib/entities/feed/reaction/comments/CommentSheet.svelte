@@ -14,8 +14,8 @@
   region full of conversations costs a scrolling reader one integer per card.
 -->
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import Modal from '$lib/components/Modal/Modal.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { m } from '$lib/paraglide/messages'
   import { tick } from 'svelte'
   import CommentComposer from './CommentComposer.svelte'

@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 import { relatedFileTree, relatedRouteTree } from '$lib/entities/feed/event/model/queries'
 import { authenticatedUserCan, relatedRegion, type QueryContext } from '$lib/sync/permissions'
 import { zql } from '$lib/sync/zql-schema.gen'

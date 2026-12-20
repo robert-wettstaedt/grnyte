@@ -1,5 +1,5 @@
-import { formError, nameSchema, stringToInt } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import { formError, nameSchema, stringToInt } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import {
   assignableRoles,
   type AppRole,

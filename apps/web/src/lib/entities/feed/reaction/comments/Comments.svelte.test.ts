@@ -11,7 +11,7 @@ const writes = vi.hoisted(() => ({
 }))
 vi.mock('$lib/entities/feed/reaction/write/writes', () => writes)
 vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
-vi.mock('$lib/components/Markdown/Markdown.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/display/text/Markdown/Markdown.svelte', () => ({ default: () => {} }))
 vi.mock('./CommentReactions.svelte', () => ({ default: () => {} }))
 const viewer = vi.hoisted(() => ({ permissions: ['region.read'] as string[] }))
 vi.mock('$lib/ui/state/global.svelte', () => ({

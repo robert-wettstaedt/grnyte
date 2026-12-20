@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
-import { formError } from '../schemas'
-import { createFormStore, type StoreField } from '../store.svelte'
-import * as z from '../zod'
+import { createFormStore, type StoreField } from '../core/store.svelte'
+import { formError } from '../validation/schemas'
+import * as z from '../validation/zod'
 import AuthField from './AuthField.svelte'
 
 vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))

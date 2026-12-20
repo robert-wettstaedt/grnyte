@@ -1,4 +1,3 @@
-import { orderFingerprint } from '$lib/components/forms/fingerprint'
 /**
  * Handlers that used to act on a soft-deleted row: deletes counting only LIVE children that hold a
  * foreign key, creates and restores that never ask whether the parent is still there.
@@ -6,8 +5,9 @@ import { orderFingerprint } from '$lib/components/forms/fingerprint'
  * Each needs a SECOND row, deleted first, to be what the handler fails to see. Fixtures are raw
  * inserts so the setup does not depend on the decision under test. Skipped without DATABASE_URL.
  */
-import { enrichMarkdown } from '$lib/components/Markdown/lib/enrich.server'
-import { REFERENCE_TOMBSTONE } from '$lib/components/Markdown/lib/remark-references'
+import { enrichMarkdown } from '$lib/components/display/text/Markdown/enrich.server'
+import { REFERENCE_TOMBSTONE } from '$lib/components/display/text/Markdown/remark/remark-references'
+import { orderFingerprint } from '$lib/components/forms/seed/fingerprint'
 import { hasDeletedAncestor } from '$lib/entities/guidebook/area/model/area.server'
 import { db } from '$lib/infra/db/db.server'
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'

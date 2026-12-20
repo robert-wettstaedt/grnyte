@@ -12,7 +12,7 @@ import {
 } from '$lib/auth/server/contested.server'
 import { gotrueRefusal, noticeAlreadyHasAccount, sendCode } from '$lib/auth/server/mail.server'
 import { screenSubmit } from '$lib/components/forms/bot/botCheck.server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
 
 type Refuse = (message: string, field?: 'password') => never

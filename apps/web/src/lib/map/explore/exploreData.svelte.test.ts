@@ -55,7 +55,7 @@ vi.mock('$lib/sync/powersync/db.svelte', () => ({
   streamConfirmed: () => sync.confirmed,
 }))
 vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => sync.online }))
-vi.mock('$lib/components/EntitySearch/search.svelte', () => ({ debouncedQuery: () => () => '' }))
+vi.mock('$lib/components/display/entity/EntitySearch/search.svelte', () => ({ debouncedQuery: () => () => '' }))
 vi.mock('$lib/ui/state/pill.svelte', () => ({ quietly: <T>(make: () => T) => make() }))
 vi.mock('./filteredRoutes.svelte', () => ({ filteredRouteList: <T>(routes: T) => routes }))
 

@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import { page } from '$app/state'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -32,7 +32,7 @@ vi.mock('$lib/ui/state/toast/toast', async (original) => ({
   ...(await original<typeof import('$lib/ui/state/toast/toast')>()),
   notifyUndo: undo.notifyUndo,
 }))
-vi.mock('$lib/components/Markdown/Markdown.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/display/text/Markdown/Markdown.svelte', () => ({ default: () => {} }))
 Element.prototype.scrollIntoView = () => {}
 
 const submitButton = () => screen.getByRole('button', { name: 'Remove and notify' })

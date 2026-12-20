@@ -1,13 +1,13 @@
 <script lang="ts">
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
+  import ConflictFrame from '$lib/components/forms/fields/conflict/ConflictFrame.svelte'
   import {
     conflictAuthor,
     theirsLabel,
     type ConflictSide,
     type ConflictView,
-  } from '$lib/components/forms/conflicts.svelte'
-  import ConflictFrame from '$lib/components/forms/fields/ConflictFrame.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
+  } from '$lib/components/forms/seed/conflicts.svelte'
   import Map from '$lib/map/Map.svelte'
   import { pickerMapProps } from '$lib/map/picker/pickerMapProps'
   import type { MapData } from '$lib/map/types'

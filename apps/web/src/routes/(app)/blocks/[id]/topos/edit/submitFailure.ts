@@ -1,4 +1,4 @@
-import type { SubmitOutcome } from '$lib/components/forms/store.svelte'
+import type { SubmitOutcome } from '$lib/components/forms/core/store.svelte'
 import { m } from '$lib/paraglide/messages'
 import { FAILURE_TOAST_MS, toaster } from '$lib/ui/state/toast/toast'
 

@@ -7,7 +7,7 @@
  * and video attach can never diverge again (they once did: the image path shipped with no check).
  */
 import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import * as schema from '$lib/infra/db/schema'
 import { files } from '$lib/infra/db/schema'

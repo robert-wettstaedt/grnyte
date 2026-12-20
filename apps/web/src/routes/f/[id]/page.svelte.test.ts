@@ -4,7 +4,7 @@ import Page from './+page.svelte'
 
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/f/abc') } }))
 vi.mock('$lib/entities/guidebook/file/media/viewer/MediaStage.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/components/Toaster/Toaster.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/status/Toaster.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/entities/file/files.remote', () => ({ deleteFile: vi.fn(), setFileVisibility: vi.fn() }))
 // Read at import time, before a plain stub would run.
 vi.hoisted(() => {
@@ -12,7 +12,7 @@ vi.hoisted(() => {
 })
 
 // Modal preloads this unawaited on import; a teardown mid-load fails the run as an unhandled error.
-beforeAll(() => import('$lib/components/Modal/Modal.mobile.svelte'))
+beforeAll(() => import('$lib/components/overlay/Modal/Modal.mobile.svelte'))
 
 const data = (legalReport: boolean) =>
   ({

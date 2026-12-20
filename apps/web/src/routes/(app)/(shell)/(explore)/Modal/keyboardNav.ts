@@ -1,4 +1,4 @@
-import { isNavKeyExempt } from '$lib/components/SiblingNav/siblingNav'
+import { isNavKeyExempt } from '$lib/components/shell/page/siblingNav'
 import { push } from '$lib/ui/state/navigation.svelte'
 import { sheetState } from './sheetState.svelte'
 

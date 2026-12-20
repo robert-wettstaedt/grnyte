@@ -1,7 +1,7 @@
 <script lang="ts">
   import { browser } from '$app/environment'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import KbdTooltip from '$lib/components/KbdTooltip/KbdTooltip.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import KbdTooltip from '$lib/components/overlay/KbdTooltip.svelte'
   import type { TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
   import { m } from '$lib/paraglide/messages.js'
   import { scale } from 'svelte/transition'

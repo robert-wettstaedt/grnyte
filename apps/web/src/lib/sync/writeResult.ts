@@ -1,6 +1,6 @@
-import { isAuthoredMessage } from '$lib/components/forms/issue'
-import { formError } from '$lib/components/forms/schemas'
-import type { Conflict } from '$lib/components/forms/was'
+import type { Conflict } from '$lib/components/forms/seed/was'
+import { isAuthoredMessage } from '$lib/components/forms/validation/issue'
+import { formError } from '$lib/components/forms/validation/schemas'
 import type { MutationResult } from '$lib/infra/remote/mutation'
 
 // What both engines' `write` answer and throw. No Zero client here: the PowerSync build imports it.

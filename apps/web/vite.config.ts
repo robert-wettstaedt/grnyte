@@ -15,7 +15,7 @@ import { configDefaults, defineConfig } from 'vitest/config'
  * without a DOM. They have to leave the project, not just the environment.
  */
 const NODE_ENVIRONMENT_TESTS = [
-  'src/lib/components/Markdown/lib/remark-safe-urls.coverage.test.ts',
+  'src/lib/components/display/text/Markdown/remark/remark-safe-urls.coverage.test.ts',
   'src/lib/infra/db/regionPolicies.test.ts',
   'src/lib/infra/db/scripts/migrations/migrate-promote-originals.test.ts',
   'src/lib/entities/feed/event/cases/coverage.test.ts',

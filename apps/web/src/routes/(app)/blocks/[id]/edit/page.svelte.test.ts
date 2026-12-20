@@ -1,5 +1,5 @@
-import '$lib/components/forms/screen.fixture'
-import { formError } from '$lib/components/forms/schemas'
+import '$lib/components/forms/core/screen.fixture'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { setBlockGeolocationSchema } from '$lib/entities/guidebook/block/model/dto'
 import { refusal } from '$lib/sync/writeResult'
 import { exit } from '$lib/ui/state/navigation.svelte'
@@ -47,7 +47,7 @@ vi.mock('$lib/entities/guidebook/block/geolocation/BlockGeolocationField.svelte'
 vi.mock('$lib/map/picker/GeolocationPickerScreen.svelte', async () => ({
   default: (await import('$lib/entities/guidebook/block/geolocation/GeolocationPickerScreen.fixture.svelte')).default,
 }))
-vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/map/explore/exploreData.svelte', () => ({
   createAreaPickerMapData: () => ({ areaExtent: undefined, mapData: {} }),
 }))

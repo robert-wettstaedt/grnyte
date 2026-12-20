@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Dialog from '$lib/components/Dialog/Dialog.svelte'
-  import Disclosure from '$lib/components/Disclosure/Disclosure.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import Dialog from '$lib/components/overlay/Dialog.svelte'
+  import Disclosure from '$lib/components/overlay/Disclosure.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { formatDateTime } from '$lib/ui/i18n/relativeTime'

@@ -109,13 +109,13 @@ const restrictedImports = {
       // Classic zod keeps every method on a prototype, so one `z.string()` pulls the whole
       // library: 225 KB minified into the chunk every app route imports. And `zod/mini`
       // direct is the subtler half of the same rule - it ships no locale, so a schema built
-      // from it says `Invalid input` and nothing else. `$lib/components/forms/zod` is the only spelling
+      // from it says `Invalid input` and nothing else. `$lib/components/forms/validation/zod` is the only spelling
       // that is both small and legible. See the doc comment there.
-      message: "Import from '$lib/components/forms/zod'. Classic zod is not tree-shakeable.",
+      message: "Import from '$lib/components/forms/validation/zod'. Classic zod is not tree-shakeable.",
       name: 'zod',
     },
     {
-      message: "Import from '$lib/components/forms/zod', which registers the locale `zod/mini` omits.",
+      message: "Import from '$lib/components/forms/validation/zod', which registers the locale `zod/mini` omits.",
       name: 'zod/mini',
     },
     {
@@ -211,7 +211,7 @@ export default defineConfig(
   },
   {
     // The one file allowed to reach `zod/mini`: it is what the rule above points everybody else at.
-    files: ['apps/web/src/lib/components/forms/zod.ts'],
+    files: ['apps/web/src/lib/components/forms/validation/zod.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {

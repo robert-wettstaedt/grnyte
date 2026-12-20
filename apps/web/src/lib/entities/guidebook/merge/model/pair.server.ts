@@ -1,5 +1,5 @@
-import { formError, type FormMessage } from '$lib/components/forms/schemas'
-import { fieldEdit, type Conflict } from '$lib/components/forms/was'
+import { fieldEdit, type Conflict } from '$lib/components/forms/seed/was'
+import { formError, type FormMessage } from '$lib/components/forms/validation/schemas'
 import type { Context } from '$lib/infra/remote/authed.server'
 import { requireRow } from '$lib/infra/remote/require.server'
 import { error } from '@sveltejs/kit'

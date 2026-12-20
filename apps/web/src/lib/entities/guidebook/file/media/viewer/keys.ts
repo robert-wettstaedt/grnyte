@@ -1,4 +1,4 @@
-import { isTypingInField } from '$lib/components/SiblingNav/siblingNav'
+import { isTypingInField } from '$lib/components/shell/page/siblingNav'
 
 export type MediaKeyAction =
   'faster' | 'seekBack' | 'seekForward' | 'slower' | 'stepBack' | 'stepForward' | 'toggleMute' | 'togglePlay'

@@ -1,4 +1,4 @@
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 /** The region commands behind re-authentication: an old tab's password reloads, a new page without a confirmation is asked for one. */
 import {
   createThrowawayUser,

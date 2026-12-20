@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import PillHost from '$lib/components/StatusPill/PillHost.svelte'
+  import PillHost from '$lib/components/status/pill/PillHost.svelte'
   import { rootPill } from '$lib/ui/state/pill.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'

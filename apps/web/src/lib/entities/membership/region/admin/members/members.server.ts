@@ -1,4 +1,4 @@
-import type * as z from '$lib/components/forms/zod'
+import type * as z from '$lib/components/forms/validation/zod'
 import { regionMembers } from '$lib/infra/db/schema'
 import type { Context } from '$lib/infra/remote/authed.server'
 import { eq } from 'drizzle-orm'

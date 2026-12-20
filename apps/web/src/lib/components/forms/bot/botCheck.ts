@@ -1,4 +1,4 @@
-import * as z from '$lib/components/forms/zod'
+import * as z from '$lib/components/forms/validation/zod'
 
 /** The field the proof-of-work widget posts its solve in. */
 export const PROOF_OF_WORK_FIELD = 'altcha'

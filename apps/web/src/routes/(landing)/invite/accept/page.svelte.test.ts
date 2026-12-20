@@ -1,4 +1,4 @@
-import '$lib/components/forms/screen.fixture'
+import '$lib/components/forms/core/screen.fixture'
 import { setLocale } from '$lib/paraglide/runtime'
 import { render } from '@testing-library/svelte'
 import { expect, it, onTestFinished, vi } from 'vitest'

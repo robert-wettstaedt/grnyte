@@ -1,7 +1,7 @@
 <script lang="ts">
   import { browser } from '$app/environment'
   import { page } from '$app/state'
-  import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
+  import ErrorState from '$lib/components/feedback/states/ErrorState.svelte'
   import { isOnline } from '$lib/ui/state/online.svelte'
 
   // Load / SSR / navigation failures land here. A dead connection trumps the status code (an offline

@@ -1,7 +1,7 @@
 import { getRequestEvent } from '$app/server'
 // @vitest-environment node
 import { hasGrant, issueReauthCode, sessionCaller, writeGrant } from '$lib/auth/reauth/reauth.server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import {
   createThrowawayUser,
   dropThrowawayUser,

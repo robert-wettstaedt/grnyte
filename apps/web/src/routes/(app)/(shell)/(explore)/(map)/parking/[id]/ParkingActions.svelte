@@ -1,9 +1,9 @@
 <script lang="ts">
-  import ActionBar from '$lib/components/ActionBar/ActionBar.svelte'
+  import MenuRow from '$lib/components/controls/MenuRow.svelte'
+  import ShareButton from '$lib/components/controls/ShareButton.svelte'
   import DirectionsButton from '$lib/components/DirectionsButton/DirectionsButton.svelte'
-  import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
-  import MoreMenu from '$lib/components/MoreMenu/MoreMenu.svelte'
-  import ShareButton from '$lib/components/ShareButton/ShareButton.svelte'
+  import ActionBar from '$lib/components/overlay/ActionBar.svelte'
+  import MoreMenu from '$lib/components/overlay/MoreMenu.svelte'
   import { canDeleteParking } from '$lib/entities/guidebook/area/model/permissions'
   import { deleteParking, restoreParking } from '$lib/entities/guidebook/area/write/writes'
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'

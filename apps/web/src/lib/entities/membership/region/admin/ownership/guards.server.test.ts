@@ -1,4 +1,4 @@
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 // @vitest-environment node
 /**
  * The app-level half of region administration: the guardrails that keep a region administrable

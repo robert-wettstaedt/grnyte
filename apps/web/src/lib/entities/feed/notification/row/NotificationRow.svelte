@@ -7,10 +7,10 @@
 -->
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import Avatar from '$lib/components/Avatar/Avatar.svelte'
-  import HydratedRow from '$lib/components/EntityRow/HydratedRow.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
+  import HydratedRow from '$lib/components/display/entity/EntityRow/row/HydratedRow.svelte'
+  import RelativeTime from '$lib/components/display/text/RelativeTime.svelte'
+  import Avatar from '$lib/components/display/visual/Avatar.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { CardRow } from '$lib/entities/feed/event/card/cardView'
   import type { EventEntityRef } from '$lib/entities/feed/event/model/entity'
   import MediaTile from '$lib/entities/guidebook/file/media/gallery/MediaTile.svelte'

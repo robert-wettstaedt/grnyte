@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Avatar from '$lib/components/Avatar/Avatar.svelte'
+  import Avatar from '$lib/components/display/visual/Avatar.svelte'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
   import type { DerivativeSize } from '$lib/infra/media/images/derivatives'
   import { videoView } from '$lib/infra/media/videos/view.svelte'

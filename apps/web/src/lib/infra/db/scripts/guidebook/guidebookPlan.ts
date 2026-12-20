@@ -1,4 +1,4 @@
-import * as z from '../../../../components/forms/zod'
+import * as z from '../../../../components/forms/validation/zod'
 /**
  * The database-free half of `guidebook-import.ts`: the operation list step 3 of the guidebook pipeline writes
  * (`step3_ops.json`), and the helpers its writes are logged with. Every update carries the snapshot's value as

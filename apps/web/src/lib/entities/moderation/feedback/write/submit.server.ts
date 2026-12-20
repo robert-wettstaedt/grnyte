@@ -1,5 +1,5 @@
-import { blank } from '$lib/components/forms/schemas'
-import type * as z from '$lib/components/forms/zod'
+import { blank } from '$lib/components/forms/validation/schemas'
+import type * as z from '$lib/components/forms/validation/zod'
 import * as schema from '$lib/infra/db/schema'
 import { feedback } from '$lib/infra/db/schema'
 import type { Context } from '$lib/infra/remote/authed.server'

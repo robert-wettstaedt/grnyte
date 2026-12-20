@@ -11,7 +11,7 @@
 -->
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
   import { canDeleteFile, canEditFile } from '$lib/entities/guidebook/file/model/permissions'
   import { deleteFile } from '$lib/entities/guidebook/file/write/writes'

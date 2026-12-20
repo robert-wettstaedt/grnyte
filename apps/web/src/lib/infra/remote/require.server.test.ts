@@ -6,7 +6,7 @@
  * would fetch is an ordinary return value here.
  */
 import { APP_PERMISSION_ADMIN, REGION_PERMISSION_READ } from '$lib/auth'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { isHttpError, isValidationError } from '@sveltejs/kit'
 import { describe, expect, it } from 'vitest'
 import { requireAppAdmin, requireRow, requireRowForm } from './require.server'

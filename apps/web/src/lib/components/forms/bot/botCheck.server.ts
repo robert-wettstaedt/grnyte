@@ -1,5 +1,5 @@
 import { invalid } from '@sveltejs/kit'
-import { formError } from '../schemas'
+import { formError } from '../validation/schemas'
 import { PROOF_OF_WORK_FIELD, type BotFields } from './botCheck'
 import { spendProofOfWork } from './proofOfWork.server'
 

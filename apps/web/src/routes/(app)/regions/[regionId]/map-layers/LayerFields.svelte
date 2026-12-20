@@ -2,11 +2,11 @@
      placeholder past their data need it. -->
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import Disclosure from '$lib/components/Disclosure/Disclosure.svelte'
-  import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
-  import type { NestedField } from '$lib/components/forms/store.svelte'
-  import type * as z from '$lib/components/forms/zod'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import type { NestedField } from '$lib/components/forms/core/store.svelte'
+  import FieldWrapper from '$lib/components/forms/fields/wrapper/FieldWrapper.svelte'
+  import type * as z from '$lib/components/forms/validation/zod'
+  import Disclosure from '$lib/components/overlay/Disclosure.svelte'
   import {
     BBOX_PLACEHOLDER,
     mapLayerSegment,

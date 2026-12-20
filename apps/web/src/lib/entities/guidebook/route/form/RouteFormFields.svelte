@@ -1,13 +1,13 @@
 <script lang="ts">
-  import Breadcrumb from '$lib/components/Breadcrumb/Breadcrumb.svelte'
-  import Disclosure from '$lib/components/Disclosure/Disclosure.svelte'
-  import { followConflict, type Conflicts } from '$lib/components/forms/conflicts.svelte'
-  import EditKeys from '$lib/components/forms/EditKeys.svelte'
-  import ConflictStrip from '$lib/components/forms/fields/ConflictStrip.svelte'
-  import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
-  import type { FormStore } from '$lib/components/forms/store.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import MarkdownEditor from '$lib/components/MarkdownEditor/MarkdownEditor.svelte'
+  import MarkdownEditor from '$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import type { FormStore } from '$lib/components/forms/core/store.svelte'
+  import ConflictStrip from '$lib/components/forms/fields/conflict/ConflictStrip.svelte'
+  import FieldWrapper from '$lib/components/forms/fields/wrapper/FieldWrapper.svelte'
+  import { followConflict, type Conflicts } from '$lib/components/forms/seed/conflicts.svelte'
+  import EditKeys from '$lib/components/forms/seed/EditKeys.svelte'
+  import Disclosure from '$lib/components/overlay/Disclosure.svelte'
+  import Breadcrumb from '$lib/components/shell/page/Breadcrumb.svelte'
   import FirstAscentField, {
     type FaClimber,
   } from '$lib/entities/guidebook/attributes/firstAscensionist/model/FirstAscentField.svelte'

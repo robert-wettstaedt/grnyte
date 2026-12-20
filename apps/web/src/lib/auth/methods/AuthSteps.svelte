@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { authStepHref, type LastMethod, type OAuthProvider } from '$lib/auth'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/state/motion.svelte'
   import { tick, type Snippet } from 'svelte'

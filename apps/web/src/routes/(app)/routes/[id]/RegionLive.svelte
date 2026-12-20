@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { routeList } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { canEditRegion } from '$lib/entities/membership/region/model/permissions'

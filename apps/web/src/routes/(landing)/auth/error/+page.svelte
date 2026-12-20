@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { IconName } from '$lib/components/Icon/icons'
+  import type { IconName } from '$lib/components/display/visual/Icon/icons'
   import { m } from '$lib/paraglide/messages'
 
   interface Copy {
@@ -43,7 +43,7 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { oauthReturnTarget } from '$lib/auth'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
 
   // Where /auth/confirm sends every old emailed link (no `reason`), and where a sign-in with
   // Apple or Google ends that could not finish. No server load, so the offline shell renders it.

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { ACTION_CTA, ACTION_TOOL, ACTION_TOOL_LABEL } from '$lib/components/ActionBar/ActionBar.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import { ACTION_CTA, ACTION_TOOL, ACTION_TOOL_LABEL } from '$lib/components/overlay/ActionBar.svelte'
   import { mapsUrl, type Coords } from '$lib/map/map'
   import { m } from '$lib/paraglide/messages'
 

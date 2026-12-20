@@ -1,5 +1,5 @@
-import { formError } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import { formError } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import type { AscentType } from '$lib/entities/logbook/ascent/model/dto'
 import { removalSchema } from '$lib/entities/moderation/moderation/model/dto'
 import type { Author } from '$lib/entities/ref/displayName'

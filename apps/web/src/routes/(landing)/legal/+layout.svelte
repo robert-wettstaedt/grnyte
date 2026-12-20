@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ProsePage from '$lib/components/ProsePage/ProsePage.svelte'
+  import ProsePage from '$lib/components/shell/page/ProsePage.svelte'
   import type { Snippet } from 'svelte'
   import { legalLinks } from './links'
 

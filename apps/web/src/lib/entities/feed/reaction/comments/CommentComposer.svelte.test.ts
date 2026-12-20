@@ -9,7 +9,7 @@ vi.mock('$lib/entities/feed/reaction/write/writes', () => writes)
 const engine = vi.hoisted(() => ({ dismissRefusal: vi.fn(async () => {}), refusals: vi.fn(() => [] as unknown[]) }))
 vi.mock('$lib/ui/state/engine', () => engine)
 vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { username: 'ada' } }) }))
-vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 
 const thread = () => {

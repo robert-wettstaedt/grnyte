@@ -13,7 +13,7 @@ vi.hoisted(() => {
 vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('../viewer/MediaLightbox.svelte', () => ({ default: () => {} }))
 // The drop zone's Modal loads this lazily: finish it before the synchronous tests end.
-beforeAll(() => import('$lib/components/Modal/Modal.mobile.svelte'), 30_000)
+beforeAll(() => import('$lib/components/overlay/Modal/Modal.mobile.svelte'), 30_000)
 const connection = vi.hoisted(() => ({ online: true }))
 vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => connection.online }))
 vi.mock('$lib/entities/guidebook/file/upload/upload-manager.svelte', () => ({

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Image from '$lib/components/Image/Image.svelte'
-  import Markdown from '$lib/components/Markdown/Markdown.svelte'
+  import Markdown from '$lib/components/display/text/Markdown/Markdown.svelte'
+  import Image from '$lib/components/display/visual/Image/Image.svelte'
   import { m } from '$lib/paraglide/messages'
   import type { RemovableKind, RemovalItem } from '../model/dto'
 

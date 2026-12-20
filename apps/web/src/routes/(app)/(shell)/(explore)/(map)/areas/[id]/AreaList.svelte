@@ -1,6 +1,6 @@
 <script lang="ts">
-  import QueryError from '$lib/components/QueryState/QueryError.svelte'
-  import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
+  import QueryError from '$lib/components/feedback/QueryState/QueryError.svelte'
+  import SkeletonRows from '$lib/components/feedback/Skeleton/SkeletonRows.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
   import Selectable from '$lib/entities/guidebook/merge/picker/Selectable.svelte'
   import type { Selection } from '$lib/entities/guidebook/merge/picker/selection.svelte'

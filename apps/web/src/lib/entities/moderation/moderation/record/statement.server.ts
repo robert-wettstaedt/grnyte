@@ -1,5 +1,5 @@
 import { APP_PERMISSION_ADMIN } from '$lib/auth'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { toDisplayName } from '$lib/entities/ref/displayName'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { moderationDecisions, moderationDecisionSubjects, regions } from '$lib/infra/db/schema'

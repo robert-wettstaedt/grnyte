@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import SiblingNav from '$lib/components/SiblingNav/SiblingNav.svelte'
-  import PillHost from '$lib/components/StatusPill/PillHost.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import SiblingNav from '$lib/components/shell/page/SiblingNav.svelte'
+  import PillHost from '$lib/components/status/pill/PillHost.svelte'
   import { m } from '$lib/paraglide/messages'
   import { createPillSurface } from '$lib/ui/state/pill.svelte'
   import { resetOnNavigate } from '$lib/ui/state/scroll'

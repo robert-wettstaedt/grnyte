@@ -1,9 +1,9 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { authStepHref, IDENTITY_TARGETS, type LastMethod, type OAuthProvider } from '$lib/auth'
-  import Banner from '$lib/components/Banner/Banner.svelte'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
+  import Banner from '$lib/components/shell/page/Banner.svelte'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/state/motion.svelte'
   import { slide } from 'svelte/transition'

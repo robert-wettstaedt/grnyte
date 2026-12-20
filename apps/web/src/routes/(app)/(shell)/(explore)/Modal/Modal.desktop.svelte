@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import { FRAME_BOX } from '$lib/components/Modal/placement'
-  import PillHost from '$lib/components/StatusPill/PillHost.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import { FRAME_BOX } from '$lib/components/overlay/Modal/layout/placement'
+  import PillHost from '$lib/components/status/pill/PillHost.svelte'
   import { m } from '$lib/paraglide/messages'
   import { createPillSurface } from '$lib/ui/state/pill.svelte'
   import { resetOnNavigate } from '$lib/ui/state/scroll'

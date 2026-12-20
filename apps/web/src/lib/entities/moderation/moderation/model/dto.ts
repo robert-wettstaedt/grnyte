@@ -1,5 +1,5 @@
-import { formError, rowId } from '$lib/components/forms/schemas'
-import * as z from '$lib/components/forms/zod'
+import { formError, rowId } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 
 export const moderationGround: ['unlawful', 'harassment', 'personal_data', 'impersonation', 'spam', 'terms_breach'] = [

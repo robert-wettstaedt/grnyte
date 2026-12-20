@@ -1,4 +1,4 @@
-import { randomId } from '$lib/components/forms/randomId'
+import { randomId } from '$lib/components/forms/core/randomId'
 
 export interface LockWaits {
   /** The account's file waits for a lock another tab holds, so it does not open. */

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from '$lib/components/Icon/Icon.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { FirstAscensionistGroup } from '$lib/entities/guidebook/attributes/firstAscensionist/model/dto'
   import { m } from '$lib/paraglide/messages'
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
+  import FieldWrapper from '$lib/components/forms/fields/wrapper/FieldWrapper.svelte'
   import type { RemoteFormIssue } from '@sveltejs/kit'
   import { moderationGround, type ModerationGround } from '../model/dto'
   import { GROUND_LABELS } from '../model/mapper'

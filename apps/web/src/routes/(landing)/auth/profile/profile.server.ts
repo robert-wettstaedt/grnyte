@@ -1,6 +1,6 @@
 import { getRequestEvent } from '$app/server'
 import { requireLiveSession } from '$lib/auth/server/session.server'
-import { formError } from '$lib/components/forms/schemas'
+import { formError } from '$lib/components/forms/validation/schemas'
 import { provisionProfile } from '$lib/entities/membership/user/account/provision.server'
 import { refuseCommand } from '$lib/infra/remote/authed.server'
 import { getLocale } from '$lib/paraglide/runtime'

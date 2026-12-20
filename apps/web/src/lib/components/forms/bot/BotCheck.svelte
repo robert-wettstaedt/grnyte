@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths'
   import type { RemoteFormField } from '@sveltejs/kit'
   import { onMount } from 'svelte'
-  import { holdUntilSolved, type SolvingWidget } from '../submitHold'
+  import { holdUntilSolved, type SolvingWidget } from '../submit/submitHold'
   import { PROOF_OF_WORK_FIELD } from './botCheck'
 
   /** The anonymous form's fields; its schema spreads `botFields`. */

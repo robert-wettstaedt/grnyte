@@ -1,4 +1,4 @@
-import { resolveErrorMessage, serverMessage } from '$lib/components/forms/issue'
+import { resolveErrorMessage, serverMessage } from '$lib/components/forms/validation/issue'
 import { reportIfOnline } from '$lib/infra/logging/report'
 import { runCommand, type MutationResult } from '$lib/infra/remote/mutation'
 import { m } from '$lib/paraglide/messages'

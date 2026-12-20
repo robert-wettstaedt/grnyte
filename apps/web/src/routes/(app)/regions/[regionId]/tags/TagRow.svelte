@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Dialog from '$lib/components/Dialog/Dialog.svelte'
-  import { resolveIssueMessage } from '$lib/components/forms/issue'
-  import Icon from '$lib/components/Icon/Icon.svelte'
-  import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
+  import MenuRow from '$lib/components/controls/MenuRow.svelte'
+  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import { resolveIssueMessage } from '$lib/components/forms/validation/issue'
+  import Dialog from '$lib/components/overlay/Dialog.svelte'
   import { tagNameSchema } from '$lib/entities/membership/region/settings/tagVocabulary'
   import { m } from '$lib/paraglide/messages'
   import SettingsSheetRow from '../SettingsSheetRow.svelte'

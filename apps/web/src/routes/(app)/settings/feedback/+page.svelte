@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
-  import Form from '$lib/components/forms/Form.svelte'
-  import { createFormStore } from '$lib/components/forms/store.svelte'
+  import Form from '$lib/components/forms/core/Form.svelte'
+  import { createFormStore } from '$lib/components/forms/core/store.svelte'
+  import FieldWrapper from '$lib/components/forms/fields/wrapper/FieldWrapper.svelte'
   import { feedbackKind, feedbackSchema } from '$lib/entities/moderation/feedback/model/dto'
   import { FEEDBACK_KIND_KEYS } from '$lib/entities/moderation/feedback/model/mapper'
   import { submitFeedback } from '$lib/entities/moderation/feedback/write/writes'
