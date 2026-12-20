@@ -1,5 +1,5 @@
 import type { Pathname } from '$app/types'
-import type { UserRegion } from '$lib/entities/region/dto'
+import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import type { appRole } from '$lib/infra/db/schema'
 
 export const APP_PERMISSION_ADMIN = 'app.admin'

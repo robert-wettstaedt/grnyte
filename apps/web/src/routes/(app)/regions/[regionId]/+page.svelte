@@ -11,14 +11,20 @@
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import SettingLink from '$lib/components/Setting/SettingLink.svelte'
   import SettingSection from '$lib/components/Setting/SettingSection.svelte'
-  import { canModerate } from '$lib/entities/moderation/permissions'
-  import { MEMBERSHIP_UNDO_MS } from '$lib/entities/notification/push'
-  import { inviteMemberSchema, type RegionInvitationItem, type RegionMemberItem } from '$lib/entities/region/dto'
-  import { invitationDelivery, INVITE_SENDING_MS, regionDisplayName, seatState } from '$lib/entities/region/mapper'
-  import { canEditRegion } from '$lib/entities/region/permissions'
-  import { listRegionInvitations } from '$lib/entities/region/regions.remote'
-  import { regionDetail, regionMemberList } from '$lib/entities/region/resources.svelte'
-  import { regionTags } from '$lib/entities/region/tagVocabulary'
+  import {
+    inviteMemberSchema,
+    type RegionInvitationItem,
+    type RegionMemberItem,
+  } from '$lib/entities/membership/region/model/dto'
+  import {
+    invitationDelivery,
+    INVITE_SENDING_MS,
+    regionDisplayName,
+    seatState,
+  } from '$lib/entities/membership/region/model/mapper'
+  import { canEditRegion } from '$lib/entities/membership/region/model/permissions'
+  import { regionDetail, regionMemberList } from '$lib/entities/membership/region/model/resources.svelte'
+  import { regionTags } from '$lib/entities/membership/region/settings/tagVocabulary'
   import {
     inviteRegionMember,
     leaveRegion,
@@ -28,9 +34,12 @@
     restoreRegionMember,
     revokeRegionInvitation,
     updateRegionMemberRole,
-  } from '$lib/entities/region/writes'
+  } from '$lib/entities/membership/region/write/writes'
+  import type { AppRole, AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
+  import { canModerate } from '$lib/entities/moderation/permissions'
+  import { MEMBERSHIP_UNDO_MS } from '$lib/entities/notification/push'
+  import { listRegionInvitations } from '$lib/entities/region/regions.remote'
   import { listRegionReports } from '$lib/entities/report/reports.remote'
-  import type { AppRole, AssignableRole } from '$lib/entities/rolePermission/dto'
   import { runCommand } from '$lib/infra/remote/mutation'
   import { m } from '$lib/paraglide/messages'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'

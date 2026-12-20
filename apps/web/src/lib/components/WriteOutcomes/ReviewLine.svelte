@@ -4,7 +4,7 @@
   import Message from '$lib/components/Message/Message.svelte'
   import Name from '$lib/components/Message/Name.svelte'
   import { toActor, type Author } from '$lib/entities/displayName'
-  import { usersByIds } from '$lib/entities/user/resources.svelte'
+  import { usersByIds } from '$lib/entities/membership/user/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
   import type { Refusal } from '$lib/sync/powersync/queue'
   import type { MessageKey } from '$lib/ui/i18n/message'

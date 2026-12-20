@@ -1,8 +1,8 @@
 import { command, query } from '$app/server'
 import * as z from '$lib/components/forms/zod'
 import { authedQuery } from '$lib/infra/remote/authed.server'
-import { deleteRegionSchema, handOverSchema, regionFkSchema } from './dto'
-import * as body from './regions.server'
+import { deleteRegionSchema, handOverSchema, regionFkSchema } from '../membership/region/model/dto'
+import * as body from '../membership/region/write/regions.server'
 
 // Writes are mutators (`mutators.server.ts`), except three: `acceptRegionInvitation`, whose page renders
 // outside `(app)` with no Zero client, and the owner's hand-over and delete, which spend a re-auth grant.

@@ -1,5 +1,5 @@
 import type { AppPermission, RegionPermission, VerifiedClaims, VerifiedToken } from '$lib/auth'
-import type { UserRegion } from '$lib/entities/region/dto'
+import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import type { InferResultType } from '$lib/infra/db/types'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 

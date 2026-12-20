@@ -8,8 +8,8 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import type { AreaDetail, AreaListItem } from '$lib/entities/guidebook/area/model/dto'
-  import type { UserRegion } from '$lib/entities/region/dto'
-  import { regionCrumb } from '$lib/entities/region/mapper'
+  import type { UserRegion } from '$lib/entities/membership/region/model/dto'
+  import { regionCrumb } from '$lib/entities/membership/region/model/mapper'
 
   interface Props {
     /** The area whose location trail is shown. */

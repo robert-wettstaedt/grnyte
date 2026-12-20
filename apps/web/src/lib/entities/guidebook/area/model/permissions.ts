@@ -1,5 +1,5 @@
 import { canDeleteCreatedRow, checkRegionPermission, REGION_PERMISSION_DELETE, REGION_PERMISSION_EDIT } from '$lib/auth'
-import type { UserRegion } from '$lib/entities/region/dto'
+import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import type { AreaDetail } from './dto'
 
 type AreaPermissionTarget = Pick<AreaDetail, 'regionFk' | 'type'>

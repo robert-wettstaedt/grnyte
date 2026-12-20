@@ -1,7 +1,7 @@
 import type { VerifiedClaims } from '$lib/auth'
 import { formError } from '$lib/components/forms/schemas'
 import type { Conflict } from '$lib/components/forms/was'
-import type { UserRegion } from '$lib/entities/region/dto'
+import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import { applyRls, db, PINNED_SEARCH_PATH } from '$lib/infra/db/db.server'
 import { ApplicationError, defineMutatorWithType, type Transaction } from '@rocicorp/zero'
 import type { DrizzleTransaction } from '@rocicorp/zero/server/adapters/drizzle'

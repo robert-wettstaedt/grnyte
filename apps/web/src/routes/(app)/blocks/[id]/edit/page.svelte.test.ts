@@ -53,7 +53,7 @@ vi.mock('$lib/map/explore/exploreData.svelte', () => ({
 }))
 vi.mock('$lib/map/userLocation.svelte', () => ({ userLocation: () => ({ current: undefined }) }))
 vi.mock('$lib/entities/guidebook/block/model/permissions', () => ({ canEditBlock: () => true }))
-vi.mock('$lib/entities/user/resources.svelte', () => ({
+vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   userById: () => ({ data: { id: 4, username: 'ada' }, phase: { kind: 'answered' } }),
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own

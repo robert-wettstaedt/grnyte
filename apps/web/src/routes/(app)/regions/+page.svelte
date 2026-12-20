@@ -6,7 +6,7 @@
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
-  import type { RegionSummary } from '$lib/entities/region/stats'
+  import type { RegionSummary } from '$lib/entities/membership/region/admin/stats'
   import { listAllRegions } from '$lib/entities/region/stats.remote'
   import { m } from '$lib/paraglide/messages'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'

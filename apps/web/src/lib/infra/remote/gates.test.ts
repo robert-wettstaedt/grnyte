@@ -233,6 +233,14 @@ const NO_GATE: Record<string, string> = {
     "Privileged: a new row only, `createdBy` from the session, and the mutate endpoint's verified token is the gate.",
   'lib/entities/file/files.remote.ts#createBunnyVideo':
     "Takes no id at all: it mints an empty video object in the caller's own host collection, and the region gate runs at finalizeVideo, which is where an entity to attach to is finally named.",
+  'lib/entities/membership/region/write/mutators.server.ts#regions.create':
+    'Privileged: a new region only, its founder from the session, the cap checked under the founder lock.',
+  'lib/entities/membership/region/write/mutators.server.ts#regions.leave':
+    "Only the caller's own membership, found by regionFk plus ctx.user.id.",
+  'lib/entities/membership/user/write/mutators.server.ts#users.updateSettings':
+    "The session user's own settings row, through the shared writer, from a preference allowlist that takes no id.",
+  'lib/entities/membership/user/write/mutators.server.ts#users.updateUsername':
+    "Only the session user's own row, with the collision scope from the caller's own memberships.",
   'lib/entities/moderation/moderation.remote.ts#listDecisions':
     'Not region scoped: it lists the decisions of every region for the operator. Gated on app.admin through requireAppAdmin, like listErrorLogs.',
   'lib/entities/notification/mutators.server.ts#notifications.markFeedSeen':
@@ -245,18 +253,10 @@ const NO_GATE: Record<string, string> = {
     "Deletes by endpoint AND the session user's id, so naming somebody else's device deletes nothing.",
   'lib/entities/notification/notifications.remote.ts#sendTestPush':
     "Looks the subscription up by endpoint AND the session user's id, so an endpoint belonging to somebody else simply reads back as not found.",
-  'lib/entities/region/mutators.server.ts#regions.create':
-    'Privileged: a new region only, its founder from the session, the cap checked under the founder lock.',
-  'lib/entities/region/mutators.server.ts#regions.leave':
-    "Only the caller's own membership, found by regionFk plus ctx.user.id.",
   'lib/entities/region/regions.remote.ts#listMyInvitations':
     "Takes no input and reads only the invitations addressed to the session's own email, an address the client cannot name.",
   'lib/entities/region/stats.remote.ts#listAllRegions':
     'Not region scoped: it lists every region for the operator, so there is no region to gate in. Gated on locals.userPermissions holding app.admin before it touches the privileged client, like listErrorLogs and listFeedback.',
-  'lib/entities/user/mutators.server.ts#users.updateSettings':
-    "The session user's own settings row, through the shared writer, from a preference allowlist that takes no id.",
-  'lib/entities/user/mutators.server.ts#users.updateUsername':
-    "Only the session user's own row, with the collision scope from the caller's own memberships.",
   'lib/logging/errors.remote.ts#listErrorLogs':
     'Not region scoped: client_error_logs is global, and the handler gates itself on locals.userPermissions holding app.admin before it touches the privileged client.',
   'lib/logging/errors.remote.ts#logClientError':

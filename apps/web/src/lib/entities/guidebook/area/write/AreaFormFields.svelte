@@ -6,7 +6,7 @@
   import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
   import type { FormStore } from '$lib/components/forms/store.svelte'
   import MarkdownEditor from '$lib/components/MarkdownEditor/MarkdownEditor.svelte'
-  import { regionDisplayName } from '$lib/entities/region/mapper'
+  import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import type { AreaDetail, AreaFormInput } from '../model/dto'

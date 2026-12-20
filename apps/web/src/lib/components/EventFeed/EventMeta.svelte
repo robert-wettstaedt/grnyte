@@ -18,7 +18,7 @@
   import { eventLines } from '$lib/entities/event/line'
   import { metaLine } from '$lib/entities/event/meta'
   import { eventList } from '$lib/entities/event/resources.svelte'
-  import { usersByIds } from '$lib/entities/user/resources.svelte'
+  import { usersByIds } from '$lib/entities/membership/user/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'

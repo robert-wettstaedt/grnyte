@@ -7,7 +7,7 @@
   import { groupFirstAscensionists } from '$lib/entities/guidebook/attributes/firstAscensionist/model/mapper'
   import { firstAscensionistList } from '$lib/entities/guidebook/attributes/firstAscensionist/model/resources.svelte'
   import type { AscentStatus } from '$lib/entities/guidebook/route/model/resources.svelte'
-  import { allRegionTags } from '$lib/entities/region/tagVocabulary'
+  import { allRegionTags } from '$lib/entities/membership/region/settings/tagVocabulary'
   import { FILTER_PARAM_KEYS, isFilterActive, parseRouteFilter, writeRouteFilter } from '$lib/map/explore/filter'
   import { m } from '$lib/paraglide/messages'
   import { summaryOf, type QueryPhase } from '$lib/sync/resource.svelte'

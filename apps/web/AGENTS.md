@@ -42,7 +42,7 @@ Supabase, Drizzle ORM.
 - A mutation on an existing row gates through `requireRow` / `requireRowForm`
   (`$lib/infra/remote/require.server`), so the permission check sees stored data, never request input.
   Never hand-roll `findFirst` + 404 + `can*`. Exception: writers of `regions.settings`, which need a lock.
-- Every write to `regions.settings` goes through `entities/region/settings.server.ts` (locks, proves
+- Every write to `regions.settings` goes through `entities/membership/region/settings/settings.server.ts` (locks, proves
   the key read whole, merges). Read it first. Only `e2e/fixtures.ts` inserting a region skips it,
   typing the blob as `RegionSettings` (a mistyped `attributions` is silently dropped on read), and
   `split-region` copying the source's blob verbatim into new regions under its row lock.

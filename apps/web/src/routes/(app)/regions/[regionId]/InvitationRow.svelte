@@ -1,8 +1,8 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
-  import type { RegionInvitationItem } from '$lib/entities/region/dto'
-  import { invitationDelivery } from '$lib/entities/region/mapper'
+  import type { RegionInvitationItem } from '$lib/entities/membership/region/model/dto'
+  import { invitationDelivery } from '$lib/entities/membership/region/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
   import { now } from '$lib/ui/state/now.svelte'

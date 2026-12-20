@@ -10,7 +10,7 @@ const users = vi.hoisted(() => ({
   ] as undefined | unknown[],
   phase: { kind: 'answered' },
 }))
-vi.mock('$lib/entities/user/resources.svelte', () => ({ usersByIds: () => users }))
+vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({ usersByIds: () => users }))
 const discardRefusal = vi.hoisted(() => vi.fn())
 vi.mock('$lib/ui/state/engine', () => ({ discardRefusal, refusals: () => [] }))
 vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7 } }) }))

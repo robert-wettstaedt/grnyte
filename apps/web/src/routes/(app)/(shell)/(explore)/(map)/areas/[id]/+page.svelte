@@ -28,7 +28,7 @@
   import { routeList } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { entityHref } from '$lib/entities/href'
   import { createSaveState } from '$lib/entities/logbook/favorite/write/save.svelte'
-  import { regionCrumb } from '$lib/entities/region/mapper'
+  import { regionCrumb } from '$lib/entities/membership/region/model/mapper'
   import { subjectKey } from '$lib/entities/subject'
   import { sectorReferencePoint } from '$lib/map/map'
   import { m } from '$lib/paraglide/messages.js'

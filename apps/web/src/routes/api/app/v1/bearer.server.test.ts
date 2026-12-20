@@ -34,7 +34,10 @@ import { POST as signOutOthers } from './sessions/sign-out-others/+server'
 import { GET as signInMethods } from './sign-in-methods/+server'
 
 const deletion = vi.hoisted(() => ({ deleteAccount: vi.fn() }))
-vi.mock('$lib/entities/user/delete.server', async (original) => ({ ...(await original<object>()), ...deletion }))
+vi.mock('$lib/entities/membership/user/account/delete.server', async (original) => ({
+  ...(await original<object>()),
+  ...deletion,
+}))
 
 /** GoTrue as these bodies reach it, and the mails grnyte sends itself. */
 const gotrue = vi.hoisted(() => ({

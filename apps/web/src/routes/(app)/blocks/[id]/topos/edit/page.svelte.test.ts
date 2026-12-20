@@ -78,7 +78,7 @@ vi.mock('$lib/entities/guidebook/route/model/permissions', async (actual) => ({
 }))
 vi.mock('$lib/entities/guidebook/block/write/writes', () => ({}))
 vi.mock('$lib/entities/file/files.remote', () => ({}))
-vi.mock('$lib/entities/user/resources.svelte', () => ({
+vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   userById: () => ({ data: { id: 4, username: 'ada' }, phase: { kind: 'answered' } }),
 }))
 vi.mock('$lib/entities/guidebook/topo/editor/TopoEditorStage.svelte', () => ({ default: () => {} }))

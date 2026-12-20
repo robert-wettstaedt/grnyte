@@ -57,7 +57,7 @@ vi.mock('$lib/auth/codes/codeAttempts.server', () => ({
     calls.cleared.push(email)
   },
 }))
-vi.mock('$lib/entities/user/provision.server', () => ({
+vi.mock('$lib/entities/membership/user/account/provision.server', () => ({
   hasDeletionMarker: async (id: string) => calls.marked.has(id),
 }))
 

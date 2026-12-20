@@ -11,7 +11,7 @@
   import { areaMapList } from '$lib/entities/guidebook/area/model/resources.svelte'
   import { blockMapList } from '$lib/entities/guidebook/block/model/resources.svelte'
   import GuidebookPicker, { type PickerItem } from '$lib/entities/guidebook/merge/picker/GuidebookPicker.svelte'
-  import { regionDisplayName } from '$lib/entities/region/mapper'
+  import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { formatCoord, formatMetres } from '$lib/map/map'
   import { m } from '$lib/paraglide/messages'
   import { nameCollator } from '$lib/ui/i18n/collator'

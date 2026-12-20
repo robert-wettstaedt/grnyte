@@ -1,4 +1,4 @@
-import { deleteRegionRows } from '$lib/entities/region/delete.server'
+import { deleteRegionRows } from '$lib/entities/membership/region/lifecycle/delete.server'
 import { db } from '$lib/infra/db/db.server'
 import { connect } from '$lib/infra/db/testAccounts'
 /** The change markers: SQL in, the marker row out, since that row is what the trigger hands the stream. */

@@ -1,4 +1,4 @@
-import { userRegion } from '$lib/entities/region/fixture'
+import { userRegion } from '$lib/entities/membership/region/write/fixture'
 // @vitest-environment node
 /**
  * Regression test for the cross-region escalation `updateArea` once shipped: its permission check

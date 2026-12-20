@@ -1,4 +1,4 @@
-import { listOwnedRegions } from '$lib/entities/region/create.server'
+import { listOwnedRegions } from '$lib/entities/membership/region/lifecycle/create.server'
 import type { PageServerLoad } from './$types'
 
 /**

@@ -69,7 +69,7 @@ vi.mock('$lib/entities/guidebook/route/form/RouteFormFields.svelte', async () =>
   default: (await import('$lib/entities/guidebook/route/form/RouteFormFields.fixture.svelte')).default,
 }))
 vi.mock('$lib/entities/guidebook/route/model/permissions', () => ({ canEditRoute: () => true }))
-vi.mock('$lib/entities/user/resources.svelte', () => ({
+vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   userById: (id: () => number) => ({
     get data() {
       return users[id()] == null ? undefined : { id: id(), username: users[id()] }

@@ -15,8 +15,13 @@ import { toRouteRow } from '$lib/entities/guidebook/route/model/resources.svelte
 import { toTopoViews } from '$lib/entities/guidebook/topo/model/mapper'
 import { toRouteAscent, type RouteAscentRow } from '$lib/entities/logbook/ascent/model/mapper'
 import { toUserFavoriteEntity, type UserAllFavoriteRow } from '$lib/entities/logbook/favorite/model/mapper'
-import { toRegionMembership, type RegionMemberRow } from '$lib/entities/region/mapper'
-import { toUser, toUserListItem, type CurrentUserRow, type UserListRow } from '$lib/entities/user/mapper'
+import { toRegionMembership, type RegionMemberRow } from '$lib/entities/membership/region/model/mapper'
+import {
+  toUser,
+  toUserListItem,
+  type CurrentUserRow,
+  type UserListRow,
+} from '$lib/entities/membership/user/model/mapper'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { describe, expect, it } from 'vitest'
 

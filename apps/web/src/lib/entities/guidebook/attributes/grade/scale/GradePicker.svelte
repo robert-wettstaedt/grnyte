@@ -3,7 +3,7 @@
   import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
   import { getGradeBand, gradeFgVar, gradeVar } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import { gradeLabel, scaleRungs } from '$lib/entities/guidebook/attributes/grade/scale/label'
-  import type { GradingScale } from '$lib/entities/user/dto'
+  import type { GradingScale } from '$lib/entities/membership/user/model/dto'
   import { m } from '$lib/paraglide/messages'
 
   // A grade is a name, not a position: a native select chip plus ± that nudge one rung, hidden

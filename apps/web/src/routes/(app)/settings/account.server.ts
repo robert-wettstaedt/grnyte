@@ -10,7 +10,7 @@ import { gotrueRefusal, noticeAlreadyHasAccount, noticePasswordChanged } from '$
 import { callerAuthServer, requireLiveSession } from '$lib/auth/server/session.server'
 import { verifyAccessToken } from '$lib/auth/server/verify.server'
 import { formError } from '$lib/components/forms/schemas'
-import { deleteAccount, previewAccountDeletion } from '$lib/entities/user/delete.server'
+import { deleteAccount, previewAccountDeletion } from '$lib/entities/membership/user/account/delete.server'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
 import { refuseCommand, requireAuthed, requireVerifiedEmail } from '$lib/infra/remote/authed.server'

@@ -5,8 +5,8 @@
   import Row from '$lib/components/EntityRow/Row.svelte'
   import Thumb from '$lib/components/EntityRow/Thumb.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import { coverageImageUrl } from '$lib/entities/region/coverage'
-  import { mapLayerSegment, type MapLayer } from '$lib/entities/region/settings'
+  import { coverageImageUrl } from '$lib/entities/membership/region/settings/coverage'
+  import { mapLayerSegment, type MapLayer } from '$lib/entities/membership/region/settings/settings'
   import { m } from '$lib/paraglide/messages'
 
   interface Props {

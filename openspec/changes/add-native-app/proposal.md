@@ -284,7 +284,7 @@ those deploys: the old error remote function stays until they are gone.
   - forms: `apps/web/src/lib/components/forms/Form.svelte`;
   - overlays: `apps/web/src/lib/components/Modal/`, `apps/web/src/lib/components/Dialog/Dialog.svelte`,
     `apps/web/src/lib/ui/state/toast/`, `apps/web/src/lib/ui/state/pill.svelte.ts`;
-  - profile and settings: `apps/web/src/lib/components/Profile/ProfileHeader.svelte` (the settings cog),
+  - profile and settings: `apps/web/src/lib/entities/membership/user/profile/ProfileHeader.svelte` (the settings cog),
     `apps/web/src/routes/(app)/settings/+page.svelte` (theme switch, language, `InstallApp`).
 - **Dependencies (app package):**
   - `expo-router` (native tabs, headless tabs `expo-router/ui`, stack toolbar);

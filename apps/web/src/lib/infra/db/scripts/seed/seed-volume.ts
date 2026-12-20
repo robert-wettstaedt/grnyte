@@ -702,7 +702,7 @@ if (THREADS > 0) {
     removals.map(({ id, plan }) => ({ body: plan.row.body, reaction_fk: id, user_fk: plan.row.user_fk })),
     ['reaction_fk', 'user_fk', 'body'],
   )
-  // `ERASED_COMMENT` in `entities/user/delete.server.ts`.
+  // `ERASED_COMMENT` in `entities/membership/user/account/delete.server.ts`.
   await sql`
     update public.reactions set body = '…', user_fk = null, auth_user_fk = null, deleted_at = now(),
       removed_by = 'author'

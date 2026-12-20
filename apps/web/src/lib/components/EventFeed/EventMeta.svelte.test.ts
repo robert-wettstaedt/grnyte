@@ -7,7 +7,7 @@ import EventMeta from './EventMeta.svelte'
 vi.mock('$lib/entities/event/resources.svelte', () => ({
   eventList: () => ({ data: [], phase: { kind: 'loading' } }),
 }))
-vi.mock('$lib/entities/user/resources.svelte', () => ({ usersByIds: () => ({ data: [] }) }))
+vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({ usersByIds: () => ({ data: [] }) }))
 vi.mock('$lib/ui/state/pill.svelte', async (importOriginal) => ({
   ...(await importOriginal<typeof import('$lib/ui/state/pill.svelte')>()),
   quietly: <T>(make: () => T) => make(),

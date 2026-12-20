@@ -13,10 +13,10 @@
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
   import Modal from '$lib/components/Modal/Modal.svelte'
   import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
-  import type { UserRegion } from '$lib/entities/region/dto'
-  import { regionDisplayName } from '$lib/entities/region/mapper'
-  import { roleLabel } from '$lib/entities/rolePermission/mapper'
-  import type { UserListItem } from '$lib/entities/user/dto'
+  import type { UserRegion } from '$lib/entities/membership/region/model/dto'
+  import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
+  import { roleLabel } from '$lib/entities/membership/rolePermission/model/mapper'
+  import type { UserListItem } from '$lib/entities/membership/user/model/dto'
   import { m } from '$lib/paraglide/messages'
 
   interface Props {

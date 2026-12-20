@@ -17,7 +17,7 @@
   import Topo from '$lib/entities/guidebook/topo/view/Topo.svelte'
   import { ASCENT_TYPES, STATUS } from '$lib/entities/logbook/ascent/type/AscentType.svelte'
   import AscentTypeGlyph from '$lib/entities/logbook/ascent/type/AscentTypeGlyph.svelte'
-  import { roleLabelFor } from '$lib/entities/rolePermission/mapper'
+  import { roleLabelFor } from '$lib/entities/membership/rolePermission/model/mapper'
   import { formatMetres } from '$lib/map/map'
   import StaticMap from '$lib/map/StaticMap.svelte'
   import { m } from '$lib/paraglide/messages'

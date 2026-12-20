@@ -19,7 +19,7 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/components/ContributionCalendar/ContributionCalendar.svelte": {
+    "apps/web/src/lib/entities/membership/user/profile/ContributionCalendar.svelte": {
       "complexity_moderate": {
         "count": 1
       },
@@ -151,7 +151,7 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/components/Profile/ProfileView.svelte": {
+    "apps/web/src/lib/entities/membership/user/profile/ProfileView.svelte": {
       "complexity_moderate": {
         "count": 1
       },
@@ -388,7 +388,7 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/user/mapper.ts": {
+    "apps/web/src/lib/entities/membership/user/model/mapper.ts": {
       "crap_moderate": {
         "count": 1
       }
@@ -749,7 +749,7 @@
     "apps/web/src/lib/entities/event/cases/world.ts:hidden coupling",
     "apps/web/src/lib/entities/event/mapper.ts:complexity",
     "apps/web/src/lib/sync/powersync/queue.ts:high impact",
-    "apps/web/src/lib/entities/user/resources.svelte.ts:high impact",
+    "apps/web/src/lib/entities/membership/user/model/resources.svelte.ts:high impact",
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/+page.svelte:complexity",
     "apps/web/src/lib/entities/logbook/favorite/model/resources.svelte.ts:high impact",
     "apps/web/src/lib/entities/guidebook/area/model/resources.svelte.ts:high impact",
@@ -796,7 +796,7 @@
     "apps/web/src/lib/entities/event/cardView.ts:hidden coupling",
     "apps/web/src/routes/(landing)/auth/(tabs)/signup/signup.remote.test.ts:hidden coupling",
     "apps/web/src/lib/entities/guidebook/file/media/viewer/MediaStage.svelte:complexity",
-    "apps/web/src/lib/entities/region/invite.server.ts:hidden coupling",
+    "apps/web/src/lib/entities/membership/region/admin/members/invite.server.ts:hidden coupling",
     "apps/web/src/lib/entities/notification/caption.ts:hidden coupling",
     "apps/web/src/routes/(app)/ascents/[id]/edit/+page.svelte:hidden coupling",
     "apps/web/src/routes/(landing)/auth/(tabs)/signup/signup.remote.ts:hidden coupling",
@@ -816,7 +816,7 @@
     "apps/web/src/lib/components/Modal/Modal.mobile.svelte:hidden coupling",
     "apps/web/src/routes/(landing)/auth/(tabs)/signup/+page.svelte:hidden coupling",
     "apps/web/src/routes/(landing)/auth/forgot-password/forgot-password.remote.ts:hidden coupling",
-    "apps/web/src/lib/entities/region/invite.server.test.ts:hidden coupling",
+    "apps/web/src/lib/entities/membership/region/admin/members/invite.server.test.ts:hidden coupling",
     "apps/web/src/lib/entities/event/queries.ts:hidden coupling",
     "apps/web/src/lib/entities/guidebook/topo/editor/TopoEditorStage.svelte:complexity",
     "apps/web/src/lib/map/StaticMap.svelte:complexity",

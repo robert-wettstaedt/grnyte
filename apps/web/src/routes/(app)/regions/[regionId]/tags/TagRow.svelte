@@ -3,7 +3,7 @@
   import { resolveIssueMessage } from '$lib/components/forms/issue'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
-  import { tagNameSchema } from '$lib/entities/region/tagVocabulary'
+  import { tagNameSchema } from '$lib/entities/membership/region/settings/tagVocabulary'
   import { m } from '$lib/paraglide/messages'
   import SettingsSheetRow from '../SettingsSheetRow.svelte'
 

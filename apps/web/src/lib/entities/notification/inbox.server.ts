@@ -1,6 +1,6 @@
 import { formError } from '$lib/components/forms/schemas'
 import type * as z from '$lib/components/forms/zod'
-import { writeUserSettings } from '$lib/entities/user/settings.server'
+import { writeUserSettings } from '$lib/entities/membership/user/write/settings.server'
 import * as schema from '$lib/infra/db/schema'
 import { events, notifications, pushSubscriptions, userSettings } from '$lib/infra/db/schema'
 import type { Context } from '$lib/infra/remote/authed.server'

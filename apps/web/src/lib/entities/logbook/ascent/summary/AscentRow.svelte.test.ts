@@ -9,7 +9,7 @@ vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', user: { id: 1 }, userRegions: [] }),
 }))
 vi.mock('../write/writes', () => ({ deleteAscent: vi.fn() }))
-vi.mock('$lib/entities/user/resources.svelte', () => ({
+vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   usersByIds: () => ({ data: [{ id: 4, username: 'ada' }], phase: { kind: 'answered' } }),
 }))
 const refusals = vi.hoisted(() => vi.fn((): unknown[] => []))
