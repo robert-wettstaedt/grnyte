@@ -32,12 +32,12 @@ plus an add, and `git log --follow` on three sampled moved files shows their his
 
 - [x] 3.1 Create `packages/shared` as `@grnyte/shared`: `package.json` (private, `exports` `./powersync/*` to raw `.ts`, `imports` `#powersync/*`, dependency `@powersync/common`), a tsconfig extending `tsconfig.base.json`, a vitest project named `shared` that root `npm test` and `ci.yml` run, `AGENTS.md` (framework-free, no `$app`/`$env`/`$lib`/Svelte/Paraglide, `#` imports, the 7-module rule) and `CLAUDE.md`. Verify `tsc -p packages/shared` passes.
 - [x] 3.2 Write unit tests for the pure parts of the six modules (row helpers in `rows.ts`, the card SQL builders in `cardTree.ts`, `text.ts`) where they stand today, and see each red by breaking the code it covers once. Verify they pass and each was seen red.
-- [ ] 3.3 `git mv` `schema.ts`, `localTables.ts`, `rows.ts`, `cardTree.ts`, `sql.ts`, `text.ts` and the 3.2 tests into `packages/shared/src/powersync/`, changing only import lines: `@powersync/web` to `@powersync/common`, relative imports to `#powersync/*`; the PWA, including `schema.server.test.ts` (which stays: it needs Postgres), imports them as `@grnyte/shared/powersync/<module>`. Verify the move check, the `shared` project passes, `npm run check` passes for the web app, and the library imports nothing outside `@powersync/common`.
+- [x] 3.3 `git mv` `schema.ts`, `localTables.ts`, `rows.ts`, `cardTree.ts`, `sql.ts`, `text.ts` and the 3.2 tests into `packages/shared/src/powersync/`, changing only import lines: `@powersync/web` to `@powersync/common`, relative imports to `#powersync/*`; the PWA, including `schema.server.test.ts` (which stays: it needs Postgres), imports them as `@grnyte/shared/powersync/<module>`. Verify the move check, the `shared` project passes, `npm run check` passes for the web app, and the library imports nothing outside `@powersync/common`.
 - [ ] 3.4 Point `generate:powersync` at `packages/shared/src/powersync/schema.ts`, still reading `deployment/powersync/sync-config.yaml`. Verify `npm run generate:powersync` leaves no diff.
   - Apply note: the generator's template emits `from '@powersync/web'` and hard-codes `../src/lib/...` inputs and the output path; all three change.
 - [ ] 3.5 Add a Stryker config for `packages/shared` and run it over `src/powersync/`. Verify it reports a mutation score and the PR lists its survivors.
-- [ ] 3.6 Update `tree.md`: the schema files now live in the package and the `COMMENT` edge is gone. Verify `tree.md` names no `src/lib/powersync` schema file.
-- [ ] 3.7 Run the e2e suite from `apps/web` and drive offline reads and a queued ascent at 375x667 and 1280x800. Verify both pass and the PowerSync service log shows the client connected.
+- [x] 3.6 Update `tree.md`: the schema files now live in the package and the `COMMENT` edge is gone. Verify `tree.md` names no `src/lib/powersync` schema file.
+- [x] 3.7 Run the e2e suite from `apps/web` and drive offline reads and a queued ascent at 375x667 and 1280x800. Verify both pass and the PowerSync service log shows the client connected.
 
 ## 4. Reorganise apps/web/src/lib by area
 
@@ -82,6 +82,8 @@ force. `.remote.ts` files and their tests stay where they are until group 5. Eac
 - [later] `syncFlags.server.test.ts` "none over 0.8 s" is timing-bound and failed once at 807 ms under load, then passed on rerun.
 - [later] `scroll-restoration.spec.ts` "going back restores where the reader was" failed once on a cold dev server (the route screen had not grown past the viewport yet), then passed on rerun.
 - [later] Deleting an ascent from the route's ascents list logs Svelte's `derived_inert` warning five times ("Reading a derived belonging to a now-destroyed effect"). Seen on the 1.11 drive; no component changed in this group.
+- [later] `feed.server.test.ts` fails 2 of 5 on the shared dev DB (`UNIQUE constraint failed: ps_data__ascents.id` while loading the device, then hook timeouts), the same before and after the group 3 move. Its device fixture collides with rows already on the dev DB; check on a throwaway stack.
+- [later] `rows.ts`'s `ms` cuts microsecond fractions for engines that refuse them, but Node parses them, so no Node test sees the cut; a Stryker survivor until a browser-engine test covers it.
 
 ## Workflow follow-up
 

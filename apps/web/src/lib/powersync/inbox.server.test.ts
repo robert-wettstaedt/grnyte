@@ -7,15 +7,15 @@ import { seedEventRegion, zero } from '$lib/entities/event/testContext'
 import type { NotificationListItem } from '$lib/entities/notification/dto'
 import { toNotification, type NotificationRow } from '$lib/entities/notification/mapper'
 import { queries } from '$lib/sync/queries'
+import { cardRow, NOTIFICATION_ROW } from '@grnyte/shared/powersync/cardTree'
+import { appSchema } from '@grnyte/shared/powersync/schema'
+import { INBOX_SQL, UNREAD_SQL } from '@grnyte/shared/powersync/sql'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { cardRow, NOTIFICATION_ROW } from './cardTree'
 import { loadDevice } from './evaluate.server'
-import { appSchema } from './schema'
-import { INBOX_SQL, UNREAD_SQL } from './sql'
 
 type Region = NonNullable<Awaited<ReturnType<typeof seedEventRegion>>>
 

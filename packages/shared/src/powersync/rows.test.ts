@@ -1,5 +1,5 @@
+import { changedRows, json, ms, sameRows, toZeroRow, unwrapParents } from '#powersync/rows'
 import { describe, expect, it } from 'vitest'
-import { changedRows, json, ms, sameRows, toZeroRow, unwrapParents } from './rows'
 
 describe('changedRows', () => {
   it('emits the first result even when empty, then only a change', () => {

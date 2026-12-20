@@ -1,9 +1,9 @@
 import { byNameOrder, sortByName } from '$lib/i18n/collator'
 import { collections } from '$lib/powersync/collections'
 import { psResource, sqlResource, treeList } from '$lib/powersync/resource.svelte'
-import { json, toZeroRow, unwrapParents } from '$lib/powersync/rows'
-import { ANY_AREA_SQL, AREA_MAP_SQL } from '$lib/powersync/sql'
 import { holdWhileDeleting } from '$lib/sync/deleting.svelte'
+import { json, toZeroRow, unwrapParents } from '@grnyte/shared/powersync/rows'
+import { ANY_AREA_SQL, AREA_MAP_SQL } from '@grnyte/shared/powersync/sql'
 import { eq, ilike, inArray, isNull, toArray, type InitialQueryBuilder } from '@tanstack/db'
 import { toAreaDetail, type AreaDetailRow } from './mapper'
 

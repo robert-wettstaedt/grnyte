@@ -1,5 +1,5 @@
+import { matchesText } from '#powersync/text'
 import { describe, expect, it } from 'vitest'
-import { matchesText } from './text'
 
 const row = { description: 'Sit start, see !blocks:12!', name: 'Ölberg Traverse' }
 

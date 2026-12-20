@@ -1,8 +1,8 @@
+import { appSchema } from '@grnyte/shared/powersync/schema'
 import type { PowerSyncDatabase } from '@powersync/web'
 import { BasicIndex, createCollection, IR, type LoadSubsetOptions, type SyncConfigRes } from '@tanstack/db'
 import { powerSyncCollectionOptions } from '@tanstack/powersync-db-collection'
 import { getPowerSync, registerCollections } from './db.svelte'
-import { appSchema } from './schema'
 
 type Tables = typeof appSchema.props
 

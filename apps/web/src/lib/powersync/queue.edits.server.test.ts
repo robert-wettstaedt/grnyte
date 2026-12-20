@@ -5,10 +5,10 @@ import { toRouteDetail } from '$lib/entities/route/mapper'
 import { routeQueue } from '$lib/entities/route/queue'
 import { toRouteRow, type SyncedRoute } from '$lib/entities/route/resources.svelte'
 import { topoLinesQueue } from '$lib/entities/topo/queue'
+import { MAP_SQL, ROUTES_BY_ID_SQL } from '@grnyte/shared/powersync/sql'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createUploader, enqueue, type QueueEntry } from './queue'
 import { db, log, outcomes, send, sent, state, type Answer } from './queue.harness'
-import { MAP_SQL, ROUTES_BY_ID_SQL } from './sql'
 
 describe('the area entry', () => {
   type AreaEdit = {

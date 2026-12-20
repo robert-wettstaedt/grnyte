@@ -1,7 +1,7 @@
 // Nested rows read through raw SQL: one declaration per tree, from which `sql.ts` builds the statement and
 // `cardRow` maps its JSON back to Zero's rows, so the two cannot drift.
-import { json, toZeroRow } from './rows'
-import { zeroShapes } from './schema'
+import { json, toZeroRow } from '#powersync/rows'
+import { zeroShapes } from '#powersync/schema'
 
 // The related rows `toRouteListItem` reads, already in Zero's camelCase shape, over a route aliased `r`. `json()`
 // keeps a nested object an object: a subquery's result otherwise arrives as a string.

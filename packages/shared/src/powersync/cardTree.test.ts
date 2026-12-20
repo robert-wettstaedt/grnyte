@@ -1,6 +1,6 @@
+import { cardRow, cardSql, COMMENT, type CardNode } from '#powersync/cardTree'
+import { zeroShapes } from '#powersync/schema'
 import { describe, expect, it } from 'vitest'
-import { cardRow, cardSql, COMMENT, type CardNode } from './cardTree'
-import { zeroShapes } from './schema'
 
 const columns = (alias: string) => zeroShapes.users.map(([, from]) => `'${from}', ${alias}."${from}"`).join(', ')
 

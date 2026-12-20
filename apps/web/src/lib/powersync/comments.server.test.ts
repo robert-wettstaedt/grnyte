@@ -7,6 +7,8 @@ import { seedEventRegion, zero } from '$lib/entities/event/testContext'
 import type { CommentListItem } from '$lib/entities/reaction/dto'
 import { toComment, type ReactionRow } from '$lib/entities/reaction/mapper'
 import { queries } from '$lib/sync/queries'
+import { appSchema } from '@grnyte/shared/powersync/schema'
+import * as statements from '@grnyte/shared/powersync/sql'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -14,8 +16,6 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { threadAnswer, type ThreadRow } from './commentRows'
 import { loadDevice } from './evaluate.server'
-import { appSchema } from './schema'
-import * as statements from './sql'
 
 type Region = NonNullable<Awaited<ReturnType<typeof seedEventRegion>>>
 

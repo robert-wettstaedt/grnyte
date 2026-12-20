@@ -17,8 +17,8 @@ import { toRouteDetail } from '$lib/entities/route/mapper'
 import { toRouteRow } from '$lib/entities/route/resources.svelte'
 import { toTopoViews } from '$lib/entities/topo/mapper'
 import { toUser, toUserListItem, type CurrentUserRow, type UserListRow } from '$lib/entities/user/mapper'
+import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { describe, expect, it } from 'vitest'
-import { toZeroRow } from './rows'
 
 // S7: a row as PowerSync stores it, reshaped, must reach the mappers exactly as Zero's row of the same data does.
 const LAYER = { name: 'Bayern Relief', type: 'wms', url: 'https://example.test/wms' }

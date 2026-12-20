@@ -57,7 +57,7 @@ describe('collections', () => {
   it('opens every synced table on the signed-in account file, once', async () => {
     const { initPowerSync } = await import('./db.svelte')
     const { collections } = await import('./collections')
-    const { appSchema } = await import('./schema')
+    const { appSchema } = await import('@grnyte/shared/powersync/schema')
 
     initPowerSync(session('a'), async () => 'token', settings)
     const first = collections()

@@ -1,6 +1,6 @@
 import { collections } from '$lib/powersync/collections'
 import { psResource } from '$lib/powersync/resource.svelte'
-import { toZeroRow } from '$lib/powersync/rows'
+import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { and, eq, isNull, not } from '@tanstack/db'
 import { FAVORITE_KEY, type FavoriteEntityType } from './dto'
 import { toUserFavorite, toUserFavoriteEntity, type UserAllFavoriteRow } from './mapper'

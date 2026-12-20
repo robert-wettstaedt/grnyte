@@ -26,7 +26,7 @@ A schema change is a fixed sequence, not just a `schema.ts` edit.
    ```
    Keeping the backfill in the migration makes `npm run migrate` atomic.
 4. `npm run generate:zql` → regenerates `apps/web/src/lib/sync/zql-schema.gen.ts`; `npm run generate:powersync` →
-   regenerates `apps/web/src/lib/powersync/schema.ts`. A synced table also needs its stream query in
+   regenerates `packages/shared/src/powersync/schema.ts`. A synced table also needs its stream query in
    `deployment/powersync/sync-config.yaml` (the tenancy boundary, pinned by `streams.server.test.ts`).
 5. `npm run migrate` → applies the SQL migrations, then re-runs `setup-table-permissions`.
 6. Typecheck until clean (beside a running dev server, `./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json`, see AGENTS.md).

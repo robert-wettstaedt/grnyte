@@ -1,7 +1,7 @@
 import { compareNames } from '$lib/i18n/collator'
 import { collections } from '$lib/powersync/collections'
 import { psResource, signedInAuthId } from '$lib/powersync/resource.svelte'
-import { toZeroRow } from '$lib/powersync/rows'
+import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { and, eq, toArray, type InitialQueryBuilder } from '@tanstack/db'
 import {
   toRegionDetail,
