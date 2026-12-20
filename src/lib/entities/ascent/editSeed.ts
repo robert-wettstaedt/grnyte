@@ -1,3 +1,4 @@
+import { rowRef } from '$lib/entities/deviceId.svelte'
 import { restoreFields, wasOf, type RefusedWrite } from '$lib/forms/was'
 import type * as z from '$lib/forms/zod'
 import type { AscentDetail, AscentFormInput, updateAscentSchema } from './dto'
@@ -13,7 +14,7 @@ export function ascentEditSeed(ascent: AscentDetail) {
     dateTime: ascent.dateTime == null ? '' : new Date(ascent.dateTime).toISOString().slice(0, 10),
     gradeFk: text(ascent.gradeFk),
     humidity: text(ascent.humidity),
-    id: String(ascent.id),
+    id: rowRef(ascent),
     notes: ascent.notes,
     rating: ascent.rating ? String(ascent.rating) : '',
     routeId: String(ascent.routeFk),

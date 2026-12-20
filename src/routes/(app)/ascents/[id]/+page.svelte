@@ -6,10 +6,11 @@
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
   import { ascentDetail } from '$lib/entities/ascent/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { m } from '$lib/paraglide/messages'
   import { back, redirectTo } from '$lib/state/navigation.svelte'
 
-  const ascent = ascentDetail(() => Number(page.params.id))
+  const ascent = ascentDetail(rowNid('ascents', () => page.params.id))
 
   // Pure redirect: an ascent lives as a row in the route's ascent list, so this route resolves
   // routeFk and forwards. `redirectTo`, not `replaceUrl`, so the list keeps the row it scrolls to.

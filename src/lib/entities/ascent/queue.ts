@@ -40,9 +40,11 @@ export const ascentQueue: QueueEntry<AscentFormInput> = {
   },
   creates: (args) => args.uuid,
   describe: (args, db) => describeRow(db, 'routes', args.routeId, 'ascent'),
+  keepsGroup: true,
   refersTo: (args) => deviceRefs(args.routeId),
   reopen: async (args, db) =>
     (await onDevice(db, 'routes', args.routeId)) ? `/routes/${args.routeId}/ascents/add` : undefined,
+  text: (args) => args.notes || undefined,
 }
 
 type Edit = z.input<typeof updateAscentSchema>

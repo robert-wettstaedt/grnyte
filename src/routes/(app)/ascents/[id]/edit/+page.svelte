@@ -8,6 +8,7 @@
   import { ascentDetail } from '$lib/entities/ascent/resources.svelte'
   import { updateAscent } from '$lib/entities/ascent/writes'
   import { blockDetail } from '$lib/entities/block/resources.svelte'
+  import { rowNid } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
   import { routeDetail } from '$lib/entities/route/resources.svelte'
   import Form from '$lib/forms/Form.svelte'
@@ -18,14 +19,14 @@
 
   const global = getGlobalState()
   const store = createFormStore(ascentActionSchema)
-  const ascent = ascentDetail(() => Number(page.params.id))
+  const ascent = ascentDetail(rowNid('ascents', () => page.params.id))
   // The route and its block frame the form (context card, breadcrumb, mentions region).
   const route = routeDetail(() => ascent.data?.routeFk ?? -1)
   const block = blockDetail(() => route.data?.blockFk ?? -1)
 
   // The ascent's own URL until it loads: it forwards to the route once it knows which.
   const routeHref = $derived(
-    ascent.data == null ? entityHref('ascents', Number(page.params.id)) : entityHref('routes', ascent.data.routeFk),
+    ascent.data == null ? entityHref('ascents', page.params.id!) : entityHref('routes', ascent.data.routeFk),
   )
 
   const session = editSession<AscentDetail, ReturnType<typeof ascentEditSeed>>(

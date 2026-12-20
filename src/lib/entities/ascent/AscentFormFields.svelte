@@ -9,7 +9,7 @@
   import MediaDropZone from '$lib/components/MediaDropZone/MediaDropZone.svelte'
   import { blockBreadcrumbArea } from '$lib/entities/block/breadcrumb'
   import type { BlockDetail } from '$lib/entities/block/dto'
-  import { rowRef } from '$lib/entities/deviceId.svelte'
+  import { rowRef, uploaded } from '$lib/entities/deviceId.svelte'
   import type { MediaUpload } from '$lib/entities/file/upload-manager.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
   import GradePicker from '$lib/entities/grade/GradePicker.svelte'
@@ -128,7 +128,6 @@
   // The store sends what it holds, so everything not typed writes into it.
   $effect(() => {
     form.fields.routeId.set(rowRef(route))
-    if (ascent != null) form.fields.id.set(String(ascent.id))
     if (type != null) form.fields.type.set(type)
     form.fields.gradeFk.set(gradeFk == null ? '' : String(gradeFk))
     form.fields.rating.set(rating ? String(rating) : '')
@@ -371,13 +370,19 @@
   {#if ascent == null}
     <!-- Media cannot wait in the device queue yet: offline, the ascent is queued without it. -->
     <MediaDropZone accept={['image', 'video']} disabled={!isOnline()} bind:uploads />
+    <p class="text-surface-600-400 text-sm">{isOnline() ? m.ascents_form_mediaHint() : m.media_offline()}</p>
   {:else}
-    <MediaGrid canEdit compact items={ascent.files} shareText={route.name} target={{ id: ascent.id, type: 'ascent' }} />
-  {/if}
-  <!-- Offline, the edit's strip says it. -->
-  {#if isOnline()}
-    <p class="text-surface-600-400 text-sm">{m.ascents_form_mediaHint()}</p>
-  {:else if ascent == null}
-    <p class="text-surface-600-400 text-sm">{m.media_offline()}</p>
+    <MediaGrid
+      canEdit
+      compact
+      items={ascent.files}
+      shareText={route.name}
+      target={{ id: ascent.id, type: 'ascent' }}
+      waiting={!uploaded(ascent)}
+    />
+    <!-- Offline, the edit's strip says it; before the ascent uploaded, the grid does. -->
+    {#if isOnline() && uploaded(ascent)}
+      <p class="text-surface-600-400 text-sm">{m.ascents_form_mediaHint()}</p>
+    {/if}
   {/if}
 </div>

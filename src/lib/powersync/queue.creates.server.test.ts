@@ -348,3 +348,61 @@ describe('a sector built offline', () => {
     expect(topoLinesQueue.refersTo?.(lines as never)).toEqual([ROUTE])
   })
 })
+
+describe('an ascent logged offline and edited before it uploads', () => {
+  const LOGGED = '0b6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d80'
+  const ok = { json: { data: { id: 1 } }, ok: true, status: 200 } as const
+  const refusal = { json: { message: 'nope' }, ok: false, status: 400 } as const
+  const logged = { dateTime: '2026-10-01', notes: 'wet', routeId: '5', type: 'flash' as const, uuid: LOGGED }
+  const edited = { ...logged, id: LOGGED, notes: 'wet, slopey', was: { notes: 'wet' } }
+
+  beforeEach(async () => {
+    await db.execute(`insert into users (id, nid, auth_user_fk) values ('2', 2, 'account')`)
+    await db.execute(`insert into routes (id, nid, name, region_fk) values ('5', 5, 'Karma', 1)`)
+    await enqueue(db, 'ascents.create', queueable['ascents.create'], logged as never, 'account')
+    await enqueue(db, 'ascents.update', queueable['ascents.update'], edited as never, 'account')
+  })
+  const upload = () => createUploader({ entries: queueable, send })(db)
+
+  it('shows the edit at once on the row, which waits on its create, and sends both in order', async () => {
+    expect(await db.get('select notes from ascents where id = ?', [LOGGED])).toEqual({ notes: 'wet, slopey' })
+    expect(queueable['ascents.update'].refersTo?.(edited as never)).toEqual([LOGGED])
+    state.answers = [ok, ok]
+    await upload()
+
+    expect(sent.map((body) => body.name)).toEqual(['ascents.create', 'ascents.update'])
+  })
+
+  it('holds the edit unsent under a refused create, its text the logged notes then the edited ones', async () => {
+    state.answers = [refusal]
+    await upload()
+
+    expect(sent.map((body) => body.name)).toEqual(['ascents.create'])
+    const kept = await db.getAll<{ args: string; cause: null | string; id: string; name: string }>(
+      `select id, name, args, cause from write_outcomes where status = 'refused' order by name`,
+    )
+    const [create, edit] = kept
+    expect(edit.cause).toBe(create.id)
+    expect(kept.map(({ args, name }) => queueable[name].text?.(JSON.parse(args) as never))).toEqual([
+      'wet',
+      'wet, slopey',
+    ])
+  })
+
+  it('saved again, sends the create and then the edit, so the server ends with the edited notes', async () => {
+    state.answers = [refusal]
+    await upload()
+    const { id } = await db.get<{ id: string }>(`select id from write_outcomes where name = 'ascents.create'`)
+    sent.length = 0
+
+    await enqueue(db, 'ascents.create', queueable['ascents.create'], logged as never, 'account')
+    await requeueGroup(db, id, queueable, 'account')
+    state.answers = [ok, ok]
+    await upload()
+
+    expect(sent.map(({ args, name }) => [name, (args as { notes?: string }).notes])).toEqual([
+      ['ascents.create', 'wet'],
+      ['ascents.update', 'wet, slopey'],
+    ])
+  })
+})

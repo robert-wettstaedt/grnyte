@@ -4,7 +4,7 @@ import { formError, rowIdFromString, stringToIntOptional } from '$lib/forms/sche
 import * as z from '$lib/forms/zod'
 
 /** Full ascent shape for the edit form. */
-export interface AscentDetail extends Omit<RouteAscent, 'authorName' | 'uuid'> {
+export interface AscentDetail extends Omit<RouteAscent, 'authorName'> {
   routeFk: number
 }
 
@@ -60,7 +60,7 @@ export const ascentActionSchema = z.object({
     stringToIntOptional,
     z.optional(z.int().check(z.gte(0, formError('form_numInvalid')), z.lte(100, formError('form_numInvalid')))),
   ),
-  id: stringToIntOptional,
+  id: z.union([stringToIntOptional, z.uuid()]),
   notes: z._default(z.optional(z.string()), ''),
   // 1–3 stars; the field is absent when unrated (same convention as the route form).
   rating: z.pipe(stringToIntOptional, z.optional(z.int().check(z.gte(1), z.lte(3)))),

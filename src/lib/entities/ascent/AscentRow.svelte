@@ -10,7 +10,7 @@
   import { keptEdit } from '$lib/components/WriteOutcomes/kept'
   import ReviewLine from '$lib/components/WriteOutcomes/ReviewLine.svelte'
   import ConditionsPill from '$lib/entities/ascent/ConditionsPill.svelte'
-  import { rowArg } from '$lib/entities/deviceId.svelte'
+  import { rowArg, uploaded } from '$lib/entities/deviceId.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
   import { gradeLabel } from '$lib/entities/grade/label'
   import { entityHref } from '$lib/entities/href'
@@ -228,19 +228,12 @@
         </div>
       {/if}
 
-      {#if ascent.id < 0}
-        <!-- Logged on this device: its id is the device's until the server copy arrives, so nothing can address it. -->
+      {#if !uploaded(ascent) || hasConditions || canEdit || reportable}
         <div class="flex items-center gap-2">
           <ConditionsPill humidity={ascent.humidity} temperature={ascent.temperature} />
-          <span class="text-surface-600-400 flex-1 text-right text-xs">{m.ascents_waitingToUpload()}</span>
-          {#if canEdit}
-            {@render confirmDelete()}
-          {/if}
-        </div>
-      {:else if hasConditions || canEdit || reportable}
-        <div class="flex items-center gap-2">
-          <ConditionsPill humidity={ascent.humidity} temperature={ascent.temperature} />
-          <span class="flex-1"></span>
+          <span class="text-surface-600-400 flex-1 text-right text-xs">
+            {#if !uploaded(ascent)}{m.ascents_waitingToUpload()}{/if}
+          </span>
           {#if reportable}
             <ReportButton id={ascent.id} kind="ascent" />
           {/if}
