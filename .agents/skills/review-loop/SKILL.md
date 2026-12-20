@@ -147,7 +147,7 @@ per number.
 
 ## Plan mode (`plan <change>`)
 
-Reviews an OpenSpec change after `/opsx:propose` and before `/opsx:apply`, from the proposing session.
+Reviews an OpenSpec change after `/openspec-propose` and before `/openspec-apply-change`, from the proposing session.
 Run it when the change has a `design.md`; skip a change without one, or on the user's `-plan`. Rerun
 when its `review.md` says `stale`. Everything above applies, with these differences.
 
@@ -198,7 +198,7 @@ filled in. Findings cite the artifact's `file:line`, and the failure case is wha
   plan is missing context.
 - Add context only where a human implementer needs it. If only a reviewer with no context would, make it a
   `decision`.
-- Fix by editing the artifacts, then run the coherence pass of `/opsx:update` (check every other
+- Fix by editing the artifacts, then run the coherence pass of `/openspec-update-change` (check every other
   artifact against the edit) without its per-edit confirmation.
 - An `apply-note` is written into `tasks.md` (see Severity), never fixed in the design. A round whose
   only open findings are apply notes and nits is clean.
@@ -212,4 +212,4 @@ round's fixes and are implementation-level (fixable without changing what Severi
 write them as apply notes in `tasks.md`, keep the reviewer's severity with status `apply-note`, and mark
 the review clean. A `blocker` never converges. This replaces churn for such findings; churn still
 applies to the rest. Otherwise cap 3 rounds (not 4), then the cap question above. Hand back: set the status, list rounds and SHAs, what was
-fixed and rejected, the numbered `decision` items, then "run `/opsx:apply` when ready". Do not commit.
+fixed and rejected, the numbered `decision` items, then "run `/openspec-apply-change` when ready". Do not commit.

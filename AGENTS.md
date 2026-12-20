@@ -23,6 +23,8 @@ Supabase, Drizzle ORM.
 
 - Read `CONTEXT.md` before writing user-facing copy, i18n keys, or naming a domain concept (a sector
   is a typed area and "crag" is prose only; `send` covers `flash`/`redpoint`/`repeat`).
+  It is the project glossary: skills that read or create `GLOSSARY.md` or `docs/adr/` use it
+  instead and create neither.
 - Writes are Zero custom mutators: client def in `<entity>/mutators.ts`, server def in
   `<entity>/mutators.server.ts`, aggregated in `$lib/sync/mutators*.ts`. The server def wraps a
   handler from `<entity>/*.server.ts` in `asCaller` (RLS), or `asPrivileged` only where the body
@@ -191,7 +193,7 @@ Several agents share this repo and one local dev stack.
   the commit they fix.
 - **The browser is exclusive**: close your pages and say "browser is free". If you could not drive,
   report a finding as read, not driven.
-- **Subagent fan-out shares the usage window**: keep it narrow, delegate via `/efficient-frontier`.
+- **Subagent fan-out shares the usage window**: keep it narrow.
 
 ---
 

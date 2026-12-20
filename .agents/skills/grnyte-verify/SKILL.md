@@ -19,9 +19,12 @@ Test logins are intentionally **not** in this git-tracked file. Recall them from
 
 ## Preconditions
 
-Confirm the stack is up before driving:
+Confirm the stack is up before driving. Probe it, don't list listeners: sandboxed `lsof` sees only
+processes the same command started, so a running dev server looks absent.
 ```
-lsof -nP -iTCP -sTCP:LISTEN | grep -E '3000|58100|5433|6543'
+curl -s -o /dev/null -w 'app %{http_code}\n' http://localhost:3000/        # 000 = down, any code = up
+curl -s -o /dev/null -w 'powersync %{http_code}\n' http://localhost:58100/  # 404 is up
+docker ps --filter name=supabase-db --format '{{.Names}} {{.Status}}'
 ```
 - App (Vite `npm run dev`) on **:3000**. Note: not Vite's 5173 default; falls back to :3001 if taken.
   It also serves the write route the PowerSync client posts to.
@@ -62,9 +65,10 @@ unset on a fresh load. For SSR copy only, skip the browser:
 ### Gestures & cross-browser
 
 The media viewer and topo are touch/gesture-heavy, so verifying them needs more than `click`:
-- **Swipe/drag**: dispatch a synthetic sequence via `evaluate_script`: `new Touch({identifier, target,
-  clientX, clientY})`, then `touchstart` → several `touchmove`s → `touchend`. Read the live
-  `style.transform` *between* moves to prove the element follows the finger, not just the end state.
+- **Swipe/drag**: the media viewer swipe listens to `touch*` only, so chrome-devtools `drag` (mouse)
+  never reaches it. A synthetic `new Touch(...)` sequence via `evaluate_script` may read the live
+  `style.transform` *between* moves, but it skips the browser's own gesture handling: the proof is a
+  real swipe in the Simulator (`idb ui swipe`, below). Pointer-driven surfaces (topo, map) take `drag`.
 - **Hover/pointer-gated UI** (`(hover: hover)`, `(pointer: coarse)`): flip it with `emulate`
   `viewport: '390x844x3,mobile,touch'`; reset to a plain desktop viewport when done.
 - **Firefox is a first-class second browser here, not a fallback.** firefox-devtools MCP drives it
