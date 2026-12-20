@@ -159,3 +159,5 @@ export interface RemovedMemberSnapshot {
 export interface RevokedInvitationSnapshot {
   invitationFk: number
 }
+
+export const invitationTokenSchema = z.object({ token: z.uuid() })

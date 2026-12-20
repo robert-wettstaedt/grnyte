@@ -1,7 +1,11 @@
 import { command, query } from '$app/server'
-import * as z from '$lib/components/forms/validation/zod'
 import { authedQuery } from '$lib/infra/remote/access/authed.server'
-import { deleteRegionSchema, handOverSchema, regionFkSchema } from '../membership/region/model/dto'
+import {
+  deleteRegionSchema,
+  handOverSchema,
+  invitationTokenSchema,
+  regionFkSchema,
+} from '../membership/region/model/dto'
 import * as body from '../membership/region/write/regions.server'
 
 // Writes are mutators (`mutators.server.ts`), except three: `acceptRegionInvitation`, whose page renders
@@ -11,9 +15,7 @@ export const regionTagUsage = authedQuery(regionFkSchema, body.regionTagUsage)
 
 export const listRegionInvitations = authedQuery(regionFkSchema, body.listRegionInvitations)
 
-export const acceptRegionInvitation = command(z.object({ token: z.uuid() }), async (input) => ({
-  data: await body.acceptRegionInvitation(input),
-}))
+export const acceptRegionInvitation = command(invitationTokenSchema, body.acceptRegionInvitationCommand)
 
 export const listMyInvitations = query(body.listMyInvitations)
 

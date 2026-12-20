@@ -585,6 +585,8 @@ describe('remote handlers and server mutators', () => {
     expect(unchecked.filter((key) => PRE_SESSION[key] == null)).toEqual([])
     expect(Object.keys(PRE_SESSION).filter((key) => !unchecked.includes(key))).toEqual([])
     expect(liveScope.some((handler) => handler.key.endsWith('#listDecisions'))).toBe(true)
+    // Reached through a locale wrapper, one hop from its `requireAppAdmin`.
+    expect(liveScope.some((handler) => handler.key.endsWith('#listAllRegions'))).toBe(true)
   })
 
   it('exempts nothing that actually gates', () => {

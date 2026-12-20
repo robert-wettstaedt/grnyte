@@ -1,3 +1,4 @@
+import { getRequestEvent } from '$app/server'
 import { APP_PERMISSION_ADMIN } from '$lib/auth/session'
 import { formError } from '$lib/components/forms/validation/schemas'
 import { toDisplayName } from '$lib/entities/ref/displayName'
@@ -51,4 +52,10 @@ export async function readStatement(
     regionName: regionName == null ? undefined : toDisplayName(regionName),
     reversedAt: decision.reversedAt?.getTime(),
   }
+}
+
+/** `readStatement` for the request's own caller. */
+export function removalStatementQuery(decisionId: number): Promise<RemovalStatement> {
+  const { locals } = getRequestEvent()
+  return readStatement(decisionId, locals)
 }

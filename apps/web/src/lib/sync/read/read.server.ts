@@ -1,6 +1,7 @@
 import { getRequestEvent } from '$app/server'
 import { requireLiveSession } from '$lib/auth/session/session.server'
 import { formError } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import { applyRls } from '$lib/infra/db/connection/db.server'
 import { requireAuthed } from '$lib/infra/remote/access/authed.server'
 import { getQuery, InputValidationError, isQuery } from '@rocicorp/zero'
@@ -11,6 +12,8 @@ import { queries } from '../zero/query/queries'
 import { takeReadSlot } from './readSlots.server'
 
 /** A registered query run on the app server as the caller, behind its own region filter and row-level security. */
+export const readQuerySchema = z.object({ args: z.unknown(), as: z.string(), name: z.string() })
+
 export async function readQuery({ args, as, name }: { args: unknown; as: string; name: string }): Promise<unknown> {
   requireAuthed()
   // shortcut: per instance; Vercel runs several, so the pooler can still see a multiple of READ_SLOTS.
