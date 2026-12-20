@@ -7,7 +7,7 @@
   import { anyArea } from '$lib/entities/area/resources.svelte'
   import { regionDisplayName } from '$lib/entities/region/mapper'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
 
   // Two empty maps, two reasons. Mostly this is the founder standing on their own brand-new
   // region, the first link of the area → block → route chain.

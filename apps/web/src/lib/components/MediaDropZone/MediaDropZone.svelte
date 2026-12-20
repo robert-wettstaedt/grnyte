@@ -23,10 +23,10 @@
     type MediaUpload,
     type MediaUploadTarget,
   } from '$lib/entities/file/upload-manager.svelte'
+  import { isHdrVideo } from '$lib/infra/media/videos/hdr'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/state/motion.svelte'
-  import { FAILURE_TOAST_MS, toaster } from '$lib/state/toast/toast'
-  import { isHdrVideo } from '$lib/videos/hdr'
+  import { motion } from '$lib/ui/state/motion.svelte'
+  import { FAILURE_TOAST_MS, toaster } from '$lib/ui/state/toast/toast'
   import { FileUpload, useFileUpload } from '@skeletonlabs/skeleton-svelte'
   import { onDestroy } from 'svelte'
   import { fade, slide } from 'svelte/transition'

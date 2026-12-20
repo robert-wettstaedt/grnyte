@@ -1,5 +1,5 @@
-import { usernameSchema } from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
+import { usernameSchema } from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
 import { locales } from '$lib/paraglide/runtime'
 
 export type GradingScale = 'FB' | 'V'

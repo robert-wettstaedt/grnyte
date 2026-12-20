@@ -1,9 +1,10 @@
 import { signInMethods } from '$lib/auth/methods/methods.server'
 import { appleRevocation } from '$lib/auth/oauth/linking.server'
 import { spendGrant, type ReauthCaller } from '$lib/auth/reauth/reauth.server'
-import { pinnedTx } from '$lib/db/pinned.server'
-import { activities } from '$lib/db/retired'
-import * as schema from '$lib/db/schema'
+import { toDisplayName, type DisplayName } from '$lib/entities/displayName'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { activities } from '$lib/infra/db/retired'
+import * as schema from '$lib/infra/db/schema'
 import {
   areas,
   ascents,
@@ -27,16 +28,15 @@ import {
   userRoles,
   users,
   userSettings,
-} from '$lib/db/schema'
-import { authEvents } from '$lib/db/serverOnly'
-import { supabaseAdmin } from '$lib/db/supabaseAdmin.server'
-import { accountDeleted } from '$lib/email/account'
-import { sendEmail } from '$lib/email/send.server'
-import { toDisplayName, type DisplayName } from '$lib/entities/displayName'
-import { contactLocale } from '$lib/i18n/message'
-import { logServerFailure } from '$lib/logging/failure.server'
-import { stringifyError } from '$lib/logging/stringify'
+} from '$lib/infra/db/schema'
+import { authEvents } from '$lib/infra/db/serverOnly'
+import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
+import { accountDeleted } from '$lib/infra/email/account'
+import { sendEmail } from '$lib/infra/email/send.server'
+import { logServerFailure } from '$lib/infra/logging/failure.server'
+import { stringifyError } from '$lib/infra/logging/stringify'
 import { getLocale } from '$lib/paraglide/runtime'
+import { contactLocale } from '$lib/ui/i18n/message'
 import { and, eq, inArray, or, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { deleteFileRows, removeFileStorage, type FileStorageTarget } from '../file/cleanup.server'

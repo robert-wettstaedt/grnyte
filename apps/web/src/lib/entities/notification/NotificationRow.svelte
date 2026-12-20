@@ -15,8 +15,8 @@
   import type { CardRow } from '$lib/entities/event/cardView'
   import type { EventEntityRef } from '$lib/entities/event/entity'
   import { regionCrumb } from '$lib/entities/region/mapper'
-  import { resolveMessage } from '$lib/i18n/message'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { resolveMessage } from '$lib/ui/i18n/message'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { isReportNotice, notificationView } from './caption'
   import type { NotificationListItem } from './dto'
 

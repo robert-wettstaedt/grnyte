@@ -1,4 +1,4 @@
-import type { MessageKey } from '$lib/i18n/message'
+import type { MessageKey } from '$lib/ui/i18n/message'
 import type { FeedbackKind } from './dto'
 
 /** Keys, never resolved copy: the inbox and the alert mail each resolve in their reader's language. */

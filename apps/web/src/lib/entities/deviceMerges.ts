@@ -1,4 +1,4 @@
-import { rowWhere } from '$lib/powersync/queue'
+import { rowWhere } from '$lib/sync/powersync/queue'
 import type { Transaction } from '@powersync/web'
 import { areaToken } from './area/areaIds'
 import { liveBlocksIn, rechain, recountGrades, renumber } from './deviceMoves'

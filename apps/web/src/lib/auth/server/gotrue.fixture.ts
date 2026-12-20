@@ -2,8 +2,8 @@
 import 'dotenv/config'
 import { SIGNUP_MARKER } from '$lib/auth'
 import { verifyAccessToken } from '$lib/auth/server/verify.server'
-import { supabaseAdmin } from '$lib/db/supabaseAdmin.server'
-import { sql } from '$lib/db/testDb'
+import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
+import { sql } from '$lib/infra/db/testDb'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 const url = process.env.PUBLIC_SUPABASE_URL ?? ''

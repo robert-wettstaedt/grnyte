@@ -1,6 +1,6 @@
-import { pinnedTx } from '$lib/db/pinned.server'
-import { appVersions } from '$lib/db/schema'
-import { logServerFailure } from '$lib/logging/failure.server'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { appVersions } from '$lib/infra/db/schema'
+import { logServerFailure } from '$lib/infra/logging/failure.server'
 
 const TTL_MS = 60_000
 

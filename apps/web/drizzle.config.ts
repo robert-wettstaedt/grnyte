@@ -7,6 +7,6 @@ export default {
   },
   dialect: 'postgresql',
   out: './drizzle',
-  schema: ['./src/lib/db/schema.ts', './src/lib/db/retired.ts', './src/lib/db/serverOnly.ts'],
+  schema: ['./src/lib/infra/db/schema.ts', './src/lib/infra/db/retired.ts', './src/lib/infra/db/serverOnly.ts'],
   verbose: true,
 } satisfies Config

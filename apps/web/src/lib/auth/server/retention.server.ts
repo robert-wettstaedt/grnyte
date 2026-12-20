@@ -1,6 +1,6 @@
-import { pinnedTx } from '$lib/db/pinned.server'
-import { authCodeAttempts, authEvents, reauthChallenges, reauthGrants } from '$lib/db/serverOnly'
-import { DAY_MS } from '$lib/i18n/relativeTime'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { authCodeAttempts, authEvents, reauthChallenges, reauthGrants } from '$lib/infra/db/serverOnly'
+import { DAY_MS } from '$lib/ui/i18n/relativeTime'
 import { lt, sql } from 'drizzle-orm'
 
 /** grnyte's auth events and GoTrue's own audit log. */

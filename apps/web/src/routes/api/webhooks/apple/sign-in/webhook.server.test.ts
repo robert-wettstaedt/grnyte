@@ -24,10 +24,10 @@ vi.mock('resend', () => ({
   },
 }))
 
-const { reachable, sql } = await import('$lib/db/testDb')
+const { reachable, sql } = await import('$lib/infra/db/testDb')
 const { appleKeys } = await import('$lib/auth/app/appleToken.server')
-const { crossSiteGuard } = await import('$lib/hooks/crossSite.server')
-const { asRequest, newSession, statusOf } = await import('$lib/remote/testHarness')
+const { crossSiteGuard } = await import('$lib/infra/hooks/crossSite.server')
+const { asRequest, newSession, statusOf } = await import('$lib/infra/remote/testHarness')
 const { mailForwardingQuery, signInMethodsQuery } = await import('$lib/auth/methods/identities.remote')
 const { POST } = await import('./+server')
 

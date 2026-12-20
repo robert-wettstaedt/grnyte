@@ -1,4 +1,4 @@
-import { resolveMessage } from '$lib/i18n/message'
+import { resolveMessage } from '$lib/ui/i18n/message'
 import { describe, expect, it } from 'vitest'
 import { eventCard } from '../card'
 import { groupEvents } from '../grouping'

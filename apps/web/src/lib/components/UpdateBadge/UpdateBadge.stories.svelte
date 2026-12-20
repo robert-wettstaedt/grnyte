@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import Logo from '$lib/assets/logo.svg'
+  import Logo from '$lib/ui/assets/logo.svg'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import UpdateBadge from './UpdateBadge.svelte'
 

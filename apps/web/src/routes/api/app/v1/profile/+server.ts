@@ -1,5 +1,5 @@
 import { appEndpoint, checkValue } from '$lib/auth/app/endpoint.server'
-import { usernameSchema } from '$lib/forms/schemas'
+import { usernameSchema } from '$lib/components/forms/schemas'
 import { completeProfile } from '../../../../(landing)/auth/profile/profile.server'
 
 export const POST = appEndpoint('profile', {

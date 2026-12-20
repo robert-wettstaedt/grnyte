@@ -2,7 +2,7 @@
 
 ## Context
 
-See proposal.md (Why). The scripts live in `apps/web/src/lib/db/scripts/region/` and talk raw SQL through postgres.js:
+See proposal.md (Why). The scripts live in `apps/web/src/lib/infra/db/scripts/region/` and talk raw SQL through postgres.js:
 
 - `regionMove.ts` is the shared core: `HANDLED_TABLES`, `assertTableCatalogue`, `carryContent`, `carryLog`,
   `carryFirstAscensionists`, `integrityCounts`, `Preflight`, `runTransaction`.
@@ -95,7 +95,7 @@ At the start of each transaction, before the preflight reads:
 
 - `select ... from regions where id in (...) order by id for update` on every region the run reads or writes
   (move-area: source and target; split: source). Settings writers lock the same row (`settings.server.ts`).
-- `pg_advisory_xact_lock(hashtext(ns), id)` with the namespaces from `$lib/remote/lock.server.ts` `LOCK`, imported by
+- `pg_advisory_xact_lock(hashtext(ns), id)` with the namespaces from `$lib/infra/remote/lock.server.ts` `LOCK`, imported by
   relative path: `regionMembers` on every region whose members are read or copied (move-area: target; split: source);
   split also takes `regionOwner` on the owner, since it adds regions to their count.
 

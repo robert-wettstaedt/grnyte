@@ -1,3 +1,4 @@
+import { zero } from '$lib/entities/event/testContext'
 /** The server read: a registered query definition, run as the caller, through the remote function itself. */
 import {
   createThrowawayUser,
@@ -6,10 +7,9 @@ import {
   reachable,
   sql,
   type SeedUser,
-} from '$lib/db/testDb'
-import { zero } from '$lib/entities/event/testContext'
-import { getUserPermissions } from '$lib/hooks/auth.server'
-import { asRequest, newSession, requestLocals, statusOf, withLocals } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { getUserPermissions } from '$lib/infra/hooks/auth.server'
+import { asRequest, newSession, requestLocals, statusOf, withLocals } from '$lib/infra/remote/testHarness'
 import { mustGetQuery } from '@rocicorp/zero'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { queries } from './queries'

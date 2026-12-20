@@ -1,4 +1,4 @@
-import { eventVerb } from '$lib/db/schema'
+import { eventVerb } from '$lib/infra/db/schema'
 // @vitest-environment node
 /**
  * The catalogue covers what the app writes, checked against the app rather than claimed.

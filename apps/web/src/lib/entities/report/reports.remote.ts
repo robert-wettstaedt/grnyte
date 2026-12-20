@@ -1,7 +1,7 @@
 import { query } from '$app/server'
+import * as z from '$lib/components/forms/zod'
 import { removalTargetSchema } from '$lib/entities/moderation/dto'
-import * as z from '$lib/forms/zod'
-import { authedQuery } from '$lib/remote/authed.server'
+import { authedQuery } from '$lib/infra/remote/authed.server'
 import { listRegionReports as listRegionReportsBody } from './queue.server'
 import { previewReport } from './report.server'
 

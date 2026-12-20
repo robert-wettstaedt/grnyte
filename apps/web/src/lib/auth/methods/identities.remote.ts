@@ -1,6 +1,6 @@
 import { command, query } from '$app/server'
 import { IDENTITY_TARGETS } from '$lib/auth'
-import * as z from '$lib/forms/zod'
+import * as z from '$lib/components/forms/zod'
 import * as body from './identities.server'
 
 export const signInMethodsQuery = query(body.signInMethodsQuery)

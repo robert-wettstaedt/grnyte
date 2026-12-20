@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { prefersStill } from '$lib/state/motion.svelte'
+  import { prefersStill } from '$lib/ui/state/motion.svelte'
   import { onMount } from 'svelte'
   import type { Vector3 } from 'three'
 

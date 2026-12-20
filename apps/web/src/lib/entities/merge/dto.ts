@@ -1,4 +1,4 @@
-import * as z from '$lib/forms/zod'
+import * as z from '$lib/components/forms/zod'
 
 export type MergePreview = {
   ascents: number

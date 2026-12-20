@@ -1,6 +1,6 @@
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
 import { previewRemoval } from '$lib/entities/moderation/preview.server'
-import { authedRun } from '$lib/remote/authed.server'
+import { authedRun } from '$lib/infra/remote/authed.server'
 
 export const POST = appEndpoint('moderation/removal-preview', {
   auth: 'bearer',

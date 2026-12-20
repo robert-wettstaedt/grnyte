@@ -1,5 +1,5 @@
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
-import { refuseCommand } from '$lib/remote/authed.server'
+import { refuseCommand } from '$lib/infra/remote/authed.server'
 import { signInUnconfirmed } from '../../../../../(landing)/auth/(tabs)/signin/signin.server'
 
 /** The password as entered: the body normalises it and retries as entered. */

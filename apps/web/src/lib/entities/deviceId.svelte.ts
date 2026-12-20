@@ -1,8 +1,8 @@
 import { page } from '$app/state'
 import type { RowTable } from '$lib/entities/subject'
-import { collections } from '$lib/powersync/collections'
-import { psResource } from '$lib/powersync/resource.svelte'
-import { redirectTo } from '$lib/state/navigation.svelte'
+import { collections } from '$lib/sync/powersync/collections'
+import { psResource } from '$lib/sync/powersync/resource.svelte'
+import { redirectTo } from '$lib/ui/state/navigation.svelte'
 import { eq } from '@tanstack/db'
 
 /** What a page's `[id]` names: a serial, the device id (uuid) of a row made offline, or its negative device `nid`. */

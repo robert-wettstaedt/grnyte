@@ -1,10 +1,10 @@
+import { notifyOutOfBand } from '$lib/entities/notification/notification.server'
 /**
  * A membership mail that could go out next time holds its row for the next run, for a day; one
  * that never will is stamped at once, like a sent one.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import type { SendOutcome } from '$lib/email/send.server'
-import { notifyOutOfBand } from '$lib/entities/notification/notification.server'
+import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
+import type { SendOutcome } from '$lib/infra/email/send.server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from './+server'
 
@@ -13,13 +13,13 @@ let outcome: 'throw' | SendOutcome = 'sent'
 const mailedTo: string[] = []
 const mailOptions: unknown[] = []
 const logged: string[] = []
-vi.mock('$lib/logging/failure.server', () => ({
+vi.mock('$lib/infra/logging/failure.server', () => ({
   logServerFailure: async (_source: string, message: string) => {
     logged.push(message)
   },
 }))
 // Anyone else's due row answers `retry`, so a run against a shared database leaves it alone.
-vi.mock('$lib/email/send.server', () => ({
+vi.mock('$lib/infra/email/send.server', () => ({
   sendEmailOutcome: async ({ to }: { to: string }, options: unknown) => {
     if (to !== removed.email) return 'retry'
     mailedTo.push(to)
@@ -70,8 +70,8 @@ vi.mock('$lib/entities/notification/digest.server', async (importOriginal) => {
 // Holds each run's first query (the read of due rows) until both runs have made it, so the two
 // genuinely read the same rows before either claims: the overlap a claim exists for.
 let barrier: null | { arrived: number; open: () => void; opened: Promise<void> } = null
-vi.mock('$lib/db/pinned.server', async (importOriginal) => {
-  const real = await importOriginal<typeof import('$lib/db/pinned.server')>()
+vi.mock('$lib/infra/db/pinned.server', async (importOriginal) => {
+  const real = await importOriginal<typeof import('$lib/infra/db/pinned.server')>()
   return {
     ...real,
     pinnedTx: (async (body) => {
@@ -86,7 +86,7 @@ vi.mock('$lib/db/pinned.server', async (importOriginal) => {
   }
 })
 vi.mock('$lib/entities/notification/errorAlert.server', () => ({ alertOnNewErrors: async () => 0 }))
-vi.mock('$lib/remote/cron.server', () => ({ isCronAuthorized: () => true }))
+vi.mock('$lib/infra/remote/cron.server', () => ({ isCronAuthorized: () => true }))
 
 let regionId = 0
 let actor: SeedUser

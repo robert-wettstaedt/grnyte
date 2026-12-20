@@ -1,6 +1,6 @@
-import { pinnedTx } from '$lib/db/pinned.server'
-import * as schema from '$lib/db/schema'
-import { authEvents } from '$lib/db/serverOnly'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import * as schema from '$lib/infra/db/schema'
+import { authEvents } from '$lib/infra/db/serverOnly'
 import { and, eq, sql } from 'drizzle-orm'
 
 export interface ProfileInput {

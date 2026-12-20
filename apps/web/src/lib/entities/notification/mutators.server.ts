@@ -1,4 +1,4 @@
-import { applyRls } from '$lib/db/db.server'
+import { applyRls } from '$lib/infra/db/db.server'
 import { asCaller, asPrivileged, defineServerMutator } from '$lib/sync/server/serverMutator.server'
 import { endpointSchema, markFeedSeenSchema, markReadSchema, subscriptionSchema } from './dto'
 import {

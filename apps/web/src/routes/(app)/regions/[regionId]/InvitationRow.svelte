@@ -3,9 +3,9 @@
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
   import type { RegionInvitationItem } from '$lib/entities/region/dto'
   import { invitationDelivery } from '$lib/entities/region/mapper'
-  import { timeAgo } from '$lib/i18n/ago.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { now } from '$lib/state/now.svelte'
+  import { timeAgo } from '$lib/ui/i18n/ago.svelte'
+  import { now } from '$lib/ui/state/now.svelte'
   import SettingsSheetRow from './SettingsSheetRow.svelte'
 
   // A pending invitation as a settings row, built the way MemberRow builds its own so the two

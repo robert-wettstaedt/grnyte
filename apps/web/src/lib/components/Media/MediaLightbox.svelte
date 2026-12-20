@@ -2,7 +2,7 @@
   import { page } from '$app/state'
   import MediaViewer from '$lib/components/Media/MediaViewer.svelte'
   import type { MediaFile } from '$lib/entities/file/dto'
-  import { closeMedia, pageMedia } from '$lib/state/navigation.svelte'
+  import { closeMedia, pageMedia } from '$lib/ui/state/navigation.svelte'
 
   // Hosts the one fullscreen viewer for a set of media: `?media=<file id>` opens it
   // (deep-linkable, back closes it), paging swaps the param. Rendered by MediaGrid,

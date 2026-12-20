@@ -9,7 +9,7 @@
   guarding first.
 -->
 <script lang="ts">
-  import { formatConditions } from '$lib/i18n/units.svelte'
+  import { formatConditions } from '$lib/ui/i18n/units.svelte'
 
   interface Props {
     /** Extra classes for the odd caller that has to place it (`self-start` in a flex column). */

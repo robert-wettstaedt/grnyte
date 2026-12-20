@@ -7,10 +7,10 @@ import { V1 } from '$lib/auth/app/v1'
 import { signInMethodsQuery, unlinkProvider } from '$lib/auth/methods/identities.remote'
 import { confirmReauthCode, reauthGrantStatus, requestReauthCode } from '$lib/auth/reauth/reauth.remote'
 import { sessionCaller, writeGrant } from '$lib/auth/reauth/reauth.server'
-import { deleteAccountRows } from '$lib/db/testAccounts'
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { passwordSchema } from '$lib/forms/schemas'
-import { asRequest, requestLocals, sessionToken } from '$lib/remote/testHarness'
+import { passwordSchema } from '$lib/components/forms/schemas'
+import { deleteAccountRows } from '$lib/infra/db/testAccounts'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { asRequest, requestLocals, sessionToken } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   confirmEmailChangeCode,
@@ -46,7 +46,7 @@ const gotrue = vi.hoisted(() => ({
   /** The access token each `supabaseAuthServerAs` client acts as. */
   signedInAs: [] as string[],
 }))
-vi.mock('$lib/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({
     auth: {
       admin: {
@@ -85,14 +85,14 @@ vi.mock('$lib/auth/server/authServer.server', () => {
     },
   }
 })
-vi.mock('$lib/email/send.server', async () =>
-  (await import('$lib/email/send.fixture')).recordingSend(
+vi.mock('$lib/infra/email/send.server', async () =>
+  (await import('$lib/infra/email/send.fixture')).recordingSend(
     ({ code, template, to }: { code?: string; template: string; to: string }) =>
       gotrue.mails.push({ template, to, ...(code == null ? {} : { code }) }),
   ),
 )
 vi.mock('$lib/auth/server/events.server', () => ({ noteMailRefusal: async () => {}, recordAuthEvent: async () => {} }))
-vi.mock('$lib/logging/failure.server', () => ({ logServerFailure: async () => {} }))
+vi.mock('$lib/infra/logging/failure.server', () => ({ logServerFailure: async () => {} }))
 // The harness token carries no `amr`; the code-session rule has its own GoTrue tests.
 vi.mock('$lib/auth', async (original) => ({ ...(await original<object>()), isFreshCodeSession: () => true }))
 

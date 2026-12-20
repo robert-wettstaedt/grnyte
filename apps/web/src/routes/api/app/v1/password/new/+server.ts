@@ -1,6 +1,6 @@
 import { appEndpoint, checkValue } from '$lib/auth/app/endpoint.server'
 import { setNewPassword } from '$lib/auth/password/password.server'
-import { passwordSchema } from '$lib/forms/schemas'
+import { passwordSchema } from '$lib/components/forms/schemas'
 
 export const POST = appEndpoint('password/new', {
   auth: 'bearer',

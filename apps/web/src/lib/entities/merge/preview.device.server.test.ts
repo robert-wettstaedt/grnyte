@@ -1,13 +1,13 @@
+import { mergeTopoLines } from '$lib/entities/route/offBlockLines'
+import { offBlockLinesFingerprint, type OffBlockLine } from '$lib/entities/topo/fingerprint'
 /**
  * The merge confirmation counted on the device against the server's `mergePreview`: one fixture on the throwaway DB,
  * what its maintainer holds loaded into a Node PowerSync database, both asked about the same merges.
  */
-import { reachable, sql } from '$lib/db/testDb'
-import { mergeTopoLines } from '$lib/entities/route/offBlockLines'
-import { offBlockLinesFingerprint, type OffBlockLine } from '$lib/entities/topo/fingerprint'
-import { loadDevice } from '$lib/powersync/evaluate.server'
-import { asRequest } from '$lib/remote/testHarness'
-import { useMaintainerRegion } from '$lib/remote/testRegion'
+import { reachable, sql } from '$lib/infra/db/testDb'
+import { asRequest } from '$lib/infra/remote/testHarness'
+import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
+import { loadDevice } from '$lib/sync/powersync/evaluate.server'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'

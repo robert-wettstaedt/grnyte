@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { conflictInset, type ConflictView } from '$lib/components/forms/conflicts.svelte'
+  import FieldConflict from '$lib/components/forms/fields/FieldConflict.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import KbdTooltip from '$lib/components/KbdTooltip/KbdTooltip.svelte'
   import { getGradeBand } from '$lib/entities/grade/color'
@@ -6,11 +8,9 @@
   import type { RouteListItem } from '$lib/entities/route/dto'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import type { TopoEditor } from '$lib/entities/topo/editor.svelte'
-  import { conflictInset, type ConflictView } from '$lib/forms/conflicts.svelte'
-  import FieldConflict from '$lib/forms/fields/FieldConflict.svelte'
   import { m } from '$lib/paraglide/messages.js'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { motion } from '$lib/state/motion.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
   import { fly, slide } from 'svelte/transition'
 
   interface Props {

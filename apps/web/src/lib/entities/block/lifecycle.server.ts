@@ -1,11 +1,11 @@
-import { areas, blocks, files, geolocations, routes, topos, type Area, type Block } from '$lib/db/schema'
+import { formError } from '$lib/components/forms/schemas'
+import type * as z from '$lib/components/forms/zod'
 import type { RemovalInput } from '$lib/entities/moderation/dto'
 import type { Planned } from '$lib/entities/moderation/record.server'
 import { planRemoval } from '$lib/entities/moderation/subjects.server'
-import { formError } from '$lib/forms/schemas'
-import type * as z from '$lib/forms/zod'
-import { type Context } from '$lib/remote/authed.server'
-import type { MutationResult } from '$lib/remote/mutation'
+import { areas, blocks, files, geolocations, routes, topos, type Area, type Block } from '$lib/infra/db/schema'
+import { type Context } from '$lib/infra/remote/authed.server'
+import type { MutationResult } from '$lib/infra/remote/mutation'
 import {
   assertReplayedRestore,
   byIdOrUuid,
@@ -13,7 +13,7 @@ import {
   refuseRetired,
   requireIssuedId,
   requireRow,
-} from '$lib/remote/require.server'
+} from '$lib/infra/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, gt, gte, isNull, ne, sql } from 'drizzle-orm'
 import { hasDeletedAncestor, refreshAreaType, stampDeletedAt } from '../area/area.server'

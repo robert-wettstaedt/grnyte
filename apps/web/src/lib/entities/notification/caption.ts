@@ -2,7 +2,7 @@ import type { EventEntityRef } from '$lib/entities/event/entity'
 import type { RemovableKind, RemovedItem } from '$lib/entities/moderation/dto'
 import type { ReportNotice } from '$lib/entities/report/dto'
 import { roleLabelFor } from '$lib/entities/rolePermission/mapper'
-import type { MessageKey, MessageOptions } from '$lib/i18n/message'
+import type { MessageKey, MessageOptions } from '$lib/ui/i18n/message'
 import type { NotificationListItem, NotificationSourceType } from './dto'
 import { sourceTraits } from './sourceType'
 

@@ -5,7 +5,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/state/motion.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
   import { slide } from 'svelte/transition'
   import AppleLogo from './AppleLogo.svelte'
   import GoogleLogo from './GoogleLogo.svelte'

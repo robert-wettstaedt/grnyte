@@ -2,14 +2,14 @@
  * `finalizeImage` claims the staged object, so a double submit or a retry cannot insert twice.
  * Image storage and the staging bucket are faked (the bucket claims atomically, like Storage's move).
  */
-import { reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { asRequest, statusOf } from '$lib/remote/testHarness'
+import { reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
 import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const store = vi.fn<(path: string, data: Buffer) => Promise<void>>(async () => {})
 
-vi.mock('$lib/images/provider.server', () => ({
+vi.mock('$lib/infra/media/images/provider.server', () => ({
   getImageProvider: () => ({ remove: vi.fn(async () => {}), store }),
 }))
 

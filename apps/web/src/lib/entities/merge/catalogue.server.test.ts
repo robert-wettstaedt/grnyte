@@ -2,7 +2,7 @@
  * The merge's declared reach against the live schema: a new foreign key into areas, blocks or routes,
  * or a new markdown column, fails here until it is decided. Skipped without DATABASE_URL.
  */
-import { reachable, sql } from '$lib/db/testDb'
+import { reachable, sql } from '$lib/infra/db/testDb'
 import { afterAll, describe, expect, it } from 'vitest'
 import { FOREIGN_KEYS, LEFT_AS_WRITTEN, REWRITTEN, TEXT_REFERENCES } from './repoint.server'
 

@@ -23,10 +23,10 @@ See proposal.md for why. The facts that shape the approach:
   `community` and `guidebook edits` switches. Dead endpoints are deleted on 403, 404 and 410.
   `sendTestPush` (`notifications.remote.ts`) sends to one web endpoint and reports its result.
 - `/image/*` (`apps/web/src/routes/image/[...resourcePath]/+server.ts`) authorizes from `locals.userRegions`,
-  which the auth hook (`apps/web/src/lib/hooks/auth.server.ts`) fills from the cookie session only. The app API
-  (`/api/app/`) is Bearer-only and cookie-blind. The PWA's `wipeDeviceData` (`apps/web/src/lib/state/pwa/wipe.ts`)
+  which the auth hook (`apps/web/src/lib/infra/hooks/auth.server.ts`) fills from the cookie session only. The app API
+  (`/api/app/`) is Bearer-only and cookie-blind. The PWA's `wipeDeviceData` (`apps/web/src/lib/ui/state/pwa/wipe.ts`)
   clears the image cache and local data on every sign-out.
-- Bunny's pull zone authorizes every poster, preview and playlist by Referer (`apps/web/src/lib/videos/bunny.ts`).
+- Bunny's pull zone authorizes every poster, preview and playlist by Referer (`apps/web/src/lib/infra/media/videos/bunny.ts`).
 - Uploads: staging PUT to Supabase Storage, then `/api/app/v1/uploads/image`; video through
   `uploads/video/start`, TUS to Bunny, then `uploads/video`. The staging cron removes objects older
   than 24 h.
@@ -36,10 +36,10 @@ See proposal.md for why. The facts that shape the approach:
   refresh token out of the sealed proof. The web's Apple confirmation (`flow.server.ts`) needs the
   request's own verified token. GoTrue session ids are on the access token (`session_id`), and
   `isSessionLive` (`apps/web/src/lib/auth/server/session.server.ts`) checks one session in `auth.sessions`.
-- The queue's `createUploader` (`apps/web/src/lib/powersync/queue.ts`) takes `applied`, `entries`, `outdated`
+- The queue's `createUploader` (`apps/web/src/lib/sync/powersync/queue.ts`) takes `applied`, `entries`, `outdated`
   and `send`; a refusal is written to `write_outcomes` only. `resume()` is #1238's one resend of a
   write held on `app_update_required`, called on start and on return to the foreground.
-- Server-only tables (RLS on, no policies, not in the Zero schema) live in `apps/web/src/lib/db/serverOnly.ts`, which
+- Server-only tables (RLS on, no policies, not in the Zero schema) live in `apps/web/src/lib/infra/db/serverOnly.ts`, which
   `generate:zero` does not read.
 
 **Preconditions.** #1146 creates the monorepo: the PWA, the Expo app package, and a shared library
@@ -58,6 +58,7 @@ Facts this design rests on. Expo SDK 58 docs and the platform guidelines were re
 the device facts were seen on a Pixel 5 running Android 14.
 
 **Expo SDK 58**
+
 - `expo-router` 58.1, `@expo/ui` 58.1, React Native 0.88.
 - `NativeTabs` (`expo-router/native-tabs`), `Stack.Toolbar` and Expo UI's SwiftUI and Jetpack
   Compose layers are stable.
@@ -67,6 +68,7 @@ the device facts were seen on a Pixel 5 running Android 14.
 - The split view (`expo-router/unstable-split-view`) and the experimental stack are alpha.
 
 **On Android, Expo gives:**
+
 - `NativeTabs` renders Material's bottom navigation: at most 5 tabs, styling props only, no rail at
   any width.
 - The router `formSheet` uses Material's `BottomSheetBehavior`, with at most 3 detents. Expo's guide
@@ -75,12 +77,14 @@ the device facts were seen on a Pixel 5 running Android 14.
 - `useMaterialColors({ seedColor })` returns a Material 3 palette as hex values.
 
 **iOS 26 and 27:**
+
 - Headers are transparent Liquid Glass by default.
 - Half sheets are inset glass.
 - `NativeTabs` shows a top tab bar on iPad and vertical bars on the iPhone Duo's outer display.
 - iOS 27's leading sheet placement (`presentationPlacement`) is not exposed by Expo.
 
 **Guidelines**
+
 - HIG Sheets: "The Back button ... isn't intended to dismiss a sheet". The Close button dismisses.
 - Android navigation principles: back walks history "in reverse-chronological order", and the app
   adds no Back button of its own.
@@ -93,6 +97,7 @@ the device facts were seen on a Pixel 5 running Android 14.
   dimensions and ignores orientation locks.
 
 **Device check on the Pixel 5** (the shell prototype, now `prototypes/mobile-shell/`):
+
 - The headless tabs pill and rail work.
 - Content scrolls under the floating pill.
 - Pushed pages keep the bar.
@@ -106,12 +111,13 @@ for multi-step flows, and its platform differences as `.ios.tsx` / `.android.tsx
 recorded `formSheet` quirks are listed under Risks; nothing else from it is assumed.
 
 **The PWA this maps from:**
+
 - tab bar and rail: `apps/web/src/lib/components/AppNav/`;
 - map sheet: `apps/web/src/routes/(app)/(shell)/(explore)/Modal/*` and `(map)/+layout.svelte`;
-- forms: `apps/web/src/lib/forms/Form.svelte`;
+- forms: `apps/web/src/lib/components/forms/Form.svelte`;
 - overlays: `apps/web/src/lib/components/Modal/` and `Dialog/`;
-- toast: `apps/web/src/lib/state/toast/`;
-- status pill: `apps/web/src/lib/state/pill.svelte.ts`;
+- toast: `apps/web/src/lib/ui/state/toast/`;
+- status pill: `apps/web/src/lib/ui/state/pill.svelte.ts`;
 - the settings cog in `apps/web/src/lib/components/Profile/ProfileHeader.svelte`.
 
 ## Goals / Non-Goals
@@ -240,7 +246,7 @@ screens save a list (forms, the topo editor), since none of the four areas here 
   This covers every way a session ends, including sign-outs the app makes directly at GoTrue.
   Alternative rejected: hooking each sign-out path, which misses GoTrue-side endings.
 - Registration: the app sends `{ installationId, token, transport, platform, apnsEnvironment,
-  appVersion, bundleId }` with its Bearer. `bundleId` must be one of `APP_BUNDLE_IDS` (decision 20),
+appVersion, bundleId }` with its Bearer. `bundleId` must be one of `APP_BUNDLE_IDS` (decision 20),
   else the request is refused. The server upserts on `installation_id`, takes `session_id` from the
   verified token, and first deletes any other row holding the same token, which moves a token to the
   caller. Unregister accepts either the caller's Bearer or, without one, the token itself, so an
@@ -327,7 +333,7 @@ screens save a list (forms, the topo editor), since none of the four areas here 
 
 ### 8. Schema
 
-`device_push_tokens` (new, in `apps/web/src/lib/db/serverOnly.ts`, so `generate:zero` never emits it; drizzle
+`device_push_tokens` (new, in `apps/web/src/lib/infra/db/serverOnly.ts`, so `generate:zero` never emits it; drizzle
 migration through the pipeline; no backfill, the table starts empty):
 
 - `id`, base fields, `user_fk` and `auth_user_fk` (cascade on delete), `installation_id` uuid unique,
@@ -337,10 +343,10 @@ migration through the pipeline; no backfill, the table starts empty):
   reads a row. Not in any PowerSync stream (`streams.server.test.ts` asserts that).
 - Account deletion removes rows through the cascade; the deletion test gains a row.
 
-
 ### 9. Shell: Three layers: native chrome, Expo UI controls, React Native content
 
 **Native chrome.**
+
 - Stack headers, toolbar buttons (`Stack.Toolbar`), search bars, sheets and modals come from Expo
   Router.
 - Menus, context menus, alerts and confirmation dialogs come from Expo UI or the drop-in
@@ -350,6 +356,7 @@ migration through the pipeline; no backfill, the table starts empty):
 `List` and `FieldGroup`, so iOS renders a SwiftUI Form and Android Material list items from one file.
 
 **Content screens** (feed, entity lists, route detail, profile, stats) are React Native views:
+
 - Expo UI text input needs worklets for controlled input.
 - A scroll axis inside a `Host` cannot size to its content.
 - Custom rows such as grade badges leave the native context anyway.
@@ -358,6 +365,7 @@ migration through the pipeline; no backfill, the table starts empty):
 UI.
 
 **Alternatives considered:**
+
 - Expo UI for every screen: the text-input and scrolling limits above make it fragile for the feed
   and long lists.
 - The reference app's approach, with custom rows and an Expo UI control only at the leaves: settings would look
@@ -366,6 +374,7 @@ UI.
 ### 10. Shell: What grnyte keeps of its look
 
 **Colour**
+
 - One seed, grnyte's violet (`oklch(0.55 0.18 313)`).
 - iOS: the tint, so the system colours stay system.
 - Android: `seedColor` for `useMaterialColors` and every Compose `Host`, so all surfaces come from
@@ -384,6 +393,7 @@ UI.
   colour keeps its meaning across clients, so it does not follow a platform role.
 
 **Type and shape**
+
 - System fonts everywhere: SF Pro on iOS, Roboto on Android.
 - Corner radii follow each platform.
 - No Space Grotesk.
@@ -395,17 +405,18 @@ UI.
 Each difference goes in one small wrapper with `.ios.tsx` and `.android.tsx` files behind one
 platform-neutral contract, as the reference app does. Call sites never branch on `Platform.OS`.
 
-| Difference | iOS | Android |
-|---|---|---|
-| Large titles | large title | standard app bar |
-| Form close | Cancel | close cross |
-| Primary action on a tab root | prominent toolbar button | extended FAB |
-| Segmented control | segmented `Picker` | Material tabs or `SegmentedButton` |
-| Toast | grnyte toast | snackbar |
+| Difference                   | iOS                      | Android                            |
+| ---------------------------- | ------------------------ | ---------------------------------- |
+| Large titles                 | large title              | standard app bar                   |
+| Form close                   | Cancel                   | close cross                        |
+| Primary action on a tab root | prominent toolbar button | extended FAB                       |
+| Segmented control            | segmented `Picker`       | Material tabs or `SegmentedButton` |
+| Toast                        | grnyte toast             | snackbar                           |
 
 ### 12. Shell: Tabs
 
 **iOS:** `NativeTabs` with three triggers:
+
 - Explore: SF symbol `map`.
 - Feed: SF symbol `newspaper`.
 - Profile: the avatar image, falling back to `person.crop.circle`.
@@ -417,6 +428,7 @@ tabs stay one tap away. The switch at runtime was probed on iOS 27.3: the feed k
 and after a route page minimized it.
 
 **Android:** `expo-router/ui` headless tabs, in one component (`CustomTabs.android.tsx`):
+
 - A floating pill: 64 dp high, inset 16 dp from the sides and 12 dp above the system bar, capped at
   420 dp wide. A `secondaryContainer` indicator sits behind the selected icon and label, on a
   `surfaceContainer` background with an `outlineVariant` hairline.
@@ -429,6 +441,7 @@ The PWA's `TabBar.svelte` and `NavRail.svelte` map to this one component. Its br
 instead of the PWA's 768 px, following Material.
 
 **Alternatives considered:**
+
 - `NativeTabs` on Android: stock, but no rail exists at any width. Material asks for a rail from
   840 dp, and a navigator cannot be swapped at a breakpoint without remounting every stack, losing
   the person's place on each fold.
@@ -443,6 +456,7 @@ to one file.
 ### 13. Shell: Settings
 
 **Entry point**
+
 - A gear in the Profile tab root's toolbar (`Stack.Toolbar placement="right"`) pushes `settings`
   inside the Profile stack.
 - It is pinned because it lives in the native header, not in the profile's scroll content, unlike
@@ -455,6 +469,7 @@ pushed inside the Profile stack, with the tab bar. A settings form that changes 
 password, email, feedback, account deletion) is a modal from there (decision 15).
 
 **Content.** Follows the PWA's settings page, minus three items:
+
 - `ThemeSwitch` (the system appearance decides);
 - the UI language select: the app's language is the system's per-app language (Android 13+ and
   iOS), read at launch; a row links to that system setting. No in-app UI language switch: Android's
@@ -463,10 +478,10 @@ password, email, feedback, account deletion) is a modal from there (decision 15)
 - `InstallApp`.
 
 **Email and notification language.** One select writing `user_settings.contact_locale` (the
-language grnyte writes to the account in; `apps/web/src/lib/db/schema.ts`). It reaches what grnyte renders
+language grnyte writes to the account in; `apps/web/src/lib/infra/db/schema.ts`). It reaches what grnyte renders
 itself: push notifications and the digest, re-authentication codes and account notices. GoTrue's own
 mails (sign-up confirmation, recovery, email change) stay one English template whatever it says
-(`apps/web/src/lib/email/templates.ts`).
+(`apps/web/src/lib/infra/email/templates.ts`).
 
 Sign-up sets it once from the request's language (`completeProfile` uses `getLocale()`, cookie
 then `Accept-Language`). The app has no Paraglide cookie, so every app API call sends the app's
@@ -478,6 +493,7 @@ The PWA today writes it from its UI language picker. Splitting that picker into 
 picker no longer overwrites a language chosen in the app.
 
 **Notification settings**
+
 - They gain the link to the system's notification settings: Android's
   `ACTION_APP_NOTIFICATION_SETTINGS` or a channel's settings, iOS's
   `openNotificationSettingsURLString`.
@@ -486,6 +502,7 @@ picker no longer overwrites a language chosen in the app.
 ### 14. Shell: Map sheet and panel
 
 **Shape**
+
 - Window narrower than 600 dp and at least 480 dp high: a bottom sheet over the map with three
   detents (title only, half, full):
   - not dismissible by dragging;
@@ -499,6 +516,7 @@ picker no longer overwrites a language chosen in the app.
   the map.
 
 **Header**
+
 - Title, one fact line, and a trailing close button.
 - No back button: the HIG separates Back from Close, and NN/g found people confuse the two in a
   sheet.
@@ -509,6 +527,7 @@ picker no longer overwrites a language chosen in the app.
 place history.
 
 **Back**
+
 - Walks the places opened in the sheet, newest first, then closes it.
 - Android: system back through the navigator, one route per place.
 - iOS: the swipe-back. Checked on 2026-12-14 for option A in the iOS 27.2 simulator (#1264):
@@ -520,7 +539,7 @@ place history.
 - Most moves in grnyte go down or up the hierarchy, and the parent row covers up, so losing history
   on iOS costs little.
 
-**Parent row** is the first row of the body: "in *area name*", full height, which opens the parent.
+**Parent row** is the first row of the body: "in _area name_", full height, which opens the parent.
 It replaces the PWA's breadcrumb subtitle.
 
 **Show on map.** The body's first action row (the PWA's `ActionBar`, rendered by `AreaActions.svelte`
@@ -540,6 +559,7 @@ with the bar. On wide windows the place opens in the panel beside the map, and t
 
 **Implementation: the router `formSheet` (option A) on both platforms,** decided by the prototype
 (#1264, 2026-12-17; iOS 27.2 simulator and a Pixel 5 on Android 14, Release builds):
+
 - One `formSheet` route with a stack inside it, one route per place, the header from that stack
   (title and close), `headerBackVisible: false`, three detents, `sheetLargestUndimmedDetentIndex`
   at half, `gestureEnabled: false`.
@@ -591,6 +611,7 @@ switch to Feed from code shows Feed without the sheet, returning to Explore show
 the same height, and a pushed page shows above the sheet with the tab bar and a back arrow.
 
 **Alternatives considered:**
+
 - The reference app's X that steps back one place: no guideline supports it, and it repeats the Back-or-X
   confusion.
 - A fixed back button over the map: no documented app does it, it is far from the thumb, and NN/g
@@ -601,10 +622,12 @@ the same height, and a pushed page shows above the sheet with the tab bar and a 
 ### 15. Shell: Forms
 
 **Route group.** Every form route lives in a `(modals)` group presented as `modal`.
+
 - iOS: a page sheet.
 - Android: a full-screen page.
 
 **Top bar**
+
 - iOS: Cancel leading, Save trailing in `variant="prominent"`.
 - Android: a close cross leading, Save as a text action trailing.
 
@@ -623,22 +646,22 @@ replaced, never stacked.
 
 ### 16. Shell: Overlays
 
-| PWA | Native iOS | Native Android |
-|---|---|---|
-| `MoreMenu` | `Menu` at the end of the action row on places and routes (decision 27); `Stack.Toolbar.Menu` elsewhere | `DropdownMenu` there; toolbar menu (Material) elsewhere |
-| `Dialog` confirm | `Alert`; `ConfirmationDialog` for destructive choices | `AlertDialog` |
-| `ShareSheet` | system share sheet | system share sheet |
-| Who reacted (`contextGesture`) | `ContextMenu` | `DropdownMenu` |
-| Reaction picker | `Popover` from the chip | small modal bottom sheet |
-| Filter, event filter | `formSheet`, medium and large | modal bottom sheet |
-| Comments | `formSheet`, large | modal bottom sheet |
-| Move, merge, similar routes | modal page with search | modal page with search |
-| Toast with undo | grnyte toast (glass banner) | `Snackbar` |
-| `StatusPill` | grnyte status pill | grnyte status pill |
+| PWA                            | Native iOS                                                                                             | Native Android                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `MoreMenu`                     | `Menu` at the end of the action row on places and routes (decision 27); `Stack.Toolbar.Menu` elsewhere | `DropdownMenu` there; toolbar menu (Material) elsewhere |
+| `Dialog` confirm               | `Alert`; `ConfirmationDialog` for destructive choices                                                  | `AlertDialog`                                           |
+| `ShareSheet`                   | system share sheet                                                                                     | system share sheet                                      |
+| Who reacted (`contextGesture`) | `ContextMenu`                                                                                          | `DropdownMenu`                                          |
+| Reaction picker                | `Popover` from the chip                                                                                | small modal bottom sheet                                |
+| Filter, event filter           | `formSheet`, medium and large                                                                          | modal bottom sheet                                      |
+| Comments                       | `formSheet`, large                                                                                     | modal bottom sheet                                      |
+| Move, merge, similar routes    | modal page with search                                                                                 | modal page with search                                  |
+| Toast with undo                | grnyte toast (glass banner)                                                                            | `Snackbar`                                              |
+| `StatusPill`                   | grnyte status pill                                                                                     | grnyte status pill                                      |
 
 The toast and the status pill are the only custom overlays, beside the sibling pill on iOS
 (decision 26). The toast keeps the PWA's rules (bottom, at
-most 3, 5 s; `apps/web/src/lib/state/toast/toast.ts`). The pill keeps its 250 ms show delay and 200 ms linger
+most 3, 5 s; `apps/web/src/lib/ui/state/toast/toast.ts`). The pill keeps its 250 ms show delay and 200 ms linger
 (`apps/web/src/lib/components/StatusPill/PillHost.svelte`) and everything screens offer through it on the
 web: sync and loading state, the feed's new-activity action (`EventFeed.svelte`), and the map's
 loading state and search or filter dismiss (`(map)/+layout.svelte`).
@@ -650,6 +673,7 @@ loading state and search or filter dismiss (`(map)/+layout.svelte`).
 reads the device model, the idiom or the orientation.
 
 **App config**
+
 - `orientation: default`;
 - `ios.supportsTablet: true`;
 - no `requireFullScreen` (ignored from iOS 27 anyway);
@@ -664,6 +688,7 @@ reads the device model, the idiom or the orientation.
 **Stack pages** keep a readable maximum width, centred.
 
 **Known gaps**
+
 - No list-detail split in v1, because Expo's split view is alpha. Revisit when it is stable.
 - Android modal forms stay full screen on wide windows, although Material prefers a dialog there.
 - iPhone Duo vertical bars and horizontal safe areas inside scroll views need React Native 0.89,
@@ -700,8 +725,8 @@ once.
 lists the same supported set for iOS. `Collator`, `DateTimeFormat` and `NumberFormat` with every
 option the PWA uses worked.
 
-- The PWA's formatting helpers move into the library: `apps/web/src/lib/i18n/relativeTime.ts`,
-  `apps/web/src/lib/i18n/collator.ts`, the pure part of `apps/web/src/lib/i18n/units.svelte.ts`, and one list helper
+- The PWA's formatting helpers move into the library: `apps/web/src/lib/ui/i18n/relativeTime.ts`,
+  `apps/web/src/lib/ui/i18n/collator.ts`, the pure part of `apps/web/src/lib/ui/i18n/units.svelte.ts`, and one list helper
   for the inline `Intl.ListFormat` calls in `ProfileView.svelte` and the account deletion page.
 - The app loads the `@formatjs` polyfills for those four APIs, with `en` and `de` data only, before
   the root renders.
@@ -717,9 +742,9 @@ committed. Every native setting lives in `app.config.ts` and config plugins, as 
 
 **Two variants,** chosen by an `APP_VARIANT` variable in `app.config.ts`:
 
-| Variant | Bundle ID | Built as | Server |
-|---|---|---|---|
-| production | `rocks.grnyte` | store builds, TestFlight, Play testing | prod |
+| Variant     | Bundle ID          | Built as                                      | Server                |
+| ----------- | ------------------ | --------------------------------------------- | --------------------- |
+| production  | `rocks.grnyte`     | store builds, TestFlight, Play testing        | prod                  |
 | development | `rocks.grnyte.dev` | development client with its own name and icon | the developer's stack |
 
 Both install side by side. "The developer's stack" is the local stack (`grnyte-dev` in
@@ -732,6 +757,7 @@ recognise an app by its ID, and everything so far names `rocks.grnyte` alone. Th
 therefore come from configuration (`APP_BUNDLE_IDS`, default `rocks.grnyte`), and only a developer's
 stack lists both. Prod never names the development ID, and a test pins that prod's default refuses
 it. Every reader of `APP_BUNDLE_ID` moves to the list:
+
 - the link files (`association.server.ts`): both app IDs in the Apple file, both packages in the
   Android file;
 - the audience check on native Apple sign-in;
@@ -754,6 +780,7 @@ then work in "grnyte dev" against that stack.
 **No over-the-air fixes yet, so old versions live on.** Every JS fix is a store release, and people
 update late. #1147 already sends `X-App-Version` and handles `app_update_required`
 (`auth/app-api`). The rule this adds:
+
 - Server and sync changes keep working for every version at or above `app_versions.required`.
 - Raising `app_versions.required` is how a broken version is retired.
 
@@ -769,6 +796,7 @@ dependencies change. iOS never builds on a pull request. The Maestro flows run l
 release, not in CI.
 
 **The release workflow** (`.github/workflows/release-app.yml`):
+
 - **Trigger:** an `app-v*` tag or a manual start, never a pull request. Every job runs in a GitHub
   environment `release` with the maintainer as required reviewer. The secrets live only in that
   environment.
@@ -789,6 +817,7 @@ release, not in CI.
 - **Production** is released by hand in App Store Connect and Play Console.
 
 **Store accounts.**
+
 - **Apple:** the existing individual team behind `APPLE_TEAM_ID`. The seller shown is the
   maintainer's legal name.
 - **Google Play:** a personal account. An organisation account would skip the closed test below but
@@ -804,6 +833,7 @@ release, not in CI.
     a retest.
 
   PlayStoreTesters is ruled out: its refund policy excludes the refund its homepage promises.
+
 - **Trader status.** Both stores ask under the EU Digital Services Act whether the developer is a
   trader ("Unternehmer" in the Act, "Gewerbetreibende*r" on Google's German page). grnyte is a
   free, ad-free, open-source, non-commercial project offered privately, so both declarations are
@@ -820,6 +850,7 @@ release, not in CI.
 
 **Review account and testers.** Apple's review and Google's production application both need a
 working sign-in. A demo region with sample areas, blocks and routes holds no real data.
+
 - **The review account** is a plain member of the demo region, not its owner, and goes only into the
   stores' review notes. Its password changes after each review. Apple's review tests account
   deletion, so the account is recreated and invited again after a review deletes it.
@@ -829,6 +860,7 @@ working sign-in. A demo region with sample areas, blocks and routes holds no rea
 ### 22. Foundations: Ready for over-the-air updates
 
 v1 ships `expo-updates` but publishes no update.
+
 - **Endpoint:** `updates.url` points at a grnyte endpoint that answers "no update available" in the
   Expo Updates protocol.
 - **Signing:** a code-signing certificate is embedded (`updates.codeSigningCertificate`); its key
@@ -852,6 +884,7 @@ forbids downloaded code that "introduces or changes features or functionality of
 ### 23. Foundations: Error reporting
 
 **The app** uses the Sentry React Native SDK, with a DSN pointing at grnyte's own ingest:
+
 - **Off:** `sendDefaultPii: false`, no performance tracing, no session tracking, no replay and no
   screenshots.
 - **On:** crash handling for native code, so a crash outside JS arrives as an error event on the next
@@ -861,6 +894,7 @@ forbids downloaded code that "introduces or changes features or functionality of
   The release, platform and device identify the build, which is what a fix needs.
 
 **The ingest** is a new route at the path the DSN implies.
+
 - **What it keeps:** it accepts Sentry envelopes and keeps only `event` items (errors, including
   native crash events). It drops sessions, transactions, replays, attachments and client reports
   unread.
@@ -868,7 +902,7 @@ forbids downloaded code that "introduces or changes features or functionality of
   exception type, message and frames, in the text shape today's grouping reads. The event's release,
   platform, operating system and device go into the `navigator` jsonb. No schema change.
 - **Limits:** the existing rate limit, a size cap per envelope, and the same folding server errors
-  use (`noteFailure` in `apps/web/src/lib/logging/repeats.server.ts`): the first report of an error is stored
+  use (`noteFailure` in `apps/web/src/lib/infra/logging/repeats.server.ts`): the first report of an error is stored
   at once, repeats within the next minute are counted but not stored, and the first repeat after that
   minute is stored with the count. The count is per server instance.
 - **No sign-in needed,** because errors happen signed out too. The DSN's public key is checked but is
@@ -886,10 +920,11 @@ platform's source map to the GitHub release, and `npm run symbolicate -- <releas
 stored error's frames back to files and lines with `metro-symbolicate`. The repository is public, so
 the maps disclose nothing new.
 
-**The PWA keeps its reporter** (`reportClientError` in `apps/web/src/lib/logging/report.ts`, with its
+**The PWA keeps its reporter** (`reportClientError` in `apps/web/src/lib/infra/logging/report.ts`, with its
 once-per-page dedupe and storm cap) and only changes what it sends: one Sentry envelope with one
 error event, posted to the same ingest, instead of the `logClientError` remote call. No Sentry SDK
 enters the PWA bundle. Two things stay:
+
 - `logClientError` in `errors.remote.ts`, for tabs loaded before the deploy.
 - `/api/app/v1/client-errors`, as the app contract only widens (`auth/app-api`).
 
@@ -897,6 +932,7 @@ enters the PWA bundle. Two things stay:
 
 **Paths are the PWA's, one to one.** The app's routes mirror the PWA's URLs, so an opened link's path
 is an app path. `+native-intent.tsx` (`redirectSystemPath`) decides where it opens:
+
 - **Places** (`/areas`, `/blocks`, `/parking`) open in Explore's map sheet or panel (decision 14).
   A route is
   a page, not a place (decision 14), and opens like the pages below.
@@ -928,6 +964,7 @@ someone else's region and never says whether the thing exists. Its wording reuse
 
 **The link list grows with the screens.** Each later screen change adds its prefix to
 `APP_LINK_PREFIXES` and the Android intent filters, once the app can show it.
+
 - **Added:** `/ascents`, `/events` and `/notices`. The last is the moderation notice a decision mail
   links to.
 - **Region pages by allowlist,** not by prefix: `/regions` (the app admins' region overview), `/regions/:id`, `/stats`, `/moderation`, `/name`,
@@ -948,6 +985,7 @@ someone else's region and never says whether the thing exists. Its wording reuse
     entry strings: `/regions/new`, `/regions/4/delete`, `/regions/4/owner/7` and an unlisted
     `/regions/4/other` must stay in the browser, and every listed page must open the app. It also
     forbids listing a page that hosts `ReauthStep` or is `REGION_CREATE_PATH`.
+
 - **Unclaimed:** `/notifications`, an account screen nobody links to from outside; a push opens the
   app's screen directly.
 
@@ -960,14 +998,14 @@ the web, since it is the one page a non-member may open.
 Decisions 25 to 32 are the building blocks every content screen reuses; decisions 33 to 38 apply
 them to the first six screens, which follow the PWA's guidebook pages:
 
-| Screen | PWA page it maps from |
-|---|---|
-| Area (a plain area or a sector) | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/+page.svelte` |
-| Block | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/blocks/[id]/+page.svelte` |
-| Parking | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/parking/[id]/+page.svelte` |
-| All routes of an area | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/routes/+page.svelte` (with `sort.ts`) |
-| Route | `apps/web/src/routes/(app)/routes/[id]/+page.svelte` |
-| Route ascents | `apps/web/src/routes/(app)/routes/[id]/ascents/+page.svelte` |
+| Screen                          | PWA page it maps from                                                                               |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Area (a plain area or a sector) | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/+page.svelte`                         |
+| Block                           | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/blocks/[id]/+page.svelte`                        |
+| Parking                         | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/parking/[id]/+page.svelte`                       |
+| All routes of an area           | `apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/routes/+page.svelte` (with `sort.ts`) |
+| Route                           | `apps/web/src/routes/(app)/routes/[id]/+page.svelte`                                                |
+| Route ascents                   | `apps/web/src/routes/(app)/routes/[id]/ascents/+page.svelte`                                        |
 
 Area, block and parking are places in the map sheet (decision 14), and the routes list of an area
 opens in the sheet too (decision 36). The route and its ascents are pages pushed on the tab that is showing (decision 24), usually Explore. Not in these screens: the topo viewer (#1298), the map's filters and
@@ -1033,6 +1071,7 @@ the active-state prop accepts only such names.
 set) is a change to the map and the one component.
 
 **Proven in the prototype:**
+
 - On Android a Material Symbol inside a React Native row is drawn as SVG from its path, not through a
   Compose `Host`: a `Host` at a leaf swallows the row's touches (seen in the reference app).
 - Expo UI's Android `Icon` takes a drawable through `require('…/name.xml')`; the prototype's
@@ -1069,6 +1108,7 @@ link pushes a history entry, and from the sheet's "back walks the places" rule, 
 `navigation/map-sheet` now limits to places opened, not stepped to.
 
 **Where it sits.**
+
 - In the map sheet: floating at the bottom of the sheet, as below.
 - In the tablet panel: at the bottom of the panel.
 - On a route page (a page with the tab bar, on whichever tab it was pushed; decision 24 pushes a
@@ -1116,6 +1156,7 @@ by the hidden part (`window height × (1 − detent)`); it fades out when a drag
 when the sheet settles.
 
 **Proven in the prototype:**
+
 - Android: lift by `win.height * (1 - DETENTS[index])`; hide while `sheetDetentChange` reports
   `stable: false` (a drag) and at index 0; show on `stable: true`. `sheetDetentChange` does not fire
   when the sheet opens, so the first position comes from the initial detent. Of the three motions
@@ -1133,6 +1174,7 @@ when the sheet settles.
   as two items. The chevrons also carry `accessibilityRole="button"` with "Previous" and "Next".
 
 **Alternatives rejected:**
+
 - The router's `Stack.Toolbar placement="bottom"`: on iOS it works in the sheet, but a `Text` in
   `Stack.Toolbar.View` crashed iOS 27.3 in accessibility traversal (a stack overflow in
   `_UIFloatingBarContainerView accessibilityLabel`) and did not show. On Android it sat off screen at
@@ -1172,13 +1214,13 @@ screens.
 Creator: maintainer on a row they created; Admin: `region_admin` or owner; "later" names the change
 that builds the screen):
 
-| Screen | Action row | More menu | Pill | Inline |
-|---|---|---|---|---|
-| Area | Show on map, Save, Share (all) | Edit, Move to (Maint., Creator, Admin); Merge, Delete (Creator, Admin); Report (User, Maint.); later: editors, moderation | siblings; Add area (Maint., Creator, Admin; later: editors) | Select sub-areas (editors); edit history (moderation) |
-| Sector | Show on map, Maps, Save, Share | Add parking, Edit, Reorder blocks, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.) | siblings; Add block | Routes or Topos view (all); pin warning, Select blocks (editors); edit history |
-| Block | Show on map, Maps, Save, Share | Edit topos, Edit, Move on the map, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.) | siblings; Add route | topo viewer link (all); pin warning, add topos, Select routes (editors); edit history |
-| Parking | Directions (wide), Show on map, Share | Delete (Admin) | none | copy coordinates (all) |
-| Route | Show on map, Maps, Save, Share | Edit, Edit line, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.) | siblings; Log ascent (all; later: logbook) | topo viewer link, see all ascents (all); draw route, pin warning, add media (editors); ascent row edit or delete (own; Admin any; logbook), report (others'; moderation); edit history |
+| Screen  | Action row                            | More menu                                                                                                                 | Pill                                                        | Inline                                                                                                                                                                                 |
+| ------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Area    | Show on map, Save, Share (all)        | Edit, Move to (Maint., Creator, Admin); Merge, Delete (Creator, Admin); Report (User, Maint.); later: editors, moderation | siblings; Add area (Maint., Creator, Admin; later: editors) | Select sub-areas (editors); edit history (moderation)                                                                                                                                  |
+| Sector  | Show on map, Maps, Save, Share        | Add parking, Edit, Reorder blocks, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.)         | siblings; Add block                                         | Routes or Topos view (all); pin warning, Select blocks (editors); edit history                                                                                                         |
+| Block   | Show on map, Maps, Save, Share        | Edit topos, Edit, Move on the map, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.)         | siblings; Add route                                         | topo viewer link (all); pin warning, add topos, Select routes (editors); edit history                                                                                                  |
+| Parking | Directions (wide), Show on map, Share | Delete (Admin)                                                                                                            | none                                                        | copy coordinates (all)                                                                                                                                                                 |
+| Route   | Show on map, Maps, Save, Share        | Edit, Edit line, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.)                           | siblings; Log ascent (all; later: logbook)                  | topo viewer link, see all ascents (all); draw route, pin warning, add media (editors); ascent row edit or delete (own; Admin any; logbook), report (others'; moderation); edit history |
 
 Report never shows to a row's author or to an admin (`canReport`); the creator of a block therefore
 sees no report entry.
@@ -1216,12 +1258,12 @@ Measured in the prototype with 2,000 route rows in 150 block sections (prod's la
 about 2,000 routes), with sticky block headers, thumbnails and SVG lines, Release builds inside the
 sheet, a scripted scroll:
 
-| | Core `SectionList` | Legend List 3.9.4 | FlashList 2.3.3 |
-|---|---|---|---|
-| Pixel 5: janky frames | 31% | 1.7% | 1.0% |
-| Pixel 5: 99th percentile frame | 200 ms | 30 ms | 26 ms |
-| Pixel 5: memory | 426 MB | 263 MB | 240 MB |
-| iPhone simulator: UI fps | 11 to 13 | 41 to 50 | 52 to 57 |
+|                                | Core `SectionList` | Legend List 3.9.4 | FlashList 2.3.3 |
+| ------------------------------ | ------------------ | ----------------- | --------------- |
+| Pixel 5: janky frames          | 31%                | 1.7%              | 1.0%            |
+| Pixel 5: 99th percentile frame | 200 ms             | 30 ms             | 26 ms           |
+| Pixel 5: memory                | 426 MB             | 263 MB            | 240 MB          |
+| iPhone simulator: UI fps       | 11 to 13           | 41 to 50          | 52 to 57        |
 
 Without the SVG lines the core list was still 23% janky. FlashList supports iOS bounce, pull to
 refresh and sticky headers through the underlying scroll view.
@@ -1287,15 +1329,15 @@ development an entry whose screen belongs to a later change calls `notYet(name)`
 
 **Gaps this change opens** (removed by the change that builds the screen):
 
-| Name | Entry | Arrives with |
-|---|---|---|
-| `add-area`, `add-block`, `add-route`, `add-parking` | pill primary action, More menu | editors (#1319) |
-| `edit`, `edit-topos`, `edit-line`, `reorder-blocks` | More menu | editors |
-| `move`, `move-on-map`, `merge`, `delete` | More menu | editors |
-| `select-move` | Select on a list | editors |
-| `pin-fix`, `draw-route`, `add-topos`, `add-media` | inline | editors |
-| `log-ascent`, `ascent-edit` | route pill, ascent row | logbook (#1315) |
-| `report`, `audit-log` | More menu, ascent row, last row | moderation (#1318) |
+| Name                                                | Entry                           | Arrives with       |
+| --------------------------------------------------- | ------------------------------- | ------------------ |
+| `add-area`, `add-block`, `add-route`, `add-parking` | pill primary action, More menu  | editors (#1319)    |
+| `edit`, `edit-topos`, `edit-line`, `reorder-blocks` | More menu                       | editors            |
+| `move`, `move-on-map`, `merge`, `delete`            | More menu                       | editors            |
+| `select-move`                                       | Select on a list                | editors            |
+| `pin-fix`, `draw-route`, `add-topos`, `add-media`   | inline                          | editors            |
+| `log-ascent`, `ascent-edit`                         | route pill, ascent row          | logbook (#1315)    |
+| `report`, `audit-log`                               | More menu, ascent row, last row | moderation (#1318) |
 
 ### 33. Guidebook screens: Parity with the PWA
 
@@ -1339,6 +1381,7 @@ The location permission and heading are #1290's; this adds only the screens' use
 Search, sort and filter for "all routes of an area", per platform:
 
 **iOS**
+
 - Search: `Stack.SearchBar` with `placement="integratedButton"`, and a bottom `Stack.Toolbar` with
   `Stack.Toolbar.Spacer` then `Stack.Toolbar.SearchBarSlot`: a magnifying-glass button at the
   bottom trailing edge that expands into the field.
@@ -1351,6 +1394,7 @@ Search, sort and filter for "all routes of an area", per platform:
 - Close: the header's toolbar replaces the stack's `headerRight`, so close is a toolbar item there.
 
 **Android** (the sheet's header is the stack's, decision 18, with no room for a search bar)
+
 - Search: Expo UI `DockedSearchBar` at the top of the list content, full width, 16 dp margins.
 - Sort: a `FilterChip` showing the current sort ("Grade ↑") with a trailing drop-down icon, opening
   a `DropdownMenu` of `SelectableDropdownMenuItem`s (the sorts, then Ascending and Descending).
@@ -1367,6 +1411,7 @@ approximate (decision 35). The sort rules
 (`sort.ts`) come from the shared library.
 
 **Proven in the prototype** (2,000 routes, Debug builds):
+
 - iOS 27.3: without a placement the search sat at the bottom centred as a full field; with
   `integratedButton` alone, a centred button. The spacer then slot put it trailing, and tapping it
   expanded in place with the keyboard, no jump (expo#42707 did not show here).
@@ -1394,6 +1439,7 @@ runes and the pill, into the library; the PWA's resource module imports them bac
 ### 38. Guidebook screens: Done means
 
 Each screen's issue is done when:
+
 - a Maestro flow on iOS and Android opens it the way people reach it (a place from the map, a page
   from its place) and from a link;
 - it was checked in light and dark, English and German, on a phone and on a tablet (a place in the
@@ -1426,85 +1472,99 @@ Each screen's issue is done when:
 ### The app shell
 
 **Experimental API under the Android bar**
-- *Risk:* headless tabs are experimental and could change shape between SDKs.
-- *Mitigation:* one component, covered by the device check in #1255.
+
+- _Risk:_ headless tabs are experimental and could change shape between SDKs.
+- _Mitigation:_ one component, covered by the device check in #1255.
 
 **Activity restart on a fold**
-- *Risk:* changing display density restarted the activity on the Pixel and reset the selected tab.
+
+- _Risk:_ changing display density restarted the activity on the Pixel and reset the selected tab.
   A real fold changes screen size, which Expo declares in `configChanges`, so it should not restart,
   but nothing has confirmed it.
-- *Mitigation:* #1255 checks the foldable emulator.
+- _Mitigation:_ #1255 checks the foldable emulator.
 
 **Router `formSheet` quirks on Android**
-- *Risk:* the reference app records quirks the prototype (#1264) did not reproduce: Android
+
+- _Risk:_ the reference app records quirks the prototype (#1264) did not reproduce: Android
   dragging the sheet away despite `gestureEnabled: false`, a screen pushed over the sheet sliding in
   under it, and a lost status-bar inset after an activity restart. Still open: the keyboard snapping
   an Android sheet to its largest detent (only tried at full height), `router.replace` from a
   `formSheet` presenting nothing, and a `flex: 1` wrapper rendering nothing on iOS. Confirmed and
   handled: Android detents reported mid-drag (filter on `stable`) and the nested-scroll handoff
   (decision 14).
-- *Mitigation:* #1272 checks the open ones on devices: the keyboard at half height on Android, no
+- _Mitigation:_ #1272 checks the open ones on devices: the keyboard at half height on Android, no
   `router.replace` from the sheet, no `flex: 1` wrapper in it.
 
 **The Android header looks dated next to a Material 3 tab bar**
-- *Trade-off:* accepted for v1 and recorded as a gap.
+
+- _Trade-off:_ accepted for v1 and recorded as a gap.
 
 **Losing the PWA's theme switch in the app**
-- *Trade-off:* people who wanted dark grnyte on a light phone lose that. Following the system is the
+
+- _Trade-off:_ people who wanted dark grnyte on a light phone lose that. Following the system is the
   platforms' expectation.
 
 ### The foundations
 
 **iOS Intl not checked on a device**
-- *Risk:* the Hermes check ran on Android only; iOS was read from Hermes's documentation.
-- *Mitigation:* the app language issue runs the same check in an iOS Release build before the
+
+- _Risk:_ the Hermes check ran on Android only; iOS was read from Hermes's documentation.
+- _Mitigation:_ the app language issue runs the same check in an iOS Release build before the
   polyfill list is final.
 
 **The "no update" answer may not exist as read**
-- *Risk:* the client may reject the protocol's `noUpdateAvailable` directive.
-- *Mitigation:* the update readiness issue tries it first; if it fails, v1 ships without
+
+- _Risk:_ the client may reject the protocol's `noUpdateAvailable` directive.
+- _Mitigation:_ the update readiness issue tries it first; if it fails, v1 ships without
   `expo-updates` (decision 22).
 
 **The closed test delays Android**
-- *Risk:* the 14-day closed test on the personal account delays the Android launch, longer if
+
+- _Risk:_ the 14-day closed test on the personal account delays the Android launch, longer if
   testers drop out or Google asks for more testing.
-- *Mitigation:* 15 to 20 testers opted in on day one (decision 21). It delays Android only; iOS does
+- _Mitigation:_ 15 to 20 testers opted in on day one (decision 21). It delays Android only; iOS does
   not wait for it. An organisation account remains possible but was decided against (review D3).
 
 **Testers who do not use the app**
-- *Risk:* Google refuses production access for "insufficient tester engagement", and the 14 days
+
+- _Risk:_ Google refuses production access for "insufficient tester engagement", and the 14 days
   start again.
-- *Mitigation:* real testers first, paid ones only to top up the count; the demo region gives
+- _Mitigation:_ real testers first, paid ones only to top up the count; the demo region gives
   every tester, on their own account, something to use; a feedback log answers Google's questions.
 
 **Secrets in a public log**
-- *Risk:* GitHub's masking is best effort and misses structured values such as the Play key's JSON.
-- *Mitigation:* the release rules of decision 21: a protected environment, keys as files never
+
+- _Risk:_ GitHub's masking is best effort and misses structured values such as the Play key's JSON.
+- _Mitigation:_ the release rules of decision 21: a protected environment, keys as files never
   printed, `::add-mask::` for derived values, no verbose output, pinned actions. A leaked upload key
   or API key can be reset or revoked.
 
 **Old builds outlive their server**
-- *Risk:* without over-the-air updates, a server or sync change can break a version people still
+
+- _Risk:_ without over-the-air updates, a server or sync change can break a version people still
   use.
-- *Mitigation:* the compatibility rule of decision 20 and `app_versions.required`.
+- _Mitigation:_ the compatibility rule of decision 20 and `app_versions.required`.
 
 ### The guidebook screens
 
 **Prototype numbers are from one phone and a simulator**
-- *Risk:* the list and Markdown timings come from a Pixel 5 and an iOS simulator; a real iPhone and
+
+- _Risk:_ the list and Markdown timings come from a Pixel 5 and an iOS simulator; a real iPhone and
   a slower Android phone were not measured.
-- *Mitigation:* decision 38's list check runs on the Pixel 5 for every list screen; an iPhone run is
+- _Mitigation:_ decision 38's list check runs on the Pixel 5 for every list screen; an iPhone run is
   part of the route list issue.
 
 **Expo UI and router toolbar APIs move between SDKs**
-- *Risk:* the pill and the list controls lean on `HorizontalFloatingToolbar`, `DockedSearchBar`,
+
+- _Risk:_ the pill and the list controls lean on `HorizontalFloatingToolbar`, `DockedSearchBar`,
   `FilterChip`, `Stack.Toolbar.SearchBarSlot` and `Badge`, all young.
-- *Mitigation:* each sits in one `.ios.tsx` / `.android.tsx` wrapper (decision 11), and the Maestro
+- _Mitigation:_ each sits in one `.ios.tsx` / `.android.tsx` wrapper (decision 11), and the Maestro
   flows of decision 38 catch a break on upgrade.
 
 **Gaps left in a release**
-- *Risk:* an entry to a later screen ships as a dead end.
-- *Mitigation:* `notYet` fails the release workflow while any name is left (decision 32).
+
+- _Risk:_ an entry to a later screen ships as a dead end.
+- _Mitigation:_ `notYet` fails the release workflow while any name is left (decision 32).
 
 ## Migration Plan
 

@@ -4,10 +4,10 @@
  * the behaviour, but the mutation runner drives `vitest related` and cannot target a module it
  * reaches only transitively.
  */
-import { db } from '$lib/db/db.server'
-import { bunnyStreams } from '$lib/db/schema'
-import { reachable, seedRegion, sql } from '$lib/db/testDb'
-import type { VideoProvider } from '$lib/videos/provider.server'
+import { db } from '$lib/infra/db/db.server'
+import { bunnyStreams } from '$lib/infra/db/schema'
+import { reachable, seedRegion, sql } from '$lib/infra/db/testDb'
+import type { VideoProvider } from '$lib/infra/media/videos/provider.server'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { HostAnswer } from './dto'

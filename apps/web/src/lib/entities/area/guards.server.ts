@@ -1,14 +1,14 @@
+import { formError, type FormMessage } from '$lib/components/forms/schemas'
+import type { UserRegion } from '$lib/entities/region/dto'
 /**
  * The database-backed authorization for area mutations.
  *
  * `requireEditableArea` gates on the STORED row, so a submitted `regionFk` can never be the subject
  * of the permission check: the cross-region escalation `updateArea` once allowed.
  */
-import * as schema from '$lib/db/schema'
-import { areas, blocks, type Area } from '$lib/db/schema'
-import type { UserRegion } from '$lib/entities/region/dto'
-import { formError, type FormMessage } from '$lib/forms/schemas'
-import { byIdOrUuid, requireRowForm } from '$lib/remote/require.server'
+import * as schema from '$lib/infra/db/schema'
+import { areas, blocks, type Area } from '$lib/infra/db/schema'
+import { byIdOrUuid, requireRowForm } from '$lib/infra/remote/require.server'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { canEditArea } from './permissions'

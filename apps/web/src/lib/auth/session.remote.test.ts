@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { getRequestEvent } from '$app/server'
-import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { formError } from '$lib/forms/schemas'
-import { asRequest, statusOf } from '$lib/remote/testHarness'
+import { formError } from '$lib/components/forms/schemas'
+import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { signedInDevices, signOutDevice, signOutOthers } from './session.remote'
 

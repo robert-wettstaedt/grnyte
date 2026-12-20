@@ -4,7 +4,7 @@
  */
 import { CONTESTED_SIGNUP } from '$lib/auth'
 import { cookieJar } from '$lib/auth/oauth/cookieJar.fixture'
-import { asAnonymousRequest, callForm } from '$lib/remote/testHarness'
+import { asAnonymousRequest, callForm } from '$lib/infra/remote/testHarness'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { signIn } from './signin.remote'
 
@@ -36,7 +36,7 @@ vi.mock('$lib/auth/server/authServer.server', () => ({
           },
   }),
 }))
-vi.mock('$lib/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({
     auth: {
       admin: {

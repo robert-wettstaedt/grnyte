@@ -1,7 +1,7 @@
 // @vitest-environment node
 /** The open error endpoint writes on the privileged handle, so its payload has to be bounded. */
-import { reachable, sql } from '$lib/db/testDb'
-import { asAnonymousRequest, statusOf } from '$lib/remote/testHarness'
+import { reachable, sql } from '$lib/infra/db/testDb'
+import { asAnonymousRequest, statusOf } from '$lib/infra/remote/testHarness'
 import { afterAll, describe, expect, it } from 'vitest'
 import { logClientError } from './errors.remote'
 

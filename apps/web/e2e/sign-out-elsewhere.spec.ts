@@ -4,7 +4,7 @@
  */
 import { expect, test } from '@playwright/test'
 // `testAccounts`, never `testDb`: that one opens its pool at module scope.
-import { connect, deleteAccountRows, resolveSeedUsers, type SeedUser } from '../src/lib/db/testAccounts'
+import { connect, deleteAccountRows, resolveSeedUsers, type SeedUser } from '../src/lib/infra/db/testAccounts'
 import { removeFixture, seedFixture, type Fixture } from './fixtures'
 import { adminClient, assertLocalStack, signedIn, visit } from './support'
 

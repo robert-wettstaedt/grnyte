@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { ConflictView } from '$lib/forms/conflicts.svelte'
-  import ConflictFrame from '$lib/forms/fields/ConflictFrame.svelte'
-  import Picker from '$lib/forms/fields/Picker.svelte'
+  import type { ConflictView } from '$lib/components/forms/conflicts.svelte'
+  import ConflictFrame from '$lib/components/forms/fields/ConflictFrame.svelte'
+  import Picker from '$lib/components/forms/fields/Picker.svelte'
   import { m } from '$lib/paraglide/messages'
 
   // Optional numeric field (temperature, humidity): a label row over a stepper, the plain-number

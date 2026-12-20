@@ -1,6 +1,10 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
+  import Form from '$lib/components/forms/Form.svelte'
+  import { editSession } from '$lib/components/forms/gate/editSession.svelte'
+  import { createFormStore } from '$lib/components/forms/store.svelte'
+  import { restoreFields, wasOf } from '$lib/components/forms/was'
   import AreaFormFields from '$lib/entities/area/AreaFormFields.svelte'
   import { areaActionSchema, type AreaFormInput } from '$lib/entities/area/dto'
   import { canEditArea } from '$lib/entities/area/permissions'
@@ -8,12 +12,8 @@
   import { updateArea } from '$lib/entities/area/writes'
   import { rowNid, rowRef } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
-  import Form from '$lib/forms/Form.svelte'
-  import { editSession } from '$lib/forms/gate/editSession.svelte'
-  import { createFormStore } from '$lib/forms/store.svelte'
-  import { restoreFields, wasOf } from '$lib/forms/was'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
 
   const store = createFormStore(areaActionSchema)
   const global = getGlobalState()

@@ -1,13 +1,14 @@
-import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import type { SendEmailInput } from '$lib/email/send.server'
-import { writeClient } from '$lib/remote/testHarness'
+import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
+import type { SendEmailInput } from '$lib/infra/email/send.server'
+import { writeClient } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toLayerForm } from './settings'
 
 // The region mutators' wiring: settings writers, invitations with the mail after commit, members,
 // and the two privileged paths. The bodies' own rules are covered by the `*.server.test.ts` beside them.
+// fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each suite that sends region mail declares its own
 const mail = vi.hoisted(() => ({ result: true, sent: [] as SendEmailInput[] }))
-vi.mock('$lib/email/send.server', () => ({
+vi.mock('$lib/infra/email/send.server', () => ({
   sendEmail: async (input: SendEmailInput) => {
     mail.sent.push(input)
     return mail.result

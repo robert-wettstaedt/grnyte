@@ -1,7 +1,7 @@
+import { formError, rowIdFromString, stringToIntOptional } from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
 import type { DisplayName } from '$lib/entities/displayName'
 import type { MediaFile } from '$lib/entities/file/dto'
-import { formError, rowIdFromString, stringToIntOptional } from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
 
 /** Full ascent shape for the edit form. */
 export interface AscentDetail extends Omit<RouteAscent, 'authorName'> {

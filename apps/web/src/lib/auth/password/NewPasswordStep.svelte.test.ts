@@ -1,5 +1,5 @@
-import '$lib/forms/screen.fixture'
-import { isOnline } from '$lib/state/online.svelte'
+import '$lib/components/forms/screen.fixture'
+import { isOnline } from '$lib/ui/state/online.svelte'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import NewPasswordStep from './NewPasswordStep.svelte'

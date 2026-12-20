@@ -1,6 +1,6 @@
 /** GoTrue test: "Sign out other devices" on the branch's GoTrue. Skips visibly without the stack (always in CI). */
-import { supabaseAdmin } from '$lib/db/supabaseAdmin.server'
-import { withLocals } from '$lib/remote/testHarness'
+import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
+import { withLocals } from '$lib/infra/remote/testHarness'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterAll, describe, expect, it } from 'vitest'
 import { signOutOthers } from '../session.remote'

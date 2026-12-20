@@ -1,6 +1,6 @@
 /** The auth-only client: the secret key only as `apikey`, the caller's address as GoTrue sees it, no `admin`. */
 import type { VerifiedToken } from '$lib/auth'
-import { LEGACY, SECRET, spyBaseFetch, withSecretKey } from '$lib/db/secretKey.fixture'
+import { LEGACY, SECRET, spyBaseFetch, withSecretKey } from '$lib/infra/db/secretKey.fixture'
 import type { RequestEvent } from '@sveltejs/kit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

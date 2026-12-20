@@ -1,12 +1,12 @@
 import { resolve } from '$app/paths'
-import { areas, ascents, blocks, files, reactions, routes, topos } from '$lib/db/schema'
 import { blockName } from '$lib/entities/block/mapper'
 import { toDisplayName } from '$lib/entities/displayName'
 import { fileParent } from '$lib/entities/file/mapper'
 import { entityHref } from '$lib/entities/href'
 import { excerpt, type RemovableKind } from '$lib/entities/moderation/dto'
 import { holderName } from '$lib/entities/moderation/subjects.server'
-import type { Context } from '$lib/remote/authed.server'
+import { areas, ascents, blocks, files, reactions, routes, topos } from '$lib/infra/db/schema'
+import type { Context } from '$lib/infra/remote/authed.server'
 import { and, eq, isNull } from 'drizzle-orm'
 
 export interface ReportTarget {

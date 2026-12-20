@@ -5,11 +5,11 @@ vi.mock('$lib/entities/route/writes', () => ({ moveRoutes }))
 vi.mock('$lib/entities/block/writes', () => ({ moveBlocks: vi.fn() }))
 vi.mock('$lib/entities/area/writes', () => ({ moveAreas: vi.fn() }))
 vi.mock('$lib/entities/route/offBlockLines', () => ({ moveTopoLines: async () => '1-abc' }))
-vi.mock('$lib/powersync/db.svelte', () => ({ getPowerSync: () => ({}) }))
+vi.mock('$lib/sync/powersync/db.svelte', () => ({ getPowerSync: () => ({}) }))
 const names = { ids: ['u7'], orders: [], to: 'u2', was: { u7: 'u1' } }
 vi.mock('$lib/entities/deviceMoves', () => ({ moveNames: async () => names }))
 
-const { toaster } = await import('$lib/state/toast/toast')
+const { toaster } = await import('$lib/ui/state/toast/toast')
 const { moveWithUndo } = await import('./moves')
 const { offBlockLinesFingerprint } = await import('$lib/entities/topo/fingerprint')
 

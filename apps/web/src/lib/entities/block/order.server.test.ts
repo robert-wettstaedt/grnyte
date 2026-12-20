@@ -1,3 +1,4 @@
+import { blocksQueryDefs } from '$lib/entities/block/queries'
 /**
  * The two halves of the block ordering rule, asserted against each other and against the call
  * site. They sit in different files in two query languages, and no compiler can compare them.
@@ -5,8 +6,7 @@
  * The last test reads the ordering off the BUILT query: asserting the helpers agree leaves
  * inlining the ordering back into `queries.ts` green, which is the failure to prevent.
  */
-import { blocks } from '$lib/db/schema'
-import { blocksQueryDefs } from '$lib/entities/block/queries'
+import { blocks } from '$lib/infra/db/schema'
 import type { QueryContext } from '$lib/sync/permissions'
 import { sql } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'

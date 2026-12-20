@@ -9,8 +9,8 @@
  *
  * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { asRequest, statusOf } from '$lib/remote/testHarness'
+import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ACTIVITY_MONTHS } from './stats'
 import { listAllRegions, regionStats } from './stats.remote'

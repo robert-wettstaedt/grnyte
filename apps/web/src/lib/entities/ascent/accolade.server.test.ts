@@ -2,15 +2,15 @@
  * `recordAccolades` is best effort on the CALLER's transaction: a failed statement there would abort
  * it, and the ascent log with it. A held lock plus a short `lock_timeout` makes the sync fail for real.
  */
-import * as schema from '$lib/db/schema'
-import { reachable, sql } from '$lib/db/testDb'
+import * as schema from '$lib/infra/db/schema'
+import { reachable, sql } from '$lib/infra/db/testDb'
 import { sql as q } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { recordAccolades } from './accolade.server'
 
-vi.mock('$lib/logging/failure.server', () => ({ logServerFailure: vi.fn(async () => undefined) }))
-const { logServerFailure } = await import('$lib/logging/failure.server')
+vi.mock('$lib/infra/logging/failure.server', () => ({ logServerFailure: vi.fn(async () => undefined) }))
+const { logServerFailure } = await import('$lib/infra/logging/failure.server')
 
 const db = drizzle(sql, { schema })
 

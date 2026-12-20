@@ -1,8 +1,8 @@
+import { formError } from '$lib/components/forms/schemas'
 // @vitest-environment node
-import { db } from '$lib/db/db.server'
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
-import { formError } from '$lib/forms/schemas'
-import { withLocals } from '$lib/remote/testHarness'
+import { db } from '$lib/infra/db/db.server'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { withLocals } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { isSessionLive, requireLiveSession } from './session.server'
 

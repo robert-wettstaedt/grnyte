@@ -5,11 +5,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createMediaChrome } from './chrome.svelte'
 import MediaStage from './MediaStage.svelte'
 
-vi.mock('$lib/state/global.svelte', () => ({
+// fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each component test declares its own
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', user: undefined }),
 }))
 // jsdom has no matchMedia.
-vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('$lib/components/Modal/Modal.svelte', () => ({ default: () => {} }))
 // jsdom has no ResizeObserver, and these gestures are driven in the real app.
 let onZoom: (scale: number) => void = () => {}
@@ -19,8 +20,8 @@ vi.mock('$lib/components/Topo/panzoom', () => ({
     return {}
   },
 }))
-vi.mock('$lib/videos/hls', () => ({ createHlsAttachment: () => () => {} }))
-vi.mock('$lib/videos/view.svelte', () => ({
+vi.mock('$lib/infra/media/videos/hls', () => ({ createHlsAttachment: () => () => {} }))
+vi.mock('$lib/infra/media/videos/view.svelte', () => ({
   videoView: (file: MediaFile) =>
     file.bunnyStreamFk == null
       ? undefined

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { Navigation } from '@skeletonlabs/skeleton-svelte'
   import { isNavItemActive, navItems } from './items'
   import NavIcon from './NavIcon.svelte'

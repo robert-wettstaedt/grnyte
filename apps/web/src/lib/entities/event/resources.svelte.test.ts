@@ -10,11 +10,11 @@ import { eventFeed } from './feed.svelte'
 import { eventList } from './resources.svelte'
 
 const env = vi.hoisted(() => ({ online: { value: true } }))
-vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => env.online.value }))
-vi.mock('$lib/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1 }, userRegions: [] }) }))
+vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => env.online.value }))
+vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1 }, userRegions: [] }) }))
 vi.mock('$lib/entities/notification/writes', () => ({ markEventFeedSeen: async () => {} }))
 // jsdom has no matchMedia.
-vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('$lib/entities/topo/resources.svelte', () => ({
   toposByBlockIds: () => ({ data: [], phase: { empty: true, kind: 'answered' } }),
 }))
@@ -44,7 +44,7 @@ const card = (n: number) =>
 const pendingWatches: (() => void)[] = []
 /** Every open watch, which a write on the device runs again. */
 const liveWatches = new Set<() => void>()
-vi.mock('$lib/powersync/db.svelte', async (original) => ({
+vi.mock('$lib/sync/powersync/db.svelte', async (original) => ({
   ...(await original<object>()),
   getPowerSync: () => database,
   powerSyncOpen: () => true,

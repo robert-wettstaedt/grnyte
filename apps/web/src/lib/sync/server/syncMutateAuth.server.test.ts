@@ -3,19 +3,19 @@ import type { RequestEvent } from '@sveltejs/kit'
 import { isHttpError } from '@sveltejs/kit'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('$lib/db/db.server', () => ({ db: {}, PINNED_SEARCH_PATH: '' }))
+vi.mock('$lib/infra/db/db.server', () => ({ db: {}, PINNED_SEARCH_PATH: '' }))
 const verifyAccessToken = vi.fn()
 vi.mock('$lib/auth/server/verify.server', () => ({ verifyAccessToken }))
 const getUserPermissions = vi.fn()
 const pinnedTx = vi.fn()
-vi.mock('$lib/db/pinned.server', () => ({ pinnedTx }))
-vi.mock('$lib/hooks/auth.server', async (original) => ({
-  ...(await original<typeof import('$lib/hooks/auth.server')>()),
+vi.mock('$lib/infra/db/pinned.server', () => ({ pinnedTx }))
+vi.mock('$lib/infra/hooks/auth.server', async (original) => ({
+  ...(await original<typeof import('$lib/infra/hooks/auth.server')>()),
   getUserPermissions,
 }))
 
 const { handleSyncMutate, WRITE_LIMIT } = await import('./syncMutate.server')
-const { RATE_LIMIT, rateLimit } = await import('$lib/hooks/rate-limit.server')
+const { RATE_LIMIT, rateLimit } = await import('$lib/infra/hooks/rate-limit.server')
 
 async function statusFor(address = '10.1.0.1'): Promise<number> {
   try {

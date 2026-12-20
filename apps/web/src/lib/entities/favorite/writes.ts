@@ -1,6 +1,6 @@
-import type * as z from '$lib/forms/zod'
-import { getPowerSync } from '$lib/powersync/db.svelte'
+import type * as z from '$lib/components/forms/zod'
 import { mutators } from '$lib/sync/mutators'
+import { getPowerSync } from '$lib/sync/powersync/db.svelte'
 import { write } from '$lib/sync/write'
 import { FAVORITE_TABLE, type favoriteSetArgs } from './dto'
 

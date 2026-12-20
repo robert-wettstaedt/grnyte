@@ -1,5 +1,5 @@
-import * as schema from '$lib/db/schema'
-import { areas, blocks, routes } from '$lib/db/schema'
+import * as schema from '$lib/infra/db/schema'
+import { areas, blocks, routes } from '$lib/infra/db/schema'
 import { and, count, eq, inArray, isNull, type SQL } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { areaIdsOf } from './areaIds'

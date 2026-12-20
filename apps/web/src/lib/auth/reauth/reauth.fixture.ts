@@ -1,4 +1,4 @@
-import { settle } from '$lib/forms/screen.fixture'
+import { settle } from '$lib/components/forms/screen.fixture'
 /** Shared by the tests of the re-auth step and the screens that use it. */
 import { fireEvent, screen } from '@testing-library/svelte'
 import { expect, vi } from 'vitest'

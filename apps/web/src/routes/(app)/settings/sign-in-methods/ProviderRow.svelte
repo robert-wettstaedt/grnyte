@@ -6,7 +6,7 @@
   import ReauthStep from '$lib/auth/reauth/ReauthStep.svelte'
   import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/state/motion.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
   import { slide } from 'svelte/transition'
   import MethodRow, { rowAction } from './MethodRow.svelte'
 

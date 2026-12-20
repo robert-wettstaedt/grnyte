@@ -1,9 +1,9 @@
-import { supabaseAdmin } from '$lib/db/supabaseAdmin.server'
 import { STAGING_BUCKET } from '$lib/entities/file/upload'
-import { DAY_MS } from '$lib/i18n/relativeTime'
-import { logServerFailure } from '$lib/logging/failure.server'
-import { stringifyError } from '$lib/logging/stringify'
-import { getVideoProvider } from '$lib/videos/provider.server'
+import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
+import { logServerFailure } from '$lib/infra/logging/failure.server'
+import { stringifyError } from '$lib/infra/logging/stringify'
+import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
+import { DAY_MS } from '$lib/ui/i18n/relativeTime'
 
 /** Staging orphans past this age are abandoned-form or failed-finalize leftovers. */
 export const STAGING_MAX_AGE_MS = DAY_MS

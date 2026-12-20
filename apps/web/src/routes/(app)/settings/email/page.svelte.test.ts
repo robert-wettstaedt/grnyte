@@ -1,4 +1,4 @@
-import { settle } from '$lib/forms/screen.fixture'
+import { settle } from '$lib/components/forms/screen.fixture'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'

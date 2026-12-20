@@ -2,8 +2,8 @@ import type { Author } from '$lib/entities/displayName'
 import { mediaWord, type MediaFile } from '$lib/entities/file/dto'
 import type { Geolocation } from '$lib/entities/geolocation/dto'
 import type { TopoView } from '$lib/entities/topo/dto'
-import type { MessageKey } from '$lib/i18n/message'
-import { calendarDay } from '$lib/i18n/relativeTime'
+import type { MessageKey } from '$lib/ui/i18n/message'
+import { calendarDay } from '$lib/ui/i18n/relativeTime'
 import { changeViews, storedMedia, type ChangeView, type MediaWord } from './change'
 import {
   catalogueParentRef,

@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest'
 import RemovalChoice from './RemovalChoice.svelte'
 
 const nav = vi.hoisted(() => ({ goto: vi.fn(async () => {}) }))
-vi.mock('$lib/state/navigation.svelte', () => ({ push: nav.goto }))
+vi.mock('$lib/ui/state/navigation.svelte', () => ({ push: nav.goto }))
 
 it('tidies up with today s delete', async () => {
   const ontidy = vi.fn()

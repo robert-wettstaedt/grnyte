@@ -1,5 +1,5 @@
-import { sql } from '$lib/db/testDb'
-import type { LockNamespace } from '$lib/remote/lock.server'
+import { sql } from '$lib/infra/db/testDb'
+import type { LockNamespace } from '$lib/infra/remote/lock.server'
 
 /**
  * Holds an advisory transaction lock in a second session and reports whether `run` stalled on it.

@@ -1,8 +1,8 @@
-import { moderationDecisions, moderationDecisionSubjects } from '$lib/db/schema'
 import { notify } from '$lib/entities/notification/notification.server'
 import { closeReportsOn } from '$lib/entities/report/report.server'
-import type { Context } from '$lib/remote/authed.server'
-import type { MutationResult } from '$lib/remote/mutation'
+import { moderationDecisions, moderationDecisionSubjects } from '$lib/infra/db/schema'
+import type { Context } from '$lib/infra/remote/authed.server'
+import type { MutationResult } from '$lib/infra/remote/mutation'
 import { asPrivileged, type ServerMutatorContext } from '$lib/sync/server/serverMutator.server'
 import type { ModerationGround, RemovableKind, RemovedItem } from './dto'
 

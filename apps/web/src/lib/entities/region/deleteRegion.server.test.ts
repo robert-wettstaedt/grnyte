@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { hasGrant, writeGrant } from '$lib/auth/reauth/reauth.server'
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
-import type { SendEmailInput } from '$lib/email/send.server'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import type { SendEmailInput } from '$lib/infra/email/send.server'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deleteRegion, previewRegionDeletion } from './delete.server'
 
@@ -11,7 +11,7 @@ vi.mock('../file/cleanup.server', async (original) => ({
   ...(await original<typeof import('../file/cleanup.server')>()),
   removeFileStorage: storage.remove,
 }))
-vi.mock('$lib/email/send.server', () => ({
+vi.mock('$lib/infra/email/send.server', () => ({
   sendEmailOutcome: async (input: SendEmailInput) => {
     mail.sent.push(input)
     return mail.outcomes.shift() ?? mail.result

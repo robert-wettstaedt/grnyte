@@ -1,6 +1,3 @@
-import type { Area } from '$lib/db/schema'
-import type { DisplayName } from '$lib/entities/displayName'
-import type { Geolocation } from '$lib/entities/geolocation/dto'
 import {
   boundedDegrees,
   coordinate,
@@ -10,8 +7,11 @@ import {
   rowId,
   rowIdFromString,
   stringToIntOptional,
-} from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
+} from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
+import type { DisplayName } from '$lib/entities/displayName'
+import type { Geolocation } from '$lib/entities/geolocation/dto'
+import type { Area } from '$lib/infra/db/schema'
 
 export interface AreaDetail extends AreaListItem {
   createdAt: Date | undefined

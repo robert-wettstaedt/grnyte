@@ -6,7 +6,7 @@
   import { entityHref } from '$lib/entities/href'
   import { regionAdminScreen } from '$lib/entities/region/adminScreen.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { back } from '$lib/state/navigation.svelte'
+  import { back } from '$lib/ui/state/navigation.svelte'
   import LayerRow from './LayerRow.svelte'
   import MapLayersGate from './MapLayersGate.svelte'
 

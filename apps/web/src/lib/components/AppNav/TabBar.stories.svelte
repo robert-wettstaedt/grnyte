@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { provideGlobalState, staticGlobalState } from '$lib/state/global.svelte'
+  import { provideGlobalState, staticGlobalState } from '$lib/ui/state/global.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import TabBar from './TabBar.svelte'
 

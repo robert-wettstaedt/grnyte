@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import ReviewLine from './ReviewLine.svelte'
 
-vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 const users = vi.hoisted(() => ({
   data: [
     { id: 4, username: 'Anna' },
@@ -12,8 +12,8 @@ const users = vi.hoisted(() => ({
 }))
 vi.mock('$lib/entities/user/resources.svelte', () => ({ usersByIds: () => users }))
 const discardRefusal = vi.hoisted(() => vi.fn())
-vi.mock('$lib/state/engine', () => ({ discardRefusal, refusals: () => [] }))
-vi.mock('$lib/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7 } }) }))
+vi.mock('$lib/ui/state/engine', () => ({ discardRefusal, refusals: () => [] }))
+vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7 } }) }))
 
 const refusal = {
   args: '{}',

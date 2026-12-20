@@ -2,7 +2,7 @@
   import { ACTION_TOOL, ACTION_TOOL_LABEL } from '$lib/components/ActionBar/ActionBar.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/state/motion.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
   import { slide } from 'svelte/transition'
 
   /** Show on map: a link to an entity's map screen, or a press that re-frames the one already open. */

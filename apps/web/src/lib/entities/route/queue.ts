@@ -1,4 +1,4 @@
-import * as z from '$lib/forms/zod'
+import * as z from '$lib/components/forms/zod'
 import {
   callerUser,
   deviceNid,
@@ -8,8 +8,8 @@ import {
   rowWhere,
   writeEdit,
   type QueueEntry,
-} from '$lib/powersync/queue'
-import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/powersync/subject'
+} from '$lib/sync/powersync/queue'
+import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/sync/powersync/subject'
 import type { Transaction } from '@powersync/web'
 import { areaIdsOf } from '../area/areaIds'
 import { mergeRoutesOnDevice } from '../deviceMerges'

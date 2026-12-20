@@ -1,4 +1,4 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
 import { render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import EventMeta from './EventMeta.svelte'
@@ -8,8 +8,8 @@ vi.mock('$lib/entities/event/resources.svelte', () => ({
   eventList: () => ({ data: [], phase: { kind: 'loading' } }),
 }))
 vi.mock('$lib/entities/user/resources.svelte', () => ({ usersByIds: () => ({ data: [] }) }))
-vi.mock('$lib/state/pill.svelte', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('$lib/state/pill.svelte')>()),
+vi.mock('$lib/ui/state/pill.svelte', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('$lib/ui/state/pill.svelte')>()),
   quietly: <T>(make: () => T) => make(),
 }))
 

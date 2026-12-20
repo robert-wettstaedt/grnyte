@@ -18,7 +18,7 @@
   } from '$lib/components/EmptyState/EmptyState.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
 
   interface Props {
     area: AreaDetail

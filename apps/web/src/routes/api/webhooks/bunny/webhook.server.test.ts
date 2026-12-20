@@ -19,7 +19,7 @@ vi.mock('$env/static/private', async () => {
   }
 })
 
-const { reachable, seedRegion, sql } = await import('$lib/db/testDb')
+const { reachable, seedRegion, sql } = await import('$lib/infra/db/testDb')
 const { POST } = await import('./+server')
 
 const GUID = '00000000-0000-4000-8000-00000000f00d'

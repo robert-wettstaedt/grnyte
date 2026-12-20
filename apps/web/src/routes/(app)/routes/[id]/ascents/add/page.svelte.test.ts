@@ -1,4 +1,4 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -38,19 +38,19 @@ vi.mock('$lib/components/Breadcrumb/Breadcrumb.svelte', () => ({ CRUMB_LINK: '',
 vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/components/MediaDropZone/MediaDropZone.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/entities/file/upload-manager.svelte', () => ({ finalizeMediaUploads: vi.fn() }))
-vi.mock('$lib/state/engine', () => ({
+vi.mock('$lib/ui/state/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal: engine.dismissRefusal,
   refusals: () => engine.kept,
   refusalsAnswered: () => true,
   requeueRefusal: engine.requeueRefusal,
 }))
-vi.mock('$lib/state/navigation.svelte', async (original) => ({
+vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
   syncSearchParams: vi.fn(),
 }))
-vi.mock('$lib/state/global.svelte', () => ({
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', regions: [], user: { id: 7 }, userRegions: [] }),
 }))
 

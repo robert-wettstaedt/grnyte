@@ -1,7 +1,7 @@
 import { appEndpoint, checkValue } from '$lib/auth/app/endpoint.server'
-import { PROOF_OF_WORK_FIELD } from '$lib/forms/bot/botCheck'
-import { passwordSchema } from '$lib/forms/schemas'
-import { refuseCommand } from '$lib/remote/authed.server'
+import { PROOF_OF_WORK_FIELD } from '$lib/components/forms/bot/botCheck'
+import { passwordSchema } from '$lib/components/forms/schemas'
+import { refuseCommand } from '$lib/infra/remote/authed.server'
 import { signUp } from '../../../../(landing)/auth/(tabs)/signup/signup.server'
 
 export const POST = appEndpoint('signup', {

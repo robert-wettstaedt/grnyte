@@ -1,7 +1,7 @@
 <script lang="ts">
   import { browser } from '$app/environment'
   import { m } from '$lib/paraglide/messages'
-  import { storage } from '$lib/state/storage'
+  import { storage } from '$lib/ui/state/storage'
   import { onMount } from 'svelte'
   import SettingSelect from './SettingSelect.svelte'
 

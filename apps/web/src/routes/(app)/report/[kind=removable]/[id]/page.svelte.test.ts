@@ -1,4 +1,4 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -24,8 +24,8 @@ vi.mock('$lib/entities/report/resources.svelte', () => ({
   myOpenReport: () => ({ data: mine.report, phase: { empty: mine.report == null, kind: 'answered' } }),
 }))
 vi.mock('$lib/entities/report/writes', () => writes)
-vi.mock('$lib/state/toast/toast', async (original) => ({
-  ...(await original<typeof import('$lib/state/toast/toast')>()),
+vi.mock('$lib/ui/state/toast/toast', async (original) => ({
+  ...(await original<typeof import('$lib/ui/state/toast/toast')>()),
   toaster: toast,
 }))
 vi.mock('$lib/components/Markdown/Markdown.svelte', () => ({ default: () => {} }))

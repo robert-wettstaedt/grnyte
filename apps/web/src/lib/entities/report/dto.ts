@@ -1,3 +1,5 @@
+import { formError } from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
 import {
   moderationGround,
   REASON_MAX,
@@ -6,8 +8,6 @@ import {
   type RemovableKind,
   type RemovalItem,
 } from '$lib/entities/moderation/dto'
-import { formError } from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
 import type { QueryPhase } from '$lib/sync/resource.svelte'
 
 export const reportSchema = z.object({

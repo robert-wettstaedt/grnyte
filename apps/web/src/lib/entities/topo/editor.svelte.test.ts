@@ -1,4 +1,4 @@
-import { createConflicts, type ConflictSide } from '$lib/forms/conflicts.svelte'
+import { createConflicts, type ConflictSide } from '$lib/components/forms/conflicts.svelte'
 import { describe, expect, it } from 'vitest'
 import { TopoEditor, type EditLine } from './editor.svelte'
 import { NON_CANONICAL_PATH } from './lines.fixture'

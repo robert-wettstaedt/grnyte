@@ -2,16 +2,16 @@
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import Row from '$lib/components/EntityRow/Row.svelte'
+  import { resolveErrorMessage } from '$lib/components/forms/issue'
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
   import type { RegionSummary } from '$lib/entities/region/stats'
   import { listAllRegions } from '$lib/entities/region/stats.remote'
-  import { resolveErrorMessage } from '$lib/forms/issue'
-  import { timeAgo } from '$lib/i18n/ago.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { back } from '$lib/state/navigation.svelte'
-  import { now } from '$lib/state/now.svelte'
+  import { timeAgo } from '$lib/ui/i18n/ago.svelte'
+  import { back } from '$lib/ui/state/navigation.svelte'
+  import { now } from '$lib/ui/state/now.svelte'
 
   // Created outside a $derived: the query takes no arguments, so nothing can change it. Kept
   // alongside the resource because only it carries the status a refusal has to be told apart by.

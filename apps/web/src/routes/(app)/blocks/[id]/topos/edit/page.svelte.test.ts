@@ -1,7 +1,7 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
+import { formError } from '$lib/components/forms/schemas'
+import { settle } from '$lib/components/forms/screen.fixture'
 import { convertPathToPoints } from '$lib/entities/topo/mapper'
-import { formError } from '$lib/forms/schemas'
-import { settle } from '$lib/forms/screen.fixture'
 import { refusal } from '$lib/sync/writeResult'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -84,18 +84,18 @@ vi.mock('$lib/entities/user/resources.svelte', () => ({
 vi.mock('$lib/components/Topo/TopoEditorStage.svelte', () => ({ default: () => {} }))
 vi.mock('./TopoPhotoStrip.svelte', () => ({ default: () => {} }))
 vi.mock('./TopoEditRouteModal.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/forms/gate/editSession.svelte', () => ({
+vi.mock('$lib/components/forms/gate/editSession.svelte', () => ({
   dropRestoreParam,
   keptRefusal: () => () => null,
   restoreParam: () => () => new URLSearchParams(url.search).get('restore'),
 }))
-vi.mock('$lib/state/engine', () => ({
+vi.mock('$lib/ui/state/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal,
   refusals: () => device.refusals,
 }))
-vi.mock('$lib/state/toast/toast', async (actual) => ({ ...(await actual<object>()), notifyError, offerUndo }))
-vi.mock('$lib/state/global.svelte', () => ({
+vi.mock('$lib/ui/state/toast/toast', async (actual) => ({ ...(await actual<object>()), notifyError, offerUndo }))
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', user: { id: 7 }, userRegions: [] }),
 }))
 

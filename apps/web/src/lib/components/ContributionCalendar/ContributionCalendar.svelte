@@ -1,9 +1,9 @@
 <script lang="ts">
   import { GRADE_COLORS } from '$lib/entities/grade/color'
-  import { calendarDay } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
-  import { now } from '$lib/state/now.svelte'
+  import { calendarDay } from '$lib/ui/i18n/relativeTime'
+  import { now } from '$lib/ui/state/now.svelte'
 
   interface Props {
     /** Ascent count per day, keyed by the day's UTC-midnight epoch millis (an ascent's `dateTime`). */

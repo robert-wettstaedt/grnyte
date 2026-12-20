@@ -1,7 +1,7 @@
 import type { AreaDetail } from '$lib/entities/area/dto'
 import type { BlockDetail } from '$lib/entities/block/dto'
 import type { RouteDetail } from '$lib/entities/route/dto'
-import type { MessageKey } from '$lib/i18n/message'
+import type { MessageKey } from '$lib/ui/i18n/message'
 import { resolved } from './fields'
 
 export type MergeKind = 'areas' | 'blocks' | 'routes'

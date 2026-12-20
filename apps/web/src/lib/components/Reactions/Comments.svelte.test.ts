@@ -10,11 +10,11 @@ const writes = vi.hoisted(() => ({
   restoreComment: vi.fn(async () => ({})),
 }))
 vi.mock('$lib/entities/reaction/writes', () => writes)
-vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('$lib/components/Markdown/Markdown.svelte', () => ({ default: () => {} }))
 vi.mock('./CommentReactions.svelte', () => ({ default: () => {} }))
 const viewer = vi.hoisted(() => ({ permissions: ['region.read'] as string[] }))
-vi.mock('$lib/state/global.svelte', () => ({
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ userRegions: [{ permissions: viewer.permissions, regionFk: 1 }] }),
 }))
 const nav = vi.hoisted(() => ({ goto: vi.fn() }))
@@ -29,7 +29,7 @@ vi.mock('$lib/entities/report/resources.svelte', () => ({
     },
   }),
 }))
-vi.mock('$lib/state/navigation.svelte', () => ({ push: nav.goto }))
+vi.mock('$lib/ui/state/navigation.svelte', () => ({ push: nav.goto }))
 
 const comment = (id: number, createdAt: number, replies: CommentListItem[] = []): CommentListItem => ({
   author: { id: 1, name: 'ada' },

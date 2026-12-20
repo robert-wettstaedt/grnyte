@@ -31,8 +31,8 @@ finish. So:
 
 - `base`: branch to diff round 1 against. Default `develop`.
 - `+security`: force the security reviewer. It also runs automatically when the change touches
-  `apps/web/src/hooks*`, `apps/web/src/lib/auth/`, `apps/web/src/lib/hooks/`, `*.remote.ts`, `*.server.ts`, `+server.ts`,
-  `apps/web/src/lib/db/schema.ts` or `apps/web/drizzle/` (in plan mode: when the plan names any of them).
+  `apps/web/src/hooks*`, `apps/web/src/lib/auth/`, `apps/web/src/lib/infra/hooks/`, `*.remote.ts`, `*.server.ts`, `+server.ts`,
+  `apps/web/src/lib/infra/db/schema.ts` or `apps/web/drizzle/` (in plan mode: when the plan names any of them).
 - `-drive`: skip the driving reviewer (docs, tests or server-only change with no screen).
 - `-simplify`: skip the `/ce-simplify-code` pre-pass in Setup (a tiny or prose-only change).
 - `+thermo`: run round 0 (below). Off by default.

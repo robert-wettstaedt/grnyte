@@ -2,7 +2,7 @@ import { toAuthor } from '$lib/entities/displayName'
 import type { ReactionChip } from '$lib/entities/reaction/dto'
 import { withOwnEmoji } from '$lib/entities/reaction/mapper'
 import { toggleReaction } from '$lib/entities/reaction/writes'
-import { getGlobalState } from '$lib/state/global.svelte'
+import { getGlobalState } from '$lib/ui/state/global.svelte'
 
 /** What a reaction hangs off: an event, or one comment under it. */
 export interface ReactionTarget {

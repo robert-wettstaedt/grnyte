@@ -3,14 +3,14 @@
  * A public file's two doors, `/image` (bytes) and `/f/<id>` (page): a soft-deleted parent closes
  * both to non-members, and a signed-in non-member gets the anonymous payload. Real database.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { getUserPermissions } from '$lib/hooks/auth.server'
-import { statusOf } from '$lib/remote/testHarness'
+import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { getUserPermissions } from '$lib/infra/hooks/auth.server'
+import { statusOf } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { load } from '../../f/[id]/+page.server'
 import { GET } from './+server'
 
-vi.mock('$lib/images/provider.server', () => ({
+vi.mock('$lib/infra/media/images/provider.server', () => ({
   getImageProvider: () => {
     const payload = async () => ({
       data: new ArrayBuffer(1),

@@ -1,6 +1,6 @@
 import type { Author } from '$lib/entities/displayName'
-import type { MessageKey } from '$lib/i18n/message'
-import { isDatedMoment } from '$lib/i18n/relativeTime'
+import type { MessageKey } from '$lib/ui/i18n/message'
+import { isDatedMoment } from '$lib/ui/i18n/relativeTime'
 import type { CardLine } from './line'
 
 /**

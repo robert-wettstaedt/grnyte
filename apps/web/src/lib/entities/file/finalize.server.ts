@@ -1,17 +1,22 @@
 import { getRequestEvent } from '$app/server'
 import { storageAs } from '$lib/auth/server/authServer.server'
 import { requireLiveSession } from '$lib/auth/server/session.server'
-import * as schema from '$lib/db/schema'
-import { bunnyStreams, files, type File } from '$lib/db/schema'
+import { formError } from '$lib/components/forms/schemas'
+import type * as z from '$lib/components/forms/zod'
 import { insertEvent } from '$lib/entities/event/event.server'
-import { formError } from '$lib/forms/schemas'
-import type * as z from '$lib/forms/zod'
-import { DERIVATIVE_QUALITY, DERIVATIVE_SIZES, derivativePath, orientedDimensions } from '$lib/images/derivatives'
-import { getImageProvider } from '$lib/images/provider.server'
-import { logServerFailure } from '$lib/logging/failure.server'
-import { stringifyError } from '$lib/logging/stringify'
-import { authedRls, requireAuthed, type Context } from '$lib/remote/authed.server'
-import { getVideoProvider } from '$lib/videos/provider.server'
+import * as schema from '$lib/infra/db/schema'
+import { bunnyStreams, files, type File } from '$lib/infra/db/schema'
+import { logServerFailure } from '$lib/infra/logging/failure.server'
+import { stringifyError } from '$lib/infra/logging/stringify'
+import {
+  DERIVATIVE_QUALITY,
+  DERIVATIVE_SIZES,
+  derivativePath,
+  orientedDimensions,
+} from '$lib/infra/media/images/derivatives'
+import { getImageProvider } from '$lib/infra/media/images/provider.server'
+import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
+import { authedRls, requireAuthed, type Context } from '$lib/infra/remote/authed.server'
 import { createId as createCuid2 } from '@paralleldrive/cuid2'
 import { error, isHttpError } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'

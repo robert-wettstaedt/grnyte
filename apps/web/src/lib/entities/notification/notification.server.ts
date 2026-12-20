@@ -9,9 +9,9 @@
  */
 import { REGION_PERMISSION_READ } from '$lib/auth'
 import { getReferences } from '$lib/components/Markdown/lib/remark-references'
-import { pinnedTx } from '$lib/db/pinned.server'
-import { notifications, regionMembers, rolePermissions, users } from '$lib/db/schema'
 import { objectColumns, type EventObject } from '$lib/entities/event/event.server'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { notifications, regionMembers, rolePermissions, users } from '$lib/infra/db/schema'
 import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
 import type { NotificationSourceType } from './dto'
 import { sourceTraits } from './sourceType'

@@ -1,8 +1,4 @@
-/**
- * Each move's optimistic write against its server handler: one fixture on the throwaway DB, the maintainer's device
- * loaded from it, the move applied on both, then every synced column of the guidebook compared.
- */
-import { reachable, sql } from '$lib/db/testDb'
+import { orderFingerprint } from '$lib/components/forms/fingerprint'
 import { areaMoveQueue } from '$lib/entities/area/queue'
 import { blockMoveQueue, blockReorderQueue } from '$lib/entities/block/queue'
 import { moveNames } from '$lib/entities/deviceMoves'
@@ -10,8 +6,12 @@ import { moveTopoLines } from '$lib/entities/route/offBlockLines'
 import { routeMoveQueue } from '$lib/entities/route/queue'
 import { offBlockLinesFingerprint } from '$lib/entities/topo/fingerprint'
 import { topoReorderQueue } from '$lib/entities/topo/queue'
-import { orderFingerprint } from '$lib/forms/fingerprint'
-import { useMaintainerRegion } from '$lib/remote/testRegion'
+/**
+ * Each move's optimistic write against its server handler: one fixture on the throwaway DB, the maintainer's device
+ * loaded from it, the move applied on both, then every synced column of the guidebook compared.
+ */
+import { reachable, sql } from '$lib/infra/db/testDb'
+import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { deviceParity } from './deviceParity.fixture'
 

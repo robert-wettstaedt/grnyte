@@ -1,6 +1,6 @@
-import { fingerprint } from '$lib/forms/fingerprint'
-import { formError, nameSchema, stringToIntOptional, stringToNumberOptional } from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
+import { fingerprint } from '$lib/components/forms/fingerprint'
+import { formError, nameSchema, stringToIntOptional, stringToNumberOptional } from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
 import { DEFAULT_TAGS } from './tagVocabulary'
 
 /** `[west, south, east, north]` in degrees, the order MapLibre's raster `bounds` takes. */

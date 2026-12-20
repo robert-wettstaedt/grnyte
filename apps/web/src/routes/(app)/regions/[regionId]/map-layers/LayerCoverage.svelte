@@ -1,10 +1,10 @@
 <!-- A layer's coverage: read from the service and shown read-only, or typed when the service gives
      none. Holds its height while reading, so the fields below do not move when the answer lands. -->
 <script lang="ts">
+  import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
+  import type { StoreField } from '$lib/components/forms/store.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import type { LonLatBounds } from '$lib/entities/region/settings'
-  import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
-  import type { StoreField } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
 
   interface Props {

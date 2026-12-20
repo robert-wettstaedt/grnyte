@@ -2,8 +2,8 @@
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME, PUBLIC_STATUS_URL } from '$env/static/public'
-  import Logo from '$lib/assets/logo.svg'
   import { m } from '$lib/paraglide/messages'
+  import Logo from '$lib/ui/assets/logo.svg'
   import type { Snippet } from 'svelte'
   import { legalLinks } from '../legal/links'
 

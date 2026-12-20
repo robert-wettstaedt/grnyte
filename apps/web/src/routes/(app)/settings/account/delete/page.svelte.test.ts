@@ -1,6 +1,6 @@
 import { confirmWithCode, methods, resetReauthRemote, submitNeedingConfirmation } from '$lib/auth/reauth/reauth.fixture'
-import { formError } from '$lib/forms/schemas'
-import { settle } from '$lib/forms/screen.fixture'
+import { formError } from '$lib/components/forms/schemas'
+import { settle } from '$lib/components/forms/screen.fixture'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -25,8 +25,8 @@ vi.mock(
   '$lib/auth/methods/identities.remote',
   async () => (await import('$lib/auth/reauth/reauth.fixture')).identitiesRemote,
 )
-vi.mock('$lib/state/pwa/push.svelte', () => ({ disablePush: vi.fn(async () => {}) }))
-vi.mock('$lib/state/pwa/wipe', () => ({ setLeaving: vi.fn(), wipeAndLeave: vi.fn() }))
+vi.mock('$lib/ui/state/pwa/push.svelte', () => ({ disablePush: vi.fn(async () => {}) }))
+vi.mock('$lib/ui/state/pwa/wipe', () => ({ setLeaving: vi.fn(), wipeAndLeave: vi.fn() }))
 
 const submitButton = () => screen.getByRole('button', { name: 'Delete' })
 

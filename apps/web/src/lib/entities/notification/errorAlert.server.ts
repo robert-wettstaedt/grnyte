@@ -1,7 +1,7 @@
 /** Tell whoever runs the app about error-log messages nobody has seen yet. Not a `notifications`
  *  row: those need a `region_fk` (see `feedback` in `schema.ts`), and Zero syncs them to clients. */
-import { pinnedTx } from '$lib/db/pinned.server'
-import { clientErrorLogs } from '$lib/db/schema'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { clientErrorLogs } from '$lib/infra/db/schema'
 import { m } from '$lib/paraglide/messages'
 import { and, asc, isNull, lte, notLike, sql } from 'drizzle-orm'
 import { alertAppAdmins } from './adminAlert.server'

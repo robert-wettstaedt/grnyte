@@ -1,6 +1,7 @@
 import { getRequestEvent } from '$app/server'
 // @vitest-environment node
 import { hasGrant, issueReauthCode, sessionCaller, writeGrant } from '$lib/auth/reauth/reauth.server'
+import { formError } from '$lib/components/forms/schemas'
 import {
   createThrowawayUser,
   dropThrowawayUser,
@@ -10,9 +11,8 @@ import {
   seedUsers,
   sql,
   type SeedUser,
-} from '$lib/db/testDb'
-import { formError } from '$lib/forms/schemas'
-import { asRequest, withLocals } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { asRequest, withLocals } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deleteAccountCommand, updateEmailCommand, updatePasswordCommand } from './account.remote'
 
@@ -33,7 +33,7 @@ const admin = vi.hoisted(() => ({
   updates: [] as [string, unknown][],
 }))
 const SESSION = { access_token: 'new.access.token', refresh_token: 'new-refresh' }
-vi.mock('$lib/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
   supabaseAdmin: (options: unknown) => {
     admin.options.push(options)
     return {
@@ -62,13 +62,13 @@ vi.mock('$lib/auth/server/authServer.server', () => ({
     },
   }),
 }))
-vi.mock('$lib/email/send.server', async () =>
-  (await import('$lib/email/send.fixture')).recordingSend(({ template, to }: { template: string; to: string }) =>
+vi.mock('$lib/infra/email/send.server', async () =>
+  (await import('$lib/infra/email/send.fixture')).recordingSend(({ template, to }: { template: string; to: string }) =>
     gotrue.mails.push({ template, to }),
   ),
 )
 vi.mock('$lib/auth/server/events.server', () => ({ noteMailRefusal: async () => {} }))
-vi.mock('$lib/logging/failure.server', () => ({ logServerFailure: async () => {} }))
+vi.mock('$lib/infra/logging/failure.server', () => ({ logServerFailure: async () => {} }))
 
 let user: SeedUser
 

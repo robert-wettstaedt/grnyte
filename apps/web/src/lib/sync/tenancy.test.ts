@@ -9,7 +9,7 @@
  *
  * This is the counterpart to `regionPolicies.test.ts`: that file covers the RLS that guards the
  * remote functions, this one covers the sync path, which RLS never sees. The connection, the
- * reachability probe and the seed-user lookup are shared with it via `$lib/db/testDb`.
+ * reachability probe and the seed-user lookup are shared with it via `$lib/infra/db/testDb`.
  *
  * Fixtures are two regions with one member each, so "a region you do not belong to" is a real
  * region with real content rather than an id that happens not to exist. `anon@` is the useful
@@ -18,8 +18,8 @@
  *
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { getUserPermissions } from '$lib/hooks/auth.server'
+import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { queries } from '$lib/sync/queries'
 import { schema } from '$lib/sync/zql-schema'
 import { zeroPostgresJS } from '@rocicorp/zero/server/adapters/postgresjs'

@@ -1,4 +1,4 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
 import { page } from '$app/state'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -23,13 +23,13 @@ vi.mock('$lib/entities/moderation/moderation.remote', () => ({
 }))
 vi.mock('$lib/entities/route/writes', () => writes)
 const nav = vi.hoisted(() => ({ exit: vi.fn(async () => {}) }))
-vi.mock('$lib/state/navigation.svelte', async (original) => ({
-  ...(await original<typeof import('$lib/state/navigation.svelte')>()),
+vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
+  ...(await original<typeof import('$lib/ui/state/navigation.svelte')>()),
   exit: nav.exit,
 }))
 vi.mock('$lib/entities/moderation/writes', () => ({ undoRemoval: undo.undoRemoval }))
-vi.mock('$lib/state/toast/toast', async (original) => ({
-  ...(await original<typeof import('$lib/state/toast/toast')>()),
+vi.mock('$lib/ui/state/toast/toast', async (original) => ({
+  ...(await original<typeof import('$lib/ui/state/toast/toast')>()),
   notifyUndo: undo.notifyUndo,
 }))
 vi.mock('$lib/components/Markdown/Markdown.svelte', () => ({ default: () => {} }))

@@ -1,4 +1,4 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -61,7 +61,7 @@ vi.mock('$lib/entities/moderation/moderation.remote', () => ({
 vi.mock('$lib/entities/moderation/writes', () => writes)
 vi.mock('$lib/entities/report/reports.remote', () => ({ listRegionReports: () => reports.query }))
 vi.mock('$lib/entities/report/writes', () => ({ dismissReports: reports.dismissReports }))
-vi.mock('$lib/state/global.svelte', () => ({
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ user: { id: 3 }, userRegions: [{ permissions: ['region.delete'], regionFk: 1 }] }),
 }))
 

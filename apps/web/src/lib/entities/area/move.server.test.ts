@@ -1,5 +1,5 @@
-import { reachable, seedRegion, sql } from '$lib/db/testDb'
-import { useMaintainerRegion } from '$lib/remote/testRegion'
+import { reachable, seedRegion, sql } from '$lib/infra/db/testDb'
+import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
 import { describe, expect, it } from 'vitest'
 
 // `areas.move` through the mutator, as the caller: the tree stays a tree, and everything under follows.

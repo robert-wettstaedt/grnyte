@@ -1,6 +1,6 @@
 import { IDENTITY_TARGETS, type OAuthProvider } from '$lib/auth'
-import { pinnedTx, type Tx } from '$lib/db/pinned.server'
-import { logServerFailure } from '$lib/logging/failure.server'
+import { pinnedTx, type Tx } from '$lib/infra/db/pinned.server'
+import { logServerFailure } from '$lib/infra/logging/failure.server'
 import { sql } from 'drizzle-orm'
 
 export interface SignInMethods {

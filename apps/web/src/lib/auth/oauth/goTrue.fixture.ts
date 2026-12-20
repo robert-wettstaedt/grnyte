@@ -1,6 +1,6 @@
 /** GoTrue faked at fetch, and the helpers the OAuth tracer and the app handoff tests share. */
 import { verifyAccessToken } from '$lib/auth/server/verify.server'
-import { sql } from '$lib/db/testDb'
+import { sql } from '$lib/infra/db/testDb'
 import { createServerClient } from '@supabase/ssr'
 import { SignJWT } from 'jose'
 import { vi } from 'vitest'

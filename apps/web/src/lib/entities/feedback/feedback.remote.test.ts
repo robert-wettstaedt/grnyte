@@ -2,13 +2,13 @@
  * `replyToFeedback` through the real handler: a failed send must leave the row answerable again.
  * Assert on the database afterwards.
  */
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { sendEmailOutcome } from '$lib/email/send.server'
-import { asRequest } from '$lib/remote/testHarness'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { sendEmailOutcome } from '$lib/infra/email/send.server'
+import { asRequest } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { listFeedback, replyToFeedback } from './feedback.remote'
 
-vi.mock('$lib/email/send.server', () => ({ sendEmailOutcome: vi.fn() }))
+vi.mock('$lib/infra/email/send.server', () => ({ sendEmailOutcome: vi.fn() }))
 
 const BODY = '__feedback_remote_test__'
 

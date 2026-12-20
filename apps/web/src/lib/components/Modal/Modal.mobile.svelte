@@ -13,7 +13,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import PillHost from '$lib/components/StatusPill/PillHost.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { createPillSurface } from '$lib/state/pill.svelte'
+  import { createPillSurface } from '$lib/ui/state/pill.svelte'
   import { Portal } from '@skeletonlabs/skeleton-svelte'
   import { BottomSheet } from 'svelte-bottom-sheet'
   import type { MobileProps } from './types'

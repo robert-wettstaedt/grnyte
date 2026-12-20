@@ -1,12 +1,12 @@
+import { formError } from '$lib/components/forms/schemas'
+import type { UserRegion } from '$lib/entities/region/dto'
 /**
  * The load-and-gate pairs the topo mutations share. Every one authorizes on a region_fk, which the
  * block row and the topo row each carry their own copy of, so the subject row is the whole choice.
  */
-import * as schema from '$lib/db/schema'
-import { blocks, topos } from '$lib/db/schema'
-import type { UserRegion } from '$lib/entities/region/dto'
-import { formError } from '$lib/forms/schemas'
-import { requireRow } from '$lib/remote/require.server'
+import * as schema from '$lib/infra/db/schema'
+import { blocks, topos } from '$lib/infra/db/schema'
+import { requireRow } from '$lib/infra/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'

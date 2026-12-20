@@ -1,5 +1,5 @@
 /** `appEndpoint`, called with built requests and the locals the hook would set. */
-import { formError } from '$lib/forms/schemas'
+import { formError } from '$lib/components/forms/schemas'
 import { error, invalid, type RequestEvent } from '@sveltejs/kit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

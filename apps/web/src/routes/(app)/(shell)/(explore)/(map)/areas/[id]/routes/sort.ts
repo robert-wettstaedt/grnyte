@@ -1,5 +1,5 @@
 import type { RouteListItem } from '$lib/entities/route/dto'
-import { nameCollator } from '$lib/i18n/collator'
+import { nameCollator } from '$lib/ui/i18n/collator'
 
 export type SortDir = 'asc' | 'desc'
 export type SortField = 'distance' | 'grade' | 'name' | 'rating'

@@ -1,5 +1,5 @@
-import { pinnedTx } from '$lib/db/pinned.server'
-import { notifications } from '$lib/db/schema'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { notifications } from '$lib/infra/db/schema'
 import { and, count, inArray, isNull, notInArray, sql, type AnyColumn } from 'drizzle-orm'
 import { QUEUE_ONLY } from './sourceType'
 

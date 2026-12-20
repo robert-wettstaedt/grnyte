@@ -1,6 +1,6 @@
-import { pinnedTx } from '$lib/db/pinned.server'
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
 import { toDisplayName } from '$lib/entities/displayName'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { recordRemoval } from './record.server'
 import { readStatement } from './statement.server'

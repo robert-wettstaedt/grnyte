@@ -1,4 +1,4 @@
-import { authedQuery } from '$lib/remote/authed.server'
+import { authedQuery } from '$lib/infra/remote/authed.server'
 import { mergePreviewSchema } from './dto'
 import { mergePreview as body } from './preview.server'
 

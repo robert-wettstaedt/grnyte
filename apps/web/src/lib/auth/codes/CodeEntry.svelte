@@ -1,12 +1,12 @@
 <script lang="ts">
   import Banner from '$lib/components/Banner/Banner.svelte'
+  import AuthField from '$lib/components/forms/fields/AuthField.svelte'
+  import { serverMessage } from '$lib/components/forms/issue'
+  import { formError } from '$lib/components/forms/schemas'
+  import type { StoreField } from '$lib/components/forms/store.svelte'
   import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
-  import AuthField from '$lib/forms/fields/AuthField.svelte'
-  import { serverMessage } from '$lib/forms/issue'
-  import { formError } from '$lib/forms/schemas'
-  import type { StoreField } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/state/motion.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
   import { tick } from 'svelte'
   import { slide } from 'svelte/transition'
 

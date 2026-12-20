@@ -1,6 +1,6 @@
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
 import { regionTagUsage } from '$lib/entities/region/regions.server'
-import { authedRun } from '$lib/remote/authed.server'
+import { authedRun } from '$lib/infra/remote/authed.server'
 
 export const POST = appEndpoint('regions/tag-usage', {
   auth: 'bearer',

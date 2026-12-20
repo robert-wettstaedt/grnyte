@@ -10,13 +10,13 @@
  *
  * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const remove = vi.fn(async () => {})
 const listVideos = vi.fn(async () => ({ guids: [] as string[], total: 0 }))
 
-vi.mock('$lib/videos/provider.server', () => ({
+vi.mock('$lib/infra/media/videos/provider.server', () => ({
   getVideoProvider: () => ({
     createUpload: vi.fn(),
     listStaleUploads: vi.fn(async () => []),

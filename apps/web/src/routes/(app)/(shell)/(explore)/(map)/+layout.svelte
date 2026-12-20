@@ -4,7 +4,6 @@
   import { page } from '$app/state'
   import type { RouteId } from '$app/types'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import Logo from '$lib/assets/logo.svg'
   import PillHost from '$lib/components/StatusPill/PillHost.svelte'
   import UpdateBadge from '$lib/components/UpdateBadge/UpdateBadge.svelte'
   import { rowNid } from '$lib/entities/deviceId.svelte'
@@ -14,18 +13,19 @@
   import Map from '$lib/map/Map.svelte'
   import { BLOCK_LABEL_ZOOM, type MapCameraClaim, type MapFocus } from '$lib/map/types'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { dismiss, replaceUrl } from '$lib/state/navigation.svelte'
-  import { createPillSurface } from '$lib/state/pill.svelte'
-  import { applyUpdateOnClick } from '$lib/state/pwa/updateReady.svelte'
+  import Logo from '$lib/ui/assets/logo.svg'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { dismiss, replaceUrl } from '$lib/ui/state/navigation.svelte'
+  import { createPillSurface } from '$lib/ui/state/pill.svelte'
+  import { applyUpdateOnClick } from '$lib/ui/state/pwa/updateReady.svelte'
   import {
     liveRouteFilter,
     liveSearchQuery,
     setLiveRouteFilter,
     setLiveSearchQuery,
     setMatchingRoutes,
-  } from '$lib/state/search/searchQuery.svelte'
-  import { visualViewport } from '$lib/state/visualViewport.svelte'
+  } from '$lib/ui/state/search/searchQuery.svelte'
+  import { visualViewport } from '$lib/ui/state/visualViewport.svelte'
   import { untrack } from 'svelte'
   import { fly } from 'svelte/transition'
   import Modal from '../Modal/Modal.svelte'

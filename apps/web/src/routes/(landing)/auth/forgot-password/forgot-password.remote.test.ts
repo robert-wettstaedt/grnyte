@@ -3,9 +3,9 @@
  */
 import { CONTESTED_SIGNUP } from '$lib/auth'
 import { MAX_TRIES } from '$lib/auth/codes/codeAttempts.server'
-import { deleteStaleFixtureAccounts, fixtureRun, reachable, sql } from '$lib/db/testDb'
-import { solvedProofOfWork } from '$lib/forms/bot/proofOfWorkFixture'
-import { asAnonymousRequest, callForm, refusalKeys } from '$lib/remote/testHarness'
+import { solvedProofOfWork } from '$lib/components/forms/bot/proofOfWorkFixture'
+import { deleteStaleFixtureAccounts, fixtureRun, reachable, sql } from '$lib/infra/db/testDb'
+import { asAnonymousRequest, callForm, refusalKeys } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { forgotPassword } from './forgot-password.remote'
 
@@ -25,7 +25,7 @@ let resetError: null | { code: string; message: string; status: number } = null
 let flagError: null | { code: string; message: string } = null
 const nonces: string[] = []
 
-vi.mock('$lib/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({
     auth: {
       admin: {

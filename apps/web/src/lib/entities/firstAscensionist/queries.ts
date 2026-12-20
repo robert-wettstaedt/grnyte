@@ -1,4 +1,4 @@
-import * as z from '$lib/forms/zod'
+import * as z from '$lib/components/forms/zod'
 import { regionMemberCan } from '$lib/sync/permissions'
 import { zql } from '$lib/sync/zql-schema.gen'
 import { defineQuery } from '@rocicorp/zero'

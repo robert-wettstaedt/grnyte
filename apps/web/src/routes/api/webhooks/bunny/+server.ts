@@ -1,6 +1,6 @@
 import { PUBLIC_BUNNY_STREAM_LIBRARY_ID } from '$env/static/public'
 import { promoteReadiness } from '$lib/entities/file/readiness.server'
-import { getVideoProvider } from '$lib/videos/provider.server'
+import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
 import { text } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 

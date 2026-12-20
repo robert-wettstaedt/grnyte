@@ -1,6 +1,11 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
+  import { editSession } from '$lib/components/forms/gate/editSession.svelte'
+  import FormGate from '$lib/components/forms/gate/FormGate.svelte'
+  import { seedKeyOf } from '$lib/components/forms/gate/gate'
+  import { createFormStore } from '$lib/components/forms/store.svelte'
+  import { restoreFields, wasOf, type RefusedWrite } from '$lib/components/forms/was'
   import { areaDetail } from '$lib/entities/area/resources.svelte'
   import BlockForm from '$lib/entities/block/BlockForm.svelte'
   import { blockActionSchema, type BlockDetail, type BlockFormInput } from '$lib/entities/block/dto'
@@ -9,16 +14,11 @@
   import { setBlockGeolocation, updateBlock } from '$lib/entities/block/writes'
   import { rowArg, rowNid, rowRef } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
-  import { editSession } from '$lib/forms/gate/editSession.svelte'
-  import FormGate from '$lib/forms/gate/FormGate.svelte'
-  import { seedKeyOf } from '$lib/forms/gate/gate'
-  import { createFormStore } from '$lib/forms/store.svelte'
-  import { restoreFields, wasOf, type RefusedWrite } from '$lib/forms/was'
+  import { runCommand } from '$lib/infra/remote/mutation'
   import { m } from '$lib/paraglide/messages'
-  import { runCommand } from '$lib/remote/mutation'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { exit } from '$lib/state/navigation.svelte'
-  import { notifyError, toaster } from '$lib/state/toast/toast'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { exit } from '$lib/ui/state/navigation.svelte'
+  import { notifyError, toaster } from '$lib/ui/state/toast/toast'
 
   // Shared body for the two block-editor routes: /edit opens on the form, /move jumps
   // straight to the map picker. Both submit `updateBlock`, so the form must carry the

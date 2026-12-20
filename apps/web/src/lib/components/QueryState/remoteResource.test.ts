@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { remoteResource } from './remoteResource'
 
 const online = vi.hoisted(() => ({ value: true }))
-vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => online.value }))
+vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => online.value }))
 
 /** Only the four fields the adapter reads, in the combinations Kit's `Query` can actually produce. */
 const fake = <T>(query: { current?: T; error?: unknown; loading: boolean; ready: boolean }) =>

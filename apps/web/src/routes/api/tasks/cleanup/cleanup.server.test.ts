@@ -1,9 +1,9 @@
+import { ERASED_COMMENT } from '$lib/entities/user/delete.server'
 /**
  * The staging sweep reads every page of the listing: `list` stops at its limit without saying so,
  * and stale uploads past the first page were never removed.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, sql } from '$lib/db/testDb'
-import { ERASED_COMMENT } from '$lib/entities/user/delete.server'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql } from '$lib/infra/db/testDb'
 import { describe, expect, it, vi } from 'vitest'
 import { POST } from './+server'
 
@@ -26,7 +26,7 @@ const objects = [
 ]
 const removed: string[] = []
 
-vi.mock('$lib/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({
     storage: {
       from: () => ({
@@ -42,8 +42,8 @@ vi.mock('$lib/db/supabaseAdmin.server', () => ({
     },
   }),
 }))
-vi.mock('$lib/remote/cron.server', () => ({ isCronAuthorized: () => true }))
-vi.mock('$lib/videos/provider.server', () => ({
+vi.mock('$lib/infra/remote/cron.server', () => ({ isCronAuthorized: () => true }))
+vi.mock('$lib/infra/media/videos/provider.server', () => ({
   getVideoProvider: () => ({ deleteVideo: async () => {}, listStaleUploads: async () => [] }),
 }))
 vi.mock('$lib/entities/file/cleanup.server', () => ({ reportBunnyOrphans: async () => {} }))

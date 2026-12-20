@@ -1,15 +1,15 @@
 <script lang="ts">
   import { PUBLIC_APPLICATION_NAME, PUBLIC_ORIGIN } from '$env/static/public'
   import SignOutGuard from '$lib/components/SignOutGuard/SignOutGuard.svelte'
-  import { watchForCrash } from '$lib/logging/crash'
+  import { watchForCrash } from '$lib/infra/logging/crash'
   import { m } from '$lib/paraglide/messages'
   import '../app.css'
   // Imported for its module side effect only: `beforeinstallprompt` fires once, early in the page
   // load, and the surfaces that promote installing are all several navigations away. Registering
   // the listener from any of them would mean catching the event only by luck.
-  import '$lib/state/pwa/install.svelte'
+  import '$lib/ui/state/pwa/install.svelte'
   import { getLocale, locales } from '$lib/paraglide/runtime'
-  import { registerServiceWorker } from '$lib/state/pwa/serviceWorker'
+  import { registerServiceWorker } from '$lib/ui/state/pwa/serviceWorker'
   import markdownDarkCssUrl from 'github-markdown-css/github-markdown-dark.css?url'
   import markdownLightCssUrl from 'github-markdown-css/github-markdown-light.css?url'
   import { onMount } from 'svelte'

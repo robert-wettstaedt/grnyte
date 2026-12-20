@@ -1,4 +1,4 @@
-import { appRole } from '$lib/db/schema'
+import { appRole } from '$lib/infra/db/schema'
 import { describe, expect, it } from 'vitest'
 import { roleLabel } from './mapper'
 

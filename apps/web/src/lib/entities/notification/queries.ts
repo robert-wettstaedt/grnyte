@@ -1,5 +1,5 @@
+import * as z from '$lib/components/forms/zod'
 import { relatedFileTree, relatedRouteTree } from '$lib/entities/event/queries'
-import * as z from '$lib/forms/zod'
 import { authenticatedUserCan, relatedRegion, type QueryContext } from '$lib/sync/permissions'
 import { zql } from '$lib/sync/zql-schema.gen'
 import { defineQuery } from '@rocicorp/zero'

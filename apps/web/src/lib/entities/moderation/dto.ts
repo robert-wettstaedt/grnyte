@@ -1,6 +1,6 @@
+import { formError, rowId } from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
 import type { DisplayName } from '$lib/entities/displayName'
-import { formError, rowId } from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
 
 export const moderationGround: ['unlawful', 'harassment', 'personal_data', 'impersonation', 'spam', 'terms_breach'] = [
   'unlawful',

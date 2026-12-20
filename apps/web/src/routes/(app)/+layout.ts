@@ -1,5 +1,5 @@
 import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$env/static/public'
-import { start } from '$lib/state/engine'
+import { start } from '$lib/ui/state/engine'
 import { createBrowserClient } from '@supabase/ssr'
 import type { LayoutLoad } from './$types'
 

@@ -1,3 +1,4 @@
+import { formError } from '$lib/components/forms/schemas'
 // @vitest-environment node
 /**
  * The app-level half of region administration: the guardrails that keep a region administrable
@@ -14,10 +15,9 @@
  *
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
-import { db } from '$lib/db/db.server'
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { formError } from '$lib/forms/schemas'
-import { LOCK } from '$lib/remote/lock.server'
+import { db } from '$lib/infra/db/db.server'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { LOCK } from '$lib/infra/remote/lock.server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { assertMemberChangeAllowed, assertNotOwner, findActiveMember, resolveRestore } from './guards.server'
 import { stallsOnLock } from './testLock'

@@ -5,9 +5,9 @@
 import { CONTESTED_SIGNUP } from '$lib/auth'
 import { cookieJar } from '$lib/auth/oauth/cookieJar.fixture'
 import { sessionCaller, writeGrant } from '$lib/auth/reauth/reauth.server'
-import { supabaseAdmin } from '$lib/db/supabaseAdmin.server'
-import { sql } from '$lib/db/testDb'
-import { asAnonymousRequest, callForm, withLocals } from '$lib/remote/testHarness'
+import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
+import { sql } from '$lib/infra/db/testDb'
+import { asAnonymousRequest, callForm, withLocals } from '$lib/infra/remote/testHarness'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { updatePasswordCommand } from '../../../routes/(app)/settings/account.remote'
@@ -22,7 +22,7 @@ import {
 
 // grnyte's own mails go through Resend, never the stack's mail catcher: recorded here instead.
 const sent = vi.hoisted(() => [] as { template: string; to: string }[])
-vi.mock('$lib/email/send.server', () => ({
+vi.mock('$lib/infra/email/send.server', () => ({
   sendEmail: async ({ template, to }: { template: string; to: string }) => {
     sent.push({ template, to })
     return true

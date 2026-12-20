@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { splitMessage, type MessageKey } from '$lib/i18n/message'
+  import { splitMessage, type MessageKey } from '$lib/ui/i18n/message'
   import type { Snippet } from 'svelte'
 
   interface Props {

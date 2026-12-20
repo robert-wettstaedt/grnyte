@@ -1,5 +1,6 @@
 /** The write route, through `handleSyncMutate` and its Response; read back through the queries the screens use. */
 import { env } from '$env/dynamic/private'
+import { zero } from '$lib/entities/event/testContext'
 import {
   createThrowawayUser,
   dropGuidebookRegion,
@@ -8,10 +9,9 @@ import {
   seedRegion,
   sql,
   type SeedUser,
-} from '$lib/db/testDb'
-import { zero } from '$lib/entities/event/testContext'
-import { getUserPermissions } from '$lib/hooks/auth.server'
-import { newSession, sessionToken, signAccessToken } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { getUserPermissions } from '$lib/infra/hooks/auth.server'
+import { newSession, sessionToken, signAccessToken } from '$lib/infra/remote/testHarness'
 import { queries } from '$lib/sync/queries'
 import { ApplicationError, defineMutators, mustGetMutator } from '@rocicorp/zero'
 import { isHttpError } from '@sveltejs/kit'

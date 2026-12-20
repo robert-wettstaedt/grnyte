@@ -1,5 +1,5 @@
+import * as z from '$lib/components/forms/zod'
 import { removableRowArgs } from '$lib/entities/moderation/dto'
-import * as z from '$lib/forms/zod'
 import { defineMutator } from '@rocicorp/zero'
 import {
   addParkingSchema,

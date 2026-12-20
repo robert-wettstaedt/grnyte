@@ -21,9 +21,9 @@
   import type { RouteListItem } from '$lib/entities/route/dto'
   import { routeList } from '$lib/entities/route/resources.svelte'
   import { userList } from '$lib/entities/user/resources.svelte'
-  import { compareNames } from '$lib/i18n/collator'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { compareNames } from '$lib/ui/i18n/collator'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { sheetState } from '../../Modal/sheetState.svelte'
   import { matchScore } from './score'
 

@@ -1,7 +1,7 @@
 import { SUPABASE_SECRET_KEY } from '$env/static/private'
 import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$env/static/public'
 import type { VerifiedToken } from '$lib/auth'
-import { secretKeyFetch } from '$lib/db/supabaseAdmin.server'
+import { secretKeyFetch } from '$lib/infra/db/supabaseAdmin.server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { RequestEvent } from '@sveltejs/kit'
 import { decodeJwt } from 'jose'

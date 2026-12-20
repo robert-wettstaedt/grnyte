@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths'
   import Dialog from '$lib/components/Dialog/Dialog.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { push } from '$lib/state/navigation.svelte'
+  import { push } from '$lib/ui/state/navigation.svelte'
   import type { Snippet } from 'svelte'
   import type { HTMLButtonAttributes } from 'svelte/elements'
   import type { RemovableKind } from './dto'

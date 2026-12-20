@@ -1,4 +1,4 @@
-import { fingerprint } from '$lib/forms/fingerprint'
+import { fingerprint } from '$lib/components/forms/fingerprint'
 
 /** A topo line a route move or merge deletes, as both the device and the server can name it. */
 export interface OffBlockLine {

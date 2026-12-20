@@ -24,7 +24,7 @@ advisory locks. The script bodies become testable functions with a rolled-back s
 deleting decisions. After PR 1222, both scripts queue `sync_internal.enqueue_region` for the regions they touched,
 after commit.
 
-**How the existing system works, per this plan.** The scripts live in `apps/web/src/lib/db/scripts/region/` and share a
+**How the existing system works, per this plan.** The scripts live in `apps/web/src/lib/infra/db/scripts/region/` and share a
 raw-SQL core, `regionMove.ts`, which builds `map_*` temp tables and re-points `region_fk` table by table. A run
 refuses when the catalogue of `region_fk` tables differs from HANDLED_TABLES. move-area runs with triggers on, so
 `touch_marker` and `flush_markers` move both regions' markers. split runs with `session_replication_role = replica`,
