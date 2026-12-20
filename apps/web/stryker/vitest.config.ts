@@ -16,7 +16,10 @@ const PROJECT = process.env.STRYKER_PROJECT === 'server' ? 'server' : 'browser'
  * Stryker forces `pool: 'threads'`, and a worker thread keeps the timezone it started with: a test
  * that reassigns `process.env.TZ` mid-run reads the old zone and fails the initial test run.
  */
-const THREAD_HOSTILE_TESTS = ['src/lib/entities/event/cardView.test.ts', 'src/lib/ui/i18n/relativeTime.test.ts']
+const THREAD_HOSTILE_TESTS = [
+  'src/lib/entities/feed/event/card/cardView.test.ts',
+  'src/lib/ui/i18n/relativeTime.test.ts',
+]
 
 if (PROJECT === 'server') {
   // Stryker gives each test-runner child `STRYKER_MUTATOR_WORKER`, and the script starts one

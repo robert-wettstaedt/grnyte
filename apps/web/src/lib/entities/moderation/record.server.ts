@@ -1,4 +1,4 @@
-import { notify } from '$lib/entities/notification/notification.server'
+import { notify } from '$lib/entities/feed/notification/write/notification.server'
 import { closeReportsOn } from '$lib/entities/report/report.server'
 import { moderationDecisions, moderationDecisionSubjects } from '$lib/infra/db/schema'
 import type { Context } from '$lib/infra/remote/authed.server'

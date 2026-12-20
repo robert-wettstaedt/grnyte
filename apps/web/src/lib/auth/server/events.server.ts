@@ -116,7 +116,7 @@ async function alertOnSpike(kind: AuthEventKind): Promise<void> {
   if (!alert) return
 
   // Imported late: adminAlert sends mail, and the mail sender records events here.
-  const { alertAppAdmins } = await import('$lib/entities/notification/adminAlert.server')
+  const { alertAppAdmins } = await import('$lib/entities/feed/notification/alerts/adminAlert.server')
   await alertAppAdmins({
     email: ({ at, locale }) => {
       const title = m.push_authSpikeTitle({ kind }, at)

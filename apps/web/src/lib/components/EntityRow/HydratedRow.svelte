@@ -7,8 +7,8 @@
 -->
 <script lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import type { CardRow } from '$lib/entities/event/cardView'
-  import type { EventObjectType } from '$lib/entities/event/dto'
+  import type { CardRow } from '$lib/entities/feed/event/card/cardView'
+  import type { EventObjectType } from '$lib/entities/feed/event/model/dto'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import { resolveMessage, type MessageKey } from '$lib/ui/i18n/message'
   import { getGlobalState } from '$lib/ui/state/global.svelte'

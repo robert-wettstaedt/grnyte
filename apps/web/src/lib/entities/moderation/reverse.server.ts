@@ -5,7 +5,7 @@ import {
   REGION_PERMISSION_READ,
 } from '$lib/auth'
 import { formError } from '$lib/components/forms/schemas'
-import { deleteEvent } from '$lib/entities/event/event.server'
+import { deleteEvent } from '$lib/entities/feed/event/emit/event.server'
 import { restoreAreaRow } from '$lib/entities/guidebook/area/lifecycle/lifecycle.server'
 import { restoreBlockRow } from '$lib/entities/guidebook/block/write/lifecycle.server'
 import { recalcUserGradeAndRating } from '$lib/entities/guidebook/route/attributes/user-grade.server'

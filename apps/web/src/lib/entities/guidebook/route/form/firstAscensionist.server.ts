@@ -1,4 +1,4 @@
-import { insertEvent } from '$lib/entities/event/event.server'
+import { insertEvent } from '$lib/entities/feed/event/emit/event.server'
 /**
  * Resolving submitted first-ascensionist climbers to `firstAscensionists` rows. DB-backed: it reads
  * and writes the region's climber list.

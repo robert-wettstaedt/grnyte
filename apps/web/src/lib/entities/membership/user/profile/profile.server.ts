@@ -3,7 +3,7 @@ import type * as z from '$lib/components/forms/zod'
 import { regionMembers, users } from '$lib/infra/db/schema'
 import type { Context } from '$lib/infra/remote/authed.server'
 import { and, eq, inArray, ne, sql } from 'drizzle-orm'
-import { createUpdateEvent } from '../../../event/event.server'
+import { createUpdateEvent } from '../../../feed/event/emit/event.server'
 import type { updateUsernameSchema, userSettingsSchema } from '../model/dto'
 import { writeUserSettings } from '../write/settings.server'
 

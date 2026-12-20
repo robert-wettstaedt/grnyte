@@ -1,4 +1,4 @@
-import { changed } from '$lib/entities/event/changed'
+import { changed } from '$lib/entities/feed/event/change/changed'
 
 /** Who last changed a field a refusal names, and when; null where no logged change says (design D8). */
 export type Conflict = { at: null | string; by: null | number; field: string; line?: number }

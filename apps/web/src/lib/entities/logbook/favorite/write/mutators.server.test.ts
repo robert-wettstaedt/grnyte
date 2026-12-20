@@ -1,4 +1,4 @@
-import { zero } from '$lib/entities/event/testContext'
+import { zero } from '$lib/entities/feed/event/emit/testContext'
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'

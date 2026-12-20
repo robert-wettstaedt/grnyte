@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { recordAuthEvent } from './events.server'
 
 const alerts = vi.hoisted(() => vi.fn())
-vi.mock('$lib/entities/notification/adminAlert.server', () => ({ alertAppAdmins: alerts }))
+vi.mock('$lib/entities/feed/notification/alerts/adminAlert.server', () => ({ alertAppAdmins: alerts }))
 
 const burst = async (kind: 'handoff_failed' | 'mail_quota' | 'oauth_state_mismatch' | 'reauth_failed') => {
   for (let i = 0; i < 21; i++) await recordAuthEvent(kind)

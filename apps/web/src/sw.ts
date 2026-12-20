@@ -9,7 +9,7 @@ import { cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from 'workbox-
 import { registerRoute } from 'workbox-routing'
 import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
 import { APP_HOME_PATH } from './lib/auth'
-import { isPushPayload, type PushPayload } from './lib/entities/notification/push'
+import { isPushPayload, type PushPayload } from './lib/entities/feed/notification/push/push'
 import { IMAGE_CACHE, isDerivativeRequest } from './lib/infra/media/images/derivatives'
 import { isStorableTile, OSM_TILE_HOST } from './lib/map/tiles'
 import { CLAIM_CHECK } from './lib/ui/state/pwa/serviceWorkerMessages'

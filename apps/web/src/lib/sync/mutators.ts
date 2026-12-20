@@ -1,3 +1,5 @@
+import { notificationsMutatorDefs } from '$lib/entities/feed/notification/write/mutators'
+import { reactionsMutatorDefs } from '$lib/entities/feed/reaction/write/mutators'
 import { feedbackMutatorDefs } from '$lib/entities/feedback/mutators'
 import { areasMutatorDefs } from '$lib/entities/guidebook/area/write/mutators'
 import { blocksMutatorDefs } from '$lib/entities/guidebook/block/write/mutators'
@@ -9,8 +11,6 @@ import { favoritesMutatorDefs } from '$lib/entities/logbook/favorite/write/mutat
 import { regionsMutatorDefs } from '$lib/entities/membership/region/write/mutators'
 import { usersMutatorDefs } from '$lib/entities/membership/user/write/mutators'
 import { moderationMutatorDefs } from '$lib/entities/moderation/mutators'
-import { notificationsMutatorDefs } from '$lib/entities/notification/mutators'
-import { reactionsMutatorDefs } from '$lib/entities/reaction/mutators'
 import { reportsMutatorDefs } from '$lib/entities/report/mutators'
 import { defineMutators } from '@rocicorp/zero'
 

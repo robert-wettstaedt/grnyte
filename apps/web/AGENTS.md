@@ -106,7 +106,7 @@ Supabase, Drizzle ORM.
 - At most 7 modules per folder under `src/lib`: a source file with its tests, stories and fixtures is one
   module, a subfolder is one. Group by sub-feature, never by kind of file (no `server/` or `tests/` folders);
   a component owned by one entity sits in that entity's folder. No barrel files. Exempt: `src/routes`,
-  generated folders (`paraglide`), and list-like folders (`infra/db/scripts/migrations`, `entities/event/cases`).
+  generated folders (`paraglide`), and list-like folders (`infra/db/scripts/migrations`, `entities/feed/event/cases`).
 - Display names come from the mapper only, typed as branded `DisplayName`
   (`entities/displayName.ts`): `toDisplayName`, or an own helper only if it answers differently
   (`blockName`). Never inline `name ?? ''`; pass `locale` on the server; fixtures use the helpers.

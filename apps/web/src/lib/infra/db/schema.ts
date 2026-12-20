@@ -6,12 +6,12 @@ import {
   REGION_PERMISSION_READ,
 } from '$lib/auth'
 import type * as z from '$lib/components/forms/zod'
+import { OUTLIVES_MEMBERSHIP } from '$lib/entities/feed/notification/row/sourceType'
 import { feedbackKind, feedbackStatus } from '$lib/entities/feedback/dto'
 import { videoReadiness } from '$lib/entities/guidebook/file/model/dto'
 import { DEFAULT_MAX_MEMBERS } from '$lib/entities/membership/region/model/limits'
 import type { RegionSettings } from '$lib/entities/membership/region/settings/settings'
 import { commentRemover, moderationGround, removableKind, type RemovedItem } from '$lib/entities/moderation/dto'
-import { OUTLIVES_MEMBERSHIP } from '$lib/entities/notification/sourceType'
 import { createId as createCuid2 } from '@paralleldrive/cuid2'
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm'
 import { relations, sql } from 'drizzle-orm'

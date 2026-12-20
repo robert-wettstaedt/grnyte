@@ -7,7 +7,7 @@
 import { feedbackAlertEmailContent } from '$lib/infra/email/feedback'
 import { m } from '$lib/paraglide/messages'
 import { resolveMessage } from '$lib/ui/i18n/message'
-import { alertAppAdmins } from '../notification/adminAlert.server'
+import { alertAppAdmins } from '../feed/notification/alerts/adminAlert.server'
 import type { FeedbackKind } from './dto'
 import { FEEDBACK_KIND_KEYS } from './mapper'
 

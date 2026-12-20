@@ -1,4 +1,4 @@
-import { zero } from '$lib/entities/event/testContext'
+import { zero } from '$lib/entities/feed/event/emit/testContext'
 /** The server read: a registered query definition, run as the caller, through the remote function itself. */
 import {
   createThrowawayUser,

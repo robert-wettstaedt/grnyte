@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { hasDeletionMarker, provisionProfile } from './provision.server'
 
 const alerts = vi.hoisted(() => [] as string[])
-vi.mock('$lib/entities/notification/signup.server', () => ({
+vi.mock('$lib/entities/feed/notification/alerts/signup.server', () => ({
   notifyAdminsOfSignup: async ({ username }: { username: string }) => {
     alerts.push(username)
   },

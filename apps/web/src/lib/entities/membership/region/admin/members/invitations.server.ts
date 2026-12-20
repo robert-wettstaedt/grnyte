@@ -6,7 +6,7 @@ import type { Context } from '$lib/infra/remote/authed.server'
 import { error } from '@sveltejs/kit'
 import { and, eq } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import { deleteEvent, insertEvent } from '../../../../event/event.server'
+import { deleteEvent, insertEvent } from '../../../../feed/event/emit/event.server'
 import type { inviteMemberSchema, RevokedInvitationSnapshot } from '../../model/dto'
 import { assertCanEdit } from '../../settings/edit.server'
 import {

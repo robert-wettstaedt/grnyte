@@ -1,4 +1,4 @@
-import { notifyOutOfBand } from '$lib/entities/notification/notification.server'
+import { notifyOutOfBand } from '$lib/entities/feed/notification/write/notification.server'
 /**
  * A membership mail that could go out next time holds its row for the next run, for a day; one
  * that never will is stamped at once, like a sent one.
@@ -32,7 +32,7 @@ vi.mock('$lib/infra/email/send.server', () => ({
 // only the mailed rows. One file, because tests in it run in turn and a run claims every due row.
 let pushOn = false
 const pushedTo: number[] = []
-vi.mock('$lib/entities/notification/push.server', () => ({
+vi.mock('$lib/entities/feed/notification/push/push.server', () => ({
   isPushConfigured: () => pushOn,
   sendPushToUser: async (_subscriptions: unknown, userFk: number) => {
     pushedTo.push(userFk)
@@ -43,8 +43,8 @@ vi.mock('$lib/entities/notification/push.server', () => ({
 // The scan limits, lowered per case so a small backlog can exceed them.
 let scanLimit = 1000
 let digestLimit = 500
-vi.mock('$lib/entities/notification/push', async (importOriginal) => {
-  const real = await importOriginal<typeof import('$lib/entities/notification/push')>()
+vi.mock('$lib/entities/feed/notification/push/push', async (importOriginal) => {
+  const real = await importOriginal<typeof import('$lib/entities/feed/notification/push/push')>()
   return Object.defineProperties(
     { ...real },
     {
@@ -56,8 +56,8 @@ vi.mock('$lib/entities/notification/push', async (importOriginal) => {
 // How many events each digest counted, in order, and which.
 const digestCounts: number[] = []
 const digestIds: number[][] = []
-vi.mock('$lib/entities/notification/digest.server', async (importOriginal) => {
-  const real = await importOriginal<typeof import('$lib/entities/notification/digest.server')>()
+vi.mock('$lib/entities/feed/notification/digest/digest.server', async (importOriginal) => {
+  const real = await importOriginal<typeof import('$lib/entities/feed/notification/digest/digest.server')>()
   return {
     ...real,
     digestCopy: (events: Parameters<typeof real.digestCopy>[0], ...rest: unknown[]) => {
@@ -85,7 +85,7 @@ vi.mock('$lib/infra/db/pinned.server', async (importOriginal) => {
     }) as typeof real.pinnedTx,
   }
 })
-vi.mock('$lib/entities/notification/errorAlert.server', () => ({ alertOnNewErrors: async () => 0 }))
+vi.mock('$lib/entities/feed/notification/alerts/errorAlert.server', () => ({ alertOnNewErrors: async () => 0 }))
 vi.mock('$lib/infra/remote/cron.server', () => ({ isCronAuthorized: () => true }))
 
 let regionId = 0

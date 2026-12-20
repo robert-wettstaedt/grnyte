@@ -59,8 +59,8 @@ vi.mock('$lib/infra/email/send.server', () => ({
 // A push that fails after the mail went out, to prove it cannot take the delivery stamp with it.
 const push = vi.hoisted(() => ({ fail: false }))
 
-vi.mock('../../../../notification/notification.server', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../../../../notification/notification.server')>()
+vi.mock('../../../../feed/notification/write/notification.server', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../../../feed/notification/write/notification.server')>()
   return {
     ...real,
     notifyOutOfBand: async (...args: Parameters<typeof real.notifyOutOfBand>) => {

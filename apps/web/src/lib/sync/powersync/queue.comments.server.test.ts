@@ -1,4 +1,4 @@
-import { deleteCommentQueue, postCommentQueue, restoreCommentQueue } from '$lib/entities/reaction/queue'
+import { deleteCommentQueue, postCommentQueue, restoreCommentQueue } from '$lib/entities/feed/reaction/write/queue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createUploader, enqueue, type QueueEntry } from './queue'
 import { db, log, queued, reopen, send, sent, state } from './queue.harness'

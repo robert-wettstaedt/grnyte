@@ -1,7 +1,7 @@
 import { browser } from '$app/environment'
 import { env as publicEnv } from '$env/dynamic/public'
 import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-import { subscribeToPush, unsubscribeFromPush } from '$lib/entities/notification/writes'
+import { subscribeToPush, unsubscribeFromPush } from '$lib/entities/feed/notification/write/writes'
 import { storage } from '$lib/ui/state/storage'
 
 /**

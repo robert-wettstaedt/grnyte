@@ -1,6 +1,6 @@
 /** The write route, through `handleSyncMutate` and its Response; read back through the queries the screens use. */
 import { env } from '$env/dynamic/private'
-import { zero } from '$lib/entities/event/testContext'
+import { zero } from '$lib/entities/feed/event/emit/testContext'
 import {
   createThrowawayUser,
   dropGuidebookRegion,

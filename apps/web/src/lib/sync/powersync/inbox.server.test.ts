@@ -1,6 +1,6 @@
-import { seedEventRegion, zero } from '$lib/entities/event/testContext'
-import type { NotificationListItem } from '$lib/entities/notification/dto'
-import { toNotification, type NotificationRow } from '$lib/entities/notification/mapper'
+import { seedEventRegion, zero } from '$lib/entities/feed/event/emit/testContext'
+import type { NotificationListItem } from '$lib/entities/feed/notification/model/dto'
+import { toNotification, type NotificationRow } from '$lib/entities/feed/notification/model/mapper'
 /**
  * The inbox and the unread count on the device against the server's reads: real rows on the throwaway DB, what the
  * reader's device would hold loaded into a Node PowerSync database, both answers mapped through `toNotification`.

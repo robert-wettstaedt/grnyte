@@ -1,4 +1,4 @@
-import { readStoredName } from '$lib/entities/event/storedName'
+import { readStoredName } from '$lib/entities/feed/event/card/text/storedName'
 import { survivorAnswers } from '$lib/entities/guidebook/merge/model/answers.fixture'
 import { reachable, sql } from '$lib/infra/db/testDb'
 import { useMaintainerRegion } from '$lib/infra/remote/testRegion'

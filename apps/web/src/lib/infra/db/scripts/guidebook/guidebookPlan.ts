@@ -4,8 +4,8 @@ import * as z from '../../../../components/forms/zod'
  * (`step3_ops.json`), and the helpers its writes are logged with. Every update carries the snapshot's value as
  * `old`; the writer refuses the run when the database no longer holds it.
  */
-import { changed } from '../../../../entities/event/changed'
-import { diffChanges, type EventChange, type EventDiff } from '../../../../entities/event/event.server'
+import { changed } from '../../../../entities/feed/event/change/changed'
+import { diffChanges, type EventChange, type EventDiff } from '../../../../entities/feed/event/emit/event.server'
 
 const id = z.int().check(z.positive())
 const text = z.nullable(z.string())

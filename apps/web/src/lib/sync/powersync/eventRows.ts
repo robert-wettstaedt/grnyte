@@ -1,4 +1,4 @@
-import type { EventRow } from '$lib/entities/event/mapper'
+import type { EventRow } from '$lib/entities/feed/event/model/mapper'
 import { cardRow, EVENT_CARD } from '@grnyte/shared/powersync/cardTree'
 
 /** A row of `EVENT_WINDOW_SQL`: one card, or none, with the window's horizon. */

@@ -43,7 +43,7 @@ export async function provisionProfile(input: ProfileInput): Promise<{ kind: 'cr
   if (typeof created !== 'number') return { kind: created }
 
   // Imported late: the auth hook reads hasDeletionMarker, and the alert chain loads push's env.
-  const { notifyAdminsOfSignup } = await import('$lib/entities/notification/signup.server')
+  const { notifyAdminsOfSignup } = await import('$lib/entities/feed/notification/alerts/signup.server')
   await notifyAdminsOfSignup({ origin: input.origin, userFk: created, username })
   return { kind: 'created' }
 }
