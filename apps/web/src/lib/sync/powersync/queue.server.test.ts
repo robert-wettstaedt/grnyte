@@ -1,4 +1,4 @@
-import { ascentQueue } from '$lib/entities/ascent/queue'
+import { ascentQueue } from '$lib/entities/logbook/ascent/write/queue'
 import { toNotification, type NotificationRow } from '$lib/entities/notification/mapper'
 import { markFeedSeenQueue, markReadQueue } from '$lib/entities/notification/queue'
 import { reactionQueue } from '$lib/entities/reaction/queue'

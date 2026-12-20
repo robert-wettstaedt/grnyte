@@ -1,7 +1,7 @@
 import { formError } from '$lib/components/forms/schemas'
 import * as z from '$lib/components/forms/zod'
-import type { AscentType } from '$lib/entities/ascent/dto'
 import type { Author } from '$lib/entities/displayName'
+import type { AscentType } from '$lib/entities/logbook/ascent/model/dto'
 import { removalSchema } from '$lib/entities/moderation/dto'
 import { fileEntityTypes } from '../upload/upload'
 

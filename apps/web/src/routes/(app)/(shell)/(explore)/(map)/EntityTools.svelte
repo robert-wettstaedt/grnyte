@@ -2,7 +2,7 @@
   import DirectionsButton from '$lib/components/DirectionsButton/DirectionsButton.svelte'
   import SaveButton from '$lib/components/SaveButton/SaveButton.svelte'
   import ShareButton from '$lib/components/ShareButton/ShareButton.svelte'
-  import type { SaveState } from '$lib/entities/favorite/save.svelte'
+  import type { SaveState } from '$lib/entities/logbook/favorite/write/save.svelte'
   import type { Coords } from '$lib/map/map'
   import ShowOnMapButton from './ShowOnMapButton.svelte'
 

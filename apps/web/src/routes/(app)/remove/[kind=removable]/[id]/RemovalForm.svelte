@@ -7,12 +7,12 @@
   import { createFormStore } from '$lib/components/forms/store.svelte'
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
-  import { deleteAscent } from '$lib/entities/ascent/writes'
   import { deleteArea } from '$lib/entities/guidebook/area/write/writes'
   import { deleteBlock } from '$lib/entities/guidebook/block/write/writes'
   import { deleteFile } from '$lib/entities/guidebook/file/write/writes'
   import { deleteRoute } from '$lib/entities/guidebook/route/write/writes'
   import { deleteTopo } from '$lib/entities/guidebook/topo/write/writes'
+  import { deleteAscent } from '$lib/entities/logbook/ascent/write/writes'
   import {
     goneForGood,
     REASON_MAX,

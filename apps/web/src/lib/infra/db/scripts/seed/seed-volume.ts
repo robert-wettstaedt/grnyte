@@ -324,7 +324,7 @@ await sql`
 console.log(`  blocks: ${blockIds.length} (+ ${geoIds.length} geolocations)`)
 
 // areaFks/areaIds denormalise the block's area chain (leaf sector -> root area),
-// matching route/save.server.ts so area filters find these routes.
+// matching guidebook/route/write/save.server.ts so area filters find these routes.
 const routeBlock: number[] = []
 const routeRows = blockIds.flatMap((blockId, bi) => {
   const areaFks = chainOf(blockRows[bi].area_fk)
@@ -587,7 +587,7 @@ if (EVENTS > 0) {
   console.log(`  events: ${eventRows.length}`)
 }
 
-// Edits as the saves diff them (`route/save.server.ts`, `block/save.server.ts`, `area/save.server.ts`):
+// Edits as the saves diff them (`guidebook/{route,block,area}/write/save.server.ts`):
 // those column names, values as text, ending at what the row holds now.
 if (UPDATES > 0) {
   const edits = Array.from({ length: UPDATES }, () => {

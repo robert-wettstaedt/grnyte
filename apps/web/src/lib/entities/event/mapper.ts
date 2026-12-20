@@ -1,4 +1,3 @@
-import { parseAccolade } from '$lib/entities/ascent/accolade'
 import { toActor, toDisplayName, type Author } from '$lib/entities/displayName'
 import type { DisplayName } from '$lib/entities/displayName'
 import type { EventEntity } from '$lib/entities/event/entity'
@@ -7,6 +6,7 @@ import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import { fileParent, toMediaFile } from '$lib/entities/guidebook/file/model/mapper'
 import { toRouteListItem, type RouteListRow } from '$lib/entities/guidebook/route/model/mapper'
 import { entityHref } from '$lib/entities/href'
+import { parseAccolade } from '$lib/entities/logbook/ascent/summary/accolade'
 import type { ReactionListItem } from '$lib/entities/reaction/dto'
 import { toReaction } from '$lib/entities/reaction/mapper'
 import type { RegionMembership } from '$lib/entities/region/dto'
@@ -251,9 +251,9 @@ function entityOf(row: EventRow, userRegions: RegionMembership[]): EventEntity |
       climbedAt: ascent.dateTime == null ? undefined : new Date(ascent.dateTime).getTime(),
       climberFk: ascent.createdBy,
       climberName: ascent.author?.username,
-      // `ascentCreatedBy` stamped back on, exactly as `ascent/mapper.ts` does. `toMediaFile`
+      // `ascentCreatedBy` stamped back on, exactly as `logbook/ascent/model/mapper.ts` does. `toMediaFile`
       // hard-codes it undefined on purpose, and it is the sole discriminator in
-      // `file/permissions.ts`: without it an ascent clip falls through to the EDIT branch, so a
+      // `guidebook/file/model/permissions.ts`: without it an ascent clip falls through to the EDIT branch, so a
       // maintainer who is not the climber could publish or delete somebody else's media.
       files: (ascent.files ?? []).map((file) => ({ ...toMediaFile(file), ascentCreatedBy: ascent.createdBy })),
       humidity: ascent.humidity ?? undefined,

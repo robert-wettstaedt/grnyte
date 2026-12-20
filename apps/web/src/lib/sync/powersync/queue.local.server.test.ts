@@ -1,3 +1,4 @@
+import { routeQueue } from '$lib/entities/guidebook/route/write/queue'
 /**
  * The queue against a running sync service: an ascent queued with no connection is replaced in place by the
  * server's copy, and one the server refuses leaves the device at the next checkpoint.
@@ -5,8 +6,7 @@
  * Needs a PowerSync service replicating the test database and verifying the test token secret, so it runs only with
  * POWERSYNC_QUEUE_LOCAL=1 (POWERSYNC_URL names the service).
  */
-import { ascentQueue } from '$lib/entities/ascent/queue'
-import { routeQueue } from '$lib/entities/guidebook/route/write/queue'
+import { ascentQueue } from '$lib/entities/logbook/ascent/write/queue'
 import { reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { sessionToken } from '$lib/infra/remote/testHarness'
 import { handleSyncMutate } from '$lib/sync/server/syncMutate.server'

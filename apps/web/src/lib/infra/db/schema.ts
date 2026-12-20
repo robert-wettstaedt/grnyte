@@ -1400,7 +1400,7 @@ export const routesToTags = table(
       .references((): AnyColumn => routes.id),
     // Free text rather than a foreign key: the vocabulary lives in `regions.settings.tags`, so each
     // region's admins own it and two regions may use the same word for different things. What may
-    // be written here is checked against the target region's list in `route/save.server.ts`.
+    // be written here is checked against the target region's list in `guidebook/route/write/save.server.ts`.
     tagFk: text('tag_fk').notNull(),
   },
   (table) => [

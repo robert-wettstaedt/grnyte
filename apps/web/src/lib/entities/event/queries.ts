@@ -127,7 +127,7 @@ const withObject = (ctx: Parameters<typeof relatedRegion>[0]) => {
           .related('topos', (q) => r(q).related('file', r)),
       )
       // `ascent` is not for rendering: it carries `createdBy`, the only discriminator
-      // `file/permissions.ts` has. Without it a clip opened from a feed card falls through to the
+      // `guidebook/file/model/permissions.ts` has. Without it a clip opened from a feed card falls through to the
       // EDIT branch and a maintainer could delete somebody else's media.
       // The parent trees as well as the file itself, so an upload card can name what the photos
       // landed on and draw that entity's row beneath them: without these, "added 5 photos to

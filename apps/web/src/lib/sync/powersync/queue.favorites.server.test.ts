@@ -1,4 +1,4 @@
-import { favoriteQueue } from '$lib/entities/favorite/queue'
+import { favoriteQueue } from '$lib/entities/logbook/favorite/write/queue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createUploader, enqueue, type QueueEntry } from './queue'
 import { db, send, sent, state } from './queue.harness'
