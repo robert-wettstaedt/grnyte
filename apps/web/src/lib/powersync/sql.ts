@@ -1,5 +1,12 @@
-import { cardSql, EVENT_CARD, NOTIFICATION_ROW, ROUTE_FIRST_ASCENTS, ROUTE_TAGS, ROUTE_TOPO_ROUTES } from './cardTree'
-import { COMMENT } from './commentRows'
+import {
+  cardSql,
+  COMMENT,
+  EVENT_CARD,
+  NOTIFICATION_ROW,
+  ROUTE_FIRST_ASCENTS,
+  ROUTE_TAGS,
+  ROUTE_TOPO_ROUTES,
+} from './cardTree'
 
 // Raw statements over the local database, each held to an index by `explain.server.test.ts`.
 

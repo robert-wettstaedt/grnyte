@@ -139,6 +139,24 @@ export const EVENT_CARD: Exclude<CardNode, { text: string }> = {
   table: 'events',
 }
 
+const author = user('user', 'user_fk')
+const live = (nested: CardNode[]): CardNode => ({
+  key: 'children',
+  many: '{a}.created_at, {a}.nid',
+  nested,
+  on: '{a}.parent_fk = {p}.nid and {a}.deleted_at is null',
+  table: 'reactions',
+})
+
+/** A root comment as `listComments` relates it, over a reaction aliased `r`. */
+export const COMMENT: Exclude<CardNode, { text: string }> = {
+  alias: 'r',
+  key: 'comment',
+  nested: [author, live([author, live([author])])],
+  on: '',
+  table: 'reactions',
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a nested synced row, shaped by the statement
 type Synced = Record<string, any>
 
