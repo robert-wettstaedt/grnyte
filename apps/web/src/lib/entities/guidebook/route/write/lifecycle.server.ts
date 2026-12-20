@@ -31,7 +31,7 @@ import {
 } from '$lib/infra/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
-import { canHardDelete, deleteEvent, insertEvent } from '../../../event/event.server'
+import { canHardDelete, deleteEvent, insertEvent } from '../../../feed/event/emit/event.server'
 import { regionTags } from '../../../membership/region/settings/tagVocabulary'
 import { areaAncestry, blockIsStranded, stampDeletedAt } from '../../area/model/area.server'
 import { areaIdsOf } from '../../area/model/areaIds'

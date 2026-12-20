@@ -1,5 +1,5 @@
-import { toEvent, type EventListItem } from '$lib/entities/event/mapper'
-import { seedEventRegion, zero } from '$lib/entities/event/testContext'
+import { seedEventRegion, zero } from '$lib/entities/feed/event/emit/testContext'
+import { toEvent, type EventListItem } from '$lib/entities/feed/event/model/mapper'
 /**
  * The feed on the device against the server's `listEvents`: real writes on the throwaway DB, what the member's
  * device would hold (`SyncedWorld`, PowerSync's own rules engine) loaded into a Node PowerSync database, and the

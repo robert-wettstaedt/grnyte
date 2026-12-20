@@ -1,4 +1,4 @@
-import { notify } from '$lib/entities/notification/notification.server'
+import { notify } from '$lib/entities/feed/notification/write/notification.server'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { bunnyStreams, files } from '$lib/infra/db/schema'
 import { logServerFailure } from '$lib/infra/logging/failure.server'

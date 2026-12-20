@@ -4,7 +4,7 @@ import { asRequest } from '$lib/infra/remote/testHarness'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { completeProfile } from './profile.remote'
 
-vi.mock('$lib/entities/notification/signup.server', () => ({ notifyAdminsOfSignup: async () => {} }))
+vi.mock('$lib/entities/feed/notification/alerts/signup.server', () => ({ notifyAdminsOfSignup: async () => {} }))
 
 const created: string[] = []
 

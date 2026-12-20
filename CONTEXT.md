@@ -314,7 +314,7 @@ A transaction that touches thousands of objects (the guidebook import, account d
 ## Events
 
 How the feed stores what happened. It replaced the `activities` audit log: nothing reads that
-table any more, and the vocabulary lives in `apps/web/src/lib/entities/event/`.
+table any more, and the vocabulary lives in `apps/web/src/lib/entities/feed/event/`.
 
 One word means two things. **`events.verb`** is an AS2 verb, a stored value out of a closed set
 (`create`, `update`, `delete`, `add`, `remove`, `join`, `leave`, `invite`, `accept`).

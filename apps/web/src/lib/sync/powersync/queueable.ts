@@ -1,3 +1,10 @@
+import { markFeedSeenQueue, markReadQueue } from '$lib/entities/feed/notification/write/queue'
+import {
+  deleteCommentQueue,
+  postCommentQueue,
+  reactionQueue,
+  restoreCommentQueue,
+} from '$lib/entities/feed/reaction/write/queue'
 import {
   areaCreateQueue,
   areaDeleteQueue,
@@ -27,8 +34,6 @@ import {
 import { topoDeleteQueue, topoLinesQueue, topoReorderQueue } from '$lib/entities/guidebook/topo/write/queue'
 import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '$lib/entities/logbook/ascent/write/queue'
 import { favoriteQueue } from '$lib/entities/logbook/favorite/write/queue'
-import { markFeedSeenQueue, markReadQueue } from '$lib/entities/notification/queue'
-import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '$lib/entities/reaction/queue'
 import type { QueueEntry } from './queue'
 
 /** The mutators queued on the device instead of sending at once, by name. Each one must deduplicate on a key in

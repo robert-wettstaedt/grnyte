@@ -261,7 +261,7 @@ those deploys: the old error remote function stays until they are gone.
   for Android user-initiated upload jobs.
 - Server: new server-only table `device_push_tokens` in `apps/web/src/lib/infra/db/serverOnly.ts` (RLS on, no
   client policies, never synced); new `apns.server.ts` and `fcm.server.ts` beside
-  `apps/web/src/lib/entities/notification/push.server.ts` over `node:http2`, `fetch` and `jose`, with the
+  `apps/web/src/lib/entities/feed/notification/push/push.server.ts` over `node:http2`, `fetch` and `jose`, with the
   cron's push gate per transport; `/api/app/v1/` routes to register and remove a token and to send a
   test push;
   `apps/web/src/routes/image/[...resourcePath]/+server.ts` and the auth hook (`apps/web/src/lib/infra/hooks/auth.server.ts`)

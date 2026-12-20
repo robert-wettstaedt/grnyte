@@ -1,6 +1,6 @@
-import { seedEventRegion, zero } from '$lib/entities/event/testContext'
-import type { CommentListItem } from '$lib/entities/reaction/dto'
-import { toComment, type ReactionRow } from '$lib/entities/reaction/mapper'
+import { seedEventRegion, zero } from '$lib/entities/feed/event/emit/testContext'
+import type { CommentListItem } from '$lib/entities/feed/reaction/model/dto'
+import { toComment, type ReactionRow } from '$lib/entities/feed/reaction/model/mapper'
 /**
  * A thread on the device against the server's `listComments`: real writes on the throwaway DB, what a member holding
  * the event's `thread` subscription would hold loaded into a Node PowerSync database, both answers through `toComment`.

@@ -1,5 +1,5 @@
 import { orderFingerprint } from '$lib/components/forms/fingerprint'
-import { zero } from '$lib/entities/event/testContext'
+import { zero } from '$lib/entities/feed/event/emit/testContext'
 /**
  * `blocks.reorder` through the mutate endpoint. The branch worth covering is a submit naming
  * only some of an area's blocks, which the screen posts in good faith (Zero reports ready on a

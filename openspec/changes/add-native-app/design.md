@@ -13,7 +13,7 @@ See proposal.md for why. The facts that shape the approach:
   (`apps/web/src/lib/entities/membership/region/settings/settings.ts`). The polyline codec (`apps/web/src/lib/map/polyline.ts`) wraps
   OpenLayers' `Polyline` format.
 - Push is Web Push only: `push_subscriptions` (endpoint, p256dh, auth), sent by
-  `apps/web/src/lib/entities/notification/push.server.ts` from the 5-minute cron
+  `apps/web/src/lib/entities/feed/notification/push/push.server.ts` from the 5-minute cron
   (`apps/web/src/routes/api/tasks/notifications/+server.ts`) through `directed.server.ts`,
   `digestRun.server.ts` and `adminAlert.server.ts`. The cron gates on `isPushConfigured()` (VAPID
   only). The digest picks its recipients from `push_subscriptions` joined to `user_settings`. The

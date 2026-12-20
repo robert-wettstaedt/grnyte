@@ -1,6 +1,13 @@
 import { APP_AUTH_FLOW_GRACE_MS, sweepAppAuthFlows } from '$lib/auth/app/carrier.server'
 import { AUTH_LOG_MAX_AGE_MS, CODE_ATTEMPT_MAX_AGE_MS, sweepAuthLogs } from '$lib/auth/server/retention.server'
 import { sweepSpentChallenges } from '$lib/components/forms/bot/proofOfWork.server'
+import { alertOnStuckSyncQueue } from '$lib/entities/feed/notification/alerts/errorAlert.server'
+import {
+  NOTIFICATION_READ_MAX_AGE_MS,
+  NOTIFICATION_UNREAD_MAX_AGE_MS,
+  sweepNotifications,
+} from '$lib/entities/feed/notification/inbox/retention.server'
+import { COMMENT_UNDO_MS, eraseDeletedComments } from '$lib/entities/feed/reaction/write/retention.server'
 import { FEEDBACK_MAX_AGE_MS, sweepFeedback } from '$lib/entities/feedback/retention.server'
 import { reportBunnyOrphans } from '$lib/entities/guidebook/file/cleanup/cleanup.server'
 import {
@@ -15,13 +22,6 @@ import {
   UNCONFIRMED_MAX_AGE_MS,
 } from '$lib/entities/membership/user/account/unconfirmed.server'
 import { DECISION_MAX_AGE_MS, sweepDecisions } from '$lib/entities/moderation/retention.server'
-import { alertOnStuckSyncQueue } from '$lib/entities/notification/errorAlert.server'
-import {
-  NOTIFICATION_READ_MAX_AGE_MS,
-  NOTIFICATION_UNREAD_MAX_AGE_MS,
-  sweepNotifications,
-} from '$lib/entities/notification/retention.server'
-import { COMMENT_UNDO_MS, eraseDeletedComments } from '$lib/entities/reaction/retention.server'
 import { closeGoneReports } from '$lib/entities/report/retention.server'
 import { ERROR_LOG_MAX_AGE_MS, sweepErrorLogs } from '$lib/infra/logging/retention.server'
 import { getVideoProvider } from '$lib/infra/media/videos/provider.server'

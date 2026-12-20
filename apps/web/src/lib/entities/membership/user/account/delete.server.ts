@@ -39,13 +39,13 @@ import { getLocale } from '$lib/paraglide/runtime'
 import { contactLocale } from '$lib/ui/i18n/message'
 import { and, eq, inArray, or, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
+import { NOTIFICATION_CONFLICT_TARGET } from '../../../feed/notification/write/notification.server'
 import {
   deleteFileRows,
   removeFileStorage,
   type FileStorageTarget,
 } from '../../../guidebook/file/cleanup/cleanup.server'
 import { recalcUserGradeAndRating } from '../../../guidebook/route/attributes/user-grade.server'
-import { NOTIFICATION_CONFLICT_TARGET } from '../../../notification/notification.server'
 import { lockRegionMembers } from '../../region/admin/ownership/guards.server'
 import { deleteRegionRows } from '../../region/lifecycle/delete.server'
 

@@ -1,5 +1,5 @@
 import '$lib/components/forms/screen.fixture'
-import type { NotificationListItem } from '$lib/entities/notification/dto'
+import type { NotificationListItem } from '$lib/entities/feed/notification/model/dto'
 import type { QueryPhase } from '$lib/sync/resource.svelte'
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
@@ -11,8 +11,8 @@ const sync = $state({ user: { id: 3 } as undefined | { id: number } })
 const marks = vi.hoisted(() => [] as [number, number | undefined][])
 
 vi.mock('$env/dynamic/public', () => ({ env: {} }))
-vi.mock('$lib/entities/notification/resources.svelte', () => ({ notificationList: () => inbox }))
-vi.mock('$lib/entities/notification/writes', () => ({
+vi.mock('$lib/entities/feed/notification/model/resources.svelte', () => ({ notificationList: () => inbox }))
+vi.mock('$lib/entities/feed/notification/write/writes', () => ({
   markNotificationsRead: async (upTo: number, userId: number | undefined) => {
     marks.push([upTo, userId])
   },

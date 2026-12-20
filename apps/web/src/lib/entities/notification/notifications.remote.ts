@@ -5,9 +5,9 @@ import type { MutationResult } from '$lib/infra/remote/mutation'
 import { m } from '$lib/paraglide/messages'
 import { baseLocale, isLocale } from '$lib/paraglide/runtime'
 import { and, eq } from 'drizzle-orm'
-import { endpointSchema } from './dto'
-import { DIGEST_TAG } from './push'
-import { notePushFailure, sendPush } from './push.server'
+import { endpointSchema } from '../feed/notification/model/dto'
+import { DIGEST_TAG } from '../feed/notification/push/push'
+import { notePushFailure, sendPush } from '../feed/notification/push/push.server'
 
 /**
  * Send one push to this device, now.

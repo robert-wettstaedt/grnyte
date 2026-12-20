@@ -1,9 +1,9 @@
-import { deleteEvent, insertEvent } from '$lib/entities/event/event.server'
-import { zero } from '$lib/entities/event/testContext'
+import { deleteEvent, insertEvent } from '$lib/entities/feed/event/emit/event.server'
+import { zero } from '$lib/entities/feed/event/emit/testContext'
+import { SYNC_QUEUE_STUCK } from '$lib/entities/feed/notification/alerts/errorAlert.server'
+import { toggleReactionRow } from '$lib/entities/feed/reaction/write/edit.server'
 import { repoint } from '$lib/entities/guidebook/merge/write/repoint.server'
 import { deleteAccountData } from '$lib/entities/membership/user/account/delete.server'
-import { SYNC_QUEUE_STUCK } from '$lib/entities/notification/errorAlert.server'
-import { toggleReactionRow } from '$lib/entities/reaction/edit.server'
 /**
  * The sync flags under concurrent writers, the worker's own rules, who may touch `sync_internal`, the stuck-queue
  * alert, and agreement with the server's `listEvents`. Observed through what an account holds (`SyncedWorld`) and
@@ -35,7 +35,7 @@ import {
 } from './syncFlags.fixture'
 
 const alertAppAdmins = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
-vi.mock('$lib/entities/notification/adminAlert.server', () => ({ alertAppAdmins }))
+vi.mock('$lib/entities/feed/notification/alerts/adminAlert.server', () => ({ alertAppAdmins }))
 // The rest of the cleanup task, as `cleanup.server.test.ts` stubs it.
 vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({ storage: { from: () => ({ list: async () => ({ data: [], error: null }) }) } }),

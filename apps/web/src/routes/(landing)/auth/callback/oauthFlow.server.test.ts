@@ -24,7 +24,7 @@ const env = vi.hoisted((): Record<string, string> => ({
 }))
 vi.mock('$env/dynamic/private', () => ({ env }))
 // Repeated runs pile up mismatch events past the spike threshold; no admin mail from a test.
-vi.mock('$lib/entities/notification/adminAlert.server', () => ({ alertAppAdmins: vi.fn() }))
+vi.mock('$lib/entities/feed/notification/alerts/adminAlert.server', () => ({ alertAppAdmins: vi.fn() }))
 vi.mock('$env/static/public', async (actual) => ({
   ...(await actual()),
   ...(await import('$lib/auth/oauth/testEnv.fixture')).PUBLIC_ENV,

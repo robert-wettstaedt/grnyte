@@ -656,7 +656,7 @@ const reaction = (event: number, user: number, type: 'comment' | 'emoji', body: 
 })
 
 if (EMOJI_EVENT_SHARE > 0) {
-  // `QUICK_REACTIONS` in `entities/reaction/dto.ts`. One per member per card (`reactions_one_emoji_idx`).
+  // `QUICK_REACTIONS` in `entities/feed/reaction/model/dto.ts`. One per member per card (`reactions_one_emoji_idx`).
   const quick = ['👍', '👎', '💪', '🔥', '🤔']
   const emojiRows = placed.flatMap(({ at, id }) =>
     rand() >= EMOJI_EVENT_SHARE

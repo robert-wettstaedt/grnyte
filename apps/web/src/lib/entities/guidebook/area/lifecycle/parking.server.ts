@@ -8,7 +8,7 @@ import { stringifyCoords } from '$lib/map/coords'
 import { decodePath } from '$lib/map/polyline'
 import { error } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
-import { deleteEvent, insertEvent } from '../../../event/event.server'
+import { deleteEvent, insertEvent } from '../../../feed/event/emit/event.server'
 import type { addParkingSchema, restoreParkingSchema } from '../model/dto'
 import { canAddParking, canDeleteParking } from '../model/permissions'
 

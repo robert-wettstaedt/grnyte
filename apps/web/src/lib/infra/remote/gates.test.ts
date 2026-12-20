@@ -227,6 +227,14 @@ const NO_GATE: Record<string, string> = {
     "Ends the caller's own other sessions at GoTrue, which any live session of the account may do anyway.",
   'lib/entities/event/events.remote.ts#userContributionCount':
     'Counts on the RLS connection, so the region scope is the "region.read can read events" policy rather than anything the handler restates; the only input is the id of the user whose number is on screen.',
+  'lib/entities/feed/notification/write/mutators.server.ts#notifications.markFeedSeen':
+    "Moves the caller's own feed watermark: the settings row is addressed by the session user, and `userId` only steers the client's optimistic write.",
+  'lib/entities/feed/notification/write/mutators.server.ts#notifications.markRead':
+    "Marks only the session user's unread rows; `userId` only steers the client's optimistic write.",
+  'lib/entities/feed/notification/write/mutators.server.ts#notifications.subscribePush':
+    "Privileged, because the endpoint may be another account's row: every owner column comes from the session, and the keys and `setWhere` refuse a takeover.",
+  'lib/entities/feed/notification/write/mutators.server.ts#notifications.unsubscribePush':
+    "Deletes by endpoint AND the session user's id, so naming somebody else's device deletes nothing.",
   'lib/entities/feedback/feedback.remote.ts#listFeedback': 'Global, not region scoped; gated on app.admin.',
   'lib/entities/feedback/feedback.remote.ts#replyToFeedback': 'Same app.admin gate; recipient from the stored row.',
   'lib/entities/feedback/mutators.server.ts#feedback.submit':
@@ -243,14 +251,6 @@ const NO_GATE: Record<string, string> = {
     "Only the session user's own row, with the collision scope from the caller's own memberships.",
   'lib/entities/moderation/moderation.remote.ts#listDecisions':
     'Not region scoped: it lists the decisions of every region for the operator. Gated on app.admin through requireAppAdmin, like listErrorLogs.',
-  'lib/entities/notification/mutators.server.ts#notifications.markFeedSeen':
-    "Moves the caller's own feed watermark: the settings row is addressed by the session user, and `userId` only steers the client's optimistic write.",
-  'lib/entities/notification/mutators.server.ts#notifications.markRead':
-    "Marks only the session user's unread rows; `userId` only steers the client's optimistic write.",
-  'lib/entities/notification/mutators.server.ts#notifications.subscribePush':
-    "Privileged, because the endpoint may be another account's row: every owner column comes from the session, and the keys and `setWhere` refuse a takeover.",
-  'lib/entities/notification/mutators.server.ts#notifications.unsubscribePush':
-    "Deletes by endpoint AND the session user's id, so naming somebody else's device deletes nothing.",
   'lib/entities/notification/notifications.remote.ts#sendTestPush':
     "Looks the subscription up by endpoint AND the session user's id, so an endpoint belonging to somebody else simply reads back as not found.",
   'lib/entities/region/regions.remote.ts#listMyInvitations':

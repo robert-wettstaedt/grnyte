@@ -18,7 +18,7 @@ const NODE_ENVIRONMENT_TESTS = [
   'src/lib/components/Markdown/lib/remark-safe-urls.coverage.test.ts',
   'src/lib/infra/db/regionPolicies.test.ts',
   'src/lib/infra/db/scripts/migrations/migrate-promote-originals.test.ts',
-  'src/lib/entities/event/cases/coverage.test.ts',
+  'src/lib/entities/feed/event/cases/coverage.test.ts',
   'src/lib/sync/tenancy.test.ts',
   'svelte.config.test.ts',
 ]
@@ -157,7 +157,7 @@ export default defineConfig({
     //
     // Raising it was measured and buys nothing: application JS is byte-identical at safari17.4
     // and six bytes LARGER at safari18. The only construct lowered at this floor is the `v`-flag
-    // regex in entities/reaction/dto.ts, which tree-shakes into the server bundle. The CSS saving
+    // regex in entities/feed/reaction/model/dto.ts, which tree-shakes into the server bundle. The CSS saving
     // (193 to 557 bytes gzipped) is smaller than this build's own run-to-run variance. The cost
     // would be every iPhone hardware-capped at iOS 16.x, on a PWA used outdoors on old phones.
     //

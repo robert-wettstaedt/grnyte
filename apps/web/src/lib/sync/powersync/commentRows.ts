@@ -1,5 +1,5 @@
-import type { CommentListItem } from '$lib/entities/reaction/dto'
-import { toComment, type ReactionRow } from '$lib/entities/reaction/mapper'
+import type { CommentListItem } from '$lib/entities/feed/reaction/model/dto'
+import { toComment, type ReactionRow } from '$lib/entities/feed/reaction/model/mapper'
 import { cardRow, COMMENT } from '@grnyte/shared/powersync/cardTree'
 import { json } from '@grnyte/shared/powersync/rows'
 
