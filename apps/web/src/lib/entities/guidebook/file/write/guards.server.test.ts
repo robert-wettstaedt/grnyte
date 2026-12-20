@@ -14,7 +14,7 @@
  * DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
 import { formError } from '$lib/components/forms/schemas'
-import { userRegion } from '$lib/entities/region/fixture'
+import { userRegion } from '$lib/entities/membership/region/write/fixture'
 import { db } from '$lib/infra/db/db.server'
 import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'

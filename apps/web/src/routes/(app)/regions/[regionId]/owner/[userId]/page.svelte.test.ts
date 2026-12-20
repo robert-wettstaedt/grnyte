@@ -23,7 +23,7 @@ vi.mock('$app/state', () => ({
     url: new URL('http://localhost/regions/1/owner/9'),
   },
 }))
-vi.mock('$lib/entities/region/resources.svelte', () => ({
+vi.mock('$lib/entities/membership/region/model/resources.svelte', () => ({
   regionDetail: () => ({
     data: { createdAt: undefined, id: 1, maxMembers: 10, name: 'Harz', owner: { id: 7, name: 'mara' } },
     phase: { empty: false, kind: 'answered' },

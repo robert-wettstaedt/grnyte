@@ -10,6 +10,10 @@ import {
   sweepStaging,
 } from '$lib/entities/guidebook/file/cleanup/sweep.server'
 import { reconcileReadiness } from '$lib/entities/guidebook/file/model/readiness.server'
+import {
+  sweepUnconfirmedAccounts,
+  UNCONFIRMED_MAX_AGE_MS,
+} from '$lib/entities/membership/user/account/unconfirmed.server'
 import { DECISION_MAX_AGE_MS, sweepDecisions } from '$lib/entities/moderation/retention.server'
 import { alertOnStuckSyncQueue } from '$lib/entities/notification/errorAlert.server'
 import {
@@ -19,7 +23,6 @@ import {
 } from '$lib/entities/notification/retention.server'
 import { COMMENT_UNDO_MS, eraseDeletedComments } from '$lib/entities/reaction/retention.server'
 import { closeGoneReports } from '$lib/entities/report/retention.server'
-import { sweepUnconfirmedAccounts, UNCONFIRMED_MAX_AGE_MS } from '$lib/entities/user/unconfirmed.server'
 import { ERROR_LOG_MAX_AGE_MS, sweepErrorLogs } from '$lib/infra/logging/retention.server'
 import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
 import { isCronAuthorized } from '$lib/infra/remote/cron.server'

@@ -7,7 +7,7 @@ import BlockGeolocationFieldFixture from './BlockGeolocationFieldFixture.svelte'
 vi.mock('$lib/map/Map.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7 } }) }))
-vi.mock('$lib/entities/user/resources.svelte', () => ({
+vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   userById: () => ({ data: undefined, phase: { kind: 'answered' } }),
 }))
 

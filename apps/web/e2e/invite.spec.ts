@@ -3,7 +3,7 @@
  *
  * The point of the exercise: this flow is only correct if the mail, the signup and the token line
  * up in a real browser. Everything that is a refusal rather than a journey lives in
- * `src/lib/entities/region/invite.server.test.ts`, and the invite mail's contents are asserted
+ * `src/lib/entities/membership/region/admin/members/invite.server.test.ts`, and the invite mail's contents are asserted
  * there too, against `inviteEmailContent`, where they are data rather than a scrape.
  *
  * The invite mail DOES go out for real. `@grnyte.rocks` is a catch-all, so the per-run address
@@ -16,7 +16,7 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 // Same reason, and it resolves for the same one: `dto.ts` imports nothing at runtime, only types.
-import { acceptPath } from '../src/lib/entities/region/paths'
+import { acceptPath } from '../src/lib/entities/membership/region/model/paths'
 // Relative, not `$lib`: this file runs in the Playwright process, which has no vite aliases.
 // `testDb.ts` is plain node plus dotenv, so importing it first also loads `.env`.
 import { deleteAccountRows } from '../src/lib/infra/db/testAccounts'

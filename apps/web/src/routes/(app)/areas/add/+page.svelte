@@ -14,7 +14,7 @@
   import { createArea } from '$lib/entities/guidebook/area/write/writes'
   import BelongsTo from '$lib/entities/guidebook/merge/picker/BelongsTo.svelte'
   import { entityHref } from '$lib/entities/href'
-  import { regionDisplayName } from '$lib/entities/region/mapper'
+  import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { replaceUrl } from '$lib/ui/state/navigation.svelte'

@@ -5,7 +5,7 @@ import {
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
 } from '$lib/auth'
-import type { UserRegion } from '$lib/entities/region/dto'
+import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import type { MediaFile } from './dto'
 
 /** Just the fields the permission checks read, so a server caller can gate without a full MediaFile. */

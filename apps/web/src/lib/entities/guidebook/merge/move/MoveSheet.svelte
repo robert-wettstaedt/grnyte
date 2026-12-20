@@ -10,7 +10,7 @@
   import { canAddRoute } from '$lib/entities/guidebook/route/model/permissions'
   import { orderRoutesByTopo } from '$lib/entities/guidebook/topo/lines/order'
   import { blockTopoList } from '$lib/entities/guidebook/topo/model/resources.svelte'
-  import { regionDisplayName } from '$lib/entities/region/mapper'
+  import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import { nameCollator } from '$lib/ui/i18n/collator'
   import { getGlobalState } from '$lib/ui/state/global.svelte'

@@ -4,7 +4,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Modal from '$lib/components/Modal/Modal.svelte'
   import { entityHref } from '$lib/entities/href'
-  import { mergeMapLayers } from '$lib/entities/region/settings'
+  import { mergeMapLayers } from '$lib/entities/membership/region/settings/settings'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { push } from '$lib/ui/state/navigation.svelte'

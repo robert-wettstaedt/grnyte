@@ -17,7 +17,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { deleteAccountCommand, updateEmailCommand, updatePasswordCommand } from './account.remote'
 
 const deletion = vi.hoisted(() => ({ deleteAccount: vi.fn() }))
-vi.mock('$lib/entities/user/delete.server', () => deletion)
+vi.mock('$lib/entities/membership/user/account/delete.server', () => deletion)
 
 /** What GoTrue answers the change with, and the mails grnyte sent itself. */
 const gotrue = vi.hoisted(() => ({

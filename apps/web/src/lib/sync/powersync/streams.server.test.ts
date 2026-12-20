@@ -1,7 +1,7 @@
 import { zero } from '$lib/entities/event/testContext'
+import { ERASED_COMMENT } from '$lib/entities/membership/user/account/delete.server'
 import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY } from '$lib/entities/notification/sourceType'
 import { writeCommentDelete } from '$lib/entities/reaction/edit.server'
-import { ERASED_COMMENT } from '$lib/entities/user/delete.server'
 import { db } from '$lib/infra/db/db.server'
 import { reactions } from '$lib/infra/db/schema'
 /**

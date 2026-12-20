@@ -61,7 +61,7 @@ vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
 const permission = vi.hoisted(() => ({ edit: true }))
 vi.mock('$lib/entities/logbook/ascent/model/permissions', () => ({ canEditAscent: () => permission.edit }))
 vi.mock('$lib/entities/logbook/ascent/write/writes', () => ({ updateAscent }))
-vi.mock('$lib/entities/user/resources.svelte', () => ({
+vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   userById: (id: () => number) => ({
     get data() {
       return id() === 4 ? { id: 4, username: 'ada' } : undefined

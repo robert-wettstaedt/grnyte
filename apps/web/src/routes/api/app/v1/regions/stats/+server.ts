@@ -1,5 +1,5 @@
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
-import { regionStats } from '$lib/entities/region/stats.server'
+import { regionStats } from '$lib/entities/membership/region/admin/stats.server'
 import { getLocale } from '$lib/paraglide/runtime'
 
 export const POST = appEndpoint('regions/stats', {

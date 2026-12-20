@@ -1,5 +1,5 @@
 import { formError } from '$lib/components/forms/schemas'
-import type { UserRegion } from '$lib/entities/region/dto'
+import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 /**
  * The load-and-gate pairs the topo mutations share. Every one authorizes on a region_fk, which the
  * block row and the topo row each carry their own copy of, so the subject row is the whole choice.

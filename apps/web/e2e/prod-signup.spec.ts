@@ -27,7 +27,7 @@
  * neither set it runs against the local stack, which is also how it stays honest.
  */
 import { expect, test } from '@playwright/test'
-import { REGION_CREATE_PATH } from '../src/lib/entities/region/paths'
+import { REGION_CREATE_PATH } from '../src/lib/entities/membership/region/model/paths'
 // Relative, not `$lib`: the Playwright process has no vite aliases. `testAccounts`, not `testDb`,
 // which opens a pool of its own at import.
 import { connect, deleteAccountRows } from '../src/lib/infra/db/testAccounts'

@@ -1,4 +1,4 @@
-import { ERASED_COMMENT } from '$lib/entities/user/delete.server'
+import { ERASED_COMMENT } from '$lib/entities/membership/user/account/delete.server'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import {
   createThrowawayUser,

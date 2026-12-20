@@ -1,4 +1,4 @@
-import { resolveInviteState } from '$lib/entities/region/invite.server'
+import { resolveInviteState } from '$lib/entities/membership/region/admin/members/invite.server'
 import type { PageServerLoad } from './$types'
 
 /**

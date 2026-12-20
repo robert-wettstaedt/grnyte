@@ -1,7 +1,7 @@
 <!-- One region layer over the base map, through the same `createRegionLayers` the map uses, with its
      coverage outlined. The caller debounces `layer`; each new value rebuilds the overlay. -->
 <script lang="ts">
-  import type { MapLayer } from '$lib/entities/region/settings'
+  import type { MapLayer } from '$lib/entities/membership/region/settings/settings'
   import { parseCredit } from '$lib/map/attribution'
   import { createBaseMap, type BaseMap } from '$lib/map/base.svelte'
   import { contentExtent, type LatLng } from '$lib/map/camera.svelte'

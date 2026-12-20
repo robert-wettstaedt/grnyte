@@ -5,7 +5,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { canAddArea } from '$lib/entities/guidebook/area/model/permissions'
   import { anyArea } from '$lib/entities/guidebook/area/model/resources.svelte'
-  import { regionDisplayName } from '$lib/entities/region/mapper'
+  import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
 

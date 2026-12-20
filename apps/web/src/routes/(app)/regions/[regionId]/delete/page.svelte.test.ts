@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
 vi.mock('$app/state', () => ({
   page: { data: {}, params: { regionId: '1' }, url: new URL('http://localhost/regions/1/delete') },
 }))
-vi.mock('$lib/entities/region/resources.svelte', () => ({
+vi.mock('$lib/entities/membership/region/model/resources.svelte', () => ({
   regionDetail: () => ({
     data: { createdAt: undefined, id: 1, maxMembers: 10, name: 'Harz', owner: { id: state.ownerFk, name: 'ada' } },
     phase: { kind: 'answered' },

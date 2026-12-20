@@ -4,9 +4,9 @@ import {
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
 } from '../src/lib/auth'
-import type { UserRegion } from '../src/lib/entities/region/dto'
-import { emptyRegionSettings } from '../src/lib/entities/region/settings'
-import type { User } from '../src/lib/entities/user/dto'
+import type { UserRegion } from '../src/lib/entities/membership/region/model/dto'
+import { emptyRegionSettings } from '../src/lib/entities/membership/region/settings/settings'
+import type { User } from '../src/lib/entities/membership/user/model/dto'
 
 /** The three permission tiers, as `parameters.globalState` fixtures. Region 1 throughout, so a
  *  story's entity only needs `regionFk: 1` to be governed by these. */

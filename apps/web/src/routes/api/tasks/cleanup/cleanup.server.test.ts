@@ -1,4 +1,4 @@
-import { ERASED_COMMENT } from '$lib/entities/user/delete.server'
+import { ERASED_COMMENT } from '$lib/entities/membership/user/account/delete.server'
 /**
  * The staging sweep reads every page of the listing: `list` stops at its limit without saying so,
  * and stale uploads past the first page were never removed.
@@ -48,7 +48,7 @@ vi.mock('$lib/infra/media/videos/provider.server', () => ({
 }))
 vi.mock('$lib/entities/guidebook/file/cleanup/cleanup.server', () => ({ reportBunnyOrphans: async () => {} }))
 vi.mock('$lib/entities/guidebook/file/model/readiness.server', () => ({ reconcileReadiness: async () => 0 }))
-vi.mock('$lib/entities/user/unconfirmed.server', () => ({
+vi.mock('$lib/entities/membership/user/account/unconfirmed.server', () => ({
   sweepUnconfirmedAccounts: async () => 0,
   UNCONFIRMED_MAX_AGE_MS: 7 * 24 * 60 * 60 * 1000,
 }))

@@ -15,7 +15,7 @@
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
   import MediaDropZone from '$lib/entities/guidebook/file/upload/dropzone/MediaDropZone.svelte'
   import type { MediaUpload } from '$lib/entities/guidebook/file/upload/upload-manager.svelte'
-  import { regionTags } from '$lib/entities/region/tagVocabulary'
+  import { regionTags } from '$lib/entities/membership/region/settings/tagVocabulary'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import RouteRatingInput from '../attributes/RouteRatingInput.svelte'

@@ -12,7 +12,7 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { ACTIVITY_MONTHS } from './stats'
+import { ACTIVITY_MONTHS } from '../membership/region/admin/stats'
 import { listAllRegions, regionStats } from './stats.remote'
 
 const HOME = '__region_stats_home__'

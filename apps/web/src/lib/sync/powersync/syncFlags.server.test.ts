@@ -1,9 +1,9 @@
 import { deleteEvent, insertEvent } from '$lib/entities/event/event.server'
 import { zero } from '$lib/entities/event/testContext'
 import { repoint } from '$lib/entities/guidebook/merge/write/repoint.server'
+import { deleteAccountData } from '$lib/entities/membership/user/account/delete.server'
 import { SYNC_QUEUE_STUCK } from '$lib/entities/notification/errorAlert.server'
 import { toggleReactionRow } from '$lib/entities/reaction/edit.server'
-import { deleteAccountData } from '$lib/entities/user/delete.server'
 /**
  * The sync flags under concurrent writers, the worker's own rules, who may touch `sync_internal`, the stuck-queue
  * alert, and agreement with the server's `listEvents`. Observed through what an account holds (`SyncedWorld`) and

@@ -13,7 +13,7 @@
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import type { EventCategory } from '$lib/entities/event/dto'
   import { eventFeed } from '$lib/entities/event/feed.svelte'
-  import { userList } from '$lib/entities/user/resources.svelte'
+  import { userList } from '$lib/entities/membership/user/model/resources.svelte'
   import { m } from '$lib/paraglide/messages.js'
   import { expectingMore } from '$lib/sync/resource.svelte'
   import { getGlobalState } from '$lib/ui/state/global.svelte'

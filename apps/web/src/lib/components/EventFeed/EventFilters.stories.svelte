@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import type { UserListItem } from '$lib/entities/user/dto'
+  import type { UserListItem } from '$lib/entities/membership/user/model/dto'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import EventFilters from './EventFilters.svelte'
   import { ME, PEOPLE } from './fixtures'

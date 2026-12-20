@@ -14,7 +14,7 @@
   import type { CardRow } from '$lib/entities/event/cardView'
   import type { EventEntityRef } from '$lib/entities/event/entity'
   import MediaTile from '$lib/entities/guidebook/file/media/gallery/MediaTile.svelte'
-  import { regionCrumb } from '$lib/entities/region/mapper'
+  import { regionCrumb } from '$lib/entities/membership/region/model/mapper'
   import { resolveMessage } from '$lib/ui/i18n/message'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { isReportNotice, notificationView } from './caption'

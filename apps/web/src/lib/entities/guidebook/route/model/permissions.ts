@@ -1,5 +1,5 @@
 import { canDeleteCreatedRow, checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
-import type { UserRegion } from '$lib/entities/region/dto'
+import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 
 /** The route's (or its block's) region is what governs who may change it. */
 type RoutePermissionTarget = { regionFk: number }

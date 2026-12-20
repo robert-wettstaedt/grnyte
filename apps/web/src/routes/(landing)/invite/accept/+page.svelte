@@ -9,7 +9,7 @@
   import InstallApp from '$lib/components/InstallApp/InstallApp.svelte'
   import Message from '$lib/components/Message/Message.svelte'
   import { toDisplayName } from '$lib/entities/displayName'
-  import { acceptPath } from '$lib/entities/region/paths'
+  import { acceptPath } from '$lib/entities/membership/region/model/paths'
   import { acceptRegionInvitation } from '$lib/entities/region/regions.remote'
   import { m } from '$lib/paraglide/messages'
   import Logo from '$lib/ui/assets/logo.svg'

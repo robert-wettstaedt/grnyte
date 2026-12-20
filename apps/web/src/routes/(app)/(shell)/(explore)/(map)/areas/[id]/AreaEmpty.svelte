@@ -1,7 +1,7 @@
 <script lang="ts" module>
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
   import { canAddArea, canAddBlock } from '$lib/entities/guidebook/area/model/permissions'
-  import type { UserRegion } from '$lib/entities/region/dto'
+  import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 
   /** Whether this empty state offers a way out of it. With an add available it is the answer to
    *  the tap, so the page leads with it; without one it is only a notice and stays down in the

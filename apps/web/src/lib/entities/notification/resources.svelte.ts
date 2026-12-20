@@ -1,4 +1,4 @@
-import type { RegionMembership } from '$lib/entities/region/dto'
+import type { RegionMembership } from '$lib/entities/membership/region/model/dto'
 import { usersSettled } from '$lib/sync/powersync/db.svelte'
 import { sqlResource } from '$lib/sync/powersync/resource.svelte'
 import type { QueryResource } from '$lib/sync/resource.svelte'

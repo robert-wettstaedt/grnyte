@@ -5,9 +5,9 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import type { IconName } from '$lib/components/Icon/icons'
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
-  import type { RegionMemberItem } from '$lib/entities/region/dto'
-  import { assignableRoles, type AppRole, type AssignableRole } from '$lib/entities/rolePermission/dto'
-  import { roleLabel } from '$lib/entities/rolePermission/mapper'
+  import type { RegionMemberItem } from '$lib/entities/membership/region/model/dto'
+  import { assignableRoles, type AppRole, type AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
+  import { roleLabel } from '$lib/entities/membership/rolePermission/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import SettingsSheetRow from './SettingsSheetRow.svelte'
 

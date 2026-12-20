@@ -32,7 +32,7 @@ import {
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { canHardDelete, deleteEvent, insertEvent } from '../../../event/event.server'
-import { regionTags } from '../../../region/tagVocabulary'
+import { regionTags } from '../../../membership/region/settings/tagVocabulary'
 import { areaAncestry, blockIsStranded, stampDeletedAt } from '../../area/model/area.server'
 import { areaIdsOf } from '../../area/model/areaIds'
 import { refuseMerged } from '../../merge/write/restore.server'

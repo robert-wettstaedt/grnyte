@@ -3,7 +3,7 @@
  * Not a rendering test, jsdom has no canvas. Two tests act before reading, because a resting value
  * (rotation 0, an unlatched size) is the same with the guard deleted.
  */
-import { mergeMapLayers, type MapLayer } from '$lib/entities/region/settings'
+import { mergeMapLayers, type MapLayer } from '$lib/entities/membership/region/settings/settings'
 import TileLayer from 'ol/layer/Tile.js'
 import { transformExtent } from 'ol/proj.js'
 import type OSM from 'ol/source/OSM'

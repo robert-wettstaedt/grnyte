@@ -1,6 +1,6 @@
 <script lang="ts">
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import ProfileView from '$lib/components/Profile/ProfileView.svelte'
+  import ProfileView from '$lib/entities/membership/user/profile/ProfileView.svelte'
   import { m } from '$lib/paraglide/messages.js'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
 

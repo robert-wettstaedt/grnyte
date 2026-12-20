@@ -10,7 +10,7 @@ See proposal.md for why. The facts that shape the approach:
   `packages/shared/src/powersync/sql.ts`) over the priority-1 `map` stream. Region layers are WMS or
   `{bbox-epsg-3857}` templates in `regions.settings.mapLayers`; WMS URLs are built by OpenLayers'
   `TileWMS` from the layer's params, templates by `bboxTileUrl` (`layers.svelte.ts`) and `fillBbox`
-  (`apps/web/src/lib/entities/region/settings.ts`). The polyline codec (`apps/web/src/lib/map/polyline.ts`) wraps
+  (`apps/web/src/lib/entities/membership/region/settings/settings.ts`). The polyline codec (`apps/web/src/lib/map/polyline.ts`) wraps
   OpenLayers' `Polyline` format.
 - Push is Web Push only: `push_subscriptions` (endpoint, p256dh, auth), sent by
   `apps/web/src/lib/entities/notification/push.server.ts` from the 5-minute cron
@@ -118,7 +118,7 @@ recorded `formSheet` quirks are listed under Risks; nothing else from it is assu
 - overlays: `apps/web/src/lib/components/Modal/` and `Dialog/`;
 - toast: `apps/web/src/lib/ui/state/toast/`;
 - status pill: `apps/web/src/lib/ui/state/pill.svelte.ts`;
-- the settings cog in `apps/web/src/lib/components/Profile/ProfileHeader.svelte`.
+- the settings cog in `apps/web/src/lib/entities/membership/user/profile/ProfileHeader.svelte`.
 
 ## Goals / Non-Goals
 

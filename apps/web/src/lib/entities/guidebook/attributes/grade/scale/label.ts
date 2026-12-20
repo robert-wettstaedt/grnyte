@@ -1,4 +1,4 @@
-import type { GradingScale } from '$lib/entities/user/dto'
+import type { GradingScale } from '$lib/entities/membership/user/model/dto'
 import type { Grade } from '../model/dto'
 
 /** One choice in a grade picker: what it reads, and the grade it stores. */

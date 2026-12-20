@@ -9,9 +9,9 @@ const region = vi.hoisted(() => ({ name: 'Frankenjura' }))
 vi.mock('$app/state', () => ({
   page: { data: {}, params: { regionId: '3' }, url: new URL('http://localhost/regions/3/name') },
 }))
-vi.mock('$lib/entities/region/writes', () => ({ updateRegion }))
+vi.mock('$lib/entities/membership/region/write/writes', () => ({ updateRegion }))
 // Read live, so another admin's rename reaches the open form.
-vi.mock('$lib/entities/region/adminScreen.svelte', () => ({
+vi.mock('$lib/entities/membership/region/admin/adminScreen.svelte', () => ({
   regionAdminScreen: () => ({
     isAdmin: true,
     get membership() {

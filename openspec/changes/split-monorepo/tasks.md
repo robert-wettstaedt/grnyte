@@ -56,7 +56,7 @@ force. `.remote.ts` files and their tests stay where they are until group 5. Eac
 - [x] 4.1 Add the 7-module rule to `apps/web/AGENTS.md`, rewrite AGENTS.md's entity-template line and the scaffold-entity skill for `entities/<domain>/<name>/{model,write}`, and create the top level of `src/lib` (`entities`, `components`, `map`, `sync`, `auth`, `ui`, `infra`) by moving today's top folders into it without regrouping their insides, leaving every `.remote.ts` file in place. Verify the group checks and the build.
 - [x] 4.2 `entities/guidebook/` (area, block, route, topo, file, merge, attributes) with the components each owns (Topo, Media, MediaDropZone, NotUploadedBadge, GradeDonut, GradeHistogram, GuidebookPicker). Also drive a block page, the topo viewer and the move sheet at 375x667 and 1280x800.
 - [x] 4.3 `entities/logbook/` (ascent, favorite). Also drive logging and editing an ascent at 375x667 and 1280x800.
-- [ ] 4.4 `entities/membership/` (region, user, rolePermission) with Profile and ContributionCalendar. Also drive the profile and region settings at 375x667 and 1280x800.
+- [x] 4.4 `entities/membership/` (region, user, rolePermission) with Profile and ContributionCalendar. Also drive the profile and region settings at 375x667 and 1280x800.
 - [ ] 4.5 `entities/feed/` (event, reaction, notification) with EventFeed, Reactions and PushSetup. Also drive the feed and a comment thread at 375x667 and 1280x800.
 - [ ] 4.6 `entities/moderation/` (moderation, report, feedback), `entities/device/` and `entities/ref/`.
 - [ ] 4.7 `components/`: the generic primitives grouped by role, and today's `lib/forms` under it. Also drive an edit form at 375x667 and 1280x800.

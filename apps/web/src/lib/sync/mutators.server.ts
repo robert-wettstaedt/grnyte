@@ -6,12 +6,12 @@ import { routesServerMutatorDefs } from '$lib/entities/guidebook/route/write/mut
 import { toposServerMutatorDefs } from '$lib/entities/guidebook/topo/write/mutators.server'
 import { ascentsServerMutatorDefs } from '$lib/entities/logbook/ascent/write/mutators.server'
 import { favoritesServerMutatorDefs } from '$lib/entities/logbook/favorite/write/mutators.server'
+import { regionsServerMutatorDefs } from '$lib/entities/membership/region/write/mutators.server'
+import { usersServerMutatorDefs } from '$lib/entities/membership/user/write/mutators.server'
 import { moderationServerMutatorDefs } from '$lib/entities/moderation/mutators.server'
 import { notificationsServerMutatorDefs } from '$lib/entities/notification/mutators.server'
 import { reactionsServerMutatorDefs } from '$lib/entities/reaction/mutators.server'
-import { regionsServerMutatorDefs } from '$lib/entities/region/mutators.server'
 import { reportsServerMutatorDefs } from '$lib/entities/report/mutators.server'
-import { usersServerMutatorDefs } from '$lib/entities/user/mutators.server'
 import { defineMutators } from '@rocicorp/zero'
 
 export const serverMutatorDefs = {

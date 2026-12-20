@@ -15,9 +15,9 @@
   import type * as z from '$lib/components/forms/zod'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { blockMapList } from '$lib/entities/guidebook/block/model/resources.svelte'
-  import { regionAdminScreen } from '$lib/entities/region/adminScreen.svelte'
-  import { readCoverage } from '$lib/entities/region/coverage'
-  import { regionMapLayerFormSchema } from '$lib/entities/region/dto'
+  import { regionAdminScreen } from '$lib/entities/membership/region/admin/adminScreen.svelte'
+  import { regionMapLayerFormSchema } from '$lib/entities/membership/region/model/dto'
+  import { readCoverage } from '$lib/entities/membership/region/settings/coverage'
   import {
     layerUrl,
     mapLayerKey,
@@ -27,8 +27,8 @@
     toLayerForm,
     type LonLatBounds,
     type MapLayer,
-  } from '$lib/entities/region/settings'
-  import { updateRegionMapLayers } from '$lib/entities/region/writes'
+  } from '$lib/entities/membership/region/settings/settings'
+  import { updateRegionMapLayers } from '$lib/entities/membership/region/write/writes'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/state/motion.svelte'
   import { exit } from '$lib/ui/state/navigation.svelte'

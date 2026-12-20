@@ -1,6 +1,6 @@
 <script lang="ts">
   import BarChart from '$lib/components/BarChart/BarChart.svelte'
-  import type { ActivityMonth } from '$lib/entities/region/stats'
+  import type { ActivityMonth } from '$lib/entities/membership/region/admin/stats'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
 

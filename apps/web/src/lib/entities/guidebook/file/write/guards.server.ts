@@ -8,7 +8,7 @@
  */
 import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
 import { formError } from '$lib/components/forms/schemas'
-import type { UserRegion } from '$lib/entities/region/dto'
+import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import * as schema from '$lib/infra/db/schema'
 import { files } from '$lib/infra/db/schema'
 import { error } from '@sveltejs/kit'

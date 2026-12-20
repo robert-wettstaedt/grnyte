@@ -11,7 +11,7 @@ import { restoreBlockRow } from '$lib/entities/guidebook/block/write/lifecycle.s
 import { recalcUserGradeAndRating } from '$lib/entities/guidebook/route/attributes/user-grade.server'
 import { restoreRouteRow } from '$lib/entities/guidebook/route/write/lifecycle.server'
 import { recordAccolades } from '$lib/entities/logbook/ascent/summary/accolade.server'
-import type { UserRegion } from '$lib/entities/region/dto'
+import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import {
   areas,
   ascents,

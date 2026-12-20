@@ -6,7 +6,7 @@ import { endSession } from '$lib/auth/server/contested.server'
 import { gotrueRefusal } from '$lib/auth/server/mail.server'
 import { formError } from '$lib/components/forms/schemas'
 import * as z from '$lib/components/forms/zod'
-import { hasDeletionMarker } from '$lib/entities/user/provision.server'
+import { hasDeletionMarker } from '$lib/entities/membership/user/account/provision.server'
 import { invalid } from '@sveltejs/kit'
 import { signInWithPassword } from './signin.server'
 

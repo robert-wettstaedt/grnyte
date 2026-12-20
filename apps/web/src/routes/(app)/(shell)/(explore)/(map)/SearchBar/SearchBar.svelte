@@ -6,7 +6,7 @@
   import { entitySearch, type EntityCandidate } from '$lib/components/EntitySearch/search.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { entityHref } from '$lib/entities/href'
-  import { regionCrumb } from '$lib/entities/region/mapper'
+  import { regionCrumb } from '$lib/entities/membership/region/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { push, replaceUrl } from '$lib/ui/state/navigation.svelte'

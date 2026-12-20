@@ -1,4 +1,4 @@
-import { locationCrumb } from '$lib/components/Profile/crumbs'
+import { locationCrumb } from '$lib/entities/membership/user/profile/crumbs'
 import { m } from '$lib/paraglide/messages'
 import { describe, expect, it } from 'vitest'
 import { toUserAscentDetail, type UserAscentDetailRow } from './mapper'

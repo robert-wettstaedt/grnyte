@@ -7,7 +7,7 @@ import { bindLinkGrant, hasGrant, unbindLinkGrant, type ReauthCaller } from '$li
 import { supabaseAuthServer, supabaseAuthServerAs, type AuthServer } from '$lib/auth/server/authServer.server'
 import { clearContestedFlag, endSession } from '$lib/auth/server/contested.server'
 import { recordAuthEvent, type AuthEventKind } from '$lib/auth/server/events.server'
-import { hasDeletionMarker } from '$lib/entities/user/provision.server'
+import { hasDeletionMarker } from '$lib/entities/membership/user/account/provision.server'
 import { getLocale } from '$lib/paraglide/runtime'
 import type { Session } from '@supabase/supabase-js'
 import { redirect, type RequestEvent } from '@sveltejs/kit'

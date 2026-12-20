@@ -26,7 +26,7 @@ vi.mock('../similar/SimilarRoutes.svelte', () => ({
     similar.props = props
   },
 }))
-vi.mock('$lib/entities/user/resources.svelte', () => ({
+vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   userById: () => ({ data: undefined, phase: { kind: 'answered' } }),
 }))
 

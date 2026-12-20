@@ -4,7 +4,7 @@
   import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
   import type { StoreField } from '$lib/components/forms/store.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import type { LonLatBounds } from '$lib/entities/region/settings'
+  import type { LonLatBounds } from '$lib/entities/membership/region/settings/settings'
   import { m } from '$lib/paraglide/messages'
 
   interface Props {

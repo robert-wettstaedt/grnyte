@@ -13,7 +13,7 @@
     type LonLatBounds,
     type MapLayer,
     type mapLayerSchema,
-  } from '$lib/entities/region/settings'
+  } from '$lib/entities/membership/region/settings/settings'
   import { m } from '$lib/paraglide/messages'
   import LayerCoverage from './LayerCoverage.svelte'
 

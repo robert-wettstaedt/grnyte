@@ -1,6 +1,6 @@
 import { REGION_PERMISSION_ADMIN, REGION_PERMISSION_EDIT, REGION_PERMISSION_READ } from '$lib/auth'
 import { describe, expect, it } from 'vitest'
-import { userRegion } from '../../../region/fixture'
+import { userRegion } from '../../../membership/region/write/fixture'
 import { canEditAscent, canLogAscent } from './permissions'
 
 const ME = 7

@@ -4,7 +4,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import { entityHref } from '$lib/entities/href'
-  import { regionAdminScreen } from '$lib/entities/region/adminScreen.svelte'
+  import { regionAdminScreen } from '$lib/entities/membership/region/admin/adminScreen.svelte'
   import { m } from '$lib/paraglide/messages'
   import { back } from '$lib/ui/state/navigation.svelte'
   import LayerRow from './LayerRow.svelte'
