@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import type { AscentType } from '$lib/entities/ascent/dto'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import Selectable from '$lib/entities/guidebook/merge/picker/Selectable.svelte'
   import type { Selection } from '$lib/entities/guidebook/merge/picker/selection.svelte'
+  import type { AscentType } from '$lib/entities/logbook/ascent/model/dto'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import type { ComponentProps, Snippet } from 'svelte'
   import RouteRow from './RouteRow.svelte'

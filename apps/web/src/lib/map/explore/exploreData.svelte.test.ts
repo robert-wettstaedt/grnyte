@@ -36,7 +36,7 @@ vi.mock('$lib/entities/guidebook/route/model/resources.svelte', () => ({
   routeMapList: (_: unknown, opts?: object) => list(opts),
   routesByIds: () => todoRead('sent'),
 }))
-vi.mock('$lib/entities/ascent/resources.svelte', () => ({ userAscentList: () => todoRead('ascents') }))
+vi.mock('$lib/entities/logbook/ascent/model/resources.svelte', () => ({ userAscentList: () => todoRead('ascents') }))
 
 // The reader's ascents and sent routes, set by a test when it needs them apart from the rest.
 type Read = { data: unknown[]; phase: { kind: string } }

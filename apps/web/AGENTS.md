@@ -110,7 +110,7 @@ Supabase, Drizzle ORM.
 - Display names come from the mapper only, typed as branded `DisplayName`
   (`entities/displayName.ts`): `toDisplayName`, or an own helper only if it answers differently
   (`blockName`). Never inline `name ?? ''`; pass `locale` on the server; fixtures use the helpers.
-- Block ordering lives in `block/order.ts` and `order.server.ts`. Read `order.ts` before changing either.
+- Block ordering lives in `entities/guidebook/block/order/order.ts` and `order.server.ts`. Read `order.ts` before changing either.
 - Schema changes: edit `schema.ts`, `generate:drizzle`, append backfill SQL, `generate:zql`, `generate:powersync`,
   `migrate`. A table or column a native build reads keeps syncing until `app_versions.required` passes
   the last build that read it.

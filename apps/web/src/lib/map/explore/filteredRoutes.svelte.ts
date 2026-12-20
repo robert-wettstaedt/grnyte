@@ -1,7 +1,7 @@
 /* eslint-disable svelte/prefer-svelte-reactivity -- the sets are rebuilt wholesale inside
    $derived (the new reference is the reactivity) and never mutated afterwards. */
-import { userAscentList } from '$lib/entities/ascent/resources.svelte'
-import { userFavoriteList } from '$lib/entities/favorite/resources.svelte'
+import { userAscentList } from '$lib/entities/logbook/ascent/model/resources.svelte'
+import { userFavoriteList } from '$lib/entities/logbook/favorite/model/resources.svelte'
 import type { QueryPhase, QueryResource } from '$lib/sync/resource.svelte'
 import { isOnline } from '$lib/ui/state/online.svelte'
 import type { ParsedRouteFilter } from './filter'

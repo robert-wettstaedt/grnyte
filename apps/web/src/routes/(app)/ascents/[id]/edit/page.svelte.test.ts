@@ -1,5 +1,5 @@
 import '$lib/components/forms/screen.fixture'
-import type { AscentDetail } from '$lib/entities/ascent/dto'
+import type { AscentDetail } from '$lib/entities/logbook/ascent/model/dto'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -27,7 +27,7 @@ vi.mock('$app/state', () => ({
     },
   },
 }))
-vi.mock('$lib/entities/ascent/resources.svelte', () => ({
+vi.mock('$lib/entities/logbook/ascent/model/resources.svelte', () => ({
   ascentDetail: (nid: () => number) => ({
     get data() {
       route.read = nid
@@ -59,8 +59,8 @@ vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
   blockDetail: () => ({ data: { areas: [], id: 3, name: 'Boulder 23', regionFk: 2 }, phase: { kind: 'answered' } }),
 }))
 const permission = vi.hoisted(() => ({ edit: true }))
-vi.mock('$lib/entities/ascent/permissions', () => ({ canEditAscent: () => permission.edit }))
-vi.mock('$lib/entities/ascent/writes', () => ({ updateAscent }))
+vi.mock('$lib/entities/logbook/ascent/model/permissions', () => ({ canEditAscent: () => permission.edit }))
+vi.mock('$lib/entities/logbook/ascent/write/writes', () => ({ updateAscent }))
 vi.mock('$lib/entities/user/resources.svelte', () => ({
   userById: (id: () => number) => ({
     get data() {

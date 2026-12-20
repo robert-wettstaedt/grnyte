@@ -5,7 +5,6 @@
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
   import MoreMenu from '$lib/components/MoreMenu/MoreMenu.svelte'
   import { uploaded } from '$lib/entities/deviceId.svelte'
-  import type { SaveState } from '$lib/entities/favorite/save.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
   import {
     canAddArea,
@@ -23,6 +22,7 @@
   import MoveSheet from '$lib/entities/guidebook/merge/move/MoveSheet.svelte'
   import { RestructureSheets } from '$lib/entities/guidebook/merge/picker/restructure.svelte'
   import RestructureRows from '$lib/entities/guidebook/merge/picker/RestructureRows.svelte'
+  import type { SaveState } from '$lib/entities/logbook/favorite/write/save.svelte'
   import { createRemovalChoice } from '$lib/entities/moderation/choice.svelte'
   import RemovalChoice from '$lib/entities/moderation/RemovalChoice.svelte'
   import { canReport } from '$lib/entities/report/permissions'

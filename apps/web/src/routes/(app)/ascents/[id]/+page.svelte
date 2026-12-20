@@ -5,8 +5,8 @@
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
-  import { ascentDetail } from '$lib/entities/ascent/resources.svelte'
   import { rowNid } from '$lib/entities/deviceId.svelte'
+  import { ascentDetail } from '$lib/entities/logbook/ascent/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
   import { back, redirectTo } from '$lib/ui/state/navigation.svelte'
 

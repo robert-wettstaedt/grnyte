@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths'
   import Avatar from '$lib/components/Avatar/Avatar.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import type { ProfileStats } from '$lib/entities/ascent/stats'
+  import type { ProfileStats } from '$lib/entities/logbook/ascent/summary/stats'
   import { m } from '$lib/paraglide/messages'
 
   // Avatar + username (+ first-ascentionist name) + headline stats.

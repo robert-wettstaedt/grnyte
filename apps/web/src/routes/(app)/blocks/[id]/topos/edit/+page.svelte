@@ -16,7 +16,6 @@
   import OfflineNotice from '$lib/components/OfflineNotice/OfflineNotice.svelte'
   import QueryError from '$lib/components/QueryState/QueryError.svelte'
   import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
-  import { userAscentStatus } from '$lib/entities/ascent/resources.svelte'
   import { rowNid } from '$lib/entities/deviceId.svelte'
   import { getGradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
@@ -44,6 +43,7 @@
     saveTopoLines,
   } from '$lib/entities/guidebook/topo/write/writes'
   import { entityHref } from '$lib/entities/href'
+  import { userAscentStatus } from '$lib/entities/logbook/ascent/model/resources.svelte'
   import { offersRemovalChoice } from '$lib/entities/moderation/permissions'
   import RemovalChoice from '$lib/entities/moderation/RemovalChoice.svelte'
   import { subjectKey } from '$lib/entities/subject'

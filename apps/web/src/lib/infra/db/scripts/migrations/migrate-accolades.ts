@@ -18,8 +18,8 @@ import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { pathToFileURL } from 'node:url'
 import Database from 'postgres'
 import drizzleConfig from '../../../../../../drizzle.config'
-import { deriveAccolade } from '../../../../entities/ascent/accolade'
-import { toAccoladeAscent } from '../../../../entities/ascent/accolade.server'
+import { deriveAccolade } from '../../../../entities/logbook/ascent/summary/accolade'
+import { toAccoladeAscent } from '../../../../entities/logbook/ascent/summary/accolade.server'
 import * as schema from '../../schema'
 
 export const migrate = async (db: PostgresJsDatabase<typeof schema>) => {

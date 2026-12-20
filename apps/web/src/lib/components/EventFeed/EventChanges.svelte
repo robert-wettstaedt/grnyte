@@ -7,8 +7,6 @@
 -->
 <script lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import { ASCENT_TYPES, STATUS } from '$lib/entities/ascent/AscentType.svelte'
-  import AscentTypeGlyph from '$lib/entities/ascent/AscentTypeGlyph.svelte'
   import { toDisplayName } from '$lib/entities/displayName'
   import type { ChangeView, PairFormat, SourceSide } from '$lib/entities/event/change'
   import { readStoredName } from '$lib/entities/event/storedName'
@@ -17,6 +15,8 @@
   import RouteGrade from '$lib/entities/guidebook/route/attributes/RouteGrade.svelte'
   import RouteRating from '$lib/entities/guidebook/route/attributes/RouteRating.svelte'
   import Topo from '$lib/entities/guidebook/topo/view/Topo.svelte'
+  import { ASCENT_TYPES, STATUS } from '$lib/entities/logbook/ascent/type/AscentType.svelte'
+  import AscentTypeGlyph from '$lib/entities/logbook/ascent/type/AscentTypeGlyph.svelte'
   import { roleLabelFor } from '$lib/entities/rolePermission/mapper'
   import { formatMetres } from '$lib/map/map'
   import StaticMap from '$lib/map/StaticMap.svelte'

@@ -213,7 +213,7 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/ascent/AscentRow.svelte": {
+    "apps/web/src/lib/entities/logbook/ascent/summary/AscentRow.svelte": {
       "complexity_critical": {
         "count": 1
       }
@@ -285,7 +285,7 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/favorite/favorite.server.ts": {
+    "apps/web/src/lib/entities/logbook/favorite/write/favorite.server.ts": {
       "complexity_moderate": {
         "count": 1
       }
@@ -751,7 +751,7 @@
     "apps/web/src/lib/sync/powersync/queue.ts:high impact",
     "apps/web/src/lib/entities/user/resources.svelte.ts:high impact",
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/+page.svelte:complexity",
-    "apps/web/src/lib/entities/favorite/resources.svelte.ts:high impact",
+    "apps/web/src/lib/entities/logbook/favorite/model/resources.svelte.ts:high impact",
     "apps/web/src/lib/entities/guidebook/area/model/resources.svelte.ts:high impact",
     "apps/web/src/lib/components/forms/store.svelte.ts:high impact",
     "apps/web/src/lib/entities/notification/resources.svelte.ts:high impact",
@@ -765,7 +765,7 @@
     "apps/web/src/lib/entities/report/target.server.ts:complexity",
     "apps/web/src/lib/entities/moderation/preview.server.ts:complexity",
     "apps/web/src/lib/map/explore/filter.ts:high impact",
-    "apps/web/src/lib/entities/ascent/AscentRow.svelte:complexity",
+    "apps/web/src/lib/entities/logbook/ascent/summary/AscentRow.svelte:complexity",
     "apps/web/src/routes/(app)/blocks/[id]/BlockEditor.svelte:hidden coupling",
     "apps/web/src/lib/entities/notification/digest.server.ts:hidden coupling",
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/AreaActions.svelte:complexity",

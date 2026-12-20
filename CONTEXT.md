@@ -153,7 +153,7 @@ row, but "file" stays the storage word: `files` also holds videos, and a topo's 
 
 **geolocation**
 Where a block or parking spot sits on the map: a `geolocations` row, its fk, and every code name
-for it (`blockGeolocationSchema`, `block/geolocation.ts`, `blocks.setGeolocation`). Copy says
+for it (`blockGeolocationSchema`, `guidebook/block/geolocation/geolocation.ts`, `blocks.setGeolocation`). Copy says
 "location" ("Standort"), never "pin". Only the marker drawn on a map is a pin, in code too
 (`MapPin`, a change line's `variant: 'pin'`). Not the device's own position, which is
 `userLocation` in code and "your location" in copy. Kept on purpose: a change row's
@@ -184,7 +184,7 @@ stated. **loading** and **error** are what they say. Not "readiness", which is a
 **slot**
 A block's position inside its area, stored as `blocks.order` and shown 1-based, so slot 2 renders
 as "Block 3" when a block has no name of its own. Per-area, so a list spanning several areas has no
-slot ordering worth showing: every area has a block at slot 0. `block/order.ts` holds the rest.
+slot ordering worth showing: every area has a block at slot 0. `guidebook/block/order/order.ts` holds the rest.
 
 **vocabulary**
 The set of route tags a region has defined, stored as one key of its `settings` blob. A region's

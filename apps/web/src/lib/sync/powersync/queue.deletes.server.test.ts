@@ -1,7 +1,7 @@
-import { ascentDeleteQueue, ascentQueue } from '$lib/entities/ascent/queue'
 import { areaDeleteQueue, areaRestoreQueue } from '$lib/entities/guidebook/area/write/queue'
 import { blockDeleteQueue, blockRestoreQueue } from '$lib/entities/guidebook/block/write/queue'
 import { routeDeleteQueue, routeRestoreQueue } from '$lib/entities/guidebook/route/write/queue'
+import { ascentDeleteQueue, ascentQueue } from '$lib/entities/logbook/ascent/write/queue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createUploader, enqueue, type QueueEntry } from './queue'
 import { db, send, sent, state } from './queue.harness'

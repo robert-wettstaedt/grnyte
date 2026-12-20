@@ -1,8 +1,8 @@
 <script module lang="ts">
   import { toDisplayName } from '$lib/entities/displayName'
-  import type { SaveState } from '$lib/entities/favorite/save.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
+  import type { SaveState } from '$lib/entities/logbook/favorite/write/save.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { ADMIN, MAINTAINER, MEMBER, USER } from '../../../../../../../../.storybook/regions'
   import { sheetState } from '../../../Modal/sheetState.svelte'

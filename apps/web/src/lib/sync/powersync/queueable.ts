@@ -1,5 +1,3 @@
-import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '$lib/entities/ascent/queue'
-import { favoriteQueue } from '$lib/entities/favorite/queue'
 import {
   areaCreateQueue,
   areaDeleteQueue,
@@ -27,6 +25,8 @@ import {
   routeRestoreQueue,
 } from '$lib/entities/guidebook/route/write/queue'
 import { topoDeleteQueue, topoLinesQueue, topoReorderQueue } from '$lib/entities/guidebook/topo/write/queue'
+import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '$lib/entities/logbook/ascent/write/queue'
+import { favoriteQueue } from '$lib/entities/logbook/favorite/write/queue'
 import { markFeedSeenQueue, markReadQueue } from '$lib/entities/notification/queue'
 import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '$lib/entities/reaction/queue'
 import type { QueueEntry } from './queue'
