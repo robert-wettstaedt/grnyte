@@ -9,6 +9,8 @@
     "deployment/announce.ts",
     // Run with tsx from the issues:* npm scripts and the launchd agent.
     "scripts/issue-sync/cli/*.ts",
+    // Run by the CI baseline step.
+    "scripts/ci/baseline-moved.mjs",
     "apps/web/memlab/*.cjs",
     "apps/web/stryker/vitest.config.ts",
     // Run by hand to diff two builds' remote ids (`node scripts/remote-ids.mjs`).

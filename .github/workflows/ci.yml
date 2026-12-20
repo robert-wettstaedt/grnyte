@@ -145,7 +145,8 @@ jobs:
       # Baselines may only shrink: compare against the PR target, else the commit before this push, else
       # (no usable BEFORE) the merge-base with develop, whose baselines passed review, or main.
       # fallow refuses a base equal to HEAD, so that case skips the gate.
-      # fallow keys findings by path, so a file move reads as growth. A `baseline-reviewed` PR label skips
+      # fallow keys findings by path, so a file move reads as growth: `scripts/ci/baseline-moved.mjs` skips the
+      # gate when the baselines changed only by git's renames, in PR and push runs. A `baseline-reviewed` PR label skips
       # only the growth check, in PR runs only, on every push until removed: remove it after review.
       - name: Pick the baseline base
         id: baseline
@@ -175,6 +176,9 @@ jobs:
             base="$(git merge-base origin/develop HEAD 2>/dev/null || git merge-base origin/main HEAD)"
           fi
           if [ "$(git rev-parse "$base")" = "$(git rev-parse HEAD)" ]; then
+            echo "flags=" >> "$GITHUB_OUTPUT"
+          elif node scripts/ci/baseline-moved.mjs "$base" .fallow-dupes-baseline.json .fallow-health-baseline.json; then
+            echo "::notice::the baselines only moved files since $base: skipping the baseline growth check"
             echo "flags=" >> "$GITHUB_OUTPUT"
           else
             echo "flags=--fail-on-baseline-growth --baseline-base $base" >> "$GITHUB_OUTPUT"
