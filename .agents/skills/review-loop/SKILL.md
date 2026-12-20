@@ -80,7 +80,7 @@ Spawn in ONE message, each `subagent_type: general-purpose`, `run_in_background:
 | Reviewer | Brief |
 |---|---|
 | code | Load `/code-review` at `high` on the range. Then a sibling-consistency pass: functions or types the change adds side by side must share shape, parameter types, naming and error behaviour, not just match their own call site. |
-| drive | Load `/grnyte-verify`. Drive every affected screen at 375x667 and 1280x800, both themes, en and de. Judge the design on its own terms: hierarchy, spacing and alignment consistent with neighbouring screens, the AGENTS.md rules on transitions, layout shift and page chrome. Sole browser user; close your pages and say "browser is free". |
+| drive | Load `/grnyte-verify`. Drive every affected screen at 375x667 and 1280x800, both themes, en and de. Judge the design on its own terms: hierarchy, spacing and alignment consistent with neighbouring screens, the AGENTS.md rules on transitions, layout shift and page chrome. Every round, save a screenshot of each screen or state whose UI the change alters, at 375x667 and 1280x800 (light, en; add a theme or locale only where the change looks different there), to `docs/review-loop/screenshots/round-N/<screen>-<state>-<width>.png` (keep them: the hand-back shows them to the user). End the report with a `Screenshots:` list, one line per file: path, then what it shows. None when no UI changed. Sole browser user; close your pages and say "browser is free". |
 | security | Load `/security-review` on the range. Only when triggered (see Arguments). |
 
 Round 2 onward: do NOT spawn new reviewers. `SendMessage` each round-1 reviewer by its agentId so it
@@ -102,8 +102,8 @@ fails again, record it `not run` in the round line. A round with a `not run` rev
 > `fixed`.
 > Before looking, write down what you are trying to falsify. Report only concrete findings: `file:line`,
 > the failure case (inputs or state, then the wrong outcome), and severity (`blocker`, `major`, `nit`).
-> Do not pad. If clean, say so in one line. Do not edit any file except your notes file `<notes file>`:
-> append each finding there the moment you can support it.
+> Do not pad. If clean, say so in one line. Do not edit any file except your notes file `<notes file>`
+> (and, for drive, its screenshots folder): append each finding there the moment you can support it.
 
 ## Ruling (after every reviewer of the round has reported)
 
@@ -147,6 +147,11 @@ Stop when any of these holds:
 Do not commit. Hand back: rounds run, final SHA, any `not run` reviewer, what was fixed (one line each),
 what was rejected and the cited reason, and a numbered list of `decision` items for the user to answer
 per number.
+
+If the drive reviewer's last round listed screenshots, they show the final snapshot: send them with
+`SendUserFile` (one call, one caption per screen) and list each path with what it shows in the hand-back.
+Screenshots from an earlier round predate later fixes: never send those. A fix after drive's last
+screenshots that changed UI gets one re-request to drive for fresh ones before hand-back.
 
 ## Plan mode (`plan <change>`)
 
