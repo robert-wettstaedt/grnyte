@@ -25,10 +25,10 @@
   import { imageSrc } from '$lib/infra/media/images/derivatives'
   import { m } from '$lib/paraglide/messages'
   import Logo from '$lib/ui/assets/logo.svg'
+  import { provideGlobalState, staticGlobalState } from '$lib/ui/context/global.svelte'
+  import { notifyError, toaster } from '$lib/ui/context/toast/toast'
   import { setUnitPreference } from '$lib/ui/i18n/units.svelte'
-  import { provideGlobalState, staticGlobalState } from '$lib/ui/state/global.svelte'
-  import { exit } from '$lib/ui/state/navigation.svelte'
-  import { notifyError, toaster } from '$lib/ui/state/toast/toast'
+  import { exit } from '$lib/ui/navigation/navigation.svelte'
   import { onDestroy, untrack } from 'svelte'
 
   const { data } = $props()

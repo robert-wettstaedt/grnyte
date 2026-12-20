@@ -2,7 +2,7 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { IconName } from '$lib/components/display/visual/Icon/icons'
   import { m } from '$lib/paraglide/messages'
-  import { dismissBanner, installPromoMode, promptInstall, type InstallMode } from '$lib/ui/state/pwa/install.svelte'
+  import { dismissBanner, installPromoMode, promptInstall, type InstallMode } from '$lib/ui/pwa/install.svelte'
 
   /**
    * The one card that promotes installing the app, on every surface that promotes it: the feed

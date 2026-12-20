@@ -1,6 +1,6 @@
 import { page } from '$app/state'
 import { m } from '$lib/paraglide/messages'
-import { getGlobalState } from '$lib/ui/state/global.svelte'
+import { getGlobalState } from '$lib/ui/context/global.svelte'
 import { canModerate } from '../../../moderation/moderation/model/permissions'
 import { entityHref } from '../../../ref/href'
 import type { RegionDetail } from '../model/dto'

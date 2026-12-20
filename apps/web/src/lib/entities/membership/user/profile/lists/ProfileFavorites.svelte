@@ -15,7 +15,7 @@
   import { saveFavorite } from '$lib/entities/logbook/favorite/write/writes'
   import ShowMoreList from '$lib/entities/membership/user/profile/lists/ShowMoreList.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { notifyError } from '$lib/ui/state/toast/toast'
+  import { notifyError } from '$lib/ui/context/toast/toast'
   import { locationCrumb } from '../crumbs'
   import ProfileRouteList from './ProfileRouteList.svelte'
   import SectionHeading from './SectionHeading.svelte'

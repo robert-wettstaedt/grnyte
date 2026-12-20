@@ -3,8 +3,8 @@ import { insertEvent } from '$lib/entities/feed/event/emit/event.server'
  * Resolving submitted first-ascensionist climbers to `firstAscensionists` rows. DB-backed: it reads
  * and writes the region's climber list.
  */
-import * as schema from '$lib/infra/db/schema'
-import { firstAscensionists } from '$lib/infra/db/schema'
+import * as schema from '$lib/infra/db/schema/schema'
+import { firstAscensionists } from '$lib/infra/db/schema/schema'
 import { eq } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 

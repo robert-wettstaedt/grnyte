@@ -11,7 +11,7 @@ import {
 import * as z from '$lib/components/forms/validation/zod'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
-import type { Area } from '$lib/infra/db/schema'
+import type { Area } from '$lib/infra/db/schema/schema'
 
 export interface AreaDetail extends AreaListItem {
   createdAt: Date | undefined

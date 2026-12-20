@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/svelte'
 import { describe, expect, it, vi } from 'vitest'
 import MergePanel from './MergePanel.svelte'
 
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 
 const noop = () => {}
 const LONG = 'x'.repeat(200)

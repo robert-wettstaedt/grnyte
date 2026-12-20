@@ -2,7 +2,7 @@
  * `screenSubmit` passes people, tells the handler about bots without spending anything, and refuses
  * a submit whose proof of work is missing or already spent.
  */
-import { reachable, sql } from '$lib/infra/db/testDb'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { afterAll, describe, expect, it } from 'vitest'
 import { screenSubmit } from './botCheck.server'
 import { solvedProofOfWork } from './proofOfWorkFixture'

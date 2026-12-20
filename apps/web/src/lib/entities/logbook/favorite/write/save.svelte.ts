@@ -1,4 +1,4 @@
-import { notifyError } from '$lib/ui/state/toast/toast'
+import { notifyError } from '$lib/ui/context/toast/toast'
 import { isFavorited, saveCount } from '../model/resources.svelte'
 import { saveFavorite } from './writes'
 

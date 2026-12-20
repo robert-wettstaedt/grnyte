@@ -4,7 +4,7 @@ import { error, invalid, type RequestEvent } from '@sveltejs/kit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const row = vi.hoisted(() => ({ required: null as null | string }))
-vi.mock('./versions.server', () => ({ requiredVersion: async () => row.required }))
+vi.mock('./contract/versions.server', () => ({ requiredVersion: async () => row.required }))
 
 const { appEndpoint } = await import('./endpoint.server')
 

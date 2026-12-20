@@ -1,6 +1,6 @@
-import { pinnedTx } from '$lib/infra/db/pinned.server'
-import type * as schema from '$lib/infra/db/schema'
-import { authCodeAttempts } from '$lib/infra/db/serverOnly'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
+import { authCodeAttempts } from '$lib/infra/db/connection/serverOnly'
+import type * as schema from '$lib/infra/db/schema/schema'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 

@@ -1,5 +1,5 @@
 import { debouncedQuery } from '$lib/components/display/entity/EntitySearch/search.svelte'
-import { quietly } from '$lib/ui/state/pill.svelte'
+import { quietly } from '$lib/ui/connectivity/pill.svelte'
 import type { RouteListItem } from '../model/dto'
 import { routeMapList, routesByIds } from '../model/resources.svelte'
 import { similarNames, type SimilarMatch } from './similarNames'

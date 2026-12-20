@@ -7,8 +7,8 @@
   import { createDistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
   import { parkingDetail } from '$lib/entities/guidebook/attributes/geolocation/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { createCopyButton } from '$lib/ui/state/clipboard.svelte'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { createCopyButton } from '$lib/ui/device/clipboard.svelte'
   import { sheetState } from '../../../Modal/sheetState.svelte'
   import ParkingActions from './ParkingActions.svelte'
 

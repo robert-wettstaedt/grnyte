@@ -10,8 +10,8 @@
  *
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
-import { db } from '$lib/infra/db/db.server'
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { db } from '$lib/infra/db/connection/db.server'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { lockRegionSettings, writableKey, type WritableKey } from './settings.server'
 import { addTag, dropSupersededTagRows, removeTag, renameTag, tagUsage } from './tags.server'

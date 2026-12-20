@@ -1,4 +1,4 @@
-import { appleAssociation } from '$lib/auth/app/association.server'
+import { appleAssociation } from '$lib/auth/app/identity/association.server'
 import { error, json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 

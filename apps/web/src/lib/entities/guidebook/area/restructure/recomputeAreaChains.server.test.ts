@@ -1,9 +1,9 @@
+import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/infra/db/connection/testDb'
 /**
  * `recomputeAreaChains` after a parent changes: every route under the moved area, however deep,
  * carries the new chain in both encodings. Skipped without DATABASE_URL.
  */
-import * as schema from '$lib/infra/db/schema'
-import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/infra/db/testDb'
+import * as schema from '$lib/infra/db/schema/schema'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { recomputeAreaChains } from '../model/area.server'

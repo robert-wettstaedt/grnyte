@@ -3,9 +3,9 @@ import { solvedProofOfWork } from '$lib/components/forms/bot/proofOfWorkFixture'
  * `sweepUnconfirmedAccounts` removes only accounts that are both unconfirmed and past the cutoff, and
  * everything sign-up created for them.
  */
-import { deleteAccountRows } from '$lib/infra/db/testAccounts'
-import { deleteStaleFixtureAccounts, fixtureRun, reachable, sql } from '$lib/infra/db/testDb'
-import { asAnonymousRequest, callForm } from '$lib/infra/remote/testHarness'
+import { deleteAccountRows } from '$lib/infra/db/connection/testAccounts'
+import { deleteStaleFixtureAccounts, fixtureRun, reachable, sql } from '$lib/infra/db/connection/testDb'
+import { asAnonymousRequest, callForm } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { signUp } from '../../../../../routes/(landing)/auth/(tabs)/signup/signup.remote'
 import { sweepUnconfirmedAccounts, UNCONFIRMED_MAX_AGE_MS } from './unconfirmed.server'
@@ -26,10 +26,10 @@ let keptIds: string[] = []
 let signedUpId = ''
 const nonces: string[] = []
 
-vi.mock('$lib/auth/server/authServer.server', () => ({
+vi.mock('$lib/auth/session/authServer.server', () => ({
   supabaseAuthServer: () => ({ resend: async () => ({ error: null }) }),
 }))
-vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/connection/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({
     auth: {
       admin: {

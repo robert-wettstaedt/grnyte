@@ -25,8 +25,8 @@ vi.mock(
   '$lib/auth/methods/identities.remote',
   async () => (await import('$lib/auth/reauth/reauth.fixture')).identitiesRemote,
 )
-vi.mock('$lib/ui/state/pwa/push.svelte', () => ({ disablePush: vi.fn(async () => {}) }))
-vi.mock('$lib/ui/state/pwa/wipe', () => ({ setLeaving: vi.fn(), wipeAndLeave: vi.fn() }))
+vi.mock('$lib/ui/pwa/push.svelte', () => ({ disablePush: vi.fn(async () => {}) }))
+vi.mock('$lib/ui/pwa/worker/wipe', () => ({ setLeaving: vi.fn(), wipeAndLeave: vi.fn() }))
 
 const submitButton = () => screen.getByRole('button', { name: 'Delete' })
 

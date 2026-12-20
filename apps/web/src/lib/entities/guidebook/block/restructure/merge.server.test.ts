@@ -1,7 +1,7 @@
 import { readStoredName } from '$lib/entities/feed/event/card/text/storedName'
 import { survivorAnswers } from '$lib/entities/guidebook/merge/model/answers.fixture'
-import { reachable, sql } from '$lib/infra/db/testDb'
-import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 // `blocks.merge` through the mutator: routes, topos and one pin end on the survivor; the source's sector closes ranks.

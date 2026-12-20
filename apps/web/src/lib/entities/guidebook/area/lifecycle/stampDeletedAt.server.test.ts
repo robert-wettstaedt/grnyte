@@ -1,9 +1,9 @@
+import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/infra/db/connection/testDb'
 /**
  * `stampDeletedAt` on a real subtree: a delete stamps only live rows, and a restore clears only the
  * rows carrying that stamp, so a child deleted on its own stays deleted. Skipped without DATABASE_URL.
  */
-import * as schema from '$lib/infra/db/schema'
-import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/infra/db/testDb'
+import * as schema from '$lib/infra/db/schema/schema'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { stampDeletedAt } from '../model/area.server'

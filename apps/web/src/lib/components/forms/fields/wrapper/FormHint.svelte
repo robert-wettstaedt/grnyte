@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import type { RemoteFormIssue } from '@sveltejs/kit'
   import { slide } from 'svelte/transition'
   import { resolveIssueMessage } from '../../validation/issue'

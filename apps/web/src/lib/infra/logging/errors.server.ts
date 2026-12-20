@@ -1,9 +1,9 @@
 import { getRequestEvent } from '$app/server'
-import { requireLiveSession } from '$lib/auth/server/session.server'
+import { requireLiveSession } from '$lib/auth/session/session.server'
 import type * as z from '$lib/components/forms/validation/zod'
-import { pinnedTx } from '$lib/infra/db/pinned.server'
-import { clientErrorLogs } from '$lib/infra/db/schema'
-import { requireAppAdmin } from '$lib/infra/remote/require.server'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
+import { clientErrorLogs } from '$lib/infra/db/schema/schema'
+import { requireAppAdmin } from '$lib/infra/remote/access/require.server'
 import { desc, sql } from 'drizzle-orm'
 import type { clientErrorSchema, ErrorLogGroup } from './dto'
 

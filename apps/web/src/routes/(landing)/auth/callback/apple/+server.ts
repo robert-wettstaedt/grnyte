@@ -1,4 +1,4 @@
-import { completeOAuth } from '$lib/auth/oauth/flow.server'
+import { completeOAuth } from '$lib/auth/oauth/flow/flow.server'
 import { redirect } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 

@@ -9,9 +9,9 @@
   import { submitFeedback } from '$lib/entities/moderation/feedback/write/writes'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
+  import { toaster } from '$lib/ui/context/toast/toast'
   import { resolveMessage } from '$lib/ui/i18n/message'
-  import { lastAppRoute } from '$lib/ui/state/navigation.svelte'
-  import { toaster } from '$lib/ui/state/toast/toast'
+  import { lastAppRoute } from '$lib/ui/navigation/navigation.svelte'
 
   // A store per visit. `pathname` is the last non-settings screen, since this form is reached
   // through settings. No `kind`: the inbox triages by it and only the writer can answer it.

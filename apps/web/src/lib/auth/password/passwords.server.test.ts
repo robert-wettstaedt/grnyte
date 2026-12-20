@@ -1,13 +1,13 @@
+import { cookieJar } from '$lib/auth/oauth/flow/cookieJar.fixture'
+import { sessionCaller, writeGrant } from '$lib/auth/reauth/reauth.server'
 /**
  * GoTrue test: password change, first password and sign-in normalising on the branch's GoTrue.
  * Skips visibly without the stack (always in CI).
  */
-import { CONTESTED_SIGNUP } from '$lib/auth'
-import { cookieJar } from '$lib/auth/oauth/cookieJar.fixture'
-import { sessionCaller, writeGrant } from '$lib/auth/reauth/reauth.server'
-import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
-import { sql } from '$lib/infra/db/testDb'
-import { asAnonymousRequest, callForm, withLocals } from '$lib/infra/remote/testHarness'
+import { CONTESTED_SIGNUP } from '$lib/auth/session'
+import { supabaseAdmin } from '$lib/infra/db/connection/supabaseAdmin.server'
+import { sql } from '$lib/infra/db/connection/testDb'
+import { asAnonymousRequest, callForm, withLocals } from '$lib/infra/remote/harness/testHarness'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { updatePasswordCommand } from '../../../routes/(app)/settings/account.remote'
@@ -18,11 +18,11 @@ import {
   gotrueReachable,
   makeSocialOnly,
   publicClient,
-} from '../server/gotrue.fixture'
+} from '../session/gotrue/gotrue.fixture'
 
 // grnyte's own mails go through Resend, never the stack's mail catcher: recorded here instead.
 const sent = vi.hoisted(() => [] as { template: string; to: string }[])
-vi.mock('$lib/infra/email/send.server', () => ({
+vi.mock('$lib/infra/email/delivery/send.server', () => ({
   sendEmail: async ({ template, to }: { template: string; to: string }) => {
     sent.push({ template, to })
     return true

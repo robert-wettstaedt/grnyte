@@ -61,7 +61,7 @@ force. `.remote.ts` files and their tests stay where they are until group 5. Eac
 - [x] 4.6 `entities/moderation/` (moderation, report, feedback), `entities/device/` and `entities/ref/`.
 - [x] 4.7 `components/`: the generic primitives grouped by role, and today's `lib/forms` under it. Also drive an edit form at 375x667 and 1280x800.
 - [x] 4.8 `sync/` (the PowerSync client folders, server reads, the write path) and `map/`. Also drive the explore map at 375x667 and 1280x800.
-- [ ] 4.9 `auth/`, `ui/` (state, i18n, assets) and `infra/` (db, email, hooks, logging, remote guards, images, videos). Verify `npm run generate` and `npm run migrate -- --help` (or a dry run) work from the new paths and a sign-in drive works.
+- [x] 4.9 `auth/`, `ui/` (state, i18n, assets) and `infra/` (db, email, hooks, logging, remote guards, images, videos). Verify `npm run generate` and `npm run migrate -- --help` (or a dry run) work from the new paths and a sign-in drive works.
   - Apply note: `auth/index.ts` is a module about 100 files import as `$lib/auth`; its move rewrites them all in this PR.
   - Apply note: the gates, contract and tenancy tests find files from `cwd` (`remoteFiles('src')`, `v1.contract.test.ts`, the sync-config readers). Resolve them from the test file's directory; `v1.contract.json` moves with its test, or the first run fails and writes a fresh baseline at the old path that the second run passes against.
 

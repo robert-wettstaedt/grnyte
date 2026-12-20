@@ -1,7 +1,7 @@
 import type { FormStore } from '$lib/components/forms/core/store.svelte'
 import type { FormWait } from '$lib/components/forms/seed/gate/gate'
 import type { Refusal } from '$lib/sync/powersync/queue/queue'
-import { refusals, refusalsAnswered, requeueRefusal } from '$lib/ui/state/engine'
+import { refusals, refusalsAnswered, requeueRefusal } from '$lib/ui/connectivity/engine'
 
 /** The refused edit's form, restoring it. */
 export const restoreHref = ({ href, id }: { href: string; id: string }) =>

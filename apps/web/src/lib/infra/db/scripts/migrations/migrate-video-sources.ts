@@ -28,7 +28,7 @@
  */
 import { sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 import { runStandalone } from './standalone'
 
 // Markdown links, single-line, excluding image embeds. Captures title and URL (URL capture

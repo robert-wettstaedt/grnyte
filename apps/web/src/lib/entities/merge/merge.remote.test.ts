@@ -1,6 +1,6 @@
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
-import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { asRequest, statusOf } from '$lib/infra/remote/harness/testHarness'
+import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { mergePreview } from './merge.remote'
 

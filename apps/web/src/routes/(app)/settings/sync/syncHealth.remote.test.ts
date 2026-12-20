@@ -1,6 +1,13 @@
 /** `syncHealth` driven as real requests: only an app admin reaches the sidecar, and its verdict comes back as served. */
-import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
+import {
+  createThrowawayUser,
+  dropThrowawayUser,
+  reachable,
+  seedUsers,
+  sql,
+  type SeedUser,
+} from '$lib/infra/db/connection/testDb'
+import { asRequest, statusOf } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { syncHealth } from './syncHealth.remote'
 

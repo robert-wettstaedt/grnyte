@@ -2,8 +2,15 @@
  * Undoing a member's removal is a join like any other: it refuses when the freed seat has since
  * gone to an invitation, rather than putting the region over its cap.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
+import {
+  createThrowawayUser,
+  dropThrowawayUser,
+  reachable,
+  seedUsers,
+  sql,
+  type SeedUser,
+} from '$lib/infra/db/connection/testDb'
+import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const REGION = '__member_restore_region__'

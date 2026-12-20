@@ -1,9 +1,9 @@
+import { reachable, seedRegion, sql } from '$lib/infra/db/connection/testDb'
 /**
  * `rewriteReferences`: stored text that names the source names the survivor afterwards; history and
  * look-alike ids are untouched, and nothing is recorded as an edit. Skipped without DATABASE_URL.
  */
-import * as schema from '$lib/infra/db/schema'
-import { reachable, seedRegion, sql } from '$lib/infra/db/testDb'
+import * as schema from '$lib/infra/db/schema/schema'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { rewriteReferences } from './repoint.server'

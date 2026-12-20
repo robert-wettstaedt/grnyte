@@ -1,8 +1,8 @@
 <script lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
-  import { isUpdateReady } from '$lib/ui/state/pwa/updateReady.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
+  import { isUpdateReady } from '$lib/ui/pwa/worker/updateReady.svelte'
   import { scale } from 'svelte/transition'
 
   /**

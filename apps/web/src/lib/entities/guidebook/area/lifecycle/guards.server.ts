@@ -6,9 +6,9 @@ import type { UserRegion } from '$lib/entities/membership/region/model/dto'
  * `requireEditableArea` gates on the STORED row, so a submitted `regionFk` can never be the subject
  * of the permission check: the cross-region escalation `updateArea` once allowed.
  */
-import * as schema from '$lib/infra/db/schema'
-import { areas, blocks, type Area } from '$lib/infra/db/schema'
-import { byIdOrUuid, requireRowForm } from '$lib/infra/remote/require.server'
+import * as schema from '$lib/infra/db/schema/schema'
+import { areas, blocks, type Area } from '$lib/infra/db/schema/schema'
+import { byIdOrUuid, requireRowForm } from '$lib/infra/remote/access/require.server'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { canEditArea } from '../model/permissions'

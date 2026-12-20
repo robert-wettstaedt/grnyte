@@ -5,7 +5,7 @@
  * Needs the local service (`deployment/docker-compose.powersync.local.yml`) on the shared dev database, so it runs
  * only with POWERSYNC_LOCAL=1, plus DATABASE_URL, E2E_PASSWORD and PUBLIC_SUPABASE_PUBLISHABLE_KEY.
  */
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { execFileSync } from 'node:child_process'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { PsClient, signIn } from '../../../../../scripts/powersync/client'

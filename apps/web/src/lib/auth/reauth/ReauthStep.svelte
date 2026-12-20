@@ -23,7 +23,7 @@
 </script>
 
 <script lang="ts">
-  import type { ReauthAction } from '$lib/auth'
+  import type { ReauthAction } from '$lib/auth/session'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import SkeletonText from '$lib/components/feedback/Skeleton/SkeletonText.svelte'
   import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
@@ -33,8 +33,8 @@
   import * as z from '$lib/components/forms/validation/zod'
   import Banner from '$lib/components/shell/page/Banner.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
-  import { leaveIfSessionEnded } from '$lib/ui/state/toast/sessionEnded'
+  import { motion } from '$lib/ui/context/motion.svelte'
+  import { leaveIfSessionEnded } from '$lib/ui/context/toast/sessionEnded'
   import { onMount, type Snippet } from 'svelte'
   import { fade, scale, slide } from 'svelte/transition'
   import CodeEntry from '../codes/CodeEntry.svelte'

@@ -4,7 +4,7 @@
   import { ACTION_TOOL, ACTION_TOOL_LABEL } from '$lib/components/overlay/ActionBar.svelte'
   import KbdTooltip from '$lib/components/overlay/KbdTooltip.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { createShare } from '$lib/ui/state/clipboard.svelte'
+  import { createShare } from '$lib/ui/device/clipboard.svelte'
 
   /** Stays in the action row, not the menu: installed as a PWA there is no URL bar to copy from. */
   interface Props {

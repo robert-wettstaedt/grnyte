@@ -1,5 +1,5 @@
 import { SvelteSet } from 'svelte/reactivity'
-import { bunnyHls } from './bunny'
+import { bunnyHls } from './bunny/bunny'
 
 /**
  * GUIDs this client saw a playlist for while the row still said `pending`. Module level, so the tile

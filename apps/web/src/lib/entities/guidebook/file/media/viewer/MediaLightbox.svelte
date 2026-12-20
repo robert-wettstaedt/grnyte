@@ -2,7 +2,7 @@
   import { page } from '$app/state'
   import MediaViewer from '$lib/entities/guidebook/file/media/viewer/MediaViewer.svelte'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
-  import { closeMedia, pageMedia } from '$lib/ui/state/navigation.svelte'
+  import { closeMedia, pageMedia } from '$lib/ui/navigation/navigation.svelte'
 
   // Hosts the one fullscreen viewer for a set of media: `?media=<file id>` opens it
   // (deep-linkable, back closes it), paging swaps the param. Rendered by MediaGrid,

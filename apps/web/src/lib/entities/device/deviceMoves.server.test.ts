@@ -10,8 +10,8 @@ import { topoReorderQueue } from '$lib/entities/guidebook/topo/write/queue'
  * Each move's optimistic write against its server handler: one fixture on the throwaway DB, the maintainer's device
  * loaded from it, the move applied on both, then every synced column of the guidebook compared.
  */
-import { reachable, sql } from '$lib/infra/db/testDb'
-import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { deviceParity } from './deviceParity.fixture'
 

@@ -30,10 +30,10 @@ See proposal.md for why. What shapes the approach:
   (`ZERO_UPSTREAM_DB`); only the CVR database runs separately, in its own container.
 - `@rocicorp/zero` is not only a server library: the PowerSync `source.powersync.svelte.ts` uses
   `@rocicorp/zero/bindings` to bind ZQL queries, and `resource.svelte.ts` its types. It stays (issue 1252 replaces it).
-- Mutator tests push through `apps/web/src/lib/infra/remote/testHarness.ts`, which already has a write-route branch
+- Mutator tests push through `apps/web/src/lib/infra/remote/harness/testHarness.ts`, which already has a write-route branch
   (`MUTATE_ROUTE=sync`, the CI `write-route` job). The default branch posts to `/api/zero/mutate` and cleans `zero_0.*`.
 - e2e: `e2e/support.ts` already accepts a PowerSync stack (`POWERSYNC`) and otherwise demands zero-cache.
-- Sign-out drops Zero's IndexedDB through `dropAllDatabases()` (`apps/web/src/lib/ui/state/pwa/wipe.ts`). The browser floor is
+- Sign-out drops Zero's IndexedDB through `dropAllDatabases()` (`apps/web/src/lib/ui/pwa/worker/wipe.ts`). The browser floor is
   `firefox115`, which lacks `indexedDB.databases()`.
 
 ## Goals / Non-Goals

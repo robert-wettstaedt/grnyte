@@ -9,7 +9,7 @@
 
 <script lang="ts">
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { fade, fly } from 'svelte/transition'
   import GuidebookPicker, { type PickerItem } from '../picker/GuidebookPicker.svelte'
 

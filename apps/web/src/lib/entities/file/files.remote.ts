@@ -1,5 +1,5 @@
 import { command } from '$app/server'
-import { authedCommand } from '$lib/infra/remote/authed.server'
+import { authedCommand } from '$lib/infra/remote/access/authed.server'
 import {
   deleteFileSchema,
   fileVisibilitySchema,

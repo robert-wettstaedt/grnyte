@@ -19,8 +19,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { acceptPath } from '../src/lib/entities/membership/region/model/paths'
 // Relative, not `$lib`: this file runs in the Playwright process, which has no vite aliases.
 // `testDb.ts` is plain node plus dotenv, so importing it first also loads `.env`.
-import { deleteAccountRows } from '../src/lib/infra/db/testAccounts'
-import { reachable, seedUsers, sql, type SeedUser } from '../src/lib/infra/db/testDb'
+import { deleteAccountRows } from '../src/lib/infra/db/connection/testAccounts'
+import { reachable, seedUsers, sql, type SeedUser } from '../src/lib/infra/db/connection/testDb'
 import {
   adminClient,
   assertLocalStack,

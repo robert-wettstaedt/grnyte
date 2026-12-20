@@ -17,9 +17,9 @@
   import { deleteRegionCommand, regionDeletionPreview } from '$lib/entities/region/regions.remote'
   import { m } from '$lib/paraglide/messages'
   import { holdWhileDeleting, whileDeleting } from '$lib/sync/resource/deleting.svelte'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { motion } from '$lib/ui/state/motion.svelte'
-  import { toaster } from '$lib/ui/state/toast/toast'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
+  import { toaster } from '$lib/ui/context/toast/toast'
   import { slide } from 'svelte/transition'
 
   const global = getGlobalState()

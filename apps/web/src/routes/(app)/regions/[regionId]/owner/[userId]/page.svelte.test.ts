@@ -44,8 +44,8 @@ vi.mock(
   '$lib/auth/methods/identities.remote',
   async () => (await import('$lib/auth/reauth/reauth.fixture')).identitiesRemote,
 )
-vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
-vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7 }, userRegions: [] }) }))
+vi.mock('$lib/ui/navigation/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
+vi.mock('$lib/ui/context/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7 }, userRegions: [] }) }))
 
 const submitButton = () => screen.getByRole('button', { name: 'Hand over' })
 

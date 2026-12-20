@@ -1,13 +1,13 @@
 import { getRequestEvent } from '$app/server'
-import { storageAs } from '$lib/auth/server/authServer.server'
-import { requireLiveSession } from '$lib/auth/server/session.server'
+import { storageAs } from '$lib/auth/session/authServer.server'
+import { requireLiveSession } from '$lib/auth/session/session.server'
 import { formError } from '$lib/components/forms/validation/schemas'
 import type * as z from '$lib/components/forms/validation/zod'
 import { insertEvent } from '$lib/entities/feed/event/emit/event.server'
-import * as schema from '$lib/infra/db/schema'
-import { bunnyStreams, files, type File } from '$lib/infra/db/schema'
+import * as schema from '$lib/infra/db/schema/schema'
+import { bunnyStreams, files, type File } from '$lib/infra/db/schema/schema'
+import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
-import { stringifyError } from '$lib/infra/logging/stringify'
 import {
   DERIVATIVE_QUALITY,
   DERIVATIVE_SIZES,
@@ -16,7 +16,7 @@ import {
 } from '$lib/infra/media/images/derivatives'
 import { getImageProvider } from '$lib/infra/media/images/provider.server'
 import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
-import { authedRls, requireAuthed, type Context } from '$lib/infra/remote/authed.server'
+import { authedRls, requireAuthed, type Context } from '$lib/infra/remote/access/authed.server'
 import { createId as createCuid2 } from '@paralleldrive/cuid2'
 import { error, isHttpError } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'

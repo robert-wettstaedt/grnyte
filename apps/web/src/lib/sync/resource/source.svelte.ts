@@ -1,5 +1,5 @@
-import { isOnline } from '$lib/ui/state/online.svelte'
-import { leaveIfSessionEnded } from '$lib/ui/state/toast/sessionEnded'
+import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import { leaveIfSessionEnded } from '$lib/ui/context/toast/sessionEnded'
 import { addContextToQuery, asQueryInternals } from '@rocicorp/zero/bindings'
 import { createSubscriber } from 'svelte/reactivity'
 import { readQuery } from '../read.remote'

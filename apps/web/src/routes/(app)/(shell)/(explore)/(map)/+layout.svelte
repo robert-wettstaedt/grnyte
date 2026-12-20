@@ -14,18 +14,18 @@
   import type { OpenEntity } from '$lib/map/explore/narrow'
   import { m } from '$lib/paraglide/messages'
   import Logo from '$lib/ui/assets/logo.svg'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { dismiss, replaceUrl } from '$lib/ui/state/navigation.svelte'
-  import { createPillSurface } from '$lib/ui/state/pill.svelte'
-  import { applyUpdateOnClick } from '$lib/ui/state/pwa/updateReady.svelte'
+  import { createPillSurface } from '$lib/ui/connectivity/pill.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { visualViewport } from '$lib/ui/device/visualViewport.svelte'
+  import { dismiss, replaceUrl } from '$lib/ui/navigation/navigation.svelte'
   import {
     liveRouteFilter,
     liveSearchQuery,
     setLiveRouteFilter,
     setLiveSearchQuery,
     setMatchingRoutes,
-  } from '$lib/ui/state/search/searchQuery.svelte'
-  import { visualViewport } from '$lib/ui/state/visualViewport.svelte'
+  } from '$lib/ui/navigation/search/searchQuery.svelte'
+  import { applyUpdateOnClick } from '$lib/ui/pwa/worker/updateReady.svelte'
   import { untrack } from 'svelte'
   import { fly } from 'svelte/transition'
   import Modal from '../Modal/Modal.svelte'

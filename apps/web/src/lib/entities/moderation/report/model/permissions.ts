@@ -1,4 +1,4 @@
-import { checkRegionPermission, REGION_PERMISSION_READ } from '$lib/auth'
+import { checkRegionPermission, REGION_PERMISSION_READ } from '$lib/auth/session'
 import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import { canModerate } from '$lib/entities/moderation/moderation/model/permissions'
 

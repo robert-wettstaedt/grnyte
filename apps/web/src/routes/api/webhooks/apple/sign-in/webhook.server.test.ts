@@ -1,6 +1,6 @@
 // @vitest-environment node
 /** Apple's account notifications at the endpoint, against a real database and a key set the test serves. */
-import { PROVIDER_ENV, publicJwk, signIdToken, signWithIssuerKey } from '$lib/auth/oauth/issuer.fixture'
+import { PROVIDER_ENV, publicJwk, signIdToken, signWithIssuerKey } from '$lib/auth/oauth/providers/issuer.fixture'
 import { createLocalJWKSet, generateKeyPair, SignJWT } from 'jose'
 import type { TransactionSql } from 'postgres'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -24,10 +24,10 @@ vi.mock('resend', () => ({
   },
 }))
 
-const { reachable, sql } = await import('$lib/infra/db/testDb')
-const { appleKeys } = await import('$lib/auth/app/appleToken.server')
+const { reachable, sql } = await import('$lib/infra/db/connection/testDb')
+const { appleKeys } = await import('$lib/auth/app/identity/appleToken.server')
 const { crossSiteGuard } = await import('$lib/infra/hooks/crossSite.server')
-const { asRequest, newSession, statusOf } = await import('$lib/infra/remote/testHarness')
+const { asRequest, newSession, statusOf } = await import('$lib/infra/remote/harness/testHarness')
 const { mailForwardingQuery, signInMethodsQuery } = await import('$lib/auth/methods/identities.remote')
 const { POST } = await import('./+server')
 

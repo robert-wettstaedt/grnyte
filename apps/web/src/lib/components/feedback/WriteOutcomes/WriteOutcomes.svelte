@@ -5,9 +5,9 @@
   import { areaTypeLabel } from '$lib/entities/guidebook/area/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import type { Refusal, Subject } from '$lib/sync/powersync/queue/queue'
-  import { createCopyButton } from '$lib/ui/state/clipboard.svelte'
-  import { motion } from '$lib/ui/state/motion.svelte'
-  import { replaceUrl } from '$lib/ui/state/navigation.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
+  import { createCopyButton } from '$lib/ui/device/clipboard.svelte'
+  import { replaceUrl } from '$lib/ui/navigation/navigation.svelte'
   import { slide } from 'svelte/transition'
   import { restoreHref } from './kept'
 

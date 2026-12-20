@@ -16,9 +16,9 @@
   import { userList } from '$lib/entities/membership/user/model/resources.svelte'
   import { m } from '$lib/paraglide/messages.js'
   import { expectingMore } from '$lib/sync/resource/resource.svelte'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { syncSearchParams } from '$lib/ui/state/navigation.svelte'
-  import { quietly } from '$lib/ui/state/pill.svelte'
+  import { quietly } from '$lib/ui/connectivity/pill.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { syncSearchParams } from '$lib/ui/navigation/navigation.svelte'
 
   const global = getGlobalState()
 

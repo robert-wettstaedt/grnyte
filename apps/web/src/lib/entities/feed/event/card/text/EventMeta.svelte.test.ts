@@ -8,8 +8,8 @@ vi.mock('$lib/entities/feed/event/model/resources.svelte', () => ({
   eventList: () => ({ data: [], phase: { kind: 'loading' } }),
 }))
 vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({ usersByIds: () => ({ data: [] }) }))
-vi.mock('$lib/ui/state/pill.svelte', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('$lib/ui/state/pill.svelte')>()),
+vi.mock('$lib/ui/connectivity/pill.svelte', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('$lib/ui/connectivity/pill.svelte')>()),
   quietly: <T>(make: () => T) => make(),
 }))
 

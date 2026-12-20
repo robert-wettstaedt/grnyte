@@ -6,7 +6,7 @@
   import { m } from '$lib/paraglide/messages.js'
   import type { HeldResource } from '$lib/sync/resource/deleting.svelte'
   import type { QueryPhase, QueryResource } from '$lib/sync/resource/resource.svelte'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import type { Snippet } from 'svelte'
   import { fade } from 'svelte/transition'
   import { resolveFallback } from './fallback'

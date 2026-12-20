@@ -9,7 +9,7 @@ vi.mock('$lib/sync/powersync/db/db.svelte', () => ({ getPowerSync: () => ({}) })
 const names = { ids: ['u7'], orders: [], to: 'u2', was: { u7: 'u1' } }
 vi.mock('$lib/entities/device/deviceMoves', () => ({ moveNames: async () => names }))
 
-const { toaster } = await import('$lib/ui/state/toast/toast')
+const { toaster } = await import('$lib/ui/context/toast/toast')
 const { moveWithUndo } = await import('./moves')
 const { offBlockLinesFingerprint } = await import('$lib/entities/guidebook/topo/editor/fingerprint')
 

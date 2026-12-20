@@ -1,11 +1,11 @@
+import { MAX_TRIES } from '$lib/auth/codes/codeAttempts.server'
 /**
  * `forgotPassword` resets a confirmed account, re-confirms an unconfirmed one, and answers every caller alike.
  */
-import { CONTESTED_SIGNUP } from '$lib/auth'
-import { MAX_TRIES } from '$lib/auth/codes/codeAttempts.server'
+import { CONTESTED_SIGNUP } from '$lib/auth/session'
 import { solvedProofOfWork } from '$lib/components/forms/bot/proofOfWorkFixture'
-import { deleteStaleFixtureAccounts, fixtureRun, reachable, sql } from '$lib/infra/db/testDb'
-import { asAnonymousRequest, callForm, refusalKeys } from '$lib/infra/remote/testHarness'
+import { deleteStaleFixtureAccounts, fixtureRun, reachable, sql } from '$lib/infra/db/connection/testDb'
+import { asAnonymousRequest, callForm, refusalKeys } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { forgotPassword } from './forgot-password.remote'
 
@@ -25,7 +25,7 @@ let resetError: null | { code: string; message: string; status: number } = null
 let flagError: null | { code: string; message: string } = null
 const nonces: string[] = []
 
-vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/connection/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({
     auth: {
       admin: {
@@ -39,7 +39,7 @@ vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
 }))
 
 // The confirmation resend goes through the auth-only client; the reset mail stays on the cookie client.
-vi.mock('$lib/auth/server/authServer.server', () => ({
+vi.mock('$lib/auth/session/authServer.server', () => ({
   supabaseAuthServer: () => ({
     resend: async ({ email }: { email: string }) => {
       resent.push(email)
@@ -54,7 +54,7 @@ vi.mock('$lib/auth/server/authServer.server', () => ({
 }))
 
 const quota = vi.hoisted(() => [] as unknown[])
-vi.mock('$lib/auth/server/events.server', () => ({
+vi.mock('$lib/auth/session/gotrue/events.server', () => ({
   noteMailRefusal: async (error: { code?: string }) => {
     quota.push(error.code)
   },

@@ -1,5 +1,5 @@
 /** Sign-in methods come from the account's identities and its stored password. */
-import { reachable, sql } from '$lib/infra/db/testDb'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { afterAll, describe, expect, it } from 'vitest'
 import { signInMethods } from './methods.server'
 

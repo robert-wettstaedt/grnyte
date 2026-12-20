@@ -2,7 +2,7 @@ import '$lib/components/forms/core/screen.fixture'
 import { formError } from '$lib/components/forms/validation/schemas'
 import { setBlockGeolocationSchema } from '$lib/entities/guidebook/block/model/dto'
 import { refusal } from '$lib/sync/write/writeResult'
-import { exit } from '$lib/ui/state/navigation.svelte'
+import { exit } from '$lib/ui/navigation/navigation.svelte'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import BlockEditor from '../BlockEditor.svelte'
@@ -59,19 +59,19 @@ vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/entities/guidebook/block/write/writes', () => ({ setBlockGeolocation, updateBlock }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/ui/state/engine', () => ({
+vi.mock('$lib/ui/connectivity/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal: engine.dismissRefusal,
   refusals: engine.refusals,
   refusalsAnswered: () => true,
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
+vi.mock('$lib/ui/navigation/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
   syncSearchParams: vi.fn(),
 }))
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ regions: [], user: { id: 7 }, userRegions: [] }),
 }))
 

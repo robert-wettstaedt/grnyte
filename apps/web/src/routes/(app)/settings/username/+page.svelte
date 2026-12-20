@@ -7,8 +7,8 @@
   import { updateUsernameSchema } from '$lib/entities/membership/user/model/dto'
   import { updateUsername } from '$lib/entities/membership/user/write/writes'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { toaster } from '$lib/ui/state/toast/toast'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { toaster } from '$lib/ui/context/toast/toast'
 
   const global = getGlobalState()
   const store = createFormStore(updateUsernameSchema)

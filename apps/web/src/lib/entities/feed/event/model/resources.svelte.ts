@@ -14,8 +14,8 @@ import {
   type QueryResource,
 } from '$lib/sync/resource/resource.svelte'
 import { queries } from '$lib/sync/zero/query/queries'
-import { getGlobalState } from '$lib/ui/state/global.svelte'
-import { isOnline } from '$lib/ui/state/online.svelte'
+import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import { getGlobalState } from '$lib/ui/context/global.svelte'
 import {
   EVENT_LATEST_AREA_SQL,
   EVENT_LATEST_BLOCK_SQL,

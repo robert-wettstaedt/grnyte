@@ -1,4 +1,9 @@
-import { canDeleteCreatedRow, checkRegionPermission, REGION_PERMISSION_DELETE, REGION_PERMISSION_EDIT } from '$lib/auth'
+import {
+  canDeleteCreatedRow,
+  checkRegionPermission,
+  REGION_PERMISSION_DELETE,
+  REGION_PERMISSION_EDIT,
+} from '$lib/auth/session'
 import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import type { AreaDetail } from './dto'
 

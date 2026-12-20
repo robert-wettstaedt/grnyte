@@ -80,19 +80,19 @@ vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/entities/guidebook/route/write/writes', () => ({ updateRoute }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/ui/state/engine', () => ({
+vi.mock('$lib/ui/connectivity/engine', () => ({
   awaitsServer: engine.awaitsServer,
   dismissRefusal: engine.dismissRefusal,
   refusals: engine.refusals,
   refusalsAnswered: () => true,
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
+vi.mock('$lib/ui/navigation/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
   syncSearchParams,
 }))
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ regions: [], user: { id: 7 }, userRegions: [] }),
 }))
 

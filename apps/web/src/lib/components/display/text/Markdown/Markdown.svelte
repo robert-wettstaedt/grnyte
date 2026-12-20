@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { convertMarkdownToHtmlSync } from './index'
   import { markdownReferences } from './references.svelte'
   import { enrichMarkdownWithReferences, getReferences, type EncloseOptions } from './remark/remark-references'

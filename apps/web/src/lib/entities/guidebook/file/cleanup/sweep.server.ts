@@ -1,7 +1,7 @@
 import { STAGING_BUCKET } from '$lib/entities/guidebook/file/upload/upload'
-import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
+import { supabaseAdmin } from '$lib/infra/db/connection/supabaseAdmin.server'
+import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
-import { stringifyError } from '$lib/infra/logging/stringify'
 import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
 import { DAY_MS } from '$lib/ui/i18n/relativeTime'
 

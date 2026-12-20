@@ -17,7 +17,7 @@ vi.mock('$lib/entities/feed/notification/write/writes', () => ({
     marks.push([upTo, userId])
   },
 }))
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({
     get user() {
       return sync.user

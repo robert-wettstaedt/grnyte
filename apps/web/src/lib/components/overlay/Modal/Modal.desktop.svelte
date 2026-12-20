@@ -2,7 +2,7 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import PillHost from '$lib/components/status/pill/PillHost.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { createPillSurface } from '$lib/ui/state/pill.svelte'
+  import { createPillSurface } from '$lib/ui/connectivity/pill.svelte'
   import { Dialog, Popover, Portal } from '@skeletonlabs/skeleton-svelte'
   import type { Props } from './types'
 

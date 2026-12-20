@@ -12,7 +12,7 @@
   import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { QUICK_REACTIONS } from '$lib/entities/feed/reaction/model/dto'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { scale } from 'svelte/transition'
   import { dismissOutside } from '../comments/dismiss'
   import EmojiPicker from './EmojiPicker.svelte'

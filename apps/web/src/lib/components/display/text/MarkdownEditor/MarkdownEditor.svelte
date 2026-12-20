@@ -9,7 +9,7 @@
   import { getReferences } from '$lib/components/display/text/Markdown/remark/remark-references'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { Editor } from '@tiptap/core'
   import { Markdown } from '@tiptap/markdown'
   import StarterKit from '@tiptap/starter-kit'

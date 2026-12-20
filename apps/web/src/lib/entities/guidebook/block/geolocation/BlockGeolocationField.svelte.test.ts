@@ -5,8 +5,8 @@ import BlockGeolocationFieldFixture from './BlockGeolocationFieldFixture.svelte'
 
 // OpenLayers needs a canvas jsdom does not have; the switch is what is under test.
 vi.mock('$lib/map/base/Map.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
-vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7 } }) }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7 } }) }))
 vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   userById: () => ({ data: undefined, phase: { kind: 'answered' } }),
 }))

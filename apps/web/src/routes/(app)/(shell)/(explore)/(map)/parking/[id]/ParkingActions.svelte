@@ -10,8 +10,8 @@
   import GeolocationMeta from '$lib/entities/guidebook/attributes/geolocation/model/GeolocationMeta.svelte'
   import DirectionsButton from '$lib/map/locate/DirectionsButton.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { withUndo } from '$lib/ui/state/toast/toast'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { withUndo } from '$lib/ui/context/toast/toast'
   import ShowOnMapButton from '../../ShowOnMapButton.svelte'
 
   /** Directions keeps the labelled slot here and nowhere else: it is all a parking pin is for. */

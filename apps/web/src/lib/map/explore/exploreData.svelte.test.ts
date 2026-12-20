@@ -49,14 +49,14 @@ const todoRead = (name: 'ascents' | 'sent') => ({
     return todoReads[name]?.phase ?? list().phase
   },
 })
-vi.mock('$lib/ui/state/engine', () => ({ downloadRefused: () => sync.refused }))
+vi.mock('$lib/ui/connectivity/engine', () => ({ downloadRefused: () => sync.refused }))
 vi.mock('$lib/sync/powersync/db/db.svelte', () => ({
   powerSyncStatus: () => ({ dataFlowStatus: { downloadError: sync.refused ? new Error('refused') : undefined } }),
   streamConfirmed: () => sync.confirmed,
 }))
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => sync.online }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => sync.online }))
 vi.mock('$lib/components/display/entity/EntitySearch/search.svelte', () => ({ debouncedQuery: () => () => '' }))
-vi.mock('$lib/ui/state/pill.svelte', () => ({ quietly: <T>(make: () => T) => make() }))
+vi.mock('$lib/ui/connectivity/pill.svelte', () => ({ quietly: <T>(make: () => T) => make() }))
 vi.mock('./filteredRoutes.svelte', () => ({ filteredRouteList: <T>(routes: T) => routes }))
 
 let stop = () => {}

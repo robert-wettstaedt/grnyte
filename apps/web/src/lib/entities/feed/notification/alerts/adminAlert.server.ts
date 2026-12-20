@@ -2,9 +2,9 @@
  * Alerts for the people who run the app: push every admin, mail whoever it did not reach.
  * `sendPushToUser` returns false for no device and for a refusal alike, so the fallback is one branch.
  */
-import { sendEmail, type SendEmailInput } from '$lib/infra/email/send.server'
+import { sendEmail, type SendEmailInput } from '$lib/infra/email/delivery/send.server'
+import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
-import { stringifyError } from '$lib/infra/logging/stringify'
 import type { Locale } from '$lib/paraglide/runtime'
 import { contactLocale, type MessageOptions } from '$lib/ui/i18n/message'
 import type { PushPayload } from '../push/push'

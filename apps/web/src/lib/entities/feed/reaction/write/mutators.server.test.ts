@@ -1,5 +1,5 @@
 import { ERASED_COMMENT } from '$lib/entities/membership/user/account/delete.server'
-import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import {
   createThrowawayUser,
   dropGuidebookRegion,
@@ -8,8 +8,8 @@ import {
   seedRegion,
   sql,
   type SeedUser,
-} from '$lib/infra/db/testDb'
-import { writeClient } from '$lib/infra/remote/testHarness'
+} from '$lib/infra/db/connection/testDb'
+import { writeClient } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { writeCommentDelete } from './edit.server'
 

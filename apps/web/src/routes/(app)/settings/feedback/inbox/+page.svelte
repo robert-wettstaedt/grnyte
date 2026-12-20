@@ -11,9 +11,9 @@
   import { listFeedback, replyToFeedback } from '$lib/entities/feedback/feedback.remote'
   import { FEEDBACK_KIND_KEYS, feedbackExcerpt } from '$lib/entities/moderation/feedback/model/mapper'
   import { m } from '$lib/paraglide/messages'
+  import { notifyError, notifySend } from '$lib/ui/context/toast/toast'
   import { resolveMessage } from '$lib/ui/i18n/message'
-  import { back } from '$lib/ui/state/navigation.svelte'
-  import { notifyError, notifySend } from '$lib/ui/state/toast/toast'
+  import { back } from '$lib/ui/navigation/navigation.svelte'
   import { tick } from 'svelte'
 
   // Created once, not in a $derived: the query takes no arguments.

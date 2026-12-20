@@ -5,7 +5,7 @@ import { formError } from '../validation/schemas'
 import * as z from '../validation/zod'
 import AuthField from './AuthField.svelte'
 
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 
 it('shows the password as text and hides it again, keeping focus and the caret in the field', async () => {
   const store = createFormStore(z.object({ password: z.string() }))

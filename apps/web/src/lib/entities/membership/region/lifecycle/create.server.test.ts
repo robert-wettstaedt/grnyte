@@ -8,9 +8,9 @@
  *
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
-import { pinnedTx } from '$lib/infra/db/pinned.server'
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { LOCK } from '$lib/infra/remote/lock.server'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { LOCK } from '$lib/infra/remote/access/lock.server'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { MAX_OWNED_REGIONS } from '../model/dto'
 import { stallsOnLock } from '../write/testLock'

@@ -20,10 +20,10 @@
   import { usersByIds } from '$lib/entities/membership/user/model/resources.svelte'
   import { toAuthor } from '$lib/entities/ref/displayName'
   import { m } from '$lib/paraglide/messages'
+  import { quietly } from '$lib/ui/connectivity/pill.svelte'
+  import { now } from '$lib/ui/device/now.svelte'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'
-  import { now } from '$lib/ui/state/now.svelte'
-  import { quietly } from '$lib/ui/state/pill.svelte'
   import EventLog from '../../feed/EventLog.svelte'
 
   interface Props {

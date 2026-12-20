@@ -10,7 +10,7 @@
  *
  * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const remove = vi.fn(async () => {})

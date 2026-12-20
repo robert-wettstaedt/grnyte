@@ -1,7 +1,7 @@
 <!-- The one card a screen shows when its query failed, so the failure reads the same everywhere. -->
 <script lang="ts">
   import { m } from '$lib/paraglide/messages.js'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { fade } from 'svelte/transition'
 
   interface Props {

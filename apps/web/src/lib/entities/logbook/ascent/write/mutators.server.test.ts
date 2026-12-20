@@ -6,8 +6,8 @@ import {
   seedRegion,
   sql,
   type SeedUser,
-} from '$lib/infra/db/testDb'
-import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
+} from '$lib/infra/db/connection/testDb'
+import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The ascent mutators' wiring: what each answers, how a refusal arrives, and that a delete's

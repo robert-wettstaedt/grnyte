@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { formError } from '../validation/schemas'
 import { submitCommand } from './command'
 
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => true }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => true }))
 
 describe('submitCommand', () => {
   it('passes our own refusal through and replaces a server error text nobody wrote', async () => {

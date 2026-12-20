@@ -1,9 +1,9 @@
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
 /**
  * `recordAccolades` is best effort on the CALLER's transaction: a failed statement there would abort
  * it, and the ascent log with it. A held lock plus a short `lock_timeout` makes the sync fail for real.
  */
-import * as schema from '$lib/infra/db/schema'
-import { reachable, sql } from '$lib/infra/db/testDb'
+import * as schema from '$lib/infra/db/schema/schema'
 import { sql as q } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { afterAll, describe, expect, it, vi } from 'vitest'

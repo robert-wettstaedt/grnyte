@@ -6,7 +6,7 @@
   import { formError } from '$lib/components/forms/validation/schemas'
   import Banner from '$lib/components/shell/page/Banner.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { tick } from 'svelte'
   import { slide } from 'svelte/transition'
 

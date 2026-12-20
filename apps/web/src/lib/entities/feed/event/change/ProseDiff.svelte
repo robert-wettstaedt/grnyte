@@ -16,7 +16,7 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { ChangeView } from '$lib/entities/feed/event/change/change'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { slide } from 'svelte/transition'
 
   interface Props {

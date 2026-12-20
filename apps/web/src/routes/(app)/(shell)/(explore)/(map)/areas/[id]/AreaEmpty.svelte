@@ -18,7 +18,7 @@
     EMPTY_CHOICE_SECONDARY,
   } from '$lib/components/feedback/states/EmptyState.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
 
   interface Props {
     area: AreaDetail

@@ -5,7 +5,7 @@ import {
   type QueryPhase,
   type QueryResource,
 } from '$lib/sync/resource/resource.svelte'
-import { isOnline } from '$lib/ui/state/online.svelte'
+import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { changedRows, sameRows } from '@grnyte/shared/powersync/rows'
 import { matchesText } from '@grnyte/shared/powersync/text'
 import { type Context, type InferResultType, type InitialQueryBuilder, type QueryBuilder } from '@tanstack/db'

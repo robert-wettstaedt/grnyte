@@ -1,5 +1,5 @@
 import { offlineRejection, type WriteRejection } from '$lib/sync/write/writeResult'
-import { isOnline } from '$lib/ui/state/online.svelte'
+import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { isAuthoredMessage } from '../validation/issue'
 import { formError } from '../validation/schemas'
 

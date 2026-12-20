@@ -31,7 +31,7 @@ vi.mock(
   '$lib/auth/methods/identities.remote',
   async () => (await import('$lib/auth/reauth/reauth.fixture')).identitiesRemote,
 )
-vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
+vi.mock('$lib/ui/navigation/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
 
 const saveButton = () => screen.getByRole('button', { name: 'Save' })
 const newPassword = () => screen.queryByLabelText('New password') as HTMLInputElement | null

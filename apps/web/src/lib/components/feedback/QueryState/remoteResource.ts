@@ -1,6 +1,6 @@
 import type { QueryPhase, QueryResource } from '$lib/sync/resource/resource.svelte'
-import { isOnline } from '$lib/ui/state/online.svelte'
-import { leaveIfSessionEnded } from '$lib/ui/state/toast/sessionEnded'
+import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import { leaveIfSessionEnded } from '$lib/ui/context/toast/sessionEnded'
 import type { RemoteQuery } from '@sveltejs/kit'
 
 /** A SvelteKit remote query as a `QueryResource`, so a server-only screen gets the same branches.

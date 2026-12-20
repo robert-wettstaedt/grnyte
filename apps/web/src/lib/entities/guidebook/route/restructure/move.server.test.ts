@@ -1,6 +1,6 @@
 import { offBlockLinesFingerprint, type OffBlockLine } from '$lib/entities/guidebook/topo/editor/fingerprint'
-import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { writeClient } from '$lib/infra/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { writeClient } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // `routes.move` through the mutator, as the caller: where a route lands, what follows it, and what refuses.

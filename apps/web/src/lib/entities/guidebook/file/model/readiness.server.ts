@@ -1,6 +1,6 @@
 import { notify } from '$lib/entities/feed/notification/write/notification.server'
-import { pinnedTx } from '$lib/infra/db/pinned.server'
-import { bunnyStreams, files } from '$lib/infra/db/schema'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
+import { bunnyStreams, files } from '$lib/infra/db/schema/schema'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
 // Type-only, so nothing here pulls the provider's `$env/static/private` keys into a test.
 import type { VideoProvider } from '$lib/infra/media/videos/provider.server'

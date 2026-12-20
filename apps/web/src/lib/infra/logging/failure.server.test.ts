@@ -1,12 +1,12 @@
 // @vitest-environment node
-import { db } from '$lib/infra/db/db.server'
-import { clientErrorLogs } from '$lib/infra/db/schema'
-import { reachable, sql } from '$lib/infra/db/testDb'
+import { db } from '$lib/infra/db/connection/db.server'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import { clientErrorLogs } from '$lib/infra/db/schema/schema'
 import { and, desc, eq, gt, like } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'
 import { afterAll, describe, expect, it } from 'vitest'
+import { MAX_ERROR_LENGTH } from './capture/stringify'
 import { ERROR_LOG_MAX_AGE_DAYS, logServerFailure } from './failure.server'
-import { MAX_ERROR_LENGTH } from './stringify'
 
 /** Unique per run, so a parallel suite's rows are never read or deleted by this one. */
 const scope = `test-${crypto.randomUUID()}`

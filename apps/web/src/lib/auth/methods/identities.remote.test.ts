@@ -1,11 +1,11 @@
-import { reachable, sql } from '$lib/infra/db/testDb'
-import { asRequest, commandRefusal } from '$lib/infra/remote/testHarness'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import { asRequest, commandRefusal } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { sessionCaller, writeGrant } from '../reauth/reauth.server'
 import { mailForwardingQuery, signInMethodsQuery, unlinkProvider } from './identities.remote'
 
 // The session client a test passes in stands for the caller's GoTrue client (`callerAuthServer`).
-vi.mock('$lib/auth/server/authServer.server', async (actual) => {
+vi.mock('$lib/auth/session/authServer.server', async (actual) => {
   const { getRequestEvent } = await import('$app/server')
   return { ...(await actual()), supabaseAuthServerAs: () => getRequestEvent().locals.supabase.auth }
 })

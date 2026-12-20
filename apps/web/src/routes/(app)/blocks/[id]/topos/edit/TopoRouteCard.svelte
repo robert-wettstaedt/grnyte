@@ -9,8 +9,8 @@
   import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
   import type { TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
   import { m } from '$lib/paraglide/messages.js'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { fly, slide } from 'svelte/transition'
 
   interface Props {

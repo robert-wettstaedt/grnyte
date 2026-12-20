@@ -5,8 +5,8 @@ import { excerpt, type RemovableKind } from '$lib/entities/moderation/moderation
 import { holderName } from '$lib/entities/moderation/moderation/model/subjects.server'
 import { toDisplayName } from '$lib/entities/ref/displayName'
 import { entityHref } from '$lib/entities/ref/href'
-import { areas, ascents, blocks, files, reactions, routes, topos } from '$lib/infra/db/schema'
-import type { Context } from '$lib/infra/remote/authed.server'
+import { areas, ascents, blocks, files, reactions, routes, topos } from '$lib/infra/db/schema/schema'
+import type { Context } from '$lib/infra/remote/access/authed.server'
 import { and, eq, isNull } from 'drizzle-orm'
 
 export interface ReportTarget {

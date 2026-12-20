@@ -1,6 +1,6 @@
 import { survivorAnswers } from '$lib/entities/guidebook/merge/model/answers.fixture'
-import { reachable, sql } from '$lib/infra/db/testDb'
-import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { describe, expect, it } from 'vitest'
 
 // `areas.merge` through the mutator: the tree stays valid and everything under the source lands under the survivor.

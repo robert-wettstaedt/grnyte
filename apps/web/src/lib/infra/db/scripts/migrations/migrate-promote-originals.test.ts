@@ -9,7 +9,7 @@ import { Readable } from 'node:stream'
  * own dimensions, which keeps the test about the loop rather than about image decoding.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 
 const moveFile = vi.fn().mockResolvedValue(undefined)
 const getDirectoryContents = vi.fn()

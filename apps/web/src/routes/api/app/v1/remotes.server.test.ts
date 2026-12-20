@@ -15,8 +15,8 @@ import {
   seedUsers,
   sql,
   type SeedUser,
-} from '$lib/infra/db/testDb'
-import { asRequest, requestLocals } from '$lib/infra/remote/testHarness'
+} from '$lib/infra/db/connection/testDb'
+import { asRequest, requestLocals } from '$lib/infra/remote/harness/testHarness'
 import { readQuery } from '$lib/sync/read.remote'
 import type { RequestHandler } from '@sveltejs/kit'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'

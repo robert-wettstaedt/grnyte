@@ -12,9 +12,9 @@ vi.stubGlobal(
     unobserve() {}
   },
 )
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 const connection = vi.hoisted(() => ({ online: true }))
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => connection.online }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => connection.online }))
 
 const photo = { id: 1, imagePath: 'topos/1.jpg' }
 const props = {

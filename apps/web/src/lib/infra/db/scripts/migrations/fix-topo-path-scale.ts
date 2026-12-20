@@ -8,7 +8,7 @@ import { createClient } from 'webdav'
 import drizzleConfig from '../../../../../../drizzle.config'
 import { parsePathTokens } from '../../../../entities/guidebook/topo/lines/path'
 import { orientedDimensions } from '../../../media/images/derivatives'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 import { inParallel, readHead } from '../guidebook/nextcloud'
 import { selectTopoPathRows } from './migrate-topo-paths'
 

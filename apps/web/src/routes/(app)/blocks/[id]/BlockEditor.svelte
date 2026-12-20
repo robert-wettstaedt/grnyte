@@ -14,11 +14,11 @@
   import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { setBlockGeolocation, updateBlock } from '$lib/entities/guidebook/block/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
-  import { runCommand } from '$lib/infra/remote/mutation'
+  import { runCommand } from '$lib/infra/remote/access/mutation'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { exit } from '$lib/ui/state/navigation.svelte'
-  import { notifyError, toaster } from '$lib/ui/state/toast/toast'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { notifyError, toaster } from '$lib/ui/context/toast/toast'
+  import { exit } from '$lib/ui/navigation/navigation.svelte'
 
   // Shared body for the two block-editor routes: /edit opens on the form, /move jumps
   // straight to the map picker. Both submit `updateBlock`, so the form must carry the

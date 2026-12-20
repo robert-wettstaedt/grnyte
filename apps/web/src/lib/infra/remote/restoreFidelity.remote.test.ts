@@ -23,7 +23,7 @@
  *
  * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
-import { dropGuidebookRegion, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { dropGuidebookRegion, reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import {
   deleteArea,
   deleteBlock,
@@ -31,8 +31,8 @@ import {
   restoreArea,
   restoreBlock,
   restoreRoute,
-} from '$lib/infra/remote/testCommands'
-import { asRequest } from '$lib/infra/remote/testHarness'
+} from '$lib/infra/remote/harness/testCommands'
+import { asRequest } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const REGION = '__fidelity_region__'

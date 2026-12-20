@@ -3,7 +3,7 @@
   fast answer shows nothing and a dependent query does not make it blink.
 -->
 <script module lang="ts">
-  import type { PillSurface as Surface } from '$lib/ui/state/pill.svelte'
+  import type { PillSurface as Surface } from '$lib/ui/connectivity/pill.svelte'
   import { SvelteSet } from 'svelte/reactivity'
 
   /** Every surface a host draws now: a screen-wide pill goes on the innermost one. */
@@ -12,9 +12,9 @@
 
 <script lang="ts">
   import { m } from '$lib/paraglide/messages.js'
-  import { uploadProgress } from '$lib/ui/state/engine'
-  import { isOnline } from '$lib/ui/state/online.svelte'
-  import type { PillContent, PillOffer, PillSurface } from '$lib/ui/state/pill.svelte'
+  import { uploadProgress } from '$lib/ui/connectivity/engine'
+  import { isOnline } from '$lib/ui/connectivity/online.svelte'
+  import type { PillContent, PillOffer, PillSurface } from '$lib/ui/connectivity/pill.svelte'
   import { untrack } from 'svelte'
   import type { ClassValue } from 'svelte/elements'
   import StatusPill from './StatusPill.svelte'

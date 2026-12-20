@@ -2,12 +2,12 @@
  * `signUp` creates accounts through the admin API only after its checks, never reveals an existing
  * address, and leaves the confirmation code to GoTrue's resend.
  */
-import { CONTESTED_SIGNUP, SIGNUP_MARKER } from '$lib/auth'
-import { issueResendToken } from '$lib/auth/server/contested.server'
+import { CONTESTED_SIGNUP, SIGNUP_MARKER } from '$lib/auth/session'
+import { issueResendToken } from '$lib/auth/session/contested.server'
 import { solvedProofOfWork } from '$lib/components/forms/bot/proofOfWorkFixture'
-import { deleteAccountRows } from '$lib/infra/db/testAccounts'
-import { deleteStaleFixtureAccounts, fixtureRun, reachable, sql } from '$lib/infra/db/testDb'
-import { asAnonymousRequest, callForm, refusalKeys } from '$lib/infra/remote/testHarness'
+import { deleteAccountRows } from '$lib/infra/db/connection/testAccounts'
+import { deleteStaleFixtureAccounts, fixtureRun, reachable, sql } from '$lib/infra/db/connection/testDb'
+import { asAnonymousRequest, callForm, refusalKeys } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resendSignupCode, signUp } from './signup.remote'
 
@@ -27,7 +27,7 @@ let flagError: GoTrueError | null = null
 let adminAnswer: Omit<GoTrueError, 'message'> | { id: string } = { code: 'unset', status: 500 }
 
 // The confirmation goes out through the auth-only client, so GoTrue's per-IP limit sees the visitor.
-vi.mock('$lib/auth/server/authServer.server', () => ({
+vi.mock('$lib/auth/session/authServer.server', () => ({
   supabaseAuthServer: () => ({
     resend: async ({ email }: { email: string }) => {
       resent.push(email)
@@ -41,14 +41,14 @@ vi.mock('$lib/auth/password/passwordPolicy.server', () => ({
   checkPassword: async () => (policy.breached ? 'breached' : 'ok'),
 }))
 
-vi.mock('$lib/infra/email/send.server', () => ({
+vi.mock('$lib/infra/email/delivery/send.server', () => ({
   sendEmail: async (input: { body: string[]; footnote: string; template: string; to: string }) => {
     mailed.push({ template: input.template, text: [...input.body, input.footnote].join(' '), to: input.to })
     return true
   },
 }))
 
-vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/connection/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({
     auth: {
       admin: {

@@ -5,8 +5,8 @@
  * one whose pin never loaded. The removal cases keep it honest: a check that refused every location
  * change would pass every refusal test and break the feature.
  */
-import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const REGION = '__block_pin_region__'

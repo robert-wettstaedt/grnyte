@@ -1,4 +1,4 @@
-import type { LastMethod } from '$lib/auth'
+import type { LastMethod } from '$lib/auth/session'
 import type { Cookies } from '@sveltejs/kit'
 
 const COOKIE = 'grnyte-last-method'

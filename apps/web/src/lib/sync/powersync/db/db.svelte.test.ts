@@ -1,4 +1,4 @@
-import { stubIndexedDb } from '$lib/ui/state/indexedDbStub.test-helper'
+import { stubIndexedDb } from '$lib/ui/device/indexedDbStub.test-helper'
 import {
   SyncStreamConnectionMethod,
   type AbstractPowerSyncDatabase,
@@ -49,7 +49,7 @@ const engine = vi.hoisted(() => ({
 
 vi.mock('$app/environment', () => ({ browser: true, dev: true }))
 const undoToasts = vi.hoisted(() => [] as { onClose?: (undone: boolean) => void; onUndo: () => unknown }[])
-vi.mock('$lib/ui/state/toast/toast', () => ({
+vi.mock('$lib/ui/context/toast/toast', () => ({
   notifyUndo: (toast: (typeof undoToasts)[number]) => undoToasts.push(toast),
   provideQueuedUndo: () => {},
 }))
@@ -144,7 +144,7 @@ const offline = () => ({ ...synced([], false), connected: false })
 /** Account a's shell started, with the online flag it feeds. */
 const startShell = async () => {
   const db = await import('./db.svelte')
-  const { isOnline } = await import('$lib/ui/state/online.svelte')
+  const { isOnline } = await import('$lib/ui/connectivity/online.svelte')
   db.initPowerSync(session('a'), async () => 'token', settings)
   await settle()
   return { db, isOnline, syncConnection: db.syncConnection }
@@ -898,7 +898,7 @@ describe('the PowerSync shell', () => {
 
   it('stamps the essentials once priority 0 has synced, and the guidebook once everything has', async () => {
     const { initPowerSync } = await import('./db.svelte')
-    const { lastSyncedAt, localStoreLoaded } = await import('$lib/ui/state/sync.svelte')
+    const { lastSyncedAt, localStoreLoaded } = await import('$lib/ui/connectivity/sync.svelte')
     initPowerSync(session('a'), async () => 'token', settings)
     await settle()
     expect(localStoreLoaded()).toBe(true)
@@ -919,7 +919,7 @@ describe('the PowerSync shell', () => {
   ])('calls an open store warm exactly when it holds the signed-in user ($userRow)', async ({ userRow, warm }) => {
     engine.userRow = userRow
     const { initPowerSync } = await import('./db.svelte')
-    const { localStoreLoaded, localStoreWarm } = await import('$lib/ui/state/sync.svelte')
+    const { localStoreLoaded, localStoreWarm } = await import('$lib/ui/connectivity/sync.svelte')
     initPowerSync(session('a'), async () => 'token', settings)
     await settle()
     expect(localStoreLoaded()).toBe(true)
@@ -928,7 +928,7 @@ describe('the PowerSync shell', () => {
 
   it('never writes the next account stamps from the previous account status', async () => {
     const { initPowerSync } = await import('./db.svelte')
-    const { lastSyncedAt } = await import('$lib/ui/state/sync.svelte')
+    const { lastSyncedAt } = await import('$lib/ui/connectivity/sync.svelte')
     initPowerSync(session('a'), async () => 'token', settings)
     await settle()
     const fromA = engine.listeners.get('grnyte-a.sqlite')

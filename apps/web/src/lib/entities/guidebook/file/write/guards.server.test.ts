@@ -15,8 +15,8 @@
  */
 import { formError } from '$lib/components/forms/validation/schemas'
 import { userRegion } from '$lib/entities/membership/region/write/fixture'
-import { db } from '$lib/infra/db/db.server'
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { db } from '$lib/infra/db/connection/db.server'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { requireEditableFile, resolveAttachRegion } from './guards.server'
 

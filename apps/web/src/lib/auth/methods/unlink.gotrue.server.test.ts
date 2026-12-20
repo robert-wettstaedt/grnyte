@@ -1,8 +1,8 @@
 /** Unlink against the branch's local GoTrue: two real sessions; the provider identity seeded by SQL (GoTrue takes no fake-issuer token). */
-import { codeDevice, createAccount, gotrueReachable } from '$lib/auth/server/gotrue.fixture'
-import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
-import { sql } from '$lib/infra/db/testDb'
-import { withLocals } from '$lib/infra/remote/testHarness'
+import { codeDevice, createAccount, gotrueReachable } from '$lib/auth/session/gotrue/gotrue.fixture'
+import { supabaseAdmin } from '$lib/infra/db/connection/supabaseAdmin.server'
+import { sql } from '$lib/infra/db/connection/testDb'
+import { withLocals } from '$lib/infra/remote/harness/testHarness'
 import { handleSyncMutate } from '$lib/sync/write/syncMutate.server'
 import { isHttpError } from '@sveltejs/kit'
 import { afterAll, describe, expect, it } from 'vitest'

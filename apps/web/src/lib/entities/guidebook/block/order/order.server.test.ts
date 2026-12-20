@@ -6,7 +6,7 @@ import { blocksQueryDefs } from '$lib/entities/guidebook/block/model/queries'
  * The last test reads the ordering off the BUILT query: asserting the helpers agree leaves
  * inlining the ordering back into `queries.ts` green, which is the failure to prevent.
  */
-import { blocks } from '$lib/infra/db/schema'
+import { blocks } from '$lib/infra/db/schema/schema'
 import type { QueryContext } from '$lib/sync/zero/query/permissions'
 import { sql } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'

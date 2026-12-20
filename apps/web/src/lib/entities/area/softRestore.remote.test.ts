@@ -23,9 +23,9 @@
  *
  * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { deleteArea, deleteBlock, restoreArea, restoreBlock } from '$lib/infra/remote/testCommands'
-import { asRequest } from '$lib/infra/remote/testHarness'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { deleteArea, deleteBlock, restoreArea, restoreBlock } from '$lib/infra/remote/harness/testCommands'
+import { asRequest } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 /** One region holding one area -> sector -> block -> route chain: the smallest fixture that takes the

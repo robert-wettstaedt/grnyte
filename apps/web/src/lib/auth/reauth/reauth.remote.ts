@@ -1,5 +1,5 @@
 import { command, query } from '$app/server'
-import { REAUTH_ACTIONS, REAUTH_TARGET_MAX } from '$lib/auth'
+import { REAUTH_ACTIONS, REAUTH_TARGET_MAX } from '$lib/auth/session'
 import * as z from '$lib/components/forms/validation/zod'
 import * as body from './reauthSteps.server'
 

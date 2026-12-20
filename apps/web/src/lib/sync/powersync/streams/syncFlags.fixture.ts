@@ -3,7 +3,7 @@
  * The throwaway stack has no pg_cron, and on the shared dev DB the cron job may take a run first, so `settle`
  * loops until the regions' keys are gone rather than trusting one call.
  */
-import { sql, type SeedUser } from '$lib/infra/db/testDb'
+import { sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 
 /** The pool, or one connection or transaction of it. */
 export type Db = typeof sql

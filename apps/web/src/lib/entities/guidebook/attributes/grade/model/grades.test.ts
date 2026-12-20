@@ -9,7 +9,7 @@
  *
  * This file is what makes that assumption checkable rather than tribal.
  */
-import { reachable, sql } from '$lib/infra/db/testDb'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { afterAll, describe, expect, it } from 'vitest'
 import { getGradeBand } from '../scale/color'
 

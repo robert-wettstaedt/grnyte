@@ -3,7 +3,7 @@ import { routeAscentList } from '$lib/entities/logbook/ascent/model/resources.sv
 import { collections } from '$lib/sync/powersync/live/collections'
 import { psResource, sqlResource, treeList } from '$lib/sync/powersync/live/resource.svelte'
 import { fakeWatch, type FakeWatch } from '$lib/sync/powersync/live/watch.fixture'
-import { pillSurface, quietly } from '$lib/ui/state/pill.svelte'
+import { pillSurface, quietly } from '$lib/ui/connectivity/pill.svelte'
 import { BasicIndex, createCollection, eq, type SyncConfig } from '@tanstack/db'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ type Row = Record<string, unknown> & { id: string }
 // Reactive, so a stream confirming or the network dropping wakes the pill's effect as the real signals do.
 const env = $state({ account: 0, confirmed: false, everSynced: true, online: true, open: true })
 
-vi.mock('$lib/ui/state/online.svelte', async (original) => ({
+vi.mock('$lib/ui/connectivity/online.svelte', async (original) => ({
   ...(await original<object>()),
   isOnline: () => env.online,
 }))
@@ -32,8 +32,8 @@ vi.mock('$lib/sync/powersync/db/db.svelte', async (original) => ({
 const watches: FakeWatch[] = []
 const databases: ReturnType<typeof fakeDatabase>[] = []
 const fakeDatabase = () => ({ query: () => ({ watch: () => fakeWatch(watches) }) })
-vi.mock('$lib/ui/state/pill.svelte', async (original) => {
-  const actual = await original<typeof import('$lib/ui/state/pill.svelte')>()
+vi.mock('$lib/ui/connectivity/pill.svelte', async (original) => {
+  const actual = await original<typeof import('$lib/ui/connectivity/pill.svelte')>()
   const surface = new actual.PillSurface()
   return { ...actual, pillSurface: () => surface }
 })

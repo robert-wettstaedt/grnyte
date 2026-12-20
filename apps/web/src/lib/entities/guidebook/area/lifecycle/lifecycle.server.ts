@@ -3,9 +3,9 @@ import type * as z from '$lib/components/forms/validation/zod'
 import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
 import { planRemoval } from '$lib/entities/moderation/moderation/model/subjects.server'
 import type { Planned } from '$lib/entities/moderation/moderation/record/record.server'
-import { areas, blocks, files, geolocations, routes, type Area } from '$lib/infra/db/schema'
-import { type Context } from '$lib/infra/remote/authed.server'
-import type { MutationResult } from '$lib/infra/remote/mutation'
+import { areas, blocks, files, geolocations, routes, type Area } from '$lib/infra/db/schema/schema'
+import { type Context } from '$lib/infra/remote/access/authed.server'
+import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import {
   assertReplayedRestore,
   byIdOrUuid,
@@ -13,7 +13,7 @@ import {
   refuseRetired,
   requireIssuedId,
   requireRow,
-} from '$lib/infra/remote/require.server'
+} from '$lib/infra/remote/access/require.server'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, inArray, isNull } from 'drizzle-orm'
 import { stringifyDeletionScale } from '../../../feed/event/card/text/metadata'

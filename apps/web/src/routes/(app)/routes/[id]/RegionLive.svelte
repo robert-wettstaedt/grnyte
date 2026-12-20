@@ -6,8 +6,8 @@
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { canEditRegion } from '$lib/entities/membership/region/model/permissions'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { storage } from '$lib/ui/state/storage'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { storage } from '$lib/ui/device/storage'
 
   /**
    * The end of the onboarding chain: the founder made the first route in their region, so the

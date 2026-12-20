@@ -1,6 +1,6 @@
 import { refusal, type WriteRejection } from '$lib/sync/write/writeResult'
-import { isOnline } from '$lib/ui/state/online.svelte'
-import { leaveIfSessionEnded } from '$lib/ui/state/toast/sessionEnded'
+import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import { leaveIfSessionEnded } from '$lib/ui/context/toast/sessionEnded'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import type { RemoteFormIssue } from '@sveltejs/kit'
 import { untrack } from 'svelte'

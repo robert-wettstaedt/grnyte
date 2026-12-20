@@ -2,7 +2,7 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import ClearButton from '$lib/components/forms/fields/ClearButton.svelte'
   import { createPressRepeat } from '$lib/components/forms/submit/pressRepeat'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import type { Snippet } from 'svelte'
   import { slide } from 'svelte/transition'
 

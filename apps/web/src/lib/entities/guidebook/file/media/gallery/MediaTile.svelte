@@ -15,7 +15,7 @@
     type DerivativeStage,
   } from '$lib/infra/media/videos/view.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/ui/state/motion.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import type { Snippet } from 'svelte'
   import type { ClassValue } from 'svelte/elements'
   import { fade } from 'svelte/transition'

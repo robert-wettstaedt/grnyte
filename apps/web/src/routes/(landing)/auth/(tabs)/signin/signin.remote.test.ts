@@ -1,10 +1,10 @@
+import { cookieJar } from '$lib/auth/oauth/flow/cookieJar.fixture'
 /**
  * Sign-in goes through the auth-only client and writes cookies only for an account that may sign in:
  * not a deleted one, not a contested one, and an unconfirmed one gets a code instead.
  */
-import { CONTESTED_SIGNUP } from '$lib/auth'
-import { cookieJar } from '$lib/auth/oauth/cookieJar.fixture'
-import { asAnonymousRequest, callForm } from '$lib/infra/remote/testHarness'
+import { CONTESTED_SIGNUP } from '$lib/auth/session'
+import { asAnonymousRequest, callForm } from '$lib/infra/remote/harness/testHarness'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { signIn } from './signin.remote'
 
@@ -18,7 +18,7 @@ const calls = vi.hoisted(() => ({
   sessions: [] as unknown[],
 }))
 
-vi.mock('$lib/auth/server/authServer.server', () => ({
+vi.mock('$lib/auth/session/authServer.server', () => ({
   supabaseAuthServer: () => ({
     resend: async ({ email }: { email: string }) => {
       calls.resent.push(email)
@@ -36,7 +36,7 @@ vi.mock('$lib/auth/server/authServer.server', () => ({
           },
   }),
 }))
-vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/connection/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({
     auth: {
       admin: {

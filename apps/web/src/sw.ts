@@ -8,11 +8,11 @@ import { ExpirationPlugin } from 'workbox-expiration'
 import { cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from 'workbox-precaching'
 import { registerRoute } from 'workbox-routing'
 import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
-import { APP_HOME_PATH } from './lib/auth'
+import { APP_HOME_PATH } from './lib/auth/session'
 import { isPushPayload, type PushPayload } from './lib/entities/feed/notification/push/push'
 import { IMAGE_CACHE, isDerivativeRequest } from './lib/infra/media/images/derivatives'
 import { isStorableTile, OSM_TILE_HOST } from './lib/map/layers/tiles'
-import { CLAIM_CHECK } from './lib/ui/state/pwa/serviceWorkerMessages'
+import { CLAIM_CHECK } from './lib/ui/pwa/worker/serviceWorkerMessages'
 
 declare let self: ServiceWorkerGlobalScope
 
@@ -23,7 +23,7 @@ declare let self: ServiceWorkerGlobalScope
  *
  * The cost is version skew, and SvelteKit does not cover it: `version.pollInterval` defaults to 0,
  * so the version is only consulted after a route module fails to load. Closing that window is
- * `$lib/ui/state/pwa/serviceWorker.ts`'s job.
+ * `$lib/ui/pwa/worker/serviceWorker.ts`'s job.
  */
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => event.waitUntil(claimAndRetireStaleClients()))

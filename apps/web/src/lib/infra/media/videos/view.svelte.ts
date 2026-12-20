@@ -1,7 +1,7 @@
 import type { MediaFile, VideoReadiness } from '$lib/entities/guidebook/file/model/dto'
-import { isOnline } from '$lib/ui/state/online.svelte'
-import { isVisible } from '$lib/ui/state/visible.svelte'
-import { bunnyHls, bunnyIframe, bunnyPreview, bunnyThumbnail } from './bunny'
+import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import { isVisible } from '$lib/ui/navigation/visible.svelte'
+import { bunnyHls, bunnyIframe, bunnyPreview, bunnyThumbnail } from './bunny/bunny'
 import { isObservedReady, probeUntilReady } from './observed.svelte'
 
 /** How far a tile has fallen back through the host's derivatives. */

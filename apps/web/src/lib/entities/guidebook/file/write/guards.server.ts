@@ -6,11 +6,11 @@
  * `resolveAttachRegion` is the single gate shared by `finalizeImage` and `finalizeVideo`, so image
  * and video attach can never diverge again (they once did: the image path shipped with no check).
  */
-import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
+import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth/session'
 import { formError } from '$lib/components/forms/validation/schemas'
 import type { UserRegion } from '$lib/entities/membership/region/model/dto'
-import * as schema from '$lib/infra/db/schema'
-import { files } from '$lib/infra/db/schema'
+import * as schema from '$lib/infra/db/schema/schema'
+import { files } from '$lib/infra/db/schema/schema'
 import { error } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'

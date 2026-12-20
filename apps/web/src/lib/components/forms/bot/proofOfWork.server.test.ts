@@ -1,7 +1,7 @@
 /**
  * `spendProofOfWork` accepts a genuine solve exactly once and nothing else.
  */
-import { reachable, sql } from '$lib/infra/db/testDb'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { solveChallenge, type Challenge } from 'altcha-lib'
 import { deriveKey } from 'altcha-lib/algorithms/pbkdf2'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'

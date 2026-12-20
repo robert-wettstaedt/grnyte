@@ -1,9 +1,9 @@
 import { getRequestEvent } from '$app/server'
 import { clearCodeTries, codeLocked } from '$lib/auth/codes/codeAttempts.server'
 import { verifyCode } from '$lib/auth/codes/codes.server'
-import { supabaseAuthServer, type AuthServer } from '$lib/auth/server/authServer.server'
-import { findAccount, flagContestedSignup, holdCodeSession } from '$lib/auth/server/contested.server'
-import { gotrueRefusal, isSendWait, mailPasswordReset, mailSignupConfirmation } from '$lib/auth/server/mail.server'
+import { gotrueRefusal, isSendWait, mailPasswordReset, mailSignupConfirmation } from '$lib/auth/codes/mail.server'
+import { supabaseAuthServer, type AuthServer } from '$lib/auth/session/authServer.server'
+import { findAccount, flagContestedSignup, holdCodeSession } from '$lib/auth/session/contested.server'
 import { screenSubmit } from '$lib/components/forms/bot/botCheck.server'
 
 /**

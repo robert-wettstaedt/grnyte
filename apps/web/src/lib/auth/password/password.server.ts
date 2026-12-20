@@ -1,12 +1,12 @@
 import { getRequestEvent } from '$app/server'
-import { isFreshCodeSession } from '$lib/auth'
+import { gotrueRefusal } from '$lib/auth/codes/mail.server'
 import { addEmailIdentity } from '$lib/auth/methods/methods.server'
 import { checkPassword } from '$lib/auth/password/passwordPolicy.server'
 import { voidReauth } from '$lib/auth/reauth/reauth.server'
-import { gotrueRefusal } from '$lib/auth/server/mail.server'
-import { callerAuthServer } from '$lib/auth/server/session.server'
+import { isFreshCodeSession } from '$lib/auth/session'
+import { callerAuthServer } from '$lib/auth/session/session.server'
 import { formError } from '$lib/components/forms/validation/schemas'
-import { refuseCommand } from '$lib/infra/remote/authed.server'
+import { refuseCommand } from '$lib/infra/remote/access/authed.server'
 import { error } from '@sveltejs/kit'
 
 /** The new password after a reset or a contested confirmation; every other session of the account ends. */

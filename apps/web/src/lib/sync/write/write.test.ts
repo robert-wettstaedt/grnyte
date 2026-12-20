@@ -5,7 +5,7 @@ import { checkSession } from './checkSession'
 import { deliver, forgetUnanswered, setWriteToken, write } from './write'
 
 let online = true
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => online }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => online }))
 // Kit's client runtime, which a unit test has no page for.
 vi.mock('../read.remote', () => ({ readQuery: vi.fn() }))
 const db = { file: 'account' }

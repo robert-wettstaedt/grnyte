@@ -3,9 +3,9 @@
   import NavRail from '$lib/components/shell/AppNav/NavRail.svelte'
   import TabBar from '$lib/components/shell/AppNav/TabBar.svelte'
   import PillHost from '$lib/components/status/pill/PillHost.svelte'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { createPillSurface } from '$lib/ui/state/pill.svelte'
-  import { createScrollSurface } from '$lib/ui/state/scroll'
+  import { createPillSurface } from '$lib/ui/connectivity/pill.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { createScrollSurface } from '$lib/ui/navigation/scroll'
 
   const { children } = $props()
 

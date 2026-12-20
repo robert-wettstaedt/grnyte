@@ -89,13 +89,13 @@ vi.mock('$lib/components/forms/seed/gate/editSession.svelte', () => ({
   keptRefusal: () => () => null,
   restoreParam: () => () => new URLSearchParams(url.search).get('restore'),
 }))
-vi.mock('$lib/ui/state/engine', () => ({
+vi.mock('$lib/ui/connectivity/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal,
   refusals: () => device.refusals,
 }))
-vi.mock('$lib/ui/state/toast/toast', async (actual) => ({ ...(await actual<object>()), notifyError, offerUndo }))
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/toast/toast', async (actual) => ({ ...(await actual<object>()), notifyError, offerUndo }))
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', user: { id: 7 }, userRegions: [] }),
 }))
 

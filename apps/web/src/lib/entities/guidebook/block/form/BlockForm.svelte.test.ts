@@ -19,8 +19,8 @@ vi.mock('$lib/map/explore/exploreData.svelte', () => ({
 }))
 vi.mock('$lib/map/locate/userLocation.svelte', () => ({ userLocation: () => ({ current: undefined }) }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/navigation/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ regions: [], user: { id: 7 }, userRegions: [] }),
 }))
 

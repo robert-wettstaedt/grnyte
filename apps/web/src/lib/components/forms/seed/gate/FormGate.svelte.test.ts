@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest'
 import FormGateFixture from './FormGateFixture.svelte'
 import type { FormWait } from './gate'
 
-vi.mock('$lib/ui/state/navigation.svelte', () => ({ back: vi.fn() }))
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/navigation/navigation.svelte', () => ({ back: vi.fn() }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 // jsdom has no ResizeObserver; nothing here depends on a measured size.
 vi.stubGlobal(
   'ResizeObserver',

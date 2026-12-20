@@ -3,7 +3,7 @@ import {
   REGION_PERMISSION_ADMIN,
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
-} from '$lib/auth'
+} from '$lib/auth/session'
 import { describe, expect, it } from 'vitest'
 import { userRegion } from '../write/fixture'
 import type { UserRegion } from './dto'

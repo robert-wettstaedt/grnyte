@@ -1,7 +1,7 @@
 import { getRequestEvent } from '$app/server'
-import { supabaseAuthServer } from '$lib/auth/server/authServer.server'
-import { endSession, issueResendToken } from '$lib/auth/server/contested.server'
-import { gotrueRefusal, sendCode } from '$lib/auth/server/mail.server'
+import { gotrueRefusal, sendCode } from '$lib/auth/codes/mail.server'
+import { supabaseAuthServer } from '$lib/auth/session/authServer.server'
+import { endSession, issueResendToken } from '$lib/auth/session/contested.server'
 import { normalizePassword } from '$lib/components/forms/validation/schemas'
 
 /**

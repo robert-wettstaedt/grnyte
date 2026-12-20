@@ -1,6 +1,6 @@
 import { getRequestEvent, query } from '$app/server'
 import * as z from '$lib/components/forms/validation/zod'
-import { authedQuery } from '$lib/infra/remote/authed.server'
+import { authedQuery } from '$lib/infra/remote/access/authed.server'
 import { removalTargetSchema } from './moderation/model/dto'
 import { previewRemoval } from './moderation/model/preview.server'
 import { readStatement } from './moderation/record/statement.server'

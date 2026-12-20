@@ -10,11 +10,11 @@ import { eventFeed } from '../feed/feed.svelte'
 import { eventList } from './resources.svelte'
 
 const env = vi.hoisted(() => ({ online: { value: true } }))
-vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => env.online.value }))
-vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1 }, userRegions: [] }) }))
+vi.mock('$lib/ui/connectivity/online.svelte', () => ({ isOnline: () => env.online.value }))
+vi.mock('$lib/ui/context/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1 }, userRegions: [] }) }))
 vi.mock('$lib/entities/feed/notification/write/writes', () => ({ markEventFeedSeen: async () => {} }))
 // jsdom has no matchMedia.
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('$lib/entities/guidebook/topo/model/resources.svelte', () => ({
   toposByBlockIds: () => ({ data: [], phase: { empty: true, kind: 'answered' } }),
 }))

@@ -37,7 +37,7 @@ import {
   type PathToken,
 } from '../../../../entities/guidebook/topo/lines/path'
 import type { TopoPoint } from '../../../../entities/guidebook/topo/model/dto'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 import { selectTopoPathRows } from './migrate-topo-paths'
 
 if (process.argv.length > 2) {

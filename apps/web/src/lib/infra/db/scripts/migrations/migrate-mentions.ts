@@ -20,7 +20,7 @@
 import { and, eq, ilike, isNotNull } from 'drizzle-orm'
 import type { AnyPgColumn, AnyPgTable } from 'drizzle-orm/pg-core'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 import { runStandalone } from './standalone'
 
 // An `@mention` token: `usernameSchema`'s character set ($lib/components/forms/schemas) with a leading `@`.

@@ -1,19 +1,19 @@
 import { getRequestEvent } from '$app/server'
-import { SIGNUP_MARKER } from '$lib/auth'
 import { verifyCode } from '$lib/auth/codes/codes.server'
+import { gotrueRefusal, noticeAlreadyHasAccount, sendCode } from '$lib/auth/codes/mail.server'
 import { checkPassword } from '$lib/auth/password/passwordPolicy.server'
-import { supabaseAuthServer } from '$lib/auth/server/authServer.server'
+import { SIGNUP_MARKER } from '$lib/auth/session'
+import { supabaseAuthServer } from '$lib/auth/session/authServer.server'
 import {
   checkResendToken,
   findAccount,
   flagContestedSignup,
   holdCodeSession,
   issueResendToken,
-} from '$lib/auth/server/contested.server'
-import { gotrueRefusal, noticeAlreadyHasAccount, sendCode } from '$lib/auth/server/mail.server'
+} from '$lib/auth/session/contested.server'
 import { screenSubmit } from '$lib/components/forms/bot/botCheck.server'
 import { formError } from '$lib/components/forms/validation/schemas'
-import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
+import { supabaseAdmin } from '$lib/infra/db/connection/supabaseAdmin.server'
 
 type Refuse = (message: string, field?: 'password') => never
 

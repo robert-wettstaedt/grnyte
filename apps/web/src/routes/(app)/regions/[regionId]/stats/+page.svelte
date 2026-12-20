@@ -15,10 +15,10 @@
   import { regionStats } from '$lib/entities/region/stats.remote'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { motion } from '$lib/ui/state/motion.svelte'
-  import { back } from '$lib/ui/state/navigation.svelte'
+  import { back } from '$lib/ui/navigation/navigation.svelte'
   import { fade } from 'svelte/transition'
   import ActivityChart from './ActivityChart.svelte'
 

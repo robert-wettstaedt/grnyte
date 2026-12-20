@@ -4,8 +4,8 @@
   import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
   import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
   import OfflineNotice from '$lib/components/status/OfflineNotice.svelte'
-  import { back } from '$lib/ui/state/navigation.svelte'
-  import { isOnline } from '$lib/ui/state/online.svelte'
+  import { isOnline } from '$lib/ui/connectivity/online.svelte'
+  import { back } from '$lib/ui/navigation/navigation.svelte'
   import type { Snippet } from 'svelte'
 
   interface Props {

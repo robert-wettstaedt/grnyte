@@ -10,12 +10,12 @@ import { deleteAccountData } from '$lib/entities/membership/user/account/delete.
  * how many worker runs pass, never through the queue's rows. Serial (`SERIAL_TESTS`): it runs concurrent
  * transactions, reads whole tables and times worker runs.
  */
-import { db } from '$lib/infra/db/db.server'
-import * as schema from '$lib/infra/db/schema'
+import { db } from '$lib/infra/db/connection/db.server'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import * as schema from '$lib/infra/db/schema/schema'
 import { applyOps } from '$lib/infra/db/scripts/guidebook/guidebookApply'
 import { parseOps } from '$lib/infra/db/scripts/guidebook/guidebookPlan'
-import { Preflight, type Tx } from '$lib/infra/db/scripts/region/regionMove'
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { Preflight, type Tx } from '$lib/infra/db/scripts/region/move/regionMove'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { queries } from '$lib/sync/zero/query/queries'
 import { drizzle } from 'drizzle-orm/postgres-js'
@@ -37,11 +37,11 @@ import {
 const alertAppAdmins = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 vi.mock('$lib/entities/feed/notification/alerts/adminAlert.server', () => ({ alertAppAdmins }))
 // The rest of the cleanup task, as `cleanup.server.test.ts` stubs it.
-vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/connection/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({ storage: { from: () => ({ list: async () => ({ data: [], error: null }) }) } }),
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each suite that runs the cleanup task declares its own
-vi.mock('$lib/infra/remote/cron.server', () => ({ isCronAuthorized: () => true }))
+vi.mock('$lib/infra/remote/access/cron.server', () => ({ isCronAuthorized: () => true }))
 vi.mock('$lib/infra/media/videos/provider.server', () => ({
   getVideoProvider: () => ({ deleteVideo: async () => {}, listStaleUploads: async () => [] }),
 }))

@@ -25,8 +25,8 @@
   import { canReport } from '$lib/entities/moderation/report/model/permissions'
   import ReportRow from '$lib/entities/moderation/report/triage/ReportRow.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { withUndo } from '$lib/ui/state/toast/toast'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { withUndo } from '$lib/ui/context/toast/toast'
   import EntityTools from '../../EntityTools.svelte'
 
   interface Props {

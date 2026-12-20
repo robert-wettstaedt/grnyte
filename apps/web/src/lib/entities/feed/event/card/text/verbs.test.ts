@@ -9,7 +9,7 @@
  * `send` to `redpoint` left the catalogue on the old value, so the feed would have looked up
  * `activity_ascentCreatedSend`, the key it was called before that rename (see 0093).
  */
-import { ascentTypeEnum } from '$lib/infra/db/schema'
+import { ascentTypeEnum } from '$lib/infra/db/schema/schema'
 import { describe, expect, it } from 'vitest'
 import { changeViews } from '../../change/change'
 import { line } from './line.fixture'

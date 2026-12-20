@@ -15,7 +15,7 @@
  */
 import { sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import * as schema from '../../schema'
+import * as schema from '../../schema/schema'
 import { runStandalone } from './standalone'
 
 // Areas in or nested under any area named "Frankenjura": excluded from the name reset. Reused

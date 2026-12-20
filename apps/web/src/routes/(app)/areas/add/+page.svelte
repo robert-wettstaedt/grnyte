@@ -16,8 +16,8 @@
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { replaceUrl } from '$lib/ui/state/navigation.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { replaceUrl } from '$lib/ui/navigation/navigation.svelte'
 
   // The top-level counterpart of `/areas/[id]/add`: an area with no parent, which is what a fresh
   // region needs before anything else can exist, and what a region covering two separate forests

@@ -1,5 +1,5 @@
 import { command } from '$app/server'
-import { nextDestination } from '$lib/auth'
+import { nextDestination } from '$lib/auth/session'
 import { completeProfile as complete } from './profile.server'
 import { profileSchema } from './schemas'
 

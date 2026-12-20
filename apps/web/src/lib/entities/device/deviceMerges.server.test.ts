@@ -6,8 +6,8 @@ import { routeMergeQueue } from '$lib/entities/guidebook/route/write/queue'
  * Each merge's optimistic write against its server handler: one fixture on the throwaway DB, the maintainer's device
  * loaded from it, the merge applied on both, then every synced table the merge touches compared.
  */
-import { reachable, sql } from '$lib/infra/db/testDb'
-import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
+import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { afterAll, describe, expect, it } from 'vitest'
 import { deviceParity } from './deviceParity.fixture'
 

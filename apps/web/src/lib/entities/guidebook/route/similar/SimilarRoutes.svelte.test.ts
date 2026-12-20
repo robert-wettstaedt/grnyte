@@ -12,10 +12,10 @@ const fake = vi.hoisted(() => ({ rows: [] as SimilarRoute[] }))
 vi.mock('./similarMatches.svelte', () => ({ similarRoutes: () => ({ rows: fake.rows }) }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each component test declares its own
 vi.mock('$app/navigation', () => ({ beforeNavigate() {} }))
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', userRegions: [] }),
 }))
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 // Renders its text: a silent stub would let "the row leaves the description out" pass whatever the row does.
 vi.mock('$lib/components/display/text/Markdown/Markdown.svelte', () => ({
   default: (anchor: Comment, props: { markdown: string }) => anchor.before(props.markdown),

@@ -453,17 +453,17 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/infra/remote/gates.test.ts": {
+    "apps/web/src/lib/infra/remote/access/gates.test.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/ui/state/navigation.svelte.ts": {
+    "apps/web/src/lib/ui/navigation/navigation.svelte.ts": {
       "crap_high": {
         "count": 1
       }
     },
-    "apps/web/src/lib/ui/state/pwa/serviceWorker.ts": {
+    "apps/web/src/lib/ui/pwa/worker/serviceWorker.ts": {
       "crap_moderate": {
         "count": 1
       }
@@ -729,7 +729,7 @@
   "runtime_coverage_findings": [],
   "target_keys": [
     "apps/web/src/lib/sync/powersync/live/resource.svelte.ts:high impact",
-    "apps/web/src/lib/ui/state/engine.ts:high impact",
+    "apps/web/src/lib/ui/connectivity/engine.ts:high impact",
     "apps/web/src/routes/(app)/routes/[id]/edit/+page.svelte:hidden coupling",
     "apps/web/src/lib/entities/guidebook/topo/model/mapper.ts:high impact",
     "apps/web/src/routes/(app)/areas/[id]/add/+page.svelte:hidden coupling",
@@ -784,7 +784,7 @@
     "apps/web/src/lib/entities/guidebook/merge/model/fields.ts:high impact",
     "apps/web/src/lib/entities/guidebook/topo/lines/order.ts:high impact",
     "apps/web/src/routes/(app)/blocks/[id]/topos/edit/keydown.ts:complexity",
-    "apps/web/src/lib/infra/logging/stringify.ts:high impact",
+    "apps/web/src/lib/infra/logging/capture/stringify.ts:high impact",
     "apps/web/src/lib/map/base/data.svelte.ts:high impact",
     "apps/web/src/routes/(app)/routes/[id]/ascents/add/+page.svelte:hidden coupling",
     "packages/shared/src/powersync/rows.ts:high impact",
@@ -803,13 +803,13 @@
     "apps/web/src/lib/components/status/StatusBar.svelte:hidden coupling",
     "apps/web/src/lib/entities/region/regions.remote.ts:hidden coupling",
     "apps/web/src/lib/entities/guidebook/attributes/grade/chart/GradeHistogram.svelte:complexity",
-    "apps/web/src/lib/ui/state/pwa/zeroStorage.ts:high impact",
+    "apps/web/src/lib/ui/pwa/worker/zeroStorage.ts:high impact",
     "apps/web/src/routes/(landing)/auth/forgot-password/forgot-password.remote.test.ts:hidden coupling",
     "apps/web/src/lib/entities/guidebook/route/model/queries.ts:hidden coupling",
     "apps/web/src/lib/entities/guidebook/topo/editor/editor.svelte.ts:high impact",
-    "apps/web/src/lib/ui/state/search/searchHistory.ts:high impact",
+    "apps/web/src/lib/ui/navigation/search/searchHistory.ts:high impact",
     "apps/web/src/lib/entities/guidebook/file/media/viewer/chrome.svelte.ts:high impact",
-    "apps/web/src/lib/infra/db/secretKey.fixture.ts:high impact",
+    "apps/web/src/lib/infra/db/connection/secretKey.fixture.ts:high impact",
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/parking/[id]/ParkingActions.svelte:hidden coupling",
     "apps/web/src/routes/(app)/blocks/[id]/routes/add/+page.svelte:hidden coupling",
     "apps/web/src/routes/(app)/routes/[id]/+page.svelte:complexity",

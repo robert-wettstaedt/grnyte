@@ -1,4 +1,11 @@
-import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
+import {
+  createThrowawayUser,
+  dropThrowawayUser,
+  reachable,
+  seedRegion,
+  sql,
+  type SeedUser,
+} from '$lib/infra/db/connection/testDb'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // `blocks.grade_counts` is kept by a trigger on `routes`, for every writer: a read-only member may update a

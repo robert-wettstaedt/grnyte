@@ -13,8 +13,8 @@
   import { acceptRegionInvitation } from '$lib/entities/region/regions.remote'
   import { m } from '$lib/paraglide/messages'
   import Logo from '$lib/ui/assets/logo.svg'
-  import { installPromoMode } from '$lib/ui/state/pwa/install.svelte'
-  import { leaveAfterSignOut } from '$lib/ui/state/pwa/leave.svelte'
+  import { installPromoMode } from '$lib/ui/pwa/install.svelte'
+  import { leaveAfterSignOut } from '$lib/ui/pwa/leave.svelte'
   import type { PageProps } from './$types'
 
   // The one screen every invite path lands on: the emailed link, the signed-in bounce from

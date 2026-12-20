@@ -10,7 +10,7 @@
   import { isValidSource, normalizeSource } from '$lib/entities/guidebook/file/upload/upload'
   import { setVideoSource } from '$lib/entities/guidebook/file/write/writes'
   import { m } from '$lib/paraglide/messages'
-  import { notifyError } from '$lib/ui/state/toast/toast'
+  import { notifyError } from '$lib/ui/context/toast/toast'
   import MediaToolButton from './MediaToolButton.svelte'
   import SourceField from './SourceField.svelte'
 

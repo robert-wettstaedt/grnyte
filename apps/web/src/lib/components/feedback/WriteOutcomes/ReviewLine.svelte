@@ -7,10 +7,10 @@
   import { toActor, type Author } from '$lib/entities/ref/displayName'
   import { m } from '$lib/paraglide/messages'
   import type { Refusal } from '$lib/sync/powersync/queue/queue'
+  import { discardRefusal } from '$lib/ui/connectivity/engine'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import type { MessageKey } from '$lib/ui/i18n/message'
-  import { discardRefusal } from '$lib/ui/state/engine'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
-  import { motion } from '$lib/ui/state/motion.svelte'
   import { slide } from 'svelte/transition'
   import { restoreHref } from './kept'
 

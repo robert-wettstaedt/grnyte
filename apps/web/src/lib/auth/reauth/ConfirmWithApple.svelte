@@ -1,10 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
-  import { revokes, type ReauthAction } from '$lib/auth'
+  import { revokes, type ReauthAction } from '$lib/auth/session'
   import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
   import { m } from '$lib/paraglide/messages'
-  import AppleLogo from '../methods/AppleLogo.svelte'
+  import AppleLogo from '../methods/providers/AppleLogo.svelte'
 
   interface Props {
     action: ReauthAction

@@ -17,7 +17,7 @@
   import { createAreaPickerMapData } from '$lib/map/explore/exploreData.svelte'
   import GeolocationPicker from '$lib/map/picker/GeolocationPicker.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/context/global.svelte'
   import StepPath from './StepPath.svelte'
 
   const global = getGlobalState()

@@ -5,9 +5,9 @@ import { formError } from '$lib/components/forms/validation/schemas'
  * These are the rules that keep a region
  * administrable and its membership consensual, so they are the half worth testing.
  */
-import * as schema from '$lib/infra/db/schema'
-import { events, regionInvitations, regionMembers, regions, users } from '$lib/infra/db/schema'
-import { LOCK, lockKey } from '$lib/infra/remote/lock.server'
+import * as schema from '$lib/infra/db/schema/schema'
+import { events, regionInvitations, regionMembers, regions, users } from '$lib/infra/db/schema/schema'
+import { LOCK, lockKey } from '$lib/infra/remote/access/lock.server'
 import { error } from '@sveltejs/kit'
 import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'

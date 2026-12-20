@@ -16,7 +16,7 @@ import { configDefaults, defineConfig } from 'vitest/config'
  */
 const NODE_ENVIRONMENT_TESTS = [
   'src/lib/components/display/text/Markdown/remark/remark-safe-urls.coverage.test.ts',
-  'src/lib/infra/db/regionPolicies.test.ts',
+  'src/lib/infra/db/policy/regionPolicies.test.ts',
   'src/lib/infra/db/scripts/migrations/migrate-promote-originals.test.ts',
   'src/lib/entities/feed/event/cases/coverage.test.ts',
   'src/lib/sync/zero/tenancy.test.ts',
@@ -25,7 +25,7 @@ const NODE_ENVIRONMENT_TESTS = [
 
 /** Server tests that count rows across a whole table or lock one: they run alone, after everything else. */
 const SERIAL_TESTS = [
-  'src/lib/auth/server/events.server.test.ts',
+  'src/lib/auth/session/gotrue/events.server.test.ts',
   'src/lib/sync/powersync/streams/syncFlags.server.test.ts',
   'src/lib/sync/readSlots.remote.test.ts',
   'src/lib/sync/write/syncMutate.server.test.ts',
@@ -290,7 +290,7 @@ export default defineConfig({
       },
       // Picks which branch of `registerSW` runs, and nothing else: under `injectManifest` the plugin
       // never injects `skipWaiting`/`clientsClaim`, so no worker behaviour changes here. It has to
-      // match `src/sw.ts` skipping waiting, and `src/lib/ui/state/pwa/serviceWorker.ts` says why.
+      // match `src/sw.ts` skipping waiting, and `src/lib/ui/pwa/worker/serviceWorker.ts` says why.
       // `sw.size.test.ts` fails if the two drift apart.
       registerType: 'autoUpdate',
       scope: '/',
@@ -330,7 +330,7 @@ export default defineConfig({
   test: {
     // Date/Intl assertions must not depend on the machine's timezone (a UTC+13
     // runner would format 2026-04-21T12:00Z as Apr 22 and fail). The other two are for
-    // `$lib/infra/email/brand.cli`, reached through `templates.ts`, which throws without them. Pinned so
+    // `$lib/infra/email/templates/brand.cli`, reached through `templates.ts`, which throws without them. Pinned so
     // the suite does not depend on a developer's .env.
     env: { PUBLIC_ORIGIN: 'https://grnyte.rocks', PUBLIC_TOPO_EMAIL: 'info@grnyte.rocks', TZ: 'UTC' },
     // Vitest picks up `**/*.spec.ts` by default, which would otherwise try to run the Playwright

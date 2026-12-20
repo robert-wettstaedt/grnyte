@@ -1,5 +1,12 @@
-import { dropGuidebookRegion, reachable, seedBlock, seedMember, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { seedWriter } from '$lib/infra/remote/testHarness'
+import {
+  dropGuidebookRegion,
+  reachable,
+  seedBlock,
+  seedMember,
+  sql,
+  type SeedUser,
+} from '$lib/infra/db/connection/testDb'
+import { seedWriter } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The route mutators' wiring: what each answers and how a refusal arrives. The bodies are

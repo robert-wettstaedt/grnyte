@@ -1,8 +1,8 @@
 import { zero } from '$lib/entities/feed/event/emit/testContext'
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
-import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
-import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
+import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
+import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { queries } from '$lib/sync/zero/query/queries'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 

@@ -6,15 +6,15 @@ vi.mock('resend', () => ({
     emails = { send: async () => ({ data: { id: 'sent' }, error: null }) }
   },
 }))
-vi.mock('$lib/infra/email/shell', async (actual) => ({
+vi.mock('$lib/infra/email/templates/shell', async (actual) => ({
   ...(await actual()),
   renderEmailHtml: () => '',
   renderEmailText: () => '',
 }))
 
-const { reachable, sql } = await import('$lib/infra/db/testDb')
-const { addressHash } = await import('$lib/auth/server/mailForwarding.server')
-const { asRequest, commandRefusal } = await import('$lib/infra/remote/testHarness')
+const { reachable, sql } = await import('$lib/infra/db/connection/testDb')
+const { addressHash } = await import('$lib/auth/oauth/providers/mailForwarding.server')
+const { asRequest, commandRefusal } = await import('$lib/infra/remote/harness/testHarness')
 const { requestReauthCode } = await import('./reauth.remote')
 
 const run = crypto.randomUUID().slice(0, 8)

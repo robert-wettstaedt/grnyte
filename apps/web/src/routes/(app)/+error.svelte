@@ -2,7 +2,7 @@
   import { browser } from '$app/environment'
   import { page } from '$app/state'
   import ErrorState from '$lib/components/feedback/states/ErrorState.svelte'
-  import { isOnline } from '$lib/ui/state/online.svelte'
+  import { isOnline } from '$lib/ui/connectivity/online.svelte'
 
   // Load / SSR / navigation failures land here. A dead connection trumps the status code (an offline
   // navigation usually surfaces as a generic 500).

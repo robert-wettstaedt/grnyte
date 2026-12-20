@@ -1,5 +1,5 @@
+import { withSession } from '$lib/auth/app/contract/v1'
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
-import { withSession } from '$lib/auth/app/v1'
 import { confirmResetCode } from '../../../../../../(landing)/auth/forgot-password/forgot-password.server'
 
 export const POST = appEndpoint('password/reset/confirm', {

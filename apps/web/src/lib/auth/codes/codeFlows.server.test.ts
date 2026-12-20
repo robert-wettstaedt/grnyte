@@ -3,12 +3,12 @@
  * catcher. Skips visibly without the stack (always in CI).
  */
 import { appCall } from '$lib/auth/app/appRequest.fixture'
-import { V1 } from '$lib/auth/app/v1'
+import { V1 } from '$lib/auth/app/contract/v1'
 import { sessionCaller, writeGrant } from '$lib/auth/reauth/reauth.server'
-import { verifyAccessToken } from '$lib/auth/server/verify.server'
+import { verifyAccessToken } from '$lib/auth/session/verify.server'
 import { solvedProofOfWork } from '$lib/components/forms/bot/proofOfWorkFixture'
-import { sql } from '$lib/infra/db/testDb'
-import { asAnonymousRequest, callForm, commandRefusal, withLocals } from '$lib/infra/remote/testHarness'
+import { sql } from '$lib/infra/db/connection/testDb'
+import { asAnonymousRequest, callForm, commandRefusal, withLocals } from '$lib/infra/remote/harness/testHarness'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { confirmEmailChangeCode, updateEmailCommand } from '../../../routes/(app)/settings/account.remote'
@@ -17,7 +17,7 @@ import { confirmSignupCode, resendSignupCode, signUp } from '../../../routes/(la
 import { confirmResetCode, forgotPassword } from '../../../routes/(landing)/auth/forgot-password/forgot-password.remote'
 import { POST as emailConfirm } from '../../../routes/api/app/v1/email/confirm/+server'
 import { setNewPassword } from '../password/password.remote'
-import { codeFor, gotrueReachable, mailCount, mailSubjects, publicClient } from '../server/gotrue.fixture'
+import { codeFor, gotrueReachable, mailCount, mailSubjects, publicClient } from '../session/gotrue/gotrue.fixture'
 
 const STRANGER = 'stranger-password-1'
 const OWNER = 'owner-password-2'

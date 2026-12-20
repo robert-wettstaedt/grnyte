@@ -1,8 +1,17 @@
 import { eventParentRef } from '$lib/entities/feed/event/model/mapper'
-import { pinnedTx } from '$lib/infra/db/pinned.server'
-import { areas, ascents, blocks, events, files, pushSubscriptions, routes, userSettings } from '$lib/infra/db/schema'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
+import {
+  areas,
+  ascents,
+  blocks,
+  events,
+  files,
+  pushSubscriptions,
+  routes,
+  userSettings,
+} from '$lib/infra/db/schema/schema'
+import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
-import { stringifyError } from '$lib/infra/logging/stringify'
 import { contactLocale } from '$lib/ui/i18n/message'
 import { and, eq, gt, inArray, isNotNull, isNull, lte, max, ne, or, sql } from 'drizzle-orm'
 import { categoryEnabled, inBatches, safeMark } from '../inbox/dispatch'

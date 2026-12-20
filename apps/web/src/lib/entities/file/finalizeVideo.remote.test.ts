@@ -8,8 +8,8 @@
  *
  * Skipped when DATABASE_URL is unreachable, like every other DB-backed suite here.
  */
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
-import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { asRequest, statusOf } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const remove = vi.fn<(videoId: string) => Promise<void>>(async () => {})

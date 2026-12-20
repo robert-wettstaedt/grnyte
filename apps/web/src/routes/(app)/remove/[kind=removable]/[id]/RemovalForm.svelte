@@ -28,8 +28,8 @@
   } from '$lib/entities/moderation/moderation/model/dto'
   import { undoRemoval } from '$lib/entities/moderation/moderation/write/writes'
   import { m } from '$lib/paraglide/messages'
-  import { back, exit } from '$lib/ui/state/navigation.svelte'
-  import { notifyUndo, toaster } from '$lib/ui/state/toast/toast'
+  import { notifyUndo, toaster } from '$lib/ui/context/toast/toast'
+  import { back, exit } from '$lib/ui/navigation/navigation.svelte'
 
   interface Props {
     /** Preselected, from a report; the reason stays the admin's own. */

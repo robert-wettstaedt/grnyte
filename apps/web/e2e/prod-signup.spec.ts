@@ -30,7 +30,7 @@ import { expect, test } from '@playwright/test'
 import { REGION_CREATE_PATH } from '../src/lib/entities/membership/region/model/paths'
 // Relative, not `$lib`: the Playwright process has no vite aliases. `testAccounts`, not `testDb`,
 // which opens a pool of its own at import.
-import { connect, deleteAccountRows } from '../src/lib/infra/db/testAccounts'
+import { connect, deleteAccountRows } from '../src/lib/infra/db/connection/testAccounts'
 import { adminClient, confirmAndCompleteProfile, fillCredentials, reachableUrl } from './support'
 
 // Playwright does not read `.env`; CI passes the real values as environment variables instead,

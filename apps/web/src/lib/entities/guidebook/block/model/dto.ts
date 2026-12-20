@@ -9,7 +9,7 @@ import * as z from '$lib/components/forms/validation/zod'
 import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
-import type { Block } from '$lib/infra/db/schema'
+import type { Block } from '$lib/infra/db/schema/schema'
 
 export type BlockDetail = BlockListItem & {
   /** The stored parent, which a delete leaves for: never read off the `areas` trail, which may lag. */

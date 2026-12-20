@@ -10,10 +10,10 @@ import RouteFormFields from './RouteFormFields.svelte'
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each component test declares its own
 const similar = vi.hoisted(() => ({ props: undefined as undefined | { focused: boolean; name: string } }))
 
-vi.mock('$lib/ui/state/global.svelte', () => ({
+vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', userRegions: [] }),
 }))
-vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 // Zero-backed or editor-heavy, and none of them holds one of the four values under test.
 vi.mock('$lib/components/shell/page/Breadcrumb.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
