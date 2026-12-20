@@ -241,13 +241,13 @@ describe('the PowerSync shell', () => {
 
     initPowerSync(session('a'), async () => 'token', settings)
     await settle()
-    expect(refusals()).toEqual([{ ...refusal, href: undefined, text: undefined }])
+    expect(refusals()).toEqual([{ ...refusal, dependents: 0, href: undefined, text: undefined }])
 
     const conflicts = [{ at: null, by: 4, field: 'name' }]
     engine.refused = [{ ...refusal, conflicts: JSON.stringify(conflicts) }]
     changed('grnyte-a.sqlite', 'write_outcomes')
     await settle()
-    expect(refusals()).toEqual([{ ...refusal, conflicts, href: undefined, text: undefined }])
+    expect(refusals()).toEqual([{ ...refusal, conflicts, dependents: 0, href: undefined, text: undefined }])
 
     engine.refused = []
     changed('grnyte-a.sqlite', 'write_outcomes')

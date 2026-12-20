@@ -90,6 +90,7 @@ vi.mock('$lib/state/engine', () => ({
 vi.mock('$lib/state/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
+  redirectTo: vi.fn(),
   syncSearchParams: vi.fn(),
 }))
 vi.mock('$lib/powersync/resource.svelte', () => ({
