@@ -1,8 +1,8 @@
 import type * as z from '$lib/components/forms/validation/zod'
 import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
-import { mutators } from '$lib/sync/mutators'
-import { getPowerSync } from '$lib/sync/powersync/db.svelte'
-import { write } from '$lib/sync/write'
+import { getPowerSync } from '$lib/sync/powersync/db/db.svelte'
+import { write } from '$lib/sync/write/write'
+import { mutators } from '$lib/sync/zero/mutators'
 import type { LineChange } from '../editor/editor.svelte'
 import type { reorderToposSchema } from '../model/dto'
 

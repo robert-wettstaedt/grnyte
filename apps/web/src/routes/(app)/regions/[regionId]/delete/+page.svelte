@@ -16,7 +16,7 @@
   import { entityHref } from '$lib/entities/ref/href'
   import { deleteRegionCommand, regionDeletionPreview } from '$lib/entities/region/regions.remote'
   import { m } from '$lib/paraglide/messages'
-  import { holdWhileDeleting, whileDeleting } from '$lib/sync/deleting.svelte'
+  import { holdWhileDeleting, whileDeleting } from '$lib/sync/resource/deleting.svelte'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { motion } from '$lib/ui/state/motion.svelte'
   import { toaster } from '$lib/ui/state/toast/toast'

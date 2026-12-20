@@ -7,7 +7,7 @@
   import EditKeys from '$lib/components/forms/seed/EditKeys.svelte'
   import Breadcrumb from '$lib/components/shell/page/Breadcrumb.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
-  import type { MapData } from '$lib/map/types'
+  import type { MapData } from '$lib/map/base/types'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import BlockGeolocationField from '../geolocation/BlockGeolocationField.svelte'

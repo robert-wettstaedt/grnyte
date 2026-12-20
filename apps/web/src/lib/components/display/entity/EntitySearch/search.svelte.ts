@@ -6,7 +6,7 @@ import { userList } from '$lib/entities/membership/user/model/resources.svelte'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { EntityKind } from '$lib/entities/ref/href'
 import { m } from '$lib/paraglide/messages'
-import { expectingMore, type QueryPhase } from '$lib/sync/resource.svelte'
+import { expectingMore, type QueryPhase } from '$lib/sync/resource/resource.svelte'
 import { quietly } from '$lib/ui/state/pill.svelte'
 import { entityItemMappers } from './entityItems'
 

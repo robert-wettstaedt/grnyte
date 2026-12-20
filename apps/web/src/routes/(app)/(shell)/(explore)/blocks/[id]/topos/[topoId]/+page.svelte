@@ -24,7 +24,7 @@
   import ReportButton from '$lib/entities/moderation/report/write/ReportButton.svelte'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages.js'
-  import { expectingMore, summaryOf } from '$lib/sync/resource.svelte'
+  import { expectingMore, summaryOf } from '$lib/sync/resource/resource.svelte'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { prefersStill } from '$lib/ui/state/motion.svelte'
   import { dismiss } from '$lib/ui/state/navigation.svelte'

@@ -18,7 +18,7 @@ Supabase, Drizzle ORM.
 ## Conventions
 
 - Writes are Zero custom mutators: client def in `<entity>/mutators.ts`, server def in
-  `<entity>/mutators.server.ts`, aggregated in `$lib/sync/mutators*.ts`. The server def wraps a
+  `<entity>/mutators.server.ts`, aggregated in `$lib/sync/zero/mutators*.ts`. The server def wraps a
   handler from `<entity>/*.server.ts` in `asCaller` (RLS), or `asPrivileged` only where the body
   used `pinnedTx` or a merge repoints other people's rows after caller-run gates; `gates.test.ts`
   holds both to a named gate. Toggles write optimistically (a toggle on a synced row shows its tap
@@ -28,7 +28,7 @@ Supabase, Drizzle ORM.
   `/api/app/v1/` endpoint through `appEndpoint`, over the same handler body. Components write
   through the entity's `writes.ts`, never `mutators` or `write` directly. `write()` posts to
   `/api/sync/mutate` (no Zero push processor, so no `tx.retryOn`); a write id makes a resend apply once.
-  A mutator listed in `$lib/sync/powersync/queueable.ts` is queued on the device instead (offline too) and sent by
+  A mutator listed in `$lib/sync/powersync/queue/contract/queueable.ts` is queued on the device instead (offline too) and sent by
   `uploadData`: creates, edits, deletes, restores, moves and merges of areas, blocks and routes, block and topo reorders, a
   block's location, ascents
   (create, edit, delete), topo lines, deletes of own topo photos, comments and reactions, favorites and notification read marks. Its entry
@@ -74,9 +74,9 @@ Supabase, Drizzle ORM.
   (re-exported as `snapshot`), or `resetOnNavigate` for surfaces without a history entry (explore
   sheet and panel). The PATHNAME decides reset vs keep. Forwarding to a canonical URL uses
   `redirectTo`. Sheets reset, never restore.
-- Every OpenLayers map comes from `createBaseMap` (`$lib/map/base.svelte.ts`); `.osm-layer` styles
+- Every OpenLayers map comes from `createBaseMap` (`$lib/map/base/base.svelte.ts`); `.osm-layer` styles
   live only in `app.css`. `StaticMap.svelte` is the exception. Never pass a region's
-  `attributions` to an OL layer (admin-written HTML, so XSS); `$lib/map/attribution` parses them.
+  `attributions` to an OL layer (admin-written HTML, so XSS); `$lib/map/layers/attribution` parses them.
 - Conditional UI an `{#if}` toggles on a press gets a `svelte/transition`: `slide` disclosure or
   row, `fade` overlay or swap, `scale` badge, `fly` from an edge. 150ms unless a neighbour differs,
   duration always from `motion(base)` (`$lib/ui/state/motion.svelte`), `prefersStill()` to skip.
@@ -88,7 +88,7 @@ Supabase, Drizzle ORM.
   space. Skeletons wait ~250 ms
   (`openspec/changes/archive/2026-10-08-zero-latency-and-loading-states/design.md`).
 - Collection summaries (counts, charts, "n of N", sibling nav) read `summaryOf(phase, value)`
-  (`$lib/sync/resource.svelte`), never `phase.kind === 'answered'`, which is for absence claims,
+  (`$lib/sync/resource/resource.svelte`), never `phase.kind === 'answered'`, which is for absence claims,
   form seeds and action gates. No component draws its own syncing pill: use
   `createPillSurface` / `pillSurface().offer` (`$lib/ui/state/pill.svelte`); incidental lookups use `quietly`.
 - Page chrome renders in every state: `PageHeader` and the width container sit outside

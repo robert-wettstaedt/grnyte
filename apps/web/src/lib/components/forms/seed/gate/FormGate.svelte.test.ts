@@ -1,4 +1,4 @@
-import type { QueryPhase } from '$lib/sync/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { MapData } from '$lib/map/types'
+  import type { MapData } from '$lib/map/base/types'
   import BlockGeolocationField from './BlockGeolocationField.svelte'
 
   const { changes }: { changes: boolean[] } = $props()

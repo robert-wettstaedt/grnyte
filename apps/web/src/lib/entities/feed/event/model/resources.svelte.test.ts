@@ -1,5 +1,5 @@
 import EventFeed from '$lib/entities/feed/event/feed/EventFeed.svelte'
-import { setReadUser } from '$lib/sync/source.svelte'
+import { setReadUser } from '$lib/sync/resource/source.svelte'
 import { EVENT_WINDOW_SQL } from '@grnyte/shared/powersync/sql'
 // The feed's public result: the real resources and `eventFeed`, faked only at the device's
 // statements and the server read. A held window of `HELD` events per region and category; past it, the server's.
@@ -44,7 +44,7 @@ const card = (n: number) =>
 const pendingWatches: (() => void)[] = []
 /** Every open watch, which a write on the device runs again. */
 const liveWatches = new Set<() => void>()
-vi.mock('$lib/sync/powersync/db.svelte', async (original) => ({
+vi.mock('$lib/sync/powersync/db/db.svelte', async (original) => ({
   ...(await original<object>()),
   getPowerSync: () => database,
   powerSyncOpen: () => true,

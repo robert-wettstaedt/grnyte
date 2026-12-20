@@ -1,4 +1,4 @@
-import { refusal, type WriteRejection } from '$lib/sync/writeResult'
+import { refusal, type WriteRejection } from '$lib/sync/write/writeResult'
 import { isOnline } from '$lib/ui/state/online.svelte'
 import { leaveIfSessionEnded } from '$lib/ui/state/toast/sessionEnded'
 import type { StandardSchemaV1 } from '@standard-schema/spec'

@@ -18,7 +18,7 @@
   import { reorderBlocks } from '$lib/entities/guidebook/block/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { runCommand } from '$lib/infra/remote/mutation'
-  import { haversineMetres, sectorReferencePoint, type Coords } from '$lib/map/map'
+  import { haversineMetres, sectorReferencePoint, type Coords } from '$lib/map/base/map'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { motion, prefersStill } from '$lib/ui/state/motion.svelte'

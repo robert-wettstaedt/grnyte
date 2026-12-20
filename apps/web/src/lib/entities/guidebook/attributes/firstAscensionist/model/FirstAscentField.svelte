@@ -14,7 +14,7 @@
   import SkeletonRows from '$lib/components/feedback/Skeleton/SkeletonRows.svelte'
   import { firstAscensionistList } from '$lib/entities/guidebook/attributes/firstAscensionist/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { expectingMore } from '$lib/sync/resource.svelte'
+  import { expectingMore } from '$lib/sync/resource/resource.svelte'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { quietly } from '$lib/ui/state/pill.svelte'
   import { fly } from 'svelte/transition'

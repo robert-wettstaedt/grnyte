@@ -7,7 +7,7 @@ import { offBlockLinesFingerprint, type OffBlockLine } from '$lib/entities/guide
 import { reachable, sql } from '$lib/infra/db/testDb'
 import { asRequest } from '$lib/infra/remote/testHarness'
 import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
-import { loadDevice } from '$lib/sync/powersync/evaluate.server'
+import { loadDevice } from '$lib/sync/powersync/streams/evaluate.server'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'

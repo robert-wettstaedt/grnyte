@@ -1,6 +1,6 @@
 import { m } from '$lib/paraglide/messages'
-import { queries } from '$lib/sync/queries'
-import type { QueryRow } from '$lib/sync/types'
+import { queries } from '$lib/sync/zero/query/queries'
+import type { QueryRow } from '$lib/sync/zero/types'
 import type { MessageOptions } from '$lib/ui/i18n/message'
 import { assignableRoles, type AppRole, type RolePermission } from './dto'
 

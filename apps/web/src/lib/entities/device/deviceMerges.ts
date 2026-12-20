@@ -1,4 +1,4 @@
-import { rowWhere } from '$lib/sync/powersync/queue'
+import { rowWhere } from '$lib/sync/powersync/queue/queue'
 import type { Transaction } from '@powersync/web'
 import { areaToken } from '../guidebook/area/model/areaIds'
 import { resolved } from '../guidebook/merge/model/fields'

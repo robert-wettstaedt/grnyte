@@ -1,4 +1,4 @@
-import type { QueryPhase } from '$lib/sync/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
 import { describe, expect, it } from 'vitest'
 import { firstWindowConfirmed, shownWindowPhase } from './window'
 

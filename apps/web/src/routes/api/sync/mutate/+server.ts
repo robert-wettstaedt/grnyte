@@ -1,4 +1,4 @@
-import { handleSyncMutate } from '$lib/sync/server/syncMutate.server'
+import { handleSyncMutate } from '$lib/sync/write/syncMutate.server'
 import type { RequestHandler } from './$types'
 
 export const POST: RequestHandler = ({ getClientAddress, request }) =>

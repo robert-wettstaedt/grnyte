@@ -7,8 +7,8 @@
  */
 import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/infra/db/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
-import type { QueryContext } from '$lib/sync/permissions'
-import { schema } from '$lib/sync/zql-schema'
+import type { QueryContext } from '$lib/sync/zero/query/permissions'
+import { schema } from '$lib/sync/zero/zql-schema'
 import { zeroPostgresJS } from '@rocicorp/zero/server/adapters/postgresjs'
 
 /** `authUserId` narrowed to a string, because `regionMemberCan` refuses an anonymous context. */

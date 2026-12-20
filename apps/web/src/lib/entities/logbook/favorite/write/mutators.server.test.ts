@@ -3,7 +3,7 @@ import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser }
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
 import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
-import { queries } from '$lib/sync/queries'
+import { queries } from '$lib/sync/zero/query/queries'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const region = useMaintainerRegion('__favorite_mutators__')

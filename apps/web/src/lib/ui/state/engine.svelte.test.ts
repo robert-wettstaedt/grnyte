@@ -1,6 +1,6 @@
-import { authClient, session, type Stored } from '$lib/sync/authClient.test-helper'
-import { mutators } from '$lib/sync/mutators'
-import { queries } from '$lib/sync/queries'
+import { authClient, session, type Stored } from '$lib/sync/write/authClient.test-helper'
+import { mutators } from '$lib/sync/zero/mutators'
+import { queries } from '$lib/sync/zero/query/queries'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -57,7 +57,7 @@ async function engine(stored: Stored, refresh?: () => unknown) {
   const client = authClient(stored, refresh)
   const supabase = { auth: client.auth } as unknown as SupabaseClient
   const module = await import('./engine')
-  const { getPowerSync } = await import('$lib/sync/powersync/db.svelte')
+  const { getPowerSync } = await import('$lib/sync/powersync/db/db.svelte')
   const start = (next: null | Session | undefined) => module.start(next, supabase)
   /** What `start` answers, or that it stays open. */
   const answer = async (next: null | Session | undefined) => {
@@ -188,15 +188,15 @@ describe('an auth event', () => {
 
 describe('after a start', () => {
   const save = async () => {
-    const { write } = await import('$lib/sync/write')
+    const { write } = await import('$lib/sync/write/write')
     await write(mutators.files.setVisibility({ fileId: 'f7', visibility: 'public' })).catch(() => {})
     await settle()
   }
   const writes = () => sent.mock.calls.filter(([url]) => url === '/api/sync/mutate').length
   /** A server read on screen. */
   const read = async () => {
-    const { createResource } = await import('$lib/sync/resource.svelte')
-    const { defaultSource } = await import('$lib/sync/source.svelte')
+    const { createResource } = await import('$lib/sync/resource/resource.svelte')
+    const { defaultSource } = await import('$lib/sync/resource/source.svelte')
     const stop = $effect.root(() => {
       const resource = createResource(
         () => queries.listEvents({}),
@@ -265,7 +265,7 @@ describe('after a start', () => {
     const { auth, start } = await engine(A)
     start(session(A))
     sent.mockImplementation(async () => Response.json({}, { status: 401 }))
-    const { write } = await import('$lib/sync/write')
+    const { write } = await import('$lib/sync/write/write')
     vi.spyOn(auth, 'getSession')
       .mockResolvedValueOnce({ data: { session: session(A) }, error: null })
       .mockRejectedValue(new Error('storage'))

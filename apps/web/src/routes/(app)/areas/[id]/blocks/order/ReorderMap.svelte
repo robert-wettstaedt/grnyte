@@ -1,9 +1,14 @@
 <script lang="ts">
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
-  import { createBaseMap } from '$lib/map/base.svelte'
-  import { buildParkingFeatures, buildPathFeatures, createParkingLayer, createPathLayer } from '$lib/map/layers.svelte'
-  import { isMapPanKey, type Coords } from '$lib/map/map'
-  import MapCredit from '$lib/map/MapCredit.svelte'
+  import { createBaseMap } from '$lib/map/base/base.svelte'
+  import { isMapPanKey, type Coords } from '$lib/map/base/map'
+  import {
+    buildParkingFeatures,
+    buildPathFeatures,
+    createParkingLayer,
+    createPathLayer,
+  } from '$lib/map/layers/layers.svelte'
+  import MapCredit from '$lib/map/layers/MapCredit.svelte'
   import { boundingExtent } from 'ol/extent'
   import type OlMap from 'ol/Map.js'
   import Overlay from 'ol/Overlay.js'

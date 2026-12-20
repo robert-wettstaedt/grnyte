@@ -5,7 +5,7 @@
  * stands for, states the events that site emits, and claims what the card says. The claim is
  * derived by reading the code, so it is what is under review, never the oracle.
  */
-import { stringifyCoords } from '$lib/map/coords'
+import { stringifyCoords } from '$lib/map/locate/coords'
 import { stringifyDeletionScale } from '../card/text/metadata'
 import type { EventCase } from './types'
 import { areaEntity, change, eventAgo, GEOLOCATION, ME } from './world'

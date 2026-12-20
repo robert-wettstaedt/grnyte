@@ -1,4 +1,4 @@
-import { fakeWatch, type FakeWatch } from '$lib/sync/powersync/watch.fixture'
+import { fakeWatch, type FakeWatch } from '$lib/sync/powersync/live/watch.fixture'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -16,14 +16,14 @@ vi.mock('$lib/ui/state/online.svelte', async (original) => ({
   isOnline: () => env.online,
 }))
 vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1 } }) }))
-vi.mock('$lib/sync/powersync/threads', () => ({
+vi.mock('$lib/sync/powersync/live/threads', () => ({
   holdThread: (event: number) => {
     held.events.push(event)
     return () => held.released.push(event)
   },
 }))
 // The statement runner and the sync status, faked; the SQL itself is `comments.server.test.ts`'s.
-vi.mock('$lib/sync/powersync/db.svelte', async (original) => ({
+vi.mock('$lib/sync/powersync/db/db.svelte', async (original) => ({
   ...(await original<object>()),
   getPowerSync: () => ({
     query: ({ parameters }: { parameters: unknown[] }) => ({ watch: () => fakeWatch(watches, parameters) }),

@@ -1,5 +1,5 @@
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
-import { ENTITY_FOCUS_ZOOM, type MapCameraClaim, type MapFocus } from '$lib/map/types'
+import { ENTITY_FOCUS_ZOOM, type MapCameraClaim, type MapFocus } from '$lib/map/base/types'
 
 /** The entities with a detail route under `(map)`, and so with a camera claim. */
 export type MapEntity = 'areas' | 'blocks' | 'parking'

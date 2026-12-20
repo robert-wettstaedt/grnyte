@@ -10,7 +10,7 @@ import { zero } from '$lib/entities/feed/event/emit/testContext'
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { writeClient } from '$lib/infra/remote/testHarness'
-import { queries } from '$lib/sync/queries'
+import { queries } from '$lib/sync/zero/query/queries'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const REGION = '__blocks_reorder_region__'

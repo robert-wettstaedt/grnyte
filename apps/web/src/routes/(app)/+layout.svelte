@@ -15,7 +15,7 @@
   import { REGIONLESS_PATHS } from '$lib/entities/membership/region/model/paths'
   import { reportClientError, reportIfOnline } from '$lib/infra/logging/report'
   import { m } from '$lib/paraglide/messages.js'
-  import type { QueryPhase } from '$lib/sync/resource.svelte'
+  import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
   import Logo from '$lib/ui/assets/logo.svg'
   import { setUnitPreference } from '$lib/ui/i18n/units.svelte'
   import { requestPersistentStorage } from '$lib/ui/state/device.svelte'

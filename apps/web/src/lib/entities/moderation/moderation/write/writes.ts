@@ -1,5 +1,5 @@
-import { mutators } from '$lib/sync/mutators'
-import { write } from '$lib/sync/write'
+import { write } from '$lib/sync/write/write'
+import { mutators } from '$lib/sync/zero/mutators'
 import type { RemovableKind } from '../model/dto'
 
 export const undoRemoval = (kind: RemovableKind, id: string, decisionId?: number) =>

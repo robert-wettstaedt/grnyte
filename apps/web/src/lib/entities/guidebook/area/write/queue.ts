@@ -1,6 +1,13 @@
 import * as z from '$lib/components/forms/validation/zod'
-import { callerUser, deviceNid, editedWords, rowWhere, writeEdit, type QueueEntry } from '$lib/sync/powersync/queue'
-import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/sync/powersync/subject'
+import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/sync/powersync/queue/contract/subject'
+import {
+  callerUser,
+  deviceNid,
+  editedWords,
+  rowWhere,
+  writeEdit,
+  type QueueEntry,
+} from '$lib/sync/powersync/queue/queue'
 import { mergeAreasOnDevice } from '../../../device/deviceMerges'
 import { moveAreasOnDevice } from '../../../device/deviceMoves'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../../../device/deviceRemoval'

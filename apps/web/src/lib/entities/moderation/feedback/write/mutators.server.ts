@@ -1,5 +1,5 @@
 import { PUBLIC_ORIGIN } from '$env/static/public'
-import { asPrivileged, defineServerMutator } from '$lib/sync/server/serverMutator.server'
+import { asPrivileged, defineServerMutator } from '$lib/sync/write/serverMutator.server'
 import { feedbackSchema } from '../model/dto'
 import { submitFeedbackRow } from './submit.server'
 

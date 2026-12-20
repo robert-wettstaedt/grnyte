@@ -2,8 +2,6 @@ import { dev } from '$app/environment'
 import { resolve } from '$app/paths'
 import { env } from '$env/dynamic/public'
 import type { ResumeState } from '$lib/components/status/statusBar'
-import { checkSession, type Checked } from '$lib/sync/checkSession'
-import type { ConnectionName } from '$lib/sync/connection'
 import {
   awaitsServer,
   discardRefusal,
@@ -24,11 +22,13 @@ import {
   storeBlocked,
   syncConnection,
   uploadProgress,
-} from '$lib/sync/powersync/db.svelte'
-import { createUploader, queuedOnDevice } from '$lib/sync/powersync/queue'
-import { queueable } from '$lib/sync/powersync/queueable'
-import { refreshReads, setReadUser } from '$lib/sync/source.svelte'
-import { deliver, setWriteToken } from '$lib/sync/write'
+} from '$lib/sync/powersync/db/db.svelte'
+import { queueable } from '$lib/sync/powersync/queue/contract/queueable'
+import { createUploader, queuedOnDevice } from '$lib/sync/powersync/queue/queue'
+import type { ConnectionName } from '$lib/sync/resource/connection'
+import { refreshReads, setReadUser } from '$lib/sync/resource/source.svelte'
+import { checkSession, type Checked } from '$lib/sync/write/checkSession'
+import { deliver, setWriteToken } from '$lib/sync/write/write'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
 /** A stuck clear must not keep the next account on the old screen. */

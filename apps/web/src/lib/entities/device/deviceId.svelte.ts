@@ -1,7 +1,7 @@
 import { page } from '$app/state'
 import type { RowTable } from '$lib/entities/ref/subject'
-import { collections } from '$lib/sync/powersync/collections'
-import { psResource } from '$lib/sync/powersync/resource.svelte'
+import { collections } from '$lib/sync/powersync/live/collections'
+import { psResource } from '$lib/sync/powersync/live/resource.svelte'
 import { redirectTo } from '$lib/ui/state/navigation.svelte'
 import { eq } from '@tanstack/db'
 

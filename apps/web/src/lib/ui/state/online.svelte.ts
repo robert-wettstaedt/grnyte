@@ -1,6 +1,6 @@
 import { browser } from '$app/environment'
 import { base } from '$app/paths'
-import { RECONNECT_HOLD_MS, type ConnectionName } from '$lib/sync/connection'
+import { RECONNECT_HOLD_MS, type ConnectionName } from '$lib/sync/resource/connection'
 
 /**
  * Whether the app can reach anything.
@@ -15,7 +15,7 @@ import { RECONNECT_HOLD_MS, type ConnectionName } from '$lib/sync/connection'
  * hear it starts out believing it is connected. That is why a refresh behaves differently from
  * toggling the network on an open tab, and it is not something a listener can fix.
  *
- * So the second signal is the sync connection, reported in by `powersync/db.svelte.ts`. The sync is
+ * So the second signal is the sync connection, reported in by `powersync/db/db.svelte.ts`. The sync is
  * the only thing in the app continuously trying to reach a server, and it knows within one retry
  * whether that works. When it has been unable to connect for {@link RECONNECT_HOLD_MS}, we are offline no
  * matter what the browser claims.
@@ -110,7 +110,7 @@ export function isOnline(): boolean {
   return online && reachable
 }
 
-/** Feeds the sync connection in; `powersync/db.svelte.ts` reports each change. */
+/** Feeds the sync connection in; `powersync/db/db.svelte.ts` reports each change. */
 export function reportConnectionState(state: { name: ConnectionName }): void {
   currentConnectionState = state.name
   unconfirmed = false

@@ -1,7 +1,7 @@
 import type * as z from '$lib/components/forms/validation/zod'
-import { mutators } from '$lib/sync/mutators'
-import { getPowerSync } from '$lib/sync/powersync/db.svelte'
-import { write } from '$lib/sync/write'
+import { getPowerSync } from '$lib/sync/powersync/db/db.svelte'
+import { write } from '$lib/sync/write/write'
+import { mutators } from '$lib/sync/zero/mutators'
 import { FAVORITE_TABLE, type favoriteSetArgs } from '../model/dto'
 
 /** Saves or clears a favorite: `saved` is the state wanted, so a replay never flips it back. An entity made

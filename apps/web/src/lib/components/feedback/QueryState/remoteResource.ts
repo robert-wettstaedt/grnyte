@@ -1,4 +1,4 @@
-import type { QueryPhase, QueryResource } from '$lib/sync/resource.svelte'
+import type { QueryPhase, QueryResource } from '$lib/sync/resource/resource.svelte'
 import { isOnline } from '$lib/ui/state/online.svelte'
 import { leaveIfSessionEnded } from '$lib/ui/state/toast/sessionEnded'
 import type { RemoteQuery } from '@sveltejs/kit'

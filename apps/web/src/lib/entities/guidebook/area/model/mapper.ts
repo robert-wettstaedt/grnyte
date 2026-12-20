@@ -2,7 +2,7 @@ import { toGeolocation } from '$lib/entities/guidebook/attributes/geolocation/mo
 import { toDisplayName } from '$lib/entities/ref/displayName'
 import { m } from '$lib/paraglide/messages'
 import type { Locale } from '$lib/paraglide/runtime'
-import type { Row } from '$lib/sync/types'
+import type { Row } from '$lib/sync/zero/types'
 import type { AreaDetail, AreaListItem } from './dto'
 
 /** Minimal shape of an area node walked when collecting ancestors: satisfied

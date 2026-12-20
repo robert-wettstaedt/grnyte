@@ -7,8 +7,8 @@ import { moveRoutes } from '$lib/entities/guidebook/route/write/writes'
 import { offBlockLinesFingerprint } from '$lib/entities/guidebook/topo/editor/fingerprint'
 import type { MutationResult } from '$lib/infra/remote/mutation'
 import { m } from '$lib/paraglide/messages'
-import { getPowerSync } from '$lib/sync/powersync/db.svelte'
-import { undoOfQueued } from '$lib/sync/writeResult'
+import { getPowerSync } from '$lib/sync/powersync/db/db.svelte'
+import { undoOfQueued } from '$lib/sync/write/writeResult'
 import { toaster, withUndo } from '$lib/ui/state/toast/toast'
 
 export type MoveKind = MergeKind

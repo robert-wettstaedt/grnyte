@@ -1,6 +1,6 @@
 <script module lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
-  import { RECONNECT_HOLD_MS, type ConnectionName } from '$lib/sync/connection'
+  import { RECONNECT_HOLD_MS, type ConnectionName } from '$lib/sync/resource/connection'
   import { isInstalled } from '$lib/ui/state/device.svelte'
   import { motion } from '$lib/ui/state/motion.svelte'
   import { isOnline } from '$lib/ui/state/online.svelte'

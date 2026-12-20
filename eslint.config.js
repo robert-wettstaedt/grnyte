@@ -171,7 +171,7 @@ export default defineConfig(
       'apps/web/drizzle/',
       'prototypes/',
       'apps/web/src/lib/paraglide/',
-      'apps/web/src/lib/sync/zql-schema.gen.ts',
+      'apps/web/src/lib/sync/zero/zql-schema.gen.ts',
     ],
   },
   js.configs.recommended,

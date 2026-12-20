@@ -2,10 +2,10 @@
      coverage outlined. The caller debounces `layer`; each new value rebuilds the overlay. -->
 <script lang="ts">
   import type { MapLayer } from '$lib/entities/membership/region/settings/settings'
-  import { parseCredit } from '$lib/map/attribution'
-  import { createBaseMap, type BaseMap } from '$lib/map/base.svelte'
-  import { contentExtent, type LatLng } from '$lib/map/camera.svelte'
-  import { createRegionLayers } from '$lib/map/layers.svelte'
+  import { createBaseMap, type BaseMap } from '$lib/map/base/base.svelte'
+  import { parseCredit } from '$lib/map/layers/attribution'
+  import { createRegionLayers } from '$lib/map/layers/layers.svelte'
+  import { contentExtent, type LatLng } from '$lib/map/locate/camera.svelte'
   import { m } from '$lib/paraglide/messages'
   import Feature from 'ol/Feature.js'
   import { fromExtent } from 'ol/geom/Polygon'

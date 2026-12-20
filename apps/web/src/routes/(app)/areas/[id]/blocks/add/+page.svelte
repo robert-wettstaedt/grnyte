@@ -14,7 +14,7 @@
   import { blockActionSchema, type BlockFormInput } from '$lib/entities/guidebook/block/model/dto'
   import { createBlock } from '$lib/entities/guidebook/block/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
-  import { coordsFromParams } from '$lib/map/map'
+  import { coordsFromParams } from '$lib/map/base/map'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
 

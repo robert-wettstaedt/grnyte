@@ -1,8 +1,8 @@
 <script lang="ts">
   import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
   import PageHeaderAction from '$lib/components/shell/page/PageHeaderAction.svelte'
+  import type { Bounds, MapData } from '$lib/map/base/types'
   import GeolocationPicker from '$lib/map/picker/GeolocationPicker.svelte'
-  import type { Bounds, MapData } from '$lib/map/types'
   import { m } from '$lib/paraglide/messages'
 
   type Coords = { lat: number; long: number }

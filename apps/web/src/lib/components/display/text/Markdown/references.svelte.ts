@@ -4,7 +4,7 @@ import { areaList } from '$lib/entities/guidebook/area/model/resources.svelte'
 import { blockList } from '$lib/entities/guidebook/block/model/resources.svelte'
 import { routesByIds } from '$lib/entities/guidebook/route/model/resources.svelte'
 import { usersByIds } from '$lib/entities/membership/user/model/resources.svelte'
-import { expectingMore, type QueryResource } from '$lib/sync/resource.svelte'
+import { expectingMore, type QueryResource } from '$lib/sync/resource/resource.svelte'
 import { quietly } from '$lib/ui/state/pill.svelte'
 import type { MarkdownReference, MarkdownReferencesIds } from './remark/remark-references'
 

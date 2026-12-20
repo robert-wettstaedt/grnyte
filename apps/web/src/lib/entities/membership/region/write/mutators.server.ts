@@ -1,6 +1,6 @@
 import { PUBLIC_ORIGIN } from '$env/static/public'
 import { baseLocale } from '$lib/paraglide/runtime'
-import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/sync/server/serverMutator.server'
+import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/sync/write/serverMutator.server'
 import {
   acceptMyInvitationRow,
   inviteRegionMemberRow,

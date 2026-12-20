@@ -1,6 +1,6 @@
 import type { AppRole } from '$lib/entities/membership/rolePermission/model/dto'
-import { collections } from '$lib/sync/powersync/collections'
-import { psResource, signedInAuthId } from '$lib/sync/powersync/resource.svelte'
+import { collections } from '$lib/sync/powersync/live/collections'
+import { psResource, signedInAuthId } from '$lib/sync/powersync/live/resource.svelte'
 import { compareNames } from '$lib/ui/i18n/collator'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { and, eq, inArray, toArray } from '@tanstack/db'

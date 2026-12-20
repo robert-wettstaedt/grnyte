@@ -5,12 +5,12 @@
 See proposal.md for why. The facts that shape the approach:
 
 - The web map is OpenLayers on OSM raster tiles, built only through `createBaseMap`
-  (`apps/web/src/lib/map/base.svelte.ts`). Markers are canvas-drawn tiers switched by zoom
-  (`apps/web/src/lib/map/layers.svelte.ts`, `types.ts`), fed by PowerSync SQL (`MAP_SQL`, `AREA_MAP_SQL` in
+  (`apps/web/src/lib/map/base/base.svelte.ts`). Markers are canvas-drawn tiers switched by zoom
+  (`apps/web/src/lib/map/layers/layers.svelte.ts`, `types.ts`), fed by PowerSync SQL (`MAP_SQL`, `AREA_MAP_SQL` in
   `packages/shared/src/powersync/sql.ts`) over the priority-1 `map` stream. Region layers are WMS or
   `{bbox-epsg-3857}` templates in `regions.settings.mapLayers`; WMS URLs are built by OpenLayers'
   `TileWMS` from the layer's params, templates by `bboxTileUrl` (`layers.svelte.ts`) and `fillBbox`
-  (`apps/web/src/lib/entities/membership/region/settings/settings.ts`). The polyline codec (`apps/web/src/lib/map/polyline.ts`) wraps
+  (`apps/web/src/lib/entities/membership/region/settings/settings.ts`). The polyline codec (`apps/web/src/lib/map/base/polyline.ts`) wraps
   OpenLayers' `Polyline` format.
 - Push is Web Push only: `push_subscriptions` (endpoint, p256dh, auth), sent by
   `apps/web/src/lib/entities/feed/notification/push/push.server.ts` from the 5-minute cron
@@ -36,7 +36,7 @@ See proposal.md for why. The facts that shape the approach:
   refresh token out of the sealed proof. The web's Apple confirmation (`flow.server.ts`) needs the
   request's own verified token. GoTrue session ids are on the access token (`session_id`), and
   `isSessionLive` (`apps/web/src/lib/auth/server/session.server.ts`) checks one session in `auth.sessions`.
-- The queue's `createUploader` (`apps/web/src/lib/sync/powersync/queue.ts`) takes `applied`, `entries`, `outdated`
+- The queue's `createUploader` (`apps/web/src/lib/sync/powersync/queue/queue.ts`) takes `applied`, `entries`, `outdated`
   and `send`; a refusal is written to `write_outcomes` only. `resume()` is #1238's one resend of a
   write held on `app_update_required`, called on start and on return to the foreground.
 - Server-only tables (RLS on, no policies, not in the Zero schema) live in `apps/web/src/lib/infra/db/serverOnly.ts`, which
@@ -164,7 +164,7 @@ recorded `formSheet` quirks are listed under Risks; nothing else from it is assu
 Moves into the shared library (framework-free, unit-tested once):
 
 - Map: the tier and zoom rules (`types.ts`), `buildGradeDonutSvg`, the pure part of the camera
-  ownership rules (`camera.svelte.ts`), and the attribution parser (`$lib/map/attribution`).
+  ownership rules (`camera.svelte.ts`), and the attribution parser (`$lib/map/layers/attribution`).
 - New pure code, since today's versions lean on OpenLayers: a polyline codec with round-trip tests
   against the current `polyline.ts` output, and a region layer URL builder that turns a WMS layer's
   params into a `{bbox-epsg-3857}` template (beside the existing template path), tested against the
@@ -1433,7 +1433,7 @@ filter matching (`map/explore/filter.ts`), `toSheetNav`, the text-search rule
 (`canDeleteCreatedRow`, `checkRegionPermission`, the entities' `permissions.ts`, `canReport`), and
 the distance helpers (`haversineMetres`, `pickDistanceUnit`; `formatMetres` reads the PWA's locale
 and unit state, so it moves with those passed in). The pure query-phase helpers (`QueryPhase`,
-`summaryOf`, `expectingMore`) are extracted from `apps/web/src/lib/sync/resource.svelte.ts`, which also holds
+`summaryOf`, `expectingMore`) are extracted from `apps/web/src/lib/sync/resource/resource.svelte.ts`, which also holds
 runes and the pill, into the library; the PWA's resource module imports them back. No copy in the app.
 
 ### 38. Guidebook screens: Done means

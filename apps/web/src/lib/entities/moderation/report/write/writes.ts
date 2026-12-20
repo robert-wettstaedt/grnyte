@@ -1,6 +1,6 @@
 import type { RemovableKind } from '$lib/entities/moderation/moderation/model/dto'
-import { mutators } from '$lib/sync/mutators'
-import { write } from '$lib/sync/write'
+import { write } from '$lib/sync/write/write'
+import { mutators } from '$lib/sync/zero/mutators'
 import type { FileReportInput } from '../model/dto'
 
 export const fileReport = (input: FileReportInput) => write(mutators.reports.file(input))

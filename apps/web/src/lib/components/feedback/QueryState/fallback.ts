@@ -1,4 +1,4 @@
-import type { QueryPhase } from '$lib/sync/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
 
 export type Fallback =
   | { excluded: boolean; kind: 'offline' }

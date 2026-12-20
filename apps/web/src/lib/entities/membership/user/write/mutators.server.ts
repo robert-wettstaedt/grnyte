@@ -1,4 +1,4 @@
-import { asCaller, defineServerMutator, refuseWithField } from '$lib/sync/server/serverMutator.server'
+import { asCaller, defineServerMutator, refuseWithField } from '$lib/sync/write/serverMutator.server'
 import { updateUsernameSchema, userSettingsSchema } from '../model/dto'
 import { updateUsernameRow, updateUserSettingsRow } from '../profile/profile.server'
 

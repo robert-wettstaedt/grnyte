@@ -1,4 +1,4 @@
-import type { Row } from '$lib/sync/types'
+import type { Row } from '$lib/sync/zero/types'
 
 /** A role a member can hold, app-wide or within a region. */
 export type AppRole = Row<'rolePermissions'>['role']

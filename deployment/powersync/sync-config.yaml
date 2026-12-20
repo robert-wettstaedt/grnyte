@@ -1,5 +1,5 @@
 # What every signed-in device holds: every region its active role may read, in full. RLS never sees this path, so
-# these predicates are the tenancy boundary for synced reads; src/lib/sync/powersync/streams.server.test.ts pins them.
+# these predicates are the tenancy boundary for synced reads; src/lib/sync/powersync/streams/streams.server.test.ts pins them.
 # Single-table queries only: a JOIN costs one parameter lookup per joined row, counted per connection.
 # Membership lookups answer as RLS does: only roles granted `region.read` (the test holds the lists to the seeded
 # `role_permissions`, so a change to the grants changes them too). `regions` admits any active membership.

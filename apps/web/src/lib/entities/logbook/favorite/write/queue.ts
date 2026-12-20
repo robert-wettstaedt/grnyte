@@ -1,5 +1,5 @@
 import * as z from '$lib/components/forms/validation/zod'
-import { deviceNid, deviceRefs, rowWhere, type QueueEntry } from '$lib/sync/powersync/queue'
+import { deviceNid, deviceRefs, rowWhere, type QueueEntry } from '$lib/sync/powersync/queue/queue'
 import { FAVORITE_TABLE, favoriteSetArgs } from '../model/dto'
 
 const COLUMN = { area: 'area_fk', block: 'block_fk', route: 'route_fk' } as const

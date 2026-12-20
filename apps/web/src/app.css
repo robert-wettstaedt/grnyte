@@ -176,7 +176,7 @@ body {
 /* The OSM base layer, wherever `createBaseMap` drew it. Global rather than scoped to a component,
    because both adapters over OpenLayers want these rules identically and keeping a copy in each
    `<style>` block is how they came to drift. `osm-layer` is set in exactly one place now
-   (`$lib/map/base.svelte.ts`), so this selector is precisely as wide as that factory.
+   (`$lib/map/base/base.svelte.ts`), so this selector is precisely as wide as that factory.
 
    Quiet dark map: only the OSM raster tiles are inverted and desaturated in dark mode, so markers
    and other custom layers keep their own colours.

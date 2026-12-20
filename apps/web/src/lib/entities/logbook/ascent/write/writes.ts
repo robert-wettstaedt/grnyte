@@ -1,7 +1,7 @@
 import type * as z from '$lib/components/forms/validation/zod'
 import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
-import { mutators } from '$lib/sync/mutators'
-import { write } from '$lib/sync/write'
+import { write } from '$lib/sync/write/write'
+import { mutators } from '$lib/sync/zero/mutators'
 import { entityHref } from '../../../ref/href'
 import type { AscentFormInput, updateAscentSchema } from '../model/dto'
 

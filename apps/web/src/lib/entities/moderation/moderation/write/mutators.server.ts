@@ -1,4 +1,4 @@
-import { asPrivileged, defineServerMutator } from '$lib/sync/server/serverMutator.server'
+import { asPrivileged, defineServerMutator } from '$lib/sync/write/serverMutator.server'
 import { undoRemovalSchema } from '../model/dto'
 import { undoRemovalRow } from '../removal/undo.server'
 

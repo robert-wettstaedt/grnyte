@@ -50,7 +50,7 @@ const todoRead = (name: 'ascents' | 'sent') => ({
   },
 })
 vi.mock('$lib/ui/state/engine', () => ({ downloadRefused: () => sync.refused }))
-vi.mock('$lib/sync/powersync/db.svelte', () => ({
+vi.mock('$lib/sync/powersync/db/db.svelte', () => ({
   powerSyncStatus: () => ({ dataFlowStatus: { downloadError: sync.refused ? new Error('refused') : undefined } }),
   streamConfirmed: () => sync.confirmed,
 }))

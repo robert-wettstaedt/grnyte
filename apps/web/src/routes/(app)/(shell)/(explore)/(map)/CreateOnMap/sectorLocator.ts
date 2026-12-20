@@ -1,6 +1,6 @@
 import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
-import { haversineMetres, type Coords } from '$lib/map/map'
+import { haversineMetres, type Coords } from '$lib/map/base/map'
 
 export interface LocatableBlock {
   /** Ancestor chain, outermost first: the sector is the entry with `type === 'sector'`. */

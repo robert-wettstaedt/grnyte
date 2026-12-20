@@ -1,8 +1,8 @@
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import { routeTopoThumb } from '$lib/entities/guidebook/topo/model/mapper'
 import { toDisplayName } from '$lib/entities/ref/displayName'
-import { queries } from '$lib/sync/queries'
-import type { QueryRow } from '$lib/sync/types'
+import { queries } from '$lib/sync/zero/query/queries'
+import type { QueryRow } from '$lib/sync/zero/types'
 import type { RouteDetail, RouteListItem } from './dto'
 
 export type RouteListRow = QueryRow<typeof queries.listRoutes>

@@ -1,6 +1,14 @@
 import * as z from '$lib/components/forms/validation/zod'
 import { placeKey } from '$lib/entities/ref/subject'
 import {
+  createEntry,
+  describeRow,
+  editEntry,
+  mergeEntry,
+  moveEntry,
+  onDevice,
+} from '$lib/sync/powersync/queue/contract/subject'
+import {
   callerUser,
   deviceNid,
   deviceRefs,
@@ -11,8 +19,7 @@ import {
   rowWhere,
   writeEdit,
   type QueueEntry,
-} from '$lib/sync/powersync/queue'
-import { createEntry, describeRow, editEntry, mergeEntry, moveEntry, onDevice } from '$lib/sync/powersync/subject'
+} from '$lib/sync/powersync/queue/queue'
 import type { Transaction } from '@powersync/web'
 import { mergeBlocksOnDevice } from '../../../device/deviceMerges'
 import { moveBlocksOnDevice, renumber } from '../../../device/deviceMoves'

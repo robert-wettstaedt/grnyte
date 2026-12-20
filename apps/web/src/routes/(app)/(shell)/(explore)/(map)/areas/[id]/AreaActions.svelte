@@ -27,7 +27,7 @@
   import RemovalChoice from '$lib/entities/moderation/moderation/decision/RemovalChoice.svelte'
   import { canReport } from '$lib/entities/moderation/report/model/permissions'
   import ReportRow from '$lib/entities/moderation/report/triage/ReportRow.svelte'
-  import type { Coords } from '$lib/map/map'
+  import type { Coords } from '$lib/map/base/map'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { withUndo } from '$lib/ui/state/toast/toast'

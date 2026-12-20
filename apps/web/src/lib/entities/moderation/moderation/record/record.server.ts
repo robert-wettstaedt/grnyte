@@ -3,7 +3,7 @@ import { closeReportsOn } from '$lib/entities/moderation/report/write/report.ser
 import { moderationDecisions, moderationDecisionSubjects } from '$lib/infra/db/schema'
 import type { Context } from '$lib/infra/remote/authed.server'
 import type { MutationResult } from '$lib/infra/remote/mutation'
-import { asPrivileged, type ServerMutatorContext } from '$lib/sync/server/serverMutator.server'
+import { asPrivileged, type ServerMutatorContext } from '$lib/sync/write/serverMutator.server'
 import type { ModerationGround, RemovableKind, RemovedItem } from '../model/dto'
 
 export type Planned<T> = MutationResult<T> & { removal?: Removal }
