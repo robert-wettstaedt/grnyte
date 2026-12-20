@@ -1,6 +1,6 @@
 import '$lib/components/forms/screen.fixture'
 import { formError } from '$lib/components/forms/schemas'
-import { setBlockGeolocationSchema } from '$lib/entities/block/dto'
+import { setBlockGeolocationSchema } from '$lib/entities/guidebook/block/model/dto'
 import { refusal } from '$lib/sync/writeResult'
 import { exit } from '$lib/ui/state/navigation.svelte'
 import { fireEvent, render, screen } from '@testing-library/svelte'
@@ -21,7 +21,7 @@ const engine = vi.hoisted(() => ({ dismissRefusal: vi.fn(), refusals: vi.fn((): 
 vi.mock('$app/state', () => ({
   page: { data: {}, params: { id: '3' }, url: new URL('http://localhost/blocks/3/edit?restore=w1') },
 }))
-vi.mock('$lib/entities/block/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
   blockDetail: () => ({
     get data() {
       return {
@@ -37,27 +37,27 @@ vi.mock('$lib/entities/block/resources.svelte', () => ({
     phase: { kind: 'answered' },
   }),
 }))
-vi.mock('$lib/entities/area/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/area/model/resources.svelte', () => ({
   areaDetail: () => ({ data: { areas: [], id: 2, name: 'Sektor', regionFk: 1 }, phase: { kind: 'answered' } }),
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/entities/block/BlockGeolocationField.svelte', async () => ({
-  default: (await import('$lib/entities/block/BlockGeolocationField.fixture.svelte')).default,
+vi.mock('$lib/entities/guidebook/block/geolocation/BlockGeolocationField.svelte', async () => ({
+  default: (await import('$lib/entities/guidebook/block/geolocation/BlockGeolocationField.fixture.svelte')).default,
 }))
 vi.mock('$lib/map/picker/GeolocationPickerScreen.svelte', async () => ({
-  default: (await import('$lib/entities/block/GeolocationPickerScreen.fixture.svelte')).default,
+  default: (await import('$lib/entities/guidebook/block/geolocation/GeolocationPickerScreen.fixture.svelte')).default,
 }))
 vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/map/explore/exploreData.svelte', () => ({
   createAreaPickerMapData: () => ({ areaExtent: undefined, mapData: {} }),
 }))
 vi.mock('$lib/map/userLocation.svelte', () => ({ userLocation: () => ({ current: undefined }) }))
-vi.mock('$lib/entities/block/permissions', () => ({ canEditBlock: () => true }))
+vi.mock('$lib/entities/guidebook/block/model/permissions', () => ({ canEditBlock: () => true }))
 vi.mock('$lib/entities/user/resources.svelte', () => ({
   userById: () => ({ data: { id: 4, username: 'ada' }, phase: { kind: 'answered' } }),
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/entities/block/writes', () => ({ setBlockGeolocation, updateBlock }))
+vi.mock('$lib/entities/guidebook/block/write/writes', () => ({ setBlockGeolocation, updateBlock }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/ui/state/engine', () => ({
   awaitsServer: () => false,

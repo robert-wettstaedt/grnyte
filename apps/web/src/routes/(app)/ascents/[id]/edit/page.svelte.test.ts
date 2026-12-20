@@ -52,10 +52,10 @@ vi.mock('$lib/entities/ascent/resources.svelte', () => ({
   }),
   routeAscentList: () => ({ data: [], phase: { kind: 'answered' } }),
 }))
-vi.mock('$lib/entities/route/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/route/model/resources.svelte', () => ({
   routeDetail: () => ({ data: { blockFk: 3, id: 4, name: 'Karma', regionFk: 2 }, phase: { kind: 'answered' } }),
 }))
-vi.mock('$lib/entities/block/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
   blockDetail: () => ({ data: { areas: [], id: 3, name: 'Boulder 23', regionFk: 2 }, phase: { kind: 'answered' } }),
 }))
 const permission = vi.hoisted(() => ({ edit: true }))
@@ -73,12 +73,12 @@ vi.mock('$lib/entities/user/resources.svelte', () => ({
 vi.mock('$lib/components/Breadcrumb/Breadcrumb.svelte', () => ({ CRUMB_LINK: '', default: () => {} }))
 vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
 const grid = vi.hoisted(() => ({ waiting: undefined as boolean | undefined }))
-vi.mock('$lib/components/Media/MediaGrid.svelte', () => ({
+vi.mock('$lib/entities/guidebook/file/media/gallery/MediaGrid.svelte', () => ({
   default: (_: unknown, props: { waiting?: boolean }) => {
     grid.waiting = props.waiting
   },
 }))
-vi.mock('$lib/components/MediaDropZone/MediaDropZone.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/entities/guidebook/file/upload/dropzone/MediaDropZone.svelte', () => ({ default: () => {} }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/ui/state/engine', () => ({
   awaitsServer: () => false,

@@ -14,7 +14,7 @@
   import { createFormStore } from '$lib/components/forms/store.svelte'
   import type * as z from '$lib/components/forms/zod'
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import { blockMapList } from '$lib/entities/block/resources.svelte'
+  import { blockMapList } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { regionAdminScreen } from '$lib/entities/region/adminScreen.svelte'
   import { readCoverage } from '$lib/entities/region/coverage'
   import { regionMapLayerFormSchema } from '$lib/entities/region/dto'

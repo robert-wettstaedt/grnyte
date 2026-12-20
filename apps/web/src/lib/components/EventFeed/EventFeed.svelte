@@ -7,9 +7,9 @@
   scoped one.
 -->
 <script lang="ts">
-  import MediaLightbox from '$lib/components/Media/MediaLightbox.svelte'
   import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import type { EventCardView } from '$lib/entities/event/card'
+  import MediaLightbox from '$lib/entities/guidebook/file/media/viewer/MediaLightbox.svelte'
   import { m } from '$lib/paraglide/messages'
   import { calendarDay } from '$lib/ui/i18n/relativeTime'
   import { motion } from '$lib/ui/state/motion.svelte'

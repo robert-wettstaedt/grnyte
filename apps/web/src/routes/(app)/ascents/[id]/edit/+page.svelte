@@ -10,10 +10,10 @@
   import { canEditAscent } from '$lib/entities/ascent/permissions'
   import { ascentDetail } from '$lib/entities/ascent/resources.svelte'
   import { updateAscent } from '$lib/entities/ascent/writes'
-  import { blockDetail } from '$lib/entities/block/resources.svelte'
   import { rowNid } from '$lib/entities/deviceId.svelte'
+  import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
+  import { routeDetail } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { entityHref } from '$lib/entities/href'
-  import { routeDetail } from '$lib/entities/route/resources.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
 

@@ -1,8 +1,13 @@
 import { command } from '$app/server'
 import { authedCommand } from '$lib/infra/remote/authed.server'
-import { deleteFileSchema, fileVisibilitySchema, finalizeImageSchema, finalizeVideoSchema } from './dto'
-import { deleteMediaFileRow, setFileVisibilityRow } from './edit.server'
-import * as body from './finalize.server'
+import {
+  deleteFileSchema,
+  fileVisibilitySchema,
+  finalizeImageSchema,
+  finalizeVideoSchema,
+} from '../guidebook/file/model/dto'
+import * as body from '../guidebook/file/upload/finalize.server'
+import { deleteMediaFileRow, setFileVisibilityRow } from '../guidebook/file/write/edit.server'
 
 export const finalizeImage = command(finalizeImageSchema, async (input) => ({ data: await body.finalizeImage(input) }))
 

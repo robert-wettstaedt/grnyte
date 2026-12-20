@@ -1,7 +1,7 @@
 import type { IconName } from '$lib/components/Icon/icons'
-import type { AreaDetail } from '$lib/entities/area/dto'
-import type { BlockDetail } from '$lib/entities/block/dto'
-import type { Geolocation } from '$lib/entities/geolocation/dto'
+import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
+import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
+import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
 import type { Extent } from 'ol/extent.js'
 
 export interface BlocksMapProps {

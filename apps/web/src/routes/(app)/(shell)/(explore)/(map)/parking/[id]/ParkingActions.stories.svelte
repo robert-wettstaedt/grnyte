@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { toDisplayName } from '$lib/entities/displayName'
-  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
-  import type { ParkingDetail } from '$lib/entities/geolocation/dto'
+  import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
+  import type { ParkingDetail } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { ADMIN, MEMBER, USER } from '../../../../../../../../.storybook/regions'
   import { sheetState } from '../../../Modal/sheetState.svelte'

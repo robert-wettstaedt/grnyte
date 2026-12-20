@@ -7,9 +7,9 @@ import { byIdOrUuid, deletedBefore, requireRow } from '$lib/infra/remote/require
 import { and, eq, isNull } from 'drizzle-orm'
 import { canHardDelete, insertEvent } from '../event/event.server'
 import { stringifyDeletedAscent } from '../event/metadata'
-import { deleteFileRows, removeFileStorage } from '../file/cleanup.server'
+import { deleteFileRows, removeFileStorage } from '../guidebook/file/cleanup/cleanup.server'
+import { recalcUserGradeAndRating } from '../guidebook/route/attributes/user-grade.server'
 import { notify } from '../notification/notification.server'
-import { recalcUserGradeAndRating } from '../route/user-grade.server'
 import { recordAccolades } from './accolade.server'
 import { canEditAscent } from './permissions'
 

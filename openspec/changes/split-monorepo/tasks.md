@@ -54,7 +54,7 @@ force. `.remote.ts` files and their tests stay where they are until group 5. Eac
   cap count of its folders (none over 7 modules); `tree.md` updated where the PR differs from it.
 
 - [x] 4.1 Add the 7-module rule to `apps/web/AGENTS.md`, rewrite AGENTS.md's entity-template line and the scaffold-entity skill for `entities/<domain>/<name>/{model,write}`, and create the top level of `src/lib` (`entities`, `components`, `map`, `sync`, `auth`, `ui`, `infra`) by moving today's top folders into it without regrouping their insides, leaving every `.remote.ts` file in place. Verify the group checks and the build.
-- [ ] 4.2 `entities/guidebook/` (area, block, route, topo, file, merge, attributes) with the components each owns (Topo, Media, MediaDropZone, NotUploadedBadge, GradeDonut, GradeHistogram, GuidebookPicker). Also drive a block page, the topo viewer and the move sheet at 375x667 and 1280x800.
+- [x] 4.2 `entities/guidebook/` (area, block, route, topo, file, merge, attributes) with the components each owns (Topo, Media, MediaDropZone, NotUploadedBadge, GradeDonut, GradeHistogram, GuidebookPicker). Also drive a block page, the topo viewer and the move sheet at 375x667 and 1280x800.
 - [ ] 4.3 `entities/logbook/` (ascent, favorite). Also drive logging and editing an ascent at 375x667 and 1280x800.
 - [ ] 4.4 `entities/membership/` (region, user, rolePermission) with Profile and ContributionCalendar. Also drive the profile and region settings at 375x667 and 1280x800.
 - [ ] 4.5 `entities/feed/` (event, reaction, notification) with EventFeed, Reactions and PushSetup. Also drive the feed and a comment thread at 375x667 and 1280x800.

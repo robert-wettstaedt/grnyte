@@ -4,7 +4,7 @@
   import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
   import Modal from '$lib/components/Modal/Modal.svelte'
-  import type { TopoView } from '$lib/entities/topo/dto'
+  import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
   import { m } from '$lib/paraglide/messages.js'
   import { motion } from '$lib/ui/state/motion.svelte'
   import { isOnline } from '$lib/ui/state/online.svelte'

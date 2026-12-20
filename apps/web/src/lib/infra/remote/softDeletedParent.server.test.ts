@@ -8,7 +8,7 @@ import { orderFingerprint } from '$lib/components/forms/fingerprint'
  */
 import { enrichMarkdown } from '$lib/components/Markdown/lib/enrich.server'
 import { REFERENCE_TOMBSTONE } from '$lib/components/Markdown/lib/remark-references'
-import { hasDeletedAncestor } from '$lib/entities/area/area.server'
+import { hasDeletedAncestor } from '$lib/entities/guidebook/area/model/area.server'
 import { db } from '$lib/infra/db/db.server'
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { deleteRoute, restoreArea, restoreBlock, restoreRoute } from '$lib/infra/remote/testCommands'

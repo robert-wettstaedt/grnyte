@@ -1,7 +1,7 @@
 <script module lang="ts">
-  import type { BlockDetail } from '$lib/entities/block/dto'
-  import { blockName } from '$lib/entities/block/mapper'
   import { toDisplayName } from '$lib/entities/displayName'
+  import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
+  import { blockName } from '$lib/entities/guidebook/block/model/mapper'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import BlocksList from './BlocksList.svelte'
 

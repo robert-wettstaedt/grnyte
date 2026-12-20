@@ -1,4 +1,4 @@
-import type { BlockDetail } from '$lib/entities/block/dto'
+import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
 import { flushSync } from 'svelte'
 import { describe, expect, it } from 'vitest'
 import { createMapData } from './data.svelte'

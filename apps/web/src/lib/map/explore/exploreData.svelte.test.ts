@@ -25,14 +25,14 @@ const list = (opts?: { enabled?: () => boolean }, rows: () => unknown[] = () => 
   }
 }
 
-vi.mock('$lib/entities/block/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
   blockList: () => list(),
   blockMapList: (opts?: object) => list(opts, () => onDevice.blocks),
 }))
-vi.mock('$lib/entities/area/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/area/model/resources.svelte', () => ({
   areaMapList: (opts?: object) => list(opts, () => onDevice.areas),
 }))
-vi.mock('$lib/entities/route/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/route/model/resources.svelte', () => ({
   routeMapList: (_: unknown, opts?: object) => list(opts),
   routesByIds: () => todoRead('sent'),
 }))

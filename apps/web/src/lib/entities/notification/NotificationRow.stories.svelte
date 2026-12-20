@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { areaEntity, fileEntity, PEOPLE, photo, routeEntity } from '$lib/entities/event/cases/world'
   import type { EventEntity } from '$lib/entities/event/entity'
-  import type { MediaFile } from '$lib/entities/file/dto'
+  import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { MEMBER, USER } from '../../../../.storybook/regions'
   import type { NotificationListItem, NotificationSourceType } from './dto'

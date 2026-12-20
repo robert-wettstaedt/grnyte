@@ -1,4 +1,4 @@
-import type { RouteListItem } from '$lib/entities/route/dto'
+import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
 import { nameCollator } from '$lib/ui/i18n/collator'
 
 export type SortDir = 'asc' | 'desc'

@@ -9,7 +9,7 @@ import { DAY_MS } from '$lib/ui/i18n/relativeTime'
 import { and, eq, exists, isNull, lt, or } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import { authUsers } from 'drizzle-orm/supabase'
-import { removeFileStorage } from '../file/cleanup.server'
+import { removeFileStorage } from '../guidebook/file/cleanup/cleanup.server'
 import { deleteAccountData } from './delete.server'
 
 /** Unconfirmed accounts older than 7 days, as the confirmation link has long expired. */

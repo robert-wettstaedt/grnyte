@@ -1,5 +1,5 @@
-import { BLOCK_ORDER_METADATA } from '$lib/entities/block/order'
 import { stringifyDeletedAscent } from '$lib/entities/event/metadata'
+import { BLOCK_ORDER_METADATA } from '$lib/entities/guidebook/block/order/order'
 // @vitest-environment node
 /**
  * The digest sentence, against a real database.

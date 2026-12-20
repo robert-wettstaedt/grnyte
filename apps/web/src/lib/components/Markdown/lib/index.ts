@@ -4,7 +4,7 @@
  * real rows) lives in `./enrich.server`, because pulling that in would drag the whole
  * Drizzle schema into the client bundle. See the header there for the full reasoning.
  */
-import type { Grade } from '$lib/entities/grade/dto'
+import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
 import rehypeStringify from 'rehype-stringify'
 import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'

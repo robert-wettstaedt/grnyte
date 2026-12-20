@@ -253,7 +253,7 @@
      colormap (t ≈ 0.33–0.94): luminance drops monotonically so the order reads in
      grayscale and under any colour-vision deficiency. Bands 1–3 clear 3:1 on the
      dark surface; band 4 is a deep purple (~1.9:1), the rarest tier. The colour
-     ramp mirrors GRADE_COLORS in entities/grade/color.ts — keep the two in sync. */
+     ramp mirrors GRADE_COLORS in entities/guidebook/attributes/grade/scale/color.ts — keep the two in sync. */
   --grade-1: #fde2a3;
   --grade-1-fg: #18181b;
   --grade-2: #fa815f;

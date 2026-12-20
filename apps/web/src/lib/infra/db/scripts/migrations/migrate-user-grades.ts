@@ -12,7 +12,7 @@ import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { pathToFileURL } from 'node:url'
 import Database from 'postgres'
 import drizzleConfig from '../../../../../../drizzle.config'
-import { recalcUserGradeAndRating } from '../../../../entities/route/user-grade.server'
+import { recalcUserGradeAndRating } from '../../../../entities/guidebook/route/attributes/user-grade.server'
 import * as schema from '../../schema'
 
 export const migrate = async (db: PostgresJsDatabase<typeof schema>) => {

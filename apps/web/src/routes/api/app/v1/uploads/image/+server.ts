@@ -1,5 +1,5 @@
 import { appEndpoint } from '$lib/auth/app/endpoint.server'
-import { finalizeImage } from '$lib/entities/file/finalize.server'
+import { finalizeImage } from '$lib/entities/guidebook/file/upload/finalize.server'
 
 export const POST = appEndpoint('uploads/image', {
   auth: 'bearer',

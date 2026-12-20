@@ -1,7 +1,7 @@
-import { areaMergeQueue } from '$lib/entities/area/queue'
-import { blockMergeQueue } from '$lib/entities/block/queue'
-import { mergeTopoLines } from '$lib/entities/route/offBlockLines'
-import { routeMergeQueue } from '$lib/entities/route/queue'
+import { areaMergeQueue } from '$lib/entities/guidebook/area/write/queue'
+import { blockMergeQueue } from '$lib/entities/guidebook/block/write/queue'
+import { mergeTopoLines } from '$lib/entities/guidebook/route/model/offBlockLines'
+import { routeMergeQueue } from '$lib/entities/guidebook/route/write/queue'
 /**
  * Each merge's optimistic write against its server handler: one fixture on the throwaway DB, the maintainer's device
  * loaded from it, the merge applied on both, then every synced table the merge touches compared.

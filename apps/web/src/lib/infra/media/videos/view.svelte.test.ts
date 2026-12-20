@@ -1,4 +1,4 @@
-import type { MediaFile, VideoReadiness } from '$lib/entities/file/dto'
+import type { MediaFile, VideoReadiness } from '$lib/entities/guidebook/file/model/dto'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { probeUntilReady } from './observed.svelte'

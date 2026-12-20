@@ -31,7 +31,7 @@
   import { topoBlockIds } from '$lib/entities/event/feed.svelte'
   import { groupEvents } from '$lib/entities/event/grouping'
   import { eventList } from '$lib/entities/event/resources.svelte'
-  import { toposByBlockIds } from '$lib/entities/topo/resources.svelte'
+  import { toposByBlockIds } from '$lib/entities/guidebook/topo/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
   import { back } from '$lib/ui/state/navigation.svelte'

@@ -2,8 +2,8 @@
   import { resolve } from '$app/paths'
   import EmptyState, { EMPTY_CTA_PRIMARY } from '$lib/components/EmptyState/EmptyState.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import type { BlockDetail } from '$lib/entities/block/dto'
-  import { canAddRoute } from '$lib/entities/route/permissions'
+  import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
+  import { canAddRoute } from '$lib/entities/guidebook/route/model/permissions'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/state/global.svelte'
 

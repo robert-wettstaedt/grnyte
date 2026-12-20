@@ -1,5 +1,5 @@
-import type { BlockDetail } from '$lib/entities/block/dto'
-import type { RouteDetail } from '$lib/entities/route/dto'
+import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
+import type { RouteDetail } from '$lib/entities/guidebook/route/model/dto'
 import { refusal } from '$lib/sync/writeResult'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
@@ -11,13 +11,13 @@ vi.mock('$lib/ui/state/toast/toast', () => ({
   provideQueuedUndo: () => {},
   toaster: { create: vi.fn() },
 }))
-vi.mock('$lib/entities/route/RouteFormFields.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/entities/route/editSeed', async (original) => ({
+vi.mock('$lib/entities/guidebook/route/form/RouteFormFields.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/entities/guidebook/route/form/editSeed', async (original) => ({
   ...(await original<object>()),
   routeEditSeed: () => ({ blockId: '3', description: '', name: 'Karma', tags: [] }),
 }))
 const updateRoute = vi.hoisted(() => vi.fn((..._: unknown[]): Promise<unknown> => Promise.reject(new Error('unset'))))
-vi.mock('$lib/entities/route/writes', () => ({ updateRoute }))
+vi.mock('$lib/entities/guidebook/route/write/writes', () => ({ updateRoute }))
 
 /** Submits the form over an empty route, as the modal's Save does. */
 async function submit(onSaved = vi.fn()) {

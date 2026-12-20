@@ -1,3 +1,5 @@
+import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '$lib/entities/ascent/queue'
+import { favoriteQueue } from '$lib/entities/favorite/queue'
 import {
   areaCreateQueue,
   areaDeleteQueue,
@@ -5,8 +7,7 @@ import {
   areaMoveQueue,
   areaQueue,
   areaRestoreQueue,
-} from '$lib/entities/area/queue'
-import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '$lib/entities/ascent/queue'
+} from '$lib/entities/guidebook/area/write/queue'
 import {
   blockCreateQueue,
   blockDeleteQueue,
@@ -16,10 +17,7 @@ import {
   blockQueue,
   blockReorderQueue,
   blockRestoreQueue,
-} from '$lib/entities/block/queue'
-import { favoriteQueue } from '$lib/entities/favorite/queue'
-import { markFeedSeenQueue, markReadQueue } from '$lib/entities/notification/queue'
-import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '$lib/entities/reaction/queue'
+} from '$lib/entities/guidebook/block/write/queue'
 import {
   routeCreateQueue,
   routeDeleteQueue,
@@ -27,8 +25,10 @@ import {
   routeMoveQueue,
   routeQueue,
   routeRestoreQueue,
-} from '$lib/entities/route/queue'
-import { topoDeleteQueue, topoLinesQueue, topoReorderQueue } from '$lib/entities/topo/queue'
+} from '$lib/entities/guidebook/route/write/queue'
+import { topoDeleteQueue, topoLinesQueue, topoReorderQueue } from '$lib/entities/guidebook/topo/write/queue'
+import { markFeedSeenQueue, markReadQueue } from '$lib/entities/notification/queue'
+import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '$lib/entities/reaction/queue'
 import type { QueueEntry } from './queue'
 
 /** The mutators queued on the device instead of sending at once, by name. Each one must deduplicate on a key in

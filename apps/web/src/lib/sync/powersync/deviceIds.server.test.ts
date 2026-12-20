@@ -1,8 +1,8 @@
 /** Areas, blocks and routes sync under their device uuid (`uuid AS id, id AS nid`): reads still key on the serial. */
-import { toMapArea } from '$lib/entities/area/resources.svelte'
-import { toMapBlock } from '$lib/entities/block/resources.svelte'
-import { toRouteDetail } from '$lib/entities/route/mapper'
-import { toRouteRow, type SyncedRoute } from '$lib/entities/route/resources.svelte'
+import { toMapArea } from '$lib/entities/guidebook/area/model/resources.svelte'
+import { toMapBlock } from '$lib/entities/guidebook/block/model/resources.svelte'
+import { toRouteDetail } from '$lib/entities/guidebook/route/model/mapper'
+import { toRouteRow, type SyncedRoute } from '$lib/entities/guidebook/route/model/resources.svelte'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import { AREA_MAP_SQL, MAP_SQL, ROUTES_BY_ID_SQL } from '@grnyte/shared/powersync/sql'
 import { PowerSyncDatabase } from '@powersync/node'

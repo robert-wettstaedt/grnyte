@@ -1,7 +1,7 @@
-import type { AreaDetail } from '$lib/entities/area/dto'
-import type { BlockListItem } from '$lib/entities/block/dto'
 import type { DisplayName } from '$lib/entities/displayName'
-import type { RouteListItem } from '$lib/entities/route/dto'
+import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
+import type { BlockListItem } from '$lib/entities/guidebook/block/model/dto'
+import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
 import type { UserListItem } from '$lib/entities/user/dto'
 import type { EntityCandidate } from './search.svelte'
 

@@ -6,7 +6,7 @@
  * POWERSYNC_QUEUE_LOCAL=1 (POWERSYNC_URL names the service).
  */
 import { ascentQueue } from '$lib/entities/ascent/queue'
-import { routeQueue } from '$lib/entities/route/queue'
+import { routeQueue } from '$lib/entities/guidebook/route/write/queue'
 import { reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { sessionToken } from '$lib/infra/remote/testHarness'
 import { handleSyncMutate } from '$lib/sync/server/syncMutate.server'

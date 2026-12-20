@@ -1,5 +1,5 @@
-import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '$lib/entities/topo/change'
-import type { TopoView } from '$lib/entities/topo/dto'
+import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '$lib/entities/guidebook/topo/editor/change'
+import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import { stringifyCoords } from '$lib/map/coords'
 import { describe, expect, it } from 'vitest'
 import { changeViews, storedMedia, type ChangeContext, type ChangeView } from './change'

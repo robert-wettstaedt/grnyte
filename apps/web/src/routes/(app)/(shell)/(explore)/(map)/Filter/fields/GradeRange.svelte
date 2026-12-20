@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { getGradeColor } from '$lib/entities/grade/color'
-  import type { Grade } from '$lib/entities/grade/dto'
-  import { rungSpans, scaleRungs } from '$lib/entities/grade/label'
+  import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
+  import { getGradeColor } from '$lib/entities/guidebook/attributes/grade/scale/color'
+  import { rungSpans, scaleRungs } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import type { GradingScale } from '$lib/entities/user/dto'
   import { m } from '$lib/paraglide/messages'
   import { Slider } from '@skeletonlabs/skeleton-svelte'

@@ -1,6 +1,6 @@
 import { deleteEvent, insertEvent } from '$lib/entities/event/event.server'
 import { zero } from '$lib/entities/event/testContext'
-import { repoint } from '$lib/entities/merge/repoint.server'
+import { repoint } from '$lib/entities/guidebook/merge/write/repoint.server'
 import { SYNC_QUEUE_STUCK } from '$lib/entities/notification/errorAlert.server'
 import { toggleReactionRow } from '$lib/entities/reaction/edit.server'
 import { deleteAccountData } from '$lib/entities/user/delete.server'
@@ -45,11 +45,11 @@ vi.mock('$lib/infra/remote/cron.server', () => ({ isCronAuthorized: () => true }
 vi.mock('$lib/infra/media/videos/provider.server', () => ({
   getVideoProvider: () => ({ deleteVideo: async () => {}, listStaleUploads: async () => [] }),
 }))
-vi.mock('$lib/entities/file/cleanup.server', async (original) => ({
+vi.mock('$lib/entities/guidebook/file/cleanup/cleanup.server', async (original) => ({
   ...(await original<object>()),
   reportBunnyOrphans: async () => {},
 }))
-vi.mock('$lib/entities/file/readiness.server', () => ({ reconcileReadiness: async () => 0 }))
+vi.mock('$lib/entities/guidebook/file/model/readiness.server', () => ({ reconcileReadiness: async () => 0 }))
 
 const REGION_NAME = '__flags_region__'
 type Category = 'ascent' | 'update'

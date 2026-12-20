@@ -1,5 +1,5 @@
 import { checkRegionPermission, REGION_PERMISSION_READ } from '$lib/auth'
-import { hasDeletedParent, PARENT_DELETED_WITH } from '$lib/entities/file/parentDeleted.server'
+import { hasDeletedParent, PARENT_DELETED_WITH } from '$lib/entities/guidebook/file/cleanup/parentDeleted.server'
 import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { files } from '$lib/infra/db/schema'
 import { DERIVATIVE_SIZES } from '$lib/infra/media/images/derivatives'

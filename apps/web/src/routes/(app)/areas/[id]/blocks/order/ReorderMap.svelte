@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { BlockDetail } from '$lib/entities/block/dto'
+  import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
   import { createBaseMap } from '$lib/map/base.svelte'
   import { buildParkingFeatures, buildPathFeatures, createParkingLayer, createPathLayer } from '$lib/map/layers.svelte'
   import { isMapPanKey, type Coords } from '$lib/map/map'

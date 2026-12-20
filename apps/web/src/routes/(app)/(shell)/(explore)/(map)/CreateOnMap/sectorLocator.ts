@@ -1,5 +1,5 @@
-import type { AreaListItem } from '$lib/entities/area/dto'
-import type { Geolocation } from '$lib/entities/geolocation/dto'
+import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
+import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import { haversineMetres, type Coords } from '$lib/map/map'
 
 export interface LocatableBlock {

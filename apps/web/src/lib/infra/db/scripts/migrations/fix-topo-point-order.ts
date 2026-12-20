@@ -28,15 +28,15 @@ import { writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import Database from 'postgres'
 import drizzleConfig from '../../../../../../drizzle.config'
-import { diffTopoLines, parseTopoChange, parseTopoLines } from '../../../../entities/topo/change'
-import type { TopoPoint } from '../../../../entities/topo/dto'
+import { diffTopoLines, parseTopoChange, parseTopoLines } from '../../../../entities/guidebook/topo/editor/change'
 import {
   centroid,
   isNormalized,
   parsePathTokens,
   serializePoints,
   type PathToken,
-} from '../../../../entities/topo/path'
+} from '../../../../entities/guidebook/topo/lines/path'
+import type { TopoPoint } from '../../../../entities/guidebook/topo/model/dto'
 import * as schema from '../../schema'
 import { selectTopoPathRows } from './migrate-topo-paths'
 

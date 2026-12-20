@@ -1,8 +1,8 @@
 import { nidOf, rowWhere } from '$lib/sync/powersync/queue'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
-import { areaIdsOf, areaToken } from './area/areaIds'
-import { destinationOrder } from './block/order'
 import { refreshDeviceAreaType } from './deviceRemoval'
+import { areaIdsOf, areaToken } from './guidebook/area/model/areaIds'
+import { destinationOrder } from './guidebook/block/order/order'
 
 // A move's optimistic write, as the server's `moveAreasRow`, `moveBlocksRow` and `moveRoutesRow` write it;
 // `deviceMoves.server.test.ts` holds each to its handler. Ids are args: a serial or a device uuid.

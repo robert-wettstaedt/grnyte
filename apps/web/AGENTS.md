@@ -101,8 +101,8 @@ Supabase, Drizzle ORM.
 - Reuse before building: grep first; refactor a near fit into `$lib` instead of copying. Prefer an
   entity DTO prop over many props. An entity lives in `src/lib/entities/<domain>/<name>/`: `model/` (dto,
   mapper, permissions, queries, resources), `write/` (writes, mutators, mutators.server, queue), then at most 5
-  sub-feature folders, no loose files at its root. `area/` is the template (`entities/guidebook/area/` once the
-  guidebook moves there).
+  sub-feature folders, no loose files at its root. `entities/guidebook/area/` is the
+  template.
 - At most 7 modules per folder under `src/lib`: a source file with its tests, stories and fixtures is one
   module, a subfolder is one. Group by sub-feature, never by kind of file (no `server/` or `tests/` folders);
   a component owned by one entity sits in that entity's folder. No barrel files. Exempt: `src/routes`,

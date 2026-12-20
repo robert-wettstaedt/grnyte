@@ -1,5 +1,5 @@
-import { blockName } from '$lib/entities/block/mapper'
 import { toDisplayName } from '$lib/entities/displayName'
+import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 /**
  * The cards that exist only because several events landed together.
  *

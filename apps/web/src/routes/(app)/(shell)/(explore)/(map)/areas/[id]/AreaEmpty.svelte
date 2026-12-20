@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  import type { AreaDetail } from '$lib/entities/area/dto'
-  import { canAddArea, canAddBlock } from '$lib/entities/area/permissions'
+  import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
+  import { canAddArea, canAddBlock } from '$lib/entities/guidebook/area/model/permissions'
   import type { UserRegion } from '$lib/entities/region/dto'
 
   /** Whether this empty state offers a way out of it. With an add available it is the answer to

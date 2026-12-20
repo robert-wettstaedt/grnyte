@@ -2,7 +2,7 @@ import '$lib/components/forms/screen.fixture'
 import { at } from '$lib/components/forms/page.fixture.svelte'
 import { formError } from '$lib/components/forms/schemas'
 import { settle } from '$lib/components/forms/screen.fixture'
-import type { RouteDetail } from '$lib/entities/route/dto'
+import type { RouteDetail } from '$lib/entities/guidebook/route/model/dto'
 import { refusal } from '$lib/sync/writeResult'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -42,7 +42,7 @@ vi.mock('$app/state', () => ({
     },
   },
 }))
-vi.mock('$lib/entities/route/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/route/model/resources.svelte', () => ({
   routeDetail: () => ({
     get data() {
       return {
@@ -62,13 +62,13 @@ vi.mock('$lib/entities/route/resources.svelte', () => ({
     phase: { kind: 'answered' },
   }),
 }))
-vi.mock('$lib/entities/block/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
   blockDetail: () => ({ data: { id: 3 }, phase: { kind: 'answered' } }),
 }))
-vi.mock('$lib/entities/route/RouteFormFields.svelte', async () => ({
-  default: (await import('$lib/entities/route/RouteFormFields.fixture.svelte')).default,
+vi.mock('$lib/entities/guidebook/route/form/RouteFormFields.svelte', async () => ({
+  default: (await import('$lib/entities/guidebook/route/form/RouteFormFields.fixture.svelte')).default,
 }))
-vi.mock('$lib/entities/route/permissions', () => ({ canEditRoute: () => true }))
+vi.mock('$lib/entities/guidebook/route/model/permissions', () => ({ canEditRoute: () => true }))
 vi.mock('$lib/entities/user/resources.svelte', () => ({
   userById: (id: () => number) => ({
     get data() {
@@ -78,7 +78,7 @@ vi.mock('$lib/entities/user/resources.svelte', () => ({
   }),
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/entities/route/writes', () => ({ updateRoute }))
+vi.mock('$lib/entities/guidebook/route/write/writes', () => ({ updateRoute }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/ui/state/engine', () => ({
   awaitsServer: engine.awaitsServer,

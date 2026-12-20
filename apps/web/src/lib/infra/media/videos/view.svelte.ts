@@ -1,4 +1,4 @@
-import type { MediaFile, VideoReadiness } from '$lib/entities/file/dto'
+import type { MediaFile, VideoReadiness } from '$lib/entities/guidebook/file/model/dto'
 import { isOnline } from '$lib/ui/state/online.svelte'
 import { isVisible } from '$lib/ui/state/visible.svelte'
 import { bunnyHls, bunnyIframe, bunnyPreview, bunnyThumbnail } from './bunny'

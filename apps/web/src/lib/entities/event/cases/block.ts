@@ -13,7 +13,7 @@
  * `(actor, object, region, metadata)` with the verb left out, so two different screens editing one
  * block minutes apart write ONE event with two change rows.
  */
-import { BLOCK_ORDER_METADATA } from '$lib/entities/block/order'
+import { BLOCK_ORDER_METADATA } from '$lib/entities/guidebook/block/order/order'
 import { stringifyCoords } from '$lib/map/coords'
 import { stringifyDeletionScale } from '../metadata'
 import type { EventCase } from './types'

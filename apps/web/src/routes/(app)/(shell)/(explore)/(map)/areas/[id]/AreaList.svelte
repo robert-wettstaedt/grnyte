@@ -1,9 +1,9 @@
 <script lang="ts">
-  import Selectable from '$lib/components/GuidebookPicker/Selectable.svelte'
-  import type { Selection } from '$lib/components/GuidebookPicker/selection.svelte'
   import QueryError from '$lib/components/QueryState/QueryError.svelte'
   import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
-  import type { AreaDetail } from '$lib/entities/area/dto'
+  import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
+  import Selectable from '$lib/entities/guidebook/merge/picker/Selectable.svelte'
+  import type { Selection } from '$lib/entities/guidebook/merge/picker/selection.svelte'
   import { m } from '$lib/paraglide/messages.js'
   import { isOnline } from '$lib/ui/state/online.svelte'
   import type { Snippet } from 'svelte'

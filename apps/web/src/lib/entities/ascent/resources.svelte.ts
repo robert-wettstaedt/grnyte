@@ -1,4 +1,4 @@
-import { fileTrees, toFileRow } from '$lib/entities/file/resources.svelte'
+import { fileTrees, toFileRow } from '$lib/entities/guidebook/file/model/resources.svelte'
 import { collections } from '$lib/sync/powersync/collections'
 import { psResource } from '$lib/sync/powersync/resource.svelte'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'

@@ -1,4 +1,4 @@
-import type { RouteListFilter } from '$lib/entities/route/resources.svelte'
+import type { RouteListFilter } from '$lib/entities/guidebook/route/model/resources.svelte'
 import type { ParsedRouteFilter } from './filter'
 
 type Counts = { gradeCountByBlock: Map<number, Map<number, number>>; routeCountByBlock: Map<number, number> }

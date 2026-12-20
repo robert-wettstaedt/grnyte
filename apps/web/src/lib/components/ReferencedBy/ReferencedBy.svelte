@@ -2,9 +2,9 @@
   import { resolve } from '$app/paths'
   import Row from '$lib/components/EntityRow/Row.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import { areaList } from '$lib/entities/area/resources.svelte'
-  import { blockList } from '$lib/entities/block/resources.svelte'
-  import { routeList } from '$lib/entities/route/resources.svelte'
+  import { areaList } from '$lib/entities/guidebook/area/model/resources.svelte'
+  import { blockList } from '$lib/entities/guidebook/block/model/resources.svelte'
+  import { routeList } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
 
   interface Props {

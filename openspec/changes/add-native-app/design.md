@@ -383,7 +383,7 @@ UI.
 - Colours read in JavaScript come from `useMaterialColors`, never from `PlatformColor` references,
   which kept their light values after a runtime switch to dark on the Pixel.
 - Grade colours: the app reads `GRADE_COLORS` and `UNGRADED_COLOR` from
-  `apps/web/src/lib/entities/grade/color.ts`, which moves to the shared library with `buildGradeDonutSvg`
+  `apps/web/src/lib/entities/guidebook/attributes/grade/scale/color.ts`, which moves to the shared library with `buildGradeDonutSvg`
   (#1261). The module gains one dark ungraded value, mirroring
   `--grade-ungraded`'s dark override in `src/grnyte.css`. The PWA's CSS is untouched.
 - Ascent-status colours: all four move to the same module as fixed values, identical on both

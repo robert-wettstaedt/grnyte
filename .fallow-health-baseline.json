@@ -57,7 +57,7 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/components/GradeHistogram/GradeHistogram.svelte": {
+    "apps/web/src/lib/entities/guidebook/attributes/grade/chart/GradeHistogram.svelte": {
       "complexity_high": {
         "count": 1
       },
@@ -68,12 +68,12 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/components/GuidebookPicker/MergePanel.svelte": {
+    "apps/web/src/lib/entities/guidebook/merge/combine/MergePanel.svelte": {
       "complexity_high": {
         "count": 1
       }
     },
-    "apps/web/src/lib/components/GuidebookPicker/MergeSheet.svelte": {
+    "apps/web/src/lib/entities/guidebook/merge/combine/MergeSheet.svelte": {
       "complexity_moderate": {
         "count": 1
       },
@@ -84,12 +84,12 @@
         "count": 3
       }
     },
-    "apps/web/src/lib/components/GuidebookPicker/MovePanel.svelte": {
+    "apps/web/src/lib/entities/guidebook/merge/move/MovePanel.svelte": {
       "complexity_high": {
         "count": 1
       }
     },
-    "apps/web/src/lib/components/GuidebookPicker/MoveSheet.svelte": {
+    "apps/web/src/lib/entities/guidebook/merge/move/MoveSheet.svelte": {
       "complexity_critical": {
         "count": 1
       },
@@ -113,17 +113,17 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/components/Media/MediaStage.svelte": {
+    "apps/web/src/lib/entities/guidebook/file/media/viewer/MediaStage.svelte": {
       "complexity_critical": {
         "count": 1
       }
     },
-    "apps/web/src/lib/components/Media/MediaTile.svelte": {
+    "apps/web/src/lib/entities/guidebook/file/media/gallery/MediaTile.svelte": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/components/Media/MediaViewer.svelte": {
+    "apps/web/src/lib/entities/guidebook/file/media/viewer/MediaViewer.svelte": {
       "complexity_moderate": {
         "count": 1
       },
@@ -131,17 +131,17 @@
         "count": 2
       }
     },
-    "apps/web/src/lib/components/Media/ShareSheet.svelte": {
+    "apps/web/src/lib/entities/guidebook/file/media/tools/ShareSheet.svelte": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/components/Media/keys.ts": {
+    "apps/web/src/lib/entities/guidebook/file/media/viewer/keys.ts": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/components/MediaDropZone/MediaDropZone.svelte": {
+    "apps/web/src/lib/entities/guidebook/file/upload/dropzone/MediaDropZone.svelte": {
       "complexity_moderate": {
         "count": 1
       }
@@ -179,12 +179,12 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/components/Topo/Topo.svelte": {
+    "apps/web/src/lib/entities/guidebook/topo/view/Topo.svelte": {
       "complexity_high": {
         "count": 1
       }
     },
-    "apps/web/src/lib/components/Topo/TopoEditorStage.svelte": {
+    "apps/web/src/lib/entities/guidebook/topo/editor/TopoEditorStage.svelte": {
       "complexity_high": {
         "count": 1
       },
@@ -198,17 +198,17 @@
         "count": 3
       }
     },
-    "apps/web/src/lib/components/Topo/panzoom.ts": {
+    "apps/web/src/lib/entities/guidebook/topo/view/panzoom.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/area/lifecycle.server.ts": {
+    "apps/web/src/lib/entities/guidebook/area/lifecycle/lifecycle.server.ts": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/area/move.server.ts": {
+    "apps/web/src/lib/entities/guidebook/area/restructure/move.server.ts": {
       "complexity_moderate": {
         "count": 1
       }
@@ -290,7 +290,7 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/firstAscensionist/FirstAscentField.svelte": {
+    "apps/web/src/lib/entities/guidebook/attributes/firstAscensionist/model/FirstAscentField.svelte": {
       "complexity_moderate": {
         "count": 1
       },
@@ -360,17 +360,17 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/route/SimilarRoutes.svelte": {
+    "apps/web/src/lib/entities/guidebook/route/similar/SimilarRoutes.svelte": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/route/queries.ts": {
+    "apps/web/src/lib/entities/guidebook/route/model/queries.ts": {
       "crap_moderate": {
         "count": 2
       }
     },
-    "apps/web/src/lib/entities/route/similarNames.ts": {
+    "apps/web/src/lib/entities/guidebook/route/similar/similarNames.ts": {
       "complexity_moderate": {
         "count": 1
       },
@@ -378,12 +378,12 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/topo/editor.svelte.ts": {
+    "apps/web/src/lib/entities/guidebook/topo/editor/editor.svelte.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/topo/mapper.ts": {
+    "apps/web/src/lib/entities/guidebook/topo/model/mapper.ts": {
       "crap_moderate": {
         "count": 1
       }
@@ -731,16 +731,16 @@
     "apps/web/src/lib/sync/powersync/resource.svelte.ts:high impact",
     "apps/web/src/lib/ui/state/engine.ts:high impact",
     "apps/web/src/routes/(app)/routes/[id]/edit/+page.svelte:hidden coupling",
-    "apps/web/src/lib/entities/topo/mapper.ts:high impact",
+    "apps/web/src/lib/entities/guidebook/topo/model/mapper.ts:high impact",
     "apps/web/src/routes/(app)/areas/[id]/add/+page.svelte:hidden coupling",
     "apps/web/src/lib/entities/event/resources.svelte.ts:high impact",
     "apps/web/src/lib/sync/powersync/db.svelte.ts:high impact",
-    "apps/web/src/lib/components/GuidebookPicker/MoveSheet.svelte:high impact",
-    "apps/web/src/lib/entities/block/resources.svelte.ts:high impact",
-    "apps/web/src/lib/entities/route/resources.svelte.ts:high impact",
+    "apps/web/src/lib/entities/guidebook/merge/move/MoveSheet.svelte:high impact",
+    "apps/web/src/lib/entities/guidebook/block/model/resources.svelte.ts:high impact",
+    "apps/web/src/lib/entities/guidebook/route/model/resources.svelte.ts:high impact",
     "apps/web/src/lib/entities/moderation/subjects.server.ts:high impact",
     "apps/web/src/lib/entities/report/resources.svelte.ts:high impact",
-    "apps/web/src/lib/components/GuidebookPicker/MergeSheet.svelte:untested risk",
+    "apps/web/src/lib/entities/guidebook/merge/combine/MergeSheet.svelte:untested risk",
     "apps/web/src/lib/entities/event/card.ts:hidden coupling",
     "apps/web/src/lib/entities/event/line.ts:high impact",
     "apps/web/src/routes/(app)/areas/[id]/blocks/add/+page.svelte:hidden coupling",
@@ -752,12 +752,12 @@
     "apps/web/src/lib/entities/user/resources.svelte.ts:high impact",
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/+page.svelte:complexity",
     "apps/web/src/lib/entities/favorite/resources.svelte.ts:high impact",
-    "apps/web/src/lib/entities/area/resources.svelte.ts:high impact",
+    "apps/web/src/lib/entities/guidebook/area/model/resources.svelte.ts:high impact",
     "apps/web/src/lib/components/forms/store.svelte.ts:high impact",
     "apps/web/src/lib/entities/notification/resources.svelte.ts:high impact",
     "apps/web/src/lib/sync/write.ts:high impact",
     "apps/web/src/lib/auth/app/endpoint.server.ts:high impact",
-    "apps/web/src/lib/components/Media/MediaViewer.svelte:hidden coupling",
+    "apps/web/src/lib/entities/guidebook/file/media/viewer/MediaViewer.svelte:hidden coupling",
     "apps/web/src/routes/(landing)/auth/forgot-password/+page.svelte:hidden coupling",
     "apps/web/src/lib/components/EventFeed/EventCard.svelte:complexity",
     "apps/web/src/lib/entities/event/grouping.ts:hidden coupling",
@@ -769,20 +769,20 @@
     "apps/web/src/routes/(app)/blocks/[id]/BlockEditor.svelte:hidden coupling",
     "apps/web/src/lib/entities/notification/digest.server.ts:hidden coupling",
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/AreaActions.svelte:complexity",
-    "apps/web/src/lib/entities/firstAscensionist/resources.svelte.ts:high impact",
+    "apps/web/src/lib/entities/guidebook/attributes/firstAscensionist/model/resources.svelte.ts:high impact",
     "apps/web/src/lib/sync/source.svelte.ts:high impact",
     "apps/web/src/routes/(app)/regions/[regionId]/+page.svelte:complexity",
     "apps/web/src/routes/f/[id]/+page.server.ts:complexity",
     "apps/web/src/lib/components/EventFeed/EventChanges.svelte:complexity",
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/blocks/[id]/BlockActions.svelte:hidden coupling",
-    "apps/web/src/lib/components/Topo/Topo.svelte:complexity",
+    "apps/web/src/lib/entities/guidebook/topo/view/Topo.svelte:complexity",
     "apps/web/src/lib/components/QueryState/remoteResource.ts:high impact",
     "apps/web/src/lib/map/map.ts:high impact",
-    "apps/web/src/lib/entities/topo/resources.svelte.ts:high impact",
+    "apps/web/src/lib/entities/guidebook/topo/model/resources.svelte.ts:high impact",
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/BlocksList.svelte:complexity",
     "apps/web/src/routes/(app)/routes/[id]/RouteActions.svelte:hidden coupling",
-    "apps/web/src/lib/entities/merge/fields.ts:high impact",
-    "apps/web/src/lib/entities/topo/order.ts:high impact",
+    "apps/web/src/lib/entities/guidebook/merge/model/fields.ts:high impact",
+    "apps/web/src/lib/entities/guidebook/topo/lines/order.ts:high impact",
     "apps/web/src/routes/(app)/blocks/[id]/topos/edit/keydown.ts:complexity",
     "apps/web/src/lib/infra/logging/stringify.ts:high impact",
     "apps/web/src/lib/map/data.svelte.ts:high impact",
@@ -795,20 +795,20 @@
     "apps/web/src/routes/(app)/blocks/[id]/topos/edit/+page.svelte:complexity",
     "apps/web/src/lib/entities/event/cardView.ts:hidden coupling",
     "apps/web/src/routes/(landing)/auth/(tabs)/signup/signup.remote.test.ts:hidden coupling",
-    "apps/web/src/lib/components/Media/MediaStage.svelte:complexity",
+    "apps/web/src/lib/entities/guidebook/file/media/viewer/MediaStage.svelte:complexity",
     "apps/web/src/lib/entities/region/invite.server.ts:hidden coupling",
     "apps/web/src/lib/entities/notification/caption.ts:hidden coupling",
     "apps/web/src/routes/(app)/ascents/[id]/edit/+page.svelte:hidden coupling",
     "apps/web/src/routes/(landing)/auth/(tabs)/signup/signup.remote.ts:hidden coupling",
     "apps/web/src/lib/components/StatusBar/StatusBar.svelte:hidden coupling",
     "apps/web/src/lib/entities/region/regions.remote.ts:hidden coupling",
-    "apps/web/src/lib/components/GradeHistogram/GradeHistogram.svelte:complexity",
+    "apps/web/src/lib/entities/guidebook/attributes/grade/chart/GradeHistogram.svelte:complexity",
     "apps/web/src/lib/ui/state/pwa/zeroStorage.ts:high impact",
     "apps/web/src/routes/(landing)/auth/forgot-password/forgot-password.remote.test.ts:hidden coupling",
-    "apps/web/src/lib/entities/route/queries.ts:hidden coupling",
-    "apps/web/src/lib/entities/topo/editor.svelte.ts:high impact",
+    "apps/web/src/lib/entities/guidebook/route/model/queries.ts:hidden coupling",
+    "apps/web/src/lib/entities/guidebook/topo/editor/editor.svelte.ts:high impact",
     "apps/web/src/lib/ui/state/search/searchHistory.ts:high impact",
-    "apps/web/src/lib/components/Media/chrome.svelte.ts:high impact",
+    "apps/web/src/lib/entities/guidebook/file/media/viewer/chrome.svelte.ts:high impact",
     "apps/web/src/lib/infra/db/secretKey.fixture.ts:high impact",
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/parking/[id]/ParkingActions.svelte:hidden coupling",
     "apps/web/src/routes/(app)/blocks/[id]/routes/add/+page.svelte:hidden coupling",
@@ -818,12 +818,12 @@
     "apps/web/src/routes/(landing)/auth/forgot-password/forgot-password.remote.ts:hidden coupling",
     "apps/web/src/lib/entities/region/invite.server.test.ts:hidden coupling",
     "apps/web/src/lib/entities/event/queries.ts:hidden coupling",
-    "apps/web/src/lib/components/Topo/TopoEditorStage.svelte:complexity",
+    "apps/web/src/lib/entities/guidebook/topo/editor/TopoEditorStage.svelte:complexity",
     "apps/web/src/lib/map/StaticMap.svelte:complexity",
     "apps/web/src/lib/components/Modal/Modal.desktop.svelte:hidden coupling",
     "apps/web/src/lib/components/StatusBar/statusBar.test.ts:hidden coupling",
     "apps/web/src/lib/entities/event/card.test.ts:hidden coupling",
-    "apps/web/src/lib/components/GuidebookPicker/MergePanel.svelte:complexity",
+    "apps/web/src/lib/entities/guidebook/merge/combine/MergePanel.svelte:complexity",
     "apps/web/src/lib/entities/event/fixture.ts:hidden coupling"
   ]
 }

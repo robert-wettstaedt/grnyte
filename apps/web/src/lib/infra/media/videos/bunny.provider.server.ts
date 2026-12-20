@@ -6,7 +6,7 @@
 import { BUNNY_STREAM_API_KEY, BUNNY_STREAM_READ_ONLY_KEY } from '$env/static/private'
 import { PUBLIC_BUNNY_STREAM_LIBRARY_ID } from '$env/static/public'
 import { formError } from '$lib/components/forms/schemas'
-import type { HostAnswer, VideoReadiness } from '$lib/entities/file/dto'
+import type { HostAnswer, VideoReadiness } from '$lib/entities/guidebook/file/model/dto'
 import { error } from '@sveltejs/kit'
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import type { VideoProvider, VideoUploadAuth } from './provider.server'

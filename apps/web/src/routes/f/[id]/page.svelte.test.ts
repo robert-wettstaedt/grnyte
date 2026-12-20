@@ -3,7 +3,7 @@ import { beforeAll, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
 
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/f/abc') } }))
-vi.mock('$lib/components/Media/MediaStage.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/entities/guidebook/file/media/viewer/MediaStage.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/components/Toaster/Toaster.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/entities/file/files.remote', () => ({ deleteFile: vi.fn(), setFileVisibility: vi.fn() }))
 // Read at import time, before a plain stub would run.

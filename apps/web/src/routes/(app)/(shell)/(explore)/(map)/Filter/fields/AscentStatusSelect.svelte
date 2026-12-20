@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { AscentStatus } from '$lib/entities/route/resources.svelte'
+  import type { AscentStatus } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
 
   interface Props {

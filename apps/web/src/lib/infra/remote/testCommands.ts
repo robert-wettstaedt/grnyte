@@ -1,10 +1,10 @@
 import * as z from '$lib/components/forms/zod'
-import { restoreAreaSchema } from '$lib/entities/area/dto'
-import { deleteAreaRow, restoreAreaRow } from '$lib/entities/area/lifecycle.server'
-import { restoreBlockSchema } from '$lib/entities/block/dto'
-import { deleteBlockRow, restoreBlockRow } from '$lib/entities/block/lifecycle.server'
-import { restoreRouteSchema } from '$lib/entities/route/dto'
-import { deleteRouteRow, restoreRouteRow } from '$lib/entities/route/lifecycle.server'
+import { deleteAreaRow, restoreAreaRow } from '$lib/entities/guidebook/area/lifecycle/lifecycle.server'
+import { restoreAreaSchema } from '$lib/entities/guidebook/area/model/dto'
+import { restoreBlockSchema } from '$lib/entities/guidebook/block/model/dto'
+import { deleteBlockRow, restoreBlockRow } from '$lib/entities/guidebook/block/write/lifecycle.server'
+import { restoreRouteSchema } from '$lib/entities/guidebook/route/model/dto'
+import { deleteRouteRow, restoreRouteRow } from '$lib/entities/guidebook/route/write/lifecycle.server'
 import { authedCommand } from './authed.server'
 
 // The delete and restore bodies as commands, for tests that drive them through `asRequest` now that

@@ -1,4 +1,9 @@
-import { blockCreateQueue, blockMergeQueue, blockMoveQueue, blockReorderQueue } from '$lib/entities/block/queue'
+import {
+  blockCreateQueue,
+  blockMergeQueue,
+  blockMoveQueue,
+  blockReorderQueue,
+} from '$lib/entities/guidebook/block/write/queue'
 import { placeKey } from '$lib/entities/subject'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createUploader, enqueue, type QueueEntry } from './queue'

@@ -1,5 +1,5 @@
 import { routeAscentList } from '$lib/entities/ascent/resources.svelte'
-import { blockTree } from '$lib/entities/block/resources.svelte'
+import { blockTree } from '$lib/entities/guidebook/block/model/resources.svelte'
 import { collections } from '$lib/sync/powersync/collections'
 import { psResource, sqlResource, treeList } from '$lib/sync/powersync/resource.svelte'
 import { fakeWatch, type FakeWatch } from '$lib/sync/powersync/watch.fixture'

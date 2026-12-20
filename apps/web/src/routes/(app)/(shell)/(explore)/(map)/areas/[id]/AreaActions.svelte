@@ -1,22 +1,28 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import ActionBar, { ACTION_TOOL, ACTION_TOOL_LABEL } from '$lib/components/ActionBar/ActionBar.svelte'
-  import MergeSheet from '$lib/components/GuidebookPicker/MergeSheet.svelte'
-  import MoveSheet from '$lib/components/GuidebookPicker/MoveSheet.svelte'
-  import { RestructureSheets } from '$lib/components/GuidebookPicker/restructure.svelte'
-  import RestructureRows from '$lib/components/GuidebookPicker/RestructureRows.svelte'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
   import MoreMenu from '$lib/components/MoreMenu/MoreMenu.svelte'
-  import type { AreaDetail } from '$lib/entities/area/dto'
-  import { canAddArea, canAddBlock, canAddParking, canDeleteArea, canEditArea } from '$lib/entities/area/permissions'
-  import { waitForArea } from '$lib/entities/area/resources.svelte'
-  import { deleteArea, restoreArea } from '$lib/entities/area/writes'
   import { uploaded } from '$lib/entities/deviceId.svelte'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
-  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
-  import GeolocationMeta from '$lib/entities/geolocation/GeolocationMeta.svelte'
-  import { areaSide } from '$lib/entities/merge/sides'
+  import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
+  import {
+    canAddArea,
+    canAddBlock,
+    canAddParking,
+    canDeleteArea,
+    canEditArea,
+  } from '$lib/entities/guidebook/area/model/permissions'
+  import { waitForArea } from '$lib/entities/guidebook/area/model/resources.svelte'
+  import { deleteArea, restoreArea } from '$lib/entities/guidebook/area/write/writes'
+  import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
+  import GeolocationMeta from '$lib/entities/guidebook/attributes/geolocation/model/GeolocationMeta.svelte'
+  import MergeSheet from '$lib/entities/guidebook/merge/combine/MergeSheet.svelte'
+  import { areaSide } from '$lib/entities/guidebook/merge/model/sides'
+  import MoveSheet from '$lib/entities/guidebook/merge/move/MoveSheet.svelte'
+  import { RestructureSheets } from '$lib/entities/guidebook/merge/picker/restructure.svelte'
+  import RestructureRows from '$lib/entities/guidebook/merge/picker/RestructureRows.svelte'
   import { createRemovalChoice } from '$lib/entities/moderation/choice.svelte'
   import RemovalChoice from '$lib/entities/moderation/RemovalChoice.svelte'
   import { canReport } from '$lib/entities/report/permissions'

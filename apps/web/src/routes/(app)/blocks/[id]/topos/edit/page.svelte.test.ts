@@ -1,7 +1,7 @@
 import '$lib/components/forms/screen.fixture'
 import { formError } from '$lib/components/forms/schemas'
 import { settle } from '$lib/components/forms/screen.fixture'
-import { convertPathToPoints } from '$lib/entities/topo/mapper'
+import { convertPathToPoints } from '$lib/entities/guidebook/topo/model/mapper'
 import { refusal } from '$lib/sync/writeResult'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -46,7 +46,7 @@ vi.mock('$app/state', () => ({
 // Every guard a render registers (the page's and its modals'), run in turn on a leave.
 const guards = vi.hoisted(() => [] as ((navigation: object) => void)[])
 vi.mock('$app/navigation', () => ({ beforeNavigate: (guard: (navigation: object) => void) => guards.push(guard) }))
-vi.mock('$lib/entities/block/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
   blockDetail: () => ({
     data: { geolocation: null, id: 3, name: 'Ufo', pending: false, regionFk: 1 },
     phase: { kind: 'answered' },
@@ -60,7 +60,7 @@ vi.mock('$lib/entities/block/resources.svelte', () => ({
     phase: { kind: 'answered' },
   }),
 }))
-vi.mock('$lib/entities/topo/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/topo/model/resources.svelte', () => ({
   blockTopoList: () => ({
     get data() {
       return device.topos
@@ -69,19 +69,19 @@ vi.mock('$lib/entities/topo/resources.svelte', () => ({
   }),
 }))
 vi.mock('$lib/entities/ascent/resources.svelte', () => ({ userAscentStatus: () => new Map() }))
-vi.mock('$lib/entities/topo/permissions', () => ({ canEditTopo: () => true }))
-vi.mock('$lib/entities/topo/writes', () => ({ saveTopoLines }))
-vi.mock('$lib/entities/route/writes', () => ({ deleteRoute, restoreRoute: vi.fn() }))
-vi.mock('$lib/entities/route/permissions', async (actual) => ({
+vi.mock('$lib/entities/guidebook/topo/model/permissions', () => ({ canEditTopo: () => true }))
+vi.mock('$lib/entities/guidebook/topo/write/writes', () => ({ saveTopoLines }))
+vi.mock('$lib/entities/guidebook/route/write/writes', () => ({ deleteRoute, restoreRoute: vi.fn() }))
+vi.mock('$lib/entities/guidebook/route/model/permissions', async (actual) => ({
   ...(await actual<object>()),
   canDeleteRoute: () => true,
 }))
-vi.mock('$lib/entities/block/writes', () => ({}))
+vi.mock('$lib/entities/guidebook/block/write/writes', () => ({}))
 vi.mock('$lib/entities/file/files.remote', () => ({}))
 vi.mock('$lib/entities/user/resources.svelte', () => ({
   userById: () => ({ data: { id: 4, username: 'ada' }, phase: { kind: 'answered' } }),
 }))
-vi.mock('$lib/components/Topo/TopoEditorStage.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/entities/guidebook/topo/editor/TopoEditorStage.svelte', () => ({ default: () => {} }))
 vi.mock('./TopoPhotoStrip.svelte', () => ({ default: () => {} }))
 vi.mock('./TopoEditRouteModal.svelte', () => ({ default: () => {} }))
 vi.mock('$lib/components/forms/gate/editSession.svelte', () => ({
