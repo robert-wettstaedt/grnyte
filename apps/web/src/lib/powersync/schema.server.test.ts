@@ -4,9 +4,9 @@
  * Skipped without DATABASE_URL.
  */
 import { reachable, sql } from '$lib/db/testDb'
+import { appSchema } from '@grnyte/shared/powersync/schema'
 import { afterAll, describe, expect, it } from 'vitest'
 import { syncedTables, SyncedWorld } from './evaluate.server'
-import { appSchema } from './schema'
 
 afterAll(async () => {
   await sql.end()

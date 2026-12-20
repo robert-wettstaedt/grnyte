@@ -1,8 +1,8 @@
 import { collections } from '$lib/powersync/collections'
 import { psResource } from '$lib/powersync/resource.svelte'
-import { toZeroRow } from '$lib/powersync/rows'
 import type { queries } from '$lib/sync/queries'
 import type { QueryRow } from '$lib/sync/types'
+import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { eq, toArray, type InitialQueryBuilder } from '@tanstack/db'
 import { toMediaFile } from './mapper'
 

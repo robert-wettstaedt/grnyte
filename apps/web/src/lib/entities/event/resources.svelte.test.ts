@@ -1,6 +1,6 @@
 import EventFeed from '$lib/components/EventFeed/EventFeed.svelte'
-import { EVENT_WINDOW_SQL } from '$lib/powersync/sql'
 import { setReadUser } from '$lib/sync/source.svelte'
+import { EVENT_WINDOW_SQL } from '@grnyte/shared/powersync/sql'
 // The feed's public result: the real resources and `eventFeed`, faked only at the device's
 // statements and the server read. A held window of `HELD` events per region and category; past it, the server's.
 import { render } from '@testing-library/svelte'

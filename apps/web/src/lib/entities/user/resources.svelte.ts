@@ -2,7 +2,7 @@ import type { AppRole } from '$lib/entities/rolePermission/dto'
 import { compareNames } from '$lib/i18n/collator'
 import { collections } from '$lib/powersync/collections'
 import { psResource, signedInAuthId } from '$lib/powersync/resource.svelte'
-import { toZeroRow } from '$lib/powersync/rows'
+import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { and, eq, inArray, toArray } from '@tanstack/db'
 import { toUser, toUserListItem, toUserRef, type CurrentUserRow, type UserListRow, type UserRefRow } from './mapper'
 

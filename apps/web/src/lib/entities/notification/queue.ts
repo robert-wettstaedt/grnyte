@@ -1,6 +1,6 @@
 import * as z from '$lib/forms/zod'
 import type { QueueEntry } from '$lib/powersync/queue'
-import { ms } from '$lib/powersync/rows'
+import { ms } from '@grnyte/shared/powersync/rows'
 import { markFeedSeenSchema, markReadSchema } from './dto'
 
 /** Opening the inbox joins the device queue: the badge clears at once, and `upTo` keeps a resend to what was shown. */

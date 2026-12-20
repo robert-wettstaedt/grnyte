@@ -14,6 +14,8 @@ import {
 } from '$lib/state/sync.svelte'
 import { notifyUndo, provideQueuedUndo } from '$lib/state/toast/toast'
 import type { ConnectionName } from '$lib/sync/connection'
+import { deviceSchema } from '@grnyte/shared/powersync/localTables'
+import { appSchema } from '@grnyte/shared/powersync/schema'
 import {
   PowerSyncDatabase,
   SyncStreamConnectionMethod,
@@ -22,12 +24,10 @@ import {
 } from '@powersync/web'
 import type { Session } from '@supabase/supabase-js'
 import { SvelteSet } from 'svelte/reactivity'
-import { deviceSchema } from './localTables'
 import { lockWaits } from './lock'
 import { queuedChanges, queuedIntents, queuedKey, queuedWrites, requeueGroup, settle, type Refusal } from './queue'
 import { queueable, READ_STATE } from './queueable'
 import { isStale, RESUME_SHOW_MS, RESUME_STALL_MS, resumeState } from './resume'
-import { appSchema } from './schema'
 import { pinAnswer, releaseAnswer, undoSnapshot } from './undo'
 
 /** Every account file starts with this, so a sign-out can find the ones it did not open. */

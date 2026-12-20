@@ -6,7 +6,7 @@ import {
   ROUTE_FIRST_ASCENTS,
   ROUTE_TAGS,
   ROUTE_TOPO_ROUTES,
-} from './cardTree'
+} from '#powersync/cardTree'
 
 // Raw statements over the local database, each held to an index by `explain.server.test.ts`.
 

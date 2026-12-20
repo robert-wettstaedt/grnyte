@@ -1,9 +1,9 @@
+import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach } from 'vitest'
-import { deviceSchema } from './localTables'
 import { createUploader, enqueue, type Outcome, type QueueEntry, type Sender } from './queue'
 
 // The queue on a real PowerSync file: `ps_crud`, insert-only and local-only tables behave as the device's do.

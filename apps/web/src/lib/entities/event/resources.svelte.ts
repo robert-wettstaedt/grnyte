@@ -1,17 +1,17 @@
 import { usersSettled } from '$lib/powersync/db.svelte'
 import { cardsOf, toEventRow, windowAnswer, windowParameters, type WindowRow } from '$lib/powersync/eventRows'
 import { sqlResource } from '$lib/powersync/resource.svelte'
+import { getGlobalState } from '$lib/state/global.svelte'
+import { isOnline } from '$lib/state/online.svelte'
+import { queries } from '$lib/sync/queries'
+import { createResource, holdWhileArriving, type QueryPhase, type QueryResource } from '$lib/sync/resource.svelte'
 import {
   EVENT_LATEST_AREA_SQL,
   EVENT_LATEST_BLOCK_SQL,
   EVENT_LATEST_ROUTE_SQL,
   EVENT_WINDOW_SQL,
   EVENTS_BY_ID_SQL,
-} from '$lib/powersync/sql'
-import { getGlobalState } from '$lib/state/global.svelte'
-import { isOnline } from '$lib/state/online.svelte'
-import { queries } from '$lib/sync/queries'
-import { createResource, holdWhileArriving, type QueryPhase, type QueryResource } from '$lib/sync/resource.svelte'
+} from '@grnyte/shared/powersync/sql'
 import type { EventObjectType } from './dto'
 import { toEvent, type EventListItem } from './mapper'
 

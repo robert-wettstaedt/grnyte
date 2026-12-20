@@ -2,6 +2,8 @@
 
 Target tree for `src/lib`, cap 7 modules per folder.
 
+`@grnyte/shared` (`packages/shared/src`) holds `powersync/`: schema localTables rows cardTree sql text, with their tests. The web app imports them as `@grnyte/shared/powersync/<module>`.
+
 Notation: `name/` is a folder; `- a b c` lists modules (file stems; tests, stories and fixtures ride along) directly in the folder above. A folder counts as one module. Check result: 0 folders over 7 children, and every current file stem is placed (checked by script against the import graph and the directory listing). Exempt and unchanged: `src/routes`, `src/lib/paraglide` (generated, absent from this checkout, not counted as a lib child), `db/scripts/migrations`, `entities/event/cases`.
 
 ```
@@ -316,8 +318,6 @@ ui/                            # what the UI layer runs on: ambient state, i18n,
     - Save-Bouldering.jpg by.svg cc.svg logo.png logo.svg nc.svg sa.svg
 sync/
   powersync/
-    schema/                     # MOVES TO A SEPARATE PACKAGE LATER (schema, localTables, rows, cardTree, sql, text and their tests)
-      - schema localTables rows cardTree sql text
     queue/
       - queue queue.harness undo
       contract/
@@ -330,8 +330,8 @@ sync/
       - db.svelte lock resume
     live/
       - resource.svelte collections threads watch parity
-    streams/
-      - evaluate streams streams.local syncFlags
+    streams/                    # schema.server.test checks the package's schema against Postgres
+      - evaluate streams streams.local syncFlags schema.server.test
       shape/
         - commentRows eventRows
       feeds/
@@ -439,7 +439,7 @@ infra/                       # server and tooling infrastructure with no UI
 - `map/locate/` takes ShowOnMapButton and DirectionsButton: only routes import them, both jump to a place.
 - `auth/session` absorbs `auth/server` (renamed: `server/` is a kind folder) and the root `index.ts`/`session.remote.ts`; `mail` joins `codes` (it sends the codes), `mailForwarding` joins `oauth/providers` (Apple relay), `events`+`retention` sit under `session/gotrue` (they log and sweep GoTrue and auth events).
 - `sync/powersync/queue`: the 8 `queue.*.server.test` suites are split by what they write (`ops` = row creates/edits/deletes/moves, `userstate` = comments/favorites/local); they have no source module of their own.
-- `sync/powersync/streams/shape` = commentRows, eventRows (import entity mappers; `sql.ts` imports commentRows, so the future package split must break that edge).
+- `sync/powersync/streams/shape` = commentRows, eventRows (import entity mappers). The card nodes they read, `COMMENT` among them, live in the package's `cardTree`, so no SQL module imports a mapper.
 - `db/connection` keeps testDb and testAccounts with the connection code they open; `db/schema` holds schema + typed lookups; `drizzle.config` and `generate:*` scripts point at these.
 
 ## Moved `.remote.ts` files (old paths keep a shim for one release)

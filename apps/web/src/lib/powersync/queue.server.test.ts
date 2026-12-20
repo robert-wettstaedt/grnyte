@@ -2,13 +2,13 @@ import { ascentQueue } from '$lib/entities/ascent/queue'
 import { toNotification, type NotificationRow } from '$lib/entities/notification/mapper'
 import { markFeedSeenQueue, markReadQueue } from '$lib/entities/notification/queue'
 import { reactionQueue } from '$lib/entities/reaction/queue'
+import { cardRow, NOTIFICATION_ROW } from '@grnyte/shared/powersync/cardTree'
+import { EVENTS_BY_ID_SQL, INBOX_SQL, UNREAD_SQL } from '@grnyte/shared/powersync/sql'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { cardRow, NOTIFICATION_ROW } from './cardTree'
 import { toEventRow } from './eventRows'
 import { answerOf, createUploader, enqueue, queuedChanges, queuedIntents, queuedWrites, type QueueEntry } from './queue'
 import { ascentEntry, db, log, outcomes, queued, send, sent, state, upload } from './queue.harness'
 import { READ_STATE } from './queueable'
-import { EVENTS_BY_ID_SQL, INBOX_SQL, UNREAD_SQL } from './sql'
 
 describe('enqueue', () => {
   it('writes the optimistic row and one intent in one upload transaction', async () => {

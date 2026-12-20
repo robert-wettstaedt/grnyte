@@ -1,12 +1,12 @@
 import { page } from '$app/state'
 import { isOnline } from '$lib/state/online.svelte'
 import { holdWhileArriving, resolvePhase, type QueryPhase, type QueryResource } from '$lib/sync/resource.svelte'
+import { changedRows, sameRows } from '@grnyte/shared/powersync/rows'
+import { matchesText } from '@grnyte/shared/powersync/text'
 import { type Context, type InferResultType, type InitialQueryBuilder, type QueryBuilder } from '@tanstack/db'
 import { useLiveQuery } from '@tanstack/svelte-db'
 import { untrack } from 'svelte'
 import { getPowerSync, powerSyncOpen, powerSyncStatus, streamConfirmed } from './db.svelte'
-import { changedRows, sameRows } from './rows'
-import { matchesText } from './text'
 
 export type StreamRef = string | { name: string; parameters: Record<string, unknown> }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the builder's ref types do not survive a helper

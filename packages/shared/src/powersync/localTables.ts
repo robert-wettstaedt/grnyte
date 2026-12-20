@@ -1,5 +1,5 @@
-import { column, Schema, Table } from '@powersync/web'
-import { appSchema } from './schema'
+import { column, Schema, Table } from '@powersync/common'
+import { appSchema } from '#powersync/schema'
 
 /** The device's own tables, never synced: kept apart from `appSchema`, which mirrors exactly what the server sends. */
 export const localTables = {

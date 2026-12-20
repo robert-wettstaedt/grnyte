@@ -1,9 +1,9 @@
 import type { RegionMembership } from '$lib/entities/region/dto'
-import { cardRow, NOTIFICATION_ROW } from '$lib/powersync/cardTree'
 import { usersSettled } from '$lib/powersync/db.svelte'
 import { sqlResource } from '$lib/powersync/resource.svelte'
-import { INBOX_SQL, UNREAD_SQL } from '$lib/powersync/sql'
 import type { QueryResource } from '$lib/sync/resource.svelte'
+import { cardRow, NOTIFICATION_ROW } from '@grnyte/shared/powersync/cardTree'
+import { INBOX_SQL, UNREAD_SQL } from '@grnyte/shared/powersync/sql'
 import type { NotificationListItem } from './dto'
 import { toNotification, type NotificationRow } from './mapper'
 

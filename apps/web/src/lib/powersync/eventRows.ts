@@ -1,5 +1,5 @@
 import type { EventRow } from '$lib/entities/event/mapper'
-import { cardRow, EVENT_CARD } from './cardTree'
+import { cardRow, EVENT_CARD } from '@grnyte/shared/powersync/cardTree'
 
 /** A row of `EVENT_WINDOW_SQL`: one card, or none, with the window's horizon. */
 export interface WindowRow {

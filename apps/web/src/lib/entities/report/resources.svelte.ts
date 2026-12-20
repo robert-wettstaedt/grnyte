@@ -1,8 +1,8 @@
 import type { RemovableKind } from '$lib/entities/moderation/dto'
 import { collections } from '$lib/powersync/collections'
 import { psResource } from '$lib/powersync/resource.svelte'
-import { toZeroRow } from '$lib/powersync/rows'
 import type { ContentReport } from '$lib/sync/zql-schema.gen'
+import { toZeroRow } from '@grnyte/shared/powersync/rows'
 
 // The stream holds the caller's own open reports only, so no filter by reporter.
 const openReports = <T>(select: (rows: ContentReport[]) => T) =>

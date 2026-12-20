@@ -1,7 +1,7 @@
 import { byNameOrder } from '$lib/i18n/collator'
 import { collections } from '$lib/powersync/collections'
 import { psResource } from '$lib/powersync/resource.svelte'
-import { toZeroRow } from '$lib/powersync/rows'
+import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { eq, toArray } from '@tanstack/db'
 import { toFirstAscensionist, type FirstAscensionistRow } from './mapper'
 

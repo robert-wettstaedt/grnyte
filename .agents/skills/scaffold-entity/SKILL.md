@@ -13,7 +13,7 @@ because concrete code drifts and the live module is the source of truth.
 
 - `dto.ts`: the client-facing shape. A plain, hand-written TS `interface`. Keep it minimal and
   structural; the mapper converts nullable DB columns to `undefined`.
-- `mapper.ts`: `toX(row): X`. Maps a row (a synced one through `toZeroRow`, `$lib/powersync/rows`) to the DTO. Declare a structural `XRow` input so
+- `mapper.ts`: `toX(row): X`. Maps a row (a synced one through `toZeroRow`, `@grnyte/shared/powersync/rows`) to the DTO. Declare a structural `XRow` input so
   route-level and nested-related rows both flow through it.
 - `queries.ts`: `export const <name>QueryDefs = { listX: defineQuery(z.object({...}), <perm>(...)) }`.
 - `resources.svelte.ts`: reactive resource factories (`xList(idGetter)`) that map rows via `toX`. A synced

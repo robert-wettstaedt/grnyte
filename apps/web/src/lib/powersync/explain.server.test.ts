@@ -1,11 +1,11 @@
+import { changedRows } from '@grnyte/shared/powersync/rows'
+import { appSchema } from '@grnyte/shared/powersync/schema'
+import * as statements from '@grnyte/shared/powersync/sql'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { changedRows } from './rows'
-import { appSchema } from './schema'
-import * as statements from './sql'
 
 // The tables a phone holds thousands of rows of: a scan of one of them is a frozen screen, not a slow query.
 const LARGE =

@@ -7,7 +7,7 @@ See proposal.md for why. The facts that shape the approach:
 - The web map is OpenLayers on OSM raster tiles, built only through `createBaseMap`
   (`apps/web/src/lib/map/base.svelte.ts`). Markers are canvas-drawn tiers switched by zoom
   (`apps/web/src/lib/map/layers.svelte.ts`, `types.ts`), fed by PowerSync SQL (`MAP_SQL`, `AREA_MAP_SQL` in
-  `apps/web/src/lib/powersync/sql.ts`) over the priority-1 `map` stream. Region layers are WMS or
+  `packages/shared/src/powersync/sql.ts`) over the priority-1 `map` stream. Region layers are WMS or
   `{bbox-epsg-3857}` templates in `regions.settings.mapLayers`; WMS URLs are built by OpenLayers'
   `TileWMS` from the layer's params, templates by `bboxTileUrl` (`layers.svelte.ts`) and `fillBbox`
   (`apps/web/src/lib/entities/region/settings.ts`). The polyline codec (`apps/web/src/lib/map/polyline.ts`) wraps
@@ -1359,7 +1359,7 @@ Search, sort and filter for "all routes of an area", per platform:
 
 **Both:** focusing search takes the sheet to full height (the system did it on both platforms);
 the list shows "n of N". The search matches name or description as a substring, as the PWA's
-PowerSync build does with `matchesText` (`apps/web/src/lib/powersync/text.ts`, locale-aware lowercasing,
+PowerSync build does with `matchesText` (`packages/shared/src/powersync/text.ts`, locale-aware lowercasing,
 since SQLite's `LIKE` folds ASCII only), and keeps the chosen sort; there is no ranking. Distance is
 offered when at least one block of the area has coordinates (as the PWA's `blockGeo`) and location
 is granted or not asked yet; choosing it asks first; it is left out once location is denied or
@@ -1384,7 +1384,7 @@ Every PWA rule these screens need moves to the shared library in the issue that 
 its tests, and the PWA imports it back (decision 1's rule): grade labels and colours, route order on
 a topo (`orderRoutesByTopo`), block order (`block/order.ts`), the routes-list sort (`sort.ts`),
 filter matching (`map/explore/filter.ts`), `toSheetNav`, the text-search rule
-`matchesText` (`apps/web/src/lib/powersync/text.ts`), the Markdown pipeline's pure parts (decision 30), the permission helpers
+`matchesText` (`packages/shared/src/powersync/text.ts`), the Markdown pipeline's pure parts (decision 30), the permission helpers
 (`canDeleteCreatedRow`, `checkRegionPermission`, the entities' `permissions.ts`, `canReport`), and
 the distance helpers (`haversineMetres`, `pickDistanceUnit`; `formatMetres` reads the PWA's locale
 and unit state, so it moves with those passed in). The pure query-phase helpers (`QueryPhase`,

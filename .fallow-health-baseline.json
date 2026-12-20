@@ -787,7 +787,7 @@
     "apps/web/src/lib/logging/stringify.ts:high impact",
     "apps/web/src/lib/map/data.svelte.ts:high impact",
     "apps/web/src/routes/(app)/routes/[id]/ascents/add/+page.svelte:hidden coupling",
-    "apps/web/src/lib/powersync/rows.ts:high impact",
+    "packages/shared/src/powersync/rows.ts:high impact",
     "apps/web/src/routes/f/[id]/+page.svelte:hidden coupling",
     "apps/web/src/routes/(app)/areas/[id]/parking/edit/+page.svelte:hidden coupling",
     "apps/web/src/lib/map/explore/narrow.ts:high impact",

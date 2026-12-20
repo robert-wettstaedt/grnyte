@@ -1,5 +1,5 @@
-import { ArrayComparator, type WatchedQueryComparator } from '@powersync/web'
-import { zeroShapes } from './schema'
+import { ArrayComparator, type WatchedQueryComparator } from '@powersync/common'
+import { zeroShapes } from '#powersync/schema'
 
 type Nested = undefined | { [key: string]: unknown; parent?: Nested[] }
 
