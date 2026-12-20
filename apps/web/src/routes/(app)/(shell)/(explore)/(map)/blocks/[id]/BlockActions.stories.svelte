@@ -1,9 +1,9 @@
 <script module lang="ts">
-  import type { BlockDetail } from '$lib/entities/block/dto'
-  import { blockName } from '$lib/entities/block/mapper'
   import { toDisplayName } from '$lib/entities/displayName'
   import type { SaveState } from '$lib/entities/favorite/save.svelte'
-  import type { DistanceState } from '$lib/entities/geolocation/distance.svelte'
+  import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
+  import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
+  import { blockName } from '$lib/entities/guidebook/block/model/mapper'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { ADMIN, MAINTAINER, MEMBER, USER } from '../../../../../../../../.storybook/regions'
   import { sheetState } from '../../../Modal/sheetState.svelte'

@@ -2,9 +2,14 @@ import { APP_AUTH_FLOW_GRACE_MS, sweepAppAuthFlows } from '$lib/auth/app/carrier
 import { AUTH_LOG_MAX_AGE_MS, CODE_ATTEMPT_MAX_AGE_MS, sweepAuthLogs } from '$lib/auth/server/retention.server'
 import { sweepSpentChallenges } from '$lib/components/forms/bot/proofOfWork.server'
 import { FEEDBACK_MAX_AGE_MS, sweepFeedback } from '$lib/entities/feedback/retention.server'
-import { reportBunnyOrphans } from '$lib/entities/file/cleanup.server'
-import { reconcileReadiness } from '$lib/entities/file/readiness.server'
-import { BUNNY_MAX_AGE_MS, STAGING_MAX_AGE_MS, sweepBunny, sweepStaging } from '$lib/entities/file/sweep.server'
+import { reportBunnyOrphans } from '$lib/entities/guidebook/file/cleanup/cleanup.server'
+import {
+  BUNNY_MAX_AGE_MS,
+  STAGING_MAX_AGE_MS,
+  sweepBunny,
+  sweepStaging,
+} from '$lib/entities/guidebook/file/cleanup/sweep.server'
+import { reconcileReadiness } from '$lib/entities/guidebook/file/model/readiness.server'
 import { DECISION_MAX_AGE_MS, sweepDecisions } from '$lib/entities/moderation/retention.server'
 import { alertOnStuckSyncQueue } from '$lib/entities/notification/errorAlert.server'
 import {

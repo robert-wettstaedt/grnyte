@@ -1,3 +1,5 @@
+import { toDisplayName } from '$lib/entities/displayName'
+import { isAscentEvent } from '$lib/entities/event/dto'
 /**
  * The decisions the notifications cron makes, without the database it makes them against.
  *
@@ -5,9 +7,7 @@
  * every one of them fails silently, deciding who hears about what, where a push lands, and how far
  * a scan may mark. None of it is visible from a run that reports success.
  */
-import { blockName } from '$lib/entities/block/mapper'
-import { toDisplayName } from '$lib/entities/displayName'
-import { isAscentEvent } from '$lib/entities/event/dto'
+import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import type { DigestEvent } from '$lib/entities/notification/digest.server'
 import type { NotificationSourceType } from '$lib/entities/notification/dto'
 import type { Locale } from '$lib/paraglide/runtime'

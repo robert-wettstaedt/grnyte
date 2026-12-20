@@ -4,7 +4,7 @@
  * process, so `testDb`'s is shared and the first `end()` strands the rest.
  */
 import type { Sql } from 'postgres'
-import { areaIdsOf } from '../src/lib/entities/area/areaIds'
+import { areaIdsOf } from '../src/lib/entities/guidebook/area/model/areaIds'
 // Type only, so it is erased before this runs: the Playwright process has no vite aliases.
 import type { RegionSettings } from '../src/lib/entities/region/settings'
 import type { SeedUser } from '../src/lib/infra/db/testAccounts'

@@ -35,7 +35,7 @@ This change reads no Zero query and adds no mutator or remote function: scripts 
 
 **Non-Goals:**
 
-- No change to how the app itself moves reports (`entities/merge/repoint.server.ts`) or reverses decisions.
+- No change to how the app itself moves reports (`entities/guidebook/merge/write/repoint.server.ts`) or reverses decisions.
 - `purge-region.ts` gets the decisions fix only; its change markers and feed data are not reworked.
 
 ## Decisions

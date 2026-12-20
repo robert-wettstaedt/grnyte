@@ -7,8 +7,8 @@ import { deleteRegion, previewRegionDeletion } from './delete.server'
 
 const storage = vi.hoisted(() => ({ remove: vi.fn(async () => {}) }))
 const mail = vi.hoisted(() => ({ outcomes: [] as string[], result: 'sent', sent: [] as SendEmailInput[] }))
-vi.mock('../file/cleanup.server', async (original) => ({
-  ...(await original<typeof import('../file/cleanup.server')>()),
+vi.mock('../guidebook/file/cleanup/cleanup.server', async (original) => ({
+  ...(await original<typeof import('../guidebook/file/cleanup/cleanup.server')>()),
   removeFileStorage: storage.remove,
 }))
 vi.mock('$lib/infra/email/send.server', () => ({

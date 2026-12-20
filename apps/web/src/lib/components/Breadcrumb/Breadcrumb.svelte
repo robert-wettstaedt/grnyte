@@ -7,7 +7,7 @@
 
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import type { AreaDetail, AreaListItem } from '$lib/entities/area/dto'
+  import type { AreaDetail, AreaListItem } from '$lib/entities/guidebook/area/model/dto'
   import type { UserRegion } from '$lib/entities/region/dto'
   import { regionCrumb } from '$lib/entities/region/mapper'
 

@@ -555,7 +555,9 @@ const PRE_SESSION: Record<string, string> = {
 describe('remote handlers and server mutators', () => {
   it('parses server mutators too', () => {
     // The same vacuity guard for the nested shape: a walk that misses it would pass every mutator.
-    expect(handlers.some((handler) => handler.key === 'lib/entities/route/mutators.server.ts#routes.update')).toBe(true)
+    expect(
+      handlers.some((handler) => handler.key === 'lib/entities/guidebook/route/write/mutators.server.ts#routes.update'),
+    ).toBe(true)
   })
 
   it('parses a plausible number of them', () => {

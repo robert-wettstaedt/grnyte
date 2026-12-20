@@ -18,8 +18,8 @@ import {
 } from '$lib/entities/event/cases/world'
 import { groupEvents, type EventGroup } from '$lib/entities/event/grouping'
 import type { EventListItem } from '$lib/entities/event/mapper'
+import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import type { ReactionListItem } from '$lib/entities/reaction/dto'
-import type { TopoView } from '$lib/entities/topo/dto'
 
 export {
   ascentEntity,

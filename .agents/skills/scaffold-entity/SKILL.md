@@ -6,10 +6,10 @@ description: Scaffold a new synced entity module in this app (apps/web/src/lib/e
 # Scaffold an entity module
 
 A domain entity is a folder under `apps/web/src/lib/entities/<domain>/<name>/` (`guidebook`, `logbook`,
-`membership`, `feed`, `moderation`; CONTEXT.md names them). Every module follows the same template.
-**`area/` is the reference implementation (`entities/guidebook/area/`, or `entities/area/` until the guidebook
-moves there): read it first and mirror it**, because concrete code drifts and the live module is the source of
-truth. No folder holds more than 7 modules (apps/web/AGENTS.md).
+`membership`, `feed`, `moderation`). Every module follows the same template.
+**`apps/web/src/lib/entities/guidebook/area/` is the reference implementation: read it first and mirror
+it**, because concrete code drifts and the live module is the source of truth. No folder holds more than 7
+modules (apps/web/AGENTS.md).
 
 ## Files to create (mirror `area/`)
 

@@ -1,0 +1,29 @@
+import * as z from '$lib/components/forms/zod'
+import { removableRowArgs } from '$lib/entities/moderation/dto'
+import { defineMutator } from '@rocicorp/zero'
+import {
+  addParkingSchema,
+  createAreaSchema,
+  mergeAreasSchema,
+  moveAreasSchema,
+  restoreAreaSchema,
+  restoreParkingSchema,
+  updateAreaSchema,
+} from '../model/dto'
+
+// Each validates and writes nothing: forms, creates and deletes wait for the server (ids are serial).
+const waitForServer = async () => {}
+
+export const areasMutatorDefs = {
+  areas: {
+    addParking: defineMutator(addParkingSchema, waitForServer),
+    create: defineMutator(createAreaSchema, waitForServer),
+    delete: defineMutator(removableRowArgs, waitForServer),
+    deleteParking: defineMutator(z.object({ id: z.number() }), waitForServer),
+    merge: defineMutator(mergeAreasSchema, waitForServer),
+    move: defineMutator(moveAreasSchema, waitForServer),
+    restore: defineMutator(restoreAreaSchema, waitForServer),
+    restoreParking: defineMutator(restoreParkingSchema, waitForServer),
+    update: defineMutator(updateAreaSchema, waitForServer),
+  },
+}

@@ -2,7 +2,7 @@
 import { IDENTITY_TARGETS, REAUTH_ACTIONS, REAUTH_TARGET_MAX } from '$lib/auth'
 import * as z from '$lib/components/forms/zod'
 import { feedbackReplySchema } from '$lib/entities/feedback/dto'
-import { finalizeImageSchema, finalizeVideoSchema } from '$lib/entities/file/dto'
+import { finalizeImageSchema, finalizeVideoSchema } from '$lib/entities/guidebook/file/model/dto'
 import { moderationGround, removableKind, removalTargetSchema } from '$lib/entities/moderation/dto'
 import { regionFkSchema } from '$lib/entities/region/dto'
 import { clientErrorSchema } from '$lib/infra/logging/dto'

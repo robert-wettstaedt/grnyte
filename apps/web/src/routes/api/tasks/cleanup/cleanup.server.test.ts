@@ -46,8 +46,8 @@ vi.mock('$lib/infra/remote/cron.server', () => ({ isCronAuthorized: () => true }
 vi.mock('$lib/infra/media/videos/provider.server', () => ({
   getVideoProvider: () => ({ deleteVideo: async () => {}, listStaleUploads: async () => [] }),
 }))
-vi.mock('$lib/entities/file/cleanup.server', () => ({ reportBunnyOrphans: async () => {} }))
-vi.mock('$lib/entities/file/readiness.server', () => ({ reconcileReadiness: async () => 0 }))
+vi.mock('$lib/entities/guidebook/file/cleanup/cleanup.server', () => ({ reportBunnyOrphans: async () => {} }))
+vi.mock('$lib/entities/guidebook/file/model/readiness.server', () => ({ reconcileReadiness: async () => 0 }))
 vi.mock('$lib/entities/user/unconfirmed.server', () => ({
   sweepUnconfirmedAccounts: async () => 0,
   UNCONFIRMED_MAX_AGE_MS: 7 * 24 * 60 * 60 * 1000,

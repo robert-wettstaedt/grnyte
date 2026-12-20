@@ -1,4 +1,4 @@
-import { parseTopoChange, type TopoChange } from '$lib/entities/topo/change'
+import { parseTopoChange, type TopoChange } from '$lib/entities/guidebook/topo/editor/change'
 import { parseCoords, type StoredCoords } from '$lib/map/coords'
 
 /**

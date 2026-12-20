@@ -35,7 +35,7 @@ import { and, count, eq, inArray, ne } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { authUsers } from 'drizzle-orm/supabase'
-import { deleteFileRows, removeFileStorage, type FileStorageTarget } from '../file/cleanup.server'
+import { deleteFileRows, removeFileStorage, type FileStorageTarget } from '../guidebook/file/cleanup/cleanup.server'
 import { lockRegionMembers, requireOwner } from './guards.server'
 
 type Db = PostgresJsDatabase<typeof schema>

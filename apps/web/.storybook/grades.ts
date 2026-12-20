@@ -1,4 +1,4 @@
-import type { Grade } from '../src/lib/entities/grade/dto'
+import type { Grade } from '../src/lib/entities/guidebook/attributes/grade/model/dto'
 
 /**
  * The seeded Font/V grade table (3 … 9A+), ids 0–24 — mirrors production, so anything

@@ -1,5 +1,5 @@
-import { getGradeColor } from '$lib/entities/grade/color'
-import type { Grade } from '$lib/entities/grade/dto'
+import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
+import { getGradeColor } from '$lib/entities/guidebook/attributes/grade/scale/color'
 import type { PhrasingContent, Root } from 'mdast'
 import { findAndReplace, type FindAndReplaceList, type ReplaceFunction } from 'mdast-util-find-and-replace'
 import { type Plugin } from 'unified'

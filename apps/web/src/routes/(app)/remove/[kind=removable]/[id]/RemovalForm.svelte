@@ -7,10 +7,12 @@
   import { createFormStore } from '$lib/components/forms/store.svelte'
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
-  import { deleteArea } from '$lib/entities/area/writes'
   import { deleteAscent } from '$lib/entities/ascent/writes'
-  import { deleteBlock } from '$lib/entities/block/writes'
-  import { deleteFile } from '$lib/entities/file/writes'
+  import { deleteArea } from '$lib/entities/guidebook/area/write/writes'
+  import { deleteBlock } from '$lib/entities/guidebook/block/write/writes'
+  import { deleteFile } from '$lib/entities/guidebook/file/write/writes'
+  import { deleteRoute } from '$lib/entities/guidebook/route/write/writes'
+  import { deleteTopo } from '$lib/entities/guidebook/topo/write/writes'
   import {
     goneForGood,
     REASON_MAX,
@@ -25,8 +27,6 @@
   import { removalPreview } from '$lib/entities/moderation/moderation.remote'
   import { undoRemoval } from '$lib/entities/moderation/writes'
   import { deleteComment } from '$lib/entities/reaction/writes'
-  import { deleteRoute } from '$lib/entities/route/writes'
-  import { deleteTopo } from '$lib/entities/topo/writes'
   import { m } from '$lib/paraglide/messages'
   import { back, exit } from '$lib/ui/state/navigation.svelte'
   import { notifyUndo, toaster } from '$lib/ui/state/toast/toast'

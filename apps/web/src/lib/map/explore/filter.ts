@@ -1,4 +1,4 @@
-import type { AscentStatus, RouteListFilter } from '$lib/entities/route/resources.svelte'
+import type { AscentStatus, RouteListFilter } from '$lib/entities/guidebook/route/model/resources.svelte'
 
 /**
  * Every URL search param the route filter owns, listed once so the modal's

@@ -19,8 +19,8 @@ vi.mock('$lib/infra/email/send.server', () => ({
     return true
   },
 }))
-vi.mock('../file/cleanup.server', async (original) => ({
-  ...(await original<typeof import('../file/cleanup.server')>()),
+vi.mock('../guidebook/file/cleanup/cleanup.server', async (original) => ({
+  ...(await original<typeof import('../guidebook/file/cleanup/cleanup.server')>()),
   removeFileStorage: storage.remove,
 }))
 

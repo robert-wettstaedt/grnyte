@@ -1,6 +1,6 @@
-import { blockName } from '$lib/entities/block/mapper'
 import { toDisplayName } from '$lib/entities/displayName'
-import { toMediaFile } from '$lib/entities/file/mapper'
+import { blockName } from '$lib/entities/guidebook/block/model/mapper'
+import { toMediaFile } from '$lib/entities/guidebook/file/model/mapper'
 import { queries } from '$lib/sync/queries'
 import type { QueryRow } from '$lib/sync/types'
 import type { AscentDetail, RouteAscent, UserAscent, UserAscentDetail } from './dto'

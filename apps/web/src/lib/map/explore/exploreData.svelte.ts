@@ -3,10 +3,10 @@
    SvelteMap made the counter loops pathological in dev: Svelte captures an Error stack per
    set once a signal updates >5 times per flush, costing >1s on the initial /explore load. */
 import { debouncedQuery } from '$lib/components/EntitySearch/search.svelte'
-import { areaMapList } from '$lib/entities/area/resources.svelte'
 import { userAscentList } from '$lib/entities/ascent/resources.svelte'
-import { blockList, blockMapList } from '$lib/entities/block/resources.svelte'
-import { routeMapList, routesByIds } from '$lib/entities/route/resources.svelte'
+import { areaMapList } from '$lib/entities/guidebook/area/model/resources.svelte'
+import { blockList, blockMapList } from '$lib/entities/guidebook/block/model/resources.svelte'
+import { routeMapList, routesByIds } from '$lib/entities/guidebook/route/model/resources.svelte'
 import { streamConfirmed } from '$lib/sync/powersync/db.svelte'
 import type { QueryPhase } from '$lib/sync/resource.svelte'
 import { downloadRefused } from '$lib/ui/state/engine'

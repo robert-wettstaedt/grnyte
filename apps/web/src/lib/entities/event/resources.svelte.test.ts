@@ -15,7 +15,7 @@ vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: {
 vi.mock('$lib/entities/notification/writes', () => ({ markEventFeedSeen: async () => {} }))
 // jsdom has no matchMedia.
 vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
-vi.mock('$lib/entities/topo/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/topo/model/resources.svelte', () => ({
   toposByBlockIds: () => ({ data: [], phase: { empty: true, kind: 'answered' } }),
 }))
 // jsdom has no matchMedia, which a component deep under `EventFeed` reads at import.

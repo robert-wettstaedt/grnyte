@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ENTITY_TYPE_ICON } from '$lib/components/EntitySearch/search.svelte'
-  import GradeDonut from '$lib/components/GradeDonut/GradeDonut.svelte'
+  import GradeDonut from '$lib/entities/guidebook/attributes/grade/chart/GradeDonut.svelte'
   import type { Snippet } from 'svelte'
   import Row from './Row.svelte'
   import RowDescription from './RowDescription.svelte'

@@ -1,4 +1,4 @@
-import { GRADE_COLORS } from '$lib/entities/grade/color'
+import { GRADE_COLORS } from '$lib/entities/guidebook/attributes/grade/scale/color'
 import { describe, expect, it } from 'vitest'
 import { makeBrand } from './brand'
 import { renderEmailHtml, renderEmailText, type EmailInput } from './shell'

@@ -1,0 +1,24 @@
+import { removableRowArgs } from '$lib/entities/moderation/dto'
+import { defineMutator } from '@rocicorp/zero'
+import {
+  createRouteSchema,
+  mergeRoutesSchema,
+  moveRoutesSchema,
+  restoreRouteSchema,
+  updateRouteSchema,
+} from '../model/dto'
+
+// Each validates and writes nothing: a form, a create and a delete wait for the server, and ids are
+// serial, so a local row would show something the server then replaces.
+const waitForServer = async () => {}
+
+export const routesMutatorDefs = {
+  routes: {
+    create: defineMutator(createRouteSchema, waitForServer),
+    delete: defineMutator(removableRowArgs, waitForServer),
+    merge: defineMutator(mergeRoutesSchema, waitForServer),
+    move: defineMutator(moveRoutesSchema, waitForServer),
+    restore: defineMutator(restoreRouteSchema, waitForServer),
+    update: defineMutator(updateRouteSchema, waitForServer),
+  },
+}

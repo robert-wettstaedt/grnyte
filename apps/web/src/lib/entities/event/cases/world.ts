@@ -1,5 +1,5 @@
-import { blockName } from '$lib/entities/block/mapper'
 import { deletedUserName, toDisplayName } from '$lib/entities/displayName'
+import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 /**
  * The one sector every case points at, and the builders that write events about it.
  *
@@ -23,9 +23,9 @@ import { deletedUserName, toDisplayName } from '$lib/entities/displayName'
  *
  * Storybook and tests only. Nothing in the app imports this.
  */
-import type { MediaFile } from '$lib/entities/file/dto'
-import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '$lib/entities/topo/change'
-import type { TopoView } from '$lib/entities/topo/dto'
+import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
+import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '$lib/entities/guidebook/topo/editor/change'
+import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import type { EventObjectType } from '../dto'
 import type { EventEntity } from '../entity'
 import type { EventChangeItem, EventListItem } from '../mapper'

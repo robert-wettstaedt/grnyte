@@ -1,4 +1,4 @@
-import type { HostAnswer, VideoReadiness } from '$lib/entities/file/dto'
+import type { HostAnswer, VideoReadiness } from '$lib/entities/guidebook/file/model/dto'
 import { getBunnyVideoProvider } from './bunny.provider.server'
 
 /**

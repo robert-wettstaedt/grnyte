@@ -2,7 +2,7 @@
   import { page } from '$app/state'
   import { resolveIssueMessage } from '$lib/components/forms/issue'
   import Icon from '$lib/components/Icon/Icon.svelte'
-  import { areaTypeLabel } from '$lib/entities/area/mapper'
+  import { areaTypeLabel } from '$lib/entities/guidebook/area/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import type { Refusal, Subject } from '$lib/sync/powersync/queue'
   import { createCopyButton } from '$lib/ui/state/clipboard.svelte'

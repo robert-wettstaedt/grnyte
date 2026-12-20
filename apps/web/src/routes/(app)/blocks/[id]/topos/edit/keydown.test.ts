@@ -1,5 +1,5 @@
-import type { TopoView } from '$lib/entities/topo/dto'
-import { TopoEditor, type EditLine } from '$lib/entities/topo/editor.svelte'
+import { TopoEditor, type EditLine } from '$lib/entities/guidebook/topo/editor/editor.svelte'
+import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import { describe, expect, it, vi } from 'vitest'
 import { topoEditorKeydown } from './keydown'
 

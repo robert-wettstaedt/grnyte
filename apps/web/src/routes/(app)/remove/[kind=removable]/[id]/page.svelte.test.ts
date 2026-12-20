@@ -21,7 +21,7 @@ vi.mock('$lib/entities/moderation/moderation.remote', () => ({
     ready: preview.ready,
   }),
 }))
-vi.mock('$lib/entities/route/writes', () => writes)
+vi.mock('$lib/entities/guidebook/route/write/writes', () => writes)
 const nav = vi.hoisted(() => ({ exit: vi.fn(async () => {}) }))
 vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
   ...(await original<typeof import('$lib/ui/state/navigation.svelte')>()),

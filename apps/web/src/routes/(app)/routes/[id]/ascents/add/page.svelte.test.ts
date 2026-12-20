@@ -23,10 +23,10 @@ vi.mock('$app/state', () => ({
     },
   },
 }))
-vi.mock('$lib/entities/block/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
   blockDetail: () => ({ data: { areas: [], id: 3, name: 'Boulder 23', regionFk: 2 }, phase: { kind: 'answered' } }),
 }))
-vi.mock('$lib/entities/route/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/route/model/resources.svelte', () => ({
   routeDetail: () => ({
     data: { blockFk: 3, id: 4, name: 'Karma', regionFk: 2, uuid: '0b6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d81' },
     phase: { kind: 'answered' },
@@ -36,8 +36,8 @@ vi.mock('$lib/entities/ascent/permissions', () => ({ canLogAscent: () => true })
 vi.mock('$lib/entities/ascent/writes', () => ({ createAscent }))
 vi.mock('$lib/components/Breadcrumb/Breadcrumb.svelte', () => ({ CRUMB_LINK: '', default: () => {} }))
 vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/components/MediaDropZone/MediaDropZone.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/entities/file/upload-manager.svelte', () => ({ finalizeMediaUploads: vi.fn() }))
+vi.mock('$lib/entities/guidebook/file/upload/dropzone/MediaDropZone.svelte', () => ({ default: () => {} }))
+vi.mock('$lib/entities/guidebook/file/upload/upload-manager.svelte', () => ({ finalizeMediaUploads: vi.fn() }))
 vi.mock('$lib/ui/state/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal: engine.dismissRefusal,

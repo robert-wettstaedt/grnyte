@@ -1,4 +1,4 @@
-import type { Grade } from '$lib/entities/grade/dto'
+import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
 import * as schema from '$lib/infra/db/schema'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { describe, expect, it, vi } from 'vitest'
@@ -6,7 +6,7 @@ import { convertMarkdownToHtml } from './enrich.server'
 import { convertMarkdownToHtmlSync } from './index'
 import { enrichMarkdownWithReferences } from './remark-references'
 
-vi.mock('$lib/entities/grade/color', () => {
+vi.mock('$lib/entities/guidebook/attributes/grade/scale/color', () => {
   return {
     getGradeColor: () => '#b91c1c',
   }

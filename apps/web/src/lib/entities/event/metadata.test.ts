@@ -1,4 +1,4 @@
-import { parseTopoChange } from '$lib/entities/topo/change'
+import { parseTopoChange } from '$lib/entities/guidebook/topo/editor/change'
 import { parseCoords } from '$lib/map/coords'
 import { describe, expect, it } from 'vitest'
 import { EVENT_CASES } from './cases/index'

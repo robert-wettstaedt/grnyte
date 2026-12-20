@@ -1,5 +1,5 @@
-import { toBlockListItem } from '$lib/entities/block/mapper'
-import { toRouteListItem, type RouteListRow } from '$lib/entities/route/mapper'
+import { toBlockListItem } from '$lib/entities/guidebook/block/model/mapper'
+import { toRouteListItem, type RouteListRow } from '$lib/entities/guidebook/route/model/mapper'
 import { m } from '$lib/paraglide/messages'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

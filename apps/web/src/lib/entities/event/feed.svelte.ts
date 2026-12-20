@@ -1,6 +1,6 @@
 import type { EventEntityRef } from '$lib/entities/event/entity'
+import { toposByBlockIds } from '$lib/entities/guidebook/topo/model/resources.svelte'
 import { markEventFeedSeen } from '$lib/entities/notification/writes'
-import { toposByBlockIds } from '$lib/entities/topo/resources.svelte'
 import { reportIfOnline } from '$lib/infra/logging/report'
 import type { QueryResource } from '$lib/sync/resource.svelte'
 import { getGlobalState } from '$lib/ui/state/global.svelte'

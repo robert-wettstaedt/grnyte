@@ -1,7 +1,7 @@
 import { isTypingInField } from '$lib/components/SiblingNav/siblingNav'
-import type { TopoView } from '$lib/entities/topo/dto'
-import type { TopoEditor } from '$lib/entities/topo/editor.svelte'
-import { anchorX } from '$lib/entities/topo/order'
+import type { TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
+import { anchorX } from '$lib/entities/guidebook/topo/lines/order'
+import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 
 interface Options {
   editor: TopoEditor

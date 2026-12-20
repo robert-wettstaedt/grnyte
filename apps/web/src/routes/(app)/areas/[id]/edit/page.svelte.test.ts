@@ -20,7 +20,7 @@ vi.mock('$app/state', () => ({
     },
   },
 }))
-vi.mock('$lib/entities/area/resources.svelte', () => ({
+vi.mock('$lib/entities/guidebook/area/model/resources.svelte', () => ({
   areaDetail: () => ({
     data: { areas: [], description: 'Sunny slabs.', id: 5, regionFk: 1, ...engine.stored },
     phase: { kind: 'answered' },
@@ -28,9 +28,9 @@ vi.mock('$lib/entities/area/resources.svelte', () => ({
   areaList: () => ({ data: [], phase: { kind: 'answered' } }),
 }))
 vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/entities/area/permissions', () => ({ canAddArea: () => true, canEditArea: () => true }))
+vi.mock('$lib/entities/guidebook/area/model/permissions', () => ({ canAddArea: () => true, canEditArea: () => true }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/entities/area/writes', () => ({ updateArea }))
+vi.mock('$lib/entities/guidebook/area/write/writes', () => ({ updateArea }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/ui/state/engine', () => ({
   awaitsServer: () => false,

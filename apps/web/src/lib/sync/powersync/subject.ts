@@ -1,5 +1,5 @@
-import { blockName } from '$lib/entities/block/mapper'
 import { toDisplayName } from '$lib/entities/displayName'
+import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import { placeKey, subjectKey, type RowTable } from '$lib/entities/subject'
 import type { AbstractPowerSyncDatabase } from '@powersync/web'
 import { createdWords, deviceRefs, rowWhere, type Subject } from './queue'

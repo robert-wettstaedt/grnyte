@@ -7,7 +7,7 @@ import {
 } from '$lib/auth'
 import type * as z from '$lib/components/forms/zod'
 import { feedbackKind, feedbackStatus } from '$lib/entities/feedback/dto'
-import { videoReadiness } from '$lib/entities/file/dto'
+import { videoReadiness } from '$lib/entities/guidebook/file/model/dto'
 import { commentRemover, moderationGround, removableKind, type RemovedItem } from '$lib/entities/moderation/dto'
 import { OUTLIVES_MEMBERSHIP } from '$lib/entities/notification/sourceType'
 import { DEFAULT_MAX_MEMBERS } from '$lib/entities/region/limits'

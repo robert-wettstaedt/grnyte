@@ -1,10 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import AreaRow from '$lib/components/EntityRow/AreaRow.svelte'
-  import NotUploadedBadge from '$lib/components/NotUploadedBadge/NotUploadedBadge.svelte'
-  import type { AreaDetail } from '$lib/entities/area/dto'
-  import { countRoutesByGrade } from '$lib/entities/grade/counts'
-  import { areaRouteList } from '$lib/entities/route/resources.svelte'
+  import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
+  import { countRoutesByGrade } from '$lib/entities/guidebook/attributes/grade/chart/counts'
+  import NotUploadedBadge from '$lib/entities/guidebook/file/upload/dropzone/NotUploadedBadge.svelte'
+  import { areaRouteList } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { summaryOf } from '$lib/sync/resource.svelte'
 
   interface Props {

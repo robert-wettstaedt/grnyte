@@ -1,4 +1,4 @@
-import type { TopoView } from '$lib/entities/topo/dto'
+import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import type { EventListItem } from '../mapper'
 
 export type CaseDomain =

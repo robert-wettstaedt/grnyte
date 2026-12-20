@@ -1,11 +1,11 @@
 import { orderFingerprint } from '$lib/components/forms/fingerprint'
-import { areaMoveQueue } from '$lib/entities/area/queue'
-import { blockMoveQueue, blockReorderQueue } from '$lib/entities/block/queue'
 import { moveNames } from '$lib/entities/deviceMoves'
-import { moveTopoLines } from '$lib/entities/route/offBlockLines'
-import { routeMoveQueue } from '$lib/entities/route/queue'
-import { offBlockLinesFingerprint } from '$lib/entities/topo/fingerprint'
-import { topoReorderQueue } from '$lib/entities/topo/queue'
+import { areaMoveQueue } from '$lib/entities/guidebook/area/write/queue'
+import { blockMoveQueue, blockReorderQueue } from '$lib/entities/guidebook/block/write/queue'
+import { moveTopoLines } from '$lib/entities/guidebook/route/model/offBlockLines'
+import { routeMoveQueue } from '$lib/entities/guidebook/route/write/queue'
+import { offBlockLinesFingerprint } from '$lib/entities/guidebook/topo/editor/fingerprint'
+import { topoReorderQueue } from '$lib/entities/guidebook/topo/write/queue'
 /**
  * Each move's optimistic write against its server handler: one fixture on the throwaway DB, the maintainer's device
  * loaded from it, the move applied on both, then every synced column of the guidebook compared.

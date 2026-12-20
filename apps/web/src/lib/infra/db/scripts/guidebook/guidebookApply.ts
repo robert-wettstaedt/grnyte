@@ -5,9 +5,9 @@
  */
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { blank } from '../../../../components/forms/schemas'
-import { refreshAreaType, stampDeletedAt } from '../../../../entities/area/area.server'
 import { objectColumns } from '../../../../entities/event/event.server'
-import { recalcUserGradeAndRating } from '../../../../entities/route/user-grade.server'
+import { refreshAreaType, stampDeletedAt } from '../../../../entities/guidebook/area/model/area.server'
+import { recalcUserGradeAndRating } from '../../../../entities/guidebook/route/attributes/user-grade.server'
 import { stringifyCoords } from '../../../../map/coords'
 import * as schema from '../../schema'
 import { countOf, type Preflight, type Tx } from '../region/regionMove'

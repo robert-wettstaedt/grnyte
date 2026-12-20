@@ -6,7 +6,7 @@
 import { getReferences } from '$lib/components/Markdown/lib/remark-references'
 import { objectOf } from '$lib/entities/event/dto'
 import type { EventObject } from '$lib/entities/event/event.server'
-import { fileParent } from '$lib/entities/file/mapper'
+import { fileParent } from '$lib/entities/guidebook/file/model/mapper'
 import {
   notify,
   notifyMentions,

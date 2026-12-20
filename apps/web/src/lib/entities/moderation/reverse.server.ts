@@ -5,13 +5,13 @@ import {
   REGION_PERMISSION_READ,
 } from '$lib/auth'
 import { formError } from '$lib/components/forms/schemas'
-import { restoreAreaRow } from '$lib/entities/area/lifecycle.server'
 import { recordAccolades } from '$lib/entities/ascent/accolade.server'
-import { restoreBlockRow } from '$lib/entities/block/lifecycle.server'
 import { deleteEvent } from '$lib/entities/event/event.server'
+import { restoreAreaRow } from '$lib/entities/guidebook/area/lifecycle/lifecycle.server'
+import { restoreBlockRow } from '$lib/entities/guidebook/block/write/lifecycle.server'
+import { recalcUserGradeAndRating } from '$lib/entities/guidebook/route/attributes/user-grade.server'
+import { restoreRouteRow } from '$lib/entities/guidebook/route/write/lifecycle.server'
 import type { UserRegion } from '$lib/entities/region/dto'
-import { restoreRouteRow } from '$lib/entities/route/lifecycle.server'
-import { recalcUserGradeAndRating } from '$lib/entities/route/user-grade.server'
 import {
   areas,
   ascents,

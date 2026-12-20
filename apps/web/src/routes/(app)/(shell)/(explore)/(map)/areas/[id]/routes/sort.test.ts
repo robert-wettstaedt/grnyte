@@ -1,5 +1,5 @@
 import { toDisplayName } from '$lib/entities/displayName'
-import type { RouteListItem } from '$lib/entities/route/dto'
+import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
 import { describe, expect, it } from 'vitest'
 import { sortRoutes } from './sort'
 

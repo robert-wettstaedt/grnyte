@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { GRADE_COLORS } from '$lib/entities/grade/color'
+  import { GRADE_COLORS } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { calendarDay } from '$lib/ui/i18n/relativeTime'

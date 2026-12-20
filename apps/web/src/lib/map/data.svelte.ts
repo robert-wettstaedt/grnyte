@@ -1,9 +1,9 @@
 /* eslint-disable svelte/prefer-svelte-reactivity -- these collections are rebuilt wholesale
    inside $derived (the new reference is the reactivity) and never mutated afterwards.
    Plain Map avoids per-key signal overhead; see exploreData.svelte.ts for the dev-mode cost. */
-import type { AreaListItem } from '$lib/entities/area/dto'
-import type { BlockDetail } from '$lib/entities/block/dto'
-import type { Geolocation } from '$lib/entities/geolocation/dto'
+import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
+import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
+import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
 import type { Coords } from './map'
 import { CROWDED_TIER, type BlocksMapProps, type Bounds } from './types'
 

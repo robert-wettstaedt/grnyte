@@ -1,4 +1,4 @@
-import type { TopoView } from '$lib/entities/topo/dto'
+import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import type { CardGroup } from './cardView'
 // The cast comes from the case wall, so a name in a unit test and the same id on the wall are
 // the same person. Two lists drifting would make one file's "Sofia Brandt" another's stranger.
