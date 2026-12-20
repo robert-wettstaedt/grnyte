@@ -8,6 +8,19 @@ import { MAX_ERROR_LENGTH, stringifyError, withoutFrames } from '$lib/infra/logg
 import { noteFailure } from '$lib/infra/logging/repeats.server'
 import { type Handle, type HandleServerError } from '@sveltejs/kit'
 import { sequence } from '@sveltejs/kit/hooks'
+// The remote files' old paths, kept one release so open tabs keep their ids; Kit registers only what
+// Vite loads, and nothing else imports these. split-monorepo 5.4 deletes them.
+import '$lib/auth/session.remote'
+import '$lib/entities/event/events.remote'
+import '$lib/entities/feedback/feedback.remote'
+import '$lib/entities/file/files.remote'
+import '$lib/entities/moderation/moderation.remote'
+import '$lib/entities/notification/notifications.remote'
+import '$lib/entities/region/regions.remote'
+import '$lib/entities/region/stats.remote'
+import '$lib/entities/report/reports.remote'
+import '$lib/logging/errors.remote'
+import '$lib/sync/read.remote'
 
 // The cross-site guard first, so a refused request costs nothing else.
 export const handle: Handle = sequence(crossSiteGuard, rateLimit, paraglide, supabase, authGuard)

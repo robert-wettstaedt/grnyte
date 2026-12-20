@@ -17,6 +17,8 @@ vi.mock('$lib/auth/session/session.server', () => ({
     live.sessions.has(claims.session_id ?? ''),
   ),
 }))
+// hooks.server loads this one-release shim, which binds session.server exports the stub above lacks; 5.4 deletes both.
+vi.mock('$lib/auth/session.remote', () => ({}))
 vi.mock('$lib/infra/db/connection/pinned.server', () => ({
   pinnedTx: vi.fn(async () => ({ user: { id: 1 }, userPermissions: undefined, userRegions: [], userRole: undefined })),
 }))
