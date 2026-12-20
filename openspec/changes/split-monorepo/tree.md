@@ -183,7 +183,7 @@ entities/
       row/
         - NotificationRow caption sourceType
       push/
-        - push delivery PushSetup
+        - push delivery PushSetup testPush
       digest/
         - digest digestRun
       alerts/

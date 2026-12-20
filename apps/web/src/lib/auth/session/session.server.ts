@@ -1,8 +1,10 @@
+import { resolve } from '$app/paths'
 import { getRequestEvent } from '$app/server'
-import type { VerifiedClaims } from '$lib/auth/session'
+import { isSameOriginPath, type VerifiedClaims } from '$lib/auth/session'
 import { formError } from '$lib/components/forms/validation/schemas'
+import * as z from '$lib/components/forms/validation/zod'
 import { db } from '$lib/infra/db/connection/db.server'
-import { error } from '@sveltejs/kit'
+import { error, redirect } from '@sveltejs/kit'
 import { sql } from 'drizzle-orm'
 import { gotrueRefusal } from '../codes/mail.server'
 import { supabaseAuthServerAs, type AuthServerAs } from './authServer.server'
@@ -58,6 +60,43 @@ export async function signedInDevices() {
     from auth.sessions where user_id = ${sub} order by 3 desc`)
   return rows.map(({ activeAt, id, signedInAt }) => ({ activeAt, current: id === current, id, signedInAt }))
 }
+
+/**
+ * A same-origin path to come back to after signing out. Validated rather than trusted: this value
+ * arrives in a form body, and an unchecked one turns this into an open redirect. See
+ * {@link isSameOriginPath} for why that check is not a `startsWith`.
+ */
+const returnPath = z._default(
+  z.string().check(z.refine(isSameOriginPath, 'must be a same-origin path')),
+  resolve('/(landing)/auth'),
+)
+
+export const signOutSchema = z.object({ redirectTo: returnPath })
+
+/**
+ * Sign out and land on `redirectTo`.
+ *
+ * Server-side, so the landing group does not have to ship a Supabase client for one button, and
+ * shared because two screens need it for the same reason: the person reading them is signed in as
+ * the wrong account. The invitation screen comes back to its own token URL (without that the
+ * invitee lands on a tokenless page reading as invalid); the region-create screen has no chrome
+ * of its own, so this is its only way out.
+ */
+export async function signOut({ redirectTo }: z.output<typeof signOutSchema>) {
+  const {
+    locals: { supabase },
+  } = getRequestEvent()
+
+  // ponytail: this path cannot release the browser's push subscription (it is a server form, and
+  // the endpoint only exists client-side). The next sign-in on this browser takes the row over,
+  // which is what `subscribeToPush`'s endpoint delete is for. Upgrade = make this a client action
+  // if a shared-device leak is ever reported.
+  await supabase.auth.signOut()
+
+  redirect(303, redirectTo)
+}
+
+export const signOutDeviceSchema = z.object({ id: z.uuid() })
 
 /** Ends one of the caller's other sessions; another account's or the calling one is never touched. */
 export async function signOutDevice({ id }: { id: string }) {

@@ -27,7 +27,7 @@ import {
 } from '$lib/infra/db/schema/schema'
 import { authedRls } from '$lib/infra/remote/access/authed.server'
 import { requireAppAdmin } from '$lib/infra/remote/access/require.server'
-import type { Locale } from '$lib/paraglide/runtime'
+import { getLocale, type Locale } from '$lib/paraglide/runtime'
 import { error } from '@sveltejs/kit'
 import { and, count, countDistinct, eq, gte, isNotNull, isNull, notExists, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
@@ -294,3 +294,9 @@ async function routesWithoutTopo(db: Db, regionFk: number): Promise<number> {
     )
   return row?.value ?? 0
 }
+
+/** `regionStats` in the request's locale. */
+export const regionStatsQuery = (input: { regionFk: number }): Promise<RegionStats> => regionStats(input, getLocale())
+
+/** `listAllRegions` in the request's locale. */
+export const listAllRegionsQuery = (): Promise<RegionSummary[]> => listAllRegions(getLocale())

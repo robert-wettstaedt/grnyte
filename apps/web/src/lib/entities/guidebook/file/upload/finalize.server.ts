@@ -286,3 +286,14 @@ export async function finalizeVideo(
     throw thrown
   }
 }
+
+/** `finalizeImage` as the remote command answers it. */
+export const finalizeImageCommand = async (input: z.output<typeof finalizeImageSchema>) => ({
+  data: await finalizeImage(input),
+})
+
+/** `finalizeVideo` as the remote command answers it. */
+export const finalizeVideoCommand = async (
+  input: z.output<typeof finalizeVideoSchema>,
+  ctx: Pick<Context, 'db' | 'user' | 'userRegions'>,
+) => ({ data: await finalizeVideo(input, ctx) })

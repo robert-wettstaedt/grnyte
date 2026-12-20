@@ -1,3 +1,4 @@
+import * as z from '$lib/components/forms/validation/zod'
 import type { Event } from '$lib/sync/zero/zql-schema.gen'
 
 /**
@@ -79,3 +80,6 @@ export function objectOf(row: {
 
   return undefined
 }
+
+/** The user whose contributions `userContributionCount` counts. */
+export const contributorSchema = z.number()

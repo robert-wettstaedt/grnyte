@@ -99,3 +99,8 @@ export interface RemovalPreview {
   names: string[]
   others: number
 }
+
+export const decisionIdSchema = z.int().check(z.positive())
+
+/** A region a moderator reviews; its own schema because `regionFkSchema` takes any number. */
+export const moderationRegionSchema = z.object({ regionFk: z.int().check(z.positive()) })

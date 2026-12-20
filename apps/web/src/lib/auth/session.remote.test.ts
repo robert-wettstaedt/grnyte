@@ -9,9 +9,39 @@ import {
   sql,
   type SeedUser,
 } from '$lib/infra/db/connection/testDb'
-import { asRequest, statusOf } from '$lib/infra/remote/harness/testHarness'
+import { asAnonymousRequest, asRequest, callForm, statusOf } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { signedInDevices, signOutDevice, signOutOthers } from './session.remote'
+import { signedInDevices, signOut, signOutDevice, signOutOthers } from './session.remote'
+
+describe('signOut', () => {
+  /** What the form answered: its issues, or the redirect Kit throws. */
+  const submit = async (redirectTo: string) => {
+    const auth = { signOut: vi.fn(async () => ({ error: null })) }
+    try {
+      const { issues } = await asAnonymousRequest({ auth }, () =>
+        callForm<{ issues?: unknown[] }>(signOut, { redirectTo }),
+      )
+      return { issues, signedOut: auth.signOut.mock.calls.length }
+    } catch (thrown) {
+      const { location, status } = thrown as { location?: string; status?: number }
+      return { location, signedOut: auth.signOut.mock.calls.length, status }
+    }
+  }
+
+  it.each(['//evil.example', 'https://evil.example'])('refuses %s as the page to land on', async (redirectTo) => {
+    const answer = await submit(redirectTo)
+    expect(answer.issues).toHaveLength(1)
+    expect(answer.signedOut).toBe(0)
+  })
+
+  it('signs out and lands on a same-origin path with a 303', async () => {
+    expect(await submit('/regions/invitations/abc')).toEqual({
+      location: '/regions/invitations/abc',
+      signedOut: 1,
+      status: 303,
+    })
+  })
+})
 
 let user: SeedUser
 

@@ -115,3 +115,8 @@ export async function deleteRegionCommand({ name, password, regionFk }: z.output
   if (result.kind === 'wrongName') refuseCommand(formError('regions_deleteWrongName'), 'name')
   if (result.kind === 'reauthRequired') refuseCommand(formError('auth_reauthRequired'), 'code')
 }
+
+/** `acceptRegionInvitation` as the remote command answers it. */
+export const acceptRegionInvitationCommand = async (input: { token: string }) => ({
+  data: await acceptRegionInvitation(input),
+})
