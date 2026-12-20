@@ -1,12 +1,14 @@
 ---
 name: start-issue
-description: Start work on a roadmap issue in its own worktree, with an OpenSpec change linked to the issue so its open tasks show on GitHub. Use when the user says "/start-issue <n>", "start issue <n>", "pick up #<n>" or "start the next roadmap item". Run from a session in the main checkout. Args: <issue number> [change-name].
+description: Start work on a roadmap issue in its own worktree, with an OpenSpec change linked to the issue so its open tasks show on GitHub. Use when the user says "/start-issue <n>", "start issue <n>", "pick up #<n>" or "start the next roadmap item". Run from a session in the main checkout. Args: <issue number> [change-name] [base-branch].
 ---
 
 # Start issue
 
 Creates a worktree and branch for one roadmap issue and an OpenSpec change that names the issue as
 `x-issue`. The issue sync then keeps the change's open tasks on the issue (`scripts/issue-sync/README.md`).
+It then carries the change through proposal, plan review, subtraction and test-first planning, and stops
+before apply.
 
 ## 1. Check where you are
 
@@ -25,10 +27,10 @@ worktree from inside one." Do nothing else.
 
 ## 3. Create the worktree
 
-1. `git fetch origin develop`.
+1. `git fetch origin <base>`; `<base>` is the third argument (an open PR's branch the work builds on), else `develop`.
 2. Call `EnterWorktree` with the name `<n>-<change>`. It branches from `main`.
 3. In the new worktree, as separate commands:
-   - `git reset --hard origin/develop` (the new branch has no commits of its own yet).
+   - `git reset --hard origin/<base>` (the new branch has no commits of its own yet).
    - `git branch feature/<n>-<change>`, then `git switch feature/<n>-<change>`. The sandbox cannot write
      `.git/config`, so `git switch -c` with an upstream fails.
    - `git branch -D worktree-<n>-<change>`, the branch `EnterWorktree` made.
@@ -46,7 +48,25 @@ worktree from inside one." Do nothing else.
 
    The change's own folder is always in scope. Add the code globs when you write the proposal.
 
-## 5. Hand back
+## 5. Propose
 
-Report the worktree, the branch and the change, and that the issue comment appears on the sync's next
-pass once `tasks.md` exists. Then offer the next step: `/grilling` for an open design, else `/opsx:propose <change>`.
+Report the worktree, the branch and the change in one line, then run `/openspec-propose <change>` without
+stopping. A decisions file from an earlier grilling (`docs/decisions/<topic>.md` in the main checkout,
+gitignored, so absent from the worktree) is its input: reconcile against it, cite none of `docs/`. With no
+decisions file and an open design, stop and offer `/grill-with-decisions` instead.
+
+## 6. Review the plan
+
+Once the proposal has no open questions or blockers, run `/review-loop plan <change>`. A question or
+blocker stops the chain: ask it, then resume here.
+
+## 7. Subtract and test first
+
+Once the review is clean, run `/principle-subtract-before-you-add` (removable CODE in what each task group
+touches, never scope) and `/tdd` (which tests each group writes first and sees red). Fold both results into
+the change's tasks and design, then mark it clean in `review.md` with the date.
+
+## 8. Hand back
+
+Unless the user said otherwise, stop and suggest `/openspec-apply-change <change>`. The issue comment
+appears on the sync's next pass once `tasks.md` exists.
