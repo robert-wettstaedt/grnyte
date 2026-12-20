@@ -1,6 +1,6 @@
 /** GoTrue tests for migration 0149 and the branch's GoTrue settings, on its local second stack. */
-import { supabaseAdmin } from '$lib/db/supabaseAdmin.server'
-import { sql } from '$lib/db/testDb'
+import { supabaseAdmin } from '$lib/infra/db/supabaseAdmin.server'
+import { sql } from '$lib/infra/db/testDb'
 import { afterAll, describe, expect, it } from 'vitest'
 import {
   codeSignedIn,

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Stands in for the map-backed field in jsdom: the two pin changes a form can make without a map.
-  import type { ConflictView } from '$lib/forms/conflicts.svelte'
-  import FieldConflict from '$lib/forms/fields/FieldConflict.svelte'
+  import type { ConflictView } from '$lib/components/forms/conflicts.svelte'
+  import FieldConflict from '$lib/components/forms/fields/FieldConflict.svelte'
 
   interface Props {
     conflict?: { other: unknown }

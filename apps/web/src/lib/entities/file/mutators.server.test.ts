@@ -6,8 +6,8 @@ import {
   seedRegion,
   sql,
   type SeedUser,
-} from '$lib/db/testDb'
-import { writeClient } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { writeClient } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The file mutators' wiring: what each answers and how a refusal arrives. The gates themselves are

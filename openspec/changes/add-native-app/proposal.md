@@ -54,6 +54,7 @@ checks moved here from `add-native-auth-handoff` on 2026-11-17.
   - the logo.
 
   The PWA's heading font, warm surface ramp and custom radii are not carried over.
+
 - **Navigation structure.** Three tabs (Explore, Feed, Profile), each with its own stack. Pages
   pushed inside a tab keep the tab bar. The map sheet, forms, editors and the media viewer cover it.
   - iOS uses Expo Router's native tabs.
@@ -258,12 +259,12 @@ those deploys: the old error remote function stays until they are gone.
   `expo-file-system`, `expo-background-task`, `react-native-svg`, `react-native-gesture-handler`,
   `react-native-reanimated`, `@shopify/react-native-skia`, `tus-js-client`. One custom native module
   for Android user-initiated upload jobs.
-- Server: new server-only table `device_push_tokens` in `apps/web/src/lib/db/serverOnly.ts` (RLS on, no
+- Server: new server-only table `device_push_tokens` in `apps/web/src/lib/infra/db/serverOnly.ts` (RLS on, no
   client policies, never synced); new `apns.server.ts` and `fcm.server.ts` beside
   `apps/web/src/lib/entities/notification/push.server.ts` over `node:http2`, `fetch` and `jose`, with the
   cron's push gate per transport; `/api/app/v1/` routes to register and remove a token and to send a
   test push;
-  `apps/web/src/routes/image/[...resourcePath]/+server.ts` and the auth hook (`apps/web/src/lib/hooks/auth.server.ts`)
+  `apps/web/src/routes/image/[...resourcePath]/+server.ts` and the auth hook (`apps/web/src/lib/infra/hooks/auth.server.ts`)
   read a Bearer token there; `oauth/start` gains `confirm`; session end and account deletion remove
   token rows.
 - Secrets in Bitwarden for both environments: the APNs `.p8` key, key id and team id, the FCM service
@@ -280,9 +281,9 @@ those deploys: the old error remote function stays until they are gone.
     `apps/web/src/routes/(app)/(shell)/+layout.svelte`;
   - map sheet: `apps/web/src/routes/(app)/(shell)/(explore)/(map)/+layout.svelte` and
     `apps/web/src/routes/(app)/(shell)/(explore)/Modal/*` (`sheetState.svelte.ts`, `SheetHeading.svelte`);
-  - forms: `apps/web/src/lib/forms/Form.svelte`;
+  - forms: `apps/web/src/lib/components/forms/Form.svelte`;
   - overlays: `apps/web/src/lib/components/Modal/`, `apps/web/src/lib/components/Dialog/Dialog.svelte`,
-    `apps/web/src/lib/state/toast/`, `apps/web/src/lib/state/pill.svelte.ts`;
+    `apps/web/src/lib/ui/state/toast/`, `apps/web/src/lib/ui/state/pill.svelte.ts`;
   - profile and settings: `apps/web/src/lib/components/Profile/ProfileHeader.svelte` (the settings cog),
     `apps/web/src/routes/(app)/settings/+page.svelte` (theme switch, language, `InstallApp`).
 - **Dependencies (app package):**
@@ -309,8 +310,8 @@ those deploys: the old error remote function stays until they are gone.
 
 ### The foundations
 
-- **Moves into the shared library:** `messages/`, `project.inlang`, `apps/web/src/lib/i18n/relativeTime.ts`,
-  `apps/web/src/lib/i18n/collator.ts`, the pure part of `apps/web/src/lib/i18n/units.svelte.ts`, and a list and a
+- **Moves into the shared library:** `messages/`, `project.inlang`, `apps/web/src/lib/ui/i18n/relativeTime.ts`,
+  `apps/web/src/lib/ui/i18n/collator.ts`, the pure part of `apps/web/src/lib/ui/i18n/units.svelte.ts`, and a list and a
   compact-number helper replacing the inline `Intl` calls in `ProfileView.svelte`,
   `ProfileHeader.svelte` and `apps/web/src/routes/(app)/settings/account/delete/+page.svelte`.
 - **Dependencies (app package):** `expo-localization`, the `@formatjs` polyfills for `Intl.Locale`,
@@ -322,7 +323,7 @@ those deploys: the old error remote function stays until they are gone.
   `APP_BUNDLE_IDS` in `constants.ts`, `association.server.ts`, the native Apple sign-in audience
   check, `appleReauth.server.ts`, `oauth/appleSignInEvents.server.ts`, `APP_RETURNS` and push
   registration; `oauth/start` gains an optional `appId` in `v1.contract.json` (a widening).
-- **PWA:** `apps/web/src/lib/logging/report.ts` posts a Sentry envelope to the ingest instead of calling
+- **PWA:** `apps/web/src/lib/infra/logging/report.ts` posts a Sentry envelope to the ingest instead of calling
   `logClientError`; `apps/web/src/lib/logging/errors.remote.ts` and `/api/app/v1/client-errors` stay.
 - **Repository:** `.github/workflows/ci.yml` gains the app job, a new
   `.github/workflows/release-app.yml`, a `release` environment with required review, a

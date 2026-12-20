@@ -1,9 +1,9 @@
 <script lang="ts">
   import Dialog from '$lib/components/Dialog/Dialog.svelte'
+  import { resolveIssueMessage } from '$lib/components/forms/issue'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import MenuRow from '$lib/components/MenuRow/MenuRow.svelte'
   import { tagNameSchema } from '$lib/entities/region/tagVocabulary'
-  import { resolveIssueMessage } from '$lib/forms/issue'
   import { m } from '$lib/paraglide/messages'
   import SettingsSheetRow from '../SettingsSheetRow.svelte'
 

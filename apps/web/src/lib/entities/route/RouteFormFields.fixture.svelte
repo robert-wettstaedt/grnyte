@@ -1,10 +1,10 @@
 <script lang="ts">
   // Stands in for the route fields in jsdom: the name field, and the grade and tags seeded from `route` at mount
   // as the real fields seed them (so a restore has to come through `route`, not the form's seed).
-  import type { Conflicts } from '$lib/forms/conflicts.svelte'
-  import ConflictStrip from '$lib/forms/fields/ConflictStrip.svelte'
-  import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
-  import type { FormStore } from '$lib/forms/store.svelte'
+  import type { Conflicts } from '$lib/components/forms/conflicts.svelte'
+  import ConflictStrip from '$lib/components/forms/fields/ConflictStrip.svelte'
+  import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
+  import type { FormStore } from '$lib/components/forms/store.svelte'
   import type { RouteDetail, RouteFormInput } from './dto'
 
   const {

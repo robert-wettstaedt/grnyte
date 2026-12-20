@@ -14,8 +14,8 @@ const ended: string[] = []
 const fails = { admin: false, hold: false, link: false, verify: false }
 
 vi.mock('$app/server', () => ({ getRequestEvent: () => ({ getClientAddress: () => '203.0.113.9' }) }))
-vi.mock('$lib/logging/failure.server', () => ({ logServerFailure: vi.fn() }))
-vi.mock('$lib/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/logging/failure.server', () => ({ logServerFailure: vi.fn() }))
+vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({
     auth: {
       admin: {

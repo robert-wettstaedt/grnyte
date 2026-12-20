@@ -1,4 +1,4 @@
-import { PillSurface, quietly, rootPill } from '$lib/state/pill.svelte'
+import { PillSurface, quietly, rootPill } from '$lib/ui/state/pill.svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queries } from './queries'
@@ -6,7 +6,7 @@ import { createResource, type QuerySource } from './resource.svelte'
 
 const env = vi.hoisted(() => ({ online: true }))
 
-vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => env.online }))
+vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => env.online }))
 
 /** A Zero client reduced to one query whose rows and result type a test sets by hand. */
 function fakeSource() {

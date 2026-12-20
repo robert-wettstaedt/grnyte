@@ -1,3 +1,4 @@
+import { formError } from '$lib/components/forms/schemas'
 /** The region commands behind re-authentication: an old tab's password reloads, a new page without a confirmation is asked for one. */
 import {
   createThrowawayUser,
@@ -7,9 +8,8 @@ import {
   seedRegion,
   sql,
   type SeedUser,
-} from '$lib/db/testDb'
-import { formError } from '$lib/forms/schemas'
-import { asRequest } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { asRequest } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { deleteRegionCommand, transferRegionOwnershipCommand } from './regions.remote'
 

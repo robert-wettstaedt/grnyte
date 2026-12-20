@@ -1,7 +1,7 @@
 import { command, form } from '$app/server'
-import { botFields } from '$lib/forms/bot/botCheck'
-import { formError, mailedCodeSchema } from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
+import { botFields } from '$lib/components/forms/bot/botCheck'
+import { formError, mailedCodeSchema } from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
 import { invalid } from '@sveltejs/kit'
 import * as body from './forgot-password.server'
 

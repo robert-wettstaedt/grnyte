@@ -1,5 +1,5 @@
 import { command } from '$app/server'
-import { authedCommand } from '$lib/remote/authed.server'
+import { authedCommand } from '$lib/infra/remote/authed.server'
 import { deleteFileSchema, fileVisibilitySchema, finalizeImageSchema, finalizeVideoSchema } from './dto'
 import { deleteMediaFileRow, setFileVisibilityRow } from './edit.server'
 import * as body from './finalize.server'

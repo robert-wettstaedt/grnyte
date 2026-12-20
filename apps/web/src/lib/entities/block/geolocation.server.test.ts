@@ -2,8 +2,8 @@
  * The block pin's two-way link through `geolocation.server.ts`: attach sets both foreign keys, move keeps or
  * writes `estimated`, remove clears both. Skipped without DATABASE_URL.
  */
-import * as schema from '$lib/db/schema'
-import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/db/testDb'
+import * as schema from '$lib/infra/db/schema'
+import { dropGuidebookRegion, reachable, seedRegion, sql } from '$lib/infra/db/testDb'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { attachGeolocation, moveGeolocation, removeGeolocation } from './geolocation.server'

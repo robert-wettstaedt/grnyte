@@ -1,5 +1,5 @@
-import { reachable, sql } from '$lib/db/testDb'
-import { asRequest, commandRefusal } from '$lib/remote/testHarness'
+import { reachable, sql } from '$lib/infra/db/testDb'
+import { asRequest, commandRefusal } from '$lib/infra/remote/testHarness'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { sessionCaller, writeGrant } from '../reauth/reauth.server'
 import { mailForwardingQuery, signInMethodsQuery, unlinkProvider } from './identities.remote'

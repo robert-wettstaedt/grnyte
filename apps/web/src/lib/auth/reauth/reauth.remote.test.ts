@@ -1,12 +1,14 @@
 /** The re-auth commands through the harness: the session gate and a status bound to action and target. */
-import { reachable, seedUsers, type SeedUser } from '$lib/db/testDb'
-import { asRequest, statusOf } from '$lib/remote/testHarness'
+import { reachable, seedUsers, type SeedUser } from '$lib/infra/db/testDb'
+import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { reauthGrantStatus, requestReauthCode } from './reauth.remote'
 import { sessionCaller, writeGrant } from './reauth.server'
 
 const mailed = vi.hoisted(() => ({ count: 0 }))
-vi.mock('$lib/email/send.server', () => ({ sendEmailOutcome: async () => (++mailed.count > 0 ? 'sent' : 'failed') }))
+vi.mock('$lib/infra/email/send.server', () => ({
+  sendEmailOutcome: async () => (++mailed.count > 0 ? 'sent' : 'failed'),
+}))
 
 let user: SeedUser
 

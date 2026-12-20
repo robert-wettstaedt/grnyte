@@ -6,8 +6,8 @@ import type { EntityKind } from '$lib/entities/href'
 import { routeList } from '$lib/entities/route/resources.svelte'
 import { userList } from '$lib/entities/user/resources.svelte'
 import { m } from '$lib/paraglide/messages'
-import { quietly } from '$lib/state/pill.svelte'
 import { expectingMore, type QueryPhase } from '$lib/sync/resource.svelte'
+import { quietly } from '$lib/ui/state/pill.svelte'
 import { entityItemMappers } from './entityItems'
 
 /** A lightweight entity reference: the shape the `@` picker suggests and inserts. */

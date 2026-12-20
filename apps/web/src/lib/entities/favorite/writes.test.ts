@@ -5,7 +5,7 @@ const ROUTE = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
 const sent = vi.hoisted(() => [] as unknown[])
 vi.mock('$lib/sync/mutators', () => ({ mutators: { favorites: { set: (args: unknown) => args } } }))
 vi.mock('$lib/sync/write', () => ({ write: async (args: unknown) => void sent.push(args) }))
-vi.mock('$lib/powersync/db.svelte', () => ({
+vi.mock('$lib/sync/powersync/db.svelte', () => ({
   getPowerSync: () => ({ get: async (_sql: string, [nid]: number[]) => ({ id: nid === -3 ? ROUTE : 'other' }) }),
 }))
 

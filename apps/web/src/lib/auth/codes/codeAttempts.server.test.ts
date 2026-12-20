@@ -1,5 +1,5 @@
 /** grnyte's own count of guessed GoTrue codes per address: 5 tries in a fixed 10-minute window. */
-import { reachable, sql } from '$lib/db/testDb'
+import { reachable, sql } from '$lib/infra/db/testDb'
 import { afterAll, describe, expect, it } from 'vitest'
 import { clearCodeTries, takeCodeTry } from './codeAttempts.server'
 

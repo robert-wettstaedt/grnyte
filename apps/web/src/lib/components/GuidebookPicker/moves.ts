@@ -5,11 +5,11 @@ import type { MergeKind } from '$lib/entities/merge/sides'
 import { moveTopoLines } from '$lib/entities/route/offBlockLines'
 import { moveRoutes } from '$lib/entities/route/writes'
 import { offBlockLinesFingerprint } from '$lib/entities/topo/fingerprint'
+import type { MutationResult } from '$lib/infra/remote/mutation'
 import { m } from '$lib/paraglide/messages'
-import { getPowerSync } from '$lib/powersync/db.svelte'
-import type { MutationResult } from '$lib/remote/mutation'
-import { toaster, withUndo } from '$lib/state/toast/toast'
+import { getPowerSync } from '$lib/sync/powersync/db.svelte'
 import { undoOfQueued } from '$lib/sync/writeResult'
+import { toaster, withUndo } from '$lib/ui/state/toast/toast'
 
 export type MoveKind = MergeKind
 

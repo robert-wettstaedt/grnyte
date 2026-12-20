@@ -19,9 +19,9 @@
  * Needs a VAPID pair and a database, and skips itself without either:
  *   PUBLIC_TOPO_EMAIL=dev@grnyte.rocks PUBLIC_VAPID_KEY=... PRIVATE_VAPID_KEY=... npx vitest run push.server
  */
-import { db } from '$lib/db/db.server'
-import { clientErrorLogs, pushSubscriptions } from '$lib/db/schema'
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
+import { db } from '$lib/infra/db/db.server'
+import { clientErrorLogs, pushSubscriptions } from '$lib/infra/db/schema'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { and, desc, eq, gt, like } from 'drizzle-orm'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync } from 'node:fs'

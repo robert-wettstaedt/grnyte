@@ -1,13 +1,13 @@
+import { formError } from '$lib/components/forms/schemas'
 /**
  * The database-backed half of the region mutation guards.
  *
  * These are the rules that keep a region
  * administrable and its membership consensual, so they are the half worth testing.
  */
-import * as schema from '$lib/db/schema'
-import { events, regionInvitations, regionMembers, regions, users } from '$lib/db/schema'
-import { formError } from '$lib/forms/schemas'
-import { LOCK, lockKey } from '$lib/remote/lock.server'
+import * as schema from '$lib/infra/db/schema'
+import { events, regionInvitations, regionMembers, regions, users } from '$lib/infra/db/schema'
+import { LOCK, lockKey } from '$lib/infra/remote/lock.server'
 import { error } from '@sveltejs/kit'
 import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'

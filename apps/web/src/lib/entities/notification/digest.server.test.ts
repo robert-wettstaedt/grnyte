@@ -1,3 +1,5 @@
+import { BLOCK_ORDER_METADATA } from '$lib/entities/block/order'
+import { stringifyDeletedAscent } from '$lib/entities/event/metadata'
 // @vitest-environment node
 /**
  * The digest sentence, against a real database.
@@ -10,9 +12,7 @@
  *
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
-import { BLOCK_ORDER_METADATA } from '$lib/entities/block/order'
-import { stringifyDeletedAscent } from '$lib/entities/event/metadata'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { m } from '$lib/paraglide/messages'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { digestCopy, entityNames, type DigestEvent } from './digest.server'

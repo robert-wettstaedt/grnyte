@@ -1,8 +1,8 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
+import { at } from '$lib/components/forms/page.fixture.svelte'
+import { formError } from '$lib/components/forms/schemas'
+import { settle } from '$lib/components/forms/screen.fixture'
 import type { RouteDetail } from '$lib/entities/route/dto'
-import { at } from '$lib/forms/page.fixture.svelte'
-import { formError } from '$lib/forms/schemas'
-import { settle } from '$lib/forms/screen.fixture'
 import { refusal } from '$lib/sync/writeResult'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -80,19 +80,19 @@ vi.mock('$lib/entities/user/resources.svelte', () => ({
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/entities/route/writes', () => ({ updateRoute }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/state/engine', () => ({
+vi.mock('$lib/ui/state/engine', () => ({
   awaitsServer: engine.awaitsServer,
   dismissRefusal: engine.dismissRefusal,
   refusals: engine.refusals,
   refusalsAnswered: () => true,
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/state/navigation.svelte', async (original) => ({
+vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
   syncSearchParams,
 }))
-vi.mock('$lib/state/global.svelte', () => ({
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ regions: [], user: { id: 7 }, userRegions: [] }),
 }))
 

@@ -2,8 +2,8 @@
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import Logo from '$lib/assets/logo.svg'
   import { signOut } from '$lib/auth/session.remote'
+  import { resolveErrorMessage } from '$lib/components/forms/issue'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import type { IconName } from '$lib/components/Icon/icons'
   import InstallApp from '$lib/components/InstallApp/InstallApp.svelte'
@@ -11,10 +11,10 @@
   import { toDisplayName } from '$lib/entities/displayName'
   import { acceptPath } from '$lib/entities/region/paths'
   import { acceptRegionInvitation } from '$lib/entities/region/regions.remote'
-  import { resolveErrorMessage } from '$lib/forms/issue'
   import { m } from '$lib/paraglide/messages'
-  import { installPromoMode } from '$lib/state/pwa/install.svelte'
-  import { leaveAfterSignOut } from '$lib/state/pwa/leave.svelte'
+  import Logo from '$lib/ui/assets/logo.svg'
+  import { installPromoMode } from '$lib/ui/state/pwa/install.svelte'
+  import { leaveAfterSignOut } from '$lib/ui/state/pwa/leave.svelte'
   import type { PageProps } from './$types'
 
   // The one screen every invite path lands on: the emailed link, the signed-in bounce from

@@ -1,5 +1,5 @@
+import type * as z from '$lib/components/forms/zod'
 import type { Deletion } from '$lib/entities/moderation/dto'
-import type * as z from '$lib/forms/zod'
 import { whileDeleting } from '$lib/sync/deleting.svelte'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'

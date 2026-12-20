@@ -1,6 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
+  import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
+  import Form from '$lib/components/forms/Form.svelte'
+  import { isAuthoredMessage, resolveIssueMessage, serverMessage } from '$lib/components/forms/issue'
+  import { createFormStore } from '$lib/components/forms/store.svelte'
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
   import { deleteArea } from '$lib/entities/area/writes'
@@ -23,13 +27,9 @@
   import { deleteComment } from '$lib/entities/reaction/writes'
   import { deleteRoute } from '$lib/entities/route/writes'
   import { deleteTopo } from '$lib/entities/topo/writes'
-  import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
-  import Form from '$lib/forms/Form.svelte'
-  import { isAuthoredMessage, resolveIssueMessage, serverMessage } from '$lib/forms/issue'
-  import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { back, exit } from '$lib/state/navigation.svelte'
-  import { notifyUndo, toaster } from '$lib/state/toast/toast'
+  import { back, exit } from '$lib/ui/state/navigation.svelte'
+  import { notifyUndo, toaster } from '$lib/ui/state/toast/toast'
 
   interface Props {
     /** Preselected, from a report; the reason stays the admin's own. */

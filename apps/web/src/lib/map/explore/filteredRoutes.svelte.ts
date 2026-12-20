@@ -2,8 +2,8 @@
    $derived (the new reference is the reactivity) and never mutated afterwards. */
 import { userAscentList } from '$lib/entities/ascent/resources.svelte'
 import { userFavoriteList } from '$lib/entities/favorite/resources.svelte'
-import { isOnline } from '$lib/state/online.svelte'
 import type { QueryPhase, QueryResource } from '$lib/sync/resource.svelte'
+import { isOnline } from '$lib/ui/state/online.svelte'
 import type { ParsedRouteFilter } from './filter'
 
 /**

@@ -1,8 +1,8 @@
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
 import { survivorAnswers } from '$lib/entities/merge/answers.fixture'
 import { offBlockLinesFingerprint } from '$lib/entities/topo/fingerprint'
-import { pushRefusal, writeClient } from '$lib/remote/testHarness'
-import { useMaintainerRegion } from '$lib/remote/testRegion'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
+import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // `routes.merge` through the mutator: what the survivor ends with, what refuses, and what other people keep.

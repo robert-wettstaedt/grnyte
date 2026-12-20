@@ -4,11 +4,11 @@ x-issue: 1152
 x-paths:
   - apps/web/src/lib/zero/**
   - apps/web/src/lib/sync/**
-  - apps/web/src/lib/powersync/**
+  - apps/web/src/lib/sync/powersync/**
   - apps/web/src/lib/entities/**
-  - apps/web/src/lib/state/**
-  - apps/web/src/lib/hooks/**
-  - apps/web/src/lib/remote/**
+  - apps/web/src/lib/ui/state/**
+  - apps/web/src/lib/infra/hooks/**
+  - apps/web/src/lib/infra/remote/**
   - apps/web/src/lib/auth/**
   - apps/web/src/lib/components/**
   - apps/web/src/routes/api/zero/**

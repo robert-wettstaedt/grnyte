@@ -10,12 +10,12 @@ vi.hoisted(() => {
     removeEventListener() {},
   })) as unknown as typeof window.matchMedia
 })
-vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('./MediaLightbox.svelte', () => ({ default: () => {} }))
 // The drop zone's Modal loads this lazily: finish it before the synchronous tests end.
 beforeAll(() => import('$lib/components/Modal/Modal.mobile.svelte'), 30_000)
 const connection = vi.hoisted(() => ({ online: true }))
-vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => connection.online }))
+vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => connection.online }))
 vi.mock('$lib/entities/file/upload-manager.svelte', () => ({
   dropPending: vi.fn(),
   pendingUploads: [],

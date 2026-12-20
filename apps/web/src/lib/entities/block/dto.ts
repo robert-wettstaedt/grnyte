@@ -1,9 +1,9 @@
-import type { Block } from '$lib/db/schema'
+import { boundedDegrees, deviceUuid, optionalCoordinate, rowId, rowIdFromString } from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
 import type { AreaListItem } from '$lib/entities/area/dto'
 import type { DisplayName } from '$lib/entities/displayName'
 import type { Geolocation } from '$lib/entities/geolocation/dto'
-import { boundedDegrees, deviceUuid, optionalCoordinate, rowId, rowIdFromString } from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
+import type { Block } from '$lib/infra/db/schema'
 
 export type BlockDetail = BlockListItem & {
   /** The stored parent, which a delete leaves for: never read off the `areas` trail, which may lag. */

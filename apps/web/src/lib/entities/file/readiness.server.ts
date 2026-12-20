@@ -1,10 +1,10 @@
-import { pinnedTx } from '$lib/db/pinned.server'
-import { bunnyStreams, files } from '$lib/db/schema'
 import { notify } from '$lib/entities/notification/notification.server'
-import { DAY_MS } from '$lib/i18n/relativeTime'
-import { logServerFailure } from '$lib/logging/failure.server'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { bunnyStreams, files } from '$lib/infra/db/schema'
+import { logServerFailure } from '$lib/infra/logging/failure.server'
 // Type-only, so nothing here pulls the provider's `$env/static/private` keys into a test.
-import type { VideoProvider } from '$lib/videos/provider.server'
+import type { VideoProvider } from '$lib/infra/media/videos/provider.server'
+import { DAY_MS } from '$lib/ui/i18n/relativeTime'
 import { and, eq, ne, sql } from 'drizzle-orm'
 import type { HostAnswer, VideoReadiness } from './dto'
 

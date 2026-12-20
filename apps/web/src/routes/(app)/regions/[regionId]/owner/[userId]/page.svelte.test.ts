@@ -6,8 +6,8 @@ import {
   resetReauthRemote,
   submitNeedingConfirmation,
 } from '$lib/auth/reauth/reauth.fixture'
-import { formError } from '$lib/forms/schemas'
-import { settle } from '$lib/forms/screen.fixture'
+import { formError } from '$lib/components/forms/schemas'
+import { settle } from '$lib/components/forms/screen.fixture'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -44,8 +44,8 @@ vi.mock(
   '$lib/auth/methods/identities.remote',
   async () => (await import('$lib/auth/reauth/reauth.fixture')).identitiesRemote,
 )
-vi.mock('$lib/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
-vi.mock('$lib/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7 }, userRegions: [] }) }))
+vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({ ...(await original<object>()), exit: vi.fn() }))
+vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 7 }, userRegions: [] }) }))
 
 const submitButton = () => screen.getByRole('button', { name: 'Hand over' })
 

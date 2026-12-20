@@ -15,10 +15,10 @@
   import { eventFeed } from '$lib/entities/event/feed.svelte'
   import { userList } from '$lib/entities/user/resources.svelte'
   import { m } from '$lib/paraglide/messages.js'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { syncSearchParams } from '$lib/state/navigation.svelte'
-  import { quietly } from '$lib/state/pill.svelte'
   import { expectingMore } from '$lib/sync/resource.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { syncSearchParams } from '$lib/ui/state/navigation.svelte'
+  import { quietly } from '$lib/ui/state/pill.svelte'
 
   const global = getGlobalState()
 

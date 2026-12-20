@@ -4,9 +4,9 @@
 
 See proposal.md for why. The code facts the design rests on (counted on 2026-11-07):
 
-- Reads: 44 Zero query definitions (34 in 16 entity `queries.ts` files, 10 in `apps/web/src/lib/zero/guidebook.ts`), consumed through 46 resource factories in 17 `resources.svelte.ts` modules plus 15 `createResource` sites in `EntitySearch` and `Markdown`. 26 screens read `QueryState`, 10 use `summaryOf`, 13 forms use `waitFor`. The trial proved the pattern on the block page: a TanStack DB live query reshaped into Zero's camelCase row (`apps/web/src/lib/powersync/block.svelte.ts`), so the mapper, `QueryState`, `summaryOf` and `Form` ran unchanged and the page diff was four import lines.
-- Sync shell: about 2,000 lines in `apps/web/src/lib/zero/{z,resource}.svelte.ts`, `offline.ts`, `connection.ts`, `authRecovery.ts`, `ttlSource.svelte.ts`, `coverage.ts`, `apps/web/src/lib/state/{sync,online,pill,device}.svelte.ts`, 13 test files. Half of it exists because Zero has no stream-level "has synced" signal. Only 8 non-test files import `z.svelte` directly.
-- Trial code in this worktree: `apps/web/src/lib/powersync/{db.svelte,resource.svelte,collections,schema,block.svelte,favorite.svelte}.ts`, `trial3-setup/powersync-mongo/{service,sync-config}.yaml` (11 streams, 20 tables), the headless clients in `trial3-setup/datausage/`.
+- Reads: 44 Zero query definitions (34 in 16 entity `queries.ts` files, 10 in `apps/web/src/lib/zero/guidebook.ts`), consumed through 46 resource factories in 17 `resources.svelte.ts` modules plus 15 `createResource` sites in `EntitySearch` and `Markdown`. 26 screens read `QueryState`, 10 use `summaryOf`, 13 forms use `waitFor`. The trial proved the pattern on the block page: a TanStack DB live query reshaped into Zero's camelCase row (`apps/web/src/lib/sync/powersync/block.svelte.ts`), so the mapper, `QueryState`, `summaryOf` and `Form` ran unchanged and the page diff was four import lines.
+- Sync shell: about 2,000 lines in `apps/web/src/lib/zero/{z,resource}.svelte.ts`, `offline.ts`, `connection.ts`, `authRecovery.ts`, `ttlSource.svelte.ts`, `coverage.ts`, `apps/web/src/lib/ui/state/{sync,online,pill,device}.svelte.ts`, 13 test files. Half of it exists because Zero has no stream-level "has synced" signal. Only 8 non-test files import `z.svelte` directly.
+- Trial code in this worktree: `apps/web/src/lib/sync/powersync/{db.svelte,resource.svelte,collections,schema,block.svelte,favorite.svelte}.ts`, `trial3-setup/powersync-mongo/{service,sync-config}.yaml` (11 streams, 20 tables), the headless clients in `trial3-setup/datausage/`.
 - Prod: one VPS, `deployment/docker-compose.zero.yml` (zero-cache 1.11, a CVR Postgres, `nginx-main` with a host-certbot cert), deployed by `.github/workflows/deploy-zero.yml` from a Bitwarden allowlist of `ZERO_*` keys. The app on Vercel knows only `PUBLIC_ZERO_URL`.
 - Constraints: never two engines in a shipped build; the deploy-gap rule (one release of overlap, args only widen); AGENTS.md's worktree rules (no shared-DB migration from a worktree, stage by name).
 
@@ -28,9 +28,9 @@ See proposal.md for why. The code facts the design rests on (counted on 2026-11-
 
 ### D1. Reads: one resource adapter, mappers unchanged
 
-Extend the trial's `psResource` (`apps/web/src/lib/powersync/resource.svelte.ts`, 40 lines) into the one way a resource is built: a TanStack DB live query plus a `select` that reshapes rows through a `toZeroRow` shim (snake_case ISO rows to camelCase ms timestamps, parsed jsonb, booleans, unwrapped parent chains). Each `entities/<name>/resources.svelte.ts` keeps its exported factories and replaces the `createResource(query, mapper, opts)` bodies in place. The 18 mappers do not change.
+Extend the trial's `psResource` (`apps/web/src/lib/sync/powersync/resource.svelte.ts`, 40 lines) into the one way a resource is built: a TanStack DB live query plus a `select` that reshapes rows through a `toZeroRow` shim (snake_case ISO rows to camelCase ms timestamps, parsed jsonb, booleans, unwrapped parent chains). Each `entities/<name>/resources.svelte.ts` keeps its exported factories and replaces the `createResource(query, mapper, opts)` bodies in place. The 18 mappers do not change.
 
-Alternatives: rewrite the mappers against PowerSync rows (a day more now, and the row shape is still in flux until the feed lands in R2); a parallel `apps/web/src/lib/powersync/<entity>.svelte.ts` set as the trial did (AGENTS.md says components read through the entity's resources module, and the trial's aliased imports are the thing to undo).
+Alternatives: rewrite the mappers against PowerSync rows (a day more now, and the row shape is still in flux until the feed lands in R2); a parallel `apps/web/src/lib/sync/powersync/<entity>.svelte.ts` set as the trial did (AGENTS.md says components read through the entity's resources module, and the trial's aliased imports are the thing to undo).
 
 Per query, three shapes:
 
@@ -42,7 +42,7 @@ Per query, three shapes:
 
 ### D2. Sync shell: PowerSync status replaces the hand-built signals
 
-`apps/web/src/lib/powersync/db.svelte.ts` grows into the shell: one `PowerSyncDatabase` per account file (`grnyte-<uid>.sqlite`), the connector pulling its token from `supabase.auth.getSession()` inside `fetchCredentials` (which removes `authRecovery.ts`, its test and the layout's second effect), status into `$state`. Deleted: `z.svelte.ts`, `offline.ts`, `coverage.ts`, `ttlSource.svelte.ts`, `connection.ts`, `apps/web/src/lib/logging/resumeLog.ts` and the `settings/errors` section that renders it, the three sync stamps and their tests. Kept with their public contract: `QueryPhase`/`QueryResource`/`resolvePhase`/`summaryOf` in `resource.svelte.ts` (49 importers; the file moves to `$lib/sync/` in R3 with one mechanical rename), `isOnline` (25 non-test importers), `PillSurface`, `wipe.ts`, `device.svelte.ts`, the status bar shape.
+`apps/web/src/lib/sync/powersync/db.svelte.ts` grows into the shell: one `PowerSyncDatabase` per account file (`grnyte-<uid>.sqlite`), the connector pulling its token from `supabase.auth.getSession()` inside `fetchCredentials` (which removes `authRecovery.ts`, its test and the layout's second effect), status into `$state`. Deleted: `z.svelte.ts`, `offline.ts`, `coverage.ts`, `ttlSource.svelte.ts`, `connection.ts`, `apps/web/src/lib/infra/logging/resumeLog.ts` and the `settings/errors` section that renders it, the three sync stamps and their tests. Kept with their public contract: `QueryPhase`/`QueryResource`/`resolvePhase`/`summaryOf` in `resource.svelte.ts` (49 importers; the file moves to `$lib/sync/` in R3 with one mechanical rename), `isOnline` (25 non-test importers), `PillSurface`, `wipe.ts`, `device.svelte.ts`, the status bar shape.
 
 Mappings:
 
@@ -62,7 +62,7 @@ Account switch keeps the reload contract (`wipeAndLeave` reloads). `clearPowerSy
 
 Since task 8.7 (D12) the guidebook no longer arrives as one unit: a `map` stream at priority 1 carries `areas`, `blocks` and `geolocations` with `guidebook`'s membership and contested-signup predicates; `guidebook`, `region_activity` and `members` sit at 2 and `media` at 3. A resource reading only the map's tables waits on `map`, one mixing them with the guidebook's waits on `guidebook`. A screen opened before its stream has synced once shows arriving, and once synced no screen of that region ever waits (the `sync/query-readiness` delta). Rule 2 of the remeasure is what checks that the first open is no worse than today.
 
-The predicates are the whole boundary: RLS does not see the sync path. So the review loop runs with `+security` against the 39 cases in `apps/web/src/lib/db/regionPolicies.test.ts` (deactivated membership, soft-deleted regions, `files.visibility`, content_removed rows), and D7 adds a test that runs on every `npm test`.
+The predicates are the whole boundary: RLS does not see the sync path. So the review loop runs with `+security` against the 39 cases in `apps/web/src/lib/infra/db/regionPolicies.test.ts` (deactivated membership, soft-deleted regions, `files.visibility`, content_removed rows), and D7 adds a test that runs on every `npm test`.
 
 Ascents of a deleted route (the route is soft-deleted so an undo restores them; the ascents stay live) still sync, and the ascent resources hide them: a deleted route takes its ascents with it on screen (the user's decision, 2026-11-07). Filtering them in the stream instead (`route_fk IN (SELECT id FROM routes WHERE deleted_at IS NULL)`) was measured with the sync-rules engine to make one bucket per live route, past the 1,000-bucket limit in any real region.
 
@@ -70,7 +70,7 @@ A sync-config change re-replicates the whole upstream before activating (20 to 9
 
 ### D4. Client schema generated from drizzle, not hand-written
 
-`apps/web/src/lib/powersync/schema.ts` is generated by a small script from `apps/web/src/lib/db/schema.ts` for the tables the sync config names (snake_case columns, `nid` integer copies for every joined table because PowerSync's `id` is text and TanStack compares strictly, declared indexes for every column a `where` or join reads). A test pins the generated table list to `deployment/powersync/sync-config.yaml`. The trial hand-wrote only the block page's columns, which is where silent column drift would land across 44 trees.
+`apps/web/src/lib/sync/powersync/schema.ts` is generated by a small script from `apps/web/src/lib/infra/db/schema.ts` for the tables the sync config names (snake_case columns, `nid` integer copies for every joined table because PowerSync's `id` is text and TanStack compares strictly, declared indexes for every column a `where` or join reads). A test pins the generated table list to `deployment/powersync/sync-config.yaml`. The trial hand-wrote only the block page's columns, which is where silent column drift would land across 44 trees.
 
 ### D5. Infra: beside zero-cache, its own name, its own secrets
 
@@ -126,7 +126,7 @@ An empty answer is a claim the app acts on: the layout sends a member with no re
 - PowerSync stores a stream's `hasSynced` and `lastSyncedAt` on disk and reports them on open, before it reconnects. They describe the previous session.
 - The TanStack collections copy synced rows in after PowerSync applies them: each collection's diff triggers write to its own TEMP tracking table, flushed on a throttled change callback (on an OPFS store they would be ordinary tables, which the probe would then have to read from `sqlite_master` too). For a moment the stream reads synced while the collection is still empty.
 
-So `psResource` (`apps/web/src/lib/powersync/resource.svelte.ts`) decides from these:
+So `psResource` (`apps/web/src/lib/sync/powersync/resource.svelte.ts`) decides from these:
 
 - Online, a resource answers once its stream is confirmed (`streamConfirmed` in `db.svelte.ts`): its `lastSyncedAt` is at or after the moment the file was opened, and a probe under the write lock finds this tab's tracking tables empty. Until then, rows already on the device show as `arriving`: visible, but nothing treats an empty result as true.
 - The probe counts only the tracking tables this tab's collections registered (`registerCollections`, from each collection's `utils.getMeta()`). Desktop tabs share one connection, so a closed tab's tables stay on it and would hold confirmation back for the rest of the browser session.

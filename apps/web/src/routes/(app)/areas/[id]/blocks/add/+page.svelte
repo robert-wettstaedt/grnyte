@@ -2,6 +2,10 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
+  import FormGate from '$lib/components/forms/gate/FormGate.svelte'
+  import { noEditPermission, seedKeyOf } from '$lib/components/forms/gate/gate'
+  import { randomId } from '$lib/components/forms/randomId'
+  import { createFormStore } from '$lib/components/forms/store.svelte'
   import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/WriteOutcomes/kept'
   import { canAddBlock } from '$lib/entities/area/permissions'
   import { areaDetail } from '$lib/entities/area/resources.svelte'
@@ -10,13 +14,9 @@
   import { createBlock } from '$lib/entities/block/writes'
   import { rowNid } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
-  import FormGate from '$lib/forms/gate/FormGate.svelte'
-  import { noEditPermission, seedKeyOf } from '$lib/forms/gate/gate'
-  import { randomId } from '$lib/forms/randomId'
-  import { createFormStore } from '$lib/forms/store.svelte'
   import { coordsFromParams } from '$lib/map/map'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
 
   const store = createFormStore(blockActionSchema)
   // Opened from its refusal notice: the refused create under its own uuid, read in the seed.

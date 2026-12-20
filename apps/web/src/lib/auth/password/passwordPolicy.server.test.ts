@@ -1,4 +1,4 @@
-import { hangingFetch } from '$lib/db/secretKey.fixture'
+import { hangingFetch } from '$lib/infra/db/secretKey.fixture'
 import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { checkPassword } from './passwordPolicy.server'

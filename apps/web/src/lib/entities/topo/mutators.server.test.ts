@@ -1,6 +1,6 @@
-import { dropGuidebookRegion, reachable, seedBlock, sql, type SeedUser } from '$lib/db/testDb'
-import { orderFingerprint } from '$lib/forms/fingerprint'
-import { seedWriter } from '$lib/remote/testHarness'
+import { orderFingerprint } from '$lib/components/forms/fingerprint'
+import { dropGuidebookRegion, reachable, seedBlock, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { seedWriter } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 // The topo mutators' wiring: what each answers and how a refusal arrives. The guards are

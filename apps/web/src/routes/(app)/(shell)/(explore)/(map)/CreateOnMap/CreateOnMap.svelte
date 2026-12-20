@@ -12,11 +12,11 @@
   import { blockMapList } from '$lib/entities/block/resources.svelte'
   import { uploaded } from '$lib/entities/deviceId.svelte'
   import { regionDisplayName } from '$lib/entities/region/mapper'
-  import { nameCollator } from '$lib/i18n/collator'
   import { formatCoord, formatMetres } from '$lib/map/map'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { push } from '$lib/state/navigation.svelte'
+  import { nameCollator } from '$lib/ui/i18n/collator'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { push } from '$lib/ui/state/navigation.svelte'
   import { ancestorDistances, findNearestSector, sectorDistances } from './sectorLocator'
 
   // The create entry point on the /explore map: a FAB (editors only) opens the region's create

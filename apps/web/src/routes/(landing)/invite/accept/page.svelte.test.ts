@@ -1,4 +1,4 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
 import { setLocale } from '$lib/paraglide/runtime'
 import { render } from '@testing-library/svelte'
 import { expect, it, onTestFinished, vi } from 'vitest'
@@ -12,7 +12,7 @@ vi.mock('$lib/auth/session.remote', () => ({
   },
 }))
 vi.mock('$lib/entities/region/regions.remote', () => ({ acceptRegionInvitation: vi.fn() }))
-vi.mock('$lib/state/pwa/wipe', () => ({ wipeAndLeave: vi.fn() }))
+vi.mock('$lib/ui/state/pwa/wipe', () => ({ wipeAndLeave: vi.fn() }))
 
 const bold = () => [...document.querySelectorAll('b')].map((node) => node.textContent)
 

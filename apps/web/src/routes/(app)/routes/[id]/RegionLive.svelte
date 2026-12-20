@@ -6,8 +6,8 @@
   import { canEditRegion } from '$lib/entities/region/permissions'
   import { routeList } from '$lib/entities/route/resources.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { storage } from '$lib/state/storage'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { storage } from '$lib/ui/state/storage'
 
   /**
    * The end of the onboarding chain: the founder made the first route in their region, so the

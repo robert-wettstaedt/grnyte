@@ -1,4 +1,4 @@
-import { formError } from '$lib/forms/schemas'
+import { formError } from '$lib/components/forms/schemas'
 import { describe, expect, it } from 'vitest'
 import {
   BBOX_PLACEHOLDER,

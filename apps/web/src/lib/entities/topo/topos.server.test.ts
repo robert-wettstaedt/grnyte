@@ -22,8 +22,8 @@ import {
   seedUsers,
   sql,
   type SeedUser,
-} from '$lib/db/testDb'
-import { pushRefusal, writeClient, type PushedResult } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { pushRefusal, writeClient, type PushedResult } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const REGION = '__topos_remote__'

@@ -8,8 +8,8 @@
   import type { BlockDetail } from '$lib/entities/block/dto'
   import { routeDetail } from '$lib/entities/route/resources.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { isOnline } from '$lib/state/online.svelte'
-  import { toaster } from '$lib/state/toast/toast'
+  import { isOnline } from '$lib/ui/state/online.svelte'
+  import { toaster } from '$lib/ui/state/toast/toast'
   import TopoEditRouteForm from './TopoEditRouteForm.svelte'
 
   interface Props {

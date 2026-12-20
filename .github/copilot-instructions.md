@@ -6,8 +6,8 @@ This project uses i18n. Do not hardcode user-visible text.
 
 1. Always render user-facing text with the project translation function (for example `t(...)` from `getI18n()`).
 2. Before adding a new translation key, search existing keys in both locale files:
-   - `src/lib/i18n/locales/en.json`
-   - `src/lib/i18n/locales/de.json`
+   - `src/lib/ui/i18n/locales/en.json`
+   - `src/lib/ui/i18n/locales/de.json`
 3. Reuse existing keys whenever possible.
 4. Only add a new key when no suitable key already exists.
 5. Any new key must be added to both locale files with matching paths.

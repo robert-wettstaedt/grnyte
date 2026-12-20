@@ -2,6 +2,10 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
+  import Form from '$lib/components/forms/Form.svelte'
+  import { noEditPermission } from '$lib/components/forms/gate/gate'
+  import { randomId } from '$lib/components/forms/randomId'
+  import { createFormStore } from '$lib/components/forms/store.svelte'
   import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/WriteOutcomes/kept'
   import AreaFormFields from '$lib/entities/area/AreaFormFields.svelte'
   import { createAreaSchema, type AreaFormInput } from '$lib/entities/area/dto'
@@ -10,12 +14,8 @@
   import { createArea } from '$lib/entities/area/writes'
   import { rowNid, rowRef } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
-  import Form from '$lib/forms/Form.svelte'
-  import { noEditPermission } from '$lib/forms/gate/gate'
-  import { randomId } from '$lib/forms/randomId'
-  import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
 
   const store = createFormStore(createAreaSchema)
   // Opened from its refusal notice: the refused create under its own uuid, read in the seed.

@@ -5,7 +5,7 @@ import { mutators } from './mutators'
 import { deliver, forgetUnanswered, setWriteToken, write } from './write'
 
 let online = true
-vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => online }))
+vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => online }))
 // Kit's client runtime, which a unit test has no page for.
 vi.mock('./read.remote', () => ({ readQuery: vi.fn() }))
 const db = { file: 'account' }
@@ -17,10 +17,10 @@ const queue = vi.hoisted(() => ({
   enqueue: vi.fn(),
   settle: vi.fn(),
 }))
-vi.mock('$lib/powersync/queue', () => queue)
+vi.mock('$lib/sync/powersync/queue', () => queue)
 /** The device's catch-up after an applied write: done at once, or held until the test lets it finish. */
 const sync = vi.hoisted(() => ({ calls: 0, finish: () => {}, held: false }))
-vi.mock('$lib/powersync/db.svelte', () => ({
+vi.mock('$lib/sync/powersync/db.svelte', () => ({
   catchUp: () => {
     sync.calls++
     return sync.held ? new Promise<void>((resolve) => (sync.finish = resolve)) : Promise.resolve()
@@ -28,14 +28,14 @@ vi.mock('$lib/powersync/db.svelte', () => ({
   getPowerSync: () => db,
   noteQueued: async () => {},
 }))
-vi.mock('$lib/powersync/queueable', async (original) => ({
+vi.mock('$lib/sync/powersync/queueable', async (original) => ({
   queueable: {
     ...(await original<{ queueable: object }>()).queueable,
     'ascents.create': { name: 'ascent entry' },
     'reactions.deleteComment': { name: 'delete entry' },
   },
 }))
-const { queueable } = await import('$lib/powersync/queueable')
+const { queueable } = await import('$lib/sync/powersync/queueable')
 
 type Sent = { body: { args: unknown; id: string; name: string }; init: RequestInit; url: string }
 let sent: Sent[] = []

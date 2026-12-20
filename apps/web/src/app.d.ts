@@ -1,6 +1,6 @@
 import type { AppPermission, RegionPermission, VerifiedClaims, VerifiedToken } from '$lib/auth'
-import type { InferResultType } from '$lib/db/types'
 import type { UserRegion } from '$lib/entities/region/dto'
+import type { InferResultType } from '$lib/infra/db/types'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
 // See https://kit.svelte.dev/docs/types#app
@@ -78,7 +78,7 @@ declare global {
   }
 
   // Not in lib.dom: `beforeinstallprompt` is a Chromium extension (Chrome, Edge, Opera, Samsung),
-  // never implemented in Safari or Firefox. See $lib/state/pwa/install.svelte.
+  // never implemented in Safari or Firefox. See $lib/ui/state/pwa/install.svelte.
   interface BeforeInstallPromptEvent extends Event {
     prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }>
   }
@@ -88,7 +88,7 @@ declare global {
     // bootstrap in src/app.html so it runs before first paint; called by ThemeSwitch on change.
     __applyTheme?: () => void
     // The stashed install prompt, caught by the inline script in src/app.html because the event
-    // beats the client bundle on a server-rendered page. Read by $lib/state/pwa/install.svelte.
+    // beats the client bundle on a server-rendered page. Read by $lib/ui/state/pwa/install.svelte.
     __installPrompt?: BeforeInstallPromptEvent | null
   }
 

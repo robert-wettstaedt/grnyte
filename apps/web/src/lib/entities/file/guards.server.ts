@@ -7,10 +7,10 @@
  * and video attach can never diverge again (they once did: the image path shipped with no check).
  */
 import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth'
-import * as schema from '$lib/db/schema'
-import { files } from '$lib/db/schema'
+import { formError } from '$lib/components/forms/schemas'
 import type { UserRegion } from '$lib/entities/region/dto'
-import { formError } from '$lib/forms/schemas'
+import * as schema from '$lib/infra/db/schema'
+import { files } from '$lib/infra/db/schema'
 import { error } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'

@@ -4,10 +4,10 @@
  */
 import { CONTESTED_SIGNUP, SIGNUP_MARKER } from '$lib/auth'
 import { issueResendToken } from '$lib/auth/server/contested.server'
-import { deleteAccountRows } from '$lib/db/testAccounts'
-import { deleteStaleFixtureAccounts, fixtureRun, reachable, sql } from '$lib/db/testDb'
-import { solvedProofOfWork } from '$lib/forms/bot/proofOfWorkFixture'
-import { asAnonymousRequest, callForm, refusalKeys } from '$lib/remote/testHarness'
+import { solvedProofOfWork } from '$lib/components/forms/bot/proofOfWorkFixture'
+import { deleteAccountRows } from '$lib/infra/db/testAccounts'
+import { deleteStaleFixtureAccounts, fixtureRun, reachable, sql } from '$lib/infra/db/testDb'
+import { asAnonymousRequest, callForm, refusalKeys } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resendSignupCode, signUp } from './signup.remote'
 
@@ -41,14 +41,14 @@ vi.mock('$lib/auth/password/passwordPolicy.server', () => ({
   checkPassword: async () => (policy.breached ? 'breached' : 'ok'),
 }))
 
-vi.mock('$lib/email/send.server', () => ({
+vi.mock('$lib/infra/email/send.server', () => ({
   sendEmail: async (input: { body: string[]; footnote: string; template: string; to: string }) => {
     mailed.push({ template: input.template, text: [...input.body, input.footnote].join(' '), to: input.to })
     return true
   },
 }))
 
-vi.mock('$lib/db/supabaseAdmin.server', () => ({
+vi.mock('$lib/infra/db/supabaseAdmin.server', () => ({
   supabaseAdmin: () => ({
     auth: {
       admin: {

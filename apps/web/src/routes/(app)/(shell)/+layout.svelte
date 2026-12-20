@@ -3,9 +3,9 @@
   import TabBar from '$lib/components/AppNav/TabBar.svelte'
   import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
   import PillHost from '$lib/components/StatusPill/PillHost.svelte'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { createPillSurface } from '$lib/state/pill.svelte'
-  import { createScrollSurface } from '$lib/state/scroll'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { createPillSurface } from '$lib/ui/state/pill.svelte'
+  import { createScrollSurface } from '$lib/ui/state/scroll'
 
   const { children } = $props()
 

@@ -1,6 +1,6 @@
 import { command, query } from '$app/server'
 import { REAUTH_ACTIONS, REAUTH_TARGET_MAX } from '$lib/auth'
-import * as z from '$lib/forms/zod'
+import * as z from '$lib/components/forms/zod'
 import * as body from './reauthSteps.server'
 
 const subject = z.object({

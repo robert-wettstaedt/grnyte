@@ -7,10 +7,15 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import Image from '$lib/components/Image/Image.svelte'
   import type { MediaFile } from '$lib/entities/file/dto'
-  import type { DerivativeSize } from '$lib/images/derivatives'
+  import type { DerivativeSize } from '$lib/infra/media/images/derivatives'
+  import {
+    nextDerivativeStage,
+    videoView,
+    watchReadiness,
+    type DerivativeStage,
+  } from '$lib/infra/media/videos/view.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/state/motion.svelte'
-  import { nextDerivativeStage, videoView, watchReadiness, type DerivativeStage } from '$lib/videos/view.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
   import type { Snippet } from 'svelte'
   import type { ClassValue } from 'svelte/elements'
   import { fade } from 'svelte/transition'

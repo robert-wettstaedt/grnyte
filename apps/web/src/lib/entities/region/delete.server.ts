@@ -1,7 +1,7 @@
 import { spendGrant, type ReauthCaller } from '$lib/auth/reauth/reauth.server'
-import { pinnedTx } from '$lib/db/pinned.server'
-import { activities } from '$lib/db/retired'
-import * as schema from '$lib/db/schema'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { activities } from '$lib/infra/db/retired'
+import * as schema from '$lib/infra/db/schema'
 import {
   areas,
   ascents,
@@ -27,10 +27,10 @@ import {
   topos,
   users,
   userSettings,
-} from '$lib/db/schema'
-import { regionDeletedEmailContent } from '$lib/email/membership'
-import { sendEmailOutcome } from '$lib/email/send.server'
-import { contactLocale } from '$lib/i18n/message'
+} from '$lib/infra/db/schema'
+import { regionDeletedEmailContent } from '$lib/infra/email/membership'
+import { sendEmailOutcome } from '$lib/infra/email/send.server'
+import { contactLocale } from '$lib/ui/i18n/message'
 import { and, count, eq, inArray, ne } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'

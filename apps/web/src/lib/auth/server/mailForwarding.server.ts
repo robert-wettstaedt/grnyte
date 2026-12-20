@@ -1,5 +1,5 @@
 import { labelledKey } from '$lib/auth/server/keys.server'
-import { pinnedTx } from '$lib/db/pinned.server'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
 import { sql } from 'drizzle-orm'
 import { createHmac } from 'node:crypto'
 

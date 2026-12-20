@@ -1,9 +1,9 @@
 import { PUBLIC_ORIGIN } from '$env/static/public'
 import type { ReauthAction } from '$lib/auth'
-import { pinnedTx } from '$lib/db/pinned.server'
-import { authEvents } from '$lib/db/serverOnly'
-import { logServerFailure } from '$lib/logging/failure.server'
-import { stringifyError } from '$lib/logging/stringify'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { authEvents } from '$lib/infra/db/serverOnly'
+import { logServerFailure } from '$lib/infra/logging/failure.server'
+import { stringifyError } from '$lib/infra/logging/stringify'
 import { m } from '$lib/paraglide/messages'
 import { and, count, eq, gt, gte, sql } from 'drizzle-orm'
 

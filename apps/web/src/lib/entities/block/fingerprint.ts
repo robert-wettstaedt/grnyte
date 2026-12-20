@@ -1,4 +1,4 @@
-import { fingerprint } from '$lib/forms/fingerprint'
+import { fingerprint } from '$lib/components/forms/fingerprint'
 
 /** A block's pin, in the shape both sides of the comparison can see. */
 export interface BlockGeolocation {

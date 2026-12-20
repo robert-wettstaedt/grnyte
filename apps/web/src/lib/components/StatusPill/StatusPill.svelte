@@ -5,8 +5,8 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
   import LoadingIndicator from '$lib/components/LoadingIndicator/LoadingIndicator.svelte'
-  import { motion } from '$lib/state/motion.svelte'
-  import type { PillOffer } from '$lib/state/pill.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
+  import type { PillOffer } from '$lib/ui/state/pill.svelte'
   import type { ClassValue } from 'svelte/elements'
   import { fade, fly } from 'svelte/transition'
 

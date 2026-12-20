@@ -6,18 +6,18 @@
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
-  import { formatDateTime } from '$lib/i18n/relativeTime'
+  import { clearResumeLog, readResumeLog } from '$lib/infra/logging/resumeLog'
   import { listErrorLogs } from '$lib/logging/errors.remote'
-  import { clearResumeLog, readResumeLog } from '$lib/logging/resumeLog'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
-  import { back } from '$lib/state/navigation.svelte'
+  import { formatDateTime } from '$lib/ui/i18n/relativeTime'
+  import { back } from '$lib/ui/state/navigation.svelte'
 
   // Created once rather than inside a $derived: the query takes no arguments, so there is
   // nothing for it to react to.
   const logs = remoteResource(listErrorLogs())
 
-  // Temporary instrumentation, device-local: see `$lib/logging/resumeLog`. Newest first here,
+  // Temporary instrumentation, device-local: see `$lib/infra/logging/resumeLog`. Newest first here,
   // appended oldest-first there. Read into state so clearing re-renders without a reload.
   let resumes = $state(readResumeLog().toReversed())
 

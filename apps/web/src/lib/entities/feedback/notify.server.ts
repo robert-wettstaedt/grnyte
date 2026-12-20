@@ -4,9 +4,9 @@
  * Not a `notifications` row: every inbox row needs a `region_fk`, and feedback is about the app,
  * not a region. Mirrors `signup.server.ts`.
  */
-import { feedbackAlertEmailContent } from '$lib/email/feedback'
-import { resolveMessage } from '$lib/i18n/message'
+import { feedbackAlertEmailContent } from '$lib/infra/email/feedback'
 import { m } from '$lib/paraglide/messages'
+import { resolveMessage } from '$lib/ui/i18n/message'
 import { alertAppAdmins } from '../notification/adminAlert.server'
 import type { FeedbackKind } from './dto'
 import { FEEDBACK_KIND_KEYS } from './mapper'

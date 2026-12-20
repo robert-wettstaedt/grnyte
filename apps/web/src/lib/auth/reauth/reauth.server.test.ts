@@ -1,6 +1,6 @@
 /** The re-auth server API on a real database: codes, their limits, and grants bound to one caller, action and target. */
-import { pinnedTx } from '$lib/db/pinned.server'
-import { reachable, sql } from '$lib/db/testDb'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { reachable, sql } from '$lib/infra/db/testDb'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   bindLinkGrant,
@@ -16,7 +16,7 @@ import {
 } from './reauth.server'
 
 const mailed = vi.hoisted(() => [] as string[])
-vi.mock('$lib/email/send.server', () => ({
+vi.mock('$lib/infra/email/send.server', () => ({
   sendEmailOutcome: async ({ subject }: { subject: string }) => {
     mailed.push(subject)
     return 'sent'

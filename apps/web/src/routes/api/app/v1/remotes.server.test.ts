@@ -3,6 +3,10 @@
  * remote's answer, a caller the shared body refuses is refused. Skipped without a database.
  */
 import { appCall } from '$lib/auth/app/appRequest.fixture'
+import { userContributionCount } from '$lib/entities/event/events.remote'
+import { listRegionDecisions, removalPreview } from '$lib/entities/moderation/moderation.remote'
+import { regionStats } from '$lib/entities/region/stats.remote'
+import { listRegionReports, reportPreview } from '$lib/entities/report/reports.remote'
 import {
   createThrowawayUser,
   dropGuidebookRegion,
@@ -11,12 +15,8 @@ import {
   seedUsers,
   sql,
   type SeedUser,
-} from '$lib/db/testDb'
-import { userContributionCount } from '$lib/entities/event/events.remote'
-import { listRegionDecisions, removalPreview } from '$lib/entities/moderation/moderation.remote'
-import { regionStats } from '$lib/entities/region/stats.remote'
-import { listRegionReports, reportPreview } from '$lib/entities/report/reports.remote'
-import { asRequest, requestLocals } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { asRequest, requestLocals } from '$lib/infra/remote/testHarness'
 import { readQuery } from '$lib/sync/read.remote'
 import type { RequestHandler } from '@sveltejs/kit'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -53,7 +53,7 @@ const video = vi.hoisted(() => ({
   remove: async () => {},
   verifyUpload: () => false,
 }))
-vi.mock('$lib/videos/provider.server', () => ({ getVideoProvider: () => video }))
+vi.mock('$lib/infra/media/videos/provider.server', () => ({ getVideoProvider: () => video }))
 
 const REGION = '__app_v1_remotes__'
 

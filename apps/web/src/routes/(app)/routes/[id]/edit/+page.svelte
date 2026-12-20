@@ -1,6 +1,9 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
+  import Form from '$lib/components/forms/Form.svelte'
+  import { editSession } from '$lib/components/forms/gate/editSession.svelte'
+  import { createFormStore } from '$lib/components/forms/store.svelte'
   import { blockDetail } from '$lib/entities/block/resources.svelte'
   import { rowNid } from '$lib/entities/deviceId.svelte'
   import { entityHref } from '$lib/entities/href'
@@ -11,11 +14,8 @@
   import { routeDetail } from '$lib/entities/route/resources.svelte'
   import RouteFormFields from '$lib/entities/route/RouteFormFields.svelte'
   import { updateRoute } from '$lib/entities/route/writes'
-  import Form from '$lib/forms/Form.svelte'
-  import { editSession } from '$lib/forms/gate/editSession.svelte'
-  import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
 
   const global = getGlobalState()
   const store = createFormStore(routeActionSchema)

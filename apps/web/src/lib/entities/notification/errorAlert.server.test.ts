@@ -3,9 +3,9 @@
  * Selection and stamping for the admin error alert. The send itself is `alertAppAdmins`, which has
  * its own path; what is worth pinning here is which rows the cron picks up and what it leaves.
  */
-import { db } from '$lib/db/db.server'
-import { clientErrorLogs } from '$lib/db/schema'
-import { reachable, sql } from '$lib/db/testDb'
+import { db } from '$lib/infra/db/db.server'
+import { clientErrorLogs } from '$lib/infra/db/schema'
+import { reachable, sql } from '$lib/infra/db/testDb'
 import { and, eq, gte, inArray, isNotNull, isNull, like, not } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 

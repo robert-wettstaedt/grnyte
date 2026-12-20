@@ -5,8 +5,8 @@ import {
   reachable,
   sql,
   type SeedUser,
-} from '$lib/db/testDb'
-import { writeClient } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { writeClient } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { closeGoneReports } from './retention.server'
 

@@ -7,7 +7,7 @@ const insert = vi.fn(() => ({ values }))
 
 // A pass-through double, so these assert what is written and not that a pinned transaction wrote
 // it. The pin itself is covered against a real database in `pinned.server.test.ts`.
-vi.mock('$lib/db/pinned.server', () => ({
+vi.mock('$lib/infra/db/pinned.server', () => ({
   pinnedTx: async (body: (tx: { insert: typeof insert }) => PromiseLike<unknown>) => body({ insert }),
 }))
 // Pulled in by the `handle` sequence, expensive to load for real: pass-throughs.
@@ -16,13 +16,13 @@ const passThrough = vi.hoisted(
     ({ event, resolve }) =>
       resolve(event),
 )
-vi.mock('$lib/hooks/auth.server', () => ({
+vi.mock('$lib/infra/hooks/auth.server', () => ({
   APP_API_PREFIX: '/api/app/',
   authGuard: passThrough,
   isSyncMutate: () => false,
   supabase: passThrough,
 }))
-vi.mock('$lib/hooks/paraglide.server', () => ({ handle: passThrough }))
+vi.mock('$lib/infra/hooks/paraglide.server', () => ({ handle: passThrough }))
 
 const { handle, handleError } = await import('./hooks.server')
 

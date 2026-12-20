@@ -1,5 +1,5 @@
-import { reportClientError } from '$lib/logging/report'
-import { dropZeroStorage } from '$lib/state/pwa/zeroStorage'
+import { reportClientError } from '$lib/infra/logging/report'
+import { dropZeroStorage } from '$lib/ui/state/pwa/zeroStorage'
 import type { HandleClientError } from '@sveltejs/kit'
 
 // Unexpected errors during load / navigation / rendering. Not called for expected

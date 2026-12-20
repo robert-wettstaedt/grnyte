@@ -12,7 +12,7 @@
     type MediaUploadTarget,
   } from '$lib/entities/file/upload-manager.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { isOnline } from '$lib/state/online.svelte'
+  import { isOnline } from '$lib/ui/state/online.svelte'
 
   interface Props {
     /** Show the Add tile at the head of the strip (permission-gated by the caller). */

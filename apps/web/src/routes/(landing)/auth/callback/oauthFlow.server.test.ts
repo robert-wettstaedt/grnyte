@@ -12,7 +12,7 @@ import {
   type GoTrueCall,
 } from '$lib/auth/oauth/goTrue.fixture'
 import { fakeIssuer, PROVIDER_ENV, RAW_NONCE, RAW_NONCE_DIGEST, signIdToken } from '$lib/auth/oauth/issuer.fixture'
-import { reachable, sql } from '$lib/db/testDb'
+import { reachable, sql } from '$lib/infra/db/testDb'
 import { createServerClient } from '@supabase/ssr'
 import type { RequestEvent } from '@sveltejs/kit'
 import { with_request_store } from '@sveltejs/kit/internal/server'
@@ -43,7 +43,7 @@ const { dispatchIntent } = await import('$lib/auth/oauth/flow.server')
 const { supabaseAuthServer } = await import('$lib/auth/server/authServer.server')
 const { verifyAccessToken } = await import('$lib/auth/server/verify.server')
 const { spendGrant, writeGrant } = await import('$lib/auth/reauth/reauth.server')
-const { pinnedTx } = await import('$lib/db/pinned.server')
+const { pinnedTx } = await import('$lib/infra/db/pinned.server')
 
 let gotrue: GoTrueCall[] = []
 /** GoTrue refuses the user lookup `setSession` makes, so no cookie session can be written. */

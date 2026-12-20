@@ -1,10 +1,10 @@
-import { usersSettled } from '$lib/powersync/db.svelte'
-import { cardsOf, toEventRow, windowAnswer, windowParameters, type WindowRow } from '$lib/powersync/eventRows'
-import { sqlResource } from '$lib/powersync/resource.svelte'
-import { getGlobalState } from '$lib/state/global.svelte'
-import { isOnline } from '$lib/state/online.svelte'
+import { usersSettled } from '$lib/sync/powersync/db.svelte'
+import { cardsOf, toEventRow, windowAnswer, windowParameters, type WindowRow } from '$lib/sync/powersync/eventRows'
+import { sqlResource } from '$lib/sync/powersync/resource.svelte'
 import { queries } from '$lib/sync/queries'
 import { createResource, holdWhileArriving, type QueryPhase, type QueryResource } from '$lib/sync/resource.svelte'
+import { getGlobalState } from '$lib/ui/state/global.svelte'
+import { isOnline } from '$lib/ui/state/online.svelte'
 import {
   EVENT_LATEST_AREA_SQL,
   EVENT_LATEST_BLOCK_SQL,

@@ -1,4 +1,4 @@
-import { fakeWatch, type FakeWatch } from '$lib/powersync/watch.fixture'
+import { fakeWatch, type FakeWatch } from '$lib/sync/powersync/watch.fixture'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -11,19 +11,19 @@ const env = $state({ confirmed: [] as Key[], online: true, synced: [] as Key[] }
 const held = vi.hoisted(() => ({ events: [] as number[], released: [] as number[] }))
 const watches: FakeWatch[] = []
 
-vi.mock('$lib/state/online.svelte', async (original) => ({
+vi.mock('$lib/ui/state/online.svelte', async (original) => ({
   ...(await original<object>()),
   isOnline: () => env.online,
 }))
-vi.mock('$lib/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1 } }) }))
-vi.mock('$lib/powersync/threads', () => ({
+vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { id: 1 } }) }))
+vi.mock('$lib/sync/powersync/threads', () => ({
   holdThread: (event: number) => {
     held.events.push(event)
     return () => held.released.push(event)
   },
 }))
 // The statement runner and the sync status, faked; the SQL itself is `comments.server.test.ts`'s.
-vi.mock('$lib/powersync/db.svelte', async (original) => ({
+vi.mock('$lib/sync/powersync/db.svelte', async (original) => ({
   ...(await original<object>()),
   getPowerSync: () => ({
     query: ({ parameters }: { parameters: unknown[] }) => ({ watch: () => fakeWatch(watches, parameters) }),
@@ -37,8 +37,8 @@ vi.mock('$lib/powersync/db.svelte', async (original) => ({
   streamConfirmed: (name: string, parameters?: Record<string, unknown>) =>
     env.confirmed.includes(key(name, parameters)),
 }))
-vi.mock('$lib/state/pill.svelte', async (original) => {
-  const actual = await original<typeof import('$lib/state/pill.svelte')>()
+vi.mock('$lib/ui/state/pill.svelte', async (original) => {
+  const actual = await original<typeof import('$lib/ui/state/pill.svelte')>()
   const surface = new actual.PillSurface()
   return { ...actual, pillSurface: () => surface }
 })

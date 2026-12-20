@@ -3,6 +3,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import Disclosure from '$lib/components/Disclosure/Disclosure.svelte'
+  import FieldWrapper from '$lib/components/forms/fields/FieldWrapper.svelte'
+  import type { NestedField } from '$lib/components/forms/store.svelte'
+  import type * as z from '$lib/components/forms/zod'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import {
     BBOX_PLACEHOLDER,
@@ -11,9 +14,6 @@
     type MapLayer,
     type mapLayerSchema,
   } from '$lib/entities/region/settings'
-  import FieldWrapper from '$lib/forms/fields/FieldWrapper.svelte'
-  import type { NestedField } from '$lib/forms/store.svelte'
-  import type * as z from '$lib/forms/zod'
   import { m } from '$lib/paraglide/messages'
   import LayerCoverage from './LayerCoverage.svelte'
 

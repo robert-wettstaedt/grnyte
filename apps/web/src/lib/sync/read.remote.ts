@@ -1,5 +1,5 @@
 import { query } from '$app/server'
-import * as z from '$lib/forms/zod'
+import * as z from '$lib/components/forms/zod'
 import * as body from './read.server'
 
 export const readQuery = query(z.object({ args: z.unknown(), as: z.string(), name: z.string() }), body.readQuery)

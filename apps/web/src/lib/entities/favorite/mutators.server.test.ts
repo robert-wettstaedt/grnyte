@@ -1,8 +1,8 @@
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
 import { zero } from '$lib/entities/event/testContext'
-import { getUserPermissions } from '$lib/hooks/auth.server'
-import { pushRefusal, writeClient } from '$lib/remote/testHarness'
-import { useMaintainerRegion } from '$lib/remote/testRegion'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { getUserPermissions } from '$lib/infra/hooks/auth.server'
+import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
+import { useMaintainerRegion } from '$lib/infra/remote/testRegion'
 import { queries } from '$lib/sync/queries'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 

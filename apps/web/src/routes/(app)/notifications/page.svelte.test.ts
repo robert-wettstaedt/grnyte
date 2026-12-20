@@ -1,4 +1,4 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
 import type { NotificationListItem } from '$lib/entities/notification/dto'
 import type { QueryPhase } from '$lib/sync/resource.svelte'
 import { render } from '@testing-library/svelte'
@@ -17,7 +17,7 @@ vi.mock('$lib/entities/notification/writes', () => ({
     marks.push([upTo, userId])
   },
 }))
-vi.mock('$lib/state/global.svelte', () => ({
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({
     get user() {
       return sync.user

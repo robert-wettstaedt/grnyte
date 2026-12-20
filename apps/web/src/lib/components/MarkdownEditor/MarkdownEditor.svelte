@@ -5,7 +5,7 @@
   import { markdownReferences } from '$lib/components/Markdown/lib/references.svelte'
   import { getReferences } from '$lib/components/Markdown/lib/remark-references'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/state/motion.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
   import { Editor } from '@tiptap/core'
   import { Markdown } from '@tiptap/markdown'
   import StarterKit from '@tiptap/starter-kit'

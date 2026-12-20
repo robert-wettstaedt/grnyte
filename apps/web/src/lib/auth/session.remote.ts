@@ -2,7 +2,7 @@ import { resolve } from '$app/paths'
 import { command, form, getRequestEvent, query } from '$app/server'
 import { isSameOriginPath } from '$lib/auth'
 import * as body from '$lib/auth/server/session.server'
-import * as z from '$lib/forms/zod'
+import * as z from '$lib/components/forms/zod'
 import { redirect } from '@sveltejs/kit'
 
 /**

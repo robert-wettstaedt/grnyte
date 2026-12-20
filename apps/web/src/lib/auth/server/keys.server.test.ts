@@ -1,5 +1,5 @@
 /** Labelled keys derive from the secret key so open challenges survive a deploy. */
-import { withSecretKey } from '$lib/db/secretKey.fixture'
+import { withSecretKey } from '$lib/infra/db/secretKey.fixture'
 import { describe, expect, it } from 'vitest'
 
 const keys = () => withSecretKey('sb_secret_fixed-test-secret', () => import('./keys.server'))

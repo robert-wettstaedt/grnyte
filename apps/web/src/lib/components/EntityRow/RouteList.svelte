@@ -4,7 +4,7 @@
   import type { Selection } from '$lib/components/GuidebookPicker/selection.svelte'
   import type { AscentType } from '$lib/entities/ascent/dto'
   import { gradeLabel } from '$lib/entities/grade/label'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
   import type { ComponentProps, Snippet } from 'svelte'
   import RouteRow from './RouteRow.svelte'
 

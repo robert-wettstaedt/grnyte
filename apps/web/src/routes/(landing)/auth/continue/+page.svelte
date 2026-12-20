@@ -4,7 +4,7 @@
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import { nextDestination } from '$lib/auth'
   import { m } from '$lib/paraglide/messages'
-  import { redirectTo } from '$lib/state/navigation.svelte'
+  import { redirectTo } from '$lib/ui/state/navigation.svelte'
 
   // An in-page move on grnyte's own origin, which no installed native app catches.
   const target = $derived(nextDestination(page.url.searchParams.get('next')))

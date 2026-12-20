@@ -7,10 +7,10 @@ import type { CommentThread } from './thread.svelte'
 const writes = vi.hoisted(() => ({ postComment: vi.fn(async () => ({})) }))
 vi.mock('$lib/entities/reaction/writes', () => writes)
 const engine = vi.hoisted(() => ({ dismissRefusal: vi.fn(async () => {}), refusals: vi.fn(() => [] as unknown[]) }))
-vi.mock('$lib/state/engine', () => engine)
-vi.mock('$lib/state/global.svelte', () => ({ getGlobalState: () => ({ user: { username: 'ada' } }) }))
+vi.mock('$lib/ui/state/engine', () => engine)
+vi.mock('$lib/ui/state/global.svelte', () => ({ getGlobalState: () => ({ user: { username: 'ada' } }) }))
 vi.mock('$lib/components/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 
 const thread = () => {
   const value = $state({ draft: '', eventId: 3, regionFk: 1, replyTo: undefined })

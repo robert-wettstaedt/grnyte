@@ -8,10 +8,10 @@
   import { remoteResource } from '$lib/components/QueryState/remoteResource'
   import { GROUND_LABELS, KIND_LABELS } from '$lib/entities/moderation/mapper'
   import { removalStatement } from '$lib/entities/moderation/moderation.remote'
-  import { formatLocalDate } from '$lib/i18n/relativeTime'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
-  import { back } from '$lib/state/navigation.svelte'
+  import { formatLocalDate } from '$lib/ui/i18n/relativeTime'
+  import { back } from '$lib/ui/state/navigation.svelte'
 
   const statement = $derived(remoteResource(removalStatement(Number(page.params.decisionId))))
 

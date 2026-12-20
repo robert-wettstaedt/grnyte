@@ -1,8 +1,13 @@
 import './env'
 import Database from 'postgres'
 import { Resend } from 'resend'
-import { BRAND } from '../apps/web/src/lib/email/brand.cli'
-import { renderEmailHtml, renderEmailText, type EmailContent, type EmailLocale } from '../apps/web/src/lib/email/shell'
+import { BRAND } from '../apps/web/src/lib/infra/email/brand.cli'
+import {
+  renderEmailHtml,
+  renderEmailText,
+  type EmailContent,
+  type EmailLocale,
+} from '../apps/web/src/lib/infra/email/shell'
 
 /**
  * One-off sender for the two v2 migration mails. Delete this file once both have gone out.
@@ -14,7 +19,7 @@ import { renderEmailHtml, renderEmailText, type EmailContent, type EmailLocale }
  *
  * A script and not a route: nothing that mails every account holder should outlive the send, and
  * the copy lives here for the same reason. Resend is called directly because
- * `$lib/email/send.server` reads `$env/static/private` and is unreachable from tsx; the shell is
+ * `$lib/infra/email/send.server` reads `$env/static/private` and is unreachable from tsx; the shell is
  * imported so these look like every other mail the app sends.
  */
 
@@ -145,7 +150,7 @@ if (DATABASE_URL === '') {
 
 const postgres = Database(DATABASE_URL, { prepare: false })
 
-// Raw SQL: the two mails straddle the migration, `$lib/db/schema` only describes the far side. One
+// Raw SQL: the two mails straddle the migration, `$lib/infra/db/schema` only describes the far side. One
 // catalog for both facts, since `information_schema` hides columns the role merely cannot read.
 const [shape] = await postgres<{ hasContactLocale: boolean; hasEvents: boolean; hasPushLang: boolean }[]>`
   SELECT

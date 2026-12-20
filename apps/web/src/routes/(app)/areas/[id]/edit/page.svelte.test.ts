@@ -1,4 +1,4 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -32,18 +32,18 @@ vi.mock('$lib/entities/area/permissions', () => ({ canAddArea: () => true, canEd
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/entities/area/writes', () => ({ updateArea }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/state/engine', () => ({
+vi.mock('$lib/ui/state/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal: engine.dismissRefusal,
   refusals: engine.refusals,
   refusalsAnswered: () => true,
 }))
-vi.mock('$lib/state/navigation.svelte', async (original) => ({
+vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
   syncSearchParams: vi.fn(),
 }))
-vi.mock('$lib/state/global.svelte', () => ({
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ regions: [], user: { id: 7 }, userRegions: [] }),
 }))
 

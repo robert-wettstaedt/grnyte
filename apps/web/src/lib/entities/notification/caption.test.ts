@@ -1,4 +1,4 @@
-import { resolveMessage } from '$lib/i18n/message'
+import { resolveMessage } from '$lib/ui/i18n/message'
 import { describe, expect, it } from 'vitest'
 import { notificationView, type NotificationSubject } from './caption'
 import type { NotificationListItem, NotificationSourceType } from './dto'

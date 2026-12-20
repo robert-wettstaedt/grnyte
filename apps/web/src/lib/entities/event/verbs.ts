@@ -1,5 +1,5 @@
 import type { IconName } from '$lib/components/Icon/icons'
-import type { MessageKey } from '$lib/i18n/message'
+import type { MessageKey } from '$lib/ui/i18n/message'
 import type { ChangeKind, PairFormat } from './change'
 import type { EventObjectType } from './dto'
 import type { EventVerb } from './mapper'

@@ -1,7 +1,7 @@
+import * as z from '$lib/components/forms/zod'
 import type { Author } from '$lib/entities/displayName'
 import type { EventObjectType } from '$lib/entities/event/dto'
 import type { EventEntity } from '$lib/entities/event/entity'
-import * as z from '$lib/forms/zod'
 import type { Notification } from '$lib/sync/zql-schema.gen'
 
 /**

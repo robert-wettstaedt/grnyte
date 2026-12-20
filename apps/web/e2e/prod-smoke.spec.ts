@@ -29,7 +29,7 @@
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
 // A relative path, because the Playwright process has no vite aliases. `testAccounts` and not
 // `testDb`, because `testDb` opens a pool of its own at import.
-import { connect } from '../src/lib/db/testAccounts'
+import { connect } from '../src/lib/infra/db/testAccounts'
 import { reachableUrl, signIn, visit } from './support'
 
 try {

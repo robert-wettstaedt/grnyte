@@ -53,8 +53,8 @@ vi.mock('./resources.svelte', () => {
       ),
   }
 })
-vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => true }))
-vi.mock('$lib/state/sync.svelte', () => ({ lastSyncedAt: () => null, localStoreLoaded: () => true }))
+vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => true }))
+vi.mock('$lib/ui/state/sync.svelte', () => ({ lastSyncedAt: () => null, localStoreLoaded: () => true }))
 
 const block = { areaFk: 10, id: 1, regionFk: 2 }
 

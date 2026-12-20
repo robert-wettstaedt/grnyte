@@ -1,7 +1,7 @@
 import { appEndpoint, checkValue } from '$lib/auth/app/endpoint.server'
-import { formError } from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
-import { refuseCommand } from '$lib/remote/authed.server'
+import { formError } from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
+import { refuseCommand } from '$lib/infra/remote/authed.server'
 import { changeEmail } from '../../../../../(app)/settings/account.server'
 
 /** A taken address answers as a free one. */

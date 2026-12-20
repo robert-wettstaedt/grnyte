@@ -8,8 +8,8 @@ import {
   seedMember,
   seedRegion,
   sql,
-} from '$lib/db/testDb'
-import { pushRefusal, seedWriter, writeClient } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { pushRefusal, seedWriter, writeClient } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 let client: Awaited<ReturnType<typeof seedWriter>>['client']

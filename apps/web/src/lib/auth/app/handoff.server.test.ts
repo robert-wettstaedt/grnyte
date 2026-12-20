@@ -23,7 +23,7 @@ import {
   signIdToken,
   signWithIssuerKey,
 } from '$lib/auth/oauth/issuer.fixture'
-import { reachable, sql } from '$lib/db/testDb'
+import { reachable, sql } from '$lib/infra/db/testDb'
 import type { RequestEvent } from '@sveltejs/kit'
 import { createLocalJWKSet, decodeJwt, generateKeyPair, SignJWT } from 'jose'
 import { createHash, createHmac, randomBytes } from 'node:crypto'

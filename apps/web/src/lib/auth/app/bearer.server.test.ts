@@ -2,7 +2,7 @@
 import type { VerifiedToken } from '$lib/auth'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('$lib/db/db.server', () => ({ db: {} }))
+vi.mock('$lib/infra/db/db.server', () => ({ db: {} }))
 vi.mock('$lib/auth/server/verify.server', async (actual) => ({ ...(await actual()), verifyAccessToken: vi.fn() }))
 vi.mock('$lib/auth/server/session.server', () => ({ isSessionLive: vi.fn() }))
 

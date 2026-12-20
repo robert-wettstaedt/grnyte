@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { provideGlobalState, staticGlobalState, type GlobalState } from '../src/lib/state/global.svelte'
+  import { provideGlobalState, staticGlobalState, type GlobalState } from '../src/lib/ui/state/global.svelte'
   import { GRADES } from './grades'
 
   // The already-ready global state components read via getGlobalState(), carrying the seeded

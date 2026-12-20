@@ -1,5 +1,5 @@
-import { collections } from '$lib/powersync/collections'
-import { psResource } from '$lib/powersync/resource.svelte'
+import { collections } from '$lib/sync/powersync/collections'
+import { psResource } from '$lib/sync/powersync/resource.svelte'
 import type { queries } from '$lib/sync/queries'
 import type { QueryRow } from '$lib/sync/types'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'

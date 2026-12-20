@@ -4,6 +4,14 @@ import {
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
 } from '$lib/auth'
+import { formError } from '$lib/components/forms/schemas'
+import { restoreAreaRow } from '$lib/entities/area/lifecycle.server'
+import { recordAccolades } from '$lib/entities/ascent/accolade.server'
+import { restoreBlockRow } from '$lib/entities/block/lifecycle.server'
+import { deleteEvent } from '$lib/entities/event/event.server'
+import type { UserRegion } from '$lib/entities/region/dto'
+import { restoreRouteRow } from '$lib/entities/route/lifecycle.server'
+import { recalcUserGradeAndRating } from '$lib/entities/route/user-grade.server'
 import {
   areas,
   ascents,
@@ -14,17 +22,9 @@ import {
   reactions,
   routes,
   users,
-} from '$lib/db/schema'
-import type { ModerationDecision } from '$lib/db/schema'
-import { restoreAreaRow } from '$lib/entities/area/lifecycle.server'
-import { recordAccolades } from '$lib/entities/ascent/accolade.server'
-import { restoreBlockRow } from '$lib/entities/block/lifecycle.server'
-import { deleteEvent } from '$lib/entities/event/event.server'
-import type { UserRegion } from '$lib/entities/region/dto'
-import { restoreRouteRow } from '$lib/entities/route/lifecycle.server'
-import { recalcUserGradeAndRating } from '$lib/entities/route/user-grade.server'
-import { formError } from '$lib/forms/schemas'
-import type { Context } from '$lib/remote/authed.server'
+} from '$lib/infra/db/schema'
+import type { ModerationDecision } from '$lib/infra/db/schema'
+import type { Context } from '$lib/infra/remote/authed.server'
 import { error } from '@sveltejs/kit'
 import { and, eq, isNotNull, isNull } from 'drizzle-orm'
 import { goneForGood, type RemovedItem } from './dto'

@@ -109,13 +109,13 @@ const restrictedImports = {
       // Classic zod keeps every method on a prototype, so one `z.string()` pulls the whole
       // library: 225 KB minified into the chunk every app route imports. And `zod/mini`
       // direct is the subtler half of the same rule - it ships no locale, so a schema built
-      // from it says `Invalid input` and nothing else. `$lib/forms/zod` is the only spelling
+      // from it says `Invalid input` and nothing else. `$lib/components/forms/zod` is the only spelling
       // that is both small and legible. See the doc comment there.
-      message: "Import from '$lib/forms/zod'. Classic zod is not tree-shakeable.",
+      message: "Import from '$lib/components/forms/zod'. Classic zod is not tree-shakeable.",
       name: 'zod',
     },
     {
-      message: "Import from '$lib/forms/zod', which registers the locale `zod/mini` omits.",
+      message: "Import from '$lib/components/forms/zod', which registers the locale `zod/mini` omits.",
       name: 'zod/mini',
     },
     {
@@ -124,7 +124,7 @@ const restrictedImports = {
       // A raw `goto` is a push by default, which is how a saved form stayed reachable by
       // back. The doc comment that used to say this was ignored in four places.
       importNames: ['goto'],
-      message: "Use `push`, `replaceUrl` or `exit` from '$lib/state/navigation.svelte'.",
+      message: "Use `push`, `replaceUrl` or `exit` from '$lib/ui/state/navigation.svelte'.",
       name: '$app/navigation',
     },
   ],
@@ -147,7 +147,7 @@ const noSecretKeyImport = {
 // The pure formatters take a clock, and a captured `Date.now()` froze eight screens' labels.
 const noFrozenClockImport = {
   importNames: ['formatDay', 'formatDayDate', 'formatMomentDate', 'formatUploadedAt'],
-  message: "Use the matching helper from '$lib/i18n/ago.svelte', which redraws as the clock ticks.",
+  message: "Use the matching helper from '$lib/ui/i18n/ago.svelte', which redraws as the clock ticks.",
   regex: '(^|/)relativeTime$',
 }
 const noDynamicPrivateEnv = [
@@ -158,7 +158,7 @@ const noDynamicPrivateEnv = [
 ]
 const SECRET_KEY_READERS = [
   'apps/web/src/lib/auth/server/authServer.server.ts',
-  'apps/web/src/lib/db/supabaseAdmin.server.ts',
+  'apps/web/src/lib/infra/db/supabaseAdmin.server.ts',
   'apps/web/src/lib/auth/server/keys.server.ts',
   'apps/web/e2e/**',
 ]
@@ -201,7 +201,7 @@ export default defineConfig(
   },
   {
     // The clock-reading wrappers themselves, and tests that pin a clock.
-    files: ['apps/web/src/lib/i18n/ago.svelte.ts', '**/*.test.ts'],
+    files: ['apps/web/src/lib/ui/i18n/ago.svelte.ts', '**/*.test.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -211,12 +211,12 @@ export default defineConfig(
   },
   {
     // The one file allowed to reach `zod/mini`: it is what the rule above points everybody else at.
-    files: ['apps/web/src/lib/forms/zod.ts'],
+    files: ['apps/web/src/lib/components/forms/zod.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {
     // The one file allowed to reach `goto`: it is what the rule above points everybody else at.
-    files: ['apps/web/src/lib/state/navigation.svelte.ts'],
+    files: ['apps/web/src/lib/ui/state/navigation.svelte.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {
@@ -253,7 +253,7 @@ export default defineConfig(
   {
     // Remote functions and the helpers they throw from. Mass-assignment comes along because flat
     // config replaces a rule's options wholesale rather than merging them.
-    files: ['**/*.remote.ts', 'apps/web/src/lib/entities/**/*.ts', 'apps/web/src/lib/remote/**/*.ts'],
+    files: ['**/*.remote.ts', 'apps/web/src/lib/entities/**/*.ts', 'apps/web/src/lib/infra/remote/**/*.ts'],
     rules: {
       'no-restricted-syntax': ['error', ...noDrizzleMassAssignment, ...noRawErrorMessage, ...noDynamicPrivateEnv],
     },

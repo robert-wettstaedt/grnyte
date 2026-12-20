@@ -1,3 +1,4 @@
+import { userRegion } from '$lib/entities/region/fixture'
 // @vitest-environment node
 /**
  * Regression test for the cross-region escalation `updateArea` once shipped: its permission check
@@ -12,9 +13,8 @@
  *
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
-import { db } from '$lib/db/db.server'
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { userRegion } from '$lib/entities/region/fixture'
+import { db } from '$lib/infra/db/db.server'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { loadParentArea, requireEditableArea } from './guards.server'
 

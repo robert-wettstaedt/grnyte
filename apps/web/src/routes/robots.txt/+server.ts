@@ -14,7 +14,7 @@ import type { RequestHandler } from './$types'
  *
  * The two subtree lines are prefixes, not routes, which is why they are literals here and not
  * `resolve()` calls: `/help` and `/legal` have no page of their own to resolve. They mirror
- * PUBLIC_PREFIXES in `$lib/hooks/auth.server`, and that is the pairing to keep in step. A prefix
+ * PUBLIC_PREFIXES in `$lib/infra/hooks/auth.server`, and that is the pairing to keep in step. A prefix
  * missing here costs indexing; a prefix missing there costs a 303 to /auth.
  *
  * Served from an endpoint rather than `static/` so the sitemap line carries the origin the request

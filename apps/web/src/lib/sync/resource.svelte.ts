@@ -1,5 +1,5 @@
-import { isOnline } from '$lib/state/online.svelte'
-import { holdsPill, pillSurface, type PillSurface } from '$lib/state/pill.svelte'
+import { isOnline } from '$lib/ui/state/online.svelte'
+import { holdsPill, pillSurface, type PillSurface } from '$lib/ui/state/pill.svelte'
 import type { HumanReadable, QueryOrQueryRequest, ReadonlyJSONValue } from '@rocicorp/zero'
 import { defaultSource } from './source.svelte'
 import type { Schema } from './zql-schema'

@@ -1,14 +1,14 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
+  import AuthField from '$lib/components/forms/fields/AuthField.svelte'
+  import Form from '$lib/components/forms/Form.svelte'
+  import { createFormStore } from '$lib/components/forms/store.svelte'
   import { updateUsernameSchema } from '$lib/entities/user/dto'
   import { updateUsername } from '$lib/entities/user/writes'
-  import AuthField from '$lib/forms/fields/AuthField.svelte'
-  import Form from '$lib/forms/Form.svelte'
-  import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { toaster } from '$lib/state/toast/toast'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { toaster } from '$lib/ui/state/toast/toast'
 
   const global = getGlobalState()
   const store = createFormStore(updateUsernameSchema)

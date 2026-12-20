@@ -1,3 +1,5 @@
+import { formError } from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
 /**
  * The database-backed half of region invitations: create one, accept one, and work out which
  * language to write to the invitee in.
@@ -12,16 +14,14 @@
  * arrive as a {@link MailContext} instead, which is the whole reason a test can call
  * this module.
  */
-import { pinnedTx } from '$lib/db/pinned.server'
-import * as schema from '$lib/db/schema'
-import { events, regionInvitations, regionMembers, regions, users } from '$lib/db/schema'
-import { inviteEmailContent } from '$lib/email/invite'
-import { sendEmail } from '$lib/email/send.server'
-import type { EmailLocale } from '$lib/email/shell'
-import { formError } from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import * as schema from '$lib/infra/db/schema'
+import { events, regionInvitations, regionMembers, regions, users } from '$lib/infra/db/schema'
+import { inviteEmailContent } from '$lib/infra/email/invite'
+import { sendEmail } from '$lib/infra/email/send.server'
+import type { EmailLocale } from '$lib/infra/email/shell'
+import { drainAfterCommit } from '$lib/infra/remote/authed.server'
 import { baseLocale, isLocale } from '$lib/paraglide/runtime'
-import { drainAfterCommit } from '$lib/remote/authed.server'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, gt, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'

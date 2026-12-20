@@ -1,4 +1,4 @@
-import { getGlobalState } from '$lib/state/global.svelte'
+import { getGlobalState } from '$lib/ui/state/global.svelte'
 import { tick } from 'svelte'
 import { offersRemovalChoice } from './permissions'
 

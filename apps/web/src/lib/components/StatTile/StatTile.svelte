@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { prefersStill } from '$lib/state/motion.svelte'
+  import { prefersStill } from '$lib/ui/state/motion.svelte'
   import { fade } from 'svelte/transition'
 
   // One KPI: a label and the number under it. Belongs inside a `<dl>` grid, which is why it

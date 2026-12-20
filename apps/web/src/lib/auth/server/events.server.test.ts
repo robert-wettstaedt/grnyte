@@ -1,5 +1,5 @@
 /** Auth events: a burst of one failure kind alerts the admins once a day; mail quota never does. */
-import { reachable, sql } from '$lib/db/testDb'
+import { reachable, sql } from '$lib/infra/db/testDb'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { recordAuthEvent } from './events.server'
 

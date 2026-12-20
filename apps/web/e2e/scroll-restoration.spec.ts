@@ -12,7 +12,7 @@
  */
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test'
 // `testAccounts`, never `testDb`: that one opens its pool at module scope.
-import { connect, resolveSeedUsers } from '../src/lib/db/testAccounts'
+import { connect, resolveSeedUsers } from '../src/lib/infra/db/testAccounts'
 import { removeFixture, seedFixture, type Fixture } from './fixtures'
 import { assertLocalStack, assertSameDocument, markDocument, signedIn, visit } from './support'
 

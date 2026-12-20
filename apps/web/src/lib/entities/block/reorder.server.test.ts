@@ -1,3 +1,5 @@
+import { orderFingerprint } from '$lib/components/forms/fingerprint'
+import { zero } from '$lib/entities/event/testContext'
 /**
  * `blocks.reorder` through the mutate endpoint. The branch worth covering is a submit naming
  * only some of an area's blocks, which the screen posts in good faith (Zero reports ready on a
@@ -5,11 +7,9 @@
  *
  * Skipped when DATABASE_URL is unreachable.
  */
-import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { zero } from '$lib/entities/event/testContext'
-import { orderFingerprint } from '$lib/forms/fingerprint'
-import { getUserPermissions } from '$lib/hooks/auth.server'
-import { writeClient } from '$lib/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { getUserPermissions } from '$lib/infra/hooks/auth.server'
+import { writeClient } from '$lib/infra/remote/testHarness'
 import { queries } from '$lib/sync/queries'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 

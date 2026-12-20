@@ -1,5 +1,5 @@
-import { dropGuidebookRegion, reachable, seedMember, sql, type SeedUser } from '$lib/db/testDb'
-import { seedWriter } from '$lib/remote/testHarness'
+import { dropGuidebookRegion, reachable, seedMember, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { seedWriter } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The area mutators' wiring: what each answers and how a refusal arrives. The bodies are

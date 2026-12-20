@@ -1,10 +1,10 @@
-import { formError } from '$lib/forms/schemas'
+import { formError } from '$lib/components/forms/schemas'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import Fixture from './CodeEntryFixture.svelte'
 
-vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 
 const T0 = new Date('2026-11-15T10:00:00Z').getTime()
 

@@ -1,6 +1,6 @@
 <script module lang="ts">
-  import { formatHumidity, temperatureField } from '$lib/i18n/units.svelte'
   import { m } from '$lib/paraglide/messages'
+  import { formatHumidity, temperatureField } from '$lib/ui/i18n/units.svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'
   import ConditionPicker from './ConditionPicker.svelte'

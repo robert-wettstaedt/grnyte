@@ -1,6 +1,6 @@
 <script lang="ts">
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/state/motion.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
   import { fly } from 'svelte/transition'
   import type { MoveKind } from './moves'
   import MoveSheet from './MoveSheet.svelte'

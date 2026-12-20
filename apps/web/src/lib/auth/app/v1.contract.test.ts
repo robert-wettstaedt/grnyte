@@ -1,4 +1,4 @@
-import * as z from '$lib/forms/zod'
+import * as z from '$lib/components/forms/zod'
 /**
  * The frozen `v1` shapes against the committed `v1.contract.json`: requests and responses only
  * widen. A break is a `v2`, never an edit of the file; a compatible addition rewrites the file.

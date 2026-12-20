@@ -6,9 +6,9 @@
   import type { MoveKind } from '$lib/components/GuidebookPicker/moves'
   import PageHeader from '$lib/components/PageHeader/PageHeader.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { refusals, refusalsAnswered } from '$lib/state/engine'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { back, replaceUrl } from '$lib/state/navigation.svelte'
+  import { refusals, refusalsAnswered } from '$lib/ui/state/engine'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { back, replaceUrl } from '$lib/ui/state/navigation.svelte'
 
   // A create refused for its parent, opened from its notice (`?restore`): once a place is picked, its add form there
   // reopens it with what was typed.

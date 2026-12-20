@@ -1,7 +1,7 @@
+import { formError } from '$lib/components/forms/schemas'
+import * as z from '$lib/components/forms/zod'
 import type { Author } from '$lib/entities/displayName'
 import { removalSchema, type CommentRemover } from '$lib/entities/moderation/dto'
-import { formError } from '$lib/forms/schemas'
-import * as z from '$lib/forms/zod'
 
 /**
  * One emoji chip on an event: the emoji, how many people sent it, and whether you are one of them.

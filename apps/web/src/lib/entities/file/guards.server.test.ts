@@ -1,6 +1,3 @@
-import { db } from '$lib/db/db.server'
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { userRegion } from '$lib/entities/region/fixture'
 // @vitest-environment node
 /**
  * Regression tests for two file-authorization holes that shipped above a deliberately-loose RLS:
@@ -16,7 +13,10 @@ import { userRegion } from '$lib/entities/region/fixture'
  * `userId` are constructed: they are the caller identity the mutation trusts. Skipped when
  * DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
-import { formError } from '$lib/forms/schemas'
+import { formError } from '$lib/components/forms/schemas'
+import { userRegion } from '$lib/entities/region/fixture'
+import { db } from '$lib/infra/db/db.server'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { requireEditableFile, resolveAttachRegion } from './guards.server'
 

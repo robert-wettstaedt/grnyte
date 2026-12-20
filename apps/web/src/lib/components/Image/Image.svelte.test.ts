@@ -7,7 +7,7 @@ import Image from './Image.svelte'
 // reachability probe, which in jsdom is a fetch that fails and latches the flag back to false, so a
 // test that dispatched events would decide the branch of the test after it.
 let online = true
-vi.mock('$lib/state/online.svelte', () => ({ isOnline: () => online }))
+vi.mock('$lib/ui/state/online.svelte', () => ({ isOnline: () => online }))
 
 // jsdom never fetches, so the `<img>` neither loads nor errors on its own: the tests fire the DOM
 // event the component listens for.

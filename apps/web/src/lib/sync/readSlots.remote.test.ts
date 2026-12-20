@@ -6,8 +6,8 @@ import {
   reachable,
   sql,
   type SeedUser,
-} from '$lib/db/testDb'
-import { asRequest, statusOf } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { asRequest, statusOf } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readQuery } from './read.remote'
 import { READ_SLOTS } from './server/readSlots.server'

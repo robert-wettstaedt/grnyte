@@ -7,10 +7,10 @@
   import { sendTestPush } from '$lib/entities/notification/notifications.remote'
   import { updateUserSettings } from '$lib/entities/user/writes'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { back } from '$lib/state/navigation.svelte'
-  import { disablePush, enablePush, pushEndpoint, pushState } from '$lib/state/pwa/push.svelte'
-  import { notifyError, toaster } from '$lib/state/toast/toast'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { back } from '$lib/ui/state/navigation.svelte'
+  import { disablePush, enablePush, pushEndpoint, pushState } from '$lib/ui/state/pwa/push.svelte'
+  import { notifyError, toaster } from '$lib/ui/state/toast/toast'
   import SettingSwitch from '../SettingSwitch.svelte'
 
   const global = getGlobalState()

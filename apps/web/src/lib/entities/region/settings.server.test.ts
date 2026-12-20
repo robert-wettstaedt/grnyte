@@ -6,9 +6,9 @@
  * The first test is a negative control: a harness that quietly serialises passes for the wrong
  * reason. Skipped when DATABASE_URL is unreachable.
  */
-import { db } from '$lib/db/db.server'
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { pushRefusal, writeClient } from '$lib/remote/testHarness'
+import { db } from '$lib/infra/db/db.server'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { pushRefusal, writeClient } from '$lib/infra/remote/testHarness'
 import { sql as drizzleSql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lockRegionSettings, writableKey, writeRegionSettings } from './settings.server'

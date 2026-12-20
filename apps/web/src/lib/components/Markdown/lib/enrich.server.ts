@@ -9,7 +9,7 @@
  * cannot quietly rot back (skipped when `process.env.TEST === 'true'`, so a regression shows
  * only in `npm run build`, never in vitest).
  */
-import * as schema from '$lib/db/schema'
+import * as schema from '$lib/infra/db/schema'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import rehypeStringify from 'rehype-stringify'

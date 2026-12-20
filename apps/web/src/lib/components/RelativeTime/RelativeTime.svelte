@@ -1,8 +1,8 @@
 <script lang="ts">
   import { browser } from '$app/environment'
-  import { dayAgo, timeAgo } from '$lib/i18n/ago.svelte'
-  import { formatDate, formatDateTime } from '$lib/i18n/relativeTime'
   import { getLocale } from '$lib/paraglide/runtime'
+  import { dayAgo, timeAgo } from '$lib/ui/i18n/ago.svelte'
+  import { formatDate, formatDateTime } from '$lib/ui/i18n/relativeTime'
   import type { ClassValue } from 'svelte/elements'
 
   interface Props {

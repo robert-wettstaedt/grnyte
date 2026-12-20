@@ -1,5 +1,5 @@
-import { contentReports, type ContentReport } from '$lib/db/schema'
-import type { Context } from '$lib/remote/authed.server'
+import { contentReports, type ContentReport } from '$lib/infra/db/schema'
+import type { Context } from '$lib/infra/remote/authed.server'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import { closeReports } from '../report/report.server'
 import type { MergeKind } from './sides'

@@ -1,6 +1,6 @@
 import type { RemovableKind } from '$lib/entities/moderation/dto'
-import { collections } from '$lib/powersync/collections'
-import { psResource } from '$lib/powersync/resource.svelte'
+import { collections } from '$lib/sync/powersync/collections'
+import { psResource } from '$lib/sync/powersync/resource.svelte'
 import type { ContentReport } from '$lib/sync/zql-schema.gen'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'
 

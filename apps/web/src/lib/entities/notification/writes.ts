@@ -1,4 +1,4 @@
-import type * as z from '$lib/forms/zod'
+import type * as z from '$lib/components/forms/zod'
 import { mutators } from '$lib/sync/mutators'
 import { write } from '$lib/sync/write'
 import type { subscriptionSchema } from './dto'

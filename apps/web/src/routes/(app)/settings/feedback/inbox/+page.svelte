@@ -10,10 +10,10 @@
   import RelativeTime from '$lib/components/RelativeTime/RelativeTime.svelte'
   import { listFeedback, replyToFeedback } from '$lib/entities/feedback/feedback.remote'
   import { FEEDBACK_KIND_KEYS, feedbackExcerpt } from '$lib/entities/feedback/mapper'
-  import { resolveMessage } from '$lib/i18n/message'
   import { m } from '$lib/paraglide/messages'
-  import { back } from '$lib/state/navigation.svelte'
-  import { notifyError, notifySend } from '$lib/state/toast/toast'
+  import { resolveMessage } from '$lib/ui/i18n/message'
+  import { back } from '$lib/ui/state/navigation.svelte'
+  import { notifyError, notifySend } from '$lib/ui/state/toast/toast'
   import { tick } from 'svelte'
 
   // Created once, not in a $derived: the query takes no arguments.

@@ -120,7 +120,7 @@ missing, and `pg_restore` does not stop for them. Read the errors before moving 
 ## Afterwards
 
 `npm run migrate` is a no-op on the ledger. It re-runs `setup-table-permissions`, which is where the
-`app_writer` grants come from. The one-off data backfills in `src/lib/db/scripts/migrations/migrate-*.ts` ran
+`app_writer` grants come from. The one-off data backfills in `src/lib/infra/db/scripts/migrations/migrate-*.ts` ran
 once at the v2 cutover and are no longer part of it; a backup taken after the cutover needs none.
 
 promote-originals moves files on Nextcloud one way, and no database restore undoes it. Before the

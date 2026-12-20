@@ -1,6 +1,6 @@
+import { restoreFields, restoreList, wasOf, type RefusedWrite } from '$lib/components/forms/was'
+import type * as z from '$lib/components/forms/zod'
 import { rowRef } from '$lib/entities/deviceId.svelte'
-import { restoreFields, restoreList, wasOf, type RefusedWrite } from '$lib/forms/was'
-import type * as z from '$lib/forms/zod'
 import { climberKey, type RouteDetail, type RouteFormInput, type updateRouteSchema } from './dto'
 
 type Seed = ReturnType<typeof routeEditSeed>

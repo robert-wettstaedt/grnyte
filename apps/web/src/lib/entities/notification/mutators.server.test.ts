@@ -1,5 +1,5 @@
-import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/db/testDb'
-import { writeClient } from '$lib/remote/testHarness'
+import { createThrowawayUser, dropThrowawayUser, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { writeClient } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // The notification mutators, including `subscribePush` on the privileged path: the three

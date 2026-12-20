@@ -3,6 +3,10 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import ErrorState from '$lib/components/ErrorState/ErrorState.svelte'
+  import Form from '$lib/components/forms/Form.svelte'
+  import { randomId } from '$lib/components/forms/randomId'
+  import { seedOnKeyChange } from '$lib/components/forms/seed.svelte'
+  import { createFormStore } from '$lib/components/forms/store.svelte'
   import BelongsTo from '$lib/components/GuidebookPicker/BelongsTo.svelte'
   import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/WriteOutcomes/kept'
   import AreaFormFields from '$lib/entities/area/AreaFormFields.svelte'
@@ -11,13 +15,9 @@
   import { createArea } from '$lib/entities/area/writes'
   import { entityHref } from '$lib/entities/href'
   import { regionDisplayName } from '$lib/entities/region/mapper'
-  import Form from '$lib/forms/Form.svelte'
-  import { randomId } from '$lib/forms/randomId'
-  import { seedOnKeyChange } from '$lib/forms/seed.svelte'
-  import { createFormStore } from '$lib/forms/store.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { replaceUrl } from '$lib/state/navigation.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { replaceUrl } from '$lib/ui/state/navigation.svelte'
 
   // The top-level counterpart of `/areas/[id]/add`: an area with no parent, which is what a fresh
   // region needs before anything else can exist, and what a region covering two separate forests

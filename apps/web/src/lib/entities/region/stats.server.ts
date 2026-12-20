@@ -7,8 +7,11 @@
  * forgets which it is.
  */
 import { APP_PERMISSION_ADMIN } from '$lib/auth'
-import { pinnedTx } from '$lib/db/pinned.server'
-import * as schema from '$lib/db/schema'
+import { formError } from '$lib/components/forms/schemas'
+import { toDisplayName } from '$lib/entities/displayName'
+import type { AssignableRole } from '$lib/entities/rolePermission/dto'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import * as schema from '$lib/infra/db/schema'
 import {
   areas,
   ascents,
@@ -21,13 +24,10 @@ import {
   regions,
   routes,
   topoRoutes,
-} from '$lib/db/schema'
-import { toDisplayName } from '$lib/entities/displayName'
-import type { AssignableRole } from '$lib/entities/rolePermission/dto'
-import { formError } from '$lib/forms/schemas'
+} from '$lib/infra/db/schema'
+import { authedRls } from '$lib/infra/remote/authed.server'
+import { requireAppAdmin } from '$lib/infra/remote/require.server'
 import type { Locale } from '$lib/paraglide/runtime'
-import { authedRls } from '$lib/remote/authed.server'
-import { requireAppAdmin } from '$lib/remote/require.server'
 import { error } from '@sveltejs/kit'
 import { and, count, countDistinct, eq, gte, isNotNull, isNull, notExists, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'

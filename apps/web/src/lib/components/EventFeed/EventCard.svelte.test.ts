@@ -8,11 +8,12 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import EventCard from './EventCard.svelte'
 
-vi.mock('$lib/state/global.svelte', () => ({
+// fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each component test declares its own
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', user: undefined }),
 }))
 // jsdom has no matchMedia.
-vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.mock('$lib/components/Reactions/Reactions.svelte', () => ({ default: () => {} }))
 
 const view = EVENT_CASES.flatMap((entry) =>

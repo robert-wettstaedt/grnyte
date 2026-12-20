@@ -1,6 +1,6 @@
-import * as z from '$lib/forms/zod'
-import { callerUser, deviceNid, type QueueEntry } from '$lib/powersync/queue'
-import { describeRow } from '$lib/powersync/subject'
+import * as z from '$lib/components/forms/zod'
+import { callerUser, deviceNid, type QueueEntry } from '$lib/sync/powersync/queue'
+import { describeRow } from '$lib/sync/powersync/subject'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
 import {
   commentIdSchema,

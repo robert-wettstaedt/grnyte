@@ -7,14 +7,14 @@
 -->
 <script lang="ts">
   import Avatar from '$lib/components/Avatar/Avatar.svelte'
+  import { randomId } from '$lib/components/forms/randomId'
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { COMMENT_MAX_LENGTH } from '$lib/entities/reaction/dto'
   import { postComment } from '$lib/entities/reaction/writes'
-  import { randomId } from '$lib/forms/randomId'
   import { m } from '$lib/paraglide/messages'
-  import { dismissRefusal, refusals } from '$lib/state/engine'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { motion } from '$lib/state/motion.svelte'
+  import { dismissRefusal, refusals } from '$lib/ui/state/engine'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
   import { slide } from 'svelte/transition'
   import type { CommentThread } from './thread.svelte'
 

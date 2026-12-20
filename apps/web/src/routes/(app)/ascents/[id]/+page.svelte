@@ -8,7 +8,7 @@
   import { ascentDetail } from '$lib/entities/ascent/resources.svelte'
   import { rowNid } from '$lib/entities/deviceId.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { back, redirectTo } from '$lib/state/navigation.svelte'
+  import { back, redirectTo } from '$lib/ui/state/navigation.svelte'
 
   const ascent = ascentDetail(rowNid('ascents', () => page.params.id))
 

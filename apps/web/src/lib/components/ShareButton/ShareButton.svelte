@@ -4,7 +4,7 @@
   import Icon from '$lib/components/Icon/Icon.svelte'
   import KbdTooltip from '$lib/components/KbdTooltip/KbdTooltip.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { createShare } from '$lib/state/clipboard.svelte'
+  import { createShare } from '$lib/ui/state/clipboard.svelte'
 
   /** Stays in the action row, not the menu: installed as a PWA there is no URL bar to copy from. */
   interface Props {

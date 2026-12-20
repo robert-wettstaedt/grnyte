@@ -1,4 +1,4 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
@@ -20,10 +20,10 @@ vi.mock('$lib/entities/region/adminScreen.svelte', () => ({
     regionId: 3,
   }),
 }))
-vi.mock('$lib/state/global.svelte', () => ({
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ regions: [], user: { id: 7 }, userRegions: [] }),
 }))
-vi.mock('$lib/state/navigation.svelte', async (original) => ({
+vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
 }))

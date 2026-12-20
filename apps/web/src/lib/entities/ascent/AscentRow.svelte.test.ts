@@ -4,8 +4,8 @@ import AscentRow from './AscentRow.svelte'
 import type { RouteAscent } from './dto'
 import { deleteAscent } from './writes'
 
-vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
-vi.mock('$lib/state/global.svelte', () => ({
+vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', user: { id: 1 }, userRegions: [] }),
 }))
 vi.mock('./writes', () => ({ deleteAscent: vi.fn() }))
@@ -13,7 +13,7 @@ vi.mock('$lib/entities/user/resources.svelte', () => ({
   usersByIds: () => ({ data: [{ id: 4, username: 'ada' }], phase: { kind: 'answered' } }),
 }))
 const refusals = vi.hoisted(() => vi.fn((): unknown[] => []))
-vi.mock('$lib/state/engine', () => ({ discardRefusal: vi.fn(), refusals }))
+vi.mock('$lib/ui/state/engine', () => ({ discardRefusal: vi.fn(), refusals }))
 
 const ascent: RouteAscent = {
   authorName: 'chalky',

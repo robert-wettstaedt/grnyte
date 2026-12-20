@@ -15,12 +15,12 @@
  * ENABLE_EMAIL_AUTOCONFIRM is false locally and that leg is otherwise untested.
  */
 import { expect, test, type Page } from '@playwright/test'
-// Relative, not `$lib`: this file runs in the Playwright process, which has no vite aliases.
-// `testDb.ts` is plain node plus dotenv, so importing it first also loads `.env`.
-import { deleteAccountRows } from '../src/lib/db/testAccounts'
-import { reachable, seedUsers, sql, type SeedUser } from '../src/lib/db/testDb'
 // Same reason, and it resolves for the same one: `dto.ts` imports nothing at runtime, only types.
 import { acceptPath } from '../src/lib/entities/region/paths'
+// Relative, not `$lib`: this file runs in the Playwright process, which has no vite aliases.
+// `testDb.ts` is plain node plus dotenv, so importing it first also loads `.env`.
+import { deleteAccountRows } from '../src/lib/infra/db/testAccounts'
+import { reachable, seedUsers, sql, type SeedUser } from '../src/lib/infra/db/testDb'
 import {
   adminClient,
   assertLocalStack,

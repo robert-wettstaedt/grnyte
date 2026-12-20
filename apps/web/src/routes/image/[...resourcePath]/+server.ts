@@ -1,9 +1,9 @@
 import { checkRegionPermission, REGION_PERMISSION_READ } from '$lib/auth'
-import { pinnedTx } from '$lib/db/pinned.server'
-import { files } from '$lib/db/schema'
 import { hasDeletedParent, PARENT_DELETED_WITH } from '$lib/entities/file/parentDeleted.server'
-import { DERIVATIVE_SIZES } from '$lib/images/derivatives'
-import { getImageProvider, type ImagePayload } from '$lib/images/provider.server'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import { files } from '$lib/infra/db/schema'
+import { DERIVATIVE_SIZES } from '$lib/infra/media/images/derivatives'
+import { getImageProvider, type ImagePayload } from '$lib/infra/media/images/provider.server'
 import { error } from '@sveltejs/kit'
 import { and, eq } from 'drizzle-orm'
 

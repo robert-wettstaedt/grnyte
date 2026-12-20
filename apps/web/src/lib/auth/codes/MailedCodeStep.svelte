@@ -1,10 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import { CODE_LIFETIME_MS, nextDestination } from '$lib/auth'
-  import { createFormStore } from '$lib/forms/store.svelte'
-  import * as z from '$lib/forms/zod'
+  import { createFormStore } from '$lib/components/forms/store.svelte'
+  import * as z from '$lib/components/forms/zod'
   import { m } from '$lib/paraglide/messages'
-  import { motion } from '$lib/state/motion.svelte'
+  import { motion } from '$lib/ui/state/motion.svelte'
   import { fade } from 'svelte/transition'
   import NewPasswordStep from '../password/NewPasswordStep.svelte'
   import CodeEntry from './CodeEntry.svelte'

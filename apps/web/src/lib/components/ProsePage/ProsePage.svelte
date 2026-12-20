@@ -2,8 +2,8 @@
   import { resolve } from '$app/paths'
   import type { ResolvedPathname } from '$app/types'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import Logo from '$lib/assets/logo.svg'
   import { m } from '$lib/paraglide/messages'
+  import Logo from '$lib/ui/assets/logo.svg'
   import type { Snippet } from 'svelte'
 
   interface Props {

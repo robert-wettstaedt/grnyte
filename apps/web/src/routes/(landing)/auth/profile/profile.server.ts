@@ -1,9 +1,9 @@
 import { getRequestEvent } from '$app/server'
 import { requireLiveSession } from '$lib/auth/server/session.server'
+import { formError } from '$lib/components/forms/schemas'
 import { provisionProfile } from '$lib/entities/user/provision.server'
-import { formError } from '$lib/forms/schemas'
+import { refuseCommand } from '$lib/infra/remote/authed.server'
 import { getLocale } from '$lib/paraglide/runtime'
-import { refuseCommand } from '$lib/remote/authed.server'
 import { error } from '@sveltejs/kit'
 
 /** The profile step: creates the profile of a signed-in account that has none. */

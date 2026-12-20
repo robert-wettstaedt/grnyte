@@ -1,5 +1,5 @@
-import { at } from '$lib/forms/page.fixture.svelte'
-import { expectGoBack, settle } from '$lib/forms/screen.fixture'
+import { at } from '$lib/components/forms/page.fixture.svelte'
+import { expectGoBack, settle } from '$lib/components/forms/screen.fixture'
 import { render, screen, within } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
 import SignIn from './signin/+page.svelte'
@@ -7,14 +7,14 @@ import { signIn } from './signin/signin.remote'
 import SignUp from './signup/+page.svelte'
 import { signUp } from './signup/signup.remote'
 
-vi.mock('$app/state', async () => ({ page: (await import('$lib/forms/page.fixture.svelte')).at }))
-vi.mock('$lib/state/navigation.svelte', () => ({ replaceUrl: vi.fn() }))
+vi.mock('$app/state', async () => ({ page: (await import('$lib/components/forms/page.fixture.svelte')).at }))
+vi.mock('$lib/ui/state/navigation.svelte', () => ({ replaceUrl: vi.fn() }))
 vi.mock('./signin/signin.remote', async () => ({
-  signIn: (await import('$lib/forms/page.fixture.svelte')).fakeRemoteForm(),
+  signIn: (await import('$lib/components/forms/page.fixture.svelte')).fakeRemoteForm(),
 }))
 vi.mock('$lib/auth/password/password.remote', () => ({ setNewPassword: vi.fn() }))
 vi.mock('./signup/signup.remote', async () => {
-  const { fakeRemoteForm } = await import('$lib/forms/page.fixture.svelte')
+  const { fakeRemoteForm } = await import('$lib/components/forms/page.fixture.svelte')
   return { resendSignupCode: fakeRemoteForm(), signUp: fakeRemoteForm() }
 })
 
@@ -22,7 +22,8 @@ const INVITE = '?email=invitee%40example.test&next=%2Finvite%2Fabc'
 const link = (name: string) => screen.getAllByRole('link', { name })[0].getAttribute('href')
 const choice = () => screen.queryByRole('button', { name: 'Continue with Apple' })
 const emailField = () => document.querySelector<HTMLInputElement>('input[type="email"]')
-const fake = (form: unknown) => form as ReturnType<typeof import('$lib/forms/page.fixture.svelte').fakeRemoteForm>
+const fake = (form: unknown) =>
+  form as ReturnType<typeof import('$lib/components/forms/page.fixture.svelte').fakeRemoteForm>
 
 /** Follows a link as Kit would: the URL changes, the page component stays. */
 async function follow(name: string) {

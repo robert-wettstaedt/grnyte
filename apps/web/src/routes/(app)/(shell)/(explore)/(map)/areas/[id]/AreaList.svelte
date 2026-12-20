@@ -5,7 +5,7 @@
   import SkeletonRows from '$lib/components/Skeleton/SkeletonRows.svelte'
   import type { AreaDetail } from '$lib/entities/area/dto'
   import { m } from '$lib/paraglide/messages.js'
-  import { isOnline } from '$lib/state/online.svelte'
+  import { isOnline } from '$lib/ui/state/online.svelte'
   import type { Snippet } from 'svelte'
   import AreaListItem from './AreaListItem.svelte'
 

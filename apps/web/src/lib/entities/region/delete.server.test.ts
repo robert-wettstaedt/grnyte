@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { db } from '$lib/db/db.server'
-import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/db/testDb'
+import { db } from '$lib/infra/db/db.server'
+import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/testDb'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { deleteRegionRows } from './delete.server'
 

@@ -2,9 +2,9 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": [
     "apps/web/src/sw.ts",
-    "apps/web/src/lib/db/scripts/**/*.ts",
-    "apps/web/src/lib/email/push-templates.ts",
-    "apps/web/src/lib/email/test-send.ts",
+    "apps/web/src/lib/infra/db/scripts/**/*.ts",
+    "apps/web/src/lib/infra/email/push-templates.ts",
+    "apps/web/src/lib/infra/email/test-send.ts",
     "apps/web/src/**/*.stories.svelte",
     "deployment/announce.ts",
     // Run with tsx from the issues:* npm scripts and the launchd agent.
@@ -33,7 +33,7 @@
   },
   "health": {
     "ignore": [
-      "apps/web/src/lib/db/scripts/**",
+      "apps/web/src/lib/infra/db/scripts/**",
       "apps/web/e2e/**",
       // The issue sync's edges call git, the OpenSpec CLI and GitHub; untested by design, checked by its dry run.
       "scripts/issue-sync/edges/**",

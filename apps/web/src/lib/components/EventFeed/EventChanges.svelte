@@ -18,13 +18,13 @@
   import { roleLabelFor } from '$lib/entities/rolePermission/mapper'
   import RouteGrade from '$lib/entities/route/RouteGrade.svelte'
   import RouteRating from '$lib/entities/route/RouteRating.svelte'
-  import { dayDate } from '$lib/i18n/ago.svelte'
-  import { resolveMessage } from '$lib/i18n/message'
-  import { formatCelsius, formatHumidity } from '$lib/i18n/units.svelte'
   import { formatMetres } from '$lib/map/map'
   import StaticMap from '$lib/map/StaticMap.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
+  import { dayDate } from '$lib/ui/i18n/ago.svelte'
+  import { resolveMessage } from '$lib/ui/i18n/message'
+  import { formatCelsius, formatHumidity } from '$lib/ui/i18n/units.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
   import ProseDiff from './ProseDiff.svelte'
 
   interface Props {

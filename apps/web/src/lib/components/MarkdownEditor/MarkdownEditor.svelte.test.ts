@@ -10,7 +10,7 @@ vi.mock('$lib/components/EntitySearch/search.svelte', () => ({
 vi.mock('$lib/components/Markdown/lib/references.svelte', () => ({ markdownReferences: () => ({ data: [] }) }))
 // jsdom focuses the URL field before the dialog's trap starts, a browser has the trigger focused then.
 vi.mock('./LinkForm.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
+vi.mock('$lib/ui/state/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
 vi.stubGlobal('matchMedia', () => ({ addEventListener() {}, matches: false, removeEventListener() {} }))
 
 // Modal fetches its desktop branch on first render, and a cold transform outlasts a test's timeout.

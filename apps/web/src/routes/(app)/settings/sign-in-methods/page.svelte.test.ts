@@ -1,7 +1,7 @@
 import { appleButton, reauthRemote, resetReauthRemote } from '$lib/auth/reauth/reauth.fixture'
-import { formError } from '$lib/forms/schemas'
-import { settle } from '$lib/forms/screen.fixture'
-import { toaster } from '$lib/state/toast/toast'
+import { formError } from '$lib/components/forms/schemas'
+import { settle } from '$lib/components/forms/screen.fixture'
+import { toaster } from '$lib/ui/state/toast/toast'
 import { fireEvent, render, screen, within } from '@testing-library/svelte'
 import { slide } from 'svelte/transition'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ const at = vi.hoisted(() => ({
   url: new URL('http://localhost/settings/sign-in-methods'),
 }))
 vi.mock('$app/state', () => ({ page: at }))
-vi.mock('$lib/state/navigation.svelte', () => ({ back: vi.fn(), replaceUrl: vi.fn(async () => {}) }))
+vi.mock('$lib/ui/state/navigation.svelte', () => ({ back: vi.fn(), replaceUrl: vi.fn(async () => {}) }))
 vi.mock('$lib/auth/reauth/reauth.remote', async () => (await import('$lib/auth/reauth/reauth.fixture')).reauthRemote)
 vi.mock('$lib/auth/session.remote', () => ({
   signedInDevices: () => ({ current: [], error: undefined, ready: true, refresh: async () => {} }),

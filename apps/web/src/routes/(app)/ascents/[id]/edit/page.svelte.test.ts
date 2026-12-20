@@ -1,4 +1,4 @@
-import '$lib/forms/screen.fixture'
+import '$lib/components/forms/screen.fixture'
 import type { AscentDetail } from '$lib/entities/ascent/dto'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -80,23 +80,23 @@ vi.mock('$lib/components/Media/MediaGrid.svelte', () => ({
 }))
 vi.mock('$lib/components/MediaDropZone/MediaDropZone.svelte', () => ({ default: () => {} }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
-vi.mock('$lib/state/engine', () => ({
+vi.mock('$lib/ui/state/engine', () => ({
   awaitsServer: () => false,
   dismissRefusal: vi.fn(),
   // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
   refusals: engine.refusals,
   refusalsAnswered: () => true,
 }))
-vi.mock('$lib/state/navigation.svelte', async (original) => ({
+vi.mock('$lib/ui/state/navigation.svelte', async (original) => ({
   ...(await original<object>()),
   exit: vi.fn(),
   redirectTo: vi.fn(),
   syncSearchParams: vi.fn(),
 }))
-vi.mock('$lib/powersync/resource.svelte', () => ({
+vi.mock('$lib/sync/powersync/resource.svelte', () => ({
   psResource: () => ({ data: { id: stored.uuid, nid: -9 }, phase: { kind: 'answered' } }),
 }))
-vi.mock('$lib/state/global.svelte', () => ({
+vi.mock('$lib/ui/state/global.svelte', () => ({
   getGlobalState: () => ({ grades: [], gradingScale: 'FB', regions: [], user: { id: 7 }, userRegions: [] }),
 }))
 

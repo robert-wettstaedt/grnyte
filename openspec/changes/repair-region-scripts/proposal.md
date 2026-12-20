@@ -50,7 +50,7 @@ None. Reports and decisions keep their in-app behaviour; only the scripts gain r
 
 ## Impact
 
-- Code: `apps/web/src/lib/db/scripts/region/` (`regionMove.ts`, `move-area.ts`, `split-region.ts`, `purge-region.ts`, new
+- Code: `apps/web/src/lib/infra/db/scripts/region/` (`regionMove.ts`, `move-area.ts`, `split-region.ts`, `purge-region.ts`, new
   `moveArea.ts`, `splitRegion.ts`, `purgeRegion.ts`, new `regionScripts.server.test.ts`), `AGENTS.md`.
 - Tables written by the scripts: `content_reports`, `moderation_decisions`, `region_counters`, `user_counters`,
   `regions` (lock only, plus split's inserts as today).

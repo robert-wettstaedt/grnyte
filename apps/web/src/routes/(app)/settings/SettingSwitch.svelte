@@ -5,7 +5,7 @@
   and moves back with a toast if the write is refused (`createWanted`).
 -->
 <script lang="ts">
-  import { createWanted } from '$lib/state/wanted.svelte'
+  import { createWanted } from '$lib/ui/state/wanted.svelte'
   import { Switch } from '@skeletonlabs/skeleton-svelte'
 
   interface Props {

@@ -1,6 +1,7 @@
 /** `setNewPassword` on a code session: the policy before the write, every code and grant void after it. */
 import { getRequestEvent } from '$app/server'
 import { hasGrant, sessionCaller, writeGrant } from '$lib/auth/reauth/reauth.server'
+import { formError } from '$lib/components/forms/schemas'
 import {
   createThrowawayUser,
   dropThrowawayUser,
@@ -9,9 +10,8 @@ import {
   reachable,
   sql,
   type SeedUser,
-} from '$lib/db/testDb'
-import { formError } from '$lib/forms/schemas'
-import { asRequest } from '$lib/remote/testHarness'
+} from '$lib/infra/db/testDb'
+import { asRequest } from '$lib/infra/remote/testHarness'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setNewPassword } from './password.remote'
 

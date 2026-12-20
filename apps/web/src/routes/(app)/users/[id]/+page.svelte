@@ -13,8 +13,8 @@
   import QueryState from '$lib/components/QueryState/QueryState.svelte'
   import { userById } from '$lib/entities/user/resources.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { getGlobalState } from '$lib/state/global.svelte'
-  import { back } from '$lib/state/navigation.svelte'
+  import { getGlobalState } from '$lib/ui/state/global.svelte'
+  import { back } from '$lib/ui/state/navigation.svelte'
 
   const global = getGlobalState()
   const userId = $derived(Number(page.params.id))

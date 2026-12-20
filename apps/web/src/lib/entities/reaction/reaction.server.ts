@@ -4,9 +4,6 @@
  * Apart from the write bodies because the subscriber rule is the one thing here worth testing.
  */
 import { getReferences } from '$lib/components/Markdown/lib/remark-references'
-import { pinnedTx } from '$lib/db/pinned.server'
-import type * as schema from '$lib/db/schema'
-import { files, reactions } from '$lib/db/schema'
 import { objectOf } from '$lib/entities/event/dto'
 import type { EventObject } from '$lib/entities/event/event.server'
 import { fileParent } from '$lib/entities/file/mapper'
@@ -16,6 +13,9 @@ import {
   repointNotifications,
   retractNotifications,
 } from '$lib/entities/notification/notification.server'
+import { pinnedTx } from '$lib/infra/db/pinned.server'
+import type * as schema from '$lib/infra/db/schema'
+import { files, reactions } from '$lib/infra/db/schema'
 import { and, eq, isNull } from 'drizzle-orm'
 
 /** The event columns the fan-out reads. A row straight from the table satisfies it. */

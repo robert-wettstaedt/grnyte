@@ -13,12 +13,12 @@
  *
  * Skipped when DATABASE_URL is unreachable so `npm test` still passes without a local database.
  */
-import { db } from '$lib/db/db.server'
-import { reachable, seedUsers, sql, type SeedUser } from '$lib/db/testDb'
-import { inviteEmailContent } from '$lib/email/invite'
-import type { SendEmailInput } from '$lib/email/send.server'
-import { LOCK } from '$lib/remote/lock.server'
-import { statusOf } from '$lib/remote/testHarness'
+import { db } from '$lib/infra/db/db.server'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/testDb'
+import { inviteEmailContent } from '$lib/infra/email/invite'
+import type { SendEmailInput } from '$lib/infra/email/send.server'
+import { LOCK } from '$lib/infra/remote/lock.server'
+import { statusOf } from '$lib/infra/remote/testHarness'
 import { sql as dsql } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { UserRegion } from './dto'
@@ -46,9 +46,10 @@ import { stallsOnLock } from './testLock'
  * the payload is the point anyway: it is what makes the accept URL, the recipient and the
  * idempotency key assertable without an inbox.
  */
+// fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each suite that sends region mail declares its own
 const mail = vi.hoisted(() => ({ result: true, sent: [] as SendEmailInput[] }))
 
-vi.mock('$lib/email/send.server', () => ({
+vi.mock('$lib/infra/email/send.server', () => ({
   sendEmail: async (input: SendEmailInput) => {
     mail.sent.push(input)
     return mail.result

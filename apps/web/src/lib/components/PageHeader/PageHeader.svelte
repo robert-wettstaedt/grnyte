@@ -7,7 +7,7 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { pillSurface, rootPill } from '$lib/state/pill.svelte'
+  import { pillSurface, rootPill } from '$lib/ui/state/pill.svelte'
   import type { Snippet } from 'svelte'
 
   // The app's one sticky page bar: leading back/cancel chip, centred title, optional trailing

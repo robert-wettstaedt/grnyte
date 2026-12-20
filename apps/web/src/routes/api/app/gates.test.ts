@@ -1,7 +1,7 @@
 import { V1 } from '$lib/auth/app/v1'
 /**
  * Every app API route is built by `appEndpoint`, so each one gets the JSON-only, version, Bearer
- * and error-shape rules. Static, like `src/lib/remote/gates.test.ts`.
+ * and error-shape rules. Static, like `src/lib/infra/remote/gates.test.ts`.
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
