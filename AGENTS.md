@@ -131,6 +131,9 @@ Supabase, Drizzle ORM.
 - Deploys are not atomic for open tabs. These break them silently:
   - Moving a `.remote.ts` file or renaming a remote export (the endpoint id hashes the path).
   - Changing `manifest.id` in `vite.config.ts` (pinned to `/`; changing it orphans installed apps).
+  - Changing what a synced table's `id` maps to in `deployment/powersync/sync-config.yaml`: a device's first
+    sync after it holds the old and new row side by side (same `nid`), so keyed lists throw
+    `each_key_duplicate` until the sync completes.
   - Renaming a mutator or narrowing its args: args only widen within a release, removed
     remotes/mutators stay one more release.
   - Deleting or reshaping a route. Prefer id-based URLs.
