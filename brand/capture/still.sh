@@ -17,7 +17,7 @@ UDID="${UDID:-245A53D9-0CF6-45DC-B251-C99194E02A34}"
 W=1024                        # every narrow screenshot must share one aspect ratio; this is it
 DIR="$(cd "$(dirname "$0")" && pwd)"
 SHOT="$DIR/raw/still-$NAME.png"
-OUT="$DIR/../static/screenshot-$NAME.jpg"
+OUT="$DIR/../../apps/web/static/screenshot-$NAME.jpg"
 mkdir -p "$DIR/raw"
 
 xcrun simctl status_bar "$UDID" override \

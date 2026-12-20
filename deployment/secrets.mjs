@@ -8,7 +8,7 @@
 //
 // deployment/SECRETS.md has the one-time setup.
 //
-//   node deployment/secrets.mjs pull [file]              rewrite .env from the project
+//   node deployment/secrets.mjs pull [file]              rewrite apps/web/.env from the project
 //   node deployment/secrets.mjs vercel <project> [target] [branch] push the project to a Vercel project
 //   node deployment/secrets.mjs seed <file>              create/update secrets from a local .env
 //   node deployment/secrets.mjs ids                    print `<uuid> > KEY` for the project
@@ -90,7 +90,7 @@ function ids() {
   }
 }
 
-function pull(file = '.env', force = false) {
+function pull(file = 'apps/web/.env', force = false) {
   const secrets = listSecrets()
   if (secrets.length === 0) {
     die('This access token can read no secrets. Check the machine account has the project assigned.')
@@ -299,7 +299,7 @@ switch (command) {
   default:
     die(
       [
-        'node deployment/secrets.mjs pull [file] [--force]      rewrite .env from the project',
+        'node deployment/secrets.mjs pull [file] [--force]      rewrite apps/web/.env from the project',
         'node deployment/secrets.mjs vercel <project> [target] [branch]  push the project to a Vercel project',
         'node deployment/secrets.mjs ids                        print `<uuid> > KEY` for the project',
         "node deployment/secrets.mjs verify                     check the workflows' uuids against it",

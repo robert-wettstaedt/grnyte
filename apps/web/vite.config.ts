@@ -15,8 +15,6 @@ import { configDefaults, defineConfig } from 'vitest/config'
  * without a DOM. They have to leave the project, not just the environment.
  */
 const NODE_ENVIRONMENT_TESTS = [
-  'deployment/powersync/health.test.mjs',
-  'scripts/issue-sync/**/*.test.ts',
   'src/lib/components/Markdown/lib/remark-safe-urls.coverage.test.ts',
   'src/lib/db/regionPolicies.test.ts',
   'src/lib/db/scripts/migrations/migrate-promote-originals.test.ts',
@@ -188,7 +186,7 @@ export default defineConfig({
     powerSyncJspi(),
     paraglideVitePlugin({
       outdir: './src/lib/paraglide',
-      project: './project.inlang',
+      project: '../../project.inlang',
       // globalVariable first: getLocale() re-runs this chain on every m.*() call, and the
       // cookie strategy parses document.cookie each time (~80ms on /explore's initial load).
       // setLocale keeps the cookie in sync, so the in-memory variable can safely win.

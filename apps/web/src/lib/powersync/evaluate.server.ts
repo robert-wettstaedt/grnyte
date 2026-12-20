@@ -14,9 +14,13 @@ import {
   type SqliteRow,
 } from '@powersync/service-sync-rules'
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import * as sqlite from 'node:sqlite'
 
-const config = SqlSyncRules.fromYaml(readFileSync('deployment/powersync/sync-config.yaml', 'utf8'), {
+/** Resolved from this file, so it holds whatever the working directory. */
+export const SYNC_CONFIG_PATH = resolve(import.meta.dirname, '../../../../../deployment/powersync/sync-config.yaml')
+
+const config = SqlSyncRules.fromYaml(readFileSync(SYNC_CONFIG_PATH, 'utf8'), {
   defaultSchema: 'public',
 }).config
 const synced = config.hydrate({ hydrationState: DEFAULT_HYDRATION_STATE, sqlite: nodeSqlite(sqlite) })

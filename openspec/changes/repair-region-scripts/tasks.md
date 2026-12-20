@@ -2,7 +2,7 @@
 
 Each test comes first and is seen red, then only the code that turns it green is written. Tests run on the throwaway
 stack (`ci/local.sh up`, `ci/local.sh test <file>`, `ci/local.sh down`), never against the shared dev DB. They go in
-`src/lib/db/scripts/region/regionScripts.server.test.ts`, each inside a transaction it rolls back, scoped to its own
+`apps/web/src/lib/db/scripts/region/regionScripts.server.test.ts`, each inside a transaction it rolls back, scoped to its own
 fixture regions (no table-wide counts, so the `server` project, not `server-serial`). Groups 1 to 5 land first; group
 6 lands after PR 1222 merges.
 
@@ -61,5 +61,5 @@ tested directly.
 ## 7. Verification sweep
 
 - [x] 7.1 Issue 1218's done condition: on the throwaway stack, a fixture region dry-runs and then commits a move and a split with every preflight passing. Record the commands and output summary in the PR body
-- [x] 7.2 Over the touched paths: `npx prettier --write`, `npx eslint`, `ci/local.sh test src/lib/db/scripts/region`, `./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json`, `npm run lint:unused`, `npm run lint:duplication`, `npm run lint:health`
+- [x] 7.2 Over the touched paths: `npx prettier --write`, `npx eslint`, `ci/local.sh test apps/web/src/lib/db/scripts/region`, `./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json`, `npm run lint:unused`, `npm run lint:duplication`, `npm run lint:health`
 - [x] 7.3 Driving the app at 375x667 and 1280x800: not applicable, no UI changes. The open-app reload after a split is covered by the marker assertions of 3.3 and 3.4 and the existing marker-to-reload wiring

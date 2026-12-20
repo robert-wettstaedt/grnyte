@@ -1,7 +1,7 @@
 #!/bin/bash
 # The CI test job's database and env (.github/workflows/ci.yml) on a throwaway postgres:16 at :25432,
 # so a worktree can run the DB tests without the shared dev DB.
-# Usage: ci/local.sh up | test [vitest args...] | run <command...> | down
+# Usage: ci/local.sh up | test [vitest args, paths relative to apps/web...] | run <command...> | down
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -33,7 +33,8 @@ case "${1:-}" in
   test)
     shift
     eval "$(node -e "const k=require('web-push').generateVAPIDKeys();console.log('export PUBLIC_VAPID_KEY='+k.publicKey+' PRIVATE_VAPID_KEY='+k.privateKey)")"
-    npx vitest run "$@"
+    # The web app's tests run from its own folder, so test paths are relative to apps/web.
+    cd apps/web && npx vitest run "$@"
     ;;
   run)
     shift

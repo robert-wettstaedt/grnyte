@@ -12,7 +12,7 @@ least 14 days. That window closes on 2026-12-13, so the removal can be reviewed 
 - **BREAKING (build)**: `PUBLIC_SYNC_ENGINE` goes, with `zeroGuard` and `zeroClientGuard`. Every build is the
   PowerSync build. A leftover value is ignored, not refused. Kit's version name becomes the commit SHA alone, so tabs
   open across the first deploy reload once.
-- Each `*.powersync.*` twin becomes its base file. The Zero originals, `src/lib/powersync/twins.ts` and its test go.
+- Each `*.powersync.*` twin becomes its base file. The Zero originals, `apps/web/src/lib/powersync/twins.ts` and its test go.
 - The Zero client goes: `zero-svelte`, `z.svelte.ts`, the Zero `source.svelte.ts` and `write.ts`, `waitForRow.ts`,
   Zero's sign-in recovery in `authRecovery.ts` and its preload reads in `guidebook.ts`, and every Zero-only branch in
   shared state. What PowerSync shares from those files stays: `isDefinitiveRefusal` (the session check) and
@@ -22,11 +22,11 @@ least 14 days. That window closes on 2026-12-13, so the removal can be reviewed 
   read relies on it), and `vite.sync-engine.ts`.
 - `/api/zero/get-queries` and `/api/zero/mutate` go. Only zero-cache calls them. Zero's push processor goes with them;
   the token and live-session check and the database provider it also holds move unchanged to the write route.
-- Engine-neutral modules move from `src/lib/zero/` to `src/lib/sync/`, and their 170-odd importers follow.
+- Engine-neutral modules move from `apps/web/src/lib/zero/` to `apps/web/src/lib/sync/`, and their 170-odd importers follow.
   `@rocicorp/zero` stays as the mutator, ZQL and query-binding library behind `/api/sync/mutate`, `readQuery` and the
   PowerSync source (replacing it is issue 1252).
-- **Client-breaking, mitigated**: the remote `readQuery` moves to `src/lib/sync/read.remote.ts`. Kit hashes the path
-  into the endpoint id, so `src/lib/zero/read.remote.ts` stays one release as a stub with the same body, and a tab
+- **Client-breaking, mitigated**: the remote `readQuery` moves to `apps/web/src/lib/sync/read.remote.ts`. Kit hashes the path
+  into the endpoint id, so `apps/web/src/lib/zero/read.remote.ts` stays one release as a stub with the same body, and a tab
   loaded before the deploy keeps reading until it reloads.
 - `generate:zero` becomes `generate:zql`, writing the schema next to the neutral modules. `drizzle-zero` stays.
 - Devices that never sign out drop Zero's IndexedDB databases once, by name, without a Zero package, until
@@ -84,11 +84,11 @@ None.
   keeps running. After the teardown, Zero comes back only through a revert plus a zero-cache replica rebuild (hours).
 - **VPS deploy**: merging PR 1 triggers the VPS deploy workflow, which restarts the whole stack, PowerSync included,
   as any deploy does today.
-- **Code**: `src/lib/zero/**` (52 files), about 110 files in `src/lib/entities/*` (every `resources.svelte.ts` and its
-  twin, `mutators*.ts`, `queries.ts`), `src/lib/state/` (`engine*`, `online.svelte.ts`, `global.svelte.ts`,
-  `wanted.svelte.ts`, `pwa/wipe.ts`), `src/lib/components/` (`StatusBar`, `QueryState`, `EntitySearch`,
-  `OfflineNotice`, `Profile`), `src/lib/map/explore/`, `src/lib/forms/`, `src/lib/hooks/`, `src/lib/remote/testHarness.ts`,
-  `src/lib/auth/app/endpoint.server.ts`, `src/routes/api/zero/**`.
+- **Code**: `apps/web/src/lib/zero/**` (52 files), about 110 files in `apps/web/src/lib/entities/*` (every `resources.svelte.ts` and its
+  twin, `mutators*.ts`, `queries.ts`), `apps/web/src/lib/state/` (`engine*`, `online.svelte.ts`, `global.svelte.ts`,
+  `wanted.svelte.ts`, `pwa/wipe.ts`), `apps/web/src/lib/components/` (`StatusBar`, `QueryState`, `EntitySearch`,
+  `OfflineNotice`, `Profile`), `apps/web/src/lib/map/explore/`, `apps/web/src/lib/forms/`, `apps/web/src/lib/hooks/`, `apps/web/src/lib/remote/testHarness.ts`,
+  `apps/web/src/lib/auth/app/endpoint.server.ts`, `apps/web/src/routes/api/zero/**`.
 - **Routes**: `/api/zero/get-queries` and `/api/zero/mutate` removed. No page URL changes. `manifest.id` unchanged.
 - **Remote functions**: `readQuery` moves path (stub kept one release, as above). No export is renamed.
 - **Tables**: no table changes. Postgres loses Zero's derived state only: the `zero*` and `_zero*` schemas (`zero`, `zero_0` and the rest; zero-cache's

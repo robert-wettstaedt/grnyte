@@ -73,6 +73,10 @@ a day are a mistake, and anything counting sessions folds them into one rather t
 the total (`countSessions` in `projects.ts`, `groupSessions` in `sessions.ts`). This is also
 why a route worked and sent inside one day is not a project: projecting means going back.
 
+**logbook**
+A climber's own record: their ascents and the routes they saved. It belongs to one person,
+where the **guidebook** is what a region shares.
+
 **accolade**
 The one claim a send's card may make, at most one, chosen by the system and never
 customisable: `project` (the send ended a run of failed sessions) or `ceiling` (the hardest
@@ -84,6 +88,10 @@ evidence about anybody's ceiling.
 
 **community**
 The people in a region. Never crew, team or squad.
+
+**membership**
+Who belongs to which region and what they may do there: the region's users and their role
+permissions. The people it adds up to are the region's **community**.
 
 **owner**
 The one admin of a region who can hand it to another admin or delete it: `regions.created_by`, the
@@ -306,11 +314,15 @@ A transaction that touches thousands of objects (the guidebook import, account d
 ## Events
 
 How the feed stores what happened. It replaced the `activities` audit log: nothing reads that
-table any more, and the vocabulary lives in `src/lib/entities/event/`.
+table any more, and the vocabulary lives in `apps/web/src/lib/entities/event/`.
 
 One word means two things. **`events.verb`** is an AS2 verb, a stored value out of a closed set
 (`create`, `update`, `delete`, `add`, `remove`, `join`, `leave`, `invite`, `accept`).
 **Headline verb**, below, is a paraglide message key. They are unrelated, so say which you mean.
+
+**feed**
+What the app tells people about activity in their region: events, the reactions on them and the
+notifications they cause. Not the PowerSync `feed` stream, which syncs the **feed window**.
 
 **event**
 One thing that happened: an actor, a verb, and one object named by a real foreign key. One
@@ -417,7 +429,7 @@ A way an account can sign in: `email` (a password), Apple or Google (`signInMeth
 name how to get back in list these. The settings screen is "Sign-in methods".
 
 **sign-in provider**
-Apple or Google as a **sign-in method** (`OAuthProvider`, `src/lib/auth/oauth/`). Not the video host
+Apple or Google as a **sign-in method** (`OAuthProvider`, `apps/web/src/lib/auth/oauth/`). Not the video host
 behind `videos/provider.server.ts`, which the code also calls a provider. Copy names the brand
 ("Continue with Apple"), never "provider".
 

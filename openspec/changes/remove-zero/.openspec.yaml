@@ -2,16 +2,16 @@ schema: spec-driven
 created: 2026-12-08
 x-issue: 1152
 x-paths:
-  - src/lib/zero/**
-  - src/lib/sync/**
-  - src/lib/powersync/**
-  - src/lib/entities/**
-  - src/lib/state/**
-  - src/lib/hooks/**
-  - src/lib/remote/**
-  - src/lib/auth/**
-  - src/lib/components/**
-  - src/routes/api/zero/**
+  - apps/web/src/lib/zero/**
+  - apps/web/src/lib/sync/**
+  - apps/web/src/lib/powersync/**
+  - apps/web/src/lib/entities/**
+  - apps/web/src/lib/state/**
+  - apps/web/src/lib/hooks/**
+  - apps/web/src/lib/remote/**
+  - apps/web/src/lib/auth/**
+  - apps/web/src/lib/components/**
+  - apps/web/src/routes/api/zero/**
   - vite.config.ts
   - vite.sync-engine.ts
   - svelte.config.js

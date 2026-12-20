@@ -446,23 +446,23 @@ infra/                       # server and tooling infrastructure with no UI
 
 15 `.remote.ts` files under src/lib: 12 move, 3 keep their path.
 
-| # | Old path | New path |
-|---|----------|----------|
-| 1 | src/lib/auth/session.remote.ts | src/lib/auth/session/session.remote.ts |
-| 2 | src/lib/sync/read.remote.ts | src/lib/sync/read/read.remote.ts |
-| 3 | src/lib/logging/errors.remote.ts | src/lib/infra/logging/errors.remote.ts |
-| 4 | src/lib/entities/file/files.remote.ts | src/lib/entities/guidebook/file/write/files.remote.ts |
-| 5 | src/lib/entities/merge/merge.remote.ts | src/lib/entities/guidebook/merge/write/merge.remote.ts |
-| 6 | src/lib/entities/notification/notifications.remote.ts | src/lib/entities/feed/notification/write/notifications.remote.ts |
-| 7 | src/lib/entities/feedback/feedback.remote.ts | src/lib/entities/moderation/feedback/write/feedback.remote.ts |
-| 8 | src/lib/entities/region/regions.remote.ts | src/lib/entities/membership/region/write/regions.remote.ts |
-| 9 | src/lib/entities/region/stats.remote.ts | src/lib/entities/membership/region/admin/stats.remote.ts |
-| 10 | src/lib/entities/report/reports.remote.ts | src/lib/entities/moderation/report/write/reports.remote.ts |
-| 11 | src/lib/entities/event/events.remote.ts | src/lib/entities/feed/event/emit/events.remote.ts |
-| 12 | src/lib/entities/moderation/moderation.remote.ts | src/lib/entities/moderation/moderation/write/moderation.remote.ts |
-| stay | src/lib/auth/password/password.remote.ts | unchanged |
-| stay | src/lib/auth/methods/identities.remote.ts | unchanged |
-| stay | src/lib/auth/reauth/reauth.remote.ts | unchanged |
+| #    | Old path                                              | New path                                                          |
+| ---- | ----------------------------------------------------- | ----------------------------------------------------------------- |
+| 1    | src/lib/auth/session.remote.ts                        | src/lib/auth/session/session.remote.ts                            |
+| 2    | src/lib/sync/read.remote.ts                           | src/lib/sync/read/read.remote.ts                                  |
+| 3    | src/lib/logging/errors.remote.ts                      | src/lib/infra/logging/errors.remote.ts                            |
+| 4    | src/lib/entities/file/files.remote.ts                 | src/lib/entities/guidebook/file/write/files.remote.ts             |
+| 5    | src/lib/entities/merge/merge.remote.ts                | src/lib/entities/guidebook/merge/write/merge.remote.ts            |
+| 6    | src/lib/entities/notification/notifications.remote.ts | src/lib/entities/feed/notification/write/notifications.remote.ts  |
+| 7    | src/lib/entities/feedback/feedback.remote.ts          | src/lib/entities/moderation/feedback/write/feedback.remote.ts     |
+| 8    | src/lib/entities/region/regions.remote.ts             | src/lib/entities/membership/region/write/regions.remote.ts        |
+| 9    | src/lib/entities/region/stats.remote.ts               | src/lib/entities/membership/region/admin/stats.remote.ts          |
+| 10   | src/lib/entities/report/reports.remote.ts             | src/lib/entities/moderation/report/write/reports.remote.ts        |
+| 11   | src/lib/entities/event/events.remote.ts               | src/lib/entities/feed/event/emit/events.remote.ts                 |
+| 12   | src/lib/entities/moderation/moderation.remote.ts      | src/lib/entities/moderation/moderation/write/moderation.remote.ts |
+| stay | src/lib/auth/password/password.remote.ts              | unchanged                                                         |
+| stay | src/lib/auth/methods/identities.remote.ts             | unchanged                                                         |
+| stay | src/lib/auth/reauth/reauth.remote.ts                  | unchanged                                                         |
 
 Route-level `.remote.ts` files under src/routes are untouched.
 

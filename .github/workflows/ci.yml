@@ -106,7 +106,12 @@ jobs:
 
       # No build here: `src/sw.size.test.ts` skips itself without one, and the `build` job runs it.
       - name: Run tests
+        working-directory: apps/web
         run: npx vitest run --shard=${{ matrix.shard }}/3
+
+      - name: Run the root tooling tests
+        if: matrix.shard == 1
+        run: npx vitest run
 
   build:
     runs-on: ubuntu-latest
@@ -119,6 +124,7 @@ jobs:
 
       # A ceiling on the emitted `build/client/sw.js`, so it needs the build above.
       - name: Check the service worker size
+        working-directory: apps/web
         run: npx vitest run src/sw.size.test.ts
 
   check:

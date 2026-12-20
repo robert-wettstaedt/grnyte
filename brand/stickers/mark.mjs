@@ -2,7 +2,7 @@
 // that tile reads as a second frame, so this writes a tile-less variant for use on the stickers.
 import fs from 'node:fs'
 
-const src = fs.readFileSync(new URL('../../static/logo.svg', import.meta.url), 'utf8')
+const src = fs.readFileSync(new URL('../../apps/web/static/logo.svg', import.meta.url), 'utf8')
 const tile = src.match(/<path[^>]*fill="#8E43B2"><\/path>/)
 if (!tile) throw new Error('purple tile path not found')
 
