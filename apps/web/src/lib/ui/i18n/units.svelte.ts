@@ -42,6 +42,10 @@ export const formatCelsius = (celsius: number): string => units.formatCelsius(ce
 
 export const formatHumidity = (humidity: number): string => units.formatHumidity(humidity, getLocale())
 
+export const formatWind = (kmh: number): string => units.formatWind(kmh, getLocale(), isImperialLocale())
+
+export const formatRain = (mm: number): string => units.formatRain(mm, getLocale(), isImperialLocale())
+
 export const formatConditions = (temperature: number | undefined, humidity: number | undefined): string =>
   units.formatConditions(temperature, humidity, getLocale(), isImperialLocale())
 

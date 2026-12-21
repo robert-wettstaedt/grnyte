@@ -54,8 +54,8 @@ First red test: a member of another region reads no record row, against a table 
 
 First red test: 25.4 mm reads as 1 inch for an imperial reader.
 
-- [ ] 3.1 Add `formatWind` and `formatRain` to `packages/shared/src/i18n/units.ts` (modify) beside `formatCelsius`. Verify `units.test.ts` covers metric and imperial output in `en` and `de`.
-- [ ] 3.2 Add their bound wrappers to `apps/web/src/lib/ui/i18n/units.svelte.ts` (modify). Verify the browser test shows the wrapper following a change of the unit preference.
+- [x] 3.1 Add `formatWind` and `formatRain` to `packages/shared/src/i18n/units.ts` (modify) beside `formatCelsius`. Verify `units.test.ts` covers metric and imperial output in `en` and `de`.
+- [x] 3.2 Add their bound wrappers to `apps/web/src/lib/ui/i18n/units.svelte.ts` (modify). Verify the browser test shows the wrapper following a change of the unit preference.
 
 ## 4. Region setting
 

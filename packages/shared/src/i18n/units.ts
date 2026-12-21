@@ -19,6 +19,15 @@ export const formatCelsius = (celsius: number, locale: string, imperial: boolean
 export const formatHumidity = (humidity: number, locale: string): string =>
   new Intl.NumberFormat(locale, { maximumFractionDigits: 0, style: 'percent' }).format(humidity / 100)
 
+export const formatWind = (kmh: number, locale: string, imperial: boolean): string =>
+  imperial ? formatUnit(kmh / 1.609344, 'mile-per-hour', locale) : formatUnit(kmh, 'kilometer-per-hour', locale)
+
+/** "0.4 mm" / "0.02 in" for millimetres; a drizzle gets a third decimal of an inch, or it would read as no rain. */
+export function formatRain(mm: number, locale: string, imperial: boolean): string {
+  const inches = mm / 25.4
+  return imperial ? formatUnit(inches, 'inch', locale, inches < 0.01 ? 3 : 2) : formatUnit(mm, 'millimeter', locale, 1)
+}
+
 /** "18°C · 45%" from an ascent's optional conditions; empty when neither is set. */
 export const formatConditions = (
   temperature: number | undefined,
