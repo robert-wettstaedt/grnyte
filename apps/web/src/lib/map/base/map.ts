@@ -1,6 +1,7 @@
 import { browser } from '$app/environment'
 import { getLocale } from '$lib/paraglide/runtime'
 import { isImperialLocale } from '$lib/ui/i18n/units.svelte'
+import * as units from '@grnyte/shared/i18n/units'
 
 // iOS deep-links into Apple Maps; everywhere else Google Maps' universal URL
 // handles both the Android app and desktop browsers. (iPadOS reports as Mac, so
@@ -62,33 +63,8 @@ export const haversineMetres = (a: Coords, b: Coords): number => {
   return 2 * R * Math.asin(Math.sqrt(h))
 }
 
-/** Display value + Intl unit, switching to the smaller unit (metres/feet) up close.
- *
- *  Rounded to the nearest 10 at approach distances, where the extra digit is noise, but to
- *  the metre below 100: the activity feed reports how far a pin moved, and a 4 m nudge
- *  rounded to the nearest 10 reads as "0 m". */
-export const pickDistanceUnit = (metres: number, imperial: boolean): { unit: string; value: number } => {
-  if (imperial) {
-    const feet = metres / 0.3048
-    return metres < 1609.344
-      ? { unit: 'foot', value: feet < 300 ? Math.round(feet) : Math.round(feet / 10) * 10 }
-      : { unit: 'mile', value: metres / 1609.344 }
-  }
-  return metres < 1000
-    ? { unit: 'meter', value: metres < 100 ? Math.round(metres) : Math.round(metres / 10) * 10 }
-    : { unit: 'kilometer', value: metres / 1000 }
-}
-
-/** Localized "18 km" / "300 m" / "0.5 mi" for a raw metre value: unit system from the viewer's
- *  region, number format from the app's locale (a German reader reads "1,5 km", not "1.5 km"). */
-export const formatMetres = (metres: number): string => {
-  const { unit, value } = pickDistanceUnit(metres, isImperialLocale())
-  return new Intl.NumberFormat(getLocale(), {
-    maximumFractionDigits: value < 10 ? 1 : 0,
-    style: 'unit',
-    unit,
-  }).format(value)
-}
+/** The shared distance format, in the reader's language and unit system. */
+export const formatMetres = (metres: number): string => units.formatMetres(metres, getLocale(), isImperialLocale())
 
 /** Localized distance between two coords. */
 export const formatDistance = (from: Coords, to: Coords): string => formatMetres(haversineMetres(from, to))
