@@ -1,8 +1,8 @@
 # grnyte
 
 npm workspaces. `apps/web` is the SvelteKit PWA: read `apps/web/AGENTS.md` before touching anything under
-`apps/web/`. The root holds what spans packages: `deployment/`, `ci/`, `scripts/issue-sync/`, `messages/` with
-`project.inlang`, `openspec/`, `brand/` and the lint config.
+`apps/web/`. The root holds what spans packages: `deployment/`, `ci/`, `scripts/issue-sync/`,
+`openspec/`, `brand/` and the lint config. `packages/shared` holds what both apps use, the message catalogue included.
 
 ## Commands
 
@@ -23,7 +23,7 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
   instead and create neither.
 - Code comments are one or two lines: the non-obvious fact, then stop. Existing long comments are
   not a model. Reasoning goes here, in `CONTEXT.md`, or a `schema.ts` column comment.
-- i18n: keys in BOTH `messages/en.json` and `messages/de.json` (`domain_camelCase`, sorted), one
+- i18n: keys in BOTH `en.json` and `de.json` of `packages/shared/messages/` (`domain_camelCase`, sorted), one
   prefix per domain (`areas_*`, never `area_*` beside it). No em-dashes anywhere.
 - Check a value at its point of use, not a re-derivation of it: green means nothing until the probe
   is shown to reach the code that runs. In prose too: name the thing, don't count it.

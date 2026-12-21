@@ -24,7 +24,7 @@ context: |
     requireRow / requireRowForm, so the permission check reads stored data.
   - Schema changes run the pipeline: edit schema.ts, generate:drizzle, append backfill
     SQL, generate:zql, generate:powersync, migrate. A column is never added in isolation.
-  - Any user-facing string needs a key in BOTH messages/en.json and messages/de.json.
+  - Any user-facing string needs a key in BOTH packages/shared/messages/en.json and de.json.
   - A deploy is not atomic on the client. Moving a .remote.ts file, renaming a remote
     export, or reshaping a route breaks already-loaded tabs with no build error. Plan
     those as migrations with a cost, not as tidying.

@@ -10,7 +10,7 @@ User-facing strings are Paraglide messages, accessed as `import { m } from '$lib
 
 ## Rules
 
-- **Two locales, both required:** add the key to **both** `messages/en.json` **and** `messages/de.json`.
+- **Two locales, both required:** add the key to **both** `en.json` **and** `de.json` in `packages/shared/messages/`.
   A key present in only one locale is a bug.
 - **Naming:** `domain_camelCase` (e.g. `media_makePrivate`, `share_copyLink`, `common_close`). Group
   by domain prefix; place the key alphabetically within the file (keys are kept sorted).
@@ -21,8 +21,9 @@ User-facing strings are Paraglide messages, accessed as `import { m } from '$lib
 
 ## Steps
 
-1. Pick/confirm the `domain_camelCase` key name; check it doesn't already exist in `messages/en.json`.
-2. Add it to `messages/en.json` and `messages/de.json` at the matching alphabetical position, with a
+1. Pick/confirm the `domain_camelCase` key name; check it doesn't already exist in
+   `packages/shared/messages/en.json`.
+2. Add it to `en.json` and `de.json` there, at the matching alphabetical position, with a
    real translation in each (write the German, or run `npm run machine-translate` to fill from the
    English source).
 3. Use it in the component as `m.the_key()`.
@@ -32,7 +33,7 @@ User-facing strings are Paraglide messages, accessed as `import { m } from '$lib
 ## Example
 
 ```jsonc
-// messages/en.json                     // messages/de.json
+// en.json                              // de.json
 "media_makePrivate": "Make private",    "media_makePrivate": "Privat machen",
 "media_makePublic": "Make public",      "media_makePublic": "Öffentlich machen",
 ```

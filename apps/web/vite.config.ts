@@ -186,7 +186,7 @@ export default defineConfig({
     powerSyncJspi(),
     paraglideVitePlugin({
       outdir: './src/lib/paraglide',
-      project: '../../project.inlang',
+      project: '../../packages/shared/project.inlang',
       // globalVariable first: getLocale() re-runs this chain on every m.*() call, and the
       // cookie strategy parses document.cookie each time (~80ms on /explore's initial load).
       // setLocale keeps the cookie in sync, so the in-memory variable can safely win.

@@ -31,7 +31,7 @@
     "generate:drizzle": "drizzle-kit generate --config drizzle.config.ts",
     "generate:powersync": "tsx scripts/generate-powersync-schema.ts && prettier --write ../../packages/shared/src/powersync/schema.ts",
     "generate:zql": "drizzle-zero generate -s src/lib/infra/db/schema/schema.ts --format --output src/lib/sync/zero/zql-schema.gen.ts",
-    "generate:paraglide": "paraglide-js compile --project ../../project.inlang --outdir ./src/lib/paraglide --strategy globalVariable cookie preferredLanguage baseLocale --silent",
+    "generate:paraglide": "paraglide-js compile --project ../../packages/shared/project.inlang --outdir ./src/lib/paraglide --strategy globalVariable cookie preferredLanguage baseLocale --silent",
     "generate:pwa": "pwa-assets-generator",
     "storybook": "BROWSER=none storybook dev -p 6006",
     "build-storybook": "storybook build",
