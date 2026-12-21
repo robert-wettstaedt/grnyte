@@ -4,7 +4,7 @@ import { bunnyStreams, files } from '$lib/infra/db/schema/schema'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
 // Type-only, so nothing here pulls the provider's `$env/static/private` keys into a test.
 import type { VideoProvider } from '$lib/infra/media/videos/provider.server'
-import { DAY_MS } from '$lib/ui/i18n/relativeTime'
+import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import { and, eq, ne, sql } from 'drizzle-orm'
 import type { HostAnswer, VideoReadiness } from './dto'
 

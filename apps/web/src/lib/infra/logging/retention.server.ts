@@ -1,6 +1,6 @@
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { clientErrorLogs } from '$lib/infra/db/schema/schema'
-import { DAY_MS } from '$lib/ui/i18n/relativeTime'
+import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import { lt } from 'drizzle-orm'
 import { ERROR_LOG_MAX_AGE_DAYS } from './failure.server'
 

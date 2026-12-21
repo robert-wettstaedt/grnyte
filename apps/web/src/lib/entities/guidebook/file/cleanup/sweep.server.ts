@@ -3,7 +3,7 @@ import { supabaseAdmin } from '$lib/infra/db/connection/supabaseAdmin.server'
 import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
 import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
-import { DAY_MS } from '$lib/ui/i18n/relativeTime'
+import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 
 /** Staging orphans past this age are abandoned-form or failed-finalize leftovers. */
 export const STAGING_MAX_AGE_MS = DAY_MS

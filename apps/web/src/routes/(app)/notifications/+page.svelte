@@ -20,8 +20,8 @@
   import { reportIfOnline } from '$lib/infra/logging/capture/report'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
-  import { calendarDay } from '$lib/ui/i18n/relativeTime'
   import { back } from '$lib/ui/navigation/navigation.svelte'
+  import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
   import { onDestroy } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
 

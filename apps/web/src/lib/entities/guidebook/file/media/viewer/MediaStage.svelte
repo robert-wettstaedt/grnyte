@@ -33,7 +33,7 @@
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { motion } from '$lib/ui/context/motion.svelte'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
-  import { formatDateTime } from '$lib/ui/i18n/relativeTime'
+  import { formatDateTime } from '@grnyte/shared/i18n/relativeTime'
   import { getGradeBand } from '@grnyte/shared/theme/colors'
   import { onMount } from 'svelte'
   import type { Attachment } from 'svelte/attachments'

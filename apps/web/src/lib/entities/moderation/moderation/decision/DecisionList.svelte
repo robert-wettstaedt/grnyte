@@ -5,7 +5,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { notifyError, toaster } from '$lib/ui/context/toast/toast'
-  import { formatDateTime } from '$lib/ui/i18n/relativeTime'
+  import { formatDateTime } from '@grnyte/shared/i18n/relativeTime'
   import { decisionRef, type DecisionRow } from '../model/dto'
   import { GROUND_LABELS, KIND_LABELS } from '../model/mapper'
   import { undoRemoval } from '../write/writes'

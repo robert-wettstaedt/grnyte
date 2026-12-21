@@ -1,36 +1,9 @@
-import { m } from '$lib/paraglide/messages'
-import type { Locale } from '$lib/paraglide/runtime'
+import { perLocale } from '#i18n/perLocale'
 
 /** One day in milliseconds, for durations stated in days. */
 export const DAY_MS = 86_400_000
 
-/**
- * Intl formatters are costly to construct and free to reuse: on Node 24, building a
- * `RelativeTimeFormat` and formatting once measures ~9 µs against ~0.3 µs for a reused one, and the
- * `DateTimeFormat` variant ~27 µs. `state/now.svelte.ts` ticks a shared clock every 15 s and on
- * every `visibilitychange`, which re-runs every relative label in the feed, the logbook and the
- * inbox at once, so a screenful of them is milliseconds of main thread per tick on a phone.
- *
- * Keyed by locale rather than held as one module-level formatter because the locale is a runtime
- * value: paraglide can switch it mid-session, and a singleton built on the first reader's locale
- * would quietly format the second reader's labels in it.
- *
- * A cached formatter also pins the runtime timezone at construction. That is right for a session (a
- * device's zone does not move under a running page) but it means a test that swaps `process.env.TZ`
- * cannot expect the local-zone formatter below to follow it.
- */
-const perLocale = <T>(create: (locale: string) => T): ((locale: string) => T) => {
-  const cache = new Map<string, T>()
-  return (locale) => {
-    const cached = cache.get(locale)
-    if (cached != null) {
-      return cached
-    }
-    const created = create(locale)
-    cache.set(locale, created)
-    return created
-  }
-}
+// A cached formatter keeps the time zone it was built in, so a test that swaps `process.env.TZ` needs a fresh locale.
 
 // Short month, not `dateStyle: 'medium'`, which is numeric in German (31.12.2025) beside "31. Okt.".
 const utcDateFormat = perLocale(
@@ -109,10 +82,11 @@ export function formatMomentDate(timestamp: number, now: number, locale: string)
 }
 
 /**
- * A full timestamp: "just now", truncated minutes and hours, calendar days up to a week, then a date.
+ * A full timestamp: "just now" (the caller's translation), truncated minutes and hours, calendar days up to a week,
+ * then a date.
  * Date-only values use `formatDay`, whose units never go below a day.
  */
-export function formatUploadedAt(timestamp: number, now: number, locale: Locale): string {
+export function formatUploadedAt(timestamp: number, now: number, locale: string, justNow: string): string {
   const age = Math.max(0, now - timestamp)
 
   if (isDatedMoment(timestamp, now)) {
@@ -122,7 +96,7 @@ export function formatUploadedAt(timestamp: number, now: number, locale: Locale)
   const rtf = relativeFormat(locale)
   const MINUTE = 60_000
   const HOUR = 3_600_000
-  if (age < MINUTE) return m.time_justNow({}, { locale })
+  if (age < MINUTE) return justNow
   if (age < HOUR) return rtf.format(-Math.trunc(age / MINUTE), 'minute')
   if (age < DAY_MS) return rtf.format(-Math.trunc(age / HOUR), 'hour')
   return rtf.format(-calendarDaysAgo(timestamp, now), 'day')

@@ -1,6 +1,6 @@
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { moderationDecisions } from '$lib/infra/db/schema/schema'
-import { DAY_MS } from '$lib/ui/i18n/relativeTime'
+import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import { lt } from 'drizzle-orm'
 
 /** Moderation decisions. Three years, so an appeal can still be answered; subjects and notices cascade. */

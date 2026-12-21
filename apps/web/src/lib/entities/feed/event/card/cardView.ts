@@ -3,7 +3,7 @@ import { mediaWord, type MediaFile } from '$lib/entities/guidebook/file/model/dt
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import type { Author } from '$lib/entities/ref/displayName'
 import type { MessageKey } from '$lib/ui/i18n/message'
-import { calendarDay } from '$lib/ui/i18n/relativeTime'
+import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
 import { changeViews, storedMedia, type ChangeView, type MediaWord } from '../change/change'
 import type { EventGroupKind } from '../feed/grouping'
 import {

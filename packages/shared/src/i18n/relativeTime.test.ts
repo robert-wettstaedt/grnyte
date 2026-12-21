@@ -1,33 +1,40 @@
+import { formatDateTime, formatDay, formatDayDate, formatLocalDate, formatUploadedAt } from '#i18n/relativeTime'
 import { describe, expect, it } from 'vitest'
-import { formatDateTime, formatDay, formatDayDate, formatLocalDate, formatUploadedAt } from './relativeTime'
 
 const now = Date.UTC(2026, 4, 21, 12, 0, 0) // 2026-05-21T12:00Z
 
+/** The caller's own words, which only an age under a minute may print. */
+const JUST_NOW = 'a moment ago'
+
 describe('formatUploadedAt', () => {
-  it('under a minute is just now', () => expect(formatUploadedAt(now - 59_000, now, 'en')).toBe('just now'))
-  it('just now in German', () => expect(formatUploadedAt(now - 30_000, now, 'de')).toBe('gerade eben'))
-  it('minutes', () => expect(formatUploadedAt(now - 3 * 60_000, now, 'en')).toBe('3 minutes ago'))
-  it('a minute boundary', () => expect(formatUploadedAt(now - 60_000, now, 'en')).toBe('1 minute ago'))
-  it('minutes truncate', () => expect(formatUploadedAt(now - 119_000, now, 'en')).toBe('1 minute ago'))
-  it('hours', () => expect(formatUploadedAt(now - 2 * 3_600_000, now, 'en')).toBe('2 hours ago'))
-  it('hours truncate', () => expect(formatUploadedAt(now - 119 * 60_000, now, 'en')).toBe('1 hour ago'))
-  it('yesterday (numeric auto)', () => expect(formatUploadedAt(now - 26 * 3_600_000, now, 'en')).toBe('yesterday'))
-  it('days', () => expect(formatUploadedAt(now - 3 * 86_400_000, now, 'en')).toBe('3 days ago'))
+  it('under a minute is the given text', () =>
+    expect(formatUploadedAt(now - 59_000, now, 'en', JUST_NOW)).toBe(JUST_NOW))
+  it('minutes', () => expect(formatUploadedAt(now - 3 * 60_000, now, 'en', JUST_NOW)).toBe('3 minutes ago'))
+  it('a minute boundary', () => expect(formatUploadedAt(now - 60_000, now, 'en', JUST_NOW)).toBe('1 minute ago'))
+  it('minutes truncate', () => expect(formatUploadedAt(now - 119_000, now, 'en', JUST_NOW)).toBe('1 minute ago'))
+  it('hours', () => expect(formatUploadedAt(now - 2 * 3_600_000, now, 'en', JUST_NOW)).toBe('2 hours ago'))
+  it('hours truncate', () => expect(formatUploadedAt(now - 119 * 60_000, now, 'en', JUST_NOW)).toBe('1 hour ago'))
+  it('yesterday (numeric auto)', () =>
+    expect(formatUploadedAt(now - 26 * 3_600_000, now, 'en', JUST_NOW)).toBe('yesterday'))
+  it('days', () => expect(formatUploadedAt(now - 3 * 86_400_000, now, 'en', JUST_NOW)).toBe('3 days ago'))
   // Days count calendar days in the reader's zone, like the feed's day headers, not 24 h blocks.
   const at = (day: number, hour: number, minute = 0) => new Date(2026, 4, day, hour, minute).getTime()
   it('two calendar days back, 35 h ago', () =>
-    expect(formatUploadedAt(at(19, 23), at(21, 10), 'en')).toBe('2 days ago'))
-  it('yesterday at 00:01, 47 h ago', () => expect(formatUploadedAt(at(20, 0, 1), at(21, 23), 'en')).toBe('yesterday'))
-  it('seven calendar days back is a date', () => expect(formatUploadedAt(at(14, 23), at(21, 1), 'en')).toBe('May 14'))
-  it('absolute beyond a week', () => expect(formatUploadedAt(now - 30 * 86_400_000, now, 'en')).toBe('Apr 21'))
-  it('a date in German', () => expect(formatUploadedAt(at(14, 23), at(21, 1), 'de')).toBe('14. Mai'))
+    expect(formatUploadedAt(at(19, 23), at(21, 10), 'en', JUST_NOW)).toBe('2 days ago'))
+  it('yesterday at 00:01, 47 h ago', () =>
+    expect(formatUploadedAt(at(20, 0, 1), at(21, 23), 'en', JUST_NOW)).toBe('yesterday'))
+  it('seven calendar days back is a date', () =>
+    expect(formatUploadedAt(at(14, 23), at(21, 1), 'en', JUST_NOW)).toBe('May 14'))
+  it('absolute beyond a week', () =>
+    expect(formatUploadedAt(now - 30 * 86_400_000, now, 'en', JUST_NOW)).toBe('Apr 21'))
+  it('a date in German', () => expect(formatUploadedAt(at(14, 23), at(21, 1), 'de', JUST_NOW)).toBe('14. Mai'))
   const local = (y: number, mo: number, d: number, h: number) => new Date(y, mo, d, h).getTime()
   it('last year keeps the year', () =>
-    expect(formatUploadedAt(local(2025, 11, 31, 23), local(2026, 0, 8, 1), 'en')).toBe('Dec 31, 2025'))
+    expect(formatUploadedAt(local(2025, 11, 31, 23), local(2026, 0, 8, 1), 'en', JUST_NOW)).toBe('Dec 31, 2025'))
   it('this year drops it from Jan 1', () =>
-    expect(formatUploadedAt(local(2026, 0, 1, 0), local(2026, 0, 9, 12), 'en')).toBe('Jan 1'))
+    expect(formatUploadedAt(local(2026, 0, 1, 0), local(2026, 0, 9, 12), 'en', JUST_NOW)).toBe('Jan 1'))
 
-  it('never reads as the future', () => expect(formatUploadedAt(now + 8_000, now, 'en')).toBe('just now'))
+  it('never reads as the future', () => expect(formatUploadedAt(now + 8_000, now, 'en', JUST_NOW)).toBe(JUST_NOW))
 })
 
 describe('formatDay', () => {
@@ -45,7 +52,7 @@ describe('formatDay', () => {
   it('this year drops it from Jan 1', () =>
     expect(formatDay(utcDay('2026-01-01'), new Date(2026, 0, 9, 12).getTime(), 'en')).toBe('Jan 1'))
 
-  // vite.config.ts pins the suite to TZ=UTC, which once masked two real bugs:
+  // vitest.config.ts pins the suite to TZ=UTC, which once masked two real bugs:
   // absolute dates shifting a day west of UTC, and "today" reading as "tomorrow"
   // at UTC+12. Swap the zone per test so the calendar-day math stays honest.
   const withTZ = (tz: string, fn: () => void) => {
@@ -104,7 +111,7 @@ describe('past-year dates keep the short month', () => {
   const january = new Date(2026, 0, 8, 12).getTime()
   it('a date-only value in German', () => expect(formatDay(utcDay('2025-12-31'), january, 'de')).toBe('31. Dez. 2025'))
   it('a moment in German', () =>
-    expect(formatUploadedAt(new Date(2025, 11, 31, 23).getTime(), january, 'de')).toBe('31. Dez. 2025'))
+    expect(formatUploadedAt(new Date(2025, 11, 31, 23).getTime(), january, 'de', JUST_NOW)).toBe('31. Dez. 2025'))
 })
 
 describe('formatLocalDate', () => {

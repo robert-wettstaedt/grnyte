@@ -9,7 +9,7 @@
   import { getLocale } from '$lib/paraglide/runtime'
   import { motion } from '$lib/ui/context/motion.svelte'
   import { notifyError, toaster } from '$lib/ui/context/toast/toast'
-  import { formatDateTime } from '$lib/ui/i18n/relativeTime'
+  import { formatDateTime } from '@grnyte/shared/i18n/relativeTime'
   import { slide } from 'svelte/transition'
   import { reportRef, type ReportedObject } from '../model/dto'
   import { dismissReports } from '../write/writes'

@@ -1,6 +1,6 @@
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { notifications } from '$lib/infra/db/schema/schema'
-import { DAY_MS } from '$lib/ui/i18n/relativeTime'
+import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import { and, isNotNull, isNull, lt, or } from 'drizzle-orm'
 
 /** A notification somebody has already opened is history the inbox does not render. */

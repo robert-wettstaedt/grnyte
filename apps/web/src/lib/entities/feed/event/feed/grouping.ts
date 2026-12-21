@@ -1,4 +1,4 @@
-import { calendarDay } from '$lib/ui/i18n/relativeTime'
+import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
 import { isAscentEvent } from '../model/dto'
 import type { EventListItem } from '../model/mapper'
 
