@@ -51,9 +51,3 @@ Test first, one at a time: 2.1's case, then create, edit, delete, Undo of 2.2, t
   - `upload`: the `undoes` check of a place, the write's own id left in `later`, and the answer of a restore that is not sent. Older rules on moved lines; the web's move cases cover the first.
   - `droppable`: `every` for `some` over the rows a write needs. The web's cases with the real entries cover it.
 - [x] 3.3 Drive at 375x667 and 1280x800: offline, add a route, rename it and delete it; go online, wait until nothing is queued, tap Undo. Verify in the database that the route exists once with the new name, and that no notice shows. Repeat with the route's block deleted on the server first, and verify one notice that counts the rename.
-
-## Discovered
-
-- [ ] [later] #1380 A refused create saved again while a write that needs it is still held behind another one: that write is refused with a notice of its own instead of being queued again with its group. Read, not reproduced.
-- [ ] [later] #1379 `undoSnapshot` reads the answer and then the mark in two queries. When the upload finishes between them, both are empty, and the Undo of a write that was sent restores as if it never was. Forced on the code before this change too; it makes `undo.server.test.ts` fail now and then on a busy machine. One query for both closes it.
-- [ ] [later] #1378 After an Undo that sent a dropped row again, the app opens `/routes/undefined` (areas and blocks alike): the restore's answer is the create's, with `id`, and the redirect in the entity's `writes.ts` reads `routeId`. The row is saved. Seen in the drive; the code before this change sends the same create.
