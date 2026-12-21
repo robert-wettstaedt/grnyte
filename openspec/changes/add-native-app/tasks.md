@@ -74,7 +74,7 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 ## 8. Foundations (#1299)
 
 - [ ] 8.1 #1301 App language and Intl polyfills
-  - Apply note (#1374): check in the same Release builds that emoji reactions work on Hermes (`isEmoji`, `normalizeEmoji`).
+  - Apply note (#1374): the emoji check itself already passed in Release builds on both platforms. Once the app can react, save an emoji reaction on an iPhone and an Android phone.
 - [ ] 8.2 #1302 App variants and version numbers
   - Apply note (P56): the development variant is a development client that loads JS from a link; never distribute it, and keep the test that prod's default `APP_BUNDLE_IDS` refuses `rocks.grnyte.dev`.
   - Apply note (P66): take the `client_id` for Confirm with Apple from the verified token's `aud`, checked against `APP_BUNDLE_IDS`; `app_auth_flows` has no app ID column and needs none.
