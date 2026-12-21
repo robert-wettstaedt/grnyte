@@ -1,12 +1,13 @@
 import type { RegionMembership } from '$lib/entities/membership/region/model/dto'
 import { collections } from '$lib/sync/powersync/live/collections'
 import { psResource } from '$lib/sync/powersync/live/resource.svelte'
-import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
 import type { ForecastLink, ForecastRecord } from '$lib/sync/zero/zql-schema.gen'
 import { quietly } from '$lib/ui/connectivity/pill.svelte'
 import { now } from '$lib/ui/device/now.svelte'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'
-import { and, eq, or } from '@tanstack/db'
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
+import { and, eq, or, queryOnce, type InitialQueryBuilder } from '@tanstack/db'
+import type { ForecastHour } from '../provider/schema'
 import type { Forecast, ForecastRefresh } from './dto'
 import { toForecast, usable } from './mapper'
 
@@ -22,6 +23,23 @@ export const forecastOff = (userRegions: readonly RegionMembership[], regionFk: 
 /** No row's id: a step whose key is not known, or not needed, reads as empty. */
 const NONE = -1
 
+const blockRow = (q: InitialQueryBuilder, blockId: number) =>
+  q.from({ b: collections().blocks }).where(({ b }) => eq(b.nid, blockId))
+
+const linkRows = (q: InitialQueryBuilder, blockId: number, areaId: number) =>
+  q.from({ l: collections().forecast_links }).where(({ l }) => or(eq(l.block_fk, blockId), eq(l.area_fk, areaId)))
+
+const recordRows = (q: InitialQueryBuilder, regionFk: number, cragId: number) =>
+  q.from({ f: collections().forecast_records }).where(({ f }) => and(eq(f.region_fk, regionFk), eq(f.crag_id, cragId)))
+
+function toLink(rows: Parameters<typeof toZeroRow>[1][]) {
+  const links = rows.map((row) => toZeroRow<ForecastLink>('forecast_links', row)).filter(usable)
+  return links.find(({ blockFk }) => blockFk != null) ?? links.at(0)
+}
+
+const toRecords = (rows: Parameters<typeof toZeroRow>[1][]) =>
+  rows.map((row) => toZeroRow<ForecastRecord>('forecast_records', row)).filter(usable)
+
 /** The forecast on the device for a page: by its block's own match, else by its area's. `answered` says that the rows
  *  are the server's latest, so only then is `due` worth a request. */
 export function forecastFor(kind: () => ForecastRefresh['kind'], id: () => number) {
@@ -34,32 +52,15 @@ export function forecastFor(kind: () => ForecastRefresh['kind'], id: () => numbe
     )
     const blockId = () => (kind() === 'route' ? route.data : idOf('block'))
     const block = psResource(
-      (q) => q.from({ b: collections().blocks }).where(({ b }) => eq(b.nid, blockId())),
+      (q) => blockRow(q, blockId()),
       [blockId],
       ([row]) => row?.area_fk ?? NONE,
     )
     const areaId = () => (kind() === 'area' ? id() : block.data)
-    const link = psResource(
-      (q) =>
-        q
-          .from({ l: collections().forecast_links })
-          .where(({ l }) => or(eq(l.block_fk, blockId()), eq(l.area_fk, areaId()))),
-      [blockId, areaId],
-      (rows) => {
-        const links = rows.map((row) => toZeroRow<ForecastLink>('forecast_links', row)).filter(usable)
-        return links.find(({ blockFk }) => blockFk != null) ?? links.at(0)
-      },
-    )
+    const link = psResource((q) => linkRows(q, blockId(), areaId()), [blockId, areaId], toLink)
     const regionFk = () => link.data?.regionFk ?? NONE
     const cragId = () => link.data?.cragId ?? NONE
-    const records = psResource(
-      (q) =>
-        q
-          .from({ f: collections().forecast_records })
-          .where(({ f }) => and(eq(f.region_fk, regionFk()), eq(f.crag_id, cragId()))),
-      [regionFk, cragId],
-      (rows) => rows.map((row) => toZeroRow<ForecastRecord>('forecast_records', row)).filter(usable),
-    )
+    const records = psResource((q) => recordRows(q, regionFk(), cragId()), [regionFk, cragId], toRecords)
     const reads = [route, block, link, records]
     const data = $derived<Forecast>(toForecast(link.data, records.data, now()))
     return {
@@ -80,4 +81,14 @@ export function forecastFor(kind: () => ForecastRefresh['kind'], id: () => numbe
       },
     }
   })
+}
+
+/** The forecast's running hour for a block, read once from what the device holds, synced this session or not. For a
+ *  form: it must neither wait for the sync nor change once it is open. */
+export async function readCurrentHour(blockId: number): Promise<ForecastHour | undefined> {
+  const [block] = await queryOnce((q) => blockRow(q, blockId))
+  const link = toLink(await queryOnce((q) => linkRows(q, blockId, block?.area_fk ?? NONE)))
+  if (link?.cragId == null) return undefined
+  const { cragId, regionFk } = link
+  return toForecast(link, toRecords(await queryOnce((q) => recordRows(q, regionFk, cragId))), now()).current
 }

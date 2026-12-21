@@ -123,6 +123,7 @@
   "ascents_form_dateLabel": "When",
   "ascents_form_dateToday": "Today",
   "ascents_form_dateYesterday": "Yesterday",
+  "ascents_form_forecastSource": "Filled in from the current CondiCaster forecast.",
   "ascents_form_gradeHint": "Your opinion, not the final word. The route’s grade settles on the average of everyone’s take.",
   "ascents_form_gradeLabel": "Your grade",
   "ascents_form_humidityLabel": "Humidity",

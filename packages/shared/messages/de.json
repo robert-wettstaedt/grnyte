@@ -123,6 +123,7 @@
   "ascents_form_dateLabel": "Wann",
   "ascents_form_dateToday": "Heute",
   "ascents_form_dateYesterday": "Gestern",
+  "ascents_form_forecastSource": "Aus der aktuellen Vorhersage von CondiCaster übernommen.",
   "ascents_form_gradeHint": "Deine Meinung, nicht das letzte Wort. Der Grad der Route ergibt sich aus dem Durchschnitt aller Meinungen.",
   "ascents_form_gradeLabel": "Dein Grad",
   "ascents_form_humidityLabel": "Luftfeuchtigkeit",
