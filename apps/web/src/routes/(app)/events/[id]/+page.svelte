@@ -31,6 +31,7 @@
   import CommentComposer from '$lib/entities/feed/reaction/comments/CommentComposer.svelte'
   import Comments from '$lib/entities/feed/reaction/comments/Comments.svelte'
   import { createThread } from '$lib/entities/feed/reaction/comments/thread.svelte'
+  import MediaLightbox from '$lib/entities/guidebook/file/media/viewer/MediaLightbox.svelte'
   import { toposByBlockIds } from '$lib/entities/guidebook/topo/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
@@ -146,3 +147,6 @@
     {/if}
   </div>
 </main>
+
+<!-- The card draws thumbnails only: whoever renders it mounts the viewer they open, as `EventFeed` does. -->
+<MediaLightbox items={views.flatMap((view) => view.files)} />
