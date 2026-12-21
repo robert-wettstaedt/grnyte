@@ -267,6 +267,23 @@
   --grade-ungraded: #c4c4c8;
   --grade-ungraded-fg: #18181b;
 
+  /* CondiCaster's own colours for its seven score bands, worst to best, so its readers know them here. The same in
+     both modes: each score's text clears 4.5:1 on its band. */
+  --forecast-1: #8c3858;
+  --forecast-1-fg: #ffffff;
+  --forecast-2: #b45d54;
+  --forecast-2-fg: #ffffff;
+  --forecast-3: #d9a24c;
+  --forecast-3-fg: #18181b;
+  --forecast-4: #b7c76b;
+  --forecast-4-fg: #18181b;
+  --forecast-5: #8fd7c4;
+  --forecast-5-fg: #18181b;
+  --forecast-6: #78b6e8;
+  --forecast-6-fg: #18181b;
+  --forecast-7: #cfa7ff;
+  --forecast-7-fg: #18181b;
+
   /* Ascent status accents. sent/proj reuse the semantic ramp; flash/repeat are
      bespoke (no semantic equivalent). */
   --st-redpoint: var(--color-success-500);

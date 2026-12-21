@@ -1545,6 +1545,7 @@
   "filter_searchFirstAscensionists": "Erstbegeher durchsuchen",
   "filter_selectedCount": "{count} ausgewählt",
   "filter_tags": "Tags",
+  "forecast_openScore": "CondiCaster-Wert {score} von 5, Vorhersage öffnen",
   "form_belongsTo": "Gehört zu",
   "form_boundsInvalid": "Gib West, Süd, Ost und Nord in Grad an, West kleiner als Ost und Süd kleiner als Nord",
   "form_charsMax": [

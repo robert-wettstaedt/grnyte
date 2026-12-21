@@ -1,14 +1,13 @@
 import { blockTree } from '$lib/entities/guidebook/block/model/resources.svelte'
 import { routeAscentList } from '$lib/entities/logbook/ascent/model/resources.svelte'
-import { collections } from '$lib/sync/powersync/live/collections'
+import type { collections } from '$lib/sync/powersync/live/collections'
 import { psResource, sqlResource, treeList } from '$lib/sync/powersync/live/resource.svelte'
+import { fakeTable, fakeTables, type Row } from '$lib/sync/powersync/live/tables.fixture'
 import { fakeWatch, type FakeWatch } from '$lib/sync/powersync/live/watch.fixture'
 import { pillSurface, quietly } from '$lib/ui/connectivity/pill.svelte'
 import { BasicIndex, createCollection, eq, type SyncConfig } from '@tanstack/db'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-type Row = Record<string, unknown> & { id: string }
 
 // Reactive, so a stream confirming or the network dropping wakes the pill's effect as the real signals do.
 const env = $state({ account: 0, confirmed: false, everSynced: true, online: true, open: true })
@@ -44,38 +43,6 @@ vi.mock('$lib/sync/powersync/live/collections', () => ({
     return fake.collections
   },
 }))
-
-/** A synced table whose rows and readiness a test sets by hand, as PowerSync's collection would deliver them. */
-function fakeTable(name: string) {
-  let sync!: Parameters<SyncConfig<Row, string>['sync']>[0]
-  const collection = createCollection<Row, string>({
-    autoIndex: 'eager',
-    defaultIndexType: BasicIndex,
-    getKey: (row) => row.id,
-    id: `${name}-${crypto.randomUUID()}`,
-    startSync: true,
-    sync: { sync: (params) => void (sync = params) },
-  })
-  return {
-    collection,
-    ready: () => sync.markReady(),
-    write: (rows: Row[]) => {
-      sync.begin()
-      for (const value of rows) sync.write({ type: 'insert', value })
-      sync.commit()
-    },
-  }
-}
-
-function fakeTables() {
-  const tables = new Map<string, ReturnType<typeof fakeTable>>()
-  const table = (name: string) => tables.get(name) ?? tables.set(name, fakeTable(name)).get(name)!
-  return {
-    collections: new Proxy({}, { get: (_, name: string) => table(name).collection }) as ReturnType<typeof collections>,
-    ready: () => tables.forEach((each) => each.ready()),
-    seed: (rows: Record<string, Row[]>) => Object.entries(rows).forEach(([name, value]) => table(name).write(value)),
-  }
-}
 
 let fake: ReturnType<typeof fakeTables>
 

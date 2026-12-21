@@ -1545,6 +1545,7 @@
   "filter_searchFirstAscensionists": "Search first ascensionists",
   "filter_selectedCount": "{count} selected",
   "filter_tags": "Tags",
+  "forecast_openScore": "CondiCaster score {score} out of 5, open the forecast",
   "form_belongsTo": "Belongs to",
   "form_boundsInvalid": "Enter west, south, east, north in degrees, with west below east and south below north",
   "form_charsMax": [
