@@ -1,61 +1,6 @@
+import { MAX_IMAGE_SIZE } from '@grnyte/shared/upload/limits'
 import { describe, expect, it } from 'vitest'
-import {
-  extensionOf,
-  formatFileSize,
-  imageMimeOf,
-  imageRejection,
-  isHeic,
-  isImageFileName,
-  isValidSource,
-  isVideoFile,
-  MAX_IMAGE_SIZE,
-  normalizeSource,
-  sourceHost,
-  stagingPath,
-} from './upload'
-
-describe('extensionOf', () => {
-  it('lowercases and strips the dot', () => {
-    expect(extensionOf('IMG_2041.JPG')).toBe('jpg')
-    expect(extensionOf('photo.heic')).toBe('heic')
-    expect(extensionOf('archive.tar.gz')).toBe('gz')
-  })
-
-  it('returns null without an extension', () => {
-    expect(extensionOf('README')).toBeNull()
-    expect(extensionOf('trailing.')).toBeNull()
-  })
-})
-
-describe('isImageFileName / isHeic', () => {
-  it('accepts the supported raster formats only', () => {
-    expect(isImageFileName('a.jpeg')).toBe(true)
-    expect(isImageFileName('a.HEIC')).toBe(true)
-    expect(isImageFileName('a.svg')).toBe(false)
-    expect(isImageFileName('a.mp4')).toBe(false)
-  })
-
-  it('flags heic/heif for conversion', () => {
-    expect(isHeic('a.heif')).toBe(true)
-    expect(isHeic('a.jpg')).toBe(false)
-  })
-})
-
-describe('isVideoFile', () => {
-  it('routes by MIME type, rescuing empty-MIME files by extension', () => {
-    expect(isVideoFile(new File([], 'clip.weird', { type: 'video/quicktime' }))).toBe(true)
-    expect(isVideoFile(new File([], 'clip.MOV', { type: '' }))).toBe(true)
-    expect(isVideoFile(new File([], 'photo.jpg', { type: 'image/jpeg' }))).toBe(false)
-  })
-})
-
-describe('imageMimeOf', () => {
-  it('falls back by extension when the browser reports an empty MIME type', () => {
-    expect(imageMimeOf('IMG_2041.HEIC')).toBe('image/heic')
-    expect(imageMimeOf('a.jpg')).toBe('image/jpeg')
-    expect(imageMimeOf('a.txt')).toBeUndefined()
-  })
-})
+import { formatFileSize, isValidSource, normalizeSource, sourceHost, stagingPath } from './upload'
 
 describe('stagingPath', () => {
   it('prefixes the auth uid (the RLS scope) and keeps the extension', () => {
@@ -133,24 +78,5 @@ describe('sourceHost', () => {
   it('leaves legacy free text as no host at all', () => {
     expect(sourceHost('filmed by Jonas')).toBeUndefined()
     expect(sourceHost(undefined)).toBeUndefined()
-  })
-})
-
-describe('imageRejection', () => {
-  // Only name and size are read, and a real File big enough to test the cap would be 50MB.
-  const file = (name: string, size: number) => ({ name, size }) as File
-
-  it('accepts a supported image within the size cap', () => {
-    expect(imageRejection(file('IMG_2041.HEIC', 1024))).toBeNull()
-    expect(imageRejection(file('a.jpg', MAX_IMAGE_SIZE))).toBeNull()
-  })
-
-  it('rejects an unsupported type before complaining about size', () => {
-    // Type wins: a 90MB PDF is refused for being a PDF, which is the actionable reason.
-    expect(imageRejection(file('notes.pdf', MAX_IMAGE_SIZE * 2))).toBe('invalidType')
-  })
-
-  it('rejects an oversized image', () => {
-    expect(imageRejection(file('huge.jpg', MAX_IMAGE_SIZE + 1))).toBe('tooLarge')
   })
 })

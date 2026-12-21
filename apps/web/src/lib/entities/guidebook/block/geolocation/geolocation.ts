@@ -1,5 +1,5 @@
 import { resolve } from '$app/paths'
-import { imageMimeOf } from '$lib/entities/guidebook/file/upload/upload'
+import { imageMimeOf } from '@grnyte/shared/upload/limits'
 import type { BlockDetail } from '../model/dto'
 
 /** How much is known about a block's location, as `GeolocationMeta` renders it. */

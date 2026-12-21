@@ -5,7 +5,8 @@
  * the topo editor's own picker say the same thing.
  */
 import { m } from '$lib/paraglide/messages'
-import { formatFileSize, MAX_IMAGE_SIZE, type ImageRejection } from './upload'
+import { MAX_IMAGE_SIZE, type ImageRejection } from '@grnyte/shared/upload/limits'
+import { formatFileSize } from './upload'
 
 export const imageRejectionMessage = (rejection: ImageRejection): string =>
   rejection === 'invalidType' ? m.upload_invalidType() : m.upload_tooLarge({ size: formatFileSize(MAX_IMAGE_SIZE) })
