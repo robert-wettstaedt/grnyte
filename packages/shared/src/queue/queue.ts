@@ -180,8 +180,8 @@ export function createUploader({
   applied?: () => void
   entries: Record<string, QueueEntry<never>>
   outdated?: (minVersion: string | undefined) => void
-  /** Told of each write that ended refused, unsent ones too, once its answer is stored; a retry may tell it again under
-   *  the same id. Not awaited: an asynchronous one handles its own errors. */
+  /** Told once of each write that ended refused, unsent ones too, after its answer is stored: never when the app closes
+   *  between the two. Not awaited: an asynchronous one handles its own errors. */
   refused?: (intent: Intent, outcome: Outcome) => void
   send: Sender
 }) {
@@ -190,11 +190,15 @@ export function createUploader({
   const failures = new Map<string, number>()
   let tooOld = false
 
-  const end = async (db: AbstractPowerSyncDatabase, ended: Ended & Intent) => {
-    await keep(db, ended)
+  /** Stores how a write ended. A refusal marks the write and `rows` in the same step, so a retry never sends it again. */
+  const end = async (db: AbstractPowerSyncDatabase, ended: Ended & Intent, rows: string[] = []) => {
     const { args, cause, id, name, ...outcome } = ended
-    // Its own id as `cause`: a retry that met its own mark (#1375), told of already, with its message.
-    if (outcome.status !== 'refused' || cause === id) return
+    const refusal = outcome.status === 'refused'
+    await db.writeTransaction(async (tx) => {
+      await keep(tx, ended)
+      if (refusal) for (const row of [id, ...rows]) await mark(tx, row, 'refused', cause ?? id, ended)
+    })
+    if (!refusal) return
     try {
       refused?.({ args, id, name }, outcome)
     } catch {
@@ -202,8 +206,8 @@ export function createUploader({
     }
   }
 
-  /** Sends one intent and keeps the answer; throws while the answer may still change. */
-  const deliver = async (db: AbstractPowerSyncDatabase, { args, id, name }: Intent) => {
+  /** Sends one intent and keeps the answer, a refusal with its mark on `rows`; throws while the answer may still change. */
+  const deliver = async (db: AbstractPowerSyncDatabase, { args, id, name }: Intent, rows?: string[]) => {
     const answer = await send(JSON.stringify({ args: JSON.parse(args), id, name }))
     if (answer?.json?.error?.code === 'app_update_required') {
       tooOld = true
@@ -215,16 +219,14 @@ export function createUploader({
     // Thrown, PowerSync sends this transaction again after a while, and everything behind it waits.
     if (held(answer, failed)) throw new Error(`[queue] ${name} not delivered`)
     failures.delete(id)
-    await end(db, { args, id, name, ...outcomeOf(answer, failed > 0) })
+    await end(db, { args, id, name, ...outcomeOf(answer, failed > 0) }, rows)
     return answer.ok
   }
 
   /** Sends the create of device row `uuid`, marking the row sent and, on a refusal, refused. */
   const sendCreate = async (db: AbstractPowerSyncDatabase, uuid: string, create: Intent) => {
     await mark(db, uuid, 'sent', create.id, create)
-    const ok = await deliver(db, create)
-    if (!ok) await mark(db, uuid, 'refused', create.id, create)
-    return ok
+    return deliver(db, create, [uuid])
   }
 
   /** The creates dropped with row `root`, sent again after its own: parents first, each under its uuid as write id.
@@ -268,9 +270,7 @@ export function createUploader({
         return false
       }
     }
-    const ok = await deliver(db, intent)
-    if (!ok) for (const subject of subjects) await mark(db, subject, 'refused', intent.id, intent)
-    return ok
+    return deliver(db, intent, subjects)
   }
 
   /** What an intent's hooks name, by its args. */
@@ -293,8 +293,16 @@ export function createUploader({
   const upload = async (db: AbstractPowerSyncDatabase, intent: Intent, txId?: number) => {
     const own = hooks(intent)
     const refuse = async (root: string) => {
-      if (own.creates != null) await mark(db, own.creates, 'refused', root, intent)
-      await end(db, { ...intent, cause: root, status: 'refused' })
+      await end(db, { ...intent, cause: root, status: 'refused' }, own.creates == null ? [] : [own.creates])
+      return false
+    }
+    // Refused before the app closed on it (a build before this one marked only its rows, with its id as `root`).
+    const ended = await db.getOptional(`select 1 from queued_rows where state = 'refused' and (id = ? or root = ?)`, [
+      intent.id,
+      intent.id,
+    ])
+    if (ended != null) {
+      if (own.restores != null) await sendDroppedUnder(db, own.restores, intent.id)
       return false
     }
     // Before the edit branch: an edit of a device row goes down with that row's create.
@@ -466,7 +474,7 @@ function held(answer: Awaited<ReturnType<Sender>>, failed: number): answer is un
 }
 
 /** Stores the final answer to an intent, for the form waiting on it or the refusal notice. */
-async function keep(db: AbstractPowerSyncDatabase, kept: Ended & Intent) {
+async function keep(db: Pick<Transaction, 'execute'>, kept: Ended & Intent) {
   // An applied answer no form read within a minute never will be: a form waits seconds, not minutes.
   await db.execute(
     `delete from write_outcomes where status = 'applied' and created_at < ? and id not in (select id from undo_pins)`,
@@ -491,7 +499,7 @@ async function keep(db: AbstractPowerSyncDatabase, kept: Ended & Intent) {
 }
 
 async function mark(
-  db: AbstractPowerSyncDatabase,
+  db: Pick<Transaction, 'execute'>,
   uuid: string,
   state: QueuedRow['state'],
   root: string,
