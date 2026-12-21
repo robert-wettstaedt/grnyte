@@ -127,6 +127,16 @@ function shortDate(timestamp: number, now: number, locale: string, zone: 'local'
 const calendarDaysAgo = (timestamp: number, now: number): number =>
   Math.max(0, (calendarDay(now) - calendarDay(timestamp)) / DAY_MS)
 
+/** Whether this runtime can format in a timezone. Each device knows its own set, so a server's yes is not enough. */
+export function isTimezone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: name })
+    return true
+  } catch {
+    return false
+  }
+}
+
 /**
  * A local calendar date as `yyyy-mm-dd`: the wire format of the app's pg `date` columns, and what a
  * native `<input type="date">` reads and writes.

@@ -16,6 +16,8 @@
     "apps/web/scripts/remote-ids.mjs",
     // Run by hand to redraw the iOS Profile tab's avatars.
     "apps/native/scripts/profile-avatars.mjs",
+    // Run by hand with the live key (`npx tsx scripts/condicaster-shape.ts`).
+    "scripts/condicaster-shape.ts",
     // Read by vite-plugin-pwa's `pwaAssets` option, never imported.
     "apps/web/pwa-assets.config.ts",
   ],

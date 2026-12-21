@@ -64,6 +64,7 @@ export RESEND_SENDER_EMAIL=foobar
 export RESEND_API_KEY=foobar
 export BUNNY_STREAM_API_KEY=foobar
 export CRON_API_KEY=foobar
+export CONDICASTER_FIXTURES=1
 export STRYKER_DB_BASE_PORT="$BASE_PORT"
 export STRYKER_PROJECT=server
 

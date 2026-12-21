@@ -19,4 +19,5 @@ x-paths:
   - '.github/workflows/ci.yml'
   - '.github/workflows/post-deploy.yml'
   - '.fallow-health-baseline.json'
+  - '.fallowrc.jsonc'
   - '.fallow-dupes-baseline.json'
