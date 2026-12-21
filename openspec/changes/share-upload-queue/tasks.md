@@ -22,10 +22,10 @@ Test first: the names in 1.6 (a stored name comes out of `describeRow`, and `nam
 
 Test first: `formError` in 2.3, with its two texts written out in full.
 
-- [ ] 2.1 Add `zod` to the dependencies of `packages/shared/package.json`, the `forms`, `queue`, `entities` and `upload` entries to `exports` and `imports`, and `#messages/*` to `imports` (modify). Verify `npm ls zod` shows the version the web app uses, once.
-- [ ] 2.2 Move `components/forms/validation/zod.ts` to `packages/shared/src/forms/zod.ts` with `git mv`, leave the one-line re-export of design 2, and move the exemption in `eslint.config.js` (modify). Verify `zod.locale.test.ts` passes unchanged and is red without the `config` call.
-- [ ] 2.3 Create `packages/shared/src/forms/formError.ts` and its test, and call it from the web's `formError` (modify). Verify the test holds the exact text for a key with and without a parameter, and the web typecheck still refuses a wrong parameter.
-- [ ] 2.4 Move `intFromString`, `stringToInt`, `stringToIntOptional` and `rowIdFromString` from `validation/schemas.ts` to `packages/shared/src/forms/fields.ts`, and repoint their importers (modify). Verify both typechecks pass.
+- [x] 2.1 Add `zod` to the dependencies of `packages/shared/package.json`, the `forms`, `queue`, `entities` and `upload` entries to `exports` and `imports`, and `#messages/*` to `imports` (modify). Verify `npm ls zod` shows the version the web app uses, once.
+- [x] 2.2 Move `components/forms/validation/zod.ts` to `packages/shared/src/forms/zod.ts` with `git mv`, leave the one-line re-export of design 2, and move the exemption in `eslint.config.js` (modify). Verify `zod.locale.test.ts` passes unchanged and is red without the `config` call.
+- [x] 2.3 Create `packages/shared/src/forms/formError.ts` and its test, and call it from the web's `formError` (modify). Verify the test holds the exact text for a key with and without a parameter, and the web typecheck still refuses a wrong parameter.
+- [x] 2.4 Move `intFromString`, `stringToInt`, `stringToIntOptional` and `rowIdFromString` from `validation/schemas.ts` to `packages/shared/src/forms/fields.ts`, and repoint their importers (modify). Verify both typechecks pass.
 
 ## 3. Schemas
 

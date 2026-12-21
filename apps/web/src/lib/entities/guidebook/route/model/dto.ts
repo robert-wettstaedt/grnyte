@@ -1,13 +1,8 @@
-import {
-  deviceUuid,
-  formError,
-  rowId,
-  rowIdFromString,
-  stringToIntOptional,
-} from '$lib/components/forms/validation/schemas'
+import { deviceUuid, formError, rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Route } from '$lib/infra/db/schema/schema'
+import { rowIdFromString, stringToIntOptional } from '@grnyte/shared/forms/fields'
 import type { TopoPoint } from '@grnyte/shared/topo/path'
 
 const faClimberSchema = z.object({

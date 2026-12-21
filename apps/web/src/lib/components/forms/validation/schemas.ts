@@ -1,4 +1,5 @@
 import * as z from '$lib/components/forms/validation/zod'
+import { formError as sharedFormError } from '@grnyte/shared/forms/formError'
 import type { AuthError } from '@supabase/supabase-js'
 
 type MessageKey = keyof Messages
@@ -19,7 +20,7 @@ export function formError<K extends MessageKey>(
   key: K,
   ...params: keyof ParamsOf<K> extends never ? [] : [params: ParamsOf<K>]
 ): FormMessage {
-  return JSON.stringify({ message: key, params: params[0] }) as FormMessage
+  return sharedFormError(key, params[0]) as FormMessage
 }
 
 /** Supabase's stable error codes mapped onto our copy. Everything else gets the generic key. */
@@ -100,36 +101,9 @@ export const passwordSchema = z.pipe(
     ),
 )
 
-/** `stringToInt`, with the message a particular field wants when the value is missing or not a
- *  number. "Enter a valid number" is wrong under a `<select>`, where nothing can be entered. */
-export function intFromString(invalid: string, required = invalid) {
-  return z.codec(z.string({ error: required }).check(z.regex(z.regexes.integer, invalid)), z.int(), {
-    decode: (str) => Number.parseInt(str, 10),
-    encode: (num) => num.toString(),
-  })
-}
-
-export const stringToInt = intFromString(formError('form_numInvalid'), formError('form_required'))
-
-/** A row named by its serial, or by the device uuid it was made under offline. Form-encoded, then as a number. */
-export const rowIdFromString = z.union([stringToInt, z.uuid()])
 export const rowId = z.union([z.int(), z.uuid()])
 /** A create's device uuid; tabs from before the device ids send none. */
 export const deviceUuid = z.optional(z.uuid())
-
-export const stringToIntOptional = z.codec(
-  z.optional(
-    z.union([
-      z.literal(''),
-      z.string({ error: formError('form_required') }).check(z.regex(z.regexes.integer, formError('form_numInvalid'))),
-    ]),
-  ),
-  z.optional(z.int()),
-  {
-    decode: (str) => (str == null || str === '' ? undefined : Number.parseInt(str, 10)),
-    encode: (num) => (num == null ? '' : num.toString()),
-  },
-)
 
 const stringToNumber = z.codec(
   z.string({ error: formError('form_required') }).check(z.regex(z.regexes.number, formError('form_numInvalid'))),
