@@ -62,10 +62,19 @@ formatter kept in `$derived` in `ProfileView.svelte`, since `formatList` caches 
 
 ## 7. Verification sweep
 
-- [ ] 7.1 Over the touched paths: `npx prettier --write`, `npx eslint`, the shared tests, the web `browser` and `server` projects, both typechecks, `npm run lint:unused`, `lint:duplication`, `lint:health` (`npm run lint:baseline` only for entries the moves made stale), and a production build. Verify all clean.
-- [ ] 7.2 Run the shared mutation tests over `src/i18n/`. Verify the survivors are listed under this task, for the pull request to copy.
-- [ ] 7.3 Run the e2e suite from `apps/web`. Verify it passes.
-- [ ] 7.4 Drive, at 375x667 and 1280x800, in light and dark, in en and de: a profile with a first-ascensionist list and its counts, the account deletion page for a user who owns two regions, an ascent with temperature and humidity, the length of an approach path in the parking editor in both unit systems, and something posted less than a minute ago ("just now", "gerade eben"). Verify each reads as on `develop`, with no console errors.
+- [x] 7.1 Over the touched paths: `npx prettier --write`, `npx eslint`, the shared tests, the web `browser` and `server` projects, both typechecks, `npm run lint:unused`, `lint:duplication`, `lint:health` (`npm run lint:baseline` only for entries the moves made stale), and a production build. Verify all clean.
+- [x] 7.2 Run the shared mutation tests over `src/i18n/`. Verify the survivors are listed under this task, for the pull request to copy.
+  - Result: 232 mutants, 204 killed, 20 survived, 8 not covered. None is a bug.
+    - No visible change: the rounding limits in `units.ts` (`<` against `<=` at 100 m, 300 ft and 10) and the `undefined`
+      check in `isImperialRegion`, which the types need; the cache in `perLocale.ts`, which only saves work;
+      `ListFormat`'s `type`, whose default is the value given; `sortByName`'s default direction.
+    - Gaps the move brought along, as untested before it: `formatDate` and `localIsoDay`, a nameless row's exact place
+      in `sortByName`, and in `relativeTime.ts` the exact limits of an hour, a day and a week, `numeric: 'auto'` for
+      hours, and the UTC branch, which a test zone of UTC cannot tell from the local one.
+- [x] 7.3 Run the e2e suite from `apps/web`. Verify it passes.
+  - Result: all 32 passed, over two runs. In the full run 31 passed and `invite.spec.ts` failed, because that dev server had
+    no mail key and dropped the mail. `invite.spec.ts` passed alone against a server with the key.
+- [x] 7.4 Drive, at 375x667 and 1280x800, in light and dark, in en and de: a profile with a first-ascensionist list and its counts, the account deletion page for a user who owns two regions, an ascent with temperature and humidity, the length of an approach path in the parking editor in both unit systems, and something posted less than a minute ago ("just now", "gerade eben"). Verify each reads as on `develop`, with no console errors.
 
 ## Workflow follow-up
 
