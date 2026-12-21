@@ -29,9 +29,11 @@ A schema change is a fixed sequence, not just a `schema.ts` edit.
    regenerates `packages/shared/src/powersync/schema.ts`. A synced table also needs its stream query in
    `deployment/powersync/sync-config.yaml` (the tenancy boundary, pinned by `streams.server.test.ts`).
 5. `npm run migrate -w @grnyte/web` → applies the SQL migrations, then re-runs `setup-table-permissions`.
-6. Typecheck until clean (beside a running dev server, `./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json`, see AGENTS.md).
+   From a worktree, never run it against the shared dev DB: use the throwaway Postgres described in the root
+   AGENTS.md ("Worktrees and parallel agents").
+6. Typecheck until clean (beside a running dev server, `../../node_modules/.bin/svelte-check --tsconfig ./tsconfig.json` from `apps/web`, see its AGENTS.md).
 
-`npm run generate -w @grnyte/web` runs 2 and 4 together; `apps/web/.env` `DATABASE_URL` (supabase pooler) is the target.
+`npm run generate -w @grnyte/web` runs 2 and 4 together; in the main checkout, `apps/web/.env` `DATABASE_URL` (supabase pooler) is the migration target.
 
 ## One migration per unshipped feature
 

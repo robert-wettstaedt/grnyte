@@ -72,8 +72,9 @@ The media viewer and topo are touch/gesture-heavy, so verifying them needs more 
 - **Hover/pointer-gated UI** (`(hover: hover)`, `(pointer: coarse)`): flip it with `emulate`
   `viewport: '390x844x3,mobile,touch'`; reset to a plain desktop viewport when done.
 - **Firefox is a first-class second browser here, not a fallback.** firefox-devtools MCP drives it
-  directly (`take_snapshot`, `click_by_uid`, `fill_by_uid`), and animation and layout bugs have
-  survived a Chrome-only pass. Check anything visual in both. For a Safari-only code path, force the
+  directly (`take_snapshot`, `click_by_uid`, `fill_by_uid`), and layout bugs have survived a
+  Chrome-only pass, so check layout in both. Judge transitions in Chrome: the Firefox MCP window
+  reports `document.hidden`, so Svelte outros never finish there. For a Safari-only code path, force the
   branch from Chrome via `navigate_page`'s `initScript`, overriding the branching API (e.g. patch
   `HTMLMediaElement.prototype.canPlayType` to force the hls.js path).
 - **Release the browser when you stop driving.** One profile serves every session, so close the pages
@@ -215,7 +216,7 @@ mutations so you leave the seed data as you found it.
 ## Before/after
 
 - Run `svelte-autofixer` (Svelte MCP) on every new/edited `.svelte` until clean.
-- `./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json` (types) and lint your changed files.
+- From `apps/web`, `../../node_modules/.bin/svelte-check --tsconfig ./tsconfig.json` (types), and lint your changed files.
   Never `npm run check` here: its `svelte-kit sync` step 500s the dev server you are driving.
 - Useful seed data lives in memory (e.g. an area with geolocated blocks for map flows, a route with
   mixed image + video media for the media grid/viewer).

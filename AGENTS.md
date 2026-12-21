@@ -9,11 +9,9 @@ npm workspaces. `apps/web` is the SvelteKit PWA: read `apps/web/AGENTS.md` befor
 The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @grnyte/web`, or plain from `apps/web`.
 
 - `npm test`: every workspace's vitest, plus the root `repo` project (`deployment/`, `scripts/`)
-- `npm run lint`, `npm run format`
 - `npm run check:prod`: assert a deployed env's signup/mail config (read-only)
 - `npm run secrets:pull`: rewrite `apps/web/.env` from Bitwarden Secrets Manager; `BWS_ACCESS_TOKEN` picks the
   environment. `deployment/SECRETS.md` covers Vercel, the VPS and rotation
-- `npm run machine-translate`: fill missing locales from English
 
 ## Conventions
 
@@ -41,12 +39,11 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
     used it, not just one more release. A removal for privacy or security stops at once. Record the
     first and last build using a name on its `V1` entry, mutator or `schema.ts` column comment.
   - Narrowing an `/api/app/v1/*` request or response: free until the first native build reaches
-    testers outside the team. After that shapes only widen, a narrowing ships as a new
-    version prefix. The only exceptions are the three fixed answers `refused_for_security`,
-    `app_update_required` and `api_version_retired`. Every app build sends `X-App-Version`, also
-    to `/api/sync/mutate`, a compatibility lever under `app_versions.required`, never a security
-    control. Raise it before deploying what it guards (read once a minute); the web sends none.
-    `apps/web/src/lib/auth/app/contract/v1.contract.json` and its test hold the shapes.
+    testers outside the team. After that shapes only widen, and a narrowing ships as a new version
+    prefix, except for the fixed answers `refused_for_security`, `app_update_required` and
+    `api_version_retired`. `apps/web/src/lib/auth/app/contract/v1.contract.json` and its test hold the shapes.
+  - Deploying what `app_versions.required` guards before raising it (read once a minute). It is a
+    compatibility lever over the `X-App-Version` every app build sends, never a security control.
 - A new test is evidence only once seen red: make the one production edit that should break it, run,
   revert. Check the fixture for vacuity, and grep that the mutation applied. `npm run test:mutation -w @grnyte/web
 -- --mutate <file>` (`test:mutation:server` for DB tests) does it mechanically; read
@@ -64,17 +61,15 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
   `// fallow-ignore-next-line <kind> -- <reason>`, as do Svelte template reads fallow misses.
 - `*-PLAN.md` files are agent scratch: never commit or reference one (nor a "Decision N" in it).
   Durable decisions go into `schema.ts`, `CONTEXT.md` or here.
-
-Project workflow skills live in `.claude/skills/`; prefer them over generic ones.
+- Prefer the project skills in `.claude/skills/` over generic ones.
 
 ## Worktrees and parallel agents
 
 Several agents share this repo and one local dev stack.
 
 - **Commit only your own files**, staged by name. Never `git add -A`, `git add .`, `git commit -a`.
-- **Never migrate the shared dev DB from a worktree.** Use a throwaway Postgres on a free port with
-  `ci/shim.sql`, `npm run migrate -w @grnyte/web`, `ci/seed.sql` (the CI recipe, `.github/workflows/ci.yml`):
-  `ci/local.sh up`, then `ci/local.sh test <files>`, then `ci/local.sh down`.
+- **Never migrate the shared dev DB from a worktree.** `ci/local.sh up` starts a throwaway, migrated and
+  seeded Postgres; then `ci/local.sh test <files>` and `ci/local.sh down`.
 - **Coordinate migration numbers** across branches before `generate:drizzle`; renumber on merge.
 - **Report your worktree and `ListAgents` name** unprompted. Don't edit another agent's worktree.
 - **Review the COMMITTED state** in a shared checkout: pin `git rev-parse HEAD` and
@@ -86,7 +81,6 @@ Several agents share this repo and one local dev stack.
   the commit they fix.
 - **The browser is exclusive**: close your pages and say "browser is free". If you could not drive,
   report a finding as read, not driven.
-- **Subagent fan-out shares the usage window**: keep it narrow.
 - **Start roadmap work with `/start-issue <n>`** from the main checkout: it links the change to its
   issue (`x-issue`), whose comment then shows the change's open tasks (`scripts/issue-sync/README.md`).
 - **Record found work before acting on it**: in scope, under `## Discovered` in `tasks.md`, marked
