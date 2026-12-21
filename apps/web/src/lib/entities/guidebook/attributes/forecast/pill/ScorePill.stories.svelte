@@ -23,7 +23,7 @@
 
 <Story name="Score" />
 
-<Story name="Link" args={{ href: '/areas/1/forecast' }} />
+<Story name="Out of five" args={{ outOf: true }} />
 
 <!-- Read it in both themes: the colours stay, the page around them changes. -->
 <Story name="Every band" asChild>

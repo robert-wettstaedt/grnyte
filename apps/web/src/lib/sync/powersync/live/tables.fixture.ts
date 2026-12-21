@@ -19,7 +19,7 @@ export function fakeTable(name: string) {
     ready: () => sync.markReady(),
     write: (rows: Row[]) => {
       sync.begin()
-      for (const value of rows) sync.write({ type: 'insert', value })
+      for (const value of rows) sync.write({ type: collection.has(value.id) ? 'update' : 'insert', value })
       sync.commit()
     },
   }

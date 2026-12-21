@@ -29,6 +29,8 @@ export interface Forecast {
   hours: ForecastHour[]
   hoursFetchedAt: number | undefined
   timezone: string
+  /** The day at the crag, as `yyyy-mm-dd`. */
+  today: string
 }
 
 export type ForecastRefresh = z.output<typeof forecastRefreshSchema>

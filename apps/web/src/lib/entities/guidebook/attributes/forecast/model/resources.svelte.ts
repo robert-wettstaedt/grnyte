@@ -1,5 +1,7 @@
+import type { RegionMembership } from '$lib/entities/membership/region/model/dto'
 import { collections } from '$lib/sync/powersync/live/collections'
 import { psResource } from '$lib/sync/powersync/live/resource.svelte'
+import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
 import type { ForecastLink, ForecastRecord } from '$lib/sync/zero/zql-schema.gen'
 import { quietly } from '$lib/ui/connectivity/pill.svelte'
 import { now } from '$lib/ui/device/now.svelte'
@@ -7,6 +9,15 @@ import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { and, eq, or } from '@tanstack/db'
 import type { Forecast, ForecastRefresh } from './dto'
 import { toForecast, usable } from './mapper'
+
+/** Whether a region shows forecasts; false until its settings are on the device. */
+export const forecastOn = (userRegions: readonly RegionMembership[], regionFk: number): boolean =>
+  userRegions.some((region) => region.regionFk === regionFk && region.settings.forecast)
+
+/** Whether a region is known to show none. Not the opposite of {@link forecastOn}: before the region's settings are here,
+ *  neither holds. */
+export const forecastOff = (userRegions: readonly RegionMembership[], regionFk: number): boolean =>
+  userRegions.some((region) => region.regionFk === regionFk && region.synced && !region.settings.forecast)
 
 /** No row's id: a step whose key is not known, or not needed, reads as empty. */
 const NONE = -1
@@ -49,13 +60,23 @@ export function forecastFor(kind: () => ForecastRefresh['kind'], id: () => numbe
       [regionFk, cragId],
       (rows) => rows.map((row) => toZeroRow<ForecastRecord>('forecast_records', row)).filter(usable),
     )
+    const reads = [route, block, link, records]
     const data = $derived<Forecast>(toForecast(link.data, records.data, now()))
     return {
       get answered() {
-        return [route, block, link, records].every(({ phase }) => phase.kind === 'answered')
+        return reads.every(({ phase }) => phase.kind === 'answered')
       },
       get data() {
         return data
+      },
+      get phase(): QueryPhase {
+        const empty = data.days.length === 0 && data.hours.length === 0
+        const phases = reads.map(({ phase }) => phase.kind)
+        if (!empty || phases.every((phase) => phase === 'answered')) return { empty, kind: 'answered' }
+        if (phases.includes('error')) return { kind: 'error' }
+        // Offline, a match without its records is no answer either.
+        const offline = phases.some((phase) => phase === 'unavailable' || phase === 'partial')
+        return offline ? { excluded: false, kind: 'unavailable' } : { kind: 'loading' }
       },
     }
   })

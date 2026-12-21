@@ -1,9 +1,9 @@
 /** `forecastFor` over the rows a device holds. */
 import { fakeTables } from '$lib/sync/powersync/live/tables.fixture'
-import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ForecastRefresh } from './dto'
+import { forecastRows, HOUR } from './resources.fixture'
 
 const app = vi.hoisted(() => ({ dev: false }))
 vi.mock('$app/environment', async (original) => ({
@@ -24,55 +24,7 @@ vi.mock('$lib/sync/powersync/live/collections', () => ({ collections: () => fake
 const { forecastFor } = await import('./resources.svelte')
 
 const NOW = '2026-12-21T09:30:00Z'
-const HOUR = DAY_MS / 24
-const at = (offset: number) => new Date(Date.parse(NOW) + offset).toISOString()
-
-let rows = 0
-const hour = (start: string, score: number) => ({
-  at: start,
-  humidity: 60,
-  rain: 0,
-  score,
-  temperature: 4,
-  wind: 8,
-})
-const link = (of: { area_fk: number } | { block_fk: number }, row: object = {}) => ({
-  area_fk: null,
-  block_fk: null,
-  crag_id: 7,
-  created_at: NOW,
-  fixture: 0,
-  id: `l-${++rows}`,
-  nid: rows,
-  recheck_after: at(DAY_MS),
-  region_fk: 1,
-  ...of,
-  ...row,
-})
-const hourly = (
-  row: object = {},
-  data: unknown = [hour('2026-12-21T08:00:00Z', 2.1), hour('2026-12-21T09:00:00Z', 3.4)],
-) => ({
-  crag_id: 7,
-  crag_name: 'Testing Slab',
-  created_at: NOW,
-  data: data == null ? null : JSON.stringify(data),
-  date: '2026-12-21',
-  fetched_at: at(-HOUR),
-  fixture: 0,
-  id: `f-${++rows}`,
-  nid: rows,
-  refresh_after: at(HOUR),
-  region_fk: 1,
-  resolution: 'hourly',
-  timezone: 'Europe/Zurich',
-  ...row,
-})
-const daily = (date: string, row: object = {}) =>
-  hourly(
-    { date, resolution: 'daily', ...row },
-    { explanation: null, high: 6, low: -1, score: 3, sunrise: null, sunset: null },
-  )
+const { at, daily, hour, hourly, link } = forecastRows(NOW)
 const WEEKEND = [daily('2026-12-21'), daily('2026-12-22'), daily('2026-12-23')]
 
 const guidebook = {

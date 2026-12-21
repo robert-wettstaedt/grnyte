@@ -12,6 +12,7 @@ import _chevron_right from '@expo/material-symbols/chevron_right.xml'
 import _close_fullscreen from '@expo/material-symbols/close_fullscreen.xml'
 import _close from '@expo/material-symbols/close.xml'
 import _cloud_off from '@expo/material-symbols/cloud_off.xml'
+import _cloud from '@expo/material-symbols/cloud.xml'
 import _code from '@expo/material-symbols/code.xml'
 import _content_copy from '@expo/material-symbols/content_copy.xml'
 import _crown from '@expo/material-symbols/crown.xml'
@@ -91,6 +92,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   chevron_right: _chevron_right,
   close: _close,
   close_fullscreen: _close_fullscreen,
+  cloud: _cloud,
   cloud_off: _cloud_off,
   code: _code,
   content_copy: _content_copy,

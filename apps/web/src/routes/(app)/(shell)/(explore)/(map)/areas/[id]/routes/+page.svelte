@@ -2,7 +2,6 @@
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import RouteList from '$lib/components/display/entity/EntityRow/RouteList.svelte'
-  import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
   import { rowNid } from '$lib/entities/device/deviceId.svelte'
   import { areaDetail } from '$lib/entities/guidebook/area/model/resources.svelte'
@@ -18,8 +17,8 @@
   import { userLocation } from '$lib/map/locate/userLocation.svelte'
   import { m } from '$lib/paraglide/messages.js'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
-  import { back } from '$lib/ui/navigation/navigation.svelte'
   import { SvelteMap } from 'svelte/reactivity'
+  import SheetBack from '../../../../Modal/SheetBack.svelte'
   import { sheetState } from '../../../../Modal/sheetState.svelte'
   import Filter from '../../../Filter/Filter.svelte'
   import SearchField from '../../../SearchBar/SearchField.svelte'
@@ -142,13 +141,7 @@
 </svelte:head>
 
 {#snippet headerLeft()}
-  <button
-    class="btn-icon preset-filled-surface-200-800"
-    onclick={() => back(entityHref('areas', page.params.id!))}
-    title={m.common_back()}
-  >
-    <Icon name="arrow-left" />
-  </button>
+  <SheetBack to={entityHref('areas', page.params.id!)} />
 {/snippet}
 
 {#snippet toolbar()}

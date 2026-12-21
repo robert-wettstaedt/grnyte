@@ -2,7 +2,7 @@ import { dev } from '$app/environment'
 import type { ForecastLink, ForecastRecord } from '$lib/sync/zero/zql-schema.gen'
 import { DAY_MS, isoDayIn, isTimezone } from '@grnyte/shared/i18n/relativeTime'
 import type { ForecastDay, ForecastHour } from '../provider/schema'
-import type { Forecast } from './dto'
+import { cardDays, type Forecast } from './dto'
 
 const HOUR_MS = DAY_MS / 24
 const isoDay = (at: number) => new Date(at).toISOString().slice(0, 10)
@@ -24,7 +24,6 @@ export function toForecast(link: ForecastLink | undefined, records: ForecastReco
   const unmatched = link == null || link.recheckAfter <= now
   const crag = link?.cragId != null
   const summary = unmatched || (crag && !isFresh(hourly, now))
-  const cards = [0, 1, 2].map((ahead) => isoDay(Date.parse(today) + ahead * DAY_MS))
 
   return {
     crag: known?.cragName,
@@ -35,7 +34,7 @@ export function toForecast(link: ForecastLink | undefined, records: ForecastReco
       detail:
         summary ||
         (crag &&
-          !cards.every((card) =>
+          !cardDays(today).every((card) =>
             isFresh(
               daily.find(({ day }) => day === card),
               now,
@@ -46,6 +45,7 @@ export function toForecast(link: ForecastLink | undefined, records: ForecastReco
     hours,
     hoursFetchedAt: hourly?.fetchedAt ?? undefined,
     timezone,
+    today,
   }
 }
 

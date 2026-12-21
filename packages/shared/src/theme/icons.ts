@@ -23,6 +23,7 @@ export const ICONS = {
   'circle-alert': { lucide: 'circle-alert', md: 'error', sf: 'exclamationmark.circle' },
   clock: { lucide: 'clock', md: 'schedule', sf: 'clock' },
   close: { lucide: 'x', md: 'close', sf: 'xmark' },
+  cloud: { lucide: 'cloud', md: 'cloud', sf: 'cloud' },
   'cloud-off': { lucide: 'cloud-off', md: 'cloud_off', sf: 'icloud.slash' },
   code: { lucide: 'code', md: 'code', sf: 'chevron.left.forwardslash.chevron.right' },
   copy: { lucide: 'copy', md: 'content_copy', sf: 'doc.on.doc' },

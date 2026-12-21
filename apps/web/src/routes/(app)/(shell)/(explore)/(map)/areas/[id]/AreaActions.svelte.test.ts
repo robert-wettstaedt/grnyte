@@ -1,30 +1,18 @@
 /** What the line above the area page's action buttons says about its location, beside the forecast. */
 import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
+import { NOW, resetDevice, wire } from '$lib/entities/guidebook/attributes/forecast/model/device.fixture.svelte'
+import { forecastRows } from '$lib/entities/guidebook/attributes/forecast/model/resources.fixture'
 import { toDisplayName } from '$lib/entities/ref/displayName'
-import { fakeTables } from '$lib/sync/powersync/live/tables.fixture'
-import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import { render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import AreaActions from './AreaActions.svelte'
 
-vi.mock('$lib/ui/context/global.svelte', () => ({
-  getGlobalState: () => ({
-    user: { id: 1 },
-    userRegions: [{ permissions: [], regionFk: 1, settings: { forecast: true } }],
-  }),
-}))
 // jsdom has no matchMedia, which an import reads; `matches` is what a reader who wants no motion answers.
 vi.hoisted(() =>
   vi.stubGlobal('matchMedia', () => ({ addEventListener() {}, matches: true, removeEventListener() {} })),
 )
-vi.mock('$lib/sync/powersync/db/db.svelte', async (original) => ({
-  ...(await original<object>()),
-  ...(await import('$lib/sync/powersync/live/tables.fixture')).openDatabase(),
-}))
-const fake = fakeTables()
-vi.mock('$lib/sync/powersync/live/collections', () => ({ collections: () => fake.collections }))
 
-const at = (offset: number) => new Date(Date.now() + offset).toISOString()
+const { hourly, link } = forecastRows(NOW)
 const area: AreaDetail = {
   areas: [],
   createdAt: undefined,
@@ -46,6 +34,7 @@ it.each([
   ['an area', 'area', 0],
   ['a sector', 'sector', 1],
 ] as const)('shows the pill on %s, and a missing location only on a sector', async (_, type, missing) => {
+  resetDevice()
   const { container } = render(AreaActions, {
     area: { ...area, type },
     blockCount: 0,
@@ -54,29 +43,8 @@ it.each([
     location: { distance: undefined, isHere: false },
     save: { count: 0, pending: false, saved: false, toggle: async () => {} },
   })
-  if (type === 'area') {
-    fake.seed({
-      forecast_links: [
-        { area_fk: 10, crag_id: 7, fixture: 0, id: 'l-1', nid: 1, recheck_after: at(DAY_MS), region_fk: 1 },
-      ],
-      forecast_records: [
-        {
-          crag_id: 7,
-          crag_name: 'Testing Slab',
-          data: JSON.stringify([{ at: at(-60_000), score: 3.4 }]),
-          date: at(0).slice(0, 10),
-          fetched_at: at(-60_000),
-          fixture: 0,
-          id: 'f-1',
-          nid: 1,
-          refresh_after: at(DAY_MS),
-          region_fk: 1,
-          resolution: 'hourly',
-        },
-      ],
-    })
-  }
-  fake.ready()
+  wire.tables.seed({ forecast_links: [link({ area_fk: 10 })], forecast_records: [hourly()] })
+  wire.tables.ready()
   expect((await screen.findByRole('link', { name: /CondiCaster score 3\.4/ })).getAttribute('href')).toBe(
     '/areas/10/forecast',
   )

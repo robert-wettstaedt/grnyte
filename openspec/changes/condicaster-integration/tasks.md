@@ -113,9 +113,9 @@ First red test: yesterday's hourly record yields no current-hour value.
 
 First red test: a null humidity shows as unavailable, not 0.
 
-- [ ] 7.1 Create `ForecastDetail.svelte` in the module's `detail/` folder with its story (create): crag name, current score, sunrise and sunset, day cards, today by the hour, explanation, the fetch time of the hourly record and that of the day cards, attribution link and estimate note. Verify browser tests: an unavailable value never shows as zero; imperial units change temperature, wind and rain; hours and "today" follow the crag's timezone; no word label accompanies a score; a crag name and an explanation containing HTML and Markdown show as literal text.
-- [ ] 7.2 Create `areas/[id]/forecast/+page.svelte` and `blocks/[id]/forecast/+page.svelte` in the `(map)` group (create), each mounting the detail and requesting detail when online and due. Verify by driving that Back returns to the area or block page.
-- [ ] 7.3 Create `routes/[id]/forecast/+page.svelte` (create) the same way. Verify by driving that Back returns to the route page and neither the block page nor the map appears.
+- [x] 7.1 Create `ForecastDetail.svelte` in the module's `detail/` folder with its story (create): crag name, current score, sunrise and sunset, day cards, today by the hour, explanation, the fetch time of the hourly record and that of the day cards, attribution link and estimate note. Verify browser tests: an unavailable value never shows as zero; imperial units change temperature, wind and rain; hours and "today" follow the crag's timezone; no word label accompanies a score; a crag name and an explanation containing HTML and Markdown show as literal text.
+- [x] 7.2 Create `areas/[id]/forecast/+page.svelte` and `blocks/[id]/forecast/+page.svelte` in the `(map)` group (create), each mounting the detail and requesting detail when online and due. Verify by driving that Back returns to the area or block page.
+- [x] 7.3 Create `routes/[id]/forecast/+page.svelte` (create) the same way. Verify by driving that Back returns to the route page and neither the block page nor the map appears.
 
 ## 8. Region screens and the admin hint
 
