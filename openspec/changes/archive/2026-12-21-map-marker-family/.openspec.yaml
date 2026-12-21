@@ -1,0 +1,18 @@
+schema: spec-driven
+created: 2026-12-20
+x-issue: 1364
+x-paths:
+  - packages/shared/src/map/**
+  - apps/web/src/lib/map/**
+  - apps/web/src/lib/entities/guidebook/attributes/grade/chart/**
+  - apps/web/src/lib/entities/guidebook/attributes/grade/scale/color.ts
+  - apps/web/src/routes/(app)/(shell)/(explore)/(map)/**
+  - apps/web/src/routes/(app)/areas/[id]/blocks/order/**
+  - apps/web/src/routes/(app)/areas/[id]/parking/edit/**
+  - apps/web/src/lib/entities/feed/event/change/**
+  - apps/web/src/lib/entities/feed/event/card/EventCard.svelte
+  - apps/web/e2e/map-tap.spec.ts
+  - packages/shared/package.json
+  - prototypes/mobile-shell/**
+  - openspec/changes/add-native-app/design.md
+  - .fallow-health-baseline.json

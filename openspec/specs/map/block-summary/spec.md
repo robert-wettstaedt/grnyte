@@ -42,22 +42,22 @@ maintenance script.
 
 ### Requirement: The unfiltered map draws from the summaries
 
-With no route filter and no search text active, the map SHALL draw every block's marker, route count and grade donut
-from the block summaries, and SHALL NOT need any route of the region on the device to do so. The count and donut
-SHALL equal what counting the block's live routes gives. This holds on every sync engine the app can be built with.
+With no route filter and no search text active, the map SHALL draw every block's marker and route count, and every area's and sector's
+route count and grade donut, from the block summaries, and SHALL NOT need any route of the region on the device to do so. Each count and donut
+SHALL equal what counting the live routes under it gives. This holds on every sync engine the app can be built with.
 
 #### Scenario: Opening the explore map
 
 - **WHEN** a reader opens the explore map with no filter and no search, on a device that does not keep the
   guidebook for offline use
-- **THEN** every block SHALL show its marker with its route count and grade donut, and no route rows SHALL be
-  requested for the map
+- **THEN** every block SHALL show its marker with its route count, every area and sector its route count and
+  grade donut, and no route rows SHALL be requested for the map
 
 #### Scenario: A large region
 
 - **WHEN** a reader opens the map of a region with 8,000 routes, on a device that does not keep the guidebook for
   offline use
-- **THEN** the map SHALL show every block's count and donut without syncing those 8,000 routes
+- **THEN** the map SHALL show every block's count and every area's and sector's donut without syncing those 8,000 routes
 
 #### Scenario: A device that keeps the guidebook offline
 
