@@ -1,7 +1,7 @@
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { notifications } from '$lib/infra/db/schema/schema'
+import { QUEUE_ONLY } from '@grnyte/shared/push/sourceType'
 import { and, count, inArray, isNull, notInArray, sql, type AnyColumn } from 'drizzle-orm'
-import { QUEUE_ONLY } from '../row/sourceType'
 
 /** A timestamp column cut to a JS Date's precision, so it compares equal to the value read from it. */
 export const toMs = (column: AnyColumn) => sql`date_trunc('milliseconds', ${column})`

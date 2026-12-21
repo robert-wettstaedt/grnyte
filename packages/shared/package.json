@@ -7,13 +7,17 @@
     "./geo/*": "./src/geo/*.ts",
     "./map/*": "./src/map/*.ts",
     "./powersync/*": "./src/powersync/*.ts",
-    "./theme/*": "./src/theme/*.ts"
+    "./push/*": "./src/push/*.ts",
+    "./theme/*": "./src/theme/*.ts",
+    "./topo/*": "./src/topo/*.ts"
   },
   "imports": {
     "#geo/*": "./src/geo/*.ts",
     "#map/*": "./src/map/*.ts",
     "#powersync/*": "./src/powersync/*.ts",
-    "#theme/*": "./src/theme/*.ts"
+    "#push/*": "./src/push/*.ts",
+    "#theme/*": "./src/theme/*.ts",
+    "#topo/*": "./src/topo/*.ts"
   },
   "scripts": {
     "check": "tsc -p . && tsc -p tsconfig.test.json",

@@ -1,6 +1,6 @@
+import { convertPathToPoints } from '@grnyte/shared/topo/path'
 import { describe, expect, it } from 'vitest'
 import type { TopoLine, TopoView } from '../model/dto'
-import { convertPathToPoints } from '../model/mapper'
 import { orderRoutesByTopo } from './order'
 
 /** `id` only ever differs from `routeId` for a route drawn twice on one topo. */

@@ -1,9 +1,27 @@
-import { notificationSourceType } from '$lib/infra/db/schema/schema'
+import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY, sourceTraits, type NotificationSourceType } from '#push/sourceType'
 import { describe, expect, it } from 'vitest'
-import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY, sourceTraits } from './sourceType'
 
-const where = (pick: (type: (typeof notificationSourceType)[number]) => boolean) =>
-  notificationSourceType.filter(pick).sort()
+const TYPES = Object.keys({
+  ascent_deleted: true,
+  ascent_edited: true,
+  comment: true,
+  comment_reaction: true,
+  comment_reply: true,
+  community_favorite: true,
+  content_removed: true,
+  content_reported: true,
+  content_restored: true,
+  invitation_received: true,
+  invite_accepted: true,
+  membership_removed: true,
+  mention: true,
+  reaction: true,
+  report_closed: true,
+  role_changed: true,
+  video_ready: true,
+} satisfies Record<NotificationSourceType, true>) as NotificationSourceType[]
+
+const where = (pick: (type: NotificationSourceType) => boolean) => TYPES.filter(pick).sort()
 
 describe('sourceTraits', () => {
   it('keeps the queue-only pair exactly, since the inbox query hash includes it', () => {

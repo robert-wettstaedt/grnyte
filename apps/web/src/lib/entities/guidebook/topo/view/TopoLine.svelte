@@ -2,8 +2,8 @@
 
 <script lang="ts">
   import { gradeFgVar, gradeVar } from '$lib/entities/guidebook/attributes/grade/scale/color'
-  import { topMarkerD } from '$lib/entities/guidebook/topo/lines/path'
   import { type GradeBand } from '@grnyte/shared/theme/colors'
+  import { topMarkerD } from '@grnyte/shared/topo/path'
   import type { SVGAttributes } from 'svelte/elements'
 
   /** The drawn geometry of one route line (from `buildLine`) plus its grade/number. */

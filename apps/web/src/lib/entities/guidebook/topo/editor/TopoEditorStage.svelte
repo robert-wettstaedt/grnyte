@@ -1,10 +1,9 @@
 <script lang="ts">
   import type { ImageFailure } from '$lib/components/display/visual/Image/failure'
   import type { PlacementIntent, TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
-  import { buildLine } from '$lib/entities/guidebook/topo/lines/path'
-  import type { TopoPoint } from '$lib/entities/guidebook/topo/model/dto'
   import { m } from '$lib/paraglide/messages'
   import type { GradeBand } from '@grnyte/shared/theme/colors'
+  import { buildLine, type TopoPoint } from '@grnyte/shared/topo/path'
   import type { ClassValue } from 'svelte/elements'
   import { TopoImageBox } from '../view/imageBox.svelte'
   import { panzoom } from '../view/panzoom'

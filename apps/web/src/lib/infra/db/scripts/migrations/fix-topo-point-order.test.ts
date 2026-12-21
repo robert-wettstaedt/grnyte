@@ -1,5 +1,5 @@
+import { convertPathToPoints } from '@grnyte/shared/topo/path'
 import { describe, expect, it } from 'vitest'
-import { convertPathToPoints } from '../../../../entities/guidebook/topo/model/mapper'
 import { asRowId, collectEditedInV2, looksLikePixels, orderPoints, reorderPath } from './fix-topo-point-order'
 
 /**

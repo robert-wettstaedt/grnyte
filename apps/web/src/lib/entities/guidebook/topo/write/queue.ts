@@ -2,9 +2,9 @@ import * as z from '$lib/components/forms/validation/zod'
 import { placeKey, subjectKey } from '$lib/entities/ref/subject'
 import { describeRow, onDevice } from '$lib/sync/powersync/queue/contract/subject'
 import { deviceNid, deviceRefs, markPending, nidOf, type QueueEntry } from '$lib/sync/powersync/queue/queue'
+import { convertPathToPoints } from '@grnyte/shared/topo/path'
 import { listedFirst } from '../lines/order'
 import { reorderToposSchema, saveTopoLinesSchema } from '../model/dto'
-import { convertPathToPoints } from '../model/mapper'
 
 type StoredLine = { id: string; live: number; path: null | string; route_fk: null | number; top_type: string }
 

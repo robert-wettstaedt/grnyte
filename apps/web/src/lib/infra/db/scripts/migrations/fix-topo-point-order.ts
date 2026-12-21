@@ -22,6 +22,14 @@
  *   TOPO_ID=1123   limit to one topo
  *   SKIP_IDS=1,2   leave these rows alone
  */
+import {
+  centroid,
+  isNormalized,
+  parsePathTokens,
+  serializePoints,
+  type PathToken,
+  type TopoPoint,
+} from '@grnyte/shared/topo/path'
 import { and, count, eq, isNotNull, isNull } from 'drizzle-orm'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { writeFileSync } from 'node:fs'
@@ -29,14 +37,6 @@ import { pathToFileURL } from 'node:url'
 import Database from 'postgres'
 import drizzleConfig from '../../../../../../drizzle.config'
 import { diffTopoLines, parseTopoChange, parseTopoLines } from '../../../../entities/guidebook/topo/editor/change'
-import {
-  centroid,
-  isNormalized,
-  parsePathTokens,
-  serializePoints,
-  type PathToken,
-} from '../../../../entities/guidebook/topo/lines/path'
-import type { TopoPoint } from '../../../../entities/guidebook/topo/model/dto'
 import * as schema from '../../schema/schema'
 import { selectTopoPathRows } from './migrate-topo-paths'
 

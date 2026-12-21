@@ -6,9 +6,9 @@ import * as schema from '$lib/infra/db/schema/schema'
 import { pushSubscriptions } from '$lib/infra/db/schema/schema'
 import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
+import type { PushPayload } from '@grnyte/shared/push/payload'
 import { eq, inArray } from 'drizzle-orm'
 import webpush from 'web-push'
-import type { PushPayload } from './push'
 
 /**
  * Delivery: the one place that talks to a push service, and the one place that knows what a

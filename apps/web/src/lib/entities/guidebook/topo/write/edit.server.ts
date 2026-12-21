@@ -10,6 +10,7 @@ import { blocks, files, routes, topoRoutes, topos } from '$lib/infra/db/schema/s
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { LOCK, lockKey } from '$lib/infra/remote/access/lock.server'
 import { serialOf } from '$lib/infra/remote/access/require.server'
+import { convertPathToPoints } from '@grnyte/shared/topo/path'
 import { error } from '@sveltejs/kit'
 import { and, asc, desc, eq } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
@@ -17,7 +18,6 @@ import { deleteFileRows, removeFileStorage } from '../../file/cleanup/cleanup.se
 import { parseTopoLines, stringifyTopoChange, stringifyTopoLines, type TopoAction } from '../editor/change'
 import { listedFirst } from '../lines/order'
 import type { createTopoSchema, reorderToposSchema, replaceTopoImageSchema, saveTopoLinesSchema } from '../model/dto'
-import { convertPathToPoints } from '../model/mapper'
 import { requireEditableTopo, requireEditableTopoBlock, requireEditableTopoWithFile } from './guards.server'
 
 /** Where a topo change lands in the feed: on the block, since a topo has no page or row of its

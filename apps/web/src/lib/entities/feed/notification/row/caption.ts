@@ -3,8 +3,8 @@ import { roleLabelFor } from '$lib/entities/membership/rolePermission/model/mapp
 import type { RemovableKind, RemovedItem } from '$lib/entities/moderation/moderation/model/dto'
 import type { ReportNotice } from '$lib/entities/moderation/report/model/dto'
 import type { MessageKey, MessageOptions } from '$lib/ui/i18n/message'
+import { sourceTraits } from '@grnyte/shared/push/sourceType'
 import type { NotificationListItem, NotificationSourceType } from '../model/dto'
-import { sourceTraits } from './sourceType'
 
 /**
  * What one inbox row says, decided before any markup touches it.

@@ -1,6 +1,6 @@
 <script module lang="ts">
-  import { convertPathToPoints } from '$lib/entities/guidebook/topo/model/mapper'
   import type { GradeBand } from '@grnyte/shared/theme/colors'
+  import { convertPathToPoints } from '@grnyte/shared/topo/path'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'
   import Topo from './Topo.svelte'

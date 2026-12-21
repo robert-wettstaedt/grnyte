@@ -1,6 +1,6 @@
 <script module lang="ts">
-  import { convertPathToPoints } from '$lib/entities/guidebook/topo/model/mapper'
   import { toDisplayName } from '$lib/entities/ref/displayName'
+  import { convertPathToPoints } from '@grnyte/shared/topo/path'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'
   import RouteRow from './RouteRow.svelte'

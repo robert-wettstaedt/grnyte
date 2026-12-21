@@ -1,8 +1,6 @@
 import type { FieldAccess } from '$lib/components/forms/seed/conflicts.svelte'
+import { convertPathToPoints, serializePoints, type TopoPoint } from '@grnyte/shared/topo/path'
 import { SvelteMap } from 'svelte/reactivity'
-import { serializePoints } from '../lines/path'
-import type { TopoPoint } from '../model/dto'
-import { convertPathToPoints } from '../model/mapper'
 
 /** A route's line while it is being drawn: the editable counterpart of a `topo_routes` row. */
 export interface EditLine {

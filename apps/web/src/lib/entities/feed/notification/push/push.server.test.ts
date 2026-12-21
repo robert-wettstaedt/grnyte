@@ -14,7 +14,7 @@
  * The browser leg (FCM delivering to the device, the worker rendering it) is not reachable from a
  * test. What guards it is `isPushPayload` in the worker, which is a one-sided check: the sender
  * builds the payload from typed values and validates nothing, so the shape is agreed by the
- * `PushPayload` type and enforced only on arrival. `push.test.ts` covers that guard.
+ * `PushPayload` type and enforced only on arrival. `payload.test.ts` in `@grnyte/shared` covers that guard.
  *
  * Needs a VAPID pair and a database, and skips itself without either:
  *   PUBLIC_TOPO_EMAIL=dev@grnyte.rocks PUBLIC_VAPID_KEY=... PRIVATE_VAPID_KEY=... npx vitest run push.server

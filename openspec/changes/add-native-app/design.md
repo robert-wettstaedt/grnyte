@@ -16,9 +16,10 @@ See proposal.md for why. The facts that shape the approach:
   (`apps/web/src/routes/api/tasks/notifications/+server.ts`) through `directed.server.ts`,
   `digestRun.server.ts` and `adminAlert.server.ts`. The cron gates on `isPushConfigured()` (VAPID
   only). The digest picks its recipients from `push_subscriptions` joined to `user_settings`. The
-  payload contract is `push.ts` (`title`, `tag`, `body`, `pathname`, `badge`); deep links come from
-  `pathnameFor` in `dispatch.ts`; which switch gates a directed type is `TRAITS.push` in
-  `sourceType.ts` (`directed`, `comments`, `reactions`), and the digest is gated by the `ascents`,
+  payload contract is `packages/shared/src/push/payload.ts` (`title`, `tag`, `body`, `pathname`, `badge`); deep
+  links come from `pathnameFor` in `packages/shared/src/push/pathname.ts`; which switch gates a directed type is
+  `TRAITS.push` in `packages/shared/src/push/sourceType.ts` (`directed`, `comments`, `reactions`), all moved in
+  #1262, and the digest is gated by the `ascents`,
   `community` and `guidebook edits` switches. Dead endpoints are deleted on 403, 404 and 410.
   `sendTestPush` (`notifications.remote.ts`) sends to one web endpoint and reports its result.
 - `/image/*` (`apps/web/src/routes/image/[...resourcePath]/+server.ts`) authorizes from `locals.userRegions`,
@@ -169,9 +170,9 @@ Moves into the shared library (framework-free, unit-tested once):
   a region layer URL builder (`map/layers/tileUrl`) that turns a WMS layer's params into a
   `{bbox-epsg-3857}` template. The web map draws from both, and its tests compare them with OpenLayers'
   `Polyline` and `TileWMS`.
-- Topo: the path model (`path.ts`), for the topo viewer.
-- Push: the payload contract (`push.ts`), `pathnameFor`, and the channel mapping (decision 4) built
-  from `TRAITS.push` in `sourceType.ts` and the digest's switches.
+- Topo (#1262): the path model and its parser (`topo/path`), for the topo viewer.
+- Push (#1262): the payload contract (`push/payload`), `pathnameFor` (`push/pathname`), the notification types
+  (`push/sourceType`), and the channel mapping (`push/channel`, decision 4) built from their `push` trait.
 - Sync: `queue.ts`'s `createUploader` and `queueable.ts`, with their `@powersync/web` types replaced by
   the library's own, so the app's connector uses the same queue.
 - Uploads: the type and size limits (`upload.ts`).
@@ -253,7 +254,7 @@ appVersion, bundleId }` with its Bearer. `bundleId` must be one of `APP_BUNDLE_I
   offline sign-out can unregister on the next start.
 - `installation_id` is a uuid the app creates on first launch in its own storage, so a reinstall
   starts fresh. `apns_environment` is fixed per build profile at build time.
-- Channels (Android), from the shared mapping: `directed`, `reactions`, `comments` (the directed
+- Channels (Android), from the shared `channelFor` (`push/channel`): `directed`, `reactions`, `comments` (the directed
   switches), `digest` (one digest spans the `ascents`, `community` and `guidebook edits` switches),
   `uploads-sync`, and `admin` for admin alerts. The test push posts to `digest`, as the web's test
   push uses the digest tag. The app creates the channels at start with localized names.
@@ -1309,7 +1310,7 @@ time.
 
 The block's topo strip, a sector's Topos view, the route's hero and the route row thumbnail draw the
 topo with the viewer's drawing component (#1298) with zoom and taps off: the photo through
-`expo-image`, the lines as SVG from the topo path model (`path.ts`, 0 to 1 fractions,
+`expo-image`, the lines as SVG from the topo path model (`topo/path`, 0 to 1 fractions,
 `"M x,y L x,y … Z"`). One drawing component, so a thumbnail and the viewer never disagree.
 
 ### 32. Building blocks: Screens not built yet

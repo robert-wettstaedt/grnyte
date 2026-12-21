@@ -1,5 +1,4 @@
 import { zero } from '$lib/entities/feed/event/emit/testContext'
-import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY } from '$lib/entities/feed/notification/row/sourceType'
 import { writeCommentDelete } from '$lib/entities/feed/reaction/write/edit.server'
 import { ERASED_COMMENT } from '$lib/entities/membership/user/account/delete.server'
 import { db } from '$lib/infra/db/connection/db.server'
@@ -22,6 +21,7 @@ import {
 import { reactions } from '$lib/infra/db/schema/schema'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { queries } from '$lib/sync/zero/query/queries'
+import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY } from '@grnyte/shared/push/sourceType'
 import type { RequestedStream } from '@powersync/service-sync-rules'
 import { eq } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'

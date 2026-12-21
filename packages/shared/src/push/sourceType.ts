@@ -1,5 +1,3 @@
-import type { NotificationSourceType } from '../model/dto'
-
 interface Traits {
   /** Stored without its actor, down to the row the reader's device syncs: a removal never names the
    *  admin, and a report notice neither the reporter nor whoever closed it. */
@@ -18,8 +16,8 @@ interface Traits {
   selfAddressed: boolean
 }
 
-/** The per-type traits the inbox, push and recipient filter read. A type added to the DB enum does
- *  not compile until it declares each one. */
+/** The per-type traits the inbox, push and recipient filter read. A type added to the DB enum fails to compile
+ *  where the web passes it to `sourceTraits`, until it is described here. */
 const TRAITS = {
   ascent_deleted: {
     anonymous: false,
@@ -162,7 +160,9 @@ const TRAITS = {
     row: true,
     selfAddressed: true,
   },
-} as const satisfies Record<NotificationSourceType, Traits>
+} as const satisfies Record<string, Traits>
+
+export type NotificationSourceType = keyof typeof TRAITS
 
 /** A type this build does not know yet (a tab older than the enum) behaves as an ordinary row. */
 const UNKNOWN: Readonly<Traits> = {
