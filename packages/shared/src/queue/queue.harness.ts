@@ -42,6 +42,21 @@ afterEach(async () => {
   rmSync(dir, { force: true, recursive: true })
 })
 
+/** `on` as an app that closes after each upload step: what the step stored stays, its intent stays queued. */
+export const closing = (on: PowerSyncDatabase) =>
+  new Proxy(on, {
+    get(target, key) {
+      if (key === 'getNextCrudTransaction') {
+        return async () => ({
+          ...(await target.getNextCrudTransaction()),
+          complete: () => Promise.reject(new Error('closed')),
+        })
+      }
+      const value: unknown = Reflect.get(target, key, target)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  })
+
 export type Answer = Awaited<ReturnType<Sender>>
 export let sent: { args: unknown; id: string; name: string }[] = []
 /** What the server answers each send, in order; the last one repeats. */

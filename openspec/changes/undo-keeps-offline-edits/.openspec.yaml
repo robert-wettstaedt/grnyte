@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-21
+x-issue: 1376
+x-paths:
+  - 'packages/shared/src/queue/**'
+  - 'packages/shared/src/powersync/localTables.ts'
+  - 'apps/web/src/lib/sync/powersync/queue/**'
+  - 'apps/web/src/lib/entities/guidebook/block/write/queue.ts'
+  - 'apps/web/src/lib/entities/guidebook/topo/write/queue.ts'
+  - 'CONTEXT.md'
