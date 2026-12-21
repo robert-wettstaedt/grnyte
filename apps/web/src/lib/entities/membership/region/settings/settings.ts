@@ -1,11 +1,7 @@
 import { fingerprint } from '$lib/components/forms/seed/fingerprint'
-import {
-  formError,
-  nameSchema,
-  stringToIntOptional,
-  stringToNumberOptional,
-} from '$lib/components/forms/validation/schemas'
+import { formError, nameSchema, stringToNumberOptional } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
+import { stringToIntOptional } from '@grnyte/shared/forms/fields'
 import { BBOX_PLACEHOLDER } from '@grnyte/shared/map/layers/tileUrl'
 import { DEFAULT_TAGS } from './tagVocabulary'
 

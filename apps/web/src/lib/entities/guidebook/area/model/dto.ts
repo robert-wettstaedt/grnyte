@@ -1,17 +1,9 @@
-import {
-  boundedDegrees,
-  coordinate,
-  deviceUuid,
-  formError,
-  intFromString,
-  rowId,
-  rowIdFromString,
-  stringToIntOptional,
-} from '$lib/components/forms/validation/schemas'
+import { boundedDegrees, coordinate, deviceUuid, formError, rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Area } from '$lib/infra/db/schema/schema'
+import { intFromString, rowIdFromString, stringToIntOptional } from '@grnyte/shared/forms/fields'
 
 export interface AreaDetail extends AreaListItem {
   createdAt: Date | undefined

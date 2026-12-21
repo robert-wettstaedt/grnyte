@@ -1,4 +1,4 @@
-import { formError, nameSchema, stringToInt } from '$lib/components/forms/validation/schemas'
+import { formError, nameSchema } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import {
   assignableRoles,
@@ -8,6 +8,7 @@ import {
 } from '$lib/entities/membership/rolePermission/model/dto'
 import type { Author } from '$lib/entities/ref/displayName'
 import { locales } from '$lib/paraglide/runtime'
+import { stringToInt } from '@grnyte/shared/forms/fields'
 import { mapLayerSchema, storedMapLayerSchema, type RegionSettings } from '../settings/settings'
 import { tagNameSchema } from '../settings/tagVocabulary'
 

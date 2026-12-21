@@ -4,22 +4,31 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./entities/*": "./src/entities/*.ts",
+    "./forms/*": "./src/forms/*.ts",
     "./geo/*": "./src/geo/*.ts",
     "./i18n/*": "./src/i18n/*.ts",
     "./map/*": "./src/map/*.ts",
     "./powersync/*": "./src/powersync/*.ts",
     "./push/*": "./src/push/*.ts",
+    "./queue/*": "./src/queue/*.ts",
     "./theme/*": "./src/theme/*.ts",
-    "./topo/*": "./src/topo/*.ts"
+    "./topo/*": "./src/topo/*.ts",
+    "./upload/*": "./src/upload/*.ts"
   },
   "imports": {
+    "#entities/*": "./src/entities/*.ts",
+    "#forms/*": "./src/forms/*.ts",
     "#geo/*": "./src/geo/*.ts",
     "#i18n/*": "./src/i18n/*.ts",
     "#map/*": "./src/map/*.ts",
+    "#messages/*": "./messages/*.json",
     "#powersync/*": "./src/powersync/*.ts",
     "#push/*": "./src/push/*.ts",
+    "#queue/*": "./src/queue/*.ts",
     "#theme/*": "./src/theme/*.ts",
-    "#topo/*": "./src/topo/*.ts"
+    "#topo/*": "./src/topo/*.ts",
+    "#upload/*": "./src/upload/*.ts"
   },
   "scripts": {
     "check": "tsc -p . && tsc -p tsconfig.test.json",
@@ -27,7 +36,8 @@
     "test:run": "vitest run"
   },
   "dependencies": {
-    "@powersync/common": "2.5.0"
+    "@powersync/common": "2.5.0",
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@stryker-mutator/api": "^10.0.0",
