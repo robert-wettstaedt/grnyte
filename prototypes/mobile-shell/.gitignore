@@ -42,6 +42,9 @@ example
 /ios
 /android
 
+# Written by scripts/scramble-region.mjs from a private export
+src/shell/mapProbe/region.local.json
+
 # Generated
 ios/
 android/

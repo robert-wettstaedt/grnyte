@@ -14,6 +14,8 @@ What it probes, by route under `src/app/explore/`:
 - `place/routes`: search, sort and filter per platform (decision 36).
 - `route/[id]`: the route pill as the iOS tab bar's bottom accessory, with `minimizeBehavior`
   switched on while it shows (decisions 12 and 26).
+- `markers`: the shared map markers, outlines and fades in MapLibre, with Skia donuts (#1364,
+  `probe-results/markers.md`).
 
 `probe-results/` holds the screenshots and the Android frame-statistics script.
 
