@@ -1,0 +1,25 @@
+schema: spec-driven
+created: 2026-12-21
+skip_specs: true
+x-issue: 1300
+x-paths:
+  - 'messages/**'
+  - 'project.inlang/**'
+  - 'packages/shared/messages/**'
+  - 'packages/shared/project.inlang/**'
+  - 'packages/shared/src/i18n/**'
+  - 'packages/shared/package.json'
+  - 'packages/shared/vitest.config.ts'
+  - 'packages/shared/AGENTS.md'
+  - 'package.json'
+  - 'AGENTS.md'
+  - '.agents/skills/add-i18n-keys/SKILL.md'
+  - 'openspec/config.yaml'
+  - 'apps/web/package.json'
+  - 'apps/web/vite.config.ts'
+  - 'apps/web/stryker/vitest.config.ts'
+  - 'apps/web/src/**'
+  - '.fallow-health-baseline.json'
+  - '.fallow-dupes-baseline.json'
+  - 'openspec/changes/add-native-app/design.md'
+  - 'openspec/changes/add-native-app/proposal.md'
