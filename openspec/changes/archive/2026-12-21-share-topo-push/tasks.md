@@ -46,7 +46,7 @@ To remove: the old `row/sourceType.ts` path and the moved names in `push.ts` and
 
 ## Discovered
 
-- [ ] [you] Send the test push from settings to a real device and tap it: granting the notification permission needs a person. Verify the notification shows and opens `/settings`.
+- [x] [you] Send the test push from settings to a real device and tap it: granting the notification permission needs a person. Verify the notification shows and opens `/settings`.
 
 ## Workflow follow-up
 
