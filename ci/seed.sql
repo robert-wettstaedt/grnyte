@@ -1,4 +1,4 @@
--- Test seed data for CI (and any freshly-migrated test DB). Run ONCE, after `npm run migrate`.
+-- Test seed data for CI (and any freshly-migrated test DB). Run ONCE, after `npm run migrate -w @grnyte/web`.
 --
 -- Two things the DB-backed suites need that no migration creates:
 --   1. The `role_permissions` matrix - the role->permission grants `authorize_in_region()` reads.

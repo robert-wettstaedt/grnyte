@@ -122,7 +122,7 @@ jobs:
           # Custom format, so schema-plus-data for public and rows-only for auth is a choice made at
           # restore time rather than fixed here. drizzle is in the list because __drizzle_migrations
           # lives there, outside public: restore without it and the ledger is empty, so the next
-          # `npm run migrate` replays 0000_baseline against a schema that already has every table.
+          # `npm run migrate -w @grnyte/web` replays 0000_baseline against a schema that already has every table.
           # The exclusions are the tables a restore target already holds rows in (GoTrue and
           # storage-api seed their own ledgers at boot, and the duplicate key aborts the session),
           # plus the auth tables worth nothing in a different database anyway: sessions and tokens

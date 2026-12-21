@@ -89,7 +89,7 @@ jobs:
       # rotated Resend key says nothing about whether sign-up still works.
       - name: Sign-up canary
         if: ${{ !cancelled() }}
-        run: npm run test:e2e prod-signup
+        run: npm run test:e2e -w @grnyte/web -- prod-signup
 
       # No trace upload. An artifact is the one output masking cannot reach: the runner redacts log
       # text and nothing else, so a Playwright trace taken against production would be published

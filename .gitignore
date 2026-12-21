@@ -195,7 +195,7 @@ emails
 
 docs
 
-# Local TLS cert for `PREVIEW_HTTPS=1 npm run preview` behind a TLS proxy
+# Local TLS cert for `PREVIEW_HTTPS=1 npm run preview -w @grnyte/web` behind a TLS proxy
 .certs/
 
 # Landing clip capture. The scripts are tracked; these are not: `raw/` is tens of megabytes of

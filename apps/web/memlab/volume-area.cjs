@@ -6,7 +6,7 @@
  * routes over five sectors, ~100 each), which is the shape a real region has and the shape that
  * retained 3.6MB of feed cards. Answers what ONE navigation costs at that scale.
  *
- *   npm run build:profile && npx vite preview
+ *   npm run build && npx vite preview
  *   MEMLAB_EMAIL=... MEMLAB_PASSWORD=... npx memlab run --scenario memlab/volume-area.cjs --work-dir .memlab
  */
 

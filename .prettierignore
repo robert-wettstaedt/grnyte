@@ -7,10 +7,10 @@ package-lock.json
 
 # Generated
 /apps/web/src/lib/paraglide/
-# `npm run generate:zql` output. drizzle-zero already runs prettier over it (`generate --format`),
+# `npm run generate:zql -w @grnyte/web` output. drizzle-zero already runs prettier over it (`generate --format`),
 # so reformatting it here only fights the generator on every regeneration.
 /apps/web/src/lib/sync/zero/zql-schema.gen.ts
-# `npm run generate:emails` output. Reformatting it would fight the generator on every run,
+# `npm run generate -w @grnyte/web` output. Reformatting it would fight the generator on every run,
 # and the whitespace is load-bearing: mail clients collapse and re-wrap markup differently.
 /apps/web/emails/
 # `npm run lint:baseline` output, in fallow's own layout.

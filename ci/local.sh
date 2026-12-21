@@ -26,7 +26,7 @@ case "${1:-}" in
     until docker exec "$DB" pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
     sleep 2
     docker exec -i "$DB" psql -U postgres -v ON_ERROR_STOP=1 -q < ci/shim.sql
-    npm run migrate
+    npm run migrate -w @grnyte/web
     docker exec -i "$DB" psql -U postgres -v ON_ERROR_STOP=1 -q < ci/seed.sql
     echo "$DB ready"
     ;;

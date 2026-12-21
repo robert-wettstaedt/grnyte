@@ -101,7 +101,7 @@ jobs:
         name: Prepare test database
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ci/shim.sql
-          npm run migrate
+          npm run migrate -w @grnyte/web
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ci/seed.sql
 
       # No build here: `src/sw.size.test.ts` skips itself without one, and the `build` job runs it.
@@ -125,7 +125,7 @@ jobs:
       - *setup-node
       - *install
       - name: Build
-        run: npm run build
+        run: npm run build -w @grnyte/web
 
       # A ceiling on the emitted `build/client/sw.js`, so it needs the build above.
       - name: Check the service worker size
