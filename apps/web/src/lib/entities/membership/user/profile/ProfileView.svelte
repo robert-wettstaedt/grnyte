@@ -25,6 +25,7 @@
   import { refusalsAnswered } from '$lib/ui/connectivity/engine'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { dayAgo } from '$lib/ui/i18n/ago.svelte'
+  import { formatList } from '@grnyte/shared/i18n/list'
   import { locationCrumb } from './crumbs'
   import ProfileFavorites from './lists/ProfileFavorites.svelte'
   import ProfileRouteList from './lists/ProfileRouteList.svelte'
@@ -146,12 +147,12 @@
   // First ascents: resolve the user's FA rows, then list routes filtered by their ids.
   const fa = userFirstAscensionists(() => userId)
   const faIds = $derived(fa.data.map((row) => row.id))
-  // A person's names read as a sentence, so they need the language's conjunction, and where the
-  // comma goes differs per language: "Ann, Bo, and Cy" in English (serial comma) against
-  // "Ann, Bo und Cy" in German (no comma before "und"). $derived so the formatter is built once per
-  // locale, as in ContributionCalendar.
-  const nameList = $derived(new Intl.ListFormat(getLocale(), { style: 'long', type: 'conjunction' }))
-  const faName = $derived(nameList.format(fa.data.map((row) => row.name)))
+  const faName = $derived(
+    formatList(
+      fa.data.map((row) => row.name),
+      getLocale(),
+    ),
+  )
   const faRoutes = routeList(() => ({ firstAscensionists: faIds, sort: 'firstAscentYear', sortOrder: 'desc' }), {
     enabled: () => faIds.length > 0,
   })

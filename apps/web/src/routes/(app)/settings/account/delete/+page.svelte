@@ -15,6 +15,7 @@
   import { motion } from '$lib/ui/context/motion.svelte'
   import { disablePush } from '$lib/ui/pwa/push.svelte'
   import { setLeaving, wipeAndLeave } from '$lib/ui/pwa/worker/wipe'
+  import { formatList } from '@grnyte/shared/i18n/list'
   import { slide } from 'svelte/transition'
   import { accountDeletionPreview, deleteAccountCommand } from '../../account.remote'
   import { deleteAccountSchema } from '../../schemas'
@@ -28,7 +29,10 @@
   const held = $derived(preview.phase.kind !== 'answered' || blocks.length > 0)
   const settled = $derived(preview.phase.kind === 'answered' || preview.phase.kind === 'error')
   const owned = $derived(
-    new Intl.ListFormat(getLocale(), { type: 'conjunction' }).format(blocks.map((region) => region.name)),
+    formatList(
+      blocks.map((region) => region.name),
+      getLocale(),
+    ),
   )
 
   let confirmed = $state(false)

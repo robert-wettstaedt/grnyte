@@ -4,6 +4,7 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { ProfileStats } from '$lib/entities/logbook/ascent/summary/stats'
   import { m } from '$lib/paraglide/messages'
+  import { formatCompactCount } from '@grnyte/shared/i18n/count'
 
   // Avatar + username (+ first-ascentionist name) + headline stats.
   interface Props {
@@ -31,13 +32,6 @@
 
   /** The shared empty glyph `hardestGrade` and `contributions` already fall back to. */
   const EMPTY = '—'
-
-  // Compact counts so a large tally stays one glyph wide (1100 -> "1.1K"). Forced to `en` because
-  // German compact notation abbreviates nothing below a million: 1100 stays "1100" and 11000 becomes
-  // "11.000", where `en` gives "1.1K" and "11K". Ascents, sends and follower counts are three or
-  // four digits, so that is the whole range these live in. German does abbreviate from a million up
-  // ("1,2 Mio."), so revisit this if a counter ever gets there.
-  const compact = new Intl.NumberFormat('en', { maximumFractionDigits: 1, notation: 'compact' })
 </script>
 
 <header class="relative flex flex-col items-center gap-4 text-center">
@@ -73,7 +67,7 @@
   <dl class="flex items-stretch gap-6">
     <div class="flex flex-col">
       <dt class="text-surface-500 text-xs font-semibold tracking-wide uppercase">{m.profile_sends()}</dt>
-      <dd class="text-2xl font-bold tabular-nums">{unavailable ? EMPTY : compact.format(stats.sends)}</dd>
+      <dd class="text-2xl font-bold tabular-nums">{unavailable ? EMPTY : formatCompactCount(stats.sends)}</dd>
     </div>
     <div class="border-surface-200-800 flex flex-col border-x px-6">
       <dt class="text-surface-500 text-xs font-semibold tracking-wide uppercase">{m.profile_hardest()}</dt>
@@ -82,7 +76,7 @@
     </div>
     <div class="flex flex-col">
       <dt class="text-surface-500 text-xs font-semibold tracking-wide uppercase">{m.profile_contributions()}</dt>
-      <dd class="text-2xl font-bold tabular-nums">{contributions == null ? '—' : compact.format(contributions)}</dd>
+      <dd class="text-2xl font-bold tabular-nums">{contributions == null ? '—' : formatCompactCount(contributions)}</dd>
     </div>
   </dl>
 </header>
