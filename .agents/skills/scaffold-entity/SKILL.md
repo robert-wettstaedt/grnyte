@@ -30,7 +30,8 @@ In `model/`:
   `checkRegionPermission(userRegions, [REGION_PERMISSION_*], x.regionFk)` from `$lib/auth`.
 
 In `write/`: `writes.ts` (what components call), `mutators.ts` and `mutators.server.ts`, and `queue.ts` when the
-mutator is queueable.
+mutator is queueable. A queue entry the native app also uses goes to `packages/shared/src/entities/<domain>/<name>/queue.ts`,
+with the zod schema of its args in `schema.ts` beside it.
 
 ## Wiring steps
 

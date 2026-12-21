@@ -180,7 +180,6 @@ those deploys: the old error remote function stays until they are gone.
 
 - Adding, editing, moving, merging, deleting, logging an ascent and reporting: their entries are
   placed, their screens come with the editor, logbook and moderation changes.
-- Queuing save while offline: the offline queue epic (#1148) adds it.
 - Changing the PWA's guidebook pages. Better skeletons on the web are a separate issue.
 
 ### The foundations

@@ -36,8 +36,8 @@ See proposal.md for why. The facts that shape the approach:
   refresh token out of the sealed proof. The web's Apple confirmation (`flow.server.ts`) needs the
   request's own verified token. GoTrue session ids are on the access token (`session_id`), and
   `isSessionLive` (`apps/web/src/lib/auth/session/session.server.ts`) checks one session in `auth.sessions`.
-- The queue's `createUploader` (`apps/web/src/lib/sync/powersync/queue/queue.ts`) takes `applied`, `entries`, `outdated`
-  and `send`; a refusal is written to `write_outcomes` only. `resume()` is #1238's one resend of a
+- The queue's `createUploader` (`packages/shared/src/queue/queue.ts`) takes `applied`, `entries`, `outdated`, `refused`
+  and `send`; a refusal is written to `write_outcomes`, then told to `refused`. `resume()` is #1238's one resend of a
   write held on `app_update_required`, called on start and on return to the foreground.
 - Server-only tables (RLS on, no policies, not in the Zero schema) live in `apps/web/src/lib/infra/db/connection/serverOnly.ts`, which
   `generate:zero` does not read.
@@ -173,9 +173,11 @@ Moves into the shared library (framework-free, unit-tested once):
 - Topo (#1262): the path model and its parser (`topo/path`), for the topo viewer.
 - Push (#1262): the payload contract (`push/payload`), `pathnameFor` (`push/pathname`), the notification types
   (`push/sourceType`), and the channel mapping (`push/channel`, decision 4) built from their `push` trait.
-- Sync: `queue.ts`'s `createUploader` and `queueable.ts`, with their `@powersync/web` types replaced by
-  the library's own, so the app's connector uses the same queue.
-- Uploads: the type and size limits (`upload.ts`).
+- Sync (#1263): `createUploader` (`queue/queue.ts`) and the entries of the writes the app's first screens make
+  (`queue/queueable.ts`: ascents, favorites, notification read marks, comments and reactions), with their zod schemas
+  (`entities/`, `forms/`), on `@powersync/common`, so the app's connector uses the same queue. The guidebook entries stay
+  in the web app until a native screen writes them: `blocks.create` moves with #1292, the others with the edit screens.
+- Uploads (#1263): the type and size limits (`upload/limits.ts`).
 
 Where a module mixes runes and logic, the logic is extracted first in the PWA, with its existing
 tests, and the PWA imports it back. Alternative rejected: reimplementing in the app, which doubles
@@ -272,8 +274,10 @@ appVersion, bundleId }` with its Bearer. `bundleId` must be one of `APP_BUNDLE_I
 
 - Background sending: an `expo-background-task` task drains the queue through `createUploader`;
   the app also drains on the background transition and on start and foreground (with `resume()`).
-- Refusal: `createUploader` gains an optional `refused(entry, outcome)` option, called when an intent
-  ends refused, beside writing `write_outcomes`. The app passes one that raises an immediate local
+- Refusal: `createUploader` takes an optional `refused(intent, outcome)` (#1263), called when an intent
+  ends refused, right after its `write_outcomes` row is stored, also for one refused unsent behind another. That row's
+  `cause` names the write it was refused with, so the app reads it there under the intent's id to raise one notification
+  and not one per write. It is not awaited, so it handles its own errors. The app passes one that raises an immediate local
   notification when `AppState` is not `active`, in the `uploads-sync` channel, opening the refusal.
   The PWA passes none.
 - Reminder: on the background transition with a non-empty queue, the app replaces one scheduled
@@ -1357,8 +1361,8 @@ show "n of N". Area and block screens have no filter control of their own.
 
 The only writes and outside handoffs these screens make:
 
-- **Save** writes like the PWA's `SaveButton`. It is disabled while offline until the offline queue
-  (#1148) makes it queueable; that change, not this one, adds it to the queue.
+- **Save** writes like the PWA's `SaveButton`. It works offline too: `favorites.set` is queued
+  (`packages/shared/src/queue/queueable.ts`).
 - **Share** uses React Native's `Share.share`: on iOS `url`, on Android the link in `message`. The
   link is the PWA URL (decision 24).
 - **Directions** opens Apple Maps on iOS; on Android a `geo:` intent, so any installed map app can
