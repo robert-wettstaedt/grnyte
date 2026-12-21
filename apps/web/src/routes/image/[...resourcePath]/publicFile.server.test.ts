@@ -21,7 +21,15 @@ vi.mock('$lib/infra/media/images/provider.server', () => ({
   getImageProvider: () => {
     const payload = async () => ({
       data: new ArrayBuffer(1),
-      headers: new Headers(),
+      headers: new Headers({
+        'Content-Range': 'bytes 0-0/1',
+        'Content-Security-Policy': "default-src 'none'",
+        'Content-Type': 'image/webp',
+        ETag: '"abc"',
+        'Set-Cookie': 'session=1',
+        'X-Request-Id': 'request',
+        'X-User-Id': 'storage-account',
+      }),
       status: 200,
       statusText: 'OK',
     })
@@ -103,6 +111,17 @@ describe.skipIf(!reachable)('/image for a public file', () => {
   it('serves a live parent to an anonymous caller', async () => {
     const res = await image(livePath, [])
     expect(res.status).toBe(200)
+  })
+
+  it('relays only the listed storage headers', async () => {
+    const res = await image(livePath, [])
+    expect(Object.fromEntries(res.headers)).toEqual({
+      'cache-control': 'private, max-age=604800, immutable',
+      'content-range': 'bytes 0-0/1',
+      'content-security-policy': "default-src 'none'",
+      'content-type': 'image/webp',
+      etag: '"abc"',
+    })
   })
 
   it('404s an anonymous caller once the parent is soft-deleted', async () => {

@@ -11,6 +11,21 @@ import { and, eq } from 'drizzle-orm'
 // content negotiation); auth, cookies, etc. must not leak to the storage backend.
 const FORWARDED_HEADERS = ['accept', 'range']
 
+// Only these storage headers reach the client: the rest name the storage account and its requests.
+// The policy and disposition keep an upload opened directly from running as a page.
+const RELAYED_HEADERS = [
+  'accept-ranges',
+  'cache-control',
+  'content-disposition',
+  'content-length',
+  'content-range',
+  'content-security-policy',
+  'content-type',
+  'etag',
+  'last-modified',
+  'x-content-type-options',
+]
+
 // Largest render we serve, and the size anonymous (public-file) requests are forced to:
 // originals keep their EXIF (incl. GPS), derivatives are re-encoded webp with none.
 const MAX_WIDTH = DERIVATIVE_SIZES[1]
@@ -103,8 +118,7 @@ export async function GET({ locals, params, request, url }) {
     immutable = true
   }
 
-  const resHeaders = new Headers(payload.headers)
-  resHeaders.delete('Set-Cookie')
+  const resHeaders = new Headers([...payload.headers].filter(([name]) => RELAYED_HEADERS.includes(name)))
 
   if (immutable) {
     // Derived and stable per (path, width): cache hard, but still private since the
