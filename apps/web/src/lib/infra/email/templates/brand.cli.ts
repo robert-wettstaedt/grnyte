@@ -1,8 +1,8 @@
 import { makeBrand } from './brand'
 
 /**
- * The brand for everything that renders mail outside the app: `generate.ts`, `test-send.ts`,
- * `announce.ts` and `templates.ts`, which only those import.
+ * The brand for everything that renders mail outside the app: `generate.ts`, `test-send.ts`
+ * and `templates.ts`, which only those import.
  *
  * Read at import, so each entry point's `import 'dotenv/config'` has to stay first.
  */
