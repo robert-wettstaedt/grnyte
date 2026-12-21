@@ -5,6 +5,7 @@ x-paths:
   - 'packages/shared/src/queue/**'
   - 'packages/shared/src/powersync/localTables.ts'
   - 'apps/web/src/lib/sync/powersync/queue/**'
+  - 'apps/web/src/lib/sync/write/**'
   - 'apps/web/src/lib/entities/guidebook/block/write/queue.ts'
   - 'apps/web/src/lib/entities/guidebook/topo/write/queue.ts'
   - 'CONTEXT.md'

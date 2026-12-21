@@ -4,7 +4,7 @@ import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import { catchUp, getPowerSync, noteQueued } from '$lib/sync/powersync/db/db.svelte'
 import { queueable } from '$lib/sync/powersync/queue/contract/queueable'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
-import { answerOf, enqueue, settle, type Conflict, type QueueEntry } from '@grnyte/shared/queue/queue'
+import { answerOf, enqueue, settleShown, type Conflict, type QueueEntry } from '@grnyte/shared/queue/queue'
 import { refreshReads } from '../resource/source.svelte'
 import type { Checked } from './checkSession'
 import { answered, offlineRejection, queued, refusal, type WriteOptions } from './writeResult'
@@ -119,8 +119,7 @@ async function queue<T>(
   const id = await enqueue(db, name, entry, args, startedUserId!)
   void noteQueued()
   const answer = isOnline() ? await answerOf(db, id, ANSWER_WAIT_MS) : undefined
-  // Shown here, so the refusal notice must not show it again.
-  if (answer != null) await settle(db, id)
+  if (answer != null) await settleShown(db, id, entry, args)
   if (answer?.status === 'applied') return answered(JSON.parse(answer.data ?? 'null') as T, opts)
   if (answer?.status === 'refused') {
     throw refusal(answer.message ?? undefined, answer.field, parseConflicts(answer.conflicts))

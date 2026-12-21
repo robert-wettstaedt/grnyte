@@ -6,6 +6,7 @@ import { createUploader, enqueue, type QueueEntry } from '@grnyte/shared/queue/q
 import { db, send, sent, state } from '@grnyte/shared/queue/queue.harness'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { queueable } from '../contract/queueable'
+import { undoSnapshot } from '../undo'
 
 const AREA = '0c7f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d70'
 const SECTOR = '0c7f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d71'
@@ -206,6 +207,126 @@ describe('a subtree made and deleted on the device', () => {
     await upload()
 
     expect(names()).toEqual(['areas.create', 'blocks.create', 'blocks.create', 'routes.create', 'areas.delete'])
+  })
+})
+
+describe('writes queued on a row made and deleted on the device', () => {
+  const [NEW, UFO, KARMA, OTHER, THIRD] = [0, 1, 2, 3, 4].map((n) => `0c7f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d9${n}`)
+  type Write = [name: keyof typeof queueable, args: object]
+  const queue = async (...writes: Write[]) => {
+    const ids = []
+    for (const [name, args] of writes) ids.push(await run(name, queueable[name], args))
+    return ids
+  }
+  const upload = () => createUploader({ entries: queueable, send })(db)
+  const names = () => sent.map((body) => body.name)
+  const line = { path: 'M0.2,0.9 L0.5,0.1', topType: 'top' }
+  const sector: Write = ['areas.create', { name: 'Neu', parentFk: '2', regionFk: '1', uuid: NEW }]
+  const block = (uuid: string, areaId: number | string): Write => [
+    'blocks.create',
+    { areaId: String(areaId), name: 'Ufo', uuid },
+  ]
+  const route = (uuid: string): Write => ['routes.create', { blockId: '5', name: 'Karma', uuid }]
+  const moveBlocks = (was: Record<string, number | string>): Write => [
+    'blocks.move',
+    { areaId: 4, blockIds: Object.keys(was).map((id) => (id === '5' ? 5 : id)), was },
+  ]
+  const deleted = (table: 'areas' | 'blocks' | 'routes', id: string): Write => [`${table}.delete`, { id }]
+
+  // Uploaded: sectors 3 and 4, blocks 5 and 6 in the first, route 7 and photo 9 on block 5.
+  beforeEach(async () => {
+    await db.execute(`insert into users (id, nid, auth_user_fk) values ('u', 4, 'account')`)
+    await db.execute(
+      `insert into areas (id, nid, parent_fk, name, region_fk, type)
+       values ('a2', 2, null, 'Frankenjura', 1, 'area'), ('a3', 3, 2, 'Wolfsschlucht', 1, 'sector'), ('a4', 4, 2, 'Eldorado', 1, 'sector')`,
+    )
+    await db.execute(
+      `insert into blocks (id, nid, area_fk, name, "order", region_fk) values ('b5', 5, 3, 'Alt', 0, 1), ('b6', 6, 3, 'Neben', 1, 1)`,
+    )
+    await db.execute(`insert into routes (id, nid, block_fk, name, region_fk) values ('r7', 7, 5, 'Alt', 1)`)
+    await db.execute(`insert into topos (id, nid, block_fk, region_fk) values ('9', 9, 5, 1)`)
+    state.answers = [{ json: { data: { id: 1 } }, ok: true, status: 200 }]
+  })
+
+  const merge: Write = ['routes.merge', { sourceId: KARMA, survivorId: OTHER, topoLines: '', values: {}, was: {} }]
+  it.each<[string, Write[]]>([
+    ['a move with an uploaded block', [block(UFO, 3), moveBlocks({ 5: 3, [UFO]: 3 }), deleted('blocks', UFO)]],
+    [
+      'a move out of a sector deleted later',
+      [sector, block(UFO, NEW), moveBlocks({ [UFO]: NEW }), deleted('areas', NEW)],
+    ],
+    [
+      'a reorder with an uploaded block',
+      [block(UFO, 3), ['blocks.reorder', { areaId: 3, orderedIds: [UFO, 5, 6], was: '' }], deleted('blocks', UFO)],
+    ],
+    [
+      'lines saved with those of an uploaded route',
+      [
+        route(KARMA),
+        ['topos.saveLines', { changes: [KARMA, 7].map((routeFk) => ({ line, routeFk, was: null })), topoId: 9 }],
+        deleted('routes', KARMA),
+      ],
+    ],
+    ['a merge of two new routes', [route(KARMA), route(OTHER), merge, deleted('routes', OTHER)]],
+  ])('are all sent, the delete last: %s', async (_title, writes) => {
+    await queue(...writes)
+
+    await upload()
+
+    expect(names()).toEqual(writes.map(([name]) => name))
+  })
+
+  it('are all sent when a block shares a move after its sector was undone', async () => {
+    await queue(sector, block(UFO, NEW), deleted('areas', NEW))
+    await upload()
+    await queue(['areas.restore', { areaId: NEW, mode: 'soft' }])
+    await queue(moveBlocks({ 5: 3, [UFO]: NEW }), deleted('areas', NEW))
+
+    await upload()
+
+    expect(names()).toEqual(['areas.create', 'blocks.create', 'blocks.move', 'areas.delete'])
+  })
+
+  it('stay unsent while they changed only that row, and all go out on its Undo', async () => {
+    const ids = await queue(
+      route(KARMA),
+      ['routes.update', { blockId: '5', id: KARMA, name: 'Karma neu', was: { name: 'Karma' } }],
+      ['routes.move', { blockId: 6, routeIds: [KARMA], topoLines: '', was: { [KARMA]: 5 } }],
+      ['favorites.set', { entityId: KARMA, entityType: 'route', saved: true, userId: 4 }],
+      ['topos.saveLines', { changes: [{ line, routeFk: KARMA, was: null }], topoId: 9 }],
+      deleted('routes', KARMA),
+    )
+    await upload()
+    expect(names()).toEqual([])
+    // Its Undo toast moves it back as shown, without waiting for an answer.
+    expect(await undoSnapshot(db, ids[2], 'as shown')).toBe('as shown')
+
+    const [undo] = await queue(['routes.restore', { mode: 'soft', routeId: KARMA }])
+    await upload()
+
+    expect(sent.map((body) => [body.name, body.id])).toEqual([
+      ['routes.create', undo],
+      ['routes.update', ids[1]],
+      ['routes.move', ids[2]],
+      ['favorites.set', ids[3]],
+      ['topos.saveLines', ids[4]],
+    ])
+  })
+
+  it('bring a sector back without the block deleted before it', async () => {
+    await queue(
+      sector,
+      ...[UFO, OTHER, THIRD].map((uuid) => block(uuid, NEW)),
+      deleted('blocks', OTHER),
+      deleted('areas', NEW),
+    )
+    await upload()
+    await queue(['areas.restore', { areaId: NEW, mode: 'soft' }])
+
+    await upload()
+
+    expect(names()).toEqual(['areas.create', 'blocks.create', 'blocks.create', 'blocks.create', 'blocks.delete'])
+    expect(sent.at(-1)?.args).toEqual({ id: OTHER })
   })
 })
 

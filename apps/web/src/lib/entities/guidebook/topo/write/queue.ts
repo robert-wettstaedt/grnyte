@@ -33,6 +33,7 @@ export const topoLinesQueue: QueueEntry<z.input<typeof saveTopoLinesSchema>> = {
     }
     await markPending(tx, 'topos', topoId)
   },
+  changes: (args) => args.changes.map((change) => change.routeFk),
   describe: async (args, db) => {
     const block = await blockOf(db, args.topoId)
     return block == null ? undefined : describeRow(db, 'blocks', block, 'lines')

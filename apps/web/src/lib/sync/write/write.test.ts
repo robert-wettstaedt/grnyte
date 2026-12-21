@@ -14,7 +14,7 @@ const queue = vi.hoisted(() => ({
   deviceRefs: vi.fn(),
   editedWords: vi.fn(),
   enqueue: vi.fn(),
-  settle: vi.fn(),
+  settleShown: vi.fn(),
 }))
 vi.mock('@grnyte/shared/queue/queue', () => queue)
 /** The device's catch-up after an applied write: done at once, or held until the test lets it finish. */
@@ -486,7 +486,7 @@ describe('a write that joins the queue', () => {
   beforeEach(() => {
     queue.enqueue.mockReset().mockResolvedValue('w1')
     queue.answerOf.mockReset().mockResolvedValue(undefined)
-    queue.settle.mockReset()
+    queue.settleShown.mockReset()
   })
 
   it('is queued without a request while offline', async () => {
@@ -564,7 +564,7 @@ describe('a write that joins the queue', () => {
 
     expect(await log()).toEqual({ data: { id: 7 }, redirectTo: undefined })
     expect(queue.answerOf).toHaveBeenCalledWith(db, 'w1', 10_000)
-    expect(queue.settle).toHaveBeenCalledWith(db, 'w1')
+    expect(queue.settleShown).toHaveBeenCalledWith(db, 'w1', queueable['ascents.create'], ascent)
     // Its optimistic row is already on the device: nothing to wait for.
     expect(sync.calls).toBe(0)
   })
@@ -574,7 +574,7 @@ describe('a write that joins the queue', () => {
     queue.answerOf.mockResolvedValue({ field: null, message, status: 'refused' })
 
     await expect(log()).rejects.toEqual({ body: { field: null, message } })
-    expect(queue.settle).toHaveBeenCalledWith(db, 'w1')
+    expect(queue.settleShown).toHaveBeenCalledWith(db, 'w1', queueable['ascents.create'], ascent)
   })
 
   it('throws who changed each conflicting field with a queued refusal', async () => {

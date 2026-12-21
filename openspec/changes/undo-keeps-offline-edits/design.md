@@ -56,6 +56,14 @@ A new local-only table in `powersync/localTables.ts`, keyed by the intent's writ
   check goes before the branch that sends a restore as a create. The delete or restore of the root itself is the pair the
   drop and the Undo are made of, and is not stored.
 
+A child's restore is stored only while the root's own delete or restore is still queued behind it. With neither queued,
+the person undid the child alone, and stored it would never be sent. `regroup` then makes the child a root of its own: the
+kept writes that need it move to it, its own create, delete and restore are forgotten, and the restore goes on as the Undo of
+a dropped row. The server refuses the create, because the parent is missing, and one notice counts what the child carried.
+
+The child also goes alone when a write queued before the root's restore needs a row of the group and changes a row outside
+it. Kept, that write would be sent after a newer one to the same row, such as a move back.
+
 Storing is `insert or replace` by write id, so an intent that runs twice is stored once.
 
 The create of the root itself stays only in `queued_rows`, where `restoreCommentQueue` reads it.
@@ -72,7 +80,7 @@ Alternatives rejected:
 
 ### 2. An Undo runs the kept writes through `upload`
 
-`sendDroppedUnder` is replaced by `sendDropped(db, root, behind)`. It runs after the restore of `root`, when the row is no
+`sendDroppedUnder` is replaced by `sendDropped(db, root)`. It runs after the restore of `root`, when the row is no
 longer `dropped`. For each write in `dropped_writes` with that `root`, ordered by `tx`, it calls `upload` and then deletes the row.
 
 Going through `upload` gives every existing rule for free:
@@ -119,6 +127,7 @@ write therefore changes one row of its group, or moves the root alone, and a lat
   in it. The second part matters after an Undo: the children's creates have left the queue by then.
 - A restore of a dropped root asks `droppable` too, where it asks only for a later delete today, so a write queued between an
   Undo and a second delete follows the same rule.
+  The writes kept under it count there as well: a child undone and moved out stays, though its parent is deleted again.
 
 This also sends a new sector whose own blocks were reordered or moved before it was deleted, though nothing outside it
 changed. Telling that case apart needs the parent of every move, to save a few sends in a rare case.
@@ -142,6 +151,9 @@ returns `false`, sends nothing and stores nothing. For a restore, `sendDropped` 
 
 Against the three hazards #1375 names:
 
+- **Shown by a form.** Online, the Undo waits for its answer and shows a refusal itself, before the kept writes are refused.
+  `settleShown` leaves that refusal while such writes are in `dropped_writes` or already refused under it, so one notice has the
+  reason and the count. The message then shows twice, once as a toast.
 - **Dismissed.** `settle` deletes the outcome, not the mark, so the write is neither sent nor stored again.
 - **Later edits held by an applied write.** The refused write is never sent a second time, so it cannot be applied later.
 - **Corrected edit.** `through`, the last transaction a mark holds back, is written once, in the same step that makes the

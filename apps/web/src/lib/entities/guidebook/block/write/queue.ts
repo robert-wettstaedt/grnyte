@@ -153,6 +153,7 @@ export const blockReorderQueue: QueueEntry<Reorder> = {
     await renumber(tx, after)
     await markPending(tx, 'areas', area)
   },
+  changes: (args) => args.orderedIds,
   describe: (args, db) => describeRow(db, 'areas', args.areaId, 'reorder'),
   places: (args) => [placeKey('areas', args.areaId), ...args.orderedIds.map((id) => placeKey('blocks', id))],
   refersTo: (args) => deviceRefs(args.areaId, ...args.orderedIds),

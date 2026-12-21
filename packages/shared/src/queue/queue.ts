@@ -12,6 +12,9 @@ export interface QueueEntry<Args> {
   apply(tx: Transaction, args: Args, account: string): Promise<void>
   /** A delete that takes the rows made under its row, so their queued creates are dropped with it. */
   cascades?: true
+  /** The rows it changes, on a write that can change several or take a row out of its parent: naming a row deleted
+   *  before upload, it still has to reach the others. */
+  changes?(args: Args): (number | string)[]
   /** The device-made row this intent creates, by uuid. */
   creates?(args: Args): string | undefined
   /** What a refusal names, read from the device, or nothing when it is gone. */
@@ -141,6 +144,7 @@ export type Subject = {
   what: 'ascent' | 'comment' | 'create' | 'edit' | 'lines' | 'merge' | 'move' | 'reorder'
 }
 
+type Hooks = ReturnType<typeof hooksOf>
 /** What the server answered write `id`, once it arrives within `ms`; `undefined` past that. Any tab may upload, so
  *  the answer is read from the table, not from the uploader. */
 export async function answerOf(db: AbstractPowerSyncDatabase, id: string, ms: number): Promise<Outcome | undefined> {
@@ -189,6 +193,7 @@ export function createUploader({
    *  costs three more sends. */
   const failures = new Map<string, number>()
   let tooOld = false
+  const hooks = (intent: Intent) => hooksOf(entries, intent)
 
   /** Stores how a write ended. A refusal marks the write and `rows` in the same step, so a retry never sends it again. */
   const end = async (db: AbstractPowerSyncDatabase, ended: Ended & Intent, rows: string[] = []) => {
@@ -229,28 +234,44 @@ export function createUploader({
     return deliver(db, create, [uuid])
   }
 
-  /** The creates dropped with row `root`, sent again after its own: parents first, each under its uuid as write id.
-   *  Refused unsent under `cause` when the root's own create was refused, or under a refused parent's. */
-  const sendDroppedUnder = async (db: AbstractPowerSyncDatabase, root: string, cause?: string) => {
-    const dropped = await db.getAll<QueuedRow & { id: string }>(
-      `select id, name, args, root, state, through from queued_rows where root = ? and id != ? and state = 'dropped'`,
-      [root, root],
+  /** Uploads what was dropped with row `root`, in order, once its Undo sent it. Each leaves the table only after its
+   *  answer, so an interrupted Undo goes on there; what a refused row carried is refused by the rules of `upload`. */
+  const sendDropped = async (db: AbstractPowerSyncDatabase, root: string) => {
+    // Builds before `dropped_writes` kept only the creates, in `queued_rows`: taken over under their uuid, without a `tx`.
+    await db.execute(
+      `insert into dropped_writes (id, name, args, root) select id, name, args, root from queued_rows
+       where root = ? and id != ? and state = 'dropped' and args not in (select args from dropped_writes where root = ?)`,
+      [root, root, root],
     )
-    const refusedBy = new Map<string, string>()
-    for (const row of parentsFirst(dropped, (one) => hooks(one).refersTo)) {
-      const intent = { args: row.args, id: row.id, name: row.name }
-      const blocked =
-        cause ??
-        hooks(row)
-          .refersTo?.map((uuid) => refusedBy.get(uuid))
-          .find((by) => by != null)
-      if (blocked != null) await end(db, { ...intent, cause: blocked, status: 'refused' })
-      // A send with no answer throws before its mark, so a retry sends it again; the server applies it once.
-      const ok = blocked == null && (await deliver(db, intent))
-      if (!ok) refusedBy.set(row.id, blocked ?? row.id)
-      await mark(db, row.id, ok ? 'sent' : 'refused', blocked ?? row.id, row)
+    const rows = await db.getAll<Intent & { tx: null | number }>(
+      'select id, name, args, tx from dropped_writes where root = ? order by tx',
+      [root],
+    )
+    const old = rows.filter((row) => row.tx == null)
+    const kept = [...parentsFirst(old, (row) => hooks(row).refersTo), ...rows.filter((row) => row.tx != null)]
+    for (const [at, { tx, ...intent }] of kept.entries()) {
+      await upload(db, intent, tx ?? undefined, kept.slice(at + 1))
+      // By its root too: kept again under another dropped row, it stays for that one's Undo.
+      await db.execute('delete from dropped_writes where id = ? and root = ?', [intent.id, root])
     }
   }
+
+  /** Takes dropped row `uuid`, undone alone, out of the group of `root`, with the kept writes that need it. */
+  const regroup = (db: AbstractPowerSyncDatabase, root: string, uuid: string) =>
+    db.writeTransaction(async (tx) => {
+      const group = new Set([uuid])
+      for (const write of await tx.getAll<Intent>('select * from dropped_writes where root = ? order by tx', [root])) {
+        const { creates, refersTo, removes, restores } = hooks(write)
+        // Its create goes out as the Undo, which takes its delete back.
+        if ([creates, removes, restores].includes(uuid)) {
+          await tx.execute('delete from dropped_writes where id = ?', [write.id])
+        } else if ([removes, restores, ...(refersTo ?? [])].some((ref) => ref != null && group.has(ref))) {
+          if (creates != null) group.add(creates)
+          await tx.execute('update dropped_writes set root = ? where id = ?', [uuid, write.id])
+        }
+      }
+      for (const id of group) await tx.execute('update queued_rows set root = ? where id = ?', [uuid, id])
+    })
 
   // Undone before upload: the pair cancels, and the Undo still goes out, applied as standing. Once tried, the server
   // may have applied it, so it goes again and the Undo waits for its answer.
@@ -273,25 +294,16 @@ export function createUploader({
     return deliver(db, intent, subjects)
   }
 
-  /** What an intent's hooks name, by its args. */
-  const hooks = ({ args, name }: Intent) => {
-    const entry = entries[name] as QueueEntry<unknown> | undefined
-    const parsed: unknown = JSON.parse(args)
-    return {
-      cascades: entry?.cascades,
-      creates: entry?.creates?.(parsed),
-      places: entry?.places?.(parsed),
-      refersTo: entry?.refersTo?.(parsed),
-      removes: entry?.removes?.(parsed),
-      restores: entry?.restores?.(parsed),
-      subject: entry?.subject?.(parsed),
-      undoes: entry?.undoes?.(parsed),
-    }
-  }
-
   // fallow-ignore-next-line complexity -- each branch is one rule of CONTEXT.md **intent**, each with its test
-  const upload = async (db: AbstractPowerSyncDatabase, intent: Intent, txId?: number) => {
+  const upload = async (
+    db: AbstractPowerSyncDatabase,
+    intent: Intent,
+    txId?: number,
+    behind?: Intent[],
+  ): Promise<boolean> => {
     const own = hooks(intent)
+    // `behind`: this one was dropped and its Undo sends it, before these. Nothing is dropped again.
+    const waiting = async () => [...(behind ?? []), ...(await queuedIntents(db))]
     const refuse = async (root: string) => {
       await end(db, { ...intent, cause: root, status: 'refused' }, own.creates == null ? [] : [own.creates])
       return false
@@ -302,7 +314,17 @@ export function createUploader({
       intent.id,
     ])
     if (ended != null) {
-      if (own.restores != null) await sendDroppedUnder(db, own.restores, intent.id)
+      if (own.restores != null) await sendDropped(db, own.restores)
+      return false
+    }
+    const keepForUndo = async (root: string) => {
+      await db.execute('insert or replace into dropped_writes (id, name, args, root, tx) values (?, ?, ?, ?, ?)', [
+        intent.id,
+        intent.name,
+        intent.args,
+        root,
+        txId,
+      ])
       return false
     }
     // Before the edit branch: an edit of a device row goes down with that row's create.
@@ -311,13 +333,12 @@ export function createUploader({
     if (refusedNeed != null) return refuse(refusedNeed.root)
     const droppedNeed = needed.find((row) => row?.state === 'dropped')
     if (droppedNeed != null) {
-      // Made under a dropped row: dropped with it, under its root, so an Undo of that row sends it again.
       if (own.creates != null) await mark(db, own.creates, 'dropped', droppedNeed.root, intent)
-      return false
+      return keepForUndo(droppedNeed.root)
     }
     if (own.subject != null) return sendEdit(db, [own.subject], intent, txId)
     if (own.places != null) {
-      const undone = (await queuedIntents(db)).some((other) => hooks(other).undoes === intent.id)
+      const undone = (await waiting()).some((other) => hooks(other).undoes === intent.id)
       if (await cancelledUnsent(db, intent, undone)) return false
       return sendEdit(db, own.places, intent, txId)
     }
@@ -325,11 +346,20 @@ export function createUploader({
     if (own.creates == null && names == null) return deliver(db, intent)
     const named = names == null ? undefined : await rowOf(db, names)
     if (named?.state === 'refused') return refuse(named.root)
-    const later = (await queuedIntents(db)).filter((other) => other.id !== intent.id).map(hooks)
-    const removedLater = (uuid: string) => later.some((other) => other.removes === uuid)
+    const later = (await waiting()).filter((other) => other.id !== intent.id).map(hooks)
+    // A child of a dropped row, deleted or restored on its own; the root's own pair is the drop and its Undo.
+    if (named?.state === 'dropped' && named.root !== names) {
+      const { root } = named
+      const turn = later.findIndex((other) => other.removes === root || other.restores === root)
+      const { group, naming } = await groupOf(db, root, later.slice(0, turn))
+      // Kept, a write that changes another row would go out with the root, after what was queued for that row since.
+      const waits = turn >= 0 && !naming.some((other) => other.changes?.some((id) => !group.has(String(id))))
+      if (own.restores == null || waits) return keepForUndo(root)
+      await regroup(db, root, own.restores)
+    }
     if (own.creates != null) {
       const made = await rowOf(db, own.creates)
-      if (made?.state !== 'sent' && droppable(own.creates, later)) {
+      if (behind == null && made?.state !== 'sent' && (await droppable(db, own.creates, later))) {
         // Its own uuid as root: what it takes with it files under it.
         await mark(db, own.creates, 'dropped', own.creates, intent)
         return false
@@ -337,10 +367,14 @@ export function createUploader({
       return sendCreate(db, own.creates, intent)
     }
     if (own.restores != null && (named?.state === 'dropped' || (named?.state === 'sent' && named.root === intent.id))) {
-      if (named.state === 'dropped' && removedLater(own.restores)) return false
+      if (behind == null && named.state === 'dropped') {
+        // What an Undo of a row under this one kept counts too: moved out, that row stays.
+        const kept = await db.getAll<Intent>('select * from dropped_writes where root = ?', [own.restores])
+        if (await droppable(db, own.restores, [...kept.map(hooks), ...later])) return false
+      }
       // Never uploaded, so the restore goes out as its create, under this write id, also when it is retried.
       const ok = await sendCreate(db, own.restores, { args: named.args, id: intent.id, name: named.name })
-      await sendDroppedUnder(db, own.restores, ok ? undefined : intent.id)
+      await sendDropped(db, own.restores)
       return ok
     }
     if (named?.state === 'dropped') return false
@@ -371,21 +405,51 @@ export function createUploader({
     // Nothing is queued, so no intent names a row any more; a drop stays a day for an Undo.
     const dayAgo = new Date(Date.now() - DAY_MS).toISOString()
     await db.execute(`delete from queued_rows where state != 'dropped' or created_at < ?`, [dayAgo])
+    await db.execute('delete from dropped_writes where root not in (select id from queued_rows)')
     await db.execute('delete from removed_rows where created_at < ?', [dayAgo])
   }
   // After `app_update_required` nothing is sent until `resume()`.
   return Object.assign(uploadAll, { resume: () => void (tooOld = false) })
 }
 
-/** A create may be dropped when the last thing queued for its row deletes it, and no queued create answers it,
- *  or the delete takes what was made under the row, which is then dropped with it. */
-function droppable(
-  uuid: string,
-  later: { cascades?: true; creates?: string; refersTo?: string[]; removes?: string; restores?: string }[],
-) {
+/** A new row may be dropped when the last thing queued for it deletes it, and no queued create needs it or the delete
+ *  cascades. Not while a queued write naming it, or a row made under it, changes any row but this one. */
+async function droppable(db: AbstractPowerSyncDatabase, uuid: string, later: Hooks[]) {
   const last = later.filter((other) => other.removes === uuid || other.restores === uuid).at(-1)
   if (last?.removes !== uuid) return false
+  const { naming } = await groupOf(db, uuid, later)
+  if (naming.some((other) => other.changes?.some((id) => String(id) !== uuid))) return false
   return last.cascades === true || !later.some((other) => other.creates != null && other.refersTo?.includes(uuid))
+}
+
+/** `root` with the rows made under it, dropped with it before an Undo or still queued, and those of `later` naming one. */
+async function groupOf(db: AbstractPowerSyncDatabase, root: string, later: Hooks[]) {
+  const under = await db.getAll<{ id: string }>(`select id from queued_rows where root = ? and state = 'dropped'`, [
+    root,
+  ])
+  const group = new Set([root, ...under.map((row) => row.id)])
+  const inGroup = (other: Hooks) => other.refersTo?.some((ref) => group.has(ref)) === true
+  // Parents come first, so one pass finds every row under them.
+  for (const other of later) if (other.creates != null && inGroup(other)) group.add(other.creates)
+  return { group, naming: later.filter(inGroup) }
+}
+
+/** What an intent's hooks name, by its args. */
+function hooksOf(entries: Record<string, QueueEntry<never>>, { args, name }: Pick<Intent, 'args' | 'name'>) {
+  const entry: Partial<QueueEntry<unknown>> = entries[name] ?? {}
+  const parsed: unknown = JSON.parse(args)
+  const ask = <T>(hook: ((args: unknown) => T) | undefined) => hook?.(parsed)
+  return {
+    cascades: entry.cascades,
+    changes: ask(entry.changes),
+    creates: ask(entry.creates),
+    places: ask(entry.places),
+    refersTo: ask(entry.refersTo),
+    removes: ask(entry.removes),
+    restores: ask(entry.restores),
+    subject: ask(entry.subject),
+    undoes: ask(entry.undoes),
+  }
 }
 
 /** `rows` in an order where each comes after every one of `rows` it refers to. */
@@ -452,11 +516,10 @@ export async function requeueGroup(
     `select id, name, args from write_outcomes where cause = ? order by created_at`,
     [id],
   )
-  const refersTo = ({ args, name }: Intent) => (entries[name] as QueueEntry<unknown>)?.refersTo?.(JSON.parse(args))
-  const uuidOf = new Map(
-    group.map((write) => [(entries[write.name] as QueueEntry<unknown>)?.creates?.(JSON.parse(write.args)), write.id]),
+  const uuidOf = new Map(group.map((write) => [hooksOf(entries, write).creates, write.id]))
+  const ordered = parentsFirst(group, (write) =>
+    hooksOf(entries, write).refersTo?.map((uuid) => uuidOf.get(uuid) ?? uuid),
   )
-  const ordered = parentsFirst(group, (write) => refersTo(write)?.map((uuid) => uuidOf.get(uuid) ?? uuid))
   for (const { args, name } of ordered) await enqueue(db, name, entries[name], JSON.parse(args) as never, account)
   await settle(db, id)
 }
@@ -465,6 +528,24 @@ export async function requeueGroup(
  *  dismissed from the notice. */
 export async function settle(db: AbstractPowerSyncDatabase, id: string): Promise<void> {
   await db.execute('delete from write_outcomes where id = ? or cause = ?', [id, id])
+}
+
+/** Forgets the answer a form showed, unless it refused an Undo whose row was dropped with writes of its own: they are
+ *  refused with it, maybe only after this, and the notice shows them all under its reason. */
+export async function settleShown<Args>(
+  db: AbstractPowerSyncDatabase,
+  id: string,
+  entry: QueueEntry<Args>,
+  args: Args,
+): Promise<void> {
+  const restored = entry.restores?.(args)
+  if (restored == null) return settle(db, id)
+  const group = await db.getOptional(
+    `select 1 from write_outcomes where id = ? and status = 'refused' and (
+       exists (select 1 from dropped_writes where root = ?) or exists (select 1 from write_outcomes where cause = ?))`,
+    [id, restored, id],
+  )
+  if (group == null) await settle(db, id)
 }
 
 /** Whether an answer may still change on a later send: none, a gateway, a limit, a token, or a 500 not yet capped. */

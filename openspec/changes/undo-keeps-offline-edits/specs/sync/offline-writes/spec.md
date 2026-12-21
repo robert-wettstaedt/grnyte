@@ -29,6 +29,11 @@ When the device decided to send nothing for a row made offline and the person th
 - **WHEN** the server refuses the route an Undo sends again
 - **THEN** its edits are refused with it, unsent, and one notice names the route and counts them
 
+#### Scenario: Only the block of a deleted sector undone
+
+- **WHEN** a maintainer adds a sector with a block offline, renames the block, deletes the block, then the sector, and taps only the block's Undo
+- **THEN** the server refuses the block, because its sector is gone, and one notice names the block and counts the rename
+
 #### Scenario: Undo interrupted
 
 - **WHEN** an Undo sends a sector again, the server refuses a block in it, and the connection drops before the rest is sent

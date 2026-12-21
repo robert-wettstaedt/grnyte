@@ -3,10 +3,18 @@ import { appSchema } from '#powersync/schema'
 
 /** The device's own tables, never synced: kept apart from `appSchema`, which mirrors exactly what the server sends. */
 export const localTables = {
+  /** The writes that went with a row deleted before upload, by write id, for its Undo to send: `root` is that row's
+   *  uuid in `queued_rows`, `tx` the upload transaction each was queued in, which is their order. */
+  dropped_writes: new Table(
+    { args: column.text, name: column.text, root: column.text, tx: column.integer },
+    { localOnly: true },
+  ),
   /** An intent: a mutator call waiting to be sent. Insert-only, so each row is an upload and nothing stays. */
   mutations: new Table({ args: column.text, created_at: column.text, name: column.text }, { insertOnly: true }),
   /** What the uploader decided about a row created on the device, by its uuid: `sent` (tried, never dropped),
-   *  `dropped` (deleted before upload, kept a day for an Undo) or `refused` (its dependents are refused with it). */
+   *  `dropped` (deleted before upload, kept a day for an Undo with its `dropped_writes`) or `refused` (its dependents are
+   *  refused with it). A refused write is marked under its write id, never sent again, and one the server refused under
+   *  its subject or places too. */
   queued_rows: new Table(
     {
       args: column.text,
