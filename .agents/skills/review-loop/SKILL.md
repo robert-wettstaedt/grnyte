@@ -24,7 +24,8 @@ effort can use about half of a 5-hour usage window without finishing. So:
   included. Never Fable. Set no `effort` unless the user names one. `sonnet` when the user asks for a
   cheaper loop.
 - **Give each reviewer a notes file**, `docs/review-loop/round-N-<reviewer>.md` (gitignored, the one
-  file it may write), so a stop loses minutes, not the round.
+  file it may write), so a stop loses minutes, not the round. Pass it as an absolute path inside your own
+  worktree: reviewers of a worktree session cannot write to the main checkout.
 
 ## Arguments
 
@@ -54,7 +55,19 @@ the change>` once; it edits, so it never runs again in later rounds.
    `open`, `fixed`, `rejected`, `disputed`, `decision` (for the user) or `nit`.
    One row per issue: same scope and same failure case from a second reviewer adds its name to
    `raised by`; a re-raise of an existing row points to that row, never a new one.
-3. Snapshot, so every reviewer reads the same bytes (includes untracked files, leaves the index alone):
+3. Snapshot, so every reviewer reads the same bytes (includes untracked files).
+
+   In a worktree session, run each line as its own Bash call and copy the printed SHA into the next: the
+   isolation guard refuses `GIT_INDEX_FILE` and `$(...)` around git. Your paths stay staged, which is fine there.
+
+   ```bash
+   git add -- <your paths>
+   git write-tree
+   git commit-tree <tree SHA> -p HEAD -m "review-loop round N"
+   git merge-base <base> HEAD
+   ```
+
+   In the main checkout, leave the shared index alone, or another agent commits your files:
 
    ```bash
    idx=$(mktemp); command cp -f "$(git rev-parse --git-path index)" "$idx"
@@ -63,7 +76,7 @@ the change>` once; it edits, so it never runs again in later rounds.
    command rm -f "$idx"
    ```
 
-   Round 1 range: `$(git merge-base <base> HEAD)..$SHA`. Later rounds: `<previous SHA>..$SHA`.
+   Round 1 range: `<merge base of <base> and HEAD>..<SHA>`. Later rounds: `<previous SHA>..<SHA>`.
 
 ## Round 0 (`+thermo` only)
 
