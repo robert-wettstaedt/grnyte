@@ -11,10 +11,14 @@ export async function undoSnapshot<T>(
   writeId: string,
   fallback: T,
 ): Promise<T | undefined> {
-  const kept = await db.getOptional<Outcome>('select status, data from write_outcomes where id = ?', [writeId])
-  const tried = kept != null || (await db.getOptional('select 1 from queued_rows where id = ?', [writeId])) != null
-  if (!tried) return fallback
-  const answer = kept ?? (await answerOf(db, writeId, ANSWER_WAIT_MS))
+  // One statement: an upload that ends between two reads stores the answer and clears the mark, so both would miss it.
+  const found = await db.getOptional<{ data: null | string; status: null | Outcome['status'] }>(
+    `select o.status, o.data from (select ? as id) as w left join write_outcomes o on o.id = w.id
+     where o.id is not null or exists (select 1 from queued_rows where id = w.id)`,
+    [writeId],
+  )
+  if (found == null) return fallback
+  const answer = found.status == null ? await answerOf(db, writeId, ANSWER_WAIT_MS) : found
   // Refused, or applied after the server forgot the write id (no snapshot): nothing was deleted to bring back.
   return answer?.status === 'applied' && answer.data != null ? (JSON.parse(answer.data) as T) : undefined
 }
