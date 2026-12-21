@@ -1,4 +1,6 @@
 import { toMercator } from '#geo/mercator'
+import { TAP_SIZE } from '#map/markers/look'
+import { reveal, type Box } from '#map/reveal'
 
 // One owner at a time, and only the owner moves the camera. The route claims it, because the route
 // is known before the row it will frame has arrived.
@@ -55,6 +57,9 @@ export interface CameraView {
     extent: number[],
     options?: { callback?: (complete: boolean) => void; duration?: number; maxZoom?: number; padding?: number[] },
   ): void
+  getCenter(): number[] | undefined
+  /** Metres per pixel. */
+  getResolution(): number | undefined
   getZoom(): number | undefined
 }
 
@@ -267,6 +272,26 @@ export function createCamera(fallbackZoom: number, onOwnerChange?: (owner: Camer
       if (framing === 0) pendingZoomFloor = false
     },
 
+    /** The least move that shows a tapped marker's `box` inside `uncovered`, in pixels around the map's `middle`.
+     *  The tap takes the camera even when nothing has to move. Returns whether it moved. */
+    reveal(view: CameraView, box: Box, uncovered: Box, middle: [number, number], mayZoomOut: boolean): boolean {
+      pendingZoomFloor = false
+      setOwner(nextOwner(owner, { kind: 'reader' }))
+      const center = view.getCenter()
+      const resolution = view.getResolution()
+      const zoom = view.getZoom()
+      if (center == null || resolution == null || zoom == null) return false
+
+      const { out, shift } = leastMove(box, uncovered, middle, mayZoomOut)
+      if (out === 0 && shift[0] === 0 && shift[1] === 0) return false
+      const metres = resolution * 2 ** out
+      view.animate(
+        { center: [center[0] - shift[0] * metres, center[1] + shift[1] * metres], duration: 300, zoom: zoom - out },
+        beginMove(),
+      )
+      return true
+    },
+
     /** The +/- buttons. Spends the floor but keeps a location follow. Not counted as a framing,
      *  because the press frames nothing. */
     zoomBy(view: CameraView, delta: number): void {
@@ -276,4 +301,28 @@ export function createCamera(fallbackZoom: number, onOwnerChange?: (owner: Camer
       view.animate({ duration: 200, zoom: zoom + delta }, () => {})
     },
   }
+}
+
+/** What of a marker and its name to show where the free part is too small for both: the marker, on top and in the middle. */
+function clip([left, top, right, bottom]: Box, free: Box): Box {
+  const middle = (left + right) / 2
+  const half = Math.min(right - left, free[2] - free[0]) / 2
+  return [middle - half, top, middle + half, Math.min(bottom, top + free[3] - free[1])]
+}
+
+/** `out` in whole levels, or the view would snap to one on the next touch; `shift` in pixels after it. */
+function leastMove(
+  box: Box,
+  [left, top, right, bottom]: Box,
+  middle: [number, number],
+  mayZoomOut: boolean,
+): { out: number; shift: [number, number] } {
+  // Never empty, or the numbers below would be infinite.
+  const free: Box = [left, top, Math.max(right, left + 1), Math.max(bottom, top + 1)]
+  // On a phone held sideways hardly anything stays free, and fitting an outline there would show half a country.
+  const fits = mayZoomOut && Math.min(right - left, bottom - top) >= TAP_SIZE
+  if (!fits) return { out: 0, shift: reveal(clip(box, free), free, middle).shift }
+  const out = Math.ceil(-Math.log2(reveal(box, free, middle).scale) - 1e-6)
+  const scaled = box.map((edge, i) => middle[i % 2] + (edge - middle[i % 2]) / 2 ** out) as Box
+  return { out, shift: reveal(scaled, free, middle).shift }
 }

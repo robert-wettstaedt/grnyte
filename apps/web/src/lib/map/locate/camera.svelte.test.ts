@@ -8,7 +8,13 @@ describe('createCamera', () => {
     const camera = createCamera(14)
     const seen: string[] = []
     let endMove: ((complete: boolean) => void) | undefined
-    const view: CameraView = { animate: (_, done) => (endMove = done), fit: () => {}, getZoom: () => 10 }
+    const view: CameraView = {
+      animate: (_, done) => (endMove = done),
+      fit: () => {},
+      getCenter: () => [0, 0],
+      getResolution: () => 1,
+      getZoom: () => 10,
+    }
 
     const stop = $effect.root(() => {
       $effect(() => {

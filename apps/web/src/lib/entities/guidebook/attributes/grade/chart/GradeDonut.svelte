@@ -4,7 +4,7 @@
     DONUT_CENTER,
     DONUT_RADIUS,
     DONUT_STROKE_WIDTH,
-  } from '$lib/entities/guidebook/attributes/grade/chart/donut'
+  } from '@grnyte/shared/map/markers/donut'
 
   interface Props {
     /** Route counts keyed by grade id (`gradeFk`). */

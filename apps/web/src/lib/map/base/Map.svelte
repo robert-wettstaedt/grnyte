@@ -9,44 +9,32 @@
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { FAILURE_TOAST_MS, toaster } from '$lib/ui/context/toast/toast'
   import { push } from '$lib/ui/navigation/navigation.svelte'
-  import type Feature from 'ol/Feature.js'
+  import { winner } from '@grnyte/shared/map/markers/tap'
+  import type { Box } from '@grnyte/shared/map/reveal'
+  import { BLOCK_LABEL_ZOOM } from '@grnyte/shared/map/tiers'
   import OlGeolocation from 'ol/Geolocation.js'
-  import type VectorLayer from 'ol/layer/Vector.js'
   import type OlMap from 'ol/Map.js'
   import { toLonLat } from 'ol/proj.js'
   import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { parseCredit } from '../layers/attribution'
   import {
-    AREA_TIER_LOOK,
-    buildBlockFeatures,
     buildLayerEntries,
-    buildParkingFeatures,
     buildPathFeatures,
-    buildTierFeatures,
-    createBlockLayer,
     createDrawnPathLayer,
-    createParkingLayer,
     createPathLayer,
     createRegionLayers,
-    createTierLayer,
-    SECTOR_TIER_LOOK,
   } from '../layers/layers.svelte'
   import LayerSections from '../layers/LayerSections.svelte'
   import { createCamera } from '../locate/camera.svelte'
   import { setupUserLocation } from '../locate/userLocation'
+  import { areaMarker, blockMarker, createMarkerLayers, markerKey, parkingMarker } from '../markers/layers'
+  import type { MapMarker } from '../markers/styles'
+  import { isDark, onThemeChange, primaryColor } from '../markers/theme'
   import { createBaseMap } from './base.svelte'
   import { createMapData } from './data.svelte'
   import { isMapPanKey } from './map'
-  import {
-    BLOCK_LABEL_ZOOM,
-    BLOCK_ZOOM,
-    LATE_SECTOR_ZOOM,
-    MARKERS_LAYER_KEY,
-    SECTOR_ZOOM,
-    type BlocksMapProps,
-    type LayerEntry,
-  } from './types'
+  import { MARKERS_LAYER_KEY, type BlocksMapProps, type Covered, type LayerEntry } from './types'
 
   const props: BlocksMapProps = $props()
 
@@ -124,89 +112,54 @@
     camera.applyFocus(map.getView(), focus, claim)
   })
 
-  // The data layers are created once and added to the map, then each is kept in sync
-  // with its slice of `data` by its own effect below. A data change re-renders only the
-  // one layer whose features changed (layers are never torn down and rebuilt), so a Zero
-  // sync from another client no longer flashes the whole map (and the donut icons, which
-  // are expensive to regenerate, aren't reloaded unless their own area/sector changed).
-  const TIERS = [
-    { look: AREA_TIER_LOOK, max: SECTOR_ZOOM, min: undefined, tier: () => data.areaTier },
-    { look: AREA_TIER_LOOK, max: LATE_SECTOR_ZOOM, min: SECTOR_ZOOM, tier: () => data.middleTier },
-    { look: SECTOR_TIER_LOOK, max: BLOCK_ZOOM, min: SECTOR_ZOOM, tier: () => data.sectorTier },
-    { look: SECTOR_TIER_LOOK, max: BLOCK_ZOOM, min: LATE_SECTOR_ZOOM, tier: () => data.lateSectorTier },
-  ]
-  let tierLayers = $state.raw<VectorLayer[]>([])
-  let blockLayer = $state<VectorLayer>()
-  let parkingLayer = $state<VectorLayer>()
-  let pathLayer = $state<VectorLayer>()
+  const selected = $derived.by(() => {
+    if (props.selectedBlockId != null) return markerKey('block', props.selectedBlockId)
+    if (props.selectedAreaId != null) return markerKey('area', props.selectedAreaId)
+    if (props.selectedParkingId != null) return markerKey('parking', props.selectedParkingId)
+  })
+
+  const lookNow = () => ({ dark: isDark(), primary: primaryColor(), selected })
+
+  // Created once per map; after that only their features and look change.
+  let markerLayers = $state.raw<ReturnType<typeof createMarkerLayers>>()
 
   $effect(() => {
     const mapInstance = map
     if (mapInstance == null) return
 
-    const tiers = TIERS.map(({ max, min }) => createTierLayer(min, max))
-    const block = createBlockLayer(mapInstance, () => props.selectedBlockId)
-    const parking = createParkingLayer()
-    const path = createPathLayer()
-
-    const dataLayers = [...tiers, block, parking, path]
-    for (const layer of dataLayers) {
-      layer.set('layerName', m.map_markers())
-      layer.set('layerKey', MARKERS_LAYER_KEY)
-      // Apply the current toggle state without depending on it (toggling handles the
-      // live layers directly).
-      layer.setVisible(untrack(() => markersVisible))
-    }
-    // Navigable markers (everything except the path lines) drive the pointer cursor.
-    for (const layer of [...tiers, block, parking]) {
-      layer.set('clickable', true)
-    }
-    block.set('isBlockLayer', true)
-
-    for (const layer of dataLayers) {
-      mapInstance.addLayer(layer)
-    }
-    tierLayers = tiers
-    blockLayer = block
-    parkingLayer = parking
-    pathLayer = path
+    const layers = createMarkerLayers(mapInstance, {
+      look: untrack(lookNow),
+      path: createPathLayer(),
+      properties: { layerKey: MARKERS_LAYER_KEY, layerName: m.map_markers() },
+      // Not tracked: toggling handles the live layers directly.
+      visible: untrack(() => markersVisible),
+    })
+    markerLayers = layers
+    const stopTheme = onThemeChange(() => untrack(() => layers.setLook(lookNow())))
 
     return () => {
-      for (const layer of dataLayers) {
-        mapInstance.removeLayer(layer)
-        // Removing only detaches. Svelte's batching holds the previous value of every source it
-        // wrote, so without this the renderer, its canvas and the features outlive the map.
-        layer.getSource()?.clear()
-        layer.dispose()
-      }
-      tierLayers = []
-      blockLayer = undefined
-      parkingLayer = undefined
-      pathLayer = undefined
+      stopTheme()
+      layers.dispose()
+      markerLayers = undefined
     }
   })
 
-  // Replace a stable layer's features in place: one re-render of only that layer, no
-  // teardown, so unrelated layers never flicker when this slice of data changes.
-  const syncFeatures = (layer: undefined | VectorLayer, features: Feature[]) => {
-    const source = layer?.getSource()
-    if (source == null) return
-    source.clear()
-    source.addFeatures(features)
-  }
+  const shapes = $derived(data.shapes.map((shape) => ({ marker: areaMarker(shape), ring: shape.ring })))
+  // Apart from the rest: a marker's styles are cached on its object, so a new grade must not replace every block's.
+  const blockMarkers = $derived(data.blocks.map(blockMarker))
+  const parkingMarkers = $derived(data.uniqueParkingLocations.map((spot) => parkingMarker(spot, m.parking_title())))
+  const markers = $derived([...shapes.map(({ marker }) => marker), ...blockMarkers, ...parkingMarkers])
 
-  for (const [i, { look, tier }] of TIERS.entries()) {
-    $effect(() => syncFeatures(tierLayers[i], buildTierFeatures(tier(), look)))
-  }
-  $effect(() => syncFeatures(blockLayer, buildBlockFeatures(data.geoBlocks, data.routeCountByBlock)))
+  $effect(() => markerLayers?.setLook(lookNow()))
+  $effect(() => markerLayers?.setHulls(shapes))
+  $effect(() => markerLayers?.setMarkers(markers))
+  $effect(() => markerLayers?.setPaths(buildPathFeatures(data.uniqueLineStrings)))
 
-  // Re-style the block layer when the selected block changes so the highlight + z-index follow.
-  $effect(() => {
-    void props.selectedBlockId
-    blockLayer?.changed()
-  })
-  $effect(() => syncFeatures(parkingLayer, buildParkingFeatures(data.uniqueParkingLocations)))
-  $effect(() => syncFeatures(pathLayer, buildPathFeatures(data.uniqueLineStrings)))
+  /** What a tap at `pixel` opens, and so what the pointer promises there. */
+  const markerAt = (pixel: number[]): MapMarker | undefined =>
+    map == null || markerLayers == null
+      ? undefined
+      : winner(markerLayers.hitsAt(pixel), map.getView().getZoom() ?? 0, selected)
 
   // Render the in-progress drawn path (parking → area) as a dashed line, swapped in
   // place like the data layers so it updates on each waypoint without rebuilding the map.
@@ -297,6 +250,8 @@
     !browser || !isAttributionOpen ? [] : creditStrings.map((credit) => ({ credit, parts: parseCredit(credit) })),
   )
 
+  const MARKER_ENTITY = { area: 'areas', block: 'blocks', parking: 'parking', sector: 'areas' } as const
+
   const mapAttachment: Attachment = (node) => {
     // Everything here is read untracked so the attachment has NO reactive dependencies and
     // runs exactly once. Reading a reactive prop (e.g. `props.static`) tracked would re-run
@@ -319,6 +274,23 @@
     map = mapInstance
     baseMap = base
 
+    const revealTapped = (box: Box, [top, right, bottom, left]: Covered, mayZoomOut: boolean) => {
+      const [width, height] = mapInstance.getSize() ?? [0, 0]
+      const free: Box = [left, top, width - right, height - bottom]
+      camera.reveal(mapInstance.getView(), box, free, [width / 2, height / 2], mayZoomOut)
+    }
+
+    const openMarker = (marker: MapMarker, id: number) => {
+      const entity = MARKER_ENTITY[marker.kind]
+      const covered = props.onfeatureopen?.(entity, id)
+      if (covered != null && markerLayers != null) {
+        revealTapped(markerLayers.selectionBox(marker), covered, entity === 'areas')
+      }
+      if (entity === 'parking') {
+        push(resolve('/(app)/(shell)/(explore)/(map)/parking/[id]', { id: id.toString() }))
+      } else push(entityHref(entity, id))
+    }
+
     mapInstance.on('click', (event) => {
       if (props.drawPath) {
         const [lng, lat] = toLonLat(event.coordinate)
@@ -326,32 +298,16 @@
         return
       }
       if (props.pickMode) return
-      const feature = mapInstance.forEachFeatureAtPixel(event.pixel, (f) => f)
-      if (feature) {
-        const blockId = feature.get('blockId')
-        const areaId = feature.get('areaId')
-        const parkingId = feature.get('parkingId')
-        if (parkingId != null) {
-          props.onfeatureopen?.()
-          push(resolve('/(app)/(shell)/(explore)/(map)/parking/[id]', { id: parkingId.toString() }))
-        } else if (blockId != null) {
-          props.onfeatureopen?.()
-          push(entityHref('blocks', blockId))
-        } else if (areaId != null) {
-          props.onfeatureopen?.()
-          push(entityHref('areas', areaId))
-        }
-      }
+      const marker = markerAt(event.pixel)
+      if (marker?.id != null) openMarker(marker, marker.id)
     })
 
     mapInstance.on('pointermove', (event) => {
-      if (props.pickMode) return
+      // A finger has no cursor, and looking for the marker under it holds up the start of a drag.
+      if (props.pickMode || event.dragging || (event.originalEvent as PointerEvent).pointerType !== 'mouse') return
       const target = mapInstance.getTarget()
       if (target == null || typeof target === 'string') return
-      const hit = mapInstance.hasFeatureAtPixel(event.pixel, {
-        layerFilter: (layer) => layer.get('clickable') === true,
-      })
-      target.style.cursor = hit ? 'pointer' : ''
+      target.style.cursor = markerAt(event.pixel) == null ? '' : 'pointer'
     })
 
     const handleMoveEnd = () => {
@@ -366,22 +322,9 @@
     }
     mapInstance.on('moveend', handleMoveEnd)
 
-    let lastLabelState = false
-    mapInstance.getView().on('change:resolution', () => {
-      // The camera decides. OpenLayers sets no interaction hint for wheel, keyboard or double-click
-      // zoom, so its own hint would miss three real gestures.
-      camera.resolutionChanged()
-      const zoom = mapInstance.getView().getZoom() ?? 0
-      const showLabels = zoom >= BLOCK_LABEL_ZOOM
-      if (showLabels !== lastLabelState) {
-        lastLabelState = showLabels
-        mapInstance
-          .getLayers()
-          .getArray()
-          .find((layer) => layer.get('isBlockLayer'))
-          ?.changed()
-      }
-    })
+    // The camera decides. OpenLayers sets no interaction hint for wheel, keyboard or double-click
+    // zoom, so its own hint would miss three real gestures.
+    mapInstance.getView().on('change:resolution', () => camera.resolutionChanged())
 
     // Long-press / right-click → onlongpress with the pressed coordinate. `contextmenu`
     // covers mouse right-click and Android's native long-press; iOS Safari never fires it

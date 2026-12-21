@@ -8,8 +8,9 @@
   import type { Coords } from './map'
 
   export interface StaticMapPoint extends Coords {
-    /** A rough pin (EXIF backfill, or flagged approximate by its author), drawn dashed. */
+    /** A rough pin (EXIF backfill, or flagged approximate by its author), drawn with a "?". */
     estimated?: boolean
+    kind: 'block' | 'parking'
     /** `from` is where a pin used to be, `gone` one that has been removed entirely. */
     variant?: 'from' | 'gone' | 'pin'
   }
@@ -19,6 +20,10 @@
   import MapCredit from '$lib/map/layers/MapCredit.svelte'
   import { m } from '$lib/paraglide/messages'
   import { APPROACH_COLOR, osmTileUrl, pointPx, TILE_SIZE, tileView } from '../layers/tiles'
+  import { blockMarkerSvg, parkingMarkerSvg, svgUri } from '../markers/svg'
+  import { mapTheme } from '../markers/theme'
+
+  const GONE_COLOR = '#dc2626'
 
   interface Props {
     class?: string
@@ -36,6 +41,11 @@
 
   const view = $derived(tileView([...points, ...paths.flat()], width, height))
   const placed = $derived(points.map((point) => ({ ...point, ...pointPx(point, view) })))
+  // The map's own markers, so a card reads like the place it is about. A removed pin keeps its shape and turns red.
+  const markerSrc = ({ estimated, kind, variant }: StaticMapPoint) => {
+    const theme = { ...mapTheme(), ...(variant === 'gone' && { block: GONE_COLOR, parking: GONE_COLOR }) }
+    return svgUri(kind === 'parking' ? parkingMarkerSvg(theme) : blockMarkerSvg(estimated ? '?' : '', theme))
+  }
   const lines = $derived(
     paths.flatMap((path) => {
       const drawn = path.map((point) => pointPx(point, view))
@@ -112,24 +122,14 @@
       </svg>
     {/if}
 
-    <!-- An estimated pin carries a "?", the same way the interactive map marks a block whose
-         location is a guess (see `layers.svelte.ts`). The dashed ring alone was too quiet to
-         read at thumbnail size, and it is the one thing about the pin worth noticing. -->
     {#each placed as point, index (index)}
-      <span
-        class={[
-          'absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 shadow-sm',
-          point.estimated ? 'size-4 border-dashed text-[9px] leading-none font-bold' : 'size-3.5 border-solid',
-          point.variant === 'from'
-            ? 'bg-surface-50-950 border-surface-500 text-surface-950-50'
-            : point.variant === 'gone'
-              ? 'bg-error-500 border-white text-white'
-              : 'bg-primary-500 border-white text-white',
-        ]}
+      <img
+        alt=""
+        class={['absolute max-w-none -translate-x-1/2 -translate-y-1/2', point.variant === 'from' && 'opacity-50']}
+        draggable="false"
+        src={markerSrc(point)}
         style="left: {point.left}px; top: {point.top}px"
-      >
-        {#if point.estimated}?{/if}
-      </span>
+      />
     {/each}
 
     <MapCredit />

@@ -266,7 +266,7 @@ describe('location', () => {
       }),
     ).toMatchObject({
       captionKey: 'events_changeLocationRemoved',
-      points: [{ estimated: false, lat: 47.1, long: 8.5, variant: 'gone' }],
+      points: [{ estimated: false, kind: 'block', lat: 47.1, long: 8.5, variant: 'gone' }],
     })
   })
 
@@ -290,6 +290,7 @@ describe('location', () => {
       )
 
     expect(parking({ newValue: '47.1,8.5' })).toMatchObject({ paths })
+    expect(parking({ newValue: '47.1,8.5' })).toMatchObject({ points: [{ kind: 'parking', variant: 'pin' }] })
     // The pin is gone, so the walk to it is not worth drawing.
     expect(parking({ oldValue: '47.1,8.5', verb: 'remove' })).toMatchObject({ paths: undefined })
   })

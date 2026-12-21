@@ -1,4 +1,4 @@
-import { getGradeColor, UNGRADED_COLOR } from '@grnyte/shared/theme/colors'
+import { getGradeColor, UNGRADED_COLOR } from '#theme/colors'
 
 // Radius chosen so the circumference is exactly 100, letting each arc's length
 // be expressed directly as a percentage of the ring.
@@ -39,20 +39,27 @@ export function buildGradeDonutSvg(countByGrade: Map<number, number>, total: num
     )
     .join('')
 
-  // Dark backing ring (visible through the gaps between arcs) plus a white disc precisely big
-  // enough to fill the hole behind the count, so it reads on top of the map. The ring is
-  // dark so the light end of the grade scale (very-easy peach) still contrasts against it.
-  const hole = r - sw / 2
+  // A dark ring under the grades, so the light end of their scale still contrasts. The disc reaches under it, or the
+  // map would show through between the two.
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${c * 2} ${c * 2}">` +
-    `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#52525b" stroke-width="${sw}"/>` +
-    `<circle cx="${c}" cy="${c}" r="${hole}" fill="#ffffff" fill-opacity="0.8"/>` +
+    `<circle cx="${c}" cy="${c}" r="${r}" fill="#ffffff" stroke="#52525b" stroke-width="${sw}"/>` +
     ring +
-    `<text x="${c}" y="${c}" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" ` +
-    `font-weight="700" font-size="${fontSize}" fill="#1f2937">${total}</text>` +
+    countSvg(String(total), { center: c, color: '#1f2937', fontSize }) +
     `</svg>`
   )
 }
+
+/** Half the height of a digit, as a share of the font size: near enough in every system font. */
+const HALF_DIGIT = 0.36
+
+/** A marker's number, centred on `center` both ways. `dominant-baseline` centres the whole font, so digits sit too high. */
+export const countSvg = (
+  text: string,
+  { center, color, fontSize }: { center: number; color: string; fontSize: number },
+) =>
+  `<text x="${center}" y="${center + HALF_DIGIT * fontSize}" text-anchor="middle" font-family="sans-serif" ` +
+  `font-weight="700" font-size="${fontSize}" fill="${color}">${text}</text>`
 
 /**
  * Turns per-grade route counts into one ring arc per difficulty-band color
