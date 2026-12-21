@@ -38,6 +38,9 @@ export interface QueueEntry<Args> {
   undoes?(args: Args): string | undefined
 }
 
+/** How a write ended; `cause` is the write whose refusal refused it. */
+type Ended = Outcome & { cause?: string }
+
 /** An intent as queued: its write id, mutator name and JSON args. */
 type Intent = { args: string; id: string; name: string }
 
@@ -171,17 +174,33 @@ export function createUploader({
   applied,
   entries,
   outdated,
+  refused,
   send,
 }: {
   applied?: () => void
   entries: Record<string, QueueEntry<never>>
   outdated?: (minVersion: string | undefined) => void
+  /** Told of each write that ended refused, unsent ones too, once its answer is stored; a retry may tell it again under
+   *  the same id. Not awaited: an asynchronous one handles its own errors. */
+  refused?: (intent: Intent, outcome: Outcome) => void
   send: Sender
 }) {
   /** Uploads in a row an intent ended on a 500: the handler failing, which a resend repeats. In memory: a reload
    *  costs three more sends. */
   const failures = new Map<string, number>()
   let tooOld = false
+
+  const end = async (db: AbstractPowerSyncDatabase, ended: Ended & Intent) => {
+    await keep(db, ended)
+    const { args, cause, id, name, ...outcome } = ended
+    // Its own id as `cause`: a retry that met its own mark (#1375), told of already, with its message.
+    if (outcome.status !== 'refused' || cause === id) return
+    try {
+      refused?.({ args, id, name }, outcome)
+    } catch {
+      // Thrown on, it would hold every later write; the refusal is stored.
+    }
+  }
 
   /** Sends one intent and keeps the answer; throws while the answer may still change. */
   const deliver = async (db: AbstractPowerSyncDatabase, { args, id, name }: Intent) => {
@@ -196,7 +215,7 @@ export function createUploader({
     // Thrown, PowerSync sends this transaction again after a while, and everything behind it waits.
     if (held(answer, failed)) throw new Error(`[queue] ${name} not delivered`)
     failures.delete(id)
-    await keep(db, { args, id, name, ...outcomeOf(answer, failed > 0) })
+    await end(db, { args, id, name, ...outcomeOf(answer, failed > 0) })
     return answer.ok
   }
 
@@ -215,18 +234,18 @@ export function createUploader({
       `select id, name, args, root, state, through from queued_rows where root = ? and id != ? and state = 'dropped'`,
       [root, root],
     )
-    const refused = new Map<string, string>()
+    const refusedBy = new Map<string, string>()
     for (const row of parentsFirst(dropped, (one) => hooks(one).refersTo)) {
       const intent = { args: row.args, id: row.id, name: row.name }
       const blocked =
         cause ??
         hooks(row)
-          .refersTo?.map((uuid) => refused.get(uuid))
+          .refersTo?.map((uuid) => refusedBy.get(uuid))
           .find((by) => by != null)
-      if (blocked != null) await keep(db, { ...intent, cause: blocked, status: 'refused' })
+      if (blocked != null) await end(db, { ...intent, cause: blocked, status: 'refused' })
       // A send with no answer throws before its mark, so a retry sends it again; the server applies it once.
       const ok = blocked == null && (await deliver(db, intent))
-      if (!ok) refused.set(row.id, blocked ?? row.id)
+      if (!ok) refusedBy.set(row.id, blocked ?? row.id)
       await mark(db, row.id, ok ? 'sent' : 'refused', blocked ?? row.id, row)
     }
   }
@@ -242,10 +261,10 @@ export function createUploader({
   /** Sends an edit unless an earlier edit of one of its subjects was refused, and marks them all when this one is. */
   const sendEdit = async (db: AbstractPowerSyncDatabase, subjects: string[], intent: Intent, txId?: number) => {
     for (const subject of subjects) {
-      const refused = await rowOf(db, subject)
+      const earlier = await rowOf(db, subject)
       // An edit queued after the refusal was made with it on screen, so it goes out.
-      if (refused?.state === 'refused' && (txId == null || refused.through == null || txId <= refused.through)) {
-        await keep(db, { ...intent, cause: refused.root, status: 'refused' })
+      if (earlier?.state === 'refused' && (txId == null || earlier.through == null || txId <= earlier.through)) {
+        await end(db, { ...intent, cause: earlier.root, status: 'refused' })
         return false
       }
     }
@@ -275,7 +294,7 @@ export function createUploader({
     const own = hooks(intent)
     const refuse = async (root: string) => {
       if (own.creates != null) await mark(db, own.creates, 'refused', root, intent)
-      await keep(db, { ...intent, cause: root, status: 'refused' })
+      await end(db, { ...intent, cause: root, status: 'refused' })
       return false
     }
     // Before the edit branch: an edit of a device row goes down with that row's create.
@@ -383,8 +402,8 @@ export async function enqueue<Args>(
   args: Args,
   account: string,
 ): Promise<string> {
-  // SQLite's own uuid, a v4 one: React Native has no `crypto`.
   return db.writeTransaction(async (tx) => {
+    // PowerSync adds uuid() (v4) to SQLite; React Native has no `crypto`.
     const { id } = await tx.get<{ id: string }>('select uuid() as id')
     await entry.apply(tx, args, account)
     await tx.execute('insert into mutations (id, name, args, created_at) values (?, ?, ?, ?)', [
@@ -447,7 +466,7 @@ function held(answer: Awaited<ReturnType<Sender>>, failed: number): answer is un
 }
 
 /** Stores the final answer to an intent, for the form waiting on it or the refusal notice. */
-async function keep(db: AbstractPowerSyncDatabase, kept: Intent & Outcome & { cause?: string }) {
+async function keep(db: AbstractPowerSyncDatabase, kept: Ended & Intent) {
   // An applied answer no form read within a minute never will be: a form waits seconds, not minutes.
   await db.execute(
     `delete from write_outcomes where status = 'applied' and created_at < ? and id not in (select id from undo_pins)`,
@@ -538,7 +557,7 @@ export async function parentlessHref(
     value,
   ])
   const query = Object.entries({ ...params, ...(row == null ? {} : { regionFk: String(row.region_fk) }) })
-    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .map(([key, param]) => `${key}=${encodeURIComponent(param)}`)
     .join('&')
   return query !== '' ? `${path}?${query}` : path
 }

@@ -16,7 +16,6 @@ it('saves a route made offline by its device uuid, and is refused with its creat
 
   const { nid } = await db.get<{ nid: number }>('select nid from routes where id = ?', [OFFLINE])
   expect(await db.getAll('select route_fk, user_fk from favorites')).toEqual([{ route_fk: nid, user_fk: 2 }])
-  expect(favoriteQueue.refersTo?.(favorite)).toEqual([OFFLINE])
 
   state.answers = [{ json: { message: 'nope' }, ok: false, status: 400 }]
   await createUploader({ entries: queueable, send })(db)

@@ -232,6 +232,26 @@ describe('after a write is applied', () => {
     expect(applied).toHaveBeenCalledTimes(1)
   })
 
+  it('reports a refusal once, with its intent and answer, after storing it', async () => {
+    state.answers = [
+      { json: { data: null }, ok: true, status: 200 },
+      { json: { field: 'notes', message: 'nope' }, ok: false, status: 400 },
+    ]
+    await log('applied')
+    const id = await log('refused')
+    const [, intent] = await queuedIntents(db)
+    const stored: Promise<unknown>[] = []
+    const refused = vi.fn((write: { id: string }) => {
+      stored.push(db.get('select message from write_outcomes where id = ?', [write.id]))
+    })
+
+    await createUploader({ entries: {}, refused, send })(db)
+
+    expect(refused.mock.calls).toEqual([[intent, expect.objectContaining({ field: 'notes', message: 'nope' })]])
+    expect(intent.id).toBe(id)
+    expect(await Promise.all(stored)).toEqual([{ message: 'nope' }])
+  })
+
   it('forgets an applied answer nobody read within a minute', async () => {
     const old = await log('a')
     await upload()

@@ -3,7 +3,7 @@ import { formError, type FormMessage } from '$lib/components/forms/validation/sc
 import { lastChanges } from '$lib/entities/feed/event/emit/event.server'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { requireRow } from '$lib/infra/remote/access/require.server'
-import { type Conflict } from '@grnyte/shared/queue/queue'
+import type { Conflict } from '@grnyte/shared/queue/queue'
 import { error } from '@sveltejs/kit'
 import { lockPair } from '../write/repoint.server'
 import { conflicts } from './fields'

@@ -1,9 +1,9 @@
+// The only web globals the library may use: Node, browsers and Expo's runtime all have them. Declared here
+// because the DOM types would also let in `document` and `DOMParser`, which React Native lacks.
 declare class AbortSignal {
   readonly aborted: boolean
   addEventListener(type: 'abort', listener: () => void): void
 }
-// The only web globals the library may use: Node, browsers and Expo's runtime all have them. Declared here
-// because the DOM types would also let in `document` and `DOMParser`, which React Native lacks.
 declare class AbortController {
   readonly signal: AbortSignal
   abort(): void
