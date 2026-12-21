@@ -49,7 +49,10 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
 -- --mutate <file>` (`test:mutation:server` for DB tests) does it mechanically; read
   `apps/web/stryker/README.md` first. The survivor list is the output.
 - Answering clarification or grilling questions is not a go-ahead. Write the plan and stop until an
-  explicit "start" / "do #1-#3".
+  explicit "start" / "do #1-#3". Wait once: after that go-ahead, work through every task it covers without
+  stopping between groups. Stop only when done or when nothing left can proceed without the user.
+- Commit messages are one subject line, `type(scope): summary`: no body, no trailer. Reasoning goes in
+  the code or docs.
 - Before handing back, over your paths only: `npx prettier --write`, `npx eslint`,
   vitest from the package's folder (in `apps/web`: `npx vitest run --project server` for `*.server.test.ts`
   and `*.remote.test.ts`, or `--project browser`; root tooling: `npx vitest run` at the root), then
@@ -70,6 +73,8 @@ Several agents share this repo and one local dev stack.
 - **Commit only your own files**, staged by name. Never `git add -A`, `git add .`, `git commit -a`.
 - **Never migrate the shared dev DB from a worktree.** `ci/local.sh up` starts a throwaway, migrated and
   seeded Postgres; then `ci/local.sh test <files>` and `ci/local.sh down`.
+- **In a worktree, one plain git command per Bash call**: no loops, variables, `$(...)`, pipes, env prefixes
+  or `git -C` to another checkout. The isolation guard refuses what it cannot read.
 - **Coordinate migration numbers** across branches before `generate:drizzle`; renumber on merge.
 - **Report your worktree and `ListAgents` name** unprompted. Don't edit another agent's worktree.
 - **Review the COMMITTED state** in a shared checkout: pin `git rev-parse HEAD` and
