@@ -7,9 +7,10 @@ import { recalcUserGradeAndRating } from '$lib/entities/guidebook/route/attribut
 import { ascents, routes } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid, requireRowForm } from '$lib/infra/remote/access/require.server'
+import type { updateAscentSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
 import { invalid } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
-import type { AscentFormValue, updateAscentSchema } from '../model/dto'
+import type { AscentFormValue } from '../model/dto'
 import { canEditAscent, canLogAscent } from '../model/permissions'
 import { recordAccolades } from '../summary/accolade.server'
 

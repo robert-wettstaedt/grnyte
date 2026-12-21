@@ -31,7 +31,7 @@ Test first: `formError` in 2.3, with its two texts written out in full.
 
 Test first: none. The contract test and the baseline of 1.1 cover the move.
 
-- [ ] 3.1 Move the schemas of design 9 for ascents, favorites, notifications and reactions into `schema.ts` files under `packages/shared/src/entities/`, with `COMMENT_MAX_LENGTH`, `optimisticReactionId`, `isEmoji`, `normalizeEmoji` and the favorite constants, and repoint every importer (modify). Verify both typechecks and the contract test pass.
+- [x] 3.1 Move the schemas of design 9 for ascents, favorites, notifications and reactions into `schema.ts` files under `packages/shared/src/entities/`, with `COMMENT_MAX_LENGTH`, `optimisticReactionId`, `isEmoji`, `normalizeEmoji` and the favorite constants, and repoint every importer (modify). Verify both typechecks and the contract test pass.
 
 ## 4. The queue
 

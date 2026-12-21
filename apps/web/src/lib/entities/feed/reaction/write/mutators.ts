@@ -1,5 +1,6 @@
+import { commentIdSchema, postCommentSchema, toggleReactionSchema } from '@grnyte/shared/entities/feed/reaction/schema'
 import { defineMutator } from '@rocicorp/zero'
-import { commentIdSchema, deleteCommentSchema, postCommentSchema, toggleReactionSchema } from '../model/dto'
+import { deleteCommentSchema } from '../model/dto'
 
 const waitForServer = async () => {}
 

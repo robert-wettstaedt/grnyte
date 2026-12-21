@@ -1,7 +1,8 @@
 import { restoreFields, wasOf, type RefusedWrite } from '$lib/components/forms/seed/was'
 import type * as z from '$lib/components/forms/validation/zod'
 import { rowRef } from '$lib/entities/device/deviceId.svelte'
-import type { AscentDetail, AscentFormInput, updateAscentSchema } from '../model/dto'
+import type { updateAscentSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
+import type { AscentDetail, AscentFormInput } from '../model/dto'
 
 const FIELDS = ['dateTime', 'gradeFk', 'humidity', 'notes', 'rating', 'temperature', 'type'] as const
 

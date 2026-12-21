@@ -1,5 +1,6 @@
 import { asCaller, asPrivileged, defineServerMutator } from '$lib/sync/write/serverMutator.server'
-import { commentIdSchema, deleteCommentSchema, postCommentSchema, toggleReactionSchema } from '../model/dto'
+import { commentIdSchema, postCommentSchema, toggleReactionSchema } from '@grnyte/shared/entities/feed/reaction/schema'
+import { deleteCommentSchema } from '../model/dto'
 import {
   commentMadeBefore,
   deleteCommentRow,

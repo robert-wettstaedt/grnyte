@@ -1,5 +1,5 @@
+import { commentIdSchema, postCommentSchema, toggleReactionSchema } from '#entities/feed/reaction/schema'
 import { describe, expect, it } from 'vitest'
-import { commentIdSchema, postCommentSchema, toggleReactionSchema } from './dto'
 
 const uuid = '0b6c3f0e-4d0a-4c1e-9a43-7d2f5b1e8c90'
 

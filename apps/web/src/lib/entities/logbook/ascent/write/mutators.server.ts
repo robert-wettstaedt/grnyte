@@ -1,7 +1,7 @@
 import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
 import { recordPlanned } from '$lib/entities/moderation/moderation/record/record.server'
 import { asCaller, defineServerMutator, refuseWithField } from '$lib/sync/write/serverMutator.server'
-import { ascentActionSchema, updateAscentSchema } from '../model/dto'
+import { ascentActionSchema, updateAscentSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
 import { deleteAscentRow } from './lifecycle.server'
 import { createAscentRow, updateAscentRow } from './save.server'
 

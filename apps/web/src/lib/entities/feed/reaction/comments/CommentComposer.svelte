@@ -9,12 +9,12 @@
   import Avatar from '$lib/components/display/visual/Avatar.svelte'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { randomId } from '$lib/components/forms/core/randomId'
-  import { COMMENT_MAX_LENGTH } from '$lib/entities/feed/reaction/model/dto'
   import { postComment } from '$lib/entities/feed/reaction/write/writes'
   import { m } from '$lib/paraglide/messages'
   import { dismissRefusal, refusals } from '$lib/ui/connectivity/engine'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { motion } from '$lib/ui/context/motion.svelte'
+  import { COMMENT_MAX_LENGTH } from '@grnyte/shared/entities/feed/reaction/schema'
   import { slide } from 'svelte/transition'
   import type { CommentThread } from './thread.svelte'
 

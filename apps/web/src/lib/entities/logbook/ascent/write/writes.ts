@@ -3,7 +3,8 @@ import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto
 import { entityHref } from '$lib/entities/ref/href'
 import { write } from '$lib/sync/write/write'
 import { mutators } from '$lib/sync/zero/mutators'
-import type { AscentFormInput, updateAscentSchema } from '../model/dto'
+import type { updateAscentSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
+import type { AscentFormInput } from '../model/dto'
 
 /** `direct` when the answer is needed at once (photos to attach): never queued, refused offline. */
 export const createAscent = (values: AscentFormInput, { direct = false } = {}) =>

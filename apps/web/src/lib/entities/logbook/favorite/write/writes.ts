@@ -2,7 +2,7 @@ import type * as z from '$lib/components/forms/validation/zod'
 import { getPowerSync } from '$lib/sync/powersync/db/db.svelte'
 import { write } from '$lib/sync/write/write'
 import { mutators } from '$lib/sync/zero/mutators'
-import { FAVORITE_TABLE, type favoriteSetArgs } from '../model/dto'
+import { FAVORITE_TABLE, type favoriteSetArgs } from '@grnyte/shared/entities/logbook/favorite/schema'
 
 /** Saves or clears a favorite: `saved` is the state wanted, so a replay never flips it back. An entity made
  *  offline (a negative nid) is named by its device uuid, which the queue holds the tap behind. */

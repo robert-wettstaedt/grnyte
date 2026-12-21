@@ -1,5 +1,5 @@
 import { asCaller, defineServerMutator } from '$lib/sync/write/serverMutator.server'
-import { favoriteSetArgs } from '../model/dto'
+import { favoriteSetArgs } from '@grnyte/shared/entities/logbook/favorite/schema'
 import { setFavorite } from './favorite.server'
 
 export const favoritesServerMutatorDefs = {

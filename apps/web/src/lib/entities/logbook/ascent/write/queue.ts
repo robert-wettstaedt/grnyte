@@ -9,7 +9,8 @@ import {
   writeEdit,
   type QueueEntry,
 } from '$lib/sync/powersync/queue/queue'
-import { ascentActionSchema, updateAscentSchema, type AscentFormInput } from '../model/dto'
+import { ascentActionSchema, updateAscentSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
+import { type AscentFormInput } from '../model/dto'
 
 /** Logging an ascent joins the device queue: the row shows at once, marked, until the server's copy replaces it. */
 export const ascentQueue: QueueEntry<AscentFormInput> = {

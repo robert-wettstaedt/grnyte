@@ -1,6 +1,6 @@
 import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
+import { ascentActionSchema, updateAscentSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
 import { defineMutator } from '@rocicorp/zero'
-import { ascentActionSchema, updateAscentSchema } from '../model/dto'
 
 // Validate and write nothing: ids are serial, and a delete takes media the server must remove.
 const waitForServer = async () => {}

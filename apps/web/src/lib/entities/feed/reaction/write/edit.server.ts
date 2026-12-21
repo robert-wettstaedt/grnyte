@@ -8,9 +8,14 @@ import { recordRemoval, type Removal } from '$lib/entities/moderation/moderation
 import { deletedComments, events, reactions, users, type Reaction } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { requireRow } from '$lib/infra/remote/access/require.server'
+import type {
+  commentIdSchema,
+  postCommentSchema,
+  toggleReactionSchema,
+} from '@grnyte/shared/entities/feed/reaction/schema'
 import { error, invalid } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
-import type { commentIdSchema, deleteCommentSchema, postCommentSchema, toggleReactionSchema } from '../model/dto'
+import type { deleteCommentSchema } from '../model/dto'
 import { dropCommentNotification, dropReactionNotification, notifyComment, notifyReaction } from './reaction.server'
 
 /** A comment named by its serial or by the device id it was queued under. */
