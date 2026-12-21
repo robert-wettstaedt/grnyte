@@ -1,6 +1,7 @@
 import { rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import { fileIdSchema } from '$lib/entities/guidebook/file/model/dto'
+import type { TopoPoint } from '@grnyte/shared/topo/path'
 
 export interface TopoLine {
   gradeFk: number | undefined
@@ -12,14 +13,6 @@ export interface TopoLine {
   points: TopoPoint[]
   routeId: number
   topType: 'top' | 'topout'
-}
-
-/** One parsed point of a topo line, in its stored coordinate space (0–1 fractions or legacy pixels). */
-export interface TopoPoint {
-  id: string
-  type: 'middle' | 'start' | 'top'
-  x: number
-  y: number
 }
 
 export interface TopoView {

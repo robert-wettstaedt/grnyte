@@ -1,7 +1,7 @@
 import { createConflicts, type ConflictSide } from '$lib/components/forms/seed/conflicts.svelte'
+import { convertPathToPoints } from '@grnyte/shared/topo/path'
 import { describe, expect, it } from 'vitest'
 import { NON_CANONICAL_PATH } from '../lines/lines.fixture'
-import { convertPathToPoints } from '../model/mapper'
 import { TopoEditor, type EditLine } from './editor.svelte'
 
 /** A fresh editor over an empty topo (id 1), plus its committed store. */

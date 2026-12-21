@@ -7,7 +7,7 @@ import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
 import type { Locale } from '$lib/paraglide/runtime'
 import { contactLocale, type MessageOptions } from '$lib/ui/i18n/message'
-import type { PushPayload } from '../push/push'
+import type { PushPayload } from '@grnyte/shared/push/payload'
 import { sendPushToUser, subscriptionsFor } from '../push/push.server'
 import { appAdminRecipients, type AdminRecipient } from './adminRecipients.server'
 

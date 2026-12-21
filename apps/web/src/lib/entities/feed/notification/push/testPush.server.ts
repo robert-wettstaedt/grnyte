@@ -4,9 +4,9 @@ import { authedRls } from '$lib/infra/remote/access/authed.server'
 import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import { m } from '$lib/paraglide/messages'
 import { baseLocale, isLocale } from '$lib/paraglide/runtime'
+import { DIGEST_TAG } from '@grnyte/shared/push/payload'
 import { and, eq } from 'drizzle-orm'
 import type { endpointSchema } from '../model/dto'
-import { DIGEST_TAG } from './push'
 import { notePushFailure, sendPush } from './push.server'
 
 /**

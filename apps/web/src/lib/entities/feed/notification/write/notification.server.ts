@@ -12,9 +12,9 @@ import { getReferences } from '$lib/components/display/text/Markdown/remark/rema
 import { objectColumns, type EventObject } from '$lib/entities/feed/event/emit/event.server'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { notifications, regionMembers, rolePermissions, users } from '$lib/infra/db/schema/schema'
+import { sourceTraits } from '@grnyte/shared/push/sourceType'
 import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
 import type { NotificationSourceType } from '../model/dto'
-import { sourceTraits } from '../row/sourceType'
 
 /** The columns of the `notifications_source_idx` constraint, in its order. Keep the two in step; `deleteAccountData` matches twins on it. */
 export const NOTIFICATION_CONFLICT_TARGET = [

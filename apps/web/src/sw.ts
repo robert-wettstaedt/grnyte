@@ -4,12 +4,12 @@
 /// <reference lib="esnext" />
 
 import type { Pathname } from '$app/types'
+import { isPushPayload, type PushPayload } from '@grnyte/shared/push/payload'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from 'workbox-precaching'
 import { registerRoute } from 'workbox-routing'
 import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
 import { APP_HOME_PATH } from './lib/auth/session'
-import { isPushPayload, type PushPayload } from './lib/entities/feed/notification/push/push'
 import { IMAGE_CACHE, isDerivativeRequest } from './lib/infra/media/images/derivatives'
 import { isStorableTile, OSM_TILE_HOST } from './lib/map/layers/tiles'
 import { CLAIM_CHECK } from './lib/ui/pwa/worker/serviceWorkerMessages'

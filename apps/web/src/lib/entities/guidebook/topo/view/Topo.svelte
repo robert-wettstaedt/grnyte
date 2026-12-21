@@ -1,9 +1,8 @@
 <script lang="ts">
   import { gradeVar } from '$lib/entities/guidebook/attributes/grade/scale/color'
-  import { buildLine } from '$lib/entities/guidebook/topo/lines/path'
-  import type { TopoPoint } from '$lib/entities/guidebook/topo/model/dto'
   import { m } from '$lib/paraglide/messages'
   import { type GradeBand } from '@grnyte/shared/theme/colors'
+  import { buildLine, type TopoPoint } from '@grnyte/shared/topo/path'
   import type { ClassValue } from 'svelte/elements'
   import { TopoImageBox } from './imageBox.svelte'
   import { panzoom } from './panzoom'

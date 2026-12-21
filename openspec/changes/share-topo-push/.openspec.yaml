@@ -1,0 +1,20 @@
+schema: spec-driven
+created: 2026-12-21
+skip_specs: true
+x-issue: 1262
+x-paths:
+  - 'packages/shared/src/topo/**'
+  - 'packages/shared/src/push/**'
+  - 'packages/shared/package.json'
+  - 'apps/web/src/sw.ts'
+  - 'apps/web/src/lib/ui/pwa/worker/serviceWorkerMessages.ts'
+  - 'apps/web/src/lib/entities/guidebook/**'
+  - 'apps/web/src/lib/entities/feed/**'
+  - 'apps/web/src/lib/components/display/entity/EntityRow/**'
+  - 'apps/web/src/lib/infra/db/schema/schema.ts'
+  - 'apps/web/src/lib/infra/db/scripts/migrations/**'
+  - 'apps/web/src/lib/sync/powersync/streams/streams.server.test.ts'
+  - 'apps/web/src/routes/(app)/blocks/[id]/topos/edit/**'
+  - '.fallow-health-baseline.json'
+  - '.fallow-dupes-baseline.json'
+  - 'openspec/changes/add-native-app/design.md'

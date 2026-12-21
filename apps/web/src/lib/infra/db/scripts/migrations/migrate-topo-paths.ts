@@ -19,9 +19,9 @@
  * (e.g. PDF topos) or whose coordinates don't fit the image are left untouched
  * and logged.
  */
+import { isNormalized, parsePathTokens } from '@grnyte/shared/topo/path'
 import { eq, isNotNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import { isNormalized, parsePathTokens } from '../../../../entities/guidebook/topo/lines/path'
 import * as schema from '../../schema/schema'
 import { logSkipped, runStandalone } from './standalone'
 

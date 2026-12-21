@@ -1,20 +1,8 @@
+import { convertPathToPoints } from '@grnyte/shared/topo/path'
 import { describe, expect, it } from 'vitest'
 import { NON_CANONICAL_PATH } from '../lines/lines.fixture'
 import type { TopoView } from './dto'
-import { convertPathToPoints, routeTopoThumb, selectTopoForRoute, toTopoViews } from './mapper'
-
-describe('convertPathToPoints', () => {
-  it('parses start + top and drops the Z marker', () => {
-    const points = convertPathToPoints('M765,688 L767,135 Z')
-    expect(points.map((p) => p.type)).toEqual(['start', 'top'])
-    expect(points[0]).toMatchObject({ x: 765, y: 688 })
-    expect(points[1]).toMatchObject({ x: 767, y: 135 })
-  })
-
-  it('returns [] for an empty path', () => {
-    expect(convertPathToPoints('   ')).toEqual([])
-  })
-})
+import { routeTopoThumb, selectTopoForRoute, toTopoViews } from './mapper'
 
 describe('selectTopoForRoute', () => {
   const line = (id: number, routeId: number, path: string): TopoView['lines'][number] => ({

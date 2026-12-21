@@ -2,8 +2,8 @@ import * as z from '$lib/components/forms/validation/zod'
 import { relatedFileTree, relatedRouteTree } from '$lib/entities/feed/event/model/queries'
 import { authenticatedUserCan, relatedRegion, type QueryContext } from '$lib/sync/zero/query/permissions'
 import { zql } from '$lib/sync/zero/zql-schema.gen'
+import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY } from '@grnyte/shared/push/sourceType'
 import { defineQuery } from '@rocicorp/zero'
-import { OUTLIVES_MEMBERSHIP, QUEUE_ONLY } from '../row/sourceType'
 
 /** Sync window when a caller doesn't pick one: one screenful of inbox, newest first. */
 const DEFAULT_LIMIT = 50

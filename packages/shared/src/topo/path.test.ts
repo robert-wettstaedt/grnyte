@@ -1,6 +1,40 @@
-import { describe, expect, it } from 'vitest'
-import { convertPathToPoints } from '../model/mapper'
-import { buildLine, canEditPoints, isNormalized, serializePoints } from './path'
+import { buildLine, canEditPoints, convertPathToPoints, isNormalized, serializePoints } from '#topo/path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+describe('convertPathToPoints', () => {
+  it('parses start + top and drops the Z marker', () => {
+    const points = convertPathToPoints('M765,688 L767,135 Z')
+    expect(points.map((p) => p.type)).toEqual(['start', 'top'])
+    expect(points[0]).toMatchObject({ x: 765, y: 688 })
+    expect(points[1]).toMatchObject({ x: 767, y: 135 })
+  })
+
+  it('returns [] for an empty path', () => {
+    expect(convertPathToPoints('   ')).toEqual([])
+  })
+
+  it.each(['Q0.2,0.8 L0.7,0.2 Z', 'M0.2,x L0.7,0.2 Z'])('returns [] for a path it cannot read: %s', (path) => {
+    expect(convertPathToPoints(path)).toEqual([])
+  })
+
+  describe('without the crypto global, which React Native lacks', () => {
+    afterEach(() => vi.unstubAllGlobals())
+
+    it('still reads the path', () => {
+      vi.stubGlobal('crypto', undefined)
+      expect(convertPathToPoints('M0.2,0.8 L0.7,0.2 Z')).toMatchObject([
+        { type: 'start', x: 0.2, y: 0.8 },
+        { type: 'top', x: 0.7, y: 0.2 },
+      ])
+    })
+  })
+
+  // The topo editor finds a point by its id alone, across every line on the photo.
+  it('gives the points of two lines different ids', () => {
+    const points = ['M0.2,0.8 L0.7,0.2 Z', 'M0.1,0.9 L0.6,0.3 Z'].flatMap((path) => convertPathToPoints(path))
+    expect(new Set(points.map((point) => point.id)).size).toBe(4)
+  })
+})
 
 describe('isNormalized', () => {
   it('distinguishes 0–1 floats from pixel coords', () => {

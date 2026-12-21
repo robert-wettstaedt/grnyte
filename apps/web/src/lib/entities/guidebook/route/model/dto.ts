@@ -6,9 +6,9 @@ import {
   stringToIntOptional,
 } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
-import type { TopoPoint } from '$lib/entities/guidebook/topo/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Route } from '$lib/infra/db/schema/schema'
+import type { TopoPoint } from '@grnyte/shared/topo/path'
 
 const faClimberSchema = z.object({
   name: z
