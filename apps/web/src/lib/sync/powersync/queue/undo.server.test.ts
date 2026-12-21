@@ -1,6 +1,6 @@
+import { createUploader, enqueue, type QueueEntry } from '@grnyte/shared/queue/queue'
+import { db, send, sent, state } from '@grnyte/shared/queue/queue.harness'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createUploader, enqueue, type QueueEntry } from './queue'
-import { db, send, sent, state } from './queue.harness'
 import { pinAnswer, releaseAnswer, undoSnapshot } from './undo'
 
 const ROW = '0d8f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d70'

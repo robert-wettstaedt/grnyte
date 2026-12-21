@@ -4,11 +4,11 @@ import {
   blockMoveQueue,
   blockReorderQueue,
 } from '$lib/entities/guidebook/block/write/queue'
-import { placeKey } from '$lib/entities/ref/subject'
+import { placeKey } from '@grnyte/shared/queue/keys'
+import { createUploader, enqueue, type QueueEntry } from '@grnyte/shared/queue/queue'
+import { db, outcomes, send, sent, state } from '@grnyte/shared/queue/queue.harness'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { queueable } from '../contract/queueable'
-import { createUploader, enqueue, type QueueEntry } from '../queue'
-import { db, outcomes, send, sent, state } from '../queue.harness'
 
 const refused = { json: { message: '{"message":"routes_movedFirst"}' }, ok: false, status: 409 }
 const applied = { json: { data: null }, ok: true, status: 200 }

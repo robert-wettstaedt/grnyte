@@ -4,11 +4,11 @@ import { toRouteDetail } from '$lib/entities/guidebook/route/model/mapper'
 import { toRouteRow, type SyncedRoute } from '$lib/entities/guidebook/route/model/resources.svelte'
 import { routeQueue } from '$lib/entities/guidebook/route/write/queue'
 import { topoLinesQueue } from '$lib/entities/guidebook/topo/write/queue'
-import { ascentEditQueue } from '$lib/entities/logbook/ascent/write/queue'
+import { ascentEditQueue } from '@grnyte/shared/entities/logbook/ascent/queue'
 import { MAP_SQL, ROUTES_BY_ID_SQL } from '@grnyte/shared/powersync/sql'
+import { createUploader, enqueue, type QueueEntry } from '@grnyte/shared/queue/queue'
+import { db, log, outcomes, send, sent, state, type Answer } from '@grnyte/shared/queue/queue.harness'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createUploader, enqueue, type QueueEntry } from '../queue'
-import { db, log, outcomes, send, sent, state, type Answer } from '../queue.harness'
 
 describe('the area entry', () => {
   type AreaEdit = {

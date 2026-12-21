@@ -8,5 +8,5 @@
     "types": []
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts"]
+  "exclude": ["src/**/*.test.ts", "src/**/*.harness.ts"]
 }

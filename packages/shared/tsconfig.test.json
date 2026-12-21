@@ -1,6 +1,6 @@
 {
   // Apart from the library: vitest's types bring in the DOM, which library code must not see.
   "extends": "./tsconfig.json",
-  "include": ["src/**/*.test.ts", "*.ts"],
+  "include": ["src/**/*.test.ts", "src/**/*.harness.ts", "src/globals.d.ts", "*.ts"],
   "exclude": []
 }

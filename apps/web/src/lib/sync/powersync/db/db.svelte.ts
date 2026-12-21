@@ -1,7 +1,6 @@
 import { browser } from '$app/environment'
 import { parseConflicts } from '$lib/components/forms/seed/was'
 import type { ResumeState } from '$lib/components/status/statusBar'
-import { placedSubject, subjectKey, type SubjectTable } from '$lib/entities/ref/subject'
 import { m } from '$lib/paraglide/messages'
 import type { ConnectionName } from '$lib/sync/resource/connection'
 import { isOnline, reportConnectionState, withdrawConnectionState } from '$lib/ui/connectivity/online.svelte'
@@ -16,6 +15,16 @@ import {
 import { notifyUndo, provideQueuedUndo } from '$lib/ui/context/toast/toast'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { appSchema } from '@grnyte/shared/powersync/schema'
+import { placedSubject, subjectKey, type SubjectTable } from '@grnyte/shared/queue/keys'
+import {
+  queuedChanges,
+  queuedIntents,
+  queuedWrites,
+  requeueGroup,
+  settle,
+  type Refusal,
+} from '@grnyte/shared/queue/queue'
+import { READ_STATE } from '@grnyte/shared/queue/queueable'
 import {
   PowerSyncDatabase,
   SyncStreamConnectionMethod,
@@ -24,12 +33,11 @@ import {
 } from '@powersync/web'
 import type { Session } from '@supabase/supabase-js'
 import { SvelteSet } from 'svelte/reactivity'
-import { queueable, READ_STATE } from '../queue/contract/queueable'
-import { queuedChanges, queuedIntents, queuedWrites, requeueGroup, settle, type Refusal } from '../queue/queue'
+import { queueable } from '../queue/contract/queueable'
 import { queuedKey } from '../queue/queuedOnDevice'
 import { pinAnswer, releaseAnswer, undoSnapshot } from '../queue/undo'
 import { lockWaits } from './lock'
-import { namedSubject } from './namedSubject'
+import { namedSubject, type ShownRefusal } from './namedSubject'
 import { isStale, RESUME_SHOW_MS, RESUME_STALL_MS, resumeState } from './resume'
 
 /** Every account file starts with this, so a sign-out can find the ones it did not open. */
@@ -93,7 +101,7 @@ const markerListeners = new Map<string, () => void>()
 // eslint-disable-next-line svelte/prefer-svelte-reactivity -- nothing reads it reactively
 const movedWhileHidden = new Set<string>()
 let stopMarkers = () => {}
-let refused = $state.raw<Refusal[]>([])
+let refused = $state.raw<ShownRefusal[]>([])
 let refusedRead = $state(false)
 /** Refusals discarded while their Undo toast is up: hidden everywhere, deleted once it closes. */
 const discarded = new SvelteSet<string>()
@@ -485,7 +493,7 @@ export const uploadProgress = () =>
   changeCount === 0 ? undefined : { done: drainTotal - changeCount + 1, total: drainTotal }
 
 /** Reactive. The open account's refused writes, oldest first. */
-export function refusals(): readonly Refusal[] {
+export function refusals(): readonly ShownRefusal[] {
   return discarded.size === 0 ? refused : refused.filter((refusal) => !discarded.has(refusal.id))
 }
 

@@ -1,13 +1,13 @@
-import * as z from '$lib/components/forms/validation/zod'
-import { describeRow } from '$lib/sync/powersync/queue/contract/subject'
-import { callerUser, deviceNid, type QueueEntry } from '$lib/sync/powersync/queue/queue'
+import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/common'
 import {
   commentIdSchema,
   optimisticReactionId,
   postCommentSchema,
   toggleReactionSchema,
-} from '@grnyte/shared/entities/feed/reaction/schema'
-import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
+} from '#entities/feed/reaction/schema'
+import * as z from '#forms/zod'
+import { callerUser, deviceNid, type QueueEntry } from '#queue/queue'
+import { describeRow } from '#queue/subject'
 
 /** An emoji tap joins the device queue: the chip shows at once, and the tap names its state, so a resend is safe. */
 export const reactionQueue: QueueEntry<z.input<typeof toggleReactionSchema>> = {

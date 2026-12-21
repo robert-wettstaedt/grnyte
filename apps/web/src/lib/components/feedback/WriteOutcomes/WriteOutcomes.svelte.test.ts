@@ -1,3 +1,4 @@
+import { toDisplayName } from '$lib/entities/ref/displayName'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
 import WriteOutcomes from './WriteOutcomes.svelte'
@@ -36,11 +37,17 @@ it('offers Open instead of Copy while the card is on the device', () => {
 })
 
 it.each([
-  [{ kind: 'route', name: 'Kante', page: 'routes:4', what: 'edit' }, 'Route Kante: edit not saved'],
-  [{ kind: 'sector', name: 'Nordwand', page: 'areas:2', what: 'edit' }, 'Sector Nordwand: edit not saved'],
-  [{ kind: 'block', name: 'Ufo', page: 'blocks:3', what: 'lines' }, 'Block Ufo: topo lines not saved'],
-  [{ kind: 'route', name: 'Kante', page: 'routes:4', what: 'ascent' }, 'Route Kante: ascent not saved'],
-  [{ kind: 'ascent', name: 'Kante', page: 'ascents:9', what: 'edit' }, 'Ascent on Kante: edit not saved'],
+  [{ kind: 'route', name: toDisplayName('Kante'), page: 'routes:4', what: 'edit' }, 'Route Kante: edit not saved'],
+  [
+    { kind: 'sector', name: toDisplayName('Nordwand'), page: 'areas:2', what: 'edit' },
+    'Sector Nordwand: edit not saved',
+  ],
+  [{ kind: 'block', name: toDisplayName('Ufo'), page: 'blocks:3', what: 'lines' }, 'Block Ufo: topo lines not saved'],
+  [{ kind: 'route', name: toDisplayName('Kante'), page: 'routes:4', what: 'ascent' }, 'Route Kante: ascent not saved'],
+  [
+    { kind: 'ascent', name: toDisplayName('Kante'), page: 'ascents:9', what: 'edit' },
+    'Ascent on Kante: edit not saved',
+  ],
 ] as const)('names the subject a refused write was about', (subject, line) => {
   render(WriteOutcomes, { ondiscard: () => {}, ondismiss: () => {}, refusals: [{ ...group, subject }] })
 
@@ -125,7 +132,7 @@ it('names a refused move with the reason the server gave', () => {
     id: 'w3',
     message: '{"message":"routes_movedFirst"}',
     name: 'routes.move',
-    subject: { kind: 'route', name: 'Kante', page: 'routes:7', what: 'move' },
+    subject: { kind: 'route', name: toDisplayName('Kante'), page: 'routes:7', what: 'move' },
   } as const
   render(WriteOutcomes, { ondiscard: () => {}, ondismiss: () => {}, refusals: [move] })
 
@@ -143,7 +150,7 @@ it.each([
     id: 'w4',
     message: '{"message":"queued_fieldChanged"}',
     name,
-    subject: { kind: 'sector', name: 'Nord', page: 'areas:3', what },
+    subject: { kind: 'sector', name: toDisplayName('Nord'), page: 'areas:3', what },
   } as const
   render(WriteOutcomes, { ondiscard: () => {}, ondismiss: () => {}, refusals: [refusal] })
 
@@ -159,7 +166,7 @@ it('shows a refused sector as one notice counting what waits with it, with Open,
     id: 'w9',
     message: null,
     name: 'areas.create',
-    subject: { kind: 'sector', name: 'Neu', page: 'areas:-4', what: 'create' },
+    subject: { kind: 'sector', name: toDisplayName('Neu'), page: 'areas:-4', what: 'create' },
     text: 'Neu\n\nUfo',
   } as const
   render(WriteOutcomes, { ondiscard, ondismiss: () => {}, refusals: [sector] })

@@ -1,8 +1,7 @@
 import * as z from '$lib/components/forms/validation/zod'
 import { mergeRoutesOnDevice } from '$lib/entities/device/deviceMerges'
 import { areaChain, moveRoutesOnDevice } from '$lib/entities/device/deviceMoves'
-import { deleteEntry, restoreEntry } from '$lib/entities/device/deviceRemoval'
-import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/sync/powersync/queue/contract/subject'
+import { deleteEntry, restoreEntry } from '@grnyte/shared/queue/deviceRemoval'
 import {
   callerUser,
   deviceNid,
@@ -12,7 +11,8 @@ import {
   rowWhere,
   writeEdit,
   type QueueEntry,
-} from '$lib/sync/powersync/queue/queue'
+} from '@grnyte/shared/queue/queue'
+import { createEntry, editEntry, mergeEntry, moveEntry } from '@grnyte/shared/queue/subject'
 import type { Transaction } from '@powersync/web'
 import { areaIdsOf } from '../../area/model/areaIds'
 import {

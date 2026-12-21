@@ -1,19 +1,11 @@
-import * as z from '$lib/components/forms/validation/zod'
-import { deleteEntry } from '$lib/entities/device/deviceRemoval'
-import { describeRow, editEntry, onDevice } from '$lib/sync/powersync/queue/contract/subject'
-import {
-  callerUser,
-  deviceNid,
-  deviceRefs,
-  rowWhere,
-  writeEdit,
-  type QueueEntry,
-} from '$lib/sync/powersync/queue/queue'
-import { ascentActionSchema, updateAscentSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
-import { type AscentFormInput } from '../model/dto'
+import { ascentActionSchema, updateAscentSchema } from '#entities/logbook/ascent/schema'
+import * as z from '#forms/zod'
+import { deleteEntry } from '#queue/deviceRemoval'
+import { callerUser, deviceNid, deviceRefs, rowWhere, writeEdit, type QueueEntry } from '#queue/queue'
+import { describeRow, editEntry, onDevice } from '#queue/subject'
 
 /** Logging an ascent joins the device queue: the row shows at once, marked, until the server's copy replaces it. */
-export const ascentQueue: QueueEntry<AscentFormInput> = {
+export const ascentQueue: QueueEntry<z.input<typeof ascentActionSchema>> = {
   apply: async (tx, args, account) => {
     const value = z.parse(ascentActionSchema, args)
     const user = await callerUser(tx, account)

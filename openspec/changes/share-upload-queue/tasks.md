@@ -2,7 +2,7 @@
 
 "Shared tests" means `npx vitest run` in `packages/shared`; "web tests" means `npx vitest run --project server <files>` in
 `apps/web` (`--project browser` for files not named `*.server.test.ts`). Web paths are relative to `apps/web/src/lib/`. Every
-new test is seen red once by breaking the code it covers. A group is one commit, except that group 4 is two. Task numbers of
+new test is seen red once by breaking the code it covers. A group is one commit. Task numbers of
 the issue: groups 1 to 4 are A3.7, group 5 is A3.8, group 6 is A3.9.
 
 ## 1. Edit in place
@@ -37,13 +37,11 @@ Test first: none. The contract test and the baseline of 1.1 cover the move.
 
 Test first: none. The moved tests keep their expected values.
 
-Two commits: 4.1 to 4.4, then 4.5.
-
-- [ ] 4.1 Declare the timers and `AbortController` in `packages/shared/src/globals.d.ts`, and move `entities/ref/subject.ts` to `queue/keys.ts` and `queue.ts` to `queue/queue.ts` with `git mv`, its types from `@powersync/common`; `Conflict` moves there from `components/forms/seed/was.ts` (modify). Verify the shared typecheck passes.
-- [ ] 4.2 Move `queue/contract/subject.ts` and `entities/device/deviceRemoval.ts` to `packages/shared/src/queue/` with `git mv` (modify). Verify the shared typecheck passes.
-- [ ] 4.3 Move the ascent, favorite, notification and reaction `write/queue.ts` files to `packages/shared/src/entities/` with `git mv`, create `queue/queueable.ts` with their ten mutators and `READ_STATE`, and build the web's `queueable` from it (modify). Verify the contract test passes over all 33 with `queueable.contract.json` unchanged, and `grep` finds no `@powersync/web` in `packages/shared`.
-- [ ] 4.4 Repoint every remaining web importer: the guidebook entries, `entities/device/`, `sync/write/write.ts`, `db.svelte.ts`, `engine.ts`, `undo.ts`, `route/write/writes.ts`, `WriteOutcomes`, `editSession.svelte.ts` and the tests (modify). Verify the web typecheck passes.
-- [ ] 4.5 Add `@powersync/node` to the shared `devDependencies`, move `queue.harness.ts`, keep it out of the library typecheck and the mutation run, and move the tests that need no web code (`queue.test`, `queue.server.test`, `queue.devicerows`, `queue.comments`, `queue.favorites`) beside the queue (modify). Verify the shared tests run them, and both packages together run as many cases as before.
+- [x] 4.1 Declare the timers and `AbortController` in `packages/shared/src/globals.d.ts`, and move `entities/ref/subject.ts` to `queue/keys.ts` and `queue.ts` to `queue/queue.ts` with `git mv`, its types from `@powersync/common`; `Conflict` moves there from `components/forms/seed/was.ts` (modify). Verify the shared typecheck passes.
+- [x] 4.2 Move `queue/contract/subject.ts` and `entities/device/deviceRemoval.ts` to `packages/shared/src/queue/` with `git mv` (modify). Verify the shared typecheck passes.
+- [x] 4.3 Move the ascent, favorite, notification and reaction `write/queue.ts` files to `packages/shared/src/entities/` with `git mv`, create `queue/queueable.ts` with their ten mutators and `READ_STATE`, and build the web's `queueable` from it (modify). Verify the contract test passes over all 33 with `queueable.contract.json` unchanged, and `grep` finds no `@powersync/web` in `packages/shared`.
+- [x] 4.4 Repoint every remaining web importer: the guidebook entries, `entities/device/`, `sync/write/write.ts`, `db.svelte.ts`, `engine.ts`, `undo.ts`, `route/write/writes.ts`, `WriteOutcomes`, `editSession.svelte.ts` and the tests (modify). Verify the web typecheck passes.
+- [x] 4.5 Add `@powersync/node` to the shared `devDependencies`, move `queue.harness.ts`, keep it out of the library typecheck and the mutation run, and move the tests that need no web code (`queue.test`, `queue.server.test`, `queue.devicerows`, `queue.comments`, `queue.favorites`) beside the queue (modify). Verify the shared tests run them, and both packages together run as many cases as before.
   - Apply note: the "read a queued markRead back" case of `queue.server.test.ts` needs the web's mappers and stays in the web app, and so does the "saves a route made offline by its device uuid" case of `queue.favorites`, which queues `routes.create`. The emoji case of `queue.server.test.ts` reads its card with `cardRow(EVENT_CARD, ...)` from `powersync/cardTree`. `queueable` in the moved tests is the library's.
 
 ## 5. The `refused` callback

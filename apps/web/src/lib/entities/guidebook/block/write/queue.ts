@@ -1,16 +1,8 @@
 import * as z from '$lib/components/forms/validation/zod'
 import { mergeBlocksOnDevice } from '$lib/entities/device/deviceMerges'
 import { moveBlocksOnDevice, renumber } from '$lib/entities/device/deviceMoves'
-import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '$lib/entities/device/deviceRemoval'
-import { placeKey } from '$lib/entities/ref/subject'
-import {
-  createEntry,
-  describeRow,
-  editEntry,
-  mergeEntry,
-  moveEntry,
-  onDevice,
-} from '$lib/sync/powersync/queue/contract/subject'
+import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '@grnyte/shared/queue/deviceRemoval'
+import { placeKey } from '@grnyte/shared/queue/keys'
 import {
   callerUser,
   deviceNid,
@@ -22,7 +14,8 @@ import {
   rowWhere,
   writeEdit,
   type QueueEntry,
-} from '$lib/sync/powersync/queue/queue'
+} from '@grnyte/shared/queue/queue'
+import { createEntry, describeRow, editEntry, mergeEntry, moveEntry, onDevice } from '@grnyte/shared/queue/subject'
 import type { Transaction } from '@powersync/web'
 import {
   createBlockSchema,

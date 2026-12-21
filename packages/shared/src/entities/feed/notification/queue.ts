@@ -1,7 +1,7 @@
-import * as z from '$lib/components/forms/validation/zod'
-import type { QueueEntry } from '$lib/sync/powersync/queue/queue'
-import { markFeedSeenSchema, markReadSchema } from '@grnyte/shared/entities/feed/notification/schema'
-import { ms } from '@grnyte/shared/powersync/rows'
+import { markFeedSeenSchema, markReadSchema } from '#entities/feed/notification/schema'
+import * as z from '#forms/zod'
+import { ms } from '#powersync/rows'
+import type { QueueEntry } from '#queue/queue'
 
 /** Opening the inbox joins the device queue: the badge clears at once, and `upTo` keeps a resend to what was shown. */
 export const markReadQueue: QueueEntry<z.input<typeof markReadSchema>> = {

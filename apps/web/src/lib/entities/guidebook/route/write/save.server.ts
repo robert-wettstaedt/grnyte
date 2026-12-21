@@ -1,4 +1,4 @@
-import { fieldEdit, type Conflict } from '$lib/components/forms/seed/was'
+import { fieldEdit } from '$lib/components/forms/seed/was'
 import { blank, formError, type FormMessage } from '$lib/components/forms/validation/schemas'
 import type * as z from '$lib/components/forms/validation/zod'
 import { createUpdateEvent, insertEvent, lastChanges } from '$lib/entities/feed/event/emit/event.server'
@@ -7,6 +7,7 @@ import { regionTags } from '$lib/entities/membership/region/settings/tagVocabula
 import { blocks, routes, routesToFirstAscensionists, routesToTags, type Route } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid, insertOnce, madeBefore, requireRowForm } from '$lib/infra/remote/access/require.server'
+import { type Conflict } from '@grnyte/shared/queue/queue'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { goneParent } from '../../area/lifecycle/guards.server'
 import { areaAncestry } from '../../area/model/area.server'

@@ -1,8 +1,8 @@
-import { deleteCommentQueue, postCommentQueue, restoreCommentQueue } from '$lib/entities/feed/reaction/write/queue'
+import { deleteCommentQueue, postCommentQueue, restoreCommentQueue } from '#entities/feed/reaction/queue'
+import { createUploader, enqueue, type QueueEntry } from '#queue/queue'
+import { db, log, queued, reopen, send, sent, state } from '#queue/queue.harness'
+import { sharedQueueable } from '#queue/queueable'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { queueable } from '../contract/queueable'
-import { createUploader, enqueue, type QueueEntry } from '../queue'
-import { db, log, queued, reopen, send, sent, state } from '../queue.harness'
 
 describe('rows created on the device', () => {
   type Comment = { body?: string; commentId?: string; parentId?: string; uuid?: string }
@@ -277,10 +277,10 @@ describe('rows created on the device', () => {
 
       await uploadAll()
 
-      expect((await causes()).map((row) => [row.id, row.cause])).toEqual([
-        [held, null],
-        [reply, rootId],
-      ])
+      expect(Object.fromEntries((await causes()).map((row) => [row.id, row.cause]))).toEqual({
+        [held]: null,
+        [reply]: rootId,
+      })
     })
   })
 })
@@ -348,7 +348,7 @@ describe('the comment entries', () => {
     const uuid = crypto.randomUUID()
     await postIt({ body: 'back again', uuid })
     await enqueue(db, 'reactions.deleteComment', deleteCommentQueue, { commentId: uuid }, AUTH)
-    await createUploader({ entries: queueable, send })(db)
+    await createUploader({ entries: sharedQueueable, send })(db)
     // The checkpoint after the drop takes the never-uploaded row away.
     await db.execute('delete from reactions where id = ?', [uuid])
 
@@ -361,7 +361,7 @@ describe('the comment entries', () => {
     const uuid = crypto.randomUUID()
     await postIt({ body: 'still here', uuid })
     await enqueue(db, 'reactions.deleteComment', deleteCommentQueue, { commentId: uuid }, AUTH)
-    await createUploader({ entries: queueable, send })(db)
+    await createUploader({ entries: sharedQueueable, send })(db)
 
     await enqueue(db, 'reactions.restoreComment', restoreCommentQueue, { commentId: uuid }, AUTH)
 

@@ -1,5 +1,5 @@
+import { answerOf, type Outcome } from '@grnyte/shared/queue/queue'
 import type { AbstractPowerSyncDatabase } from '@powersync/web'
-import { answerOf, type Outcome } from './queue'
 
 /** How long an Undo of a sent delete waits for its answer before it gives up. */
 const ANSWER_WAIT_MS = 10 * 60_000

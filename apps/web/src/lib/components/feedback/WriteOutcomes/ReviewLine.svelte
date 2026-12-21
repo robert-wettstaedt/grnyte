@@ -6,7 +6,7 @@
   import { usersByIds } from '$lib/entities/membership/user/model/resources.svelte'
   import { toActor, type Author } from '$lib/entities/ref/displayName'
   import { m } from '$lib/paraglide/messages'
-  import type { Refusal } from '$lib/sync/powersync/queue/queue'
+  import type { ShownRefusal } from '$lib/sync/powersync/db/namedSubject'
   import { discardRefusal } from '$lib/ui/connectivity/engine'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { motion } from '$lib/ui/context/motion.svelte'
@@ -15,7 +15,7 @@
   import { restoreHref } from './kept'
 
   // A refused offline edit of the entity this page shows, kept until saved or discarded (design D9).
-  const { refusal }: { refusal: Refusal } = $props()
+  const { refusal }: { refusal: ShownRefusal } = $props()
 
   const global = getGlobalState()
   const ids = $derived([...new Set((refusal.conflicts ?? []).flatMap(({ by }) => (by == null ? [] : [by])))])

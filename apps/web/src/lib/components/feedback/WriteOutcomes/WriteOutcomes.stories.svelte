@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { toDisplayName } from '$lib/entities/ref/displayName'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import { fn } from 'storybook/test'
   import WriteOutcomes from './WriteOutcomes.svelte'
@@ -50,7 +51,7 @@
         id: 'w3',
         message: taken,
         name: 'areas.create',
-        subject: { kind: 'sector', name: 'Neu', page: 'areas:-4', what: 'create' },
+        subject: { kind: 'sector', name: toDisplayName('Neu'), page: 'areas:-4', what: 'create' },
         text: 'Neu\n\nUfo\n\nKarma\n\nPlatte',
       },
     ],

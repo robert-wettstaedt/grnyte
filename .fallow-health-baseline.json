@@ -740,7 +740,6 @@
     "apps/web/src/routes/(app)/areas/[id]/edit/+page.svelte:hidden coupling",
     "apps/web/src/lib/entities/feed/event/cases/world.ts:hidden coupling",
     "apps/web/src/lib/entities/feed/event/model/mapper.ts:complexity",
-    "apps/web/src/lib/sync/powersync/queue/queue.ts:high impact",
     "apps/web/src/lib/entities/membership/user/model/resources.svelte.ts:high impact",
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/+page.svelte:complexity",
     "apps/web/src/lib/entities/logbook/favorite/model/resources.svelte.ts:high impact",

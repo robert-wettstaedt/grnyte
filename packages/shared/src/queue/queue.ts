@@ -1,9 +1,10 @@
-import type { Conflict } from '$lib/components/forms/seed/was'
-import { formError } from '$lib/components/forms/validation/schemas'
-// The offline write queue: plain TypeScript, no Svelte, SvelteKit or browser global, so a native app can take it.
-import type { SubjectTable } from '$lib/entities/ref/subject'
-import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
-import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
+import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/common'
+import { formError } from '#forms/formError'
+import { DAY_MS } from '#i18n/relativeTime'
+import type { SubjectTable } from '#queue/keys'
+
+/** Who last changed a field a refusal names, and when; null where no logged change says. */
+export type Conflict = { at: null | string; by: null | number; field: string; line?: number }
 
 /** How a mutator joins the queue. */
 export interface QueueEntry<Args> {
@@ -230,7 +231,6 @@ export function createUploader({
     }
   }
 
-  /** Sends an edit unless an earlier edit of one of its subjects was refused, and marks them all when this one is. */
   // Undone before upload: the pair cancels, and the Undo still goes out, applied as standing. Once tried, the server
   // may have applied it, so it goes again and the Undo waits for its answer.
   const cancelledUnsent = async (db: AbstractPowerSyncDatabase, intent: Intent, undone: boolean) => {
@@ -239,6 +239,7 @@ export function createUploader({
     return false
   }
 
+  /** Sends an edit unless an earlier edit of one of its subjects was refused, and marks them all when this one is. */
   const sendEdit = async (db: AbstractPowerSyncDatabase, subjects: string[], intent: Intent, txId?: number) => {
     for (const subject of subjects) {
       const refused = await rowOf(db, subject)
