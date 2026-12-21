@@ -5,12 +5,7 @@
   import { imageRejectionMessage } from '$lib/entities/guidebook/file/upload/rejection'
   import {
     formatFileSize,
-    imageRejection,
-    isImageFileName,
     isValidSource,
-    isVideoFile,
-    MAX_IMAGE_SIZE,
-    MAX_VIDEO_SIZE,
     normalizeSource,
     type MediaKind,
   } from '$lib/entities/guidebook/file/upload/upload'
@@ -27,6 +22,13 @@
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/context/motion.svelte'
   import { FAILURE_TOAST_MS, toaster } from '$lib/ui/context/toast/toast'
+  import {
+    imageRejection,
+    isImageFileName,
+    isVideoFile,
+    MAX_IMAGE_SIZE,
+    MAX_VIDEO_SIZE,
+  } from '@grnyte/shared/upload/limits'
   import { FileUpload, useFileUpload } from '@skeletonlabs/skeleton-svelte'
   import { onDestroy } from 'svelte'
   import { fade, slide } from 'svelte/transition'

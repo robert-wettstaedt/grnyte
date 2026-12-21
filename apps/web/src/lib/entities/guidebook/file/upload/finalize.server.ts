@@ -17,6 +17,7 @@ import {
 import { getImageProvider } from '$lib/infra/media/images/provider.server'
 import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
 import { authedRls, requireAuthed, type Context } from '$lib/infra/remote/access/authed.server'
+import { extensionOf, isHeic, isImageFileName } from '@grnyte/shared/upload/limits'
 import { createId as createCuid2 } from '@paralleldrive/cuid2'
 import { error, isHttpError } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'
@@ -25,7 +26,7 @@ import heicConvert from 'heic-convert'
 import sharp from 'sharp'
 import type { finalizeImageSchema, finalizeVideoSchema } from '../model/dto'
 import { resolveAttachRegion } from '../write/guards.server'
-import { extensionOf, isHeic, isImageFileName, STAGING_BUCKET, type FileEntityType } from './upload'
+import { STAGING_BUCKET, type FileEntityType } from './upload'
 
 /** The FK column linking a `files` row to its target entity: mirrors the columns on `files`. */
 const entityFks = (type: FileEntityType, id: number) => ({

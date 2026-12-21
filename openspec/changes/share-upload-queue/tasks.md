@@ -55,7 +55,7 @@ Test first: every case of 5.1, one at a time, starting with the plain server ref
 
 Test first: `imageRejection` with a plain `{ name, size }`, red in the typecheck.
 
-- [ ] 6.1 Move the limits of design 10 from `entities/guidebook/file/upload/upload.ts` to `packages/shared/src/upload/limits.ts` with their tests, and repoint their importers (modify). Verify the shared tests and the rest of `upload.test.ts` pass, and `imageRejection` takes a plain `{ name, size }`.
+- [x] 6.1 Move the limits of design 10 from `entities/guidebook/file/upload/upload.ts` to `packages/shared/src/upload/limits.ts` with their tests, and repoint their importers (modify). Verify the shared tests and the rest of `upload.test.ts` pass, and `imageRejection` takes a plain `{ name, size }`.
 
 ## 7. Docs and the parent plan
 

@@ -21,10 +21,11 @@ import { resolveErrorMessage } from '$lib/components/forms/validation/issue'
 import type { File as FileRow } from '$lib/infra/db/schema/schema'
 import { m } from '$lib/paraglide/messages'
 import { toaster } from '$lib/ui/context/toast/toast'
+import { imageMimeOf } from '@grnyte/shared/upload/limits'
 import { SvelteMap } from 'svelte/reactivity'
 import { Upload as TusUpload } from 'tus-js-client'
 import { createBunnyVideo, finalizeImage, finalizeVideo } from '../write/files.remote'
-import { imageMimeOf, STAGING_BUCKET, stagingPath, type FileEntityType } from './upload'
+import { STAGING_BUCKET, stagingPath, type FileEntityType } from './upload'
 
 // Kit's `HttpError` does not extend `Error`, so an `instanceof` test misses every failure a
 // finalize remote function throws and falls back to the generic copy.
