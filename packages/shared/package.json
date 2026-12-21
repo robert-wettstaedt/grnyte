@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@powersync/common": "2.5.0",
+    "emoji-regex": "^11.0.0",
     "zod": "^4.6.6"
   },
   "devDependencies": {

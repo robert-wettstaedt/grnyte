@@ -326,6 +326,8 @@ export default defineConfig({
     host: true,
     port: 3000,
   },
+  // Left external, the adapter resolves it from here and finds a build tool's version 8, which lacks newer emoji.
+  ssr: { noExternal: ['emoji-regex'] },
   test: {
     // Date/Intl assertions must not depend on the machine's timezone (a UTC+13
     // runner would format 2026-04-21T12:00Z as Apr 22 and fail). The other two are for
