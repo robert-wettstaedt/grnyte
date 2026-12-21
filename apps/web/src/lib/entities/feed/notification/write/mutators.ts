@@ -1,5 +1,6 @@
+import { markFeedSeenSchema, markReadSchema } from '@grnyte/shared/entities/feed/notification/schema'
 import { defineMutator } from '@rocicorp/zero'
-import { endpointSchema, markFeedSeenSchema, markReadSchema, subscriptionSchema } from '../model/dto'
+import { endpointSchema, subscriptionSchema } from '../model/dto'
 
 const waitForServer = async () => {}
 

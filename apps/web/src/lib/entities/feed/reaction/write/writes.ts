@@ -2,7 +2,7 @@ import type * as z from '$lib/components/forms/validation/zod'
 import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
 import { write } from '$lib/sync/write/write'
 import { mutators } from '$lib/sync/zero/mutators'
-import type { postCommentSchema, toggleReactionSchema } from '../model/dto'
+import type { postCommentSchema, toggleReactionSchema } from '@grnyte/shared/entities/feed/reaction/schema'
 
 /** Answers whether the reader now holds `emoji` on the target. */
 export const toggleReaction = (args: z.input<typeof toggleReactionSchema>) =>

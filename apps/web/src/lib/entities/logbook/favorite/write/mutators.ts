@@ -1,5 +1,5 @@
+import { favoriteSetArgs } from '@grnyte/shared/entities/logbook/favorite/schema'
 import { defineMutator } from '@rocicorp/zero'
-import { favoriteSetArgs } from '../model/dto'
 
 const waitForServer = async () => {}
 

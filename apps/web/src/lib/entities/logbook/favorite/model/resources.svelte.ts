@@ -1,8 +1,8 @@
 import { collections } from '$lib/sync/powersync/live/collections'
 import { psResource } from '$lib/sync/powersync/live/resource.svelte'
+import { FAVORITE_KEY, type FavoriteEntityType } from '@grnyte/shared/entities/logbook/favorite/schema'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { and, eq, isNull, not } from '@tanstack/db'
-import { FAVORITE_KEY, type FavoriteEntityType } from './dto'
 import { toUserFavorite, toUserFavoriteEntity, type UserAllFavoriteRow } from './mapper'
 
 const COLUMN = { area: 'area_fk', block: 'block_fk', route: 'route_fk' } as const satisfies Record<

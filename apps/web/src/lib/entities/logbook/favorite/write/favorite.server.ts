@@ -3,9 +3,9 @@ import { formError } from '$lib/components/forms/validation/schemas'
 import { areas, blocks, favorites, routes } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid } from '$lib/infra/remote/access/require.server'
+import type { FavoriteEntityType } from '@grnyte/shared/entities/logbook/favorite/schema'
 import { error } from '@sveltejs/kit'
 import { and, eq } from 'drizzle-orm'
-import type { FavoriteEntityType } from '../model/dto'
 
 /** Sets the caller's favorite for an entity to `saved`. */
 export async function setFavorite(
