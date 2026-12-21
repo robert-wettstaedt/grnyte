@@ -6,7 +6,7 @@
 
   "configurations": [
     {
-      "command": "npm run dev",
+      "command": "npm run dev -w @grnyte/web",
       "name": "Debug SvelteKit",
       "request": "launch",
       "type": "node-terminal",

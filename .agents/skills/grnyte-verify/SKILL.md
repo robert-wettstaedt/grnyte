@@ -26,11 +26,11 @@ curl -s -o /dev/null -w 'app %{http_code}\n' http://localhost:3000/        # 000
 curl -s -o /dev/null -w 'powersync %{http_code}\n' http://localhost:58100/  # 404 is up
 docker ps --filter name=supabase-db --format '{{.Names}} {{.Status}}'
 ```
-- App (Vite `npm run dev`) on **:3000**. Note: not Vite's 5173 default; falls back to :3001 if taken.
+- App (Vite `npm run dev -w @grnyte/web`) on **:3000**. Note: not Vite's 5173 default; falls back to :3001 if taken.
   It also serves the write route the PowerSync client posts to.
 - PowerSync on :58100; supabase Postgres on :5433 (upstream) / :6543 (pooler).
 
-If the app isn't up, start it with `npm run dev` (the backend and PowerSync are usually already running).
+If the app isn't up, start it with `npm run dev -w @grnyte/web` (the backend and PowerSync are usually already running).
 
 ## Drive it (chrome-devtools MCP)
 
@@ -93,7 +93,7 @@ Two origins, and which one you want is not a detail:
 - **Dev** (proxy :443 -> `http://127.0.0.1:3000`). Plain http target, no cert. `vite dev` skips
   Kit's origin check entirely, so nothing else is needed. Use this for almost everything.
 - **Preview** (proxy :9173 -> `https+insecure://127.0.0.1:4173`, started as
-  `PREVIEW_HTTPS=1 npm run preview`). Use it only when you need the real production bundle: the
+  `PREVIEW_HTTPS=1 npm run preview -w @grnyte/web`). Use it only when you need the real production bundle: the
   built service worker, PWA install, or anything that behaves differently unbundled.
 
 Traps, all of them verified the hard way:
@@ -175,7 +175,7 @@ wording of every event kind, every change-line shape, every entity row variant. 
 instead: one story per case, all on screen at once. That is what caught nearly every copy and
 fallback bug in the feed work; clicking through the app would have needed dozens of setups.
 
-- `npm run storybook` (:6006, opens no browser). Stories are `*.stories.svelte`, co-located.
+- `npm run storybook -w @grnyte/web` (:6006, opens no browser). Stories are `*.stories.svelte`, co-located.
   If :6006 is taken, `storybook dev` prompts for another port, which hangs a non-interactive start,
   so pass your own (`npx storybook dev -p 6007 --no-open --quiet`). Wait on it, then list ids, never
   guess them: they are generated from title plus story name.

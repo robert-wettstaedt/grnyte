@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One manifest screenshot off the booted simulator.
-#   ./capture/still.sh topo        # -> static/screenshot-topo.jpg
+#   ./capture/still.sh topo        # -> apps/web/static/screenshot-topo.jpg
 #
 # These are the PWA manifest's `screenshots`, which app stores and install dialogs show. They
 # are NOT the landing clips' posters: a poster is 604px wide (sized for a 238 CSS px figure) and

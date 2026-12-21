@@ -141,7 +141,7 @@ Sign-up, codes and account changes depend on GoTrue switches as much as on code.
 asserts every row below but the templates (`deployment/authConfig.ts`), reading the Management API
 with `SUPABASE_PROJECT_REF` and a read-only `SUPABASE_ACCESS_TOKEN`; without them it fails.
 
-GoTrue version: `v2.200.0`, the version hosted prod ran on 2026-12-19, where `npm run test:gotrue`
+GoTrue version: `v2.200.0`, the version hosted prod ran on 2026-12-19, where `npm run test:gotrue -w @grnyte/web`
 passed on the second stack (`v2.198.0` before). Hosted projects run Supabase's own version; this pin
 is for self-hosted stacks.
 
@@ -166,7 +166,7 @@ is for self-hosted stacks.
 | Nonce check                      | `external_google_skip_nonce_check` = false (the API has no Apple switch)                          | `GOTRUE_EXTERNAL_APPLE_SKIP_NONCE_CHECK=false`, `_GOOGLE_` the same          |
 | Manual linking (unlink)          | `security_manual_linking_enabled` = true                                                          | `GOTRUE_SECURITY_MANUAL_LINKING_ENABLED=true`                                |
 | Identity linked/unlinked notices | `mailer_notifications_identity_linked_enabled`, `_unlinked_enabled` = true                        | `GOTRUE_MAILER_NOTIFICATIONS_IDENTITY_LINKED_ENABLED=true`, `_UNLINKED_` too |
-| Mail templates and subjects      | `push-templates.ts` after `PUBLIC_ORIGIN=https://grnyte.rocks npm run generate`                   | `GOTRUE_MAILER_TEMPLATES_*` URLs and `GOTRUE_MAILER_SUBJECTS_*`              |
+| Mail templates and subjects      | `push-templates.ts` after `PUBLIC_ORIGIN=https://grnyte.rocks npm run generate -w @grnyte/web`    | `GOTRUE_MAILER_TEMPLATES_*` URLs and `GOTRUE_MAILER_SUBJECTS_*`              |
 
 grnyte runs the provider code flow itself and hands GoTrue only the ID token, so GoTrue reads no
 provider secret or redirect URI; the second local stack sets placeholders for both
@@ -204,7 +204,7 @@ naming both versions when the hosted one differs from the pin. When it does:
 1. Point the second local stack (`<second stack>/`) at the hosted version: set
    the `supabase/gotrue:<version>` image of its `auth` service and recreate that container. Never
    the shared stack.
-2. With the worktree's `.env` on that stack, run `npm run test:gotrue`. A test that skips means
+2. With the worktree's `.env` on that stack, run `npm run test:gotrue -w @grnyte/web`. A test that skips means
    GoTrue was not reachable, not that it passed.
 3. For each failure, fix the grnyte code its comment names (and the design note behind it), then
    change the test to the new behaviour.
@@ -351,12 +351,12 @@ checks the `form_post`'s origin only in a built server. Reserve an ngrok static 
 (`<name>.ngrok-free.app`, allowed in `vite.config.ts`), register its return URLs as above, then:
 
 ```bash
-PUBLIC_ORIGIN=https://<name>.ngrok-free.app npm run build   # static, so it moves the build's mail links too
+PUBLIC_ORIGIN=https://<name>.ngrok-free.app npm run build -w @grnyte/web   # static, so it moves the build's mail links too
 npx vite preview --port 4173
 ngrok http --url=<name>.ngrok-free.app 4173
 ```
 
-Never test the Apple return under `npm run dev`, where Kit checks no origin.
+Never test the Apple return under `npm run dev -w @grnyte/web`, where Kit checks no origin.
 
 **Apple's account notifications.** grnyte takes Sign in with Apple's server-to-server notifications
 at `/api/webhooks/apple/sign-in` (forwarding off and on, consent revoked, Apple ID deleted). After the
@@ -374,7 +374,7 @@ The URL is registered at Apple, so the route never moves.
 
 ### Migrating hosted databases only at release
 
-Hosted projects are migrated with `npm run migrate` from the merged branch at release, never from a
+Hosted projects are migrated with `npm run migrate -w @grnyte/web` from the merged branch at release, never from a
 feature branch. Drizzle applies only migrations newer than the last one a database recorded, so a
 database migrated early from a branch would silently skip another branch's migration that was
 generated earlier but merged later. Migrations are regenerated last on a branch, just before it

@@ -43,7 +43,7 @@ mutator is queueable.
    That one list is both the array and the `RegionTable` union, and being on it is what makes
    `regionMemberCan` / `relatedRegion` accept the table at all.
 4. To sync it, add its stream query to `deployment/powersync/sync-config.yaml` (the tenancy boundary for
-   synced reads, pinned by `apps/web/src/lib/sync/powersync/streams/streams.server.test.ts`) and run `npm run generate:powersync`.
+   synced reads, pinned by `apps/web/src/lib/sync/powersync/streams/streams.server.test.ts`) and run `npm run generate:powersync -w @grnyte/web`.
 5. Typecheck until clean (beside a running dev server, `./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json`, see AGENTS.md).
 
 ## Gotchas (these are the ones that cost time)

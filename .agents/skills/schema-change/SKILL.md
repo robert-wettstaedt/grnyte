@@ -16,7 +16,7 @@ A schema change is a fixed sequence, not just a `schema.ts` edit.
    `baseFields` (they keep a cuid2 `id`), so add per-column fields explicitly there.
    For a **new table**, add its RLS `policy(...)` calls (region-scoped via
    `getAuthorizedInRegionPolicyConfig`, plus any own-ascent/owner escape hatches) and `.enableRLS()`.
-2. `npm run generate:drizzle` → writes `apps/web/drizzle/NNNN_*.sql`.
+2. `npm run generate:drizzle -w @grnyte/web` → writes `apps/web/drizzle/NNNN_*.sql`.
 3. **Append data backfill** to that generated `.sql` when existing rows need values, separated by
    `--> statement-breakpoint`. Pattern (backfilling a new column from another table):
    ```sql
@@ -24,14 +24,14 @@ A schema change is a fixed sequence, not just a `schema.ts` edit.
    FROM "activities" "a"
    WHERE "a"."type" = 'uploaded' AND "a"."entity_type" = 'file' AND "a"."entity_id" = "files"."id";
    ```
-   Keeping the backfill in the migration makes `npm run migrate` atomic.
-4. `npm run generate:zql` → regenerates `apps/web/src/lib/sync/zero/zql-schema.gen.ts`; `npm run generate:powersync` →
+   Keeping the backfill in the migration makes `npm run migrate -w @grnyte/web` atomic.
+4. `npm run generate:zql -w @grnyte/web` → regenerates `apps/web/src/lib/sync/zero/zql-schema.gen.ts`; `npm run generate:powersync -w @grnyte/web` →
    regenerates `packages/shared/src/powersync/schema.ts`. A synced table also needs its stream query in
    `deployment/powersync/sync-config.yaml` (the tenancy boundary, pinned by `streams.server.test.ts`).
-5. `npm run migrate` → applies the SQL migrations, then re-runs `setup-table-permissions`.
+5. `npm run migrate -w @grnyte/web` → applies the SQL migrations, then re-runs `setup-table-permissions`.
 6. Typecheck until clean (beside a running dev server, `./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json`, see AGENTS.md).
 
-`npm run generate` runs 2 and 4 together; `apps/web/.env` `DATABASE_URL` (supabase pooler) is the target.
+`npm run generate -w @grnyte/web` runs 2 and 4 together; `apps/web/.env` `DATABASE_URL` (supabase pooler) is the target.
 
 ## One migration per unshipped feature
 
@@ -46,7 +46,7 @@ Stop folding once the migration has run anywhere but a local/throwaway DB. From 
 append-only.
 
 Not every schema edit even needs SQL: changing RLS policy composition, grants or triggers that are
-re-emitted by `setup-table-permissions` on every `npm run migrate` produces no migration at all.
+re-emitted by `setup-table-permissions` on every `npm run migrate -w @grnyte/web` produces no migration at all.
 Check whether `generate:drizzle` actually wrote a file before assuming it did.
 
 ## A rename or drop is a data move

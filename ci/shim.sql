@@ -3,10 +3,10 @@
 -- Our migrations REFERENCE Supabase-managed objects but never create them: the RLS policies are
 -- `TO authenticated`, six tables FK `auth.users`, the policies call `auth.uid()`/`auth.jwt()`, and
 -- migration 0075 pokes the `storage` schema. On a real Supabase cluster those come pre-baked; on a
--- bare `postgres:N` they don't, so `npm run migrate` fails on the first `TO authenticated`.
+-- bare `postgres:N` they don't, so `npm run migrate -w @grnyte/web` fails on the first `TO authenticated`.
 --
 -- This file creates exactly that surface and nothing more (no GoTrue/PostgREST/Storage runtime).
--- Run it ONCE, as a superuser, BEFORE `npm run migrate`. `auth.uid()`/`auth.jwt()` are the real
+-- Run it ONCE, as a superuser, BEFORE `npm run migrate -w @grnyte/web`. `auth.uid()`/`auth.jwt()` are the real
 -- Supabase definitions verbatim (they only read the request.jwt.* GUCs the app already sets), so the
 -- RLS tests exercise the same auth surface as production, not an approximation.
 
@@ -26,7 +26,7 @@ end $$;
 -- Base privileges. On Supabase, anon/authenticated/service_role are granted ALL on public objects
 -- and RLS narrows from there; without this `authenticated` has NO table privileges, so PG denies at
 -- the GRANT layer ("permission denied for table") before any policy runs and RLS is never reached.
--- Set as DEFAULT PRIVILEGES so every table `npm run migrate` then creates picks them up. The app's
+-- Set as DEFAULT PRIVILEGES so every table `npm run migrate -w @grnyte/web` then creates picks them up. The app's
 -- own setup-table-permissions step revokes `anon` again (RLS-only), exactly as in prod.
 grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;

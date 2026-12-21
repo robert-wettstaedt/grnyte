@@ -19,9 +19,9 @@ carry over.
 ## Shooting
 
 ```sh
-npm run preview                 # 4173, fronted by Tailscale on 9173. NOT 4178 - check the port
+npm run preview -w @grnyte/web                 # 4173, fronted by Tailscale on 9173. NOT 4178 - check the port
 ./brand/capture/shoot.sh map          # -> brand/capture/raw/map.mp4 + .timeline.json + .rec.json
-./brand/capture/cut.sh map 0.9 6.6    # -> static/shot-map.mp4 + shot-map.jpg
+./brand/capture/cut.sh map 0.9 6.6    # -> apps/web/static/shot-map.mp4 + shot-map.jpg
 ./brand/capture/variant.sh dark-en    # the whole set, into brand/capture/variants/<name>/
 ```
 
@@ -111,7 +111,7 @@ no-op on a take that was already neutral.
 
 ## Manifest screenshots
 
-`static/screenshot-*.jpg` are the PWA manifest's `screenshots`, shown by install dialogs and
+`apps/web/static/screenshot-*.jpg` are the PWA manifest's `screenshots`, shown by install dialogs and
 store listings. They are the app in use - topo viewer, region map, logbook - because that is what
 the member is for; 1.0 pointed them at the landing page only because there was nothing else.
 
@@ -120,12 +120,12 @@ re-encoded CRF 30 video frame, and is chosen to be a calm FIRST frame - `shot-to
 block page, not the topo viewer the clip exists to show.
 
 ```bash
-./brand/capture/still.sh topo        # drive the app to the state first; -> static/screenshot-topo.jpg
+./brand/capture/still.sh topo        # drive the app to the state first; -> apps/web/static/screenshot-topo.jpg
 ```
 
 `still.sh` repaints the status bar exactly as `cut.sh` does and scales to 1024 wide, because
 every `narrow` entry has to share one aspect ratio. The wide one is a 1638x1024 browser against
-`npm run dev`, signed in as the fixture's `anna`; set the browser's geolocation near the fixture
+`npm run dev -w @grnyte/web`, signed in as the fixture's `anna`; set the browser's geolocation near the fixture
 or the block card reads "6,476 km away".
 
 ## Quality settings

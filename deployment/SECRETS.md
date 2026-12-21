@@ -157,7 +157,7 @@ that still resolves but has been RENAMED injects the wrong value under the right
 npm run secrets:pull
 
 # Local, without a .env at all: real environment variables, no file, no quoting rules
-bws run -- npm run dev
+bws run -- npm run dev -w @grnyte/web
 
 # Push an environment to its Vercel project (PS_*, VPS_* and E2E_* are skipped)
 BWS_ACCESS_TOKEN=<prod token> node deployment/secrets.mjs vercel grnyte

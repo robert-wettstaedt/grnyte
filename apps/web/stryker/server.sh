@@ -39,9 +39,9 @@ for i in $(seq 0 $((WORKERS - 1))); do
   # socket, so a socket check passes and the next command then hits the restart. That server never
   # listens on TCP, which makes `-h 127.0.0.1` the only honest readiness signal.
   until docker exec "grnyte-stryker-db-$i" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; do sleep 0.5; done
-  docker exec -i "grnyte-stryker-db-$i" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q < ci/shim.sql
+  docker exec -i "grnyte-stryker-db-$i" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q < ../../ci/shim.sql
   DATABASE_URL="postgres://postgres:postgres@127.0.0.1:$port/postgres" npm run migrate >/dev/null
-  docker exec -i "grnyte-stryker-db-$i" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q < ci/seed.sql
+  docker exec -i "grnyte-stryker-db-$i" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q < ../../ci/seed.sql
 done
 
 # CI's env block verbatim, minus DATABASE_URL: vitest.stryker-server.config.ts derives that per

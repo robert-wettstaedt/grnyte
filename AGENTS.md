@@ -6,6 +6,8 @@ npm workspaces. `apps/web` is the SvelteKit PWA: read `apps/web/AGENTS.md` befor
 
 ## Commands
 
+The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @grnyte/web`, or plain from `apps/web`.
+
 - `npm test`: every workspace's vitest, plus the root `repo` project (`deployment/`, `scripts/`)
 - `npm run lint`, `npm run format`
 - `npm run check:prod`: assert a deployed env's signup/mail config (read-only)
@@ -46,7 +48,7 @@ npm workspaces. `apps/web` is the SvelteKit PWA: read `apps/web/AGENTS.md` befor
     control. Raise it before deploying what it guards (read once a minute); the web sends none.
     `apps/web/src/lib/auth/app/contract/v1.contract.json` and its test hold the shapes.
 - A new test is evidence only once seen red: make the one production edit that should break it, run,
-  revert. Check the fixture for vacuity, and grep that the mutation applied. `npm run test:mutation
+  revert. Check the fixture for vacuity, and grep that the mutation applied. `npm run test:mutation -w @grnyte/web
 -- --mutate <file>` (`test:mutation:server` for DB tests) does it mechanically; read
   `apps/web/stryker/README.md` first. The survivor list is the output.
 - Answering clarification or grilling questions is not a go-ahead. Write the plan and stop until an
@@ -71,7 +73,7 @@ Several agents share this repo and one local dev stack.
 
 - **Commit only your own files**, staged by name. Never `git add -A`, `git add .`, `git commit -a`.
 - **Never migrate the shared dev DB from a worktree.** Use a throwaway Postgres on a free port with
-  `ci/shim.sql`, `npm run migrate`, `ci/seed.sql` (the CI recipe, `.github/workflows/ci.yml`):
+  `ci/shim.sql`, `npm run migrate -w @grnyte/web`, `ci/seed.sql` (the CI recipe, `.github/workflows/ci.yml`):
   `ci/local.sh up`, then `ci/local.sh test <files>`, then `ci/local.sh down`.
 - **Coordinate migration numbers** across branches before `generate:drizzle`; renumber on merge.
 - **Report your worktree and `ListAgents` name** unprompted. Don't edit another agent's worktree.

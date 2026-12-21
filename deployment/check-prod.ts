@@ -1,7 +1,7 @@
 /**
  * Assert that a deployed environment is configured to let people sign up and receive mail.
  *
- * The half of the invite/signup flow that `npm test` and `npm run test:e2e` cannot see: those run
+ * The half of the invite/signup flow that `npm test` and `npm run test:e2e -w @grnyte/web` cannot see: those run
  * against a disposable database, so they prove the logic and nothing about the environment. A
  * flipped GoTrue toggle or an unverified Resend domain breaks sign-up in production while every
  * test stays green, which is exactly how it goes unnoticed.

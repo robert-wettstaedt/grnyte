@@ -89,24 +89,24 @@ You need Node.js 24, npm, and a Supabase project. A local Supabase stack and a c
    npm install
    ```
 
-2. Copy [`.env.example`](./.env.example) to `.env` and fill in the values. The file lists every variable that the app reads.
+2. Copy [`apps/web/.env.example`](./apps/web/.env.example) to `apps/web/.env` and fill in the values. The file lists every variable that the app reads.
 
 3. Generate the Drizzle schema, the query and PowerSync schemas and the email templates:
 
    ```bash
-   npm run generate
+   npm run generate -w @grnyte/web
    ```
 
 4. Apply the migrations to the database:
 
    ```bash
-   npm run migrate
+   npm run migrate -w @grnyte/web
    ```
 
 5. Start the app on port 3000:
 
    ```bash
-   npm run dev
+   npm run dev -w @grnyte/web
    ```
 
 6. Start the PowerSync service:

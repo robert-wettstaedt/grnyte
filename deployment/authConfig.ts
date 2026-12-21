@@ -5,7 +5,7 @@
  */
 type Json = Record<string, unknown>
 
-/** The GoTrue release `npm run test:gotrue` last passed against; README "New GoTrue version" bumps it. */
+/** The GoTrue release `npm run test:gotrue -w @grnyte/web` last passed against; README "New GoTrue version" bumps it. */
 export const GOTRUE_CONTRACT_VERSION = 'v2.200.0'
 
 /** A failure line when hosted GoTrue (its `/auth/v1/health` answer) is not the tested release, else null. */
