@@ -2,13 +2,7 @@ import * as z from '$lib/components/forms/validation/zod'
 
 export type FavoriteEntityType = 'area' | 'block' | 'route'
 
-/**
- * Which column holds the object, per entity type.
- *
- * The client speaks `entityType` + `entityId` (that is what `SaveButton` and the profile list are
- * written in); the table carries three nullable foreign keys with a CHECK that exactly one is set.
- * This is the one place the two vocabularies meet.
- */
+/** The column that holds the object, per type: the client says type and id, the table has three nullable keys. */
 export const FAVORITE_KEY = {
   area: 'areaFk',
   block: 'blockFk',
@@ -23,14 +17,7 @@ export const FAVORITE_TABLE = { area: 'areas', block: 'blocks', route: 'routes' 
 /** The same three, as a list, so the zod enums are derived from the map rather than restating it. */
 const FAVORITE_TYPES = Object.keys(FAVORITE_KEY) as [FavoriteEntityType, ...FavoriteEntityType[]]
 
-/**
- * What names one favorited thing, for `saveFavorite` and for the two queries that count them.
- *
- * One schema, because the three of them are the same question and had already drifted: the command
- * coerced its id from a string while the queries required a number, and the comment on each said it
- * matched the other. The id is a number, as it is in the database, and taking a string and calling
- * `Number()` on it is how 'abc' became NaN and a query for `routeFk = null`.
- */
+/** What names one favorited thing. The id stays a number: taking a string and converting it once let 'abc' through. */
 export const favoriteEntityArgs = z.object({
   entityId: z.int().check(z.positive()),
   entityType: z.enum(FAVORITE_TYPES),

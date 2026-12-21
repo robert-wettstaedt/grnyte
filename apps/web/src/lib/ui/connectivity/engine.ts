@@ -24,7 +24,8 @@ import {
   uploadProgress,
 } from '$lib/sync/powersync/db/db.svelte'
 import { queueable } from '$lib/sync/powersync/queue/contract/queueable'
-import { createUploader, queuedOnDevice } from '$lib/sync/powersync/queue/queue'
+import { createUploader } from '$lib/sync/powersync/queue/queue'
+import { queuedOnDevice } from '$lib/sync/powersync/queue/queuedOnDevice'
 import type { ConnectionName } from '$lib/sync/resource/connection'
 import { refreshReads, setReadUser } from '$lib/sync/resource/source.svelte'
 import { checkSession, type Checked } from '$lib/sync/write/checkSession'

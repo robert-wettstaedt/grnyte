@@ -2,13 +2,7 @@ import * as z from '$lib/components/forms/validation/zod'
 import { describeRow } from '$lib/sync/powersync/queue/contract/subject'
 import { callerUser, deviceNid, type QueueEntry } from '$lib/sync/powersync/queue/queue'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
-import {
-  commentIdSchema,
-  deleteCommentSchema,
-  optimisticReactionId,
-  postCommentSchema,
-  toggleReactionSchema,
-} from '../model/dto'
+import { commentIdSchema, optimisticReactionId, postCommentSchema, toggleReactionSchema } from '../model/dto'
 
 /** An emoji tap joins the device queue: the chip shows at once, and the tap names its state, so a resend is safe. */
 export const reactionQueue: QueueEntry<z.input<typeof toggleReactionSchema>> = {
@@ -111,7 +105,7 @@ export const postCommentQueue: QueueEntry<PostArgs> = {
 }
 
 /** Deleting your own comment joins the queue; the placeholder rule then hides it or keeps it for its replies. */
-export const deleteCommentQueue: QueueEntry<z.input<typeof deleteCommentSchema>> = {
+export const deleteCommentQueue: QueueEntry<z.input<typeof commentIdSchema>> = {
   apply: async (tx, { commentId }) => {
     await tx.execute(`update reactions set deleted_at = ?, removed_by = 'author' where ${whereComment(commentId)}`, [
       new Date().toISOString(),

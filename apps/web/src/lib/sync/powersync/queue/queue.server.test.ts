@@ -26,6 +26,14 @@ describe('enqueue', () => {
     })
     expect(await db.getAll('select notes from ascents where id = ?', [uuid])).toEqual([{ notes: 'sent' }])
   })
+
+  // The server keys applied writes by it, so it has to be unguessable.
+  it('gives each write its own random uuid', async () => {
+    const ids = [await log('a'), await log('b')]
+
+    expect(ids[0]).not.toBe(ids[1])
+    for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+  })
 })
 
 describe('the count of queued writes', () => {

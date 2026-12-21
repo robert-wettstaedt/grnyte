@@ -25,17 +25,11 @@ import {
 import type { Session } from '@supabase/supabase-js'
 import { SvelteSet } from 'svelte/reactivity'
 import { queueable, READ_STATE } from '../queue/contract/queueable'
-import {
-  queuedChanges,
-  queuedIntents,
-  queuedKey,
-  queuedWrites,
-  requeueGroup,
-  settle,
-  type Refusal,
-} from '../queue/queue'
+import { queuedChanges, queuedIntents, queuedWrites, requeueGroup, settle, type Refusal } from '../queue/queue'
+import { queuedKey } from '../queue/queuedOnDevice'
 import { pinAnswer, releaseAnswer, undoSnapshot } from '../queue/undo'
 import { lockWaits } from './lock'
+import { namedSubject } from './namedSubject'
 import { isStale, RESUME_SHOW_MS, RESUME_STALL_MS, resumeState } from './resume'
 
 /** Every account file starts with this, so a sign-out can find the ones it did not open. */
@@ -695,7 +689,10 @@ function watchRefusals(opened: PowerSyncDatabase): void {
     const isRoot = (row: (typeof rows)[number]) => row.cause == null || !shown.has(row.cause)
     const reopen = (row: Refusal) => queueable[row.name]?.reopen(JSON.parse(row.args) as never, opened, row.field)
     const textOf = (row: Refusal) => queueable[row.name]?.text?.(JSON.parse(row.args) as never)
-    const subjectOf = (row: Refusal) => queueable[row.name]?.describe?.(JSON.parse(row.args) as never, opened)
+    const subjectOf = async (row: Refusal) => {
+      const subject = await queueable[row.name]?.describe?.(JSON.parse(row.args) as never, opened)
+      return subject == null ? undefined : namedSubject(subject)
+    }
     const withHrefs = await Promise.all(
       rows.filter(isRoot).map(async ({ cause: _, ...row }) => {
         const group = [row, ...rows.filter((other) => other.cause === row.id)]
