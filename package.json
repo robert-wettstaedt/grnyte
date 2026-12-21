@@ -29,7 +29,7 @@
     "lint:health": "fallow health --baseline .fallow-health-baseline.json --fail-on-stale-baseline",
     "lint:unused": "fallow dead-code",
     "format": "eslint --fix . && prettier --write .",
-    "machine-translate": "inlang machine translate --project project.inlang",
+    "machine-translate": "inlang machine translate --project packages/shared/project.inlang",
     "issues:sync": "tsx scripts/issue-sync/cli/sync.ts",
     "issues:setup-project": "tsx scripts/issue-sync/cli/setup-project.ts",
     "issues:followup": "tsx scripts/issue-sync/cli/followup.ts",

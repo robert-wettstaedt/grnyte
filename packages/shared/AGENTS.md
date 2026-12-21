@@ -7,6 +7,8 @@ transpiles it.
   `@powersync/common` only, never `@powersync/web` or a native SDK.
 - The only web global is `URL`, declared in `src/globals.d.ts` with the members in use. Anything else a browser has
   and React Native lacks (`DOMParser`) is the consumer's to pass in.
+- The message catalogue lives here (`messages/`, `project.inlang/`), but each app compiles its own Paraglide runtime from
+  it. A module that needs a translated string, the locale or the unit system takes it as an argument.
 - Import the package's own files through `#` subpaths (`#powersync/rows`), never relative paths: they break on
   every move. Consumers import `@grnyte/shared/<domain>/<module>`.
 - A folder holds at most 7 modules; group further by domain before adding an eighth.
