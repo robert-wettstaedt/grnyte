@@ -31,7 +31,7 @@ change sets `skip_specs`. `sync/offline-writes` and `sync/mutations` must still 
 - Drawing emoji. React Native shows them with the phone's own font, and this check has no part in it.
 - The emoji picker and its data.
 - The database's length check on a reaction.
-- Saving a reaction from the native app on real phones. #1374 stays open for that until the app exists.
+- Saving a reaction from the native app on real phones. `add-native-app` holds that check (its task 8.1).
 
 ## Impact
 

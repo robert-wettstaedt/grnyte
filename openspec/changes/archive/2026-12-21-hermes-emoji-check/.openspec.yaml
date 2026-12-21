@@ -7,3 +7,4 @@ x-paths:
   - 'packages/shared/package.json'
   - 'package-lock.json'
   - 'apps/web/vite.config.ts'
+  - 'openspec/changes/add-native-app/tasks.md'

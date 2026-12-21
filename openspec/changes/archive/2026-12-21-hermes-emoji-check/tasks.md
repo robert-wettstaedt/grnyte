@@ -43,5 +43,3 @@ To remove, before slice 1 adds anything: the `v` expression with its comment, an
 
 - [x] [blocks-PR] The production server build resolved `emoji-regex` 8 and would have refused 1,680 valid sequences. Fixed in 1.5.
 - [x] [later] #1374 Run the same check in an Android Release build on a phone. No differences from Node over 21,021 strings.
-- [ ] [later] #1374 Save an emoji reaction from the native app on an iPhone and an Android phone, once it exists.
-- [ ] [later] #1374 Drop `userId` from `toggleReactionSchema` and from `toggle.svelte.ts`: nothing reads it any more.
