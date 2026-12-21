@@ -27,7 +27,7 @@ In `model/`:
   table reads live through `psResource` over `collections()` (`$lib/sync/powersync/`); rows no stream holds are a
   server read through `createResource` (`apps/web/src/lib/sync/resource/resource.svelte.ts`), not live.
 - `permissions.ts`: only if the UI gates on it. `canEditX`/`canDeleteX` wrapping
-  `checkRegionPermission(userRegions, [REGION_PERMISSION_*], x.regionFk)` from `$lib/auth`.
+  `checkRegionPermission(userRegions, [REGION_PERMISSION_*], x.regionFk)` from `$lib/auth/session`.
 
 In `write/`: `writes.ts` (what components call), `mutators.ts` and `mutators.server.ts`, and `queue.ts` when the
 mutator is queueable. A queue entry the native app also uses goes to `packages/shared/src/entities/<domain>/<name>/queue.ts`,
@@ -45,13 +45,14 @@ with the zod schema of its args in `schema.ts` beside it.
    `regionMemberCan` / `relatedRegion` accept the table at all.
 4. To sync it, add its stream query to `deployment/powersync/sync-config.yaml` (the tenancy boundary for
    synced reads, pinned by `apps/web/src/lib/sync/powersync/streams/streams.server.test.ts`) and run `npm run generate:powersync -w @grnyte/web`.
-5. Typecheck until clean (beside a running dev server, `./node_modules/.bin/svelte-check --tsconfig ./tsconfig.json`, see AGENTS.md).
+5. Typecheck until clean (beside a running dev server, `../../node_modules/.bin/svelte-check --tsconfig ./tsconfig.json` from `apps/web`, see its AGENTS.md).
 
 ## Gotchas (these are the ones that cost time)
 
 - **Writes are custom mutators**: client def in `write/mutators.ts`, server def in `write/mutators.server.ts` wrapping
   a gated `*.server.ts` body in `asCaller`, both aggregated in `apps/web/src/lib/sync/zero/mutators*.ts`. Components write
-  through `write/writes.ts` only. Mirror `area/`; AGENTS.md has the rules.
+  through `write/writes.ts` only. Mirror `area/`; `apps/web/AGENTS.md` has the rules,
+  `apps/web/.claude/rules/write-queue.md` those for queued mutators.
 - **Cardinality-one `.related()` returns a single object, not an array** (`row.bunnyStream?.source`,
   `topo.file?.path`). Only `cardinality: 'many'` relations are arrays (`(row.files ?? []).map(...)`).
 - **`relatedRegion`'s `r` only accepts tables in the `RegionTable` union.** A related table that

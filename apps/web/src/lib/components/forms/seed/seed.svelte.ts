@@ -33,7 +33,7 @@ export function seedFollowingRows(
 
 /**
  * Run `seed` when the identity a surface is about changes, and once when it arrives. Every add
- * and edit form on a parameterised route needs it; AGENTS.md says why, and which key to pass.
+ * and edit form on a parameterised route needs it; `.claude/rules/form-seeding.md` says why.
  *
  * An undefined or NaN key means "not loaded yet", never a new identity, so a row that goes away
  * and comes back does not re-seed over edits in progress.
