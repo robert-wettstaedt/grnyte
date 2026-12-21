@@ -13,7 +13,7 @@
   import { m } from '$lib/paraglide/messages'
   import { pillSurface } from '$lib/ui/connectivity/pill.svelte'
   import { motion } from '$lib/ui/context/motion.svelte'
-  import { calendarDay } from '$lib/ui/i18n/relativeTime'
+  import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
   import { SvelteSet } from 'svelte/reactivity'
   import { fade } from 'svelte/transition'
   import EventCard from '../card/EventCard.svelte'

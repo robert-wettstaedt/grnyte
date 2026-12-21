@@ -10,8 +10,8 @@
   import { listErrorLogs } from '$lib/infra/logging/errors.remote'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
-  import { formatDateTime } from '$lib/ui/i18n/relativeTime'
   import { back } from '$lib/ui/navigation/navigation.svelte'
+  import { formatDateTime } from '@grnyte/shared/i18n/relativeTime'
 
   // Created once rather than inside a $derived: the query takes no arguments, so there is
   // nothing for it to react to.

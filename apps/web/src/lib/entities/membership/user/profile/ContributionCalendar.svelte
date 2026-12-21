@@ -2,7 +2,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
   import { now } from '$lib/ui/device/now.svelte'
-  import { calendarDay } from '$lib/ui/i18n/relativeTime'
+  import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
   import { GRADE_COLORS } from '@grnyte/shared/theme/colors'
 
   interface Props {

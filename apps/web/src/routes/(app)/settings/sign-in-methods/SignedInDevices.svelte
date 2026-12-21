@@ -9,7 +9,7 @@
   import { notifyError, toaster } from '$lib/ui/context/toast/toast'
   import { now } from '$lib/ui/device/now.svelte'
   import { momentDate, timeAgo } from '$lib/ui/i18n/ago.svelte'
-  import { isDatedMoment } from '$lib/ui/i18n/relativeTime'
+  import { isDatedMoment } from '@grnyte/shared/i18n/relativeTime'
   import { slide } from 'svelte/transition'
   import MethodRow, { rowAction } from './MethodRow.svelte'
   import MethodRowSkeleton from './MethodRowSkeleton.svelte'

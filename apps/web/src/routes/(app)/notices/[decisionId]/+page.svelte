@@ -10,8 +10,8 @@
   import { removalStatement } from '$lib/entities/moderation/moderation/write/moderation.remote'
   import { m } from '$lib/paraglide/messages'
   import { getLocale } from '$lib/paraglide/runtime'
-  import { formatLocalDate } from '$lib/ui/i18n/relativeTime'
   import { back } from '$lib/ui/navigation/navigation.svelte'
+  import { formatLocalDate } from '@grnyte/shared/i18n/relativeTime'
 
   const statement = $derived(remoteResource(removalStatement(Number(page.params.decisionId))))
 

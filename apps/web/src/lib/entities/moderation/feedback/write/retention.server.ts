@@ -1,6 +1,6 @@
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { feedback } from '$lib/infra/db/schema/schema'
-import { DAY_MS } from '$lib/ui/i18n/relativeTime'
+import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import { and, isNotNull, isNull, lt, or } from 'drizzle-orm'
 
 /** Feedback. 12 months, mirrored in the privacy notice, section 7: change both together. */

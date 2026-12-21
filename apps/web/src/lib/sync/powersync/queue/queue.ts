@@ -3,7 +3,7 @@ import type { Conflict } from '$lib/components/forms/seed/was'
 import { formError } from '$lib/components/forms/validation/schemas'
 // The offline write queue: plain TypeScript, no Svelte, SvelteKit or browser global, so a native app can take it.
 import type { SubjectTable } from '$lib/entities/ref/subject'
-import { DAY_MS } from '$lib/ui/i18n/relativeTime'
+import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
 
 /** How a mutator joins the queue. */
