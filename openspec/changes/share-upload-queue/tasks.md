@@ -48,7 +48,7 @@ Test first: none. The moved tests keep their expected values.
 
 Test first: every case of 5.1, one at a time, starting with the plain server refusal.
 
-- [ ] 5.1 Add `refused` to `createUploader` and call it as design 8 describes (modify). Verify new cases in `queue.server.test.ts`: a server refusal calls it once with its intent and message, when `write_outcomes` already holds it; an applied write never; an edit behind a refused edit once; a write in a refused create's group once; a dropped write never; a callback that throws leaves the queue empty and the next write sent; an edit retried after its transaction did not complete, whose outcome now names itself as `cause`, not a second time.
+- [x] 5.1 Add `refused` to `createUploader` and call it as design 8 describes (modify). Verify new cases in `queue.server.test.ts`: a server refusal calls it once with its intent and message, when `write_outcomes` already holds it; an applied write never; an edit behind a refused edit once; a write in a refused create's group once; a dropped write never; a callback that throws leaves the queue empty and the next write sent; an edit retried after its transaction did not complete, whose outcome now names itself as `cause`, not a second time.
   - Apply note: for the retry, pass the uploader a `Proxy` over the harness database whose first transaction's `complete` throws. No harness change is needed.
 
 ## 6. Upload limits

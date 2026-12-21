@@ -28,7 +28,8 @@ import { topoDeleteQueue, topoLinesQueue, topoReorderQueue } from '$lib/entities
 import type { QueueEntry } from '@grnyte/shared/queue/queue'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 
-/** Every mutator the web app queues: the library's, and the guidebook ones, which no native screen writes yet. */
+/** Every mutator the web app queues: the library's, and the guidebook ones, which no native screen writes yet. Each
+ *  deduplicates on a key in its args, as there. */
 export const queueable: Record<string, QueueEntry<never>> = {
   ...sharedQueueable,
   'areas.create': areaCreateQueue as QueueEntry<never>,
