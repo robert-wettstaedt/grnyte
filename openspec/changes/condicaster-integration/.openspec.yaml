@@ -13,6 +13,7 @@ x-paths:
   - 'deployment/powersync/sync-config.yaml'
   - 'deployment/**'
   - 'apps/web/e2e/**'
+  - 'apps/web/.storybook/preview-head.html'
   - 'apps/web/.storybook/regions.ts'
   - 'CONTEXT.md'
   - 'scripts/condicaster-shape.ts'

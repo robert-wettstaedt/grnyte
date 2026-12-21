@@ -1,3 +1,7 @@
+<!-- SvelteKit's page sets this before any module runs. Without it `$env/dynamic/public` throws, and every story is blank. -->
+<script>
+  globalThis.__sveltekit_dev = { env: {} }
+</script>
 <!-- Match src/app.html: load the Space Grotesk display font used by the theme. -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
