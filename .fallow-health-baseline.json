@@ -417,26 +417,10 @@
     "apps/web/src/lib/map/base/Map.svelte": {
       "complexity_moderate": {
         "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
       }
     },
     "apps/web/src/lib/map/base/StaticMap.svelte": {
       "complexity_high": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/map/base/data.svelte.ts": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/map/layers/layers.svelte.ts": {
-      "crap_moderate": {
         "count": 1
       }
     },
@@ -470,7 +454,7 @@
         "count": 1
       },
       "crap_moderate": {
-        "count": 4
+        "count": 2
       }
     },
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/CreateOnMap/CreateOnMap.svelte": {

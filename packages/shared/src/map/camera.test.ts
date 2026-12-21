@@ -7,6 +7,7 @@ import {
   type CameraOwner,
   type CameraView,
 } from '#map/camera'
+import type { Box } from '#map/reveal'
 import { describe, expect, it } from 'vitest'
 
 /** Records every move and hands back each callback, so a test chooses when an animation ends. That
@@ -21,6 +22,8 @@ const recorder = (zoom = 10) => {
     fit(extent, options) {
       moves.push({ done: options?.callback, kind: 'fit', options, target: extent })
     },
+    getCenter: () => [1000, 2000],
+    getResolution: () => 10,
     getZoom: () => zoom,
   }
   return { moves, view }
@@ -326,6 +329,68 @@ describe('a framing that states a floor', () => {
     const { moves, view } = recorder(18)
     camera.applyFocus(view, { extent: [48.1, 11.5, 48.3, 11.7], minZoom: 16 }, null)
     expect(moves[0].options).toMatchObject({ maxZoom: 14 })
+  })
+})
+
+describe('revealing a tapped marker', () => {
+  // A 400 by 800 map at 10 metres a pixel, whose lower half a sheet will cover.
+  const free: Box = [0, 0, 400, 400]
+  const middle: [number, number] = [200, 400]
+  const visible: Box = [100, 100, 140, 140]
+  const covered: Box = [100, 600, 140, 640]
+  const large: Box = [0, 0, 100, 900]
+
+  it('keeps the camera still when nothing will cover it', () => {
+    const { moves, view } = recorder()
+    expect(createCamera(14).reveal(view, visible, free, middle, false)).toBe(false)
+    expect(moves).toEqual([])
+  })
+
+  it('slides a covered marker into the free part at the same zoom', () => {
+    const { moves, view } = recorder(15)
+    expect(createCamera(14).reveal(view, covered, free, middle, false)).toBe(true)
+    // Up by 240 pixels, so the middle of the map moves 2400 metres south.
+    expect(moves).toMatchObject([{ kind: 'animate', options: { center: [1000, -400], zoom: 15 } }])
+  })
+
+  it('zooms out by whole levels for an outline that does not fit, and slides for that level', () => {
+    const { moves, view } = recorder(15)
+    createCamera(14).reveal(view, large, free, middle, true)
+    // 900 into 400 needs 1.2 levels, so 2: 225 pixels from 300 to 525, then up by 125 at 40 metres a pixel.
+    expect(moves).toMatchObject([{ options: { center: [1000, 2000 - 125 * 40], zoom: 13 } }])
+  })
+
+  it.each([30, 0, -5])('never zooms out into a free part only %i pixels high', (height) => {
+    const { moves, view } = recorder(15)
+    createCamera(14).reveal(view, [100, 200, 140, 320], [0, 12, 400, 12 + height], middle, true)
+    const { center, zoom } = moves[0].options as { center: number[]; zoom: number }
+    expect(zoom).toBe(15)
+    // Its top goes to about the top of the free part, 188 pixels up.
+    expect(Math.abs(center[1] - (2000 - 1880))).toBeLessThanOrEqual(50)
+  })
+
+  it('never zooms out for a block, even where the free part is too short for it', () => {
+    const { moves, view } = recorder(15)
+    createCamera(14).reveal(view, [100, 600, 140, 1100], free, middle, false)
+    expect(moves).toMatchObject([{ options: { center: [1000, -4000], zoom: 15 } }])
+  })
+
+  it('takes the camera from a followed location, whether or not it moves', () => {
+    const camera = createCamera(14)
+    const { moves, view } = recorder()
+    camera.locatePressed(view, null)
+    camera.reveal(view, visible, free, middle, false)
+    expect(camera.followFix(view, [0, 0])).toBe(false)
+    expect(moves).toEqual([])
+  })
+
+  it('counts as its own framing until it ends', () => {
+    const camera = createCamera(14)
+    const { moves, view } = recorder()
+    camera.reveal(view, covered, free, middle, false)
+    expect(camera.isFraming).toBe(true)
+    moves[0].done?.(true)
+    expect(camera.isFraming).toBe(false)
   })
 })
 

@@ -1,6 +1,15 @@
-import { ENTITY_FOCUS_ZOOM } from '$lib/map/base/types'
+import { ENTITY_FOCUS_ZOOM } from '@grnyte/shared/map/tiers'
 import { describe, expect, it } from 'vitest'
-import { cameraTarget, entityOf, type TargetBlock, type TargetInput } from './cameraTarget'
+import {
+  backTo,
+  cameraTarget,
+  entityOf,
+  followTap,
+  selectedMarker,
+  type OpenOnMap,
+  type TargetBlock,
+  type TargetInput,
+} from './cameraTarget'
 
 const PADDING: [number, number, number, number] = [60, 60, 400, 60]
 
@@ -110,5 +119,81 @@ describe('cameraTarget', () => {
       input({ blocks: [block(1, [5], [48.1, 11.5]), block(2, [5])], id: 5, routeId: 'areas/[id]' }),
     )
     expect(target?.focus).toEqual({ extent: [48.1, 11.5, 48.1, 11.5], padding: PADDING })
+  })
+})
+
+describe('selectedMarker', () => {
+  it('names the open area, block or parking spot, one at a time', () => {
+    expect(selectedMarker('/(app)/(shell)/(explore)/(map)/areas/[id]', 5)).toEqual({ selectedAreaId: 5 })
+    expect(selectedMarker('/(app)/(shell)/(explore)/(map)/areas/[id]/routes', 5)).toEqual({ selectedAreaId: 5 })
+    expect(selectedMarker('/(app)/(shell)/(explore)/(map)/blocks/[id]', 79)).toEqual({ selectedBlockId: 79 })
+    expect(selectedMarker('/(app)/(shell)/(explore)/(map)/parking/[id]', 3)).toEqual({ selectedParkingId: 3 })
+  })
+
+  it('names nothing without an open entity or a usable id', () => {
+    expect(selectedMarker('/(app)/(shell)/(explore)/(map)/explore', 5)).toEqual({})
+    expect(selectedMarker('/(app)/(shell)/(explore)/(map)/blocks/[id]', Number.NaN)).toEqual({})
+  })
+})
+
+describe('followTap', () => {
+  const tap = { entity: 'blocks', id: 79, request: 0 } as const
+  const open = (over: Partial<OpenOnMap> = {}): OpenOnMap => ({
+    entity: 'blocks',
+    id: 79,
+    param: '79',
+    request: 0,
+    ...over,
+  })
+
+  it('keeps the tap while the tapped entity is open, so the route does not frame it again', () => {
+    expect(followTap(tap, open())).not.toBeNull()
+  })
+
+  it('drops the tap for anything else, so a list or link still frames', () => {
+    expect(followTap(tap, open({ id: 80, param: '80' }))).toBeNull()
+    expect(followTap(tap, open({ entity: 'areas' }))).toBeNull()
+    expect(followTap(tap, open({ entity: null, id: Number.NaN }))).toBeNull()
+  })
+
+  it('drops the tap on "Show on map", which frames', () => {
+    expect(followTap(tap, open({ request: 1 }))).toBeNull()
+  })
+
+  it('follows a row that uploads while it is open, from its device id over its uuid to its own id', () => {
+    const steps = [
+      open({ id: -5, param: '-5' }),
+      open({ id: Number.NaN, param: 'uuid' }),
+      open({ id: -5, param: 'uuid' }),
+      open({ id: 4711, param: 'uuid' }),
+      open({ id: 4711, param: '4711' }),
+    ]
+    const last = steps.reduce<ReturnType<typeof followTap>>((kept, now) => kept && followTap(kept, now), {
+      ...tap,
+      id: -5,
+    })
+    expect(last).not.toBeNull()
+    expect(last && followTap(last, open({ id: 80, param: '80' }))).toBeNull()
+  })
+})
+
+describe('backTo', () => {
+  const map = '/(app)/(shell)/(explore)/(map)'
+
+  it('keeps the map where it is on the way back from a detail over it', () => {
+    expect(backTo('popstate', `${map}/blocks/[id]`)).toBe('keep')
+    expect(backTo('popstate', `${map}/areas/[id]/routes`)).toBe('keep')
+  })
+
+  it('restores the saved view from any other screen, also from a form about a block or area', () => {
+    expect(backTo('popstate', '/(app)/(shell)/feed')).toBe('restore')
+    expect(backTo('popstate', '/(app)/areas/[id]/blocks/add')).toBe('restore')
+    expect(backTo('popstate', `${map}/search`)).toBe('restore')
+    expect(backTo('popstate', undefined)).toBe('restore')
+  })
+
+  it('does neither when the reader goes forward', () => {
+    expect(backTo('link', `${map}/blocks/[id]`)).toBeNull()
+    expect(backTo('goto', undefined)).toBeNull()
   })
 })

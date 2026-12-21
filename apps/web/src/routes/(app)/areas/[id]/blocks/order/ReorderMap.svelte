@@ -2,13 +2,10 @@
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
   import { createBaseMap } from '$lib/map/base/base.svelte'
   import { isMapPanKey, type Coords } from '$lib/map/base/map'
-  import {
-    buildParkingFeatures,
-    buildPathFeatures,
-    createParkingLayer,
-    createPathLayer,
-  } from '$lib/map/layers/layers.svelte'
+  import { buildPathFeatures, createParkingLayer, createPathLayer } from '$lib/map/layers/layers.svelte'
   import MapCredit from '$lib/map/layers/MapCredit.svelte'
+  import { blockMarkerSvg } from '$lib/map/markers/svg'
+  import { mapTheme, primaryColor } from '$lib/map/markers/theme'
   import { boundingExtent } from 'ol/extent'
   import type OlMap from 'ol/Map.js'
   import Overlay from 'ol/Overlay.js'
@@ -104,12 +101,13 @@
       }
 
       const isSelected = block.id === selectedId
-      el.textContent = String(index + 1)
-      el.classList.toggle('selected', isSelected)
+      const position = String(index + 1)
+      el.innerHTML = blockMarkerSvg(position, mapTheme(), isSelected ? primaryColor() : undefined)
+      el.setAttribute('aria-label', `${position} ${block.name}`)
       // OL wraps each overlay in its own positioned container and stacks those wrappers by DOM
       // order, so a z-index on the pin itself can't win. Raise the wrapper's z-index to lift the
       // selected pin above any overlapping neighbours.
-      if (el.parentElement != null) el.parentElement.style.zIndex = isSelected ? '500' : ''
+      el.parentElement!.style.zIndex = isSelected ? '500' : ''
     })
 
     // Drop badges for blocks that have left: the page hands over the previous area's list for
@@ -129,8 +127,7 @@
     const instance = map
     if (instance == null) return
 
-    const parkingLayer = createParkingLayer(0)
-    if (parking != null) parkingLayer.getSource()?.addFeatures(buildParkingFeatures([parking]))
+    const parkingLayer = createParkingLayer(parking == null ? [] : [parking])
 
     const pathLayer = createPathLayer(0)
     pathLayer.getSource()?.addFeatures(buildPathFeatures(geoPaths ?? []))
@@ -181,28 +178,8 @@
   /* Numbered block pins live in OL's overlay container (outside this component's DOM),
      so they have to be styled globally. */
   :global(.reorder-pin) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
+    display: block;
     border-radius: 9999px;
-    border: 2px solid white;
-    /* #ef4444 = the main map's block red; selected goes primary, also like the main map. */
-    background: #ef4444;
-    color: white;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1;
     cursor: pointer;
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
-    transition:
-      transform 0.12s ease,
-      background-color 0.12s ease;
-  }
-
-  :global(.reorder-pin.selected) {
-    background: var(--color-primary-500);
-    transform: scale(1.25);
   }
 </style>

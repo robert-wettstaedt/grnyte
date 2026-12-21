@@ -8,7 +8,7 @@
   import UpdateBadge from '$lib/components/status/UpdateBadge.svelte'
   import { rowNid } from '$lib/entities/device/deviceId.svelte'
   import Map from '$lib/map/base/Map.svelte'
-  import { BLOCK_LABEL_ZOOM } from '$lib/map/base/types'
+  import type { Covered, MapEntity } from '$lib/map/base/types'
   import { createExploreMapData } from '$lib/map/explore/exploreData.svelte'
   import { FILTER_PARAM_KEYS, isParsedFilterActive } from '$lib/map/explore/filter'
   import type { OpenEntity } from '$lib/map/explore/narrow'
@@ -27,12 +27,13 @@
   } from '$lib/ui/navigation/search/searchQuery.svelte'
   import { applyUpdateOnClick } from '$lib/ui/pwa/worker/updateReady.svelte'
   import type { MapCameraClaim, MapFocus } from '@grnyte/shared/map/camera'
+  import { BLOCK_LABEL_ZOOM } from '@grnyte/shared/map/tiers'
   import { untrack } from 'svelte'
   import { fly } from 'svelte/transition'
   import Modal from '../Modal/Modal.svelte'
   import { sheetState } from '../Modal/sheetState.svelte'
   import type { LayoutProps } from './$types'
-  import { cameraTarget, entityOf } from './cameraTarget'
+  import { backTo, cameraTarget, entityOf, followTap, selectedMarker, type MapTap } from './cameraTarget'
   import CreateOnMap from './CreateOnMap/CreateOnMap.svelte'
   import Filter from './Filter/Filter.svelte'
   import SearchBar from './SearchBar/SearchBar.svelte'
@@ -88,21 +89,23 @@
   // own, and tracking it would make the effect retrigger on its own write.
   $effect(() => {
     const view = mapViewState
-    if (view == null) return
-
-    untrack(() => {
-      const stored = page.state?.mapView
-      if (stored?.center[0] === view.center[0] && stored?.center[1] === view.center[1] && stored.zoom === view.zoom) {
-        return
-      }
-      replaceState('', $state.snapshot({ ...page.state, mapView: view }))
-    })
+    untrack(() => saveView(view))
   })
+
+  const saveView = (view: typeof mapViewState) => {
+    if (view == null) return
+    const stored = page.state?.mapView
+    if (stored?.center[0] === view.center[0] && stored?.center[1] === view.center[1] && stored.zoom === view.zoom) {
+      return
+    }
+    replaceState('', $state.snapshot({ ...page.state, mapView: view }))
+  }
 
   afterNavigate((navigation) => {
     // On back/forward, restore the map view saved into this entry's history state
     // (see the effect above). `focus` wins when a detail item is open.
-    if (navigation.type === 'popstate' && page.state?.mapView != null) {
+    const back = backTo(navigation.type, navigation.from?.route.id)
+    if (back === 'restore' && page.state.mapView != null) {
       restoredFocus = {
         center: page.state.mapView.center,
         zoom: page.state.mapView.zoom,
@@ -110,6 +113,8 @@
       readerClaimSeq += 1
     } else {
       restoredFocus = null
+      // Its entry still holds the view from before the detail opened, which a later return would restore.
+      if (back === 'keep') saveView(mapViewState)
     }
     // Cleared, or a stale long-press point re-frames on a place the reader left.
     createFocus = null
@@ -203,6 +208,23 @@
     resolve('/explore') + (routeFilter.current.search ? `?${routeFilter.current.search}` : ''),
   )
 
+  const frameHeight = () => document.querySelector('[data-app-frame]')?.clientHeight ?? window.innerHeight
+
+  /** The share of the screen a mobile sheet opens over. */
+  const OPENING_SHARE = 0.75
+  // Of the whole screen, not of the frame: the offline banner shrinks the frame and leaves the sheet its height.
+  const sheetHeight = (share: number) => Math.round(window.innerHeight * share)
+
+  /** What an opening detail will cover, with a margin. An outline stays above the previous and next buttons; a
+   *  marker may go beside them, which keeps it below the search bar once the sheet has closed. */
+  const coveredByDetail = (entity: MapEntity): Covered => {
+    if (window.innerWidth >= 768) return [12, 72, 12, 580]
+    const sheet = sheetHeight(OPENING_SHARE)
+    if (entity === 'areas') return [12, 12, sheet + 72, 12]
+    // A parking spot has no such buttons.
+    return [64, 60, sheet + 8, entity === 'parking' ? 12 : 168]
+  }
+
   // What the open route wants of the camera. One triage in `cameraTarget`, so the framing and the
   // claim cannot disagree about which entity is open. Padding keeps the marker clear of the sheet:
   // a left inset for the desktop panel, a bottom inset for the mobile sheet.
@@ -216,16 +238,14 @@
     const padding = untrack<[number, number, number, number]>(() => {
       if (window.innerWidth >= 768) return [60, 60, 60, 580]
       // A pending snap wins, because a marker tap asks for 0.75 and the sheet arrives ~50ms later.
-      // Measured against the app frame, because the banner shrinks it without moving the sheet.
-      const frame = document.querySelector('[data-app-frame]')?.clientHeight ?? window.innerHeight
       const pending = sheetState.requestSnap
       const top = sheetState.sheetTop
       const covered =
         pending != null
-          ? Math.round(frame * pending)
+          ? sheetHeight(pending)
           : top == null
-            ? Math.round(frame * 0.75)
-            : Math.max(0, frame - top)
+            ? sheetHeight(OPENING_SHARE)
+            : Math.max(0, frameHeight() - top)
       return [60, 60, covered, 60]
     })
 
@@ -241,7 +261,22 @@
 
   const focus: MapFocus | null = $derived(target?.focus ?? null)
 
-  const effectiveFocus: MapFocus | null = $derived(focus ?? createFocus ?? restoredFocus)
+  // The map itself moved for a tap, so nothing here frames while what it opened is open.
+  let tap = $state.raw<MapTap | null>(null)
+  const openOnMap = $derived({
+    entity: entityOf(page.route.id ?? ''),
+    id: pageId(),
+    param: page.params.id,
+    request: sheetState.showOnMapRequest,
+  })
+  const openedByTap = $derived(tap == null ? null : followTap(tap, openOnMap))
+  // On what is open only: a new tap is still on its way to its route.
+  $effect(() => {
+    void openOnMap
+    untrack(() => (tap = openedByTap))
+  })
+
+  const effectiveFocus: MapFocus | null = $derived(openedByTap != null ? null : (focus ?? createFocus ?? restoredFocus))
 
   // Only this layout knows whether the open entity can be framed, so it tells the sheet.
   $effect(() => {
@@ -267,17 +302,12 @@
     if (typeof window === 'undefined' || window.innerWidth >= 768) return null
     const top = sheetState.sheetTop
     if (top == null) return null
-    const frame = document.querySelector('[data-app-frame]')?.clientHeight ?? window.innerHeight
-    const covered = Math.max(0, frame - top)
-    return Math.round(Math.min(covered, frame * 0.5)) + 8
+    const covered = Math.max(0, frameHeight() - top)
+    return Math.min(covered, sheetHeight(0.5)) + 8
   })
 
-  // Highlight the open block's marker on the map.
-  const selectedBlockId = $derived.by(() => {
-    if (!(page.route.id ?? '').includes('blocks/')) return undefined
-    const id = pageId()
-    return Number.isFinite(id) ? id : undefined
-  })
+  // Passed one by one: a spread makes every prop depend on it, and each selection would rebuild all the markers.
+  const selection = $derived(selectedMarker(page.route.id ?? '', pageId()))
 
   // Keyboard prev/next (j/l) is attached by the Modal itself (see Modal/keyboardNav).
 </script>
@@ -290,13 +320,19 @@
     lineStrings={explore.lineStrings}
     routeCountByBlock={explore.routeCountByBlock}
     gradeCountByBlock={explore.gradeCountByBlock}
-    {selectedBlockId}
+    selectedAreaId={selection.selectedAreaId}
+    selectedBlockId={selection.selectedBlockId}
+    selectedParkingId={selection.selectedParkingId}
     focus={effectiveFocus}
     {cameraClaim}
     {controlsLift}
     pickMode={placing != null}
     onviewchange={(view) => (mapViewState = view)}
-    onfeatureopen={() => (sheetState.requestSnap = 0.75)}
+    onfeatureopen={(entity, id) => {
+      sheetState.requestSnap = OPENING_SHARE
+      tap = { entity, id, request: sheetState.showOnMapRequest }
+      return coveredByDetail(entity)
+    }}
     onlongpress={(point) => {
       if (!open) createOnMap?.openAt(point)
     }}

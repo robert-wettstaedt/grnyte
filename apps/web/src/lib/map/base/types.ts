@@ -20,9 +20,9 @@ export interface BlocksMapProps {
   /** Per-block route counts keyed by grade id (`gradeFk`), feeding the area/sector donut markers. */
   gradeCountByBlock?: Map<number, Map<number, number>>
   lineStrings?: null | string[]
-  /** Fired synchronously when a tapped feature is about to navigate to its detail sheet,
-   *  before the click bubbles to document, so the sheet can suppress its outside-click collapse. */
-  onfeatureopen?: () => void
+  /** Told before a tapped marker opens, and before the click reaches the document, where it would collapse the
+   *  sheet. Returns what will cover the map then. */
+  onfeatureopen?: (entity: MapEntity, id: number) => Covered
   /** Fired with the pressed `[lat, lng]` on touch long-press or mouse right-click
    *  (the quick-create entry point). Also suppresses the browser context menu. */
   onlongpress?: (point: [number, number]) => void
@@ -39,11 +39,16 @@ export interface BlocksMapProps {
    *  which reads the map *center* rather than navigating to tapped features). */
   pickMode?: boolean
   routeCountByBlock?: Map<number, number>
-  /** Block to highlight and lift above overlapping markers (the open block detail page). */
+  /** The open detail, highlighted above its neighbours. At most one is set. */
+  selectedAreaId?: number
   selectedBlockId?: number
+  selectedParkingId?: number
   /** A static thumbnail: hides control chrome and disables pan/zoom, so only `focus` drives the view. */
   static?: boolean
 }
+
+/** The map's edges that something else lies over, `[top, right, bottom, left]` in pixels. */
+export type Covered = [number, number, number, number]
 
 export interface LayerEntry {
   icon: IconName
@@ -60,6 +65,9 @@ export interface LayerView {
   zoom: number
 }
 
+/** The entities with a detail route under `(map)`, and so with a camera claim. */
+export type MapEntity = 'areas' | 'blocks' | 'parking'
+
 /** The marker layers toggle as one group. */
 export const MARKERS_LAYER_KEY = 'markers'
 export const OSM_LAYER_KEY = 'osm'
@@ -69,14 +77,3 @@ export type MapData = Pick<
   BlocksMapProps,
   'areas' | 'blocks' | 'gradeCountByBlock' | 'lineStrings' | 'parkingLocations' | 'routeCountByBlock'
 >
-
-// Below SECTOR_ZOOM only the (outer) area rects show, so the far view isn't cluttered with
-// every sector; from SECTOR_ZOOM the sector rects take over (a crowded region's from LATE_SECTOR_ZOOM).
-export const SECTOR_ZOOM = 11
-export const LATE_SECTOR_ZOOM = 13
-export const BLOCK_ZOOM = 14
-/** More far-view rects than this in one region, and it draws its top level instead. */
-export const CROWDED_TIER = 30
-export const BLOCK_LABEL_ZOOM = 15
-/** The scale one entity's own marker is framed at, as a floor rather than a target. */
-export const ENTITY_FOCUS_ZOOM = 16

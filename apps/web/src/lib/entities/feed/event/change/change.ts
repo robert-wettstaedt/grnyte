@@ -39,6 +39,7 @@ export type ChangeKind =
 export interface ChangeMapPoint extends Coords {
   /** A rough pin, drawn dashed the way the real map draws one. */
   estimated?: boolean
+  kind: 'block' | 'parking'
   /** `from` is where a pin used to be, `gone` one that has been removed entirely. */
   variant?: 'from' | 'gone' | 'pin'
 }
@@ -317,16 +318,21 @@ function locationChange(
     captionKey,
     metres: moved ? haversineMetres(from, to) : undefined,
     paths: field.cleared === true ? undefined : ctx.entities?.get(eventEntityKey(lineRef(line)))?.paths,
-    points: locationPoints(from, to),
+    // An area has no location of its own, so a pin on one is a parking spot.
+    points: locationPoints(from, to, line.objectType === 'area' ? 'parking' : 'block'),
   }
 }
 
 /** Where it was, where it is, or where it used to be. `estimated` rides along so a guessed pin
  *  is marked here the way it is on the real map. */
-function locationPoints(from: null | StoredCoords, to: null | StoredCoords): ChangeMapPoint[] {
+function locationPoints(
+  from: null | StoredCoords,
+  to: null | StoredCoords,
+  kind: ChangeMapPoint['kind'],
+): ChangeMapPoint[] {
   return [
-    ...(from == null ? [] : [{ ...from, variant: to == null ? ('gone' as const) : ('from' as const) }]),
-    ...(to == null ? [] : [{ ...to, variant: 'pin' as const }]),
+    ...(from == null ? [] : [{ ...from, kind, variant: to == null ? ('gone' as const) : ('from' as const) }]),
+    ...(to == null ? [] : [{ ...to, kind, variant: 'pin' as const }]),
   ]
 }
 

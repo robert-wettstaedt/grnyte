@@ -1,12 +1,14 @@
 import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
+import { inFullView } from '@grnyte/shared/map/markers/fade'
+import { MAX_ROOM_ZOOM } from '@grnyte/shared/map/markers/room'
+import { Polygon } from 'ol/geom'
 import { flushSync } from 'svelte'
 import { describe, expect, it } from 'vitest'
 import { createMapData } from './data.svelte'
 
 /**
- * The map draws three tiers at three zoom ranges: outer-area rects when zoomed out, sector rects in
- * the middle, block markers up close. A block that lands in no tier is invisible at that zoom,
- * which is what this is here to catch.
+ * The map draws outer areas when zoomed out, sectors in the middle, block markers up close. A block
+ * inside no shape is invisible at that zoom, which is what this is here to catch.
  */
 const block = (id: number, areas: { id: number; name: string; type: 'area' | 'sector' }[]): BlockDetail =>
   ({
@@ -24,51 +26,57 @@ const AREA = { id: 10, name: 'Forest', type: 'area' } as const
 const SECTOR = { id: 20, name: 'Wall', type: 'sector' } as const
 const ROOT_SECTOR = { id: 30, name: 'Root 2', type: 'sector' } as const
 
-const tiers = (blocks: BlockDetail[]) => {
-  const data = createMapData({ blocks })
-  return {
-    areaIds: data.areaTier.map(({ area }) => area.id),
-    sectorIds: data.sectorTier.map(({ area }) => area.id),
-  }
-}
+/** The areas and sectors in full view at `zoom`, by id. */
+const shownAt = (data: ReturnType<typeof createMapData>, zoom: number) =>
+  data.shapes.filter((shape) => inFullView(zoom, shape.zooms)).map(({ area }) => area.id)
 
-describe('createMapData tiers', () => {
-  it('groups a nested block under its outermost area and its sector', () => {
-    expect(tiers([block(1, [AREA, SECTOR])])).toEqual({ areaIds: [AREA.id], sectorIds: [SECTOR.id] })
+const at = (b: BlockDetail, lat: number, long: number, estimated = false) =>
+  ({ ...b, geolocation: { ...b.geolocation, estimated, lat, long } }) as BlockDetail
+
+describe('createMapData shapes by zoom', () => {
+  it('shows the outermost area from afar, its sector from 11, and neither once the blocks show', () => {
+    const data = createMapData({ blocks: [block(1, [AREA, SECTOR])] })
+    expect([5, 10, 11, 13, 14].map((zoom) => shownAt(data, zoom))).toEqual([
+      [AREA.id],
+      [AREA.id],
+      [SECTOR.id],
+      [SECTOR.id],
+      [],
+    ])
   })
 
-  it('puts a root sector in the area tier too, so its blocks do not vanish when zoomed out', () => {
-    expect(tiers([block(2, [ROOT_SECTOR])])).toEqual({ areaIds: [ROOT_SECTOR.id], sectorIds: [ROOT_SECTOR.id] })
+  it('keeps a root sector in one shape until its blocks show, so they do not vanish when zoomed out', () => {
+    const data = createMapData({ blocks: [block(2, [ROOT_SECTOR])] })
+    expect(data.shapes).toHaveLength(1)
+    expect([0, 11, 13].map((zoom) => shownAt(data, zoom))).toEqual([[30], [30], [30]])
+    expect(shownAt(data, 14)).toEqual([])
   })
 
-  it('leaves a block with no area chain in no tier', () => {
-    expect(tiers([block(3, [])])).toEqual({ areaIds: [], sectorIds: [] })
+  it('leaves a block with no area chain in no shape', () => {
+    expect(createMapData({ blocks: [block(3, [])] }).shapes).toEqual([])
   })
 })
 
-/** A tier as the layers draw it: one entry per rect, in insertion order. */
-const tierView = (data: ReturnType<typeof createMapData>, tier: 'area' | 'sector') =>
-  (tier === 'area' ? data.areaTier : data.sectorTier).map(({ area, bounds, gradeCounts, routeCount }) => ({
-    bounds,
-    gradeCounts: [...gradeCounts],
-    id: area.id,
-    name: area.name,
-    routeCount,
-  }))
+describe('createMapData lone shapes', () => {
+  const lone = (...blocks: BlockDetail[]) => createMapData({ blocks }).shapes.map((shape) => shape.lone)
 
-describe('createMapData tier contents', () => {
-  const at = (b: BlockDetail, lat: number, long: number) =>
-    ({ ...b, geolocation: { ...b.geolocation, lat, long } }) as BlockDetail
+  it('marks a shape whose blocks all sit on one spot, however many they are', () => {
+    expect(lone(block(1, [ROOT_SECTOR]))).toEqual([true])
+    expect(lone(block(1, [ROOT_SECTOR]), block(2, [ROOT_SECTOR]))).toEqual([true])
+    expect(lone(block(1, [ROOT_SECTOR]), at(block(2, [ROOT_SECTOR]), 49.31, 12.1))).toEqual([false])
+  })
+})
+
+describe('createMapData shape contents', () => {
   const OTHER_SECTOR = { id: 21, name: 'Slab', type: 'sector' } as const
-  const blocks = [
-    at(block(1, [AREA, SECTOR]), 49.3, 12.1),
-    at(block(2, [AREA, SECTOR]), 49.31, 12.12),
-    at(block(3, [AREA, OTHER_SECTOR]), 49.35, 12.2),
-    at(block(4, [ROOT_SECTOR]), 50, 13),
-    { ...block(5, [AREA, SECTOR]), geolocation: null } as unknown as BlockDetail,
-  ]
   const data = createMapData({
-    blocks,
+    blocks: [
+      at(block(1, [AREA, SECTOR]), 49.3, 12.1),
+      at(block(2, [AREA, SECTOR]), 49.31, 12.12),
+      at(block(3, [AREA, OTHER_SECTOR]), 49.35, 12.2),
+      at(block(4, [ROOT_SECTOR]), 50, 13),
+      { ...block(5, [AREA, SECTOR]), geolocation: null } as unknown as BlockDetail,
+    ],
     gradeCountByBlock: new Map([
       [1, new Map([[5, 2]])],
       [
@@ -89,111 +97,103 @@ describe('createMapData tier contents', () => {
     ]),
   })
 
-  it('sums, merges and frames the area tier', () => {
-    expect(tierView(data, 'area')).toMatchInlineSnapshot(`
-      [
-        {
-          "bounds": [
-            49.296,
-            12.092,
-            49.354,
-            12.207999999999998,
-          ],
-          "gradeCounts": [
-            [
-              5,
-              3,
-            ],
-            [
-              7,
-              4,
-            ],
-          ],
-          "id": 10,
-          "name": "Forest",
-          "routeCount": 8,
-        },
-        {
-          "bounds": [
-            49.9995,
-            12.9995,
-            50.0005,
-            13.0005,
-          ],
-          "gradeCounts": [
-            [
-              3,
-              1,
-            ],
-          ],
-          "id": 30,
-          "name": "Root 2",
-          "routeCount": 0,
-        },
-      ]
-    `)
+  it('sums the routes and merges the grades of the located blocks of each', () => {
+    const contents = data.shapes.map(({ area, gradeCounts, kind, routeCount }) => ({
+      grades: Object.fromEntries(gradeCounts),
+      kind,
+      name: area.name,
+      routeCount,
+    }))
+    expect(contents).toHaveLength(4)
+    expect(contents).toEqual(
+      expect.arrayContaining([
+        { grades: { 5: 3, 7: 4 }, kind: 'area', name: 'Forest', routeCount: 8 },
+        { grades: { 5: 3, 7: 4 }, kind: 'sector', name: 'Wall', routeCount: 7 },
+        { grades: {}, kind: 'sector', name: 'Slab', routeCount: 1 },
+        { grades: { 3: 1 }, kind: 'sector', name: 'Root 2', routeCount: 0 },
+      ]),
+    )
   })
 
-  it('sums, merges and frames the sector tier', () => {
-    expect(tierView(data, 'sector')).toMatchInlineSnapshot(`
-      [
-        {
-          "bounds": [
-            49.2992,
-            12.0984,
-            49.3108,
-            12.121599999999999,
-          ],
-          "gradeCounts": [
-            [
-              5,
-              3,
-            ],
-            [
-              7,
-              4,
-            ],
-          ],
-          "id": 20,
-          "name": "Wall",
-          "routeCount": 7,
-        },
-        {
-          "bounds": [
-            49.3495,
-            12.199499999999999,
-            49.350500000000004,
-            12.2005,
-          ],
-          "gradeCounts": [],
-          "id": 21,
-          "name": "Slab",
-          "routeCount": 1,
-        },
-        {
-          "bounds": [
-            49.9995,
-            12.9995,
-            50.0005,
-            13.0005,
-          ],
-          "gradeCounts": [
-            [
-              3,
-              1,
-            ],
-          ],
-          "id": 30,
-          "name": "Root 2",
-          "routeCount": 0,
-        },
-      ]
-    `)
+  it('draws an outline around the blocks that leaves the empty corner of an L outside', () => {
+    const [shape] = createMapData({
+      blocks: [
+        at(block(1, [SECTOR]), 49.3, 12.1),
+        at(block(2, [SECTOR]), 49.3, 12.12),
+        at(block(3, [SECTOR]), 49.32, 12.1),
+      ],
+    }).shapes
+    const outline = new Polygon([shape.ring])
+    for (const corner of [
+      [12.1, 49.3],
+      [12.12, 49.3],
+      [12.1, 49.32],
+    ])
+      expect(outline.intersectsCoordinate(corner)).toBe(true)
+    expect(outline.intersectsCoordinate([12.12, 49.32])).toBe(false)
+  })
+})
+
+describe('createMapData room for block markers', () => {
+  const rooms = (blocks: BlockDetail[], counts: [number, number][]) =>
+    createMapData({ blocks, routeCountByBlock: new Map(counts) }).blocks.map(({ block, room }) => [block.id, room])
+
+  it('gives the block with more routes its marker from 14, and one on the same spot only at the last step', () => {
+    const blocks = [block(1, [SECTOR]), block(2, [SECTOR]), at(block(3, [SECTOR]), 49.4, 12.1)]
+    const counts: [number, number][] = [
+      [1, 2],
+      [2, 5],
+      [3, 1],
+    ]
+    expect(rooms(blocks, counts)).toEqual([
+      [1, MAX_ROOM_ZOOM],
+      [2, 14],
+      [3, 14],
+    ])
+  })
+
+  it('does not let a block of another region take the room', () => {
+    const other = { ...block(2, [ROOT_SECTOR]), regionFk: 2 }
+    expect(
+      rooms(
+        [block(1, [SECTOR]), other],
+        [
+          [1, 2],
+          [2, 5],
+        ],
+      ),
+    ).toEqual([
+      [1, 14],
+      [2, 14],
+    ])
+  })
+
+  it('lets an exact location go before an estimated one', () => {
+    expect(rooms([at(block(1, [SECTOR]), 49.3, 12.1, true), block(2, [SECTOR])], [])).toEqual([
+      [1, MAX_ROOM_ZOOM],
+      [2, 14],
+    ])
   })
 })
 
 describe('createMapData thinning a crowded region', () => {
   type Node = { id: number; parentFk?: number; type: 'area' | 'sector' }
+
+  /** Two areas over 32 more, each with one sector of one block. */
+  const crowdedRegion = () => {
+    const areas: Node[] = [1, 2].map((id) => ({ id, type: 'area' }))
+    const blocks: BlockDetail[] = []
+    for (let id = 100; id < 132; id++) {
+      areas.push({ id, parentFk: id < 116 ? 1 : 2, type: 'area' }, { id: id * 10, parentFk: id, type: 'sector' })
+      blocks.push(
+        block(id, [
+          { id, name: `A${id}`, type: 'area' },
+          { id: id * 10, name: `S${id}`, type: 'sector' },
+        ]),
+      )
+    }
+    return { areas, blocks }
+  }
   /** One block per sector and one sector per area: today's far view draws those areas. */
   const region = (roots: number[], areasPerRoot: number, wrapper?: number) => {
     const nodes: Node[] = wrapper == null ? [] : [{ id: wrapper, type: 'area' }]
@@ -209,58 +209,67 @@ describe('createMapData thinning a crowded region', () => {
     }
     const areas = nodes.map((node) => ({ ...node, areas: [], name: `N${node.id}` }))
     const data = createMapData({ areas: areas as never, blocks })
-    const ids = (tier: { area: { id: number } }[]) => tier.map(({ area }) => area.id)
-    return {
-      far: ids(data.areaTier).length,
-      late: ids(data.lateSectorTier).length,
-      middle: ids(data.middleTier).length,
-      sectors: ids(data.sectorTier).length,
-      top: ids(data.areaTier).slice(0, 3),
+    const kindsAt = (zoom: number) => {
+      const shown = data.shapes.filter((shape) => inFullView(zoom, shape.zooms))
+      return `${shown.length} ${[...new Set(shown.map(({ kind }) => kind))].join('+')}`
     }
+    return { at11: kindsAt(11), at13: kindsAt(13), far: kindsAt(10), top: shownAt(data, 10).slice(0, 3) }
   }
 
   it("draws a crowded region by its top level, today's areas in the middle, its sectors late", () => {
-    expect(region([1, 2], 16)).toEqual({ far: 2, late: 32, middle: 32, sectors: 0, top: [1, 2] })
+    expect(region([1, 2], 16)).toEqual({ at11: '32 area', at13: '32 sector', far: '2 area', top: [1, 2] })
   })
 
   it('steps inside a lone wrapper to reach the top level', () => {
-    expect(region([1, 2, 3], 11, 9)).toEqual({ far: 3, late: 33, middle: 33, sectors: 0, top: [1, 2, 3] })
+    expect(region([1, 2, 3], 11, 9)).toEqual({ at11: '33 area', at13: '33 sector', far: '3 area', top: [1, 2, 3] })
   })
 
   it('leaves a deeper region under the limit as it is: regions 4 and 34 draw 18 and 15 today', () => {
-    expect(region([1, 2], 10)).toEqual({ far: 20, late: 0, middle: 0, sectors: 20, top: [100, 101, 102] })
+    expect(region([1, 2], 10)).toEqual({ at11: '20 sector', at13: '20 sector', far: '20 area', top: [100, 101, 102] })
   })
 
   it('leaves a region at or under the limit as it is: region 32 today is a wrapper over 14 areas', () => {
-    expect(region([1], 14, 9)).toEqual({ far: 14, late: 0, middle: 0, sectors: 14, top: [100, 101, 102] })
+    expect(region([1], 14, 9)).toEqual({ at11: '14 sector', at13: '14 sector', far: '14 area', top: [100, 101, 102] })
   })
 
   it("leaves a crowded region whose top level is today's areas as it is", () => {
-    expect(region([1], 31)).toEqual({ far: 31, late: 0, middle: 0, sectors: 31, top: [100, 101, 102] })
+    expect(region([1], 31)).toEqual({ at11: '31 sector', at13: '31 sector', far: '31 area', top: [100, 101, 102] })
   })
 
   it('leaves a region of exactly CROWDED_TIER areas as it is', () => {
-    expect(region([1, 2], 15)).toEqual({ far: 30, late: 0, middle: 0, sectors: 30, top: [100, 101, 102] })
+    expect(region([1, 2], 15)).toEqual({ at11: '30 sector', at13: '30 sector', far: '30 area', top: [100, 101, 102] })
   })
 
-  it('keeps every tier when an area sync changes nothing the tiers draw', () => {
-    const areas: Node[] = [1, 2].map((id) => ({ id, type: 'area' }))
-    const blocks: BlockDetail[] = []
-    for (let id = 100; id < 132; id++) {
-      areas.push({ id, parentFk: id < 116 ? 1 : 2, type: 'area' }, { id: id * 10, parentFk: id, type: 'sector' })
-      blocks.push(
-        block(id, [
-          { id, name: `A${id}`, type: 'area' },
-          { id: id * 10, name: `S${id}`, type: 'sector' },
-        ]),
-      )
-    }
+  it('draws one shape for a top level that also holds sectors of its own, until those take over at 13', () => {
+    const { areas, blocks } = crowdedRegion()
+    areas.push({ id: 20, parentFk: 1, type: 'sector' })
+    blocks.push(
+      block(20, [
+        { id: 1, name: 'Mixed', type: 'area' },
+        { id: 20, name: 'S', type: 'sector' },
+      ]),
+    )
+    const data = createMapData({ areas: areas.map((a) => ({ ...a, areas: [], name: `N${a.id}` })) as never, blocks })
+    expect(data.shapes.filter(({ area }) => area.id === 1)).toHaveLength(1)
+    expect([10, 12, 13].map((zoom) => shownAt(data, zoom).includes(1))).toEqual([true, true, false])
+  })
+
+  it("previews a crowded region's blocks from 13, another region's from 11", () => {
+    const sector = { id: 20, name: 'Wall', type: 'sector' } as const
+    expect(createMapData({ blocks: [block(1, [AREA, sector])] }).blocks[0].zooms.previewFrom).toBe(11)
+    const { areas: crowdedAreas, blocks } = crowdedRegion()
+    const data = createMapData({ areas: crowdedAreas.map((a) => ({ ...a, areas: [], name: '' })) as never, blocks })
+    expect(new Set(data.blocks.map(({ zooms }) => zooms.previewFrom))).toEqual(new Set([13]))
+  })
+
+  it('keeps every shape when an area sync changes nothing they draw', () => {
+    const { areas, blocks } = crowdedRegion()
     const props = $state({ areas: areas.map((area) => ({ ...area, areas: [], name: `N${area.id}` })), blocks })
     let runs = 0
     const stop = $effect.root(() => {
       const data = createMapData(props as never)
       $effect(() => {
-        void [data.areaTier, data.middleTier, data.sectorTier, data.lateSectorTier]
+        void [data.shapes, data.blocks]
         runs++
       })
     })
