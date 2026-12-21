@@ -52,8 +52,8 @@ export of `pickDistanceUnit`, which only its test uses.
 Test first: `1100` reads `1.1K`, then the comparison with `Intl`; for lists, three names in German. Subtract: the
 formatter kept in `$derived` in `ProfileView.svelte`, since `formatList` caches it.
 
-- [ ] 5.1 Create `packages/shared/src/i18n/list.ts` and `list.test.ts`: none, one, two and three names in en ("Ann, Bo, and Cy") and de ("Ann, Bo und Cy"). Use `formatList` in `ProfileView.svelte` and `settings/account/delete/+page.svelte` (modify). Verify neither file builds an `Intl.ListFormat`.
-- [ ] 5.2 Create `packages/shared/src/i18n/count.ts` and `count.test.ts`, comparing with `Intl`'s English compact format for every whole number to 20,000 and around 999,950, 1,000,000 and 1,150,000, plus the literals `1.1K` and `11K`. Use it in `ProfileHeader.svelte` and shorten the comment there (modify). Verify the test is red when it rounds with `toFixed(1)`.
+- [x] 5.1 Create `packages/shared/src/i18n/list.ts` and `list.test.ts`: none, one, two and three names in en ("Ann, Bo, and Cy") and de ("Ann, Bo und Cy"). Use `formatList` in `ProfileView.svelte` and `settings/account/delete/+page.svelte` (modify). Verify neither file builds an `Intl.ListFormat`.
+- [x] 5.2 Create `packages/shared/src/i18n/count.ts` and `count.test.ts`, comparing with `Intl`'s English compact format for every whole number to 20,000 and around 999,950, 1,000,000 and 1,150,000, plus the literals `1.1K` and `11K`. Use it in `ProfileHeader.svelte` and shorten the comment there (modify). Verify the test is red when it rounds with `toFixed(1)`.
 
 ## 6. Parent plan
 
