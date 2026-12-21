@@ -5,7 +5,9 @@
   "dependencies": {
     "@expo/ui": "~58.1.2",
     "@legendapp/list": "^3.9.4",
+    "@maplibre/maplibre-react-native": "^11.5.2",
     "@shopify/flash-list": "~2.3.2",
+    "@shopify/react-native-skia": "^2.14.0",
     "expo": "~58.1.3",
     "expo-blur": "~58.0.6",
     "expo-constants": "~58.0.16",

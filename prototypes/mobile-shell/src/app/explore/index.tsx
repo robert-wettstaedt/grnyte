@@ -71,6 +71,11 @@ export default function Explore() {
           </Pressable>
         ))}
       </View>
+      <View style={[styles.row, { top: insets.top + 480 }]}>
+        <Pressable onPress={() => router.navigate('/explore/markers' as never)} style={[styles.marker, { backgroundColor: '#264' }]}>
+          <Text style={{ color: 'white', fontWeight: '700', fontSize: 12 }}>markers</Text>
+        </Pressable>
+      </View>
       <Text style={{ position: 'absolute', left: 8, right: 8, top: insets.top + 300, fontSize: 11, color: '#222' }}>
         {p.results.join('\n\n')}
       </Text>

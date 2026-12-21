@@ -6,6 +6,8 @@
       "@/*": [
         "./src/*"
       ],
+      "@grnyte/shared/map/*": ["../../packages/shared/src/map/*"],
+      "#map/*": ["../../packages/shared/src/map/*"],
       "@/assets/*": [
         "./assets/*"
       ]

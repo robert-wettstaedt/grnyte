@@ -1,0 +1,33 @@
+{
+  "areas": [
+    { "id": 19621, "name": "Roadside", "type": "area", "parent": null },
+    { "id": 19622, "name": "Upper Woods", "type": "area", "parent": null },
+    { "id": 19623, "name": "Lower Woods", "type": "area", "parent": null },
+    { "id": 19624, "name": "The Approach", "type": "sector", "parent": 19621,
+      "grades": { "1": 1, "2": 1, "3": 3, "4": 1, "5": 2, "6": 1, "7": 1, "8": 2, "9": 1, "10": 1, "11": 2, "12": 1, "13": 1, "14": 1 } },
+    { "id": 19625, "name": "Upper Slabs", "type": "sector", "parent": 19622,
+      "grades": { "1": 1, "2": 1, "3": 1, "4": 1, "5": 1, "6": 3, "7": 2, "8": 1, "9": 2, "12": 1 } },
+    { "id": 19626, "name": "The Clearing", "type": "sector", "parent": 19622,
+      "grades": { "1": 1, "2": 1, "4": 2, "5": 1, "6": 1, "7": 1, "8": 1, "10": 1 } },
+    { "id": 19627, "name": "Lower Sector", "type": "sector", "parent": 19623,
+      "grades": { "3": 1, "6": 1, "7": 1, "9": 1, "10": 1, "11": 1, "13": 1, "15": 1 } }
+  ],
+  "blocks": [
+    { "id": 18930, "area": 19624, "name": "The Roof", "at": [14.8504886, 57.005347], "routes": 10 },
+    { "id": 18931, "area": 19624, "name": "Roadside Block", "at": [14.8483106, 57.004222], "routes": 3 },
+    { "id": 18932, "area": 19624, "name": "The Cube", "at": [14.8513646, 57.006697], "routes": 2 },
+    { "id": 18933, "area": 19624, "name": "First Block", "at": [14.8500926, 57.003097], "routes": 2, "estimated": true },
+    { "id": 18934, "area": 19624, "name": "Trail Block", "at": [14.8494986, 57.008047], "routes": 0 },
+    { "id": 18935, "area": 19625, "name": "North Slab", "at": [14.845763, 57.010407], "routes": 9 },
+    { "id": 18936, "area": 19625, "name": "Big Block", "at": [14.846973, 57.011282], "routes": 3 },
+    { "id": 18937, "area": 19625, "name": "Twin Blocks", "at": [14.847963, 57.009907], "routes": 2 },
+    { "id": 18938, "area": 19626, "name": "Green Wall", "at": [14.853023, 57.011907], "routes": 5 },
+    { "id": 18939, "area": 19626, "name": "The Prow", "at": [14.854123, 57.011032], "routes": 2 },
+    { "id": 18940, "area": 19626, "name": "Sunny Block", "at": [14.851813, 57.012657], "routes": 2 },
+    { "id": 18941, "area": 19627, "name": "The Cave", "at": [14.844443, 57.000657], "routes": 2 },
+    { "id": 18942, "area": 19627, "name": "Far Block", "at": [14.842903, 56.999282], "routes": 2 },
+    { "id": 18943, "area": 19627, "name": "River Block", "at": [14.846753, 57.001407], "routes": 2 },
+    { "id": 18944, "area": 19627, "name": "Flat Block", "at": [14.848183, 56.999907], "routes": 2 }
+  ],
+  "parking": [{ "id": 1, "at": [14.8492, 57.0043] }]
+}

@@ -28,6 +28,7 @@ export default function TabStack() {
       <Stack.Screen name="place" options={{ ...sheet, sheetInitialDetentIndex: LIST_PROBE ? 2 : 1, headerShown: false }} listeners={listeners as never} />
       {/* Option A2: one formSheet screen that keeps the place history itself. */}
       <Stack.Screen name="sheet" options={{ ...sheet, headerShown: false }} listeners={listeners as never} />
+      <Stack.Screen name="markers" options={{ headerShown: false }} />
       <Stack.Screen name="route/[id]" options={{ title: 'Route' }} />
     </Stack>
   );
