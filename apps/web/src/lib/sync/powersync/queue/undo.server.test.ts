@@ -56,6 +56,28 @@ describe('the Undo of a queued delete', () => {
     expect(sent.map((body) => body.name)).toEqual(['b.delete', 'b.delete', 'b.restore'])
   })
 
+  it('restores from the answer when the upload finishes right after its first read', async () => {
+    const id = await remove()
+    state.answers = [lost as never, applied]
+    await expect(upload()).rejects.toThrow()
+
+    let reads = 0
+    const racing = new Proxy(db, {
+      get(target, key) {
+        const value: unknown = Reflect.get(target, key, target)
+        if (typeof value !== 'function') return value
+        if (key !== 'get' && key !== 'getOptional') return value.bind(target)
+        return async (...args: unknown[]) => {
+          const row: unknown = await value.apply(target, args)
+          if (reads++ === 0) await upload()
+          return row
+        }
+      },
+    })
+
+    expect(await undoSnapshot(racing, id, soft)).toEqual(hard)
+  })
+
   it('keeps a pinned answer past the minute every other answer is kept', async () => {
     const id = await remove()
     await pinAnswer(db, id)
