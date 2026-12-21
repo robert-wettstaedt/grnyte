@@ -206,14 +206,32 @@ screens save a list (forms, the topo editor), since none of the four areas here 
 - A region's admin-written `attributions` never go into a MapLibre source's `attribution` (which is
   rendered as HTML); the app parses them with its own HTML parser, and the shared `creditParts` reduces the
   tree to text and safe links, as on the web.
-- Markers: one GeoJSON source per tier built from the PowerSync rows; tiers become layer
-  `minzoom`/`maxzoom` and filters, labels become symbol layers. The selected block is a filter on a
-  top layer.
-- Grade donuts: `buildGradeDonutSvg` output is rasterized with Skia and registered as a map image,
-  keyed by a hash of the grade summary, cached for the session. Alternative rejected: bucketing
-  donuts into a fixed set, which would change what the web shows.
+- Markers follow the `map/markers` spec and take every rule from `@grnyte/shared/map`: which zooms show a place
+  (`tiers`, `markers/fade`), outlines (`markers/hull`), sizes, colours and priorities (`markers/look`), and which
+  blocks are dots (`markers/room`). The app draws them; it decides nothing about them.
+- Outlines are fill and line layers with no `maxzoom`, one set per pair of `fullFrom` and `handover`. Each fades by an
+  `interpolate` on zoom with constant outputs from `fade`, since MapLibre samples outputs read from a feature at
+  whole zooms only. A shape with one spot loses its outline with its tint, unless it is selected.
+- Each group of markers is one drawn symbol layer that ignores placement, plus an unseen copy that blocks labels from
+  the middle of its own swap to the middle of the next. Splitting the drawn layer by phase makes markers blink at a
+  handover. The drawn layer's zoom range reaches half a level past its fades on both sides: MapLibre loads a layer per
+  whole zoom, and one that ends at its handover leaves no markers for half a second on the way out. Labels are symbol layers below, in `LABEL_PRIORITY` order. Blocks without room draw as dots until their
+  room zoom, one layer per half level.
+- Every marker image is drawn with Skia and registered with the map, count included, or a covered count shows through
+  its neighbour. Donuts use `buildGradeDonutSvg`, keyed by a hash of the grade summary, cached for the session.
+  Alternative rejected: bucketing donuts into a fixed set, which would change what the web shows.
+- A region can hold thousands of places, and a phone paid for that on the web in two ways. Over a hundred new marker
+  images in one frame froze a pinch for almost 0.4 s, so draw images in small groups and before their tier shows, never
+  all as it appears. Drawing thousands of outlines took the graphics chip up to 190 ms, so count them as expensive
+  until measured. The web's own remedies (`layer.ts`, `sheet.ts`) work around OpenLayers and are not to be copied.
+  The spike drew 55 real blocks at most, so measure the seeded `Volume Test` region
+  (`seed-volume.ts`) early in #1287, before the layers settle.
+- A tap resolves in the order of `map/markers`: marker, name, a marker's 44-point area, outline; a dot in reach goes to
+  the nearest centre. Every kind's name takes taps. The camera then makes the least move that keeps the selection clear
+  of the sheet (`reveal`), and closing the sheet leaves the map there.
 - Dark mode: `raster-brightness-min` and `-max` swapped and `raster-saturation` lowered on the OSM
-  layer, matching the web's CSS filter.
+  layer, matching the web's CSS filter. Region layers stay as they are, so markers draw the theme's `shadow` in their
+  image and hull outlines get a wider, faint dark line layer below them (`map/markers`).
 - Location: `expo-location`'s new API with its default provider chain (Google Play services, then
   the Android framework), while-in-use only, heading from the compass. The dot and heading cone are
   a GeoJSON point layer fed from it, not MapLibre's own location component, so one source works
