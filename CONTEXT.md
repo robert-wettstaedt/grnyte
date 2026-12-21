@@ -246,8 +246,11 @@ and routes, reordering blocks and topos, topo lines, deleting own topo photos, a
 Every intent is sent as made, in order, with two exceptions: a create never tried and deleted before upload, with no
 queued create naming it (or deleted by an area, block, route or ascent delete, which takes what was made under it), is
 completed unsent together with every intent naming its row (`queued_rows` keeps that
-decision, a day for an Undo, which then goes out as the create); and once an edit of an entity (its **subject**,
-`routes:<id>`) is refused, the later edits of it queued behind are refused unsent under that one. A move, merge or
+decision and `dropped_writes` those intents, a day for an Undo, which then goes out as the create with them behind it, in
+order; undone alone, a row made under one that stays deleted goes out by itself and is refused with what it
+carried); and once an edit of an entity (its **subject**, `routes:<id>`) is refused, the later edits of it queued behind are
+refused unsent under that one. Nothing is dropped while a queued move, merge, reorder or line save naming the row, or one
+made under it, changes another row than the deleted one: all of it is sent, the delete last. A move, merge or
 reorder **places** each row it names and the area or block it puts them in or orders (`routes:<id>:place`): once one
 is refused, later moves, merges and reorders sharing a place are refused with it, while edits still go. A move never sent and then undone (its Undo names it, `undoes`) is skipped, and the Undo
 goes out alone. A row made on the device is named by its **device
@@ -257,7 +260,8 @@ id**, a uuid its create carries; the server answers a resent create with the fir
 A queued write the server would not apply (the route went, the permission ended), kept on the device
 with its values until the person dismisses it, and offered for correcting while its subject is still there. A move is
 refused when a row sits under neither the parent the device showed (its `was`) nor the destination: someone moved it
-first. A reorder is refused when the order changed since the reader started arranging (its `was` hashes that
+first. A refused write is never sent again: the refusal and the mark that says so are stored in one step, so it keeps its
+message, or stays dismissed, when the app closes on it. A reorder is refused when the order changed since the reader started arranging (its `was` hashes that
 starting order), unless it already stands as asked. A merge is refused when a survivor field its patch overwrites
 changed since the device showed it (its `was`). Every
 queued write naming a refused create, and every later queued edit of a refused edit's subject, is refused with it,

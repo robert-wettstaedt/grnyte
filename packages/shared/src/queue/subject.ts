@@ -78,6 +78,7 @@ export async function onDevice(db: AbstractPowerSyncDatabase, table: RowTable, i
 export const mergeEntry = (table: 'areas' | 'blocks' | 'routes') => {
   type Args = { sourceId: number | string; survivorId: number | string }
   return {
+    changes: (args: Args) => [args.sourceId, args.survivorId],
     describe: async (args: Args, db: AbstractPowerSyncDatabase) =>
       (await describeRow(db, table, args.sourceId, 'merge')) ?? describeRow(db, table, args.survivorId, 'merge'),
     places: (args: Args) => [placeKey(table, args.sourceId), placeKey(table, args.survivorId)],
@@ -97,6 +98,7 @@ export const moveEntry = <Ids extends string, Parent extends string>(
   const parents = table === 'routes' ? 'blocks' : 'areas'
   type Args = Record<Ids, (number | string)[]> & Record<Parent, null | number | string> & { undoes?: string }
   return {
+    changes: (args: Args) => args[ids],
     describe: (args: Args, db: AbstractPowerSyncDatabase) => describeRow(db, table, args[ids][0], 'move'),
     // The destination too: a reorder of it waits on, and is refused with, a move into it.
     places: (args: Args) => [

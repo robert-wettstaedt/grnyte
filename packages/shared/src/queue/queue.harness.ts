@@ -78,6 +78,30 @@ export const outcomes = (...ids: string[]) =>
       ),
     ),
   )
+type Row = { parent?: string; uuid: string }
+const quiet = { apply: async () => {}, reopen: async () => undefined }
+/** A mutator of each kind on device rows, without an optimistic write. */
+export const rowEntries: Record<string, QueueEntry<Row>> = {
+  // Changes its row and `parent`, as two rows moved together.
+  'r.both': {
+    ...quiet,
+    changes: (args) => [args.uuid, ...(args.parent == null ? [] : [args.parent])],
+    refersTo: (args) => [args.uuid],
+  },
+  'r.create': {
+    ...quiet,
+    creates: (args) => args.uuid,
+    refersTo: (args) => (args.parent == null ? undefined : [args.parent]),
+  },
+  'r.delete': { ...quiet, cascades: true, removes: (args) => args.uuid },
+  // Changes its row alone and needs the other, as a move into a new parent.
+  'r.link': { ...quiet, refersTo: (args) => [args.parent!, args.uuid] },
+  'r.move': { ...quiet, places: (args) => [`rows:${args.uuid}:place`] },
+  'r.restore': { ...quiet, restores: (args) => args.uuid },
+  'r.save': quiet,
+  'r.update': { ...quiet, refersTo: (args) => [args.uuid], subject: (args) => `rows:${args.uuid}` },
+}
+export const queueRow = (name: string, args: Row) => enqueue(db, name, rowEntries[name], args, 'account')
 export const queued = async () => (await db.getAll('select 1 from ps_crud')).length
 
 beforeEach(() => {

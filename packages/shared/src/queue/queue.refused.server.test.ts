@@ -1,22 +1,19 @@
-import { createUploader, enqueue, settle, type QueueEntry } from '#queue/queue'
-import { closing, db, log, outcomes, queued, send, sent, state, type Answer } from '#queue/queue.harness'
+import { createUploader, settle } from '#queue/queue'
+import {
+  closing,
+  db,
+  rowEntries as entries,
+  log,
+  outcomes,
+  queueRow as queue,
+  queued,
+  send,
+  sent,
+  state,
+  type Answer,
+} from '#queue/queue.harness'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-type Row = { parent?: string; uuid: string }
-const quiet = { apply: async () => {}, reopen: async () => undefined }
-const entries: Record<string, QueueEntry<Row>> = {
-  'r.create': {
-    ...quiet,
-    creates: (args) => args.uuid,
-    refersTo: (args) => (args.parent == null ? undefined : [args.parent]),
-  },
-  'r.delete': { ...quiet, cascades: true, removes: (args) => args.uuid },
-  'r.move': { ...quiet, places: (args) => [`rows:${args.uuid}:place`] },
-  'r.restore': { ...quiet, restores: (args) => args.uuid },
-  'r.save': quiet,
-  'r.update': { ...quiet, subject: (args) => `rows:${args.uuid}` },
-}
-const queue = (name: keyof typeof entries, args: Row) => enqueue(db, name, entries[name], args, 'account')
 const ok: Answer = { json: { data: 1 }, ok: true, status: 200 }
 const no: Answer = { json: { message: 'nope' }, ok: false, status: 400 }
 
@@ -58,7 +55,7 @@ it('tells nothing of a dropped write, and of all that a refused Undo brings back
   state.answers = [no]
   const [parent, uuid] = [crypto.randomUUID(), crypto.randomUUID()]
   await queue('r.create', { uuid: parent })
-  await queue('r.create', { parent, uuid })
+  const child = await queue('r.create', { parent, uuid })
   await queue('r.delete', { uuid: parent })
   await upload()
   expect([sent, told()]).toEqual([[], []])
@@ -68,8 +65,7 @@ it('tells nothing of a dropped write, and of all that a refused Undo brings back
 
   expect(told()).toEqual([
     [undo, 'nope'],
-    // Sent again under its row's uuid, as its first id went with the drop.
-    [uuid, null],
+    [child, null],
   ])
 })
 
