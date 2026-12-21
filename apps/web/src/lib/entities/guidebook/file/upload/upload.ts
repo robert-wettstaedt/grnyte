@@ -59,7 +59,7 @@ export const imageRejection = (file: File): ImageRejection | null => {
 /** Container formats routed to the video pipeline. Bunny transcodes almost
  *  anything, so the list only backstops files whose MIME type the browser
  *  reports as empty (mirrors the HEIC rescue for images). */
-export const VIDEO_EXTENSIONS = ['mp4', 'mov', 'm4v', 'webm'] as const
+const VIDEO_EXTENSIONS = ['mp4', 'mov', 'm4v', 'webm'] as const
 
 export const isVideoFile = (file: File): boolean =>
   file.type.startsWith('video/') || (VIDEO_EXTENSIONS as readonly string[]).includes(extensionOf(file.name) ?? '')

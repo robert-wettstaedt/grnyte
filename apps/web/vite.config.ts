@@ -156,8 +156,7 @@ export default defineConfig({
     // Pinning turns that into a reviewed diff.
     //
     // Raising it was measured and buys nothing: application JS is byte-identical at safari17.4
-    // and six bytes LARGER at safari18. The only construct lowered at this floor is the `v`-flag
-    // regex in entities/feed/reaction/model/dto.ts, which tree-shakes into the server bundle. The CSS saving
+    // and six bytes LARGER at safari18. The CSS saving
     // (193 to 557 bytes gzipped) is smaller than this build's own run-to-run variance. The cost
     // would be every iPhone hardware-capped at iOS 16.x, on a PWA used outdoors on old phones.
     //

@@ -1,4 +1,3 @@
-import { randomId } from '$lib/components/forms/core/randomId'
 import type { Conflict } from '$lib/components/forms/seed/was'
 import { formError } from '$lib/components/forms/validation/schemas'
 // The offline write queue: plain TypeScript, no Svelte, SvelteKit or browser global, so a native app can take it.
@@ -48,10 +47,6 @@ type QueuedRow = {
   state: 'dropped' | 'refused' | 'sent'
   through: null | number
 }
-/** The name and description a create typed, to copy once it is refused. */
-export const createdWords = (args: { description?: null | string; name?: string }): string | undefined =>
-  [args.name, args.description].filter((text) => !!text).join('\n\n') || undefined
-
 /** The name and description an edit changed, to copy once its subject is gone. */
 export function editedWords(args: { description?: null | string; name?: string; was?: object }): string | undefined {
   const was = args.was ?? {}
@@ -130,10 +125,13 @@ export type Sender = (body: string) => Promise<
     }
 >
 
-/** What a refused write was about: the entity's kind and display name, and what the write did to it. */
+/** What a refused write was about: the entity's kind and name, and what the write did to it. */
 export type Subject = {
   kind: 'area' | 'ascent' | 'block' | 'route' | 'sector'
+  /** As stored: the app words an empty one. */
   name: string
+  /** A block's place in its sector, which names one without a name. */
+  order?: number
   /** The entity page that shows it (`blocks:3` for a topo's lines). */
   page: string
   what: 'ascent' | 'comment' | 'create' | 'edit' | 'lines' | 'merge' | 'move' | 'reorder'
@@ -357,7 +355,7 @@ function droppable(
   uuid: string,
   later: { cascades?: true; creates?: string; refersTo?: string[]; removes?: string; restores?: string }[],
 ) {
-  const last = later.findLast((other) => other.removes === uuid || other.restores === uuid)
+  const last = later.filter((other) => other.removes === uuid || other.restores === uuid).at(-1)
   if (last?.removes !== uuid) return false
   return last.cascades === true || !later.some((other) => other.creates != null && other.refersTo?.includes(uuid))
 }
@@ -375,6 +373,44 @@ function parentsFirst<T extends { id: string }>(rows: T[], refersTo: (row: T) =>
 
 const rowOf = (db: AbstractPowerSyncDatabase, uuid: string) =>
   db.getOptional<QueuedRow>('select state, root, name, args, through from queued_rows where id = ?', [uuid])
+
+/** Queues a mutator call with its optimistic write; answers the write id it will be sent under. */
+export async function enqueue<Args>(
+  db: AbstractPowerSyncDatabase,
+  name: string,
+  entry: QueueEntry<Args>,
+  args: Args,
+  account: string,
+): Promise<string> {
+  // SQLite's own uuid, a v4 one: React Native has no `crypto`.
+  return db.writeTransaction(async (tx) => {
+    const { id } = await tx.get<{ id: string }>('select uuid() as id')
+    await entry.apply(tx, args, account)
+    await tx.execute('insert into mutations (id, name, args, created_at) values (?, ?, ?, ?)', [
+      id,
+      name,
+      JSON.stringify(args),
+      now(),
+    ])
+    return id
+  })
+}
+
+/** {@link queuedWrites} without the mutators named in `except`: what the sign-out prompt counts as changes. */
+export async function queuedChanges(db: AbstractPowerSyncDatabase, except: readonly string[]): Promise<number> {
+  const row = await db.get<{ n: number }>(
+    `select count(*) as n from ps_crud where data ->> '$.type' = 'mutations'
+      and data ->> '$.data.name' not in (select value from json_each(?))`,
+    [JSON.stringify(except)],
+  )
+  return row.n
+}
+
+/** Writes not sent yet: one intent each, though a write puts its optimistic rows in the upload queue too. */
+export async function queuedWrites(db: AbstractPowerSyncDatabase): Promise<number> {
+  const row = await db.get<{ n: number }>(`select count(*) as n from ps_crud where data ->> '$.type' = 'mutations'`)
+  return row.n
+}
 
 /** Queues again, as they were stored, the writes refused with create `id`, once that create is queued again, and
  *  clears its notice. Parents first: refusals stored in one millisecond keep no order. */
@@ -461,56 +497,6 @@ function outcomeOf(answer: NonNullable<Awaited<ReturnType<Sender>>>, failing: bo
   }
 }
 
-/** Where each account's count of queued writes is mirrored, readable where its database is not open. */
-export const queuedKey = (account: string) => `grnyte-queued-${account}`
-
-/** Queues a mutator call with its optimistic write; answers the write id it will be sent under. */
-export async function enqueue<Args>(
-  db: AbstractPowerSyncDatabase,
-  name: string,
-  entry: QueueEntry<Args>,
-  args: Args,
-  account: string,
-): Promise<string> {
-  const id = randomId()
-  await db.writeTransaction(async (tx) => {
-    await entry.apply(tx, args, account)
-    await tx.execute('insert into mutations (id, name, args, created_at) values (?, ?, ?, ?)', [
-      id,
-      name,
-      JSON.stringify(args),
-      now(),
-    ])
-  })
-  return id
-}
-
-/** {@link queuedWrites} without the mutators named in `except`: what the sign-out prompt counts as changes. */
-export async function queuedChanges(db: AbstractPowerSyncDatabase, except: readonly string[]): Promise<number> {
-  const row = await db.get<{ n: number }>(
-    `select count(*) as n from ps_crud where data ->> '$.type' = 'mutations'
-      and data ->> '$.data.name' not in (select value from json_each(?))`,
-    [JSON.stringify(except)],
-  )
-  return row.n
-}
-
-/** Queued writes of every account on this device, as last mirrored: a sign-out deletes every account's file. */
-export function queuedOnDevice(storage: Pick<Storage, 'getItem' | 'key' | 'length'>): number {
-  let count = 0
-  for (let i = 0; i < storage.length; i++) {
-    const key = storage.key(i)
-    if (key?.startsWith(queuedKey(''))) count += Number(storage.getItem(key)) || 0
-  }
-  return count
-}
-
-/** Writes not sent yet: one intent each, though a write puts its optimistic rows in the upload queue too. */
-export async function queuedWrites(db: AbstractPowerSyncDatabase): Promise<number> {
-  const row = await db.get<{ n: number }>(`select count(*) as n from ps_crud where data ->> '$.type' = 'mutations'`)
-  return row.n
-}
-
 /** A device row's serial: never a server one, so nothing can mistake it for one. */
 export const deviceNid = () => -(1 + Math.floor(Math.random() * 2 ** 31))
 
@@ -550,8 +536,10 @@ export async function parentlessHref(
   const row = await db.getOptional<{ region_fk: number }>(`select region_fk from ${parent.table} where ${where}`, [
     value,
   ])
-  const query = new URLSearchParams({ ...params, ...(row == null ? {} : { regionFk: String(row.region_fk) }) })
-  return query.toString() !== '' ? `${path}?${query}` : path
+  const query = Object.entries({ ...params, ...(row == null ? {} : { regionFk: String(row.region_fk) }) })
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&')
+  return query !== '' ? `${path}?${query}` : path
 }
 
 /** An edit's optimistic write: the columns of the fields its `was` names, and the row marked `pending`. `columns` maps a field to its column and new value. */

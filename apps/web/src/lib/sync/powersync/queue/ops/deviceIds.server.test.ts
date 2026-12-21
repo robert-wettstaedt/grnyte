@@ -70,6 +70,18 @@ it('keys a refusal by the row nid its page resolves, whether the edit named the 
   expect(byUuid?.page).toBe('routes:9')
 })
 
+it('hands over a block by its stored name and its place, for the app to word', async () => {
+  await db.execute(`insert into blocks (id, nid, name, "order", area_fk, region_fk) values ('b', 10, null, 2, 7, 2)`)
+
+  expect(await describeRow(db, 'blocks', 10, 'edit')).toEqual({
+    kind: 'block',
+    name: '',
+    order: 2,
+    page: 'blocks:10',
+    what: 'edit',
+  })
+})
+
 it('names a refused create from its args once its device row is gone', async () => {
   const gone = '0b6f3c1e-6a1d-4d9e-9a51-6c2f1f0a7a09'
   const subject = await createEntry('routes', 'blockId').describe({ blockId: 8, name: 'Orphan', uuid: gone }, db)

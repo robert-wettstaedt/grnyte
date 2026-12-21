@@ -1,8 +1,6 @@
-import { blockName } from '$lib/entities/guidebook/block/model/mapper'
-import { toDisplayName } from '$lib/entities/ref/displayName'
 import { placeKey, subjectKey, type RowTable } from '$lib/entities/ref/subject'
 import type { AbstractPowerSyncDatabase } from '@powersync/web'
-import { createdWords, deviceRefs, rowWhere, type Subject } from '../queue'
+import { deviceRefs, rowWhere, type Subject } from '../queue'
 
 const NAME_QUERY = {
   areas: (where: string) => `select nid, name, type from areas where ${where}`,
@@ -14,6 +12,10 @@ const NAME_QUERY = {
 }
 
 const CREATE_KINDS = { areas: 'area', ascents: 'ascent', blocks: 'block', routes: 'route' } as const
+
+/** The name and description a create typed, to copy once it is refused. */
+const createdWords = (args: { description?: null | string; name?: string }): string | undefined =>
+  [args.name, args.description].filter((text) => !!text).join('\n\n') || undefined
 
 /** A refusal's subject read from the device by kind and id, or nothing once it is gone. */
 export async function describeRow(
@@ -30,10 +32,10 @@ export async function describeRow(
   if (row == null) return undefined
   // By the row's nid, as its page resolves it: an edit of a row made offline names its uuid.
   const page = subjectKey(table, row.nid)
-  if (table === 'blocks') return { kind: 'block', name: blockName(row.name ?? '', row.order ?? 0), page, what }
-  if (table === 'ascents') return { kind: 'ascent', name: toDisplayName(row.name ?? ''), page, what }
+  if (table === 'blocks') return { kind: 'block', name: row.name ?? '', order: row.order ?? 0, page, what }
+  if (table === 'ascents') return { kind: 'ascent', name: row.name ?? '', page, what }
   const kind = table === 'routes' ? 'route' : row.type === 'sector' ? 'sector' : 'area'
-  return { kind, name: toDisplayName(row.name ?? ''), page, what }
+  return { kind, name: row.name ?? '', page, what }
 }
 
 /** An entity edit's queue fields: what its refusal names, the form it reopens and its subject. */
@@ -55,7 +57,7 @@ export const createEntry = <Parent extends string>(table: RowTable, parent: Pare
     describe: async (args: Args, db: AbstractPowerSyncDatabase): Promise<Subject> =>
       (await describeRow(db, table, args.uuid, 'create')) ?? {
         kind: CREATE_KINDS[table],
-        name: toDisplayName(args.name ?? ''),
+        name: args.name ?? '',
         page: subjectKey(table, args.uuid),
         what: 'create',
       },

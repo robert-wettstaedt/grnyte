@@ -11,7 +11,6 @@ vi.mock('../read/read.remote', () => ({ readQuery: vi.fn() }))
 const db = { file: 'account' }
 const queue = vi.hoisted(() => ({
   answerOf: vi.fn(),
-  createdWords: vi.fn(),
   deviceRefs: vi.fn(),
   editedWords: vi.fn(),
   enqueue: vi.fn(),

@@ -83,7 +83,7 @@ export async function removeOnDevice(tx: Transaction, table: RowTable, id: numbe
 }
 
 /** An Undo's optimistic write: what {@link removeOnDevice} kept aside for `uuid`, back as it was. */
-export async function restoreOnDevice(tx: Transaction, uuid: string | undefined) {
+async function restoreOnDevice(tx: Transaction, uuid: string | undefined) {
   if (uuid == null) return
   const kept = await tx.getOptional<{ rows: string }>('select rows from removed_rows where id = ?', [uuid])
   if (kept == null) return
