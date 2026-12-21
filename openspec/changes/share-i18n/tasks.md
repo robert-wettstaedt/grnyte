@@ -11,8 +11,8 @@ the code: one test, then its code, then the next. "Subtract" names code that goe
 
 Test first: none. A move of data has no behaviour to test; the fresh compile in 1.1 is red until every path is right.
 
-- [ ] 1.1 Move `messages/` and `project.inlang/settings.json` to `packages/shared/` with `git mv`, unedited, and point `apps/web/vite.config.ts`, `generate:paraglide` in `apps/web/package.json` and `machine-translate` in the root `package.json` at them (modify). Verify `npm run check -w @grnyte/web` and `npm run build -w @grnyte/web` pass after deleting `apps/web/src/lib/paraglide/`, so a runtime compiled earlier cannot hide a wrong path.
-- [ ] 1.2 Correct the path in `AGENTS.md`, `.agents/skills/add-i18n-keys/SKILL.md` and `openspec/config.yaml` (modify), and say in `packages/shared/AGENTS.md` that the catalogue lives in the package, each app compiles its own runtime from it, and a library helper takes its string or locale as an argument. Verify a grep for `messages/` and `project.inlang` outside `openspec/changes/`, `prototypes/` and `infra/email/messages` finds only the new path.
+- [x] 1.1 Move `messages/` and `project.inlang/settings.json` to `packages/shared/` with `git mv`, unedited, and point `apps/web/vite.config.ts`, `generate:paraglide` in `apps/web/package.json` and `machine-translate` in the root `package.json` at them (modify). Verify `npm run check -w @grnyte/web` and `npm run build -w @grnyte/web` pass after deleting `apps/web/src/lib/paraglide/`, so a runtime compiled earlier cannot hide a wrong path.
+- [x] 1.2 Correct the path in `AGENTS.md`, `.agents/skills/add-i18n-keys/SKILL.md` and `openspec/config.yaml` (modify), and say in `packages/shared/AGENTS.md` that the catalogue lives in the package, each app compiles its own runtime from it, and a library helper takes its string or locale as an argument. Verify a grep for `messages/` and `project.inlang` outside `openspec/changes/`, `prototypes/` and `infra/email/messages` finds only the new path.
   - Apply note: `packages/shared/project.inlang/settings.json` keeps `./messages/{locale}.json`, which is relative and correct.
   - Apply note: the web's mutation run copies `apps/web` into a sandbox, where the relative `project` path already points elsewhere. Run `npm run test:mutation -w @grnyte/web -- --dryRunOnly` before and after 1.1; the result must not change.
 
@@ -21,19 +21,19 @@ Test first: none. A move of data has no behaviour to test; the fresh compile in 
 Test first: the "just now" case passes its own text ("a moment ago") and expects it back, red while the function still asks
 Paraglide. The other cases stay green through the move.
 
-- [ ] 2.1 In the web's `relativeTime.ts`, add the `justNow` argument to `formatUploadedAt`, type its locale `string` and drop both Paraglide imports; pass `m.time_justNow()` in `ago.svelte.ts`; pass the text in `relativeTime.test.ts` (modify). Verify the web test passes, and no Paraglide import is left in `relativeTime.ts`.
+- [x] 2.1 In the web's `relativeTime.ts`, add the `justNow` argument to `formatUploadedAt`, type its locale `string` and drop both Paraglide imports; pass `m.time_justNow()` in `ago.svelte.ts`; pass the text in `relativeTime.test.ts` (modify). Verify the web test passes, and no Paraglide import is left in `relativeTime.ts`.
   - Apply note: the "just now in German" case now only echoes its argument, so drop it. 7.4 covers the German text.
-- [ ] 2.2 Add `./i18n/*` to `exports` and `#i18n/*` to `imports` in `packages/shared/package.json`, one added line each, and pin `TZ: 'UTC'` in `packages/shared/vitest.config.ts` (modify). Move `relativeTime.ts` and its test to `packages/shared/src/i18n/` with `git mv`, their code unedited, and repoint every importer (modify). Remove the test's entry from `THREAD_HOSTILE_TESTS` in `apps/web/stryker/vitest.config.ts`. Verify both typechecks are clean, no file imports `$lib/ui/i18n/relativeTime`, and the shared tests pass with `TZ=Pacific/Auckland` set in the shell, where they fail without the pin.
-- [ ] 2.3 Take `perLocale` out of `relativeTime.ts` into `packages/shared/src/i18n/perLocale.ts` (create), and correct the comments that name web files or Paraglide. Verify the shared tests and `npm run check` in `packages/shared` pass.
+- [x] 2.2 Add `./i18n/*` to `exports` and `#i18n/*` to `imports` in `packages/shared/package.json`, one added line each, and pin `TZ: 'UTC'` in `packages/shared/vitest.config.ts` (modify). Move `relativeTime.ts` and its test to `packages/shared/src/i18n/` with `git mv`, their code unedited, and repoint every importer (modify). Remove the test's entry from `THREAD_HOSTILE_TESTS` in `apps/web/stryker/vitest.config.ts`. Verify both typechecks are clean, no file imports `$lib/ui/i18n/relativeTime`, and the shared tests pass with `TZ=Pacific/Auckland` set in the shell, where they fail without the pin.
+- [x] 2.3 Take `perLocale` out of `relativeTime.ts` into `packages/shared/src/i18n/perLocale.ts` (create), and correct the comments that name web files or Paraglide. Verify the shared tests and `npm run check` in `packages/shared` pass.
 
 ## 3. Name order (F1.2)
 
 Test first: the Swedish case in 3.1. Subtract: the `sortByName` overload without `id`, which only tests use, and the
 collator's own `Map`.
 
-- [ ] 3.1 Create `packages/shared/src/i18n/collator.ts` with `nameCollator(locale)` over `perLocale` and `sortByName(rows, locale, id, direction)`, and move `collator.test.ts` beside it without its Paraglide mock. Add a case that the given locale decides: in `sv`, "ärger" sorts after "Zecke". Verify the shared tests pass, and the new case is red when the collator ignores its argument.
+- [x] 3.1 Create `packages/shared/src/i18n/collator.ts` with `nameCollator(locale)` over `perLocale` and `sortByName(rows, locale, id, direction)`, and move `collator.test.ts` beside it without its Paraglide mock. Add a case that the given locale decides: in `sv`, "ärger" sorts after "Zecke". Verify the shared tests pass, and the new case is red when the collator ignores its argument.
   - Apply note: the moved cases pass `de` and an `id`, which they leave out today. `toSorted` becomes `[...rows].sort`, or the shared typecheck fails.
-- [ ] 3.2 Reduce the web's `collator.ts` to the bindings of design 4 (modify). Verify the web typecheck and `routes/sort.test.ts` under `areas/[id]` pass with no importer changed.
+- [x] 3.2 Reduce the web's `collator.ts` to the bindings of design 4 (modify). Verify the web typecheck and `routes/sort.test.ts` under `areas/[id]` pass with no importer changed.
   - Apply note: that test reaches `nameCollator` only. The other bindings are covered by the typecheck, the e2e suite and 7.4.
 
 ## 4. Units (F1.2)
