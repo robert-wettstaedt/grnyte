@@ -59,20 +59,30 @@ Test first: `imageRejection` with a plain `{ name, size }`, red in the typecheck
 
 ## 7. Docs and the parent plan
 
-- [ ] 7.1 Update the paths in `CONTEXT.md` (**intent**), `apps/web/AGENTS.md` and `.agents/skills/scaffold-entity/SKILL.md`, and in `packages/shared/AGENTS.md` the allowed globals, zod and the `entities/` layout (modify). Verify `grep` finds no moved path in them.
-- [ ] 7.2 In `add-native-app/design.md`, name the new files in the context and decisions 1 and 5, that `blocks.create` moves with #1292 and the other guidebook entries with the native edit screens, how the app reads `cause`, and that Save is queueable now, where decision 34 and the proposal's non-goal say it waits for #1148; in its `tasks.md`, list #1374, the check of design 6, under the foundations (#1299) (modify). Verify `openspec validate add-native-app` passes and each named file exists.
+- [x] 7.1 Update the paths in `CONTEXT.md` (**intent**), `apps/web/AGENTS.md` and `.agents/skills/scaffold-entity/SKILL.md`, and in `packages/shared/AGENTS.md` the allowed globals, zod and the `entities/` layout (modify). Verify `grep` finds no moved path in them.
+- [x] 7.2 In `add-native-app/design.md`, name the new files in the context and decisions 1 and 5, that `blocks.create` moves with #1292 and the other guidebook entries with the native edit screens, how the app reads `cause`, and that Save is queueable now, where decision 34 and the proposal's non-goal say it waits for #1148; in its `tasks.md`, list #1374, the check of design 6, under the foundations (#1299) (modify). Verify `openspec validate add-native-app` passes and each named file exists.
 
 ## 8. Verification sweep
 
-- [ ] 8.1 Run 1.1's throwaway test again. Verify its file equals the baseline, then delete the test.
-- [ ] 8.2 Over the touched paths: `npx prettier --write`, `npx eslint`, the shared tests, the web `browser`, `server` and `server-serial` projects, both typechecks, `npm run lint:unused`, `lint:duplication`, `lint:health` (`npm run lint:baseline` only for entries the moves made stale), a production build, then `npx vitest run src/sw.size.test.ts` in `apps/web`. Verify all clean.
+- [x] 8.1 Run 1.1's throwaway test again. Verify its file equals the baseline, then delete the test.
+- [x] 8.2 Over the touched paths: `npx prettier --write`, `npx eslint`, the shared tests, the web `browser`, `server` and `server-serial` projects, both typechecks, `npm run lint:unused`, `lint:duplication`, `lint:health` (`npm run lint:baseline` only for entries the moves made stale), a production build, then `npx vitest run src/sw.size.test.ts` in `apps/web`. Verify all clean.
   - Apply note: the database tests need the throwaway Postgres of `ci/local.sh`.
-- [ ] 8.3 Run `queue.local.server.test.ts` with `POWERSYNC_QUEUE_LOCAL=1` against a local PowerSync service on the throwaway database. Verify it ran and passed, not skipped.
-- [ ] 8.4 Run the shared mutation tests over `queue/queue.ts`, `forms/` and `upload/`. Verify the survivors are listed under this task, for the pull request to copy.
+- [x] 8.3 Run `queue.local.server.test.ts` with `POWERSYNC_QUEUE_LOCAL=1` against a local PowerSync service on the throwaway database. Verify it ran and passed, not skipped.
+- [x] 8.4 Run the shared mutation tests over `queue/queue.ts`, `forms/` and `upload/`. Verify the survivors are listed under this task, for the pull request to copy.
   - Apply note: the suites for creates, deletes, edits and moves stay in the web app, so check a `queue.ts` survivor against them before calling it one.
-- [ ] 8.5 Drive the upgrade: on a build of the base commit, go offline and queue an ascent, a route edit, a new block without a name, a comment and an emoji; serve the new build in the same browser profile and go online. Verify each write reaches the server once and the queue is empty.
-- [ ] 8.6 Drive at 375x667 and 1280x800, in en and de: an ascent logged offline shows at once and uploads; a refused edit of a nameless block shows the notice with "Block 3" and reopens its form; a photo of the wrong type and one over the limit are refused with today's text. Verify no console errors.
+  - Result: 639 mutants, 450 killed. Of the 155 left in `queue.ts`, the web suites kill 87. The 68 others are in moved lines, but for `refused?.`, where the call without a callback throws and is caught. They are:
+    - messages of errors, and the check for an unexpected `ps_crud` row (72, 73, 211, 216, 354);
+    - optional chaining on answers and entries that the tests always give (199, 208, 210, 213, 242, 447, 449, 451, 509);
+    - the end of a send: its timer, `abort` and the failure count (165 to 167, 217), and a send that gets no answer (163);
+    - the order and the marks of dropped rows sent again (238, 244, 245, 249, 258, 388, 389), and the day after which they are forgotten (365, 366);
+    - an edit whose transaction has no id (266), the return values of steps that end a write (268, 298, 308, 313, 327, 332, 338, 347), and shortcuts that save a query (301, 317, 320);
+    - the order in which a refused group is queued again (447 to 451), and a stored answer or conflict that is missing (464, 513);
+    - the range of a device's temporary number (521) and an id that is not text (525).
+  - Not checked against the web suites: `forms/fields.ts` (23, tested by the web's form schemas), `forms/zod.ts` (1, killed by the web's `zod.locale.test.ts`), and in `upload/limits.ts` (10) MIME types, the video limit and names without an extension.
+- [x] 8.5 Drive the upgrade: on a build of the base commit, go offline and queue an ascent, a route edit, a new block without a name, a comment and an emoji; serve the new build in the same browser profile and go online. Verify each write reaches the server once and the queue is empty.
+- [x] 8.6 Drive at 375x667 and 1280x800, in en and de: an ascent logged offline shows at once and uploads; a refused edit of a nameless block shows the notice with "Block 3" and reopens its form; a photo of the wrong type and one over the limit are refused with today's text. Verify no console errors.
 
 ## Discovered
 
 - [ ] [later] #1375 A refused edit, move, merge, reorder or restore loses its message and its notice when the app closes after its row is marked refused and before the transaction completes: the retry overwrites the outcome with itself as `cause`. Reproduced on today's queue. A fix must also keep a dismissed refusal dismissed, let a corrected edit through, and not hold later edits behind a write that was applied on the retry. After a refused restore, the writes dropped with its row must also be refused; today they vanish without a notice.
+- [ ] [later] #1376 An edit of a row made offline is lost when the row is deleted, the upload decides to send none of it, and Undo comes after that: only the create is sent, with its first values. Reproduced on today's queue. A retried Undo can also split a refused group into two notices.

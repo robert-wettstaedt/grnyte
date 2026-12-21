@@ -28,7 +28,8 @@ Supabase, Drizzle ORM.
   `/api/app/v1/` endpoint through `appEndpoint`, over the same handler body. Components write
   through the entity's `writes.ts`, never `mutators` or `write` directly. `write()` posts to
   `/api/sync/mutate` (no Zero push processor, so no `tx.retryOn`); a write id makes a resend apply once.
-  A mutator listed in `$lib/sync/powersync/queue/contract/queueable.ts` is queued on the device instead (offline too) and sent by
+  A mutator listed in `$lib/sync/powersync/queue/contract/queueable.ts` (it spreads the native app's list,
+  `packages/shared/src/queue/queueable.ts`) is queued on the device instead (offline too) and sent by
   `uploadData`: creates, edits, deletes, restores, moves and merges of areas, blocks and routes, block and topo reorders, a
   block's location, ascents
   (create, edit, delete), topo lines, deletes of own topo photos, comments and reactions, favorites and notification read marks. Its entry

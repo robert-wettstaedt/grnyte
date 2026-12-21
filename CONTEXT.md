@@ -241,7 +241,7 @@ for the caller a Bearer token names, and never reads a cookie.
 **intent**
 A mutator call waiting on the device to be sent: its name, its args and the write id it goes under. A
 **queued write** is the intent plus the optimistic row it shows; that row is **not uploaded** until the
-server's copy replaces it. Only mutators in `$lib/sync/powersync/queue/contract/queueable.ts` queue (adding, editing, deleting, restoring, moving and merging areas, blocks
+server's copy replaces it. Only mutators in `packages/shared/src/queue/queueable.ts` (both apps) or `$lib/sync/powersync/queue/contract/queueable.ts` (that list plus the guidebook ones, web only) queue (adding, editing, deleting, restoring, moving and merging areas, blocks
 and routes, reordering blocks and topos, topo lines, deleting own topo photos, ascents, comments, favorites).
 Every intent is sent as made, in order, with two exceptions: a create never tried and deleted before upload, with no
 queued create naming it (or deleted by an area, block, route or ascent delete, which takes what was made under it), is

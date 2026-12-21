@@ -74,6 +74,7 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 ## 8. Foundations (#1299)
 
 - [ ] 8.1 #1301 App language and Intl polyfills
+  - Apply note (#1374): check in the same Release builds that emoji reactions work on Hermes (`isEmoji`, `normalizeEmoji`).
 - [ ] 8.2 #1302 App variants and version numbers
   - Apply note (P56): the development variant is a development client that loads JS from a link; never distribute it, and keep the test that prod's default `APP_BUNDLE_IDS` refuses `rocks.grnyte.dev`.
   - Apply note (P66): take the `client_id` for Confirm with Apple from the verified token's `aud`, checked against `APP_BUNDLE_IDS`; `app_auth_flows` has no app ID column and needs none.
@@ -176,7 +177,7 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
       opened while Feed shows.
 - [ ] 10.14 #1335 Save, share and directions handoffs (decision 34). Create: `app/` handoff helpers.
       Check: on each platform, share sends the link, directions opens Apple Maps or the Android chooser,
-      save is unavailable offline.
+      save works offline and uploads later.
 - [ ] 10.15 #1336 Distance line (decision 35). Blocked by #1290. Check: no prompt on open; "Show distance"
       asks; denied and approximate show nothing.
   - Apply note: a last known position older than 10 minutes counts as none, so the line shows
