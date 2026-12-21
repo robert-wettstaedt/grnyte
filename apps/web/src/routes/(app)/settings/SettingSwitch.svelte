@@ -1,8 +1,8 @@
 <!--
   A settings row that is a boolean.
 
-  Optimistic and self-reverting: the switch moves immediately, holds until the synced value agrees,
-  and moves back with a toast if the write is refused (`createWanted`).
+  Optimistic and self-reverting: the switch moves immediately, follows the synced value again once this
+  device has synced past the write, and moves back with a toast if it is refused (`createWanted`).
 -->
 <script lang="ts">
   import { createWanted } from '$lib/ui/connectivity/wanted.svelte'

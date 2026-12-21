@@ -37,7 +37,7 @@
     revokeRegionInvitation,
     updateRegionMemberRole,
   } from '$lib/entities/membership/region/write/writes'
-  import type { AppRole, AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
+  import type { AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
   import { canModerate } from '$lib/entities/moderation/moderation/model/permissions'
   import { listRegionReports } from '$lib/entities/moderation/report/write/reports.remote'
   import { runCommand } from '$lib/infra/remote/access/mutation'
@@ -88,20 +88,11 @@
   const used = $derived((members.data?.length ?? 0) + pending.length)
   const seats = $derived(seatState(used, region.data?.maxMembers ?? 0))
 
-  // A role change is a plain server command with no Zero optimism, so the row shows a local
-  // override until Zero syncs the write back. Reverted on failure, same as /settings.
-  let roleOverrides = $state<Record<number, AssignableRole>>({})
-
-  const onRole = async (member: RegionMemberItem, role: AssignableRole) => {
-    const previous = roleOverrides[member.userId] ?? (member.role as AssignableRole)
-    roleOverrides[member.userId] = role
-
-    try {
-      await updateRegionMemberRole({ regionFk: regionId, role, userFk: member.userId })
+  const onRole = (member: RegionMemberItem, role: AssignableRole) => {
+    const change = { regionFk: regionId, role, userFk: member.userId }
+    return async () => {
+      await updateRegionMemberRole(change)
       toaster.create({ title: m.regions_roleUpdated(), type: 'success' })
-    } catch (cause) {
-      roleOverrides[member.userId] = previous
-      notifyError(cause)
     }
   }
 
@@ -130,8 +121,6 @@
       notifyError(cause)
     }
   }
-
-  const displayRole = (member: RegionMemberItem): AppRole => roleOverrides[member.userId] ?? member.role
 
   // The pending list is a server query, so every invite mutation has to ask for it again; Zero
   // does not carry these rows (they hold the join token).
@@ -328,9 +317,7 @@
                   <MemberRow
                     canLeave={detail.owner.id !== global.user?.id}
                     canManage={isAdmin && !self && member.userId !== detail.owner.id}
-                    makeOwnerHref={detail.owner.id === global.user?.id &&
-                    displayRole(member) === 'region_admin' &&
-                    !self
+                    makeOwnerHref={detail.owner.id === global.user?.id && member.role === 'region_admin' && !self
                       ? resolve('/(app)/regions/[regionId]/owner/[userId]', {
                           regionId: String(regionId),
                           userId: String(member.userId),
@@ -342,7 +329,6 @@
                     onRemove={() => onRemove(member)}
                     onRole={(role) => onRole(member, role)}
                     regionName={name ?? detail.name}
-                    role={displayRole(member)}
                     {self}
                   />
                 {/each}

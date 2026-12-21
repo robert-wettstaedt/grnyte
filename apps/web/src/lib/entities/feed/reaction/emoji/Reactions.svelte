@@ -26,7 +26,6 @@
 
   let quick = $state(false)
 
-  /** One in flight at a time, for the whole bar. See `createReactionToggle`. */
   const reaction = createReactionToggle(
     () => ({ eventId: bar.eventId }),
     () => bar.chips,
@@ -48,7 +47,7 @@
 <div class="flex min-w-0 flex-1 flex-col">
   <div class="flex flex-wrap items-center justify-end gap-1">
     {#each reaction.chips as chip (chip.emoji)}
-      <ReactionChip {chip} disabled={reaction.busy} ontoggle={() => pick(chip.emoji)} readonly={bar.readonly} />
+      <ReactionChip {chip} ontoggle={() => pick(chip.emoji)} readonly={bar.readonly} />
     {/each}
 
     {#if showComments}
@@ -56,7 +55,7 @@
     {/if}
 
     {#if !bar.readonly}
-      <ReactionPicker busy={reaction.busy} escape onpick={pick} bind:open={quick} />
+      <ReactionPicker escape onpick={pick} bind:open={quick} />
     {/if}
   </div>
 </div>

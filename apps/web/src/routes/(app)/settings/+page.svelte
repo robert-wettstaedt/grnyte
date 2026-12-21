@@ -18,6 +18,7 @@
   import { reportIfOnline } from '$lib/infra/logging/capture/report'
   import { m } from '$lib/paraglide/messages'
   import { getLocale, setLocale, type Locale } from '$lib/paraglide/runtime'
+  import { createWanted } from '$lib/ui/connectivity/wanted.svelte'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { notifyError } from '$lib/ui/context/toast/toast'
   import { back } from '$lib/ui/navigation/navigation.svelte'
@@ -32,10 +33,14 @@
   // The account's email lives in Supabase auth, not in our `users` row.
   const email = $derived(page.data.session?.user.email)
 
-  // Local edit state seeded from the loaded settings (the app shell gates rendering until they
-  // load, so `user` is present here). 'auto' is the UI value for "follow locale".
-  let gradingScale = $state<GradingScale>(global.user?.userSettings?.gradingScale ?? 'FB')
-  let unitSystem = $state<'auto' | UnitSystem>(global.user?.userSettings?.unitSystem ?? 'auto')
+  const gradingScale = createWanted<GradingScale>(
+    () => global.gradingScale,
+    () => 'gradingScale',
+  )
+  const unitSystem = createWanted<'auto' | UnitSystem>(
+    () => global.user?.userSettings?.unitSystem ?? 'auto',
+    () => 'unitSystem',
+  )
 
   // /legal/report also sits in the Feedback section below (recital 50 DSA), so it is dropped here
   // rather than shown twice. Compared through `resolve` so a renamed route fails the build.
@@ -65,18 +70,12 @@
     }
   }
 
-  // One field at a time, so a change never clobbers another with a stale value. Zero rolls back its
-  // own optimistic row on a refusal; the select's local value is ours to revert.
-  const onGradingScale = async (value: GradingScale) => {
-    const previous = gradingScale
-    gradingScale = value
-    try {
-      await updateUserSettings({ gradingScale: value })
-    } catch (cause) {
-      gradingScale = previous
-      notifyError(cause)
-    }
-  }
+  // One field at a time, so a change never clobbers another with a stale value.
+  const onGradingScale = (value: GradingScale) =>
+    gradingScale.set(value, () => updateUserSettings({ gradingScale: value }))
+
+  const onUnitSystem = (value: 'auto' | UnitSystem) =>
+    unitSystem.set(value, () => updateUserSettings({ unitSystem: value === 'auto' ? null : value }))
 
   // Two settings with different scopes. The UI language stays per device (the paraglide cookie),
   // because that is the one people expect to follow the machine they are on. `contactLocale` is
@@ -92,17 +91,6 @@
       reportIfOnline(cause)
     }
     setLocale(value)
-  }
-
-  const onUnitSystem = async (value: 'auto' | UnitSystem) => {
-    const previous = unitSystem
-    unitSystem = value
-    try {
-      await updateUserSettings({ unitSystem: value === 'auto' ? null : value })
-    } catch (cause) {
-      unitSystem = previous
-      notifyError(cause)
-    }
   }
 
   const signOut = async () => {
@@ -173,7 +161,7 @@
         <span>{m.settings_gradeScale()}</span>
         <SettingSelect
           id="setting-gradeScale"
-          value={gradingScale}
+          value={gradingScale.value}
           onchange={onGradingScale}
           options={[
             { label: m.settings_gradeScaleFB(), value: 'FB' },
@@ -186,7 +174,7 @@
         <span>{m.settings_units()}</span>
         <SettingSelect
           id="setting-units"
-          value={unitSystem}
+          value={unitSystem.value}
           onchange={onUnitSystem}
           options={[
             { label: m.settings_unitsAuto(), value: 'auto' },

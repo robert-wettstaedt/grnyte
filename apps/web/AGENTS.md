@@ -25,7 +25,9 @@ Supabase, Drizzle ORM.
   handler from one of the entity's `*.server.ts` files in `asCaller` (RLS), or `asPrivileged` only where the body
   used `pinnedTx` or a merge repoints other people's rows after caller-run gates; `gates.test.ts`
   holds both to a named gate. Components write through the entity's `writes.ts`, never `mutators` or `write` directly.
-- Toggles write optimistically (on a synced row through `createWanted`, `$lib/ui/connectivity/wanted.svelte`).
+- Toggles write optimistically (on a synced row through `createWanted`, a queued one through `createTap`, both in
+  `$lib/ui/connectivity/wanted.svelte`). A tap shows until the device has synced past its write, never only until the
+  read equals it, which may never happen.
   Forms, creates and deletes await `.server`, unless the mutator is queued.
 - Remote functions are for auth and account, upload steps, region invitations, hand-over and deletion, one-off sends
   (`sendTestPush`, `replyToFeedback`), error logging and server reads. Every new server-owned auth step also gets an

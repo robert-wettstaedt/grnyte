@@ -70,7 +70,7 @@ describe.skipIf(!reachable)('reaction mutators', () => {
   const removal = { ground: 'harassment', reason: 'Insults another member' } as const
 
   it('reacts, notifies the actor after commit, and clears on the same emoji', async () => {
-    const tap = () => reactorClient.push('reactions.toggle', { emoji: '👍', eventId, userId: reactor.userId })
+    const tap = () => reactorClient.push('reactions.toggle', { emoji: '👍', eventId })
 
     expect((await tap()).data).toBe(true)
     expect(await live('emoji', reactor.userId)).toEqual([{ body: '👍' }])
@@ -83,8 +83,7 @@ describe.skipIf(!reachable)('reaction mutators', () => {
   })
 
   it('lands a resent tap in the state it names, telling the actor once', async () => {
-    const tap = (on: boolean) =>
-      reactorClient.push('reactions.toggle', { emoji: '🙌', eventId, on, userId: reactor.userId })
+    const tap = (on: boolean) => reactorClient.push('reactions.toggle', { emoji: '🙌', eventId, on })
     const notices = () => sql`
       select 1 from public.notifications where event_fk = ${eventId} and user_fk = ${actor.userId} and source_type = 'reaction'`
 
@@ -104,10 +103,10 @@ describe.skipIf(!reachable)('reaction mutators', () => {
     expect(await notices()).toHaveLength(0)
 
     // Off names one emoji: it leaves another the reader holds.
-    await reactorClient.push('reactions.toggle', { emoji: '👍', eventId, on: true, userId: reactor.userId })
+    await reactorClient.push('reactions.toggle', { emoji: '👍', eventId, on: true })
     expect((await tap(false)).data).toBe(false)
     expect(await live('emoji', reactor.userId)).toEqual([{ body: '👍' }])
-    await reactorClient.push('reactions.toggle', { emoji: '👍', eventId, on: false, userId: reactor.userId })
+    await reactorClient.push('reactions.toggle', { emoji: '👍', eventId, on: false })
   })
 
   it('lands two concurrent taps as one live reaction, not a unique-index failure', async () => {
@@ -129,7 +128,7 @@ describe.skipIf(!reachable)('reaction mutators', () => {
   })
 
   it('refuses a reaction on your own event', async () => {
-    const result = await actorClient.push('reactions.toggle', { emoji: '👍', eventId, userId: actor.userId })
+    const result = await actorClient.push('reactions.toggle', { emoji: '👍', eventId })
 
     expect(messageOf(result)).toBe('form_noPermission')
   })

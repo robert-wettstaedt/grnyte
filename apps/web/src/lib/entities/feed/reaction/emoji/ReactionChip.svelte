@@ -14,13 +14,12 @@
 
   interface Props {
     chip: ReactionChip
-    disabled: boolean
     ontoggle: () => void
     /** The reader wrote this card, so the chip reads its reactors and toggles nothing. */
     readonly?: boolean
   }
 
-  const { chip, disabled, ontoggle, readonly = false }: Props = $props()
+  const { chip, ontoggle, readonly = false }: Props = $props()
 
   let showing = $state(false)
 </script>
@@ -42,7 +41,6 @@
           : 'border-surface-200-800 text-surface-600-400 hover:text-surface-950-50',
       ]}
       aria-pressed={readonly ? undefined : chip.mine}
-      {disabled}
       onclick={() => !readonly && ontoggle()}
       {@attach createContextAttachment((active) => (showing = active))}
     >

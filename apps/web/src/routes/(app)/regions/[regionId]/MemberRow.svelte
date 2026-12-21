@@ -6,9 +6,10 @@
   import type { IconName } from '$lib/components/display/visual/Icon/icons'
   import Dialog from '$lib/components/overlay/Dialog.svelte'
   import type { RegionMemberItem } from '$lib/entities/membership/region/model/dto'
-  import { assignableRoles, type AppRole, type AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
+  import { assignableRoles, type AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
   import { roleLabel } from '$lib/entities/membership/rolePermission/model/mapper'
   import { m } from '$lib/paraglide/messages'
+  import { createWanted } from '$lib/ui/connectivity/wanted.svelte'
   import SettingsSheetRow from './SettingsSheetRow.svelte'
 
   // A member as a settings row: label, current role, chevron, same as every other row on the
@@ -22,27 +23,17 @@
     member: RegionMemberItem
     onLeave: () => void
     onRemove: () => void
-    onRole: (role: AssignableRole) => void
+    /** Called at the click, so it can keep whose role in which region this is; what it answers saves it, maybe later.
+     *  Throwing there puts the row back. */
+    onRole: (role: AssignableRole) => () => Promise<unknown>
     owner: boolean
     regionName: string
-    role: AppRole
     /** The signed-in user's own row. */
     self: boolean
   }
 
-  const {
-    canLeave,
-    canManage,
-    makeOwnerHref,
-    member,
-    onLeave,
-    onRemove,
-    onRole,
-    owner,
-    regionName,
-    role,
-    self,
-  }: Props = $props()
+  const { canLeave, canManage, makeOwnerHref, member, onLeave, onRemove, onRole, owner, regionName, self }: Props =
+    $props()
 
   // Read, edit, everything: the icon says which of the three a role is without reading the label.
   const roleIcons: Record<AssignableRole, IconName> = {
@@ -51,13 +42,18 @@
     region_user: 'eye',
   }
 
+  const role = createWanted(
+    () => member.role,
+    () => String(member.id),
+  )
+
   let open = $state(false)
   let leaveOpen = $state(false)
 
   const close = () => (open = false)
 
   // "Manage" would promise something the sheet does not offer when all it holds is a profile link.
-  const roleText = $derived(owner ? m.roles_owner() : roleLabel(role))
+  const roleText = $derived(owner ? m.roles_owner() : roleLabel(role.value))
   const subtitle = $derived(canManage || (self && canLeave) ? m.areas_manage() : roleText)
 </script>
 
@@ -96,10 +92,10 @@
       <MenuRow
         icon={roleIcons[option]}
         label={roleLabel(option)}
-        selected={option === role}
+        selected={option === role.value}
         onclick={() => {
           close()
-          if (option !== role) onRole(option)
+          if (option !== role.value) void role.set(option, onRole(option))
         }}
       />
     {/each}

@@ -357,7 +357,7 @@ describe('a queued emoji, as its card shows it', () => {
     return reactions?.map((reaction) => [reaction.body, reaction.userFk])
   }
   const tap = (eventId: number, emoji: string, on: boolean) =>
-    enqueue(db, 'reactions.toggle', reactionQueue, { emoji, eventId, on, userId: 7 }, 'reader-auth')
+    enqueue(db, 'reactions.toggle', reactionQueue, { emoji, eventId, on }, 'reader-auth')
 
   beforeEach(async () => {
     await db.execute(`insert into users (id, nid, auth_user_fk, username) values ('7', 7, 'reader-auth', 'ada')`)

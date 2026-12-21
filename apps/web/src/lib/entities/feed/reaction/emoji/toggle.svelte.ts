@@ -1,8 +1,11 @@
+import * as z from '$lib/components/forms/validation/zod'
 import type { ReactionChip } from '$lib/entities/feed/reaction/model/dto'
 import { withOwnEmoji } from '$lib/entities/feed/reaction/model/mapper'
 import { toggleReaction } from '$lib/entities/feed/reaction/write/writes'
 import { toAuthor } from '$lib/entities/ref/displayName'
+import { createTap } from '$lib/ui/connectivity/wanted.svelte'
 import { getGlobalState } from '$lib/ui/context/global.svelte'
+import { toggleReactionSchema } from '@grnyte/shared/entities/feed/reaction/schema'
 
 /** What a reaction hangs off: an event, or one comment under it. */
 export interface ReactionTarget {
@@ -11,56 +14,30 @@ export interface ReactionTarget {
   eventId: number
 }
 
-/**
- * Send, change or clear one emoji on one target, one at a time.
- *
- * The guard is per TARGET rather than per emoji, which is the whole reason this is a module rather
- * than eight lines in each bar: `reactions_one_emoji_idx` allows one row per person per target, so
- * two emoji tapped in quick succession are two handlers racing over one slot, and a per-emoji guard
- * would let that race through (both find nothing to clear, both insert, the second hits the index).
- *
- * A refusal is swallowed: the overlay drops, so the bar shows the read again.
- */
+/** Sends, changes or clears one emoji on one target; the device queue keeps quick taps in order. A refusal is
+ *  swallowed: the bar shows the read again. */
 export function createReactionToggle(target: () => ReactionTarget, read: () => ReactionChip[]) {
   const global = getGlobalState()
-  let busy = $state(false)
-  let wanted = $state.raw<{ emoji: string | undefined; key: string }>()
-  const targetKey = () => `${target().eventId}:${target().commentId ?? ''}`
-  const own = $derived(
-    wanted?.key === targetKey() && (busy || read().find((chip) => chip.mine)?.emoji !== wanted.emoji)
-      ? wanted
-      : undefined,
+  const stored = $derived(read().find((chip) => chip.mine)?.emoji)
+  const tap = createTap(
+    () => stored,
+    () => `${target().eventId}:${target().commentId ?? ''}`,
   )
   const name = $derived(toAuthor(global.user?.id, global.user?.username).name)
-  const chips = $derived(own == null ? read() : withOwnEmoji(read(), own.emoji, name))
-  $effect(() => {
-    if (wanted != null && own == null) wanted = undefined
-  })
+  const chips = $derived(tap.value === stored ? read() : withOwnEmoji(read(), tap.value, name))
 
   return {
-    /** Whether a toggle is in flight, which is what disables the whole bar meanwhile. */
-    get busy() {
-      return busy
-    },
     get chips() {
       return chips
     },
-    async toggle(emoji: string): Promise<void> {
-      if (busy) {
-        return
-      }
-
-      busy = true
-      // The tap names its state, so a queued or resent one lands where it showed: no answer to read back.
-      const on = !chips.some((chip) => chip.emoji === emoji && chip.mine)
-      wanted = { emoji: on ? emoji : undefined, key: targetKey() }
-
+    async toggle(picked: string): Promise<void> {
       try {
-        await toggleReaction({ ...target(), emoji, on, userId: global.user?.id })
+        const emoji = z.parse(toggleReactionSchema.shape.emoji, picked)
+        // The tap names its state, so a queued or resent one lands where it showed: no answer to read back.
+        const on = tap.value !== emoji
+        await tap.show(on ? emoji : undefined, toggleReaction({ ...target(), emoji, on }))
       } catch {
-        wanted = undefined
-      } finally {
-        busy = false
+        // The bar shows the read again.
       }
     },
   }
