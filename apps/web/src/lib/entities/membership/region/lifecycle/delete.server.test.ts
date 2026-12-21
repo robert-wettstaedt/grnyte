@@ -110,6 +110,13 @@ beforeAll(async () => {
   await sql`
     insert into public.favorites (region_fk, auth_user_fk, user_fk, route_fk)
     values (${regionId}, ${owner.authId}, ${owner.userId}, ${routeId})`
+  await sql`
+    insert into public.forecast_links (region_fk, area_fk, block_fk, crag_id, recheck_after, fixture)
+    values (${regionId}, ${areaId}, null, 1, now(), true), (${regionId}, null, ${blockId}, 1, now(), true)`
+  await sql`
+    insert into public.forecast_records (region_fk, crag_id, crag_name, date, resolution, refresh_after, fixture)
+    values (${regionId}, 1, 'Crag', '2126-12-21', 'hourly', now(), true)`
+  await sql`insert into public.forecast_cells (region_fk, cell, recheck_after, fixture) values (${regionId}, '509:141', now(), true)`
   ;[{ ascent, block }] = await sql<{ ascent: string; block: string }[]>`
     select (select uuid from public.blocks where id = ${blockId}) as block,
            (select uuid from public.ascents where id = ${ascentId}) as ascent`

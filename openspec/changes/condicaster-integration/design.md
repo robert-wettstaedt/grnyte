@@ -62,8 +62,9 @@ All four are new, in `apps/web/src/lib/infra/db/schema/schema.ts`. Every foreign
 need no change in `region/lifecycle/delete.server.ts`. The operator scripts that split a region or move an area
 (`infra/db/scripts/region/`) do need one: they refuse to run while a table with a `region_fk` is missing from
 `HANDLED_TABLES`, and the split runs with triggers off, so no cascade fires there. They list the four tables,
-delete the links of whatever moves, delete a split region's records, links and cells, and null its usage rows'
-region by hand. Deleted rows refill on the next page view. The one exception is `forecast_usage`: its `region_fk`
+delete the source region's records, links and cells (a record names the CondiCaster crag next to what moved), and
+null a split region's usage rows' region by hand. The guidebook import, which repoints every foreign key of a merged
+area or block, deletes the merged one's link first. Deleted rows refill on the next page view. The one exception is `forecast_usage`: its `region_fk`
 and its `owner_fk` (to `users`) are set to null on delete, so the count outlives its region and never blocks the
 deletion of an account.
 
@@ -74,7 +75,7 @@ deletion of an account.
   CondiCaster `crag_id` (null means "no CondiCaster crag here", including "no point could be derived"),
   `recheck_after` and `fixture`. Unique per area and per block.
 - `forecast_cells`, server-only. One row per region and grid cell that was looked up: the cell key, the matched
-  `crag_id`, name and timezone (null when the lookup returned nothing), `checked_at` (null while a first lookup is
+  `crag_id`, name and timezone (null when the lookup returned nothing), `checked_at` (null while a lookup is
   claimed), `recheck_after` and `fixture`. Unique on (region, cell). It never syncs, because the cell key is the one thing a device must not learn.
 - `forecast_usage`, server-only. One row per region and UTC day with the number of requests sent to
   CondiCaster and `owner_fk`, the account that owned the region (`regions.created_by`, which a handover rewrites)
@@ -95,7 +96,9 @@ builds follow a server change slowly. Why cells per region and not global: a sha
 for a cell another region already used, and that timing would tell one region where another climbs.
 
 Schema changes and backfill: four `CREATE TABLE`s through the pipeline (`generate:drizzle`, `generate:zql`,
-`generate:powersync`, `migrate`). No backfill: the tables start empty and a missing `forecast` settings key reads
+`generate:powersync`, `migrate`), with the two synced tables added to the `powersync` publication in the same
+migration, as 0158 does: it names its tables one by one. A merge leaves the source's link where it is
+(`FOREIGN_KEYS` in `guidebook/merge/write/repoint.server.ts`): the survivor has its own or gets one. No backfill: the tables start empty and a missing `forecast` settings key reads
 as off.
 
 ### 2. The region setting is a key in `regions.settings`

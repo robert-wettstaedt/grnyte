@@ -65,6 +65,8 @@ streams:
       - SELECT *, route_fk || '-' || tag_fk AS id FROM routes_to_tags WHERE region_fk IN my_read_regions
       - SELECT *, id AS nid FROM topo_routes WHERE region_fk IN my_read_regions
       - SELECT *, id AS nid FROM topos WHERE region_fk IN my_read_regions
+      - SELECT *, id AS nid FROM forecast_links WHERE region_fk IN my_read_regions
+      - SELECT *, id AS nid FROM forecast_records WHERE region_fk IN my_read_regions
       # Every file of the region: members see all of them today; `visibility` only gates sharing with non-members.
       - SELECT * FROM files WHERE region_fk IN my_read_regions
 

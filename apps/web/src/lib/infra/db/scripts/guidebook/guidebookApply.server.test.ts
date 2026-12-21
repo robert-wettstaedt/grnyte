@@ -66,6 +66,9 @@ async function world(tx: Tx): Promise<World> {
   const [fa1, fa2, fa3] = [await fa('a. fels'), await fa('A. Fels'), await fa('Projekt')]
   await tx`insert into routes_to_first_ascensionists (route_fk, first_ascensionist_fk, region_fk)
            values (${r1}, ${fa2}, ${region}), (${r2}, ${fa1}, ${region})`
+  // Both sides of the block merge were opened with the forecast on.
+  await tx`insert into forecast_links (region_fk, block_fk, crag_id, recheck_after, fixture)
+           values (${region}, ${b1}, 1, now(), true), (${region}, ${b3}, 2, now(), true)`
   return { b1, b2, b3, fa1, fa2, fa3, r1, r2, r3, r4, region, root, sector, user: user.userId }
 }
 
@@ -160,6 +163,8 @@ describe.skipIf(!reachable)('applyOps', () => {
         region: w.region,
       })
       expect(preflight.failures).toEqual([])
+      const links = await tx`select block_fk, crag_id from forecast_links where region_fk = ${w.region}`
+      expect([...links]).toEqual([{ block_fk: w.b1, crag_id: 1 }])
 
       const [neu] = await tx<
         {

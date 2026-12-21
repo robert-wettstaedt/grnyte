@@ -3,8 +3,9 @@ import { regionScopedTables, type Tx } from '../move/regionMove'
 /** Membership tables are only touched when dropping the region outright. */
 const MEMBERSHIP = ['region_members', 'region_invitations']
 
-/** Kept for appeals: they lose their region only with the region, as the foreign key's SET NULL would. */
-const KEPT = ['moderation_decisions']
+/** Kept for appeals and for the day's forecast budget: they lose their region only with the region, as the foreign
+ *  key's SET NULL would. */
+const KEPT = ['forecast_usage', 'moderation_decisions']
 
 export interface PurgeRegionOptions {
   dropRegion: boolean
@@ -34,7 +35,7 @@ export async function purgeRegion(tx: Tx, { dropRegion: DROP_REGION, regionId: R
   for (const t of contentTables) await tx`delete from ${tx(t)} where region_fk = ${REGION_ID}`
   if (DROP_REGION) {
     for (const t of MEMBERSHIP) await tx`delete from ${tx(t)} where region_fk = ${REGION_ID}`
-    await tx`update public.moderation_decisions set region_fk = null where region_fk = ${REGION_ID}`
+    for (const t of KEPT) await tx`update ${tx(t)} set region_fk = null where region_fk = ${REGION_ID}`
     await tx`delete from public.regions where id = ${REGION_ID}`
   }
 
