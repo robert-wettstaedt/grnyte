@@ -55,6 +55,7 @@ const FIXTURE_TAGS = ['benchmark', 'defined', 'high']
  * the stored shape is dropped on read and nothing fails until a browser renders it.
  */
 const ALT_SETTINGS: RegionSettings = {
+  forecast: false,
   mapLayers: [
     {
       attributions: [],
@@ -108,7 +109,11 @@ export async function removeFixture(sql: Sql, name: string): Promise<void> {
 export async function seedFixture(sql: Sql, name: string, driver: SeedUser, second: SeedUser): Promise<Fixture> {
   await removeFixture(sql, name)
 
-  const regionId = await insertRegion(sql, name, driver, { mapLayers: [], tags: [...FIXTURE_TAGS] })
+  const regionId = await insertRegion(sql, name, driver, {
+    forecast: false,
+    mapLayers: [],
+    tags: [...FIXTURE_TAGS],
+  })
   const altRegionId = await insertRegion(sql, altName(name), driver, ALT_SETTINGS)
 
   await addMember(sql, regionId, driver, 'region_admin')

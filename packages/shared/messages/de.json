@@ -2185,6 +2185,7 @@
   "regions_emptyReadOnly": "In dieser Region hat noch niemand ein Gebiet angelegt.",
   "regions_emptyTitle": "{name} ist leer",
   "regions_emptyTitleAny": "Noch keine Gebiete",
+  "regions_forecastUnreadable": "Diese Version der App kann die Einstellungen dieser Region nicht lesen, deshalb lässt sich die Vorhersage hier nicht ändern.",
   "regions_handOver": "Zur Inhaber:in machen",
   "regions_handOverAction": "Übergeben",
   "regions_handOverAdminOnly": "Nur ein Admin kann Inhaber:in werden. Mach die Person zuerst zum Admin.",

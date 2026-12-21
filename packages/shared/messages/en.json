@@ -2176,6 +2176,7 @@
   "regions_emptyReadOnly": "Nobody has added an area to this region yet.",
   "regions_emptyTitle": "{name} is empty",
   "regions_emptyTitleAny": "No areas yet",
+  "regions_forecastUnreadable": "This version of the app can’t read this region’s settings, so the forecast can’t be changed here.",
   "regions_handOver": "Make owner",
   "regions_handOverAction": "Hand over",
   "regions_handOverAdminOnly": "Only an admin can become the owner. Make them an admin first.",

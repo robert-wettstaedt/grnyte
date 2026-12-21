@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { RegionMembership } from '../model/dto'
 import { userRegion } from '../write/fixture'
-import { emptyRegionSettings } from './settings'
+import { readRegionSettings } from './settings'
 import { allRegionTags, DEFAULT_TAGS, regionTags, tagNameSchema } from './tagVocabulary'
 
 const region = (regionFk: number, tags?: string[]): RegionMembership => ({
   ...userRegion(regionFk),
-  settings: tags == null ? emptyRegionSettings() : { mapLayers: [], tags },
+  settings: tags == null ? readRegionSettings({}).settings : { ...readRegionSettings({}).settings, tags },
 })
 
 describe('tagNameSchema', () => {

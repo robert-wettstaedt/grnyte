@@ -109,7 +109,8 @@ false. `regionSettingsSchema` and `emptyRegionSettings` go first: only tests and
 repeat the reader's defaults, so the new key would have to be written twice. `RegionSettings` becomes a plain
 interface and the fixtures use `readRegionSettings({}).settings`. The literals in `unknownRegionSettings()` and
 `apps/web/e2e/fixtures.ts` each gain `forecast: false`, and the key gets its entry in the `completeness` map of
-`settings.server.ts`.
+`settings.server.ts`, answered by a new `readable` on `StoredSettings`: the blob is an object, so a key can be
+merged into it.
 
 A new mutator `regions.setForecast` follows `regions.addTag` for the settings write: client definition
 `waitForServer`, server definition calling a handler that runs `assertCanEdit`, `lockRegionSettings`,
