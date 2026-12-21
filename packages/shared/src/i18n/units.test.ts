@@ -27,6 +27,10 @@ describe('formatCelsius', () => {
   it('converts for an imperial reader', () => expect(formatCelsius(18, 'en', true)).toBe('64°F'))
   it('takes the unit from the system and the spacing from the language', () =>
     expect(formatCelsius(-5, 'de', true)).toBe('23 °F'))
+  it('writes just below zero as 0, not as minus 0', () => {
+    expect(formatCelsius(-0.4, 'en', false)).toBe('0°C')
+    expect(formatCelsius(-18, 'en', true)).toBe('0°F')
+  })
 })
 
 describe('formatHumidity', () => {

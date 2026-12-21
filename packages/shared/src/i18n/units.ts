@@ -13,7 +13,12 @@ const formatUnit = (value: number, unit: string, locale: string, maximumFraction
 
 /** "18°C" / "18 °C" / "64°F" for a Celsius value: the unit from the reader's system, the spacing from their language. */
 export const formatCelsius = (celsius: number, locale: string, imperial: boolean): string =>
-  imperial ? formatUnit(celsiusToFahrenheit(celsius), 'fahrenheit', locale) : formatUnit(celsius, 'celsius', locale)
+  // `|| 0`: Intl writes the minus zero that rounding -0.4 gives as "-0°C".
+  formatUnit(
+    Math.round(imperial ? celsiusToFahrenheit(celsius) : celsius) || 0,
+    imperial ? 'fahrenheit' : 'celsius',
+    locale,
+  )
 
 /** "45%" in English, "45 %" (no-break space) in German. Takes whole percent, as the column stores it. */
 export const formatHumidity = (humidity: number, locale: string): string =>
