@@ -8,10 +8,9 @@ See proposal.md for why. The facts that shape the approach:
   (`apps/web/src/lib/map/base/base.svelte.ts`). Markers are canvas-drawn tiers switched by zoom
   (`apps/web/src/lib/map/layers/layers.svelte.ts`, `types.ts`), fed by PowerSync SQL (`MAP_SQL`, `AREA_MAP_SQL` in
   `packages/shared/src/powersync/sql.ts`) over the priority-1 `map` stream. Region layers are WMS or
-  `{bbox-epsg-3857}` templates in `regions.settings.mapLayers`; WMS URLs are built by OpenLayers'
-  `TileWMS` from the layer's params, templates by `bboxTileUrl` (`layers.svelte.ts`) and `fillBbox`
-  (`apps/web/src/lib/entities/membership/region/settings/settings.ts`). The polyline codec (`apps/web/src/lib/map/base/polyline.ts`) wraps
-  OpenLayers' `Polyline` format.
+  `{bbox-epsg-3857}` templates in `regions.settings.mapLayers`; both become one template through
+  `layerTemplate`, filled per tile by `bboxTileUrl` (`packages/shared/src/map/layers/tileUrl.ts`). The path
+  codec is `packages/shared/src/geo/polyline.ts`. Both moved in #1261.
 - Push is Web Push only: `push_subscriptions` (endpoint, p256dh, auth), sent by
   `apps/web/src/lib/entities/feed/notification/push/push.server.ts` from the 5-minute cron
   (`apps/web/src/routes/api/tasks/notifications/+server.ts`) through `directed.server.ts`,
@@ -163,12 +162,13 @@ recorded `formSheet` quirks are listed under Risks; nothing else from it is assu
 
 Moves into the shared library (framework-free, unit-tested once):
 
-- Map: the tier and zoom rules (`types.ts`), `buildGradeDonutSvg`, the pure part of the camera
-  ownership rules (`camera.svelte.ts`), and the attribution parser (`$lib/map/layers/attribution`).
-- New pure code, since today's versions lean on OpenLayers: a polyline codec with round-trip tests
-  against the current `polyline.ts` output, and a region layer URL builder that turns a WMS layer's
-  params into a `{bbox-epsg-3857}` template (beside the existing template path), tested against the
-  URLs `TileWMS` requests today.
+- Map (#1261): the camera ownership rules (`map/camera`), and the credit rules (`map/layers/credit`), which
+  take a parsed tree: each app parses the HTML itself, as React Native has no `DOMParser`.
+- Map (#1364): the tier and zoom rules and the grade donut.
+- New pure code (#1261), since the web's versions leaned on OpenLayers: a polyline codec (`geo/polyline`) and
+  a region layer URL builder (`map/layers/tileUrl`) that turns a WMS layer's params into a
+  `{bbox-epsg-3857}` template. The web map draws from both, and its tests compare them with OpenLayers'
+  `Polyline` and `TileWMS`.
 - Topo: the path model (`path.ts`), for the topo viewer.
 - Push: the payload contract (`push.ts`), `pathnameFor`, and the channel mapping (decision 4) built
   from `TRAITS.push` in `sourceType.ts` and the digest's switches.
@@ -201,8 +201,8 @@ screens save a list (forms, the topo editor), since none of the four areas here 
   the OSM raster source; region layers become raster sources at runtime from the shared URL builder,
   since MapLibre fills `{bbox-epsg-3857}` itself, with their opacity, zoom range and bounds.
 - A region's admin-written `attributions` never go into a MapLibre source's `attribution` (which is
-  rendered as HTML); credits are parsed by the shared attribution parser and shown as text, as on the
-  web.
+  rendered as HTML); the app parses them with its own HTML parser, and the shared `creditParts` reduces the
+  tree to text and safe links, as on the web.
 - Markers: one GeoJSON source per tier built from the PowerSync rows; tiers become layer
   `minzoom`/`maxzoom` and filters, labels become symbol layers. The selected block is a filter on a
   top layer.
@@ -383,13 +383,11 @@ UI.
 - Colours read in JavaScript come from `useMaterialColors`, never from `PlatformColor` references,
   which kept their light values after a runtime switch to dark on the Pixel.
 - Grade colours: the app reads `GRADE_COLORS` and `UNGRADED_COLOR` from
-  `apps/web/src/lib/entities/guidebook/attributes/grade/scale/color.ts`, which moves to the shared library with `buildGradeDonutSvg`
-  (#1261). The module gains one dark ungraded value, mirroring
-  `--grade-ungraded`'s dark override in `src/grnyte.css`. The PWA's CSS is untouched.
-- Ascent-status colours: all four move to the same module as fixed values, identical on both
-  platforms and to the web. Flash and repeat are plain values on the web (`--st-flash`,
-  `--st-repeat`); redpoint and project are the web's `--color-success-500` and
-  `--color-tertiary-500` (`--st-redpoint`, `--st-proj`), resolved once to their values. A status
+  `packages/shared/src/theme/colors.ts` (#1261), and `UNGRADED_COLOR_DARK`, the value of
+  `--grade-ungraded`'s dark override in `src/grnyte.css`. A web test compares the module with the PWA's CSS.
+- Ascent-status colours: `ASCENT_STATUS_COLORS` in the same module, fixed values identical on both
+  platforms and to the web, keyed by the stored types `attempt`, `flash`, `redpoint` and `repeat`.
+  `attempt` is the web's `--st-proj`. A status
   colour keeps its meaning across clients, so it does not follow a platform role.
 
 **Type and shape**

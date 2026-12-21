@@ -427,14 +427,6 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/map/layers/attribution.ts": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "apps/web/src/lib/map/base/data.svelte.ts": {
       "complexity_moderate": {
         "count": 1

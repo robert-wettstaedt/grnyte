@@ -3,7 +3,6 @@
   import FieldConflict from '$lib/components/forms/fields/conflict/FieldConflict.svelte'
   import { conflictInset, type ConflictView } from '$lib/components/forms/seed/conflicts.svelte'
   import KbdTooltip from '$lib/components/overlay/KbdTooltip.svelte'
-  import { getGradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import RouteGrade from '$lib/entities/guidebook/route/attributes/RouteGrade.svelte'
   import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
@@ -11,6 +10,7 @@
   import { m } from '$lib/paraglide/messages.js'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { motion } from '$lib/ui/context/motion.svelte'
+  import { getGradeBand } from '@grnyte/shared/theme/colors'
   import { fly, slide } from 'svelte/transition'
 
   interface Props {

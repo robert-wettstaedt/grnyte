@@ -2,9 +2,10 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { formatMetres, haversineMetres } from '$lib/map/base/map'
   import Map from '$lib/map/base/Map.svelte'
-  import type { MapData, MapFocus } from '$lib/map/base/types'
+  import type { MapData } from '$lib/map/base/types'
   import { pickerMapProps } from '$lib/map/picker/pickerMapProps'
   import { m } from '$lib/paraglide/messages'
+  import type { MapFocus } from '@grnyte/shared/map/camera'
 
   interface Props {
     mapData: MapData

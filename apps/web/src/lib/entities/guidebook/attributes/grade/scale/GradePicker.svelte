@@ -1,10 +1,11 @@
 <script lang="ts">
   import Picker from '$lib/components/forms/fields/Picker.svelte'
   import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
-  import { getGradeBand, gradeFgVar, gradeVar } from '$lib/entities/guidebook/attributes/grade/scale/color'
+  import { gradeFgVar, gradeVar } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import { gradeLabel, scaleRungs } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import type { GradingScale } from '$lib/entities/membership/user/model/dto'
   import { m } from '$lib/paraglide/messages'
+  import { getGradeBand } from '@grnyte/shared/theme/colors'
 
   // A grade is a name, not a position: a native select chip plus ± that nudge one rung, hidden
   // until something is picked. Rungs, not grades, so a V climber never sees the same label twice.

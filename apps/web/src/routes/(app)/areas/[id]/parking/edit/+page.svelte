@@ -12,12 +12,12 @@
   import { addParking } from '$lib/entities/guidebook/area/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { coordsFromParams } from '$lib/map/base/map'
-  import { encodePath } from '$lib/map/base/polyline'
-  import type { MapFocus } from '$lib/map/base/types'
   import { createAreaPickerMapData } from '$lib/map/explore/exploreData.svelte'
   import GeolocationPicker from '$lib/map/picker/GeolocationPicker.svelte'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { encodePath } from '@grnyte/shared/geo/polyline'
+  import type { MapFocus } from '@grnyte/shared/map/camera'
   import StepPath from './StepPath.svelte'
 
   const global = getGlobalState()

@@ -1,9 +1,10 @@
 <script lang="ts">
   import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
   import PageHeaderAction from '$lib/components/shell/page/PageHeaderAction.svelte'
-  import type { Bounds, MapData } from '$lib/map/base/types'
+  import type { MapData } from '$lib/map/base/types'
   import GeolocationPicker from '$lib/map/picker/GeolocationPicker.svelte'
   import { m } from '$lib/paraglide/messages'
+  import type { Bounds } from '@grnyte/shared/map/camera'
 
   type Coords = { lat: number; long: number }
 

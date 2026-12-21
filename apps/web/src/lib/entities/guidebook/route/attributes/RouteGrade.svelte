@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { gradeFgVar, gradeVar, type GradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'
+  import { gradeFgVar, gradeVar } from '$lib/entities/guidebook/attributes/grade/scale/color'
+  import { type GradeBand } from '@grnyte/shared/theme/colors'
 
   interface Props {
     /** Heat-scale band that colours the chip, or `undefined` for an ungraded route. */

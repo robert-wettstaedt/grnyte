@@ -1,4 +1,4 @@
-import { getGradeColor, UNGRADED_COLOR } from '../scale/color'
+import { getGradeColor, UNGRADED_COLOR } from '@grnyte/shared/theme/colors'
 
 // Radius chosen so the circumference is exactly 100, letting each arc's length
 // be expressed directly as a percentage of the ring.

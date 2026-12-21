@@ -1,0 +1,19 @@
+schema: spec-driven
+created: 2026-12-21
+skip_specs: true
+x-issue: 1261
+x-paths:
+  - 'packages/shared/src/map/**'
+  - 'packages/shared/src/geo/**'
+  - 'packages/shared/src/theme/**'
+  - 'packages/shared/src/globals.d.ts'
+  - 'packages/shared/package.json'
+  - 'packages/shared/tsconfig*.json'
+  - 'packages/shared/AGENTS.md'
+  - 'package-lock.json'
+  - 'apps/web/src/**'
+  - 'apps/web/AGENTS.md'
+  - '.fallow-health-baseline.json'
+  - '.fallow-dupes-baseline.json'
+  - 'openspec/changes/add-native-app/design.md'
+  - 'openspec/changes/add-native-app/proposal.md'

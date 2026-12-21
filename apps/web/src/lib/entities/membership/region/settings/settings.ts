@@ -6,6 +6,7 @@ import {
   stringToNumberOptional,
 } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
+import { BBOX_PLACEHOLDER } from '@grnyte/shared/map/layers/tileUrl'
 import { DEFAULT_TAGS } from './tagVocabulary'
 
 /** `[west, south, east, north]` in degrees, the order MapLibre's raster `bounds` takes. */
@@ -249,14 +250,6 @@ const formatWmsUrl = (params: Record<string, string>, url: string): string => {
   }
 
   return parsed.toString()
-}
-
-export const BBOX_PLACEHOLDER = '{bbox-epsg-3857}'
-
-/** A template with its extent filled in. Characters a URL may not carry raw are percent-encoded:
- *  browsers send `{"…"}` in a query as it is, and ArcGIS answers 400; `%XX` stays as it is. */
-export function fillBbox(template: string, box: string): string {
-  return template.replaceAll(BBOX_PLACEHOLDER, box).replace(/[\s"<>\\^`{|}]/g, (char) => encodeURIComponent(char))
 }
 
 function parseLayerUrl(input: string) {

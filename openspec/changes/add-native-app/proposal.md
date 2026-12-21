@@ -49,8 +49,7 @@ checks moved here from `add-native-auth-handoff` on 2026-11-17.
   pickers) are Expo UI.
 - **What survives of grnyte's look**:
   - violet as the iOS tint and the Android Material seed colour;
-  - the grade and ascent-status colours (`apps/web/src/lib/entities/guidebook/attributes/grade/scale/color.ts`, shared through the
-    library; the PWA's CSS is untouched);
+  - the grade and ascent-status colours (`packages/shared/src/theme/colors.ts`; the PWA's CSS is untouched);
   - the logo.
 
   The PWA's heading font, warm surface ramp and custom radii are not carried over.

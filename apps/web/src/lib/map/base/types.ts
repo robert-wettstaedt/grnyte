@@ -2,6 +2,7 @@ import type { IconName } from '$lib/components/display/visual/Icon/icons'
 import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
+import type { MapCameraClaim, MapFocus } from '@grnyte/shared/map/camera'
 import type { Extent } from 'ol/extent.js'
 
 export interface BlocksMapProps {
@@ -44,10 +45,6 @@ export interface BlocksMapProps {
   static?: boolean
 }
 
-/** A geographic extent, `[minLat, minLng, maxLat, maxLng]`. Latitude first, the opposite of
- *  OpenLayers' lng-first order. */
-export type Bounds = [number, number, number, number]
-
 export interface LayerEntry {
   icon: IconName
   inView: boolean
@@ -67,27 +64,11 @@ export interface LayerView {
 export const MARKERS_LAYER_KEY = 'markers'
 export const OSM_LAYER_KEY = 'osm'
 
-/** Who owns the camera, taken from the route and not from synced data, so it is set before `focus`
- *  can be computed. `key` identifies the claim, not the owner. Two reader claims are one owner, so
- *  they need different keys or the second is deduped away. */
-export type MapCameraClaim = { key: string; kind: 'entity' | 'reader' }
-
 /** The map-data subset produced by `createExploreMapData`, spread into `<Map>`. */
 export type MapData = Pick<
   BlocksMapProps,
   'areas' | 'blocks' | 'gradeCountByBlock' | 'lineStrings' | 'parkingLocations' | 'routeCountByBlock'
 >
-
-export interface MapFocus {
-  center?: [number, number] // [lat, lng]
-  extent?: Bounds
-  /** A floor for a point framing: at least this, keep a closer scale. Wins over `zoom`, and an
-   *  extent framing ignores it, because a floor there would refuse to show the extent. */
-  minZoom?: number
-  padding?: [number, number, number, number] // [top, right, bottom, left] in pixels
-  /** Exactly this scale, whatever the reader is looking at. */
-  zoom?: number
-}
 
 // Below SECTOR_ZOOM only the (outer) area rects show, so the far view isn't cluttered with
 // every sector; from SECTOR_ZOOM the sector rects take over (a crowded region's from LATE_SECTOR_ZOOM).
