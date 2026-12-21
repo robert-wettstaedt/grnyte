@@ -33,3 +33,4 @@ x-paths:
   - '.env.example'
   - '.prettierignore'
   - '.gitignore'
+  - '.vscode/**'

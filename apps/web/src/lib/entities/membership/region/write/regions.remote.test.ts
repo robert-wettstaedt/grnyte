@@ -1,3 +1,4 @@
+import { userContributionCount } from '$lib/entities/feed/event/emit/events.remote'
 /**
  * `listRegionInvitations` and `userContributionCount` driven as real requests, in real RLS
  * transactions, by three callers with three different views of the same two regions.
@@ -21,7 +22,6 @@ import {
 } from '$lib/infra/db/connection/testDb'
 import { asRequest, statusOf } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { userContributionCount } from '../../../feed/event/emit/events.remote'
 import { listRegionInvitations } from './regions.remote'
 
 const HOME = '__regions_remote_home__'

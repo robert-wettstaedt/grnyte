@@ -1,7 +1,7 @@
+import { closeReports } from '$lib/entities/moderation/report/write/report.server'
 import { contentReports, type ContentReport } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { and, eq, inArray, sql } from 'drizzle-orm'
-import { closeReports } from '../../../moderation/report/write/report.server'
 import type { MergeKind } from '../model/sides'
 
 type Db = Pick<Context['db'], 'delete' | 'execute' | 'select' | 'update'>

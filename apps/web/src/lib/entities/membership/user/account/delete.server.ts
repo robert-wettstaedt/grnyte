@@ -1,6 +1,13 @@
 import { signInMethods } from '$lib/auth/methods/methods.server'
 import { appleRevocation } from '$lib/auth/oauth/providers/linking.server'
 import { spendGrant, type ReauthCaller } from '$lib/auth/reauth/reauth.server'
+import { NOTIFICATION_CONFLICT_TARGET } from '$lib/entities/feed/notification/write/notification.server'
+import {
+  deleteFileRows,
+  removeFileStorage,
+  type FileStorageTarget,
+} from '$lib/entities/guidebook/file/cleanup/cleanup.server'
+import { recalcUserGradeAndRating } from '$lib/entities/guidebook/route/attributes/user-grade.server'
 import { toDisplayName, type DisplayName } from '$lib/entities/ref/displayName'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { authEvents } from '$lib/infra/db/connection/serverOnly'
@@ -39,13 +46,6 @@ import { getLocale } from '$lib/paraglide/runtime'
 import { contactLocale } from '$lib/ui/i18n/message'
 import { and, eq, inArray, or, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import { NOTIFICATION_CONFLICT_TARGET } from '../../../feed/notification/write/notification.server'
-import {
-  deleteFileRows,
-  removeFileStorage,
-  type FileStorageTarget,
-} from '../../../guidebook/file/cleanup/cleanup.server'
-import { recalcUserGradeAndRating } from '../../../guidebook/route/attributes/user-grade.server'
 import { lockRegionMembers } from '../../region/admin/ownership/guards.server'
 import { deleteRegionRows } from '../../region/lifecycle/delete.server'
 

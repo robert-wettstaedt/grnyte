@@ -1,4 +1,9 @@
 import { spendGrant, type ReauthCaller } from '$lib/auth/reauth/reauth.server'
+import {
+  deleteFileRows,
+  removeFileStorage,
+  type FileStorageTarget,
+} from '$lib/entities/guidebook/file/cleanup/cleanup.server'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { activities } from '$lib/infra/db/schema/retired'
 import * as schema from '$lib/infra/db/schema/schema'
@@ -35,11 +40,6 @@ import { and, count, eq, inArray, ne } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { authUsers } from 'drizzle-orm/supabase'
-import {
-  deleteFileRows,
-  removeFileStorage,
-  type FileStorageTarget,
-} from '../../../guidebook/file/cleanup/cleanup.server'
 import { lockRegionMembers, requireOwner } from '../admin/ownership/guards.server'
 
 type Db = PostgresJsDatabase<typeof schema>

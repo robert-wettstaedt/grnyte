@@ -1,10 +1,10 @@
 import type * as z from '$lib/components/forms/validation/zod'
 import type { Deletion } from '$lib/entities/moderation/moderation/model/dto'
+import { entityHref } from '$lib/entities/ref/href'
 import { whileDeleting } from '$lib/sync/resource/deleting.svelte'
 import { write } from '$lib/sync/write/write'
 import { undoOfQueued } from '$lib/sync/write/writeResult'
 import { mutators } from '$lib/sync/zero/mutators'
-import { entityHref } from '../../../ref/href'
 import type {
   BlockFormInput,
   DeleteBlockSnapshot,

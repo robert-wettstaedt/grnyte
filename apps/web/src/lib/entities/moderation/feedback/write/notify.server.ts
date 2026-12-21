@@ -1,3 +1,4 @@
+import { alertAppAdmins } from '$lib/entities/feed/notification/alerts/adminAlert.server'
 /**
  * Feedback alerts for the people who run the app.
  *
@@ -7,7 +8,6 @@
 import { feedbackAlertEmailContent } from '$lib/infra/email/messages/feedback'
 import { m } from '$lib/paraglide/messages'
 import { resolveMessage } from '$lib/ui/i18n/message'
-import { alertAppAdmins } from '../../../feed/notification/alerts/adminAlert.server'
 import type { FeedbackKind } from '../model/dto'
 import { FEEDBACK_KIND_KEYS } from '../model/mapper'
 

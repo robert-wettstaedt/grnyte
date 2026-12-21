@@ -1,3 +1,4 @@
+import { removeFileStorage } from '$lib/entities/guidebook/file/cleanup/cleanup.server'
 import { db } from '$lib/infra/db/connection/db.server'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { authEvents } from '$lib/infra/db/connection/serverOnly'
@@ -9,7 +10,6 @@ import { DAY_MS } from '$lib/ui/i18n/relativeTime'
 import { and, eq, exists, isNull, lt, or } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import { authUsers } from 'drizzle-orm/supabase'
-import { removeFileStorage } from '../../../guidebook/file/cleanup/cleanup.server'
 import { deleteAccountData } from './delete.server'
 
 /** Unconfirmed accounts older than 7 days, as the confirmation link has long expired. */

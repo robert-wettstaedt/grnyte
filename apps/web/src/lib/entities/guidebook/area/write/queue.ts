@@ -1,4 +1,7 @@
 import * as z from '$lib/components/forms/validation/zod'
+import { mergeAreasOnDevice } from '$lib/entities/device/deviceMerges'
+import { moveAreasOnDevice } from '$lib/entities/device/deviceMoves'
+import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '$lib/entities/device/deviceRemoval'
 import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/sync/powersync/queue/contract/subject'
 import {
   callerUser,
@@ -8,9 +11,6 @@ import {
   writeEdit,
   type QueueEntry,
 } from '$lib/sync/powersync/queue/queue'
-import { mergeAreasOnDevice } from '../../../device/deviceMerges'
-import { moveAreasOnDevice } from '../../../device/deviceMoves'
-import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../../../device/deviceRemoval'
 import { createAreaSchema, mergeAreasSchema, moveAreasSchema, updateAreaSchema } from '../model/dto'
 
 type Args = z.input<typeof updateAreaSchema>
