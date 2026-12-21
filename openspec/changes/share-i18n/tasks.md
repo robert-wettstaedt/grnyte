@@ -42,10 +42,10 @@ Test first: the format cases of 4.1, with literals recorded from today's `units.
 test. Then the distances of 4.3, recorded the same way from `map.ts`. Red for the missing module or function. Subtract: the
 export of `pickDistanceUnit`, which only its test uses.
 
-- [ ] 4.1 Create `packages/shared/src/i18n/units.ts` and `units.test.ts`: `isImperialRegion` for US, GB, DE and `undefined`; Celsius, Fahrenheit and humidity in en and de (German puts a plain space before `°C` and a no-break space before `%`); `formatConditions` with both, one and no value; `temperatureField` in both systems, converting there and back. Verify each case is red when its rule is broken.
-- [ ] 4.2 Reduce `units.svelte.ts` to the override, the region and the bindings of design 4 (modify). Verify the web typecheck passes with no importer changed.
+- [x] 4.1 Create `packages/shared/src/i18n/units.ts` and `units.test.ts`: `isImperialRegion` for US, GB, DE and `undefined`; Celsius, Fahrenheit and humidity in en and de (German puts a plain space before `°C` and a no-break space before `%`); `formatConditions` with both, one and no value; `temperatureField` in both systems, converting there and back. Verify each case is red when its rule is broken.
+- [x] 4.2 Reduce `units.svelte.ts` to the override, the region and the bindings of design 4 (modify). Verify the web typecheck passes with no importer changed.
 
-- [ ] 4.3 Move `formatMetres` and `pickDistanceUnit` from `apps/web/src/lib/map/base/map.ts` to `packages/shared/src/i18n/units.ts`, taking the locale and the unit system, and leave the binding of design 4 in `map.ts` (modify). Replace the `pickDistanceUnit` cases of `map.test.ts` with `formatMetres` cases in `units.test.ts`: 4 m stays "4 m", 96 m "96 m", 104 m "100 m", 1,000 m "1 km", 1,500 m "1.5 km" and in German "1,5 km", 18,400 m "18 km", and in imperial 4 m "13 ft", 304.8 m "1,000 ft" and 1,609.344 m "1 mi". Verify the shared tests, `map.test.ts` and the web typecheck pass with no importer changed.
+- [x] 4.3 Move `formatMetres` and `pickDistanceUnit` from `apps/web/src/lib/map/base/map.ts` to `packages/shared/src/i18n/units.ts`, taking the locale and the unit system, and leave the binding of design 4 in `map.ts` (modify). Replace the `pickDistanceUnit` cases of `map.test.ts` with `formatMetres` cases in `units.test.ts`: 4 m stays "4 m", 96 m "96 m", 104 m "100 m", 1,000 m "1 km", 1,500 m "1.5 km" and in German "1,5 km", 18,400 m "18 km", and in imperial 4 m "13 ft", 304.8 m "1,000 ft" and 1,609.344 m "1 mi". Verify the shared tests, `map.test.ts` and the web typecheck pass with no importer changed.
 
 ## 5. Lists and counts (F1.3)
 

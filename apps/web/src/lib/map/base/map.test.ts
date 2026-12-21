@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCoord, haversineMetres, isMapPanKey, pickDistanceUnit, sectorReferencePoint } from './map'
+import { formatCoord, haversineMetres, isMapPanKey, sectorReferencePoint } from './map'
 
 describe('haversineMetres', () => {
   it('is zero for the same point', () => {
@@ -37,18 +37,6 @@ describe('sectorReferencePoint', () => {
   it('drops the extra fields a parking row carries, keeping only the coords', () => {
     const parkingRow = { estimated: true, id: 7, lat: 50.1, long: 11.1 }
     expect(sectorReferencePoint(parkingRow, [])).toEqual(parking)
-  })
-})
-
-describe('pickDistanceUnit', () => {
-  it('switches metres → km at 1 km', () => {
-    expect(pickDistanceUnit(300, false)).toEqual({ unit: 'meter', value: 300 })
-    expect(pickDistanceUnit(1000, false)).toEqual({ unit: 'kilometer', value: 1 })
-  })
-
-  it('switches feet → miles at 1 mile', () => {
-    expect(pickDistanceUnit(304.8, true)).toEqual({ unit: 'foot', value: 1000 }) // 1000 ft
-    expect(pickDistanceUnit(1609.344, true)).toEqual({ unit: 'mile', value: 1 })
   })
 })
 
