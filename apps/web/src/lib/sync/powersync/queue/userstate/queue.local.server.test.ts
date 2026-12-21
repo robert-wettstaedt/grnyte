@@ -1,4 +1,7 @@
 import { routeQueue } from '$lib/entities/guidebook/route/write/queue'
+import { reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { sessionToken } from '$lib/infra/remote/harness/testHarness'
+import { handleSyncMutate } from '$lib/sync/write/syncMutate.server'
 /**
  * The queue against a running sync service: an ascent queued with no connection is replaced in place by the
  * server's copy, and one the server refuses leaves the device at the next checkpoint.
@@ -6,18 +9,15 @@ import { routeQueue } from '$lib/entities/guidebook/route/write/queue'
  * Needs a PowerSync service replicating the test database and verifying the test token secret, so it runs only with
  * POWERSYNC_QUEUE_LOCAL=1 (POWERSYNC_URL names the service).
  */
-import { ascentQueue } from '$lib/entities/logbook/ascent/write/queue'
-import { reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
-import { sessionToken } from '$lib/infra/remote/harness/testHarness'
-import { handleSyncMutate } from '$lib/sync/write/syncMutate.server'
+import { ascentQueue } from '@grnyte/shared/entities/logbook/ascent/queue'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
+import { createUploader, enqueue, type QueueEntry, type Sender } from '@grnyte/shared/queue/queue'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { queueable } from '../contract/queueable'
-import { createUploader, enqueue, type QueueEntry, type Sender } from '../queue'
 
 const ENABLED = reachable && process.env.POWERSYNC_QUEUE_LOCAL === '1'
 const ENDPOINT = process.env.POWERSYNC_URL ?? 'http://localhost:58148'

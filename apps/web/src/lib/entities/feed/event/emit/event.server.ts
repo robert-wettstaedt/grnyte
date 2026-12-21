@@ -1,7 +1,7 @@
-import type { Conflict } from '$lib/components/forms/seed/was'
 import * as schema from '$lib/infra/db/schema/schema'
 import { events } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
+import type { Conflict } from '@grnyte/shared/queue/queue'
 import { and, count, eq, gt, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { REFINABLE } from '../card/text/verbs'

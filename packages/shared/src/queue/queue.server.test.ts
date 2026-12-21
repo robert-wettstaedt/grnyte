@@ -1,14 +1,20 @@
-import { toNotification, type NotificationRow } from '$lib/entities/feed/notification/model/mapper'
-import { markFeedSeenQueue, markReadQueue } from '$lib/entities/feed/notification/write/queue'
-import { reactionQueue } from '$lib/entities/feed/reaction/write/queue'
-import { ascentQueue } from '$lib/entities/logbook/ascent/write/queue'
-import { cardRow, NOTIFICATION_ROW } from '@grnyte/shared/powersync/cardTree'
-import { EVENTS_BY_ID_SQL, INBOX_SQL, UNREAD_SQL } from '@grnyte/shared/powersync/sql'
+import { markFeedSeenQueue, markReadQueue } from '#entities/feed/notification/queue'
+import { reactionQueue } from '#entities/feed/reaction/queue'
+import { ascentQueue } from '#entities/logbook/ascent/queue'
+import { cardRow, EVENT_CARD } from '#powersync/cardTree'
+import { EVENTS_BY_ID_SQL } from '#powersync/sql'
+import {
+  answerOf,
+  createUploader,
+  enqueue,
+  queuedChanges,
+  queuedIntents,
+  queuedWrites,
+  type QueueEntry,
+} from '#queue/queue'
+import { ascentEntry, db, log, outcomes, queued, send, sent, state, upload } from '#queue/queue.harness'
+import { READ_STATE } from '#queue/queueable'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { toEventRow } from '../streams/shape/eventRows'
-import { READ_STATE } from './contract/queueable'
-import { answerOf, createUploader, enqueue, queuedChanges, queuedIntents, queuedWrites, type QueueEntry } from './queue'
-import { ascentEntry, db, log, outcomes, queued, send, sent, state, upload } from './queue.harness'
 
 describe('enqueue', () => {
   it('writes the optimistic row and one intent in one upload transaction', async () => {
@@ -47,28 +53,6 @@ describe('the count of queued writes', () => {
 })
 
 describe('the inbox marks', () => {
-  const notification = (nid: number, createdAt: string) =>
-    db.execute(`insert into notifications (id, nid, created_at, source_type) values (?, ?, ?, 'mention')`, [
-      String(nid),
-      nid,
-      createdAt,
-    ])
-
-  it('read a queued markRead back through the inbox and the count as read up to its time only', async () => {
-    await notification(1, '2026-10-02T10:00:00.123456Z')
-    await notification(2, '2026-10-02T10:00:05Z')
-    await enqueue(db, 'notifications.markRead', markReadQueue, { upTo: Date.UTC(2026, 9, 2, 10, 0, 0, 123) }, 'account')
-
-    const inbox = (await db.getAll<{ row: string }>(INBOX_SQL)).map((row) =>
-      toNotification(cardRow(NOTIFICATION_ROW, JSON.parse(row.row)) as NotificationRow, []),
-    )
-    expect(inbox.map((item) => [item.id, item.readAt == null])).toEqual([
-      [2, true],
-      [1, false],
-    ])
-    expect(await db.getAll(UNREAD_SQL, [100])).toEqual([{ nid: 2 }])
-  })
-
   it('are left out of what the sign-out prompt counts, never out of what the drain waits on', async () => {
     await enqueue(db, 'notifications.markRead', markReadQueue, { upTo: 1 }, 'account')
     await enqueue(db, 'notifications.markFeedSeen', markFeedSeenQueue, { seenAt: 1 }, 'account')
@@ -346,7 +330,11 @@ describe('the queued intents', () => {
 describe('a queued emoji, as its card shows it', () => {
   const chips = async (eventId: number) => {
     const [row] = await db.getAll<{ card: string }>(EVENTS_BY_ID_SQL, [JSON.stringify([eventId])])
-    return row == null ? undefined : toEventRow(row.card).reactions?.map((reaction) => [reaction.body, reaction.userFk])
+    if (row == null) return undefined
+    const { reactions } = cardRow(EVENT_CARD, JSON.parse(row.card)) as {
+      reactions?: { body: string; userFk: number }[]
+    }
+    return reactions?.map((reaction) => [reaction.body, reaction.userFk])
   }
   const tap = (eventId: number, emoji: string, on: boolean) =>
     enqueue(db, 'reactions.toggle', reactionQueue, { emoji, eventId, on, userId: 7 }, 'reader-auth')

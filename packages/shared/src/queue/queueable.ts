@@ -1,0 +1,23 @@
+import { markFeedSeenQueue, markReadQueue } from '#entities/feed/notification/queue'
+import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '#entities/feed/reaction/queue'
+import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '#entities/logbook/ascent/queue'
+import { favoriteQueue } from '#entities/logbook/favorite/queue'
+import type { QueueEntry } from '#queue/queue'
+
+/** The mutators both apps queue on the device instead of sending at once, by name. Each one must deduplicate on a key in
+ *  its args (an edit: its `was` and new values): an intent may be sent after the server forgot its write id. */
+export const sharedQueueable: Record<string, QueueEntry<never>> = {
+  'ascents.create': ascentQueue as QueueEntry<never>,
+  'ascents.delete': ascentDeleteQueue as QueueEntry<never>,
+  'ascents.update': ascentEditQueue as QueueEntry<never>,
+  'favorites.set': favoriteQueue as QueueEntry<never>,
+  'notifications.markFeedSeen': markFeedSeenQueue as QueueEntry<never>,
+  'notifications.markRead': markReadQueue as QueueEntry<never>,
+  'reactions.deleteComment': deleteCommentQueue as QueueEntry<never>,
+  'reactions.postComment': postCommentQueue as QueueEntry<never>,
+  'reactions.restoreComment': restoreCommentQueue as QueueEntry<never>,
+  'reactions.toggle': reactionQueue as QueueEntry<never>,
+}
+
+/** Read state, not the person's changes: the sign-out prompt never counts these, though the drain still sends them. */
+export const READ_STATE = ['notifications.markFeedSeen', 'notifications.markRead']

@@ -1,4 +1,4 @@
-import type { Subject } from '$lib/sync/powersync/queue/queue'
+import type { Subject } from '@grnyte/shared/queue/queue'
 import { describe, expect, it } from 'vitest'
 import { namedSubject } from './namedSubject'
 

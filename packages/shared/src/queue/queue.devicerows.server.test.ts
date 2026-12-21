@@ -1,6 +1,6 @@
+import { createUploader, enqueue, type QueueEntry } from '#queue/queue'
+import { db, log, send, sent, state } from '#queue/queue.harness'
 import { describe, expect, it } from 'vitest'
-import { createUploader, enqueue, type QueueEntry } from '../queue'
-import { db, log, send, sent, state } from '../queue.harness'
 
 describe('an edit of a row made on the device', () => {
   type Row = { name?: string; uuid: string }

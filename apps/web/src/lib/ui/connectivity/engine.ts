@@ -24,12 +24,12 @@ import {
   uploadProgress,
 } from '$lib/sync/powersync/db/db.svelte'
 import { queueable } from '$lib/sync/powersync/queue/contract/queueable'
-import { createUploader } from '$lib/sync/powersync/queue/queue'
 import { queuedOnDevice } from '$lib/sync/powersync/queue/queuedOnDevice'
 import type { ConnectionName } from '$lib/sync/resource/connection'
 import { refreshReads, setReadUser } from '$lib/sync/resource/source.svelte'
 import { checkSession, type Checked } from '$lib/sync/write/checkSession'
 import { deliver, setWriteToken } from '$lib/sync/write/write'
+import { createUploader } from '@grnyte/shared/queue/queue'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
 /** A stuck clear must not keep the next account on the old screen. */

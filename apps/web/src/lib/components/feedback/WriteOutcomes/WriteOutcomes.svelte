@@ -4,7 +4,7 @@
   import { resolveIssueMessage } from '$lib/components/forms/validation/issue'
   import { areaTypeLabel } from '$lib/entities/guidebook/area/model/mapper'
   import { m } from '$lib/paraglide/messages'
-  import type { Refusal, Subject } from '$lib/sync/powersync/queue/queue'
+  import type { ShownRefusal, ShownSubject } from '$lib/sync/powersync/db/namedSubject'
   import { motion } from '$lib/ui/context/motion.svelte'
   import { createCopyButton } from '$lib/ui/device/clipboard.svelte'
   import { replaceUrl } from '$lib/ui/navigation/navigation.svelte'
@@ -17,7 +17,7 @@
     /** An edit is discarded behind an Undo toast instead of dismissed at once. */
     ondiscard: (id: string) => unknown
     ondismiss: (id: string) => unknown
-    refusals: readonly Refusal[]
+    refusals: readonly ShownRefusal[]
   }
 
   const { ondiscard, ondismiss, refusals }: Props = $props()
@@ -25,9 +25,9 @@
   const clip = createCopyButton()
 
   const KIND_LABELS = { ascent: m.ascents_on, block: m.common_block, route: m.common_route }
-  const kindLabel = (kind: Subject['kind']) =>
+  const kindLabel = (kind: ShownSubject['kind']) =>
     kind === 'area' || kind === 'sector' ? areaTypeLabel(kind) : KIND_LABELS[kind]()
-  const subjectLine = ({ kind, name, what }: Subject) => {
+  const subjectLine = ({ kind, name, what }: ShownSubject) => {
     const params = { kind: kindLabel(kind), name }
     if (what === 'ascent') return m.queued_subjectAscent(params)
     if (what === 'comment') return m.queued_subjectComment(params)

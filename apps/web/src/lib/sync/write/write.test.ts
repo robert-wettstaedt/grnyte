@@ -16,7 +16,7 @@ const queue = vi.hoisted(() => ({
   enqueue: vi.fn(),
   settle: vi.fn(),
 }))
-vi.mock('$lib/sync/powersync/queue/queue', () => queue)
+vi.mock('@grnyte/shared/queue/queue', () => queue)
 /** The device's catch-up after an applied write: done at once, or held until the test lets it finish. */
 const sync = vi.hoisted(() => ({ calls: 0, finish: () => {}, held: false }))
 vi.mock('$lib/sync/powersync/db/db.svelte', () => ({

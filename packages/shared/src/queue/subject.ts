@@ -1,6 +1,6 @@
-import { placeKey, subjectKey, type RowTable } from '$lib/entities/ref/subject'
-import type { AbstractPowerSyncDatabase } from '@powersync/web'
-import { deviceRefs, rowWhere, type Subject } from '../queue'
+import type { AbstractPowerSyncDatabase } from '@powersync/common'
+import { placeKey, subjectKey, type RowTable } from '#queue/keys'
+import { deviceRefs, rowWhere, type Subject } from '#queue/queue'
 
 const NAME_QUERY = {
   areas: (where: string) => `select nid, name, type from areas where ${where}`,

@@ -1,5 +1,4 @@
 import { orderChanged } from '$lib/components/forms/seed/fingerprint'
-import type { Conflict } from '$lib/components/forms/seed/was'
 import { formError, type FormMessage } from '$lib/components/forms/validation/schemas'
 import type * as z from '$lib/components/forms/validation/zod'
 import { createUpdateEvent, insertEvent } from '$lib/entities/feed/event/emit/event.server'
@@ -10,6 +9,7 @@ import { blocks, files, routes, topoRoutes, topos } from '$lib/infra/db/schema/s
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { LOCK, lockKey } from '$lib/infra/remote/access/lock.server'
 import { serialOf } from '$lib/infra/remote/access/require.server'
+import type { Conflict } from '@grnyte/shared/queue/queue'
 import { convertPathToPoints } from '@grnyte/shared/topo/path'
 import { error } from '@sveltejs/kit'
 import { and, asc, desc, eq } from 'drizzle-orm'
