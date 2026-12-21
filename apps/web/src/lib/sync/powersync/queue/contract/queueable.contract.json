@@ -342,8 +342,7 @@
     "commentId": 17,
     "emoji": "🔥",
     "eventId": 42,
-    "on": true,
-    "userId": 3
+    "on": true
   },
   "routes.create": [
     {

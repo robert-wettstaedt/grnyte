@@ -6,6 +6,19 @@ const notifyError = vi.hoisted(() => vi.fn())
 vi.mock('$lib/ui/context/toast/toast', () => ({ notifyError }))
 const forgetUnanswered = vi.hoisted(() => vi.fn())
 vi.mock('$lib/sync/write/write', () => ({ forgetUnanswered }))
+/** Each write's wait for this device to have synced past it, settled by the case. */
+const synced = vi.hoisted(() => [] as { resolve: () => void; signal: AbortSignal }[])
+vi.mock('$lib/sync/powersync/db/db.svelte', () => ({
+  untilCaughtUp: (signal: AbortSignal) => new Promise<void>((resolve) => synced.push({ resolve, signal })),
+}))
+/** The server reads on screen, asked again after a write; answered unless the case holds them. */
+const reads = vi.hoisted(() => ({ answered: Promise.resolve(), asked: 0 }))
+vi.mock('$lib/sync/resource/source.svelte', () => ({
+  reread: () => {
+    reads.asked++
+    return reads.answered
+  },
+}))
 
 const row = $state({ id: 'a', on: false })
 let wanted: Wanted<boolean>
@@ -23,6 +36,9 @@ beforeEach(() => {
   row.on = false
   notifyError.mockClear()
   forgetUnanswered.mockClear()
+  synced.length = 0
+  reads.answered = Promise.resolve()
+  reads.asked = 0
   cleanup = $effect.root(() => {
     wanted = createWanted(
       () => row.on,
@@ -41,11 +57,14 @@ it('shows a tap at once, before its write returns', () => {
   expect(wanted.value).toBe(true)
 })
 
-it('keeps the tap after its write returns, until the read agrees', async () => {
+it('keeps the tap after its write returns, until this device has synced past it', async () => {
   await wanted.set(true, async () => {})
   flushSync()
-
   expect(wanted.value).toBe(true)
+
+  // Another device set it back before this one synced, so the read never moved.
+  synced[0].resolve()
+  await vi.waitFor(() => expect(wanted.value).toBe(false))
 })
 
 it('follows the read again once it agrees, so a later change from elsewhere shows', async () => {
@@ -139,4 +158,53 @@ it('does not forget when the read reruns with the same value', () => {
 
   expect(forgetUnanswered).not.toHaveBeenCalled()
   stop()
+})
+
+it('keeps a later tap when this device has synced past an earlier one', async () => {
+  await wanted.set(true, async () => {})
+  void wanted.set(false, () => pending().promise)
+  row.on = true
+  flushSync()
+  synced[0].resolve()
+  await new Promise((resolve) => setTimeout(resolve))
+  flushSync()
+
+  expect(wanted.value).toBe(false)
+})
+
+it('stops waiting for the sync once its control is gone', async () => {
+  await wanted.set(true, async () => {})
+  cleanup()
+
+  expect(synced[0].signal.aborted).toBe(true)
+})
+
+it('stops waiting for the sync of a tap that a later one replaces', async () => {
+  await wanted.set(true, async () => {})
+  void wanted.set(false, () => pending().promise)
+
+  expect(synced[0].signal.aborted).toBe(true)
+})
+
+it('keeps the tap until the server reads on screen have answered too', async () => {
+  const answered = pending()
+  reads.answered = answered.promise
+  await wanted.set(true, async () => {})
+  synced[0].resolve()
+  await new Promise((resolve) => setTimeout(resolve))
+  flushSync()
+  expect(wanted.value).toBe(true)
+
+  answered.resolve()
+  await vi.waitFor(() => expect(wanted.value).toBe(false))
+})
+
+it('asks no server read again for a tap the read already agrees with', async () => {
+  await wanted.set(true, async () => {})
+  row.on = true
+  flushSync()
+  synced[0].resolve()
+  await new Promise((resolve) => setTimeout(resolve))
+
+  expect(reads.asked).toBe(0)
 })

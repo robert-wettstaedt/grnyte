@@ -20,7 +20,6 @@
   interface Props {
     /** Which edge the row grows from: the end of a right-aligned bar, the start of a comment's row. */
     align?: 'end' | 'start'
-    busy?: boolean
     /** Denser, for the row a comment shares with Reply and Delete. */
     compact?: boolean
     /** Off inside a sheet, which answers Escape itself. */
@@ -30,14 +29,7 @@
     open?: boolean
   }
 
-  let {
-    align = 'end',
-    busy = false,
-    compact = false,
-    escape = false,
-    onpick,
-    open = $bindable(false),
-  }: Props = $props()
+  let { align = 'end', compact = false, escape = false, onpick, open = $bindable(false) }: Props = $props()
 
   /** Step two: every emoji there is, in the sheet. */
   let picking = $state(false)
@@ -93,7 +85,6 @@
         <button
           type="button"
           class={['hover:bg-surface-200-800 rounded-full px-1.5 py-1', compact ? 'text-base/none' : 'text-lg/none']}
-          disabled={busy}
           in:scale={{ delay: motion(index * 25), duration: motion(150), start: 0.4 }}
           onclick={() => pick(emoji)}
         >

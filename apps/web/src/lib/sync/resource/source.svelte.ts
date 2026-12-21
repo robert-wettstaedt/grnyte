@@ -27,6 +27,9 @@ const ASK_LIMIT_MS = 15_000
 /** Server reads one document waits on at once: one gone from the screen, or past `ASK_LIMIT_MS`, frees its slot. */
 const IN_FLIGHT = 4
 
+/** Refusals that pass, a session being renewed and a rate limit: the answer is still owed. */
+const PASSING = new Set([401, 429])
+
 /** Arguments that only move the window over one list: the rows of the old window still belong to it. */
 const WINDOW = new Set(['limit', 'upTo'])
 
@@ -55,11 +58,17 @@ class ServerRead {
   get details() {
     return { type: this.type }
   }
+  /** Asked for, and neither answered nor refused for good since: the rows may be older than what asked. */
+  get due() {
+    // A late answer to an older ask settles nothing while a newer one is on its way.
+    return this.#asking || this.#owed
+  }
   #again = false
   #asking = false
   #asks = 0
   /** Failures since the last answer, which space this read's retries out. */
   #failures = 0
+  #owed = false
   #proxy: ReturnType<typeof readQuery> | undefined
   #read: () => ReturnType<typeof readQuery>
   #release: (() => void) | undefined
@@ -106,6 +115,7 @@ class ServerRead {
     try {
       do {
         this.#again = false
+        this.#owed = true
         await this.#ask()
       } while (this.#again && live.has(this))
     } finally {
@@ -142,7 +152,10 @@ class ServerRead {
     if (struggling) coolUntil = Math.max(coolUntil, Date.now() + COOLDOWN_MS)
     if (!this.#current()) return
     // The server said no: only the next refresh asks again.
-    if (!struggling) return this.#giveUp()
+    if (!struggling) {
+      this.#owed = PASSING.has(status)
+      return this.#giveUp()
+    }
     // Struggling, even an answered read retries, and one with nothing stays loading until its retries give up.
     if (++this.#failures >= GIVE_UP_AFTER) this.#giveUp()
     // Up to a fifth longer at random, so reads that failed together do not retry together.
@@ -179,6 +192,7 @@ class ServerRead {
     if (proxy.current === undefined && Array.isArray(this.data))
       throw Object.assign(new Error('redirected'), { status: 401 })
     this.data = proxy.current
+    this.#owed = false
     this.type = 'complete'
     this.#failures = 0
   }
@@ -219,6 +233,14 @@ export function refreshReads(names?: readonly QueryName[]): void {
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- nothing reads it reactively
   wanted ??= new Set()
   for (const name of names) wanted.add(name)
+}
+
+/** {@link refreshReads}, resolved once every read on screen has answered or was refused for good, or when aborted.
+ *  One that keeps failing is waited for: its rows are older than the write. */
+export async function reread(signal: AbortSignal): Promise<void> {
+  refreshReads()
+  while (!signal.aborted && (wanted != null || [...live].some((read) => read.due)))
+    await new Promise((resolve) => setTimeout(resolve, 50))
 }
 
 function flushRefresh(): void {

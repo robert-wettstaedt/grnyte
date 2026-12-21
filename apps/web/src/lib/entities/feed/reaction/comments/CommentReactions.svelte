@@ -22,7 +22,6 @@
 
   let picking = $state(false)
 
-  /** One in flight at a time, per comment: one row per person per target. See `createReactionToggle`. */
   const reaction = createReactionToggle(
     () => ({ commentId: comment.id, eventId }),
     () => comment.reactions,
@@ -44,12 +43,12 @@
      wrapper here would put them on a row by themselves. -->
 <div class="contents">
   {#each reaction.chips as chip (chip.emoji)}
-    <ReactionChip {chip} disabled={reaction.busy} ontoggle={() => pick(chip.emoji)} readonly={comment.mine} />
+    <ReactionChip {chip} ontoggle={() => pick(chip.emoji)} readonly={comment.mine} />
   {/each}
 
   <!-- Not on your own line: nobody applauds their own sentence, and `toggleReaction` refuses it
        anyway. The chips stay, so you can still see who agreed with you. -->
   {#if !comment.mine}
-    <ReactionPicker align="start" busy={reaction.busy} compact onpick={pick} bind:open={picking} />
+    <ReactionPicker align="start" compact onpick={pick} bind:open={picking} />
   {/if}
 </div>

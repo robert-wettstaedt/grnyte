@@ -4,9 +4,7 @@ import { write } from '$lib/sync/write/write'
 import { mutators } from '$lib/sync/zero/mutators'
 import type { postCommentSchema, toggleReactionSchema } from '@grnyte/shared/entities/feed/reaction/schema'
 
-/** Answers whether the reader now holds `emoji` on the target. */
-export const toggleReaction = (args: z.input<typeof toggleReactionSchema>) =>
-  write<boolean>(mutators.reactions.toggle(args))
+export const toggleReaction = (args: z.input<typeof toggleReactionSchema>) => write(mutators.reactions.toggle(args))
 
 /** Answers the new comment's id. */
 export const postComment = (args: z.input<typeof postCommentSchema>) =>

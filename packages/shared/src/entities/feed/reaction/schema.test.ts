@@ -82,3 +82,9 @@ describe('on an engine without the `v` flag', () => {
     expect(schema.toggleReactionSchema.parse({ emoji: '🔥', eventId: 1 }).emoji).toBe('🔥')
   })
 })
+
+it('accepts a tap that still names its reactor, as older tabs and queued taps do, and drops the field', () => {
+  const tap = { emoji: '🔥', eventId: 1, on: true }
+
+  expect(toggleReactionSchema.parse({ ...tap, userId: 7 })).toEqual(tap)
+})

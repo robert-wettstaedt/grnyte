@@ -10,6 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // The engine and IndexedDB are the external dependencies faked; the shell is read through its exports only.
 const engine = vi.hoisted(() => ({
+  /** Fails the running checkpoint wait, as a lost connection does. */
+  breakWait: (_: Error) => {},
   changes: [] as { file: string; live: boolean; onChange: () => void; tables: string[]; throttleMs?: number }[],
   /** What a checkpoint request throws, if anything. */
   checkpointRefused: undefined as Error | undefined,
@@ -96,7 +98,8 @@ vi.mock('@powersync/web', async (original) => ({
       engine.checkpoints++
       if (engine.checkpointRefused != null) throw engine.checkpointRefused
       const synced = new Promise<void>((resolve) => (engine.syncCheckpoint = resolve))
-      return { hasSynced: false, waitForSync: () => synced }
+      const broken = () => new Promise<void>((_, reject) => (engine.breakWait = reject))
+      return { hasSynced: false, waitForSync: () => Promise.race([synced, broken()]) }
     }
     waitForReady = () => engine.ready
     // The connection's temp tables: this tab's, plus one a closed tab left on the shared connection.
@@ -158,6 +161,7 @@ describe('the PowerSync shell', () => {
     vi.resetModules()
     vi.useFakeTimers()
     Object.assign(engine, {
+      breakWait: () => {},
       changes: [],
       checkpointRefused: undefined,
       checkpoints: 0,
@@ -785,6 +789,39 @@ describe('the PowerSync shell', () => {
     const { catchUp } = await import('./db.svelte')
 
     await expect(catchUp()).resolves.toBeUndefined()
+  })
+
+  it('waits for its one checkpoint through a lost connection, past the limit of a save', async () => {
+    const { initPowerSync, untilCaughtUp } = await import('./db.svelte')
+    initPowerSync(session('a'), async () => 'token', settings)
+    let done = false
+    void untilCaughtUp(new AbortController().signal).then(() => (done = true))
+    await vi.advanceTimersByTimeAsync(100)
+
+    engine.status = offline()
+    engine.breakWait(new Error('disconnected'))
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(done).toBe(false)
+
+    engine.status = synced([], true)
+    engine.syncCheckpoint()
+    await vi.advanceTimersByTimeAsync(2_000)
+    expect(done).toBe(true)
+    expect(engine.checkpoints).toBe(1)
+  })
+
+  it('ends an open-ended catch-up when a sign-out closes the database', async () => {
+    stubIndexedDb(['grnyte-a.sqlite'])
+    const { clearPowerSync, initPowerSync, untilCaughtUp } = await import('./db.svelte')
+    initPowerSync(session('a'), async () => 'token', settings)
+    engine.status = offline()
+    let done = false
+    void untilCaughtUp(new AbortController().signal).then(() => (done = true))
+
+    await clearPowerSync()
+    await vi.advanceTimersByTimeAsync(2_000)
+
+    expect(done).toBe(true)
   })
 
   it('deletes every account file on sign-out, including ones this page never opened', async () => {

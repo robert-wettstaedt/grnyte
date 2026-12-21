@@ -376,6 +376,7 @@ function streamKey(name: string, parameters?: StreamParameters): string {
 }
 
 const CATCH_UP_LIMIT_MS = 5_000
+const CATCH_UP_RETRY_MS = 1_000
 /** A failing checkpoint fails every write's wait alike, so once per page is enough. */
 let catchUpLogged = false
 
@@ -402,6 +403,26 @@ export async function catchUp(): Promise<void> {
   await Promise.race([caughtUp, limit])
   clearTimeout(timer)
   ended.abort()
+}
+
+/** {@link catchUp} without its limit: outlasts a sync that is down or failing, and ends early only when aborted or when
+ *  the account's database closes. */
+export async function untilCaughtUp(signal: AbortSignal): Promise<void> {
+  const opened = db
+  let checkpoint: Awaited<ReturnType<PowerSyncDatabase['requestCheckpoint']>> | undefined
+  while (opened != null && db === opened && !signal.aborted) {
+    try {
+      if (opened.currentStatus.connected) {
+        // Kept over a reconnect: a new one each time asks for more, which a slow sync may never reach.
+        checkpoint ??= await opened.requestCheckpoint()
+        await checkpoint.waitForSync({ signal })
+        return await copiedIn(opened, signal)
+      }
+    } catch {
+      // Tried again below.
+    }
+    await new Promise((resolve) => setTimeout(resolve, CATCH_UP_RETRY_MS))
+  }
 }
 
 /** Resolves once no collection has changes left to take in. Each copies through a temp table it empties, so

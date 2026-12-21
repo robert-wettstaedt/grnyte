@@ -33,8 +33,6 @@ export const toggleReactionSchema = z.object({
   eventId: z.int().check(z.positive()),
   /** Hold (true) or clear (false) this emoji, so a resent tap lands in the same state. Absent: flip, for older tabs. */
   on: z.optional(z.boolean()),
-  /** The reactor, for the optimistic row only: the server reads its own caller. */
-  userId: z.optional(z.int()),
 })
 
 /** A comment by its serial, or by the device id it was queued under before it uploaded. */

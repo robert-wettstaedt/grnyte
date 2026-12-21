@@ -4,7 +4,7 @@ import { setWriteToken, write } from '../write/write'
 import { mutators } from '../zero/mutators'
 import { queries } from '../zero/query/queries'
 import { createResource } from './resource.svelte'
-import { defaultSource, refreshReads, setReadUser } from './source.svelte'
+import { defaultSource, refreshReads, reread, setReadUser } from './source.svelte'
 
 /** The exit: jsdom cannot follow it. */
 const exit = vi.hoisted(() => ({ left: 0 }))
@@ -443,6 +443,83 @@ describe('fetching again', () => {
     } finally {
       vi.restoreAllMocks()
     }
+  })
+
+  describe('and waiting for the answers', () => {
+    /** One read on screen, asked again after `then` was set up; whether the wait has ended. */
+    async function reasked(...then: typeof answers) {
+      answers = [rows(1), ...then]
+      const { resource } = shown(() => ({}))
+      await settle()
+      const wait = { ended: false, resource }
+      void reread(new AbortController().signal).then(() => (wait.ended = true))
+      await settle()
+      return wait
+    }
+    /** Longer than a cooldown, a retry and the wait's own step. */
+    const later = async () => {
+      await vi.advanceTimersByTimeAsync(7000)
+      flushSync()
+    }
+
+    it('lasts through a failure, until the retry has answered', async () => {
+      const wait = await reasked(refused(503), rows(1, 2))
+      expect(wait.ended).toBe(false)
+
+      await later()
+      expect([wait.resource.data, wait.ended]).toEqual([[1, 2], true])
+    })
+
+    it('lasts through a lost connection, until the read has answered', async () => {
+      let lost!: (cause: unknown) => void
+      const wait = await reasked(() => new Promise((_, reject) => (lost = reject)), rows(1, 2))
+      network.online.value = false
+      flushSync()
+      lost(new TypeError('Failed to fetch'))
+      await later()
+      expect(wait.ended).toBe(false)
+
+      network.online.value = true
+      flushSync()
+      await later()
+      expect([wait.resource.data, wait.ended]).toEqual([[1, 2], true])
+    })
+
+    it('lasts through a very late answer to an ask from before it', async () => {
+      let late!: (rows: unknown) => void
+      answers = [rows(1), () => new Promise((resolve) => (late = resolve)), rows(1, 2)]
+      const { resource } = shown(() => ({}))
+      await settle()
+      refreshReads()
+      await settle()
+      let ended = false
+      void reread(new AbortController().signal).then(() => (ended = true))
+      // Past the limit, so the next ask waits out the cooldown while the old one answers.
+      await vi.advanceTimersByTimeAsync(16_000)
+      late([{ id: 1 }])
+      await vi.advanceTimersByTimeAsync(200)
+      expect(ended).toBe(false)
+
+      await later()
+      expect([resource.data, ended]).toEqual([[1, 2], true])
+    })
+
+    it.each([401, 429])('lasts through a passing %i, until a later refresh has answered', async (status) => {
+      const wait = await reasked(refused(status), rows(1, 2))
+      await later()
+      expect(wait.ended).toBe(false)
+
+      refreshReads()
+      await later()
+      expect([wait.resource.data, wait.ended]).toEqual([[1, 2], true])
+    })
+
+    it('ends when the server says no for good, also on a retry', async () => {
+      const wait = await reasked(refused(503), refused(403))
+      await later()
+
+      expect([asked.length, wait.ended]).toEqual([3, true])
+    })
   })
 
   it('asks again after a write succeeded, and not after a refused one', async () => {
