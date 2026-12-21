@@ -9,7 +9,6 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { readStoredName } from '$lib/entities/feed/event/card/text/storedName'
   import type { ChangeView, PairFormat, SourceSide } from '$lib/entities/feed/event/change/change'
-  import { getGradeBand } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import RouteGrade from '$lib/entities/guidebook/route/attributes/RouteGrade.svelte'
   import RouteRating from '$lib/entities/guidebook/route/attributes/RouteRating.svelte'
@@ -25,6 +24,7 @@
   import { dayDate } from '$lib/ui/i18n/ago.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'
   import { formatCelsius, formatHumidity } from '$lib/ui/i18n/units.svelte'
+  import { getGradeBand } from '@grnyte/shared/theme/colors'
   import ProseDiff from './ProseDiff.svelte'
 
   interface Props {

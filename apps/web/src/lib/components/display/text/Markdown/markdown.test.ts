@@ -6,7 +6,7 @@ import { convertMarkdownToHtml } from './enrich.server'
 import { convertMarkdownToHtmlSync } from './index'
 import { enrichMarkdownWithReferences } from './remark/remark-references'
 
-vi.mock('$lib/entities/guidebook/attributes/grade/scale/color', () => {
+vi.mock('@grnyte/shared/theme/colors', () => {
   return {
     getGradeColor: () => '#b91c1c',
   }

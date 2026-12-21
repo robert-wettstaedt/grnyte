@@ -1,5 +1,5 @@
+import { getGradeBand, getGradeColor, GRADE_COLORS, UNGRADED_COLOR } from '#theme/colors'
 import { describe, expect, it } from 'vitest'
-import { getGradeBand, getGradeColor, GRADE_COLORS, UNGRADED_COLOR } from './color'
 
 describe('getGradeBand', () => {
   it('buckets grade ids into the four Font/V tiers', () => {

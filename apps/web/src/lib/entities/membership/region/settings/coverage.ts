@@ -1,13 +1,6 @@
+import { BBOX_PLACEHOLDER, fillBbox, layerTemplate } from '@grnyte/shared/map/layers/tileUrl'
 import { transformExtent } from 'ol/proj.js'
-import {
-  BBOX_PLACEHOLDER,
-  fillBbox,
-  isValidBounds,
-  MAX_MERCATOR_LAT,
-  unionBounds,
-  type LonLatBounds,
-  type MapLayer,
-} from './settings'
+import { isValidBounds, MAX_MERCATOR_LAT, unionBounds, type LonLatBounds, type MapLayer } from './settings'
 
 const TIMEOUT_MS = 8000
 
@@ -49,10 +42,10 @@ export function coverageImageUrl(layer: MapLayer, width: number, height: number)
 
   if (layer.type === 'template') {
     // The template keeps its own image size; ArcGIS pads to it, so the row draws it contained.
-    return fillBbox(layer.url, box)
+    return fillBbox(layerTemplate(layer), box)
   }
 
-  // The defaults `TileWMS` sends, under whatever the stored address chose.
+  // The defaults `layerTemplate` sends, under whatever the stored address chose.
   const params: Record<string, string> = { FORMAT: 'image/png', STYLES: '', TRANSPARENT: 'true', VERSION: '1.3.0' }
   for (const [key, value] of Object.entries(layer.params ?? {})) {
     if (!['BBOX', 'CRS', 'HEIGHT', 'SRS', 'WIDTH'].includes(key)) {

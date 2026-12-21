@@ -1,6 +1,6 @@
-import { GRADE_COLORS } from '$lib/entities/guidebook/attributes/grade/scale/color'
 import { m } from '$lib/paraglide/messages'
 import { locales } from '$lib/paraglide/runtime'
+import { GRADE_COLORS } from '@grnyte/shared/theme/colors'
 import type { Brand } from './brand'
 
 /**

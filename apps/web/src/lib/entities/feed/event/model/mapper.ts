@@ -11,9 +11,9 @@ import { regionCrumb, regionDisplayName } from '$lib/entities/membership/region/
 import { toActor, toDisplayName, type Author } from '$lib/entities/ref/displayName'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import { entityHref } from '$lib/entities/ref/href'
-import { decodeApproach } from '$lib/map/base/polyline'
 import type { queries } from '$lib/sync/zero/query/queries'
 import type { QueryRow } from '$lib/sync/zero/types'
+import { decodePath } from '@grnyte/shared/geo/polyline'
 import { objectOf, type EventObjectType } from './dto'
 
 export interface EventChangeItem {
@@ -206,7 +206,7 @@ function entityOf(row: EventRow, userRegions: RegionMembership[]): EventEntity |
       href: entityHref('areas', area.id),
       // Through `toDisplayName`: areas can be nameless too, and this is a card's headline.
       name: toDisplayName(area.name),
-      paths: (area.geoPaths ?? []).flatMap(decodeApproach),
+      paths: (area.geoPaths ?? []).map((path) => decodePath(path).map(([lat, long]) => ({ lat, long }))),
       row: 'area',
     }
   }

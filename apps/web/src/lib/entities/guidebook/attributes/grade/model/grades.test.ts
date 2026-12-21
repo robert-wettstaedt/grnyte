@@ -10,8 +10,8 @@
  * This file is what makes that assumption checkable rather than tribal.
  */
 import { reachable, sql } from '$lib/infra/db/connection/testDb'
+import { getGradeBand } from '@grnyte/shared/theme/colors'
 import { afterAll, describe, expect, it } from 'vitest'
-import { getGradeBand } from '../scale/color'
 
 interface GradeRow {
   FB: string

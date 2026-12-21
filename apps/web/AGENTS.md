@@ -76,7 +76,8 @@ Supabase, Drizzle ORM.
   `redirectTo`. Sheets reset, never restore.
 - Every OpenLayers map comes from `createBaseMap` (`$lib/map/base/base.svelte.ts`); `.osm-layer` styles
   live only in `app.css`. `StaticMap.svelte` is the exception. Never pass a region's
-  `attributions` to an OL layer (admin-written HTML, so XSS); `$lib/map/layers/attribution` parses them.
+  `attributions` to an OL layer (admin-written HTML, so XSS); `$lib/map/layers/attribution` parses them, and
+  `creditParts` (`@grnyte/shared/map/layers/credit`) reduces the result to text and safe links.
 - Conditional UI an `{#if}` toggles on a press gets a `svelte/transition`: `slide` disclosure or
   row, `fade` overlay or swap, `scale` badge, `fly` from an edge. 150ms unless a neighbour differs,
   duration always from `motion(base)` (`$lib/ui/context/motion.svelte`), `prefersStill()` to skip.

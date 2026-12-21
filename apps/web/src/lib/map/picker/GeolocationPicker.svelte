@@ -2,10 +2,11 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { formatCoord } from '$lib/map/base/map'
   import Map from '$lib/map/base/Map.svelte'
-  import type { Bounds, MapData, MapFocus } from '$lib/map/base/types'
+  import type { MapData } from '$lib/map/base/types'
   import { userLocation } from '$lib/map/locate/userLocation.svelte'
   import { pickerMapProps } from '$lib/map/picker/pickerMapProps'
   import { m } from '$lib/paraglide/messages'
+  import type { Bounds, MapFocus } from '@grnyte/shared/map/camera'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import { untrack } from 'svelte'
 

@@ -4,8 +4,9 @@
 import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
+import type { Bounds } from '@grnyte/shared/map/camera'
 import type { Coords } from './map'
-import { CROWDED_TIER, type BlocksMapProps, type Bounds } from './types'
+import { CROWDED_TIER, type BlocksMapProps } from './types'
 
 const boundsOfCoords = (coords: Coords[]): Bounds | null => {
   if (coords.length === 0) return null

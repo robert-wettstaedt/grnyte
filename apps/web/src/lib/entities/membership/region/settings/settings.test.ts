@@ -1,7 +1,7 @@
 import { formError } from '$lib/components/forms/validation/schemas'
+import { BBOX_PLACEHOLDER } from '@grnyte/shared/map/layers/tileUrl'
 import { describe, expect, it } from 'vitest'
 import {
-  BBOX_PLACEHOLDER,
   layerUrl,
   mapLayerKey,
   mapLayerSchema,

@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
-  import { getGradeColor } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import { rungSpans, scaleRungs } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import type { GradingScale } from '$lib/entities/membership/user/model/dto'
   import { m } from '$lib/paraglide/messages'
+  import { getGradeColor } from '@grnyte/shared/theme/colors'
   import { Slider } from '@skeletonlabs/skeleton-svelte'
 
   // The slider steps in rungs, not grades, so a V climber never sees "V3, V3" or a bound the label

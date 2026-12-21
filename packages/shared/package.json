@@ -4,13 +4,19 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./powersync/*": "./src/powersync/*.ts"
+    "./geo/*": "./src/geo/*.ts",
+    "./map/*": "./src/map/*.ts",
+    "./powersync/*": "./src/powersync/*.ts",
+    "./theme/*": "./src/theme/*.ts"
   },
   "imports": {
-    "#powersync/*": "./src/powersync/*.ts"
+    "#geo/*": "./src/geo/*.ts",
+    "#map/*": "./src/map/*.ts",
+    "#powersync/*": "./src/powersync/*.ts",
+    "#theme/*": "./src/theme/*.ts"
   },
   "scripts": {
-    "check": "tsc -p .",
+    "check": "tsc -p . && tsc -p tsconfig.test.json",
     "test:mutation": "stryker run stryker.config.mjs",
     "test:run": "vitest run"
   },
@@ -21,6 +27,7 @@
     "@stryker-mutator/api": "^10.0.0",
     "@stryker-mutator/core": "^10.0.0",
     "@stryker-mutator/vitest-runner": "^10.0.0",
+    "jsdom": "^29.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.12"
   }

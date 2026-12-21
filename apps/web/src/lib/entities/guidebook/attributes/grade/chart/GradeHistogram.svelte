@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
-  import { getGradeColor } from '$lib/entities/guidebook/attributes/grade/scale/color'
   import type { GradingScale } from '$lib/entities/membership/user/model/dto'
   import { m } from '$lib/paraglide/messages.js'
+  import { getGradeColor } from '@grnyte/shared/theme/colors'
 
   interface Props {
     /** Route counts keyed by grade id (`gradeFk`). */

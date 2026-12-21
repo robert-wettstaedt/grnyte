@@ -8,7 +8,7 @@
   import UpdateBadge from '$lib/components/status/UpdateBadge.svelte'
   import { rowNid } from '$lib/entities/device/deviceId.svelte'
   import Map from '$lib/map/base/Map.svelte'
-  import { BLOCK_LABEL_ZOOM, type MapCameraClaim, type MapFocus } from '$lib/map/base/types'
+  import { BLOCK_LABEL_ZOOM } from '$lib/map/base/types'
   import { createExploreMapData } from '$lib/map/explore/exploreData.svelte'
   import { FILTER_PARAM_KEYS, isParsedFilterActive } from '$lib/map/explore/filter'
   import type { OpenEntity } from '$lib/map/explore/narrow'
@@ -26,6 +26,7 @@
     setMatchingRoutes,
   } from '$lib/ui/navigation/search/searchQuery.svelte'
   import { applyUpdateOnClick } from '$lib/ui/pwa/worker/updateReady.svelte'
+  import type { MapCameraClaim, MapFocus } from '@grnyte/shared/map/camera'
   import { untrack } from 'svelte'
   import { fly } from 'svelte/transition'
   import Modal from '../Modal/Modal.svelte'
