@@ -19,6 +19,7 @@ import { deleteRegion, previewRegionDeletion } from '../lifecycle/delete.server'
 import type {
   deleteRegionSchema,
   handOverSchema,
+  invitationTokenSchema,
   regionFkSchema,
   RegionInvitationItem,
   UserInvitationItem,
@@ -117,6 +118,6 @@ export async function deleteRegionCommand({ name, password, regionFk }: z.output
 }
 
 /** `acceptRegionInvitation` as the remote command answers it. */
-export const acceptRegionInvitationCommand = async (input: { token: string }) => ({
+export const acceptRegionInvitationCommand = async (input: z.output<typeof invitationTokenSchema>) => ({
   data: await acceptRegionInvitation(input),
 })

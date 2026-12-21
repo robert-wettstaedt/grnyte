@@ -23,7 +23,7 @@ import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import * as schema from '../../schema/schema'
 import { runStandalone } from './standalone'
 
-// An `@mention` token: `usernameSchema`'s character set ($lib/components/forms/schemas) with a leading `@`.
+// An `@mention` token: `usernameSchema`'s character set ($lib/components/forms/validation/schemas) with a leading `@`.
 // Spelled out rather than imported because this script runs under bare tsx, where `$lib` does not
 // resolve.
 const mentionRegex = /@[\da-zA-Z][-\da-zA-Z_]{0,38}/g

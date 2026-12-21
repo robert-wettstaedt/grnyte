@@ -1,4 +1,7 @@
 import * as z from '$lib/components/forms/validation/zod'
+import { mergeRoutesOnDevice } from '$lib/entities/device/deviceMerges'
+import { areaChain, moveRoutesOnDevice } from '$lib/entities/device/deviceMoves'
+import { deleteEntry, restoreEntry } from '$lib/entities/device/deviceRemoval'
 import { createEntry, editEntry, mergeEntry, moveEntry } from '$lib/sync/powersync/queue/contract/subject'
 import {
   callerUser,
@@ -11,9 +14,6 @@ import {
   type QueueEntry,
 } from '$lib/sync/powersync/queue/queue'
 import type { Transaction } from '@powersync/web'
-import { mergeRoutesOnDevice } from '../../../device/deviceMerges'
-import { areaChain, moveRoutesOnDevice } from '../../../device/deviceMoves'
-import { deleteEntry, restoreEntry } from '../../../device/deviceRemoval'
 import { areaIdsOf } from '../../area/model/areaIds'
 import {
   createRouteSchema,

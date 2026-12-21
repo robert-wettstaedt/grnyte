@@ -1,8 +1,8 @@
 import { page } from '$app/state'
+import { canModerate } from '$lib/entities/moderation/moderation/model/permissions'
+import { entityHref } from '$lib/entities/ref/href'
 import { m } from '$lib/paraglide/messages'
 import { getGlobalState } from '$lib/ui/context/global.svelte'
-import { canModerate } from '../../../moderation/moderation/model/permissions'
-import { entityHref } from '../../../ref/href'
 import type { RegionDetail } from '../model/dto'
 import { canEditRegion } from '../model/permissions'
 

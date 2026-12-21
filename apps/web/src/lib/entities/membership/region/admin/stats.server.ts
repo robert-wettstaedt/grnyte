@@ -8,6 +8,7 @@
  */
 import { APP_PERMISSION_ADMIN } from '$lib/auth/session'
 import { formError } from '$lib/components/forms/validation/schemas'
+import type * as z from '$lib/components/forms/validation/zod'
 import type { AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
 import { toDisplayName } from '$lib/entities/ref/displayName'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
@@ -31,6 +32,7 @@ import { getLocale, type Locale } from '$lib/paraglide/runtime'
 import { error } from '@sveltejs/kit'
 import { and, count, countDistinct, eq, gte, isNotNull, isNull, notExists, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
+import type { regionFkSchema } from '../model/dto'
 import { canReadRegion } from '../model/permissions'
 import { activityMonths, activityWindowStart, emptyMemberSplit, type RegionStats, type RegionSummary } from './stats'
 
@@ -296,7 +298,8 @@ async function routesWithoutTopo(db: Db, regionFk: number): Promise<number> {
 }
 
 /** `regionStats` in the request's locale. */
-export const regionStatsQuery = (input: { regionFk: number }): Promise<RegionStats> => regionStats(input, getLocale())
+export const regionStatsQuery = (input: z.output<typeof regionFkSchema>): Promise<RegionStats> =>
+  regionStats(input, getLocale())
 
 /** `listAllRegions` in the request's locale. */
 export const listAllRegionsQuery = (): Promise<RegionSummary[]> => listAllRegions(getLocale())

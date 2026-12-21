@@ -1,4 +1,7 @@
 import * as z from '$lib/components/forms/validation/zod'
+import { mergeBlocksOnDevice } from '$lib/entities/device/deviceMerges'
+import { moveBlocksOnDevice, renumber } from '$lib/entities/device/deviceMoves'
+import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '$lib/entities/device/deviceRemoval'
 import { placeKey } from '$lib/entities/ref/subject'
 import {
   createEntry,
@@ -21,9 +24,6 @@ import {
   type QueueEntry,
 } from '$lib/sync/powersync/queue/queue'
 import type { Transaction } from '@powersync/web'
-import { mergeBlocksOnDevice } from '../../../device/deviceMerges'
-import { moveBlocksOnDevice, renumber } from '../../../device/deviceMoves'
-import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '../../../device/deviceRemoval'
 import {
   createBlockSchema,
   mergeBlocksSchema,

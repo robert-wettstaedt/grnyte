@@ -1,9 +1,9 @@
 import { resolve } from '$app/paths'
 import type * as z from '$lib/components/forms/validation/zod'
+import { entityHref } from '$lib/entities/ref/href'
 import { getLocale } from '$lib/paraglide/runtime'
 import { write } from '$lib/sync/write/write'
 import { mutators } from '$lib/sync/zero/mutators'
-import { entityHref } from '../../../ref/href'
 import type {
   inviteMemberSchema,
   memberRoleSchema,

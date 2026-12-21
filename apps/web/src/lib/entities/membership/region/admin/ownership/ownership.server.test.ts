@@ -6,7 +6,7 @@ import { transferRegionOwnership } from './ownership.server'
 
 const notice = vi.hoisted(() => ({ notify: vi.fn(async () => {}) }))
 const mails = vi.hoisted(() => [] as { body: string[]; to: string }[])
-vi.mock('../../../../feed/notification/write/notification.server', () => ({ notify: notice.notify }))
+vi.mock('$lib/entities/feed/notification/write/notification.server', () => ({ notify: notice.notify }))
 vi.mock('$lib/infra/email/delivery/send.server', () => ({
   sendEmail: async (mail: { body: string[]; to: string }) => {
     mails.push(mail)

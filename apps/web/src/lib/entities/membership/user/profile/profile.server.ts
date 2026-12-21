@@ -1,9 +1,9 @@
 import { formError, type FormMessage } from '$lib/components/forms/validation/schemas'
 import type * as z from '$lib/components/forms/validation/zod'
+import { createUpdateEvent } from '$lib/entities/feed/event/emit/event.server'
 import { regionMembers, users } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { and, eq, inArray, ne, sql } from 'drizzle-orm'
-import { createUpdateEvent } from '../../../feed/event/emit/event.server'
 import type { updateUsernameSchema, userSettingsSchema } from '../model/dto'
 import { writeUserSettings } from '../write/settings.server'
 

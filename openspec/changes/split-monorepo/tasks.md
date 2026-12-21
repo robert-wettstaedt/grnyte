@@ -77,6 +77,14 @@ force. `.remote.ts` files and their tests stay where they are until group 5. Eac
 - [ ] 5.5 Count every folder under `apps/web/src/lib` and `packages/shared/src`. Verify none holds more than 7 modules outside the exemptions, and `tree.md` matches the code.
 - [ ] 5.6 Run the full verification sweep over the change: prettier, eslint, every vitest project, typecheck, `lint:duplication`, `lint:unused`, `lint:health`, the e2e suite from `apps/web`, and a drive at 375x667 and 1280x800 of explore, a block, an ascent, the feed and settings. Verify all pass.
 
+## 6. Clean up after the review
+
+One PR, one commit per task, stacked on 5.3.
+
+- [x] 6.1 Apply the review loop's fixes: cross-folder imports three or more levels up use `$lib/...` in every file that already imports `$lib` at runtime (`tsx` scripts keep relative ones), stale paths in comments and the social card, and the 5.1 wrappers' inputs typed from their schemas. Verify typecheck, the browser project and the touched server tests.
+- [ ] 6.2 Delete `deployment/announce.ts` (both v2 mails went out) and `.github/copilot-instructions.md` (nobody uses Copilot; its rules live in `AGENTS.md` and the `add-i18n-keys` skill), with every reference. `deployment/env.ts` stays for `check:prod`. Verify a grep finds neither name.
+- [ ] 6.3 Drop the root scripts that only forward to `@grnyte/web`; the root keeps lint, format, `issues:*`, `secrets:*`, `check:prod`, `machine-translate` and the `test` and `check` fan-outs. Repoint every reference to `npm run <script> -w @grnyte/web` (CI, workflows, editor config, `AGENTS.md`, skills, READMEs, comments); `apps/web/AGENTS.md` keeps the plain names. Fix the two references to scripts that exist nowhere (`generate:emails`, `build:profile`). Verify a check that every `npm run <name>` in a tracked file names a script that exists where it runs, then `npm test`, `npm run check`, lint and a web build through the new names.
+
 ## Discovered
 
 - [later] `apps/web/src/lib/sync/zql-schema.gen.ts` is stale on `develop`: `npm run generate:zql` moves `areas.uuid` (and two more `uuid` columns) before `walkingPaths`, with a new signature. Same output from the pre-move tree, so not caused by the move; regenerate in its own PR.
@@ -93,4 +101,4 @@ force. `.remote.ts` files and their tests stay where they are until group 5. Eac
 
 - Release 5.2 and 5.3 together; 5.4 waits one release.
 - #1261, #1262, #1263 and #1300 start after group 3 (`add-native-app`).
-- Close #1146 when groups 1 to 5 have merged; archive the change.
+- Close #1146 when groups 1 to 6 have merged; archive the change.
