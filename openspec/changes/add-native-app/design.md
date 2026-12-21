@@ -702,8 +702,8 @@ experimental stack is stable.
 
 ### 19. Foundations: Messages and formatting
 
-**One catalogue, one runtime per app.** `messages/*.json` and `project.inlang` move into the shared
-library with #1146's split. Each app compiles its own Paraglide runtime from them, because the two
+**One catalogue, one runtime per app.** `messages/*.json` and `project.inlang` live in the shared
+library (`packages/shared/`, moved by #1300). Each app compiles its own Paraglide runtime from them, because the two
 apps pick the language differently (Paraglide's monorepo guidance: compile per app when the
 strategies differ). Keys are shared, with no app prefix; a key only one app uses is fine. AGENTS.md's
 key rules apply unchanged.
@@ -724,15 +724,15 @@ once.
 lists the same supported set for iOS. `Collator`, `DateTimeFormat` and `NumberFormat` with every
 option the PWA uses worked.
 
-- The PWA's formatting helpers move into the library: `apps/web/src/lib/ui/i18n/relativeTime.ts`,
-  `apps/web/src/lib/ui/i18n/collator.ts`, the pure part of `apps/web/src/lib/ui/i18n/units.svelte.ts`, and one list helper
-  for the inline `Intl.ListFormat` calls in `ProfileView.svelte` and the account deletion page.
+- The formatting helpers are in the library, `packages/shared/src/i18n/` (#1300): `relativeTime.ts`, `collator.ts`,
+  `units.ts` (temperature, humidity and `formatMetres`), `list.ts` and `count.ts`. They take the locale, the unit
+  system and the translated "just now" text as arguments; the app passes its own.
 - The app loads the `@formatjs` polyfills for those four APIs, with `en` and `de` data only, before
   the root renders.
-- Hermes on iOS does not support `notation: 'compact'`. The profile header's counts
-  (`ProfileHeader.svelte`) go through a library helper that both apps use, instead of that option.
+- Hermes on iOS does not support `notation: 'compact'`. Counts go through the library's
+  `formatCompactCount`, which does without that option and takes no locale: compact counts are English in both apps.
 - `isImperialLocale` reads `navigator.language` through `Intl.Locale(...).maximize()`. The app passes
-  the device region from `expo-localization` instead.
+  the device region from `expo-localization` to the library's `isImperialRegion` instead.
 
 ### 20. Foundations: Project, variants and versions
 
@@ -1430,8 +1430,7 @@ a topo (`orderRoutesByTopo`), block order (`block/order.ts`), the routes-list so
 filter matching (`map/explore/filter.ts`), `toSheetNav`, the text-search rule
 `matchesText` (`packages/shared/src/powersync/text.ts`), the Markdown pipeline's pure parts (decision 30), the permission helpers
 (`canDeleteCreatedRow`, `checkRegionPermission`, the entities' `permissions.ts`, `canReport`), and
-the distance helpers (`haversineMetres`, `pickDistanceUnit`; `formatMetres` reads the PWA's locale
-and unit state, so it moves with those passed in). The pure query-phase helpers (`QueryPhase`,
+the distance helper `haversineMetres` (`formatMetres` is already there, `packages/shared/src/i18n/units.ts`). The pure query-phase helpers (`QueryPhase`,
 `summaryOf`, `expectingMore`) are extracted from `apps/web/src/lib/sync/resource/resource.svelte.ts`, which also holds
 runes and the pill, into the library; the PWA's resource module imports them back. No copy in the app.
 

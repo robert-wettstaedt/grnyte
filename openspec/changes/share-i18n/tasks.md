@@ -57,7 +57,7 @@ formatter kept in `$derived` in `ProfileView.svelte`, since `formatList` caches 
 
 ## 6. Parent plan
 
-- [ ] 6.1 In `add-native-app`, `design.md` decisions 19 and 37 and the matching lines of `proposal.md` (modify): name where the catalogue and helpers now are, that the app passes its "just now" text, its locale and `isImperialRegion`'s region, that compact counts take no locale, and that `formatMetres` is in the library while `haversineMetres` still has to move. Verify `openspec validate add-native-app` passes.
+- [x] 6.1 In `add-native-app`, `design.md` decisions 19 and 37 and the matching lines of `proposal.md` (modify): name where the catalogue and helpers now are, that the app passes its "just now" text, its locale and `isImperialRegion`'s region, that compact counts take no locale, and that `formatMetres` is in the library while `haversineMetres` still has to move. Verify `openspec validate add-native-app` passes.
   - Apply note: decision 37 also names `pickDistanceUnit`, which is now private to the library; drop it there.
 
 ## 7. Verification sweep

@@ -309,10 +309,8 @@ those deploys: the old error remote function stays until they are gone.
 
 ### The foundations
 
-- **Moves into the shared library:** `messages/`, `project.inlang`, `apps/web/src/lib/ui/i18n/relativeTime.ts`,
-  `apps/web/src/lib/ui/i18n/collator.ts`, the pure part of `apps/web/src/lib/ui/i18n/units.svelte.ts`, and a list and a
-  compact-number helper replacing the inline `Intl` calls in `ProfileView.svelte`,
-  `ProfileHeader.svelte` and `apps/web/src/routes/(app)/settings/account/delete/+page.svelte`.
+- **In the shared library since #1300:** `packages/shared/messages/`, `packages/shared/project.inlang`, and the
+  relative time, name order, unit, distance, list and compact-count helpers in `packages/shared/src/i18n/`.
 - **Dependencies (app package):** `expo-localization`, the `@formatjs` polyfills for `Intl.Locale`,
   `PluralRules`, `ListFormat` and `RelativeTimeFormat`, `expo-updates`, `@sentry/react-native`,
   `expo-dev-client` (development variant only).
