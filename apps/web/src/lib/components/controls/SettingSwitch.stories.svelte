@@ -3,8 +3,6 @@
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import SettingSwitch from './SettingSwitch.svelte'
 
-  // Titled under the screen it belongs to, not under Components: this row is a piece of the
-  // settings page and lives in the route, not in $lib.
   const { Story } = defineMeta({
     args: {
       label: m.settings_push(),

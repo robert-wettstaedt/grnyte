@@ -569,14 +569,6 @@
     "apps/web/src/routes/(app)/regions/[regionId]/+page.svelte": {
       "complexity_critical": {
         "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/routes/(app)/regions/[regionId]/InvitationRow.svelte": {
-      "crap_moderate": {
-        "count": 1
       }
     },
     "apps/web/src/routes/(app)/regions/[regionId]/tags/+page.svelte": {

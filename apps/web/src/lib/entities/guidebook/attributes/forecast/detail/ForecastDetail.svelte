@@ -3,6 +3,7 @@
   import { m } from '$lib/paraglide/messages'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
   import type { Forecast } from '../model/dto'
+  import Attribution from './Attribution.svelte'
   import DayCards from './DayCards.svelte'
   import HourChart from './hours/HourChart.svelte'
   import Reading from './Reading.svelte'
@@ -78,9 +79,7 @@
       <p>{m.forecast_daysUpdated({ ago: timeAgo(forecast.daysFetchedAt) })}</p>
     {/if}
     <p>
-      <a class="anchor" href="https://condicaster.wtf" rel="noopener noreferrer" target="_blank">
-        {m.forecast_attribution()}
-      </a>
+      <Attribution />
       · {m.forecast_estimates()}
     </p>
   </footer>

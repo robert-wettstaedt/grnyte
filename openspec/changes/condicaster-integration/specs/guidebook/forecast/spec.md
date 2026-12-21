@@ -35,7 +35,7 @@ to change the setting. Every member of the region SHALL be able to see whether i
 
 ### Requirement: The setting states what is sent
 
-The screen that holds the switch SHALL state that pages show the forecast of the nearest public crag on
+The screen that holds the switch SHALL state that pages show the forecast of a nearby public crag on
 CondiCaster, that grnyte sends CondiCaster a position rounded to about 10 km, and that it never sends an exact
 location or anything about members.
 

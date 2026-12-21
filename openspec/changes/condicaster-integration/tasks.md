@@ -121,10 +121,10 @@ First red test: a null humidity shows as unavailable, not 0.
 
 First red test: a member who is not an admin sees On or Off without a link.
 
-- [ ] 8.1 Move `SettingSwitch` from `apps/web/src/routes/(app)/settings/` into `apps/web/src/lib/components/controls/` with its story and update its imports (modify). Verify the settings page tests pass unchanged.
-- [ ] 8.2 Add the "Forecast" row to `apps/web/src/routes/(app)/regions/[regionId]/+page.svelte` (modify): On or Off for every member, linked for admins only. Verify a browser test for both roles.
-- [ ] 8.3 Create `apps/web/src/routes/(app)/regions/[regionId]/forecast/+page.svelte` (create): the switch through `createWanted`, the statement of what is sent, the attribution. Verify by driving as an admin that switching on shows the pill on an area page, and switching off removes it after a sync.
-- [ ] 8.4 Create the admin hint card and mount it on the area page (create and modify), gated like `RegionLive.svelte` on role, the region setting and a device flag. Verify browser tests: shown to an admin of a region with the forecast off; hidden once dismissed on the device; never shown to other members or in a region with the forecast on.
+- [x] 8.1 Move `SettingSwitch` from `apps/web/src/routes/(app)/settings/` into `apps/web/src/lib/components/controls/` with its story and update its imports (modify). Verify the settings page tests pass unchanged.
+- [x] 8.2 Add the "Forecast" row to `apps/web/src/routes/(app)/regions/[regionId]/+page.svelte` (modify): On or Off for every member, linked for admins only. Verify a browser test for both roles.
+- [x] 8.3 Create `apps/web/src/routes/(app)/regions/[regionId]/forecast/+page.svelte` (create): the switch through `createWanted`, the statement of what is sent, the attribution. Verify by driving as an admin that switching on shows the pill on an area page, and switching off removes it after a sync.
+- [x] 8.4 Create the admin hint card and mount it on the area page (create and modify), gated like `RegionLive.svelte` on role, the region setting and a device flag. Verify browser tests: shown to an admin of a region with the forecast off; hidden once dismissed on the device; never shown to other members or in a region with the forecast on.
   - Apply note: dismissal slides the card out with `motion(base)`, per the web app's transition rule.
 
 ## 9. Ascent prefill
