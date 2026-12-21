@@ -1,0 +1,22 @@
+schema: spec-driven
+created: 2026-12-21
+skip_specs: true
+x-issue: 1263
+x-paths:
+  - 'packages/shared/**'
+  - 'package-lock.json'
+  - 'eslint.config.js'
+  - 'apps/web/src/lib/components/forms/**'
+  - 'apps/web/src/lib/components/feedback/WriteOutcomes/**'
+  - 'apps/web/src/lib/entities/**'
+  - 'apps/web/src/lib/infra/remote/**'
+  - 'apps/web/src/lib/sync/**'
+  - 'apps/web/src/lib/ui/connectivity/**'
+  - 'apps/web/src/routes/**'
+  - 'apps/web/AGENTS.md'
+  - 'apps/web/vite.config.ts'
+  - 'CONTEXT.md'
+  - '.agents/skills/scaffold-entity/SKILL.md'
+  - '.fallow-health-baseline.json'
+  - '.fallow-dupes-baseline.json'
+  - 'openspec/changes/add-native-app/**'
