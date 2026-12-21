@@ -133,6 +133,24 @@ afterAll(async () => {
 })
 
 describe.skipIf(!reachable)('deleteRegionRows', () => {
+  it.each([
+    // It holds the row when it reaches for the area's, so the deletion waits before it takes any.
+    ['a forecast refresh first', 'share', 'select "id" from "regions"'],
+    // It holds a block and still has a row to insert, so it must not wait for the deletion.
+    ["a member's edit until the row itself goes", 'key share', 'delete from "regions"'],
+  ])('lets %s', async (_, lock, waitsAt) => {
+    await sql.begin(async (held) => {
+      await held.unsafe(`select 1 from public.regions where id = ${regionId} for ${lock}`)
+      const waited = await db
+        .transaction(async (tx) => {
+          await tx.execute("set local lock_timeout = '300ms'")
+          await deleteRegionRows(tx, regionId)
+        })
+        .catch((e: { cause?: unknown; query?: string }) => e)
+      expect(waited).toMatchObject({ cause: { code: '55P03' }, query: expect.stringContaining(waitsAt) })
+    })
+  })
+
   it('leaves no row of the region behind, and hands back every file for storage removal', async () => {
     expect(Object.keys(await leftovers()).length).toBeGreaterThan(15)
 

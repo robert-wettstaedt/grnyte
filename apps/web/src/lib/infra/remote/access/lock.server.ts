@@ -4,6 +4,7 @@ import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 
 /** Every advisory lock namespace, so a test holds the same one the handler takes. */
 export const LOCK = {
+  forecastOwner: 'forecast_owner',
   regionMembers: 'region_members',
   regionOwner: 'region_owner',
   /** Taken only in SQL, as `pg_try_advisory_xact_lock(hashtext('sync_flags'), 0)` (drizzle/0156). */

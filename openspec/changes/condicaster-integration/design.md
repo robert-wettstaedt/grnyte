@@ -190,19 +190,20 @@ For each needed (crag, date, resolution) of the region:
 2. Otherwise claim: one statement sets `refresh_after` to one minute from now on the row where it is not in the
    future (or inserts the row with empty data), and returns whether it changed anything. Only the caller whose
    statement changed the row goes on. The lookup of step 4 in decision 3 is claimed the same way on the cell
-   row.
+   row; a page that finds it claimed waits a few seconds for that answer, as its own match hangs on it.
 3. Spend from the budget: one statement increments the region's `forecast_usage` row for the UTC day where it
    is below 20, and returns whether it did. If not, stop. When the region has an owner, the statement also
    requires that the day's rows whose `owner_fk` is the region's current owner, deleted regions included, sum to
    less than 20 times the larger of `MAX_OWNED_REGIONS` and the number of regions that account owns now. That
    owner sum never limits a region below its own 20 for an account that deleted or handed over nothing today; it
    only stops deleting or handing over a region and founding another from buying a fresh budget. A region
-   without an owner skips it.
+   without an owner skips it. An advisory lock on the owner comes first, as two regions sending together would
+   each read the sum without the other.
 4. Call CondiCaster. On success write `data`, `fetched_at` and `refresh_after`: `fetched_at` plus 6 hours for an hourly record, plus 24 hours for a daily one. On 429,
    503, a time-out, a network error or a response that does not parse, leave `data` and `fetched_at` as they
    were. On 429 with a `Retry-After` that parses, set
    `retry_after` on the region's usage row to that time; step 3 also refuses while it lies in the future, so no
-   page of the region asks again before it. The row is per UTC day, so a new day starts free.
+   page of the region asks again before it, also past midnight: a new UTC day renews the count, not that wait.
 
 The claim and the spend are one transaction: a refused spend takes its claim back, so a region without budget
 writes nothing to its synced rows.
@@ -378,7 +379,8 @@ calls `fetch` and so could not show how many requests leave.
 
 `/api/tasks/cleanup` gains `sweepForecast`, modelled on the existing `retention.server.ts` sweeps: it deletes
 `forecast_records` rows whose date is more than one day before today in UTC, which is safe for every timezone,
-and `forecast_usage` rows of earlier days. Links and cells are not swept; they renew through `recheck_after`.
+and `forecast_usage` rows of earlier days, except one whose `retry_after` is still to come. Links and cells are
+not swept; they renew through `recheck_after`.
 
 ### 16. Glossary
 

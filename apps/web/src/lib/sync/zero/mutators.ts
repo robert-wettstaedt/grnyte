@@ -1,6 +1,7 @@
 import { notificationsMutatorDefs } from '$lib/entities/feed/notification/write/mutators'
 import { reactionsMutatorDefs } from '$lib/entities/feed/reaction/write/mutators'
 import { areasMutatorDefs } from '$lib/entities/guidebook/area/write/mutators'
+import { forecastMutatorDefs } from '$lib/entities/guidebook/attributes/forecast/write/mutators'
 import { blocksMutatorDefs } from '$lib/entities/guidebook/block/write/mutators'
 import { filesMutatorDefs } from '$lib/entities/guidebook/file/write/mutators'
 import { routesMutatorDefs } from '$lib/entities/guidebook/route/write/mutators'
@@ -28,6 +29,7 @@ export const mutators = defineMutators({
   ...areasMutatorDefs,
   ...blocksMutatorDefs,
   ...favoritesMutatorDefs,
+  ...forecastMutatorDefs,
   ...routesMutatorDefs,
   ...moderationMutatorDefs,
   ...reportsMutatorDefs,
