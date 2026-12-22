@@ -54,3 +54,10 @@ trailing stray character) and for the session check's sign-out staying on this d
   no test throws.
 - `collections.ts`: 8 left, all on the wrapper that gives a query with no filter one that matches every row.
   The tests load collections without a filter only, so the branch for a query that has one is not exercised.
+
+## Clean install, timed (2026-12-22)
+
+`npm ci` with `PUPPETEER_SKIP_DOWNLOAD=1` from an exported tree with no `node_modules`, package cache warm:
+`develop` 16 s for 1,700 packages, this branch 24 s for 2,245. Eight seconds more, so the web project's install
+stays as it is. A cold cache was not timed. In the branch's tree `npm ls react react-native` lists `react`
+19.3.0 and `react-native` 0.88.2 only.
