@@ -686,6 +686,13 @@ describe.skipIf(!reachable)('resolveContactLocale', () => {
     expect(await localeOf(EMAILS.invitee, 'en')).toBe('de')
   })
 
+  it('writes in English to an account with no stored language, whatever the sender speaks', async () => {
+    await sql`update public.user_settings set contact_locale = null where user_fk = ${users.invitee.userId}`
+    await invite()
+
+    expect(await localeOf(EMAILS.invitee, 'de')).toBe('en')
+  })
+
   it('falls back to the sender’s locale, then to the base one', async () => {
     // No account on that address at all, which is the common case for an invitee.
     expect(await localeOf('nobody@grnyte.rocks', 'de')).toBe('de')

@@ -4,7 +4,6 @@ import { formError } from '$lib/components/forms/validation/schemas'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { userSettings } from '$lib/infra/db/schema/schema'
 import { refuseCommand } from '$lib/infra/remote/access/authed.server'
-import { getLocale } from '$lib/paraglide/runtime'
 import { contactLocale } from '$lib/ui/i18n/message'
 import { error } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'
@@ -29,7 +28,8 @@ export async function requestReauthCode({ action, target: sent }: Subject) {
       .where(eq(userSettings.authUserFk, caller.authUserId))
       .limit(1),
   )
-  const locale = settings?.contactLocale == null ? getLocale() : contactLocale(settings.contactLocale)
+  // English with none stored, like push and the digest: the settings select shows that.
+  const locale = contactLocale(settings?.contactLocale)
 
   const issued = await issueReauthCode(caller, action, target, { email, locale })
   if (issued === 'limited') return refuseCommand(formError('auth_tooManyTries'))

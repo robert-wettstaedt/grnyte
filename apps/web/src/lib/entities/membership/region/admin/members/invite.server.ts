@@ -497,8 +497,8 @@ export async function resendInvitation(
  * Which language to write to `email` in.
  *
  * The stored `contact_locale` of the account on that address wins, because it is a language that
- * person chose. Otherwise the caller's ambient locale, which for an invitee with no
- * account is the only signal there is. That is exactly what the shell's `locale` doc warns
+ * person chose, and an account with none stored gets the base locale. Otherwise the caller's
+ * ambient locale, which for an invitee with no account is the only signal there is. That is exactly what the shell's `locale` doc warns
  * against, and it is deliberate here: a wrong guess costs one paragraph in the wrong language,
  * and the accept page localizes itself from the invitee's own browser anyway.
  *
@@ -515,11 +515,14 @@ export async function resolveContactLocale(
     return asLocale(ambient) ?? baseLocale
   }
 
-  const [row] = await db.execute<{ locale: null | string }>(
-    sql`select public.contact_locale_for_email(${regionFk}, ${email}) as locale`,
+  const [row] = await db.execute<{ account: null | number; locale: null | string }>(
+    sql`select public.contact_locale_for_email(${regionFk}, ${email}) as locale,
+      public.account_for_email(${regionFk}, ${email}) as account`,
   )
+  // An account with none stored gets English, like push and the digest: its settings show that.
+  if (row?.account != null) return asLocale(row.locale) ?? baseLocale
 
-  return asLocale(row?.locale) ?? asLocale(ambient) ?? baseLocale
+  return asLocale(ambient) ?? baseLocale
 }
 
 /**
