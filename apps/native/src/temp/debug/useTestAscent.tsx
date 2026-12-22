@@ -39,7 +39,9 @@ export function useTestAscent() {
     setAscent(id)
   }
   const remove = async () => {
-    await enqueue(db, 'ascents.delete', sharedQueueable['ascents.delete']!, { id: ascent } as never, account)
+    // Nothing to delete after a sign-out that discarded it: only forget the id.
+    if (row != null)
+      await enqueue(db, 'ascents.delete', sharedQueueable['ascents.delete']!, { id: ascent } as never, account)
     await clear(KEY)
     setAscent(undefined)
   }
@@ -47,7 +49,7 @@ export function useTestAscent() {
   const state = row == null ? 'not on this device' : row.pending === 1 ? 'queued' : 'on the server'
   const controls =
     ascent != null ? (
-      <Button onPress={() => void remove()} title="Delete the test ascent" />
+      <Button onPress={() => void remove()} title={row == null ? 'Forget the test ascent' : 'Delete the test ascent'} />
     ) : offered.length === 0 ? (
       <Text>No route in a region of your own (or still syncing).</Text>
     ) : (
