@@ -35,6 +35,9 @@ vi.mock('$lib/sync/powersync/queue/contract/queueable', async (original) => ({
   },
 }))
 const { queueable } = await import('$lib/sync/powersync/queue/contract/queueable')
+const { restoreArea } = await import('$lib/entities/guidebook/area/write/writes')
+const { restoreBlock } = await import('$lib/entities/guidebook/block/write/writes')
+const { restoreRoute } = await import('$lib/entities/guidebook/route/write/writes')
 
 type Sent = { body: { args: unknown; id: string; name: string }; init: RequestInit; url: string }
 let sent: Sent[] = []
@@ -545,6 +548,19 @@ describe('a write that joins the queue', () => {
       queued: true,
       writeId: 'w1',
     })
+  })
+
+  // Never uploaded, a row's restore goes out as its create, which answers `id` and not the restore's key.
+  it.each([
+    ['areaId', () => restoreArea({ areaId: ascent.uuid, mode: 'soft' }), `/areas/${ascent.uuid}`],
+    ['blockId', () => restoreBlock({ blockId: ascent.uuid, mode: 'soft' }), `/blocks/${ascent.uuid}`],
+    ['routeId', () => restoreRoute({ mode: 'soft', routeId: ascent.uuid }), `/routes/${ascent.uuid}`],
+  ] as const)('opens the restored row s page, answered by %s or as its create', async (key, restore, page) => {
+    for (const answer of [{ [key]: 7 }, { id: 7 }]) {
+      queue.answerOf.mockResolvedValue({ data: JSON.stringify(answer), status: 'applied' })
+
+      expect((await restore()).redirectTo).toBe(page)
+    }
   })
 
   it('is refused offline, never queued, for a removal that must reach the server now', async () => {

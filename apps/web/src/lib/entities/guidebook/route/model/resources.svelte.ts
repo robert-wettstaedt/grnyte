@@ -163,11 +163,6 @@ export function routesByIds(ids: () => number[], opts?: { enabled?: () => boolea
   )
 }
 
-/** Nothing to wait for: a PowerSync write resolves only once its result is on the device (`catchUp`). */
-export function waitForRoute(_id: number, _timeoutMs?: number): Promise<void> {
-  return Promise.resolve()
-}
-
 function routeRows<T extends { id: number }>(
   filter: () => RouteListFilter,
   map: (row: RouteListRow) => T,

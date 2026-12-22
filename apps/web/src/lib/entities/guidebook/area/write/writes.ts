@@ -45,9 +45,7 @@ export const deleteArea = (...[area, removal]: Deletion<{ id: number; parentFk: 
   })
 
 export const restoreArea = (snapshot: z.input<typeof restoreAreaSchema>) =>
-  write<{ areaId: number }>(mutators.areas.restore(snapshot), {
-    redirectTo: ({ areaId }) => entityHref('areas', areaId),
-  })
+  write(mutators.areas.restore(snapshot), { redirectTo: () => entityHref('areas', snapshot.areaId) })
 
 export const addParking = (values: z.input<typeof addParkingSchema>) =>
   write(mutators.areas.addParking(values), { redirectTo: entityHref('areas', values.areaId) })

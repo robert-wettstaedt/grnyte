@@ -12,7 +12,6 @@
   import RouteFormFields from '$lib/entities/guidebook/route/form/RouteFormFields.svelte'
   import { routeActionSchema, type RouteFormInput } from '$lib/entities/guidebook/route/model/dto'
   import { canAddRoute } from '$lib/entities/guidebook/route/model/permissions'
-  import { waitForRoute } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { createRoute } from '$lib/entities/guidebook/route/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
@@ -51,15 +50,12 @@
   let uuid = randomId()
 
   // Record-first media: the route is created on submit; pending uploads then finalize against it in
-  // the background while the form leaves for the new route, once Zero has synced its row.
+  // the background while the form leaves for the new route.
   const submit = async (values: RouteFormInput) => {
     const created = await createRoute({ ...values, uuid }, { direct: uploads.length > 0 })
     await reopened?.requeue()
     const id = created.data?.id
-    if (id != null) {
-      void finalizeMediaUploads(uploads, { id, type: 'route' })
-      await waitForRoute(id)
-    }
+    if (id != null) void finalizeMediaUploads(uploads, { id, type: 'route' })
     return created
   }
 </script>

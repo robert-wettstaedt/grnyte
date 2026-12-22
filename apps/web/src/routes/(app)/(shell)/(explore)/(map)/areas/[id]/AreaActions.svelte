@@ -13,7 +13,6 @@
     canDeleteArea,
     canEditArea,
   } from '$lib/entities/guidebook/area/model/permissions'
-  import { waitForArea } from '$lib/entities/guidebook/area/model/resources.svelte'
   import { deleteArea, restoreArea } from '$lib/entities/guidebook/area/write/writes'
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
   import GeolocationMeta from '$lib/entities/guidebook/attributes/geolocation/model/GeolocationMeta.svelte'
@@ -81,7 +80,6 @@
     withUndo(deleteArea(area), {
       message: m.areas_deleted(),
       onUndo: restoreArea,
-      waitFor: (data) => waitForArea(data.areaId),
     })
 
   const choice = createRemovalChoice(() => area.regionFk, onDelete)

@@ -54,6 +54,4 @@ export const deleteBlock = (...[block, removal]: Deletion<{ areaFk: number; id: 
   })
 
 export const restoreBlock = (snapshot: z.input<typeof restoreBlockSchema>) =>
-  write<{ blockId: number }>(mutators.blocks.restore(snapshot), {
-    redirectTo: ({ blockId }) => entityHref('blocks', blockId),
-  })
+  write(mutators.blocks.restore(snapshot), { redirectTo: () => entityHref('blocks', snapshot.blockId) })

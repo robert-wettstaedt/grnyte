@@ -41,9 +41,7 @@ export const deleteRoute = (...[route, removal]: Deletion<{ blockFk: number; id:
   })
 
 export const restoreRoute = (snapshot: z.input<typeof restoreRouteSchema>) =>
-  write<{ routeId: number }>(mutators.routes.restore(snapshot), {
-    redirectTo: ({ routeId }) => entityHref('routes', routeId),
-  })
+  write(mutators.routes.restore(snapshot), { redirectTo: () => entityHref('routes', snapshot.routeId) })
 
 /** Answers each moved route's previous block, which is what its Undo moves them back to. */
 export const moveRoutes = (values: z.input<typeof moveRoutesSchema>) =>

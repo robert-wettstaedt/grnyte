@@ -10,7 +10,6 @@
   import { blockGeolocationStatus, blockRepairHref } from '$lib/entities/guidebook/block/geolocation/geolocation'
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
   import { canDeleteBlock, canEditBlock } from '$lib/entities/guidebook/block/model/permissions'
-  import { waitForBlock } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { deleteBlock, restoreBlock } from '$lib/entities/guidebook/block/write/writes'
   import MergeSheet from '$lib/entities/guidebook/merge/combine/MergeSheet.svelte'
   import { blockSide } from '$lib/entities/guidebook/merge/model/sides'
@@ -65,7 +64,6 @@
     withUndo(deleteBlock(block), {
       message: m.blocks_deleted(),
       onUndo: restoreBlock,
-      waitFor: (data) => waitForBlock(data.blockId),
     })
 
   const choice = createRemovalChoice(() => block.regionFk, onDelete)

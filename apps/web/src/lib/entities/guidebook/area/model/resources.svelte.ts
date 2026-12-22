@@ -132,11 +132,6 @@ export function toMapArea(row: MapAreaRow) {
   })
 }
 
-/** Nothing to wait for: a PowerSync write resolves only once its result is on the device (`catchUp`). */
-export function waitForArea(_id: number, _timeoutMs?: number): Promise<void> {
-  return Promise.resolve()
-}
-
 /** Areas with `depth + 1` levels of parents and their parking, as Zero's area queries nested them. */
 function areaTrees(q: InitialQueryBuilder, query: Ref, depth: number) {
   return query.select(({ a }: Ref) => ({
