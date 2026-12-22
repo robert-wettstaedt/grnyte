@@ -27,6 +27,8 @@
     "memlab",
     "@stryker-mutator/vitest-runner",
     "@babel/plugin-transform-async-generator-functions",
+    // Read by the Android build for `userInterfaceStyle`, imported nowhere.
+    "expo-system-ui",
   ],
   "ignoreExportsUsedInFile": true,
   "rules": {

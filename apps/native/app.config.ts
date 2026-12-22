@@ -25,9 +25,11 @@ export function appConfig(env: Env): ExpoConfig {
     // The signing team comes from the environment, never from this file.
     ios: { appleTeamId: env.APPLE_TEAM_ID, buildNumber: build, bundleIdentifier: id },
     name,
-    plugins: ['expo-router'],
+    plugins: ['expo-router', '@maplibre/maplibre-react-native'],
     scheme: id,
     slug: 'grnyte-native',
+    // The app follows the phone's appearance and has no theme switch of its own.
+    userInterfaceStyle: 'automatic',
     version: versionOf(env.APP_VERSION_TAG),
   }
 }
