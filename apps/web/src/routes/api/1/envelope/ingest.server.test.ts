@@ -287,7 +287,7 @@ describe.skipIf(!reachable)('error ingest', () => {
     const error = Object.assign(new TypeError(`${TAG} ${value}`, { cause }), {
       stack: `TypeError: x\n    at inner (https://grnyte.rocks/a.js:2:7)\n    at outer (https://grnyte.rocks/a.js:1:3)`,
     })
-    const body = errorEnvelope(error, 'sw', { release: 'r1', url: 'https://grnyte.rocks/routes/12', userAgent: 'UA' })
+    const body = errorEnvelope(error, 'sw', { release: 'r1', url: 'https://grnyte.rocks/routes/12' })
     await send({ body, headers: { 'sec-fetch-site': 'same-origin' }, userId: user.userId })
 
     const [stored] = await rows(value)

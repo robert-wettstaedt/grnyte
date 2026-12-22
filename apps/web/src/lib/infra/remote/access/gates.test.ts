@@ -309,8 +309,6 @@ const NO_GATE: Record<string, string> = {
     'As `syncHealth`: relays the public /health/sync verdict and touches no data; gated on app.admin.',
   'routes/api/app/v1/challenge/+server.ts#GET':
     'Runs before authentication: hands out a proof-of-work puzzle and reads or writes no account data.',
-  'routes/api/app/v1/client-errors/+server.ts#POST':
-    'As `logClientError`: open on purpose, names no id, writes only into the global client_error_logs, `createdBy` from the session.',
   'routes/api/app/v1/email/change/+server.ts#POST':
     "As `updateEmailCommand`: GoTrue applies the change to the Bearer's own auth user, and the mailed codes prove the new address.",
   'routes/api/app/v1/email/confirm/+server.ts#POST':
@@ -565,7 +563,6 @@ const SHIM_OF: Record<string, string> = {
   'lib/entities/region/regions.remote.ts': 'lib/entities/membership/region/write/regions.remote.ts',
   'lib/entities/region/stats.remote.ts': 'lib/entities/membership/region/admin/stats.remote.ts',
   'lib/entities/report/reports.remote.ts': 'lib/entities/moderation/report/write/reports.remote.ts',
-  'lib/logging/errors.remote.ts': 'lib/infra/logging/errors.remote.ts',
   'lib/sync/read.remote.ts': 'lib/sync/read/read.remote.ts',
 }
 for (const exemptions of [NO_GATE, PRE_SESSION]) {

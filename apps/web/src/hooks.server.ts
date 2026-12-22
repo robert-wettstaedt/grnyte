@@ -19,7 +19,6 @@ import '$lib/entities/notification/notifications.remote'
 import '$lib/entities/region/regions.remote'
 import '$lib/entities/region/stats.remote'
 import '$lib/entities/report/reports.remote'
-import '$lib/logging/errors.remote'
 import '$lib/sync/read.remote'
 
 // The cross-site guard first, so a refused request costs nothing else.

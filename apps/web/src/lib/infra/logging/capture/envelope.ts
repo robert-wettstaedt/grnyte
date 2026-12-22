@@ -7,7 +7,6 @@ export const ERROR_INGEST = { key: 'grnyte', path: '/api/1/envelope/' } as const
 export interface ErrorContext {
   release: string
   url: string
-  userAgent: string
 }
 
 // shortcut: the newest frames only, a deep recursion has thousands; raise it if a stack ever ends too early.
@@ -35,13 +34,10 @@ export function errorEnvelope(error: unknown, scope: string | undefined, context
       : { message: stringifyError(error).slice(0, MAX_ERROR_LENGTH) }),
     platform: 'javascript',
     release: context.release,
-    request: { headers: { 'User-Agent': context.userAgent }, url: context.url },
+    request: { url: context.url },
     tags: scope == null ? undefined : { scope },
-    timestamp: Date.now() / 1000,
   }
-  return [{ event_id: id, sent_at: new Date().toISOString() }, { type: 'event' }, event]
-    .map((part) => JSON.stringify(part))
-    .join('\n')
+  return [{ event_id: id }, { type: 'event' }, event].map((part) => JSON.stringify(part)).join('\n')
 }
 
 /** The error and its causes as Sentry lists them: the first cause first, the thrown error last. */

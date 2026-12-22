@@ -89,19 +89,4 @@ describe('reportClientError', () => {
 
     expect(send.mock.calls[0][1].keepalive).toBe(false)
   })
-
-  it('counts the reports still in flight against the keepalive budget', async () => {
-    let answer = (_: Response) => {}
-    send.mockImplementationOnce(() => new Promise<Response>((resolve) => (answer = resolve)))
-    const large = () =>
-      new Error(`${crypto.randomUUID()} ${'x'.repeat(9_000)}`, { cause: new Error('x'.repeat(4_000)) })
-
-    reportClientError(large())
-    reportClientError(large())
-    answer(new Response('{}'))
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    reportClientError(large())
-
-    expect(send.mock.calls.map(([, init]) => init.keepalive)).toEqual([true, false, true])
-  })
 })

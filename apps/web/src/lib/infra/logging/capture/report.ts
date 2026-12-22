@@ -6,11 +6,8 @@ import { MAX_ERROR_LENGTH, scoped, stringifyError } from './stringify'
 /** Backstop for a loop whose message varies each turn, which no dedupe can collapse. */
 const MAX_REPORTS = 20
 
-/** A character is at most three bytes of UTF-8, and the keepalive fetches in flight may carry 64 KiB between them. */
+/** A character is at most three bytes of UTF-8, which keeps the body under the 64 KiB a keepalive fetch may carry. */
 const MAX_KEEPALIVE_CHARS = 20_000
-
-/** Characters of the keepalive reports not answered yet. */
-let inFlight = 0
 
 const reported = new Set<string>()
 
@@ -39,15 +36,10 @@ export function reportClientError(error: unknown, scope?: string): void {
     const body = errorEnvelope(error, scope, {
       release: version,
       url: location.origin + location.pathname,
-      userAgent: navigator.userAgent,
     })
-    // `keepalive` lets a report sent as the page unloads still leave, but the browser refuses one over its budget.
-    const keepalive = inFlight + body.length < MAX_KEEPALIVE_CHARS
-    const held = keepalive ? body.length : 0
-    inFlight += held
-    fetch(`${ERROR_INGEST.path}?sentry_key=${ERROR_INGEST.key}`, { body, keepalive, method: 'POST' })
-      .catch(() => {})
-      .finally(() => (inFlight -= held))
+    // `keepalive` lets a report sent as the page unloads still leave, but refuses a body near 64 KiB.
+    const keepalive = body.length < MAX_KEEPALIVE_CHARS
+    fetch(`${ERROR_INGEST.path}?sentry_key=${ERROR_INGEST.key}`, { body, keepalive, method: 'POST' }).catch(() => {})
   } catch {
     // reporting is best-effort; swallow everything
   }

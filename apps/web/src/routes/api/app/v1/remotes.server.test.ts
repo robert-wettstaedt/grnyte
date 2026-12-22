@@ -26,7 +26,6 @@ import { GET as adminFeedback } from './admin/feedback/+server'
 import { POST as adminFeedbackReply } from './admin/feedback/reply/+server'
 import { GET as adminRegions } from './admin/regions/+server'
 import { GET as adminSyncHealth } from './admin/sync-health/+server'
-import { POST as clientErrors } from './client-errors/+server'
 import { POST as regionDecisions } from './moderation/region-decisions/+server'
 import { POST as removalPreviewRoute } from './moderation/removal-preview/+server'
 import { POST as statement } from './moderation/statement/+server'
@@ -292,12 +291,5 @@ describe.skipIf(!reachable)('admin and ops', () => {
   it('refuses a feedback reply from a member, and answers an admin a missing row as not found', async () => {
     expect((await call(adminFeedbackReply, 'admin/feedback/reply', member, { id: 1, reply: 'Hi' })).status).toBe(403)
     expect((await call(adminFeedbackReply, 'admin/feedback/reply', appAdmin, { id: -1, reply: 'Hi' })).status).toBe(404)
-  })
-
-  it('logs a client error signed out', async () => {
-    expect((await call(clientErrors, 'client-errors', null, { error: '__app_v1_remotes__' })).body).toEqual({
-      ok: true,
-    })
-    expect(await sql`select 1 from public.client_error_logs where error = '__app_v1_remotes__'`).toHaveLength(1)
   })
 })
