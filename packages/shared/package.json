@@ -11,6 +11,7 @@
     "./i18n/*": "./src/i18n/*.ts",
     "./map/*": "./src/map/*.ts",
     "./markdown/*": "./src/markdown/*.ts",
+    "./messages/*": "./messages/*.json",
     "./powersync/*": "./src/powersync/*.ts",
     "./push/*": "./src/push/*.ts",
     "./queue/*": "./src/queue/*.ts",
