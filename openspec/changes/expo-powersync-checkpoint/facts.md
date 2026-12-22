@@ -183,3 +183,11 @@ One launch. The picture first changes at 2.06 s and the "cold start, map" line i
 579 ms: 0.68 s by eye, 0.10 s more than the mark. The native start-up the mark leaves out is that 0.1 s on a
 Release build; the 1.1 s seen earlier was the debug build. The mark holds on both devices within 0.2 s, and the
 cold start bar passes by eye on both.
+
+## The transport in the service log, local stack (2026-12-22)
+
+The local sync service logs a device connection by its transport: the Android phone on the HTTP build shows
+as `POST /sync/stream` with a request id starting `h/`, the iOS Simulator on the earlier WebSocket build as
+`STREAM /sync/stream` with one starting `s/`. Each line carries the app's user agent
+(`powersync-react-native ... android/34`). The production service's log for the day of the run shows the same: `POST /sync/stream` and
+`STREAM /sync/stream` lines for both `android/34` and `ios/27.2.1`, as both transports were measured.
