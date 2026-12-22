@@ -47,6 +47,8 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
     `api_version_retired`. `apps/web/src/lib/auth/app/contract/v1.contract.json` and its test hold the shapes.
   - Deploying what `app_versions.required` guards before raising it (read once a minute). It is a
     compatibility lever over the `X-App-Version` every app build sends, never a security control.
+- `deployment/vercel-ignore.sh` skips the Vercel deployment of a commit that changes only the folders it lists.
+  Nothing the web build reads may move into one of them.
 - A new test is evidence only once seen red: make the one production edit that should break it, run,
   revert. Check the fixture for vacuity, and grep that the mutation applied. `npm run test:mutation -w @grnyte/web
 -- --mutate <file>` (`test:mutation:server` for DB tests) does it mechanically; read
