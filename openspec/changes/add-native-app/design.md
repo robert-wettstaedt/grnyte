@@ -209,9 +209,16 @@ screens save a list (forms, the topo editor), since none of the four areas here 
 - Markers follow the `map/markers` spec and take every rule from `@grnyte/shared/map`: which zooms show a place
   (`tiers`, `markers/fade`), outlines (`markers/hull`), sizes, colours and priorities (`markers/look`), and which
   blocks are dots (`markers/room`). The app draws them; it decides nothing about them.
+- The names of close areas and sectors go below, above, right or left of their marker (`map/markers`). The rule that picks
+  the side (`placeNames`, `startPast`) is still in `apps/web/src/lib/map/markers/names.ts`: #1287 moves it to
+  `@grnyte/shared/map` first, and each app passes in the text widths it measures. Names are laid out for `nameZoom`, so
+  they are right wherever the map comes to rest, between whole zooms too.
 - Outlines are fill and line layers with no `maxzoom`, one set per pair of `fullFrom` and `handover`. Each fades by an
   `interpolate` on zoom with constant outputs from `fade`, since MapLibre samples outputs read from a feature at
   whole zooms only. A shape with one spot loses its outline with its tint, unless it is selected.
+- Zoomed out, an outline draws further out by `hullGrowth` pixels. A negative `line-offset` should do that, but the fill
+  does not grow with it, and the amount depends on latitude (`pad`), which a constant output cannot carry. Try it on a
+  phone before the layers settle. Taps on an outline use the shape as drawn.
 - Each group of markers is one drawn symbol layer that ignores placement, plus an unseen copy that blocks labels from
   the middle of its own swap to the middle of the next. Splitting the drawn layer by phase makes markers blink at a
   handover. The drawn layer's zoom range reaches half a level past its fades on both sides: MapLibre loads a layer per
@@ -228,7 +235,8 @@ screens save a list (forms, the topo editor), since none of the four areas here 
   (`seed-volume.ts`) early in #1287, before the layers settle.
 - A tap resolves in the order of `map/markers`: marker, name, a marker's 44-point area, outline; a dot in reach goes to
   the nearest centre. Every kind's name takes taps. The camera then makes the least move that keeps the selection clear
-  of the sheet (`reveal`), and closing the sheet leaves the map there.
+  of the sheet (`reveal`), and closing the sheet leaves the map there. For an area or sector the app passes `reveal` the
+  outline apart from the box with the name: only the outline decides how far to zoom out, the name only how far to slide.
 - Dark mode: `raster-brightness-min` and `-max` swapped and `raster-saturation` lowered on the OSM
   layer, matching the web's CSS filter. Region layers stay as they are, so markers draw the theme's `shadow` in their
   image and hull outlines get a wider, faint dark line layer below them (`map/markers`).

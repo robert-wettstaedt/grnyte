@@ -7,9 +7,11 @@ import {
   fade,
   fadeStep,
   inFullView,
+  nameZoom,
   PARKING_ZOOMS,
   ROOT_SECTOR_ZOOMS,
   SECTOR_ZOOMS,
+  showsName,
 } from '#map/markers/fade'
 import { describe, expect, it } from 'vitest'
 
@@ -122,5 +124,37 @@ describe('fadeStep', () => {
     }
     expect(fadeStep(11)).toBe(fadeStep(11.7))
     expect(fadeStep(13.8)).not.toBe(fadeStep(13.9))
+  })
+})
+
+describe('showsName', () => {
+  it('covers the last zoom level before the handover, in every tier', () => {
+    for (const [zooms, from, to] of [
+      [AREA_ZOOMS, 10, 11],
+      [SECTOR_ZOOMS, 13, 14],
+      [CROWDED_SECTOR_ZOOMS, 13, 14],
+      [CROWDED_USUAL_ZOOMS, 12, 13],
+      [ROOT_SECTOR_ZOOMS, 13, 14],
+    ] as const) {
+      expect(showsName(from - 0.01, zooms)).toBe(false)
+      expect(showsName(from, zooms)).toBe(true)
+      expect(showsName(to - 0.01, zooms)).toBe(true)
+      expect(showsName(to, zooms)).toBe(false)
+    }
+  })
+
+  it('never applies to a block or parking', () => {
+    expect(showsName(15, blockZooms(SECTOR_ZOOMS, false))).toBe(false)
+    expect(showsName(15, PARKING_ZOOMS)).toBe(false)
+  })
+})
+
+describe('nameZoom', () => {
+  it('is the zoom the map comes to rest on wherever nothing is drawn again before that', () => {
+    for (let zoom = 9; zoom < 17; zoom += 0.003) {
+      const rest = Math.round(zoom)
+      if (fadeStep(zoom) === fadeStep(rest)) expect(nameZoom(zoom)).toBe(rest)
+    }
+    expect([12.99, 13, 13.5, 13.99, 14].map(nameZoom)).toEqual([13, 13, 13, 14, 14])
   })
 })

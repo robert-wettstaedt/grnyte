@@ -5,12 +5,18 @@ import { BLOCK_ZOOM, LATE_SECTOR_ZOOM, SECTOR_ZOOM } from '#map/tiers'
 export interface Zooms {
   fullFrom: number
   handover?: number
+  /** Other areas lie inside it, so its outline stays clear of theirs. */
+  holdsAreas?: boolean
   previewFrom?: number
 }
 
 export const AREA_ZOOMS: Zooms = { fullFrom: 0, handover: SECTOR_ZOOM }
+/** A crowded region's top level, over its usual areas. */
+export const CROWDED_TOP_ZOOMS: Zooms = { ...AREA_ZOOMS, holdsAreas: true }
 /** A crowded region's top level that is also its usual area, because its chain is too short to differ. */
 export const CROWDED_TOP_AND_USUAL_ZOOMS: Zooms = { fullFrom: 0, handover: LATE_SECTOR_ZOOM }
+/** The same over some blocks, and over the usual areas of others. */
+export const CROWDED_MIXED_ZOOMS: Zooms = { ...CROWDED_TOP_AND_USUAL_ZOOMS, holdsAreas: true }
 export const CROWDED_USUAL_ZOOMS: Zooms = { fullFrom: SECTOR_ZOOM, handover: LATE_SECTOR_ZOOM, previewFrom: 0 }
 export const SECTOR_ZOOMS: Zooms = { fullFrom: SECTOR_ZOOM, handover: BLOCK_ZOOM, previewFrom: 0 }
 export const CROWDED_SECTOR_ZOOMS: Zooms = {
@@ -52,6 +58,10 @@ export function fade(element: FadedElement, zoom: number, zooms: Zooms): number 
   }
 }
 
+/** The last zoom level of an area or sector before its children take over, where its name shows whatever it covers. */
+export const showsName = (zoom: number, { fullFrom, handover }: Zooms): boolean =>
+  handover != null && zoom < handover && zoom >= Math.max(fullFrom, handover - 1)
+
 /** The same number for two zooms that draw every marker and name alike, with fades in tenths. A swap ends at a whole
  *  zoom and, once blocks show, at a half one too, because `roomZooms` steps by halves. */
 export function fadeStep(zoom: number): number {
@@ -59,6 +69,10 @@ export function fadeStep(zoom: number): number {
   const next = (Math.floor(zoom / every) + 1) * every
   return next - every * (1 - Math.round(from(next, zoom) * 10) / 10)
 }
+
+/** The whole zoom that names are laid out for. It steps where `fadeStep` does: nothing is drawn again between that and
+ *  the zoom the map comes to rest on. */
+export const nameZoom = (zoom: number): number => Math.floor(fadeStep(zoom))
 
 /** Whether a shape takes taps; a parent passes them to its children halfway through the swap. */
 export const inFullView = (zoom: number, { fullFrom, handover }: Zooms) =>

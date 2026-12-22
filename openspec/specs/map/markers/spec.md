@@ -74,6 +74,9 @@ around it and two as a capsule. Every hull SHALL use one neutral tint, the same 
 colour on the map stands for grade only. A hull SHALL be the same shape on the web and the native app for
 the same blocks.
 
+In full view the outline SHALL stay clear of the markers and outlines of everything inside it, with a visible gap, at every
+zoom: where the margin in metres is too narrow on screen, the outline SHALL draw further out.
+
 #### Scenario: An L-shaped crag
 
 - **WHEN** an area's blocks lie along an L
@@ -83,6 +86,11 @@ the same blocks.
 
 - **WHEN** an area has a single located block
 - **THEN** it SHALL draw as a circle around that block
+
+#### Scenario: Blocks at the edge of their sector
+
+- **WHEN** a sector's blocks have just come into full view
+- **THEN** its outline SHALL NOT touch their markers, and its area's outline SHALL NOT touch the sector's
 
 #### Scenario: Adding a block among the others
 
@@ -204,12 +212,17 @@ that order. A faint preview SHALL draw below every marker.
 ### Requirement: Labels sit below their marker and give way by priority
 
 Every label SHALL be text with a contrasting halo, centred below its marker, in one style for every kind, and
-never uppercase. An area's name MAY be larger than a block's. When labels collide, the lower-priority label
+never uppercase. Where the outline of its own area or sector would run through a label, the label SHALL start past it. An area's name MAY be larger than a block's. When labels collide, the lower-priority label
 SHALL hide, in this order from highest: the selected marker, parking, blocks, sectors, areas. A label SHALL
 NOT draw over another marker or a crowded block's dot, except the selected marker's label, which SHALL draw on top of
-them; a faint preview is not a marker for this rule. Markers SHALL
+them, and the names below that always show; a faint preview is not a marker for this rule. Markers SHALL
 NOT hide to make room for labels. A block's name SHALL show from zoom 15 on, one level after its marker, and a selected block's as soon as blocks are in full view. A parking
 spot's label SHALL be the word the app uses for parking.
+
+Every area and sector SHALL have a zoom where its name can be read: through the last zoom level before its children take over, its name SHALL show
+whatever it covers, above the markers. There it SHALL sit below, above, right or left of its marker, on the side where it covers
+the least, names counting more than markers, and not where it would start far from its marker; a selected one keeps its
+place, then the area or sector with more routes chooses first.
 
 #### Scenario: Two block labels collide
 
@@ -220,6 +233,21 @@ spot's label SHALL be the word the app uses for parking.
 
 - **WHEN** the label of a block that is not selected would cover a neighbouring block's marker
 - **THEN** the label SHALL hide and both markers SHALL stay drawn
+
+#### Scenario: Close sectors just before their blocks show
+
+- **WHEN** several sectors sit so close that their markers overlap, and the reader is one zoom level before block zoom
+- **THEN** every sector's name SHALL show, each on the side of its marker with the most room
+
+#### Scenario: Zooming in to close sectors
+
+- **WHEN** the reader zooms in by any means and the map comes to rest one zoom level before block zoom, then at block zoom
+- **THEN** every sector's name SHALL show at the first rest, and at the second none SHALL cover a block's marker
+
+#### Scenario: Close sectors further out
+
+- **WHEN** the same sectors show two zoom levels before block zoom
+- **THEN** a name that would cover a marker or a higher-priority name SHALL hide
 
 #### Scenario: An area name under a block label
 

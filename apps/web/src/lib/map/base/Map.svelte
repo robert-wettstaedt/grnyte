@@ -144,11 +144,11 @@
     }
   })
 
-  const shapes = $derived(data.shapes.map((shape) => ({ marker: areaMarker(shape), ring: shape.ring })))
+  const shapes = $derived(data.shapes.map(areaMarker))
   // Apart from the rest: a marker's styles are cached on its object, so a new grade must not replace every block's.
   const blockMarkers = $derived(data.blocks.map(blockMarker))
   const parkingMarkers = $derived(data.uniqueParkingLocations.map((spot) => parkingMarker(spot, m.parking_title())))
-  const markers = $derived([...shapes.map(({ marker }) => marker), ...blockMarkers, ...parkingMarkers])
+  const markers = $derived([...shapes, ...blockMarkers, ...parkingMarkers])
 
   $effect(() => markerLayers?.setLook(lookNow()))
   $effect(() => markerLayers?.setHulls(shapes))
@@ -274,18 +274,20 @@
     map = mapInstance
     baseMap = base
 
-    const revealTapped = (box: Box, [top, right, bottom, left]: Covered, mayZoomOut: boolean) => {
+    const revealTapped = (marker: MapMarker, [top, right, bottom, left]: Covered) => {
+      const layers = markerLayers
+      if (layers == null) return
       const [width, height] = mapInstance.getSize() ?? [0, 0]
       const free: Box = [left, top, width - right, height - bottom]
-      camera.reveal(mapInstance.getView(), box, free, [width / 2, height / 2], mayZoomOut)
+      const outlineAt = marker.hull == null ? undefined : (out: number) => layers.outlineBox(marker, out)
+      const boxAt = (out: number) => layers.selectionBox(marker, out)
+      camera.reveal(mapInstance.getView(), boxAt, free, [width / 2, height / 2], outlineAt)
     }
 
     const openMarker = (marker: MapMarker, id: number) => {
       const entity = MARKER_ENTITY[marker.kind]
       const covered = props.onfeatureopen?.(entity, id)
-      if (covered != null && markerLayers != null) {
-        revealTapped(markerLayers.selectionBox(marker), covered, entity === 'areas')
-      }
+      if (covered != null) revealTapped(marker, covered)
       if (entity === 'parking') {
         push(resolve('/(app)/(shell)/(explore)/(map)/parking/[id]', { id: id.toString() }))
       } else push(entityHref(entity, id))

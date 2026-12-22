@@ -272,9 +272,16 @@ export function createCamera(fallbackZoom: number, onOwnerChange?: (owner: Camer
       if (framing === 0) pendingZoomFloor = false
     },
 
-    /** The least move that shows a tapped marker's `box` inside `uncovered`, in pixels around the map's `middle`.
+    /** The least move that shows a tapped marker's box inside `uncovered`, in pixels around the map's `middle`.
+     *  `boxAt` gives the box as it draws that many levels further out, `outlineAt` the part it may zoom out for.
      *  The tap takes the camera even when nothing has to move. Returns whether it moved. */
-    reveal(view: CameraView, box: Box, uncovered: Box, middle: [number, number], mayZoomOut: boolean): boolean {
+    reveal(
+      view: CameraView,
+      boxAt: (out: number) => Box,
+      uncovered: Box,
+      middle: [number, number],
+      outlineAt?: (out: number) => Box,
+    ): boolean {
       pendingZoomFloor = false
       setOwner(nextOwner(owner, { kind: 'reader' }))
       const center = view.getCenter()
@@ -282,7 +289,7 @@ export function createCamera(fallbackZoom: number, onOwnerChange?: (owner: Camer
       const zoom = view.getZoom()
       if (center == null || resolution == null || zoom == null) return false
 
-      const { out, shift } = leastMove(box, uncovered, middle, mayZoomOut)
+      const { out, shift } = leastMove(boxAt, uncovered, middle, outlineAt)
       if (out === 0 && shift[0] === 0 && shift[1] === 0) return false
       const metres = resolution * 2 ** out
       view.animate(
@@ -312,17 +319,20 @@ function clip([left, top, right, bottom]: Box, free: Box): Box {
 
 /** `out` in whole levels, or the view would snap to one on the next touch; `shift` in pixels after it. */
 function leastMove(
-  box: Box,
+  boxAt: (out: number) => Box,
   [left, top, right, bottom]: Box,
   middle: [number, number],
-  mayZoomOut: boolean,
+  outlineAt?: (out: number) => Box,
 ): { out: number; shift: [number, number] } {
   // Never empty, or the numbers below would be infinite.
   const free: Box = [left, top, Math.max(right, left + 1), Math.max(bottom, top + 1)]
+  const excess = (box: Box) =>
+    Math.max(0, box[2] - box[0] - (free[2] - free[0])) + Math.max(0, box[3] - box[1] - (free[3] - free[1]))
+  let out = 0
   // On a phone held sideways hardly anything stays free, and fitting an outline there would show half a country.
-  const fits = mayZoomOut && Math.min(right - left, bottom - top) >= TAP_SIZE
-  if (!fits) return { out: 0, shift: reveal(clip(box, free), free, middle).shift }
-  const out = Math.ceil(-Math.log2(reveal(box, free, middle).scale) - 1e-6)
-  const scaled = box.map((edge, i) => middle[i % 2] + (edge - middle[i % 2]) / 2 ** out) as Box
-  return { out, shift: reveal(scaled, free, middle).shift }
+  if (outlineAt != null && Math.min(right - left, bottom - top) >= TAP_SIZE) {
+    // Its padding keeps its size, so further out may help less, or not at all.
+    while (excess(outlineAt(out + 1)) < excess(outlineAt(out))) out++
+  }
+  return { out, shift: reveal(clip(boxAt(out), free), free, middle).shift }
 }

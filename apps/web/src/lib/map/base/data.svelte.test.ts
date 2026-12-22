@@ -123,7 +123,7 @@ describe('createMapData shape contents', () => {
         at(block(3, [SECTOR]), 49.32, 12.1),
       ],
     }).shapes
-    const outline = new Polygon([shape.ring])
+    const outline = new Polygon([shape.hull.ring])
     for (const corner of [
       [12.1, 49.3],
       [12.12, 49.3],
