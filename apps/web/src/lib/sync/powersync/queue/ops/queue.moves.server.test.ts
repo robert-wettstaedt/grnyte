@@ -1,3 +1,4 @@
+import { moveNames } from '$lib/entities/device/deviceMoves'
 import {
   blockCreateQueue,
   blockMergeQueue,
@@ -168,5 +169,179 @@ describe('a block merge', () => {
 
     expect(sent.map((body) => body.name)).toEqual(['blocks.create'])
     expect((await outcomes(merged))[0]?.status).toBe('refused')
+  })
+})
+
+describe('a row undone alone, then moved while its old parent stays deleted', () => {
+  const SECTOR = '2d8b4e5f-9a0c-4d1e-8f30-4b5c6d7e8f91'
+  const BLOCK = '2d8b4e5f-9a0c-4d1e-8f30-4b5c6d7e8f92'
+  const ROUTE = '2d8b4e5f-9a0c-4d1e-8f30-4b5c6d7e8f93'
+  const run = (name: string, args: object) => enqueue(db, name, queueable[name], args as never, 'account')
+  const nid = async (table: string, id: string) =>
+    (await db.get<{ nid: number }>(`select nid from ${table} where id = ?`, [id])).nid
+  const names = () => sent.map((body) => body.name)
+  const uploadAll = () => createUploader({ entries: queueable, send })(db)
+
+  beforeEach(async () => {
+    state.answers = [applied]
+    await db.execute(`insert into users (id, nid, auth_user_fk) values ('2', 2, 'account')`)
+    await db.execute(
+      `insert into areas (id, uuid, nid, name, region_fk, type) values ('2d8b4e5f-9a0c-4d1e-8f30-4b5c6d7e8f94', '2d8b4e5f-9a0c-4d1e-8f30-4b5c6d7e8f94', 5, 'Süd', 1, 'sector')`,
+    )
+    await db.execute(
+      `insert into blocks (id, uuid, nid, area_fk, name, "order", region_fk) values ('2d8b4e5f-9a0c-4d1e-8f30-4b5c6d7e8f95', '2d8b4e5f-9a0c-4d1e-8f30-4b5c6d7e8f95', 7, 5, 'Riff', 0, 1)`,
+    )
+    await run('areas.create', { name: 'Nord', parentFk: '', regionFk: '1', uuid: SECTOR })
+    await run('blocks.create', { areaId: SECTOR, name: 'Ufo', uuid: BLOCK })
+  })
+
+  /** Moves the block to the south sector, as the move sheet does. */
+  const moveBlock = async () => {
+    const moved = await moveNames(db, 'blocks', [await nid('blocks', BLOCK)], 5)
+    await run('blocks.move', { areaId: moved.to, blockIds: moved.ids, was: moved.was })
+    return moved
+  }
+  const undoBlockAlone = async () => {
+    await run('blocks.delete', { id: BLOCK })
+    await run('areas.delete', { id: SECTOR })
+    await run('blocks.restore', { blockId: BLOCK, mode: 'soft' })
+  }
+
+  it('names the block s sector from what its delete kept, and says that it is gone', async () => {
+    await undoBlockAlone()
+
+    expect(await moveBlock()).toMatchObject({ gone: true, was: { [BLOCK]: SECTOR } })
+    expect(await db.get('select area_fk from blocks where id = ?', [BLOCK])).toEqual({ area_fk: 5 })
+  })
+
+  // Deleted first, the server would take the block with its sector and refuse to bring it back.
+  it('sends the sector s delete after the block has left it', async () => {
+    await undoBlockAlone()
+    await moveBlock()
+    await uploadAll()
+
+    expect(names()).toEqual(['areas.create', 'blocks.create', 'blocks.restore', 'blocks.move', 'areas.delete'])
+  })
+
+  it('cancels the sector s delete with its Undo, as without the move', async () => {
+    await undoBlockAlone()
+    await moveBlock()
+    await run('areas.restore', { areaId: SECTOR, mode: 'soft' })
+    await uploadAll()
+
+    expect(names()).toEqual(['areas.create', 'blocks.create', 'blocks.restore', 'blocks.move', 'areas.restore'])
+  })
+
+  it('sends a delete tried without an answer again in its place', async () => {
+    await uploadAll()
+    state.answers = [undefined]
+    await undoBlockAlone()
+    await expect(uploadAll()).rejects.toThrow()
+    await moveBlock()
+    state.answers = [applied]
+    await uploadAll()
+
+    expect(names().slice(2)).toEqual(['areas.delete', 'areas.delete', 'blocks.restore', 'blocks.move'])
+  })
+
+  it('does the same for a route whose block is gone', async () => {
+    await run('routes.create', { blockId: BLOCK, name: 'Karma', uuid: ROUTE })
+    await run('routes.delete', { id: ROUTE })
+    await run('blocks.delete', { id: BLOCK })
+    await run('routes.restore', { mode: 'soft', routeId: ROUTE })
+
+    const moved = await moveNames(db, 'routes', [await nid('routes', ROUTE)], 7)
+    expect(moved).toMatchObject({ gone: true, was: { [ROUTE]: BLOCK } })
+    await run('routes.move', { blockId: moved.to, routeIds: moved.ids, topoLines: '0-x', was: moved.was })
+    await uploadAll()
+
+    expect(names().slice(2)).toEqual(['routes.create', 'routes.restore', 'routes.move', 'blocks.delete'])
+  })
+
+  // The sector's delete takes the route too, whatever became of the block between them.
+  const [ROUTE_GONE, BLOCK_GONE] = [
+    ['routes.delete', { id: ROUTE }],
+    ['blocks.delete', { id: BLOCK }],
+  ] as const
+  const SECTOR_GONE = ['areas.delete', { id: SECTOR }] as const
+  const ROUTE_BACK = ['routes.restore', { mode: 'soft', routeId: ROUTE }] as const
+  const BLOCK_BACK = ['blocks.restore', { blockId: BLOCK, mode: 'soft' }] as const
+  it.each([
+    ['deleted with it', [ROUTE_GONE, SECTOR_GONE, ROUTE_BACK], ['routes.restore'], ['areas.delete']],
+    [
+      'deleted before it',
+      [ROUTE_GONE, BLOCK_GONE, SECTOR_GONE, ROUTE_BACK],
+      ['routes.restore'],
+      ['blocks.delete', 'areas.delete'],
+    ],
+  ] as const)('sends the sector s delete after the route has left its block, %s', async (_, writes, before, after) => {
+    await run('routes.create', { blockId: BLOCK, name: 'Karma', uuid: ROUTE })
+    await uploadAll()
+    for (const [name, args] of writes) await run(name, args)
+    const moved = await moveNames(db, 'routes', [await nid('routes', ROUTE)], 7)
+    await run('routes.move', { blockId: moved.to, routeIds: moved.ids, topoLines: '0-x', was: moved.was })
+    await uploadAll()
+
+    expect(names().slice(3)).toEqual([...before, 'routes.move', ...after])
+  })
+
+  const moveRoute = async (to: number, undoes?: string, route = ROUTE) => {
+    const moved = await moveNames(db, 'routes', [await nid('routes', route)], to)
+    const args = { blockId: moved.to, routeIds: moved.ids, topoLines: '0-x', was: moved.was }
+    return run('routes.move', undoes == null ? args : { ...args, undoes })
+  }
+
+  // Sent last, the delete would take the block and what is still in it after its Undo was answered as applied.
+  it.each(['', ' and back'])(
+    'sends it in its place while the block undone alone is still in it: moved out%s',
+    async (back) => {
+      await run('routes.create', { blockId: BLOCK, name: 'Karma', uuid: ROUTE })
+      await uploadAll()
+      for (const [name, args] of [BLOCK_GONE, SECTOR_GONE, BLOCK_BACK]) await run(name, args)
+      const block = await nid('blocks', BLOCK)
+      const moved = await moveRoute(7)
+      if (back) await moveRoute(block, moved)
+      await uploadAll()
+
+      expect(names().slice(3)).toEqual(['areas.delete', 'blocks.restore', 'routes.move'])
+    },
+  )
+
+  it('sends it before what was queued after the move, once, also when the app closes on the move', async () => {
+    await run('routes.create', { blockId: BLOCK, name: 'Karma', uuid: ROUTE })
+    await uploadAll()
+    for (const [name, args] of [ROUTE_GONE, BLOCK_GONE, ROUTE_BACK]) await run(name, args)
+    await moveRoute(7)
+    await run('areas.create', { name: 'Sub', parentFk: SECTOR, regionFk: '1', uuid: crypto.randomUUID() })
+    sent.length = 0
+    state.answers = [applied, applied, undefined, applied]
+    await expect(uploadAll()).rejects.toThrow()
+    await uploadAll()
+
+    const ids = new Set(sent.map((body) => body.id))
+    expect([...ids].map((id) => sent.find((body) => body.id === id)?.name)).toEqual([
+      'routes.restore',
+      'routes.move',
+      'blocks.delete',
+      'areas.create',
+    ])
+  })
+
+  it('waits for a second row undone and moved out after it was held for the first', async () => {
+    const OTHER = '2d8b4e5f-9a0c-4d1e-8f30-4b5c6d7e8f96'
+    for (const uuid of [ROUTE, OTHER]) await run('routes.create', { blockId: BLOCK, name: 'Karma', uuid })
+    await uploadAll()
+    for (const [name, args] of [ROUTE_GONE, ['routes.delete', { id: OTHER }], BLOCK_GONE, ROUTE_BACK] as const)
+      await run(name, args)
+    await moveRoute(7)
+    state.answers = [applied, applied, undefined]
+    await expect(uploadAll()).rejects.toThrow()
+    await run('routes.restore', { mode: 'soft', routeId: OTHER })
+    await moveRoute(7, undefined, OTHER)
+    sent.length = 0
+    state.answers = [applied]
+    await uploadAll()
+
+    expect(names()).toEqual(['routes.move', 'routes.restore', 'routes.move', 'blocks.delete'])
   })
 })

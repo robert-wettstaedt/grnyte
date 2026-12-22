@@ -250,7 +250,9 @@ decision and `dropped_writes` those intents, a day for an Undo, which then goes 
 order; undone alone, a row made under one that stays deleted goes out by itself and is refused with what it
 carried); and once an edit of an entity (its **subject**, `routes:<id>`) is refused, the later edits of it queued behind are
 refused unsent under that one. Nothing is dropped while a queued move, merge, reorder or line save naming the row, or one
-made under it, changes another row than the deleted one: all of it is sent, the delete last. A move, merge or
+made under it, changes another row than the deleted one: all of it is sent, the delete last. A row undone alone and then
+moved out from under what was deleted goes first too: each delete above its old place, never tried, is sent right after the last such move, unless
+a row undone alone still sits under it: then it keeps its turn, and that row's Undo is refused with a notice. A move, merge or
 reorder **places** each row it names and the area or block it puts them in or orders (`routes:<id>:place`): once one
 is refused, later moves, merges and reorders sharing a place are refused with it, while edits still go. A move never sent and then undone (its Undo names it, `undoes`) is skipped, and the Undo
 goes out alone. A row made on the device is named by its **device

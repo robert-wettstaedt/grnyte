@@ -2,6 +2,7 @@ import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/common'
 import { formError } from '#forms/formError'
 import { DAY_MS } from '#i18n/relativeTime'
 import type { SubjectTable } from '#queue/keys'
+import { isEmptiedBy } from '#queue/removedRows'
 
 /** Who last changed a field a refusal names, and when; null where no logged change says. */
 export type Conflict = { at: null | string; by: null | number; field: string; line?: number }
@@ -21,6 +22,8 @@ export interface QueueEntry<Args> {
   describe?(args: Args, db: AbstractPowerSyncDatabase): Promise<Subject | undefined>
   /** A create refused with its dependents keeps them all until it is saved again or discarded. */
   keepsGroup?: true
+  /** The parents it takes its rows from, as the device showed them. */
+  leaves?(args: Args): unknown[]
   /** The rows it places (`placeKey`): a move, merge or reorder. Once one is refused, the later ones queued on any of
    *  them are refused unsent; plain edits of those rows still go. */
   places?(args: Args): string[] | undefined
@@ -273,6 +276,16 @@ export function createUploader({
       for (const id of group) await tx.execute('update queued_rows set root = ? where id = ?', [uuid, id])
     })
 
+  /** The last write queued behind the current one that takes a row out from under deleted `uuid`, while none that was
+   *  brought back is left. */
+  const lastLeaving = async (db: AbstractPowerSyncDatabase, uuid: string) => {
+    for (const other of (await queuedIntents(db)).slice(1).reverse()) {
+      const { leaves } = hooks(other)
+      if (leaves != null && (await isEmptiedBy(db, uuid, leaves))) return other.id
+    }
+    return undefined
+  }
+
   // Undone before upload: the pair cancels, and the Undo still goes out, applied as standing. Once tried, the server
   // may have applied it, so it goes again and the Undo waits for its answer.
   const cancelledUnsent = async (db: AbstractPowerSyncDatabase, intent: Intent, undone: boolean) => {
@@ -379,16 +392,31 @@ export function createUploader({
     }
     if (named?.state === 'dropped') return false
     if (own.removes != null) {
-      if (
-        await cancelledUnsent(
-          db,
-          intent,
-          later.some((other) => other.restores === own.removes),
-        )
-      )
-        return false
+      const undone = later.some((other) => other.restores === own.removes)
+      if (behind == null && !undone && (await rowOf(db, intent.id)) == null) {
+        // Rows undone alone move out from under this one: kept until they have, or the server deletes them with it.
+        const last = await lastLeaving(db, own.removes)
+        if (last != null) return keepForUndo(last)
+      }
+      if (await cancelledUnsent(db, intent, undone)) return false
     }
     return deliver(db, intent)
+  }
+
+  /** Uploads one queued intent, then the deletes kept until this move had taken its rows out. */
+  const uploadQueued = async (db: AbstractPowerSyncDatabase, intent: Intent, txId?: number) => {
+    const ok = await upload(db, intent, txId)
+    if (hooks(intent).leaves == null) return ok
+    const kept = await db.getAll<Intent & { tx: number }>(
+      'select id, name, args, tx from dropped_writes where root = ? order by tx',
+      [intent.id],
+    )
+    for (const { tx, ...write } of kept) {
+      await upload(db, write, tx)
+      // By its root too: kept again for a later move, it stays.
+      await db.execute('delete from dropped_writes where id = ? and root = ?', [write.id, intent.id])
+    }
+    return ok
   }
 
   const uploadAll = async (db: AbstractPowerSyncDatabase): Promise<void> => {
@@ -398,7 +426,7 @@ export function createUploader({
       // The transaction's table writes are the optimistic rows: the mutator, not the row, is what the server runs.
       const intent = tx.crud.find((op) => op.table === 'mutations')
       const { args, name } = (intent?.opData ?? {}) as { args: string; name: string }
-      const ok = intent == null ? false : await upload(db, { args, id: intent.id, name }, tx.transactionId)
+      const ok = intent == null ? false : await uploadQueued(db, { args, id: intent.id, name }, tx.transactionId)
       await tx.complete()
       if (ok) applied?.()
     }
@@ -443,6 +471,7 @@ function hooksOf(entries: Record<string, QueueEntry<never>>, { args, name }: Pic
     cascades: entry.cascades,
     changes: ask(entry.changes),
     creates: ask(entry.creates),
+    leaves: ask(entry.leaves),
     places: ask(entry.places),
     refersTo: ask(entry.refersTo),
     removes: ask(entry.removes),
