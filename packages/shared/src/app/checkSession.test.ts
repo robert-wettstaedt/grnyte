@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { authClient, session } from './authClient.test-helper'
+import { authClient, session } from './authClient.harness'
 import { checkSession, isDefinitiveRefusal } from './checkSession'
 
 const mine = { token: 'refused', userId: 'a' }

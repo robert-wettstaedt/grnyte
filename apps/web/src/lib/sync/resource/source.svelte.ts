@@ -1,9 +1,9 @@
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { leaveIfSessionEnded } from '$lib/ui/context/toast/sessionEnded'
+import type { Checked } from '@grnyte/shared/app/checkSession'
 import { addContextToQuery, asQueryInternals } from '@rocicorp/zero/bindings'
 import { createSubscriber } from 'svelte/reactivity'
 import { readQuery } from '../read/read.remote'
-import type { Checked } from '../write/checkSession'
 import type { queries } from '../zero/query/queries'
 import type { QuerySource } from './resource.svelte'
 

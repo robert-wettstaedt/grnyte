@@ -1,14 +1,15 @@
-import type { Session, SupabaseClient } from '@supabase/supabase-js'
+import type { SessionAuth, StoredSession } from './checkSession'
 
 export type Stored = null | { token: string; userId: string }
 
-export const session = ({ token, userId }: NonNullable<Stored>) =>
-  ({ access_token: token, user: { id: userId } }) as Session
+/** Typed as whatever session the caller's client holds; only these two fields exist. */
+export const session = <S extends StoredSession>({ token, userId }: NonNullable<Stored>) =>
+  ({ access_token: token, user: { id: userId } }) as S
 
 /** An auth client over one stored session, whose refresh does what the test says. */
 export function authClient(stored: Stored, refresh: () => unknown = () => null) {
   const state = { readError: undefined as unknown, refreshes: 0, stored }
-  const auth = {
+  const auth: SessionAuth<StoredSession> = {
     getSession: async () => ({
       data: { session: state.readError == null && state.stored != null ? session(state.stored) : null },
       error: state.readError ?? null,
@@ -22,6 +23,6 @@ export function authClient(stored: Stored, refresh: () => unknown = () => null) 
       state.stored = null
       return { error: null }
     },
-  } as unknown as SupabaseClient['auth']
+  }
   return { auth, state }
 }

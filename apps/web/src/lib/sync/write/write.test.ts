@@ -1,7 +1,7 @@
+import { authClient } from '@grnyte/shared/app/authClient.harness'
+import { checkSession } from '@grnyte/shared/app/checkSession'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mutators } from '../zero/mutators'
-import { authClient } from './authClient.test-helper'
-import { checkSession } from './checkSession'
 import { deliver, forgetUnanswered, setWriteToken, write } from './write'
 
 let online = true

@@ -4,9 +4,9 @@ import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import { catchUp, getPowerSync, noteQueued } from '$lib/sync/powersync/db/db.svelte'
 import { queueable } from '$lib/sync/powersync/queue/contract/queueable'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import type { Checked } from '@grnyte/shared/app/checkSession'
 import { answerOf, enqueue, settleShown, type Conflict, type QueueEntry } from '@grnyte/shared/queue/queue'
 import { refreshReads } from '../resource/source.svelte'
-import type { Checked } from './checkSession'
 import { answered, offlineRejection, queued, refusal, type WriteOptions } from './writeResult'
 
 type CheckStored = (refused?: string) => Promise<Checked>

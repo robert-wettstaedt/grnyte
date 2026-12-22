@@ -1,6 +1,6 @@
-import { authClient, session, type Stored } from '$lib/sync/write/authClient.test-helper'
 import { mutators } from '$lib/sync/zero/mutators'
 import { queries } from '$lib/sync/zero/query/queries'
+import { authClient, session, type Stored } from '@grnyte/shared/app/authClient.harness'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
