@@ -1,15 +1,23 @@
 import en from '@grnyte/shared/messages/en'
 import { NativeTabs } from 'expo-router/native-tabs'
+import { AVATARS } from '../../shell/avatars'
+import { useOwnName } from '../../shell/ownName'
 import { TABS } from '../../shell/tabs'
 
-/** A stand-in so that iOS runs: #1267 builds the iOS tabs. Android has its own file. */
+/** The iOS tabs. Android has its own file. */
 export default function TabsLayout() {
+  // A username starts with an ASCII letter or digit. Without one, or before it syncs, the tab keeps its symbol.
+  const avatar = AVATARS[useOwnName()?.charAt(0).toLowerCase() ?? '']
   return (
-    <NativeTabs>
+    <NativeTabs minimizeBehavior="never">
       {TABS.map((tab) => (
         <NativeTabs.Trigger key={tab.name} name={tab.name}>
           <NativeTabs.Trigger.Label>{en[tab.label]}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={tab.sf} />
+          {tab.name === 'profile' && avatar ? (
+            <NativeTabs.Trigger.Icon renderingMode="original" src={avatar} />
+          ) : (
+            <NativeTabs.Trigger.Icon sf={tab.sf} />
+          )}
         </NativeTabs.Trigger>
       ))}
     </NativeTabs>

@@ -14,6 +14,8 @@
     "apps/web/stryker/vitest.config.ts",
     // Run by hand to diff two builds' remote ids (`node scripts/remote-ids.mjs`).
     "apps/web/scripts/remote-ids.mjs",
+    // Run by hand to redraw the iOS Profile tab's avatars.
+    "apps/native/scripts/profile-avatars.mjs",
     // Read by vite-plugin-pwa's `pwaAssets` option, never imported.
     "apps/web/pwa-assets.config.ts",
   ],
@@ -31,6 +33,8 @@
     "expo-system-ui",
     // Expo loads its config plugin by name (`apps/native/app.config.ts`).
     "expo-build-properties",
+    // The web app's, borrowed by `apps/native/scripts/profile-avatars.mjs` when the avatars are redrawn.
+    "sharp",
   ],
   "ignoreExportsUsedInFile": true,
   "rules": {

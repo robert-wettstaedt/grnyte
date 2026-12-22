@@ -11,8 +11,10 @@ By concern, no barrels:
 - `src/app/`: expo-router routes. `_layout.tsx` is the one provider: the start guard, the database and the
   collections.
 - `src/app/(tabs)/`: the three tabs, each a stack. `_layout.android.tsx` is the Android navigator: headless tabs
-  as a pill, or a rail from 840 dp wide and 480 dp high. `_layout.tsx` holds the stock tabs for the rest. Every
-  scrolling page in a tab pads its content by `useBarInset()`.
+  as a pill, or a rail from 840 dp wide and 480 dp high. `_layout.tsx` is the iOS one: `NativeTabs`, with the
+  username's first character on a tinted disc as the Profile icon (`assets/avatar/`, drawn by
+  `scripts/profile-avatars.mjs`). Every scrolling page in a tab pads its content by
+  `useBarInset()`, which is 0 on iOS, where the first scroll view of a tab is inset by the system.
 - `src/shell/`: what the navigator is built from, with stories.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
   module that touches the device (key store, files, app state); no Node test loads it. It also defines the
