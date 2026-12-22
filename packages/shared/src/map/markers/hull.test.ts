@@ -1,4 +1,4 @@
-import { hullOf, hullPad, type LonLat } from '#map/markers/hull'
+import { holds, hullOf, hullPad, outlineOf, type LonLat } from '#map/markers/hull'
 import { describe, expect, it } from 'vitest'
 
 const LAT = 47
@@ -63,5 +63,22 @@ describe('hullPad', () => {
   it('keeps a sector outline off its block markers from the zoom where their names show, at any latitude', () => {
     const METRES_PER_PIXEL = 4.8 // Zoom 15 at the equator, where a metre is smallest.
     expect(hullPad('sector') / METRES_PER_PIXEL).toBeGreaterThan(13.5)
+  })
+})
+
+describe('outlineOf', () => {
+  it('puts the middle of the spots inside a sector outline', () => {
+    const { centre, hull, kind, lone } = outlineOf([at(0, 0), at(400, 0), at(0, 400)], 'sector')
+    expect(kind).toBe('sector')
+    expect(lone).toBe(false)
+    expect(metres(centre, at(400 / 3, 400 / 3))).toBeLessThan(1)
+    expect(holds(hull, centre)).toBe(true)
+    expect(holds(hull, at(2000, 2000))).toBe(false)
+  })
+
+  it('calls blocks on one spot lone, and anything but a sector an area', () => {
+    const { kind, lone } = outlineOf([at(0, 0), at(0, 0)], null)
+    expect(kind).toBe('area')
+    expect(lone).toBe(true)
   })
 })

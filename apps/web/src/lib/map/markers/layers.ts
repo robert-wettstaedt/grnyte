@@ -1,5 +1,6 @@
 import { fade, nameZoom, PARKING_ZOOMS, showsName } from '@grnyte/shared/map/markers/fade'
 import { TAP_SIZE } from '@grnyte/shared/map/markers/look'
+import { NAME_HEIGHT, placeNames, type Side } from '@grnyte/shared/map/markers/names'
 import { markerRadius, markerZooms, type Hits } from '@grnyte/shared/map/markers/tap'
 import type { Box } from '@grnyte/shared/map/reveal'
 import Feature from 'ol/Feature.js'
@@ -14,7 +15,6 @@ import { getUid } from 'ol/util.js'
 import type { AreaShape, BlockShape } from '../base/data.svelte'
 import type { Coords } from '../base/map'
 import { MarkerPicture } from './layer'
-import { NAME_HEIGHT, placeNames, type Side } from './names'
 import {
   hullStyle,
   labelStyle,

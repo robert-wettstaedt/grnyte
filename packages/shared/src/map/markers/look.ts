@@ -36,6 +36,16 @@ export interface MapTheme {
   shadow?: string
 }
 
+/** The sides of a marker's layers, in pixels: its shape, that on its outline, on its outline or selection ring, and the
+ *  image. */
+export function plateSizes(size: number, shadow: unknown, selected: boolean) {
+  const scale = selected ? SELECTED_SCALE : 1
+  const inner = size * scale
+  const edged = inner + 2 * MARKER_OUTLINE_WIDTH
+  const rim = selected ? inner + 2 * SELECTED_RING_WIDTH : edged
+  return { edged, inner, rim, scale, total: Math.ceil(shadow == null ? rim : rim + 2 * SHADOW_WIDTH) }
+}
+
 export const MAP_THEMES: Record<'dark' | 'light', MapTheme> = {
   dark: {
     block: '#475569',

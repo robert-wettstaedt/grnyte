@@ -11,6 +11,7 @@ import {
   PARKING_ZOOMS,
   ROOT_SECTOR_ZOOMS,
   SECTOR_ZOOMS,
+  sectorBlockZooms,
   showsName,
 } from '#map/markers/fade'
 import { describe, expect, it } from 'vitest'
@@ -156,5 +157,12 @@ describe('nameZoom', () => {
       if (fadeStep(zoom) === fadeStep(rest)) expect(nameZoom(zoom)).toBe(rest)
     }
     expect([12.99, 13, 13.5, 13.99, 14].map(nameZoom)).toEqual([13, 13, 13, 14, 14])
+  })
+})
+
+describe('sectorBlockZooms', () => {
+  it('reads the crowded sector zooms only for a crowded region', () => {
+    expect(sectorBlockZooms(false)).toEqual(blockZooms(SECTOR_ZOOMS, false))
+    expect(sectorBlockZooms(true)).toEqual(blockZooms(CROWDED_SECTOR_ZOOMS, true))
   })
 })

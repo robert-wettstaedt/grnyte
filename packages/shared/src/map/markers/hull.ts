@@ -7,6 +7,26 @@ export type LonLat = [number, number]
  *  zoom. Each kind keeps clear of the outlines it holds, and a sector's of its block markers from `BLOCK_LABEL_ZOOM`. */
 const HULL_PAD = { area: 140, areaOfAreas: 190, sector: 90 }
 
+/** Even-odd: whether the closed `ring` holds the point. */
+export const holds = (ring: LonLat[], [x, y]: LonLat): boolean =>
+  ring.slice(1).filter(([bx, by], i) => {
+    const [ax, ay] = ring[i]
+    return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax
+  }).length %
+    2 ===
+  1
+
+/** What an area or sector draws around the spots of its blocks: the middle is always inside the outline, and `lone`
+ *  says they all sit on one spot. */
+export function outlineOf(spots: LonLat[], type: null | string, holdsAreas?: boolean) {
+  const kind = type === 'sector' ? ('sector' as const) : ('area' as const)
+  const centre: LonLat = [
+    spots.reduce((sum, [long]) => sum + long, 0) / spots.length,
+    spots.reduce((sum, [, lat]) => sum + lat, 0) / spots.length,
+  ]
+  return { centre, hull: hullOf(spots, hullPad(kind, holdsAreas)), kind, lone: new Set(spots.map(String)).size === 1 }
+}
+
 export const hullPad = (kind: 'area' | 'sector', holdsAreas = false) =>
   HULL_PAD[kind === 'area' && holdsAreas ? 'areaOfAreas' : kind]
 

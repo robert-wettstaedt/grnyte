@@ -5,8 +5,8 @@ import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
 import type { Bounds } from '@grnyte/shared/map/camera'
-import { blockZooms, CROWDED_SECTOR_ZOOMS, SECTOR_ZOOMS, type Zooms } from '@grnyte/shared/map/markers/fade'
-import { hullOf, hullPad, type LonLat } from '@grnyte/shared/map/markers/hull'
+import { sectorBlockZooms, type Zooms } from '@grnyte/shared/map/markers/fade'
+import { outlineOf, type LonLat } from '@grnyte/shared/map/markers/hull'
 import { roomZooms } from '@grnyte/shared/map/markers/room'
 import { areaShapes, crowdedTops } from '@grnyte/shared/map/markers/shapes'
 import type { Coords } from './map'
@@ -46,11 +46,6 @@ export interface BlockShape {
 type AreaRef = BlockDetail['areas'][0]
 
 const lonLatOf = (block: BlockDetail): LonLat => [block.geolocation!.long, block.geolocation!.lat]
-
-const middle = (points: LonLat[]): LonLat => [
-  points.reduce((sum, [long]) => sum + long, 0) / points.length,
-  points.reduce((sum, [, lat]) => sum + lat, 0) / points.length,
-]
 
 export function createMapData(props: BlocksMapProps) {
   const geoBlocks = $derived(props.blocks.filter((block) => block.geolocation != null))
@@ -94,15 +89,10 @@ export function createMapData(props: BlocksMapProps) {
 
   const shapes = $derived(
     areaShapes<AreaRef, BlockDetail>(geoBlocks, thinned).map(({ area, blocks, zooms }): AreaShape => {
-      const spots = blocks.map(lonLatOf)
-      const kind = area.type === 'sector' ? 'sector' : 'area'
       return {
+        ...outlineOf(blocks.map(lonLatOf), area.type, zooms.holdsAreas),
         area,
-        centre: middle(spots),
         gradeCounts: mergeGradeCounts(blocks),
-        hull: hullOf(spots, hullPad(kind, zooms.holdsAreas)),
-        kind,
-        lone: new Set(spots.map(String)).size === 1,
         routeCount: blocks.reduce((sum, block) => sum + (routeCountByBlock.get(block.id) ?? 0), 0),
         zooms,
       }
@@ -119,15 +109,12 @@ export function createMapData(props: BlocksMapProps) {
           id: block.id,
         })),
       )
-      return region.map((block, i) => {
-        const crowded = thinned.has(block.id)
-        return {
-          block,
-          room: rooms[i],
-          routeCount: routeCountByBlock.get(block.id) ?? 0,
-          zooms: blockZooms(crowded ? CROWDED_SECTOR_ZOOMS : SECTOR_ZOOMS, crowded),
-        }
-      })
+      return region.map((block, i) => ({
+        block,
+        room: rooms[i],
+        routeCount: routeCountByBlock.get(block.id) ?? 0,
+        zooms: sectorBlockZooms(thinned.has(block.id)),
+      }))
     }),
   )
 

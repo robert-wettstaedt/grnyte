@@ -170,6 +170,23 @@ Storybook on the simulator and on devices.
 - The tile server answers with an `Expires` in the past beside a valid `Cache-Control: max-age`, and MapLibre on
   iOS stores the `Expires`. A tile seen before is therefore drawn from the cache but asked for again with its
   `ETag` on the next start, and answered 304. The app cannot change that from JavaScript.
+- Map markers (`src/map/markers/`) are images Skia draws and MapLibre places. What cost time:
+  - `GeoJSONSource` clones its children, so `false` or `null` among them throws. Spread a conditional layer in.
+  - MapLibre's `Map` ignores `onLayout`; `BaseMap`'s own outer view reports the size.
+  - An image is a 1x1 placeholder until it has loaded, and one that arrives after its tile was laid out never
+    shows. `MarkerLayers.tsx` changes `symbol-spacing` after each group of images, which only lays the tiles out again.
+  - A style change (the appearance) drops every image and layer: mount the layers once `onDidFinishLoadingStyle`
+    fired for the current scheme, keyed by it.
+  - A name above or below its point by `text-radial-offset` sits 7/24 em nearer than asked (`LEAD`).
+  - An unseen icon that keeps names off a marker needs no `icon-padding`, or it also hides the marker's own name.
+    Android needs it as `['literal', [0]]` and stops on a bare `0`; iOS needs the `0` and stops on the list
+    (`noPadding`). A layer value checked on one platform is not checked on the other.
+  - The React Compiler does not hold a value built in the component from a helper call with an object argument:
+    the layout of a large region ran on every render until `useMemo` held it. Read the compiled module
+    (`<Metro>/apps/native/src/<file>.bundle?platform=ios&dev=true&transform.reactCompiler=true`) before trusting it.
+  - Storybook's Metro needs the same `EXPO_PUBLIC_*` addresses as the app's.
+  - A route cannot take a position from a link with commas in it; `EXPO_PUBLIC_MAP_AT=<long>,<lat>,<zoom>` on
+    Metro starts the temporary map screen there.
 - A debug build looks for Metro on port 8081. Another port on the iOS Simulator: `xcrun simctl spawn <UDID>
 defaults write rocks.grnyte.dev RCT_jsLocation localhost:<port>`, then start the app again.
 - `expo start` rewrites `tsconfig.json`'s `include`; restore the file before committing.
