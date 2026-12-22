@@ -1,6 +1,6 @@
+import { authClient, session } from '#app/authClient.harness'
+import { checkSession, isDefinitiveRefusal } from '#app/checkSession'
 import { describe, expect, it } from 'vitest'
-import { authClient, session } from './authClient.harness'
-import { checkSession, isDefinitiveRefusal } from './checkSession'
 
 const mine = { token: 'refused', userId: 'a' }
 const asked = { refused: 'refused', userId: 'a' }

@@ -1,7 +1,7 @@
 import { createLiveQueryCollection } from '@tanstack/db'
+import { buildCollections } from '#powersync/collections'
 import { db } from '#queue/queue.harness'
 import { describe, expect, it } from 'vitest'
-import { buildCollections } from './collections'
 
 const reader = (table: ReturnType<typeof buildCollections>['content_reports']) =>
   createLiveQueryCollection({ query: (q) => q.from({ r: table }), startSync: true })

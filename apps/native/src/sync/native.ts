@@ -18,6 +18,12 @@ const DATABASES = decodeURI(folder().uri)
 
 export const VERSION = Constants.expoConfig?.version ?? '0.0.0'
 
+/** A build made without one of its addresses fails at start, by name, instead of looking offline. */
+const required = (name: string, value: string | undefined) => {
+  if (!value) throw new Error(`${name} is not set in this build`)
+  return value
+}
+
 export const store = sessionStore({
   keys: { getItem: getItemAsync, removeItem: deleteItemAsync, setItem: setItemAsync },
   randomBytes: getRandomBytes,
@@ -35,13 +41,13 @@ export const marks: { connect?: number } = {}
 
 export const auth = createAuth({
   fetch,
-  key: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
+  key: required('EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY', process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
   storage: store,
-  url: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
+  url: required('EXPO_PUBLIC_SUPABASE_URL', process.env.EXPO_PUBLIC_SUPABASE_URL),
 })
 
 export const app = createStart({
-  apiOrigin: process.env.EXPO_PUBLIC_API_ORIGIN ?? '',
+  apiOrigin: required('EXPO_PUBLIC_API_ORIGIN', process.env.EXPO_PUBLIC_API_ORIGIN),
   appState: (listener) => {
     const subscription = AppState.addEventListener('change', (state) => listener(state === 'active'))
     return () => subscription.remove()
@@ -54,13 +60,19 @@ export const app = createStart({
       return new PowerSyncDatabase({ database: { dbFilename: `${account}.sqlite`, dbLocation: DATABASES }, schema })
     },
     remove: async () => {
-      if (folder().exists)
-        folder()
-          .list()
-          .forEach((entry) => entry.delete())
+      if (!folder().exists) return
+      let failed: unknown
+      for (const entry of folder().list()) {
+        try {
+          entry.delete()
+        } catch (error) {
+          failed = error
+        }
+      }
+      if (failed != null) throw failed
     },
   },
-  endpoint: process.env.EXPO_PUBLIC_POWERSYNC_URL ?? '',
+  endpoint: required('EXPO_PUBLIC_POWERSYNC_URL', process.env.EXPO_PUBLIC_POWERSYNC_URL),
   fetch,
   now: Date.now,
   outdated: (minVersion) => events.outdated(minVersion),

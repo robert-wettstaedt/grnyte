@@ -1,5 +1,5 @@
+import { belowVersion } from '#app/version'
 import { describe, expect, it } from 'vitest'
-import { belowVersion } from './version'
 
 describe('belowVersion', () => {
   it.each([

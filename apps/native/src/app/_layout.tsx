@@ -19,16 +19,17 @@ export default function Layout() {
   const [refusedBelow, setRefusedBelow] = useState<null | string>()
   const [line, setLine] = useState<string>()
 
-  const check = () => guard(store).then(setView)
+  /** Nothing stored: a database file left behind is removed before sign-in shows. */
+  const check = async () => {
+    const next = await guard(store)
+    if (next.show === 'signIn') await app.wipe().catch(() => undefined)
+    setView(next)
+  }
 
   useEffect(() => {
     events.outdated = (minVersion) => setRefusedBelow(minVersion ?? null)
     events.signedOut = () => setView({ show: 'signIn' })
-    void guard(store).then((first) => {
-      setView(first)
-      // Nothing stored: a database file left behind by a start that never finished is removed.
-      if (first.show === 'signIn') void app.wipe()
-    })
+    void check()
   }, [])
 
   if (view == null) return null
@@ -41,7 +42,15 @@ export default function Layout() {
     )
   }
   if (view.show === 'signIn') {
-    return <SignIn line={line} onSignedIn={() => void check()} />
+    return (
+      <SignIn
+        line={line}
+        onSignedIn={() => {
+          setLine(undefined)
+          void check()
+        }}
+      />
+    )
   }
   return <SignedIn account={view.account} key={view.account} onNoProfile={setLine} refusedBelow={refusedBelow} />
 }

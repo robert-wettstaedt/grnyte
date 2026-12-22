@@ -129,6 +129,14 @@ Every task that names a test writes that test first and sees it fail for the sta
   read from the screen, not these stored medians.
 - `[later] #1150` The debug screen's own queries (every route, the counts) run during the cold start and first
   sync it measures, so its numbers include its own load.
+- `[later] #1150` The transport switch and `reconnect` in `sync/start.ts` and `marks` in `sync/native.ts` serve
+  only the debug screen and are deleted with it; `apps/native/AGENTS.md` names them.
+- `[later] #1150` Two marks a few milliseconds apart each read, append and write the stored runs, so the later
+  write can drop the earlier run from the stored medians.
+- `[you]` On iOS the sync database sits under the documents folder, which device and iCloud backups include;
+  only Android's backup is switched off. A restored backup brings the database back, and with a restored
+  session it is readable. The file module has no call to exclude a folder, so this needs native code or a
+  config plugin before a build reaches testers.
 
 ## Workflow follow-up
 

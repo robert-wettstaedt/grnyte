@@ -1,7 +1,7 @@
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import { BasicIndex, createCollection, IR, type LoadSubsetOptions, type SyncConfigRes } from '@tanstack/db'
 import { powerSyncCollectionOptions } from '@tanstack/powersync-db-collection'
-import { appSchema } from './schema'
+import { appSchema } from '#powersync/schema'
 
 type Tables = typeof appSchema.props
 
