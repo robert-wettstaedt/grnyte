@@ -6,7 +6,7 @@ vi.mock('$lib/entities/guidebook/block/write/writes', () => ({ moveBlocks: vi.fn
 vi.mock('$lib/entities/guidebook/area/write/writes', () => ({ moveAreas: vi.fn() }))
 vi.mock('$lib/entities/guidebook/route/model/offBlockLines', () => ({ moveTopoLines: async () => '1-abc' }))
 vi.mock('$lib/sync/powersync/db/db.svelte', () => ({ getPowerSync: () => ({}) }))
-const names = { ids: ['u7'], orders: [], to: 'u2', was: { u7: 'u1' } }
+const names = { gone: false, ids: ['u7'], orders: [], to: 'u2', was: { u7: 'u1' } }
 vi.mock('$lib/entities/device/deviceMoves', () => ({ moveNames: async () => names }))
 
 const { toaster } = await import('$lib/ui/context/toast/toast')
@@ -43,6 +43,14 @@ describe('moveWithUndo for routes', () => {
     moved(1)
     await moveWithUndo('routes', [7], 2, 'South')
     expect(create).toHaveBeenCalledOnce()
+    expect(create.mock.calls[0][0].action).toBeUndefined()
+  })
+
+  it('confirms without Undo when the old block is deleted, which nothing could move back into', async () => {
+    moved(0)
+    names.gone = true
+    await moveWithUndo('routes', [7], 2, 'South')
+    names.gone = false
     expect(create.mock.calls[0][0].action).toBeUndefined()
   })
 

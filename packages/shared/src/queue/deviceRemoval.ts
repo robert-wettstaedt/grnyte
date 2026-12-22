@@ -1,8 +1,8 @@
 import type { Transaction } from '@powersync/common'
 import type { RowTable } from '#queue/keys'
 import { deviceRefs, rowWhere, type QueueEntry } from '#queue/queue'
+import type { Stashed } from '#queue/removedRows'
 
-type Stashed = { row: Record<string, unknown>; table: RowTable }
 /** As the server's `refreshAreaType`: blocks make a sector, sub-areas an area, neither no type. */
 export async function refreshDeviceAreaType(tx: Transaction, nid: number) {
   await tx.execute(

@@ -62,7 +62,7 @@ export async function moveWithUndo(
         }
       },
       // The lines a move removed are gone; moving back would not restore them.
-      undoable: ({ linesRemoved }) => linesRemoved === 0,
+      undoable: ({ linesRemoved }) => linesRemoved === 0 && !names.gone,
     })
   }
   if (kind === 'blocks') {
@@ -78,6 +78,7 @@ export async function moveWithUndo(
           await moveBlocks({ areaId, blockIds, restoreOrder: order, undoes: writeId, was: was(blockIds, names.to) })
         }
       },
+      undoable: () => !names.gone,
     })
   }
   const names = await moveNames(db, 'areas', ids, to)
@@ -92,6 +93,7 @@ export async function moveWithUndo(
         await moveAreas({ areaIds, parentId, undoes: writeId, was: was(areaIds, names.to) })
       }
     },
+    undoable: () => !names.gone,
   })
 }
 

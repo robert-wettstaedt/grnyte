@@ -123,6 +123,7 @@ describe.skipIf(!reachable)('a move on the device and on the server', () => {
     const [n1, n2, s0] = await sql<{ uuid: string }[]>`
       select uuid from public.blocks where name in ('__dm_n1__', '__dm_n2__', '__dm_s0__') order by name`
     expect(names).toEqual({
+      gone: false,
       ids: [await uuid('blocks', at.staying), await uuid('blocks', at.block)],
       orders: [
         { areaId: await uuid('areas', at.north), order: [n1.uuid, n2.uuid] },

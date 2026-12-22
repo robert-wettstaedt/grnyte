@@ -562,6 +562,11 @@ Deleting or restoring an area, a block or a route SHALL work offline. A delete S
 - **WHEN** a delete was sent but its answer was lost, and the maintainer taps Undo before it is sent again
 - **THEN** Undo waits while the delete is sent again, then restores the entity from its answer
 
+#### Scenario: Undone alone, then moved
+
+- **WHEN** a maintainer offline deletes a block and then its sector, taps only the block's Undo, and moves the block to another sector
+- **THEN** the block shows in the other sector, the server gets the move before the sector's delete and keeps the block, and the move offers no Undo
+
 ### Requirement: Deleting an ascent works offline
 
 Deleting an ascent SHALL work offline, after the same confirm dialog as online, with no Undo. It SHALL apply once however often it is sent.

@@ -1,5 +1,6 @@
 import { refreshDeviceAreaType } from '@grnyte/shared/queue/deviceRemoval'
 import { nidOf, rowWhere } from '@grnyte/shared/queue/queue'
+import { removedUuidSql } from '@grnyte/shared/queue/removedRows'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
 import { areaIdsOf, areaToken } from '../guidebook/area/model/areaIds'
 import { destinationOrder } from '../guidebook/block/order/order'
@@ -184,6 +185,8 @@ const PARENTS = { areas: ['parent_fk', 'areas'], blocks: ['area_fk', 'areas'], r
 /** A move's ids as the device holds them, by uuid so a queued intent names rows made offline too, with each row's
  *  parent as the device shows it now (`was`): the server refuses a row someone moved first. */
 type MoveNames<Parent> = {
+  /** Whether an old parent is deleted on this device: no Undo can put its rows back. */
+  gone: boolean
   ids: string[]
   orders: { areaId: string; order: string[] }[]
   to: Parent
@@ -211,9 +214,12 @@ export async function moveNames(
   to: null | number,
 ): Promise<MoveNames<null | number | string>> {
   const [column, parents] = PARENTS[table]
+  // A row undone alone sits under a deleted parent, which only that parent's delete still names.
   const rows = (
-    await db.getAll<{ nid: number; parent: null | string; uuid: string }>(
-      `select r.nid, r.uuid, p.uuid as parent from ${table} r left join ${parents} p on p.nid = r.${column}
+    await db.getAll<{ gone: number; nid: number; parent: null | string; uuid: string }>(
+      `select r.nid, r.uuid, r.${column} is not null and p.nid is null as gone,
+         coalesce(p.uuid, (${removedUuidSql(parents, `r.${column}`)})) as parent
+       from ${table} r left join ${parents} p on p.nid = r.${column}
        where r.nid in ${inList(nids)}`,
       [...nids],
     )
@@ -231,6 +237,7 @@ export async function moveNames(
     orders.push({ areaId, order: order.map((row) => row.uuid) })
   }
   return {
+    gone: rows.some((row) => row.gone === 1),
     ids: rows.map((row) => row.uuid),
     orders,
     to: to == null ? null : (target?.uuid ?? to),

@@ -96,10 +96,12 @@ export const moveEntry = <Ids extends string, Parent extends string>(
   parent: Parent,
 ) => {
   const parents = table === 'routes' ? 'blocks' : 'areas'
-  type Args = Record<Ids, (number | string)[]> & Record<Parent, null | number | string> & { undoes?: string }
+  type Args = Record<Ids, (number | string)[]> &
+    Record<Parent, null | number | string> & { undoes?: string; was?: Record<string, null | number | string> }
   return {
     changes: (args: Args) => args[ids],
     describe: (args: Args, db: AbstractPowerSyncDatabase) => describeRow(db, table, args[ids][0], 'move'),
+    leaves: (args: Args) => Object.values(args.was ?? {}),
     // The destination too: a reorder of it waits on, and is refused with, a move into it.
     places: (args: Args) => [
       ...args[ids].map((id) => placeKey(table, id)),
