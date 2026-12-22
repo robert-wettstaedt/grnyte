@@ -1,5 +1,6 @@
 import { queries } from '$lib/sync/zero/query/queries'
 import type { QueryRow } from '$lib/sync/zero/types'
+import { contactLocale } from '$lib/ui/i18n/message'
 import type { User, UserListItem, UserRef, UserSettings } from './dto'
 
 export type CurrentUserRow = QueryRow<typeof queries.currentUser>
@@ -33,6 +34,7 @@ export function toUserSettings(row: UserSettingsRow): undefined | UserSettings {
   }
 
   return {
+    contactLocale: contactLocale(row.contactLocale),
     gradingScale: row.gradingScale ?? 'FB',
     // The columns carry a DB default, which Zero types as nullable; they never are. Defaulting to
     // true rather than false matches the column, so a settings row that has not synced yet renders

@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-22
+skip_specs: true
+x-issue: 1256
+x-paths:
+  - 'apps/web/src/routes/(app)/settings/+page.svelte'
+  - 'apps/web/src/routes/(app)/settings/page.svelte.test.ts'
+  - 'apps/web/src/routes/(app)/settings/SettingSelect.svelte'
+  - 'apps/web/src/lib/entities/membership/user/model/dto.ts'
+  - 'apps/web/src/lib/entities/membership/user/model/mapper.ts'
+  - 'apps/web/src/lib/sync/powersync/live/parity.test.ts'
+  - 'packages/shared/messages/en.json'
+  - 'packages/shared/messages/de.json'

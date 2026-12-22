@@ -83,6 +83,23 @@ describe('toZeroRow', () => {
     })
   })
 
+  it.each([
+    ['de', 'de'],
+    [null, 'en'],
+    ['fr', 'en'],
+  ])('writes to an account whose stored contact language is %s in %s', (stored, expected) => {
+    const user = toUser({
+      ...toZeroRow<CurrentUserRow>('users', { id: '3', nid: 3, username: 'ada' }),
+      userSettings: toZeroRow<CurrentUserRow['userSettings']>('user_settings', {
+        contact_locale: stored,
+        id: '5',
+        nid: 5,
+      }),
+    })
+
+    expect(user.userSettings?.contactLocale).toBe(expected)
+  })
+
   it('labels a listed member with the regions its memberships name', () => {
     const user = toUserListItem({
       ...toZeroRow<UserListRow>('users', { id: '4', nid: 4, username: 'jürgen' }),
