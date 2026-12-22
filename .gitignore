@@ -215,3 +215,6 @@ __pycache__/
 
 # The local Expo test app for the native auth handoff (add-native-auth-handoff)
 /expo-auth-test/
+
+# Written by Storybook; `npm run check -w @grnyte/native` generates it too.
+/apps/native/.rnstorybook/storybook.requires.ts

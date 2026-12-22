@@ -45,7 +45,11 @@ Storybook on the simulator and on devices.
   `expo-design-system` and `expo-animation` skills, Apple's Human Interface Guidelines and Material 3 come
   before any new design. A custom control names in its hand-back the native one that did not fit.
 - **Story first.** A reusable component gets `<Name>.stories.tsx` beside it, one story per state, before a
-  screen uses it. `src/app/` and `src/temp/` are exempt.
+  screen uses it. `src/stories.test.ts` fails for a component without one. `src/app/` and `src/temp/` are exempt.
+- **Storybook** runs inside the app. `npm run storybook -w @grnyte/native` starts Metro with
+  `EXPO_PUBLIC_STORYBOOK_ENABLED=true`, and a debug build then opens the story browser in place of the app; it
+  still needs `.env`. Without the flag Metro swaps every Storybook module for an empty one. `npm run check`
+  writes `.rnstorybook/storybook.requires.ts` (ignored) before it typechecks.
 - **Verify with `/grnyte-verify-native`** before handing back a new or changed screen or component: both
   themes, English and German, portrait and landscape, phone, tablet and foldable, text sizes and accessibility.
 - **React Compiler is on** (`experiments.reactCompiler`). Write no `useMemo`, `useCallback` or `memo` without a
@@ -54,8 +58,8 @@ Storybook on the simulator and on devices.
 
 ## Facts that cost time once
 
-- The default Metro config bundles the shared library, its `#` imports included. There is no
-  `metro.config.js`; add one only for a resolution it cannot do.
+- The default Metro config bundles the shared library, its `#` imports included. `metro.config.js`
+  only wraps that default for Storybook; add to it only for a resolution the default cannot do.
 - PowerSync on React Native needs `@azure/core-asynciterator-polyfill` imported first (`src/polyfills.ts`,
   the layout's first import) and the Babel plugin in `babel.config.js`. fallow cannot see the plugin, so it is in `ignoreDependencies`.
 - One copy each of `react`, `react-dom`, `react-native`, `@powersync/common` and `@tanstack/db` across the

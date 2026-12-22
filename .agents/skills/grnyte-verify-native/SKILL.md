@@ -21,7 +21,7 @@ Consult the `expo-ui`, `expo-native-ui`, `expo-router`, `expo-design-system` and
 
 ## Story first
 
-A reusable component gets `<Name>.stories.tsx` beside it, one story per state, before it is wired into a screen.
+A reusable component gets `<Name>.stories.tsx` beside it, one story per state, before it is wired into a screen. Verification walks the stories in the on-device Storybook, started with `npm run storybook -w @grnyte/native` (see `apps/native/AGENTS.md`).
 
 ## The matrix
 
