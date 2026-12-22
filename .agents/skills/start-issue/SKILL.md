@@ -8,7 +8,7 @@ description: Start work on a roadmap issue in its own worktree, with an OpenSpec
 Creates a worktree and branch for one roadmap issue and an OpenSpec change that names the issue as
 `x-issue`. The issue sync then keeps the change's open tasks on the issue (`scripts/issue-sync/README.md`).
 It then carries the change through proposal, plan review, subtraction and test-first planning, and stops
-before apply.
+before apply. Step 9 holds for the implementation that follows, in this session or a later one.
 
 ## 1. Check where you are
 
@@ -70,3 +70,8 @@ the change's tasks and design, then mark it clean in `review.md` with the date.
 
 Unless the user said otherwise, stop and suggest `/openspec-apply-change <change>`. The issue comment
 appears on the sync's next pass once `tasks.md` exists.
+
+## 9. Review before the pull request
+
+After the implementation, run `/review-loop +thermo +security`. Leave out one of the two flags only if it
+is not applicable to the change. Open the pull request only after a clean round.
