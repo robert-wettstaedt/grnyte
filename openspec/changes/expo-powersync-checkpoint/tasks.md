@@ -19,8 +19,8 @@ Every task that names a test writes that test first and sees it fail for the sta
   - Apply note: Seen on an Android phone in a Release build (`local rows 1, collection rows 1`), after installing `crypto.randomUUID` first: Hermes has none and the collections throw without it. Seen on the iOS Simulator in a Release build too; the block is deleted.
 - [x] 1.6 ESLint and prettier (design 10): a block for `apps/native/**/*.{ts,tsx}` with `eslint-plugin-react-hooks`, and the generated folders in both ignores. Verify: `npx eslint apps/native` and `npx prettier --check apps/native` pass.
 - [x] 1.7 vitest and Stryker in the package: `vitest.config.ts` (Node, `--passWithNoTests` until 3.2 adds the first test) and `stryker.config.mjs` beside the other two packages'. Verify: `npm run test:run -w @grnyte/native` exits 0 and `npm run check -w @grnyte/native` passes.
-- [ ] 1.8 Write `apps/native/AGENTS.md`: how to run on each platform, which Metro attempt worked and why, the `src/temp/` rule (one folder per removing issue, imported only from `src/app/`), and that the app imports `@grnyte/shared/...` and never `#`. Add one line to the root `AGENTS.md` pointing to it. Verify: every command in the file runs as written.
-  - Apply note: Run as written: the two npm scripts, `expo export`, `expo prebuild`, and the Gradle and `xcodebuild` builds. Open: `expo run:ios` and `expo run:android` themselves, which need a shell outside the sandbox.
+- [x] 1.8 Write `apps/native/AGENTS.md`: how to run on each platform, which Metro attempt worked and why, the `src/temp/` rule (one folder per removing issue, imported only from `src/app/`), and that the app imports `@grnyte/shared/...` and never `#`. Add one line to the root `AGENTS.md` pointing to it. Verify: every command in the file runs as written.
+  - Apply note: Run as written: the two npm scripts, `expo export`, `expo prebuild`, and the Gradle and `xcodebuild` builds. `expo run:ios --configuration Release` and `expo run:android` built, installed and opened the app on the simulator and on an Android phone, each with `--no-bundler` added so the command ends. The first iOS run failed on a module scan that timed out; the second passed.
 
 ## 2. Rules that move into the shared library
 
@@ -89,8 +89,8 @@ Every task that names a test writes that test first and sees it fail for the sta
 - [x] 7.2 First sync, 3 fresh installs per transport on each device. Verify: the medians per device and transport, and the row counts synced, are in `facts.md` with the app version, the OS version and the date.
 - [x] 7.3 Cold start, 5 launches from a killed app per transport on each device, both marks. Verify: medians in `facts.md`.
   - Apply note: Measured on WebSocket on both devices. The debug switch holds the transport in memory, so a killed app starts on the default: the HTTP launches follow on the build with the constant set.
-- [ ] 7.4 Set the transport constant by design 9's rule and rebuild. Verify: the constant, the numbers and the date are in the line beside it, and the service log shows the chosen transport for the device's connection.
-  - Apply note: The constant is HTTP, with the numbers beside it. Open: the service log line, which needs access to the production service.
+- [x] 7.4 Set the transport constant by design 9's rule and rebuild. Verify: the constant, the numbers and the date are in the line beside it, and the service log shows the chosen transport for the device's connection.
+  - Apply note: The constant is HTTP, with the numbers beside it. The local service logs the Android phone's HTTP build as `POST /sync/stream` (see `facts.md`). The production service's log shows the same line for both devices.
 - [x] 7.5 Offline ascent on the iPhone and the Android device: log in airplane mode, close the app, reconnect, see it arrive, delete it within 15 minutes. Verify: `facts.md` records that the ascent arrived once and that the delete arrived.
   - Apply note: Recorded from what each device showed. That the ascent arrived exactly once was not read on the server.
 - [x] 7.6 Soak, one hour on the iPhone as design 8 describes, and one hour on the Android device. Verify: the soak summary for each is in `facts.md`.

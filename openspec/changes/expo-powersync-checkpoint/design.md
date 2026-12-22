@@ -61,7 +61,7 @@ come from `expo prebuild` and are gitignored. Bundle ID and package `rocks.grnyt
 New Architecture on (the SDK default). The version is `0.1.0` in `app.config.ts`, read at run time through
 `expo-constants`; #1302 replaces it with the tag-driven one.
 
-Server addresses come from `EXPO_PUBLIC_API_ORIGIN`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+Server addresses come from `EXPO_PUBLIC_API_ORIGIN`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 and `EXPO_PUBLIC_POWERSYNC_URL` in `apps/native/.env` (gitignored, with a committed `.env.example`). They are
 public values. Development points at the local stack; the measured builds are built with production's values
 from `.env.production.local`, which the root `.gitignore` already covers. A cleartext-HTTP allowance for the

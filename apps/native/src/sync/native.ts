@@ -37,7 +37,7 @@ export const marks: { connect?: number } = {}
 
 export const auth = createAuth({
   fetch,
-  key: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+  key: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
   storage: store,
   url: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
 })
