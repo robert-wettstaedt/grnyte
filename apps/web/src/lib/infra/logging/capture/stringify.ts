@@ -31,23 +31,24 @@ export function stringifyError(error: unknown, depth = 0): string {
   return `${typeof error} thrown: ${String(error)}`
 }
 
-/** A driver's or library's error code, or nothing. */
-export const errorCode = (error: Error): number | string =>
-  'code' in error && (typeof error.code === 'string' || typeof error.code === 'number') ? error.code : ''
+/** `text` opened with `[scope]`, the shape a server failure is stored in. */
+export const scoped = (scope: string | undefined, text: string): string => (scope == null ? text : `[${scope}] ${text}`)
+
+/** An error's message as logged: its driver code first, a failed statement without its parameters. */
+export function loggedMessage(error: Error): string {
+  const code = 'code' in error && (typeof error.code === 'string' || typeof error.code === 'number') ? error.code : ''
+  return `${code === '' ? '' : `code: ${code}\n`}${shortQuery(error.message) ?? error.message}`
+}
 
 function describeError(error: Error, depth: number): string {
   // Without the cause a drizzle `DrizzleQueryError` logs only "Failed query: <sql>", and the
   // driver error naming the actual failure (SQLSTATE, CONNECTION_CLOSED, CONNECT_TIMEOUT) is lost.
-  const code = errorCode(error)
   const cause =
     error.cause != null && depth < MAX_CAUSE_DEPTH ? `Caused by: ${stringifyError(error.cause, depth + 1)}` : ''
-  const query = shortQuery(error.message)
   // The stack repeats the message, so a shortened one keeps only the frames.
-  const stack = query == null ? error.stack : framesOf(error.stack)
+  const stack = shortQuery(error.message) == null ? error.stack : framesOf(error.stack)
 
-  return [error.name, code === '' ? '' : `code: ${code}`, query ?? error.message, stack, cause]
-    .filter(Boolean)
-    .join('\n')
+  return [error.name, loggedMessage(error), stack, cause].filter(Boolean).join('\n')
 }
 
 /** A failed statement as its head and root table. The parameters go: they can carry user data. */

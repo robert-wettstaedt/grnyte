@@ -1,13 +1,17 @@
 import { version } from '$app/environment'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
-import { ERROR_INGEST } from '../dto'
-import { errorEnvelope } from './envelope'
-import { MAX_ERROR_LENGTH, stringifyError } from './stringify'
+import { ERROR_INGEST, errorEnvelope } from './envelope'
+import { MAX_ERROR_LENGTH, scoped, stringifyError } from './stringify'
 
 /** Backstop for a loop whose message varies each turn, which no dedupe can collapse. */
 const MAX_REPORTS = 20
 
-/** Errors already sent this page load, by their text. */
+/** A character is at most three bytes of UTF-8, and the keepalive fetches in flight may carry 64 KiB between them. */
+const MAX_KEEPALIVE_CHARS = 20_000
+
+/** Characters of the keepalive reports not answered yet. */
+let inFlight = 0
+
 const reported = new Set<string>()
 
 /**
@@ -18,31 +22,32 @@ const reported = new Set<string>()
  * `scope` opens the stored message as `[scope]`, the same shape `logServerFailure` writes, so a
  * client row and a server one read alike on the errors page.
  *
- * Each distinct error is sent once per page load, capped at {@link MAX_REPORTS}: an error thrown
- * out of a render loop repeats without end, and reached `rateLimit`'s 429 for the whole origin in a second.
+ * Each distinct error is sent once per page load, capped at {@link MAX_REPORTS}.
  */
 export function reportClientError(error: unknown, scope?: string): void {
   console.error(error)
 
-  const payload = `${scope == null ? '' : `[${scope}] `}${stringifyError(error)}`.slice(0, MAX_ERROR_LENGTH)
+  const signature = scoped(scope, stringifyError(error)).slice(0, MAX_ERROR_LENGTH)
 
-  if (reported.has(payload) || reported.size >= MAX_REPORTS) {
+  if (reported.has(signature) || reported.size >= MAX_REPORTS) {
     return
   }
 
-  reported.add(payload)
+  reported.add(signature)
 
   try {
     const body = errorEnvelope(error, scope, {
       release: version,
-      // Without the query and hash, which can hold what somebody typed.
       url: location.origin + location.pathname,
       userAgent: navigator.userAgent,
     })
-    // `keepalive` lets a report sent as the page unloads still leave.
-    fetch(`${ERROR_INGEST.path}?sentry_key=${ERROR_INGEST.key}`, { body, keepalive: true, method: 'POST' }).catch(
-      () => {},
-    )
+    // `keepalive` lets a report sent as the page unloads still leave, but the browser refuses one over its budget.
+    const keepalive = inFlight + body.length < MAX_KEEPALIVE_CHARS
+    const held = keepalive ? body.length : 0
+    inFlight += held
+    fetch(`${ERROR_INGEST.path}?sentry_key=${ERROR_INGEST.key}`, { body, keepalive, method: 'POST' })
+      .catch(() => {})
+      .finally(() => (inFlight -= held))
   } catch {
     // reporting is best-effort; swallow everything
   }

@@ -76,4 +76,40 @@ describe('errorEnvelope', () => {
     expect(event.message).toBe('Object thrown with keys: password')
     expect(event.tags).toEqual({ scope: 'sw' })
   })
+
+  it('cuts a huge thrown string', () => {
+    expect(eventOf(errorEnvelope('x'.repeat(50_000), undefined, context)).message.length).toBeLessThanOrEqual(10_000)
+  })
+
+  it('drops the parameters of a failed statement, as the stored text does', () => {
+    const error = new Error('Failed query: select 1 from "routes"\nparams: secret-param')
+    const cause = 'y'.repeat(50_000)
+    const values = eventOf(errorEnvelope(Object.assign(error, { cause }), undefined, context)).exception.values
+
+    expect(JSON.stringify(values)).not.toContain('secret-param')
+    expect(values[0].value.length).toBeLessThanOrEqual(10_000)
+  })
+
+  it('keeps a frame without a line and column, and reads an anonymous awaited one', () => {
+    const v8 = withStack(
+      new Error('unreachable'),
+      'RuntimeError: unreachable\n    at wasm://wasm/0145fffe:wasm-function[0]:0x1e\n    at new Promise (<anonymous>)\n    at async https://grnyte.rocks/a.js:1:2',
+    )
+    const safari = withStack(new Error('unreachable'), 'map@[native code]\n<?>.wasm-function[12]@[wasm code]')
+    const secret = 'Failed query: select 1\nparams: someone@example.test 12:30:15'
+    const bare = withStack(new Error(secret), `Error: ${secret}`)
+    const frames = (error: Error) =>
+      eventOf(errorEnvelope(error, undefined, context)).exception.values[0].stacktrace.frames
+
+    expect(frames(v8)).toEqual([
+      { colno: 2, filename: 'https://grnyte.rocks/a.js', lineno: 1 },
+      { function: 'new Promise (<anonymous>)' },
+      { function: 'wasm://wasm/0145fffe:wasm-function[0]:0x1e' },
+    ])
+    expect(frames(safari)).toEqual([
+      { function: '<?>.wasm-function[12]@[wasm code]' },
+      { function: 'map@[native code]' },
+    ])
+    expect(frames(bare)).toEqual([])
+  })
 })

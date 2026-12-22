@@ -1,4 +1,4 @@
-import { ERROR_INGEST } from '$lib/infra/logging/dto'
+import { ERROR_INGEST } from '$lib/infra/logging/capture/envelope'
 import type { Handle, RequestEvent } from '@sveltejs/kit'
 import { with_request_store } from '@sveltejs/kit/internal/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
