@@ -34,7 +34,23 @@ From the repo root:
 - `npx expo prebuild`, then `npx expo run:ios --configuration Release` or `npx expo run:android`. `ios/` and
   `android/` are generated and ignored.
 
-There is no component test runner: screens are checked on the simulator and on devices.
+There is no component test runner: logic is tested in Node, and components and screens are checked in
+Storybook on the simulator and on devices.
+
+## UI
+
+- **Native first.** Before building a control, look for it in this order: Expo Router's native navigation
+  (stacks, tabs, sheets), `@expo/ui` universal components, `@expo/ui` SwiftUI or Jetpack Compose components,
+  React Native core, and only then something custom. The `expo-ui`, `expo-native-ui`, `expo-router`,
+  `expo-design-system` and `expo-animation` skills, Apple's Human Interface Guidelines and Material 3 come
+  before any new design. A custom control names in its hand-back the native one that did not fit.
+- **Story first.** A reusable component gets `<Name>.stories.tsx` beside it, one story per state, before a
+  screen uses it. `src/app/` and `src/temp/` are exempt.
+- **Verify with `/grnyte-verify-native`** before handing back a new or changed screen or component: both
+  themes, English and German, portrait and landscape, phone, tablet and foldable, text sizes and accessibility.
+- **React Compiler is on** (`experiments.reactCompiler`). Write no `useMemo`, `useCallback` or `memo` without a
+  measurement that asks for it. The `react-hooks` lint preset reports code the compiler has to skip. The
+  `'use no memo'` directive opts one function out and needs a comment saying why.
 
 ## Facts that cost time once
 

@@ -324,7 +324,8 @@ export default defineConfig(
   {
     files: ['apps/native/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
-    rules: { 'react-hooks/exhaustive-deps': 'error', 'react-hooks/rules-of-hooks': 'error' },
+    // The preset carries the React Compiler's rules (purity, refs, set-state-in-effect).
+    rules: { ...reactHooks.configs.recommended.rules, 'react-hooks/exhaustive-deps': 'error' },
   },
   // eslint-plugin-storybook came with the Storybook install and was never registered, so none of
   // its rules ran. Its story rules only parse CSF `.stories.ts` and every story here is Svelte
