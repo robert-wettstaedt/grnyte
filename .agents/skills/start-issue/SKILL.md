@@ -8,7 +8,7 @@ description: Start work on a roadmap issue in its own worktree, with an OpenSpec
 Creates a worktree and branch for one roadmap issue and an OpenSpec change that names the issue as
 `x-issue`. The issue sync then keeps the change's open tasks on the issue (`scripts/issue-sync/README.md`).
 It then carries the change through proposal, plan review, subtraction and test-first planning, and stops
-before apply. Step 9 holds for the implementation that follows, in this session or a later one.
+before apply. Steps 9 and 10 hold for the implementation that follows, in this session or a later one.
 
 ## 1. Check where you are
 
@@ -75,3 +75,17 @@ appears on the sync's next pass once `tasks.md` exists.
 
 After the implementation, run `/review-loop +thermo +security`. Leave out one of the two flags only if it
 is not applicable to the change. Open the pull request only after a clean round.
+
+## 10. Done
+
+Before you call the work done, each of these holds:
+
+- The review loop ended on a clean round before the pull request opened (step 9), and its fixes are squashed
+  into the commits they fix (`AGENTS.md`, "Worktrees and parallel agents").
+- The pull request comes from `feature/<n>-<change>` (step 3), not from a session's default branch.
+- CI is green on the last push. Watch it with `gh pr checks <number> --watch` and fix a failure yourself.
+- Native UI went through the whole of `/grnyte-verify-native`, its "Errors and warnings" and "Screen readers"
+  sections included.
+- Screenshots of every visible change are posted in the thread at hand-over (`/review-loop`, "Stop").
+- The shared phone was used once, after the clean review, and returned (`/grnyte-verify-native`, "The shared
+  phone").

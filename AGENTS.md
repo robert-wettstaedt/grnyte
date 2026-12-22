@@ -78,6 +78,9 @@ Several agents share this repo and one local dev stack.
   seeded Postgres; then `ci/local.sh test <files>` and `ci/local.sh down`.
 - **In a worktree, one plain git command per Bash call**: no loops, variables, `$(...)`, pipes, env prefixes
   or `git -C` to another checkout. The isolation guard refuses what it cannot read.
+- **`gh pr create`, `gh pr edit`, `git push`, `adb` and `./gradlew` run plainly, one per call**: no variable in
+  front, heredoc, pipe or redirect, or the call stops on a permission prompt. Write a pull request body with the
+  Write tool first and pass it as `--body-file`.
 - **Coordinate migration numbers** across branches before `generate:drizzle`; renumber on merge.
 - **Report your worktree and `ListAgents` name** unprompted. Don't edit another agent's worktree.
 - **Review the COMMITTED state** in a shared checkout: pin `git rev-parse HEAD` and
