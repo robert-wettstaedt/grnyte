@@ -157,21 +157,15 @@ export async function offerUndo<T>(
  *   1. `delete<Entity>()` deletes and returns the snapshot to recreate from (the envelope's `data`).
  *   2. `withUndo(delete<Entity>(…), { message, onUndo: restore<Entity> })`.
  *   3. `restore<Entity>()` recreates the row and removes the event the delete logged.
- *
- * `waitFor` defers the restore's redirect until the recreated row has synced into the
- * local store (Zero lags server writes): pass the entity's `waitFor*` helper so the
- * destination renders the row instead of flashing "not found". Omit it when the restore
- * doesn't navigate (e.g. `restoreParking`).
  */
-export async function withUndo<T, U>(
+export async function withUndo<T>(
   pending: Promise<MutationResult<T> | void>,
   opts: {
     duration?: number
     message: string
-    onUndo: (snapshot: T, writeId?: string) => Promise<MutationResult<U> | void>
+    onUndo: (snapshot: T, writeId?: string) => Promise<MutationResult<unknown> | void>
     /** False when the write cannot be fully reverted: confirm it without Undo. */
     undoable?: (snapshot: T) => boolean
-    waitFor?: (data: U) => unknown
   },
 ): Promise<void> {
   let snapshot: T | undefined
@@ -193,10 +187,7 @@ export async function withUndo<T, U>(
     await offerUndo(snapshot, writeId, {
       ...opts,
       // Run the undo through `runCommand` too, so a restore that returns `redirectTo` navigates.
-      onUndo: (from) =>
-        runCommand(opts.onUndo(from, writeId), {
-          beforeRedirect: (data) => (data == null ? undefined : opts.waitFor?.(data)),
-        }),
+      onUndo: (from) => runCommand(opts.onUndo(from, writeId)),
     })
   }
 }

@@ -242,8 +242,3 @@ export function toMapBlock(row: MapBlockRow) {
       geolocation == null ? undefined : toZeroRow<NonNullable<ListRow['geolocation']>>('geolocations', geolocation),
   })
 }
-
-/** Nothing to wait for: a PowerSync write resolves only once its result is on the device (`catchUp`). */
-export function waitForBlock(_id: number, _timeoutMs?: number): Promise<void> {
-  return Promise.resolve()
-}

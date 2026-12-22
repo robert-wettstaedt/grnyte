@@ -18,7 +18,6 @@
   import RestructureRows from '$lib/entities/guidebook/merge/picker/RestructureRows.svelte'
   import type { RouteDetail } from '$lib/entities/guidebook/route/model/dto'
   import { canDeleteRoute, canEditRoute } from '$lib/entities/guidebook/route/model/permissions'
-  import { waitForRoute } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { deleteRoute, restoreRoute } from '$lib/entities/guidebook/route/write/writes'
   import { canEditTopo } from '$lib/entities/guidebook/topo/model/permissions'
   import type { SaveState } from '$lib/entities/logbook/favorite/write/save.svelte'
@@ -77,7 +76,6 @@
     withUndo(deleteRoute(route), {
       message: m.routes_deleted(),
       onUndo: restoreRoute,
-      waitFor: (data) => waitForRoute(data.routeId),
     })
 
   const choice = createRemovalChoice(() => route.regionFk, onDelete)
