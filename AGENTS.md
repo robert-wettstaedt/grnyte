@@ -38,6 +38,8 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
     table or column): it keeps answering until `app_versions.required` passes the last build that
     used it, not just one more release. A removal for privacy or security stops at once. Record the
     first and last build using a name on its `V1` entry, mutator or `schema.ts` column comment.
+  - The error ingest (`/api/1/envelope/`) is such a route but gets no `X-App-Version`: the native SDK sends
+    crash reports itself, so `app_update_required` never reaches its callers.
   - Narrowing an `/api/app/v1/*` request or response: free until the first native build reaches
     testers outside the team. After that shapes only widen, and a narrowing ships as a new version
     prefix, except for the fixed answers `refused_for_security`, `app_update_required` and

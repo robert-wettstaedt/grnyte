@@ -1,3 +1,4 @@
+import { ERROR_INGEST } from '$lib/infra/logging/dto'
 import type { Handle, RequestEvent } from '@sveltejs/kit'
 import { with_request_store } from '@sveltejs/kit/internal/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -157,6 +158,12 @@ describe('handle, cross-site requests', () => {
   it('passes the exempt Apple callback and the app API', async () => {
     expect(await send('/auth/callback/apple', { site: 'cross-site' })).toEqual({ ran: true, status: 200 })
     expect(await send('/api/app/session', { site: 'cross-site' })).toEqual({ ran: true, status: 200 })
+  })
+
+  it('takes an error report from the app and from the PWA, and refuses a cross-site one carrying the session', async () => {
+    expect(await send(ERROR_INGEST.path, { cookie: false })).toEqual({ ran: true, status: 200 })
+    expect(await send(ERROR_INGEST.path, { site: 'same-origin' })).toEqual({ ran: true, status: 200 })
+    expect(await send(ERROR_INGEST.path, { site: 'cross-site' })).toEqual({ ran: false, status: 403 })
   })
 
   it("refuses the same cross-site POST to Google's callback and to the sign-in start", async () => {
