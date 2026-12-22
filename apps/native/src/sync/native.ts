@@ -1,11 +1,10 @@
-import { ANDROID_DATABASE_PATH, IOS_LIBRARY_PATH } from '@op-engineering/op-sqlite'
 import { PowerSyncDatabase } from '@powersync/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import Constants from 'expo-constants'
 import { getRandomBytes } from 'expo-crypto'
-import { Directory } from 'expo-file-system'
+import { Directory, Paths } from 'expo-file-system'
 import { deleteItemAsync, getItemAsync, setItemAsync } from 'expo-secure-store'
-import { AppState, Platform } from 'react-native'
+import { AppState } from 'react-native'
 import { createAuth } from '../auth/client'
 import { sessionStore } from '../auth/session'
 import { createStart } from './start'
@@ -13,8 +12,11 @@ import { createStart } from './start'
 // The device edges of the start: the one module here no Node test loads.
 
 /** A folder of its own, so clearing the device is deleting what is in it. */
-const DATABASES = `${Platform.OS === 'ios' ? IOS_LIBRARY_PATH : ANDROID_DATABASE_PATH}/sync`
-const folder = () => new Directory(`file://${DATABASES}`)
+// Under the documents folder: the file module may write nowhere outside it and the cache.
+const folder = () => new Directory(Paths.document, 'sync')
+const DATABASES = decodeURI(folder().uri)
+  .replace(/^file:\/\//, '')
+  .replace(/\/$/, '')
 
 export const VERSION = Constants.expoConfig?.version ?? '0.0.0'
 

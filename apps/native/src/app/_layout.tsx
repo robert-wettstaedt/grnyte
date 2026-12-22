@@ -2,7 +2,7 @@
 import '../polyfills'
 import en from '@grnyte/shared/messages/en'
 import { buildCollections } from '@grnyte/shared/powersync/collections'
-import { PowerSyncContext, useQuery, useStatus } from '@powersync/react'
+import { PowerSyncContext, usePowerSync, useStatus } from '@powersync/react'
 import { Stack } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Button, Text, View } from 'react-native'
@@ -54,15 +54,22 @@ export default function Layout() {
 
 /** An account without a profile once its own rows have synced is signed out: those flows are the web app's for now. */
 function Profile({ account, onMissing }: { account: string; onMissing: (line: string) => void }) {
+  const database = usePowerSync()
   const synced = useStatus().forStream({ name: 'essentials', parameters: null })?.subscription.hasSynced === true
-  const { data, isLoading } = useQuery('select nid from users where auth_user_fk = ?', [account])
-  const missing = synced && !isLoading && data.length === 0
 
+  // Read once the stream has synced: a watched query still holds its older, empty answer at that moment.
   useEffect(() => {
-    if (!missing) return
-    onMissing(en.auth_finishInWebApp)
-    void app.signOut({ discard: true })
-  }, [missing, onMissing])
+    if (!synced) return
+    let live = true
+    void database.getOptional('select nid from users where auth_user_fk = ?', [account]).then((row) => {
+      if (!live || row != null) return
+      onMissing(en.auth_finishInWebApp)
+      void app.signOut({ discard: true })
+    })
+    return () => {
+      live = false
+    }
+  }, [account, database, onMissing, synced])
   return null
 }
 
