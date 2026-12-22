@@ -49,6 +49,7 @@ export function createStart(deps: StartDeps) {
   let open: undefined | { account: string; db: AbstractPowerSyncDatabase; reconnect: () => void; stop: () => void }
   let transport = deps.transport ?? TRANSPORT
   let wiping: Promise<void> | undefined
+  let signingOut: Promise<'signedOut' | { left: 'unknown' | number }> | undefined
 
   const session = async () => {
     const { data, error } = await deps.auth.getSession()
@@ -73,10 +74,13 @@ export function createStart(deps: StartDeps) {
       // A failed clear must not keep the files: they are deleted next.
       await closing?.db.disconnectAndClear().catch(() => undefined)
       await closing?.db.close().catch(() => undefined)
-      // A file that will not go must not keep the session: the next start with none stored removes it.
-      await deps.database.remove().catch(() => undefined)
-      await deps.store.clear()
-      deps.signedOut()
+      try {
+        // A file that will not go must not keep the session: opening the next account's database removes it.
+        await deps.database.remove().catch(() => undefined)
+        await deps.store.clear()
+      } finally {
+        deps.signedOut()
+      }
     })().finally(() => void (wiping = undefined)))
 
   // The auth client awaits its subscribers, and a wipe waits for an upload that may be waiting on the client.
@@ -89,21 +93,28 @@ export function createStart(deps: StartDeps) {
     database: () => open?.db,
 
     /** Ends this device's session and clears it. Answers the changes not uploaded yet instead, unless `discard`. */
-    signOut: async ({ discard = false } = {}): Promise<'signedOut' | { left: number }> => {
-      const db = open?.db
-      if (db != null && !discard) {
-        for (let waited = 0; waited < (deps.drainMs ?? DRAIN_MS) && (await queuedWrites(db)) > 0; waited += 100) {
-          await new Promise((resolve) => setTimeout(resolve, 100))
+    signOut: ({ discard = false } = {}) =>
+      // One at a time: a second press must not send a second sign-out that settles after the next sign-in.
+      (signingOut ??= (async () => {
+        const db = open?.db
+        if (db != null && !discard) {
+          try {
+            for (let waited = 0; waited < (deps.drainMs ?? DRAIN_MS) && (await queuedWrites(db)) > 0; waited += 100) {
+              await new Promise((resolve) => setTimeout(resolve, 100))
+            }
+            // Read marks are not worth a question (`sync/offline-writes`).
+            const left = await queuedChanges(db, READ_STATE)
+            if (left > 0) return { left }
+          } catch {
+            // A database that cannot be read cannot say what is queued: the person decides.
+            return { left: 'unknown' as const }
+          }
         }
-        // Read marks are not worth a question (`sync/offline-writes`).
-        const left = await queuedChanges(db, READ_STATE)
-        if (left > 0) return { left }
-      }
-      // Aborted after 5 s by the client's fetch; whether it reached the service or not, the device is cleared.
-      await deps.auth.signOut({ scope: 'local' }).catch(() => undefined)
-      await wipe()
-      return 'signedOut'
-    },
+        // Aborted after 5 s by the client's fetch; whether it reached the service or not, the device is cleared.
+        await deps.auth.signOut({ scope: 'local' }).catch(() => undefined)
+        await wipe()
+        return 'signedOut' as const
+      })().finally(() => void (signingOut = undefined))),
 
     /** Opens `account`'s database, connects it and sends its queue. */
     start: (account: string): AbstractPowerSyncDatabase => {

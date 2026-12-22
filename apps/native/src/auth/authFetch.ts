@@ -2,6 +2,8 @@ import { isDefinitiveRefusal } from '@grnyte/shared/app/checkSession'
 
 /** A sign-out given up on must not settle later and remove whichever session is stored by then. */
 const SIGN_OUT_LIMIT_MS = 5_000
+/** The platform's fetch has no time limit, and every reader of the session waits on one pending renewal. */
+const RENEW_LIMIT_MS = 10_000
 
 /**
  * The auth client's `fetch`. The client drops its stored session when a renewal fails with anything it does not
@@ -10,9 +12,11 @@ const SIGN_OUT_LIMIT_MS = 5_000
 export function authFetch(fetch: typeof globalThis.fetch): typeof globalThis.fetch {
   return (async (input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
     const url = String(input)
-    if (url.includes('/logout')) return signOut(fetch, input, init)
-    const response = await fetch(input, init)
-    if (!url.includes('grant_type=refresh_token') || response.ok) return response
+    if (url.includes('/logout')) return limited(fetch, SIGN_OUT_LIMIT_MS, input, init)
+    if (!url.includes('grant_type=refresh_token')) return fetch(input, init)
+    // Aborted, it throws, which the client takes for a network error and retries, keeping the session.
+    const response = await limited(fetch, RENEW_LIMIT_MS, input, init)
+    if (response.ok) return response
     // The raw answer carries the code as `error_code`, or as a string `code` on newer API versions.
     const body = (await response
       .clone()
@@ -24,14 +28,15 @@ export function authFetch(fetch: typeof globalThis.fetch): typeof globalThis.fet
   }) as typeof globalThis.fetch
 }
 
-async function signOut(
+async function limited(
   fetch: typeof globalThis.fetch,
+  ms: number,
   input: Parameters<typeof globalThis.fetch>[0],
   init?: RequestInit,
 ): Promise<Response> {
   const abort = new AbortController()
   init?.signal?.addEventListener('abort', () => abort.abort())
-  const limit = setTimeout(() => abort.abort(), SIGN_OUT_LIMIT_MS)
+  const limit = setTimeout(() => abort.abort(), ms)
   try {
     return await fetch(input, { ...init, signal: abort.signal })
   } finally {

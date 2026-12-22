@@ -1,7 +1,7 @@
 import { enqueue, queuedWrites } from '@grnyte/shared/queue/queue'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 import { usePowerSync, useQuery, useStatus } from '@powersync/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, Text } from 'react-native'
 import { useSignedIn } from '../../sync/collections'
 import { soloRoutes } from './soloRoutes'
@@ -26,7 +26,11 @@ export function useTestAscent() {
     [db, ascent, status.lastSyncedAt, status.dataFlowStatus.uploading],
   )
 
+  const logging = useRef(false)
   const log = async (route: { nid: number }) => {
+    // A second press before the first is stored would leave an ascent this screen cannot delete.
+    if (logging.current) return
+    logging.current = true
     const { id } = await db.get<{ id: string }>('select uuid() as id')
     const args = {
       dateTime: new Date().toISOString().slice(0, 10),
@@ -43,6 +47,7 @@ export function useTestAscent() {
     if (row != null)
       await enqueue(db, 'ascents.delete', sharedQueueable['ascents.delete']!, { id: ascent } as never, account)
     await clear(KEY)
+    logging.current = false
     setAscent(undefined)
   }
 

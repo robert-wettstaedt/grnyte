@@ -56,6 +56,15 @@ export const app = createStart({
   database: {
     open: (account, schema) => {
       if (!folder().exists) folder().create()
+      // A file an earlier sign-out could not delete goes now.
+      for (const entry of folder().list()) {
+        if (entry.name.startsWith(`${account}.sqlite`)) continue
+        try {
+          entry.delete()
+        } catch {
+          // Still held open: the next open tries again.
+        }
+      }
       marks.connect = performance.now()
       return new PowerSyncDatabase({ database: { dbFilename: `${account}.sqlite`, dbLocation: DATABASES }, schema })
     },
