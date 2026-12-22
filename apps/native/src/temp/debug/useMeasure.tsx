@@ -57,7 +57,7 @@ export function useMeasure(transport: string) {
   }
 }
 
-/** When each named condition first held, in ms since process start. */
+/** When each named condition first held, in ms since React Native's startup time. */
 function useReached(reach: Record<string, boolean>): Record<string, number> {
   const [at, setAt] = useState<Record<string, number>>({})
   const reached = Object.keys(reach)

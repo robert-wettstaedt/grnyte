@@ -24,7 +24,7 @@ export interface StoredSession {
 }
 
 /**
- * What the browser stores for this document's account. Given the token the server refused, a session that still holds
+ * What the client stores for its account. Given the token the server refused, a session that still holds
  * it is renewed, and signed out when it is gone: auth-js keeps one whose token has not expired.
  */
 export async function checkSession<S extends StoredSession>(

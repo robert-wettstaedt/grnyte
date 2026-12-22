@@ -124,6 +124,11 @@ Every task that names a test writes that test first and sees it fail for the sta
   project only.
 - `[later] #1150` The debug screen's transport switch lives in memory, so a killed app starts on the default
   again. It goes with the screen.
+- `[later] #1150` The debug screen files a launch's numbers under the transport shown, so a switch after the
+  numbers are in can file them under the other transport's stored runs. The recorded numbers are the single runs
+  read from the screen, not these stored medians.
+- `[later] #1150` The debug screen's own queries (every route, the counts) run during the cold start and first
+  sync it measures, so its numbers include its own load.
 
 ## Workflow follow-up
 

@@ -128,7 +128,7 @@ export function createStart(deps: StartDeps) {
         },
         uploadData: upload,
       }
-      // Checkpoint requests, as the PWA: a write can wait for its own result.
+      // Checkpoint requests, as the PWA.
       const connect = () =>
         db
           .connect(connector, { checkpointMode: 'requests', connectionMethod: transport, ...deps.connection })
