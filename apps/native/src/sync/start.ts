@@ -88,6 +88,21 @@ export function createStart(deps: StartDeps) {
     if (event === 'SIGNED_OUT') void wipe()
   })
 
+  /** Waits for the queue to empty, then answers the changes still worth a question. */
+  const drain = async (db: AbstractPowerSyncDatabase): Promise<'unknown' | number> => {
+    try {
+      for (let waited = 0; waited < (deps.drainMs ?? DRAIN_MS) && (await queuedWrites(db)) > 0; waited += 100) {
+        await new Promise((resolve) => setTimeout(resolve, 100))
+      }
+      // Read marks are not worth a question (`sync/offline-writes`).
+      return await queuedChanges(db, READ_STATE)
+    } catch {
+      // A database that cannot be read cannot say what is queued: the person decides. One a wipe closed
+      // meanwhile holds nothing to ask about.
+      return open?.db === db ? 'unknown' : 0
+    }
+  }
+
   return {
     /** The open database, for reads. */
     database: () => open?.db,
@@ -96,21 +111,8 @@ export function createStart(deps: StartDeps) {
     signOut: ({ discard = false } = {}) =>
       // One at a time: a second press must not send a second sign-out that settles after the next sign-in.
       (signingOut ??= (async () => {
-        const db = open?.db
-        if (db != null && !discard) {
-          try {
-            for (let waited = 0; waited < (deps.drainMs ?? DRAIN_MS) && (await queuedWrites(db)) > 0; waited += 100) {
-              await new Promise((resolve) => setTimeout(resolve, 100))
-            }
-            // Read marks are not worth a question (`sync/offline-writes`).
-            const left = await queuedChanges(db, READ_STATE)
-            if (left > 0) return { left }
-          } catch {
-            // A database that cannot be read cannot say what is queued: the person decides. One a wipe closed
-            // meanwhile holds nothing to ask about.
-            if (open?.db === db) return { left: 'unknown' as const }
-          }
-        }
+        const left = discard || open == null ? 0 : await drain(open.db)
+        if (left !== 0) return { left }
         // Aborted after 5 s by the client's fetch; whether it reached the service or not, the device is cleared.
         await deps.auth.signOut({ scope: 'local' }).catch(() => undefined)
         await wipe()

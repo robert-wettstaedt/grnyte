@@ -46,6 +46,21 @@ export const auth = createAuth({
   url: required('EXPO_PUBLIC_SUPABASE_URL', process.env.EXPO_PUBLIC_SUPABASE_URL),
 })
 
+/** Tries every file of the sync folder but those starting with `keep`; answers the last failure. */
+function deleteFiles(keep?: string): unknown {
+  let failed: unknown
+  for (const entry of folder()
+    .list()
+    .filter((file) => keep == null || !file.name.startsWith(keep))) {
+    try {
+      entry.delete()
+    } catch (error) {
+      failed = error
+    }
+  }
+  return failed
+}
+
 export const app = createStart({
   apiOrigin: required('EXPO_PUBLIC_API_ORIGIN', process.env.EXPO_PUBLIC_API_ORIGIN),
   appState: (listener) => {
@@ -56,28 +71,13 @@ export const app = createStart({
   database: {
     open: (account, schema) => {
       if (!folder().exists) folder().create()
-      // A file an earlier sign-out could not delete goes now.
-      for (const entry of folder().list()) {
-        if (entry.name.startsWith(`${account}.sqlite`)) continue
-        try {
-          entry.delete()
-        } catch {
-          // Still held open: the next open tries again.
-        }
-      }
+      // A file an earlier sign-out could not delete goes now; one still held open waits for the next open.
+      deleteFiles(`${account}.sqlite`)
       marks.connect = performance.now()
       return new PowerSyncDatabase({ database: { dbFilename: `${account}.sqlite`, dbLocation: DATABASES }, schema })
     },
     remove: async () => {
-      if (!folder().exists) return
-      let failed: unknown
-      for (const entry of folder().list()) {
-        try {
-          entry.delete()
-        } catch (error) {
-          failed = error
-        }
-      }
+      const failed = folder().exists ? deleteFiles() : undefined
       if (failed != null) throw failed
     },
   },
