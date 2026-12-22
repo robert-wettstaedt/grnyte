@@ -1,5 +1,25 @@
 import '@testing-library/jest-dom/vitest'
-import { vi } from 'vitest'
+import { afterAll, vi } from 'vitest'
+
+// A timeout nobody clears (svelte-bottom-sheet's focus timer) fires after the file's jsdom is gone and fails the run.
+const pending = new Set()
+const startTimeout = globalThis.setTimeout
+globalThis.setTimeout = Object.assign((callback, ...rest) => {
+  const id = startTimeout(
+    (...args) => {
+      pending.delete(id)
+      callback(...args)
+    },
+    ...rest,
+  )
+  pending.add(id)
+  return id
+}, startTimeout)
+export function cancelPendingTimeouts() {
+  pending.forEach((id) => clearTimeout(id))
+  pending.clear()
+}
+afterAll(cancelPendingTimeouts)
 
 // A remote function cannot load under jsdom (see the `projects` comment in vite.config.ts), and every resource
 // reaches one through the read source. By default a server read never answers; a test that needs answers mocks it.
