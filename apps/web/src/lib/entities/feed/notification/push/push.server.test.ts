@@ -32,7 +32,7 @@ import { join } from 'node:path'
 import { getCACertificates, setDefaultCACertificates } from 'node:tls'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import webpush from 'web-push'
-import { isPushConfigured, sendPush, sendPushToUser, subscriptionsFor } from './push.server'
+import { isWebPushConfigured, sendPush } from './push.server'
 
 /** Both halves have to be present for `webpush` to sign anything at all. */
 const configured = (process.env.PUBLIC_VAPID_KEY ?? '').length > 0 && (process.env.PRIVATE_VAPID_KEY ?? '').length > 0
@@ -130,7 +130,7 @@ describe.skipIf(!runnable)('sendPush', () => {
   }
 
   it('is configured once a VAPID pair is present', () => {
-    expect(isPushConfigured()).toBe(true)
+    expect(isWebPushConfigured()).toBe(true)
   })
 
   it('encrypts the payload and signs it, rather than posting it in the clear', async () => {
@@ -218,47 +218,5 @@ describe.skipIf(!runnable)('sendPush', () => {
     expect(written[0].error).not.toContain('/unexplained')
 
     await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, subscription.id))
-  })
-})
-
-describe.skipIf(!runnable)('sendPushToUser', () => {
-  it('delivers to every device, and reports success if any took it', async () => {
-    deliveries.length = 0
-    status = 201
-
-    const keys = () => ({
-      auth: Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64url'),
-      p256dh: webpush.generateVAPIDKeys().publicKey,
-    })
-
-    for (const path of ['/phone', '/laptop']) {
-      await db
-        .insert(pushSubscriptions)
-        .values({ ...keys(), authUserFk: user.authId, endpoint: `${origin}${path}`, userFk: user.userId })
-    }
-
-    const subscriptions = await subscriptionsFor([user.userId])
-    expect(subscriptions).toHaveLength(2)
-
-    expect(await sendPushToUser(subscriptions, user.userId, { tag: 'digest', title: 'x' })).toBe(true)
-    expect(deliveries.map((delivery) => delivery.path).sort()).toEqual(['/laptop', '/phone'])
-
-    await db.delete(pushSubscriptions).where(eq(pushSubscriptions.userFk, user.userId))
-  })
-
-  it('reports failure when nobody took it', async () => {
-    status = 500
-    await db.insert(pushSubscriptions).values({
-      auth: Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64url'),
-      authUserFk: user.authId,
-      endpoint: `${origin}/dead`,
-      p256dh: webpush.generateVAPIDKeys().publicKey,
-      userFk: user.userId,
-    })
-
-    const subscriptions = await subscriptionsFor([user.userId])
-    expect(await sendPushToUser(subscriptions, user.userId, { tag: 'digest', title: 'x' })).toBe(false)
-
-    await db.delete(pushSubscriptions).where(eq(pushSubscriptions.userFk, user.userId))
   })
 })

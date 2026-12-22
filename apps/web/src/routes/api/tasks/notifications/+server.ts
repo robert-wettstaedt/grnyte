@@ -2,7 +2,8 @@ import { dev } from '$app/environment'
 import { alertOnNewErrors } from '$lib/entities/feed/notification/alerts/errorAlert.server'
 import { sendDigests } from '$lib/entities/feed/notification/digest/digestRun.server'
 import { sendDirected } from '$lib/entities/feed/notification/inbox/directed.server'
-import { isPushConfigured } from '$lib/entities/feed/notification/push/push.server'
+import { anyTransport, pushTransports } from '$lib/entities/feed/notification/push/deliver.server'
+import { deleteEndedInstallations } from '$lib/entities/feed/notification/push/device/rows.server'
 import { isCronAuthorized } from '$lib/infra/remote/access/cron.server'
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
@@ -41,28 +42,29 @@ export const POST: RequestHandler = async ({ request, url }) => {
     return new Response('Unauthorized', { status: 401 })
   }
 
-  const configured = isPushConfigured()
+  // Before anything reads who can be reached: a signed-out phone is no way to reach its owner.
+  await deleteEndedInstallations()
+  const transports = pushTransports()
+  const configured = anyTransport(transports)
 
   if (!configured) {
-    // Not an error, and no longer a reason to stop: the membership half of `sendDirected` goes out
-    // by MAIL, whose secret is a different one. An environment with Resend configured and VAPID
-    // not (a staging box, a key rotation) still owes people the sentence about their own
-    // membership, and `sendDirected` stamps only what it dispatched, so everything it
-    // could not push is still waiting when the keys appear.
-    console.log('[notifications] no VAPID keys configured, sending mail only')
+    // Not an error, and not a reason to stop: the membership half of `sendDirected` goes out by
+    // MAIL, whose secret is a different one, and `sendDirected` stamps only what it dispatched, so
+    // everything it could not push is still waiting when a push secret appears.
+    console.log('[notifications] no push transport configured, sending mail only')
   }
 
   const nowMs = Date.now()
   // Serially, because both halves read `notifications` and the directed half writes to it.
   // The deployment's own origin, which is what the pg_cron caller posted to. No env var for it:
   // the mail's logo and CTA then follow whichever environment ran the job.
-  const directed = await sendDirected(nowMs, url.origin, configured)
+  const directed = await sendDirected(nowMs, url.origin, transports)
   // Nothing to do without push: a digest has no second channel, and running it anyway would
   // advance everybody's watermark past events nobody was told about.
-  const digests = configured ? await sendDigests(nowMs) : 0
+  const digests = configured ? await sendDigests(nowMs, transports) : 0
 
   const errors = dev ? 0 : await alertOnNewErrors(url.origin)
 
   console.log(`[notifications] sent ${directed} directed, ${digests} digests, ${errors} error alerts`)
-  return json({ configured, digests, directed, errors })
+  return json({ configured, digests, directed, errors, transports })
 }

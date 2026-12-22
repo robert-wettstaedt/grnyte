@@ -5,7 +5,7 @@ import { importPKCS8, SignJWT } from 'jose'
 import { createHash } from 'node:crypto'
 import { connect, constants, type ClientHttp2Session } from 'node:http2'
 import { notePushFailure } from '../push.server'
-import { deleteDeadToken, type DevicePushToken } from './tokens.server'
+import { deleteDeadToken, type DevicePushToken } from './rows.server'
 
 /** Apple's hosts by the build's environment, and how long one send may take. Mutable for the tests' stand-in. */
 export const APNS = {
@@ -23,6 +23,7 @@ let provider: undefined | { jwt: Promise<string>; signedAt: number }
 const sessions = new Map<string, { ready: Promise<ClientHttp2Session>; session: ClientHttp2Session }>()
 /** Once per process, as for VAPID: an unconfigured deployment would write a row per device per run. */
 let notedUnconfigured = false
+let notedUnusable = false
 
 /** What Apple receives. `body` is the key the app's notification library hands on as the notification's data. */
 export const apnsBody = ({ badge, body, pathname, title }: PushPayload) => ({
@@ -30,11 +31,27 @@ export const apnsBody = ({ badge, body, pathname, title }: PushPayload) => ({
   body: { pathname },
 })
 
+const apnsKey = () => {
+  const { APNS_KEY_ID: keyId, APNS_KEY_P8: p8, APPLE_TEAM_ID: teamId } = env
+  // A value that is no key at all would count as configured and fail every send.
+  return keyId && p8?.includes('END PRIVATE KEY') && teamId ? { keyId, p8, teamId } : null
+}
+
+export function isApnsConfigured(): boolean {
+  const usable = apnsKey() != null
+  // Nothing is sent to Apple while the key is unusable, so nothing else would record one that is set and wrong.
+  if (!usable && (env.APNS_KEY_ID || env.APNS_KEY_P8) && !notedUnusable) {
+    notedUnusable = true
+    void notePushFailure('not sent: the APNs key is set but not usable', APNS.origins.production)
+  }
+  return usable
+}
+
 /** One payload to one iPhone registration. 410 deletes the row; any other refusal is recorded and not retried. */
 export async function sendApns(device: DevicePushToken, payload: PushPayload): Promise<boolean> {
   const origin = APNS.origins[device.apnsEnvironment ?? 'production']
-  const { APNS_KEY_ID: keyId, APNS_KEY_P8: p8, APPLE_TEAM_ID: teamId } = env
-  if (!keyId || !p8 || !teamId) {
+  const key = apnsKey()
+  if (key == null) {
     if (!notedUnconfigured) {
       notedUnconfigured = true
       await notePushFailure('not sent: no APNs key configured', origin)
@@ -43,7 +60,7 @@ export async function sendApns(device: DevicePushToken, payload: PushPayload): P
   }
 
   try {
-    const jwt = providerToken(p8, keyId, teamId)
+    const jwt = providerToken(key.p8, key.keyId, key.teamId)
     const { status, text } = await post(
       origin,
       {

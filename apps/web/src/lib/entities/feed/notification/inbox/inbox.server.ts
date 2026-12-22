@@ -2,12 +2,14 @@ import { formError } from '$lib/components/forms/validation/schemas'
 import type * as z from '$lib/components/forms/validation/zod'
 import { writeUserSettings } from '$lib/entities/membership/user/write/settings.server'
 import * as schema from '$lib/infra/db/schema/schema'
-import { events, notifications, pushSubscriptions, userSettings } from '$lib/infra/db/schema/schema'
+import { notifications, pushSubscriptions, userSettings } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { error } from '@sveltejs/kit'
-import { and, eq, isNull, max, ne, sql } from 'drizzle-orm'
+import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import type { subscriptionSchema } from '../model/dto'
+import { startDigestsNow } from '../push/delivery.server'
+import { hasLiveInstallation } from '../push/device/rows.server'
 
 type Own = { db: PostgresJsDatabase<typeof schema>; user: Context['user'] }
 
@@ -118,6 +120,10 @@ export async function subscribeToPushRow(
     error(403, formError('notifications_pushDeviceTaken'))
   }
 
+  // Read privileged: the table is server-only. A person with a signed-in app keeps their marks, also while
+  // its transport has no secret: what was held for it goes out as digests.
+  const hasApp = await hasLiveInstallation(db, user.id)
+
   await dropToCaller()
 
   const existing = await db.query.pushSubscriptions.findFirst({
@@ -163,18 +169,8 @@ export async function subscribeToPushRow(
     error(403, formError('notifications_pushDeviceTaken'))
   }
 
-  if (existing == null) {
-    const [{ newest }] = await db.select({ newest: max(events.createdAt) }).from(events)
-    // Through the shared writer: a settings row that does not exist yet would otherwise swallow
-    // this silently, and the first digest would then count the region's entire history.
-    //
-    // Both marks, and both as the newest event's TIMESTAMP: the digest counts what is above
-    // either, and the pair it counts against is the event one. `to_timestamp(0)` rather than
-    // null when the log is empty, because null is what the cron reads as "never initialised".
-    await writeUserSettings(db, user, {
-      pushedUpToEventAt: newest ?? new Date(0),
-      seenUpToEventAt: newest ?? new Date(0),
-    })
+  if (existing == null && !hasApp) {
+    await startDigestsNow(db, user)
   }
 }
 

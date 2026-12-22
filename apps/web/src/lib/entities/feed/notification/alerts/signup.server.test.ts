@@ -13,12 +13,12 @@
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const sendPushToUser = vi.fn<() => Promise<boolean>>()
+const deliver = vi.fn<() => Promise<boolean>>()
 const sendEmail = vi.fn<() => Promise<boolean>>()
 
-vi.mock('../push/push.server', () => ({
-  sendPushToUser: (...args: unknown[]) => sendPushToUser(...(args as [])),
-  subscriptionsFor: () => Promise.resolve([]),
+vi.mock('../push/deliver.server', () => ({
+  deliver: (...args: unknown[]) => deliver(...(args as [])),
+  recipientsFor: () => Promise.resolve({ devices: [], subscriptions: [] }),
 }))
 
 vi.mock('$lib/infra/email/delivery/send.server', () => ({
@@ -49,25 +49,25 @@ afterAll(async () => {
 })
 
 beforeEach(() => {
-  sendPushToUser.mockReset()
+  deliver.mockReset()
   sendEmail.mockReset()
   sendEmail.mockResolvedValue(true)
 })
 
 describe.skipIf(!reachable)('notifyAdminsOfSignup', () => {
   it('pushes to app admins only, and does not mail when the push landed', async () => {
-    sendPushToUser.mockResolvedValue(true)
+    deliver.mockResolvedValue(true)
 
     await notifyAdminsOfSignup({ origin: 'https://grnyte.test', userFk: other.userId, username: 'newcomer' })
 
-    const pushed = sendPushToUser.mock.calls.map((call) => (call as unknown as [unknown, number])[1])
+    const pushed = deliver.mock.calls.map((call) => (call as unknown as [unknown, number])[1])
     expect(pushed).toContain(admin.userId)
     expect(pushed).not.toContain(other.userId)
     expect(sendEmail).not.toHaveBeenCalled()
   })
 
   it('mails the admin when the push did not go out', async () => {
-    sendPushToUser.mockResolvedValue(false)
+    deliver.mockResolvedValue(false)
 
     await notifyAdminsOfSignup({ origin: 'https://grnyte.test', userFk: other.userId, username: 'newcomer' })
 

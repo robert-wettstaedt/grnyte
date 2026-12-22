@@ -10,16 +10,17 @@ import { logServerFailure } from '$lib/infra/logging/failure.server'
 import type { Locale } from '$lib/paraglide/runtime'
 import { contactLocale, resolveMessage } from '$lib/ui/i18n/message'
 import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
+import { channelFor } from '@grnyte/shared/push/channel'
 import { pathnameFor } from '@grnyte/shared/push/pathname'
 import { directedTag } from '@grnyte/shared/push/payload'
 import { sourceTraits } from '@grnyte/shared/push/sourceType'
-import { and, asc, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, lte, not, or, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import { authUsers } from 'drizzle-orm/supabase'
 import type { NotificationSourceType } from '../model/dto'
+import { anyTransport, deliver, hasRowOn, recipientsFor, type PushTransports } from '../push/deliver.server'
 import { toMs, unreadCounts } from '../push/delivery.server'
 import { DIRECTED_DEBOUNCE_MS, DIRECTED_SCAN_LIMIT } from '../push/push'
-import { sendPushToUser, subscriptionsFor } from '../push/push.server'
 import { notificationView } from '../row/caption'
 import { readableRegions } from '../write/notification.server'
 import { directedWanted, inBatches, parentNameIn, type ParentName } from './dispatch'
@@ -81,7 +82,12 @@ const MAIL_RETRY_MS = DAY_MS
  * whether or not a device took it, so a person with no working subscription does not accumulate a
  * backlog that fires the day they subscribe.
  */
-export async function sendDirected(nowMs: number, origin: string, pushConfigured: boolean): Promise<number> {
+export async function sendDirected(nowMs: number, origin: string, transports: PushTransports): Promise<number> {
+  const mailed = inArray(notifications.sourceType, [...MAILED])
+  const reachable = hasRowOn(notifications.userFk, transports, true)
+  const pushConfigured = anyTransport(transports)
+  // Rows of a person whose only transports have no secret yet stay unstamped until one is set.
+  const stranded = hasRowOn(notifications.userFk, transports, false)
   // `notifications` joins `users` twice over (the recipient carries the settings, the actor
   // carries the name), so the actor side needs an alias of its own.
   const actor = alias(users, 'actor')
@@ -129,9 +135,9 @@ export async function sendDirected(nowMs: number, origin: string, pushConfigured
           isNull(notifications.pushedAt),
           isNull(notifications.readAt),
           lte(notifications.createdAt, new Date(nowMs - DIRECTED_DEBOUNCE_MS)),
-          // Without push, only what could be mailed: stamping the rest would burn a backlog that
-          // adding VAPID later would never deliver.
-          pushConfigured ? undefined : inArray(notifications.sourceType, [...MAILED]),
+          // Only what can go out: stamping the rest would burn a backlog that the missing secret
+          // would never deliver. A person with no row at all is stamped, so none builds up for them.
+          pushConfigured ? or(mailed, reachable, not(stranded)) : mailed,
         ),
       )
       .orderBy(asc(notifications.createdAt), asc(notifications.id))
@@ -228,7 +234,7 @@ export async function sendDirected(nowMs: number, origin: string, pushConfigured
           regionsByUser.get(row.userFk)?.includes(row.regionFk) === true,
       )
 
-      const subscriptions = await subscriptionsFor(readable.map((row) => row.userFk))
+      const recipients = await recipientsFor(readable.map((row) => row.userFk))
       const unread = await unreadCounts(readable.map((row) => row.userFk))
       // Only the rows that name a file, so a batch without one runs no extra query.
       const parents = await parentNamesOf(readable.flatMap((row) => (row.fileFk == null ? [] : [row.fileFk])))
@@ -255,8 +261,9 @@ export async function sendDirected(nowMs: number, origin: string, pushConfigured
             { locale },
           )
 
-          return sendPushToUser(subscriptions, row.userFk, {
+          return deliver(recipients, row.userFk, {
             badge: unread.get(row.userFk) ?? 0,
+            channel: channelFor(row.sourceType),
             // Straight to where it happened when the row knows: a comment, a reply, a mention
             // inside one and an emoji all name their card, and the card's page renders the thread
             // with the line anchored.

@@ -3,7 +3,7 @@ import { stringifyError, withoutFrames } from '$lib/infra/logging/capture/string
 import type { PushPayload } from '@grnyte/shared/push/payload'
 import { importPKCS8, SignJWT } from 'jose'
 import { notePushFailure } from '../push.server'
-import { deleteDeadToken, type DevicePushToken } from './tokens.server'
+import { deleteDeadToken, type DevicePushToken } from './rows.server'
 
 const FCM = 'https://fcm.googleapis.com'
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
@@ -58,6 +58,14 @@ export const fcmMessage = (token: string, payload: PushPayload) => ({
     token,
   },
 })
+
+export function isFcmConfigured(): boolean {
+  const raw = env.FCM_SERVICE_ACCOUNT ?? ''
+  const usable = parseAccount(raw) != null
+  // Nothing is sent to FCM while it is unusable, so nothing else would record a secret that is set and wrong.
+  if (!usable && raw !== '') void noteUnusable(raw)
+  return usable
+}
 
 /** One payload to one Android installation through FCM v1. Sends nothing while `FCM_SERVICE_ACCOUNT` is unset. */
 export async function sendFcm(device: DevicePushToken, payload: PushPayload): Promise<boolean> {
@@ -123,9 +131,23 @@ function accessToken(raw: string, account: ServiceAccount): Promise<null | strin
   return entry.token
 }
 
+/** Once per process and secret value. */
+async function noteUnusable(raw: string): Promise<void> {
+  if (notedFor === raw) return
+  notedFor = raw
+  const reason =
+    raw === '' ? 'no FCM service account configured' : 'FCM_SERVICE_ACCOUNT is not base64 of a service account key'
+  await notePushFailure(`not sent: ${reason}`, FCM)
+}
+
 function parseAccount(raw: string): null | ServiceAccount {
   try {
-    return JSON.parse(Buffer.from(raw, 'base64').toString()) as ServiceAccount
+    const account = JSON.parse(Buffer.from(raw, 'base64').toString()) as null | Partial<ServiceAccount>
+    // Another JSON file (the app's own Firebase config, say) would count as configured and fail every send.
+    const whole = [account?.client_email, account?.private_key, account?.project_id].every(
+      (field) => typeof field === 'string',
+    )
+    return whole ? (account as ServiceAccount) : null
   } catch {
     // The parser's message quotes its input, which here is the secret.
     return null
@@ -156,10 +178,6 @@ async function serviceAccount(): Promise<null | { account: ServiceAccount; raw: 
   const raw = env.FCM_SERVICE_ACCOUNT ?? ''
   const account = raw === '' ? null : parseAccount(raw)
   if (account != null) return { account, raw }
-  if (notedFor !== raw) {
-    notedFor = raw
-    const reason = raw === '' ? 'no FCM service account configured' : 'FCM_SERVICE_ACCOUNT is not base64 of a JSON key'
-    await notePushFailure(`not sent: ${reason}`, FCM)
-  }
+  await noteUnusable(raw)
   return null
 }
