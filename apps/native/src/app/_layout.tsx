@@ -4,7 +4,7 @@ import en from '@grnyte/shared/messages/en'
 import { buildCollections } from '@grnyte/shared/powersync/collections'
 import { PowerSyncContext, usePowerSync, useStatus } from '@powersync/react'
 import { Stack } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { Button, Text, View } from 'react-native'
 import { guard, type StartView } from '../auth/guard'
 import { SignedInContext } from '../sync/collections'
@@ -13,7 +13,7 @@ import { SignIn } from '../temp/signin/SignIn'
 import { SignOutButton } from '../temp/signin/SignOutButton'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
 
-export default function Layout() {
+function Layout() {
   const [view, setView] = useState<StartView>()
   /** `undefined`: no refusal since the app started. Kept in memory, so it holds until the app is closed. */
   const [refusedBelow, setRefusedBelow] = useState<null | string>()
@@ -70,6 +70,9 @@ function Profile({ account, onMissing }: { account: string; onMissing: (line: st
   }, [account, database, onMissing, synced])
   return null
 }
+
+// `npm run storybook` shows the stories with no sign-in. A dynamic import, so that other builds drop the module.
+export default process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true' ? lazy(() => import('../../.rnstorybook')) : Layout
 
 /** The account from the guard, never from the auth client's first event, whose session is empty after a kept renewal. */
 function SignedIn({
