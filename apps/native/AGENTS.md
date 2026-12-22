@@ -17,6 +17,11 @@ By concern, no barrels:
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
   module that touches the device (key store, files, app state); no Node test loads it. It also defines the
   background task that sends the queue, and raises the refusal notification and the reminder of unsent changes.
+- `src/loading/`: placeholders shaped like the content they stand for. A screen wraps itself in `LoadingScreen`
+  (`screen/`), passes text through `LoadingText`, images through `LoadingImage` (`image/`) and list rows through
+  `Row` (`row/`), so the loading and the loaded state share one tree and one height. Colours sit in `colors.ts`.
+  A folder under `src/` holds at most 7 modules, counted as in the web app. A module defines one component and
+  has one concern: a folder that grows past 7 is split into subfolders by topic, never by merging modules.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), with its style, the tile policy and the
   directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
