@@ -11,8 +11,8 @@ import {
 } from '@powersync/common'
 import { createSend } from './send'
 
-/** The PWA's transport, until the early run has measured both on devices. */
-export const TRANSPORT = SyncStreamConnectionMethod.WEB_SOCKET
+/** Median first sync on 2026-12-22, HTTP against WebSocket: 5.4 s against 10.0 s on Android, 2.5 s against 6.8 s on iOS. */
+export const TRANSPORT = SyncStreamConnectionMethod.HTTP
 /** Away longer than this, the sync stream may be dead without saying so: connect again. */
 const RECONNECT_AFTER_MS = 3000
 /** How long a sign-out waits for queued writes to go, as the PWA. */

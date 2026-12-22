@@ -61,3 +61,125 @@ trailing stray character) and for the session check's sign-out staying on this d
 `develop` 16 s for 1,700 packages, this branch 24 s for 2,245. Eight seconds more, so the web project's install
 stays as it is. A cold cache was not timed. In the branch's tree `npm ls react react-native` lists `react`
 19.3.0 and `react-native` 0.88.2 only.
+
+## Early run, Android phone on production (2026-12-22)
+
+Release build 0.1.0, Android 14 (API 34), over Wi-Fi. Rows synced: 1,345 areas, 2,826 blocks, 10,340 routes,
+1,157 ascents.
+
+| Number                        | WebSocket          | HTTP               | Bar    |
+| ----------------------------- | ------------------ | ------------------ | ------ |
+| First sync, 3 fresh sign-ins  | 10.1, 9.9, 10.0 s  | 5.6, 5.4, 5.1 s    | 15 s   |
+| First sync, median            | 10.0 s             | 5.4 s              | passes |
+| Median to priority 0 / 1 / 2  | 0.76 / 3.0 / 8.1 s | 0.48 / 1.2 / 3.6 s |        |
+| Cold start to the map, median | 0.58 s of 10       | not measured       | passes |
+| Cold start to a collection    | 0.61 s of 10       | not measured       |        |
+
+The debug switch holds the transport in memory, so a killed app starts on the default again: all ten cold
+starts ran on WebSocket. Cold start on HTTP is measured once the constant is set.
+
+Offline ascent on the Android phone: logged in airplane mode, the app closed, reopened with a connection. The
+queue went to 0 and the screen's delete ran, after which the screen held no test ascent and nothing queued. Read
+from the device only: the server's row count was not checked on production.
+
+## Early run, iPhone on production (2026-12-22)
+
+Release build 0.1.0, iPhone SE (2nd generation), iOS 27.2.1, over Wi-Fi. The same rows synced as on Android.
+
+| Number                        | WebSocket          | HTTP                | Bar    |
+| ----------------------------- | ------------------ | ------------------- | ------ |
+| First sync, 3 fresh sign-ins  | 6.8, 7.4, 6.7 s    | 2.4, 2.6, 2.5 s     | 15 s   |
+| First sync, median            | 6.8 s              | 2.5 s               | passes |
+| Median to priority 0 / 1 / 2  | 0.49 / 1.4 / 4.5 s | 0.36 / 0.63 / 1.9 s |        |
+| Cold start to the map, median | 0.28 s of 6        | not measured        | passes |
+| Cold start to a collection    | 0.29 s of 6        | not measured        |        |
+
+The screen's own HTTP median is 2.6 s of 4 runs, one more than the three listed.
+
+## Transport (2026-12-22)
+
+HTTP has the lower median first sync on both devices, by 46% on Android and 63% on iOS, so the 10% rule does
+not come into play. `TRANSPORT` in `apps/native/src/sync/start.ts` is HTTP. The PWA uses WebSocket because of a
+fetch stall in WebKit; that the native apps do not show it is read from these six HTTP runs, no more.
+
+## Cold start on HTTP and the iPhone's offline ascent (2026-12-22)
+
+Five launches from a killed app on the build with HTTP as the default.
+
+| Device        | To the map, median | To a collection, median |
+| ------------- | ------------------ | ----------------------- |
+| iPhone        | 0.29 s             | 0.30 s                  |
+| Android phone | 0.59 s             | 0.62 s                  |
+
+No sync stalled or dropped on either transport during the runs, as the person driving saw them.
+
+Offline ascent on the iPhone: logged in airplane mode, the app closed, reopened with a connection, then deleted
+from the screen, which afterwards held no test ascent and nothing queued. As on Android, read from the device
+only.
+
+## Soak on production (2026-12-22)
+
+One hour on HTTP on each device, the app on screen with the display kept awake, sent to the background and back
+five times.
+
+| Device        | Process restarts | Returns | Longest return to a newer sync | Reconnects | Samples | Verdict |
+| ------------- | ---------------- | ------- | ------------------------------ | ---------- | ------- | ------- |
+| iPhone        | 0                | 5       | 9.7 s                          | 5          | 350     | pass    |
+| Android phone | 0                | 5       | 10.0 s                         | 3          | 350     | pass    |
+
+Whether one of the returns followed more than ten minutes away is the driver's word; the summary does not hold
+the length of each absence.
+
+On the iOS Simulator against the local stack, on WebSocket and left on screen: 0 restarts, 12 reconnects over 379
+samples, no return.
+
+## Result of the early run (2026-12-22)
+
+| Bar                                            | iPhone                 | Android phone          | Verdict                                         |
+| ---------------------------------------------- | ---------------------- | ---------------------- | ----------------------------------------------- |
+| Cold start to the first map read under 2 s     | 0.29 s                 | 0.59 s                 | passes, by the mark and by the recordings below |
+| First sync of the biggest region under 15 s    | 2.5 s (HTTP)           | 5.4 s (HTTP)           | passes                                          |
+| An ascent logged offline reaches the server    | queue emptied, deleted | queue emptied, deleted | passes, as seen on the device                   |
+| One-hour soak with no reload, returns included | 0 restarts, 5 returns  | 0 restarts, 5 returns  | passes                                          |
+
+No bar was missed. What the early run does not measure:
+
+- Drawing the markers: cold start ends at the map query's first result, not at a marker on screen.
+- The real ascent form: the test ascent goes through the shared queue entry from a button.
+- The server's side of the offline ascent: that it arrived exactly once was not read on production.
+- The service's log line for the chosen transport (task 7.4), which needs access to the production service.
+- The iPhone build ran under a temporary app ID (see #1398), which none of the measured paths checks.
+
+## Held write, offline sign-out and the cold start recording, Android phone on the local stack (2026-12-22)
+
+Debug build with the bundle built in, servers cut off by removing the port mappings.
+
+- Held write: an ascent logged with no connection stayed queued. With `required` raised and the connection back,
+  the blocking notice showed and the server's count for the route stayed at 1. The notice's sign-out asked "Sign
+  out before uploading? Not uploaded yet: 1"; Cancel returned to the notice. With `required` cleared and the app
+  reopened, the count went to 2 once, and the screen's delete took it back to 1.
+- Sign-out with no connection and nothing queued: the sign-in screen showed and the database folder went from
+  three files to none.
+- Cold start against a screen recording, one launch: **the two do not agree.** The app's mark read 1.12 s. In
+  the recording the launch animation starts at 1.96 s, the debug screen first paints at 3.79 s and the cold start
+  line is on screen at 4.21 s, which is 2.25 s after the launch began: 1.1 s more than the mark, against an
+  allowed 0.2 s. The cause, read in React Native's source: no code on Android logs the app's startup start, so
+  `rnStartupTiming.startTime` falls back to the start of the React runtime, after the process and the native
+  app have started. The mark leaves that stretch out. How long it is on a Release build is not measured: this
+  was a debug build while recording, both of which slow a launch. Until a Release build is recorded, read every
+  cold start number above as "from the runtime's start", not as what the eye sees. iOS logs its own startup
+  start, not checked against a recording either.
+
+## Cold start against a screen recording, iPhone, production Release build (2026-12-22)
+
+One launch at 60 frames a second. The icon darkens under the finger at 1.82 s, the launch animation starts at
+2.03 s, and the "cold start, map" line is on screen at 2.42 s, reading 322 ms. From the start of the launch
+that is 0.39 s, within 0.07 s of the mark; from the finger touching the icon it is 0.60 s. The mark holds on
+iOS, and the bar passes there by eye.
+
+## Cold start against a screen recording, Android phone, production Release build (2026-12-22)
+
+One launch. The picture first changes at 2.06 s and the "cold start, map" line is on screen at 2.75 s, reading
+579 ms: 0.68 s by eye, 0.10 s more than the mark. The native start-up the mark leaves out is that 0.1 s on a
+Release build; the 1.1 s seen earlier was the debug build. The mark holds on both devices within 0.2 s, and the
+cold start bar passes by eye on both.
