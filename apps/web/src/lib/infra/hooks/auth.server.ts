@@ -131,9 +131,10 @@ export const supabase: Handle = async ({ event, resolve }) => {
   // is the placeholder `foobar`. `rateLimit` bails on the same condition for the same reason.
   // A header-authenticated call too: building the client starts a session load in the background, and with an
   // expired forwarded cookie its refresh writes that cookie after the response, which crashes the server.
-  if (building || isHeaderAuthenticated(event)) {
+  const bearerOnly = isAppApi(event) || isBearerImage(event)
+  if (building || isHeaderAuthenticated(event) || bearerOnly) {
     Object.assign(event.locals, anonymousSession(false))
-    if (isAppApi(event)) {
+    if (bearerOnly) {
       // Acts as nobody: a call as the person goes through `supabaseAuthServerAs`.
       event.locals.supabase = createClient(PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
         auth: { autoRefreshToken: false, detectSessionInUrl: false, persistSession: false },
@@ -357,6 +358,10 @@ export const isAppApi = (event: { request: Request }) => requestPath(event).star
 
 /** Exactly the write route: other `/api/sync/` paths keep the IP budget. */
 export const isSyncMutate = (event: { request: Request }) => requestPath(event) === `${SYNC_API_PREFIX}mutate`
+
+/** An image the installed app fetches: judged by its Bearer alone, as the app API is; any other `/image/` request keeps the cookie. */
+const isBearerImage = (event: { request: Request }) =>
+  requestPath(event).startsWith('/image/') && /^bearer\b/i.test(event.request.headers.get('authorization') ?? '')
 
 /** Surfaces that authenticate off their own header, so no hook reads or refreshes a cookie session. */
 const isHeaderAuthenticated = (event: { request: Request }) =>
