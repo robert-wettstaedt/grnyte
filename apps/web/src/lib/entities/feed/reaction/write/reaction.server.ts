@@ -1,3 +1,8 @@
+/**
+ * Who hears about a reaction or a comment, and what their inbox row points at.
+ *
+ * Apart from the write bodies because the subscriber rule is the one thing here worth testing.
+ */
 import type { EventObject } from '$lib/entities/feed/event/emit/event.server'
 import { objectOf } from '$lib/entities/feed/event/model/dto'
 import {
@@ -10,11 +15,6 @@ import { fileParent } from '$lib/entities/guidebook/file/model/mapper'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import type * as schema from '$lib/infra/db/schema/schema'
 import { files, reactions } from '$lib/infra/db/schema/schema'
-/**
- * Who hears about a reaction or a comment, and what their inbox row points at.
- *
- * Apart from the write bodies because the subscriber rule is the one thing here worth testing.
- */
 import { getReferences } from '@grnyte/shared/markdown/remark-references'
 import { and, eq, isNull } from 'drizzle-orm'
 

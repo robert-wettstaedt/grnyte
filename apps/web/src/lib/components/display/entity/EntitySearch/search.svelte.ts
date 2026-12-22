@@ -17,8 +17,8 @@ export interface EntityItem {
   type: EntityType
 }
 
-/** The searchable/linkable entity kinds. Markdown `!type:id!` references are one
- *  consumer of this union (see `remark-references`), not its owner.
+/** The searchable/linkable entity kinds. Markdown `!type:id!` references spell the same
+ *  kinds on their own, as `ReferenceType` in the shared library: a new kind goes in both.
  *
  *  Narrowed from {@link EntityKind} rather than spelled again, so the two cannot drift. */
 export type EntityType = Extract<EntityKind, 'areas' | 'blocks' | 'routes' | 'users'>

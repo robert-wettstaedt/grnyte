@@ -47,6 +47,16 @@ describe('remarkReferences', () => {
     expect(out).toContain('away blocks')
   })
 
+  it('reads the type whatever its case, since the match ignores it', () => {
+    const lower = enrichMarkdownWithReferences('!routes:4!', [{ id: 4, missing: true, name: '', type: 'routes' }])
+    expect(render(lower.replace('!routes:', '!Routes:'))).toContain('gone routes')
+
+    const found = enrichMarkdownWithReferences('!users:7!', [{ id: 7, name: 'ada', type: 'users' }])
+    const out = render(found.replace('!users:', '!USERS:'))
+    expect(out).toContain('"url":"/users/7"')
+    expect(out).toContain('@ada')
+  })
+
   it('links a found target by id under its name', () => {
     const out = render(enrichMarkdownWithReferences('!areas:2!', [{ id: 2, name: 'Łysa', type: 'areas' }]))
     expect(out).toContain('"url":"/areas/2"')

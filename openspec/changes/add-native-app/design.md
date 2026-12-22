@@ -1296,7 +1296,7 @@ memoized rows.
 ### 30. Building blocks: Markdown
 
 The app renders descriptions with **the PWA's remark pipeline** from the shared library
-(`apps/web/src/lib/components/display/text/Markdown/`: `remark-references`, `remark-grades`, `remark-safe-urls`,
+(`packages/shared/src/markdown/`: `remark-references`, `remark-grades`, `remark-safe-urls`,
 `remark-disable-links`, over `unified`, `remark-parse`, `remark-gfm`). It stops at the transformed
 Markdown tree and renders that with React Native components (text, strong, emphasis, links, lists,
 tables, the grade badge from `data.hName`/`hProperties`), instead of HTML. Server enrichment
