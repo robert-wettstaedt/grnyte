@@ -27,8 +27,8 @@ import { queueable } from '$lib/sync/powersync/queue/contract/queueable'
 import { queuedOnDevice } from '$lib/sync/powersync/queue/queuedOnDevice'
 import type { ConnectionName } from '$lib/sync/resource/connection'
 import { refreshReads, setReadUser } from '$lib/sync/resource/source.svelte'
-import { checkSession, type Checked } from '$lib/sync/write/checkSession'
 import { deliver, setWriteToken } from '$lib/sync/write/write'
+import { checkSession, type Checked } from '@grnyte/shared/app/checkSession'
 import { createUploader } from '@grnyte/shared/queue/queue'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
@@ -132,11 +132,11 @@ export function start(
 }
 
 /** What is stored for this document's account; a document that started signed in and finds nothing leaves. */
-async function checkStored(supabase: SupabaseClient, refused?: string): Promise<Checked> {
+async function checkStored(supabase: SupabaseClient, refused?: string): Promise<Checked<Session>> {
   const userId = startedUserId
   if (userId == null) return 'unreadable'
   // A check that fails says nothing, as an unreadable store says nothing.
-  const checked = await checkSession(supabase.auth, { refused, userId }).catch((): Checked => 'unreadable')
+  const checked = await checkSession(supabase.auth, { refused, userId }).catch((): Checked<Session> => 'unreadable')
   if (checked === 'signedOut') await leaveSignedOut(supabase, userId)
   return checked
 }
@@ -162,7 +162,7 @@ async function leaveSignedOut(supabase: SupabaseClient, userId: string): Promise
   const wipe = await loadWipe()
   if (leaving || wipe?.isLeaving() === true) return
   // Again, right before: the wipe deletes every account's file, and the next one may have signed in by now.
-  const again = await checkSession(supabase.auth, { userId }).catch((): Checked => 'unreadable')
+  const again = await checkSession(supabase.auth, { userId }).catch((): Checked<Session> => 'unreadable')
   if (again !== 'signedOut') return
   // Several refused reads ask at once.
   if (leaving || wipe?.isLeaving() === true) return
