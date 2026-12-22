@@ -4,8 +4,8 @@ import { authGuard, supabase } from '$lib/infra/hooks/auth.server'
 import { crossSiteGuard } from '$lib/infra/hooks/crossSite.server'
 import { handle as paraglide } from '$lib/infra/hooks/paraglide.server'
 import { rateLimit } from '$lib/infra/hooks/rate-limit.server'
-import { MAX_ERROR_LENGTH, stringifyError, withoutFrames } from '$lib/infra/logging/capture/stringify'
-import { foldedNote, noteFailure } from '$lib/infra/logging/repeats.server'
+import { MAX_ERROR_LENGTH, stringifyError } from '$lib/infra/logging/capture/stringify'
+import { failureKind, foldedNote, noteFailure } from '$lib/infra/logging/repeats.server'
 import { type Handle, type HandleServerError } from '@sveltejs/kit'
 import { sequence } from '@sveltejs/kit/hooks'
 // The remote files' old paths, kept one release so open tabs keep their ids; Kit registers only what
@@ -35,7 +35,7 @@ export const handleError: HandleServerError = async ({ error, event, status }) =
   const noise = status === 404 || status === 405
   const { folded, log } = noise
     ? { folded: 0, log: true }
-    : noteFailure(`${createdBy}|${event.url.pathname}|${withoutFrames(text).slice(0, 400)}`)
+    : noteFailure(`${createdBy}|${event.url.pathname}|${failureKind(text)}`)
   if (!log) return { message: 'Something went wrong' }
   const logged = `${text}${foldedNote(folded)}`
   console.error(logged)

@@ -312,9 +312,12 @@ describe('authGuard', () => {
       )
     })
 
-    it.each(['/auth/profile', '/legal/privacy', '/auth/confirm', '/app-return?code=x'])('may open %s', async (path) => {
-      expect(await redirectFrom(mockEvent(path, noProfile))).toBeUndefined()
-    })
+    it.each(['/auth/profile', '/legal/privacy', '/auth/confirm', '/app-return?code=x', '/api/1/envelope/'])(
+      'may open %s',
+      async (path) => {
+        expect(await redirectFrom(mockEvent(path, noProfile))).toBeUndefined()
+      },
+    )
 
     it('is signed out to the sign-in page when an account deletion left a marker', async () => {
       marked.mockResolvedValue(true)
