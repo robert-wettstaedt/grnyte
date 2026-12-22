@@ -12,6 +12,7 @@ import { readRegionSettings } from '$lib/entities/membership/region/settings/set
 import { hasDeletionMarker } from '$lib/entities/membership/user/account/provision.server'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import * as schema from '$lib/infra/db/schema/schema'
+import { ERROR_INGEST } from '$lib/infra/logging/dto'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { error, redirect, type Handle, type RequestEvent } from '@sveltejs/kit'
@@ -282,7 +283,14 @@ const OAUTH_CALLBACK_PREFIX = '/auth/callback/'
 const PROFILE_PATH: Pathname = '/auth/profile'
 const SIGN_IN_PATH: Pathname = '/auth/signin'
 /** What a profile-less account may open; sign-out is a remote call, which the gate never sees. */
-const PROFILE_GATE_EXEMPT: string[] = [PROFILE_PATH, '/legal', APP_RETURN_PATH, ...AUTH_PASSTHROUGH_PATHS]
+const PROFILE_GATE_EXEMPT: string[] = [
+  PROFILE_PATH,
+  '/legal',
+  APP_RETURN_PATH,
+  // An error on the profile step is reported from an account that has no profile yet.
+  ERROR_INGEST.path,
+  ...AUTH_PASSTHROUGH_PATHS,
+]
 
 /** A failed lookup is not a marker: the profile step refuses a marked account on its own. */
 async function deletionMarked(authUserId: string): Promise<boolean> {

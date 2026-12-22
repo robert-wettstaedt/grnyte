@@ -6,5 +6,7 @@ x-paths:
   - 'AGENTS.md'
   - 'apps/web/src/hooks.server.ts'
   - 'apps/web/src/hooks.server.test.ts'
+  - 'apps/web/src/lib/infra/hooks/auth.server.ts'
+  - 'apps/web/src/lib/infra/hooks/auth.server.test.ts'
   - 'apps/web/src/lib/infra/logging/**'
   - 'apps/web/src/routes/api/1/envelope/**'

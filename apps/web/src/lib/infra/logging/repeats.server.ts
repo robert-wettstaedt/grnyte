@@ -1,3 +1,5 @@
+import { withoutFrames } from './capture/stringify'
+
 /** How long a repeat of a logged failure is counted instead of logged again. */
 export const REPEAT_WINDOW_MS = 60_000
 
@@ -26,3 +28,6 @@ export function noteFailure(key: string, now = Date.now()): { folded: number; lo
 /** What a logged failure says about the repeats it stands for. */
 export const foldedNote = (folded: number) =>
   folded === 0 ? '' : `\n(${folded} more like this since the last one logged)`
+
+/** What makes two logged texts the same failure: the text without its frames, which differ by call site. */
+export const failureKind = (text: string) => withoutFrames(text).slice(0, 400)

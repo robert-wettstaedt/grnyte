@@ -79,6 +79,15 @@ const rows = (value: string) =>
     select created_by, error, navigator, pathname, source from public.client_error_logs
     where error like ${`%${TAG} ${value}%`} order by id`
 
+/** Two reports far enough apart that the second is stored too, then the rows. */
+async function aMinuteApart(value: string, first: object, second: object) {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  await send({ body: envelope([{ type: 'event' }, first]) })
+  vi.setSystemTime(Date.now() + 61_000)
+  await send({ body: envelope([{ type: 'event' }, second]) })
+  return rows(value)
+}
+
 /** A message no other case or earlier run folds into. */
 const fresh = (label: string) => `${label} ${Date.now()}-${(run += 1)}`
 
@@ -164,6 +173,21 @@ describe.skipIf(!reachable)('error ingest', () => {
     expect(await rows(value)).toHaveLength(0)
   })
 
+  it('stops reading at the cap, so an endless body is refused and not buffered', async () => {
+    const body = new ReadableStream({ pull: (controller) => controller.enqueue(new Uint8Array(64_000)) })
+    const request = new Request(`https://grnyte.rocks${ERROR_INGEST.path}?sentry_key=${ERROR_INGEST.key}`, {
+      body,
+      duplex: 'half',
+      method: 'POST',
+    } as RequestInit)
+
+    expect((await POST({ locals: {}, request } as never)).status).toBe(413)
+  })
+
+  it('refuses an item with a negative length, which would never end the read', async () => {
+    expect(await send({ body: '{}\n{"type":"a","length":-27}\n' })).toBe(400)
+  })
+
   it('reads a gzip report under the cap', async () => {
     const value = fresh('gzip')
     const body = gzipSync(envelope([{ type: 'event' }, event(value)]))
@@ -187,16 +211,68 @@ describe.skipIf(!reachable)('error ingest', () => {
     expect(stored[1].error).toContain('(49 more like this since the last one logged)')
   })
 
-  it('stores unfolded repeats with one text, so the errors page groups them', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
+  // Hex as most crashes print an address; decimal as a mach exception does after `Subcode`.
+  it.each([
+    ['at 0x16f3a0', 'at 0x16b7c0'],
+    ['Exception 1, Code 1, Subcode 6171902880', 'Exception 1, Code 1, Subcode 6087311264'],
+  ])('stores unfolded repeats with one text, so the errors page groups them (%s)', async (first, second) => {
     const value = fresh('group')
-    await send({ body: envelope([{ type: 'event' }, event(value)]) })
-    vi.setSystemTime(Date.now() + 61_000)
-    await send({ body: envelope([{ type: 'event' }, event(value)]) })
+    const stored = await aMinuteApart(value, event(`${value} ${first}`), event(`${value} ${second}`))
 
-    const stored = await rows(value)
     expect(stored).toHaveLength(2)
     expect(stored[1].error).toBe(stored[0].error)
+  })
+
+  it('writes a native frame as its image and offset, the same on every run and install', async () => {
+    const value = fresh('native')
+    const frame = (base: number, install: string) => ({
+      image_addr: `0x${base.toString(16)}`,
+      instruction_addr: `0x${(base + 0x1a2c).toString(16)}`,
+      package: `/private/var/containers/Bundle/Application/${install}/grnyte.app/grnyte`,
+    })
+    const crash = (base: number, install: string) =>
+      event(value, {
+        exception: {
+          values: [
+            { stacktrace: { frames: [frame(base, install)] }, type: 'EXC_BAD_ACCESS', value: `${TAG} ${value}` },
+          ],
+        },
+      })
+    const stored = await aMinuteApart(value, crash(0x100000000, 'AAAA'), crash(0x104f00000, 'BBBB'))
+
+    expect(stored).toHaveLength(2)
+    expect(stored[0].error).toBe(`EXC_BAD_ACCESS\n${TAG} ${value}\n    at +0x1a2c (grnyte)`)
+    expect(stored[1].error).toBe(stored[0].error)
+  })
+
+  it('stores both of two errors with one message thrown from different places', async () => {
+    const value = fresh('sites')
+    const from = (fn: string) =>
+      event(value, {
+        exception: {
+          values: [
+            {
+              stacktrace: { frames: [{ filename: 'a.js', function: fn }] },
+              type: 'TypeError',
+              value: `${TAG} ${value}`,
+            },
+          ],
+        },
+      })
+    await send({ body: envelope([{ type: 'event' }, from('first')]) })
+    await send({ body: envelope([{ type: 'event' }, from('second')]) })
+
+    expect(await rows(value)).toHaveLength(2)
+  })
+
+  it('stores a report holding characters the database refuses', async () => {
+    const value = fresh('nul')
+    const status = await send({
+      body: envelope([{ type: 'event' }, event(`${value} a\u0000b`, { contexts: { device: { model: 'x\ud800' } } })]),
+    })
+
+    expect(status).toBe(200)
+    expect(await rows(value)).toHaveLength(1)
   })
 
   it('refuses a wrong key and a body that is no envelope', async () => {
