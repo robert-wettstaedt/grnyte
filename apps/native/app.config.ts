@@ -8,11 +8,14 @@ type Env = Record<string, string | undefined>
 
 const PROD_ORIGIN = 'https://grnyte.rocks'
 
-/** Both install side by side. The development app is never distributed, and prod refuses its ID. */
+/**
+ * Both install side by side. The development app is never distributed, and prod refuses its ID.
+ * `apns` is Apple's push service for the variant's signing: a distributed build's tokens are production's.
+ */
 const VARIANTS = {
-  development: { icon: './assets/icon-dev.png', id: 'rocks.grnyte.dev', name: 'grnyte dev' },
-  production: { icon: './assets/icon.png', id: 'rocks.grnyte', name: 'grnyte' },
-}
+  development: { apns: 'development', icon: './assets/icon-dev.png', id: 'rocks.grnyte.dev', name: 'grnyte dev' },
+  production: { apns: 'production', icon: './assets/icon.png', id: 'rocks.grnyte', name: 'grnyte' },
+} as const
 
 const WORKSPACE_SETTINGS = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -29,16 +32,20 @@ const WORKSPACE_SETTINGS = `<?xml version="1.0" encoding="UTF-8"?>
 `
 
 export function appConfig(env: Env): ExpoConfig {
-  const { icon, id, name } = variantOf(env)
+  const { apns, icon, id, name } = variantOf(env)
   const build = buildOf(env.APP_BUILD_NUMBER)
   const config: ExpoConfig = {
     android: {
       // No device backup: the account's database must not come back after a sign-out.
       allowBackup: false,
+      // Firebase's file for this package; without it the app gets no push token and says so.
+      googleServicesFile: env.GOOGLE_SERVICES_JSON || undefined,
       package: id,
       versionCode: Number(build),
     },
     experiments: { reactCompiler: true },
+    // What a registration reports as `apnsEnvironment`, in the server's words.
+    extra: { apnsEnvironment: apns === 'production' ? 'production' : 'sandbox' },
     icon,
     // The signing team comes from the environment, never from this file.
     ios: { appleTeamId: env.APPLE_TEAM_ID, buildNumber: build, bundleIdentifier: id },
@@ -46,7 +53,7 @@ export function appConfig(env: Env): ExpoConfig {
     plugins: [
       'expo-router',
       '@maplibre/maplibre-react-native',
-      'expo-notifications',
+      ['expo-notifications', { mode: apns }],
       'expo-background-task',
       // WorkManager creates its database by reflection at launch, and R8 removes the constructor it calls.
       [

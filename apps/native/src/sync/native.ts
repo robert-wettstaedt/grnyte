@@ -5,13 +5,17 @@ import { PowerSyncDatabase } from '@powersync/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { BackgroundTaskResult, BackgroundTaskStatus, getStatusAsync, registerTaskAsync } from 'expo-background-task'
 import Constants from 'expo-constants'
-import { getRandomBytes } from 'expo-crypto'
+import { getRandomBytes, randomUUID } from 'expo-crypto'
 import { Directory, Paths } from 'expo-file-system'
 import {
+  addPushTokenListener,
   AndroidImportance,
   cancelScheduledNotificationAsync,
   dismissAllNotificationsAsync,
   dismissNotificationAsync,
+  getDevicePushTokenAsync,
+  getPermissionsAsync,
+  requestPermissionsAsync,
   SchedulableTriggerInputTypes,
   scheduleNotificationAsync,
   setNotificationChannelAsync,
@@ -25,6 +29,7 @@ import { createAuth } from '../auth/client'
 import { createFlows } from '../auth/flows'
 import { guard } from '../auth/guard'
 import { sessionStore } from '../auth/session'
+import { createPush, type PushDeps } from '../push/push'
 import { fill, refusalNotice } from './refusal'
 import { createStart } from './start'
 
@@ -127,17 +132,44 @@ const notify = (work: () => Promise<unknown>) =>
 
 export const API_ORIGIN = required('EXPO_PUBLIC_API_ORIGIN', process.env.EXPO_PUBLIC_API_ORIGIN)
 
+const api = createApi({
+  fetch,
+  origin: API_ORIGIN,
+  outdated: (minVersion) => events.outdated(minVersion),
+  version: VERSION,
+})
+
 /** The proof of work derives its keys natively: in JavaScript one solve takes the better part of a minute. */
 export const flows = createFlows({
-  api: createApi({
-    fetch,
-    origin: API_ORIGIN,
-    outdated: (minVersion) => events.outdated(minVersion),
-    version: VERSION,
-  }),
+  api,
   auth,
   deriveKey: (password, salt, cost, keyLength) => pbkdf2Sync(password, salt, cost, keyLength, 'sha256'),
 })
+
+const { android, extra, ios } = Constants.expoConfig ?? {}
+
+export const push = createPush({
+  api,
+  build: {
+    apnsEnvironment: required('extra.apnsEnvironment', extra?.apnsEnvironment) as PushDeps['build']['apnsEnvironment'],
+    appId: required('the app ID', Platform.OS === 'ios' ? ios?.bundleIdentifier : android?.package),
+    platform: Platform.OS === 'ios' ? 'ios' : 'android',
+    version: VERSION,
+  },
+  permission: getPermissionsAsync,
+  request: () => requestPermissionsAsync(),
+  session: async () => (await auth.getSession()).data.session?.access_token,
+  storage: AsyncStorage,
+  token: async () => String((await getDevicePushTokenAsync()).data),
+  uuid: randomUUID,
+})
+addPushTokenListener((token) => void push.rotated(String(token.data)))
+// A stored session is a new one to the server, which dropped the registration with the old. Not awaited: the client awaits its subscribers.
+auth.onAuthStateChange((event) => {
+  if (event === 'SIGNED_IN') void push.renewed()
+})
+// What an offline sign-out still owes.
+void push.flush()
 
 export const app = createStart({
   apiOrigin: API_ORIGIN,
@@ -164,7 +196,7 @@ export const app = createStart({
   leaving: () => events.leaving(),
   now: Date.now,
   outdated: (minVersion) => events.outdated(minVersion),
-  // Without the permission (#1282) both do nothing.
+  // Without the notification permission both do nothing.
   refused: (db, intent) =>
     notify(async () => {
       const content = await refusalNotice(db, sharedQueueable, intent, AppState.currentState === 'active')
@@ -174,6 +206,7 @@ export const app = createStart({
   signedOut: (ended) => {
     // What a notification names is the signed-out person's.
     notify(dismissAllNotificationsAsync)
+    void push.leave()
     events.signedOut(ended)
   },
   store,
@@ -181,9 +214,12 @@ export const app = createStart({
 })
 
 // The auth client renews on a timer only while told the app is in front (its documented React Native setup).
-AppState.addEventListener('change', (state) =>
-  state === 'active' ? void auth.startAutoRefresh() : void auth.stopAutoRefresh(),
-)
+AppState.addEventListener('change', (state) => {
+  if (state !== 'active') return void auth.stopAutoRefresh()
+  void auth.startAutoRefresh()
+  // The permission may have changed in the system's settings meanwhile.
+  void push.sync()
+})
 
 // Defined when the module loads, which `index.ts` does before the router: Android runs it with no screen mounted.
 defineTask(SEND_TASK, async () => {

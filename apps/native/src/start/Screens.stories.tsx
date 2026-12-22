@@ -17,6 +17,7 @@ const meta = {
     completeProfile: async () => ({ ok: false, refusal: { code: 'auth_usernameInvalid', field: 'username' } }),
     newAccount: true,
     onOpenLegal: nothing,
+    onShown: nothing,
     onSignOut: nothing,
     sessionEnded: async () => false,
   },

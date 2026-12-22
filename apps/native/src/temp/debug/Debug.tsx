@@ -1,7 +1,6 @@
 import { SyncStreamConnectionMethod } from '@powersync/common'
 import { useQuery } from '@powersync/react'
 import { triggerTaskWorkerForTestingAsync } from 'expo-background-task'
-import { requestPermissionsAsync } from 'expo-notifications'
 import { useState, type ReactNode } from 'react'
 import { Button, Platform, ScrollView, Share } from 'react-native'
 import { app, VERSION } from '../../sync/native'
@@ -14,7 +13,7 @@ import { useTestAscent } from './useTestAscent'
 
 const { HTTP, WEB_SOCKET } = SyncStreamConnectionMethod
 
-export function Debug({ signOut }: { signOut: ReactNode }) {
+export function Debug({ notice, signOut }: { notice: ReactNode; signOut: ReactNode }) {
   const [transport, setTransport] = useState(app.transport())
   const other = transport === HTTP ? WEB_SOCKET : HTTP
   const measure = useMeasure(transport)
@@ -38,6 +37,7 @@ export function Debug({ signOut }: { signOut: ReactNode }) {
 
   return (
     <ScrollView contentContainerStyle={{ gap: 8, padding: 24, paddingTop: 64 }}>
+      {notice}
       {lines.map((line) => (
         <ThemedText key={line} testID="line">
           {line}
@@ -47,8 +47,6 @@ export function Debug({ signOut }: { signOut: ReactNode }) {
       {ascent.controls}
       {soak.controls}
       {measure.controls}
-      {/* Until #1282 asks: the refusal notification and the reminder need the permission. */}
-      <Button onPress={() => void requestPermissionsAsync()} testID="allowNotifications" title="Allow notifications" />
       {/* Debug builds only: runs the background task now. */}
       <Button
         onPress={() =>

@@ -42,6 +42,25 @@ describe('the app variant', () => {
   })
 })
 
+describe('push', () => {
+  const push = (env: Record<string, string | undefined>) => {
+    const { android, extra, plugins } = appConfig(env)
+    const plugin = plugins?.find((entry) => Array.isArray(entry) && entry[0] === 'expo-notifications')
+    return { entitlement: plugin?.[1], file: android?.googleServicesFile, reported: extra?.apnsEnvironment }
+  }
+
+  it("registers with Apple's sandbox unless the build is the production app", () => {
+    expect(push({})).toMatchObject({ entitlement: { mode: 'development' }, reported: 'sandbox' })
+    expect(push(PROD)).toMatchObject({ entitlement: { mode: 'production' }, reported: 'production' })
+  })
+
+  it('takes the Firebase file from the environment only', () => {
+    expect(push({}).file).toBeUndefined()
+    expect(push({ GOOGLE_SERVICES_JSON: '' }).file).toBeUndefined()
+    expect(push({ GOOGLE_SERVICES_JSON: './google-services.json' }).file).toBe('./google-services.json')
+  })
+})
+
 describe('version numbers', () => {
   const numbers = (env: Record<string, string | undefined>) => {
     const { android, ios, version } = appConfig({ ...PROD, ...env })
