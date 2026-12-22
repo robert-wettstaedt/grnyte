@@ -9,8 +9,9 @@ import { CodeScreen } from './CodeScreen'
 import { ForgotPasswordScreen } from './ForgotPasswordScreen'
 import { NewPasswordScreen } from './NewPasswordScreen'
 import { SignInScreen } from './SignInScreen'
+import { WelcomeScreen } from './WelcomeScreen'
 
-type Page = 'createAccount' | 'forgot' | 'signIn'
+type Page = 'createAccount' | 'forgot' | 'signIn' | 'welcome'
 
 /** The page showing, and over it the code or the new password a step asked for. */
 interface View {
@@ -26,9 +27,10 @@ const CODE_SUBTITLES: Record<Page, string> = {
   createAccount: en.auth_codeSentTo,
   forgot: en.auth_codeSentToIfAccount,
   signIn: en.auth_codeSentToSignIn,
+  welcome: '',
 }
 
-/** The signed-out flow. Its pages replace each other; the system back button steps towards sign-in. */
+/** The signed-out flow. Its pages replace each other; the system back button steps towards the welcome. */
 export function SignedOut({
   flows,
   onOpenLegal,
@@ -39,17 +41,20 @@ export function SignedOut({
   /** `newAccount`: an address was just confirmed, so the profile step comes next. */
   onSignedIn: (newAccount: boolean) => void
 }) {
-  const [view, setView] = useState<View>({ page: 'signIn' })
+  const [view, setView] = useState<View>({ page: 'welcome' })
   const { choose, code, page } = view
   /** A call that can sign in is running: leaving its page would let a late answer sign in over a newer one. */
   const [busy, setBusy] = useState(false)
-  const atStart = page === 'signIn' && code == null && choose == null
+  const atStart = page === 'welcome'
 
   useEffect(() => {
     if (atStart) return
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (busy) return true
-      setView((now) => (now.code != null && now.choose == null ? { ...now, code: undefined } : { page: 'signIn' }))
+      setView((now) => {
+        if (now.code != null && now.choose == null) return { ...now, code: undefined }
+        return { page: now.page === 'forgot' || now.choose != null ? 'signIn' : 'welcome' }
+      })
       return true
     })
     return () => back.remove()
@@ -104,6 +109,9 @@ export function SignedOut({
         onSubmit={(email) => follow(flows.forgot(email))}
       />
     )
+  }
+  if (page === 'welcome') {
+    return <WelcomeScreen onCreateAccount={open('createAccount')} onOpenLegal={onOpenLegal} onSignIn={open('signIn')} />
   }
   const create = page === 'createAccount'
   return (

@@ -1,13 +1,14 @@
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { useTheme } from '../../theme/useTheme'
 
-/** The page's one filled action, or a text link (`quiet`) beside or below it. */
+/** The page's one filled action, a second one beside it (`outlined`), or a text link (`quiet`). */
 export function ActionButton({
   busy = false,
   disabled = false,
   label,
   lead,
   onPress,
+  outlined = false,
   quiet = false,
   testID,
 }: {
@@ -18,11 +19,13 @@ export function ActionButton({
   /** A muted line before a quiet action, as in "New here? Create account". */
   lead?: string
   onPress: () => void
+  outlined?: boolean
   quiet?: boolean
   testID: string
 }) {
   const colors = useTheme()
   const off = busy || disabled
+  const plain = quiet || outlined
   const button = (
     <Pressable
       accessibilityLabel={label}
@@ -32,8 +35,10 @@ export function ActionButton({
       onPress={onPress}
       style={({ pressed }) => ({
         alignItems: 'center',
-        backgroundColor: quiet ? undefined : colors.tint,
+        backgroundColor: plain ? undefined : colors.tint,
+        borderColor: colors.border,
         borderRadius: 12,
+        borderWidth: outlined ? 1 : 0,
         justifyContent: 'center',
         minHeight: 48,
         opacity: pressed || (off && !busy) ? 0.6 : 1,
@@ -43,11 +48,11 @@ export function ActionButton({
       testID={testID}
     >
       {busy ? (
-        <ActivityIndicator color={quiet ? colors.tint : colors.onTint} />
+        <ActivityIndicator color={plain ? colors.tint : colors.onTint} />
       ) : (
         <Text
           style={{
-            color: quiet ? colors.tint : colors.onTint,
+            color: outlined ? colors.text : quiet ? colors.tint : colors.onTint,
             fontSize: quiet ? 15 : 17,
             fontWeight: '600',
             textAlign: 'center',
