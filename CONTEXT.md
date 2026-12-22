@@ -208,7 +208,7 @@ and `/api/sync/mutate`. Every write lands here and is committed to Postgres here
 **client**
 The PWA running in a browser or as an installed home-screen app. "The app" in a sentence about syncing
 means this. "Device" is the place its local copy lives, which is per browser profile, not per person. The
-planned Expo app will be a second client.
+**native app** is a second client: the same streams and the same write route, on a SQLite file in the app.
 
 **PowerSync service**
 The self-hosted sync server (`sync.grnyte.rocks`, on the VPS). It reads Postgres's
@@ -429,6 +429,13 @@ One sign-in on one browser or installed app: an auth session (`auth.sessions`) i
 **installed app**, **native app**
 The installed app is the PWA, grnyte's web app added to a home screen. The native app is the Expo
 app (`rocks.grnyte`), which signs in through `/api/app/v1/` with a Bearer token, never a cookie.
+
+**native checkpoint**, **early run**
+The native checkpoint is the bar the native app must clear on real devices before its screens are built: a cold
+start to the first map row under 2 s, a first sync of the biggest region under 15 s, an ascent logged offline
+that reaches the server once, and one hour in use without a restart. The early run is the first measurement
+against it, taken on a build that has the sync start and a debug screen but no real screens, so a miss costs
+little. The formal checkpoint repeats it once the map and the ascent form exist.
 
 **sign-in method**
 A way an account can sign in: `email` (a password), Apple or Google (`signInMethods`). Mails that
