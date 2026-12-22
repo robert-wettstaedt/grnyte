@@ -1,14 +1,19 @@
 /** The re-auth commands through the harness: the session gate and a status bound to action and target. */
-import { reachable, seedUsers, type SeedUser } from '$lib/infra/db/connection/testDb'
+import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { asRequest, statusOf } from '$lib/infra/remote/harness/testHarness'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { reauthGrantStatus, requestReauthCode } from './reauth.remote'
 import { sessionCaller, writeGrant } from './reauth.server'
 
-const mailed = vi.hoisted(() => ({ count: 0 }))
+const mailed = vi.hoisted(() => ({ count: 0, locales: [] as string[] }))
 vi.mock('$lib/infra/email/delivery/send.server', () => ({
-  sendEmailOutcome: async () => (++mailed.count > 0 ? 'sent' : 'failed'),
+  sendEmailOutcome: async (mail: { locale: string }) => {
+    mailed.locales.push(mail.locale)
+    return ++mailed.count > 0 ? 'sent' : 'failed'
+  },
 }))
+// A German request, so a mail that follows the request would show.
+vi.mock('$lib/paraglide/runtime', async (original) => ({ ...(await original<object>()), getLocale: () => 'de' }))
 
 let user: SeedUser
 
@@ -58,6 +63,15 @@ describe.skipIf(!reachable)('reauth remotes', () => {
     expect(mailed.count).toBe(0)
     await asRequest(user.authId, () => requestReauthCode({ action: 'identity.link', target: 'google' }))
     expect(mailed.count).toBe(1)
+  })
+
+  it('mails the code in English to an account with no stored language, whatever the request speaks', async () => {
+    const [stored] = await sql`select contact_locale from user_settings where auth_user_fk = ${user.authId}`
+    expect(stored).toEqual({ contact_locale: null })
+    mailed.locales = []
+    await asRequest(user.authId, () => requestReauthCode({ action: 'account.delete', target: 'self' }))
+
+    expect(mailed.locales).toEqual(['en'])
   })
 
   it('answers false in another session of the same account', async () => {
