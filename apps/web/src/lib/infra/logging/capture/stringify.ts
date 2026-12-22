@@ -4,7 +4,7 @@ export const MAX_ERROR_LENGTH = 10_000
 
 /** Deep enough for drizzle's wrapper plus the driver error under it; bounded because a `cause`
  *  chain can be cyclic. */
-const MAX_CAUSE_DEPTH = 4
+export const MAX_CAUSE_DEPTH = 4
 
 /** How much of a failed statement is kept: enough to tell queries apart, not the 60 KB a ZQL read compiles to. */
 const QUERY_HEAD = 200
@@ -31,10 +31,14 @@ export function stringifyError(error: unknown, depth = 0): string {
   return `${typeof error} thrown: ${String(error)}`
 }
 
+/** A driver's or library's error code, or nothing. */
+export const errorCode = (error: Error): number | string =>
+  'code' in error && (typeof error.code === 'string' || typeof error.code === 'number') ? error.code : ''
+
 function describeError(error: Error, depth: number): string {
   // Without the cause a drizzle `DrizzleQueryError` logs only "Failed query: <sql>", and the
   // driver error naming the actual failure (SQLSTATE, CONNECTION_CLOSED, CONNECT_TIMEOUT) is lost.
-  const code = 'code' in error && (typeof error.code === 'string' || typeof error.code === 'number') ? error.code : ''
+  const code = errorCode(error)
   const cause =
     error.cause != null && depth < MAX_CAUSE_DEPTH ? `Caused by: ${stringifyError(error.cause, depth + 1)}` : ''
   const query = shortQuery(error.message)
