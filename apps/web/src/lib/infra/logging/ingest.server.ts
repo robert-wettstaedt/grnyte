@@ -22,7 +22,7 @@ const text = (value: unknown, max = 200) =>
 const number = (value: unknown) => (typeof value === 'number' ? value : undefined)
 
 /** Named fields only: a device's `name` is often its owner's. */
-function describeBuild(event: Json) {
+function describeBuild(event: Json, userAgent: null | string) {
   const contexts = record(event.contexts)
   const device = record(contexts.device)
   const os = record(contexts.os)
@@ -31,6 +31,8 @@ function describeBuild(event: Json) {
     os: { name: text(os.name) ?? null, version: text(os.version) ?? null },
     platform: text(event.platform) ?? null,
     release: text(event.release) ?? null,
+    // From the request header: one inside the report is a claim.
+    userAgent: text(userAgent, 300) ?? null,
   }
 }
 
@@ -142,9 +144,12 @@ export async function ingestEnvelope(request: Request, userId: null | number): P
     return 400
   }
 
-  if (event == null || CRAWLER_AGENT.test(request.headers.get('user-agent') ?? '')) return 200
-  const described = describeEvent(event)
-  if (described === '') return 200
+  const userAgent = request.headers.get('user-agent')
+  if (event == null || CRAWLER_AGENT.test(userAgent ?? '')) return 200
+  const message = describeEvent(event)
+  if (message === '') return 200
+  const scope = text(record(event.tags).scope, 50)
+  const described = `${scope == null ? '' : `[${scope}] `}${message}`
   const pathname = pathnameOf(event)
   // The whole text, frames too: one message thrown from two places is two failures, and a crash loop repeats its stack.
   const { folded, log } = noteFailure(`ingest|${userId}|${pathname}|${described}`)
@@ -154,7 +159,7 @@ export async function ingestEnvelope(request: Request, userId: null | number): P
     tx.insert(clientErrorLogs).values({
       createdBy: userId,
       error: `${described.slice(0, MAX_ERROR_LENGTH - 100)}${foldedNote(folded)}`,
-      navigator: describeBuild(event),
+      navigator: describeBuild(event, userAgent),
       pathname,
     }),
   )

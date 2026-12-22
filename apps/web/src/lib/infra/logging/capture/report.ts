@@ -1,25 +1,25 @@
+import { version } from '$app/environment'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import { ERROR_INGEST } from '../dto'
+import { errorEnvelope } from './envelope'
 import { MAX_ERROR_LENGTH, stringifyError } from './stringify'
 
 /** Backstop for a loop whose message varies each turn, which no dedupe can collapse. */
 const MAX_REPORTS = 20
 
-/** Payloads already sent this page load. Keyed on the payload, which is what `listErrorLogs` groups by. */
+/** Errors already sent this page load, by their text. */
 const reported = new Set<string>()
 
 /**
- * Best-effort client-error reporter: logs to the console and persists to
- * `clientErrorLogs`. Never throws: a failing report must not cascade into the
- * same handlers (boundary / window listeners) that called it.
+ * Best-effort client-error reporter: logs to the console and posts one Sentry envelope to the
+ * ingest, which persists it to `clientErrorLogs`. Never throws: a failing report must not cascade
+ * into the same handlers (boundary / window listeners) that called it.
  *
- * `scope` prefixes the message `[scope]`, the same shape `logServerFailure` writes, so a client
- * row and a server one read alike on the errors page.
+ * `scope` opens the stored message as `[scope]`, the same shape `logServerFailure` writes, so a
+ * client row and a server one read alike on the errors page.
  *
- * Each distinct error is sent once per page load, capped at {@link MAX_REPORTS}. Without that,
- * an error thrown out of a Svelte flush loops: `logClientError` bumps the `pending_count` that
- * Kit's command runtime keeps per command, that counter is `$state`, so the report schedules
- * another flush which throws again into the `window.error` listener in `hooks.client.ts`. It
- * spins with no network at all, and reached `rateLimit`'s 429 for the whole origin in a second.
+ * Each distinct error is sent once per page load, capped at {@link MAX_REPORTS}: an error thrown
+ * out of a render loop repeats without end, and reached `rateLimit`'s 429 for the whole origin in a second.
  */
 export function reportClientError(error: unknown, scope?: string): void {
   console.error(error)
@@ -30,32 +30,19 @@ export function reportClientError(error: unknown, scope?: string): void {
     return
   }
 
-  // Marked BEFORE the await, so a loop firing the same error cannot queue a second send while the
-  // first import is still in flight. Undone below if the module never arrives.
   reported.add(payload)
 
   try {
-    // Imported here, not at the top: a static edge to a `.remote.ts` reaches `$app/server`, and
-    // `notifyError` puts this module in the graph of everything that toasts.
-    import('../errors.remote')
-      .catch((cause: unknown) => {
-        // The chunk itself failed (a 404 after a deploy), so nothing was sent and this stays
-        // retryable. A failing SEND is not undone: retrying that is what the storm cap exists for.
-        reported.delete(payload)
-        throw cause
-      })
-      .then(({ logClientError }) => {
-        return logClientError({
-          error: payload,
-          navigator: {
-            language: navigator.language,
-            onLine: navigator.onLine,
-            userAgent: navigator.userAgent,
-          },
-          pathname: location.pathname,
-        })
-      })
-      .catch(() => {})
+    const body = errorEnvelope(error, scope, {
+      release: version,
+      // Without the query and hash, which can hold what somebody typed.
+      url: location.origin + location.pathname,
+      userAgent: navigator.userAgent,
+    })
+    // `keepalive` lets a report sent as the page unloads still leave.
+    fetch(`${ERROR_INGEST.path}?sentry_key=${ERROR_INGEST.key}`, { body, keepalive: true, method: 'POST' }).catch(
+      () => {},
+    )
   } catch {
     // reporting is best-effort; swallow everything
   }

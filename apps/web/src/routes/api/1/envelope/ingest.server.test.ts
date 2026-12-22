@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** The ingest and flooding scenarios of `interface/error-reporting`, as envelopes posted to the route. Real database. */
 import { reachable, seedUsers, sql } from '$lib/infra/db/connection/testDb'
+import { errorEnvelope } from '$lib/infra/logging/capture/envelope'
 import { ERROR_INGEST } from '$lib/infra/logging/dto'
 import { MAX_ENVELOPE_BYTES } from '$lib/infra/logging/ingest.server'
 import { gzipSync } from 'node:zlib'
@@ -152,8 +153,10 @@ describe.skipIf(!reachable)('error ingest', () => {
             device: { family: 'iPhone', model: 'iPhone15,2', name: "Somebody's iPhone" },
             os: { name: 'iOS', version: '26.5' },
           },
+          request: { headers: { 'User-Agent': 'claimed' } },
         }),
       ]),
+      headers: { 'user-agent': 'sentry.cocoa/8.57.0' },
     })
 
     expect((await rows(value))[0].navigator).toEqual({
@@ -161,6 +164,7 @@ describe.skipIf(!reachable)('error ingest', () => {
       os: { name: 'iOS', version: '26.5' },
       platform: 'javascript',
       release: 'rocks.grnyte@1.0.0+1',
+      userAgent: 'sentry.cocoa/8.57.0',
     })
   })
 
@@ -273,6 +277,27 @@ describe.skipIf(!reachable)('error ingest', () => {
 
     expect(status).toBe(200)
     expect(await rows(value)).toHaveLength(1)
+  })
+
+  it("stores the PWA's own envelope with its scope, cause and account", async () => {
+    const { user } = await seedUsers({ user: 'user@grnyte.rocks' })
+    const value = fresh('pwa')
+    const cause = Object.assign(new Error('socket closed'), {
+      stack: 'Error: socket closed\n    at send (https://grnyte.rocks/b.js:3:4)',
+    })
+    const error = Object.assign(new TypeError(`${TAG} ${value}`, { cause }), {
+      stack: `TypeError: x\n    at inner (https://grnyte.rocks/a.js:2:7)\n    at outer (https://grnyte.rocks/a.js:1:3)`,
+    })
+    const body = errorEnvelope(error, 'sw', { release: 'r1', url: 'https://grnyte.rocks/routes/12', userAgent: 'UA' })
+    await send({ body, headers: { 'sec-fetch-site': 'same-origin' }, userId: user.userId })
+
+    const [stored] = await rows(value)
+    expect(stored.created_by).toBe(user.userId)
+    expect(stored.pathname).toBe('/routes/12')
+    expect(stored.error).toBe(
+      `[sw] TypeError\n${TAG} ${value}\n    at inner (https://grnyte.rocks/a.js:2:7)\n    at outer (https://grnyte.rocks/a.js:1:3)\n` +
+        'Caused by: Error\nsocket closed\n    at send (https://grnyte.rocks/b.js:3:4)',
+    )
   })
 
   it('refuses a wrong key and a body that is no envelope', async () => {
