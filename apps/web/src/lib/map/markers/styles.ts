@@ -13,6 +13,7 @@ import {
   type MapTheme,
   type MarkerKind,
 } from '@grnyte/shared/map/markers/look'
+import { startPast, type Side } from '@grnyte/shared/map/markers/names'
 import { labelZooms, markerRadius, markerZooms, type TapTarget } from '@grnyte/shared/map/markers/tap'
 import { getHeight, getWidth } from 'ol/extent.js'
 import Point from 'ol/geom/Point.js'
@@ -21,7 +22,6 @@ import ImageState from 'ol/ImageState.js'
 import { fromLonLat } from 'ol/proj.js'
 import { measureTextWidth } from 'ol/render/canvas.js'
 import { Fill, Stroke, Style, Text } from 'ol/style.js'
-import { startPast, type Side } from './names'
 import { pictureIcon, pictureOf } from './sheet'
 import { blockMarkerSvg, donutMarkerSvg, dotSvg, parkingMarkerSvg, previewSvg } from './svg'
 

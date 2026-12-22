@@ -26,4 +26,11 @@ describe('baseStyle', () => {
     expect(light.type).toBe('background')
     expect(light.paint).not.toEqual(dark.paint)
   })
+
+  it('names the glyphs for marker names only where a map has them', () => {
+    expect(baseStyle(false).glyphs).toBeUndefined()
+    expect(baseStyle(true, 'file:///glyphs/{fontstack}/{range}.pbf').glyphs).toBe(
+      'file:///glyphs/{fontstack}/{range}.pbf',
+    )
+  })
 })

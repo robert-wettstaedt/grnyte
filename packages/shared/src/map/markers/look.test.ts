@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAP_THEMES } from './look'
+import { MAP_THEMES, plateSizes } from './look'
 
 /** Forest as the base map draws it in each theme, and relief shading, which stays light in both. */
 const FOREST = { dark: '#2f3a2f', light: '#add19e' }
@@ -42,5 +42,16 @@ describe('MAP_THEMES', () => {
     const { donutOutline, markerOutline, parkingOutline } = MAP_THEMES.dark
     expect(donutOutline).toBeUndefined()
     for (const edge of [markerOutline, parkingOutline]) expect(contrast(edge, '#ffffff')).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('plateSizes', () => {
+  it('adds the outline, and the shadow only where the theme has one', () => {
+    expect(plateSizes(24, undefined, false)).toEqual({ edged: 27, inner: 24, rim: 27, scale: 1, total: 27 })
+    expect(plateSizes(24, '#000', false).total).toBe(33)
+  })
+
+  it('grows a selected marker and puts the ring in place of the outline', () => {
+    expect(plateSizes(20, undefined, true)).toEqual({ edged: 29, inner: 26, rim: 36, scale: 1.3, total: 36 })
   })
 })

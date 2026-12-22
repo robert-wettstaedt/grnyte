@@ -310,15 +310,9 @@ export function createCamera(fallbackZoom: number, onOwnerChange?: (owner: Camer
   }
 }
 
-/** What of a marker and its name to show where the free part is too small for both: the marker, on top and in the middle. */
-function clip([left, top, right, bottom]: Box, free: Box): Box {
-  const middle = (left + right) / 2
-  const half = Math.min(right - left, free[2] - free[0]) / 2
-  return [middle - half, top, middle + half, Math.min(bottom, top + free[3] - free[1])]
-}
-
-/** `out` in whole levels, or the view would snap to one on the next touch; `shift` in pixels after it. */
-function leastMove(
+/** The least move that shows `boxAt` inside the free part of a map: `out` in whole levels, or a web view would snap to
+ *  one on the next touch; `shift` in pixels after it. It zooms out only for `outlineAt`. */
+export function leastMove(
   boxAt: (out: number) => Box,
   [left, top, right, bottom]: Box,
   middle: [number, number],
@@ -335,4 +329,11 @@ function leastMove(
     while (excess(outlineAt(out + 1)) < excess(outlineAt(out))) out++
   }
   return { out, shift: reveal(clip(boxAt(out), free), free, middle).shift }
+}
+
+/** What of a marker and its name to show where the free part is too small for both: the marker, on top and in the middle. */
+function clip([left, top, right, bottom]: Box, free: Box): Box {
+  const middle = (left + right) / 2
+  const half = Math.min(right - left, free[2] - free[0]) / 2
+  return [middle - half, top, middle + half, Math.min(bottom, top + free[3] - free[1])]
 }

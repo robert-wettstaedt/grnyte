@@ -34,6 +34,10 @@ export const blockZooms = (sector: Zooms, crowded: boolean): Zooms => ({
   previewFrom: Math.max(sector.fullFrom, crowded ? LATE_SECTOR_ZOOM : SECTOR_ZOOM),
 })
 
+/** A block's zooms under its sector, in a crowded region or not. */
+export const sectorBlockZooms = (crowded: boolean): Zooms =>
+  blockZooms(crowded ? CROWDED_SECTOR_ZOOMS : SECTOR_ZOOMS, crowded)
+
 /** Zoom levels a tier change takes. It ends at the handover: a web view rests on whole zooms, so it must be done there. */
 export const SWAP_ZOOMS = 0.25
 

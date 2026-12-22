@@ -13,8 +13,10 @@ const DARK_PAINT = {
 }
 
 /** The base map every grnyte map draws on. The OSM credit is drawn by `BaseMap`, never from the source. */
-export function baseStyle(dark: boolean): StyleSpecification {
+export function baseStyle(dark: boolean, glyphs?: string): StyleSpecification {
   return {
+    // For the names of markers; a map without them needs none.
+    ...(glyphs != null && { glyphs }),
     layers: [
       { id: 'empty', paint: { 'background-color': dark ? EMPTY.dark : EMPTY.light }, type: 'background' },
       { id: 'osm', source: 'osm', type: 'raster', ...(dark && { paint: DARK_PAINT }) },

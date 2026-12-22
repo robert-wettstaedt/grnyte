@@ -1,14 +1,11 @@
 import { buildGradeDonutSvg, countSvg } from '@grnyte/shared/map/markers/donut'
 import {
   CROWDED_DOT_SIZE,
-  MARKER_OUTLINE_WIDTH,
   MARKER_SIZE,
   PARKING_CORNER_RADIUS,
   PARKING_GLYPH,
+  plateSizes,
   PREVIEW_DOT_SIZE,
-  SELECTED_RING_WIDTH,
-  SELECTED_SCALE,
-  SHADOW_WIDTH,
   type MapTheme,
 } from '@grnyte/shared/map/markers/look'
 
@@ -76,11 +73,7 @@ export function parkingMarkerSvg(theme: MapTheme, ring?: string): string {
 /** A shape on its outline or the selection ring, and that on the theme's shadow. */
 function plate(theme: MapTheme, { content = '', corner, fill, outline, ring, size }: Plate): string {
   const { shadow } = theme
-  const scale = ring == null ? 1 : SELECTED_SCALE
-  const inner = size * scale
-  const edged = inner + 2 * MARKER_OUTLINE_WIDTH
-  const rim = ring == null ? edged : inner + 2 * SELECTED_RING_WIDTH
-  const total = Math.ceil(shadow == null ? rim : rim + 2 * SHADOW_WIDTH)
+  const { edged, inner, rim, scale, total } = plateSizes(size, shadow, ring != null)
   const layer = (side: number, color?: string, opacity = 1) => {
     if (color == null) return ''
     const edge = (total - side) / 2
