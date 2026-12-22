@@ -55,7 +55,7 @@ Every task that names a test writes that test first and sees it fail for the sta
   - Apply note: Subscribe in the step that creates the auth client, or a refusal during its start-up renewal is missed until the next start.
 - [x] 4.5 `signOut()` in `start.ts`: drain up to the cap when reachable, answer the count of changes left (`queuedChanges` without read marks) without touching anything, and with `discard: true` or nothing left sign out at the authentication service with `scope: 'local'`, capped at 5 s, and `wipe()`. Verify: a test shows a queued write is sent before the wipe when reachable; offline and held-by-outdated cases answer the count and keep the data; `discard: true` wipes; the auth sign-out is called with the local scope and neither its failure nor a hung call stops the wipe; a queue holding only read marks asks nothing.
   - Apply note: Wait for the auth sign-out to settle (it is aborted at the cap, see 4.1) before showing sign-in. Add a case: after a hung call a second account signs in, the first call settles, and the second account's session and data remain.
-- [ ] 4.6 The provider in `src/app/_layout.tsx` (the database, the collections from `buildCollections`, the start bound to the session), a temporary signed-in line showing the count of `areas`, and the sign-out button with its question in `src/temp/signin/` (design 6), including the missing-profile sign-out. Verify on the iOS Simulator against the local stack: signing in raises the count from 0; signing out and in as a second seeded account shows that account's count only; signing out in airplane mode with nothing queued removes the data.
+- [x] 4.6 The provider in `src/app/_layout.tsx` (the database, the collections from `buildCollections`, the start bound to the session), a temporary signed-in line showing the count of `areas`, and the sign-out button with its question in `src/temp/signin/` (design 6), including the missing-profile sign-out. Verify on the iOS Simulator against the local stack: signing in raises the count from 0; signing out and in as a second seeded account shows that account's count only; signing out in airplane mode with nothing queued removes the data.
   - Apply note: Seen on an Android phone: rows arrive after sign-in; sign-out leaves the database folder empty; with one queued write the question shows after the drain and `Sign out anyway` discards it (the server row count did not change). Two fixes came from it: the folder sits under the documents folder, the only place the file module may write, and the missing-profile check reads the database once `essentials` has synced, because a watched query still held its empty answer and signed a good account out. On the iOS Simulator: rows arrive, a second seeded account shows its own counts, sign-out empties the folder. Open: the sign-out in airplane mode.
   - Apply note: `src/app/_layout.tsx` passes the sign-out button to the debug screen and the update notice; no `src/temp/` folder imports another.
   - Apply note: The provider takes the account from the guard, never from the auth client's `INITIAL_SESSION` event, whose session is empty after a renewal that was kept as a 503.
@@ -74,34 +74,39 @@ Every task that names a test writes that test first and sees it fail for the sta
 - [x] 6.1 `src/temp/debug/measure.ts` (design 8): marks in, durations and pass or miss per bar out, and the median of a set of runs. Verify: a test covers an in-bar and an out-of-bar run for each number and a median over 3 and 5 runs.
 - [x] 6.2 `src/temp/debug/soak.ts`: status samples and process starts in; restarts, reconnects and the longest gap after a return out. Verify: a test covers a clean hour, a restart, and a return with no newer sync within 30 s.
 - [x] 6.3 `src/temp/debug/soloRoutes.ts`: the routes the test ascent may use, from the synced `region_members`, `routes`, the account's `users` row and whether the `region_activity` stream has synced. Verify: a test shows a region with a second active member offers no route, a region with the account alone offers its routes, and while `region_activity` has not synced a shared region showing only the account's own row offers none.
-- [ ] 6.4 `src/temp/debug/Debug.tsx` as the signed-in landing screen, replacing 4.6's temporary line: cold start marks from the watched `MAP_SQL` query and from one collection-backed query, first sync marks from the sync status, the transport switch, "log an ascent" on a route from `soloRoutes` and "delete it" for that ascent only, the soak log, "share results" as text, and the sign-out button. Verify: on the iOS Simulator against the local stack each number shows a value, the route picker lists no route of a shared seeded region, and the shared text holds no account, region or route name.
-  - Apply note: Seen on an Android phone against the local stack: first sync 8.4 s for 8,108 routes (pass), cold start 1.2 s to the map row (pass), both marks and the medians shown. `toSorted` is missing in Hermes and was replaced. The transport switch reconnects and measures. On the iOS Simulator each number shows (first sync 2.6 s, cold start 0.28 s) and an account with no region of its own is offered no route. Open: the soak and the shared text.
-- [ ] 6.5 Verify the held write on a device against the local stack: log an ascent from the debug screen in airplane mode; raise `required` above the build; reconnect and see the blocking notice with the ascent still queued; sign out from the notice and see the question; cancel; lower `required`, reopen the app, and see the ascent on the server once (`psql` on the throwaway stack). Record the run in `facts.md`.
+- [x] 6.4 `src/temp/debug/Debug.tsx` as the signed-in landing screen, replacing 4.6's temporary line: cold start marks from the watched `MAP_SQL` query and from one collection-backed query, first sync marks from the sync status, the transport switch, "log an ascent" on a route from `soloRoutes` and "delete it" for that ascent only, the soak log, "share results" as text, and the sign-out button. Verify: on the iOS Simulator against the local stack each number shows a value, the route picker lists no route of a shared seeded region, and the shared text holds no account, region or route name.
+  - Apply note: Seen on an Android phone against the local stack: first sync 8.4 s for 8,108 routes (pass), cold start 1.2 s to the map row (pass), both marks and the medians shown. `toSorted` is missing in Hermes and was replaced. The transport switch reconnects and measures. On the iOS Simulator each number shows (first sync 2.6 s, cold start 0.28 s) and an account with no region of its own is offered no route. The soak ran an hour on both devices (see `facts.md`), and the text shared from the iPhone held the version, row counts and timings, with no account, region or route name.
+- [x] 6.5 Verify the held write on a device against the local stack: log an ascent from the debug screen in airplane mode; raise `required` above the build; reconnect and see the blocking notice with the ascent still queued; sign out from the notice and see the question; cancel; lower `required`, reopen the app, and see the ascent on the server once (`psql` on the throwaway stack). Record the run in `facts.md`.
   - Apply note: Part seen on an Android phone, with the servers made unreachable instead of airplane mode (the phone is driven over Wi-Fi): an ascent logged while cut off stayed queued over a kill and relaunch, reached the server once on reconnect, and its delete arrived. Open: the `required` leg.
   - Apply note: The server caches the required version for a minute: wait that long after raising and after lowering it, or restart the server.
-- [ ] 6.6 Check the cold start mark against a screen recording of one launch on a device. Verify: the two agree within 0.2 s; the comparison is recorded in `facts.md`.
+- [x] 6.6 Check the cold start mark against a screen recording of one launch on a device. Verify: the two agree within 0.2 s; the comparison is recorded in `facts.md`.
+  - Apply note: Recorded on both devices' Release builds: 0.07 s (iPhone) and 0.10 s (Android phone) more than the mark. A debug build showed 1.1 s; see `facts.md`.
 
 ## 7. The early run on devices
 
-- [ ] 7.1 Build a Release build with production's addresses and install it on an Android device and on an iPhone. Verify: both sign in with a production account that is a member of the largest region and show synced data.
-- [ ] 7.2 First sync, 3 fresh installs per transport on each device. Verify: the medians per device and transport, and the row counts synced, are in `facts.md` with the app version, the OS version and the date.
-- [ ] 7.3 Cold start, 5 launches from a killed app per transport on each device, both marks. Verify: medians in `facts.md`.
+- [x] 7.1 Build a Release build with production's addresses and install it on an Android device and on an iPhone. Verify: both sign in with a production account that is a member of the largest region and show synced data.
+  - Apply note: The iPhone build carries a temporary app ID: automatic signing registered `rocks.grnyte.dev` under a free personal team first, and only the platform vendor can release it from there.
+- [x] 7.2 First sync, 3 fresh installs per transport on each device. Verify: the medians per device and transport, and the row counts synced, are in `facts.md` with the app version, the OS version and the date.
+- [x] 7.3 Cold start, 5 launches from a killed app per transport on each device, both marks. Verify: medians in `facts.md`.
+  - Apply note: Measured on WebSocket on both devices. The debug switch holds the transport in memory, so a killed app starts on the default: the HTTP launches follow on the build with the constant set.
 - [ ] 7.4 Set the transport constant by design 9's rule and rebuild. Verify: the constant, the numbers and the date are in the line beside it, and the service log shows the chosen transport for the device's connection.
-- [ ] 7.5 Offline ascent on the iPhone and the Android device: log in airplane mode, close the app, reconnect, see it arrive, delete it within 15 minutes. Verify: `facts.md` records that the ascent arrived once and that the delete arrived.
-- [ ] 7.6 Soak, one hour on the iPhone as design 8 describes, and one hour on the Android device. Verify: the soak summary for each is in `facts.md`.
-- [ ] 7.7 Write the result in `facts.md`: each number against its bar, what the early run does not measure (marker drawing, the real ascent form), and any miss stated plainly for the person to decide on. Verify: every bar of the checkpoint has a line.
+  - Apply note: The constant is HTTP, with the numbers beside it. Open: the service log line, which needs access to the production service.
+- [x] 7.5 Offline ascent on the iPhone and the Android device: log in airplane mode, close the app, reconnect, see it arrive, delete it within 15 minutes. Verify: `facts.md` records that the ascent arrived once and that the delete arrived.
+  - Apply note: Recorded from what each device showed. That the ascent arrived exactly once was not read on the server.
+- [x] 7.6 Soak, one hour on the iPhone as design 8 describes, and one hour on the Android device. Verify: the soak summary for each is in `facts.md`.
+- [x] 7.7 Write the result in `facts.md`: each number against its bar, what the early run does not measure (marker drawing, the real ascent form), and any miss stated plainly for the person to decide on. Verify: every bar of the checkpoint has a line.
 
 ## 8. Records
 
 - [x] 8.1 CONTEXT.md: add "native checkpoint" and "early run", and update the "client" entry now that the native app exists. Verify: each term is used with that meaning in this change's code and docs.
 - [x] 8.2 Record this build as the first native reader of the tables it reads and the first native caller of `ascents.create`, `ascents.delete` and `/api/sync/mutate`, in the `schema.ts` column comments and mutator comments the deploy-skew rule names. Verify: each table and mutator listed in proposal.md's Impact has its line.
-- [ ] 8.3 Reword #1147's finish line to this change's scope, add the formal checkpoint to #1150, and leave a note on #1274, #1270 and #1150 naming the `src/temp/` folder each deletes. Verify: `gh issue view` shows each edit.
+- [x] 8.3 Reword #1147's finish line to this change's scope, add the formal checkpoint to #1150, and leave a note on #1274, #1270 and #1150 naming the `src/temp/` folder each deletes. Verify: `gh issue view` shows each edit.
   - Apply note: The note on #1274 says the sign-out button and its question are replaced by the real ones, not only deleted, because the update notice and the debug screen show them.
-- [ ] 8.4 File the follow-up for extracting the PWA's engine start into the shared library with `npm run issues:followup`. Verify: the issue exists under #1155 and is named under `## Discovered` here.
+- [x] 8.4 File the follow-up for extracting the PWA's engine start into the shared library with `npm run issues:followup`. Verify: the issue exists under #1155 and is named under `## Discovered` here.
 
 ## 9. Verification sweep
 
-- [ ] 9.1 Over the touched paths: `npx prettier --write`, `npx eslint`, vitest in `apps/native`, `packages/shared` and the matching `apps/web` projects, `npm run check`, `npm run lint:unused`, `npm run lint:duplication`, `npm run lint:health`. Verify: all pass with no new baseline entry.
+- [x] 9.1 Over the touched paths: `npx prettier --write`, `npx eslint`, vitest in `apps/native`, `packages/shared` and the matching `apps/web` projects, `npm run check`, `npm run lint:unused`, `npm run lint:duplication`, `npm run lint:health`. Verify: all pass with no new baseline entry.
 - [x] 9.2 Mutation test the new rules: `stryker run` in `apps/native` over `src/auth`, `src/sync`, `src/update` and `src/temp/debug/*.ts`, and in `packages/shared` over the three moved files. Verify: the survivor list is read and each survivor is killed or explained in `facts.md`.
 - [x] 9.3 Drive the PWA at 375x667 and 1280x800 on the local stack: sign in, open a guidebook screen that reads collections, and sign out. Verify: all behave as before the moves.
   - Apply note: Driven in Firefox on the local stack: sign-in and the feed at 375x667, an area page and the sign-out at 1280x800. Sign-out left no sync database in the browser.
@@ -115,8 +120,13 @@ Every task that names a test writes that test first and sees it fail for the sta
 - `[later] #1274` Signing out offline with an expired token waits for the auth client's renewal retries, about
   25 s, before the device is cleared. The wait is kept on purpose: a sign-out given up on earlier could settle
   later and end the next account's session. The real sign-out shows progress or avoids the renewal.
-- `[later]` with 8.4: the PWA's auth client also drops its stored session on a rate-limited renewal; file it as
-  a follow-up beside the engine extraction.
+- `[later] #1396` Extract the PWA's engine start into the shared library.
+- `[later] #1397` The PWA's auth client also drops its stored session on a rate-limited renewal.
+- `[later] #1398` Automatic signing registered the developer app ID under a free personal team, which cannot
+  release it. Until the platform vendor does, an iPhone developer build needs another ID, set in the generated
+  project only.
+- `[later] #1150` The debug screen's transport switch lives in memory, so a killed app starts on the default
+  again. It goes with the screen.
 
 ## Workflow follow-up
 

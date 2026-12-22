@@ -1,7 +1,7 @@
 /** The checkpoint's bars: cold start to the first map row, first sync of a fresh install. */
 const BARS_MS = { coldStart: 2000, firstSync: 15_000 }
 
-/** Milliseconds since process start, as React Native's startup timing counts them. */
+/** Milliseconds since React Native's startup time: the runtime's start on Android, later than the process's. */
 export interface Marks {
   /** The first non-empty result of one collection-backed query. */
   collectionRows?: number
