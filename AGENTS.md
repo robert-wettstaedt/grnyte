@@ -84,7 +84,8 @@ Several agents share this repo and one local dev stack.
   `git status --short`, read with `git show <rev>:<path>`.
 - **Relay findings in full**: every finding with `file:line` and failure case, numbered, with the
   pinned HEAD and status.
-- **Review loops run through `/review-loop`**; offer it after non-trivial work. A review fanned to
+- **Review loops run through `/review-loop`**: run it after an implementation and open the pull request only
+  after a clean round (`/start-issue` step 9); offer it after other non-trivial work. A review fanned to
   several sessions is one round: touch no tracked file until all have reported. Squash fixes into
   the commit they fix.
 - **The browser is exclusive**: close your pages and say "browser is free". If you could not drive,
