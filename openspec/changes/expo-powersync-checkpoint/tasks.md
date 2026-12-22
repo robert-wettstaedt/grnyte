@@ -133,7 +133,7 @@ Every task that names a test writes that test first and sees it fail for the sta
   only the debug screen and are deleted with it; `apps/native/AGENTS.md` names them.
 - `[later] #1150` Two marks a few milliseconds apart each read, append and write the stored runs, so the later
   write can drop the earlier run from the stored medians.
-- `[you]` On iOS the sync database sits under the documents folder, which device and iCloud backups include;
+- `[later] #1405` On iOS the sync database sits under the documents folder, which device and iCloud backups include;
   only Android's backup is switched off. Whoever can read a backup made while signed in reads the account's
   rows, also after a sign-out. The stored session does not come back with it (its value store excludes itself
   from backups), so a restored app finds no session and deletes the file before sign-in shows. The file module
