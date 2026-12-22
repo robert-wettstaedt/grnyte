@@ -44,14 +44,15 @@ export function sessionStore({
       const held = await key(false)
       if (held == null) return null
       const cipher = new aes.ModeOfOperation.ctr(held, new aes.Counter(aes.utils.hex.toBytes(counter)))
-      return aes.utils.utf8.fromBytes(cipher.decrypt(aes.utils.hex.toBytes(encrypted)))
+      return decodeURIComponent(aes.utils.utf8.fromBytes(cipher.decrypt(aes.utils.hex.toBytes(encrypted))))
     },
     removeItem: (name) => values.removeItem(name),
     setItem: async (name, value) => {
       // A fresh counter per write: CTR under one key must never reuse one.
       const counter = randomBytes(16)
       const cipher = new aes.ModeOfOperation.ctr((await key(true))!, new aes.Counter(counter))
-      const encrypted = cipher.encrypt(aes.utils.utf8.toBytes(value))
+      // Percent-encoded first: the library's UTF-8 reader breaks on characters outside the basic plane.
+      const encrypted = cipher.encrypt(aes.utils.utf8.toBytes(encodeURIComponent(value)))
       await values.setItem(name, `${aes.utils.hex.fromBytes(counter)}:${aes.utils.hex.fromBytes(encrypted)}`)
     },
   }

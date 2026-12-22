@@ -426,6 +426,43 @@ describe('signOut', () => {
     expect(held.size).toBe(0)
   })
 
+  it('asks the service once when sign-out is pressed twice', async () => {
+    store('a')
+    replies.logout = 'hang'
+    create()
+    app.start('a')
+
+    const [first, second] = await Promise.all([app.signOut(), app.signOut()])
+
+    expect([first, second]).toEqual(['signedOut', 'signedOut'])
+    expect(count('logout')).toBe(1)
+    expect(signedOut).toHaveBeenCalledTimes(1)
+  }, 10_000)
+
+  it('answers an unknown count when the queue cannot be read, and still signs out when told to discard', async () => {
+    store('a')
+    create()
+    await app.start('a').close()
+
+    expect(await app.signOut()).toEqual({ left: 'unknown' })
+    expect(await app.signOut({ discard: true })).toBe('signedOut')
+    expect(held.size).toBe(0)
+    expect(signedOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('gives up on a renewal that is never answered, and clears the device', async () => {
+    store('a', 't', -HOUR_S)
+    replies.renew = 'hang'
+    create()
+    app.start('a')
+
+    expect(await app.signOut({ discard: true })).toBe('signedOut')
+
+    expect(aborted).toContain('renew')
+    expect(held.size).toBe(0)
+    expect(files()).toEqual([])
+  }, 60_000)
+
   it('gives up on a sign-out that hangs, and that call is over before sign-in shows', async () => {
     store('a')
     replies.logout = 'hang'

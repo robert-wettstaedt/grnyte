@@ -134,9 +134,12 @@ Every task that names a test writes that test first and sees it fail for the sta
 - `[later] #1150` Two marks a few milliseconds apart each read, append and write the stored runs, so the later
   write can drop the earlier run from the stored medians.
 - `[you]` On iOS the sync database sits under the documents folder, which device and iCloud backups include;
-  only Android's backup is switched off. A restored backup brings the database back, and with a restored
-  session it is readable. The file module has no call to exclude a folder, so this needs native code or a
-  config plugin before a build reaches testers.
+  only Android's backup is switched off. Whoever can read a backup made while signed in reads the account's
+  rows, also after a sign-out. The stored session does not come back with it (its value store excludes itself
+  from backups), so a restored app finds no session and deletes the file before sign-in shows. The file module
+  has no call to exclude a folder, so this needs native code or a config plugin before a build reaches testers.
+- `[later] #1274` A start that begins while a wipe is still running can open a database on files the wipe then
+  deletes. It needs a refused renewal to land between the stored-session read and the first screen.
 
 ## Workflow follow-up
 

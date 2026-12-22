@@ -25,6 +25,14 @@ describe('sessionStore', () => {
     expect(await store.getItem(STORAGE_KEY)).toBe(SESSION)
   })
 
+  it('returns a session whose text holds characters outside the basic plane', async () => {
+    const { store } = open()
+    const value = JSON.stringify({ user: { id: 'a', user_metadata: { name: 'Robin 🧗 Ünïcode' } } })
+    await store.setItem(STORAGE_KEY, value)
+
+    expect(await store.getItem(STORAGE_KEY)).toBe(value)
+  })
+
   it('keeps no plaintext in the value store and the key only in the key store', async () => {
     const { keys, store, values } = open()
     await store.setItem(STORAGE_KEY, SESSION)
