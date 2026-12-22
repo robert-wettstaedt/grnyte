@@ -85,8 +85,8 @@ Every task that names a test writes that test first and sees it fail for the sta
 
 ## 8. Records
 
-- [ ] 8.1 CONTEXT.md: add "native checkpoint" and "early run", and update the "client" entry now that the native app exists. Verify: each term is used with that meaning in this change's code and docs.
-- [ ] 8.2 Record this build as the first native reader of the tables it reads and the first native caller of `ascents.create`, `ascents.delete` and `/api/sync/mutate`, in the `schema.ts` column comments and mutator comments the deploy-skew rule names. Verify: each table and mutator listed in proposal.md's Impact has its line.
+- [x] 8.1 CONTEXT.md: add "native checkpoint" and "early run", and update the "client" entry now that the native app exists. Verify: each term is used with that meaning in this change's code and docs.
+- [x] 8.2 Record this build as the first native reader of the tables it reads and the first native caller of `ascents.create`, `ascents.delete` and `/api/sync/mutate`, in the `schema.ts` column comments and mutator comments the deploy-skew rule names. Verify: each table and mutator listed in proposal.md's Impact has its line.
 - [ ] 8.3 Reword #1147's finish line to this change's scope, add the formal checkpoint to #1150, and leave a note on #1274, #1270 and #1150 naming the `src/temp/` folder each deletes. Verify: `gh issue view` shows each edit.
   - Apply note: The note on #1274 says the sign-out button and its question are replaced by the real ones, not only deleted, because the update notice and the debug screen show them.
 - [ ] 8.4 File the follow-up for extracting the PWA's engine start into the shared library with `npm run issues:followup`. Verify: the issue exists under #1155 and is named under `## Discovered` here.

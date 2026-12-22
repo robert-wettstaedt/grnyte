@@ -144,6 +144,7 @@ export const rolePermissionsRelations = relations(rolePermissions, ({ many }) =>
   regionMembers: many(regionMembers),
 }))
 
+// Native app, first build 0.1.0, reads `id`, `auth_user_fk`.
 export const users = table(
   'users',
   {
@@ -322,6 +323,7 @@ export const pushSubscriptionsRelations = relations(pushSubscriptions, ({ one })
   user: one(users, { fields: [pushSubscriptions.userFk], references: [users.id] }),
 }))
 
+// Native app, first build 0.1.0, reads the synced rows, no column by name.
 export const regions = table(
   'regions',
   {
@@ -379,6 +381,7 @@ export const regionsRelations = relations(regions, ({ many, one }) => ({
   members: many(regionMembers),
 }))
 
+// Native app, first build 0.1.0, reads `is_active`, `region_fk`, `user_fk`.
 export const regionMembers = table(
   'region_members',
   {
@@ -541,6 +544,7 @@ export const gradesRelations = relations(grades, ({ many }) => ({
 
 export const areaVisibilityEnum: ['public', 'private'] = ['public', 'private']
 export const areaTypeEnum: ['area', 'sector'] = ['area', 'sector']
+// Native app, first build 0.1.0, reads `id`, `name`, `type`, `parent_fk`.
 export const areas = table(
   'areas',
   {
@@ -592,6 +596,7 @@ export const areasRelations = relations(areas, ({ many, one }) => ({
   region: one(regions, { fields: [areas.regionFk], references: [regions.id] }),
 }))
 
+// Native app, first build 0.1.0, reads every column (`MAP_SQL`).
 export const blocks = table(
   'blocks',
   {
@@ -658,6 +663,7 @@ export const blocksRelations = relations(blocks, ({ many, one }) => ({
   topos: many(topos),
 }))
 
+// Native app, first build 0.1.0, reads `id`, `block_fk`, `region_fk`.
 export const routes = table(
   'routes',
   {
@@ -1013,6 +1019,7 @@ export const routesToFirstAscensionistsRelations = relations(routesToFirstAscens
  * "Send" is the umbrella for all three (see CONTEXT.md); it is deliberately not a value here.
  */
 export const ascentTypeEnum: ['flash', 'redpoint', 'repeat', 'attempt'] = ['flash', 'redpoint', 'repeat', 'attempt']
+// Native app, first build 0.1.0, reads `uuid`, and writes the columns of `ascents.create`.
 export const ascents = table(
   'ascents',
   {
@@ -1428,6 +1435,7 @@ export const routesToTagsRelations = relations(routesToTags, ({ one }) => ({
   route: one(routes, { fields: [routesToTags.routeFk], references: [routes.id] }),
 }))
 
+// Native app, first build 0.1.0, reads `id`, `estimated`, `lat`, `long`.
 export const geolocations = table(
   'geolocations',
   {
@@ -2337,6 +2345,7 @@ export const retiredUuids = table('retired_uuids', {
 
 /** The native app's two minimum versions (`x.y.z`, null for none): below `optional` it offers an update, below
  *  `required` it blocks and the app API refuses it. One row, read by everyone, written by migration or ops only. */
+// Native app, first build 0.1.0, reads `optional`, `required`.
 export const appVersions = table(
   'app_versions',
   {
