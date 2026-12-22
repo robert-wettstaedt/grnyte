@@ -41,3 +41,16 @@ The rest, by kind:
 - Boundaries of the 5 s away rule (`>` against `>=`, a return with no leave recorded): the tests use 1 s and 10 s.
 - A second `start` for the open account opening it again: not tested, the layout starts once per account.
 - Debug rules: the soak's return limit at exactly its bound, and two guards the hooks never reach unset.
+
+## Mutation run, the three moved rules in `packages/shared` (2026-12-22)
+
+88 killed and 18 survived at first. Tests added for the version comparison (numbers of two digits, a leading or
+trailing stray character) and for the session check's sign-out staying on this device. After them:
+
+- `version.ts`: 2 left. `<` against `<=` behind a `!==` guard is the same answer, and the `?? ''` filler only
+  has to fail the pattern.
+- `checkSession.ts`: 2 left. The same filler for a missing error code, and a thrown renewal error replaced by
+  an empty object: either way it is no definitive refusal, unless the thrown error carried a refusal code, which
+  no test throws.
+- `collections.ts`: 8 left, all on the wrapper that gives a query with no filter one that matches every row.
+  The tests load collections without a filter only, so the branch for a query that has one is not exercised.

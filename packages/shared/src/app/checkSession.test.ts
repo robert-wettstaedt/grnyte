@@ -57,6 +57,7 @@ describe('checkSession', () => {
 
     expect(await checkSession(auth, asked)).toBe('signedOut')
     expect(state.stored).toBeNull()
+    expect(state.scope).toBe('local')
   })
 
   it('answers the token another tab stored while the refresh was refused', async () => {

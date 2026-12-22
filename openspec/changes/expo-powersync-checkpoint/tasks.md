@@ -10,6 +10,7 @@ Every task that names a test writes that test first and sees it fail for the sta
 ## 1. Package, Metro and the native database
 
 - [ ] 1.1 Create `apps/native` (design 1): `package.json` (`@grnyte/native`, scripts `start`, `ios`, `android`, `check`, `test:run`), `app.config.ts` (Android `allowBackup` off), `tsconfig.json`, `.env.example`, `.gitignore` for `ios/`, `android/` and `.expo/`, and `src/app/_layout.tsx` with `src/app/index.tsx` showing one line of text. Install the SDK 58 packages with `npx expo install`. Verify: `npx expo config --type public` in `apps/native` prints the bundle ID `rocks.grnyte.dev`, and `npx expo-doctor` reports no failed check.
+  - Apply note: `expo config` prints the bundle ID. `expo-doctor` passes 19 of 20 checks: it wants `expo` 58.1.4 and `expo-router` 58.1.1, published on 2026-12-16, which the install policy refuses until they are a week old. Run `npx expo install --fix` after that, then tick.
   - Apply note: before the measured builds, read production's `app_versions.required` from the synced row; if `0.1.0` is below it, set the build's version to that value, or every upload is refused.
 - [ ] 1.2 Pin `react` and `react-native` in the root `overrides` (design 3). Verify: `npm ls react react-native` lists one version of each and `npm ci` (with `PUPPETEER_SKIP_DOWNLOAD=1`) succeeds from a clean tree.
 - [x] 1.3 Prove Metro over the shared library (design 2): `src/app/index.tsx` renders the length of `MAP_SQL` imported from `@grnyte/shared/powersync/sql`. Take the first of the three attempts that bundles. Verify: `npx expo export --platform ios` and `--platform android` both finish, and the exported bundle contains the text of `MAP_SQL`.
@@ -100,8 +101,9 @@ Every task that names a test writes that test first and sees it fail for the sta
 ## 9. Verification sweep
 
 - [ ] 9.1 Over the touched paths: `npx prettier --write`, `npx eslint`, vitest in `apps/native`, `packages/shared` and the matching `apps/web` projects, `npm run check`, `npm run lint:unused`, `npm run lint:duplication`, `npm run lint:health`. Verify: all pass with no new baseline entry.
-- [ ] 9.2 Mutation test the new rules: `stryker run` in `apps/native` over `src/auth`, `src/sync`, `src/update` and `src/temp/debug/*.ts`, and in `packages/shared` over the three moved files. Verify: the survivor list is read and each survivor is killed or explained in `facts.md`.
-- [ ] 9.3 Drive the PWA at 375x667 and 1280x800 on the local stack: sign in, open a guidebook screen that reads collections, and sign out. Verify: all behave as before the moves.
+- [x] 9.2 Mutation test the new rules: `stryker run` in `apps/native` over `src/auth`, `src/sync`, `src/update` and `src/temp/debug/*.ts`, and in `packages/shared` over the three moved files. Verify: the survivor list is read and each survivor is killed or explained in `facts.md`.
+- [x] 9.3 Drive the PWA at 375x667 and 1280x800 on the local stack: sign in, open a guidebook screen that reads collections, and sign out. Verify: all behave as before the moves.
+  - Apply note: Driven in Firefox on the local stack: sign-in and the feed at 375x667, an area page and the sign-out at 1280x800. Sign-out left no sync database in the browser.
 - [ ] 9.4 Time `npm ci` from a clean tree on this branch and on `develop`. Verify: both times are in `facts.md`; above one extra minute, the web project's install is narrowed in `apps/web/vercel.json` and a local `vercel build`-equivalent install of the web workspace alone succeeds.
 
 ## Discovered
