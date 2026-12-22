@@ -372,6 +372,17 @@ deploy that ships the endpoint, never before (a notification sent earlier is los
 
 The URL is registered at Apple, so the route never moves.
 
+**The development app on a developer's stack.** "grnyte dev" (`rocks.grnyte.dev`) signs in against a
+developer's local stack only, through its ngrok domain. Prod never lists it. Once per developer stack:
+
+1. Apple Developer, Identifiers: a second App ID `rocks.grnyte.dev` with Sign in with Apple grouped under
+   the primary App ID `rocks.grnyte`, plus Associated Domains and Push Notifications.
+2. The stack's GoTrue: add `rocks.grnyte.dev` to the Apple client IDs, after the Services ID and
+   `rocks.grnyte`.
+3. Firebase: a second Android app with the package `rocks.grnyte.dev` in the same project.
+4. The web app's `.env`: `APP_BUNDLE_IDS=rocks.grnyte,rocks.grnyte.dev`. The link files, the Apple audience
+   checks and the Android return of `oauth/start` then accept both apps.
+
 ### Migrating hosted databases only at release
 
 Hosted projects are migrated with `npm run migrate -w @grnyte/web` from the merged branch at release, never from a

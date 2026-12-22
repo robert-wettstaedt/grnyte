@@ -34,7 +34,11 @@ export async function exchangeAppleCode(
 }
 
 /** The verified claims, or the one fixed refusal (the same whatever account the address has); 503 for Apple's keys out. */
-export async function requireAppleToken(token: string, audience: string, nonceDigest: string): Promise<IDToken> {
+export async function requireAppleToken(
+  token: string,
+  audience: string | string[],
+  nonceDigest: string,
+): Promise<IDToken> {
   const verdict = await verifyAppleIdToken(token, audience, nonceDigest)
   if (verdict.ok) return verdict.claims
   if (verdict.reason === 'unavailable') error(503, { message: 'auth_serviceUnavailable' })
@@ -43,7 +47,11 @@ export async function requireAppleToken(token: string, audience: string, nonceDi
 }
 
 /** A device's Apple ID token, verified before any claim is read. */
-export async function verifyAppleIdToken(token: string, audience: string, nonceDigest: string): Promise<AppleVerdict> {
+export async function verifyAppleIdToken(
+  token: string,
+  audience: string | string[],
+  nonceDigest: string,
+): Promise<AppleVerdict> {
   const verdict = await verifyAppleJwt(token, { audience, requiredClaims: ['sub', 'iat', 'exp', 'nonce'] })
   if (!verdict.ok) return { ok: false, reason: verdict.reason }
   // Both are public digests; timingSafeEqual would throw on another length.

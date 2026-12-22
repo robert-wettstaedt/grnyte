@@ -1,4 +1,5 @@
 import { getRequestEvent } from '$app/server'
+import { PUBLIC_ORIGIN } from '$env/static/public'
 import { buildAuthorizationUrl, dispatchIntent, type OAuthOutcome } from '$lib/auth/oauth/flow/flow.server'
 import { seal, unseal } from '$lib/auth/oauth/flow/seal.server'
 import {
@@ -27,7 +28,8 @@ import { error } from '@sveltejs/kit'
 import { and, count, eq, gt, isNull, sql } from 'drizzle-orm'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { calculatePKCECodeChallenge, randomNonce, randomPKCECodeVerifier, randomState } from 'openid-client'
-import { APP_BUNDLE_ID, APP_RETURNS } from '../contract/constants'
+import { appBundleIds } from '../contract/appIds.server'
+import { APP_BUNDLE_ID, APP_RETURN_PATH } from '../contract/constants'
 import { refuseOAuthFailed } from '../contract/refusal.server'
 import { APP_ERROR_CODES, appSession } from '../contract/v1'
 import { requireAppleToken } from './appleToken.server'
@@ -40,11 +42,13 @@ const PKCE_CHALLENGE = /^[A-Za-z0-9_-]{43}$/
 const CLIENT_KEY = labelledKey('app-start-client')
 
 interface Start {
+  /** The app that started, for the Android return; absent from builds before the development variant. */
+  appId?: string
   codeChallenge: string
   codeChallengeMethod: 'S256'
   provider: OAuthProvider
   purpose: 'link' | 'signin'
-  returnChannel: keyof typeof APP_RETURNS
+  returnChannel: 'android' | 'ios'
 }
 
 /** IPv4 whole (a mapped `::ffff:a.b.c.d` too), IPv6 by its /64: one host can rotate through its prefix. */
@@ -88,6 +92,8 @@ export async function startAppFlow(input: Start): Promise<{ authorizeUrl: string
   const { provider, purpose } = input
   if (!configuredProviders(event).includes(provider)) refuseCommand(formError('auth_oauthFailedBody'), 'provider')
   if (!PKCE_CHALLENGE.test(input.codeChallenge)) refuseCommand('invalid_request', 'codeChallenge')
+  const appId = input.appId ?? APP_BUNDLE_ID
+  if (!appBundleIds().includes(appId)) refuseCommand('invalid_request', 'appId')
   const intent = purpose === 'link' ? await linkIntent(provider) : ({ kind: 'signin' } as const)
   const hash = startClientHash()
   await requireStartSlot(hash)
@@ -99,7 +105,9 @@ export async function startAppFlow(input: Start): Promise<{ authorizeUrl: string
     next: null,
     nonce: randomNonce(),
     provider,
-    returnTo: APP_RETURNS[input.returnChannel],
+    // iOS hands the https return to whichever listed app started the session.
+    returnTo:
+      input.returnChannel === 'android' ? `${appId}:/auth` : `${new URL(PUBLIC_ORIGIN).origin}${APP_RETURN_PATH}`,
     startedAt: Date.now(),
     state: randomState(),
   }
@@ -238,6 +246,6 @@ async function dispatchForApp(
 /** A native Apple ID token as the proof of a transaction that never left the server. */
 async function nativeApple(intent: OAuthIntent, input: { idToken: string; rawNonce: string }): Promise<AppOutcome> {
   if (!configuredProviders(getRequestEvent()).includes('apple')) refuseOAuthFailed()
-  const claims = await requireAppleToken(input.idToken, APP_BUNDLE_ID, providerNonce(input.rawNonce))
+  const claims = await requireAppleToken(input.idToken, appBundleIds(), providerNonce(input.rawNonce))
   return dispatchForApp({ intent, provider: 'apple' }, { claims, idToken: input.idToken, rawNonce: input.rawNonce })
 }

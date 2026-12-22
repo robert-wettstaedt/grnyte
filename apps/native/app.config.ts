@@ -1,19 +1,61 @@
 import type { ExpoConfig } from 'expo/config'
 
-const config: ExpoConfig = {
-  android: {
-    // No device backup: the account's database must not come back after a sign-out.
-    allowBackup: false,
-    package: 'rocks.grnyte.dev',
-  },
-  experiments: { reactCompiler: true },
-  // The signing team comes from the environment, never from this file.
-  ios: { appleTeamId: process.env.APPLE_TEAM_ID, bundleIdentifier: 'rocks.grnyte.dev' },
-  name: 'grnyte dev',
-  plugins: ['expo-router'],
-  scheme: 'rocks.grnyte.dev',
-  slug: 'grnyte-native',
-  version: '0.1.0',
+type Env = Record<string, string | undefined>
+
+const PROD_ORIGIN = 'https://grnyte.rocks'
+
+/** Both install side by side. The development app is never distributed, and prod refuses its ID. */
+const VARIANTS = {
+  development: { icon: './assets/icon-dev.png', id: 'rocks.grnyte.dev', name: 'grnyte dev' },
+  production: { icon: './assets/icon.png', id: 'rocks.grnyte', name: 'grnyte' },
 }
 
-export default config
+export function appConfig(env: Env): ExpoConfig {
+  const { icon, id, name } = variantOf(env)
+  const build = buildOf(env.APP_BUILD_NUMBER)
+  return {
+    android: {
+      // No device backup: the account's database must not come back after a sign-out.
+      allowBackup: false,
+      package: id,
+      versionCode: Number(build),
+    },
+    experiments: { reactCompiler: true },
+    icon,
+    // The signing team comes from the environment, never from this file.
+    ios: { appleTeamId: env.APPLE_TEAM_ID, buildNumber: build, bundleIdentifier: id },
+    name,
+    plugins: ['expo-router'],
+    scheme: id,
+    slug: 'grnyte-native',
+    version: versionOf(env.APP_VERSION_TAG),
+  }
+}
+
+/** The stores refuse a build number they have seen, so the release workflow passes one that only grows. */
+function buildOf(value = '1') {
+  if (!/^[1-9]\d*$/.test(value)) throw new Error(`APP_BUILD_NUMBER is "${value}": expected a positive integer`)
+  return value
+}
+
+function variantOf(env: Env) {
+  const name = env.APP_VARIANT ?? 'development'
+  if (name !== 'development' && name !== 'production') {
+    throw new Error(`APP_VARIANT is "${name}": use production or development`)
+  }
+  // The server comes from the environment, so a variant only checks that it got its own.
+  if ((name === 'production') !== (env.EXPO_PUBLIC_API_ORIGIN === PROD_ORIGIN)) {
+    throw new Error(`EXPO_PUBLIC_API_ORIGIN is "${env.EXPO_PUBLIC_API_ORIGIN}": only production uses ${PROD_ORIGIN}`)
+  }
+  return VARIANTS[name]
+}
+
+/** The version from the release tag `app-v<major>.<minor>.<patch>`; a local build has none. */
+function versionOf(tag: string | undefined) {
+  if (tag == null) return '0.1.0'
+  const version = /^app-v(\d+\.\d+\.\d+)$/.exec(tag)?.[1]
+  if (version == null) throw new Error(`APP_VERSION_TAG is "${tag}": expected app-v<major>.<minor>.<patch>`)
+  return version
+}
+
+export default () => appConfig(process.env)

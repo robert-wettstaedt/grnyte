@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-22
+x-issue: 1302
+x-paths:
+  - apps/native/**
+  - apps/web/src/lib/auth/**
+  - apps/web/.env.example
+  - deployment/**
+  - CONTEXT.md
+  - .gitignore
+  - openspec/changes/add-native-app/**
+  - apps/web/src/routes/api/webhooks/apple/**

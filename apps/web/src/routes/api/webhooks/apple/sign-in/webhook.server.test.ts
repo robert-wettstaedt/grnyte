@@ -238,6 +238,30 @@ describe.skipIf(!reachable)('POST /api/webhooks/apple/sign-in', () => {
     expect(await banner(account.userId)).toBe(account.address)
   })
 
+  it('accepts a notification for the development app only on a stack that lists its app ID', async () => {
+    const { env } = await import('$env/dynamic/private')
+    const nobody = { address: `dev-${run}@privaterelay.appleid.com`, sub: `dev-${run}` }
+    const send = async () => {
+      const event = {
+        email: nobody.address,
+        event_time: seconds(),
+        is_private_email: 'true',
+        sub: nobody.sub,
+        type: 'email-disabled',
+      }
+      const token = await notification(event, { aud: 'rocks.grnyte.dev' })
+      return (await post(token)).status
+    }
+
+    expect(await send()).toBe(400)
+    env.APP_BUNDLE_IDS = 'rocks.grnyte,rocks.grnyte.dev'
+    try {
+      expect(await send()).toBe(200)
+    } finally {
+      delete env.APP_BUNDLE_IDS
+    }
+  })
+
   it('records an Apple user no account has, and a type it does not know, without an account', async () => {
     const unmatched = async (outcome: string) =>
       (

@@ -479,7 +479,8 @@ A browser sign-in the **native app** starts (`oauth/start`) and finishes through
 
 **return channel**
 Where a **handoff** hands its code back: `/app-return` on iOS (an https URL iOS gives only to the
-app), `rocks.grnyte:/auth` on Android. The app names it at the start.
+app), `<appId>:/auth` on Android, where the app ID is `rocks.grnyte` unless the start names another
+one the stack lists. The app names it at the start.
 
 **contested**
 An unconfirmed account that a second sign-up or a password reset reached before its owner

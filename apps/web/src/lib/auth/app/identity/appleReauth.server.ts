@@ -10,7 +10,7 @@ import { appAuthFlows } from '$lib/infra/db/connection/serverOnly'
 import { error } from '@sveltejs/kit'
 import { sql } from 'drizzle-orm'
 import { randomNonce } from 'openid-client'
-import { APP_BUNDLE_ID } from '../contract/constants'
+import { appBundleIds } from '../contract/appIds.server'
 import { refuseOAuthFailed } from '../contract/refusal.server'
 import { exchangeAppleCode, requireAppleToken } from './appleToken.server'
 import { requireStartSlot, startClientHash } from './handoff.server'
@@ -45,9 +45,12 @@ export async function confirmAppleReauth(input: {
     refuseOAuthFailed()
   }
 
-  const claims = await requireAppleToken(input.idToken, APP_BUNDLE_ID, row.nonce_digest)
+  const appIds = appBundleIds()
+  const claims = await requireAppleToken(input.idToken, appIds, row.nonce_digest)
+  // Apple issues a code to the app that asked, so the exchange and revoke name the token's audience.
+  const clientId = [claims.aud].flat().find((aud) => appIds.includes(aud))
   const answer = await acceptAppleConfirmation(token, caller, row.action, row.target, claims, () =>
-    revokeNative(caller.authUserId, claims.sub, input.authorizationCode),
+    revokeNative(caller.authUserId, claims.sub, input.authorizationCode, clientId),
   )
   if (answer !== 'granted') refuseOAuthFailed()
   return { confirmed: true }
@@ -86,12 +89,17 @@ export async function startAppleReauth(input: {
 }
 
 /** Revokes through the app's own code, only when Apple's answer to it names the verified Apple ID. */
-async function revokeNative(authUserId: string, sub: string, code: string | undefined): Promise<boolean> {
-  if (code == null) return false
-  const exchanged = await exchangeAppleCode(code, APP_BUNDLE_ID)
+async function revokeNative(
+  authUserId: string,
+  sub: string,
+  code: string | undefined,
+  clientId: string | undefined,
+): Promise<boolean> {
+  if (code == null || clientId == null) return false
+  const exchanged = await exchangeAppleCode(code, clientId)
   if (exchanged == null || exchanged.sub !== sub) {
     await recordAuthEvent('handoff_failed', { authUserId, detail: { reason: 'apple_code_mismatch' } })
     return false
   }
-  return revokeAppleToken(exchanged.refreshToken, APP_BUNDLE_ID)
+  return revokeAppleToken(exchanged.refreshToken, clientId)
 }

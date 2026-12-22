@@ -216,7 +216,9 @@ The native app: `IOS_APP_ASSOCIATION_ENABLED` (`true` serves the Apple associati
 `ANDROID_CERT_SHA256` (the app's signing certificate fingerprints, a comma list; set serves
 `/.well-known/assetlinks.json`) stay unset in both environments until a native app ships. They go
 to Vercel like the provider keys, read through `$env/dynamic/private`. The app's minimum versions
-are no secret: they live in the `app_versions` row.
+are no secret: they live in the `app_versions` row. `APP_BUNDLE_IDS` stays unset in both environments: only a
+developer's stack sets it, to `rocks.grnyte,rocks.grnyte.dev`, and `npm run check:prod` fails a deployed
+environment whose link files name anything but `rocks.grnyte`.
 
 An access token: create the new one first, update the GitHub secret, then revoke the old one in the
 machine account's **Access tokens** tab.

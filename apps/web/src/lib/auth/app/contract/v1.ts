@@ -229,6 +229,7 @@ export const V1 = {
   },
   'oauth/start': {
     request: z.object({
+      appId: z.optional(z.string()),
       codeChallenge: z.string(),
       codeChallengeMethod: z.enum(['S256']),
       provider: z.enum(['apple', 'google']),
