@@ -1,4 +1,12 @@
-import { ASCENT_STATUS_COLORS, GRADE_COLORS, UNGRADED_COLOR, UNGRADED_COLOR_DARK } from '@grnyte/shared/theme/colors'
+import {
+  ASCENT_STATUS_COLORS,
+  BRAND_COLORS,
+  GRADE_COLORS,
+  GRADE_TEXT_COLORS,
+  UNGRADED_COLOR,
+  UNGRADED_COLOR_DARK,
+  UNGRADED_TEXT_COLOR,
+} from '@grnyte/shared/theme/colors'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -41,12 +49,26 @@ function token(block: string, name: string): string {
 
 describe('the shared colours against grnyte.css', () => {
   const light = css.slice(0, darkStart)
-  const dark = css.slice(darkStart)
+  // The dark block first: a token it does not override is read from the light one.
+  const dark = css.slice(darkStart) + light
 
   it('has the grade ramp and the ungraded neutral of both modes', () => {
     expect([1, 2, 3, 4].map((band) => token(light, `--grade-${band}`))).toEqual([...GRADE_COLORS])
     expect(token(light, '--grade-ungraded')).toBe(UNGRADED_COLOR)
     expect(token(dark, '--grade-ungraded')).toBe(UNGRADED_COLOR_DARK)
+  })
+
+  it('has the text colour of each grade band and of the ungraded neutral', () => {
+    expect([1, 2, 3, 4].map((band) => token(light, `--grade-${band}-fg`))).toEqual([...GRADE_TEXT_COLORS])
+    expect(token(light, '--grade-ungraded-fg')).toBe(UNGRADED_TEXT_COLOR)
+  })
+
+  it('has the brand violet and its text colour of both modes', () => {
+    const pair = (block: string) => ({
+      onTint: token(block, '--color-primary-contrast-500'),
+      tint: token(block, '--color-primary-500'),
+    })
+    expect({ dark: pair(dark), light: pair(light) }).toEqual(BRAND_COLORS)
   })
 
   it('has the ascent status accents', () => {

@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native'
-import type { BarColors } from './barColors'
+import { useTheme } from '../theme/useTheme'
 
 type Props = Omit<PressableProps, 'children' | 'style'> & {
-  colors: BarColors
   icon: (color: string) => ReactNode
   /** Set by the tab trigger this is the child of. */
   isFocused?: boolean
@@ -12,10 +11,11 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
 }
 
 /** One tab of the Android bar. Pill: the indicator holds icon and label. Rail: it holds the icon, the label sits below. */
-export function TabItem({ colors, icon, isFocused = false, label, shape, ...pressable }: Props) {
+export function TabItem({ icon, isFocused = false, label, shape, ...pressable }: Props) {
+  const theme = useTheme()
   const tone = isFocused
-    ? { fill: colors.indicator, ink: colors.onIndicator, weight: '700' as const }
-    : { fill: 'transparent', ink: colors.idle, weight: '500' as const }
+    ? { fill: theme.selected, ink: theme.onSelected, weight: '700' as const }
+    : { fill: 'transparent', ink: theme.muted, weight: '500' as const }
   const look = LOOKS[shape]
   // The bar has a fixed height, so its labels grow only a little with the system text.
   const text = (

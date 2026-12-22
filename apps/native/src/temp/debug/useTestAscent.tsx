@@ -2,8 +2,9 @@ import { enqueue, queuedWrites } from '@grnyte/shared/queue/queue'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 import { usePowerSync, useQuery, useStatus } from '@powersync/react'
 import { useEffect, useRef, useState } from 'react'
-import { Button, Text } from 'react-native'
+import { Button } from 'react-native'
 import { useSignedIn } from '../../sync/collections'
+import { ThemedText } from '../../theme/ThemedText'
 import { soloRoutes } from './soloRoutes'
 import { clear, read, write } from './stored'
 
@@ -61,7 +62,7 @@ export function useTestAscent() {
     ascent != null ? (
       <Button onPress={() => void remove()} title={row == null ? 'Forget the test ascent' : 'Delete the test ascent'} />
     ) : offered.length === 0 ? (
-      <Text>No route in a region of your own (or still syncing).</Text>
+      <ThemedText>No route in a region of your own (or still syncing).</ThemedText>
     ) : (
       offered
         .slice(0, 3)

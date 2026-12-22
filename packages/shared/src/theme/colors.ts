@@ -54,3 +54,13 @@ export const getGradeColor = (grade: null | number | undefined | { id: number })
   const band = getGradeBand(typeof grade === 'object' ? grade?.id : grade)
   return band == null ? UNGRADED_COLOR : GRADE_COLORS[band - 1]
 }
+
+/** The text colour on each band of `GRADE_COLORS`, and on the ungraded neutral. */
+export const GRADE_TEXT_COLORS = ['#18181b', '#18181b', '#ffffff', '#ffffff'] as const
+export const UNGRADED_TEXT_COLOR = '#18181b'
+
+/** grnyte's violet and the text on it. The light tint is the seed of the Android palette; dark lifts it and carries dark text. */
+export const BRAND_COLORS = {
+  dark: { onTint: '#21092c', tint: '#b66edb' },
+  light: { onTint: '#f8f3fb', tint: '#9549ba' },
+} as const

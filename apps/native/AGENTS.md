@@ -8,8 +8,8 @@ start and temporary screens only.
 
 By concern, no barrels:
 
-- `src/app/`: expo-router routes. `_layout.tsx` runs the start guard and puts the screens into
-  `src/start/SignedIn.tsx`, the one provider of the database and the collections.
+- `src/app/`: expo-router routes. `_layout.tsx` wraps everything in the theme (`src/theme/AppTheme.tsx`), runs the
+  start guard and puts the screens into `src/start/SignedIn.tsx`, the one provider of the database and the collections.
 - `src/app/(tabs)/`: the three tabs, each a stack. `_layout.android.tsx` is the Android navigator: headless tabs
   as a pill, or a rail from 840 dp wide and 480 dp high. `_layout.tsx` is the iOS one: `NativeTabs`, with the
   username's first character on a tinted disc as the Profile icon (`assets/avatar/`, drawn by
@@ -24,6 +24,10 @@ By concern, no barrels:
   writes `generated.ts` and `drawables.ts`, the only importers of lucide and of the Material Symbols. The package
   ships outlines only: `npx add-material-symbols --fill -o assets/icons <name>` fetches the filled drawing a new
   `filled` name needs.
+- `src/theme/`: `useTheme()` answers the colour roles of the appearance that is on, as hex values: the system's
+  colours with grnyte's violet on iOS, a Material palette from the violet on Android. Draw no colour literal
+  outside it, except the map's own in `map/style.ts`, and text in the default colour through `ThemedText`:
+  plain `Text` is black on iOS in dark too.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
   module that touches the device (key store, files, app state); no Node test loads it. It also defines the
   background task that sends the queue, and raises the refusal notification and the reminder of unsent changes.
