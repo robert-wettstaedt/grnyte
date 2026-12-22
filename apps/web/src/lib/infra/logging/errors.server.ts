@@ -1,11 +1,10 @@
 import { getRequestEvent } from '$app/server'
 import { requireLiveSession } from '$lib/auth/session/session.server'
-import type * as z from '$lib/components/forms/validation/zod'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { clientErrorLogs } from '$lib/infra/db/schema/schema'
 import { requireAppAdmin } from '$lib/infra/remote/access/require.server'
 import { desc, sql } from 'drizzle-orm'
-import type { clientErrorSchema, ErrorLogGroup } from './dto'
+import type { ErrorLogGroup } from './dto'
 
 // `bot/` and `bot;`, not bare `bot`: a real phone ships as "CUBOT".
 export const CRAWLER_AGENT = /bot[/;]|spider|crawler|Google-Read-Aloud|HeadlessChrome/i
@@ -49,25 +48,4 @@ export async function listErrorLogs(): Promise<ErrorLogGroup[]> {
     lastSeen: new Date(row.lastSeen).getTime(),
     paths: row.paths,
   }))
-}
-
-// Open on purpose (errors happen logged-out). No insert policy, so the privileged client writes and
-// `createdBy` comes from the session.
-// ponytail: open endpoint with a capped payload; add rate-limiting if it gets abused.
-export async function logClientError({ error, navigator, pathname }: z.output<typeof clientErrorSchema>) {
-  const { locals } = getRequestEvent()
-
-  const agent = (navigator as null | undefined | { userAgent?: unknown })?.userAgent
-  if (typeof agent === 'string' && CRAWLER_AGENT.test(agent)) {
-    return
-  }
-
-  await pinnedTx((tx) =>
-    tx.insert(clientErrorLogs).values({
-      createdBy: locals.user?.id ?? null,
-      error,
-      navigator: navigator ?? null,
-      pathname: pathname ?? null,
-    }),
-  )
 }

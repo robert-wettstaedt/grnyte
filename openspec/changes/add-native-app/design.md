@@ -950,8 +950,8 @@ the maps disclose nothing new.
 **The PWA keeps its reporter** (`reportClientError` in `apps/web/src/lib/infra/logging/capture/report.ts`, with its
 once-per-page dedupe and storm cap) and only changes what it sends: one Sentry envelope with one
 error event, posted to the same ingest, instead of the `logClientError` remote call. No Sentry SDK
-enters the PWA bundle. `logClientError` in `errors.remote.ts` stays one more release, for tabs loaded before the
-deploy. `/api/app/v1/client-errors` goes: no app build ever called it.
+enters the PWA bundle. `logClientError` in `errors.remote.ts` stayed one release, for tabs loaded before the
+deploy, and is removed. `/api/app/v1/client-errors` goes: no app build ever called it.
 
 ### 24. Foundations: Content links
 
