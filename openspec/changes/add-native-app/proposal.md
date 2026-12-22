@@ -339,8 +339,8 @@ those deploys: the old error remote function stays until they are gone.
 - **Moves into the shared library:** the icon list (names only; each client keeps its own Lucide
   map), `toSheetNav`, the sibling orders (`block/order.ts`, `orderRoutesByTopo`), the routes list's
   `sort.ts`, filter matching, the text-search rule, grade labels, the permission and distance
-  helpers, the reference helpers, and `apps/web/src/lib/components/display/text/Markdown/` (the remark
-  plugins); the PWA imports each back.
+  helpers, and the reference helpers and remark plugins, both already in
+  `packages/shared/src/markdown/`; the PWA imports each back.
 - **Dependencies (app package):** `@shopify/flash-list`, `lucide-react-native`, `react-native-svg`,
   and the remark packages through the shared library (`unified`, `remark-parse`, `remark-gfm`,
   `mdast-util-find-and-replace`, `unist-util-visit`).

@@ -2,10 +2,11 @@ import type { PhrasingContent, Root } from 'mdast'
 import { findAndReplace, type ReplaceFunction } from 'mdast-util-find-and-replace'
 import { type Plugin } from 'unified'
 
-export type ReferenceType = 'areas' | 'blocks' | 'routes' | 'users'
+const TYPES = ['areas', 'blocks', 'routes', 'users'] as const
+export type ReferenceType = (typeof TYPES)[number]
 
 /** The reference types every `!type:id!` reader and the editor share; matched case-insensitively. */
-export const REFERENCE_TYPES = 'areas|blocks|routes|users'
+export const REFERENCE_TYPES = TYPES.join('|')
 export const referenceRegex = `!(${REFERENCE_TYPES}):\\d+!`
 const referenceRegexWithBase64 = `!(${REFERENCE_TYPES}):\\d+:[A-Za-z0-9+/=]+!`
 
@@ -40,12 +41,7 @@ const decodeReferencePayload = (base64: string): null | string => {
 
 export type EncloseOptions = 'anchor' | 'strong'
 
-export interface MarkdownReferencesIds {
-  areas: number[]
-  blocks: number[]
-  routes: number[]
-  users: number[]
-}
+export type MarkdownReferencesIds = Record<ReferenceType, number[]>
 
 export const getReferences = (markdown: string): MarkdownReferencesIds => {
   const matchesIterator = markdown.matchAll(new RegExp(referenceRegex, 'gi'))
@@ -112,10 +108,12 @@ export const remarkReferences: Plugin<[RemarkReferencesOptions], Root> = ({ encl
       return []
     }
 
-    const [type, id, base64] = value
+    const [rawType, id, base64] = value
       .trim()
       .substring(1, value.length - 1)
       .split(':')
+    // Lowercased: the match is case-insensitive, the labels and the URL are not.
+    const type = rawType.toLowerCase() as ReferenceType
     const decoded = base64 == null ? null : decodeReferencePayload(base64)
 
     // Deleted target, or one this device cannot see right now: inert, muted text either way, and
@@ -125,10 +123,7 @@ export const remarkReferences: Plugin<[RemarkReferencesOptions], Root> = ({ encl
         children: [
           {
             type: 'text',
-            value:
-              decoded === REFERENCE_TOMBSTONE
-                ? labels.notFound(type as ReferenceType)
-                : labels.unavailable(type as ReferenceType),
+            value: decoded === REFERENCE_TOMBSTONE ? labels.notFound(type) : labels.unavailable(type),
           },
         ],
         data: { hName: 'span', hProperties: { class: 'reference-missing' } },
