@@ -5,3 +5,5 @@ x-issue: 1308
 x-paths:
   - 'apps/web/src/lib/infra/logging/**'
   - 'apps/web/src/routes/api/1/envelope/**'
+  - 'apps/web/src/lib/infra/hooks/auth.server.ts'
+  - 'apps/web/src/hooks.server.test.ts'

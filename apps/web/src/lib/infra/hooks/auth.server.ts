@@ -12,7 +12,7 @@ import { readRegionSettings } from '$lib/entities/membership/region/settings/set
 import { hasDeletionMarker } from '$lib/entities/membership/user/account/provision.server'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import * as schema from '$lib/infra/db/schema/schema'
-import { ERROR_INGEST } from '$lib/infra/logging/dto'
+import { ERROR_INGEST } from '$lib/infra/logging/capture/envelope'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
 import { error, redirect, type Handle, type RequestEvent } from '@sveltejs/kit'

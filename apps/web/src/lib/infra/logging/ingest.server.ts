@@ -1,7 +1,7 @@
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { clientErrorLogs } from '$lib/infra/db/schema/schema'
-import { MAX_ERROR_LENGTH } from './capture/stringify'
-import { ERROR_INGEST } from './dto'
+import { ERROR_INGEST } from './capture/envelope'
+import { MAX_ERROR_LENGTH, scoped } from './capture/stringify'
 import { CRAWLER_AGENT } from './errors.server'
 import { foldedNote, noteFailure } from './repeats.server'
 
@@ -31,7 +31,6 @@ function describeBuild(event: Json, userAgent: null | string) {
     os: { name: text(os.name) ?? null, version: text(os.version) ?? null },
     platform: text(event.platform) ?? null,
     release: text(event.release) ?? null,
-    // From the request header: one inside the report is a claim.
     userAgent: text(userAgent, 300) ?? null,
   }
 }
@@ -149,7 +148,7 @@ export async function ingestEnvelope(request: Request, userId: null | number): P
   const message = describeEvent(event)
   if (message === '') return 200
   const scope = text(record(event.tags).scope, 50)
-  const described = `${scope == null ? '' : `[${scope}] `}${message}`
+  const described = scoped(scope, message)
   const pathname = pathnameOf(event)
   // The whole text, frames too: one message thrown from two places is two failures, and a crash loop repeats its stack.
   const { folded, log } = noteFailure(`ingest|${userId}|${pathname}|${described}`)

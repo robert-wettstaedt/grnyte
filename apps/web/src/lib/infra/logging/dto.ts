@@ -21,6 +21,3 @@ export interface ErrorLogGroup {
   paths: string[]
   source: string
 }
-
-/** The error ingest, as the DSN `https://<key>@<origin>/1` names it. The key is public: every build ships it. */
-export const ERROR_INGEST = { key: 'grnyte', path: '/api/1/envelope/' } as const

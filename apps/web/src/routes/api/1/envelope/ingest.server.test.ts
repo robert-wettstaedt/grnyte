@@ -1,8 +1,7 @@
 // @vitest-environment node
 /** The ingest and flooding scenarios of `interface/error-reporting`, as envelopes posted to the route. Real database. */
 import { reachable, seedUsers, sql } from '$lib/infra/db/connection/testDb'
-import { errorEnvelope } from '$lib/infra/logging/capture/envelope'
-import { ERROR_INGEST } from '$lib/infra/logging/dto'
+import { ERROR_INGEST, errorEnvelope } from '$lib/infra/logging/capture/envelope'
 import { MAX_ENVELOPE_BYTES } from '$lib/infra/logging/ingest.server'
 import { gzipSync } from 'node:zlib'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
