@@ -31,16 +31,21 @@ export function useTestAscent() {
     // A second press before the first is stored would leave an ascent this screen cannot delete.
     if (logging.current) return
     logging.current = true
-    const { id } = await db.get<{ id: string }>('select uuid() as id')
-    const args = {
-      dateTime: new Date().toISOString().slice(0, 10),
-      routeId: String(route.nid),
-      type: 'attempt',
-      uuid: id,
+    try {
+      const { id } = await db.get<{ id: string }>('select uuid() as id')
+      const args = {
+        dateTime: new Date().toISOString().slice(0, 10),
+        routeId: String(route.nid),
+        type: 'attempt',
+        uuid: id,
+      }
+      await enqueue(db, 'ascents.create', sharedQueueable['ascents.create']!, args as never, account)
+      await write(KEY, id)
+      setAscent(id)
+    } catch (error) {
+      logging.current = false
+      throw error
     }
-    await enqueue(db, 'ascents.create', sharedQueueable['ascents.create']!, args as never, account)
-    await write(KEY, id)
-    setAscent(id)
   }
   const remove = async () => {
     // Nothing to delete after a sign-out that discarded it: only forget the id.

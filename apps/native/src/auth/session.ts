@@ -11,6 +11,8 @@ export interface KeyValueStore {
 export const STORAGE_KEY = 'grnyte.auth'
 const VALUE_NAMES = [STORAGE_KEY, `${STORAGE_KEY}-code-verifier`, `${STORAGE_KEY}-user`]
 const KEY_NAME = 'grnyte.auth.key'
+/** What `encodeURIComponent` can produce. */
+const ENCODED = /^[\w\-.!~*'()%]*$/
 
 /**
  * The session AES-encrypted in `values`, its key in `keys` (the device's secure store, too small for a session).
@@ -34,8 +36,11 @@ export function sessionStore({
   }
   return {
     clear: async () => {
-      await Promise.all(VALUE_NAMES.map((name) => values.removeItem(name)))
+      // The key goes whatever happens to the values: without it none of them can be read.
+      const removed = await Promise.allSettled(VALUE_NAMES.map((name) => values.removeItem(name)))
       await keys.removeItem(KEY_NAME)
+      const failed = removed.find((result) => result.status === 'rejected')
+      if (failed != null) throw failed.reason
     },
     getItem: async (name) => {
       const [counter, encrypted] = (await values.getItem(name))?.split(':') ?? []
@@ -44,7 +49,14 @@ export function sessionStore({
       const held = await key(false)
       if (held == null) return null
       const cipher = new aes.ModeOfOperation.ctr(held, new aes.Counter(aes.utils.hex.toBytes(counter)))
-      return decodeURIComponent(aes.utils.utf8.fromBytes(cipher.decrypt(aes.utils.hex.toBytes(encrypted))))
+      const text = aes.utils.utf8.fromBytes(cipher.decrypt(aes.utils.hex.toBytes(encrypted)))
+      // A key that does not open the value gives noise, and noise is nothing stored, never a locked key store.
+      if (!ENCODED.test(text)) return null
+      try {
+        return decodeURIComponent(text)
+      } catch {
+        return null
+      }
     },
     removeItem: (name) => values.removeItem(name),
     setItem: async (name, value) => {

@@ -106,8 +106,9 @@ export function createStart(deps: StartDeps) {
             const left = await queuedChanges(db, READ_STATE)
             if (left > 0) return { left }
           } catch {
-            // A database that cannot be read cannot say what is queued: the person decides.
-            return { left: 'unknown' as const }
+            // A database that cannot be read cannot say what is queued: the person decides. One a wipe closed
+            // meanwhile holds nothing to ask about.
+            if (open?.db === db) return { left: 'unknown' as const }
           }
         }
         // Aborted after 5 s by the client's fetch; whether it reached the service or not, the device is cleared.
