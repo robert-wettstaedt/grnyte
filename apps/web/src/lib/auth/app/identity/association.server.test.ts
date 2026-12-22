@@ -34,6 +34,7 @@ beforeEach(() => {
   env.APPLE_TEAM_ID = 'TEAM123456'
   delete env.IOS_APP_ASSOCIATION_ENABLED
   delete env.ANDROID_CERT_SHA256
+  delete env.APP_BUNDLE_IDS
 })
 
 describe('the Apple association file', () => {
@@ -45,6 +46,17 @@ describe('the Apple association file', () => {
     expect(body.webcredentials).toStrictEqual({ apps: ['TEAM123456.rocks.grnyte'] })
     expect(body.applinks.details).toHaveLength(1)
     expect(body.applinks.details[0].appIDs).toStrictEqual(['TEAM123456.rocks.grnyte'])
+  })
+
+  it('names every configured app ID, on a stack that lists the development app too', async () => {
+    env.IOS_APP_ASSOCIATION_ENABLED = 'true'
+    env.APP_BUNDLE_IDS = 'rocks.grnyte, rocks.grnyte.dev'
+    const body = await json(apple.GET)
+    const apps = ['TEAM123456.rocks.grnyte', 'TEAM123456.rocks.grnyte.dev']
+
+    expect(body.webcredentials).toStrictEqual({ apps })
+    expect(body.applinks.details).toHaveLength(1)
+    expect(body.applinks.details[0].appIDs).toStrictEqual(apps)
   })
 
   it('excludes /auth and /api before claiming exactly the content paths, never the whole site', async () => {
@@ -89,6 +101,17 @@ describe('the Android asset links file', () => {
           sha256_cert_fingerprints: ['AA:BB', 'CC:DD'],
         },
       },
+    ])
+  })
+
+  it('delegates to every configured package with the same fingerprints', async () => {
+    env.ANDROID_CERT_SHA256 = 'AA:BB'
+    env.APP_BUNDLE_IDS = 'rocks.grnyte,rocks.grnyte.dev'
+    const targets = (await json(android.GET)).map((statement: { target: unknown }) => statement.target)
+
+    expect(targets).toStrictEqual([
+      { namespace: 'android_app', package_name: 'rocks.grnyte', sha256_cert_fingerprints: ['AA:BB'] },
+      { namespace: 'android_app', package_name: 'rocks.grnyte.dev', sha256_cert_fingerprints: ['AA:BB'] },
     ])
   })
 

@@ -29,9 +29,12 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 ## 3. Sign-in (#1144)
 
 - [ ] 3.1 #1273 Native sign-in: outside setup
+  - Apply note (#1302): the setup also registers the development app on the developer's stack, as `deployment/README.md` lists: the Apple App ID `rocks.grnyte.dev`, the stack's GoTrue Apple client IDs, a second Android app in Firebase, and `APP_BUNDLE_IDS` in the web app's `.env`.
 - [ ] 3.2 #1274 Native sign-in: password, code and profile flows on device
 - [ ] 3.3 #1275 Native sign-in: Google and Apple through the browser handoff
+  - Apply note (#1302): on Android the app sends its own ID as `appId` on `oauth/start`, or the return goes to `rocks.grnyte:/auth`. Drive Apple sign-in and Google sign-in in "grnyte dev" against a developer's stack that lists both IDs.
 - [ ] 3.4 #1276 Native sign-in: re-auth, sign-out and app links on device
+  - Apply note (#1302): drive Confirm with Apple and a tapped content link in "grnyte dev" against a developer's stack that lists both IDs.
 - [ ] 3.5 #1277 Confirm with Apple on Android
 
 ## 4. Push (#1258)
@@ -75,13 +78,14 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 
 - [ ] 8.1 #1301 App language and Intl polyfills
   - Apply note (#1374): the emoji check itself already passed in Release builds on both platforms. Once the app can react, save an emoji reaction on an iPhone and an Android phone.
-- [ ] 8.2 #1302 App variants and version numbers
+- [x] 8.2 #1302 App variants and version numbers
   - Apply note (P56): the development variant is a development client that loads JS from a link; never distribute it, and keep the test that prod's default `APP_BUNDLE_IDS` refuses `rocks.grnyte.dev`.
   - Apply note (P66): take the `client_id` for Confirm with Apple from the verified token's `aud`, checked against `APP_BUNDLE_IDS`; `app_auth_flows` has no app ID column and needs none.
   - Apply note (P67): the maintainer steps also create the Apple App ID `rocks.grnyte.dev` with Sign in with Apple grouped under `rocks.grnyte`, Associated Domains and Push; F3.1 sets the development variant's scheme to `rocks.grnyte.dev`; the `oauth/start` start requirement in the native-handoff delta lists the optional app ID with the unknown-ID refusal; CONTEXT.md's return channel entry names `<appId>:/auth`; the app-links requirement on web credentials allows every configured app ID.
 - [ ] 8.3 #1303 App checks on pull requests
 - [ ] 8.4 #1304 Release workflow: signing, upload and source maps
   - Apply note (P57): a re-run reuses `github.run_number`, which the stores refuse as a repeated build number, so derive it from the run number and attempt; a manual start takes the tag as an input, since the version and the release for the maps come from it; add the `xcodebuild -exportArchive` step before the TestFlight upload.
+  - Apply note (#1302): set `APP_VARIANT=production`, `APP_VERSION_TAG`, `APP_BUILD_NUMBER` and the prod `EXPO_PUBLIC_*` values for the whole build, the prebuild and the bundle step included; `app.config.ts` refuses production against another origin. The first production build is also the check that it reaches prod.
 - [ ] 8.5 #1305 Update readiness: expo-updates and the no-update endpoint
   - Apply note (P58): sign the fixed "no update" answer once, offline, and serve that constant, so the signing key never sits on the server; record the endpoint in AGENTS.md's deploy-skew list as called by native builds.
 - [ ] 8.6 #1306 Error ingest in the Sentry format

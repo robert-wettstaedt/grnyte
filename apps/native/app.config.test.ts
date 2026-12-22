@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest'
+import { appConfig } from './app.config'
+
+const PROD = { APP_VARIANT: 'production', EXPO_PUBLIC_API_ORIGIN: 'https://grnyte.rocks' }
+const ids = (env: Record<string, string | undefined>) => {
+  const { android, ios, name, scheme } = appConfig(env)
+  return { bundle: ios?.bundleIdentifier, name, package: android?.package, scheme }
+}
+
+describe('the app variant', () => {
+  it('is the development app unless APP_VARIANT says production', () => {
+    const dev = {
+      bundle: 'rocks.grnyte.dev',
+      name: 'grnyte dev',
+      package: 'rocks.grnyte.dev',
+      scheme: 'rocks.grnyte.dev',
+    }
+
+    expect(ids({})).toEqual(dev)
+    expect(ids({ APP_VARIANT: 'development' })).toEqual(dev)
+    expect(ids(PROD)).toEqual({
+      bundle: 'rocks.grnyte',
+      name: 'grnyte',
+      package: 'rocks.grnyte',
+      scheme: 'rocks.grnyte',
+    })
+  })
+
+  it('gives each variant its own icon', () => {
+    expect(appConfig({}).icon).not.toBe(appConfig(PROD).icon)
+  })
+
+  it('refuses a variant it does not know', () => {
+    expect(() => appConfig({ APP_VARIANT: 'staging' })).toThrow('APP_VARIANT')
+  })
+
+  it('ties production to the prod server and keeps the development app off it', () => {
+    expect(() => appConfig({ ...PROD, EXPO_PUBLIC_API_ORIGIN: 'https://dev.example.com' })).toThrow('API_ORIGIN')
+    expect(() => appConfig({ APP_VARIANT: 'production' })).toThrow('API_ORIGIN')
+    expect(() => appConfig({ EXPO_PUBLIC_API_ORIGIN: 'https://grnyte.rocks' })).toThrow('API_ORIGIN')
+  })
+})
+
+describe('version numbers', () => {
+  const numbers = (env: Record<string, string | undefined>) => {
+    const { android, ios, version } = appConfig({ ...PROD, ...env })
+    return { buildNumber: ios?.buildNumber, version, versionCode: android?.versionCode }
+  }
+
+  it('come from the release tag and the build number', () => {
+    expect(numbers({ APP_BUILD_NUMBER: '42', APP_VERSION_TAG: 'app-v1.2.3' })).toEqual({
+      buildNumber: '42',
+      version: '1.2.3',
+      versionCode: 42,
+    })
+  })
+
+  it('fall back to a local build without them', () => {
+    expect(numbers({})).toEqual({ buildNumber: '1', version: '0.1.0', versionCode: 1 })
+  })
+
+  it.each(['v1.2.3', 'app-v1.2', 'app-v1.2.3-rc1', 'app-v1.2.3.4'])('refuse the tag %s', (tag) => {
+    expect(() => appConfig({ ...PROD, APP_VERSION_TAG: tag })).toThrow('APP_VERSION_TAG')
+  })
+
+  it.each(['0', '1.5', '-3', 'abc'])('refuse the build number %s', (build) => {
+    expect(() => appConfig({ ...PROD, APP_BUILD_NUMBER: build })).toThrow('APP_BUILD_NUMBER')
+  })
+})

@@ -1,5 +1,5 @@
 import { env } from '$env/dynamic/private'
-import { APP_BUNDLE_ID } from '$lib/auth/app/contract/constants'
+import { appBundleIds } from '$lib/auth/app/contract/appIds.server'
 import { verifyAppleJwt } from '$lib/auth/app/identity/appleToken.server'
 import { noticeAppleRemoved } from '$lib/auth/codes/mail.server'
 import { accountMethods, signInMethods } from '$lib/auth/methods/methods.server'
@@ -77,7 +77,7 @@ async function revocation(event: z.infer<typeof appleEvent>): Promise<number> {
 
 /** The verified claims, or the status to refuse with. */
 async function verifyNotification(payload: string): Promise<JWTPayload | number> {
-  const audiences = [env.APPLE_SERVICES_ID ?? '', APP_BUNDLE_ID]
+  const audiences = [env.APPLE_SERVICES_ID ?? '', ...appBundleIds()]
   const verdict = await verifyAppleJwt(payload, {
     audience: audiences,
     // Apple documents no retry; a day covers its delivery delay, and the event-time guards cover replays inside it.

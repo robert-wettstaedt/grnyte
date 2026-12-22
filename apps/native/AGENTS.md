@@ -34,6 +34,11 @@ From the repo root:
 - `npx expo prebuild`, then `npx expo run:ios --configuration Release` or `npx expo run:android`. `ios/` and
   `android/` are generated and ignored.
 
+- `APP_VARIANT=production` builds `rocks.grnyte` ("grnyte"); unset, a build is the development app
+  `rocks.grnyte.dev` ("grnyte dev"), which is never distributed. `app.config.ts` refuses production against
+  anything but the prod origin, and the development app against it. `APP_VERSION_TAG` (`app-v1.2.3`) and
+  `APP_BUILD_NUMBER` set the version numbers; prebuild again after changing any of the three.
+
 There is no component test runner: logic is tested in Node, and components and screens are checked in
 Storybook on the simulator and on devices.
 

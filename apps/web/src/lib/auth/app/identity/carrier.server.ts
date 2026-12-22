@@ -13,7 +13,7 @@ export const HANDOFF_CODE_LIFETIME_S = 60
 /** Rows outlive `expires_at` by this, so a late return or a replay is still recognised. */
 export const APP_AUTH_FLOW_GRACE_MS = 60 * 60 * 1000
 
-/** `returnTo` never carries a query: it is one of `APP_RETURNS`. */
+/** `returnTo` never carries a query: `startAppFlow` builds it from a listed app ID or the origin. */
 const back = (tx: OAuthTransaction, answer: Record<string, string>) => `${tx.returnTo}?${new URLSearchParams(answer)}`
 
 /**

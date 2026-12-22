@@ -83,6 +83,7 @@ beforeEach(() => {
   nonce.fixed = undefined
   account = { app_metadata: {}, id: crypto.randomUUID() }
   Object.assign(env, PROVIDER_ENV)
+  delete env.APP_BUNDLE_IDS
   fakeGoTrue(
     gotrue,
     () => account,
@@ -213,7 +214,9 @@ describe.skipIf(!reachable)('oauth/start', () => {
     ['a plain challenge', { codeChallengeMethod: 'plain' }],
     ['no challenge', { codeChallenge: undefined }],
     ['a challenge of the wrong length', { codeChallenge: 'short' }],
-    ['a return channel outside APP_RETURNS', { returnChannel: 'web' }],
+    ['a return channel that is neither ios nor android', { returnChannel: 'web' }],
+    ['the development app ID on a stack that does not list it', { appId: 'rocks.grnyte.dev' }],
+    ['the development app ID on the iOS channel', { appId: 'rocks.grnyte.dev', returnChannel: 'ios' }],
   ])('stores nothing for %s', async (_case, body) => {
     const { address, response } = start({ body })
 
@@ -229,6 +232,17 @@ describe.skipIf(!reachable)('oauth/start', () => {
     const [row] = await rowsOf(address)
 
     expect(await unseal(HANDOFF_INFO, row.transaction)).toMatchObject({ carrier: 'app', returnTo })
+  })
+
+  it.each([
+    ['rocks.grnyte.dev', 'rocks.grnyte.dev:/auth'],
+    [undefined, 'rocks.grnyte:/auth'],
+  ])('returns to the app that started on a stack listing both app IDs (%s)', async (appId, returnTo) => {
+    env.APP_BUNDLE_IDS = 'rocks.grnyte, rocks.grnyte.dev'
+    const { address } = await started({ body: { appId, returnChannel: 'android' } })
+    const [row] = await rowsOf(address)
+
+    expect(await unseal(HANDOFF_INFO, row.transaction)).toMatchObject({ returnTo })
   })
 
   it('refuses a provider this deployment has not configured', async () => {
@@ -606,7 +620,8 @@ describe.skipIf(!reachable)('oauth/exchange', () => {
 /** Native Apple: tokens signed with the fake issuer's key, served as a local key set. */
 const APP_AUD = 'rocks.grnyte'
 const rawNonce = () => randomBytes(32).toString('base64url')
-const appleToken = (claims: { email?: string; nonce: string; sub?: string }) =>
+const DEV_AUD = 'rocks.grnyte.dev'
+const appleToken = (claims: { aud?: string; email?: string; nonce: string; sub?: string }) =>
   signIdToken('apple', { aud: APP_AUD, sub: `apple-${crypto.randomUUID()}`, ...claims })
 /** The same claims under a key the set does not hold. */
 async function forged(claims: { email?: string; nonce: string; sub?: string }) {
@@ -682,6 +697,21 @@ describe.skipIf(!reachable)('native Apple', () => {
       expect((await verifyAccessToken(session.access_token)).ok).toBe(true)
     })
 
+    it("refuses the development app's token unless the stack lists its app ID", async () => {
+      const email = uniqueEmail('dev')
+      await confirmedAccount(email)
+      const attempt = async () => {
+        const raw = rawNonce()
+        const idToken = await appleToken({ aud: DEV_AUD, email, nonce: sha256hex(raw) })
+        return (await native({ idToken, rawNonce: raw })).json()
+      }
+
+      expect(await attempt()).toEqual({ error: { code: 'auth_oauthFailedBody' } })
+      env.APP_BUNDLE_IDS = `${APP_AUD},${DEV_AUD}`
+      // Past the audience check: the refusal is now the account's.
+      expect(await attempt()).toEqual({ error: { code: 'auth_oauthExistsBody' } })
+    })
+
     it('refuses when Apple is not configured here', async () => {
       env.APPLE_SERVICES_ID = ''
       const raw = rawNonce()
@@ -755,11 +785,12 @@ describe.skipIf(!reachable)('native Apple', () => {
       body: Record<string, unknown>,
       extra: Record<string, unknown> = {},
       sub = who.sub,
+      aud = APP_AUD,
     ) {
       const { flowId, nonce: digest } = V1['reauth/apple/start'].response.parse(
         await (await appleStart(who.token, body)).json(),
       )
-      const idToken = await appleToken({ nonce: digest, sub })
+      const idToken = await appleToken({ aud, nonce: digest, sub })
       return { answer: await appleConfirm(who.token, { flowId, idToken, ...extra }), flowId, idToken }
     }
 
@@ -863,22 +894,39 @@ describe.skipIf(!reachable)('native Apple', () => {
       await expectRefused(answer, who.id)
     })
 
-    it("revokes an account deletion through the app's own code under the bundle ID, and records it", async () => {
-      const who = await appleAccount()
-      issuer.issue({ sub: who.sub })
-      const { answer } = await confirmFlow(
-        who,
-        { action: 'account.delete', target: 'self' },
-        { authorizationCode: 'code-1' },
-      )
+    it.each([
+      ['the app', APP_AUD, ''],
+      ['the development app on a stack listing it', DEV_AUD, `${APP_AUD},${DEV_AUD}`],
+    ])(
+      "revokes an account deletion through the code of %s under that app's ID, and records it",
+      async (_app, aud, ids) => {
+        env.APP_BUNDLE_IDS = ids
+        const who = await appleAccount()
+        issuer.issue({ sub: who.sub })
+        const { answer } = await confirmFlow(
+          who,
+          { action: 'account.delete', target: 'self' },
+          { authorizationCode: 'code-1' },
+          who.sub,
+          aud,
+        )
 
-      expect(await answer.json()).toEqual({ confirmed: true })
-      expect(issuer.tokenRequests.map(({ body }) => body.get('client_id'))).toEqual([APP_AUD])
-      expect(issuer.revocations.map((body) => body.get('client_id'))).toEqual([APP_AUD])
-      expect(recorded).toHaveBeenCalledWith('apple_revoked', {
-        authUserId: who.id,
-        detail: { action: 'account.delete', provider: 'apple', target: who.id },
-      })
+        expect(await answer.json()).toEqual({ confirmed: true })
+        expect(issuer.tokenRequests.map(({ body }) => body.get('client_id'))).toEqual([aud])
+        expect(issuer.revocations.map((body) => body.get('client_id'))).toEqual([aud])
+        expect(recorded).toHaveBeenCalledWith('apple_revoked', {
+          authUserId: who.id,
+          detail: { action: 'account.delete', provider: 'apple', target: who.id },
+        })
+      },
+    )
+
+    it("refuses the development app's confirmation unless the stack lists its app ID", async () => {
+      const who = await appleAccount()
+      const { flowId, nonce } = await startRegionDelete(who.token)
+      const idToken = await appleToken({ aud: DEV_AUD, nonce, sub: who.sub })
+
+      await expectRefused(await appleConfirm(who.token, { flowId, idToken }), who.id)
     })
 
     it("revokes nothing for an attacker's own code, and records the mismatch", async () => {
