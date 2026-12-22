@@ -141,14 +141,14 @@ First red test: a new ascent dated today with 8.4 degrees and 62 percent opens o
 ## 10. Copy
 
 - [x] 10.1 Add the `forecast_*` keys to `packages/shared/messages/en.json` and `de.json` (modify), sorted, one prefix, no em-dashes, and replace every literal string from groups 6 to 9. Verify the message tests pass, no user-facing literal is left in the new components, and no new key uses the word "conditions".
-- [ ] 10.2 Add "forecast" and "CondiCaster crag" to `CONTEXT.md` (modify), each distinguished from an ascent's conditions and from the prose word "crag". Verify the two entries read correctly beside the existing sector entry.
-- [ ] 10.3 Add the passage on the rounded position to `legal/privacy/privacy.en.html` and `privacy.de.html` (modify). Verify both render at `/legal/privacy` and name CondiCaster.
-- [ ] 10.4 Add the entry on the forecast to `help/faq/faq.en.html` and `faq.de.html` (modify). Verify both render at `/help/faq`.
+- [x] 10.2 Add "forecast" and "CondiCaster crag" to `CONTEXT.md` (modify), each distinguished from an ascent's conditions and from the prose word "crag". Verify the two entries read correctly beside the existing sector entry.
+- [x] 10.3 Add the passage on the rounded position to `legal/privacy/privacy.en.html` and `privacy.de.html` (modify). Verify both render at `/legal/privacy` and name CondiCaster.
+- [x] 10.4 Add the entry on the forecast to `help/faq/faq.en.html` and `faq.de.html` (modify). Verify both render at `/help/faq`.
 
 ## 11. Verification sweep
 
-- [ ] 11.1 Over the touched paths: `npx prettier --write`, `npx eslint`, the shared tests, the web `browser` and `server` projects, the root `repo` project, both typechecks, `npm run lint:unused`, `lint:duplication`, `lint:health`. Verify all clean and no generated file changed.
-- [ ] 11.2 Drive the running app on a throwaway stack with fixtures on, at 375x667 and 1280x800, as an admin and as a member: switch on, see the placeholder turn into the pill on a plain area, a sector, a block and a route page without reloading and without the action bar moving, open each forecast screen, log an ascent and see its conditions filled in, go offline and reopen, switch off. Verify every scenario of the spec that names a screen, and at 1280x800 that the forecast screen and the More menu are never visible together.
+- [x] 11.1 Over the touched paths: `npx prettier --write`, `npx eslint`, the shared tests, the web `browser` and `server` projects, the root `repo` project, both typechecks, `npm run lint:unused`, `lint:duplication`, `lint:health`. Verify all clean and no generated file changed.
+- [x] 11.2 Drive the running app on a throwaway stack with fixtures on, at 375x667 and 1280x800, as an admin and as a member: switch on, see the placeholder turn into the pill on a plain area, a sector, a block and a route page without reloading and without the action bar moving, open each forecast screen, log an ascent and see its conditions filled in, go offline and reopen, switch off. Verify every scenario of the spec that names a screen, and at 1280x800 that the forecast screen and the More menu are never visible together.
 
 ## Workflow follow-up
 

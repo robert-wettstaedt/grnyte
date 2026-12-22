@@ -151,6 +151,19 @@ A topo's picture; "photo" alone where the topo is clear, as in copy and code (`p
 `TopoPhotoStrip`). Not "topo image" or "topo file". It is stored as a `files`
 row, but "file" stays the storage word: `files` also holds videos, and a topo's file is always a photo.
 
+**forecast**
+What CondiCaster expects the climbing to be like at a place: by the hour for today (score, temperature,
+humidity, wind, rain) and by the day for three days (score, high, low). Off in a region until an admin
+switches it on. German: `Vorhersage`. Never "weather": the score judges the climbing. Not an ascent's
+**conditions** (`Bedingungen`), the temperature and humidity saved on it: those are the member's own
+entry, also when the form started them from the forecast.
+
+**CondiCaster crag**
+The public crag on CondiCaster nearest to a block's or area's rounded position, so copy calls it nearby,
+never the nearest: its pages show that crag's forecast (`crag_id` in the `forecast_*` tables). It is the
+service's record, never one of ours, and the only record called a crag: everywhere else the word is
+prose (see **sector**). German copy says "Gebiet auf CondiCaster".
+
 **geolocation**
 Where a block or parking spot sits on the map: a `geolocations` row, its fk, and every code name
 for it (`blockGeolocationSchema`, `guidebook/block/geolocation/geolocation.ts`, `blocks.setGeolocation`). Copy says

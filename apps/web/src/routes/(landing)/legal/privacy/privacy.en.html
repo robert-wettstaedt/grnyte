@@ -429,6 +429,15 @@
 </p>
 
 <p>
+  One more outside service gets a request, and it learns nothing about you. CondiCaster (condicaster.wtf) supplies the
+  climbing forecast, which stays off until an admin of your region switches it on. In a region where it is on, my server
+  asks CondiCaster for a public crag nearby and its forecast, and to find that crag it sends a position rounded to about
+  10 km. Places that round to different positions are looked up one by one, so CondiCaster can receive several such
+  positions. My server never sends an exact location, a name from your guidebook, or anything about you or another
+  member. The request comes from my server and not from your device, so CondiCaster does not see your IP address either.
+</p>
+
+<p>
   Notifications to the {name} app bring two more companies. {name} hands each one to Apple for an iPhone or to Google
   for an Android phone, with its title and text, and they deliver it to the phone (section 2.5). That text can name
   another member and what they did. Nothing goes to either unless the person receiving it allowed notifications in the
@@ -600,8 +609,13 @@
   </li>
   <li>
     write records: 30 days. When you save something, I keep a random id for that write, your account, which action it
-    was, and the answer the app got, which can contain what you typed, such as an invited address. This is so that a
-    write your device sends twice applies only once. Deleting your account deletes them.
+    was, and the answer the app got, which can contain what you typed, such as an invited address. Opening a page counts
+    too where it makes the app ask for a new forecast: the record then names that action and the time, not the page.
+    This is so that a write your device sends twice applies only once. Deleting your account deletes them.
+  </li>
+  <li>
+    forecast requests: usually one day. I count how many requests a region has sent to CondiCaster that day, with the
+    account that owns the region, so that no region uses up what all of them share.
   </li>
   <li>
     Apple mail forwarding (section 2.10): whether your private Apple address still forwards, kept as a keyed hash of the

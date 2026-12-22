@@ -465,6 +465,17 @@
 </p>
 
 <p>
+  Noch ein fremder Dienst erhält eine Anfrage, und er erfährt dabei nichts über dich. CondiCaster (condicaster.wtf)
+  liefert die Kletter-Vorhersage, die ausgeschaltet bleibt, bis ein Admin deiner Region sie einschaltet. In einer
+  Region, in der sie an ist, fragt mein Server CondiCaster nach einem öffentlichen Gebiet in der Nähe und dessen
+  Vorhersage, und um dieses Gebiet zu finden, sendet er eine auf etwa 10 km gerundete Position. Orte, die auf
+  verschiedene Positionen gerundet werden, werden einzeln abgefragt, CondiCaster kann also mehrere solche Positionen
+  erhalten. Mein Server sendet nie einen genauen Standort, einen Namen aus deinem Kletterführer oder etwas über dich
+  oder ein anderes Mitglied. Die Anfrage kommt von meinem Server und nicht von deinem Gerät, deshalb sieht CondiCaster
+  auch deine IP-Adresse nicht.
+</p>
+
+<p>
   Benachrichtigungen an die {name}-App bringen zwei weitere Unternehmen mit sich. {name} übergibt jede davon an Apple
   bei einem iPhone oder an Google bei einem Android-Telefon, mit Titel und Text, und sie stellen sie dem Telefon zu
   (Abschnitt 2.5). Dieser Text kann ein anderes Mitglied nennen und was es getan hat. An keines der beiden geht etwas,
@@ -651,8 +662,13 @@
   <li>
     Speichervorgänge: 30 Tage. Wenn du etwas speicherst, bewahre ich eine zufällige Kennung dieses Vorgangs auf, dein
     Konto, um welche Aktion es ging und die Antwort an die App, die enthalten kann, was du eingegeben hast, etwa eine
-    eingeladene Adresse. So wird ein Vorgang, den dein Gerät zweimal sendet, nur einmal ausgeführt. Löschst du dein
-    Konto, werden sie gelöscht.
+    eingeladene Adresse. Auch das Öffnen einer Seite zählt dazu, wenn die App dabei eine neue Vorhersage anfordert:
+    Gespeichert werden dann diese Aktion und der Zeitpunkt, nicht die Seite. So wird ein Vorgang, den dein Gerät zweimal
+    sendet, nur einmal ausgeführt. Löschst du dein Konto, werden sie gelöscht.
+  </li>
+  <li>
+    Vorhersage-Anfragen: in der Regel einen Tag. Ich zähle, wie viele Anfragen eine Region an diesem Tag an CondiCaster
+    gesendet hat, zusammen mit dem Konto, dem die Region gehört, damit keine Region aufbraucht, was sich alle teilen.
   </li>
   <li>
     Apple-Weiterleitung (Abschnitt 2.10): ob deine private Apple-Adresse noch weiterleitet, gespeichert als Hashwert der
