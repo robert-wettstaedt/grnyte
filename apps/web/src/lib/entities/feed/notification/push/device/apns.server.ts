@@ -1,14 +1,11 @@
 import { env } from '$env/dynamic/private'
-import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
-import { devicePushTokens } from '$lib/infra/db/connection/serverOnly'
 import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import type { PushPayload } from '@grnyte/shared/push/payload'
-import { and, eq } from 'drizzle-orm'
 import { importPKCS8, SignJWT } from 'jose'
 import { createHash } from 'node:crypto'
 import { connect, constants, type ClientHttp2Session } from 'node:http2'
 import { notePushFailure } from '../push.server'
-import type { DevicePushToken } from './tokens.server'
+import { deleteDeadToken, type DevicePushToken } from './tokens.server'
 
 /** Apple's hosts by the build's environment, and how long one send may take. Mutable for the tests' stand-in. */
 export const APNS = {
@@ -62,12 +59,7 @@ export async function sendApns(device: DevicePushToken, payload: PushPayload): P
     if (status === 200) return true
 
     if (status === 410) {
-      // By token too: a registration that replaced it since the read is a live one.
-      await pinnedTx((tx) =>
-        tx
-          .delete(devicePushTokens)
-          .where(and(eq(devicePushTokens.id, device.id), eq(devicePushTokens.token, device.token))),
-      )
+      await deleteDeadToken(device)
       return false
     }
     const reason = /"reason"\s*:\s*"(\w+)"/.exec(text)?.[1] ?? 'no reason'
