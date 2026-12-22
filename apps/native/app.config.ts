@@ -6,7 +6,8 @@ const config: ExpoConfig = {
     allowBackup: false,
     package: 'rocks.grnyte.dev',
   },
-  ios: { bundleIdentifier: 'rocks.grnyte.dev' },
+  // The signing team comes from the environment, never from this file.
+  ios: { appleTeamId: process.env.APPLE_TEAM_ID, bundleIdentifier: 'rocks.grnyte.dev' },
   name: 'grnyte dev',
   plugins: ['expo-router'],
   scheme: 'rocks.grnyte.dev',
