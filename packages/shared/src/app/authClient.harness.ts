@@ -1,4 +1,4 @@
-import type { SessionAuth, StoredSession } from './checkSession'
+import type { SessionAuth, StoredSession } from '#app/checkSession'
 
 export type Stored = null | { token: string; userId: string }
 

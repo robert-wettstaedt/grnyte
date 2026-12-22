@@ -14,7 +14,9 @@ By concern, no barrels:
   module that touches the device (key store, files, app state); no Node test loads it.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
   folder imports another; `src/app/` passes what one needs from the other. Nothing outside `src/temp/` and
-  `src/app/` imports from it, so deleting a folder removes its mechanics whole.
+  `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception, to go with
+  `src/temp/debug/` (#1150): the transport switch and `reconnect` in `sync/start.ts`, and `marks` in
+  `sync/native.ts`, exist only for the debug screen.
 
 Import the shared library as `@grnyte/shared/<path>`, never through its `#` aliases. Copy is read from the
 catalogue's English JSON (`@grnyte/shared/messages/en`) until the language runtime lands; a plural entry cannot

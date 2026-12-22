@@ -73,7 +73,8 @@ export function createStart(deps: StartDeps) {
       // A failed clear must not keep the files: they are deleted next.
       await closing?.db.disconnectAndClear().catch(() => undefined)
       await closing?.db.close().catch(() => undefined)
-      await deps.database.remove()
+      // A file that will not go must not keep the session: the next start with none stored removes it.
+      await deps.database.remove().catch(() => undefined)
       await deps.store.clear()
       deps.signedOut()
     })().finally(() => void (wiping = undefined)))

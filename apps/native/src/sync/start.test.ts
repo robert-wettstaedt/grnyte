@@ -100,7 +100,10 @@ const create = (storage: KeyValueStore = memory()) => {
           database: { dbFilename: `${account}.sqlite`, dbLocation: dir, implementation: { type: 'node:sqlite' } },
           schema,
         }),
-      remove: async () => files().forEach((file) => rmSync(join(dir, file))),
+      remove: async () => {
+        if (removeFails) throw new Error('busy')
+        files().forEach((file) => rmSync(join(dir, file)))
+      },
     },
     drainMs: 500,
     endpoint: `http://127.0.0.1:${(sync.address() as AddressInfo).port}`,
@@ -115,6 +118,7 @@ const create = (storage: KeyValueStore = memory()) => {
   return auth
 }
 const memory = () => memoryStore(held)
+let removeFails = false
 
 beforeEach(async () => {
   dir = mkdtempSync(join(tmpdir(), 'grnyte-native-'))
@@ -322,6 +326,19 @@ describe('wipe', () => {
     expect(files()).toContain('a.sqlite')
     expect(await queuedWrites(app.database()!)).toBe(1)
     expect(signedOut).not.toHaveBeenCalled()
+  })
+
+  it('clears the session and shows sign-in when a file cannot be deleted', async () => {
+    store('a')
+    create()
+    app.start('a')
+    removeFails = true
+
+    await app.wipe().catch(() => undefined)
+    removeFails = false
+
+    expect(held.size).toBe(0)
+    expect(signedOut).toHaveBeenCalledTimes(1)
   })
 
   it('removes a database file left behind when no session is stored', async () => {
