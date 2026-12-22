@@ -9,8 +9,6 @@ import { createAuth } from '../auth/client'
 import { sessionStore } from '../auth/session'
 import { createStart } from './start'
 
-// The device edges of the start: the one module here no Node test loads.
-
 /** A folder of its own, so clearing the device is deleting what is in it. */
 // Under the documents folder: the file module may write nowhere outside it and the cache.
 const folder = () => new Directory(Paths.document, 'sync')
