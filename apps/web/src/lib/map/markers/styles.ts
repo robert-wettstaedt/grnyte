@@ -1,6 +1,6 @@
 import { HALF_SIZE } from '@grnyte/shared/geo/mercator'
 import { fade, nameZoom } from '@grnyte/shared/map/markers/fade'
-import { HULL_PAD_METRES, hullGrowth, type Hull, type LonLat } from '@grnyte/shared/map/markers/hull'
+import type { LonLat } from '@grnyte/shared/map/markers/hull'
 import {
   HULL_ORDER,
   HULL_TINT_OPACITY,
@@ -39,8 +39,8 @@ export interface MapMarker extends TapTarget {
   count: number
   estimated?: boolean
   grades: Map<number, number>
-  /** For an area or sector, `shape` in map metres. */
-  hull?: { out: Hull['out']; shape: Polygon }
+  /** For an area or sector, in map metres. */
+  hull?: Polygon
   /** Absent where a tap leads nowhere, as on the reorder map. */
   id?: number
   /** An area or sector with a single spot: once its block shows there is nothing left to outline. */
@@ -53,6 +53,8 @@ const nameFont = (kind: MarkerKind) => `600 ${kind === 'area' ? 13 : 12}px sans-
 const HALO_WIDTH = 3
 /** OpenLayers counts the halo and the shadow as part of the boxes that must not touch. */
 const nameGap = (theme: MapTheme) => HALO_WIDTH + (theme.shadow == null ? 2 : SHADOW_WIDTH + 1)
+/** From the lowest point of an outline to a name below it. */
+const FOOT_GAP = HALO_WIDTH + 1
 const HULL_SHADOW_OPACITY = 0.22
 
 const DOT_Z = 1
@@ -102,7 +104,7 @@ export const resolutionAt = (zoom: number) => (2 * HALF_SIZE) / 256 / 2 ** zoom
 
 /** The longer side of a marker's hull, in pixels. */
 const acrossOf = ({ hull }: MapMarker, zoom: number) => {
-  const box = hull?.shape.getExtent()
+  const box = hull?.getExtent()
   return box == null ? Infinity : Math.max(getWidth(box), getHeight(box)) / resolutionAt(zoom)
 }
 
@@ -154,13 +156,6 @@ export const nameStart = (marker: MapMarker, look: MapLook, side: Side = 'below'
     findNameStart(marker, look, side),
   )
 
-/** The outline as drawn, clear of what lies in it, in map metres. */
-export function outlineOf(marker: MapMarker, look: MapLook): [number, number][] {
-  const { out, shape } = marker.hull!
-  const growth = outlineGrowth(marker, look) * resolutionAt(look.zoom)
-  return shape.getCoordinates()[0].map(([x, y], i) => [x + growth * out[i][0], y + growth * out[i][1]])
-}
-
 function findNameStart(marker: MapMarker, look: MapLook, side: Side): number {
   const alone = isAlone(marker, look)
   const gap = nameGap(themeOf(look))
@@ -168,22 +163,11 @@ function findNameStart(marker: MapMarker, look: MapLook, side: Side): number {
   if (marker.hull == null || (alone ? marker.key !== look.selected : isCovered(marker, look))) return start
   const [x, y] = fromLonLat(marker.at)
   const resolution = resolutionAt(look.zoom)
-  if (alone) return (y - marker.hull.shape.getExtent()[1]) / resolution + footOffset(marker, look)
-  const line = outlineOf(marker, look).map(([lx, ly]): [number, number] => [
-    (lx - x) / resolution,
-    (y - ly) / resolution,
-  ])
+  if (alone) return (y - marker.hull.getExtent()[1]) / resolution + FOOT_GAP
+  const line = marker.hull
+    .getCoordinates()[0]
+    .map(([lx, ly]): [number, number] => [(lx - x) / resolution, (y - ly) / resolution])
   return startPast(line, side, { gap, start, width: nameWidth(marker) })
-}
-
-/** From the lowest point of its hull to a name below its outline. */
-const footOffset = (marker: MapMarker, look: MapLook) => Math.round(outlineGrowth(marker, look)) + HALO_WIDTH + 1
-
-/** How far outside its geometry an outline draws, in pixels. */
-export function outlineGrowth(marker: MapMarker, { selected, zoom }: MapLook): number {
-  if (marker.kind !== 'area' && marker.kind !== 'sector') return 0
-  const pad = HULL_PAD_METRES / Math.cos((marker.at[1] * Math.PI) / 180) / resolutionAt(zoom)
-  return hullGrowth(marker.kind, zoom, markerZooms(marker, selected), pad)
 }
 
 /** The direction of a name, seen from its marker's centre. */
@@ -203,12 +187,12 @@ export function labelStyle(marker: MapMarker, look: MapLook, side?: Side): Style
   // Selected, it always shows, and in the middle it would sit on its own blocks.
   const foot =
     alone && selected && marker.hull != null
-      ? new Point([fromLonLat(marker.at)[0], marker.hull.shape.getExtent()[1]])
+      ? new Point([fromLonLat(marker.at)[0], marker.hull.getExtent()[1]])
       : undefined
   const rest = { ...look, zoom: nameZoom(look.zoom) }
   // Its marker is fading in: the next level is the first to have a place for the name.
   if (!alone && isAlone(marker, rest)) rest.zoom++
-  const from = foot != null ? footOffset(marker, rest) : alone ? 0 : nameStart(marker, rest, side)
+  const from = foot != null ? FOOT_GAP : alone ? 0 : nameStart(marker, rest, side)
   return [
     cached(marker, ['label', opacity, alone, selected, look.dark, side, from].join(), () => {
       const theme = themeOf(look)

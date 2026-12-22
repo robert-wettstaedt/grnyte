@@ -216,9 +216,7 @@ screens save a list (forms, the topo editor), since none of the four areas here 
 - Outlines are fill and line layers with no `maxzoom`, one set per pair of `fullFrom` and `handover`. Each fades by an
   `interpolate` on zoom with constant outputs from `fade`, since MapLibre samples outputs read from a feature at
   whole zooms only. A shape with one spot loses its outline with its tint, unless it is selected.
-- Zoomed out, an outline draws further out by `hullGrowth` pixels. A negative `line-offset` should do that, but the fill
-  does not grow with it, and the amount depends on latitude (`pad`), which a constant output cannot carry. Try it on a
-  phone before the layers settle. Taps on an outline use the shape as drawn.
+- An outline keeps a fixed margin on the ground (`hullPad`), so its layers need no offset and taps use the shape as drawn.
 - Each group of markers is one drawn symbol layer that ignores placement, plus an unseen copy that blocks labels from
   the middle of its own swap to the middle of the next. Splitting the drawn layer by phase makes markers blink at a
   handover. The drawn layer's zoom range reaches half a level past its fades on both sides: MapLibre loads a layer per

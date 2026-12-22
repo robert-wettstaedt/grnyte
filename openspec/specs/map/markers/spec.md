@@ -74,8 +74,10 @@ around it and two as a capsule. Every hull SHALL use one neutral tint, the same 
 colour on the map stands for grade only. A hull SHALL be the same shape on the web and the native app for
 the same blocks.
 
-In full view the outline SHALL stay clear of the markers and outlines of everything inside it, with a visible gap, at every
-zoom: where the margin in metres is too narrow on screen, the outline SHALL draw further out.
+The margin SHALL be a fixed distance on the ground, so an outline scales exactly with the map and never shrinks or grows
+against it during a zoom. It SHALL be wider for an area than for a sector, and wider still for an area that holds other
+areas, so no outline touches the outlines inside it. From the zoom where block names show it SHALL clear the
+block markers inside it. Zoomed further out, markers keep their size and MAY touch or cover it.
 
 #### Scenario: An L-shaped crag
 
@@ -87,9 +89,14 @@ zoom: where the margin in metres is too narrow on screen, the outline SHALL draw
 - **WHEN** an area has a single located block
 - **THEN** it SHALL draw as a circle around that block
 
+#### Scenario: Zooming across a tier
+
+- **WHEN** a reader zooms in or out, also across a zoom where a tier swaps
+- **THEN** every outline SHALL keep its place on the ground
+
 #### Scenario: Blocks at the edge of their sector
 
-- **WHEN** a sector's blocks have just come into full view
+- **WHEN** a sector's block names show
 - **THEN** its outline SHALL NOT touch their markers, and its area's outline SHALL NOT touch the sector's
 
 #### Scenario: Adding a block among the others
