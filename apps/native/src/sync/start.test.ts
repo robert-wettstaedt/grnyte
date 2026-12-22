@@ -25,6 +25,8 @@ let sync: Server
 let streams: string[]
 /** Every app request, in order: `renew`, `logout` or `mutate`. */
 let calls: string[]
+/** The last sign-out request's address: it says which devices the service signs out. */
+let logoutUrl = ''
 let replies: { logout: Reply; mutate: Reply; renew: Reply }
 let held: Map<string, string>
 let now: number
@@ -62,7 +64,10 @@ const reply = (kind: 'logout' | 'mutate' | 'renew', init?: RequestInit) => {
 const fetch = ((input: string, init?: RequestInit) => {
   const url = String(input)
   if (url.includes('grant_type=refresh_token')) return reply('renew', init)
-  if (url.includes('/logout')) return reply('logout', init)
+  if (url.includes('/logout')) {
+    logoutUrl = url
+    return reply('logout', init)
+  }
   if (url === `${API}/api/sync/mutate`) return reply('mutate', init)
   return Promise.reject(new Error(`unexpected ${url}`))
 }) as typeof globalThis.fetch
@@ -342,6 +347,7 @@ describe('signOut', () => {
 
     expect(calls.indexOf('mutate')).toBeGreaterThan(-1)
     expect(calls.lastIndexOf('mutate')).toBeLessThan(calls.indexOf('logout'))
+    expect(logoutUrl).toContain('scope=local')
     expect(files()).toEqual([])
     expect(held.size).toBe(0)
     expect(signedOut).toHaveBeenCalledTimes(1)
