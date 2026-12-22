@@ -5,7 +5,7 @@ import { buildCollections } from '@grnyte/shared/powersync/collections'
 import { PowerSyncContext, usePowerSync, useStatus } from '@powersync/react'
 import { Stack } from 'expo-router'
 import { lazy, useEffect, useState } from 'react'
-import { Button, Text, View } from 'react-native'
+import { Button, Text, useColorScheme, View } from 'react-native'
 import { guard, type StartView } from '../auth/guard'
 import { SignedInContext } from '../sync/collections'
 import { app, events, store, VERSION } from '../sync/native'
@@ -29,12 +29,7 @@ function Layout() {
 
   if (view == null) return null
   if (view.show === 'tryAgain') {
-    return (
-      <View style={{ flex: 1, gap: 12, justifyContent: 'center', padding: 24 }}>
-        <Text testID="storeUnreadable">{en.auth_storeUnreadable}</Text>
-        <Button onPress={() => check()} title={en.common_retry} />
-      </View>
-    )
+    return <TryAgain onRetry={check} />
   }
   if (view.show === 'signIn') {
     return (
@@ -71,9 +66,6 @@ function Profile({ account, onMissing }: { account: string; onMissing: (line: st
   return null
 }
 
-// `npm run storybook` shows the stories with no sign-in. A dynamic import, so that other builds drop the module.
-export default process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true' ? lazy(() => import('../../.rnstorybook')) : Layout
-
 /** The account from the guard, never from the auth client's first event, whose session is empty after a kept renewal. */
 function SignedIn({
   account,
@@ -97,9 +89,26 @@ function SignedIn({
   )
 }
 
+// `npm run storybook` shows the stories with no sign-in. A dynamic import, so that other builds drop the module.
+export default process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true' ? lazy(() => import('../../.rnstorybook')) : Layout
+
 /** Nothing stored: a database file left behind is removed before sign-in shows. */
 async function start(): Promise<StartView> {
   const next = await guard(store)
   if (next.show === 'signIn') await app.wipe().catch(() => undefined)
   return next
+}
+
+/** The key store could not be read. */
+function TryAgain({ onRetry }: { onRetry: () => void }) {
+  // No theme yet: unstyled text is black on iOS and the bare window turns dark with the phone, so both are set.
+  const [ink, paper] = useColorScheme() === 'dark' ? ['#fff', '#000'] : ['#000', '#fff']
+  return (
+    <View style={{ backgroundColor: paper, flex: 1, gap: 12, justifyContent: 'center', padding: 24 }}>
+      <Text style={{ color: ink }} testID="storeUnreadable">
+        {en.auth_storeUnreadable}
+      </Text>
+      <Button onPress={onRetry} title={en.common_retry} />
+    </View>
+  )
 }

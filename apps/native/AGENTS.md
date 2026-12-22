@@ -16,6 +16,8 @@ By concern, no barrels:
 - `src/shell/`: what the navigator is built from, with stories.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
   module that touches the device (key store, files, app state); no Node test loads it.
+- `src/map/`: the base map every map draws on (`BaseMap.tsx`), with its style, the tile policy and the
+  directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
   folder imports another; `src/app/` passes what one needs from the other. Nothing outside `src/temp/` and
   `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception, to go with
@@ -105,3 +107,11 @@ Storybook on the simulator and on devices.
   `adb install` or `xcrun simctl install`.
 - The database files live in a folder of their own (`src/sync/native.ts`), so clearing the device deletes what
   is in it. Android's `allowBackup` is off for the same reason.
+- MapLibre takes the app's User-Agent as a plain header (`TransformRequestManager.addHeader`): on iOS it
+  replaces the system's whole string, so no config plugin is needed.
+- The tile server answers with an `Expires` in the past beside a valid `Cache-Control: max-age`, and MapLibre on
+  iOS stores the `Expires`. A tile seen before is therefore drawn from the cache but asked for again with its
+  `ETag` on the next start, and answered 304. The app cannot change that from JavaScript.
+- A debug build looks for Metro on port 8081. Another port on the iOS Simulator: `xcrun simctl spawn <UDID>
+defaults write rocks.grnyte.dev RCT_jsLocation localhost:<port>`, then start the app again.
+- `expo start` rewrites `tsconfig.json`'s `include`; restore the file before committing.
