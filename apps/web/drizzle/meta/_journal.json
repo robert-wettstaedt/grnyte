@@ -596,6 +596,13 @@
       "when": 1797624541710,
       "tag": "0159_device_uuids",
       "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "7",
+      "when": 1797962838685,
+      "tag": "0160_device_push_tokens",
+      "breakpoints": true
     }
   ]
 }

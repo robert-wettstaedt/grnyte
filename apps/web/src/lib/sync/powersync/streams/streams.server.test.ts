@@ -276,6 +276,11 @@ it('checks every table a stream syncs, so a new one cannot slip past the boundar
   expect([...REGION_TABLES, ...GLOBAL_TABLES].sort()).toEqual(syncedTables)
 })
 
+it('syncs no push registration: a device token never leaves the server', () => {
+  expect(syncedTables).not.toContain('device_push_tokens')
+  expect(readFileSync(SYNC_CONFIG_PATH, 'utf8')).not.toContain('device_push_tokens')
+})
+
 describe.skipIf(!reachable)('synced reads never cross the region boundary', () => {
   it('gives a member every table of their region and nothing of another', async () => {
     const held = regionsByTable(await holdings(users.insider.authId))

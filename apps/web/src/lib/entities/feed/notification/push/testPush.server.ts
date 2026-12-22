@@ -1,13 +1,33 @@
 import type * as z from '$lib/components/forms/validation/zod'
+import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { pushSubscriptions, userSettings } from '$lib/infra/db/schema/schema'
 import { authedRls } from '$lib/infra/remote/access/authed.server'
 import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import { m } from '$lib/paraglide/messages'
-import { baseLocale, isLocale } from '$lib/paraglide/runtime'
-import { DIGEST_TAG } from '@grnyte/shared/push/payload'
+import { contactLocale } from '$lib/ui/i18n/message'
+import { DIGEST_TAG, type PushPayload } from '@grnyte/shared/push/payload'
 import { and, eq } from 'drizzle-orm'
 import type { endpointSchema } from '../model/dto'
+import { sendDevicePush } from './device/send.server'
+import { deviceCaller, liveDeviceTokens } from './device/tokens.server'
 import { notePushFailure, sendPush } from './push.server'
+
+/** The test notification to the calling session's row of this installation, and to no other device. */
+export async function sendDeviceTestPush({ installationId }: { installationId: string }) {
+  const { sessionId, userFk } = deviceCaller()
+  const device = (await liveDeviceTokens([userFk])).find(
+    (row) => row.installationId === installationId && row.sessionId === sessionId,
+  )
+  if (device == null) {
+    // The app believes it is registered and no row says so: nothing else would record it.
+    await notePushFailure(`test not sent: no app registration stored for user ${userFk}`, 'app')
+    return { delivered: false }
+  }
+  const [settings] = await pinnedTx((tx) =>
+    tx.select({ contactLocale: userSettings.contactLocale }).from(userSettings).where(eq(userSettings.userFk, userFk)),
+  )
+  return { delivered: await sendDevicePush(device, testPayload(settings?.contactLocale)) }
+}
 
 /**
  * Send one push to this device, now.
@@ -45,17 +65,20 @@ export async function sendTestPush({
     return { data: { delivered: false } }
   }
 
-  const stored = found.settings?.contactLocale
-  const locale = stored != null && isLocale(stored) ? stored : baseLocale
+  const delivered = await sendPush(found.subscription, testPayload(found.settings?.contactLocale))
 
-  const delivered = await sendPush(found.subscription, {
+  return { data: { delivered } }
+}
+
+/** The test notification in the person's contact language. */
+function testPayload(stored: null | string | undefined): PushPayload {
+  const locale = contactLocale(stored)
+  return {
     body: m.push_testBody({}, { locale }),
     pathname: '/settings',
     // The digest tag on purpose: a test replaces whatever digest is on screen rather than
     // stacking beside it, which is also the behaviour it is there to demonstrate.
     tag: DIGEST_TAG,
     title: m.push_testTitle({}, { locale }),
-  })
-
-  return { data: { delivered } }
+  }
 }

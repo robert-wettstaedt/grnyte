@@ -17,7 +17,7 @@ import {
   type AnyPgColumn as AnyColumn,
 } from 'drizzle-orm/pg-core'
 import { authUsers } from 'drizzle-orm/supabase'
-import { events } from '../schema/schema'
+import { events, users } from '../schema/schema'
 
 // Tables only the server reads, on the privileged handle: RLS on, no policies, never synced.
 // Kept out of `schema.ts` so `generate:zql` never emits them.
@@ -129,6 +129,43 @@ export const authCodeAttempts = table(
     windowStartedAt: timestamp('window_started_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.subject, table.kind] })],
+).enableRLS()
+
+/**
+ * A native app installation's push registration, one row per installation. A replicated copy holds
+ * the token in plaintext, as it holds `push_subscriptions` endpoints.
+ */
+export const devicePushTokens = table(
+  'device_push_tokens',
+  {
+    /** Fixed per build; null off APNs. */
+    apnsEnvironment: text('apns_environment', { enum: ['production', 'sandbox'] }),
+    appVersion: text('app_version').notNull(),
+    authUserFk: uuid('auth_user_fk')
+      .notNull()
+      .references((): AnyColumn => authUsers.id, { onDelete: 'cascade' }),
+    /** The app ID that registered: the APNs topic. */
+    bundleId: text('bundle_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    /** Made by the app on first launch; never sent back to a client. */
+    installationId: uuid('installation_id').notNull().unique(),
+    /** Unused by `apns` and `fcm`; room for a transport that encrypts to the device. */
+    keys: jsonb(),
+    platform: text({ enum: ['android', 'ios'] }).notNull(),
+    /** The GoTrue session that registered; the row is dropped once that session is gone. */
+    sessionId: uuid('session_id').notNull(),
+    token: text().notNull().unique(),
+    transport: text({ enum: ['apns', 'fcm'] }).notNull(),
+    userFk: integer('user_fk')
+      .notNull()
+      .references((): AnyColumn => users.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    index('device_push_tokens_auth_user_fk_idx').on(table.authUserFk),
+    index('device_push_tokens_user_fk_idx').on(table.userFk),
+    index('device_push_tokens_session_id_idx').on(table.sessionId),
+  ],
 ).enableRLS()
 
 /** The sync flags' upkeep (CONTEXT.md "feed window"). No API role has USAGE on it, and no publication lists it. */
