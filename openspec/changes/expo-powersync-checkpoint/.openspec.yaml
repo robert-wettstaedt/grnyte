@@ -1,0 +1,31 @@
+schema: spec-driven
+created: 2026-12-22
+x-issue: 1147
+x-paths:
+  - apps/native/**
+  - packages/shared/src/powersync/collections*.ts
+  - packages/shared/src/app/**
+  - packages/shared/package.json
+  - packages/shared/messages/**
+  - apps/web/src/lib/sync/powersync/live/collections*.ts
+  - apps/web/src/lib/sync/write/checkSession*.ts
+  - apps/web/src/lib/sync/write/authClient.test-helper.ts
+  - apps/web/src/lib/ui/connectivity/engine.svelte.test.ts
+  - apps/web/package.json
+  - packages/shared/src/i18n/messages.test.ts
+  - apps/web/src/lib/sync/write/write.ts
+  - apps/web/src/lib/sync/write/write.test.ts
+  - apps/web/src/lib/sync/resource/source.svelte.ts
+  - apps/web/src/lib/ui/connectivity/engine.ts
+  - apps/web/src/lib/auth/app/contract/outdated.server.ts
+  - apps/web/src/lib/infra/db/schema/schema.ts
+  - apps/web/src/lib/entities/logbook/ascent/**
+  - apps/web/src/routes/api/sync/mutate/+server.ts
+  - apps/web/vercel.json
+  - package.json
+  - package-lock.json
+  - eslint.config.js
+  - .fallowrc.jsonc
+  - .prettierignore
+  - AGENTS.md
+  - CONTEXT.md
