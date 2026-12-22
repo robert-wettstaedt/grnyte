@@ -1,25 +1,25 @@
 import en from '@grnyte/shared/messages/en'
 import { usePathname } from 'expo-router'
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui'
-import { StyleSheet, useColorScheme, useWindowDimensions, View, type ViewStyle } from 'react-native'
+import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context'
 import { Icon } from '../../icons/Icon'
-import { BAR_COLORS, type BarColors } from '../../shell/barColors'
 import { BarInsetContext } from '../../shell/barInset'
 import { useOwnName } from '../../shell/ownName'
 import { ProfileIcon } from '../../shell/ProfileIcon'
 import { TabItem } from '../../shell/TabItem'
 import { barShape, TABS } from '../../shell/tabs'
+import { useTheme } from '../../theme/useTheme'
 
 const PILL_HEIGHT = 64
 const PILL_GAP = 12
 const RAIL_WIDTH = 96
 
-type BarStyle = { colors: BarColors; hidden: boolean; insets: EdgeInsets; width: number }
+type BarStyle = { fill: string; hidden: boolean; insets: EdgeInsets; width: number }
 
 /** One navigator and one tab list in both shapes, so a resize or fold keeps every tab's stack. A bare tab list pads the side insets itself. */
 export default function TabsLayout() {
-  const colors = useBarColors()
+  const fill = useTheme().surface
   const { height, width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const shape = barShape({ height, pathname: usePathname(), width })
@@ -32,11 +32,10 @@ export default function TabsLayout() {
         <TabSlot style={{ flex: 1 }} />
       </BarInsetContext>
       <TabList asChild>
-        <View style={bar.style({ colors, hidden: shape === 'hidden', insets, width })}>
+        <View style={bar.style({ fill, hidden: shape === 'hidden', insets, width })}>
           {TABS.map((tab) => (
             <TabTrigger asChild href={tab.href} key={tab.name} name={tab.name}>
               <TabItem
-                colors={colors}
                 icon={(color) =>
                   tab.name === 'profile' ? (
                     <ProfileIcon color={color} name={name} />
@@ -55,11 +54,11 @@ export default function TabsLayout() {
   )
 }
 
-function pillStyle({ colors, hidden, insets, width }: BarStyle): ViewStyle {
+function pillStyle({ fill, hidden, insets, width }: BarStyle): ViewStyle {
   const side = Math.max(16, (width - 420) / 2)
   return {
     ...styles.pill,
-    backgroundColor: colors.container,
+    backgroundColor: fill,
     bottom: insets.bottom + PILL_GAP,
     display: hidden ? 'none' : 'flex',
     left: side,
@@ -67,10 +66,10 @@ function pillStyle({ colors, hidden, insets, width }: BarStyle): ViewStyle {
   }
 }
 
-function railStyle({ colors, insets }: BarStyle): ViewStyle {
+function railStyle({ fill, insets }: BarStyle): ViewStyle {
   return {
     ...styles.rail,
-    backgroundColor: colors.container,
+    backgroundColor: fill,
     paddingLeft: insets.left,
     paddingTop: insets.top + 44,
     width: RAIL_WIDTH + insets.left,
@@ -82,10 +81,6 @@ const BARS = {
   pill: { direction: 'column', item: 'pill', style: pillStyle },
   rail: { direction: 'row-reverse', item: 'rail', style: railStyle },
 } as const
-
-function useBarColors() {
-  return BAR_COLORS[useColorScheme() === 'dark' ? 'dark' : 'light']
-}
 
 const styles = StyleSheet.create({
   pill: {

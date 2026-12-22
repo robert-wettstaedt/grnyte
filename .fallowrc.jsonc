@@ -29,8 +29,6 @@
     "memlab",
     "@stryker-mutator/vitest-runner",
     "@babel/plugin-transform-async-generator-functions",
-    // Read by the Android build for `userInterfaceStyle`, imported nowhere.
-    "expo-system-ui",
     // Expo loads its config plugin by name (`apps/native/app.config.ts`).
     "expo-build-properties",
     // The web app's, borrowed by `apps/native/scripts/profile-avatars.mjs` when the avatars are redrawn.
