@@ -1,0 +1,57 @@
+# grnyte native
+
+The Expo app (`@grnyte/native`), beside the SvelteKit PWA. It syncs through PowerSync on op-sqlite and reads
+with TanStack DB collections, both from `@grnyte/shared`. Until the real screens land it holds the sync
+start and temporary screens only.
+
+## Layout
+
+By concern, no barrels:
+
+- `src/app/`: expo-router routes. `_layout.tsx` is the one provider: the start guard, the database and the
+  collections.
+- `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
+  module that touches the device (key store, files, app state); no Node test loads it.
+- `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
+  folder imports another; `src/app/` passes what one needs from the other. Nothing outside `src/temp/` and
+  `src/app/` imports from it, so deleting a folder removes its mechanics whole.
+
+Import the shared library as `@grnyte/shared/<path>`, never through its `#` aliases. Copy is read from the
+catalogue's English JSON (`@grnyte/shared/messages/en`) until the language runtime lands; a plural entry cannot
+be formatted that way.
+
+## Commands
+
+From the repo root:
+
+- `npm run test:run -w @grnyte/native`: vitest in Node. The start runs on `@powersync/node` with the real
+  auth client over a fake `fetch`; a hand-written auth fake kept a session the real client drops.
+- `npm run check -w @grnyte/native`: `tsc --noEmit`.
+- From `apps/native`, `npx expo export --platform ios` (and `android`) bundles without a native build: the
+  quick check that every import resolves through Metro.
+- `npx expo prebuild`, then `npx expo run:ios --configuration Release` or `npx expo run:android`. `ios/` and
+  `android/` are generated and ignored.
+
+There is no component test runner: screens are checked on the simulator and on devices.
+
+## Facts that cost time once
+
+- The default Metro config bundles the shared library, its `#` imports included. There is no
+  `metro.config.js`; add one only for a resolution it cannot do.
+- PowerSync on React Native needs `@azure/core-asynciterator-polyfill` imported first (`_layout.tsx`) and the
+  Babel plugin in `babel.config.js`. fallow cannot see the plugin, so it is in `ignoreDependencies`.
+- One copy each of `react`, `react-dom`, `react-native`, `@powersync/common` and `@tanstack/db` across the
+  workspaces: the root `overrides` and the exact versions here hold that. After changing a dependency, run
+  `npm ls <name>`; if a second copy appears, restore the committed lockfile and install once.
+- `@powersync/node` is pinned to the last release on the same `@powersync/common` as the React Native SDK.
+- Native module versions come from `node_modules/expo/bundledNativeModules.json`. `npx expo install` can fail
+  where the npm config refuses releases younger than a few days; then install those versions by hand. For the
+  same reason `expo` and `expo-router` may sit one patch behind what `expo-doctor` asks for.
+- The auth client drops its stored session when a token renewal fails with anything it does not retry, a rate
+  limit included. `src/auth/authFetch.ts` turns those answers into a 503, so `SIGNED_OUT` means a real end and
+  may clear the device. Its subscriber starts the wipe without awaiting it: the client awaits its subscribers.
+- A native build cannot run inside an agent sandbox that blocks Xcode's package cache and the device service:
+  ask the person to run the build command, then drive the simulator. `pod install` works there with
+  `RCT_SKIP_CACHES=1` and `CP_HOME_DIR` and `CP_CACHE_DIR` pointed at a writable cache folder.
+- The database files live in a folder of their own (`src/sync/native.ts`), so clearing the device deletes what
+  is in it. Android's `allowBackup` is off for the same reason.

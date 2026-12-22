@@ -1,0 +1,7 @@
+ios/
+android/
+.expo/
+expo-env.d.ts
+dist/
+reports/
+.stryker-tmp/
