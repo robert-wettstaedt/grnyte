@@ -8,7 +8,7 @@ export const session = <S extends StoredSession>({ token, userId }: NonNullable<
 
 /** An auth client over one stored session, whose refresh does what the test says. */
 export function authClient(stored: Stored, refresh: () => unknown = () => null) {
-  const state = { readError: undefined as unknown, refreshes: 0, stored }
+  const state = { readError: undefined as unknown, refreshes: 0, scope: undefined as string | undefined, stored }
   const auth: SessionAuth<StoredSession> = {
     getSession: async () => ({
       data: { session: state.readError == null && state.stored != null ? session(state.stored) : null },
@@ -19,7 +19,8 @@ export function authClient(stored: Stored, refresh: () => unknown = () => null) 
       const error = await refresh()
       return { data: { session: null, user: null }, error: error ?? null }
     },
-    signOut: async () => {
+    signOut: async (options) => {
+      state.scope = options?.scope
       state.stored = null
       return { error: null }
     },
