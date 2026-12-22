@@ -1,15 +1,17 @@
 {
   "kind": "health",
   "finding_counts": {
-    "deployment/secrets.mjs": {
-      "crap_high": {
-        "count": 2
-      },
+    "apps/web/memlab/shared.cjs": {
       "crap_moderate": {
-        "count": 3
+        "count": 1
       }
     },
-    "apps/web/memlab/shared.cjs": {
+    "apps/web/src/lib/components/display/entity/EntitySearch/EntityList.svelte": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/components/display/text/Markdown/remark/remark-safe-urls.ts": {
       "crap_moderate": {
         "count": 1
       }
@@ -19,15 +21,35 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/membership/user/profile/ContributionCalendar.svelte": {
+    "apps/web/src/lib/components/display/visual/Image/Image.svelte": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/components/feedback/QueryState/QueryState.svelte": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/components/feedback/QueryState/fallback.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/components/forms/core/Form.svelte": {
       "complexity_moderate": {
         "count": 1
       },
       "crap_moderate": {
-        "count": 3
+        "count": 1
       }
     },
-    "apps/web/src/lib/components/display/entity/EntitySearch/EntityList.svelte": {
+    "apps/web/src/lib/components/forms/seed/gate/FormGate.svelte": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/components/overlay/Modal/Modal.desktop.svelte": {
       "complexity_moderate": {
         "count": 1
       }
@@ -42,18 +64,133 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/feed/event/change/EventChanges.svelte": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "apps/web/src/lib/entities/feed/event/card/EventWording.stories.svelte": {
       "crap_high": {
         "count": 1
       }
     },
+    "apps/web/src/lib/entities/feed/event/card/cardView.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 2
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/event/card/text/line.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/event/cases/coverage.test.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/event/cases/render.test.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/event/change/EventChanges.svelte": {
+      "complexity_critical": {
+        "count": 1
+      }
+    },
     "apps/web/src/lib/entities/feed/event/change/ProseDiff.svelte": {
       "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/event/change/change.ts": {
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "apps/web/src/lib/entities/feed/event/feed/grouping.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/event/model/mapper.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/event/model/queries.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/notification/digest/digest.server.ts": {
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "apps/web/src/lib/entities/feed/notification/digest/digestRun.server.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/notification/inbox/directed.server.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/notification/row/caption.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/reaction/comments/Comments.svelte": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/feed/reaction/emoji/ReactionPicker.svelte": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/guidebook/area/lifecycle/lifecycle.server.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/guidebook/area/restructure/move.server.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/guidebook/attributes/firstAscensionist/model/FirstAscentField.svelte": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
         "count": 1
       }
     },
@@ -65,6 +202,39 @@
         "count": 1
       },
       "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/guidebook/file/media/gallery/MediaTile.svelte": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/guidebook/file/media/tools/ShareSheet.svelte": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/guidebook/file/media/viewer/MediaStage.svelte": {
+      "complexity_critical": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/guidebook/file/media/viewer/MediaViewer.svelte": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "apps/web/src/lib/entities/guidebook/file/media/viewer/keys.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/guidebook/file/upload/dropzone/MediaDropZone.svelte": {
+      "complexity_moderate": {
         "count": 1
       }
     },
@@ -93,9 +263,6 @@
       "complexity_critical": {
         "count": 1
       },
-      "crap_critical": {
-        "count": 2
-      },
       "crap_high": {
         "count": 1
       },
@@ -103,84 +270,21 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/components/display/visual/Image/Image.svelte": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/components/display/text/Markdown/remark/remark-safe-urls.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/guidebook/file/media/viewer/MediaStage.svelte": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/guidebook/file/media/gallery/MediaTile.svelte": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/guidebook/file/media/viewer/MediaViewer.svelte": {
-      "complexity_moderate": {
-        "count": 1
-      },
+    "apps/web/src/lib/entities/guidebook/route/model/queries.ts": {
       "crap_moderate": {
         "count": 2
       }
     },
-    "apps/web/src/lib/entities/guidebook/file/media/tools/ShareSheet.svelte": {
+    "apps/web/src/lib/entities/guidebook/route/similar/SimilarRoutes.svelte": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/guidebook/file/media/viewer/keys.ts": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/guidebook/file/upload/dropzone/MediaDropZone.svelte": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/components/overlay/Modal/Modal.desktop.svelte": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/membership/user/profile/ProfileView.svelte": {
+    "apps/web/src/lib/entities/guidebook/route/similar/similarNames.ts": {
       "complexity_moderate": {
         "count": 1
       },
       "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/components/feedback/QueryState/QueryState.svelte": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/components/feedback/QueryState/fallback.ts": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/feed/reaction/comments/Comments.svelte": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/feed/reaction/emoji/ReactionPicker.svelte": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/guidebook/topo/view/Topo.svelte": {
-      "complexity_high": {
         "count": 1
       }
     },
@@ -198,18 +302,23 @@
         "count": 3
       }
     },
-    "apps/web/src/lib/entities/guidebook/topo/view/panzoom.ts": {
+    "apps/web/src/lib/entities/guidebook/topo/editor/editor.svelte.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/guidebook/area/lifecycle/lifecycle.server.ts": {
-      "complexity_moderate": {
+    "apps/web/src/lib/entities/guidebook/topo/model/mapper.ts": {
+      "crap_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/guidebook/area/restructure/move.server.ts": {
-      "complexity_moderate": {
+    "apps/web/src/lib/entities/guidebook/topo/view/Topo.svelte": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/guidebook/topo/view/panzoom.ts": {
+      "crap_moderate": {
         "count": 1
       }
     },
@@ -218,79 +327,25 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/feed/event/card/cardView.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 2
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/feed/event/cases/coverage.test.ts": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/feed/event/cases/render.test.ts": {
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/feed/event/change/change.ts": {
-      "crap_high": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 2
-      }
-    },
-    "apps/web/src/lib/entities/feed/event/feed/grouping.ts": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/feed/event/card/text/line.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/feed/event/model/mapper.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/feed/event/model/queries.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "apps/web/src/lib/entities/logbook/favorite/write/favorite.server.ts": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/guidebook/attributes/firstAscensionist/model/FirstAscentField.svelte": {
+    "apps/web/src/lib/entities/membership/user/model/mapper.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/entities/membership/user/profile/ContributionCalendar.svelte": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "apps/web/src/lib/entities/membership/user/profile/ProfileView.svelte": {
       "complexity_moderate": {
         "count": 1
       },
@@ -311,11 +366,6 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/moderation/moderation/removal/reverse.server.ts": {
-      "crap_high": {
-        "count": 1
-      }
-    },
     "apps/web/src/lib/entities/moderation/moderation/model/subjects.server.ts": {
       "complexity_critical": {
         "count": 1
@@ -327,28 +377,8 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/feed/notification/row/caption.ts": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/feed/notification/digest/digest.server.ts": {
-      "crap_moderate": {
-        "count": 2
-      }
-    },
-    "apps/web/src/lib/entities/feed/notification/digest/digestRun.server.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/feed/notification/inbox/directed.server.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/moderation/report/triage/ReportQueue.svelte": {
-      "complexity_moderate": {
+    "apps/web/src/lib/entities/moderation/moderation/removal/reverse.server.ts": {
+      "crap_high": {
         "count": 1
       }
     },
@@ -360,49 +390,8 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/guidebook/route/similar/SimilarRoutes.svelte": {
+    "apps/web/src/lib/entities/moderation/report/triage/ReportQueue.svelte": {
       "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/guidebook/route/model/queries.ts": {
-      "crap_moderate": {
-        "count": 2
-      }
-    },
-    "apps/web/src/lib/entities/guidebook/route/similar/similarNames.ts": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/guidebook/topo/editor/editor.svelte.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/guidebook/topo/model/mapper.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/entities/membership/user/model/mapper.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/components/forms/core/Form.svelte": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/components/forms/seed/gate/FormGate.svelte": {
-      "complexity_high": {
         "count": 1
       }
     },
@@ -410,6 +399,16 @@
       "complexity_moderate": {
         "count": 1
       },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/infra/media/videos/hdr.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/web/src/lib/infra/remote/access/gates.test.ts": {
       "crap_moderate": {
         "count": 1
       }
@@ -429,22 +428,12 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/infra/remote/access/gates.test.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "apps/web/src/lib/ui/navigation/navigation.svelte.ts": {
       "crap_high": {
         "count": 1
       }
     },
     "apps/web/src/lib/ui/pwa/worker/serviceWorker.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/lib/infra/media/videos/hdr.ts": {
       "crap_moderate": {
         "count": 1
       }
@@ -699,6 +688,14 @@
       },
       "crap_critical": {
         "count": 1
+      }
+    },
+    "deployment/secrets.mjs": {
+      "crap_high": {
+        "count": 2
+      },
+      "crap_moderate": {
+        "count": 3
       }
     }
   },

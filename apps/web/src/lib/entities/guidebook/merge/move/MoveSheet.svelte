@@ -89,9 +89,11 @@
   // In-memory twin of `inAreaOrder`: by slot, then id.
   const bySlot = (a: BlockDetail, b: BlockDetail) => a.order - b.order || a.id - b.id
 
-  // Block rows sit beside area rows in one list, so their row ids are negated to never collide.
-  const blockRowId = (id: number) => -id
-  const isBlockRow = (item: PickerItem) => item.id < 0
+  // Block rows sit beside area rows in one list, so their row ids are moved past every area's. Not negated: a row
+  // made offline has a negative id already.
+  const BLOCK_ROWS = 2 ** 40
+  const blockRowId = (id: number) => id + BLOCK_ROWS
+  const isBlockRow = (item: PickerItem) => item.id > BLOCK_ROWS / 2
 
   // Browsing lists one level, which the breadcrumb names; a search spans the region, so its rows say where.
   const areaItem = (area: AreaDetail, search: boolean): PickerItem => {
@@ -204,7 +206,7 @@
   const go = (item: PickerItem) => {
     query = ''
     if (isBlockRow(item)) {
-      const blockId = blockRowId(item.id)
+      const blockId = item.id - BLOCK_ROWS
       at = blocks.data.find((block) => block.id === blockId)?.areaFk ?? at
       atBlock = blockId
       return
