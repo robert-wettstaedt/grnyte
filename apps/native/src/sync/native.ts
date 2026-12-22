@@ -19,7 +19,10 @@ import {
 import { AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY, deleteItemAsync, getItemAsync, setItemAsync } from 'expo-secure-store'
 import { defineTask } from 'expo-task-manager'
 import { AppState, Platform } from 'react-native'
+import { pbkdf2Sync } from 'react-native-quick-crypto'
+import { createApi } from '../auth/api'
 import { createAuth } from '../auth/client'
+import { createFlows } from '../auth/flows'
 import { guard } from '../auth/guard'
 import { sessionStore } from '../auth/session'
 import { fill, refusalNotice } from './refusal'
@@ -123,6 +126,18 @@ const notify = (work: () => Promise<unknown>) =>
   ))
 
 export const API_ORIGIN = required('EXPO_PUBLIC_API_ORIGIN', process.env.EXPO_PUBLIC_API_ORIGIN)
+
+/** The proof of work derives its keys natively: in JavaScript one solve takes the better part of a minute. */
+export const flows = createFlows({
+  api: createApi({
+    fetch,
+    origin: API_ORIGIN,
+    outdated: (minVersion) => events.outdated(minVersion),
+    version: VERSION,
+  }),
+  auth,
+  deriveKey: (password, salt, cost, keyLength) => pbkdf2Sync(password, salt, cost, keyLength, 'sha256'),
+})
 
 export const app = createStart({
   apiOrigin: API_ORIGIN,

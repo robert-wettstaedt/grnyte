@@ -197,7 +197,6 @@
   "auth_emailInvalid": "Enter a valid email address",
   "auth_emailNotConfirmed": "Confirm your email address first, check your inbox for the link",
   "auth_emailTaken": "That email address already belongs to an account",
-  "auth_finishInWebApp": "Finish setting up your account in the grnyte web app, then sign in here.",
   "auth_forgot": "Forgot?",
   "auth_forgotCodeSubtitle": "Enter your email and we’ll send you a code.",
   "auth_forgotContestedSubtitle": "Your earlier password no longer works. Request a code and choose a new one.",
