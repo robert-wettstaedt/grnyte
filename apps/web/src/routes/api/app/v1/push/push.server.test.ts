@@ -1,6 +1,6 @@
 /** The push routes on Postgres, as a Bearer caller; the sender is a spy. */
 import { appCall } from '$lib/auth/app/appRequest.fixture'
-import { liveDeviceTokens } from '$lib/entities/feed/notification/push/device/tokens.server'
+import { liveDeviceTokens } from '$lib/entities/feed/notification/push/device/rows.server'
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { requestLocals } from '$lib/infra/remote/harness/testHarness'
 import { randomUUID } from 'node:crypto'
@@ -64,7 +64,12 @@ beforeEach(async () => {
 })
 
 afterAll(async () => {
-  if (reachable) await Promise.all([dropThrowawayUser(alice), dropThrowawayUser(bob)])
+  if (reachable) {
+    // A first registration writes a settings row, which the account's row points back at.
+    await sql`update public.users set user_settings_fk = null where id in (${alice.userId}, ${bob.userId})`
+    await sql`delete from public.user_settings where user_fk in (${alice.userId}, ${bob.userId})`
+    await Promise.all([dropThrowawayUser(alice), dropThrowawayUser(bob)])
+  }
   await sql.end()
 })
 
@@ -83,6 +88,36 @@ describe.skipIf(!reachable)('push/register', () => {
         user_fk: alice.userId,
       },
     ])
+  })
+
+  it('starts the digests of a first installation now, and of no later one while the first is signed in', async () => {
+    const marks = () =>
+      sql<{ pushed: Date | null; seen: Date | null }[]>`
+        select pushed_up_to_event_at as pushed, seen_up_to_event_at as seen
+        from public.user_settings where user_fk = ${alice.userId}`
+    const longAgo = new Date('1999-01-01T00:00:00Z')
+    await sql`insert into public.user_settings (auth_user_fk, user_fk, seen_up_to_event_at)
+      values (${alice.authId}, ${alice.userId}, ${longAgo})
+      on conflict (user_fk) do update set pushed_up_to_event_at = null, seen_up_to_event_at = ${longAgo}`
+    const locals = await requestLocals(alice.authId)
+
+    await registered(locals)
+    const [first] = await marks()
+    expect(first.pushed).not.toBeNull()
+    expect(first.seen).toEqual(first.pushed)
+    expect(first.seen).not.toEqual(longAgo)
+
+    await sql`update public.user_settings set pushed_up_to_event_at = ${longAgo}, seen_up_to_event_at = ${longAgo}
+      where user_fk = ${alice.userId}`
+    await registered(locals, { installationId: randomUUID() })
+    expect(await marks()).toEqual([{ pushed: longAgo, seen: longAgo }])
+
+    // Signed out from elsewhere, then back in on the same phone: the digests stopped in between.
+    await sql`delete from auth.sessions where user_id = ${alice.authId}`
+    await registered(await requestLocals(alice.authId))
+    const [again] = await marks()
+    expect(again.seen).toEqual(again.pushed)
+    expect(again.seen).not.toEqual(longAgo)
   })
 
   it('replaces the token when the same installation registers a new one', async () => {

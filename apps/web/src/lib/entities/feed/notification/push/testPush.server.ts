@@ -9,8 +9,9 @@ import { channelFor } from '@grnyte/shared/push/channel'
 import { DIGEST_TAG, type PushPayload } from '@grnyte/shared/push/payload'
 import { and, eq } from 'drizzle-orm'
 import type { endpointSchema } from '../model/dto'
+import { liveDeviceTokens } from './device/rows.server'
 import { sendDevicePush } from './device/send.server'
-import { deviceCaller, liveDeviceTokens } from './device/tokens.server'
+import { deviceCaller } from './device/tokens.server'
 import { notePushFailure, sendPush } from './push.server'
 
 /** The test notification to the calling session's row of this installation, and to no other device. */

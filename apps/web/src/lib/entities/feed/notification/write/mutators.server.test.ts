@@ -8,12 +8,14 @@ import {
 } from '$lib/infra/db/connection/testDb'
 import { writeClient } from '$lib/infra/remote/harness/testHarness'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { storeDevice } from '../push/device/tokens.fixture'
 
 // The notification mutators, including `subscribePush` on the privileged path: the three
 // ownership cases, through Zero's transaction.
 const STOLEN = 'https://push.grnyte.test/__notification_mutators_stolen__'
 const MOVED = 'https://push.grnyte.test/__notification_mutators_moved__'
 const OWN = 'https://push.grnyte.test/__notification_mutators_own__'
+const FRESH = 'https://push.grnyte.test/__notification_mutators_fresh__'
 const ENDPOINTS = [STOLEN, MOVED, OWN]
 const STORED_AUTH = '__notification_mutators_stored_auth__'
 const STORED_P256DH = '__notification_mutators_stored_p256dh__'
@@ -96,6 +98,40 @@ describe.skipIf(!reachable)('notification mutators', () => {
 
     expect(await client.push('notifications.unsubscribePush', { endpoint: OWN })).toEqual({})
     expect(await ownerOf(OWN)).toBeUndefined()
+  })
+
+  it('starts the digests of a first browser now, unless the app is signed in', async () => {
+    const fresh = await createThrowawayUser('notification_mutators_fresh')
+    const push = (endpoint: string) =>
+      writeClient(fresh.authId).push('notifications.subscribePush', {
+        auth: STORED_AUTH,
+        endpoint,
+        p256dh: STORED_P256DH,
+      })
+    const started = async () =>
+      (
+        await sql`select 1 from public.user_settings where user_fk = ${fresh.userId} and pushed_up_to_event_at is not null`
+      ).length
+    try {
+      const device = await storeDevice(fresh, {
+        platform: 'android',
+        token: 'fcm-notification-mutators',
+        transport: 'fcm',
+      })
+      await push(FRESH)
+      expect(await started()).toBe(0)
+
+      await sql`delete from public.device_push_tokens where id = ${device.id}`
+      await sql`delete from public.push_subscriptions where endpoint = ${FRESH}`
+      await push(FRESH)
+      expect(await started()).toBe(1)
+    } finally {
+      await sql`delete from public.device_push_tokens where user_fk = ${fresh.userId}`
+      await sql`delete from public.push_subscriptions where endpoint = ${FRESH}`
+      await sql`update public.users set user_settings_fk = null where id = ${fresh.userId}`
+      await sql`delete from public.user_settings where user_fk = ${fresh.userId}`
+      await dropThrowawayUser(fresh)
+    }
   })
 
   it('marks read only what the visit showed, by time, also when resent', async () => {

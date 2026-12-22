@@ -1,14 +1,15 @@
 /**
  * Alerts for the people who run the app: push every admin, mail whoever it did not reach.
- * `sendPushToUser` returns false for no device and for a refusal alike, so the fallback is one branch.
+ * `deliver` returns false for no device and for a refusal alike, so the fallback is one branch.
  */
 import { sendEmail, type SendEmailInput } from '$lib/infra/email/delivery/send.server'
 import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
 import type { Locale } from '$lib/paraglide/runtime'
 import { contactLocale, type MessageOptions } from '$lib/ui/i18n/message'
+import { channelFor } from '@grnyte/shared/push/channel'
 import type { PushPayload } from '@grnyte/shared/push/payload'
-import { sendPushToUser, subscriptionsFor } from '../push/push.server'
+import { deliver, recipientsFor } from '../push/deliver.server'
 import { appAdminRecipients, type AdminRecipient } from './adminRecipients.server'
 
 export interface AdminAlertInput {
@@ -37,14 +38,14 @@ export async function alertAppAdmins({ email, label, push }: AdminAlertInput): P
       return
     }
 
-    const subscriptions = await subscriptionsFor(admins.map((admin) => admin.userFk))
+    const recipients = await recipientsFor(admins.map((admin) => admin.userFk))
 
     await Promise.all(
       admins.map(async (admin) => {
         const locale = contactLocale(admin.locale)
         const recipient = { admin, at: { locale }, locale }
 
-        const pushed = await sendPushToUser(subscriptions, admin.userFk, push(recipient))
+        const pushed = await deliver(recipients, admin.userFk, { ...push(recipient), channel: channelFor('admin') })
 
         if (pushed || admin.email == null) {
           return

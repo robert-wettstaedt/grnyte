@@ -7,11 +7,11 @@ import { pushSubscriptions } from '$lib/infra/db/schema/schema'
 import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
 import type { PushPayload } from '@grnyte/shared/push/payload'
-import { eq, inArray } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import webpush from 'web-push'
 
 /**
- * Delivery: the one place that talks to a push service, and the one place that knows what a
+ * Web Push delivery: the one place that talks to a browser's push service, and that knows what a
  * failure from it means about the subscription that caused it.
  *
  * Every send goes through {@link sendPush}, so the two lifecycle rules (a moved endpoint is
@@ -24,9 +24,8 @@ let configured = false
  *  per device per run. */
 let notedUnconfigured = false
 
-/** Whether push can be sent at all. `check:prod` asserts this for a deployed environment; the
- *  cron reports it rather than failing every run in a dev setup with no keys. */
-export function isPushConfigured(): boolean {
+/** Whether Web Push can be sent: the VAPID pair is set. The app's transports answer for themselves. */
+export function isWebPushConfigured(): boolean {
   return configure()
 }
 
@@ -112,38 +111,12 @@ export async function sendPush(
   }
 }
 
-/** Send one payload to all of a person's devices. Delivered means at least one device took it,
- *  which is what a watermark should move on: the others are dead or transiently unreachable. */
-export async function sendPushToUser(
-  subscriptions: readonly schema.PushSubscription[],
-  userFk: number,
-  payload: PushPayload,
-): Promise<boolean> {
-  const devices = subscriptions.filter((subscription) => subscription.userFk === userFk)
-  const results = await Promise.all(devices.map((device) => sendPush(device, payload)))
-  return results.some(Boolean)
-}
-
-/**
- * Every device belonging to these people, so the cron reads subscriptions once per run rather
- * than once per recipient.
- */
-export function subscriptionsFor(userFks: readonly number[]): Promise<schema.PushSubscription[]> {
-  if (userFks.length === 0) {
-    return Promise.resolve([])
-  }
-
-  return pinnedTx((tx) =>
-    tx.query.pushSubscriptions.findMany({ where: inArray(pushSubscriptions.userFk, [...userFks]) }),
-  )
-}
-
 /**
  * Lazily, and only once.
  *
  * Through `$env/dynamic/*` rather than the static imports every other secret uses, because this
  * pair is the one that is legitimately allowed to be absent: a self-hoster who does not want push
- * does not set it, and a static import would refuse to build instead. `isPushConfigured`
+ * does not set it, and a static import would refuse to build instead. `isWebPushConfigured`
  * is what every caller branches on.
  */
 function configure(): boolean {
@@ -158,7 +131,13 @@ function configure(): boolean {
     return false
   }
 
-  webpush.setVapidDetails(`mailto:${PUBLIC_TOPO_EMAIL}`, publicKey, privateKey)
+  try {
+    webpush.setVapidDetails(`mailto:${PUBLIC_TOPO_EMAIL}`, publicKey, privateKey)
+  } catch (exception) {
+    // A malformed pair is no pair: thrown on, it would stop the cron's mail and app pushes with it.
+    console.error('[push] VAPID pair refused', stringifyError(exception))
+    return false
+  }
   configured = true
   return true
 }

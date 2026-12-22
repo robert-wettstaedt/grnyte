@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-22
+skip_specs: true
+x-issue: 1281
+x-paths:
+  - 'apps/web/.env.example'
+  - 'apps/web/src/lib/entities/feed/notification/**'
+  - 'apps/web/src/routes/api/app/v1/push/push.server.test.ts'
+  - 'apps/web/src/routes/api/tasks/notifications/**'
+  - 'apps/web/src/routes/(landing)/legal/privacy/**'
+  - 'deployment/SECRETS.md'

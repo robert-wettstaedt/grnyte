@@ -109,6 +109,15 @@
   devices, that means the message passes through a company in the United States, which section 6 covers. If you never
   turn notifications on, this data does not exist for you.
 </p>
+<p>
+  The {name} app for iPhone and Android works differently. If you allow notifications there, the app hands me a device
+  token, and {name} sends each notification to Apple (iPhone) or Google (Android), which deliver it to your phone. These
+  notifications are encrypted on the way but not against a key only your phone holds, so Apple or Google receive the
+  title and text of the notification in order to deliver it, for example who commented on which route. That includes
+  your username and what you did when a notification about it goes to another member who uses the app, whether or not
+  you use the app yourself. Both are companies in the United States, which section 6 covers. The token is deleted when
+  you sign out of the app or delete your account.
+</p>
 
 <h3>2.6 Server logs</h3>
 <p>Running a web service produces logs, and they are needed to keep it running and secure:</p>
@@ -299,7 +308,10 @@
       </tr>
       <tr>
         <td>Sending push notifications to your device</td>
-        <td>The push subscription your browser issues</td>
+        <td>
+          The push subscription your browser issues, or the device token the app issues, and for the app the title and
+          text of each notification
+        </td>
         <td>Article 6(1)(a) GDPR, consent</td>
       </tr>
       <tr>
@@ -365,6 +377,13 @@
   in the app settings or in your browser. Withdrawal does not undo processing that already happened.
 </p>
 
+<p>
+  That consent is the one of the person who receives the notification. A notification can also name another member and
+  what they did, such as a comment on your ascent, and that member did not consent to it. For them the basis is Article
+  6(1)(f) GDPR: the legitimate interest is telling a member about activity on their own content or in their region,
+  which the named member posted for that region to see. They can object under Article 21 GDPR.
+</p>
+
 <h2>5. Who receives your data</h2>
 
 <p>Article 13(1)(e) GDPR asks for the recipients or the categories of recipients, so the categories come first:</p>
@@ -410,9 +429,16 @@
 </p>
 
 <p>
+  Notifications to the {name} app bring two more companies. {name} hands each one to Apple for an iPhone or to Google
+  for an Android phone, with its title and text, and they deliver it to the phone (section 2.5). That text can name
+  another member and what they did. Nothing goes to either unless the person receiving it allowed notifications in the
+  app. Both are in the United States, which section 6 covers.
+</p>
+
+<p>
   The other recipients are people rather than companies: the members of your region see what you write there. That is
-  what the product is for. Nobody outside a region sees its content, no other member’s account can see a region or list
-  it, and there is no public mode. I am the exception, and section 10 says what I can see.
+  what the product is for. Nobody else outside a region sees its content, no other member’s account can see a region or
+  list it, and there is no public mode. I am the exception, and section 10 says what I can see.
 </p>
 
 <p>
@@ -495,6 +521,12 @@
   Signing in with Apple or Google sends your browser to Apple Inc. or Google LLC in the United States, both certified
   under the EU-U.S. Data Privacy Framework. That happens only when you choose it, and for that step they act as
   independent controllers (section 2.10). What comes back to {name} stays with the processors above.
+</p>
+
+<p>
+  A notification to the {name} app goes to the same two companies, Apple for an iPhone and Google for an Android phone,
+  with its title and text (section 2.5). It is sent only to people who allowed notifications in the app, and it can name
+  another member and what they did.
 </p>
 
 <h2>7. How long I keep your data</h2>

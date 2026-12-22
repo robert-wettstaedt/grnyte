@@ -1,24 +1,16 @@
 import { eventParentRef } from '$lib/entities/feed/event/model/mapper'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
-import {
-  areas,
-  ascents,
-  blocks,
-  events,
-  files,
-  pushSubscriptions,
-  routes,
-  userSettings,
-} from '$lib/infra/db/schema/schema'
+import { areas, ascents, blocks, events, files, routes, userSettings } from '$lib/infra/db/schema/schema'
 import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
 import { contactLocale } from '$lib/ui/i18n/message'
+import { channelFor } from '@grnyte/shared/push/channel'
 import { DIGEST_TAG } from '@grnyte/shared/push/payload'
 import { and, eq, gt, inArray, isNotNull, isNull, lte, max, ne, or, sql } from 'drizzle-orm'
 import { categoryEnabled, inBatches, safeMark } from '../inbox/dispatch'
+import { deliver, hasRowOn, recipientsFor, type PushTransports } from '../push/deliver.server'
 import { toMs, unreadCounts } from '../push/delivery.server'
 import { DIGEST_COMMIT_LAG_MS, DIGEST_SCAN_LIMIT, digestFloor, isDigestDue } from '../push/push'
-import { sendPushToUser, subscriptionsFor } from '../push/push.server'
 import { readableRegions } from '../write/notification.server'
 import { digestCopy } from './digest.server'
 
@@ -39,26 +31,25 @@ const raisedWatermark = (createdAt: Date) =>
  * card the reader has genuinely changed moments ago, which is the lesser half of the trade the fold buys
  * everywhere else, and it is why this no longer claims a push never repeats itself.
  */
-export async function sendDigests(nowMs: number): Promise<number> {
-  // Only people with a device to push to. Everything below is per-recipient, and this is what
-  // keeps that work the length of the subscriber list rather than of the user table.
+export async function sendDigests(nowMs: number, transports: PushTransports): Promise<number> {
+  // Only people with a row on a transport that can send: a browser, or an app installation. That keeps
+  // the work below the length of that list, and leaves the watermark of anybody whose only
+  // transport has no secret yet where it is.
+  // From `user_settings`, so a person without that row is left out: there is no watermark to move,
+  // and the same digest would go out every five minutes.
   const subscribers = await pinnedTx((tx) =>
     tx
-      .selectDistinct({
+      .select({
         contactLocale: userSettings.contactLocale,
         notifyAscents: userSettings.notifyAscents,
         notifyCommunity: userSettings.notifyCommunity,
         notifyGuidebookEdits: userSettings.notifyGuidebookEdits,
         pushedUpTo: userSettings.pushedUpToEventAt,
         seenUpTo: userSettings.seenUpToEventAt,
-        userFk: pushSubscriptions.userFk,
+        userFk: userSettings.userFk,
       })
-      .from(pushSubscriptions)
-      // INNER, not LEFT. A subscriber with no `user_settings` row has no watermark to move, and an
-      // UPDATE against a row that does not exist affects nothing and reports success, which would
-      // make the same digest go out every five minutes, forever. `subscribeToPush` creates the row,
-      // so this only skips accounts whose settings went missing, and only until they touch settings.
-      .innerJoin(userSettings, eq(userSettings.userFk, pushSubscriptions.userFk)),
+      .from(userSettings)
+      .where(hasRowOn(userSettings.userFk, transports, true)),
   )
 
   if (subscribers.length === 0) {
@@ -66,7 +57,7 @@ export async function sendDigests(nowMs: number): Promise<number> {
   }
 
   const userFks = subscribers.map((row) => row.userFk)
-  const subscriptions = await subscriptionsFor(userFks)
+  const recipients = await recipientsFor(userFks)
   const unread = await unreadCounts(userFks)
   // Membership alone is not the rule: the `events` SELECT policy also requires a role that
   // holds `region.read`, and a digest naming entities the reader cannot open would be worse than
@@ -238,9 +229,10 @@ export async function sendDigests(nowMs: number): Promise<number> {
       return false
     }
 
-    return sendPushToUser(subscriptions, subscriber.userFk, {
+    return deliver(recipients, subscriber.userFk, {
       badge: unread.get(subscriber.userFk) ?? 0,
       body: copy.body,
+      channel: channelFor('digest'),
       pathname: '/feed',
       // One fixed tag, so a new digest REPLACES the last rather than stacking beside it: a digest
       // is a complete restatement of what is waiting, never an addition to it.

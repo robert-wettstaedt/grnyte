@@ -220,6 +220,17 @@ are no secret: they live in the `app_versions` row. `APP_BUNDLE_IDS` stays unset
 developer's stack sets it, to `rocks.grnyte,rocks.grnyte.dev`, and `npm run check:prod` fails a deployed
 environment whose link files name anything but `rocks.grnyte`.
 
+Push to the native app: `APNS_KEY_ID` and `APNS_KEY_P8` (an Apple key with the Apple Push Notifications
+service enabled; the `.p8` contents with each line break written as `\n`, so pass it with `--value=`) send
+to iPhones, together with the `APPLE_TEAM_ID` that Sign in with Apple already holds. `FCM_SERVICE_ACCOUNT`
+(a service account's JSON key as base64 on one line) sends to Android. Create that account for this alone,
+with the Firebase Cloud Messaging sending role and no other: Firebase's default admin account can read and
+change the whole project. All go to Vercel in both environments and are read at runtime through
+`$env/dynamic/private`. Each transport is optional by itself: while its secret is unset, the notifications
+cron sends nothing through it, leaves what it owes people who are reachable only there unsent, and still
+serves Web Push and the other transport. Rotating either key drops no registration, since a device's token
+does not depend on it.
+
 An access token: create the new one first, update the GitHub secret, then revoke the old one in the
 machine account's **Access tokens** tab.
 

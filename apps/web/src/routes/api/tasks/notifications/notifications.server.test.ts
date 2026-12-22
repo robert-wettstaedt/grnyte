@@ -1,3 +1,4 @@
+import { storedDevice, storeDevice, storeEndedDevice } from '$lib/entities/feed/notification/push/device/tokens.fixture'
 import { notifyOutOfBand } from '$lib/entities/feed/notification/write/notification.server'
 /**
  * A membership mail that could go out next time holds its row for the next run, for a day; one
@@ -12,6 +13,7 @@ import {
   type SeedUser,
 } from '$lib/infra/db/connection/testDb'
 import type { SendOutcome } from '$lib/infra/email/delivery/send.server'
+import type { PushPayload } from '@grnyte/shared/push/payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from './+server'
 
@@ -38,15 +40,19 @@ vi.mock('$lib/infra/email/delivery/send.server', () => ({
 // Push off unless a case turns it on: then there is no digest and no push pass, and a run stamps
 // only the mailed rows. One file, because tests in it run in turn and a run claims every due row.
 let pushOn = false
-const pushedTo: number[] = []
-vi.mock('$lib/entities/feed/notification/push/push.server', () => ({
-  isPushConfigured: () => pushOn,
-  sendPushToUser: async (_subscriptions: unknown, userFk: number) => {
-    pushedTo.push(userFk)
-    return true
-  },
-  subscriptionsFor: async () => new Map(),
-}))
+let appOn = false
+const pushes: { payload: PushPayload; userFk: number }[] = []
+vi.mock('$lib/entities/feed/notification/push/deliver.server', async (importOriginal) => {
+  const real = await importOriginal<typeof import('$lib/entities/feed/notification/push/deliver.server')>()
+  return {
+    ...real,
+    deliver: async (_recipients: unknown, userFk: number, payload: PushPayload) => {
+      pushes.push({ payload, userFk })
+      return true
+    },
+    pushTransports: () => ({ apns: appOn, fcm: appOn, webpush: pushOn }),
+  }
+})
 // The scan limits, lowered per case so a small backlog can exceed them.
 let scanLimit = 1000
 let digestLimit = 500
@@ -330,9 +336,9 @@ describe.skipIf(!reachable)('POST /api/tasks/notifications, digest', () => {
 
   it('pushes a due digest once when two runs overlap', async () => {
     pushOn = true
-    pushedTo.length = 0
+    pushes.length = 0
     await Promise.all([run(), run()])
-    expect(pushedTo.filter((userFk) => userFk === reader.userId)).toHaveLength(1)
+    expect(pushes.filter((push) => push.userFk === reader.userId)).toHaveLength(1)
   })
 
   it('counts each event once when a truncated scan defers the events sharing its last timestamp', async () => {
@@ -442,5 +448,149 @@ describe.skipIf(!reachable)('POST /api/tasks/notifications, digest', () => {
       ])
       expect(seen).toEqual([ids[0]])
     })
+  })
+})
+
+describe.skipIf(!reachable)('POST /api/tasks/notifications, per transport', () => {
+  /** One person with a browser, one with the app, one with neither. */
+  let web: SeedUser
+  let app: SeedUser
+  let neither: SeedUser
+  let eventId = 0
+  const people = () => [web, app, neither]
+
+  beforeAll(async () => {
+    if (!reachable) return
+    web = await createThrowawayUser('task_notifications_web')
+    app = await createThrowawayUser('task_notifications_app')
+    neither = await createThrowawayUser('task_notifications_neither')
+    for (const user of people()) {
+      await sql`
+        insert into public.region_members (region_fk, user_fk, auth_user_fk, role, is_active)
+        values (${regionId}, ${user.userId}, ${user.authId}, 'region_user', true)`
+      await sql`insert into public.user_settings (auth_user_fk, user_fk) values (${user.authId}, ${user.userId})`
+    }
+    await sql`
+      insert into public.push_subscriptions (auth_user_fk, user_fk, endpoint, p256dh, auth)
+      values (${web.authId}, ${web.userId}, 'https://push.example.test/per-transport', 'key', 'secret')`
+    await storeDevice(app, { platform: 'android', token: 'fcm-per-transport', transport: 'fcm' })
+    const [area] = await sql<{ id: number }[]>`
+      insert into public.areas (name, type, region_fk, created_by)
+      values ('__task_notifications_transport_area__', 'sector', ${regionId}, ${actor.userId}) returning id`
+    // Past the quiet period, so a digest is due on the first run.
+    ;[{ id: eventId }] = await sql<{ id: number }[]>`
+      insert into public.events (region_fk, actor_fk, verb, area_fk, created_at)
+      values (${regionId}, ${actor.userId}, 'create', ${area.id}, now() - interval '30 minutes') returning id`
+  })
+
+  afterAll(async () => {
+    if (!reachable) return
+    await sql`delete from public.notifications where region_fk = ${regionId}`
+    await sql`delete from public.events where region_fk = ${regionId}`
+    await sql`delete from public.areas where region_fk = ${regionId}`
+    for (const user of people()) {
+      await sql`delete from public.push_subscriptions where user_fk = ${user.userId}`
+      await sql`delete from public.device_push_tokens where user_fk = ${user.userId}`
+      await sql`delete from auth.sessions where user_id = ${user.authId}`
+      await sql`delete from public.user_settings where user_fk = ${user.userId}`
+      await sql`delete from public.region_members where user_fk = ${user.userId}`
+      await dropThrowawayUser(user)
+    }
+  })
+
+  /** One run with a comment waiting for each person and the digest due again. */
+  const runWith = async (transports: { app: boolean; web: boolean }) => {
+    await sql`delete from public.notifications where region_fk = ${regionId}`
+    for (const user of people()) {
+      await sql`
+        insert into public.notifications (actor_fk, auth_user_fk, region_fk, source_type, user_fk, event_fk, created_at)
+        values (${actor.userId}, ${user.authId}, ${regionId}, 'comment', ${user.userId}, ${eventId},
+          now() - interval '10 minutes')`
+      await sql`
+        update public.user_settings set pushed_up_to_event_at = now() - interval '1 hour', notify_comments = true
+        where user_fk = ${user.userId}`
+    }
+    pushes.length = 0
+    pushOn = transports.web
+    appOn = transports.app
+    try {
+      return (await (await run()).json()) as { configured: boolean; digests: number; directed: number }
+    } finally {
+      pushOn = false
+      appOn = false
+    }
+  }
+
+  const sentTo = (user: SeedUser) =>
+    pushes.filter((push) => push.userFk === user.userId).map((push) => push.payload.channel)
+  const stamped = async (user: SeedUser) =>
+    (await sql`select 1 from public.notifications where user_fk = ${user.userId} and pushed_at is not null`).length > 0
+  const caughtUp = async (user: SeedUser) =>
+    (
+      await sql`select 1 from public.user_settings
+        where user_fk = ${user.userId} and pushed_up_to_event_at > now() - interval '45 minutes'`
+    ).length > 0
+
+  it('with VAPID alone, leaves an app-only person waiting', async () => {
+    const ended = await storeEndedDevice(neither, { platform: 'android', token: 'fcm-ended', transport: 'fcm' })
+    const body = await runWith({ app: false, web: true })
+
+    // An installation whose session ended is deleted by the run, and holds nothing back for its owner.
+    expect(await storedDevice(ended.id)).toEqual([])
+
+    expect(body).toMatchObject({ configured: true, digests: 1, directed: 2 })
+    expect(sentTo(web).sort()).toEqual(['comments', 'digest'])
+    expect(sentTo(app)).toEqual([])
+    expect([await stamped(web), await caughtUp(web)]).toEqual([true, true])
+    expect([await stamped(app), await caughtUp(app)]).toEqual([false, false])
+    // Nothing would ever reach them, so no backlog is kept for the day they subscribe.
+    expect(await stamped(neither)).toBe(true)
+  })
+
+  it('with the app transports alone, sends an app-only person their comment and one digest', async () => {
+    const body = await runWith({ app: true, web: false })
+
+    expect(body).toMatchObject({ configured: true, digests: 1, directed: 2 })
+    expect(sentTo(app).sort()).toEqual(['comments', 'digest'])
+    expect(sentTo(web)).toEqual([])
+    expect([await stamped(app), await caughtUp(app)]).toEqual([true, true])
+    expect([await stamped(web), await caughtUp(web)]).toEqual([false, false])
+
+    // The watermark moved, so the next run has nothing left to say.
+    pushes.length = 0
+    appOn = true
+    try {
+      await run()
+    } finally {
+      appOn = false
+    }
+    expect(sentTo(app)).toEqual([])
+  })
+
+  it('with no transport, pushes nothing and stamps nothing', async () => {
+    const body = await runWith({ app: false, web: false })
+
+    expect(body).toMatchObject({ configured: false, digests: 0, directed: 0 })
+    expect(pushes).toEqual([])
+    expect([await stamped(web), await stamped(app), await stamped(neither)]).toEqual([false, false, false])
+    expect([await caughtUp(web), await caughtUp(app)]).toEqual([false, false])
+  })
+
+  it('sends a switched-off group to neither a browser nor the app', async () => {
+    await runWith({ app: false, web: false })
+    await sql`update public.user_settings set notify_comments = false where user_fk in (${web.userId}, ${app.userId})`
+    pushes.length = 0
+    pushOn = true
+    appOn = true
+    try {
+      await run()
+    } finally {
+      pushOn = false
+      appOn = false
+    }
+
+    expect(sentTo(web)).toEqual(['digest'])
+    expect(sentTo(app)).toEqual(['digest'])
+    expect([await stamped(web), await stamped(app)]).toEqual([true, true])
   })
 })

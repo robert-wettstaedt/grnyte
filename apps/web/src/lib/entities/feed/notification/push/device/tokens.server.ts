@@ -5,11 +5,12 @@ import { sessionCaller } from '$lib/auth/reauth/reauth.server'
 import type * as z from '$lib/components/forms/validation/zod'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { devicePushTokens } from '$lib/infra/db/connection/serverOnly'
+import { pushSubscriptions } from '$lib/infra/db/schema/schema'
 import { refuseCommand, requireAuthed } from '$lib/infra/remote/access/authed.server'
 import { error } from '@sveltejs/kit'
-import { and, eq, inArray, ne, or, sql } from 'drizzle-orm'
-
-export type DevicePushToken = typeof devicePushTokens.$inferSelect
+import { and, eq, ne, or } from 'drizzle-orm'
+import { startDigestsNow } from '../delivery.server'
+import { hasLiveInstallation } from './rows.server'
 
 const INVALID = APP_ERROR_CODES.invalidRequest
 
@@ -17,33 +18,6 @@ const INVALID = APP_ERROR_CODES.invalidRequest
 export function deviceCaller() {
   const { authUserId, sessionId } = sessionCaller()
   return { authUserFk: authUserId, sessionId, userFk: requireAuthed().user.id }
-}
-
-/** Deletes the row of a token its push service calls dead, unless the installation registered a new one into it since the read. */
-export const deleteDeadToken = (device: Pick<DevicePushToken, 'id' | 'token'>) =>
-  pinnedTx((tx) =>
-    tx
-      .delete(devicePushTokens)
-      .where(and(eq(devicePushTokens.id, device.id), eq(devicePushTokens.token, device.token))),
-  )
-
-/**
- * These people's app installations, after deleting the rows whose session GoTrue no longer holds.
- * That covers every way a session ends, also the ones GoTrue makes without grnyte.
- */
-export function liveDeviceTokens(userFks: readonly number[]): Promise<DevicePushToken[]> {
-  if (userFks.length === 0) return Promise.resolve([])
-  const theirs = inArray(devicePushTokens.userFk, [...userFks])
-  return pinnedTx(async (tx) => {
-    await tx.delete(devicePushTokens).where(
-      and(
-        theirs,
-        sql`not exists (select 1 from auth.sessions s
-          where s.id = ${devicePushTokens.sessionId} and s.user_id = ${devicePushTokens.authUserFk})`,
-      ),
-    )
-    return tx.select().from(devicePushTokens).where(theirs)
-  })
 }
 
 /**
@@ -59,6 +33,16 @@ export async function registerDevice(input: z.output<(typeof V1)['push/register'
   // Null off APNs, whatever the app sent.
   const apnsEnvironment = transport === 'apns' ? (input.apnsEnvironment ?? null) : null
   await pinnedTx(async (tx) => {
+    // An installation whose session ended does not count: its digests stopped with the session.
+    const first =
+      !(await hasLiveInstallation(tx, caller.userFk)) &&
+      (
+        await tx
+          .select({ id: pushSubscriptions.id })
+          .from(pushSubscriptions)
+          .where(eq(pushSubscriptions.userFk, caller.userFk))
+          .limit(1)
+      ).length === 0
     await tx
       .delete(devicePushTokens)
       .where(
@@ -95,6 +79,7 @@ export async function registerDevice(input: z.output<(typeof V1)['push/register'
         },
         target: devicePushTokens.installationId,
       })
+    if (first) await startDigestsNow(tx, { authUserFk: caller.authUserFk, id: caller.userFk })
   })
 }
 
