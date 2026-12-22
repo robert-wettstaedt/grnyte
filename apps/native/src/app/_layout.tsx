@@ -19,18 +19,12 @@ export default function Layout() {
   const [refusedBelow, setRefusedBelow] = useState<null | string>()
   const [line, setLine] = useState<string>()
 
-  /** Nothing stored: a database file left behind is removed before sign-in shows. */
-  const check = async () => {
-    const next = await guard(store)
-    if (next.show === 'signIn') await app.wipe().catch(() => undefined)
-    setView(next)
-  }
+  const check = () => void start().then(setView)
 
   useEffect(() => {
     events.outdated = (minVersion) => setRefusedBelow(minVersion ?? null)
     events.signedOut = () => setView({ show: 'signIn' })
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sets state only after the store read resolves
-    void check()
+    check()
   }, [])
 
   if (view == null) return null
@@ -38,7 +32,7 @@ export default function Layout() {
     return (
       <View style={{ flex: 1, gap: 12, justifyContent: 'center', padding: 24 }}>
         <Text testID="storeUnreadable">{en.auth_storeUnreadable}</Text>
-        <Button onPress={() => void check()} title={en.common_retry} />
+        <Button onPress={() => check()} title={en.common_retry} />
       </View>
     )
   }
@@ -48,7 +42,7 @@ export default function Layout() {
         line={line}
         onSignedIn={() => {
           setLine(undefined)
-          void check()
+          check()
         }}
       />
     )
@@ -98,4 +92,11 @@ function SignedIn({
       </SignedInContext.Provider>
     </PowerSyncContext.Provider>
   )
+}
+
+/** Nothing stored: a database file left behind is removed before sign-in shows. */
+async function start(): Promise<StartView> {
+  const next = await guard(store)
+  if (next.show === 'signIn') await app.wipe().catch(() => undefined)
+  return next
 }
