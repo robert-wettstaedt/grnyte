@@ -38,7 +38,10 @@ async function limited(
   init?.signal?.addEventListener('abort', () => abort.abort())
   const limit = setTimeout(() => abort.abort(), ms)
   try {
-    return await fetch(input, { ...init, signal: abort.signal })
+    // The body too: the platform's fetch answers at the headers, and a stalled body would wait without limit.
+    const response = await fetch(input, { ...init, signal: abort.signal })
+    await response.clone().arrayBuffer()
+    return response
   } finally {
     clearTimeout(limit)
   }

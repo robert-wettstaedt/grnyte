@@ -65,6 +65,24 @@ describe('sessionStore', () => {
     expect(await store.getItem(STORAGE_KEY)).toBeNull()
   })
 
+  it('answers nothing when the key does not open the value', async () => {
+    const { keys, store } = open()
+    await store.setItem(STORAGE_KEY, SESSION)
+    for (const [name] of keys.held) keys.held.set(name, 'ab'.repeat(32))
+
+    expect(await store.getItem(STORAGE_KEY)).toBeNull()
+  })
+
+  it('removes the key even when a value cannot be removed', async () => {
+    const { keys, store, values } = open()
+    await store.setItem(STORAGE_KEY, SESSION)
+    values.store.removeItem = () => Promise.reject(new Error('busy'))
+
+    await store.clear().catch(() => undefined)
+
+    expect(keys.held.size).toBe(0)
+  })
+
   it('throws when the key store cannot be read, so nothing is taken for missing', async () => {
     const { keys, store } = open()
     await store.setItem(STORAGE_KEY, SESSION)
