@@ -87,6 +87,8 @@ Storybook on the simulator and on devices.
   bundle built in (`debuggableVariants = []` in the generated `android/app/build.gradle`), and `adb reverse`
   each port.
 - A build reads `.env` when it bundles. With the values in the environment instead, set `EXPO_NO_DOTENV=1`.
+- A worktree has no `.env` and needs none: an agent shell already holds the names in `.env.example`. Start
+  Metro and builds with `EXPO_NO_DOTENV=1`, and never ask for the file to be copied.
 - Without the Expo CLI's install step: `./gradlew app:assembleRelease` in `android/`, or `xcodebuild
 -workspace <name>.xcworkspace -scheme <name> -configuration Release -sdk iphonesimulator` in `ios/`, then
   `adb install` or `xcrun simctl install`.

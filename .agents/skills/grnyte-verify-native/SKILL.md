@@ -77,6 +77,7 @@ Check the tree with `inspect` or `uiautomator dump`. The VoiceOver and TalkBack 
 - Simulator or emulator first. Ask for a real phone only for what they cannot show.
 - Simulators and phones are shared between agent sessions. Say when you are done with them.
 - Build as `apps/native/AGENTS.md` describes. A running app may be older than the source, so rebuild or reload before judging it.
+- In a worktree the env comes from the shell, not a copied `.env`: start Metro and builds with `EXPO_NO_DOTENV=1`.
 - Logins live in memory (`dev-test-login`), not here.
 - Use real interactions: taps and gestures through the tools, never injected events.
 - Never copy personal data off a device. Synthesize fixtures.
