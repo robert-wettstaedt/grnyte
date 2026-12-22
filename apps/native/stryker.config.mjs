@@ -4,6 +4,8 @@
 /** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
 export default {
   $schema: '../../node_modules/@stryker-mutator/core/schema/stryker-schema.json',
+  // The copy ignores no .gitignore: keep the native projects and the env files out of it.
+  ignorePatterns: ['android', 'ios', '.expo', '.env*'],
   incremental: true,
   mutate: ['src/**/*.ts', '!src/**/*.test.ts', '!src/**/*.harness.ts'],
   reporters: ['html', 'clear-text', 'progress'],

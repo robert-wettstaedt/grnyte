@@ -73,4 +73,20 @@ describe('sessionStore', () => {
     expect(keys.held.size).toBe(0)
     expect(values.held.size).toBe(0)
   })
+
+  it('removes a value on request', async () => {
+    const { store } = open()
+    await store.setItem(STORAGE_KEY, SESSION)
+    await store.removeItem(STORAGE_KEY)
+
+    expect(await store.getItem(STORAGE_KEY)).toBeNull()
+  })
+
+  it('reads a value it did not write as nothing', async () => {
+    const { store, values } = open()
+    await store.setItem(STORAGE_KEY, SESSION)
+    values.held.set(STORAGE_KEY, 'not-ours')
+
+    expect(await store.getItem(STORAGE_KEY)).toBeNull()
+  })
 })
