@@ -9,6 +9,7 @@ import { Button, Text, useColorScheme, View } from 'react-native'
 import { guard, type StartView } from '../auth/guard'
 import { SignedInContext } from '../sync/collections'
 import { app, events, store, VERSION } from '../sync/native'
+import { Refusals } from '../temp/refusals/Refusals'
 import { SignIn } from '../temp/signin/SignIn'
 import { SignOutButton } from '../temp/signin/SignOutButton'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
@@ -82,6 +83,7 @@ function SignedIn({
     <PowerSyncContext.Provider value={db}>
       <SignedInContext.Provider value={signedIn}>
         <Stack screenOptions={{ headerShown: false }} />
+        <Refusals />
         <UpdateNotice build={VERSION} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
         <Profile account={account} onMissing={onNoProfile} />
       </SignedInContext.Provider>

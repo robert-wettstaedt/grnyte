@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createAuth } from '../auth/client'
 import { memoryStore } from '../auth/memory.harness'
 import { STORAGE_KEY, type KeyValueStore } from '../auth/session'
-import { createStart } from './start'
+import { createStart, type StartDeps } from './start'
 
 const AUTH = 'https://auth.example'
 const API = 'https://api.example'
@@ -33,6 +33,8 @@ let now: number
 let appState: (active: boolean) => void
 let signedOut: ReturnType<typeof vi.fn<() => void>>
 let outdated: ReturnType<typeof vi.fn<(minVersion: string | undefined) => void>>
+let refused: ReturnType<typeof vi.fn<StartDeps['refused']>>
+let remind: ReturnType<typeof vi.fn<(queued: number) => void>>
 let app: ReturnType<typeof createStart>
 let aborted: string[]
 
@@ -84,6 +86,16 @@ const queue = (name = 'favorites.set') =>
     'a',
   )
 
+const UPDATE_REQUIRED: Reply = { body: { error: { code: 'app_update_required', minVersion: '2.0.0' } }, status: 426 }
+/** Account `a` started with one change queued, whose send is answered `mutate`. */
+const startQueued = async (mutate: Reply) => {
+  store('a')
+  replies.mutate = mutate
+  create()
+  app.start('a')
+  await queue()
+}
+
 const create = (storage: KeyValueStore = memory()) => {
   const auth = createAuth({ fetch, key: 'k', storage, url: AUTH })
   app = createStart({
@@ -110,6 +122,8 @@ const create = (storage: KeyValueStore = memory()) => {
     fetch,
     now: () => now,
     outdated,
+    refused,
+    remind,
     signedOut,
     store: { clear: async () => held.clear() },
     transport: SyncStreamConnectionMethod.HTTP,
@@ -130,6 +144,8 @@ beforeEach(async () => {
   now = 0
   signedOut = vi.fn<() => void>()
   outdated = vi.fn<(minVersion: string | undefined) => void>()
+  refused = vi.fn<StartDeps['refused']>()
+  remind = vi.fn<(queued: number) => void>()
   sync = createServer((request, response) => {
     if (request.url?.includes('/sync/checkpoint-request')) {
       let body = ''
@@ -244,11 +260,7 @@ describe('return to the foreground', () => {
   })
 
   it('sends a write held for an app update again on every return', async () => {
-    store('a')
-    replies.mutate = { body: { error: { code: 'app_update_required', minVersion: '2.0.0' } }, status: 426 }
-    create()
-    app.start('a')
-    await queue()
+    await startQueued(UPDATE_REQUIRED)
     await expect.poll(() => count('mutate')).toBe(1)
     expect(outdated).toHaveBeenCalledWith('2.0.0')
     await new Promise((resolve) => setTimeout(resolve, 300))
@@ -258,6 +270,121 @@ describe('return to the foreground', () => {
 
     await expect.poll(() => count('mutate')).toBe(2)
     expect(await queuedWrites(app.database()!)).toBe(1)
+  })
+})
+
+describe('background', () => {
+  it('opens the account’s database, sends a queued write and answers that none is left', async () => {
+    await startQueued('network')
+    await expect.poll(() => count('mutate')).toBeGreaterThan(0)
+    await app.stop()
+    replies.mutate = { body: { data: null }, status: 200 }
+    calls = []
+
+    expect(await app.background('a', 500)).toBe(0)
+    expect(count('mutate')).toBe(1)
+  })
+
+  it('connects again on the next return when the database was first opened off screen', async () => {
+    store('a')
+    create()
+    await app.background('a', 100)
+    await expect.poll(() => streams.length).toBe(1)
+
+    now += 60_000
+    appState(true)
+
+    await expect.poll(() => streams.length).toBe(2)
+  })
+
+  it('connects an open database again for the run, since a suspended app’s stream may be dead, and on the next return', async () => {
+    store('a')
+    create()
+    app.start('a')
+    await expect.poll(() => streams.length).toBe(1)
+    await app.background('a', 100)
+    await expect.poll(() => streams.length).toBe(2)
+
+    now += 60_000
+    appState(true)
+
+    await expect.poll(() => streams.length).toBe(3)
+  })
+
+  it('opens nothing while the device is being cleared', async () => {
+    store('a')
+    create()
+    app.start('a')
+    const wiped = app.wipe()
+
+    expect(await app.background('a', 100)).toBe(0)
+    await wiped
+    expect(app.database()).toBeUndefined()
+  })
+
+  it('keeps a write held for an app update, without another try', async () => {
+    await startQueued(UPDATE_REQUIRED)
+    await expect.poll(() => count('mutate')).toBe(1)
+
+    expect(await app.background('a', 500)).toBe(1)
+    expect(count('mutate')).toBe(1)
+    expect(await queuedWrites(app.database()!)).toBe(1)
+  })
+})
+
+describe('refused', () => {
+  it('is told of a refused write, with the database that holds its answer', async () => {
+    store('a')
+    replies.mutate = { body: { message: 'gone' }, status: 403 }
+    create()
+    const db = app.start('a')
+    const id = await queue()
+
+    await expect.poll(() => refused.mock.calls.length).toBe(1)
+    const [told, intent, outcome] = refused.mock.calls[0]!
+    expect(told).toBe(db)
+    expect(intent).toMatchObject({ id, name: 'favorites.set' })
+    expect(outcome).toMatchObject({ message: 'gone', status: 'refused' })
+  })
+})
+
+describe('remind', () => {
+  it('is told the changes queued when the app leaves the foreground, read marks left out', async () => {
+    await startQueued('network')
+    await queue()
+    await queue('notifications.markRead')
+
+    appState(false)
+
+    await expect.poll(() => remind.mock.calls).toEqual([[2]])
+  })
+
+  it('is told 0 once an upload leaves nothing queued, and nothing while an upload fails', async () => {
+    await startQueued('network')
+    await expect.poll(() => count('mutate')).toBeGreaterThan(1)
+    expect(remind).not.toHaveBeenCalled()
+
+    replies.mutate = { body: { data: null }, status: 200 }
+
+    await expect.poll(() => remind.mock.calls).toEqual([[0]])
+  })
+
+  it('is not told of changes counted while the device was being cleared', async () => {
+    await startQueued('network')
+
+    appState(false)
+    await app.wipe()
+    await new Promise((resolve) => setTimeout(resolve, 200))
+
+    expect(remind.mock.calls).toEqual([[0]])
+  })
+
+  it('is told 0 when the device is cleared with changes still queued', async () => {
+    await startQueued('network')
+
+    await app.wipe()
+
+    expect(remind.mock.calls).toEqual([[0]])
   })
 })
 
@@ -353,11 +480,7 @@ describe('wipe', () => {
 
 describe('signOut', () => {
   it('sends a queued write, then signs out locally and clears the device', async () => {
-    store('a')
-    replies.mutate = 'network'
-    create()
-    app.start('a')
-    await queue()
+    await startQueued('network')
     replies.mutate = { body: { data: null }, status: 200 }
 
     expect(await app.signOut()).toBe('signedOut')
@@ -389,11 +512,7 @@ describe('signOut', () => {
   })
 
   it('discards what is left when told to', async () => {
-    store('a')
-    replies.mutate = 'network'
-    create()
-    app.start('a')
-    await queue()
+    await startQueued('network')
 
     expect(await app.signOut({ discard: true })).toBe('signedOut')
     expect(files()).toEqual([])

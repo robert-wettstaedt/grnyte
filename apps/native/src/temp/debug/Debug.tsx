@@ -1,5 +1,7 @@
 import { SyncStreamConnectionMethod } from '@powersync/common'
 import { useQuery } from '@powersync/react'
+import { triggerTaskWorkerForTestingAsync } from 'expo-background-task'
+import { requestPermissionsAsync } from 'expo-notifications'
 import { useState, type ReactNode } from 'react'
 import { Button, Platform, ScrollView, Share, Text } from 'react-native'
 import { app, VERSION } from '../../sync/native'
@@ -17,6 +19,7 @@ export function Debug({ signOut }: { signOut: ReactNode }) {
   const measure = useMeasure(transport)
   const ascent = useTestAscent()
   const soak = useSoak()
+  const [task, setTask] = useState('not run')
   const counts = useQuery<Record<string, number>>(
     `select (select count(*) from areas) as areas, (select count(*) from blocks) as blocks,
        (select count(*) from routes) as routes, (select count(*) from ascents) as ascents`,
@@ -29,6 +32,7 @@ export function Debug({ signOut }: { signOut: ReactNode }) {
     `rows: ${JSON.stringify(counts ?? {})}`,
     ...ascent.lines,
     ...soak.lines,
+    `background task: ${task}`,
   ]
 
   return (
@@ -42,6 +46,19 @@ export function Debug({ signOut }: { signOut: ReactNode }) {
       {ascent.controls}
       {soak.controls}
       {measure.controls}
+      {/* Until #1282 asks: the refusal notification and the reminder need the permission. */}
+      <Button onPress={() => void requestPermissionsAsync()} testID="allowNotifications" title="Allow notifications" />
+      {/* Debug builds only: runs the background task now. */}
+      <Button
+        onPress={() =>
+          void triggerTaskWorkerForTestingAsync().then(
+            (ran) => setTask(ran ? 'ran' : 'refused'),
+            (error) => setTask(String(error)),
+          )
+        }
+        testID="runTask"
+        title="Run background task (iOS dev build only)"
+      />
       <Button onPress={() => void Share.share({ message: lines.join('\n') })} title="Share results" />
       {signOut}
     </ScrollView>

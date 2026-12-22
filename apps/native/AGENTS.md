@@ -15,7 +15,8 @@ By concern, no barrels:
   scrolling page in a tab pads its content by `useBarInset()`.
 - `src/shell/`: what the navigator is built from, with stories.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
-  module that touches the device (key store, files, app state); no Node test loads it.
+  module that touches the device (key store, files, app state); no Node test loads it. It also defines the
+  background task that sends the queue, and raises the refusal notification and the reminder of unsent changes.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), with its style, the tile policy and the
   directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
@@ -105,6 +106,12 @@ Storybook on the simulator and on devices.
 - Without the Expo CLI's install step: `./gradlew app:assembleRelease` in `android/`, or `xcodebuild
 -workspace <name>.xcworkspace -scheme <name> -configuration Release -sdk iphonesimulator` in `ios/`, then
   `adb install` or `xcrun simctl install`.
+- A background task is defined when `src/sync/native.ts` loads, not in a component: Android runs it with no
+  React tree, so `index.ts` loads that module before the router (whose entry loads routes only to render) and the
+  task reads the account from the session store itself. `app.start` answers the database already
+  open when the layout got there first.
+- Notifications raised by the app need the permission #1282 will ask for; until then the debug screen has a
+  button. `EXPO_PUBLIC_REMINDER_SECONDS` at build time shortens the one-day reminder for a device check.
 - The database files live in a folder of their own (`src/sync/native.ts`), so clearing the device deletes what
   is in it. Android's `allowBackup` is off for the same reason.
 - MapLibre takes the app's User-Agent as a plain header (`TransformRequestManager.addHeader`): on iOS it
