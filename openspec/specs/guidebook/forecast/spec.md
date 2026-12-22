@@ -1,4 +1,4 @@
-# Spec Delta
+# guidebook/forecast Specification
 
 ## Purpose
 
@@ -6,7 +6,7 @@ Shows a third-party climbing forecast (CondiCaster's CondiScore for the nearest 
 region's area, sector, block and route pages, without revealing where the region's areas are. A "CondiCaster
 crag" is CondiCaster's public record, never a grnyte area, sector or block.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: The forecast is switched on per region by an admin
 
@@ -173,15 +173,22 @@ SHALL be asked again only after 30 days.
 
 ### Requirement: Pages show a forecast pill above the action buttons
 
-Area, sector, block and route pages of a region with the forecast on SHALL show a pill on one line above the
-action buttons, together with the location status where the page has one. The pill SHALL show the CondiScore for
-the current hour at the matched CondiCaster crag, in CondiCaster's colour for that score, with no icon, word
-label or wording of grnyte's own. It SHALL NOT sit in the page title or header.
+Area, sector, block and route pages of a region with the forecast on SHALL show a pill above the action buttons:
+beside the location status where that is a distance, below it where it says that the location is missing or
+approximate, and alone where the page has none. The pill SHALL say that it is the
+forecast and show the CondiScore for the current hour at the matched CondiCaster crag, out of 5 and in
+CondiCaster's colour for that score. It SHALL NOT put the score into words of grnyte's own, and SHALL NOT sit in
+the page title or header.
 
 #### Scenario: A page with a forecast on the device
 
 - **WHEN** a member opens a block page whose forecast is already on the device
-- **THEN** the pill shows the current hour's score from the first frame
+- **THEN** the pill shows "Forecast" and the current hour's score out of 5 from the first frame
+
+#### Scenario: The service has no score for this hour
+
+- **WHEN** a member opens a page whose forecast has no score for the current hour
+- **THEN** the pill shows "Forecast" alone and still opens the forecast screen
 
 #### Scenario: An area that is not a sector
 
@@ -245,8 +252,10 @@ the surface of the page it came from, and Back SHALL return to that page.
 
 The forecast screen SHALL show the matched CondiCaster crag's name, the current hour's score, sunrise and sunset,
 a day card for today and each of the next two days (score, highest and lowest temperature), today by the hour
-(score, temperature, humidity, rain, wind) and CondiCaster's explanation as plain text when one was returned. It
-SHALL show when the data was fetched, the attribution "Data provided by CondiCaster" linked to
+(score, temperature, humidity, rain, wind) and CondiCaster's explanation as plain text when one was returned.
+Today by the hour SHALL be a chart that shows the whole day without scrolling sideways, each score in CondiCaster's
+colour, with the values of one hour beside it: the current hour until the member picks another, by touch, mouse or
+keyboard. The screen SHALL show when the data was fetched, the attribution "Data provided by CondiCaster" linked to
 https://condicaster.wtf, and a note that the values are estimates.
 
 #### Scenario: A full forecast
@@ -258,6 +267,11 @@ https://condicaster.wtf, and a note that the values are estimates.
 
 - **WHEN** a record carries no value for a field
 - **THEN** the field shows as unavailable, never as zero
+
+#### Scenario: A member looks at another hour
+
+- **WHEN** a member presses or drags to an hour in the chart, or moves to it with the arrow keys
+- **THEN** the hour and its score, temperature, humidity, rain and wind show beside the chart
 
 #### Scenario: No wording of grnyte's own
 

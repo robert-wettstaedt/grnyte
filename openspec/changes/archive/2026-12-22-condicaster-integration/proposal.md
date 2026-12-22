@@ -52,7 +52,8 @@ because their bundle does not know the new tables.
   conditions came from.
 - The native app screen. This change covers the PWA and the server; the native app gets its own issue.
 - Hourly values for days after today, and the forecast on the map.
-- CondiCaster's score and precipitation charts, its weather icons and its word labels for a score.
+- CondiCaster's own charts (the forecast screen draws today by the hour itself), its weather icons and its word
+  labels for a score.
 - Any wording of grnyte's own about the score, such as a recommendation to go or not.
 - A local copy of CondiCaster's crag list, and any sweep of its lookup over a grid.
 - Fetching forecasts for an area nobody has opened.
