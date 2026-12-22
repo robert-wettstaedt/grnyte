@@ -1,4 +1,5 @@
-import '@azure/core-asynciterator-polyfill'
+// First: the modules below need what it installs when they load.
+import '../polyfills'
 import en from '@grnyte/shared/messages/en'
 import { buildCollections } from '@grnyte/shared/powersync/collections'
 import { PowerSyncContext, useQuery, useStatus } from '@powersync/react'
