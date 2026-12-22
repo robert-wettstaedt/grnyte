@@ -1,6 +1,6 @@
 import { usernameSchema } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
-import { locales } from '$lib/paraglide/runtime'
+import { locales, type Locale } from '$lib/paraglide/runtime'
 
 export type GradingScale = 'FB' | 'V'
 export type UnitSystem = 'imperial' | 'metric'
@@ -25,6 +25,8 @@ export interface UserRef {
 }
 
 export interface UserSettings {
+  /** The language grnyte writes to the account in. Optional like the push switches below. */
+  contactLocale?: Locale
   gradingScale: GradingScale
   /**
    * The four push switches. They govern push only: the inbox and the feed ignore them.
@@ -47,7 +49,7 @@ export interface UserSettings {
 export const updateUsernameSchema = z.object({ username: usernameSchema })
 
 export const userSettingsSchema = z.object({
-  // Written from EXPLICIT picks only (the settings language row), never from an auto-detected
+  // Written from EXPLICIT picks only (the settings email and notification language row), never from an auto-detected
   // browser language: one visit on a colleague's German laptop must not silently switch which
   // language we mail somebody in.
   contactLocale: z.optional(z.enum(locales)),

@@ -2477,6 +2477,8 @@
   "settings_changePassword": "Passwort ändern",
   "settings_changeRegionName": "Regionsnamen ändern",
   "settings_changeUsername": "Benutzernamen ändern",
+  "settings_contactLanguage": "E-Mail-Sprache",
+  "settings_contactLanguageHint": "Für E-Mails und Push-Benachrichtigungen.",
   "settings_deleteAccount": "Konto löschen",
   "settings_deleteAccountBlocked": "Dir gehört {regions}. Mach dort zuerst einen anderen Admin zur Inhaber:in.",
   "settings_deleteAccountBlockedBody": [
@@ -2525,7 +2527,7 @@
   "settings_gradeScaleV": "V-Skala",
   "settings_invitations": "Einladungen",
   "settings_language": "Sprache",
-  "settings_languageHint": "Gilt auch für E-Mails und Benachrichtigungen.",
+  "settings_languageHint": "Für die App auf diesem Gerät.",
   "settings_legal": "Rechtliches",
   "settings_mailForwardingOff": "E-Mails an diese Adresse erreichen dich nicht",
   "settings_mailForwardingOffBody": "{address} ist die private Adresse, die Apple für grnyte erstellt hat, und ihre Weiterleitung ist in deiner Apple-ID ausgeschaltet. Um eine andere Adresse zu nutzen, schalte die Weiterleitung zuerst in den Einstellungen deiner Apple-ID unter „Mit Apple anmelden“ wieder ein und ändere die Adresse dann hier.",

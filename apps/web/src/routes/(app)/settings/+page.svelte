@@ -17,7 +17,7 @@
   import { updateUserSettings } from '$lib/entities/membership/user/write/writes'
   import { reportIfOnline } from '$lib/infra/logging/capture/report'
   import { m } from '$lib/paraglide/messages'
-  import { getLocale, setLocale, type Locale } from '$lib/paraglide/runtime'
+  import { baseLocale, getLocale, setLocale, type Locale } from '$lib/paraglide/runtime'
   import { createWanted } from '$lib/ui/connectivity/wanted.svelte'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { notifyError } from '$lib/ui/context/toast/toast'
@@ -40,6 +40,18 @@
   const unitSystem = createWanted<'auto' | UnitSystem>(
     () => global.user?.userSettings?.unitSystem ?? 'auto',
     () => 'unitSystem',
+  )
+
+  // Endonyms: each language is labelled in its own name (picker convention).
+  const languages: { label: string; value: Locale }[] = [
+    { label: 'English', value: 'en' },
+    { label: 'Deutsch', value: 'de' },
+  ]
+
+  // English when none is stored: what push and the digest send then.
+  const contactLanguage = createWanted<Locale>(
+    () => global.user?.userSettings?.contactLocale ?? baseLocale,
+    () => 'contactLocale',
   )
 
   // /legal/report also sits in the Feedback section below (recital 50 DSA), so it is dropped here
@@ -77,21 +89,11 @@
   const onUnitSystem = (value: 'auto' | UnitSystem) =>
     unitSystem.set(value, () => updateUserSettings({ unitSystem: value === 'auto' ? null : value }))
 
-  // Two settings with different scopes. The UI language stays per device (the paraglide cookie),
-  // because that is the one people expect to follow the machine they are on. `contactLocale` is
-  // per account, because an email has to pick exactly one language and the account is the only
-  // thing the sender can see. This picker is an explicit choice, so it writes both.
-  const onLanguage = async (value: Locale) => {
-    // Persisted BEFORE setLocale, which reloads the page and would abort the request in flight.
-    try {
-      await updateUserSettings({ contactLocale: value })
-    } catch (cause) {
-      // Nothing to revert (the UI language is device local) and no toast worth raising (`setLocale`
-      // reloads past it), so reporting is the only thing that makes the lost mail preference visible.
-      reportIfOnline(cause)
-    }
-    setLocale(value)
-  }
+  // This device only (the paraglide cookie); the account's contact language has its own select.
+  const onLanguage = (value: Locale) => setLocale(value)
+
+  const onContactLanguage = (value: Locale) =>
+    contactLanguage.set(value, () => updateUserSettings({ contactLocale: value }))
 
   const signOut = async () => {
     // supabase is always present under (app); the guard only narrows the route-union type.
@@ -139,16 +141,20 @@
           {m.settings_language()}
           <span class="text-surface-600-400 block text-xs">{m.settings_languageHint()}</span>
         </span>
-        <!-- Endonyms: each language is labelled in its own name (picker convention). setLocale
-             sets the cookie and reloads to apply. -->
+        <!-- setLocale sets the cookie and reloads to apply. -->
+        <SettingSelect id="setting-language" value={getLocale()} onchange={onLanguage} options={languages} />
+      </label>
+
+      <label for="setting-contactLanguage" class="flex items-center justify-between gap-4 p-4">
+        <span>
+          {m.settings_contactLanguage()}
+          <span class="text-surface-600-400 block text-xs">{m.settings_contactLanguageHint()}</span>
+        </span>
         <SettingSelect
-          id="setting-language"
-          value={getLocale()}
-          onchange={onLanguage}
-          options={[
-            { label: 'English', value: 'en' satisfies Locale },
-            { label: 'Deutsch', value: 'de' satisfies Locale },
-          ]}
+          id="setting-contactLanguage"
+          value={contactLanguage.value}
+          onchange={onContactLanguage}
+          options={languages}
         />
       </label>
 

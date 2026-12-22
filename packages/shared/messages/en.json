@@ -2468,6 +2468,8 @@
   "settings_changePassword": "Change password",
   "settings_changeRegionName": "Change region name",
   "settings_changeUsername": "Change username",
+  "settings_contactLanguage": "Email language",
+  "settings_contactLanguageHint": "For emails and push notifications.",
   "settings_deleteAccount": "Delete account",
   "settings_deleteAccountBlocked": "You own {regions}. Make another admin the owner there first.",
   "settings_deleteAccountBlockedBody": [
@@ -2516,7 +2518,7 @@
   "settings_gradeScaleV": "V-scale",
   "settings_invitations": "Invitations",
   "settings_language": "Language",
-  "settings_languageHint": "Applies to emails and notifications too.",
+  "settings_languageHint": "For the app on this device.",
   "settings_legal": "Legal",
   "settings_mailForwardingOff": "Mail to this address does not reach you",
   "settings_mailForwardingOffBody": "{address} is the private address Apple made for grnyte, and mail forwarding for it is turned off in your Apple ID. To use another address, first turn forwarding back on in your Apple ID settings under Sign in with Apple, then change the address here.",
