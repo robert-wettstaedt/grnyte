@@ -2,7 +2,6 @@ import { fade, nameZoom, PARKING_ZOOMS, showsName } from '@grnyte/shared/map/mar
 import { TAP_SIZE } from '@grnyte/shared/map/markers/look'
 import { markerRadius, markerZooms, type Hits } from '@grnyte/shared/map/markers/tap'
 import type { Box } from '@grnyte/shared/map/reveal'
-import { buffer } from 'ol/extent.js'
 import Feature from 'ol/Feature.js'
 import { Polygon } from 'ol/geom.js'
 import Point from 'ol/geom/Point.js'
@@ -22,8 +21,6 @@ import {
   markerStyle,
   nameStart,
   nameWidth,
-  outlineGrowth,
-  outlineOf,
   resolutionAt,
   type MapLook,
   type MapMarker,
@@ -49,7 +46,7 @@ export const areaMarker = ({
   at: centre,
   count: routeCount,
   grades: gradeCounts,
-  hull: { out: hull.out, shape: new Polygon([hull.ring.map((at) => fromLonLat(at))]) },
+  hull: new Polygon([hull.map((at) => fromLonLat(at))]),
   id: area.id,
   key: markerKey('area', area.id),
   kind,
@@ -91,10 +88,7 @@ const isArea = (key?: string) => key?.startsWith(AREA_KEY) === true
 export const pointFeature = (marker: MapMarker): Feature =>
   new Feature({ geometry: new Point(fromLonLat(marker.at)), marker })
 
-const hullFeature = (marker: MapMarker): Feature => new Feature({ geometry: marker.hull!.shape, marker })
-
-const drawnHull = (marker: MapMarker, look: MapLook): Polygon =>
-  outlineGrowth(marker, look) === 0 ? marker.hull!.shape : new Polygon([outlineOf(marker, look)])
+const hullFeature = (marker: MapMarker): Feature => new Feature({ geometry: marker.hull, marker })
 
 const markerOf = (feature: { get: (key: string) => unknown }) => feature.get('marker') as MapMarker
 
@@ -143,14 +137,7 @@ export function createMarkerLayers(map: OlMap, { look, path, properties, visible
       ...options,
     })
 
-  const hulls = layer((marker, look) => {
-    const styles = hullStyle(marker, look)
-    // A speck has no line that could touch anything.
-    if (!styles.some((style) => style.getStroke() != null)) return styles
-    const drawn = drawnHull(marker, look)
-    for (const style of styles) style.setGeometry(drawn)
-    return styles
-  })
+  const hulls = layer(hullStyle)
   const labels = layer((marker, look) => (isSure(marker, look) ? [] : labelStyle(marker, look)), {
     // Within one kind the first drawn keeps its name: the one with more routes.
     declutter: DECLUTTER_GROUP,
@@ -199,8 +186,8 @@ export function createMarkerLayers(map: OlMap, { look, path, properties, visible
         one.dispose()
       }
     },
-    hitsAt: (pixel: number[]) => hitsAt(map, parts, pixel, current),
-    outlineBox: (marker: MapMarker, out: number) => outlineBox(map, marker, current, out),
+    hitsAt: (pixel: number[]) => hitsAt(map, parts, pixel),
+    outlineBox: (marker: MapMarker, out: number) => outlineBox(map, marker, out),
     selectionBox: (marker: MapMarker, out: number) => selectionBox(map, marker, current, out),
     setHulls: (shapes: MapMarker[]) => setFeatures(hulls, shapes.map(hullFeature)),
     setLook(next: Look) {
@@ -221,16 +208,10 @@ export function createMarkerLayers(map: OlMap, { look, path, properties, visible
 }
 
 /** What a tap at `pixel` could mean. Distances come from the markers' centres, not from what is drawn there. */
-function hitsAt(
-  map: OlMap,
-  { hulls, labels, markers, picture, sureLabels }: Parts,
-  pixel: number[],
-  current: Look,
-): Hits<MapMarker> {
+function hitsAt(map: OlMap, { hulls, labels, markers, picture, sureLabels }: Parts, pixel: number[]): Hits<MapMarker> {
   const resolution = map.getView().getResolution()
   if (resolution == null || !picture.getVisible()) return { hulls: [], markers: [], names: [] }
 
-  const zoom = map.getView().getZoom() ?? 0
   const [x, y] = map.getCoordinateFromPixel(pixel)
   const reach = (TAP_SIZE / 2) * resolution
   const asDrawn = (features: Feature[]) => [...features].sort(byCreation)
@@ -242,9 +223,7 @@ function hitsAt(
     .reverse()
 
   return {
-    hulls: asDrawn(hulls.getSource()!.getFeaturesInExtent(buffer([x, y, x, y], TAP_SIZE * resolution)))
-      .map(markerOf)
-      .filter((marker) => drawnHull(marker, { ...current, zoom }).intersectsCoordinate([x, y])),
+    hulls: asDrawn(hulls.getSource()!.getFeaturesAtCoordinate([x, y])).map(markerOf),
     markers: asDrawn(markers.getSource()!.getFeaturesInExtent([x - reach, y - reach, x + reach, y + reach])).map(
       (feature) => {
         const [fx, fy] = (feature.getGeometry() as Point).getCoordinates()
@@ -256,9 +235,9 @@ function hitsAt(
 }
 
 /** The outline of a selected area or sector, `out` levels further out than now. */
-function outlineBox(map: OlMap, marker: MapMarker, current: Look, out: number): Box {
-  const { pixel, zoom } = pixelsAt(map, out)
-  const extent = drawnHull(marker, { ...current, selected: marker.key, zoom }).getExtent()
+function outlineBox(map: OlMap, marker: MapMarker, out: number): Box {
+  const { pixel } = pixelsAt(map, out)
+  const extent = marker.hull!.getExtent()
   const [left, bottom] = pixel([extent[0], extent[1]])
   const [right, top] = pixel([extent[2], extent[3]])
   return [left, top, right, bottom]
@@ -285,7 +264,7 @@ function selectionBox(map: OlMap, marker: MapMarker, current: Look, out: number)
   const half = Math.max(around, nameWidth(marker) / 2)
   const foot = y + nameStart(marker, { ...current, selected: marker.key, zoom }) + NAME_HEIGHT
   if (marker.hull == null) return [x - half, y - around, x + half, foot]
-  const [left, top, right, bottom] = outlineBox(map, marker, current, out)
+  const [left, top, right, bottom] = outlineBox(map, marker, out)
   return [Math.min(left, x - half), Math.min(top, y - around), Math.max(right, x + half), Math.max(bottom, foot)]
 }
 

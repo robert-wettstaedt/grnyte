@@ -6,7 +6,7 @@ import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation
 import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
 import type { Bounds } from '@grnyte/shared/map/camera'
 import { blockZooms, CROWDED_SECTOR_ZOOMS, SECTOR_ZOOMS, type Zooms } from '@grnyte/shared/map/markers/fade'
-import { hullOf, type Hull, type LonLat } from '@grnyte/shared/map/markers/hull'
+import { hullOf, hullPad, type LonLat } from '@grnyte/shared/map/markers/hull'
 import { roomZooms } from '@grnyte/shared/map/markers/room'
 import { areaShapes, crowdedTops } from '@grnyte/shared/map/markers/shapes'
 import type { Coords } from './map'
@@ -27,7 +27,7 @@ export interface AreaShape {
   /** The middle of its blocks, always inside the outline. */
   centre: LonLat
   gradeCounts: Map<number, number>
-  hull: Hull
+  hull: LonLat[]
   kind: 'area' | 'sector'
   /** All its blocks sit on one spot, so its ring encloses nothing but padding. */
   lone: boolean
@@ -95,12 +95,13 @@ export function createMapData(props: BlocksMapProps) {
   const shapes = $derived(
     areaShapes<AreaRef, BlockDetail>(geoBlocks, thinned).map(({ area, blocks, zooms }): AreaShape => {
       const spots = blocks.map(lonLatOf)
+      const kind = area.type === 'sector' ? 'sector' : 'area'
       return {
         area,
         centre: middle(spots),
         gradeCounts: mergeGradeCounts(blocks),
-        hull: hullOf(spots),
-        kind: area.type === 'sector' ? 'sector' : 'area',
+        hull: hullOf(spots, hullPad(kind, zooms.holdsAreas)),
+        kind,
         lone: new Set(spots.map(String)).size === 1,
         routeCount: blocks.reduce((sum, block) => sum + (routeCountByBlock.get(block.id) ?? 0), 0),
         zooms,

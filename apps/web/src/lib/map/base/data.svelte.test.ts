@@ -5,6 +5,7 @@ import { Polygon } from 'ol/geom'
 import { flushSync } from 'svelte'
 import { describe, expect, it } from 'vitest'
 import { createMapData } from './data.svelte'
+import type { BlocksMapProps } from './types'
 
 /**
  * The map draws outer areas when zoomed out, sectors in the middle, block markers up close. A block
@@ -123,7 +124,7 @@ describe('createMapData shape contents', () => {
         at(block(3, [SECTOR]), 49.32, 12.1),
       ],
     }).shapes
-    const outline = new Polygon([shape.hull.ring])
+    const outline = new Polygon([shape.hull])
     for (const corner of [
       [12.1, 49.3],
       [12.12, 49.3],
@@ -131,6 +132,23 @@ describe('createMapData shape contents', () => {
     ])
       expect(outline.intersectsCoordinate(corner)).toBe(true)
     expect(outline.intersectsCoordinate([12.12, 49.32])).toBe(false)
+  })
+
+  it('keeps each outline outside the ones in it, also where an area holds areas', () => {
+    // Over thirty areas make the region crowded, so the two at its top draw around them.
+    const parents = Array.from({ length: 32 }, (_, i) => ({ id: 100 + i, name: `Area ${i}`, type: 'area' as const }))
+    const sectors = parents.map((_, i) => ({ id: 200 + i, name: `Sector ${i}`, type: 'sector' as const }))
+    const tree = [
+      { id: 1, name: 'North' },
+      { id: 2, name: 'South' },
+      ...parents.map((area, i) => ({ ...area, parentFk: 1 + (i % 2) })),
+      ...sectors.map((sector, i) => ({ ...sector, parentFk: 100 + i })),
+    ] as unknown as BlocksMapProps['areas']
+    const blocks = parents.map((area, i) => at(block(i, [area, sectors[i]]), 49.3 + i / 100, 12.1))
+    const { shapes } = createMapData({ areas: tree, blocks })
+    const south = (id: number) => new Polygon([shapes.find(({ area }) => area.id === id)!.hull]).getExtent()[1]
+    expect(south(1)).toBeLessThan(south(100))
+    expect(south(100)).toBeLessThan(south(200))
   })
 })
 
