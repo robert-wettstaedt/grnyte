@@ -6,21 +6,16 @@
   "scripts": {
     "android": "expo run:android",
     "check": "sb-rn-get-stories && tsc --noEmit",
+    "icons": "node src/icons/generate.ts",
     "ios": "expo run:ios",
     "start": "expo start",
     "storybook": "EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start",
     "test:mutation": "stryker run stryker.config.mjs",
     "test:run": "vitest run"
   },
-  "expo": {
-    "autolinking": {
-      "exclude": [
-        "react-native-svg"
-      ]
-    }
-  },
   "dependencies": {
     "@azure/core-asynciterator-polyfill": "^1.0.2",
+    "@expo/material-symbols": "^0.1.1",
     "@grnyte/shared": "*",
     "@maplibre/maplibre-react-native": "^11.5.2",
     "@op-engineering/op-sqlite": "^18.2.5",
@@ -46,16 +41,19 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-task-manager": "~58.0.15",
+    "lucide-react-native": "^1.91.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-screens": "~4.31.0"
+    "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0"
   },
   "devDependencies": {
     "@babel/plugin-transform-async-generator-functions": "^7.28.0",
     "@powersync/node": "1.3.1",
     "@storybook/react-native": "11.0.1",
+    "@storybook/react-native-theming": "^11.0.1",
     "@storybook/react-native-ui-lite": "11.0.1",
     "@stryker-mutator/api": "^10.0.0",
     "@stryker-mutator/core": "^10.0.0",

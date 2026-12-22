@@ -1,4 +1,5 @@
 import en from '@grnyte/shared/messages/en'
+import { ICONS } from '@grnyte/shared/theme/icons'
 import { NativeTabs } from 'expo-router/native-tabs'
 import { AVATARS } from '../../shell/avatars'
 import { useOwnName } from '../../shell/ownName'
@@ -16,7 +17,7 @@ export default function TabsLayout() {
           {tab.name === 'profile' && avatar ? (
             <NativeTabs.Trigger.Icon renderingMode="original" src={avatar} />
           ) : (
-            <NativeTabs.Trigger.Icon sf={tab.sf} />
+            <NativeTabs.Trigger.Icon sf={ICONS[tab.icon].sf} />
           )}
         </NativeTabs.Trigger>
       ))}

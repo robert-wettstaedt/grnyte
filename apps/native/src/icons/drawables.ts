@@ -1,0 +1,160 @@
+// Written by `npm run icons -w @grnyte/native` from the shared icon list. Do not edit.
+// fallow-ignore-file unused-file -- read by nativeIcon.android.ts, whose first caller comes with #1325
+import _add from '@expo/material-symbols/add.xml'
+import _alternate_email from '@expo/material-symbols/alternate_email.xml'
+import _arrow_back from '@expo/material-symbols/arrow_back.xml'
+import _arrow_forward from '@expo/material-symbols/arrow_forward.xml'
+import _bookmark from '@expo/material-symbols/bookmark.xml'
+import _chat_bubble from '@expo/material-symbols/chat_bubble.xml'
+import _check from '@expo/material-symbols/check.xml'
+import _chevron_left from '@expo/material-symbols/chevron_left.xml'
+import _chevron_right from '@expo/material-symbols/chevron_right.xml'
+import _close_fullscreen from '@expo/material-symbols/close_fullscreen.xml'
+import _close from '@expo/material-symbols/close.xml'
+import _cloud_off from '@expo/material-symbols/cloud_off.xml'
+import _code from '@expo/material-symbols/code.xml'
+import _content_copy from '@expo/material-symbols/content_copy.xml'
+import _crown from '@expo/material-symbols/crown.xml'
+import _delete from '@expo/material-symbols/delete.xml'
+import _description from '@expo/material-symbols/description.xml'
+import _dynamic_feed from '@expo/material-symbols/dynamic_feed.xml'
+import _edit_square from '@expo/material-symbols/edit_square.xml'
+import _error from '@expo/material-symbols/error.xml'
+import _explore from '@expo/material-symbols/explore.xml'
+import _filter_list from '@expo/material-symbols/filter_list.xml'
+import _flag from '@expo/material-symbols/flag.xml'
+import _format_bold from '@expo/material-symbols/format_bold.xml'
+import _format_italic from '@expo/material-symbols/format_italic.xml'
+import _group from '@expo/material-symbols/group.xml'
+import _groups from '@expo/material-symbols/groups.xml'
+import _history from '@expo/material-symbols/history.xml'
+import _hourglass_empty from '@expo/material-symbols/hourglass_empty.xml'
+import _how_to_reg from '@expo/material-symbols/how_to_reg.xml'
+import _image from '@expo/material-symbols/image.xml'
+import _info from '@expo/material-symbols/info.xml'
+import _key from '@expo/material-symbols/key.xml'
+import _keyboard_arrow_down from '@expo/material-symbols/keyboard_arrow_down.xml'
+import _landscape from '@expo/material-symbols/landscape.xml'
+import _layers from '@expo/material-symbols/layers.xml'
+import _link from '@expo/material-symbols/link.xml'
+import _list from '@expo/material-symbols/list.xml'
+import _local_parking from '@expo/material-symbols/local_parking.xml'
+import _location_on from '@expo/material-symbols/location_on.xml'
+import _lock from '@expo/material-symbols/lock.xml'
+import _logout from '@expo/material-symbols/logout.xml'
+import _mail from '@expo/material-symbols/mail.xml'
+import _map from '@expo/material-symbols/map.xml'
+import _merge from '@expo/material-symbols/merge.xml'
+import _mobile from '@expo/material-symbols/mobile.xml'
+import _more_vert from '@expo/material-symbols/more_vert.xml'
+import _my_location from '@expo/material-symbols/my_location.xml'
+import _navigation from '@expo/material-symbols/navigation.xml'
+import _notifications from '@expo/material-symbols/notifications.xml'
+import _open_in_full from '@expo/material-symbols/open_in_full.xml'
+import _pause from '@expo/material-symbols/pause.xml'
+import _person from '@expo/material-symbols/person.xml'
+import _play_arrow from '@expo/material-symbols/play_arrow.xml'
+import _redo from '@expo/material-symbols/redo.xml'
+import _remove from '@expo/material-symbols/remove.xml'
+import _rotate_left from '@expo/material-symbols/rotate_left.xml'
+import _schedule from '@expo/material-symbols/schedule.xml'
+import _search from '@expo/material-symbols/search.xml'
+import _send from '@expo/material-symbols/send.xml'
+import _settings from '@expo/material-symbols/settings.xml'
+import _share from '@expo/material-symbols/share.xml'
+import _skip_next from '@expo/material-symbols/skip_next.xml'
+import _skip_previous from '@expo/material-symbols/skip_previous.xml'
+import _speed from '@expo/material-symbols/speed.xml'
+import _star from '@expo/material-symbols/star.xml'
+import _swap_vert from '@expo/material-symbols/swap_vert.xml'
+import _sync from '@expo/material-symbols/sync.xml'
+import _trending_up from '@expo/material-symbols/trending_up.xml'
+import _undo from '@expo/material-symbols/undo.xml'
+import _visibility_off from '@expo/material-symbols/visibility_off.xml'
+import _visibility from '@expo/material-symbols/visibility.xml'
+import _volume_down from '@expo/material-symbols/volume_down.xml'
+import _volume_off from '@expo/material-symbols/volume_off.xml'
+import _warning from '@expo/material-symbols/warning.xml'
+import _wifi_off from '@expo/material-symbols/wifi_off.xml'
+import _workspace_premium from '@expo/material-symbols/workspace_premium.xml'
+
+/** Vector drawables for native controls, by Material Symbol name. */
+export const MD_DRAWABLES: Record<string, number> = {
+  add: _add,
+  alternate_email: _alternate_email,
+  arrow_back: _arrow_back,
+  arrow_forward: _arrow_forward,
+  bookmark: _bookmark,
+  chat_bubble: _chat_bubble,
+  check: _check,
+  chevron_left: _chevron_left,
+  chevron_right: _chevron_right,
+  close: _close,
+  close_fullscreen: _close_fullscreen,
+  cloud_off: _cloud_off,
+  code: _code,
+  content_copy: _content_copy,
+  crown: _crown,
+  delete: _delete,
+  description: _description,
+  dynamic_feed: _dynamic_feed,
+  edit_square: _edit_square,
+  error: _error,
+  explore: _explore,
+  filter_list: _filter_list,
+  flag: _flag,
+  format_bold: _format_bold,
+  format_italic: _format_italic,
+  group: _group,
+  groups: _groups,
+  history: _history,
+  hourglass_empty: _hourglass_empty,
+  how_to_reg: _how_to_reg,
+  image: _image,
+  info: _info,
+  key: _key,
+  keyboard_arrow_down: _keyboard_arrow_down,
+  landscape: _landscape,
+  layers: _layers,
+  link: _link,
+  list: _list,
+  local_parking: _local_parking,
+  location_on: _location_on,
+  lock: _lock,
+  logout: _logout,
+  mail: _mail,
+  map: _map,
+  merge: _merge,
+  mobile: _mobile,
+  more_vert: _more_vert,
+  my_location: _my_location,
+  navigation: _navigation,
+  notifications: _notifications,
+  open_in_full: _open_in_full,
+  pause: _pause,
+  person: _person,
+  play_arrow: _play_arrow,
+  redo: _redo,
+  remove: _remove,
+  rotate_left: _rotate_left,
+  schedule: _schedule,
+  search: _search,
+  send: _send,
+  settings: _settings,
+  share: _share,
+  skip_next: _skip_next,
+  skip_previous: _skip_previous,
+  speed: _speed,
+  star: _star,
+  swap_vert: _swap_vert,
+  sync: _sync,
+  trending_up: _trending_up,
+  undo: _undo,
+  visibility: _visibility,
+  visibility_off: _visibility_off,
+  volume_down: _volume_down,
+  volume_off: _volume_off,
+  warning: _warning,
+  wifi_off: _wifi_off,
+  workspace_premium: _workspace_premium,
+}

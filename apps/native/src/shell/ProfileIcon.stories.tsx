@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native'
 import { ProfileIcon } from './ProfileIcon'
 
 const meta = {
-  args: { color: '#4a4458', symbol: { android: 'person', ios: 'person.crop.circle' } },
+  args: { color: '#4a4458' },
   component: ProfileIcon,
 } satisfies Meta<typeof ProfileIcon>
 export default meta

@@ -3,9 +3,9 @@ import { usePathname } from 'expo-router'
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui'
 import { StyleSheet, useColorScheme, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context'
+import { Icon } from '../../icons/Icon'
 import { BAR_COLORS, type BarColors } from '../../shell/barColors'
 import { BarInsetContext } from '../../shell/barInset'
-import { BarSymbol } from '../../shell/BarSymbol'
 import { useOwnName } from '../../shell/ownName'
 import { ProfileIcon } from '../../shell/ProfileIcon'
 import { TabItem } from '../../shell/TabItem'
@@ -39,9 +39,9 @@ export default function TabsLayout() {
                 colors={colors}
                 icon={(color) =>
                   tab.name === 'profile' ? (
-                    <ProfileIcon color={color} name={name} symbol={{ android: tab.md, ios: tab.sf }} />
+                    <ProfileIcon color={color} name={name} />
                   ) : (
-                    <BarSymbol color={color} symbol={{ android: tab.md, ios: tab.sf }} />
+                    <Icon color={color} name={tab.icon} />
                   )
                 }
                 label={en[tab.label]}

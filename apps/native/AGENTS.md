@@ -18,6 +18,12 @@ By concern, no barrels:
 - `src/start/`: what the root layout shows around the screens: the signed-in account's providers, the profile check and
   the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
 - `src/shell/`: what the navigator is built from, with stories.
+- `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
+  symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
+  button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which
+  writes `generated.ts` and `drawables.ts`, the only importers of lucide and of the Material Symbols. The package
+  ships outlines only: `npx add-material-symbols --fill -o assets/icons <name>` fetches the filled drawing a new
+  `filled` name needs.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
   module that touches the device (key store, files, app state); no Node test loads it. It also defines the
   background task that sends the queue, and raises the refusal notification and the reminder of unsent changes.
@@ -91,6 +97,8 @@ Storybook on the simulator and on devices.
 - One copy each of `react`, `react-dom`, `react-native`, `@powersync/common` and `@tanstack/db` across the
   workspaces: the root `overrides` and the exact versions here hold that. After changing a dependency, run
   `npm ls <name>`; if a second copy appears, restore the committed lockfile and install once.
+- Storybook needs one copy of `@storybook/react-native-theming`, so it is a dev dependency of its own. With a copy
+  under each Storybook package every story stops with "Cannot read property 'size' of undefined".
 - `@powersync/node` is pinned to the last release on the same `@powersync/common` as the React Native SDK.
 - Native module versions come from `node_modules/expo/bundledNativeModules.json`. `npx expo install` can fail
   where the npm config refuses releases younger than a few days; then install those versions by hand. For the
