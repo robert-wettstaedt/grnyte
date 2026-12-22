@@ -52,6 +52,9 @@
       "scripts/issue-sync/cli/sync.ts",
       // The native app's temporary screens: no component tests by design, checked on devices, deleted with #1150.
       "apps/native/src/temp/**",
+      // The native app's components: no component test runner by design, each checked through its story.
+      "apps/native/src/auth/screens/**",
+      "apps/native/src/auth/ui/*.tsx",
     ],
   },
   "duplicates": {

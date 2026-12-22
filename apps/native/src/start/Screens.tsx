@@ -1,0 +1,56 @@
+import { usePowerSync, useStatus } from '@powersync/react'
+import { Stack } from 'expo-router'
+import { useEffect, useState } from 'react'
+import type { Flows } from '../auth/flows'
+import { ProfileScreen } from '../auth/screens/ProfileScreen'
+import type { LegalPage } from '../auth/ui/TermsLine'
+
+/**
+ * The app, or the profile step for an account without a profile once its own rows have synced.
+ * A new account shows the step at once; an account that completed it is never asked again.
+ */
+export function Screens({
+  account,
+  completeProfile,
+  newAccount,
+  onOpenLegal,
+  onSignOut,
+}: {
+  account: string
+  completeProfile: Flows['completeProfile']
+  newAccount: boolean
+  onOpenLegal: (page: LegalPage) => void
+  onSignOut: () => void
+}) {
+  const database = usePowerSync()
+  const status = useStatus()
+  const synced = status.forStream({ name: 'essentials', parameters: null })?.subscription.hasSynced === true
+  /** A row that arrives after the first read, as when the profile was completed elsewhere, ends the step. */
+  const syncedAt = status.lastSyncedAt?.getTime()
+  const [profile, setProfile] = useState<'done' | 'missing' | 'unknown'>(newAccount ? 'missing' : 'unknown')
+
+  // Read once the stream has synced: a watched query still holds its older, empty answer at that moment.
+  useEffect(() => {
+    if (!synced) return
+    let live = true
+    void database.getOptional('select nid from users where auth_user_fk = ?', [account]).then((row) => {
+      if (live) setProfile((held) => (held === 'done' || row != null ? 'done' : 'missing'))
+    })
+    return () => {
+      live = false
+    }
+  }, [account, database, synced, syncedAt])
+
+  if (profile !== 'missing') return <Stack screenOptions={{ headerShown: false }} />
+  return (
+    <ProfileScreen
+      onOpenLegal={onOpenLegal}
+      onSignOut={onSignOut}
+      onSubmit={async (values) => {
+        const answer = await completeProfile(values)
+        if (answer.ok) setProfile('done')
+        return answer.ok ? undefined : answer.refusal
+      }}
+    />
+  )
+}

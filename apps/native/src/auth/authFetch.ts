@@ -2,6 +2,8 @@ import { isDefinitiveRefusal } from '@grnyte/shared/app/checkSession'
 
 /** A sign-out given up on must not settle later and remove whichever session is stored by then. */
 const SIGN_OUT_LIMIT_MS = 5_000
+/** A sign-in or a user read on a half-open connection would keep its page busy without end. As the app API's. */
+const LIMIT_MS = 15_000
 /** The platform's fetch has no time limit, and every reader of the session waits on one pending renewal. */
 const RENEW_LIMIT_MS = 10_000
 
@@ -13,7 +15,7 @@ export function authFetch(fetch: typeof globalThis.fetch): typeof globalThis.fet
   return (async (input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
     const url = String(input)
     if (url.includes('/logout')) return limited(fetch, SIGN_OUT_LIMIT_MS, input, init)
-    if (!url.includes('grant_type=refresh_token')) return fetch(input, init)
+    if (!url.includes('grant_type=refresh_token')) return limited(fetch, LIMIT_MS, input, init)
     // Aborted, it throws, which the client takes for a network error and retries, keeping the session.
     const response = await limited(fetch, RENEW_LIMIT_MS, input, init)
     if (response.ok) return response
@@ -28,7 +30,8 @@ export function authFetch(fetch: typeof globalThis.fetch): typeof globalThis.fet
   }) as typeof globalThis.fetch
 }
 
-async function limited(
+/** `fetch` that gives up after `ms`, the body included. */
+export async function limited(
   fetch: typeof globalThis.fetch,
   ms: number,
   input: Parameters<typeof globalThis.fetch>[0],

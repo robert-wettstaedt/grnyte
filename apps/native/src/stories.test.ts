@@ -2,8 +2,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, sep } from 'node:path'
 import { expect, test } from 'vitest'
 
-// They provide or check and draw nothing themselves.
-const NO_LOOK = [join('start', 'SignedIn.tsx'), join('start', 'ProfileCheck.tsx')]
+// It provides and draws nothing itself.
+const NO_LOOK = [join('start', 'SignedIn.tsx')]
 
 const src = import.meta.dirname
 const modules = (readdirSync(src, { recursive: true }) as string[]).filter((file) => /(?<!\.test)\.tsx?$/.test(file))
