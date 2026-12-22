@@ -29,6 +29,7 @@ import { createServer, type Server } from 'node:https'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { getCACertificates, setDefaultCACertificates } from 'node:tls'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import webpush from 'web-push'
 import { isPushConfigured, sendPush, sendPushToUser, subscriptionsFor } from './push.server'
@@ -54,7 +55,7 @@ beforeAll(async () => {
   if (!runnable) return
 
   // A push service is an HTTPS endpoint by definition, so the stand-in has to be one too. The
-  // certificate is thrown away with the test, and only this process is told to accept it.
+  // certificate is thrown away with the test, and only this process is told to trust it.
   const dir = mkdtempSync(join(tmpdir(), 'grnyte-push-'))
   const keyPath = join(dir, 'key.pem')
   const certPath = join(dir, 'cert.pem')
@@ -75,9 +76,10 @@ beforeAll(async () => {
     '-addext',
     'subjectAltName=IP:127.0.0.1',
   ])
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
+  const cert = readFileSync(certPath, 'utf8')
+  setDefaultCACertificates([...getCACertificates('default'), cert])
 
-  server = createServer({ cert: readFileSync(certPath), key: readFileSync(keyPath) }, (request, response) => {
+  server = createServer({ cert, key: readFileSync(keyPath) }, (request, response) => {
     const chunks: Buffer[] = []
     request.on('data', (chunk: Buffer) => chunks.push(chunk))
     request.on('end', () => {
