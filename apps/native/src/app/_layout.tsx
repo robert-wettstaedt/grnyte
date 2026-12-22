@@ -11,7 +11,6 @@ import { SignedInContext } from '../sync/collections'
 import { app, events, store, VERSION } from '../sync/native'
 import { SignIn } from '../temp/signin/SignIn'
 import { SignOutButton } from '../temp/signin/SignOutButton'
-import { Smoke } from '../temp/smoke/Smoke'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
 
 export default function Layout() {
@@ -42,12 +41,7 @@ export default function Layout() {
     )
   }
   if (view.show === 'signIn') {
-    return (
-      <>
-        <SignIn line={line} onSignedIn={() => void check()} />
-        <Smoke />
-      </>
-    )
+    return <SignIn line={line} onSignedIn={() => void check()} />
   }
   return <SignedIn account={view.account} key={view.account} onNoProfile={setLine} refusedBelow={refusedBelow} />
 }
