@@ -22,3 +22,7 @@ export function noteFailure(key: string, now = Date.now()): { folded: number; lo
   seen.set(key, { folded: 0, since: now })
   return { folded: entry?.folded ?? 0, log: true }
 }
+
+/** What a logged failure says about the repeats it stands for. */
+export const foldedNote = (folded: number) =>
+  folded === 0 ? '' : `\n(${folded} more like this since the last one logged)`

@@ -8,7 +8,7 @@ import { desc, sql } from 'drizzle-orm'
 import type { clientErrorSchema, ErrorLogGroup } from './dto'
 
 // `bot/` and `bot;`, not bare `bot`: a real phone ships as "CUBOT".
-const CRAWLER_AGENT = /bot[/;]|spider|crawler|Google-Read-Aloud|HeadlessChrome/i
+export const CRAWLER_AGENT = /bot[/;]|spider|crawler|Google-Read-Aloud|HeadlessChrome/i
 
 /**
  * The error log, grouped by message, for app admins. Grouping is the whole point: 200 rows

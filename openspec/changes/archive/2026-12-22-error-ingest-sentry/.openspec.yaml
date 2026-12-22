@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-22
+skip_specs: true
+x-issue: 1306
+x-paths:
+  - 'AGENTS.md'
+  - 'apps/web/src/hooks.server.ts'
+  - 'apps/web/src/hooks.server.test.ts'
+  - 'apps/web/src/lib/infra/logging/**'
+  - 'apps/web/src/routes/api/1/envelope/**'
