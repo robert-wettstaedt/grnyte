@@ -84,8 +84,6 @@ Check the tree first with `inspect` or `uiautomator dump`: label, role, state an
 TalkBack, on a real Android phone over adb. It cannot be heard, so make it write what it says:
 
 ```bash
-adb shell settings get secure enabled_accessibility_services   # note both values, to put them back
-adb shell settings get secure accessibility_enabled
 adb shell am start -n com.google.android.marvin.talkback/com.android.talkback.TalkBackPreferencesActivity
 # With TalkBack still off, tap through: Advanced settings, Developer settings, Display speech output.
 adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
@@ -100,10 +98,12 @@ adb shell input keyevent KEYCODE_ENTER   # activates the focused control
   TalkBack's focus, so move it with the Tab key.
 - On a form the first Tab can land in the password manager's autofill popup, and a volume panel can open over the
   app. Close them with Back and check the green frame is on the app's control before you read the announcement.
+- `input text` loses characters while TalkBack is on: type with it off, then switch it on to listen. When the focus
+  enters or leaves a text field, a keyboard announcement replaces the control's line, so capture about 0.9 seconds
+  after the key press.
 - Check that each control says its label, role and state, that nothing decorative is read, and that activating it
   does what a tap does.
-- Afterwards switch "Display speech output" off, then put both settings back: `settings put secure
-  enabled_accessibility_services <noted value>` (`null` if it was null) and `accessibility_enabled <noted value>`.
+- Afterwards switch "Display speech output" off. `phone.sh return` puts both settings back (see "The shared phone").
 
 VoiceOver does not run in the iOS Simulator and cannot be driven on a phone. On iOS the tree from `inspect` is the
 check. Report it as "tree checked, speech not heard", and do not hand the rest to the owner.
@@ -117,6 +117,30 @@ check. Report it as "tree checked, speech not heard", and do not hand the rest t
 - Logins live in memory (`dev-test-login`), not here.
 - Use real interactions: taps and gestures through the tools, never injected events.
 - Never copy personal data off a device. Synthesize fixtures.
+
+## Build and run
+
+- One native build runs at a time across agent sessions (Gradle, Xcode, `expo run`, `pod install`). Ask before you start one and say when it ends. Metro, bundling, lint and tests run in parallel.
+- Run `./gradlew app:assembleDebug …`, `adb install …`, `adb reverse …` and `phone.sh …` each as its own command, typed that way. A sandbox exception applies only when it covers every command in the call, and a permission rule matches the text as typed, so with `cd <dir> &&`, a pipe, a redirect or an env prefix the call stays sandboxed or stops on a prompt. Change folder in a call of its own, in a worktree shell with `builtin cd -q <absolute path>`.
+- Android: in `apps/native/android`, `./gradlew app:assembleDebug -PreactNativeArchitectures=arm64-v8a --offline --no-daemon`. A reused Gradle daemon does not find `node`, and `--offline` works once the dependencies are cached. The APK lands in `app/build/outputs/apk/debug/`.
+- iOS: `npx expo run:ios --device <UDID> --no-bundler`, on a simulator of your own, as a bare call too: sandboxed, devicectl and the Swift package manager fail. An env prefix such as `CI=1` was fine for this one. Run it as a background task, which keeps the output a redirect would. The simulator tool's `build` action always refuses with "strict sandbox": expected, not a reason to stop.
+- A debug build loads its JavaScript from Metro, and its env with it, so a JavaScript-only change needs Metro restarted and the app relaunched, not a build, and only Metro needs `EXPO_NO_DOTENV=1`. Android asks the phone's port 8081: `adb reverse tcp:8081 tcp:<your port>`. iOS: `xcrun simctl launch --terminate-running-process <UDID> rocks.grnyte.dev -RCT_jsLocation localhost:<your port>`, which can hang while the Mac is busy. To keep the port across launches: `xcrun simctl spawn <UDID> defaults write rocks.grnyte.dev RCT_jsLocation localhost:<your port>`, then relaunch, and `defaults delete` it afterwards.
+
+## The shared phone
+
+One real Android phone serves every session, and every checkout builds the same app id, so each handover replaces the installed app. Its data and login stay: before you return the phone, run `adb shell pm clear rocks.grnyte.dev` if you signed in against a stack of your own. Use it once, after the code review is clean, and ask for it first.
+
+```sh
+.agents/skills/grnyte-verify-native/phone.sh take <metro port> [build.apk] [port...]
+.agents/skills/grnyte-verify-native/phone.sh return   # --force returns it for a session that is gone
+```
+
+`take` refuses unless this checkout's Metro answers on the port. It saves display size, density, font scale, rotation, night mode, the screen-reader settings and the port mappings on the phone, points the phone's 8081 at your Metro, maps each further port to itself (API, auth, sync), installs the APK if you pass one and wakes the phone. `return` puts all of it back and switches the display off. Then say the phone is free.
+
+- Changing density or font scale restarts the whole React app.
+- The phone holds all background jobs ("Force all apps standby: true" in `dumpsys jobscheduler`): `cmd jobscheduler run -f` leaves a job waiting until the app is exempted for a moment with `cmd deviceidle tempwhitelist`. After `am kill`, WorkManager treats the first start as a force-stop and only reschedules, so run the job a second time in that process.
+- Cleanup after a merge never touches the phone: another session may hold it, and the next `take` replaces the app.
+- After a sign-in form is submitted, the password manager's sheet takes the focus and `uiautomator dump` comes back empty. Close the sheet first.
 
 ## Hand-back
 
