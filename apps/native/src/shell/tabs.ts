@@ -1,8 +1,8 @@
-/** `md` is a Material Symbol, `sf` an SF Symbol; `label` is a key of the message catalogue. */
+/** `icon` is a name of the shared icon list, `label` a key of the message catalogue. */
 export const TABS = [
-  { href: '/explore', label: 'tab_explore', md: 'explore', name: 'explore', sf: 'map' },
-  { href: '/feed', label: 'tab_feed', md: 'dynamic_feed', name: 'feed', sf: 'newspaper' },
-  { href: '/profile', label: 'tab_profile', md: 'person', name: 'profile', sf: 'person.crop.circle' },
+  { href: '/explore', icon: 'explore', label: 'tab_explore', name: 'explore' },
+  { href: '/feed', icon: 'feed', label: 'tab_feed', name: 'feed' },
+  { href: '/profile', icon: 'profile', label: 'tab_profile', name: 'profile' },
 ] as const
 
 /** Material's expanded width and its compact height: a rail needs both. */

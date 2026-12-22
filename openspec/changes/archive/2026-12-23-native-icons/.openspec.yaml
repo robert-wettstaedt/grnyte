@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-22
+x-issue: 1322
+x-paths:
+  - apps/native/**
+  - packages/shared/src/theme/**
+  - apps/web/src/lib/components/display/visual/Icon/**
+  - apps/web/AGENTS.md
+  - package-lock.json
+  - .fallowrc.jsonc
+  - openspec/changes/add-native-app/tasks.md

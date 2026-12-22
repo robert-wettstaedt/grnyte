@@ -35,6 +35,8 @@
     "expo-build-properties",
     // The web app's, borrowed by `apps/native/scripts/profile-avatars.mjs` when the avatars are redrawn.
     "sharp",
+    // Listed so that the Storybook packages share one copy; imported by them only.
+    "@storybook/react-native-theming",
   ],
   "ignoreExportsUsedInFile": true,
   "rules": {

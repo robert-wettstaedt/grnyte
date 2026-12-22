@@ -7,7 +7,8 @@ export default {
   // The copy ignores no .gitignore: keep the native projects and the env files out of it.
   ignorePatterns: ['android', 'ios', '.expo', '.env*'],
   incremental: true,
-  mutate: ['src/**/*.ts', '!src/**/*.test.ts', '!src/**/*.harness.ts'],
+  // The icon generator and what it writes stay as they are: a test compares the written files byte for byte.
+  mutate: ['src/**/*.ts', '!src/**/*.test.ts', '!src/**/*.harness.ts', '!src/icons/{generate,generated,drawables}.ts'],
   reporters: ['html', 'clear-text', 'progress'],
   testRunner: 'vitest',
   vitest: { configFile: 'vitest.config.ts' },

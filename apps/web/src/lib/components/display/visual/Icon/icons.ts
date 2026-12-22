@@ -1,3 +1,4 @@
+import type { IconName } from '@grnyte/shared/theme/icons'
 import type { IconProps } from '@lucide/svelte'
 // Deep paths: the barrel loads every icon, about 6 s per cold test worker.
 import ArrowLeft from '@lucide/svelte/icons/arrow-left'
@@ -13,9 +14,11 @@ import ChevronDown from '@lucide/svelte/icons/chevron-down'
 import ChevronLeft from '@lucide/svelte/icons/chevron-left'
 import ChevronRight from '@lucide/svelte/icons/chevron-right'
 import CircleAlert from '@lucide/svelte/icons/circle-alert'
+import CircleUser from '@lucide/svelte/icons/circle-user'
 import Clock from '@lucide/svelte/icons/clock'
 import CloudOff from '@lucide/svelte/icons/cloud-off'
 import Code from '@lucide/svelte/icons/code'
+import Compass from '@lucide/svelte/icons/compass'
 import Copy from '@lucide/svelte/icons/copy'
 import Crown from '@lucide/svelte/icons/crown'
 import Ellipsis from '@lucide/svelte/icons/ellipsis'
@@ -55,6 +58,7 @@ import Minus from '@lucide/svelte/icons/minus'
 import MonitorSmartphone from '@lucide/svelte/icons/monitor-smartphone'
 import Mountain from '@lucide/svelte/icons/mountain'
 import Navigation from '@lucide/svelte/icons/navigation'
+import Newspaper from '@lucide/svelte/icons/newspaper'
 import Pause from '@lucide/svelte/icons/pause'
 import Pickaxe from '@lucide/svelte/icons/pickaxe'
 import Play from '@lucide/svelte/icons/play'
@@ -90,12 +94,7 @@ import WifiOff from '@lucide/svelte/icons/wifi-off'
 import X from '@lucide/svelte/icons/x'
 import type { Component } from 'svelte'
 
-/**
- * Central registry mapping semantic, library-agnostic icon names to their
- * concrete implementations. This is the single place that knows about the
- * underlying icon library: swapping libraries only requires updating the
- * values here, every call site keeps using `<Icon name="..." />`.
- */
+/** Each name of the shared list as its Lucide component. The list names the Lucide icon, and a test holds both together. */
 export const icons = {
   'alert-triangle': TriangleAlert,
   area: Mountain,
@@ -120,8 +119,10 @@ export const icons = {
   copy: Copy,
   crown: Crown,
   edit: SquarePen,
+  explore: Compass,
   eye: Eye,
   'eye-off': EyeOff,
+  feed: Newspaper,
   'file-text': FileText,
   filter: ListFilter,
   flag: Flag,
@@ -162,6 +163,7 @@ export const icons = {
   pickaxe: Pickaxe,
   play: Play,
   plus: Plus,
+  profile: CircleUser,
   redo: Redo2,
   'rotate-ccw': RotateCcw,
   route: Route,
@@ -186,6 +188,6 @@ export const icons = {
   'users-round': UsersRound,
   'volume-1': Volume1,
   'volume-off': VolumeX,
-} satisfies Record<string, Component<IconProps>>
+} satisfies Record<IconName, Component<IconProps>>
 
-export type IconName = keyof typeof icons
+export type { IconName }
