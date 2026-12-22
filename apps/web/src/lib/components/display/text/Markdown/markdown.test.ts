@@ -3,7 +3,7 @@ import * as schema from '$lib/infra/db/schema/schema'
 import { enrichMarkdownWithReferences } from '@grnyte/shared/markdown/remark-references'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { describe, expect, it, vi } from 'vitest'
-import { convertMarkdownToHtml } from './enrich.server'
+import { enrichMarkdown } from './enrich.server'
 import { convertMarkdownToHtmlSync } from './index'
 
 vi.mock('@grnyte/shared/theme/colors', () => {
@@ -11,6 +11,12 @@ vi.mock('@grnyte/shared/theme/colors', () => {
     getGradeColor: () => '#b91c1c',
   }
 })
+
+/** Server enrichment, then the client render: the chain a description takes. */
+const convertMarkdownToHtml = async (
+  markdown: null | string | undefined,
+  db?: PostgresJsDatabase<typeof schema>,
+): Promise<string> => convertMarkdownToHtmlSync(markdown == null ? markdown : await enrichMarkdown(markdown, db), [])
 
 const mockDb = {
   select: vi.fn(() => ({
@@ -301,14 +307,7 @@ describe('Markdown users references (sync path)', () => {
   })
 })
 
-/**
- * Both pipelines, because the matrix used to run only against the async one, which has no
- * production callers: every render goes through `convertMarkdownToHtmlSync` in `Markdown.svelte`.
- */
-const pipelines = [
-  ['async', (markdown: string) => convertMarkdownToHtml(markdown)],
-  ['sync', (markdown: string) => Promise.resolve(convertMarkdownToHtmlSync(markdown, []))],
-] as const
+const render = (markdown: string) => convertMarkdownToHtmlSync(markdown, [])
 
 const UNSAFE = [
   'javascript:alert(1)',
@@ -317,7 +316,7 @@ const UNSAFE = [
   'vbscript:msgbox(1)',
 ]
 
-describe.each(pipelines)('URL safety (%s pipeline)', (_label, render) => {
+describe('URL safety', () => {
   it.each(UNSAFE)('refuses the scheme in %s and leaves the words behind', async (url) => {
     const html = await render(`[tap here](${url})`)
     expect(html).not.toContain('href')

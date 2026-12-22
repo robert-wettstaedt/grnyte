@@ -1,6 +1,6 @@
 /**
  * The DB half of the markdown pipeline: resolving `!type:id!` reference tokens against
- * real rows, and the async render that does it in one call.
+ * real rows.
  *
  * Named `.server.ts` on purpose: `schema.ts` is all top-level `pgTable(...)` calls, one big
  * module side effect no bundler can tree-shake, so a client-reachable import here would pull
@@ -10,50 +10,9 @@
  * only in `npm run build`, never in vitest).
  */
 import * as schema from '$lib/infra/db/schema/schema'
-import {
-  encodeReferencePayload,
-  REFERENCE_TOMBSTONE,
-  referenceRegex,
-  remarkReferences,
-  type EncloseOptions,
-} from '@grnyte/shared/markdown/remark-references'
-import { remarkSafeUrls } from '@grnyte/shared/markdown/remark-safe-urls'
+import { encodeReferencePayload, REFERENCE_TOMBSTONE, referenceRegex } from '@grnyte/shared/markdown/remark-references'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import rehypeStringify from 'rehype-stringify'
-import remarkGfm from 'remark-gfm'
-import remarkParse from 'remark-parse'
-import remarkRehype from 'remark-rehype'
-import { unified } from 'unified'
-import { referenceLabels } from './referenceLabels'
-
-export const convertMarkdownToHtml = async (
-  markdown: null | string | undefined,
-  db?: PostgresJsDatabase<typeof schema>,
-  encloseReferences?: EncloseOptions,
-): Promise<string> => {
-  if (markdown == null) {
-    return ''
-  }
-
-  const enrichedMarkdown = await enrichMarkdown(markdown, db)
-
-  const result = await unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .use(remarkReferences, { encloseReferences, labels: referenceLabels })
-    // Last of the remark passes, so it also covers whatever the passes above produced.
-    .use(remarkSafeUrls)
-    .use(remarkRehype)
-    .use(rehypeStringify)
-    .process(enrichedMarkdown)
-
-  if (typeof result.value !== 'string') {
-    throw new Error('Failed to convert markdown to html')
-  }
-
-  return result.value
-}
 
 /**
  * @param regionFk When set, resolution is scoped to that region: an area/block/route/user
