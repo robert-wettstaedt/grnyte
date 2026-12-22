@@ -45,6 +45,7 @@ By concern, no barrels:
 - `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for one line
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
+- `src/push/`: this phone's push registration as plain `.ts` rules, and the ask card.
 - `src/auth/screens/` and `src/auth/ui/`: the signed-out pages and the profile step, and what they are built
   from. A screen takes its flows as props, so its stories run without a server; the layout passes the real ones.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
@@ -171,8 +172,11 @@ Storybook on the simulator and on devices.
   React tree, so `index.ts` loads that module before the router (whose entry loads routes only to render) and the
   task reads the account from the session store itself. `app.start` answers the database already
   open when the layout got there first.
-- Notifications raised by the app need the permission #1282 will ask for; until then the debug screen has a
-  button. `EXPO_PUBLIC_REMINDER_SECONDS` at build time shortens the one-day reminder for a device check.
+- Push (`src/push/`) is per installation: the ask card brings up the system's prompt, and a granted permission
+  registers the device token on every stored session. A sign-out keeps the token as a pending unregister until
+  the server took it, and no registration overtakes one. Android gets a token only in a build whose
+  `GOOGLE_SERVICES_JSON` names Firebase's file; without it the card says push is unavailable.
+- Notifications raised by the app need the same permission. `EXPO_PUBLIC_REMINDER_SECONDS` at build time shortens the one-day reminder for a device check.
 - The database files live in a folder of their own (`src/sync/native.ts`), so clearing the device deletes what
   is in it. Android's `allowBackup` is off for the same reason.
 - MapLibre takes the app's User-Agent as a plain header (`TransformRequestManager.addHeader`): on iOS it

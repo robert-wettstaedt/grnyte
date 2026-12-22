@@ -43,7 +43,7 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 - [ ] 4.2 #1279 Push: APNs sender
 - [ ] 4.3 #1280 Push: FCM sender
 - [ ] 4.4 #1281 Push: fan-out, digest, cron and secrets
-- [ ] 4.5 #1282 Push in the app: registration and sign-out
+- [x] 4.5 #1282 Push in the app: registration and sign-out
   - Apply note (#1278): the server drops a registration once its session is gone, so the app registers again whenever it stores a new session, not only after sign-in. A password change and a confirmed email change in the app both replace the calling session. Verify a test notification still arrives after each.
 - [ ] 4.6 #1283 Push in the app: Android channels and the test notification
 - [ ] 4.7 #1284 Push in the app: inbox, opening a notification and badge

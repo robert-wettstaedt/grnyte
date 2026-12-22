@@ -1,6 +1,6 @@
 import { usePowerSync, useStatus } from '@powersync/react'
 import { Stack } from 'expo-router'
-import { useEffect, useRef, useState, type ComponentProps } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ComponentProps } from 'react'
 import type { Flows } from '../auth/flows'
 import { ProfileScreen } from '../auth/screens/ProfileScreen'
 import type { LegalPage } from '../auth/ui/TermsLine'
@@ -23,6 +23,7 @@ export function Screens({
   completeProfile,
   newAccount,
   onOpenLegal,
+  onShown,
   onSignOut,
   sessionEnded,
 }: {
@@ -30,6 +31,8 @@ export function Screens({
   completeProfile: Flows['completeProfile']
   newAccount: boolean
   onOpenLegal: (page: LegalPage) => void
+  /** The app itself shows, not the profile step: an account without a profile cannot register for push. */
+  onShown: () => void
   onSignOut: () => void
   /** Whether the open account's session ended for good; the app is then already signing out. */
   sessionEnded: () => Promise<boolean>
@@ -63,7 +66,13 @@ export function Screens({
     }
   }, [account, database, sessionEnded, synced, syncedAt])
 
-  if (profile !== 'missing')
+  const shown = profile !== 'missing'
+  const whenShown = useEffectEvent(onShown)
+  useEffect(() => {
+    if (shown) whenShown()
+  }, [shown])
+
+  if (shown)
     return (
       <MapLayersProvider>
         <Stack screenOptions={{ headerShown: false }}>

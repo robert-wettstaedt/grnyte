@@ -9,7 +9,7 @@ import type { LegalPage } from '../auth/ui/TermsLine'
 import { Screens } from '../start/Screens'
 import { SignedIn } from '../start/SignedIn'
 import { TryAgain } from '../start/TryAgain'
-import { API_ORIGIN, app, events, flows, store, VERSION } from '../sync/native'
+import { API_ORIGIN, app, events, flows, push, store, VERSION } from '../sync/native'
 import { Refusals } from '../temp/refusals/Refusals'
 import { SignOutButton } from '../temp/signout/SignOutButton'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
@@ -66,6 +66,7 @@ function Layout() {
             completeProfile={flows.completeProfile}
             newAccount={newAccount}
             onOpenLegal={openLegal}
+            onShown={() => void push.sync()}
             onSignOut={() => void app.signOut({ discard: true })}
             sessionEnded={app.sessionEnded}
           />
