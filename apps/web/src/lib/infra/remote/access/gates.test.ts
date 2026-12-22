@@ -554,28 +554,6 @@ const PRE_SESSION: Record<string, string> = {
   'routes/(landing)/auth/forgot-password/forgot-password.remote.ts#forgotPassword': 'Before any session.',
 }
 
-/** One-release shims at the old paths (split-monorepo 5.3), each exempt as its moved file; 5.4 deletes them. */
-const SHIM_OF: Record<string, string> = {
-  'lib/auth/session.remote.ts': 'lib/auth/session/session.remote.ts',
-  'lib/entities/event/events.remote.ts': 'lib/entities/feed/event/emit/events.remote.ts',
-  'lib/entities/feedback/feedback.remote.ts': 'lib/entities/moderation/feedback/write/feedback.remote.ts',
-  'lib/entities/file/files.remote.ts': 'lib/entities/guidebook/file/write/files.remote.ts',
-  'lib/entities/moderation/moderation.remote.ts': 'lib/entities/moderation/moderation/write/moderation.remote.ts',
-  'lib/entities/notification/notifications.remote.ts': 'lib/entities/feed/notification/write/notifications.remote.ts',
-  'lib/entities/region/regions.remote.ts': 'lib/entities/membership/region/write/regions.remote.ts',
-  'lib/entities/region/stats.remote.ts': 'lib/entities/membership/region/admin/stats.remote.ts',
-  'lib/entities/report/reports.remote.ts': 'lib/entities/moderation/report/write/reports.remote.ts',
-  'lib/logging/errors.remote.ts': 'lib/infra/logging/errors.remote.ts',
-  'lib/sync/read.remote.ts': 'lib/sync/read/read.remote.ts',
-}
-for (const exemptions of [NO_GATE, PRE_SESSION]) {
-  for (const [old, moved] of Object.entries(SHIM_OF)) {
-    for (const [key, reason] of Object.entries(exemptions)) {
-      if (key.startsWith(`${moved}#`)) exemptions[`${old}${key.slice(moved.length)}`] = reason
-    }
-  }
-}
-
 describe('remote handlers and server mutators', () => {
   it('parses server mutators too', () => {
     // The same vacuity guard for the nested shape: a walk that misses it would pass every mutator.
