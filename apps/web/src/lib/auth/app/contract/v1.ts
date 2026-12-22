@@ -6,7 +6,6 @@ import { regionFkSchema } from '$lib/entities/membership/region/model/dto'
 import { feedbackReplySchema } from '$lib/entities/moderation/feedback/model/dto'
 import { moderationGround, removableKind, removalTargetSchema } from '$lib/entities/moderation/moderation/model/dto'
 import { syncHealthSchema } from '$lib/infra/logging/capture/syncHealth'
-import { clientErrorSchema } from '$lib/infra/logging/dto'
 
 export interface AppError {
   error: {
@@ -189,7 +188,6 @@ export const V1 = {
     request: z.object({}),
     response: z.looseObject({ parameters: z.looseObject({}) }),
   },
-  'client-errors': { request: clientErrorSchema, response: ok },
   'email/change': { request: z.object({ email: z.string() }), response: ok },
   'email/confirm': {
     request: codeEntry,

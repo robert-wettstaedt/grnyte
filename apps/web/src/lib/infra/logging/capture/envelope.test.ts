@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { errorEnvelope } from './envelope'
 
-const context = { release: 'r1', url: 'https://grnyte.rocks/routes/12', userAgent: 'UA' }
+const context = { release: 'r1', url: 'https://grnyte.rocks/routes/12' }
 
 /** The event of an envelope, after checking the two lines the format puts before it. */
 function eventOf(envelope: string) {
@@ -17,7 +17,7 @@ function eventOf(envelope: string) {
 const withStack = (error: Error, stack: string) => Object.assign(error, { stack })
 
 describe('errorEnvelope', () => {
-  it('sends the type, message, release, page and user agent of an error', () => {
+  it('sends the type, message, release and page of an error', () => {
     const event = eventOf(errorEnvelope(new TypeError('x is not a function'), undefined, context))
 
     expect(event.exception.values).toHaveLength(1)
@@ -25,7 +25,7 @@ describe('errorEnvelope', () => {
     expect(event).toMatchObject({
       platform: 'javascript',
       release: 'r1',
-      request: { headers: { 'User-Agent': 'UA' }, url: 'https://grnyte.rocks/routes/12' },
+      request: { url: 'https://grnyte.rocks/routes/12' },
     })
     expect(event.tags).toBeUndefined()
   })
