@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-22
+skip_specs: true
+x-issue: 1279
+x-paths:
+  - 'apps/web/src/lib/entities/feed/notification/push/device/**'
