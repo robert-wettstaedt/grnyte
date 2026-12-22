@@ -5,3 +5,4 @@ x-paths:
   - .github/workflows/ci.yml
   - .github/workflows/app-android.yml
   - apps/native/AGENTS.md
+  - apps/native/src/sync/start.test.ts

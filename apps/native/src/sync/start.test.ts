@@ -101,6 +101,7 @@ const startQueued = async (mutate: Reply) => {
 
 const create = (storage: KeyValueStore = memory()) => {
   const auth = createAuth({ fetch, key: 'k', storage, url: AUTH })
+  auths.push(auth)
   app = createStart({
     apiOrigin: API,
     appState: (listener) => {
@@ -138,6 +139,8 @@ const create = (storage: KeyValueStore = memory()) => {
 }
 const memory = () => memoryStore(held)
 let removeFails = false
+/** Every auth client of the test: each renews on a 30 s timer that outlives its test and logs into a later one. */
+const auths: Array<ReturnType<typeof createAuth>> = []
 
 beforeEach(async () => {
   dir = mkdtempSync(join(tmpdir(), 'grnyte-native-'))
@@ -170,6 +173,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.useRealTimers()
+  await Promise.all(auths.splice(0).map((auth) => auth.stopAutoRefresh()))
   await app.stop()
   sync.closeAllConnections()
   await new Promise((resolve) => sync.close(resolve))
