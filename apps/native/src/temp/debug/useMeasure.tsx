@@ -1,7 +1,7 @@
 import { MAP_SQL } from '@grnyte/shared/powersync/sql'
 import { usePowerSync, useQuery, useStatus } from '@powersync/react'
 import { eq, useLiveQuery } from '@tanstack/react-db'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Button } from 'react-native'
 import { useSignedIn } from '../../sync/collections'
 import { marks as startMarks } from '../../sync/native'
@@ -57,26 +57,34 @@ export function useMeasure(transport: string) {
   }
 }
 
+/** First-seen times live outside React: the effect marks them, the hook reads them back as a store. */
+function createReached() {
+  let at: Record<string, number> = {}
+  const listeners = new Set<() => void>()
+  return {
+    get: () => at,
+    mark(names: string[]) {
+      const first = names.filter((name) => !(name in at))
+      if (first.length === 0) return
+      const now = performance.now() - START
+      at = { ...at, ...Object.fromEntries(first.map((name) => [name, now])) }
+      listeners.forEach((listener) => listener())
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener)
+      return () => void listeners.delete(listener)
+    },
+  }
+}
+
 /** When each named condition first held, in ms since React Native's startup time. */
 function useReached(reach: Record<string, boolean>): Record<string, number> {
-  const [at, setAt] = useState<Record<string, number>>({})
+  const [reachedAt] = useState(createReached)
   const reached = Object.keys(reach)
     .filter((name) => reach[name])
     .join()
-  useEffect(() => {
-    const now = performance.now() - START
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- records the time of the commit; temporary, goes with #1150
-    setAt((before) => ({
-      ...Object.fromEntries(
-        reached
-          .split(',')
-          .filter(Boolean)
-          .map((name) => [name, now]),
-      ),
-      ...before,
-    }))
-  }, [reached])
-  return at
+  useEffect(() => reachedAt.mark(reached.split(',').filter(Boolean)), [reached, reachedAt])
+  return useSyncExternalStore(reachedAt.subscribe, reachedAt.get)
 }
 
 /** This launch's numbers, each joined to its runs once, per transport. */
