@@ -5,6 +5,7 @@ import { authedRls } from '$lib/infra/remote/access/authed.server'
 import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import { m } from '$lib/paraglide/messages'
 import { contactLocale } from '$lib/ui/i18n/message'
+import { channelFor } from '@grnyte/shared/push/channel'
 import { DIGEST_TAG, type PushPayload } from '@grnyte/shared/push/payload'
 import { and, eq } from 'drizzle-orm'
 import type { endpointSchema } from '../model/dto'
@@ -75,6 +76,7 @@ function testPayload(stored: null | string | undefined): PushPayload {
   const locale = contactLocale(stored)
   return {
     body: m.push_testBody({}, { locale }),
+    channel: channelFor('test'),
     pathname: '/settings',
     // The digest tag on purpose: a test replaces whatever digest is on screen rather than
     // stacking beside it, which is also the behaviour it is there to demonstrate.

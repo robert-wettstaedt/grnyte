@@ -1,4 +1,4 @@
-/** The push routes on Postgres, as a Bearer caller; the sender is a spy, since no transport has one yet. */
+/** The push routes on Postgres, as a Bearer caller; the sender is a spy. */
 import { appCall } from '$lib/auth/app/appRequest.fixture'
 import { liveDeviceTokens } from '$lib/entities/feed/notification/push/device/tokens.server'
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'

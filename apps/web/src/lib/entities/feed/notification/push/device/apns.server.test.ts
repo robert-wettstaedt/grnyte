@@ -14,6 +14,7 @@ import {
 } from 'node:http2'
 import { createServer as createNetServer, type AddressInfo } from 'node:net'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { storedDevice, storeDevice } from './tokens.fixture'
 
 const env = vi.hoisted((): Record<string, string | undefined> => ({}))
 vi.mock('$env/dynamic/private', () => ({ env }))
@@ -75,26 +76,14 @@ let publicKey = {} as KeyLike
 
 const PAYLOAD = { badge: 3, body: 'Body', pathname: '/settings', tag: 'digest', title: 'Title' }
 
-async function device(apnsEnvironment: 'production' | 'sandbox' = 'sandbox') {
-  const [row] = await db
-    .insert(devicePushTokens)
-    .values({
-      apnsEnvironment,
-      appVersion: '1.0.0',
-      authUserFk: user.authId,
-      bundleId: 'rocks.grnyte',
-      installationId: randomUUID(),
-      platform: 'ios',
-      sessionId: randomUUID(),
-      token: `token${randomUUID().replaceAll('-', '')}`,
-      transport: 'apns',
-      userFk: user.userId,
-    })
-    .returning()
-  return row
-}
-
-const stored = (id: number) => db.select().from(devicePushTokens).where(eq(devicePushTokens.id, id))
+const device = (apnsEnvironment: 'production' | 'sandbox' = 'sandbox') =>
+  storeDevice(user, {
+    apnsEnvironment,
+    platform: 'ios',
+    token: `token${randomUUID().replaceAll('-', '')}`,
+    transport: 'apns',
+  })
+const stored = storedDevice
 const logged = () =>
   failures.logServerFailure.mock.calls.filter(([scope]) => scope === 'push').map(([, reason]) => reason)
 

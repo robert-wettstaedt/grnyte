@@ -6,6 +6,8 @@
  * invisible: the push arrives, the parse throws, and nothing appears.
  */
 
+import type { PushChannel } from '#push/channel'
+
 /** Groups every digest into one OS notification, so a new one replaces the last rather than
  *  stacking. A digest is a complete restatement, never an addition. */
 export const DIGEST_TAG = 'digest'
@@ -21,6 +23,8 @@ export interface PushPayload {
    */
   badge?: number
   body?: string
+  /** The Android channel it posts to; the web ignores it. */
+  channel?: PushChannel
   /** Where a tap goes. `notificationclick` routes on it. */
   pathname?: string
   tag: string

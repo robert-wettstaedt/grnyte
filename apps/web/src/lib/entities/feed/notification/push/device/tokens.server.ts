@@ -19,6 +19,14 @@ export function deviceCaller() {
   return { authUserFk: authUserId, sessionId, userFk: requireAuthed().user.id }
 }
 
+/** Deletes the row of a token its push service calls dead, unless the installation registered a new one into it since the read. */
+export const deleteDeadToken = (device: Pick<DevicePushToken, 'id' | 'token'>) =>
+  pinnedTx((tx) =>
+    tx
+      .delete(devicePushTokens)
+      .where(and(eq(devicePushTokens.id, device.id), eq(devicePushTokens.token, device.token))),
+  )
+
 /**
  * These people's app installations, after deleting the rows whose session GoTrue no longer holds.
  * That covers every way a session ends, also the ones GoTrue makes without grnyte.
