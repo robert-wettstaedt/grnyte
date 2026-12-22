@@ -1,4 +1,5 @@
 import { checkSession, type SessionAuth, type StoredSession } from '@grnyte/shared/app/checkSession'
+import { buildCollections, type Collections } from '@grnyte/shared/powersync/collections'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { createUploader, queuedChanges, queuedWrites } from '@grnyte/shared/queue/queue'
 import { READ_STATE, sharedQueueable } from '@grnyte/shared/queue/queueable'
@@ -19,6 +20,8 @@ const RECONNECT_AFTER_MS = 3000
 const DRAIN_MS = 5000
 /** How long a background run waits for the queue: short, so the system never has to cut the run off. */
 const BACKGROUND_MS = 25_000
+/** How long a close waits for the screens' live queries to let go of the collections. */
+const LEAVE_MS = 2000
 
 export interface StartDeps {
   apiOrigin: string
@@ -36,6 +39,9 @@ export interface StartDeps {
   drainMs?: number
   endpoint: string
   fetch: typeof globalThis.fetch
+  leaveMs?: number
+  /** The account's database is about to close: the signed-in screens must go. */
+  leaving: () => void
   now: () => number
   /** A refused request said this build is too old. */
   outdated: (minVersion: string | undefined) => void
@@ -60,6 +66,7 @@ export function createStart(deps: StartDeps) {
         account: string
         /** Counts the app as away from now, unless it already is. */
         away: () => void
+        collections: Collections
         db: AbstractPowerSyncDatabase
         reconnect: () => void
         stop: () => void
@@ -76,24 +83,52 @@ export function createStart(deps: StartDeps) {
     return data.session == null ? undefined : { token: data.session.access_token, userId: data.session.user.id }
   }
 
-  const stop = async () => {
+  /** A collection stopped under a reader, or after its database closed, fails: readers first, the close last. */
+  const stopCollections = async (collections: Collections) => {
+    const all = Object.values(collections)
+    // A hook's live query lets go of its collection when it is garbage collected, not when its screen unmounts.
+    for (let waited = 0; waited < (deps.leaveMs ?? LEAVE_MS); waited += 20) {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      if (all.every((collection) => collection.subscriberCount === 0)) break
+    }
+    await Promise.allSettled(all.map((collection) => collection.cleanup()))
+  }
+
+  /** Takes the open account off at once: nothing counts its queue or reminds of it from here. */
+  const take = () => {
     const closing = open
     open = undefined
     closing?.stop()
-    await closing?.db.disconnect()
-    await closing?.db.close()
+    return closing
+  }
+
+  /** Stream disconnected, collections stopped. Answers the database, still open. */
+  const detach = async (closing: typeof open, leaving?: () => void) => {
+    if (closing == null) return undefined
+    // Disconnected first: a stream that outlives the session asks for a token there is none for.
+    await closing.db.disconnect().catch(() => undefined)
+    // Asked after the disconnect, which can wait on a running upload: the screens stay up until then.
+    leaving?.()
+    await stopCollections(closing.collections)
+    return closing.db
+  }
+
+  const stop = async () => {
+    const db = await detach(take())
+    await db?.close()
   }
 
   /** Clears the device: the open database, every database file, the stored session. Sends nothing. */
   const wipe = () =>
     (wiping ??= (async () => {
-      const closing = open
-      open = undefined
-      closing?.stop()
+      const closing = take()
       deps.remind(0)
+      // First, and again at the end: a clear cut short by the app's end must not leave a session to start from.
+      await deps.store.clear().catch(() => undefined)
+      const db = await detach(closing, deps.leaving)
       // A failed clear must not keep the files: they are deleted next.
-      await closing?.db.disconnectAndClear().catch(() => undefined)
-      await closing?.db.close().catch(() => undefined)
+      await db?.disconnectAndClear().catch(() => undefined)
+      await db?.close().catch(() => undefined)
       try {
         // A file that will not go must not keep the session: opening the next account's database removes it.
         await deps.database.remove().catch(() => undefined)
@@ -118,7 +153,9 @@ export function createStart(deps: StartDeps) {
         await new Promise((resolve) => setTimeout(resolve, 100))
       }
       // Read marks are not worth a question (`sync/offline-writes`).
-      return await queuedChanges(db, READ_STATE)
+      const left = await queuedChanges(db, READ_STATE)
+      // A wipe that took the database meanwhile deletes them: nothing to ask about.
+      return open?.db === db ? left : 0
     } catch {
       // A database that cannot be read cannot say what is queued: the person decides. One a wipe closed
       // meanwhile holds nothing to ask about.
@@ -184,7 +221,14 @@ export function createStart(deps: StartDeps) {
       if (away > RECONNECT_AFTER_MS) reconnect()
     })
 
-    open = { account, away: () => void (leftAt ??= deps.now()), db, reconnect, stop: stopListening }
+    open = {
+      account,
+      away: () => void (leftAt ??= deps.now()),
+      collections: buildCollections(db),
+      db,
+      reconnect,
+      stop: stopListening,
+    }
     upload.resume()
     void connect()
     return db
@@ -206,6 +250,9 @@ export function createStart(deps: StartDeps) {
       await wiped()
       return left
     },
+
+    /** The open account's collections, for live queries. */
+    collections: () => open?.collections,
 
     /** The open database, for reads. */
     database: () => open?.db,

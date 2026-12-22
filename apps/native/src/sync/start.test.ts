@@ -2,6 +2,7 @@ import { enqueue, queuedWrites } from '@grnyte/shared/queue/queue'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 import { SyncStreamConnectionMethod } from '@powersync/common'
 import { PowerSyncDatabase } from '@powersync/node'
+import { createLiveQueryCollection } from '@tanstack/db'
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -37,6 +38,8 @@ let refused: ReturnType<typeof vi.fn<StartDeps['refused']>>
 let remind: ReturnType<typeof vi.fn<(queued: number) => void>>
 let app: ReturnType<typeof createStart>
 let aborted: string[]
+/** What the screens do when told to go. */
+let leave: () => void
 
 const session = (userId: string, token = 't', expiresIn = HOUR_S) => ({
   access_token: token,
@@ -120,6 +123,8 @@ const create = (storage: KeyValueStore = memory()) => {
     drainMs: 500,
     endpoint: `http://127.0.0.1:${(sync.address() as AddressInfo).port}`,
     fetch,
+    leaveMs: 500,
+    leaving: () => leave(),
     now: () => now,
     outdated,
     refused,
@@ -139,6 +144,7 @@ beforeEach(async () => {
   streams = []
   calls = []
   aborted = []
+  leave = () => {}
   replies = { logout: { status: 204 }, mutate: { body: { data: null }, status: 200 }, renew: 'network' }
   held = new Map()
   now = 0
@@ -597,4 +603,69 @@ describe('signOut', () => {
     expect(held.has(STORAGE_KEY)).toBe(true)
     expect(files()).toEqual([])
   }, 10_000)
+})
+
+describe('readers', () => {
+  const LOG_ERROR = 50
+
+  /** A live query as a screen's hook holds one: it lets go some time after it is unsubscribed, never at once. */
+  const read = async () => {
+    const db = app.start('a')
+    // A row, so that the clear changes the table under a collection that still runs.
+    await db.execute("insert into content_reports (id, note) values ('r', 'x')")
+    const table = app.collections()!.content_reports
+    const live = createLiveQueryCollection({ gcTime: 1, query: (q) => q.from({ report: table }), startSync: true })
+    const subscription = live.subscribeChanges(() => {})
+    await live.preload()
+    expect(live.size).toBe(1)
+    const logged = vi.spyOn(db.logger, 'log')
+    const printed = vi.spyOn(console, 'error').mockImplementation(() => {})
+    return {
+      errors: () => [
+        ...logged.mock.calls.filter(([entry]) => entry.level >= LOG_ERROR).map(([entry]) => entry.message),
+        ...printed.mock.calls.map(String),
+      ],
+      subscription,
+      table,
+    }
+  }
+
+  it.each([
+    ['a sign-out', () => app.signOut({ discard: true })],
+    ['a session ended elsewhere', () => app.wipe()],
+  ])('closes the database after its readers and collections on %s', async (_, close) => {
+    store('a')
+    create()
+    const { errors, subscription, table } = await read()
+    const disconnect = vi.spyOn(app.database()!, 'disconnect')
+    let atLeave: undefined | { disconnected: number; stored: number }
+    leave = () => {
+      atLeave = { disconnected: disconnect.mock.calls.length, stored: held.size }
+      subscription.unsubscribe()
+    }
+
+    await close()
+    // Longer than the collection's first retry of a failed release.
+    await new Promise((resolve) => setTimeout(resolve, 1200))
+
+    expect(errors()).toEqual([])
+    // The screens stay up through the disconnect, and no session is left to start from if the clear is cut short.
+    expect(atLeave).toEqual({ disconnected: 1, stored: 0 })
+    expect(table.status).toBe('cleaned-up')
+    expect(files()).toEqual([])
+  })
+
+  it('clears the device all the same when a reader stays', async () => {
+    store('a')
+    create()
+    await read()
+
+    await app.signOut({ discard: true })
+
+    expect({ files: files(), signInShown: signedOut.mock.calls.length, stored: held.size }).toEqual({
+      files: [],
+      signInShown: 1,
+      stored: 0,
+    })
+  })
 })

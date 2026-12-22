@@ -1,7 +1,6 @@
 // First: the modules below need what it installs when they load.
 import '../polyfills'
 import en from '@grnyte/shared/messages/en'
-import { buildCollections } from '@grnyte/shared/powersync/collections'
 import { PowerSyncContext, usePowerSync, useStatus } from '@powersync/react'
 import { Stack } from 'expo-router'
 import { lazy, useEffect, useState } from 'react'
@@ -24,6 +23,8 @@ function Layout() {
 
   useEffect(() => {
     events.outdated = (minVersion) => setRefusedBelow(minVersion ?? null)
+    // Nothing shows while the account's database closes: sign-in waits for the cleared device.
+    events.leaving = () => setView(undefined)
     events.signedOut = () => setView({ show: 'signIn' })
     check()
   }, [])
@@ -78,7 +79,11 @@ function SignedIn({
   refusedBelow?: null | string
 }) {
   const [db] = useState(() => app.start(account))
-  const [signedIn] = useState(() => ({ account, collections: buildCollections(db) }))
+  const [signedIn] = useState(() => {
+    const collections = app.collections()
+    if (collections == null) throw new Error('no account is open')
+    return { account, collections }
+  })
   return (
     <PowerSyncContext.Provider value={db}>
       <SignedInContext.Provider value={signedIn}>

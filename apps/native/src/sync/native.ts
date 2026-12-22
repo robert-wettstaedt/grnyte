@@ -3,7 +3,7 @@ import { channelFor } from '@grnyte/shared/push/channel'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 import { PowerSyncDatabase } from '@powersync/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { BackgroundTaskResult, registerTaskAsync } from 'expo-background-task'
+import { BackgroundTaskResult, BackgroundTaskStatus, getStatusAsync, registerTaskAsync } from 'expo-background-task'
 import Constants from 'expo-constants'
 import { getRandomBytes } from 'expo-crypto'
 import { Directory, Paths } from 'expo-file-system'
@@ -53,6 +53,7 @@ export const store = sessionStore({
 
 /** Set by the root layout; the start is created before any component mounts. */
 export const events = {
+  leaving: () => {},
   outdated: (_minVersion: string | undefined) => {},
   signedOut: () => {},
 }
@@ -143,6 +144,7 @@ export const app = createStart({
   },
   endpoint: required('EXPO_PUBLIC_POWERSYNC_URL', process.env.EXPO_PUBLIC_POWERSYNC_URL),
   fetch,
+  leaving: () => events.leaving(),
   now: Date.now,
   outdated: (minVersion) => events.outdated(minVersion),
   // Without the permission (#1282) both do nothing.
@@ -175,4 +177,9 @@ defineTask(SEND_TASK, async () => {
   return BackgroundTaskResult.Success
 })
 // The shortest interval Android takes, in minutes; both systems decide when it really runs.
-void registerTaskAsync(SEND_TASK, { minimumInterval: 15 }).catch(() => undefined)
+// Not where the system grants no background runs (an iOS simulator): registering there only warns.
+void getStatusAsync()
+  .then((status) =>
+    status === BackgroundTaskStatus.Restricted ? undefined : registerTaskAsync(SEND_TASK, { minimumInterval: 15 }),
+  )
+  .catch(() => undefined)
