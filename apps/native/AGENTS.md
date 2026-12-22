@@ -38,8 +38,8 @@ There is no component test runner: screens are checked on the simulator and on d
 
 - The default Metro config bundles the shared library, its `#` imports included. There is no
   `metro.config.js`; add one only for a resolution it cannot do.
-- PowerSync on React Native needs `@azure/core-asynciterator-polyfill` imported first (`_layout.tsx`) and the
-  Babel plugin in `babel.config.js`. fallow cannot see the plugin, so it is in `ignoreDependencies`.
+- PowerSync on React Native needs `@azure/core-asynciterator-polyfill` imported first (`src/polyfills.ts`,
+  the layout's first import) and the Babel plugin in `babel.config.js`. fallow cannot see the plugin, so it is in `ignoreDependencies`.
 - One copy each of `react`, `react-dom`, `react-native`, `@powersync/common` and `@tanstack/db` across the
   workspaces: the root `overrides` and the exact versions here hold that. After changing a dependency, run
   `npm ls <name>`; if a second copy appears, restore the committed lockfile and install once.
@@ -50,8 +50,23 @@ There is no component test runner: screens are checked on the simulator and on d
 - The auth client drops its stored session when a token renewal fails with anything it does not retry, a rate
   limit included. `src/auth/authFetch.ts` turns those answers into a 503, so `SIGNED_OUT` means a real end and
   may clear the device. Its subscriber starts the wipe without awaiting it: the client awaits its subscribers.
-- A native build cannot run inside an agent sandbox that blocks Xcode's package cache and the device service:
-  ask the person to run the build command, then drive the simulator. `pod install` works there with
+- A native build inside an agent sandbox: Gradle needs the sandbox's proxy passed as `-Dhttps.proxyHost` and
+  friends until its dependencies are cached, then `--offline` works. `xcodebuild` must run outside the sandbox,
+  because the Swift package manager starts a sandbox of its own. `pod install` works there with
   `RCT_SKIP_CACHES=1` and `CP_HOME_DIR` and `CP_CACHE_DIR` pointed at a writable cache folder.
+- Hermes has no `crypto.randomUUID`, which the collections call when they load, and no `toSorted`. The first
+  comes from `src/polyfills.ts`; for the second write `[...list].sort()`. Node tests pass either way, so only
+  a device shows such a gap.
+- The file module writes only under the documents and cache folders: a path anywhere else fails with
+  "Missing 'WRITE' permission".
+- A watched query still holds its older answer at the moment a stream reports synced. Read once with
+  `getOptional` after `hasSynced` where the answer decides something (the missing-profile sign-out).
+- An Android Release build refuses plain HTTP, on purpose. Against a local stack use a debug build with the
+  bundle built in (`debuggableVariants = []` in the generated `android/app/build.gradle`), and `adb reverse`
+  each port.
+- A build reads `.env` when it bundles. With the values in the environment instead, set `EXPO_NO_DOTENV=1`.
+- Without the Expo CLI's install step: `./gradlew app:assembleRelease` in `android/`, or `xcodebuild
+-workspace <name>.xcworkspace -scheme <name> -configuration Release -sdk iphonesimulator` in `ios/`, then
+  `adb install` or `xcrun simctl install`.
 - The database files live in a folder of their own (`src/sync/native.ts`), so clearing the device deletes what
   is in it. Android's `allowBackup` is off for the same reason.
