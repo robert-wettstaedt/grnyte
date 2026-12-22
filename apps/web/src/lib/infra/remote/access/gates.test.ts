@@ -262,8 +262,6 @@ const NO_GATE: Record<string, string> = {
     'Not region scoped: it lists the decisions of every region for the operator. Gated on app.admin through requireAppAdmin, like listErrorLogs.',
   'lib/infra/logging/errors.remote.ts#listErrorLogs':
     'Not region scoped: client_error_logs is global, and the handler gates itself on locals.userPermissions holding app.admin before it touches the privileged client.',
-  'lib/infra/logging/errors.remote.ts#logClientError':
-    'Errors happen signed out, so this is open on purpose: it names no id, writes only into the global client_error_logs, and takes createdBy from the session rather than the payload.',
   'lib/sync/read/read.remote.ts#readQuery':
     "Runs a registered query definition, whose own region filter reads the caller's memberships, under row-level security as the caller: nothing outside that caller's regions.",
   'routes/(app)/settings/account.remote.ts#accountDeletionPreview':

@@ -12,7 +12,7 @@ const NAMED = 3
 /** How much of a message the alert shows. The first line names the fault, the stack does not. */
 const EXCERPT = 80
 
-/** Rows per run. `logClientError` is an open endpoint, so the backlog is not ours to bound. */
+/** Rows per run. The error ingest is an open endpoint, so the backlog is not ours to bound. */
 const BATCH = 500
 
 /** `alertAppAdmins` logs its own failures here, and mails them under `admin-alert-`. Both are
@@ -117,7 +117,7 @@ async function sendErrorAlert(origin: string, messages: string[]) {
     },
     label: 'errorLogs',
     // One tag, so a newer alert replaces an unread one instead of stacking beside it.
-    // ACCEPTED: `logClientError` is open, so an excerpt can be text a stranger chose.
+    // ACCEPTED: the error ingest is open, so an excerpt can be text a stranger chose.
     push: ({ at }) => ({
       body: excerpt,
       pathname: '/settings/errors',
