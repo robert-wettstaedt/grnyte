@@ -1,4 +1,12 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "develop": true,
+      "**": false
+    }
+  },
+  "ignoreCommand": "sh ../../deployment/vercel-ignore.sh",
   "headers": [
     {
       "source": "/(.*).html",

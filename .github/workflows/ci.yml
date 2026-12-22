@@ -132,6 +132,13 @@ jobs:
         working-directory: apps/web
         run: npx vitest run src/sw.size.test.ts
 
+      # Feature branches get no Vercel preview, so this is where an adapter or bundling error shows.
+      # Last in the job: it replaces the build output the step above reads.
+      - name: Build with the Vercel adapter
+        env:
+          VERCEL: '1'
+        run: npm run build -w @grnyte/web
+
   check:
     runs-on: ubuntu-latest
     steps:
