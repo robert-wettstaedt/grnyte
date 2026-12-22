@@ -2004,6 +2004,7 @@
   "profile_title": "Profile",
   "profile_unknown": "Someone",
   "push_authSpikeTitle": "Spike in {kind}",
+  "push_channelUploadsSync": "Uploads and sync",
   "push_deniedBody": "Your browser is blocking notifications for this site. Turn them back on in your browser settings, then come back here.",
   "push_deniedTitle": "Notifications are blocked",
   "push_digestMore": "and {count} more updates",
@@ -2097,6 +2098,8 @@
   "queued_notUploaded": "Not uploaded yet",
   "queued_open": "Open",
   "queued_refusedTitle": "A change from this device wasn’t saved",
+  "queued_reminderBody": "Not uploaded from this device yet: {count}. Open grnyte with a connection to upload.",
+  "queued_reminderTitle": "Changes not uploaded yet",
   "queued_review": "Review",
   "queued_reviewOthers": [
     {

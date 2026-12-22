@@ -17,6 +17,8 @@ export const TRANSPORT = SyncStreamConnectionMethod.HTTP
 const RECONNECT_AFTER_MS = 3000
 /** How long a sign-out waits for queued writes to go, as the PWA. */
 const DRAIN_MS = 5000
+/** How long a background run waits for the queue: short, so the system never has to cut the run off. */
+const BACKGROUND_MS = 25_000
 
 export interface StartDeps {
   apiOrigin: string
@@ -37,6 +39,10 @@ export interface StartDeps {
   now: () => number
   /** A refused request said this build is too old. */
   outdated: (minVersion: string | undefined) => void
+  /** A queued write ended refused; its answer is in `db`'s `write_outcomes`. Not awaited. */
+  refused: (db: AbstractPowerSyncDatabase, ...told: Parameters<Refused>) => void
+  /** The changes queued as the app leaves the foreground, and `0` once an upload or a wipe leaves none. */
+  remind: (queued: number) => void
   /** The device was cleared: show sign-in. */
   signedOut: () => void
   store: { clear(): Promise<void> }
@@ -44,9 +50,22 @@ export interface StartDeps {
   version: string
 }
 
+type Refused = NonNullable<Parameters<typeof createUploader>[0]['refused']>
+
 /** The app's PowerSync start: one account's database open at a time, cleared when its session ends. */
 export function createStart(deps: StartDeps) {
-  let open: undefined | { account: string; db: AbstractPowerSyncDatabase; reconnect: () => void; stop: () => void }
+  let open:
+    | undefined
+    | {
+        account: string
+        /** Counts the app as away from now, unless it already is. */
+        away: () => void
+        db: AbstractPowerSyncDatabase
+        reconnect: () => void
+        stop: () => void
+        /** The upload in flight, settled once it has told what it left. */
+        uploading?: Promise<void>
+      }
   let transport = deps.transport ?? TRANSPORT
   let wiping: Promise<void> | undefined
   let signingOut: Promise<'signedOut' | { left: 'unknown' | number }> | undefined
@@ -71,6 +90,7 @@ export function createStart(deps: StartDeps) {
       const closing = open
       open = undefined
       closing?.stop()
+      deps.remind(0)
       // A failed clear must not keep the files: they are deleted next.
       await closing?.db.disconnectAndClear().catch(() => undefined)
       await closing?.db.close().catch(() => undefined)
@@ -83,15 +103,18 @@ export function createStart(deps: StartDeps) {
       }
     })().finally(() => void (wiping = undefined)))
 
+  /** Settles once a wipe in flight has ended, however it ended. */
+  const wiped = async () => void (await wiping?.catch(() => undefined))
+
   // The auth client awaits its subscribers, and a wipe waits for an upload that may be waiting on the client.
   deps.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') void wipe()
   })
 
   /** Waits for the queue to empty, then answers the changes still worth a question. */
-  const drain = async (db: AbstractPowerSyncDatabase): Promise<'unknown' | number> => {
+  const drain = async (db: AbstractPowerSyncDatabase, ms = deps.drainMs ?? DRAIN_MS): Promise<'unknown' | number> => {
     try {
-      for (let waited = 0; waited < (deps.drainMs ?? DRAIN_MS) && (await queuedWrites(db)) > 0; waited += 100) {
+      for (let waited = 0; waited < ms && (await queuedWrites(db)) > 0; waited += 100) {
         await new Promise((resolve) => setTimeout(resolve, 100))
       }
       // Read marks are not worth a question (`sync/offline-writes`).
@@ -103,7 +126,87 @@ export function createStart(deps: StartDeps) {
     }
   }
 
+  /** Opens `account`'s database, connects it and sends its queue. */
+  const start = (account: string): AbstractPowerSyncDatabase => {
+    if (open?.account === account) return open.db
+    const db = deps.database.open(account, deviceSchema)
+    const upload = createUploader({
+      entries: sharedQueueable,
+      outdated: deps.outdated,
+      refused: (...told) => deps.refused(db, ...told),
+      send: createSend({
+        account,
+        apiOrigin: deps.apiOrigin,
+        check: (refused) => checkSession(deps.auth, { refused, userId: account }),
+        fetch: deps.fetch,
+        readSession: session,
+        version: deps.version,
+      }),
+    })
+    // Read marks are not worth a reminder either.
+    const queued = () => queuedChanges(db, READ_STATE)
+    const connector: PowerSyncBackendConnector = {
+      // No token right now (offline past its expiry, a store that cannot be read) is not a sign-out.
+      fetchCredentials: async () => {
+        const stored = await session().catch(() => undefined)
+        return stored?.userId === account ? { endpoint: deps.endpoint, token: stored.token } : null
+      },
+      uploadData: (database) => {
+        // A failed upload may still have sent the last change worth a reminder.
+        const told = upload(database).finally(async () => {
+          if ((await queued().catch(() => undefined)) === 0) deps.remind(0)
+        })
+        if (open?.db === db) open.uploading = told.catch(() => undefined)
+        return told
+      },
+    }
+    // Checkpoint requests, as the PWA.
+    const connect = () =>
+      db
+        .connect(connector, { checkpointMode: 'requests', connectionMethod: transport, ...deps.connection })
+        .catch(() => undefined)
+    const reconnect = () => void db.disconnect().then(() => (open?.db === db ? connect() : undefined))
+
+    let leftAt: number | undefined
+    const stopListening = deps.appState((active) => {
+      if (!active) {
+        leftAt = deps.now()
+        // A database closed or wiped meanwhile has nothing to remind of.
+        return void queued().then(
+          (left) => open?.db === db && deps.remind(left),
+          () => undefined,
+        )
+      }
+      // A write held for an app update is tried again on every return.
+      upload.resume()
+      const away = leftAt == null ? 0 : deps.now() - leftAt
+      leftAt = undefined
+      if (away > RECONNECT_AFTER_MS) reconnect()
+    })
+
+    open = { account, away: () => void (leftAt ??= deps.now()), db, reconnect, stop: stopListening }
+    upload.resume()
+    void connect()
+    return db
+  }
+
   return {
+    /** A run the system grants while the app is not on screen: sends `account`'s queue and answers the changes left. */
+    background: async (account: string, ms = BACKGROUND_MS) => {
+      // A wipe deletes the file this would open, and the run must not end before the wipe has.
+      if (wiping != null) return wiped().then(() => 0)
+      // A suspended app's stream may be dead without saying so.
+      if (open?.account === account) open.reconnect()
+      const db = start(account)
+      // The system suspends the app after the run: the next return connects again.
+      open?.away()
+      const left = await drain(db, ms)
+      // The run ends here, so the upload first says what it left and whether one was refused.
+      if (left === 0 && open?.db === db) await open.uploading
+      await wiped()
+      return left
+    },
+
     /** The open database, for reads. */
     database: () => open?.db,
 
@@ -119,52 +222,7 @@ export function createStart(deps: StartDeps) {
         return 'signedOut' as const
       })().finally(() => void (signingOut = undefined))),
 
-    /** Opens `account`'s database, connects it and sends its queue. */
-    start: (account: string): AbstractPowerSyncDatabase => {
-      if (open?.account === account) return open.db
-      const db = deps.database.open(account, deviceSchema)
-      const upload = createUploader({
-        entries: sharedQueueable,
-        outdated: deps.outdated,
-        send: createSend({
-          account,
-          apiOrigin: deps.apiOrigin,
-          check: (refused) => checkSession(deps.auth, { refused, userId: account }),
-          fetch: deps.fetch,
-          readSession: session,
-          version: deps.version,
-        }),
-      })
-      const connector: PowerSyncBackendConnector = {
-        // No token right now (offline past its expiry, a store that cannot be read) is not a sign-out.
-        fetchCredentials: async () => {
-          const stored = await session().catch(() => undefined)
-          return stored?.userId === account ? { endpoint: deps.endpoint, token: stored.token } : null
-        },
-        uploadData: upload,
-      }
-      // Checkpoint requests, as the PWA.
-      const connect = () =>
-        db
-          .connect(connector, { checkpointMode: 'requests', connectionMethod: transport, ...deps.connection })
-          .catch(() => undefined)
-      const reconnect = () => void db.disconnect().then(() => (open?.db === db ? connect() : undefined))
-
-      let leftAt: number | undefined
-      const stopListening = deps.appState((active) => {
-        if (!active) return void (leftAt = deps.now())
-        // A write held for an app update is tried again on every return.
-        upload.resume()
-        const away = leftAt == null ? 0 : deps.now() - leftAt
-        leftAt = undefined
-        if (away > RECONNECT_AFTER_MS) reconnect()
-      })
-
-      open = { account, db, reconnect, stop: stopListening }
-      upload.resume()
-      void connect()
-      return db
-    },
+    start,
 
     stop,
 

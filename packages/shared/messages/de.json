@@ -2013,6 +2013,7 @@
   "profile_title": "Profil",
   "profile_unknown": "Jemand",
   "push_authSpikeTitle": "Häufung von {kind}",
+  "push_channelUploadsSync": "Uploads und Synchronisierung",
   "push_deniedBody": "Dein Browser blockiert Benachrichtigungen für diese Seite. Aktiviere sie in deinen Browser-Einstellungen und komm dann zurück.",
   "push_deniedTitle": "Benachrichtigungen sind blockiert",
   "push_digestMore": "und {count} weitere Neuigkeiten",
@@ -2106,6 +2107,8 @@
   "queued_notUploaded": "Noch nicht hochgeladen",
   "queued_open": "Öffnen",
   "queued_refusedTitle": "Eine Änderung von diesem Gerät wurde nicht gespeichert",
+  "queued_reminderBody": "Von diesem Gerät noch nicht hochgeladen: {count}. Öffne grnyte mit einer Verbindung zum Hochladen.",
+  "queued_reminderTitle": "Änderungen noch nicht hochgeladen",
   "queued_review": "Prüfen",
   "queued_reviewOthers": [
     {
