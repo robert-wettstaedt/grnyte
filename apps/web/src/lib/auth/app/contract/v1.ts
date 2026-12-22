@@ -69,6 +69,8 @@ const providerState = z.object({ canUnlink: z.boolean(), linked: z.boolean(), re
 const appleToken = z.object({ idToken: z.string(), rawNonce: z.string() })
 const regionRef = z.object({ id: z.number(), name: z.string() })
 const none = z.object({})
+/** 900 characters stay under the 2704 bytes a unique index entry may hold, at three bytes each. */
+const pushToken = z.string().check(z.minLength(1), z.maxLength(900))
 const moderatedRegion = z.object({ regionFk: z.int().check(z.positive()) })
 const fileId = z.object({ id: z.string() })
 const optionalNumber = z.optional(z.number())
@@ -243,6 +245,21 @@ export const V1 = {
   'password/new': { request: z.object({ password: z.string() }), response: ok },
   'password/reset/confirm': { request: codeEntry, response: codeAnswer },
   profile: { request: z.object({ gradingScale: z.enum(['FB', 'V']), username: z.string() }), response: ok },
+  // The push routes: no released build calls them yet; the first one with push registration is their first.
+  'push/register': {
+    request: z.object({
+      apnsEnvironment: z.optional(z.enum(['production', 'sandbox'])),
+      appVersion: z.string().check(z.minLength(1), z.maxLength(32)),
+      bundleId: z.string(),
+      installationId: z.uuid(),
+      platform: z.enum(['android', 'ios']),
+      token: pushToken,
+      transport: z.enum(['apns', 'fcm']),
+    }),
+    response: ok,
+  },
+  'push/test': { request: z.object({ installationId: z.uuid() }), response: z.object({ delivered: z.boolean() }) },
+  'push/unregister': { request: z.object({ token: z.optional(pushToken) }), response: ok },
   /** A registered query with no copy on the device, run as the caller. */
   read: { request: z.object({ args: z.unknown(), name: z.string() }), response: z.object({ data: z.unknown() }) },
   'reauth/apple/confirm': {

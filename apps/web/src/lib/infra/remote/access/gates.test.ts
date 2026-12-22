@@ -335,6 +335,12 @@ const NO_GATE: Record<string, string> = {
     'As `confirmResetCode`: before authentication; the mailed code is the proof, counted per address before GoTrue sees it.',
   'routes/api/app/v1/profile/+server.ts#POST':
     "As `completeProfile`: only the verified caller's own profile (`claims.sub`), refused for a deleted account.",
+  'routes/api/app/v1/push/register/+server.ts#POST':
+    "Writes only the Bearer's own account and session onto the row. Naming a token or installation id is the proof of holding it, and neither is ever answered back.",
+  'routes/api/app/v1/push/test/+server.ts#POST':
+    "Looks the row up by installation id AND the Bearer's own session, so another account's or another session's installation reads back as not found.",
+  'routes/api/app/v1/push/unregister/+server.ts#POST':
+    "Deletes by the device token itself, which only its phone and its push service hold, or else only the calling session's own row.",
   'routes/api/app/v1/read/+server.ts#POST':
     "As `readQuery`: a registered query under row-level security as the Bearer's own user, behind the definition's own region filter; nothing it could not already sync.",
   'routes/api/app/v1/reauth/apple/confirm/+server.ts#POST':

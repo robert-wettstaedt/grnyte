@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-22
+skip_specs: true
+x-issue: 1278
+x-paths:
+  - 'apps/web/drizzle/**'
+  - 'apps/web/src/lib/auth/app/contract/**'
+  - 'apps/web/src/lib/entities/feed/notification/push/**'
+  - 'apps/web/src/lib/entities/membership/user/account/delete.server.test.ts'
+  - 'apps/web/src/lib/infra/db/connection/serverOnly.ts'
+  - 'apps/web/src/lib/infra/remote/access/gates.test.ts'
+  - 'apps/web/src/lib/sync/powersync/streams/streams.server.test.ts'
+  - 'apps/web/src/routes/api/app/v1/push/**'

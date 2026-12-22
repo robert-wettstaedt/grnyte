@@ -114,6 +114,11 @@ async function seed() {
   await sql`
     insert into public.push_subscriptions (auth_user_fk, user_fk, endpoint, p256dh, auth)
     values (${person.authId}, ${person.userId}, 'https://push.test/' || gen_random_uuid(), 'k', 'a')`
+  await sql`
+    insert into public.device_push_tokens
+      (auth_user_fk, user_fk, installation_id, session_id, token, transport, platform, bundle_id, app_version)
+    values (${person.authId}, ${person.userId}, gen_random_uuid(), gen_random_uuid(), gen_random_uuid()::text,
+      'fcm', 'android', 'rocks.grnyte', '1.0.0')`
 
   // Shared: the person is a plain member, the other one its admin and owner, invited by the person.
   ;[{ id: shared }] = await sql<{ id: number }[]>`
