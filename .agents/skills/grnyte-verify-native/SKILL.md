@@ -68,9 +68,45 @@ adb shell input tap <x> <y>                          # pixels; also: input swipe
 
 The `font_scale` values that the Android settings screen offers, and whether the app's locale override takes effect without a declared locale list, are unverified: confirm on screen that the change arrived. Put every setting back when you are done.
 
+## Errors and warnings
+
+Read every error and warning the app shows as a toast or a red screen, and every `ERROR` and `WARN` line in the Metro
+log. Trace each to its cause and fix it. Hiding one, for example with `LogBox.ignoreLogs`, is not a fix. Report one
+that comes from outside your change with its text.
+
 ## Screen readers
 
-Check the tree with `inspect` or `uiautomator dump`. The VoiceOver and TalkBack pass on a real device is the human owner's. List it as an open item and never report it as done.
+The screen-reader pass is yours, not the human owner's. Never list it as open for them. You may switch TalkBack on
+for it on the owner's phone, and you switch it off again afterwards.
+
+Check the tree first with `inspect` or `uiautomator dump`: label, role, state and touch area.
+
+TalkBack, on a real Android phone over adb. It cannot be heard, so make it write what it says:
+
+```bash
+adb shell settings get secure enabled_accessibility_services   # note both values, to put them back
+adb shell settings get secure accessibility_enabled
+adb shell am start -n com.google.android.marvin.talkback/com.android.talkback.TalkBackPreferencesActivity
+# With TalkBack still off, tap through: Advanced settings, Developer settings, Display speech output.
+adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
+adb shell settings put secure accessibility_enabled 1
+adb shell input keyevent KEYCODE_TAB     # moves focus to the next control; TalkBack says it
+adb shell input keyevent KEYCODE_ENTER   # activates the focused control
+```
+
+- Each announcement shows for about a second as a dark box at the bottom of the screen, and the focused control gets a
+  green frame. Take the screenshot within a second of the key press.
+- `input tap` and `input swipe` reach the app directly while TalkBack is on. They do not explore by touch or move
+  TalkBack's focus, so move it with the Tab key.
+- On a form the first Tab can land in the password manager's autofill popup, and a volume panel can open over the
+  app. Close them with Back and check the green frame is on the app's control before you read the announcement.
+- Check that each control says its label, role and state, that nothing decorative is read, and that activating it
+  does what a tap does.
+- Afterwards switch "Display speech output" off, then put both settings back: `settings put secure
+  enabled_accessibility_services <noted value>` (`null` if it was null) and `accessibility_enabled <noted value>`.
+
+VoiceOver does not run in the iOS Simulator and cannot be driven on a phone. On iOS the tree from `inspect` is the
+check. Report it as "tree checked, speech not heard", and do not hand the rest to the owner.
 
 ## Ground rules
 
@@ -91,4 +127,4 @@ Report a short table of the runs, screenshots of anything that looked wrong, and
 | baseline | iOS | pass |
 | German | Android | not yet switchable |
 
-Open for the owner: screen-reader pass (VoiceOver, TalkBack).
+The screen-reader pass belongs in the table, as a run of yours.

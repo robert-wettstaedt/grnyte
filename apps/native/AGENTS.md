@@ -10,6 +10,10 @@ By concern, no barrels:
 
 - `src/app/`: expo-router routes. `_layout.tsx` is the one provider: the start guard, the database and the
   collections.
+- `src/app/(tabs)/`: the three tabs, each a stack. `_layout.android.tsx` is the Android navigator: headless tabs
+  as a pill, or a rail from 840 dp wide and 480 dp high. `_layout.tsx` holds the stock tabs for the rest. Every
+  scrolling page in a tab pads its content by `useBarInset()`.
+- `src/shell/`: what the navigator is built from, with stories.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
   module that touches the device (key store, files, app state); no Node test loads it.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
@@ -57,6 +61,8 @@ Storybook on the simulator and on devices.
   writes `.rnstorybook/storybook.requires.ts` (ignored) before it typechecks.
 - **Verify with `/grnyte-verify-native`** before handing back a new or changed screen or component: both
   themes, English and German, portrait and landscape, phone, tablet and foldable, text sizes and accessibility.
+  The screen-reader pass is the agent's: it may switch TalkBack on for it on the owner's phone and switches it off
+  again afterwards.
 - **React Compiler is on** (`experiments.reactCompiler`). Write no `useMemo`, `useCallback` or `memo` without a
   measurement that asks for it. The `react-hooks` lint preset reports code the compiler has to skip. The
   `'use no memo'` directive opts one function out and needs a comment saying why.

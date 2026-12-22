@@ -446,7 +446,7 @@ platform-neutral contract, as the reference app does. Call sites never branch on
 
 - Explore: SF symbol `map`.
 - Feed: SF symbol `newspaper`.
-- Profile: the avatar image, falling back to `person.crop.circle`.
+- Profile: the person's initials, falling back to `person.crop.circle`.
 
 No sidebar: the HIG prefers a tab bar for three tabs. `minimizeBehavior` is `never`, except while
 the route page's bottom accessory shows (decision 26), when it is `onScrollDown`: the route page
@@ -454,15 +454,16 @@ gives the accessory's room back on scroll, and every other list keeps the full b
 tabs stay one tap away. The switch at runtime was probed on iOS 27.3: the feed keeps its bar before
 and after a route page minimized it.
 
-**Android:** `expo-router/ui` headless tabs, in one component (`CustomTabs.android.tsx`):
+**Android:** `expo-router/ui` headless tabs, in one file (the tab group's `_layout.android.tsx`):
 
 - A floating pill: 64 dp high, inset 16 dp from the sides and 12 dp above the system bar, capped at
   420 dp wide. A `secondaryContainer` indicator sits behind the selected icon and label, on a
-  `surfaceContainer` background with an `outlineVariant` hairline.
+  `surfaceContainer` background with a level 3 shadow and no outline, as Material's floating
+  toolbar.
 - From width 840 dp and height 480 dp: a Material navigation rail 96 dp wide on the leading edge.
 - One navigator in both shapes, so a resize never remounts the tab stacks.
-- Tab roots read the space the floating bar needs from a context (`useBarInset`) and pad their
-  scroll content by it.
+- Every scrolling page in a tab reads the space the system bar and the floating bar need from a
+  context (`useBarInset`) and pads its scroll content by it.
 
 The PWA's `TabBar.svelte` and `NavRail.svelte` map to this one component. Its breakpoint is 840 dp
 instead of the PWA's 768 px, following Material.
@@ -477,8 +478,8 @@ instead of the PWA's 768 px, following Material.
 **Risk:** headless tabs are experimental. Keeping the bar in one component limits a breaking change
 to one file.
 
-**Profile icon.** On both platforms it comes from the avatar image the session already holds. The
-`md` / `sf` person icon is the fallback while it loads and when there is none.
+**Profile icon.** grnyte has no avatar images, so on both platforms it is the person's initials, by
+the rule of the PWA's avatar. The `md` / `sf` person icon is the fallback until the name has synced.
 
 ### 13. Shell: Settings
 
