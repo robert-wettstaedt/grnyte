@@ -36,5 +36,5 @@ export function measure({ collectionRows, connect, mapRows, priorities = {}, syn
 
 /** The middle run; the runs here come in odd counts. */
 export function median(runs: number[]): number | undefined {
-  return runs.toSorted((a, b) => a - b)[Math.floor(runs.length / 2)]
+  return [...runs].sort((a, b) => a - b)[Math.floor(runs.length / 2)]
 }
