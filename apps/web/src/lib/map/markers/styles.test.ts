@@ -1,12 +1,16 @@
 /** What each function draws for a marker, zoom and selection. Colours and sizes are looked at, not tested. */
 import { AREA_ZOOMS, blockZooms, PARKING_ZOOMS, SECTOR_ZOOMS } from '@grnyte/shared/map/markers/fade'
 import type Point from 'ol/geom/Point'
+import { fromExtent } from 'ol/geom/Polygon.js'
 import ImageState from 'ol/ImageState'
 import { fromLonLat } from 'ol/proj.js'
 import type Icon from 'ol/style/Icon'
 import type Style from 'ol/style/Style'
 import { describe, expect, it, vi } from 'vitest'
-import { hullStyle, labelStyle, markerStyle, type MapLook, type MapMarker } from './styles'
+import { hullStyle, labelStyle, markerStyle, nameStart, outlineGrowth, type MapLook, type MapMarker } from './styles'
+
+// jsdom has no canvas to measure on.
+vi.mock(import('ol/render/canvas.js'), async (original) => ({ ...(await original()), measureTextWidth: () => 80 }))
 
 const base = { at: [12, 49] as [number, number], count: 7, grades: new Map<number, number>(), id: 1, name: 'Name' }
 const area: MapMarker = { ...base, key: 'area-1', kind: 'area', zooms: AREA_ZOOMS }
@@ -16,6 +20,20 @@ const crowded: MapMarker = { ...block, room: 16 }
 const parking: MapMarker = { ...base, count: 0, key: 'parking-1', kind: 'parking', zooms: PARKING_ZOOMS }
 
 const look = (zoom: number, selected?: string): MapLook => ({ dark: false, primary: 'rgb(1, 2, 3)', selected, zoom })
+/** A rectangle whose corners move out diagonally. */
+const hullIn = (box: number[]) => {
+  const shape = fromExtent(box)
+  const out = shape
+    .getCoordinates()[0]
+    .map(([x, y]): [number, number] => [x === box[0] ? -1 : 1, y === box[1] ? -1 : 1])
+  return { out, shape }
+}
+/** A sector with a hull `across` pixels wide. */
+const sized = (across: number, zoom: number): MapMarker => ({
+  ...sector,
+  hull: hullIn([0, 0, (across * 156_543.034) / 2 ** zoom, 0]),
+})
+
 const image = (style: Style) => {
   const icon = style.getImage() as Icon
   const svg = decodeURIComponent(icon.getSrc()!)
@@ -102,11 +120,11 @@ describe('markerStyle', () => {
 
 describe('hullStyle', () => {
   it('fills a hull that is too small to show an outline, with no lines', () => {
-    const styles = hullStyle(sector, { ...look(14), dark: true }, 5)
+    const styles = hullStyle(sized(5, 14), { ...look(14), dark: true })
     expect(styles).toHaveLength(1)
     expect(styles[0].getStroke()).toBeNull()
     expect(styles[0].getFill()?.getColor()).toEqual(
-      hullStyle(sector, { ...look(14), dark: true }, 50)[1]
+      hullStyle(sized(50, 14), { ...look(14), dark: true })[1]
         .getStroke()
         ?.getColor(),
     )
@@ -139,9 +157,9 @@ describe('hullStyle', () => {
   })
 
   it('leaves out a hull that lies under its own marker, until the marker is gone', () => {
-    expect(hullStyle(sector, look(12), 15)).toEqual([])
-    expect(hullStyle(sector, look(12), 40)).toHaveLength(1)
-    expect(hullStyle(sector, look(14), 15)).toHaveLength(1)
+    expect(hullStyle(sized(15, 12), look(12))).toEqual([])
+    expect(hullStyle(sized(40, 12), look(12))).toHaveLength(1)
+    expect(hullStyle(sized(15, 14), look(14))).toHaveLength(1)
   })
 
   it('draws a faint preview without a shadow', () => {
@@ -218,11 +236,52 @@ describe('labelStyle', () => {
     }
   })
 
+  it('always draws a name that was given a side, starting on that side of its marker', () => {
+    const on = (side: 'above' | 'below' | 'left' | 'right') => labelStyle(sector, look(13), side)[0].getText()!
+    for (const side of ['above', 'below', 'left', 'right'] as const) {
+      expect(on(side).getDeclutterMode()).toBe('obstacle')
+    }
+    expect(on('above').getOffsetY()).toBeLessThan(0)
+    expect(on('below').getOffsetY()).toBeGreaterThan(0)
+    expect(on('left').getOffsetX()).toBeLessThan(0)
+    expect(on('right').getOffsetX()).toBeGreaterThan(0)
+  })
+
+  it.each(['above', 'below'] as const)('starts a name %s past the outline that would run through it', (side) => {
+    const [x, y] = fromLonLat(area.at)
+    const PIXEL = 152.874 // Metres at zoom 10.
+    /** An area whose outline draws `edge` pixels from its centre, without what the outline grows by. */
+    const start = (edge: number) => {
+      const reach = edge * PIXEL
+      return nameStart({ ...area, hull: hullIn([x - reach, y - reach, x + reach, y + reach]) }, look(10), side)
+    }
+    const plain = nameStart(area, look(10), side)
+    const grown = outlineGrowth(area, look(10))
+    const crossing = plain + 8
+    expect(start(crossing - grown)).toBeGreaterThan(crossing)
+    expect(start(200)).toBe(plain)
+    expect(start(5)).toBe(plain)
+  })
+
+  it('lays a name out for the zoom the map comes to rest on, because nothing is drawn again there', () => {
+    const [x, y] = fromLonLat(sector.at)
+    const wide = { ...sector, hull: hullIn([x - 900, y - 900, x + 900, y + 900]) }
+    const offset = (zoom: number) => label(wide, zoom).getText()!.getOffsetY()
+    expect(offset(12.7)).toBe(offset(12))
+    expect(offset(12.99)).toBe(offset(13))
+    expect(offset(12)).not.toBe(offset(13))
+  })
+
+  it('keeps a name off its own marker while both fade in', () => {
+    expect(label(sector, 10.9).getText()!.getOffsetY()).toBe(label(sector, 11).getText()!.getOffsetY())
+  })
+
   it("moves the open sector's name below its outline once the marker is gone, off its own blocks", () => {
-    const open = { ...sector, foot: [12, 48] as [number, number] }
+    const [x, y] = fromLonLat([12, 48])
+    const open = { ...sector, hull: hullIn([x - 5000, y, x + 5000, y + 300_000]) }
     const at = (zoom: number, selected?: string) =>
       (label(open, zoom, selected).getGeometry() as null | Point)?.getCoordinates()
-    expect(at(14, 'sector-1')).toEqual(fromLonLat([12, 48]))
+    expect(at(14, 'sector-1')).toEqual([x, y])
     expect(label(open, 14, 'sector-1').getText()!.getOffsetY()).toBeGreaterThan(0)
     expect(at(12, 'sector-1')).toBeUndefined()
     expect(at(14)).toBeUndefined()

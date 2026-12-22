@@ -339,39 +339,75 @@ describe('revealing a tapped marker', () => {
   const visible: Box = [100, 100, 140, 140]
   const covered: Box = [100, 600, 140, 640]
   const large: Box = [0, 0, 100, 900]
+  /** A box that halves with every level out, as an outline without markers would. */
+  const scaled = (box: Box) => (out: number) =>
+    box.map((edge, i) => middle[i % 2] + (edge - middle[i % 2]) / 2 ** out) as Box
 
   it('keeps the camera still when nothing will cover it', () => {
     const { moves, view } = recorder()
-    expect(createCamera(14).reveal(view, visible, free, middle, false)).toBe(false)
+    expect(createCamera(14).reveal(view, scaled(visible), free, middle)).toBe(false)
     expect(moves).toEqual([])
   })
 
   it('slides a covered marker into the free part at the same zoom', () => {
     const { moves, view } = recorder(15)
-    expect(createCamera(14).reveal(view, covered, free, middle, false)).toBe(true)
+    expect(createCamera(14).reveal(view, scaled(covered), free, middle)).toBe(true)
     // Up by 240 pixels, so the middle of the map moves 2400 metres south.
     expect(moves).toMatchObject([{ kind: 'animate', options: { center: [1000, -400], zoom: 15 } }])
   })
 
   it('zooms out by whole levels for an outline that does not fit, and slides for that level', () => {
     const { moves, view } = recorder(15)
-    createCamera(14).reveal(view, large, free, middle, true)
+    createCamera(14).reveal(view, scaled(large), free, middle, scaled(large))
     // 900 into 400 needs 1.2 levels, so 2: 225 pixels from 300 to 525, then up by 125 at 40 metres a pixel.
     expect(moves).toMatchObject([{ options: { center: [1000, 2000 - 125 * 40], zoom: 13 } }])
   })
 
   it.each([30, 0, -5])('never zooms out into a free part only %i pixels high', (height) => {
     const { moves, view } = recorder(15)
-    createCamera(14).reveal(view, [100, 200, 140, 320], [0, 12, 400, 12 + height], middle, true)
+    createCamera(14).reveal(
+      view,
+      scaled([100, 200, 140, 320]),
+      [0, 12, 400, 12 + height],
+      middle,
+      scaled([100, 200, 140, 320]),
+    )
     const { center, zoom } = moves[0].options as { center: number[]; zoom: number }
     expect(zoom).toBe(15)
     // Its top goes to about the top of the free part, 188 pixels up.
     expect(Math.abs(center[1] - (2000 - 1880))).toBeLessThanOrEqual(50)
   })
 
+  it('zooms out further for an outline that keeps a padding in pixels', () => {
+    const { moves, view } = recorder(15)
+    const padded = (out: number): Box => [180, 400 - 740 / 2 ** out - 25, 220, 400 + 25]
+    createCamera(14).reveal(view, padded, free, middle, padded)
+    // 420 high at one level out, too much for 400, although half of today's 790 would fit.
+    expect(moves).toMatchObject([{ options: { zoom: 13 } }])
+  })
+
+  it('zooms out for the outline alone, and leaves out what of the name does not fit then', () => {
+    const { moves, view } = recorder(15)
+    const outline = scaled([100, 0, 300, 700])
+    const withName = (out: number): Box => {
+      const [left, top, right, bottom] = outline(out)
+      return [left, top, right, bottom + 60]
+    }
+    createCamera(14).reveal(view, withName, free, middle, outline)
+    // At one level out the outline is 350 high and runs from 200, so its top moves to the top of the free part.
+    expect(moves).toMatchObject([{ options: { center: [1000, 2000 - 200 * 20], zoom: 14 } }])
+  })
+
+  it('stops zooming out where that no longer helps, as for a name wider than the free part', () => {
+    const { moves, view } = recorder(15)
+    const wide = (): Box => [-50, 100, 450, 140]
+    createCamera(14).reveal(view, wide, free, middle, wide)
+    expect(moves.every(({ options }) => (options as { zoom: number }).zoom === 15)).toBe(true)
+  })
+
   it('never zooms out for a block, even where the free part is too short for it', () => {
     const { moves, view } = recorder(15)
-    createCamera(14).reveal(view, [100, 600, 140, 1100], free, middle, false)
+    createCamera(14).reveal(view, scaled([100, 600, 140, 1100]), free, middle)
     expect(moves).toMatchObject([{ options: { center: [1000, -4000], zoom: 15 } }])
   })
 
@@ -379,7 +415,7 @@ describe('revealing a tapped marker', () => {
     const camera = createCamera(14)
     const { moves, view } = recorder()
     camera.locatePressed(view, null)
-    camera.reveal(view, visible, free, middle, false)
+    camera.reveal(view, scaled(visible), free, middle)
     expect(camera.followFix(view, [0, 0])).toBe(false)
     expect(moves).toEqual([])
   })
@@ -387,7 +423,7 @@ describe('revealing a tapped marker', () => {
   it('counts as its own framing until it ends', () => {
     const camera = createCamera(14)
     const { moves, view } = recorder()
-    camera.reveal(view, covered, free, middle, false)
+    camera.reveal(view, scaled(covered), free, middle)
     expect(camera.isFraming).toBe(true)
     moves[0].done?.(true)
     expect(camera.isFraming).toBe(false)

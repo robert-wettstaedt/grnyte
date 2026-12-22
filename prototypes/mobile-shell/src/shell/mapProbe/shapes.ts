@@ -10,7 +10,7 @@ import {
   SWAP_ZOOMS,
   type Zooms,
 } from '@grnyte/shared/map/markers/fade';
-import { type LonLat, paddedHull } from '@grnyte/shared/map/markers/hull';
+import { hullOf, type LonLat } from '@grnyte/shared/map/markers/hull';
 import type { MarkerKind } from '@grnyte/shared/map/markers/look';
 import { roomZooms } from '@grnyte/shared/map/markers/room';
 
@@ -117,7 +117,7 @@ export function buildShapes(crowded: boolean, real: boolean): Shape[] {
 
 /** North-west and south-east corner of what selecting a shape must show: its whole outline, or its one point. */
 export function cornersOf(shape: Shape): [LonLat, LonLat] {
-  const ring = shape.blocks.length > 0 ? paddedHull(shape.blocks) : [shape.centre];
+  const ring = shape.blocks.length > 0 ? hullOf(shape.blocks).ring : [shape.centre];
   const lngs = ring.map((p) => p[0]);
   const lats = ring.map((p) => p[1]);
   return [[Math.min(...lngs), Math.max(...lats)], [Math.max(...lngs), Math.min(...lats)]];
@@ -144,5 +144,5 @@ export const hulls = (shapes: Shape[]): GeoJSON.FeatureCollection => ({
   type: 'FeatureCollection',
   features: shapes
     .filter((s) => s.blocks.length > 0)
-    .map((s) => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [paddedHull(s.blocks)] }, properties: properties(s) })),
+    .map((s) => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [hullOf(s.blocks).ring] }, properties: properties(s) })),
 });

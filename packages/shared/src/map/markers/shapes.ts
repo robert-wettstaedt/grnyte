@@ -1,7 +1,9 @@
 import {
   AREA_ZOOMS,
+  CROWDED_MIXED_ZOOMS,
   CROWDED_SECTOR_ZOOMS,
   CROWDED_TOP_AND_USUAL_ZOOMS,
+  CROWDED_TOP_ZOOMS,
   CROWDED_USUAL_ZOOMS,
   ROOT_SECTOR_ZOOMS,
   SECTOR_ZOOMS,
@@ -41,7 +43,7 @@ export function areaShapes<A extends TreeArea, B extends TreeBlock<A>>(
       else {
         group.blocks.push(block)
         // The top level of some blocks and the usual area of others: it stays until the later handover.
-        if (group.zooms !== zooms) group.zooms = CROWDED_TOP_AND_USUAL_ZOOMS
+        if (group.zooms !== zooms) group.zooms = CROWDED_MIXED_ZOOMS
       }
     }
   }
@@ -98,7 +100,7 @@ function shapesOver<A extends TreeArea>(block: TreeBlock<A>, top?: A): [A | unde
     ]
   }
   return [
-    [top, AREA_ZOOMS],
+    [top, CROWDED_TOP_ZOOMS],
     [usual, CROWDED_USUAL_ZOOMS],
     [sector, CROWDED_SECTOR_ZOOMS],
   ]

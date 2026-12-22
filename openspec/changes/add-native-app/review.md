@@ -1,6 +1,6 @@
 # Plan review: add-native-app
 
-Status: clean
+Status: stale
 
 ## Rounds
 

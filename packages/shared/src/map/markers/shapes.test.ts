@@ -1,4 +1,9 @@
-import { AREA_ZOOMS, CROWDED_SECTOR_ZOOMS, CROWDED_TOP_AND_USUAL_ZOOMS, CROWDED_USUAL_ZOOMS } from '#map/markers/fade'
+import {
+  CROWDED_SECTOR_ZOOMS,
+  CROWDED_TOP_AND_USUAL_ZOOMS,
+  CROWDED_TOP_ZOOMS,
+  CROWDED_USUAL_ZOOMS,
+} from '#map/markers/fade'
 import { areaShapes, crowdedTops, type TreeArea } from '#map/markers/shapes'
 import { CROWDED_TIER } from '#map/tiers'
 import { describe, expect, it } from 'vitest'
@@ -36,7 +41,7 @@ describe('crowdedTops', () => {
 describe('areaShapes', () => {
   it('shows a crowded region level by level', () => {
     const zooms = new Map(areaShapes(blocks, crowdedTops(blocks, byId(tree))).map((shape) => [shape.area.id, shape]))
-    expect(zooms.get(2)).toMatchObject({ blocks: { length: blocks.length / 2 }, zooms: AREA_ZOOMS })
+    expect(zooms.get(2)).toMatchObject({ blocks: { length: blocks.length / 2 }, zooms: CROWDED_TOP_ZOOMS })
     expect(zooms.get(100)?.zooms).toBe(CROWDED_USUAL_ZOOMS)
     expect(zooms.get(1000)?.zooms).toBe(CROWDED_SECTOR_ZOOMS)
   })
@@ -54,6 +59,9 @@ describe('areaShapes', () => {
         [2, top],
       ]),
     )
-    expect(shapes.find((shape) => shape.area === top)?.zooms).toBe(CROWDED_TOP_AND_USUAL_ZOOMS)
+    expect(shapes.find((shape) => shape.area === top)?.zooms).toEqual({
+      ...CROWDED_TOP_AND_USUAL_ZOOMS,
+      holdsAreas: true,
+    })
   })
 })
