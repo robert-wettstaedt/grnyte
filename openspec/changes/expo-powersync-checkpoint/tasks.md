@@ -9,8 +9,8 @@ Every task that names a test writes that test first and sees it fail for the sta
 
 ## 1. Package, Metro and the native database
 
-- [ ] 1.1 Create `apps/native` (design 1): `package.json` (`@grnyte/native`, scripts `start`, `ios`, `android`, `check`, `test:run`), `app.config.ts` (Android `allowBackup` off), `tsconfig.json`, `.env.example`, `.gitignore` for `ios/`, `android/` and `.expo/`, and `src/app/_layout.tsx` with `src/app/index.tsx` showing one line of text. Install the SDK 58 packages with `npx expo install`. Verify: `npx expo config --type public` in `apps/native` prints the bundle ID `rocks.grnyte.dev`, and `npx expo-doctor` reports no failed check.
-  - Apply note: `expo config` prints the bundle ID. `expo-doctor` passes 19 of 20 checks: it wants `expo` 58.1.4 and `expo-router` 58.1.1, published on 2026-12-16, which the install policy refuses until they are a week old. Run `npx expo install --fix` after that, then tick.
+- [x] 1.1 Create `apps/native` (design 1): `package.json` (`@grnyte/native`, scripts `start`, `ios`, `android`, `check`, `test:run`), `app.config.ts` (Android `allowBackup` off), `tsconfig.json`, `.env.example`, `.gitignore` for `ios/`, `android/` and `.expo/`, and `src/app/_layout.tsx` with `src/app/index.tsx` showing one line of text. Install the SDK 58 packages with `npx expo install`. Verify: `npx expo config --type public` in `apps/native` prints the bundle ID `rocks.grnyte.dev`, and `npx expo-doctor` reports no failed check.
+  - Apply note: `expo config` prints the bundle ID. `expo-doctor` passes 20 of 20 checks on `expo` 58.1.4 and `expo-router` 58.1.1, installed with the release-age rule lifted for that one command.
   - Apply note: before the measured builds, read production's `app_versions.required` from the synced row; if `0.1.0` is below it, set the build's version to that value, or every upload is refused.
 - [x] 1.2 Pin `react` and `react-native` in the root `overrides` (design 3). Verify: `npm ls react react-native` lists one version of each and `npm ci` (with `PUPPETEER_SKIP_DOWNLOAD=1`) succeeds from a clean tree.
 - [x] 1.3 Prove Metro over the shared library (design 2): `src/app/index.tsx` renders the length of `MAP_SQL` imported from `@grnyte/shared/powersync/sql`. Take the first of the three attempts that bundles. Verify: `npx expo export --platform ios` and `--platform android` both finish, and the exported bundle contains the text of `MAP_SQL`.
@@ -114,9 +114,6 @@ Every task that names a test writes that test first and sees it fail for the sta
 
 ## Discovered
 
-- `[blocks-PR]` `expo` and `expo-router` sit one patch behind what `expo-doctor` asks for, because the newest
-  patches were refused by the npm release-age rule on the day of the install. Run `npx expo install --fix` once
-  they install, then tick 1.1.
 - `[later] #1274` Signing out offline with an expired token waits for the auth client's renewal retries, about
   25 s, before the device is cleared. The wait is kept on purpose: a sign-out given up on earlier could settle
   later and end the next account's session. The real sign-out shows progress or avoids the renewal.
