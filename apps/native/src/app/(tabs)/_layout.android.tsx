@@ -1,5 +1,4 @@
 import en from '@grnyte/shared/messages/en'
-import { useQuery } from '@powersync/react'
 import { usePathname } from 'expo-router'
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui'
 import { StyleSheet, useColorScheme, useWindowDimensions, View, type ViewStyle } from 'react-native'
@@ -7,10 +6,10 @@ import { useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-conte
 import { BAR_COLORS, type BarColors } from '../../shell/barColors'
 import { BarInsetContext } from '../../shell/barInset'
 import { BarSymbol } from '../../shell/BarSymbol'
+import { useOwnName } from '../../shell/ownName'
 import { ProfileIcon } from '../../shell/ProfileIcon'
 import { TabItem } from '../../shell/TabItem'
 import { barShape, TABS } from '../../shell/tabs'
-import { useSignedIn } from '../../sync/collections'
 
 const PILL_HEIGHT = 64
 const PILL_GAP = 12
@@ -86,12 +85,6 @@ function TabIcon({ color, name, tab }: { color: string; name?: string; tab: (typ
 
 function useBarColors() {
   return BAR_COLORS[useColorScheme() === 'dark' ? 'dark' : 'light']
-}
-
-function useOwnName() {
-  const { account } = useSignedIn()
-  return useQuery<{ username: string }>('select username from users where auth_user_fk = ?', [account]).data[0]
-    ?.username
 }
 
 const styles = StyleSheet.create({
