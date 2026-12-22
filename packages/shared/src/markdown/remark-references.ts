@@ -1,8 +1,8 @@
-import type { EntityType } from '$lib/components/display/entity/EntitySearch/search.svelte'
-import { m } from '$lib/paraglide/messages'
 import type { PhrasingContent, Root } from 'mdast'
 import { findAndReplace, type ReplaceFunction } from 'mdast-util-find-and-replace'
 import { type Plugin } from 'unified'
+
+export type ReferenceType = 'areas' | 'blocks' | 'routes' | 'users'
 
 /** The reference types every `!type:id!` reader and the editor share; matched case-insensitively. */
 export const REFERENCE_TYPES = 'areas|blocks|routes|users'
@@ -59,7 +59,7 @@ export const getReferences = (markdown: string): MarkdownReferencesIds => {
       .trim()
       .substring(1, match[0].length - 1)
       .toLowerCase()
-      .split(':') as [EntityType, string]
+      .split(':') as [ReferenceType, string]
 
     const idNumber = Number(id)
     if (Number.isNaN(idNumber)) {
@@ -77,7 +77,7 @@ export interface MarkdownReference {
   /** The target no longer exists: render a tombstone rather than resolving `name`. */
   missing?: boolean
   name: string
-  type: EntityType
+  type: ReferenceType
   /** The target is not in this device's local store, and offline we cannot find out why. */
   unavailable?: boolean
 }
@@ -93,31 +93,20 @@ export const enrichMarkdownWithReferences = (markdown: string, refs: MarkdownRef
   return enrichedMarkdown
 }
 
-/** Localized tombstone label for a reference whose target was deleted. */
-const notFoundLabel = (type: string): string =>
-  type === 'areas'
-    ? m.reference_areaNotFound()
-    : type === 'blocks'
-      ? m.reference_blockNotFound()
-      : type === 'routes'
-        ? m.reference_routeNotFound()
-        : m.reference_userNotFound()
-
-/** Localized label for a reference this device cannot resolve while offline. */
-const unavailableLabel = (type: string): string =>
-  type === 'areas'
-    ? m.reference_areaUnavailable()
-    : type === 'blocks'
-      ? m.reference_blockUnavailable()
-      : type === 'routes'
-        ? m.reference_routeUnavailable()
-        : m.reference_userUnavailable()
+/** The library holds no message runtime, so the caller passes its translated labels. */
+export interface ReferenceLabels {
+  /** For a reference whose target was deleted. */
+  notFound: (type: ReferenceType) => string
+  /** For a reference this device cannot resolve. */
+  unavailable: (type: ReferenceType) => string
+}
 
 interface RemarkReferencesOptions {
   encloseReferences?: EncloseOptions
+  labels: ReferenceLabels
 }
 
-export const remarkReferences: Plugin<[RemarkReferencesOptions?], Root> = ({ encloseReferences = 'anchor' } = {}) => {
+export const remarkReferences: Plugin<[RemarkReferencesOptions], Root> = ({ encloseReferences = 'anchor', labels }) => {
   const replaceReferences: ReplaceFunction = (value) => {
     if (typeof value !== 'string') {
       return []
@@ -134,7 +123,13 @@ export const remarkReferences: Plugin<[RemarkReferencesOptions?], Root> = ({ enc
     if (decoded === REFERENCE_TOMBSTONE || decoded === REFERENCE_UNAVAILABLE) {
       const tombstone: PhrasingContent = {
         children: [
-          { type: 'text', value: decoded === REFERENCE_TOMBSTONE ? notFoundLabel(type) : unavailableLabel(type) },
+          {
+            type: 'text',
+            value:
+              decoded === REFERENCE_TOMBSTONE
+                ? labels.notFound(type as ReferenceType)
+                : labels.unavailable(type as ReferenceType),
+          },
         ],
         data: { hName: 'span', hProperties: { class: 'reference-missing' } },
         type: 'strong',

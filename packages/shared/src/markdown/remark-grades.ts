@@ -1,5 +1,4 @@
-import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
-import { getGradeColor } from '@grnyte/shared/theme/colors'
+import { getGradeColor } from '#theme/colors'
 import type { PhrasingContent, Root } from 'mdast'
 import { findAndReplace, type FindAndReplaceList, type ReplaceFunction } from 'mdast-util-find-and-replace'
 import { type Plugin } from 'unified'
@@ -11,6 +10,12 @@ const createGradeTokenRegex = (token: string): RegExp => {
   // Also prevent matching inside larger alphanumeric strings.
   const escaped = escapeRegExp(token)
   return new RegExp(`(^|[^0-9A-Za-z])(${escaped})(?![0-9A-Za-z+-])`, 'gi')
+}
+
+interface Grade {
+  FB: string | undefined
+  id: number
+  V: string | undefined
 }
 
 interface RemarkGradesOptions {
@@ -56,7 +61,7 @@ export const remarkGrades: Plugin<[RemarkGradesOptions?], Root> = ({ grades } = 
       return Array.isArray(className) ? className.includes('badge') : className === 'badge'
     }
 
-    const replacements = (grades ?? []).toReversed().flatMap((grade) => {
+    const replacements = [...(grades ?? [])].reverse().flatMap((grade) => {
       const arr: FindAndReplaceList = []
 
       // Skip blank tokens: an empty grade label (e.g. a V-only grade row where

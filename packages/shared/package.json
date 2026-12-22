@@ -9,6 +9,7 @@
     "./geo/*": "./src/geo/*.ts",
     "./i18n/*": "./src/i18n/*.ts",
     "./map/*": "./src/map/*.ts",
+    "./markdown/*": "./src/markdown/*.ts",
     "./powersync/*": "./src/powersync/*.ts",
     "./push/*": "./src/push/*.ts",
     "./queue/*": "./src/queue/*.ts",
@@ -22,6 +23,7 @@
     "#geo/*": "./src/geo/*.ts",
     "#i18n/*": "./src/i18n/*.ts",
     "#map/*": "./src/map/*.ts",
+    "#markdown/*": "./src/markdown/*.ts",
     "#messages/*": "./messages/*.json",
     "#powersync/*": "./src/powersync/*.ts",
     "#push/*": "./src/push/*.ts",
@@ -38,6 +40,9 @@
   "dependencies": {
     "@powersync/common": "2.5.0",
     "emoji-regex": "^11.0.0",
+    "mdast-util-find-and-replace": "^3.0.2",
+    "unified": "^11.0.4",
+    "unist-util-visit": "^5.0.0",
     "zod": "^4.6.6"
   },
   "devDependencies": {
@@ -45,6 +50,7 @@
     "@stryker-mutator/api": "^10.0.0",
     "@stryker-mutator/core": "^10.0.0",
     "@stryker-mutator/vitest-runner": "^10.0.0",
+    "@types/mdast": "^4.0.4",
     "jsdom": "^29.0.0",
     "typescript": "^6.0.0",
     "vitest": "^4.1.12"

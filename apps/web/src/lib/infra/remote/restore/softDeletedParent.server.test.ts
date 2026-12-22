@@ -6,13 +6,13 @@
  * inserts so the setup does not depend on the decision under test. Skipped without DATABASE_URL.
  */
 import { enrichMarkdown } from '$lib/components/display/text/Markdown/enrich.server'
-import { REFERENCE_TOMBSTONE } from '$lib/components/display/text/Markdown/remark/remark-references'
 import { orderFingerprint } from '$lib/components/forms/seed/fingerprint'
 import { hasDeletedAncestor } from '$lib/entities/guidebook/area/model/area.server'
 import { db } from '$lib/infra/db/connection/db.server'
 import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { deleteRoute, restoreArea, restoreBlock, restoreRoute } from '$lib/infra/remote/harness/testCommands'
 import { asRequest, pushRefusal, statusOf, writeClient } from '$lib/infra/remote/harness/testHarness'
+import { REFERENCE_TOMBSTONE } from '@grnyte/shared/markdown/remark-references'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const REGION = '__softdel_region__'

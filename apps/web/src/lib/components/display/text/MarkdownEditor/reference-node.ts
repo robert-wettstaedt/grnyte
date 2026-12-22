@@ -1,5 +1,5 @@
 import type { EntityItem, EntityType } from '$lib/components/display/entity/EntitySearch/search.svelte'
-import { REFERENCE_TYPES } from '$lib/components/display/text/Markdown/remark/remark-references'
+import { REFERENCE_TYPES } from '@grnyte/shared/markdown/remark-references'
 import type { JSONContent, MarkdownToken } from '@tiptap/core'
 import Mention, { type MentionOptions } from '@tiptap/extension-mention'
 import type { DOMOutputSpec, Node as PMNode } from '@tiptap/pm/model'

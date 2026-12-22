@@ -10,6 +10,14 @@
  * only in `npm run build`, never in vitest).
  */
 import * as schema from '$lib/infra/db/schema/schema'
+import {
+  encodeReferencePayload,
+  REFERENCE_TOMBSTONE,
+  referenceRegex,
+  remarkReferences,
+  type EncloseOptions,
+} from '@grnyte/shared/markdown/remark-references'
+import { remarkSafeUrls } from '@grnyte/shared/markdown/remark-safe-urls'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import rehypeStringify from 'rehype-stringify'
@@ -17,14 +25,7 @@ import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { unified } from 'unified'
-import {
-  encodeReferencePayload,
-  REFERENCE_TOMBSTONE,
-  referenceRegex,
-  remarkReferences,
-  type EncloseOptions,
-} from './remark/remark-references'
-import { remarkSafeUrls } from './remark/remark-safe-urls'
+import { referenceLabels } from './referenceLabels'
 
 export const convertMarkdownToHtml = async (
   markdown: null | string | undefined,
@@ -40,7 +41,7 @@ export const convertMarkdownToHtml = async (
   const result = await unified()
     .use(remarkParse)
     .use(remarkGfm)
-    .use(remarkReferences, { encloseReferences })
+    .use(remarkReferences, { encloseReferences, labels: referenceLabels })
     // Last of the remark passes, so it also covers whatever the passes above produced.
     .use(remarkSafeUrls)
     .use(remarkRehype)

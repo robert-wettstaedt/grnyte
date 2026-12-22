@@ -1,8 +1,12 @@
 <script lang="ts">
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import {
+    enrichMarkdownWithReferences,
+    getReferences,
+    type EncloseOptions,
+  } from '@grnyte/shared/markdown/remark-references'
   import { convertMarkdownToHtmlSync } from './index'
   import { markdownReferences } from './references.svelte'
-  import { enrichMarkdownWithReferences, getReferences, type EncloseOptions } from './remark/remark-references'
 
   interface Props {
     className?: string

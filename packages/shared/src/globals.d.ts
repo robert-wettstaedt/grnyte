@@ -8,6 +8,13 @@ declare class AbortController {
   readonly signal: AbortSignal
   abort(): void
 }
+declare class TextDecoder {
+  constructor(label: 'utf-8', options: { fatal: boolean })
+  decode(input: Uint8Array): string
+}
+declare class TextEncoder {
+  encode(input: string): Uint8Array
+}
 declare class URL {
   readonly host: string
   readonly hostname: string
@@ -15,5 +22,7 @@ declare class URL {
   readonly protocol: string
   constructor(url: string, base?: string)
 }
+declare function atob(data: string): string
+declare function btoa(data: string): string
 declare function clearTimeout(timer: unknown): void
 declare function setTimeout(run: () => void, ms: number): unknown

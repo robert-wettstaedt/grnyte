@@ -1,10 +1,10 @@
 import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
 import * as schema from '$lib/infra/db/schema/schema'
+import { enrichMarkdownWithReferences } from '@grnyte/shared/markdown/remark-references'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { describe, expect, it, vi } from 'vitest'
 import { convertMarkdownToHtml } from './enrich.server'
 import { convertMarkdownToHtmlSync } from './index'
-import { enrichMarkdownWithReferences } from './remark/remark-references'
 
 vi.mock('@grnyte/shared/theme/colors', () => {
   return {
