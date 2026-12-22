@@ -65,6 +65,7 @@ function useReached(reach: Record<string, boolean>): Record<string, number> {
     .join()
   useEffect(() => {
     const now = performance.now() - START
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- records the time of the commit; temporary, goes with #1150
     setAt((before) => ({
       ...Object.fromEntries(
         reached

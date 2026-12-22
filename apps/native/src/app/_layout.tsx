@@ -29,6 +29,7 @@ export default function Layout() {
   useEffect(() => {
     events.outdated = (minVersion) => setRefusedBelow(minVersion ?? null)
     events.signedOut = () => setView({ show: 'signIn' })
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sets state only after the store read resolves
     void check()
   }, [])
 
