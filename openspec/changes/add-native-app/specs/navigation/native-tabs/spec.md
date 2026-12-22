@@ -73,11 +73,11 @@ On iOS the tab bar SHALL be the system's tab bar. On Android it SHALL be a float
 
 ### Requirement: The Profile tab shows the person
 
-The Profile tab's icon SHALL be the signed-in person's avatar, and the person icon when they have none. Its label SHALL be "Profile".
+The Profile tab's icon SHALL be the signed-in person's initials, and the person icon until their name has synced. Its label SHALL be "Profile".
 
-#### Scenario: No avatar
+#### Scenario: Name not synced
 
-- **WHEN** a person without an avatar looks at the tab bar
+- **WHEN** a person whose name has not synced yet looks at the tab bar
 - **THEN** the Profile tab shows the person icon
 
 ### Requirement: Settings open from the Profile tab's top bar

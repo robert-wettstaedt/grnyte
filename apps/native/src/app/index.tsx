@@ -1,6 +1,5 @@
-import { Debug } from '../temp/debug/Debug'
-import { SignOutButton } from '../temp/signin/SignOutButton'
+import { Redirect } from 'expo-router'
 
 export default function Index() {
-  return <Debug signOut={<SignOutButton />} />
+  return <Redirect href="/explore" />
 }

@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-22
+x-issue: 1255
+x-paths:
+  - apps/native/**
+  - package-lock.json
+  - .fallowrc.jsonc
+  - .agents/skills/grnyte-verify-native/**
+  - openspec/changes/add-native-app/design.md
+  - openspec/changes/add-native-app/specs/navigation/native-tabs/spec.md
