@@ -38,7 +38,10 @@ describe('remarkSafeUrls node-type coverage', () => {
   })
 
   it('checks each guarded type in the plugin source', () => {
-    const source = readFileSync(join(import.meta.dirname, 'remark-safe-urls.ts'), 'utf8')
+    const source = readFileSync(
+      createRequire(import.meta.url).resolve('@grnyte/shared/markdown/remark-safe-urls'),
+      'utf8',
+    )
 
     for (const type of GUARDED) {
       expect(source).toContain(`node.type === '${type}'`)

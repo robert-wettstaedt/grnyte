@@ -15,7 +15,7 @@ import { configDefaults, defineConfig } from 'vitest/config'
  * without a DOM. They have to leave the project, not just the environment.
  */
 const NODE_ENVIRONMENT_TESTS = [
-  'src/lib/components/display/text/Markdown/remark/remark-safe-urls.coverage.test.ts',
+  'src/lib/components/display/text/Markdown/remark-safe-urls.coverage.test.ts',
   'src/lib/infra/db/policy/regionPolicies.test.ts',
   'src/lib/infra/db/scripts/migrations/migrate-promote-originals.test.ts',
   'src/lib/entities/feed/event/cases/coverage.test.ts',
@@ -164,8 +164,8 @@ export default defineConfig({
     // palette uses it, so Safari 16.4 to 17.4 would lose the theme colours.
     //
     // firefox115 rather than the default's 114: `Array.prototype.toSorted` is Firefox 115, and
-    // map/base/Map.svelte, CreateOnMap.svelte and Markdown/remark/remark-grades.ts use it with no
-    // fallback. Firefox 114 gets a TypeError, not a cosmetic degradation.
+    // map/base/Map.svelte and CreateOnMap.svelte use it with no fallback. Firefox 114 gets a
+    // TypeError, not a cosmetic degradation.
     //
     // Raising this past safari26.2 and firefox147 makes the Navigation API available everywhere,
     // at which point state/navigation.svelte.ts can drop its trail and read history entries directly.

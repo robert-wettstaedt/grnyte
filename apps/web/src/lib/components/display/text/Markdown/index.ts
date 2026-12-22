@@ -5,15 +5,16 @@
  * Drizzle schema into the client bundle. See the header there for the full reasoning.
  */
 import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
+import { remarkDisableLinks } from '@grnyte/shared/markdown/remark-disable-links'
+import { remarkGrades } from '@grnyte/shared/markdown/remark-grades'
+import { remarkReferences, type EncloseOptions } from '@grnyte/shared/markdown/remark-references'
+import { remarkSafeUrls } from '@grnyte/shared/markdown/remark-safe-urls'
 import rehypeStringify from 'rehype-stringify'
 import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { unified } from 'unified'
-import { remarkDisableLinks } from './remark/remark-disable-links'
-import { remarkGrades } from './remark/remark-grades'
-import { remarkReferences, type EncloseOptions } from './remark/remark-references'
-import { remarkSafeUrls } from './remark/remark-safe-urls'
+import { referenceLabels } from './referenceLabels'
 
 export const convertMarkdownToHtmlSync = (
   markdown: null | string | undefined,
@@ -28,7 +29,7 @@ export const convertMarkdownToHtmlSync = (
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
-    .use(remarkReferences, { encloseReferences })
+    .use(remarkReferences, { encloseReferences, labels: referenceLabels })
     .use(remarkGrades, { grades })
 
   // Strip the remaining links so the output can live inside an anchor without

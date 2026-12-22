@@ -11,11 +11,6 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/components/display/text/Markdown/remark/remark-safe-urls.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "apps/web/src/lib/components/display/visual/BarChart.svelte": {
       "crap_moderate": {
         "count": 1
@@ -696,6 +691,11 @@
       },
       "crap_moderate": {
         "count": 3
+      }
+    },
+    "packages/shared/src/markdown/remark-safe-urls.ts": {
+      "crap_moderate": {
+        "count": 1
       }
     }
   },

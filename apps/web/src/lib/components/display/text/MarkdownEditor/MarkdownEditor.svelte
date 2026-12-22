@@ -6,10 +6,10 @@
     type EntityItem,
   } from '$lib/components/display/entity/EntitySearch/search.svelte'
   import { markdownReferences } from '$lib/components/display/text/Markdown/references.svelte'
-  import { getReferences } from '$lib/components/display/text/Markdown/remark/remark-references'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/context/motion.svelte'
+  import { getReferences } from '@grnyte/shared/markdown/remark-references'
   import { Editor } from '@tiptap/core'
   import { Markdown } from '@tiptap/markdown'
   import StarterKit from '@tiptap/starter-kit'

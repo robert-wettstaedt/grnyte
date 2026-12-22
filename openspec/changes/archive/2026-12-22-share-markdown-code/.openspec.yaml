@@ -1,0 +1,14 @@
+schema: spec-driven
+created: 2026-12-22
+x-issue: 1327
+x-paths:
+  - packages/shared/**
+  - apps/web/src/lib/components/display/text/**
+  - apps/web/src/lib/components/display/entity/EntitySearch/search.svelte.ts
+  - apps/web/src/lib/entities/feed/notification/write/notification.server.ts
+  - apps/web/src/lib/entities/feed/reaction/write/reaction.server.ts
+  - apps/web/src/lib/infra/remote/restore/softDeletedParent.server.test.ts
+  - apps/web/vite.config.ts
+  - apps/web/package.json
+  - package-lock.json
+  - .fallow-health-baseline.json

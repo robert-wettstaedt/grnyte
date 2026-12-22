@@ -6,7 +6,7 @@ import { routesByIds } from '$lib/entities/guidebook/route/model/resources.svelt
 import { usersByIds } from '$lib/entities/membership/user/model/resources.svelte'
 import { expectingMore, type QueryResource } from '$lib/sync/resource/resource.svelte'
 import { quietly } from '$lib/ui/connectivity/pill.svelte'
-import type { MarkdownReference, MarkdownReferencesIds } from './remark/remark-references'
+import type { MarkdownReference, MarkdownReferencesIds } from '@grnyte/shared/markdown/remark-references'
 
 /**
  * Resolves the area/block/route/user ids referenced in a markdown string to
