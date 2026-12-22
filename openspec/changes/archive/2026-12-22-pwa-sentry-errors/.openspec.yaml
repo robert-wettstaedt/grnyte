@@ -7,3 +7,4 @@ x-paths:
   - 'apps/web/src/routes/api/1/envelope/**'
   - 'apps/web/src/lib/infra/hooks/auth.server.ts'
   - 'apps/web/src/hooks.server.test.ts'
+  - 'apps/web/src/routes/(landing)/legal/privacy/**'
