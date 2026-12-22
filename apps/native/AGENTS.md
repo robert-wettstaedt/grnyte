@@ -46,6 +46,10 @@ From the repo root:
   anything but the prod origin, and the development app against it. `APP_VERSION_TAG` (`app-v1.2.3`) and
   `APP_BUILD_NUMBER` set the version numbers; prebuild again after changing any of the three.
 
+On a pull request, the `app` job of `ci.yml` lints and tests this package, and `app-android.yml` prebuilds and
+builds the Android debug app when `app.config.ts`, a file under `assets/` or `plugins/`, or a dependency changes. A local config
+plugin goes into `apps/native/plugins/`, or that build does not see it. iOS builds on no pull request.
+
 There is no component test runner: logic is tested in Node, and components and screens are checked in
 Storybook on the simulator and on devices.
 

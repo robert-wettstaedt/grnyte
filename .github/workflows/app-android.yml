@@ -1,0 +1,53 @@
+name: App Android build
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    # What the generated Android project is built from. The lockfile also changes with a web dependency:
+    # that build is the price of not missing an app dependency that only moves there.
+    paths:
+      - apps/native/app.config.ts
+      - apps/native/assets/**
+      - apps/native/plugins/**
+      - apps/native/package.json
+      - package.json
+      - package-lock.json
+      - .github/workflows/app-android.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Unset, APP_VARIANT builds the development app, which needs no server address and no signing key.
+      - name: Generate the Android project
+        working-directory: apps/native
+        run: npx expo prebuild --platform android
+
+      # One architecture: the build proves the native setup, and nothing installs the result.
+      - name: Build the debug app
+        working-directory: apps/native/android
+        run: ./gradlew app:assembleDebug -PreactNativeArchitectures=x86_64
