@@ -10,6 +10,8 @@
     "scripts/issue-sync/cli/*.ts",
     // Run by the CI baseline step.
     "scripts/ci/baseline-moved.mjs",
+    // Run by the native release workflow (#1304).
+    "scripts/ci/native-gaps.mjs",
     "apps/web/memlab/*.cjs",
     "apps/web/stryker/vitest.config.ts",
     // Run by hand to diff two builds' remote ids (`node scripts/remote-ids.mjs`).

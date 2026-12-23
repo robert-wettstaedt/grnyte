@@ -27,3 +27,6 @@ Pairs to copy: `confirm/confirm.ts`, `toast/surface.tsx` and `toast/useBottomRoo
   `'second'` or `undefined`. It is for a step that Undo cannot take back.
 - **Status pill**: a navigator with `screenLayout={pillScreen}` gives each screen a pill, and a screen calls
   `usePillOffer(offer)`. An action beats a status, a state to clear and "Loading…", in that order.
+- **Screens not built yet**: an entry whose screen comes with a later change calls `notYet(name)` from `notYet.ts`, with
+  a name from `gaps.ts`. The change that builds the screen deletes the name, and the type check then finds the calls
+  left. `scripts/ci/native-gaps.mjs` refuses a production release while a name is left.
