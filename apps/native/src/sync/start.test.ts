@@ -39,6 +39,8 @@ let clearImages: ReturnType<typeof vi.fn<() => Promise<void>>>
 let remind: ReturnType<typeof vi.fn<(queued: number) => void>>
 let app: ReturnType<typeof createStart>
 let aborted: string[]
+/** Aborted once the test has ended. */
+let ended: AbortController
 /** What the screens do when told to go. */
 let leave: () => void
 
@@ -58,9 +60,11 @@ const reply = (kind: 'logout' | 'mutate' | 'renew', init?: RequestInit) => {
   const answer = replies[kind]
   if (answer === 'network') return Promise.reject(new TypeError('Network request failed'))
   if (answer === 'hang') {
+    // This test's list: the abort may come in a later test.
+    const list = aborted
     return new Promise<never>((_, reject) =>
       init?.signal?.addEventListener('abort', () => {
-        aborted.push(kind)
+        list.push(kind)
         reject(new Error('aborted'))
       }),
     )
@@ -101,7 +105,12 @@ const startQueued = async (mutate: Reply) => {
 }
 
 const create = (storage: KeyValueStore = memory()) => {
-  const auth = createAuth({ fetch, key: 'k', storage, url: AUTH })
+  // A wipe can still run when its test has ended: it must not reach the next one's files and session.
+  const own = { dir, held }
+  const { signal } = ended
+  // A renewal is tried again for 30 s: answered in a later test, it would count there and end this session late.
+  const answered: typeof fetch = (input, init) => (signal.aborted ? new Promise(() => {}) : fetch(input, init))
+  const auth = createAuth({ fetch: answered, key: 'k', storage, url: AUTH })
   auths.push(auth)
   app = createStart({
     apiOrigin: API,
@@ -116,25 +125,27 @@ const create = (storage: KeyValueStore = memory()) => {
     database: {
       open: (account, schema) =>
         new PowerSyncDatabase({
-          database: { dbFilename: `${account}.sqlite`, dbLocation: dir, implementation: { type: 'node:sqlite' } },
+          database: { dbFilename: `${account}.sqlite`, dbLocation: own.dir, implementation: { type: 'node:sqlite' } },
           schema,
         }),
       remove: async () => {
         if (removeFails) throw new Error('busy')
-        files().forEach((file) => rmSync(join(dir, file)))
+        readdirSync(own.dir).forEach((file) => rmSync(join(own.dir, file)))
       },
     },
     drainMs: 500,
     endpoint: `http://127.0.0.1:${(sync.address() as AddressInfo).port}`,
-    fetch,
+    fetch: answered,
     leaveMs: 500,
-    leaving: () => leave(),
+    leaving: () => {
+      if (!signal.aborted) leave()
+    },
     now: () => now,
     outdated,
     refused,
     remind,
     signedOut,
-    store: { clear: async () => held.clear() },
+    store: { clear: async () => own.held.clear() },
     transport: SyncStreamConnectionMethod.HTTP,
     version: '1.0.0',
   })
@@ -146,6 +157,7 @@ let removeFails = false
 const auths: Array<ReturnType<typeof createAuth>> = []
 
 beforeEach(async () => {
+  ended = new AbortController()
   dir = mkdtempSync(join(tmpdir(), 'grnyte-native-'))
   streams = []
   calls = []
@@ -170,18 +182,26 @@ beforeEach(async () => {
     if (!request.url?.includes('/sync/stream')) return void response.writeHead(404).end()
     streams.push(request.headers.authorization ?? '')
     response.writeHead(200, { 'content-type': 'application/x-ndjson' })
-    response.flushHeaders()
+    // As the real service: PowerSync tries an upload that failed before the stream was up again at the first line.
+    response.write('{"token_expires_in":3600}\n')
   })
   await new Promise<void>((resolve) => sync.listen(0, '127.0.0.1', resolve))
 })
 
 afterEach(async () => {
   vi.useRealTimers()
-  await Promise.all(auths.splice(0).map((auth) => auth.stopAutoRefresh()))
-  await app.stop()
-  sync.closeAllConnections()
-  await new Promise((resolve) => sync.close(resolve))
-  rmSync(dir, { force: true, recursive: true })
+  // This test's own: past the hook's limit the rest still runs, beside the next test.
+  const own = { app, dir, ended, sync }
+  try {
+    await Promise.all(auths.splice(0).map((auth) => auth.stopAutoRefresh()))
+    await own.app.stop()
+  } finally {
+    // After the stop, which can wait for a renewal's answer.
+    own.ended.abort()
+    own.sync.closeAllConnections()
+    await new Promise((resolve) => own.sync.close(resolve))
+    rmSync(own.dir, { force: true, recursive: true })
+  }
 })
 
 describe('start', () => {
@@ -546,7 +566,7 @@ describe('wipe', () => {
     void auth.getSession().then(fetched)
     await expect.poll(() => count('renew')).toBeGreaterThan(1)
     vi.setSystemTime(Date.now() + HOUR_S * 1000)
-    await expect.poll(() => fetched.mock.calls.length, { timeout: 5000 }).toBe(1)
+    await expect.poll(() => fetched.mock.calls.length).toBe(1)
 
     expect(held.has(STORAGE_KEY)).toBe(true)
     expect(files()).toContain('a.sqlite')
@@ -687,7 +707,7 @@ describe('signOut', () => {
     expect([first, second]).toEqual(['signedOut', 'signedOut'])
     expect(count('logout')).toBe(1)
     expect(signedOut).toHaveBeenCalledTimes(1)
-  }, 10_000)
+  })
 
   it('answers an unknown count when the queue cannot be read, and still signs out when told to discard', async () => {
     store('a')
@@ -727,7 +747,7 @@ describe('signOut', () => {
     await new Promise((resolve) => setTimeout(resolve, 200))
     expect(held.has(STORAGE_KEY)).toBe(true)
     expect(files()).toEqual([])
-  }, 10_000)
+  })
 })
 
 describe('readers', () => {
