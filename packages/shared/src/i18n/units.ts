@@ -13,11 +13,25 @@ const formatUnit = (value: number, unit: string, locale: string, maximumFraction
 
 /** "18°C" / "18 °C" / "64°F" for a Celsius value: the unit from the reader's system, the spacing from their language. */
 export const formatCelsius = (celsius: number, locale: string, imperial: boolean): string =>
-  imperial ? formatUnit(celsiusToFahrenheit(celsius), 'fahrenheit', locale) : formatUnit(celsius, 'celsius', locale)
+  // `|| 0`: Intl writes the minus zero that rounding -0.4 gives as "-0°C".
+  formatUnit(
+    Math.round(imperial ? celsiusToFahrenheit(celsius) : celsius) || 0,
+    imperial ? 'fahrenheit' : 'celsius',
+    locale,
+  )
 
 /** "45%" in English, "45 %" (no-break space) in German. Takes whole percent, as the column stores it. */
 export const formatHumidity = (humidity: number, locale: string): string =>
   new Intl.NumberFormat(locale, { maximumFractionDigits: 0, style: 'percent' }).format(humidity / 100)
+
+export const formatWind = (kmh: number, locale: string, imperial: boolean): string =>
+  imperial ? formatUnit(kmh / 1.609344, 'mile-per-hour', locale) : formatUnit(kmh, 'kilometer-per-hour', locale)
+
+/** "0.4 mm" / "0.02 in" for millimetres; a drizzle gets a third decimal of an inch, or it would read as no rain. */
+export function formatRain(mm: number, locale: string, imperial: boolean): string {
+  const inches = mm / 25.4
+  return imperial ? formatUnit(inches, 'inch', locale, inches < 0.01 ? 3 : 2) : formatUnit(mm, 'millimeter', locale, 1)
+}
 
 /** "18°C · 45%" from an ascent's optional conditions; empty when neither is set. */
 export const formatConditions = (

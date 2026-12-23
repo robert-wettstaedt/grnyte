@@ -138,6 +138,88 @@ describe.skipIf(!reachable)('region mutators: settings', () => {
     expect(await adminClient.push('regions.removeTag', { name: 'Renamed', regionFk: regionId })).toEqual({})
   })
 
+  describe('forecast', () => {
+    const TABLES = ['forecast_cells', 'forecast_links', 'forecast_records', 'forecast_usage'] as const
+    let elsewhere = 0
+
+    const settings = async () =>
+      (await sql<{ settings: null | object }[]>`select settings from public.regions where id = ${regionId}`)[0].settings
+    const rows = async (region: number) =>
+      Object.fromEntries(
+        await Promise.all(
+          TABLES.map(async (table) => [
+            table,
+            (await sql`select 1 from ${sql('public.' + table)} where region_fk = ${region}`).length,
+          ]),
+        ),
+      )
+    const ALL = { forecast_cells: 1, forecast_links: 1, forecast_records: 1, forecast_usage: 1 }
+
+    beforeAll(async () => {
+      ;({ regionId: elsewhere } = await seedRegion('__region_mutators_forecast__', 'region_admin'))
+      founded.push(elsewhere)
+      for (const region of [regionId, elsewhere]) {
+        const [{ id: area }] = await sql<{ id: number }[]>`
+          insert into public.areas (name, region_fk, created_by) values ('Gebiet', ${region}, ${admin.userId}) returning id`
+        await sql`insert into public.forecast_links (region_fk, area_fk, crag_id, recheck_after, fixture)
+          values (${region}, ${area}, 1, now(), true)`
+        await sql`insert into public.forecast_records (region_fk, crag_id, crag_name, date, resolution, refresh_after, fixture)
+          values (${region}, 1, 'Crag', '2126-12-21', 'hourly', now(), true)`
+        await sql`insert into public.forecast_cells (region_fk, cell, recheck_after, fixture)
+          values (${region}, '509:141', now(), true)`
+        await sql`insert into public.forecast_usage (region_fk, day, requests) values (${region}, '2126-12-21', 3)`
+      }
+    })
+
+    afterAll(async () => {
+      await sql`delete from public.forecast_usage where region_fk = any(${[regionId, elsewhere]})`
+      await sql`delete from public.areas where region_fk = any(${[regionId, elsewhere]})`
+    })
+
+    it('refuses a member who administers nothing, and changes nothing', async () => {
+      const before = await settings()
+      for (const on of [true, false]) {
+        const result = await memberClient.push('regions.setForecast', { on, regionFk: regionId })
+        expect(messageOf(result)).toBe('form_noPermission')
+      }
+      expect(await settings()).toEqual(before)
+      expect(await rows(regionId)).toEqual(ALL)
+    })
+
+    it('switches on for an admin, beside the keys already stored', async () => {
+      await sql`update public.regions set settings = '{"tags": ["lip"]}' where id = ${regionId}`
+
+      expect(await adminClient.push('regions.setForecast', { on: true, regionFk: regionId })).toEqual({})
+
+      expect(await settings()).toEqual({ forecast: true, tags: ['lip'] })
+      expect(await rows(regionId)).toEqual(ALL)
+    })
+
+    it("switches off with the region's forecast, keeping its request count and every other region's rows", async () => {
+      expect(await adminClient.push('regions.setForecast', { on: false, regionFk: regionId })).toEqual({})
+
+      expect(await settings()).toMatchObject({ forecast: false })
+      expect(await rows(regionId)).toEqual({
+        forecast_cells: 0,
+        forecast_links: 0,
+        forecast_records: 0,
+        forecast_usage: 1,
+      })
+      expect(await rows(elsewhere)).toEqual(ALL)
+    })
+
+    it('refuses to write into settings this build cannot read', async () => {
+      await sql`update public.regions set settings = '[]' where id = ${regionId}`
+      try {
+        const result = await adminClient.push('regions.setForecast', { on: true, regionFk: regionId })
+        expect(messageOf(result)).toBe('regions_forecastUnreadable')
+        expect(await settings()).toEqual([])
+      } finally {
+        await sql`update public.regions set settings = null where id = ${regionId}`
+      }
+    })
+  })
+
   it('refuses a member who administers nothing', async () => {
     expect(messageOf(await memberClient.push('regions.addTag', { name: 'Nope', regionFk: regionId }))).toBe(
       'form_noPermission',

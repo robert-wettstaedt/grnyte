@@ -117,6 +117,8 @@ export const regionMapLayersSchema = z
 /** The layer form's fields; `was` is held beside the form, and a removal is sent without it. */
 export const regionMapLayerFormSchema = z.object({ id: stringToInt, layer: mapLayerSchema })
 
+export const regionForecastSchema = z.object({ on: z.boolean(), regionFk: z.number() })
+
 export const regionTagSchema = z.object({ name: tagNameSchema, regionFk: z.number() })
 
 export const renameRegionTagSchema = z.object({ from: z.string(), regionFk: z.number(), to: tagNameSchema })

@@ -177,6 +177,7 @@ const GATES = new Set([
   'setBlockGeolocationRow',
   'setFavorite',
   'setFileVisibilityRow',
+  'setRegionForecastRow',
   'setVideoSourceRow',
   'toggleReactionRow',
   'transferRegionOwnership',

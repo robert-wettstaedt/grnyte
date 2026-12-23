@@ -8,6 +8,7 @@ import {
   sweepNotifications,
 } from '$lib/entities/feed/notification/inbox/retention.server'
 import { COMMENT_UNDO_MS, eraseDeletedComments } from '$lib/entities/feed/reaction/write/retention.server'
+import { sweepForecast } from '$lib/entities/guidebook/attributes/forecast/write/retention.server'
 import { reportBunnyOrphans } from '$lib/entities/guidebook/file/cleanup/cleanup.server'
 import {
   BUNNY_MAX_AGE_MS,
@@ -52,6 +53,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
     authLogRows,
     handoffRows,
     writeRows,
+    forecastRows,
     syncQueueStuck,
   ] = await Promise.all([
     sweepStaging(new Date(now - STAGING_MAX_AGE_MS)),
@@ -68,13 +70,14 @@ export const POST: RequestHandler = async ({ request, url }) => {
     sweepAuthLogs(new Date(now - AUTH_LOG_MAX_AGE_MS), new Date(now - CODE_ATTEMPT_MAX_AGE_MS)),
     sweepAppAuthFlows(new Date(now - APP_AUTH_FLOW_GRACE_MS)),
     sweepAppliedWrites(new Date(now - APPLIED_WRITE_MAX_AGE_MS)),
+    sweepForecast(now),
     alertOnStuckSyncQueue(url.origin),
     // Alongside the deletes, not ahead of them: it walks the whole Bunny library, and its own
     // failure must never cost a retention delete this job promises.
     reportBunnyOrphans(new Date(now - BUNNY_MAX_AGE_MS)),
   ])
   console.log(
-    `[cleanup] removed ${staging} staging objects, ${bunny} orphaned videos, ${notificationRows} notifications, ${feedbackRows} feedback, ${errorRows} error logs, ${challengeRows} spent challenges, ${accountRows} unconfirmed accounts, ${decisionRows} moderation decisions, erased ${commentRows} deleted comments, closed ${reportRows} reports on content that is gone, corrected ${readinessRows} video readiness, removed ${authLogRows} auth log rows, ${handoffRows} app sign-in flows, ${writeRows} recorded writes`,
+    `[cleanup] removed ${staging} staging objects, ${bunny} orphaned videos, ${notificationRows} notifications, ${feedbackRows} feedback, ${errorRows} error logs, ${challengeRows} spent challenges, ${accountRows} unconfirmed accounts, ${decisionRows} moderation decisions, erased ${commentRows} deleted comments, closed ${reportRows} reports on content that is gone, corrected ${readinessRows} video readiness, removed ${authLogRows} auth log rows, ${handoffRows} app sign-in flows, ${writeRows} recorded writes, ${forecastRows} forecast rows`,
   )
   return json({
     accounts: accountRows,
@@ -86,6 +89,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
     decisions: decisionRows,
     errorLogs: errorRows,
     feedback: feedbackRows,
+    forecast: forecastRows,
     handoffs: handoffRows,
     notifications: notificationRows,
     readiness: readinessRows,

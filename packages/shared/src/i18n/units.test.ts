@@ -3,6 +3,8 @@ import {
   formatConditions,
   formatHumidity,
   formatMetres,
+  formatRain,
+  formatWind,
   isImperialRegion,
   temperatureField,
 } from '#i18n/units'
@@ -25,6 +27,10 @@ describe('formatCelsius', () => {
   it('converts for an imperial reader', () => expect(formatCelsius(18, 'en', true)).toBe('64°F'))
   it('takes the unit from the system and the spacing from the language', () =>
     expect(formatCelsius(-5, 'de', true)).toBe('23 °F'))
+  it('writes just below zero as 0, not as minus 0', () => {
+    expect(formatCelsius(-0.4, 'en', false)).toBe('0°C')
+    expect(formatCelsius(-18, 'en', true)).toBe('0°F')
+  })
 })
 
 describe('formatHumidity', () => {
@@ -70,4 +76,24 @@ it.each([
   [1_609.344, 'en', true, '1 mi'],
 ])('formatMetres(%d, %s, imperial %s) is %s', (metres, locale, imperial, text) => {
   expect(formatMetres(metres, locale, imperial)).toBe(text)
+})
+
+it.each([
+  [12.4, 'en', false, '12 km/h'],
+  [12.4, 'de', false, '12 km/h'],
+  [12.4, 'en', true, '8 mph'],
+  [0, 'en', false, '0 km/h'],
+])('formatWind(%d, %s, imperial %s) is %s', (kmh, locale, imperial, text) => {
+  expect(formatWind(kmh, locale, imperial)).toBe(text)
+})
+
+it.each([
+  [25.4, 'en', true, '1 in'],
+  [0.4, 'en', true, '0.02 in'],
+  [0.4, 'en', false, '0.4 mm'],
+  [0.4, 'de', false, '0,4 mm'],
+  [0, 'en', false, '0 mm'],
+  [0.1, 'en', true, '0.004 in'],
+])('formatRain(%d, %s, imperial %s) is %s', (mm, locale, imperial, text) => {
+  expect(formatRain(mm, locale, imperial)).toBe(text)
 })

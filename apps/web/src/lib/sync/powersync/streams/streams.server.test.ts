@@ -54,6 +54,8 @@ const REGION_TABLES = [
   'favorites',
   'files',
   'first_ascensionists',
+  'forecast_links',
+  'forecast_records',
   'geolocations',
   'notifications',
   'reactions',
@@ -113,6 +115,8 @@ async function removeFixtures() {
     'content_reports',
     'bunny_streams',
     'favorites',
+    'forecast_links',
+    'forecast_records',
     'ascents',
     'topo_routes',
     'routes_to_tags',
@@ -176,6 +180,12 @@ async function seedRegionContent(regionFk: number, member: SeedUser): Promise<Th
   await sql`
     insert into public.favorites (region_fk, auth_user_fk, user_fk, block_fk)
     values (${regionFk}, ${member.authId}, ${member.userId}, ${blockFk})`
+  await sql`
+    insert into public.forecast_links (region_fk, block_fk, crag_id, recheck_after, fixture)
+    values (${regionFk}, ${blockFk}, 1, now(), true)`
+  await sql`
+    insert into public.forecast_records (region_fk, crag_id, crag_name, date, resolution, refresh_after, fixture)
+    values (${regionFk}, 1, '__streams_crag__', '2126-12-21', 'hourly', now(), true)`
   await newReport(regionFk, member)
   // An edit with its change and a root emoji, under which a thread's root was removed while it has a live reply.
   const [{ id: eventFk }] = await sql<{ id: number }[]>`

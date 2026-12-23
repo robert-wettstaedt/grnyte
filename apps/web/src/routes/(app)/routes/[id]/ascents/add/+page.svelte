@@ -5,7 +5,10 @@
   import Form from '$lib/components/forms/core/Form.svelte'
   import { randomId } from '$lib/components/forms/core/randomId'
   import { createFormStore } from '$lib/components/forms/core/store.svelte'
+  import { readyWait } from '$lib/components/forms/seed/gate/gate'
   import { rowNid } from '$lib/entities/device/deviceId.svelte'
+  import { forecastOff, readCurrentHour } from '$lib/entities/guidebook/attributes/forecast/model/resources.svelte'
+  import type { ForecastHour } from '$lib/entities/guidebook/attributes/forecast/provider/schema'
   import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { finalizeMediaUploads, type MediaUpload } from '$lib/entities/guidebook/file/upload/upload-manager.svelte'
   import { routeDetail } from '$lib/entities/guidebook/route/model/resources.svelte'
@@ -29,6 +32,18 @@
   // Opened from its refusal notice: the refused create under its own uuid, read in the seed.
   const restoreId = $derived(page.url.searchParams.get('restore'))
   let reopened: Reopened<AscentFormInput> | undefined
+
+  // The route's running forecast hour, read once for each route: arriving later, it would move the open form.
+  let forecast = $state.raw<{ hour?: ForecastHour; route: string }>()
+  const forecastRead = () => restoreId != null || (route.data != null && forecast?.route === route.data.uuid)
+  $effect(() => {
+    if (route.data == null || forecastRead()) return
+    const { blockFk, regionFk, uuid } = route.data
+    const done = (hour?: ForecastHour) => (forecast = { hour, route: uuid })
+    if (forecastOff(global.userRegions, regionFk)) done()
+    // Without its forecast the form still works, so a failed read opens it.
+    else void readCurrentHour(blockFk).then(done, () => done())
+  })
 
   const seed = (): Partial<AscentFormInput> => {
     // `remove()` and not just dropping the array: it alone aborts the transfer, deletes the staged object and
@@ -86,10 +101,17 @@
       { notFound: m.routes_notFound(), resource: route, whole: false },
       { notFound: m.blocks_notFound(), resource: block, whole: false },
       refusalsWait(restoreId),
+      readyWait(forecastRead),
     ]}
   >
     {#snippet fields([route, block])}
-      <AscentFormFields {block} form={store} {route} bind:uploads />
+      <AscentFormFields
+        {block}
+        form={store}
+        prefill={restoreId == null ? forecast?.hour : undefined}
+        {route}
+        bind:uploads
+      />
     {/snippet}
   </Form>
 {/key}

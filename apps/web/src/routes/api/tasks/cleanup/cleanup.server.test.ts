@@ -234,3 +234,36 @@ describe.skipIf(!reachable)('POST /api/tasks/cleanup, recorded writes', () => {
     }
   })
 })
+
+describe.skipIf(!reachable)('POST /api/tasks/cleanup, forecast', () => {
+  it("drops records from two days ago and earlier days' usage, counts them, and keeps a hold-off still running", async () => {
+    const owner = await createThrowawayUser('cleanup_forecast')
+    const [region] = await sql<{ id: number }[]>`
+      insert into public.regions (name, created_by) values ('__cleanup_forecast__', ${owner.userId}) returning id`
+    const day = (ago: number) => new Date(Date.now() - ago * DAY).toISOString().slice(0, 10)
+    for (const ago of [0, 1, 2]) {
+      await sql`
+        insert into public.forecast_records (region_fk, crag_id, crag_name, date, resolution, refresh_after, fixture)
+        values (${region.id}, 1, 'Crag', ${day(ago)}, 'hourly', now(), false)`
+      await sql`
+        insert into public.forecast_usage (region_fk, owner_fk, day, requests, retry_after)
+        values (${region.id}, ${owner.userId}, ${day(ago)}, 1, ${ago === 1 ? new Date(Date.now() + DAY / 2) : null})`
+    }
+
+    try {
+      const response = await runCleanup()
+
+      expect((await response.json()).forecast).toBe(2)
+      expect(
+        await sql`select date::text from public.forecast_records where region_fk = ${region.id} order by date`,
+      ).toEqual([{ date: day(1) }, { date: day(0) }])
+      expect(
+        await sql`select day::text from public.forecast_usage where region_fk = ${region.id} order by day`,
+      ).toEqual([{ day: day(1) }, { day: day(0) }])
+    } finally {
+      await sql`delete from public.forecast_usage where region_fk = ${region.id}`
+      await sql`delete from public.regions where id = ${region.id}`
+      await dropThrowawayUser(owner)
+    }
+  })
+})

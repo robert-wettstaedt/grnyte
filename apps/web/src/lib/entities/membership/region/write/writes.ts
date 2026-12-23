@@ -30,6 +30,9 @@ export const updateRegionMapLayers = (values: z.input<typeof regionMapLayersSche
 
 export const addRegionTag = (regionFk: number, name: string) => write(mutators.regions.addTag({ name, regionFk }))
 
+export const setRegionForecast = (regionFk: number, on: boolean) =>
+  write(mutators.regions.setForecast({ on, regionFk }))
+
 export const renameRegionTag = (regionFk: number, from: string, to: string) =>
   write(mutators.regions.renameTag({ from, regionFk, to }))
 

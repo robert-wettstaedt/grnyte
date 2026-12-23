@@ -1,5 +1,5 @@
 import type { UserRegion } from '../model/dto'
-import { emptyRegionSettings } from '../settings/settings'
+import { readRegionSettings } from '../settings/settings'
 
 /** A plain membership: `region_user` holding exactly the permissions passed. The input every `can*`
  *  predicate reads. Spread it to override a field. Not imported by the app. */
@@ -10,7 +10,7 @@ export function userRegion(regionFk: number, ...permissions: UserRegion['permiss
     permissions,
     regionFk,
     role: 'region_user',
-    settings: emptyRegionSettings(),
+    settings: readRegionSettings({}).settings,
     synced: true,
     tagsComplete: true,
   }

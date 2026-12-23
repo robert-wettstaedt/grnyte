@@ -1,5 +1,5 @@
 import type { FormStore } from '$lib/components/forms/core/store.svelte'
-import type { FormWait } from '$lib/components/forms/seed/gate/gate'
+import { readyWait, type FormWait } from '$lib/components/forms/seed/gate/gate'
 import { refusals, refusalsAnswered, requeueRefusal } from '$lib/ui/connectivity/engine'
 import type { Refusal } from '@grnyte/shared/queue/queue'
 
@@ -21,21 +21,8 @@ export interface Reopened<Input> {
 }
 
 /** Holds an add form opened to restore `restoreId` until the refusals are read: before them it would open blank. */
-export function refusalsWait(restoreId: null | string): FormWait {
-  const read = () => restoreId == null || refusalsAnswered()
-  return {
-    notFound: '',
-    resource: {
-      get data() {
-        return read() ? { id: 'refusals' } : undefined
-      },
-      get phase() {
-        return read() ? { empty: false, kind: 'answered' as const } : { kind: 'loading' as const }
-      },
-    },
-    whole: false,
-  }
-}
+export const refusalsWait = (restoreId: null | string): FormWait =>
+  readyWait(() => restoreId == null || refusalsAnswered())
 
 /** A refused create kept with its group, reopened in its add form (`?restore`): what was typed, under its uuid, its
  *  refusal on the field it names, and `requeue` for what waits on it, once the create is queued again. Called from

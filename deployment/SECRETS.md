@@ -44,6 +44,8 @@ Which half of a project goes where:
   the dump lists. It is the former `ZERO_UPSTREAM_DB` entry, renamed, so it kept its uuid.
 - Everything else is the app's. It goes to Vercel. `PUBLIC_POWERSYNC_URL` is the app's, not the
   server's.
+- `CONDICASTER_API_KEY` lives in `grnyte-prod` only. `grnyte-dev` holds `CONDICASTER_FIXTURES=1` instead, so
+  development never spends the daily allowance; that name never goes into `grnyte-prod`.
 - Local development gets both halves, because it runs both. `VPS_*` is not in grnyte-dev: nothing
   local talks to the VPS.
 

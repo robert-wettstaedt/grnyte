@@ -26,8 +26,16 @@ const MEMBERSHIP_TABLES = ['region_members', 'region_invitations']
  *  checked by category instead of by the plain zero-rows rule the content tables get. */
 const LOG_TABLES = ['activities', 'changes', 'events', 'notifications', 'reactions']
 
-/** Neither content nor log: decisions outlive the region without one, and its change marker goes with it. */
-const REGION_BOUND_TABLES = ['moderation_decisions', 'region_counters']
+/** Neither content nor log: decisions and the forecast's request count outlive the region without one; its change
+ *  marker and its forecast go with it. */
+const REGION_BOUND_TABLES = [
+  'forecast_cells',
+  'forecast_links',
+  'forecast_records',
+  'forecast_usage',
+  'moderation_decisions',
+  'region_counters',
+]
 
 const CONTENT_TABLES = HANDLED_TABLES.filter(
   (t) => ![...MEMBERSHIP_TABLES, ...LOG_TABLES, ...REGION_BOUND_TABLES].includes(t),
@@ -409,6 +417,8 @@ export async function splitRegion(tx: Tx, preflight: Preflight, options: SplitRe
     update moderation_decisions m set region_fk = null from uncarried u
     where m.region_fk = ${REGION_ID} and u.kind = m.object_type and u.object_id = m.object_id`
   await tx`delete from region_counters where region_fk = ${REGION_ID}`
+  // Triggers are off, so what its foreign key would do; `carryContent` dropped the rest of the forecast.
+  await tx`update forecast_usage set region_fk = null where region_fk = ${REGION_ID}`
 
   /* --------------------------------------------- postconditions, before teardown */
 

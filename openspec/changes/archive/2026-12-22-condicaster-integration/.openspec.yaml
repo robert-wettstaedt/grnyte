@@ -1,0 +1,25 @@
+schema: spec-driven
+created: 2026-12-21
+x-issue: 1373
+x-paths:
+  - 'apps/web/src/**'
+  - 'apps/web/drizzle/**'
+  - 'apps/web/.env.example'
+  - 'apps/web/stryker/**'
+  - 'apps/web/vite.config.ts'
+  - 'packages/shared/src/i18n/**'
+  - 'packages/shared/src/powersync/schema.ts'
+  - 'packages/shared/messages/*.json'
+  - 'deployment/powersync/sync-config.yaml'
+  - 'deployment/**'
+  - 'apps/web/e2e/**'
+  - 'apps/web/.storybook/preview-head.html'
+  - 'apps/web/.storybook/regions.ts'
+  - 'CONTEXT.md'
+  - 'scripts/condicaster-shape.ts'
+  - 'ci/local.sh'
+  - '.github/workflows/ci.yml'
+  - '.github/workflows/post-deploy.yml'
+  - '.fallow-health-baseline.json'
+  - '.fallowrc.jsonc'
+  - '.fallow-dupes-baseline.json'

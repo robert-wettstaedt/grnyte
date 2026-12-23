@@ -7,8 +7,8 @@
   import { uploaded } from '$lib/entities/device/deviceId.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
   import { deleteArea, restoreArea } from '$lib/entities/guidebook/area/write/writes'
+  import LocationLine from '$lib/entities/guidebook/attributes/forecast/pill/LocationLine.svelte'
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
-  import GeolocationMeta from '$lib/entities/guidebook/attributes/geolocation/model/GeolocationMeta.svelte'
   import MergeSheet from '$lib/entities/guidebook/merge/combine/MergeSheet.svelte'
   import { areaSide } from '$lib/entities/guidebook/merge/model/sides'
   import MoveSheet from '$lib/entities/guidebook/merge/move/MoveSheet.svelte'
@@ -76,6 +76,19 @@
     return undefined
   })
 
+  // Only a sector has a location. While locating it claims nothing; a "no location" line then slides
+  // in above the bar, a deliberate exception: holding it would collapse for most sectors.
+  const place = $derived(
+    area.type === 'sector'
+      ? {
+          distance: location.distance,
+          href: destination == null && canAddParkingHere && !waiting ? parkingHref : undefined,
+          isHere: location.isHere,
+          pin: destination == null && !locating ? ('missing' as const) : ('set' as const),
+        }
+      : undefined,
+  )
+
   const onDelete = () =>
     withUndo(deleteArea(area), {
       message: m.areas_deleted(),
@@ -88,16 +101,7 @@
 </script>
 
 <div>
-  <!-- Only a sector has a location. While locating it claims nothing; a "no location" line then slides
-       in above the bar, a deliberate exception: holding it would collapse for most sectors. -->
-  {#if area.type === 'sector'}
-    <GeolocationMeta
-      distance={location.distance}
-      href={destination == null && canAddParkingHere && !waiting ? parkingHref : undefined}
-      isHere={location.isHere}
-      pin={destination == null && !locating ? 'missing' : 'set'}
-    />
-  {/if}
+  <LocationLine id={area.id} kind="area" location={place} regionFk={area.regionFk} />
 
   <ActionBar>
     <!-- A square, not the labelled `cta` slot: six actions only clear a 360px row as squares. -->

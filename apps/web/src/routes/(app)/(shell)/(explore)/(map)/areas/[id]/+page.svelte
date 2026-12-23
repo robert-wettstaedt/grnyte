@@ -43,6 +43,7 @@
   import AreaEmpty, { areaEmptyIsActionable } from './AreaEmpty.svelte'
   import AreaList from './AreaList.svelte'
   import BlocksList from './BlocksList.svelte'
+  import ForecastHint from './ForecastHint.svelte'
 
   const global = getGlobalState()
 
@@ -183,6 +184,8 @@
         {location}
         {save}
       />
+
+      <ForecastHint regionFk={detail.regionFk} />
 
       <CollapsibleMarkdown markdown={detail.description} />
 

@@ -5,8 +5,8 @@
   import ActionBar, { ACTION_TOOL, ACTION_TOOL_LABEL } from '$lib/components/overlay/ActionBar.svelte'
   import MoreMenu from '$lib/components/overlay/MoreMenu.svelte'
   import { uploaded } from '$lib/entities/device/deviceId.svelte'
+  import LocationLine from '$lib/entities/guidebook/attributes/forecast/pill/LocationLine.svelte'
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
-  import GeolocationMeta from '$lib/entities/guidebook/attributes/geolocation/model/GeolocationMeta.svelte'
   import { blockGeolocationStatus, blockRepairHref } from '$lib/entities/guidebook/block/geolocation/geolocation'
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
   import { deleteBlock, restoreBlock } from '$lib/entities/guidebook/block/write/writes'
@@ -72,7 +72,12 @@
 </script>
 
 <div>
-  <GeolocationMeta distance={location.distance} href={repairHref} isHere={location.isHere} {pin} />
+  <LocationLine
+    id={block.id}
+    kind="block"
+    location={{ distance: location.distance, href: repairHref, isHere: location.isHere, pin }}
+    regionFk={block.regionFk}
+  />
 
   <ActionBar>
     <!-- A square, not the labelled `cta` slot: six actions only clear a 360px row as squares. -->

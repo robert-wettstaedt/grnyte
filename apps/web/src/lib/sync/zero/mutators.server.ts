@@ -1,6 +1,7 @@
 import { notificationsServerMutatorDefs } from '$lib/entities/feed/notification/write/mutators.server'
 import { reactionsServerMutatorDefs } from '$lib/entities/feed/reaction/write/mutators.server'
 import { areasServerMutatorDefs } from '$lib/entities/guidebook/area/write/mutators.server'
+import { forecastServerMutatorDefs } from '$lib/entities/guidebook/attributes/forecast/write/mutators.server'
 import { blocksServerMutatorDefs } from '$lib/entities/guidebook/block/write/mutators.server'
 import { filesServerMutatorDefs } from '$lib/entities/guidebook/file/write/mutators.server'
 import { routesServerMutatorDefs } from '$lib/entities/guidebook/route/write/mutators.server'
@@ -26,6 +27,7 @@ export const serverMutatorDefs = {
   ...areasServerMutatorDefs,
   ...blocksServerMutatorDefs,
   ...favoritesServerMutatorDefs,
+  ...forecastServerMutatorDefs,
   ...routesServerMutatorDefs,
   ...moderationServerMutatorDefs,
   ...reportsServerMutatorDefs,

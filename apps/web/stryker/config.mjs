@@ -52,6 +52,8 @@ export default {
     '!src/**/*.remote.ts',
   ],
   reporters: ['html', 'clear-text', 'progress'],
+  // Two levels below the repo root, as this app is: its tsconfig extends `../../tsconfig.base.json`.
+  tempDirName: '../../.stryker-tmp',
   testRunner: 'vitest',
   // A handler talks to the database on nearly every mutant, so the server half is slower than the
   // client one: 5s is not enough where a pooled connection has to be established first.

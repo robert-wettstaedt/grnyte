@@ -6,8 +6,8 @@
   import ActionBar from '$lib/components/overlay/ActionBar.svelte'
   import MoreMenu from '$lib/components/overlay/MoreMenu.svelte'
   import { uploaded } from '$lib/entities/device/deviceId.svelte'
+  import LocationLine from '$lib/entities/guidebook/attributes/forecast/pill/LocationLine.svelte'
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
-  import GeolocationMeta from '$lib/entities/guidebook/attributes/geolocation/model/GeolocationMeta.svelte'
   import { blockGeolocationStatus, blockRepairHref } from '$lib/entities/guidebook/block/geolocation/geolocation'
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
   import MergeSheet from '$lib/entities/guidebook/merge/combine/MergeSheet.svelte'
@@ -84,7 +84,12 @@
 </script>
 
 <div>
-  <GeolocationMeta distance={location.distance} href={repairHref} isHere={location.isHere} {pin} />
+  <LocationLine
+    id={route.id}
+    kind="route"
+    location={{ distance: location.distance, href: repairHref, isHere: location.isHere, pin }}
+    regionFk={route.regionFk}
+  />
 
   <ActionBar>
     <!-- The block's sheet frames it, so Show is just the way there; Back returns here. -->

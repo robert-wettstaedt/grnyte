@@ -90,6 +90,15 @@ async function world(tx: Tx, committed?: { source: number; target: number }) {
   const comment = await one(tx`insert into reactions (type, body, event_fk, region_fk, auth_user_fk, user_fk)
     values ('comment', 'Nice line', ${event}, ${source}, ${users.user.authId}, ${by}) returning id`)
 
+  await tx`insert into forecast_links (region_fk, area_fk, block_fk, crag_id, recheck_after, fixture)
+    values (${source}, ${root}, null, 1, now(), true), (${source}, ${sector}, null, 1, now(), true),
+           (${source}, null, ${block}, 1, now(), true)`
+  await tx`insert into forecast_records (region_fk, crag_id, crag_name, date, resolution, refresh_after, fixture)
+    values (${source}, 1, 'Crag', '2126-12-21', 'hourly', now(), true)`
+  await tx`insert into forecast_cells (region_fk, cell, recheck_after, fixture) values (${source}, '509:141', now(), true)`
+  const usage = await one(tx`insert into forecast_usage (region_fk, owner_fk, day, requests)
+    values (${source}, ${users.admin.userId}, '2126-12-21', 3) returning id`)
+
   const objects: Record<Kind, number | string> = {
     area: sector,
     ascent,
@@ -99,7 +108,7 @@ async function world(tx: Tx, committed?: { source: number; target: number }) {
     route,
     topo,
   }
-  return { ...users, event, objects, root, sector, source, target }
+  return { ...users, event, objects, root, sector, source, target, usage }
 }
 
 const report = async (tx: Tx, w: World, kind: Kind, objectId: number | string, reporter = w.user) =>
@@ -164,12 +173,17 @@ async function splitCleanly(tx: Tx, w: World) {
 const moveSector = (tx: Tx, w: World, preflight: Preflight, allowNonMembers = false) =>
   moveArea(tx, preflight, { allowNonMembers, areaId: w.sector, targetParentId: null, targetRegionId: w.target })
 
+/** A move that must pass its preflight. */
+async function moveCleanly(tx: Tx, w: World) {
+  const preflight = await attempt((p) => moveSector(tx, w, p))
+  expect(preflight.failures).toEqual([])
+}
+
 describe.skipIf(!reachable)('moveArea', () => {
   it('handles every region-scoped table', () =>
     rolledBack(async (tx) => {
       const w = await world(tx)
-      const preflight = await attempt((p) => moveSector(tx, w, p))
-      expect(preflight.failures).toEqual([])
+      await moveCleanly(tx, w)
     }))
 
   it('carries every kind of report and decision with its object, and leaves a decision on a deleted topo', () =>
@@ -181,8 +195,7 @@ describe.skipIf(!reachable)('moveArea', () => {
       }
       await decide(tx, w, 'topo', -1)
 
-      const preflight = await attempt((p) => moveSector(tx, w, p))
-      expect(preflight.failures).toEqual([])
+      await moveCleanly(tx, w)
 
       for (const kind of removableKind) {
         expect({ kind, region: await regionOf(tx, 'content_reports', kind, w.objects[kind]) }).toEqual({
@@ -195,6 +208,18 @@ describe.skipIf(!reachable)('moveArea', () => {
         })
       }
       expect(await regionOf(tx, 'moderation_decisions', 'topo', -1)).toBe(w.source)
+    }))
+
+  it("drops the source's forecast, which may name the crag next to the moved area, and keeps its request count", () =>
+    rolledBack(async (tx) => {
+      const w = await world(tx)
+      await moveCleanly(tx, w)
+
+      for (const table of ['forecast_links', 'forecast_records', 'forecast_cells']) {
+        expect(await tx`select 1 from ${tx(table)} where region_fk in (${w.source}, ${w.target})`).toHaveLength(0)
+      }
+      const usage = await tx`select region_fk, requests from forecast_usage where id = ${w.usage}`
+      expect([...usage]).toEqual([{ region_fk: w.source, requests: 3 }])
     }))
 
   for (const [label, membership] of [
@@ -266,6 +291,18 @@ describe.skipIf(!reachable)('splitRegion', () => {
       expect(await regionOf(tx, 'moderation_decisions', 'topo', -1)).toBeNull()
     }))
 
+  it("drops the dissolved region's forecast and keeps its request count without a region", () =>
+    rolledBack(async (tx) => {
+      const w = await world(tx)
+      const region = await splitCleanly(tx, w)
+
+      for (const table of ['forecast_links', 'forecast_records', 'forecast_cells']) {
+        expect(await tx`select 1 from ${tx(table)} where region_fk in (${w.source}, ${region})`, table).toHaveLength(0)
+      }
+      const usage = await tx`select region_fk, requests from forecast_usage where id = ${w.usage}`
+      expect([...usage]).toEqual([{ region_fk: null, requests: 3 }])
+    }))
+
   it("deletes the dissolved region's change marker and moves each new region's, as its triggers would have", () =>
     rolledBack(async (tx) => {
       const w = await world(tx)
@@ -312,6 +349,9 @@ describe.skipIf(!reachable)('purgeRegion', () => {
 
         const region = await regionOf(tx, 'moderation_decisions', 'route', w.objects.route)
         expect(region).toBe(expected == null ? null : w.source)
+        expect(await tx`select 1 from forecast_links where region_fk = ${w.source}`).toHaveLength(0)
+        const [usage] = await tx`select region_fk, requests from forecast_usage where id = ${w.usage}`
+        expect(usage).toEqual({ region_fk: expected == null ? null : w.source, requests: 3 })
       }),
     )
   }

@@ -5,7 +5,7 @@ import {
   REGION_PERMISSION_READ,
 } from '@grnyte/shared/entities/membership/region/permissions'
 import type { UserRegion } from '../src/lib/entities/membership/region/model/dto'
-import { emptyRegionSettings } from '../src/lib/entities/membership/region/settings/settings'
+import { readRegionSettings } from '../src/lib/entities/membership/region/settings/settings'
 import type { User } from '../src/lib/entities/membership/user/model/dto'
 
 /** The three permission tiers, as `parameters.globalState` fixtures. Region 1 throughout, so a
@@ -17,7 +17,7 @@ const region = (permissions: UserRegion['permissions'], role: UserRegion['role']
     permissions,
     regionFk: 1,
     role,
-    settings: emptyRegionSettings(),
+    settings: readRegionSettings({}).settings,
     synced: true,
     tagsComplete: true,
   },

@@ -2,13 +2,19 @@ import { fieldEdit } from '$lib/components/forms/seed/was'
 import { formError } from '$lib/components/forms/validation/schemas'
 import type * as z from '$lib/components/forms/validation/zod'
 import type { MergeRefuse } from '$lib/entities/guidebook/merge/model/pair.server'
-import { regions } from '$lib/infra/db/schema/schema'
+import { forecastCells, forecastLinks, forecastRecords, regions } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { canEditRegion, canReadRegion } from '@grnyte/shared/entities/membership/region/permissions'
 import { error, invalid } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'
-import type { regionMapLayersSchema, regionTagSchema, renameRegionTagSchema, updateRegionSchema } from '../model/dto'
-import { mapLayerKey, sameLayer, type MapLayer } from './settings'
+import type {
+  regionForecastSchema,
+  regionMapLayersSchema,
+  regionTagSchema,
+  renameRegionTagSchema,
+  updateRegionSchema,
+} from '../model/dto'
+import { mapLayerKey, sameLayer, type MapLayer, type RegionSettings } from './settings'
 import { currentValue, lockRegionSettings, writableKey, writeRegionSettings, type WritableKey } from './settings.server'
 import { addTag, removeTag, renameTag } from './tags.server'
 import { MAX_TAGS } from './tagVocabulary'
@@ -17,7 +23,7 @@ type Caller = Pick<Context, 'db' | 'userRegions'>
 
 /** Add a word to a region's route-tag vocabulary. Tagged on nothing until somebody applies it. */
 export async function addRegionTagRow({ name, regionFk }: z.output<typeof regionTagSchema>, ctx: Caller) {
-  const writable = await lockEditableTags(ctx, regionFk)
+  const writable = await lockEditable(ctx, regionFk, 'tags', 'regions_tagsUnreadable')
   const stored = currentValue(writable)
 
   // Nothing else catches this: a jsonb array has no unique constraint.
@@ -47,9 +53,17 @@ export function assertIsMember({ userRegions }: Pick<Context, 'userRegions'>, re
   }
 }
 
+/** What switching the forecast off removes. Privileged: the tables have no delete policy, so as the caller this
+ *  would delete nothing and say nothing. The day's request count stays, or a switch would reset the budget. */
+export async function dropRegionForecast(db: Context['db'], regionFk: number) {
+  for (const table of [forecastRecords, forecastLinks, forecastCells]) {
+    await db.delete(table).where(eq(table.regionFk, regionFk))
+  }
+}
+
 /** Retire a tag, deleting it from every route that carries it. See {@link removeTag}. */
 export async function removeRegionTagRow({ name, regionFk }: { name: string; regionFk: number }, ctx: Caller) {
-  const writable = await lockEditableTags(ctx, regionFk)
+  const writable = await lockEditable(ctx, regionFk, 'tags', 'regions_tagsUnreadable')
   const stored = currentValue(writable)
 
   // The delete underneath is unconditional, so a name this region does not have would take
@@ -63,7 +77,7 @@ export async function removeRegionTagRow({ name, regionFk }: { name: string; reg
 
 /** Rename a tag, carrying it onto every route already tagged with it. See {@link renameTag}. */
 export async function renameRegionTagRow({ from, regionFk, to }: z.output<typeof renameRegionTagSchema>, ctx: Caller) {
-  const writable = await lockEditableTags(ctx, regionFk)
+  const writable = await lockEditable(ctx, regionFk, 'tags', 'regions_tagsUnreadable')
   const stored = currentValue(writable)
 
   if (!stored.includes(from)) {
@@ -79,6 +93,12 @@ export async function renameRegionTagRow({ from, regionFk, to }: z.output<typeof
   }
 
   assertWritten(await renameTag(ctx.db, writable, from, to))
+}
+
+/** Switch a region's forecast on or off. Its rows go with {@link dropRegionForecast}. */
+export async function setRegionForecastRow({ on, regionFk }: z.output<typeof regionForecastSchema>, ctx: Caller) {
+  const writable = await lockEditable(ctx, regionFk, 'forecast', 'regions_forecastUnreadable')
+  assertWritten(await writeRegionSettings(ctx.db, writable, on))
 }
 
 /** Add, edit or remove one of a region's map layers: a layer is known by its address, and one changed
@@ -169,13 +189,18 @@ function assertWritten(outcome: 'ok' | 'zero') {
 }
 
 /**
- * Lock the region's row and return permission to rewrite its vocabulary, which comes back on the
+ * Lock the region's row and return permission to rewrite one key, whose value comes back on the
  * proof rather than from `ctx.userRegions`: the hook parses that on another connection, so two
  * admins adding a tag at once each wrote a stale copy back and the second erased the first's word.
  *
  * Membership is checked before the lock, which cannot tell "gone" from "not allowed".
  */
-async function lockEditableTags(ctx: Caller, regionFk: number): Promise<WritableKey<'tags'>> {
+async function lockEditable<K extends keyof RegionSettings>(
+  ctx: Caller,
+  regionFk: number,
+  key: K,
+  unreadable: Parameters<typeof formError>[0],
+): Promise<WritableKey<K>> {
   assertCanEdit(ctx, regionFk)
 
   const locked = await lockRegionSettings(ctx.db, regionFk)
@@ -184,10 +209,10 @@ async function lockEditableTags(ctx: Caller, regionFk: number): Promise<Writable
   }
 
   // Refused before any junction row moves. A blob this build cannot read whole would have its
-  // real tags permanently replaced by whatever was readable.
-  const writable = writableKey(locked, 'tags')
+  // real value permanently replaced by whatever was readable.
+  const writable = writableKey(locked, key)
   if (writable == null) {
-    error(409, formError('regions_tagsUnreadable'))
+    error(409, formError(unreadable))
   }
 
   return writable

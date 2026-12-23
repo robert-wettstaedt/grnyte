@@ -110,6 +110,13 @@ beforeAll(async () => {
   await sql`
     insert into public.favorites (region_fk, auth_user_fk, user_fk, route_fk)
     values (${regionId}, ${owner.authId}, ${owner.userId}, ${routeId})`
+  await sql`
+    insert into public.forecast_links (region_fk, area_fk, block_fk, crag_id, recheck_after, fixture)
+    values (${regionId}, ${areaId}, null, 1, now(), true), (${regionId}, null, ${blockId}, 1, now(), true)`
+  await sql`
+    insert into public.forecast_records (region_fk, crag_id, crag_name, date, resolution, refresh_after, fixture)
+    values (${regionId}, 1, 'Crag', '2126-12-21', 'hourly', now(), true)`
+  await sql`insert into public.forecast_cells (region_fk, cell, recheck_after, fixture) values (${regionId}, '509:141', now(), true)`
   ;[{ ascent, block }] = await sql<{ ascent: string; block: string }[]>`
     select (select uuid from public.blocks where id = ${blockId}) as block,
            (select uuid from public.ascents where id = ${ascentId}) as ascent`
@@ -126,6 +133,24 @@ afterAll(async () => {
 })
 
 describe.skipIf(!reachable)('deleteRegionRows', () => {
+  it.each([
+    // It holds the row when it reaches for the area's, so the deletion waits before it takes any.
+    ['a forecast refresh first', 'share', 'select "id" from "regions"'],
+    // It holds a block and still has a row to insert, so it must not wait for the deletion.
+    ["a member's edit until the row itself goes", 'key share', 'delete from "regions"'],
+  ])('lets %s', async (_, lock, waitsAt) => {
+    await sql.begin(async (held) => {
+      await held.unsafe(`select 1 from public.regions where id = ${regionId} for ${lock}`)
+      const waited = await db
+        .transaction(async (tx) => {
+          await tx.execute("set local lock_timeout = '300ms'")
+          await deleteRegionRows(tx, regionId)
+        })
+        .catch((e: { cause?: unknown; query?: string }) => e)
+      expect(waited).toMatchObject({ cause: { code: '55P03' }, query: expect.stringContaining(waitsAt) })
+    })
+  })
+
   it('leaves no row of the region behind, and hands back every file for storage removal', async () => {
     expect(Object.keys(await leftovers()).length).toBeGreaterThan(15)
 
