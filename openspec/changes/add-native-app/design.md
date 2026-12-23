@@ -1174,6 +1174,8 @@ sheet and the page-bottom placements draw the same shape so the control reads as
 40 by 44 pt pressables and the position as 15 pt semibold text on the leading side, and the primary
 action as violet tinted text with a `plus` symbol on the trailing side. The sheet resizes its content
 to the visible height, so a bar pinned to the bottom follows the sheet's edge while it is dragged.
+With only the steps or only the action, the app's own bar is as wide as that part and sits on its side.
+The accessory cannot do this and stays full width.
 
 **Android: Expo UI's `HorizontalFloatingToolbar`** at 48 dp (the default is 64 dp), with
 `IconButton`s and the position as text, and the primary action as a filled `Button` 48 dp high

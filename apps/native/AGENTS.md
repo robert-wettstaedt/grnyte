@@ -18,6 +18,8 @@ By concern, no barrels:
 - `src/start/`: what the root layout shows around the screens: the signed-in account's providers, the choice between
   the app and the profile step (`Screens.tsx`), and the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
 - `src/shell/`: what the navigator is built from, with stories.
+- `src/siblings/`: the bar that steps through siblings and holds a screen's primary action. A screen passes it
+  `toSheetNav` over `summaryOf` its siblings, and the map sheet passes `hidden`.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which
@@ -45,6 +47,7 @@ By concern, no barrels:
   `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception, to go with
   `src/temp/debug/` (#1150): the transport switch and `reconnect` in `sync/start.ts`, and `marks` in
   `sync/native.ts`, exist only for the debug screen.
+- `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps.
 
 Import the shared library as `@grnyte/shared/<path>`, never through its `#` aliases. Copy is read from the
 catalogue's English JSON (`@grnyte/shared/messages/en`) until the language runtime lands; a plural entry cannot
