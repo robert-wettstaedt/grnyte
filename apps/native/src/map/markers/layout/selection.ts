@@ -12,6 +12,12 @@ export interface View {
   zoom: number
 }
 
+/** Whether a place's marker is on the map's screen, under a sheet too. */
+export function isOnScreen({ at }: Place, view: View): boolean {
+  const [x, y] = onScreen(at, view)
+  return x >= 0 && y >= 0 && x <= view.size[0] && y <= view.size[1]
+}
+
 /** What of a tapped place has to show, on screen with the map zoomed out by `out`: a block or parking spot needs its
  *  marker and name, an area or sector its whole outline. The map may zoom out for `outlineAt` only. */
 export function selectionBoxes(
@@ -20,11 +26,7 @@ export function selectionBoxes(
   look: Omit<NameLook, 'selected'>,
 ): { boxAt: (out: number) => Box; outlineAt?: (out: number) => Box } {
   const selected = { ...look, selected: place.key }
-  const screen = (at: LonLat, out: number): [number, number] => {
-    const [x, y] = pointAt(at, zoom - out)
-    const [cx, cy] = pointAt(centre, zoom - out)
-    return [width / 2 + x - cx, height / 2 + y - cy]
-  }
+  const screen = (at: LonLat, out: number) => onScreen(at, { centre, size: [width, height], zoom: zoom - out })
   const outlineAt = (out: number): Box => {
     const corners = place.hull!.map((corner) => screen(corner, out))
     const [xs, ys] = [corners.map(([x]) => x), corners.map(([, y]) => y)]
@@ -40,4 +42,10 @@ export function selectionBoxes(
   }
 
   return { boxAt, outlineAt: place.hull == null ? undefined : outlineAt }
+}
+
+function onScreen(at: LonLat, { centre, size: [width, height], zoom }: View): [number, number] {
+  const [x, y] = pointAt(at, zoom)
+  const [cx, cy] = pointAt(centre, zoom)
+  return [width / 2 + x - cx, height / 2 + y - cy]
 }

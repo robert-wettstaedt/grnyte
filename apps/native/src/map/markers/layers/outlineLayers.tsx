@@ -3,7 +3,7 @@ import { HULL_TINT_OPACITY, PREVIEW_OPACITY, SHADOW_WIDTH, type MapTheme } from 
 import { markerZooms } from '@grnyte/shared/map/markers/tap'
 import { GeoJSONSource, Layer } from '@maplibre/maplibre-react-native'
 import { opacityOf, TURNS, type Fading } from '../fading/stages'
-import { expression, filterOf, onZoom, othersIn, toNative, without } from '../layout/bands'
+import { expression, filterOf, onZoom, openAmong, othersIn, toNative, without, type Open } from '../layout/bands'
 import { bareFrom, type LayerPlan } from '../layout/features'
 import type { Place } from '../places/places'
 import { over } from './stack'
@@ -12,12 +12,12 @@ const HULL_SHADOW_OPACITY = 0.22
 
 interface OutlineLook {
   fading: Fading
-  selected?: string
+  open?: Open
   theme: MapTheme
 }
 
 /** The tint and line of every area and sector but the open one. */
-export function outlineLayers({ hulls }: LayerPlan, { fading, selected, theme }: OutlineLook) {
+export function outlineLayers({ hulls }: LayerPlan, { fading, open, theme }: OutlineLook) {
   /** An outline has a set of layers for good, and one for each part and turn that fades. */
   const hullParts = [
     { by: 'steady', duration: 0, opacity: 1 },
@@ -26,13 +26,13 @@ export function outlineLayers({ hulls }: LayerPlan, { fading, selected, theme }:
   const drawnBy = (by: string, filter: unknown) => filterOf(['all', ['==', ['get', 'fades'], by], filter])
   // An outline under its own marker is a line nobody can place: it waits until it is larger, or the marker is gone.
   const bare = (band: string, { fullFrom }: Zooms) =>
-    without(selected, ['all', ['==', ['get', 'band'], band], showsBare(fullFrom)])
+    without(openAmong('band', band, open), ['all', ['==', ['get', 'band'], band], showsBare(fullFrom)])
   return [
     ...hulls.flatMap(({ band, kind, zooms }) =>
       hullParts.map(({ by, duration, opacity }) => (
         <Layer
           beforeId={over('tint', kind)}
-          filter={drawnBy(by, othersIn('band', band, selected))}
+          filter={drawnBy(by, othersIn('band', band, open))}
           id={`tint-${band}-${by}`}
           key={`tint-${band}-${by}`}
           paint={{

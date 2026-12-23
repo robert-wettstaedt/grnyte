@@ -48,4 +48,4 @@ The native app SHALL be offered on iPad and Android tablets from its first relea
 #### Scenario: Unfolding an iPhone Duo
 
 - **WHEN** a person unfolds an iPhone Duo with a block open
-- **THEN** the block moves from the bottom sheet into the side panel and stays open, with its back history starting over
+- **THEN** the block moves from the bottom sheet into the side panel and stays open, with its back history kept

@@ -1,0 +1,110 @@
+import { summaryOf } from '../../../markers/places/places'
+
+/** What a place shows until its own page is built: who it belongs to and what it holds. */
+export interface Details {
+  areas: Link[]
+  blocks: Link[]
+  kind: 'area' | 'block' | 'parking' | 'sector'
+  /** Whether the map can show it. */
+  located: boolean
+  name: string
+  parent?: Link
+  routeCount: number
+  routes: string[]
+  spot?: { lat: number; long: number }
+}
+
+/** One row for every kind of place, with what a kind does not have left out. Lists are JSON. */
+export interface DetailsRow {
+  areas?: string
+  blocks?: string
+  /** One per block, as JSON. */
+  counts: string
+  located: number
+  name: null | string
+  order?: number
+  parent: null | string
+  routes?: string
+  spot?: null | string
+  type?: null | string
+}
+
+export interface Link {
+  key: string
+  name: string
+}
+
+interface Named {
+  id: number
+  name: null | string
+  order?: number
+}
+
+// Subqueries for the reason `MAP_SQL` gives: through PowerSync's views a join would scan.
+const BLOCK_LIST = `(select json_group_array(json_object('id', b.nid, 'name', b.name, 'order', b."order") order by b."order", b.nid)
+  from blocks b where b.area_fk = a.nid)`
+const PARENT = (column: string) =>
+  `(select json_object('id', p.nid, 'name', p.name) from areas p where p.nid = ${column})`
+
+/** The area asked for and every area under it. */
+const BELOW = `with recursive below (nid) as (select ?1 union select c.nid from below join areas c on c.parent_fk = below.nid)`
+
+const SQL = {
+  area: `select a.name, a.type, ${PARENT('a.parent_fk')} as parent, ${BLOCK_LIST} as blocks,
+      (select json_group_array(json_object('id', c.nid, 'name', c.name) order by c.name collate nocase, c.nid)
+        from areas c where c.parent_fk = a.nid) as areas,
+      (${BELOW} select json_group_array(b.grade_counts) from blocks b where b.area_fk in (select nid from below)) as counts,
+      exists (
+        ${BELOW} select 1 from blocks b where b.area_fk in (select nid from below) and b.geolocation_fk is not null
+      ) as located
+    from areas a where a.nid = ?1`,
+  block: `select b.name, b."order", ${PARENT('b.area_fk')} as parent, json_array(b.grade_counts) as counts,
+      (select json_group_array(r.name order by r.name collate nocase, r.nid) from routes r where r.block_fk = b.nid) as routes,
+      (select json_object('lat', g.lat, 'long', g.long) from geolocations g where g.nid = b.geolocation_fk) as spot,
+      b.geolocation_fk is not null as located
+    from blocks b where b.nid = ?1`,
+  parking: `select null as name, ${PARENT('g.area_fk')} as parent, '[]' as counts, 1 as located,
+      json_object('lat', g.lat, 'long', g.long) as spot
+    from geolocations g where g.nid = ?1 and g.area_fk is not null`,
+}
+
+type Kind = keyof typeof SQL
+const kindOf = (key: string) => key.split('-')[0] as Kind
+
+export function detailsOf(
+  key: string,
+  row: DetailsRow | null | undefined,
+  words: { block: string; parking: string; unnamed: string },
+): Details | undefined {
+  if (row == null) return undefined
+  const kind = kindOf(key)
+  // As the map names it.
+  const blockName = ({ name, order }: Omit<Named, 'id'>) => name || `${words.block} ${(order ?? 0) + 1}`
+  const parent = parse<Named>(row.parent)
+  return {
+    areas: (parse<Named[]>(row.areas) ?? []).map(({ id, name }) => ({
+      key: `area-${id}`,
+      name: name || words.unnamed,
+    })),
+    blocks: (parse<Named[]>(row.blocks) ?? []).map((block) => ({ key: `block-${block.id}`, name: blockName(block) })),
+    kind: kind === 'area' && row.type === 'sector' ? 'sector' : kind,
+    located: row.located === 1,
+    name: kind === 'block' ? blockName(row) : kind === 'parking' ? words.parking : row.name || words.unnamed,
+    parent: parent && { key: `area-${parent.id}`, name: parent.name || words.unnamed },
+    routeCount: (parse<(null | string)[]>(row.counts) ?? []).reduce(
+      (sum, grade_counts) => sum + summaryOf({ grade_counts, nid: 0 }).routeCount,
+      0,
+    ),
+    routes: (parse<(null | string)[]>(row.routes) ?? []).map((name) => name || words.unnamed),
+    spot: parse(row.spot),
+  }
+}
+
+/** A key that names no kind of place, such as one from a mistyped link, finds nothing. */
+export function detailsQuery(key: string): { parameters: number[]; sql: string } {
+  const sql = Object.hasOwn(SQL, kindOf(key)) ? SQL[kindOf(key)] : `${SQL.block} and false`
+  return { parameters: [Number(key.split('-')[1])], sql }
+}
+
+const parse = <T>(text: null | string | undefined): T | undefined =>
+  text == null ? undefined : ((JSON.parse(text) as null | T) ?? undefined)

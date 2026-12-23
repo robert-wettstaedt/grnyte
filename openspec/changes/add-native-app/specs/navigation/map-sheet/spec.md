@@ -4,9 +4,9 @@ Decides how the native app shows a place (an area, a block, a parking spot) over
 
 ## ADDED Requirements
 
-### Requirement: Place details sit in a sheet on compact windows and in a panel otherwise
+### Requirement: Place details sit in a sheet, a card or a panel, by the window
 
-When the window is narrower than 600 dp and at least 480 dp high, a place SHALL open in a resizable bottom sheet over the map that keeps the map usable at its smaller heights and cannot be dragged away. In every other window it SHALL open in a panel about 380 dp wide on the leading side, with the map beside it on the trailing side. Both SHALL show the same content and the same controls. The topo viewer SHALL follow the same rule with its image in place of the map.
+When the window is narrower than 600 dp and at least 480 dp high, a place SHALL open in a resizable bottom sheet over the map that keeps the map usable at its smaller heights and cannot be dragged away. In a window less than 480 dp high, a phone held sideways, it SHALL open in a card on the leading side that a drag or its handle lowers to its header. In every other window it SHALL open in a panel about 380 dp wide on the leading side, with the map beside it on the trailing side. All three SHALL show the same content and the same controls. The topo viewer SHALL follow the same rule with its image in place of the map.
 
 #### Scenario: A phone in portrait
 
@@ -21,7 +21,27 @@ When the window is narrower than 600 dp and at least 480 dp high, a place SHALL 
 #### Scenario: A phone turned to landscape
 
 - **WHEN** a person turns a phone with a block open to landscape
-- **THEN** the block moves into the side panel and stays open, and back from there no longer returns to the places opened before the turn
+- **THEN** the block moves into the card and stays open and in view on the map, and back still returns to the places opened before the turn
+
+### Requirement: An open place takes the tab bar's room on a phone
+
+While a place is open in the sheet or the card, the tab bar SHALL be hidden. It SHALL return when the place closes. Beside a
+panel the tab bar or rail SHALL stay.
+
+#### Scenario: Opening and closing a place
+
+- **WHEN** a person opens a place on a phone and closes it again
+- **THEN** the tab bar leaves as the sheet comes, and returns as it goes
+
+### Requirement: One sheet shows at a time
+
+When a person opens the layers, the filter or the map's credits over an open place, the place's sheet SHALL leave before the
+other shows, and SHALL return at the height it had once the other is closed, however it was closed.
+
+#### Scenario: Layers over a place
+
+- **WHEN** a person has a block open at half height, opens the layers and swipes them away
+- **THEN** the block's sheet shows again at half height, with the block still marked
 
 ### Requirement: The sheet header holds a title, one line of facts and a close button
 
@@ -31,6 +51,16 @@ The header of a place SHALL show its name, one line of facts about it, and a clo
 
 - **WHEN** a person opens a block
 - **THEN** the header shows the block's name, a line such as its route count, and a close button
+
+### Requirement: A tap on the empty map lowers the sheet
+
+A tap on the map that hits no place SHALL lower the sheet or card to its smallest height, where the header alone shows. The place
+SHALL stay open and marked. At the smallest height, and beside a panel, such a tap SHALL do nothing.
+
+#### Scenario: Looking at the map
+
+- **WHEN** a person has a block open at half height and taps the map where there is no place
+- **THEN** the sheet shows only its header, and the block stays marked on the map
 
 ### Requirement: Close returns to the bare map
 

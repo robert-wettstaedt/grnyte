@@ -3,8 +3,8 @@ import { hullOf } from '@grnyte/shared/map/markers/hull'
 import { featureFilter } from '@maplibre/maplibre-gl-style-spec'
 import { describe, expect, it } from 'vitest'
 import type { Place } from '../places/places'
-import { bandOf, toNative } from './bands'
-import { bareFrom, belowFilter, hullFeatures, imageOf, layerPlan, pointFeatures } from './features'
+import { bandOf, othersIn, toNative } from './bands'
+import { bareFrom, belowFilter, hullFeatures, imageOf, layerPlan, openIn, pointFeatures } from './features'
 
 const look = { gap: 5, scheme: 'light' as const, widthOf: () => 60 }
 
@@ -185,5 +185,43 @@ describe('bareFrom', () => {
     const [small, large] = hullFeatures([round(5), round(900)]).features.map(({ properties }) => properties!)
     expect(small.bare).toBe(14)
     expect(large.bare).toBeUndefined()
+  })
+})
+
+describe('the layers beside an open place', () => {
+  const places = [sector(1), sector(2), sector(3, { kind: 'area', zooms: AREA_ZOOMS }), block(4, 16), block(5, 14)]
+  const plan = layerPlan(places)
+  const layers = [
+    ...plan.dots.map(({ band }) => ['dot', band] as const),
+    ...plan.hulls.map(({ band }) => ['band', band] as const),
+    ...plan.labels.map(({ band }) => ['label', band] as const),
+    ...plan.markers.map(({ band }) => ['marker', band] as const),
+  ]
+  const features = [...pointFeatures(places, look).features, ...hullFeatures(places).features]
+  const drawn = (open?: Place) =>
+    layers.map(([property, band]) => {
+      const { filter } = featureFilter(othersIn(property, band, open && openIn(places, open)), 'layers[0].filter')
+      return features
+        .filter(({ properties }) => filter({ zoom: 14 }, { properties: properties!, type: 1 }))
+        .map(({ properties }) => properties!.key)
+    })
+
+  it.each(places)('draw every other place and leave out $key', (open) => {
+    expect(drawn(open)).toEqual(drawn().map((keys) => keys.filter((key) => key !== open.key)))
+    expect(drawn(open)).not.toEqual(drawn())
+  })
+
+  it('keep their filter unless they would draw it', () => {
+    const changed = layers.filter(
+      ([property, band]) =>
+        JSON.stringify(othersIn(property, band, openIn(places, places[3]))) !==
+        JSON.stringify(othersIn(property, band)),
+    )
+    expect(changed.map(([property]) => property)).toEqual(['dot', 'label', 'marker'])
+  })
+
+  it('go by the place as it is drawn, not as it is about to be', () => {
+    const later = block(4, 14)
+    expect(openIn(places, later)).toEqual(openIn(places, places[3]))
   })
 })

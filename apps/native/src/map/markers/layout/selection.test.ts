@@ -8,7 +8,7 @@ import { createView } from '../../camera/view'
 import type { Place } from '../places/places'
 import { toNative, toShared } from './bands'
 import { pointAt } from './names'
-import { selectionBoxes } from './selection'
+import { isOnScreen, selectionBoxes } from './selection'
 
 const CENTRE: LonLat = [10, 50]
 const SIZE: [number, number] = [400, 800]
@@ -83,5 +83,16 @@ describe('a tapped place', () => {
     expect(wide.zoom).toBeLessThan(13)
     expect(Number.isInteger(13 - wide.zoom)).toBe(true)
     expect(revealed(sector(100), 13)).toBeUndefined()
+  })
+})
+
+describe('isOnScreen', () => {
+  const view = { centre: CENTRE, size: SIZE, zoom: 16 }
+
+  it('counts a marker under the sheet', () => expect(isOnScreen(block(off(0, 390, 16)), view)).toBe(true))
+
+  it('leaves out one past an edge', () => {
+    expect(isOnScreen(block(off(210, 0, 16)), view)).toBe(false)
+    expect(isOnScreen(block(off(0, -410, 16)), view)).toBe(false)
   })
 })

@@ -1,8 +1,9 @@
-import { Host, Icon } from '@expo/ui'
-import { IconButton, Row, Text, TextButton } from '@expo/ui/jetpack-compose'
+import { Host } from '@expo/ui'
+import { Row, Text, TextButton } from '@expo/ui/jetpack-compose'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { Stack } from 'expo-router'
-import { nativeIcon } from '../../icons/nativeIcon'
+import { View } from 'react-native'
+import { RoundButton } from '../../button/RoundButton'
 import { m } from '../../paraglide/messages'
 import type { SheetBarProps } from './SheetBar'
 
@@ -12,11 +13,10 @@ export function SheetBar({ actions = [], onClose, title }: SheetBarProps) {
     <Stack.Screen
       options={{
         headerLeft: () => (
-          <Host matchContents seedColor={BRAND_COLORS.light.tint}>
-            <IconButton onClick={onClose}>
-              <Icon accessibilityLabel={m.common_close()} name={nativeIcon('close')} size={24} />
-            </IconButton>
-          </Host>
+          // The title bar leaves no room between its button and the title.
+          <View style={{ marginRight: 12 }}>
+            <RoundButton flat icon="close" label={m.common_close()} onPress={onClose} testID="closeSheet" />
+          </View>
         ),
         headerRight: () => (
           <Host matchContents seedColor={BRAND_COLORS.light.tint}>

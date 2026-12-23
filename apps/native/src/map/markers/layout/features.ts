@@ -5,7 +5,7 @@ import { acrossOf, shownWidth } from '@grnyte/shared/map/markers/names'
 import { labelZooms, markerZooms } from '@grnyte/shared/map/markers/tap'
 import type { Changes, Gone } from '../fading/changes'
 import type { Place } from '../places/places'
-import { bandOf, filterOf, toNative } from './bands'
+import { bandOf, filterOf, toNative, type Open } from './bands'
 import { hangOf, nameStart, ringOf, sureZoom, type NameLook } from './names'
 
 export type Scheme = 'dark' | 'light'
@@ -74,9 +74,8 @@ export function pointFeatures(
     type: 'Feature',
   }))
   const drawn = places.flatMap((place) => {
-    const dot = dotZooms(place)
+    const { dot, label, marker } = pointBands(place)
     const fresh = fading.fresh.get(place.key)
-    const label = shownBand(place, labelZooms(place))
     // MapLibre places the lowest first: within a kind the one with more routes keeps its name.
     const named = { key: place.key, name: place.name, sort: -place.count }
     const hung = belowZooms(place).flatMap((zoom) => {
@@ -88,10 +87,10 @@ export function pointFeatures(
       properties: {
         ...named,
         ...Object.fromEntries(hung.map(({ zoom }) => [`h${zoom}`, 1])),
-        ...(dot && { dot: bandOf(dot) }),
+        ...(dot != null && { dot }),
         image: imageOf(place, look.scheme),
         label,
-        marker: shownBand(place, markerZooms(place)),
+        marker,
         ...(place.kind === 'block' && { preview: bandOf(place.zooms) }),
         ...(fresh != null && { fading: fresh, fresh: fading.turn }),
       },
@@ -111,6 +110,16 @@ export function pointFeatures(
 
 /** Markers and names have no preview, so it sets no band apart. */
 const shownBand = ({ kind }: Place, { fullFrom, handover }: Zooms) => `${kind}_${bandOf({ fullFrom, handover })}`
+
+/** What the layers of its point filter by. */
+function pointBands(place: Place) {
+  const dot = dotZooms(place)
+  return {
+    dot: dot && bandOf(dot),
+    label: shownBand(place, labelZooms(place)),
+    marker: shownBand(place, markerZooms(place)),
+  }
+}
 
 export const hullBand = ({ lone, zooms }: Place) => bandOf(zooms) + (lone ? '_lone' : '')
 
@@ -159,6 +168,12 @@ export function hullFeatures(
     ],
     type: 'FeatureCollection',
   }
+}
+
+/** `selected` among the drawn `places`, whose layers may still be those from before a change. */
+export function openIn(places: Place[], selected: Place): Open {
+  const place = places.find(({ key }) => key === selected.key) ?? selected
+  return { bands: { band: hullBand(place), ...pointBands(place) }, key: place.key }
 }
 
 /** `plan` with the layers of `before`: one taken off the map takes its markers with it before they could fade. */

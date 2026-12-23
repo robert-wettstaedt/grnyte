@@ -1,8 +1,8 @@
-import { usePathname } from 'expo-router'
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui'
-import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native'
+import { Animated, StyleSheet, useWindowDimensions, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context'
 import { Icon } from '../../icons/Icon'
+import { useBarHidden } from '../../map/place/places'
 import { m } from '../../paraglide/messages'
 import { BarInsetContext } from '../../shell/barInset'
 import { useOwnName } from '../../shell/ownName'
@@ -11,27 +11,36 @@ import { TabItem } from '../../shell/TabItem'
 import { barRoom, barShape, PILL_GAP, PILL_HEIGHT, TABS } from '../../shell/tabs'
 import { useWindowSize } from '../../shell/useWindowSize'
 import { useTheme } from '../../theme/useTheme'
+import { useSpring } from '../../ui/motion/useSpring'
 
 const RAIL_WIDTH = 96
 
-type BarStyle = { fill: string; hidden: boolean; insets: EdgeInsets; width: number }
+type BarStyle = { fill: string; insets: EdgeInsets; width: number }
 
 /** One navigator and one tab list in both shapes, so a resize or fold keeps every tab's stack. A bare tab list pads the side insets itself. */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; checked on a phone
 export default function TabsLayout() {
   const fill = useTheme().surface
   const { scale, width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
-  const shape = barShape({ ...useWindowSize(), pathname: usePathname() })
-  const bar = BARS[shape === 'rail' ? 'rail' : 'pill']
+  const shape = barShape(useWindowSize())
+  const bar = BARS[shape]
+  // An open place takes its room: it leaves over the bottom edge, and comes back the same way.
+  const hidden = useBarHidden()
+  const translateY = useSpring(hidden ? PILL_HEIGHT + 2 * PILL_GAP + insets.bottom : 0)
   const name = useOwnName()
 
   return (
     <Tabs style={{ flex: 1, flexDirection: bar.direction }}>
-      <BarInsetContext value={barRoom(shape, insets.bottom)}>
+      <BarInsetContext value={barRoom(hidden ? 'hidden' : shape, insets.bottom)}>
         <TabSlot style={{ flex: 1 }} />
       </BarInsetContext>
       <TabList asChild>
-        <View style={bar.style({ fill, hidden: shape === 'hidden', insets, width })}>
+        <Animated.View
+          importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={hidden ? 'none' : 'auto'}
+          style={{ ...bar.style({ fill, insets, width }), transform: [{ translateY }] }}
+        >
           {TABS.map((tab) => (
             <TabTrigger asChild href={tab.href} key={tab.name} name={tab.name}>
               {/* A new display density leaves some text at its old size; a new item is measured afresh. */}
@@ -49,19 +58,18 @@ export default function TabsLayout() {
               />
             </TabTrigger>
           ))}
-        </View>
+        </Animated.View>
       </TabList>
     </Tabs>
   )
 }
 
-function pillStyle({ fill, hidden, insets, width }: BarStyle): ViewStyle {
+function pillStyle({ fill, insets, width }: BarStyle): ViewStyle {
   const side = Math.max(16, (width - 420) / 2)
   return {
     ...styles.pill,
     backgroundColor: fill,
     bottom: insets.bottom + PILL_GAP,
-    display: hidden ? 'none' : 'flex',
     left: side,
     right: side,
   }

@@ -10,11 +10,11 @@ import type { RoundButtonProps } from './RoundButton'
 export const ROUND_BUTTON = 48
 
 /** As `RoundButton.tsx`: Material's icon button in the colours of a surface, as large as its touch area. Its floating button is for a screen's main action. */
-export function RoundButton({ icon, label, onPress, testID }: RoundButtonProps) {
+export function RoundButton({ flat = false, icon, label, onPress, testID }: RoundButtonProps) {
   const { onSurface, surfaceContainerHigh } = useMaterialColors({ seedColor: BRAND_COLORS.light.tint })
   return (
     // The shadow on a view around it: Compose draws none outside its host.
-    <View style={{ borderRadius: ROUND_BUTTON / 2, boxShadow: FLOATING_SHADOW }}>
+    <View style={{ borderRadius: ROUND_BUTTON / 2, boxShadow: flat ? undefined : FLOATING_SHADOW }}>
       <Host matchContents seedColor={BRAND_COLORS.light.tint} testID={testID}>
         <FilledIconButton
           colors={{ containerColor: surfaceContainerHigh, contentColor: onSurface }}

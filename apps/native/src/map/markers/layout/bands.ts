@@ -60,6 +60,16 @@ export const get = (name: string) => expression(['get', name])
 export const without = (selected: string | undefined, filter: unknown) =>
   filterOf(['all', filter, ['!=', ['get', 'key'], selected ?? '']])
 
+/** The open place, and the band of each kind of layer that would draw it too. */
+export interface Open {
+  bands: Partial<Record<'band' | 'dot' | 'label' | 'marker', string>>
+  key: string
+}
+
+/** The open place's key for a layer that would draw it. A new filter on every layer of a large map holds a phone up. */
+export const openAmong = (property: keyof Open['bands'], band: string, open?: Open) =>
+  open?.bands[property] === band ? open.key : undefined
+
 /** The features of a band, without the open place. */
-export const othersIn = (property: string, band: string, selected?: string) =>
-  without(selected, ['==', ['get', property], band])
+export const othersIn = (property: keyof Open['bands'], band: string, open?: Open) =>
+  without(openAmong(property, band, open), ['==', ['get', property], band])

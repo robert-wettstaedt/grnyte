@@ -1,6 +1,7 @@
-import { Pressable, Text } from 'react-native'
+import { Animated, Pressable, Text } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { m } from '../../../paraglide/messages'
+import { useSpring } from '../../../ui/motion/useSpring'
 import { useMapTheme } from '../../useMapTheme'
 
 const EDGE = 8
@@ -22,33 +23,35 @@ interface Props {
 export function CreditCorner({ bottom, onPress, right = 0 }: Props) {
   const insets = useSafeAreaInsets()
   const theme = useMapTheme()
+  const translateY = useSpring(-(bottom ?? insets.bottom))
   return (
-    <Pressable
-      accessibilityHint={m.map_showAttribution()}
-      accessibilityRole="button"
-      onPress={onPress}
-      style={{
-        bottom: (bottom ?? insets.bottom) + EDGE,
-        // The small credit sits at the bottom of a touch area as tall as Android asks for.
-        justifyContent: 'flex-end',
-        minHeight: HEIGHT,
-        position: 'absolute',
-        right: insets.right + right + EDGE,
-      }}
-      testID="osmCredit"
+    <Animated.View
+      style={{ bottom: EDGE, position: 'absolute', right: insets.right + right + EDGE, transform: [{ translateY }] }}
     >
-      {/* b3: 70 % of the halo colour, so the credit reads over any tile. */}
-      <Text
+      <Pressable
+        accessibilityHint={m.map_showAttribution()}
+        accessibilityRole="button"
+        onPress={onPress}
         style={{
-          backgroundColor: `${theme.halo}b3`,
-          borderRadius: 4,
-          color: theme.label,
-          fontSize: 11,
-          paddingHorizontal: 4,
+          // The small credit sits at the bottom of a touch area as tall as Android asks for.
+          justifyContent: 'flex-end',
+          minHeight: HEIGHT,
         }}
+        testID="osmCredit"
       >
-        © OpenStreetMap
-      </Text>
-    </Pressable>
+        {/* b3: 70 % of the halo colour, so the credit reads over any tile. */}
+        <Text
+          style={{
+            backgroundColor: `${theme.halo}b3`,
+            borderRadius: 4,
+            color: theme.label,
+            fontSize: 11,
+            paddingHorizontal: 4,
+          }}
+        >
+          © OpenStreetMap
+        </Text>
+      </Pressable>
+    </Animated.View>
   )
 }

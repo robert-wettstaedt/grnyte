@@ -1,0 +1,34 @@
+export type MapSheet = '/map-credits' | '/map-filter' | '/map-layers'
+
+/** One sheet at a time. iOS drops one that is asked for while another still slides away. So after one that the app itself
+ *  closed the next waits for `settle`; one that a finger took away is gone by the time the app hears of it. */
+export interface Turn {
+  /** Whether the last sheet has finished coming up. */
+  arrived: boolean
+  /** The map's own sheet that is to come up. */
+  aside?: MapSheet
+  /** Whether one that the app closed still slides away. */
+  leaving: boolean
+  /** Whose sheet stands. */
+  sheet?: 'map' | 'place'
+}
+
+export const IDLE: Turn = { arrived: false, leaving: false }
+
+/** Told what stands: whether the place's sheet is `up`, and the path, which names the map's own. */
+export function stand(turn: Turn, { path, up }: { path: string; up: boolean }): Turn {
+  const sheet = up ? 'place' : path.startsWith('/map-') ? 'map' : undefined
+  const aside = path === turn.aside ? undefined : turn.aside
+  if (sheet === turn.sheet && aside === turn.aside) return turn
+  // One that went stays `arrived` until the next comes: whether its end is told once or twice hangs on it.
+  return { ...turn, arrived: turn.arrived && (sheet == null || sheet === turn.sheet), aside, sheet }
+}
+
+/** The app closes the one that stands. */
+export const leave = (turn: Turn, os: string): Turn => ({ ...turn, leaving: os === 'ios' })
+
+/** A sheet has finished moving. Closed while it still came up, one says so twice: its way out ends with the second. */
+export const settle = (turn: Turn): Turn => (turn.arrived ? { ...turn, leaving: false } : { ...turn, arrived: true })
+
+/** The map's own sheet that may come up now. */
+export const next = ({ aside, leaving, sheet }: Turn) => (sheet === 'place' || leaving ? undefined : aside)

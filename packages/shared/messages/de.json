@@ -54,6 +54,7 @@
     }
   ],
   "areas_grades": "Schwierigkeiten",
+  "areas_inArea": "in {name}",
   "areas_manage": "Verwalten",
   "areas_mergeIntoOwnArea": "Ein Gebiet kann nicht mit etwas darin zusammengeführt werden.",
   "areas_mergeMixedChildren": "Diese Gebiete enthalten Verschiedenes: eines hat Blöcke, das andere Gebiete oder Sektoren. Verschiebe sie zuerst, damit beide dasselbe enthalten.",
@@ -1718,6 +1719,7 @@
   "legal_terms_metaDescription": "Die Regeln für {name}: deine Inhalte bleiben deine, welche Rechte ich brauche und wie die Haftung geregelt ist.",
   "legal_terms_title": "Nutzungsbedingungen",
   "map_attribution": "Kartendaten",
+  "map_changeHeight": "Höhe ändern",
   "map_clearFilters": "Filter zurücksetzen",
   "map_clearSearch": "Suche zurücksetzen",
   "map_clearSearchAndFilters": "Suche und Filter zurücksetzen",

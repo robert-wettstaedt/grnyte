@@ -7,6 +7,8 @@ import { useTheme } from '../theme/useTheme'
 export const ROUND_BUTTON = 48
 
 export interface RoundButtonProps {
+  /** On a sheet or a panel, where it does not float. Android leaves its shadow out. */
+  flat?: boolean
   icon: SymbolIconName
   label: string
   onPress: () => void

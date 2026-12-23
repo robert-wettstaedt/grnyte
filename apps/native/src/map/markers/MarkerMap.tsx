@@ -12,15 +12,16 @@ import {
   type PressEvent,
   type ViewStateChangeEvent,
 } from '@maplibre/maplibre-react-native'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { StyleSheet, View, type NativeSyntheticEvent } from 'react-native'
+import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react'
+import { Animated, StyleSheet, View, type NativeSyntheticEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ROUND_BUTTON, RoundButton } from '../../button/RoundButton'
 import { m } from '../../paraglide/messages'
 import { useWindowSize } from '../../shell/useWindowSize'
+import { useSpring } from '../../ui/motion/useSpring'
 import { BaseMap } from '../BaseMap'
 import { focusOf } from '../camera/focus'
-import { createView, type Padding } from '../camera/view'
+import { createView, type MapHandle, type MapView, type Padding } from '../camera/view'
 import { CREDIT_LINE, CREDIT_SPACE } from '../layers/credits/CreditCorner'
 import { MARKERS, type LayerView } from '../layers/entries'
 import { useScheme } from '../useMapTheme'
@@ -29,7 +30,7 @@ import { nameLayerIds } from './layers/nameLayers'
 import { toShared } from './layout/bands'
 import { layerPlan } from './layout/features'
 import { nameLook } from './layout/nameLook'
-import { selectionBoxes } from './layout/selection'
+import { isOnScreen, selectionBoxes } from './layout/selection'
 import { tappedPlace } from './layout/tap'
 import { MarkerLayers } from './MarkerLayers'
 import type { Place } from './places/places'
@@ -40,11 +41,13 @@ const MAX_ZOOM = 23
 const FOCUS_MARGIN = 40
 
 interface Props {
-  /** `selected` was opened from outside the map, or "Show on map" was pressed. Asking again counts `request` up. */
-  asked?: { key: string; request: number }
+  /** `selected` was opened from outside the map, or "Show on map" was pressed: the camera frames it, or goes to `view`.
+   *  Asking again counts `request` up. */
+  asked?: { key: string; request: number; view?: MapView }
   /** Where the map starts instead of on its content, in MapLibre's zoom. */
   at?: { center: [long: number, lat: number]; zoom: number }
-  /** Points at the bottom that the tab bar covers. The safe area unless given. */
+  /** Points at the bottom that the tab bar or an open place covers: the credit and the buttons stand above. The safe area
+   *  unless given. */
   bottom?: number
   /** Points of each edge that something covers once a place is open. */
   covered?: Padding
@@ -58,6 +61,8 @@ interface Props {
   /** A tap on a place, or on nothing. */
   onSelect: (place: Place | undefined) => void
   places: Place[]
+  /** Says where the map looks now. */
+  ref?: Ref<MapHandle>
   regionLayers?: MapLayer[]
   selected?: Place
 }
@@ -74,6 +79,7 @@ export function MarkerMap({
   onLayers,
   onSelect,
   places,
+  ref,
   regionLayers,
   selected,
 }: Props) {
@@ -87,13 +93,26 @@ export function MarkerMap({
   const [start, setStart] = useState<{ view?: InitialViewState }>()
   const [zoom, setZoom] = useState(0)
   const marked = !hidden?.has(MARKERS)
-  /** Where the credit and the buttons start: above what covers the map once a place is open. */
-  const free = selected == null ? bottom : covered[2]
   /** No height for the buttons above the credit: they stand beside it. */
   const low = useWindowSize().height === 'compact'
+  const translateY = useSpring(-bottom)
+
+  /** What the camera shows. */
+  function looking() {
+    const [centre, zoom] = [view.getCenter(), view.getZoom()]
+    return centre == null || zoom == null ? undefined : { centre: fromMercator([centre[0], centre[1]]), zoom }
+  }
+
+  useImperativeHandle(ref, () => ({
+    view: () => {
+      const now = looking()
+      return now && { center: [now.centre[1], now.centre[0]], zoom: now.zoom }
+    },
+  }))
 
   /** Who moves the camera now, and to what. An open place claims it before its row is there to frame. */
   function wanted(): { claim?: MapCameraClaim; focus?: MapFocus | null } {
+    if (asked?.view != null) return { claim: { key: `back:${asked.request}`, kind: 'reader' }, focus: asked.view }
     if (asked != null) {
       const [top, right, bottom, left] = covered.map((edge) => edge + FOCUS_MARGIN)
       return {
@@ -123,6 +142,33 @@ export function MarkerMap({
   const [above, , below] = margins
   useEffect(() => onChange(), [places, asked?.key, asked?.request, above, below])
 
+  /** What the camera shows with the map this large. */
+  function seen(size: [number, number]) {
+    const now = looking()
+    return now && { ...now, size }
+  }
+
+  /** Moves a place out from under what covers the map. */
+  function reveal(place: Place) {
+    const now = seen(size)
+    if (now == null) return
+    const [top, right, bottom, left] = covered
+    // The buttons stay over the map beside an open place.
+    const buttons = insets.right + 8 + ROUND_BUTTON
+    const clear: Box = [left, top, size[0] - Math.max(right, buttons), size[1] - bottom - CREDIT_LINE]
+    const { boxAt, outlineAt } = selectionBoxes(place, now, nameLook(scheme))
+    camera.reveal(view, boxAt, clear, [size[0] / 2, size[1] / 2], outlineAt)
+  }
+
+  // A turned phone covers another part of the map. A place the reader has moved away from stays away.
+  const before = useRef(size)
+  const onSize = useEffectEvent(() => {
+    const then = seen(before.current)
+    before.current = size
+    if (selected != null && then != null && isOnScreen(selected, then)) reveal(selected)
+  })
+  useEffect(() => onSize(), [size])
+
   function onMoving({ nativeEvent }: NativeSyntheticEvent<ViewStateChangeEvent>) {
     const { center, userInteraction, zoom: at } = nativeEvent
     if (userInteraction) camera.readerMoved()
@@ -131,7 +177,7 @@ export function MarkerMap({
 
   async function onPress({ nativeEvent: { lngLat, point } }: NativeSyntheticEvent<PressEvent>) {
     if (map.current == null) return
-    // Nothing to hit, but a tap still closes the open place.
+    // Nothing to hit, but a tap still lowers the sheet of the open place.
     if (!marked) return onSelect(undefined)
     const [named, nativeZoom] = await Promise.all([
       map.current.queryRenderedFeatures(point, { layers: nameLayerIds(layerPlan(places)) }),
@@ -140,18 +186,7 @@ export function MarkerMap({
     const names = named.map(({ properties }) => String(properties?.key))
     const place = tappedPlace(places, { finger: lngLat, names, selected: selected?.key, zoom: toShared(nativeZoom) })
     onSelect(place)
-    const [centre, zoomNow] = [view.getCenter(), view.getZoom()]
-    if (place == null || centre == null || zoomNow == null) return
-    const [top, right, bottom, left] = covered
-    // The buttons stay over the map beside an open place.
-    const buttons = insets.right + 8 + ROUND_BUTTON
-    const clear: Box = [left, top, size[0] - Math.max(right, buttons), size[1] - bottom - CREDIT_LINE]
-    const { boxAt, outlineAt } = selectionBoxes(
-      place,
-      { centre: fromMercator([centre[0], centre[1]]), size, zoom: zoomNow },
-      nameLook(scheme),
-    )
-    camera.reveal(view, boxAt, clear, [size[0] / 2, size[1] / 2], outlineAt)
+    if (place != null) reveal(place)
   }
 
   async function openLayers() {
@@ -177,7 +212,7 @@ export function MarkerMap({
       <ZoomActions bottom={bottom} onZoom={(levels) => camera.zoomBy(view, levels)} top={margins[0]} />
       {start != null && (
         <BaseMap
-          bottom={free}
+          bottom={bottom}
           creditRight={low ? ROUND_BUTTON + 8 : 0}
           drawn={
             marked && (
@@ -208,16 +243,17 @@ export function MarkerMap({
           <Camera initialViewState={start.view} maxZoom={MAX_ZOOM - 1} ref={attach} />
         </BaseMap>
       )}
-      <View
+      <Animated.View
         style={{
-          bottom: free + (low ? 8 : CREDIT_SPACE),
+          bottom: low ? 8 : CREDIT_SPACE,
           gap: 8,
           position: 'absolute',
           right: insets.right + 8,
+          transform: [{ translateY }],
         }}
       >
         <RoundButton icon="layers" label={m.map_toggleLayers()} onPress={() => void openLayers()} testID="layers" />
-      </View>
+      </Animated.View>
     </View>
   )
 }
