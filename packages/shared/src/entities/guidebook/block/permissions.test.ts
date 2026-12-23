@@ -1,7 +1,11 @@
-import { REGION_PERMISSION_DELETE, REGION_PERMISSION_EDIT, REGION_PERMISSION_READ } from '$lib/auth/session'
-import { userRegion } from '$lib/entities/membership/region/write/fixture'
+import { canDeleteBlock } from '#entities/guidebook/block/permissions'
+import { userRegion } from '#entities/membership/region/access.harness'
+import {
+  REGION_PERMISSION_DELETE,
+  REGION_PERMISSION_EDIT,
+  REGION_PERMISSION_READ,
+} from '#entities/membership/region/permissions'
 import { describe, expect, it } from 'vitest'
-import { canDeleteBlock } from './permissions'
 
 const ME = 7
 const SOMEBODY_ELSE = 8

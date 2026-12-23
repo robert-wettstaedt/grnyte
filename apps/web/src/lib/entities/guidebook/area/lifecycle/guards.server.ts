@@ -9,9 +9,9 @@ import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import * as schema from '$lib/infra/db/schema/schema'
 import { areas, blocks, type Area } from '$lib/infra/db/schema/schema'
 import { byIdOrUuid, requireRowForm } from '$lib/infra/remote/access/require.server'
+import { canEditArea } from '@grnyte/shared/entities/guidebook/area/permissions'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import { canEditArea } from '../model/permissions'
 
 type Db = PostgresJsDatabase<typeof schema>
 

@@ -16,12 +16,12 @@ import {
   requireIssuedId,
   requireRow,
 } from '$lib/infra/remote/access/require.server'
+import { canAddArea, canDeleteArea } from '@grnyte/shared/entities/guidebook/area/permissions'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, inArray, isNull } from 'drizzle-orm'
 import { refuseMerged } from '../../merge/write/restore.server'
 import { collectAreaSubtreeIds, hasDeletedAncestor, refreshAreaType, stampDeletedAt } from '../model/area.server'
 import { restoreAreaSchema, type DeleteAreaSnapshot } from '../model/dto'
-import { canAddArea, canDeleteArea } from '../model/permissions'
 import { loadParentArea } from './guards.server'
 
 type Caller = Pick<Context, 'db' | 'user' | 'userRegions'>

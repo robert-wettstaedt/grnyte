@@ -6,11 +6,11 @@ import type { Context } from '$lib/infra/remote/access/authed.server'
 import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import { byIdOrUuid } from '$lib/infra/remote/access/require.server'
 import { stringifyCoords } from '$lib/map/locate/coords'
+import { canAddParking, canDeleteParking } from '@grnyte/shared/entities/guidebook/area/permissions'
 import { decodePath } from '@grnyte/shared/geo/polyline'
 import { error } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { addParkingSchema, restoreParkingSchema } from '../model/dto'
-import { canAddParking, canDeleteParking } from '../model/permissions'
 
 type Caller = Pick<Context, 'db' | 'user' | 'userRegions'>
 

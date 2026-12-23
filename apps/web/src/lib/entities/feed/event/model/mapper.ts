@@ -253,7 +253,7 @@ function entityOf(row: EventRow, userRegions: RegionMembership[]): EventEntity |
       climberName: ascent.author?.username,
       // `ascentCreatedBy` stamped back on, exactly as `logbook/ascent/model/mapper.ts` does. `toMediaFile`
       // hard-codes it undefined on purpose, and it is the sole discriminator in
-      // `guidebook/file/model/permissions.ts`: without it an ascent clip falls through to the EDIT branch, so a
+      // `canEditFile`: without it an ascent clip falls through to the EDIT branch, so a
       // maintainer who is not the climber could publish or delete somebody else's media.
       files: (ascent.files ?? []).map((file) => ({ ...toMediaFile(file), ascentCreatedBy: ascent.createdBy })),
       humidity: ascent.humidity ?? undefined,

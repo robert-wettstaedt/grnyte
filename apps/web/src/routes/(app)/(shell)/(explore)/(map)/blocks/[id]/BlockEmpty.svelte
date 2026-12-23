@@ -3,9 +3,9 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import EmptyState, { EMPTY_CTA_PRIMARY } from '$lib/components/feedback/states/EmptyState.svelte'
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
-  import { canAddRoute } from '$lib/entities/guidebook/route/model/permissions'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { canAddRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
 
   // The last link of the chain, and the only one that was missing: a block with no routes is the
   // blankest screen in the app. One CTA on purpose: the other thing offered here is the topo

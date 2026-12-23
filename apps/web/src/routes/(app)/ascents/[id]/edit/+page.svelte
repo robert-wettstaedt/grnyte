@@ -10,12 +10,12 @@
   import AscentFormFields from '$lib/entities/logbook/ascent/form/AscentFormFields.svelte'
   import { ascentEditSeed, ascentEditWas, ascentRestore } from '$lib/entities/logbook/ascent/form/editSeed'
   import { type AscentDetail, type AscentFormInput } from '$lib/entities/logbook/ascent/model/dto'
-  import { canEditAscent } from '$lib/entities/logbook/ascent/model/permissions'
   import { ascentDetail } from '$lib/entities/logbook/ascent/model/resources.svelte'
   import { updateAscent } from '$lib/entities/logbook/ascent/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { canEditAscent } from '@grnyte/shared/entities/logbook/ascent/permissions'
   import { ascentActionSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
 
   const global = getGlobalState()

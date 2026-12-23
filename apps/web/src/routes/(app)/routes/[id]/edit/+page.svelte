@@ -10,12 +10,12 @@
   import RouteFormFields from '$lib/entities/guidebook/route/form/RouteFormFields.svelte'
   import { routeActionSchema } from '$lib/entities/guidebook/route/model/dto'
   import type { RouteDetail, RouteFormInput } from '$lib/entities/guidebook/route/model/dto'
-  import { canEditRoute } from '$lib/entities/guidebook/route/model/permissions'
   import { routeDetail } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { updateRoute } from '$lib/entities/guidebook/route/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { canEditRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
 
   const global = getGlobalState()
   const store = createFormStore(routeActionSchema)

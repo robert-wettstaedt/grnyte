@@ -149,8 +149,8 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
       the Maestro flow steps next and back on both platforms; the accessibility tree lists Previous,
       position, Next and the primary action; the pill hides at the smallest height.
       The route page's placement is 10.17.
-- [ ] 10.4 #1325 Action row and more menu by role (decision 27). Create: `app/` `ActionRow`, `MoreMenu`.
-      Modify: move the permission helpers to the library. Check: a test per role and screen against
+- [ ] 10.4 #1325 Action row and more menu by role (decision 27). Done: the permission helpers are in
+      `packages/shared/src/entities/<domain>/<name>/permissions.ts`. Create: `app/` `ActionRow`, `MoreMenu`. Check: a test per role and screen against
       decision 27's table.
 - [ ] 10.5 #1326 Gaps for later screens (decision 32). Create: `app/` `notYet` and its union. Modify:
       `.github/workflows/release-app.yml` (#1304). Check: the type check fails when a name is removed

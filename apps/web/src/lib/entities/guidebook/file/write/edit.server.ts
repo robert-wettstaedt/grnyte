@@ -7,12 +7,12 @@ import type { Planned } from '$lib/entities/moderation/moderation/record/record.
 import { bunnyStreams, files } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { requireRow } from '$lib/infra/remote/access/require.server'
+import { canDeleteFile } from '@grnyte/shared/entities/guidebook/file/permissions'
 import { error } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'
 import { deleteFileRows, removeFileStorage } from '../cleanup/cleanup.server'
 import { mediaWord, type fileVisibilitySchema, type videoSourceSchema } from '../model/dto'
 import { fileParent } from '../model/mapper'
-import { canDeleteFile } from '../model/permissions'
 import { requireEditableFile } from './guards.server'
 
 type FileContext = Pick<Context, 'afterCommit' | 'db' | 'user' | 'userRegions'>

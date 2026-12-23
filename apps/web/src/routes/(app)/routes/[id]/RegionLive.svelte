@@ -4,10 +4,10 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { routeList } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
-  import { canEditRegion } from '$lib/entities/membership/region/model/permissions'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { storage } from '$lib/ui/device/storage'
+  import { canEditRegion } from '@grnyte/shared/entities/membership/region/permissions'
 
   /**
    * The end of the onboarding chain: the founder made the first route in their region, so the

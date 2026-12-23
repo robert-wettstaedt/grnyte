@@ -1,12 +1,12 @@
+import { canDeleteFile, canEditFile } from '#entities/guidebook/file/permissions'
+import { userRegion } from '#entities/membership/region/access.harness'
 import {
   REGION_PERMISSION_ADMIN,
   REGION_PERMISSION_DELETE,
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
-} from '$lib/auth/session'
-import { userRegion } from '$lib/entities/membership/region/write/fixture'
+} from '#entities/membership/region/permissions'
 import { describe, expect, it } from 'vitest'
-import { canDeleteFile, canEditFile } from './permissions'
 
 const ME = 7
 const SOMEBODY_ELSE = 8

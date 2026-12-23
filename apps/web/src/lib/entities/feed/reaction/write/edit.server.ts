@@ -1,8 +1,6 @@
-import { checkRegionPermission, REGION_PERMISSION_READ } from '$lib/auth/session'
 import { formError } from '$lib/components/forms/validation/schemas'
 import type * as z from '$lib/components/forms/validation/zod'
 import { ERASED_COMMENT } from '$lib/entities/membership/user/account/delete.server'
-import { canModerate } from '$lib/entities/moderation/moderation/model/permissions'
 import { planRemoval } from '$lib/entities/moderation/moderation/model/subjects.server'
 import { recordRemoval, type Removal } from '$lib/entities/moderation/moderation/record/record.server'
 import { deletedComments, events, reactions, users, type Reaction } from '$lib/infra/db/schema/schema'
@@ -13,6 +11,8 @@ import type {
   postCommentSchema,
   toggleReactionSchema,
 } from '@grnyte/shared/entities/feed/reaction/schema'
+import { checkRegionPermission, REGION_PERMISSION_READ } from '@grnyte/shared/entities/membership/region/permissions'
+import { canModerate } from '@grnyte/shared/entities/moderation/moderation/permissions'
 import { error, invalid } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { deleteCommentSchema } from '../model/dto'

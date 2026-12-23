@@ -1,13 +1,11 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
-  import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth/session'
   import { searchOutcome } from '$lib/components/display/entity/EntitySearch/search.svelte'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { uploaded } from '$lib/entities/device/deviceId.svelte'
   import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
   import { areaTypeLabel } from '$lib/entities/guidebook/area/model/mapper'
-  import { canAddArea, canAddBlock, canAddParking } from '$lib/entities/guidebook/area/model/permissions'
   import { areaMapList } from '$lib/entities/guidebook/area/model/resources.svelte'
   import { blockMapList } from '$lib/entities/guidebook/block/model/resources.svelte'
   import GuidebookPicker, { type PickerItem } from '$lib/entities/guidebook/merge/picker/GuidebookPicker.svelte'
@@ -17,6 +15,8 @@
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { nameCollator } from '$lib/ui/i18n/collator'
   import { push } from '$lib/ui/navigation/navigation.svelte'
+  import { canAddArea, canAddBlock, canAddParking } from '@grnyte/shared/entities/guidebook/area/permissions'
+  import { checkRegionPermission, REGION_PERMISSION_EDIT } from '@grnyte/shared/entities/membership/region/permissions'
   import { ancestorDistances, findNearestSector, sectorDistances } from './sectorLocator'
 
   // The create entry point on the /explore map: a FAB (editors only) opens the region's create

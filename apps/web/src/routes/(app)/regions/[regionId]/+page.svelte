@@ -23,7 +23,6 @@
     regionDisplayName,
     seatState,
   } from '$lib/entities/membership/region/model/mapper'
-  import { canEditRegion } from '$lib/entities/membership/region/model/permissions'
   import { regionDetail, regionMemberList } from '$lib/entities/membership/region/model/resources.svelte'
   import { regionTags } from '$lib/entities/membership/region/settings/tagVocabulary'
   import { listRegionInvitations } from '$lib/entities/membership/region/write/regions.remote'
@@ -38,7 +37,6 @@
     updateRegionMemberRole,
   } from '$lib/entities/membership/region/write/writes'
   import type { AssignableRole } from '$lib/entities/membership/rolePermission/model/dto'
-  import { canModerate } from '$lib/entities/moderation/moderation/model/permissions'
   import { listRegionReports } from '$lib/entities/moderation/report/write/reports.remote'
   import { runCommand } from '$lib/infra/remote/access/mutation'
   import { m } from '$lib/paraglide/messages'
@@ -46,6 +44,8 @@
   import { notifyError, toaster, withUndo } from '$lib/ui/context/toast/toast'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
   import { back } from '$lib/ui/navigation/navigation.svelte'
+  import { canEditRegion } from '@grnyte/shared/entities/membership/region/permissions'
+  import { canModerate } from '@grnyte/shared/entities/moderation/moderation/permissions'
   import InvitationRow from './InvitationRow.svelte'
   import MemberRow from './MemberRow.svelte'
 

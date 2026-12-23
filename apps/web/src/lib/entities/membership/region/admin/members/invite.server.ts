@@ -24,12 +24,12 @@ import { inviteEmailContent } from '$lib/infra/email/messages/invite'
 import type { EmailLocale } from '$lib/infra/email/templates/shell'
 import { drainAfterCommit } from '$lib/infra/remote/access/authed.server'
 import { baseLocale, isLocale } from '$lib/paraglide/runtime'
+import { canEditRegion } from '@grnyte/shared/entities/membership/region/permissions'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, gt, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import type { UserInvitationItem, UserRegion } from '../../model/dto'
 import { acceptPath } from '../../model/paths'
-import { canEditRegion } from '../../model/permissions'
 import { lockRegionMembers } from '../ownership/guards.server'
 
 type Db = PostgresJsDatabase<typeof schema>

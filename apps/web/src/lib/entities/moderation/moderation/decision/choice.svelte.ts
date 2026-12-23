@@ -1,6 +1,6 @@
 import { getGlobalState } from '$lib/ui/context/global.svelte'
+import { offersRemovalChoice } from '@grnyte/shared/entities/moderation/moderation/permissions'
 import { tick } from 'svelte'
-import { offersRemovalChoice } from '../model/permissions'
 
 export function createRemovalChoice(regionFk: () => number, onDelete: () => Promise<unknown>) {
   const global = getGlobalState()

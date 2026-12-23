@@ -6,13 +6,6 @@
   import MoreMenu from '$lib/components/overlay/MoreMenu.svelte'
   import { uploaded } from '$lib/entities/device/deviceId.svelte'
   import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
-  import {
-    canAddArea,
-    canAddBlock,
-    canAddParking,
-    canDeleteArea,
-    canEditArea,
-  } from '$lib/entities/guidebook/area/model/permissions'
   import { deleteArea, restoreArea } from '$lib/entities/guidebook/area/write/writes'
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
   import GeolocationMeta from '$lib/entities/guidebook/attributes/geolocation/model/GeolocationMeta.svelte'
@@ -24,12 +17,19 @@
   import type { SaveState } from '$lib/entities/logbook/favorite/write/save.svelte'
   import { createRemovalChoice } from '$lib/entities/moderation/moderation/decision/choice.svelte'
   import RemovalChoice from '$lib/entities/moderation/moderation/decision/RemovalChoice.svelte'
-  import { canReport } from '$lib/entities/moderation/report/model/permissions'
   import ReportRow from '$lib/entities/moderation/report/triage/ReportRow.svelte'
   import type { Coords } from '$lib/map/base/map'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { withUndo } from '$lib/ui/context/toast/toast'
+  import {
+    canAddArea,
+    canAddBlock,
+    canAddParking,
+    canDeleteArea,
+    canEditArea,
+  } from '@grnyte/shared/entities/guidebook/area/permissions'
+  import { canReport } from '@grnyte/shared/entities/moderation/report/permissions'
   import EntityTools from '../../EntityTools.svelte'
 
   interface Props {

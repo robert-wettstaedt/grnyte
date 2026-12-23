@@ -5,6 +5,7 @@ import { createUpdateEvent } from '$lib/entities/feed/event/emit/event.server'
 import { routeExternalResources, routes, topoRoutes, type Route } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid } from '$lib/infra/remote/access/require.server'
+import { canDeleteRoute, canEditRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
 import { error } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'
 import { stampDeletedAt } from '../../area/model/area.server'
@@ -13,7 +14,6 @@ import { mergePair, refuseChangedSurvivor, refuseNewConflicts, type MergeRefuse 
 import { repoint, repointLevel } from '../../merge/write/repoint.server'
 import { recalcUserGradeAndRating } from '../attributes/user-grade.server'
 import { mergeRoutesSchema } from '../model/dto'
-import { canDeleteRoute, canEditRoute } from '../model/permissions'
 import { knownOffBlockLines, linesOffBlock } from './move.server'
 
 // Every field the person may choose, so a new one cannot be dropped here unnoticed.

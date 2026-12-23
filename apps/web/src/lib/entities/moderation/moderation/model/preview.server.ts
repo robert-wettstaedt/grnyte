@@ -8,10 +8,10 @@ import { entityHref } from '$lib/entities/ref/href'
 import { areas, ascents, blocks, files, reactions, routes, topos, users } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { requireRow } from '$lib/infra/remote/access/require.server'
+import { canModerate } from '@grnyte/shared/entities/moderation/moderation/permissions'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import type { RemovableKind, RemovalItem, RemovalPreview, removalTargetSchema } from './dto'
-import { canModerate } from './permissions'
 import { collectSubjects, holder, holderName } from './subjects.server'
 
 const NAMED = 1

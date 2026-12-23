@@ -1,10 +1,14 @@
-import { canDeleteCreatedRow, checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth/session'
-import type { UserRegion } from '$lib/entities/membership/region/model/dto'
+import {
+  canDeleteCreatedRow,
+  checkRegionPermission,
+  REGION_PERMISSION_EDIT,
+  type RegionAccess,
+} from '#entities/membership/region/permissions'
 
 /** The route's (or its block's) region is what governs who may change it. */
 type RoutePermissionTarget = { regionFk: number }
 
-export function canAddRoute(userRegions: UserRegion[], block: RoutePermissionTarget): boolean {
+export function canAddRoute(userRegions: readonly RegionAccess[], block: RoutePermissionTarget): boolean {
   return checkRegionPermission(userRegions, [REGION_PERMISSION_EDIT], block.regionFk)
 }
 
@@ -15,6 +19,6 @@ export const canDeleteRoute = canDeleteCreatedRow
  * READ, but only so a member logging an ascent can have their grade/rating opinion folded
  * into the route's community values (see recalcUserGradeAndRating): not to edit route content.
  */
-export function canEditRoute(userRegions: UserRegion[], route: RoutePermissionTarget): boolean {
+export function canEditRoute(userRegions: readonly RegionAccess[], route: RoutePermissionTarget): boolean {
   return checkRegionPermission(userRegions, [REGION_PERMISSION_EDIT], route.regionFk)
 }

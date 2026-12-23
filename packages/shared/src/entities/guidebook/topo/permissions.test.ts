@@ -1,7 +1,7 @@
-import { REGION_PERMISSION_EDIT, REGION_PERMISSION_READ } from '$lib/auth/session'
-import { userRegion } from '$lib/entities/membership/region/write/fixture'
+import { canEditTopo } from '#entities/guidebook/topo/permissions'
+import { userRegion } from '#entities/membership/region/access.harness'
+import { REGION_PERMISSION_EDIT, REGION_PERMISSION_READ } from '#entities/membership/region/permissions'
 import { describe, expect, it } from 'vitest'
-import { canEditTopo } from './permissions'
 
 describe('canEditTopo', () => {
   it('lets an editor into the topo editor', () => {

@@ -9,8 +9,8 @@ import { planRemoval } from '$lib/entities/moderation/moderation/model/subjects.
 import { ascents, files, users } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid, deletedBefore, requireRow } from '$lib/infra/remote/access/require.server'
+import { canEditAscent } from '@grnyte/shared/entities/logbook/ascent/permissions'
 import { and, eq, isNull } from 'drizzle-orm'
-import { canEditAscent } from '../model/permissions'
 import { recordAccolades } from '../summary/accolade.server'
 
 /**

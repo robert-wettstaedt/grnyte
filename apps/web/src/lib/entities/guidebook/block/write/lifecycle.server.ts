@@ -16,14 +16,14 @@ import {
   requireIssuedId,
   requireRow,
 } from '$lib/infra/remote/access/require.server'
+import { canAddBlock } from '@grnyte/shared/entities/guidebook/area/permissions'
+import { canDeleteBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, gt, gte, isNull, ne, sql } from 'drizzle-orm'
 import { hasDeletedAncestor, refreshAreaType, stampDeletedAt } from '../../area/model/area.server'
-import { canAddBlock } from '../../area/model/permissions'
 import { refuseMerged } from '../../merge/write/restore.server'
 import { attachGeolocation, removeGeolocation } from '../geolocation/geolocation.server'
 import { restoreBlockSchema, type DeleteBlockSnapshot } from '../model/dto'
-import { canDeleteBlock } from '../model/permissions'
 
 type Caller = Pick<Context, 'db' | 'user' | 'userRegions'>
 

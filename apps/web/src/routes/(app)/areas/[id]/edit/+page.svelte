@@ -7,13 +7,13 @@
   import { restoreFields, wasOf } from '$lib/components/forms/seed/was'
   import { rowNid, rowRef } from '$lib/entities/device/deviceId.svelte'
   import { areaActionSchema, type AreaFormInput } from '$lib/entities/guidebook/area/model/dto'
-  import { canEditArea } from '$lib/entities/guidebook/area/model/permissions'
   import { areaDetail } from '$lib/entities/guidebook/area/model/resources.svelte'
   import AreaFormFields from '$lib/entities/guidebook/area/write/AreaFormFields.svelte'
   import { updateArea } from '$lib/entities/guidebook/area/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { canEditArea } from '@grnyte/shared/entities/guidebook/area/permissions'
 
   const store = createFormStore(areaActionSchema)
   const global = getGlobalState()
