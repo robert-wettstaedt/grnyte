@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { MAX_TEXT_SCALE } from '../a11y/textScale'
 import { useAnnounce } from '../a11y/useAnnounce'
+import { Slide } from '../motion/Slide'
 import { ToastSurface, useToastColors } from './surface'
 import type { Toast, ToastType } from './toast'
 import { ToastAction } from './ToastAction'
@@ -15,31 +16,46 @@ const MARK: Record<ToastType, IconName | undefined> = {
   warning: 'alert-triangle',
 }
 
-export function ToastCard({ onAct, onClose, toast }: { onAct: () => void; onClose: () => void; toast: Toast }) {
+/** Slides in, and out once `leaving`. A swipe down is its close button. */
+export function ToastCard({
+  leaving,
+  onAct,
+  onClose,
+  onGone,
+  toast,
+}: {
+  leaving: boolean
+  onAct: () => void
+  onClose: () => void
+  onGone: (id: number) => void
+  toast: Toast
+}) {
   const colors = useToastColors()
   useAnnounce(toast.title)
   const mark = MARK[toast.type]
   return (
-    <ToastSurface>
-      <View style={styles.row}>
-        {mark == null ? null : <Icon color={colors.text} name={mark} size={20} />}
-        <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[styles.title, { color: colors.text }]}>
-          {toast.title}
-        </Text>
-        {toast.action == null ? null : (
-          <ToastAction busy={toast.busy} label={toast.action.label} onPress={onAct} testID="toastAction" />
-        )}
-        <Pressable
-          accessibilityLabel={en.common_close}
-          accessibilityRole="button"
-          onPress={onClose}
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-          testID="toastClose"
-        >
-          <Icon color={colors.text} name="close" size={18} />
-        </Pressable>
-      </View>
-    </ToastSurface>
+    <Slide from={400} id={toast.id} leaving={leaving} onGone={onGone} onSwipe={onClose}>
+      <ToastSurface>
+        <View style={styles.row}>
+          {mark == null ? null : <Icon color={colors.text} name={mark} size={20} />}
+          <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[styles.title, { color: colors.text }]}>
+            {toast.title}
+          </Text>
+          {toast.action == null ? null : (
+            <ToastAction busy={toast.busy} label={toast.action.label} onPress={onAct} testID="toastAction" />
+          )}
+          <Pressable
+            accessibilityLabel={en.common_close}
+            accessibilityRole="button"
+            onPress={onClose}
+            style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+            testID="toastClose"
+          >
+            <Icon color={colors.text} name="close" size={18} />
+          </Pressable>
+        </View>
+      </ToastSurface>
+    </Slide>
   )
 }
 

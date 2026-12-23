@@ -1,28 +1,18 @@
-import { ActionSheetIOS, Alert, findNodeHandle } from 'react-native'
-import { confirmButtons, type ConfirmAnswer, type ConfirmRequest } from './buttons'
+import type { ConfirmRequest } from './buttons'
+import { createConfirmer } from './request'
+
+/** The open question, for `ConfirmHost`. */
+export const questions = createConfirmer()
+
+/** The open notice, for `ConfirmHost`. Apart from the questions, so that a failure never answers an open one. */
+export const notices = createConfirmer()
 
 /**
  * Asks before a step that matters and answers what was chosen, `undefined` for Cancel. The dialog closes at once,
- * so the caller reports what the step did. This is iOS; Android has its own file.
+ * so the caller reports what the step did.
  */
-// shortcut: an iPhone centres the choice; SwiftUI's ConfirmationDialog anchors it there too, once `@expo/ui` 58.2 installs (#1447).
-export const confirm = (request: ConfirmRequest) =>
-  new Promise<ConfirmAnswer>((resolve) => {
-    const { message, second, title } = request
-    if (second == null) return Alert.alert(title, message, confirmButtons(request, resolve))
+export const confirm = (request: Omit<ConfirmRequest, 'alone'>) => questions.ask(request)
 
-    // Stacked, the main action is on top and Cancel at the bottom.
-    const buttons = confirmButtons(request, resolve).reverse()
-
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        anchor: findNodeHandle(second.anchor.current),
-        cancelButtonIndex: buttons.length - 1,
-        destructiveButtonIndex: buttons.flatMap(({ style }, index) => (style === 'destructive' ? [index] : [])),
-        message,
-        options: buttons.map(({ text }) => text),
-        title,
-      },
-      (index) => buttons[index]?.onPress(),
-    )
-  })
+/** Says something that only needs an OK, also over an open question. */
+export const notify = (notice: Pick<ConfirmRequest, 'action' | 'message' | 'title'>) =>
+  notices.ask({ ...notice, alone: true })

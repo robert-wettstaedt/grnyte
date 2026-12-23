@@ -5,7 +5,13 @@ import { ToastCard } from './ToastCard'
 const undo = { label: 'Undo', onPress: () => {} }
 
 const meta = {
-  args: { onAct: () => {}, onClose: () => {}, toast: { busy: false, id: 1, title: 'Route deleted', type: 'info' } },
+  args: {
+    leaving: false,
+    onAct: () => {},
+    onClose: () => {},
+    onGone: () => {},
+    toast: { busy: false, id: 1, title: 'Route deleted', type: 'info' },
+  },
   component: ToastCard,
   decorators: [
     (Story) => (

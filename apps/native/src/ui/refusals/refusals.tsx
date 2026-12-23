@@ -11,8 +11,6 @@ import { CARD_RADIUS } from '../toast/surface'
 import { notifyUndo, toaster } from '../toast/toaster'
 import { RefusalCard } from './RefusalCard'
 
-/** The web's: long enough to catch a mis-tap. The refusal stays on the device until then. */
-const DISCARD_TOAST_MS = 8000
 const stays = () => {}
 
 /** Every queued write the server refused, over whatever is open, until it is dismissed or discarded. */
@@ -34,7 +32,6 @@ export function RefusalNotices() {
   const discard = ({ dependents, id }: Refusal) => {
     setDiscarded((ids) => [...ids, id])
     const toast = notifyUndo({
-      duration: DISCARD_TOAST_MS,
       message: dependents == null ? en.queued_discarded : en.queued_discardedCreate,
       onClose: (undone) => {
         if (!undone) dismiss(id)

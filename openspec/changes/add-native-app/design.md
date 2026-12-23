@@ -688,8 +688,8 @@ replaced, never stacked.
 | `StatusPill`                   | grnyte status pill                                                                                     | grnyte status pill                                      |
 
 The toast and the status pill are the only custom overlays, beside the sibling pill on iOS
-(decision 26). The toast keeps the PWA's rules (bottom, at
-most 3, 5 s; `apps/web/src/lib/ui/context/toast/toast.ts`). The pill keeps its 250 ms show delay and 200 ms linger
+(decision 26). The toast keeps the PWA's place and times
+(bottom, 5 s; `apps/web/src/lib/ui/context/toast/toast.ts`), but shows one at a time, as Material asks. The pill keeps its 250 ms show delay and 200 ms linger
 (`apps/web/src/lib/components/status/pill/PillHost.svelte`) and everything screens offer through it on the
 web: sync and loading state, the feed's new-activity action (`EventFeed.svelte`), and the map's
 loading state and search or filter dismiss (`(map)/+layout.svelte`).

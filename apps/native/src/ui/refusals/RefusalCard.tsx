@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { refusalLines } from '../../sync/refusal'
 import { MAX_TEXT_SCALE } from '../a11y/textScale'
-import { ToastSurface, useToastColors } from '../toast/surface'
+import { TEXT_SIZE, ToastSurface, useToastColors } from '../toast/surface'
 import { ToastAction } from '../toast/ToastAction'
 
 /** One refused write: what was not saved and why, with the ways forward. */
@@ -58,8 +58,8 @@ export function RefusalCard({
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', paddingHorizontal: 6 },
-  line: { fontSize: 15 },
+  line: { fontSize: TEXT_SIZE },
   message: { flexDirection: 'row', gap: 8, paddingHorizontal: 18, paddingTop: 14 },
   texts: { flex: 1, gap: 4 },
-  title: { fontSize: 15, fontWeight: '600' },
+  title: { fontSize: TEXT_SIZE, fontWeight: '600' },
 })

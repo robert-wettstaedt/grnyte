@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
 import { MAX_TEXT_SCALE } from '../a11y/textScale'
-import { useToastColors } from './surface'
+import { ACTION_WEIGHT, TEXT_SIZE, useToastColors } from './surface'
 
 /** A worded button on a toast, or on what is drawn like one. */
 export function ToastAction({
@@ -20,6 +20,7 @@ export function ToastAction({
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ busy, disabled: busy }}
+      android_ripple={{ alpha: 0.1, color: action }}
       disabled={busy}
       onPress={onPress}
       style={({ pressed }) => [styles.action, pressed && styles.pressed]}
@@ -36,6 +37,6 @@ export function ToastAction({
 
 const styles = StyleSheet.create({
   action: { justifyContent: 'center', minHeight: 48, minWidth: 48, paddingHorizontal: 12 },
-  label: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
-  pressed: { opacity: 0.6 },
+  label: { fontSize: TEXT_SIZE, fontWeight: ACTION_WEIGHT, textAlign: 'center' },
+  pressed: process.env.EXPO_OS === 'android' ? {} : { opacity: 0.6 },
 })
