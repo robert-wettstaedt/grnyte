@@ -8,15 +8,11 @@ import * as schema from '$lib/infra/db/schema/schema'
 import { bunnyStreams, files, type File } from '$lib/infra/db/schema/schema'
 import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
-import {
-  DERIVATIVE_QUALITY,
-  DERIVATIVE_SIZES,
-  derivativePath,
-  orientedDimensions,
-} from '$lib/infra/media/images/derivatives'
+import { DERIVATIVE_QUALITY, derivativePath, orientedDimensions } from '$lib/infra/media/images/derivatives'
 import { getImageProvider } from '$lib/infra/media/images/provider.server'
 import { getVideoProvider } from '$lib/infra/media/videos/provider.server'
 import { authedRls, requireAuthed, type Context } from '$lib/infra/remote/access/authed.server'
+import { DERIVATIVE_SIZES } from '@grnyte/shared/media/images'
 import { extensionOf, isHeic, isImageFileName } from '@grnyte/shared/upload/limits'
 import { createId as createCuid2 } from '@paralleldrive/cuid2'
 import { error, isHttpError } from '@sveltejs/kit'

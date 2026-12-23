@@ -31,6 +31,8 @@ export interface StartDeps {
   appState: (listener: (active: boolean) => void) => () => void
   auth: SessionAuth<StoredSession> & { onAuthStateChange(listener: (event: string) => void): unknown }
   checkMs?: number
+  /** Deletes every cached image. */
+  clearImages: () => Promise<void>
   /** A test shortens the retry delays here. */
   connection?: SyncOptions
   database: {
@@ -133,6 +135,8 @@ export function createStart(deps: StartDeps) {
       // A failed clear must not keep the files: they are deleted next.
       await db?.disconnectAndClear().catch(() => undefined)
       await db?.close().catch(() => undefined)
+      // After the screens: a photo still on one would be written back.
+      await deps.clearImages().catch(() => undefined)
       try {
         // A file that will not go must not keep the session: opening the next account's database removes it.
         await deps.database.remove().catch(() => undefined)

@@ -8,7 +8,7 @@ describe('guard', () => {
   it('opens the app for the stored account, also when its token expired a day ago', async () => {
     const expired = { access_token: 't', expires_at: Math.floor(Date.now() / 1000) - DAY_S, user: { id: 'a' } }
 
-    expect(await guard(holding(JSON.stringify(expired)))).toEqual({ account: 'a', show: 'app' })
+    expect(await guard(holding(JSON.stringify(expired)))).toEqual({ account: 'a', show: 'app', token: 't' })
   })
 
   it('shows sign-in when nothing is stored', async () => {

@@ -1,6 +1,6 @@
 import { MAX_IMAGE_SIZE } from '@grnyte/shared/upload/limits'
 import { describe, expect, it } from 'vitest'
-import { formatFileSize, isValidSource, normalizeSource, sourceHost, stagingPath } from './upload'
+import { formatFileSize, isValidSource, normalizeSource, stagingPath } from './upload'
 
 describe('stagingPath', () => {
   it('prefixes the auth uid (the RLS scope) and keeps the extension', () => {
@@ -56,27 +56,5 @@ describe('normalizeSource / isValidSource', () => {
   it('rejects a scheme that would execute if it reached the link', () => {
     expect(isValidSource('javascript:alert(1)')).toBe(false)
     expect(isValidSource('data:text/html,<script>alert(1)</script>')).toBe(false)
-  })
-})
-
-describe('sourceHost', () => {
-  it('credits the host of a followable URL', () => {
-    expect(sourceHost('https://www.youtube.com/watch?v=x')).toBe('www.youtube.com')
-    expect(sourceHost('http://vimeo.com/1')).toBe('vimeo.com')
-  })
-
-  it('refuses a scheme that is not worth linking, however well it parses', () => {
-    // Whatever this returns becomes an href. `javascript:` parses as a URL, and with an
-    // authority it even yields a hostname that reads like a video site, so returning one
-    // would put a script-scheme link on the page under a plausible label.
-    expect(sourceHost('javascript:alert(1)')).toBeUndefined()
-    expect(sourceHost('javascript://example.com/%0aalert(1)')).toBeUndefined()
-    expect(sourceHost('data:text/html,<script>alert(1)</script>')).toBeUndefined()
-    expect(sourceHost('mailto:someone@example.com')).toBeUndefined()
-  })
-
-  it('leaves legacy free text as no host at all', () => {
-    expect(sourceHost('filmed by Jonas')).toBeUndefined()
-    expect(sourceHost(undefined)).toBeUndefined()
   })
 })

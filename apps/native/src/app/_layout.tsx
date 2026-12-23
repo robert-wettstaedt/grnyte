@@ -59,7 +59,7 @@ function Layout() {
       )
     }
     return (
-      <SignedIn account={view.account} key={view.account}>
+      <SignedIn account={view.account} key={view.account} storedToken={view.token}>
         <UploadProgress>
           <Screens
             account={view.account}

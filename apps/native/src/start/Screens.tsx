@@ -1,18 +1,11 @@
 import { usePowerSync, useStatus } from '@powersync/react'
-import { Stack } from 'expo-router'
-import { useEffect, useEffectEvent, useRef, useState, type ComponentProps } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Flows } from '../auth/flows'
 import { ProfileScreen } from '../auth/screens/ProfileScreen'
 import type { LegalPage } from '../auth/ui/TermsLine'
 import { MapLayersProvider } from '../map/layers/state'
 import { essentialsSynced } from '../sync/essentials'
-
-/** Over the map, which stays in view above it. */
-const MAP_SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
-  presentation: 'formSheet',
-  sheetAllowedDetents: [0.4, 0.9],
-  sheetGrabberVisible: true,
-}
+import { AppStack } from './AppStack'
 
 /**
  * The app, or the profile step for an account without a profile once its own rows have synced.
@@ -75,10 +68,7 @@ export function Screens({
   if (shown)
     return (
       <MapLayersProvider>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="map-layers" options={MAP_SHEET} />
-          <Stack.Screen name="map-credits" options={MAP_SHEET} />
-        </Stack>
+        <AppStack />
       </MapLayersProvider>
     )
   return (

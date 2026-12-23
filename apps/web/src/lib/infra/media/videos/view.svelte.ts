@@ -1,6 +1,7 @@
-import type { MediaFile, VideoReadiness } from '$lib/entities/guidebook/file/model/dto'
+import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { isVisible } from '$lib/ui/navigation/visible.svelte'
+import { videoState } from '@grnyte/shared/media/videos'
 import { bunnyHls, bunnyIframe, bunnyPreview, bunnyThumbnail } from './bunny/bunny'
 import { isObservedReady, probeUntilReady } from './observed.svelte'
 
@@ -13,9 +14,6 @@ export type VideoView =
   | { guid: string; kind: 'preparing' }
   | { hls: string; iframe: string; kind: 'playable'; poster: string; preview: string }
   | { kind: 'unavailable' }
-
-/** Which branch a surface draws, before the URLs are attached. */
-type TileState = 'media' | 'preparing' | 'unavailable'
 
 /**
  * The next derivative to try after one 404s: preview, then poster, then give up.
@@ -48,7 +46,7 @@ export function videoView(file: MediaFile): VideoView {
   if (guid == null) {
     return undefined
   }
-  switch (tileState(file.readiness, isObservedReady(guid))) {
+  switch (videoState(file.readiness, isObservedReady(guid))) {
     case 'preparing':
       return { guid, kind: 'preparing' }
     case 'unavailable':
@@ -87,21 +85,4 @@ export function watchReadiness(file: () => MediaFile): void {
     }
     return probeUntilReady(guid)
   })
-}
-
-/**
- * Private: the interface above is the test surface, so no caller can reach this and skip the
- * observation. An observation only ever promotes, so it cannot contradict the record.
- *
- * An absent readiness reads as playable, which is what `dto.ts` documents. It means the `files` row
- * is local before its `bunnyStream` row, a window measured in milliseconds, not a fourth state.
- */
-function tileState(readiness: undefined | VideoReadiness, observedReady: boolean): TileState {
-  if (observedReady) {
-    return 'media'
-  }
-  if (readiness === 'pending') {
-    return 'preparing'
-  }
-  return readiness === 'failed' ? 'unavailable' : 'media'
 }

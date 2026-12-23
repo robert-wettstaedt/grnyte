@@ -1,3 +1,4 @@
+import { PROBE_INTERVAL_MS } from '@grnyte/shared/media/videos'
 import { SvelteSet } from 'svelte/reactivity'
 import { bunnyHls } from './bunny/bunny'
 
@@ -11,9 +12,6 @@ import { bunnyHls } from './bunny/bunny'
 // SvelteSet, not `$state(new Set())`: Svelte proxies plain objects and arrays only, so a Set signals
 // nothing and every `$derived` reader here stays inert.
 const observed = new SvelteSet<string>()
-
-/** Slow, because in the healthy case no video is `pending`. */
-const PROBE_INTERVAL_MS = 30_000
 
 export const isObservedReady = (guid: string | undefined): boolean => guid != null && observed.has(guid)
 

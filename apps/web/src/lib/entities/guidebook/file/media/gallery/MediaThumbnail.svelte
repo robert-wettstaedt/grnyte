@@ -1,10 +1,10 @@
 <script lang="ts">
   import Avatar from '$lib/components/display/visual/Avatar.svelte'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
-  import type { DerivativeSize } from '$lib/infra/media/images/derivatives'
   import { videoView } from '$lib/infra/media/videos/view.svelte'
   import { m } from '$lib/paraglide/messages'
   import { openMedia } from '$lib/ui/navigation/navigation.svelte'
+  import type { DerivativeSize } from '@grnyte/shared/media/images'
   import type { ClassValue } from 'svelte/elements'
   import MediaTile from './MediaTile.svelte'
 

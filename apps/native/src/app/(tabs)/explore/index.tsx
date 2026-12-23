@@ -18,6 +18,9 @@ export default function Explore() {
       <Link href="/map" style={link} testID="openMap">
         Open the map
       </Link>
+      <Link href="/media" style={link} testID="openMedia">
+        Open the photos
+      </Link>
     </ScrollView>
   )
 }

@@ -30,7 +30,7 @@ By concern, no barrels:
   `filled` name needs.
 - `src/theme/`: `useTheme()` answers the colour roles of the appearance that is on, as hex values: the system's
   colours with grnyte's violet on iOS, a Material palette from the violet on Android. Draw no colour literal
-  outside it, except the map's own in `map/style.ts`, and text in the default colour through `ThemedText`:
+  outside it, except the map's own in `map/style.ts` and the photo viewer's, which is black and white in both appearances, and text in the default colour through `ThemedText`:
   plain `Text` is black on iOS in dark too.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
   module that touches the device (key store, files, app state, native crypto); no Node test loads it. It also defines the
@@ -46,6 +46,11 @@ By concern, no barrels:
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
 - `src/push/`: this phone's push registration as plain `.ts` rules, and the ask card.
+- `src/media/`: photos and videos. `sources.ts` is the one place that builds an image request: the account's token
+  for the app's own images, the `Referer` for the video host, and the account in the cache key. `AccountMedia`
+  provides it as `MediaContext`; a screen passes files (`FILE_SQL`, `toMediaFile`) to `MediaGrid` and opens
+  `/media/[id]` with the ids it pages through. The viewer's bar is the system's own (`viewer/bar/viewerBar.tsx`
+  fills it): only its contents fade, since a hidden header starts an iOS modal over.
 - `src/auth/screens/` and `src/auth/ui/`: the signed-out pages and the profile step, and what they are built
   from. A screen takes its flows as props, so its stories run without a server; the layout passes the real ones.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`

@@ -37,27 +37,6 @@ export const normalizeSource = (raw: string): string | undefined => {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
 }
 
-/**
- * The host to credit a clip to ("youtube.com"), or `undefined` when the stored value is not an
- * http(s) URL. Legacy rows predate the `z.url()` validation and hold free text, so every screen
- * that shows a source has to cope with one.
- */
-export const sourceHost = (source: string | undefined): string | undefined => {
-  if (!source) {
-    return undefined
-  }
-  try {
-    const url = new URL(source)
-    // Only a scheme a browser can follow, because whatever this names becomes an href. A
-    // `javascript:` value parses as a URL and can even carry a plausible hostname
-    // (`javascript://example.com/%0aalert(1)`), so crediting whatever parsed would put a
-    // script-scheme link behind a host that reads like a video site.
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.hostname : undefined
-  } catch {
-    return undefined
-  }
-}
-
 /** Whether a normalized source is something the server's `z.url()` will take. Empty is fine. */
 export const isValidSource = (source: string | undefined): boolean => {
   if (source == null) {

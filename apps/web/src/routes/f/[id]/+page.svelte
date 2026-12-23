@@ -22,13 +22,13 @@
   import { deleteFile, setFileVisibility } from '$lib/entities/guidebook/file/write/files.remote'
   import { legalReportHref } from '$lib/entities/moderation/report/model/href'
   import { entityHref, type EntityKind } from '$lib/entities/ref/href'
-  import { imageSrc } from '$lib/infra/media/images/derivatives'
   import { m } from '$lib/paraglide/messages'
   import Logo from '$lib/ui/assets/logo.svg'
   import { provideGlobalState, staticGlobalState } from '$lib/ui/context/global.svelte'
   import { notifyError, toaster } from '$lib/ui/context/toast/toast'
   import { setUnitPreference } from '$lib/ui/i18n/units.svelte'
   import { exit } from '$lib/ui/navigation/navigation.svelte'
+  import { imageSrc } from '@grnyte/shared/media/images'
   import { onDestroy, untrack } from 'svelte'
 
   const { data } = $props()

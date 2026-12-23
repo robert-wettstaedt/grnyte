@@ -2,7 +2,11 @@ import type { ExportedConfig } from 'expo/config-plugins'
 import { describe, expect, it } from 'vitest'
 import { appConfig, noWebCache } from './app.config'
 
-const PROD = { APP_VARIANT: 'production', EXPO_PUBLIC_API_ORIGIN: 'https://grnyte.rocks' }
+const PROD = {
+  APP_VARIANT: 'production',
+  EXPO_PUBLIC_API_ORIGIN: 'https://grnyte.rocks',
+  EXPO_PUBLIC_BUNNY_STREAM_HOSTNAME: 'videos.example',
+}
 const ids = (env: Record<string, string | undefined>) => {
   const { android, ios, name, scheme } = appConfig(env)
   return { bundle: ios?.bundleIdentifier, name, package: android?.package, scheme }
@@ -40,6 +44,11 @@ describe('the app variant', () => {
     expect(() => appConfig({ APP_VARIANT: 'production' })).toThrow('API_ORIGIN')
     expect(() => appConfig({ EXPO_PUBLIC_API_ORIGIN: 'https://grnyte.rocks' })).toThrow('API_ORIGIN')
   })
+})
+it('refuses a production build without the video host', () => {
+  const env = { ...PROD, EXPO_PUBLIC_BUNNY_STREAM_HOSTNAME: '' }
+
+  expect(() => appConfig(env)).toThrow('EXPO_PUBLIC_BUNNY_STREAM_HOSTNAME')
 })
 
 describe('push', () => {

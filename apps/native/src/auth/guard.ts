@@ -1,6 +1,7 @@
 import { STORAGE_KEY, type KeyValueStore } from './session'
 
-export type StartView = { account: string; show: 'app' } | { show: 'signIn' } | { show: 'tryAgain' }
+export type StartView =
+  { account: string; show: 'app'; token: string | undefined } | { show: 'signIn' } | { show: 'tryAgain' }
 
 /** What a start shows, from the session store alone: an expired token without a connection changes nothing. */
 export async function guard(store: Pick<KeyValueStore, 'getItem'>): Promise<StartView> {
@@ -10,14 +11,14 @@ export async function guard(store: Pick<KeyValueStore, 'getItem'>): Promise<Star
   } catch {
     return { show: 'tryAgain' }
   }
-  const account = stored == null ? undefined : accountOf(stored)
-  return account == null ? { show: 'signIn' } : { account, show: 'app' }
+  const session = stored == null ? undefined : sessionOf(stored)
+  return session == null ? { show: 'signIn' } : { ...session, show: 'app' }
 }
 
-function accountOf(stored: string): string | undefined {
+function sessionOf(stored: string): undefined | { account: string; token: string | undefined } {
   try {
-    const id: unknown = (JSON.parse(stored) as { user?: { id?: unknown } }).user?.id
-    return typeof id === 'string' ? id : undefined
+    const { access_token: token, user } = JSON.parse(stored) as { access_token?: string; user?: { id?: unknown } }
+    return typeof user?.id === 'string' ? { account: user.id, token } : undefined
   } catch {
     return undefined
   }
