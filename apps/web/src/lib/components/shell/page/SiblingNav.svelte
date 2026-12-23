@@ -6,8 +6,8 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { IconName } from '$lib/components/display/visual/Icon/icons'
   import KbdTooltip from '$lib/components/overlay/KbdTooltip.svelte'
+  import type { SheetNav } from '@grnyte/shared/navigation/siblings'
   import type { HTMLAttributes } from 'svelte/elements'
-  import { type SheetNav } from './siblingNav'
 
   interface Props {
     /** Larger touch targets, for the mobile sheet pill. */

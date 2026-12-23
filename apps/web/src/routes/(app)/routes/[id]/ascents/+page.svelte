@@ -19,11 +19,11 @@
   import { ASCENT_TYPES, STATUS } from '$lib/entities/logbook/ascent/type/AscentType.svelte'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
-  import { expectingMore, summaryOf } from '$lib/sync/resource/resource.svelte'
   import { refusalsAnswered } from '$lib/ui/connectivity/engine'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { motion, prefersStill } from '$lib/ui/context/motion.svelte'
   import { back } from '$lib/ui/navigation/navigation.svelte'
+  import { expectingMore, summaryOf } from '@grnyte/shared/sync/phase'
   import { flip } from 'svelte/animate'
   import { fade, slide } from 'svelte/transition'
 

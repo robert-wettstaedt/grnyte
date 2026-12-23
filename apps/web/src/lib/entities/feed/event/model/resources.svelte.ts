@@ -7,12 +7,7 @@ import {
   windowParameters,
   type WindowRow,
 } from '$lib/sync/powersync/streams/shape/eventRows'
-import {
-  createResource,
-  holdWhileArriving,
-  type QueryPhase,
-  type QueryResource,
-} from '$lib/sync/resource/resource.svelte'
+import { createResource, holdWhileArriving, type QueryResource } from '$lib/sync/resource/resource.svelte'
 import { queries } from '$lib/sync/zero/query/queries'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { getGlobalState } from '$lib/ui/context/global.svelte'
@@ -23,6 +18,7 @@ import {
   EVENT_WINDOW_SQL,
   EVENTS_BY_ID_SQL,
 } from '@grnyte/shared/powersync/sql'
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
 import type { EventObjectType } from './dto'
 import { toEvent, type EventListItem } from './mapper'
 

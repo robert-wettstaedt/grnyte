@@ -15,7 +15,6 @@
   import { REGIONLESS_PATHS } from '$lib/entities/membership/region/model/paths'
   import { reportClientError, reportIfOnline } from '$lib/infra/logging/capture/report'
   import { m } from '$lib/paraglide/messages.js'
-  import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
   import Logo from '$lib/ui/assets/logo.svg'
   import { discardRefusal, dismissRefusal, refusals, sessionMoved, storeBlocked } from '$lib/ui/connectivity/engine'
   import { isOnline } from '$lib/ui/connectivity/online.svelte'
@@ -27,6 +26,7 @@
   import { trackHistoryDepth } from '$lib/ui/navigation/navigation.svelte'
   import { syncPushSubscription } from '$lib/ui/pwa/push.svelte'
   import { isLeaving, wipeAndLeave } from '$lib/ui/pwa/worker/wipe'
+  import type { QueryPhase } from '@grnyte/shared/sync/phase'
   import { fade } from 'svelte/transition'
 
   const { children, data } = $props()

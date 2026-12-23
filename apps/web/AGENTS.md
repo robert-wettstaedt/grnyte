@@ -63,7 +63,7 @@ Supabase, Drizzle ORM.
   unknown without one, place it low. Never insert above rendered content or collapse reserved
   space. Skeletons wait ~250 ms.
 - Collection summaries (counts, charts, "n of N", sibling nav) read `summaryOf(phase, value)`
-  (`$lib/sync/resource/resource.svelte`), never `phase.kind === 'answered'`, which is for absence claims,
+  (`@grnyte/shared/sync/phase`), never `phase.kind === 'answered'`, which is for absence claims,
   form seeds and action gates. No component draws its own syncing pill: use
   `createPillSurface` / `pillSurface().offer` (`$lib/ui/connectivity/pill.svelte`); incidental lookups use `quietly`.
 - Page chrome renders in every state: `PageHeader` and the width container sit outside

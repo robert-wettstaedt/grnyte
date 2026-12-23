@@ -1,6 +1,7 @@
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DELETING_HOLD_MS, holdWhileDeleting, whileDeleting } from './deleting.svelte'
-import type { QueryPhase, QueryResource } from './resource.svelte'
+import type { QueryResource } from './resource.svelte'
 
 type Row = { name: string }
 

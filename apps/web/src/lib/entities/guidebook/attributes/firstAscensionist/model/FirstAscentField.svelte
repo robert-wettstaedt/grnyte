@@ -14,9 +14,9 @@
   import SkeletonRows from '$lib/components/feedback/Skeleton/SkeletonRows.svelte'
   import { firstAscensionistList } from '$lib/entities/guidebook/attributes/firstAscensionist/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
-  import { expectingMore } from '$lib/sync/resource/resource.svelte'
   import { quietly } from '$lib/ui/connectivity/pill.svelte'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { expectingMore } from '@grnyte/shared/sync/phase'
   import { fly } from 'svelte/transition'
 
   // Chips-in-a-box climber picker with typeahead over the region's first ascensionists.

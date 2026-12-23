@@ -1,13 +1,9 @@
 import { page } from '$app/state'
-import {
-  holdWhileArriving,
-  resolvePhase,
-  type QueryPhase,
-  type QueryResource,
-} from '$lib/sync/resource/resource.svelte'
+import { holdWhileArriving, resolvePhase, type QueryResource } from '$lib/sync/resource/resource.svelte'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { changedRows, sameRows } from '@grnyte/shared/powersync/rows'
 import { matchesText } from '@grnyte/shared/powersync/text'
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
 import { type Context, type InferResultType, type InitialQueryBuilder, type QueryBuilder } from '@tanstack/db'
 import { useLiveQuery } from '@tanstack/svelte-db'
 import { untrack } from 'svelte'

@@ -15,10 +15,10 @@
   import type { EventCategory } from '$lib/entities/feed/event/model/dto'
   import { userList } from '$lib/entities/membership/user/model/resources.svelte'
   import { m } from '$lib/paraglide/messages.js'
-  import { expectingMore } from '$lib/sync/resource/resource.svelte'
   import { quietly } from '$lib/ui/connectivity/pill.svelte'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { syncSearchParams } from '$lib/ui/navigation/navigation.svelte'
+  import { expectingMore } from '@grnyte/shared/sync/phase'
 
   const global = getGlobalState()
 

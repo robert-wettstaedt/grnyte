@@ -1,20 +1,9 @@
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { holdsPill, pillSurface, type PillSurface } from '$lib/ui/connectivity/pill.svelte'
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
 import type { HumanReadable, QueryOrQueryRequest, ReadonlyJSONValue } from '@rocicorp/zero'
 import type { Schema } from '../zero/zql-schema'
 import { defaultSource } from './source.svelte'
-
-/**
- * What a screen may say about a query, decided once. `answered` alone may state an absence;
- * `arriving` may summarise its rows (`summaryOf`); `partial` is offline rows never confirmed.
- */
-export type QueryPhase =
-  | { empty: boolean; kind: 'answered' }
-  | { excluded: boolean; kind: 'unavailable' }
-  | { kind: 'arriving' }
-  | { kind: 'error' }
-  | { kind: 'loading' }
-  | { kind: 'partial' }
 
 /** What pages and components see: the DTO-mapped rows, and the one answer about them. */
 export interface QueryResource<TOut> {
@@ -193,11 +182,6 @@ export function createResource<
   )
 }
 
-/** More rows may still come, the first included: a held space is worth keeping. */
-export function expectingMore(phase: QueryPhase): boolean {
-  return phase.kind === 'loading' || phase.kind === 'arriving'
-}
-
 /**
  * Holds the nearest pill while `resource` arrives. Call during component init, so it is the surface the
  * resource renders on; built outside a component, or `quietly`, it holds none rather than throwing.
@@ -272,18 +256,4 @@ export function resolveStatus({
 /** Whether a composite still watches the same views, in order. Any change is a new request. */
 export function sameViews(next: unknown[], previous: unknown[]): boolean {
   return next.length === previous.length && next.every((view, i) => view === previous[i])
-}
-
-/** A summary of a collection (a count, tallies, a sibling list) once it may show: answered, or
- *  arriving and not zero, since a zero claims absence. Offline fragments never summarise. */
-export function summaryOf<T extends number | { readonly length: number } | { readonly size: number }>(
-  phase: QueryPhase,
-  value: T,
-): T | undefined {
-  if (phase.kind === 'answered') {
-    return value
-  }
-  const counted: number | { readonly length: number } | { readonly size: number } = value
-  const size = typeof counted === 'number' ? counted : 'size' in counted ? counted.size : counted.length
-  return phase.kind === 'arriving' && size > 0 ? value : undefined
 }

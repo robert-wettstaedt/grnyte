@@ -1,4 +1,4 @@
-import type { SheetNav } from '$lib/components/shell/page/siblingNav'
+import type { SheetNav } from '@grnyte/shared/navigation/siblings'
 import type { Snippet } from 'svelte'
 
 let _title = $state<null | Snippet | string>(null)

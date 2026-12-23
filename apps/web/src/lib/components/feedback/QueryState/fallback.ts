@@ -1,4 +1,4 @@
-import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
 
 export type Fallback =
   | { excluded: boolean; kind: 'offline' }
