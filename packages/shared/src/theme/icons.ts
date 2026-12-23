@@ -20,6 +20,7 @@ export const ICONS = {
   'chevron-down': { lucide: 'chevron-down', md: 'keyboard_arrow_down', sf: 'chevron.down' },
   'chevron-left': { lucide: 'chevron-left', md: 'chevron_left', sf: 'chevron.left' },
   'chevron-right': { lucide: 'chevron-right', md: 'chevron_right', sf: 'chevron.right' },
+  'chevron-up': { lucide: 'chevron-up', md: 'keyboard_arrow_up', sf: 'chevron.up' },
   'circle-alert': { lucide: 'circle-alert', md: 'error', sf: 'exclamationmark.circle' },
   clock: { lucide: 'clock', md: 'schedule', sf: 'clock' },
   close: { lucide: 'x', md: 'close', sf: 'xmark' },
