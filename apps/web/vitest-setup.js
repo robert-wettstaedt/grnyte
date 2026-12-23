@@ -19,7 +19,12 @@ export function cancelPendingTimeouts() {
   pending.forEach((id) => clearTimeout(id))
   pending.clear()
 }
-afterAll(cancelPendingTimeouts)
+// An import nobody awaits (Modal's preload) runs without a document once the jsdom is gone. It can start a timeout too.
+export async function endFile() {
+  await vi.dynamicImportSettled()
+  cancelPendingTimeouts()
+}
+afterAll(endFile, 30_000)
 
 // A remote function cannot load under jsdom (see the `projects` comment in vite.config.ts), and every resource
 // reaches one through the read source. By default a server read never answers; a test that needs answers mocks it.
