@@ -93,6 +93,8 @@ Several agents share this repo and one local dev stack.
   after a clean round (`/start-issue` step 9); offer it after other non-trivial work. A review fanned to
   several sessions is one round: touch no tracked file until all have reported. Squash fixes into
   the commit they fix.
+- **Name simulators, containers and temp files `grnyte-<issue>`**, and clean up with `cleanup.sh`: builds stay until the
+  merge, "clean everything up" is `all` (`/grnyte-verify-native`, "Cleaning up").
 - **The browser is exclusive**: close your pages and say "browser is free". If you could not drive,
   report a finding as read, not driven.
 - **Start roadmap work with `/start-issue <n>`** from the main checkout: it links the change to its

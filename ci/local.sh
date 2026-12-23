@@ -21,7 +21,7 @@ DB=grnyte-ci-local
 
 case "${1:-}" in
   up)
-    docker rm -f "$DB" >/dev/null 2>&1 || true
+    docker rm -f -v "$DB" >/dev/null 2>&1 || true
     docker run -d --name "$DB" -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:25432:5432 postgres:16 >/dev/null
     until docker exec "$DB" pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done
     sleep 2
@@ -41,7 +41,7 @@ case "${1:-}" in
     "$@"
     ;;
   down)
-    docker rm -f "$DB" >/dev/null
+    docker rm -f -v "$DB" >/dev/null
     ;;
   *)
     echo "usage: $0 up | test [vitest args...] | run <command...> | down" >&2
