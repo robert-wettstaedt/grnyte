@@ -121,6 +121,9 @@ Storybook on the simulator and on devices.
   friends until its dependencies are cached, then `--offline` works. `xcodebuild` must run outside the sandbox,
   because the Swift package manager starts a sandbox of its own. `pod install` works there with
   `RCT_SKIP_CACHES=1` and `CP_HOME_DIR` and `CP_CACHE_DIR` pointed at a writable cache folder.
+- iOS writes every answer the app fetches to its web cache file, a sign-in's included, unless the answer says
+  `no-store`. `noWebCache` in `app.config.ts` empties that cache at launch and switches it off (a native change).
+  Android's cache keeps only `GET` answers.
 - `pod install` downloads the crypto module's OpenSSL from its GitHub release, checksum pinned in its podspec.
 - A text field is uncontrolled (`defaultValue`), and its return key submits the field's own text: under a slow JS
   thread a controlled field drops typed characters, and state misses the last keys before return.

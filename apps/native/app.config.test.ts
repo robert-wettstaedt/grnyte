@@ -1,5 +1,6 @@
+import type { ExportedConfig } from 'expo/config-plugins'
 import { describe, expect, it } from 'vitest'
-import { appConfig } from './app.config'
+import { appConfig, noWebCache } from './app.config'
 
 const PROD = { APP_VARIANT: 'production', EXPO_PUBLIC_API_ORIGIN: 'https://grnyte.rocks' }
 const ids = (env: Record<string, string | undefined>) => {
@@ -73,5 +74,32 @@ describe('the Android Release build', () => {
     const extraProguardRules = '-keep class * extends androidx.room.RoomDatabase { <init>(); }'
 
     expect(appConfig({}).plugins).toContainEqual(['expo-build-properties', { android: { extraProguardRules } }])
+  })
+})
+
+describe('the web cache', () => {
+  const launch = '  ) -> Bool {\n    let delegate = ReactNativeDelegate()\n    return true\n  }\n'
+
+  it('is emptied and switched off before anything is loaded at launch', () => {
+    const lines = noWebCache(launch).split('\n')
+    const at = (text: string) => lines.findIndex((line) => line.includes(text))
+
+    expect(at('URLCache.shared.removeAllCachedResponses()')).toBeGreaterThan(0)
+    expect(at('URLCache.shared = URLCache(memoryCapacity: 0, diskCapacity: 0)')).toBeGreaterThan(
+      at('URLCache.shared.removeAllCachedResponses()'),
+    )
+    expect(at('let delegate = ReactNativeDelegate()')).toBeGreaterThan(at('URLCache.shared = URLCache('))
+  })
+
+  it('is part of the config a build is generated from', () => {
+    expect((appConfig({}) as ExportedConfig).mods?.ios?.appDelegate).toBeTypeOf('function')
+  })
+
+  it('changes launch code it has already changed no further', () => {
+    expect(noWebCache(noWebCache(launch))).toBe(noWebCache(launch))
+  })
+
+  it('fails the build when the launch code is not the one it knows', () => {
+    expect(() => noWebCache('func application() {}')).toThrow('launch')
   })
 })
