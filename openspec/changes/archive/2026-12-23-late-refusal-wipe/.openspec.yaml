@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1506
+x-paths:
+  - apps/native/src/sync/start.ts
+  - apps/native/src/sync/start.test.ts
