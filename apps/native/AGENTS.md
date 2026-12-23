@@ -30,7 +30,9 @@ By concern, no barrels:
 - `src/loading/`: placeholders shaped like the content they stand for. A screen wraps itself in `LoadingScreen`
   (`screen/`), passes text through `LoadingText`, images through `LoadingImage` (`image/`) and list rows through
   `Row` (`row/`), so the loading and the loaded state share one tree and one height. Colours sit in `colors.ts`.
-- `src/map/`: the base map every map draws on (`BaseMap.tsx`), with its style, the tile policy and the
+- `src/handoff/`: what a guidebook screen writes or hands to another app: save a favorite, share a link, open
+  directions. `open.ts` touches the device; the rest are plain `.ts` rules with Node tests.
+- `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the
   directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
   folder imports another; `src/app/` passes what one needs from the other. Nothing outside `src/temp/` and

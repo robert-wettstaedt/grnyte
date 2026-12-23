@@ -182,7 +182,7 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
       opened while Feed shows.
 - [ ] 10.14 #1335 Save, share and directions handoffs (decision 34). Create: `app/` handoff helpers.
       Check: on each platform, share sends the link, directions opens Apple Maps or the Android chooser,
-      save works offline and uploads later.
+      save works offline and uploads later. Left: see a queued save reach the server from each platform.
 - [ ] 10.15 #1336 Distance line (decision 35). Blocked by #1290. Check: no prompt on open; "Show distance"
       asks; denied and approximate show nothing.
   - Apply note: a last known position older than 10 minutes counts as none, so the line shows
