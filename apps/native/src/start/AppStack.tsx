@@ -31,6 +31,10 @@ export function AppStack() {
           title: '',
         }}
       />
+      <Stack.Screen
+        name="(modals)"
+        options={{ animation: Platform.select({ android: 'slide_from_bottom' }), presentation: 'modal' }}
+      />
       <Stack.Screen name="map-layers" options={MAP_SHEET} />
       <Stack.Screen name="map-credits" options={MAP_SHEET} />
     </Stack>

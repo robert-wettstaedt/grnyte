@@ -65,6 +65,7 @@
       "apps/native/src/auth/screens/**",
       "apps/native/src/auth/ui/*.tsx",
       "apps/native/src/ui/**/*.tsx",
+      "apps/native/src/forms/**/*.tsx",
       // What draws on the map surface (Skia images, MapLibre layers, the glyph files): no unit runs it, its rules
       // are tested in the modules beside it and it is checked in stories on devices.
       "apps/native/src/map/glyphs.ts",

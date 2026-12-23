@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-23
+skip_specs: true
+x-issue: 1269
+x-paths:
+  - apps/native/**
+  - packages/shared/messages/**
+  - .fallowrc.jsonc
+  - .agents/skills/grnyte-verify-native/**
+  - openspec/changes/add-native-app/**

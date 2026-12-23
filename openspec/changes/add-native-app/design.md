@@ -435,7 +435,6 @@ platform-neutral contract, as the reference app does. Call sites never branch on
 | Difference                   | iOS                      | Android                            |
 | ---------------------------- | ------------------------ | ---------------------------------- |
 | Large titles                 | large title              | standard app bar                   |
-| Form close                   | Cancel                   | close cross                        |
 | Primary action on a tab root | prominent toolbar button | extended FAB                       |
 | Segmented control            | segmented `Picker`       | Material tabs or `SegmentedButton` |
 | Toast                        | grnyte toast             | snackbar                           |
@@ -656,8 +655,25 @@ the same height, and a pushed page shows above the sheet with the tab bar and a 
 
 **Top bar**
 
-- iOS: Cancel leading, Save trailing in `variant="prominent"`.
-- Android: a close cross leading, Save as a text action trailing.
+- iOS: Cancel leading as a close cross, Save trailing as a checkmark in `variant="prominent"`. Delete and Next stay
+  words, Delete without the prominent look. The action is greyed out until the required fields are filled.
+- Android: a close cross leading, Save as a text action trailing. It is never disabled: a press with a required field
+  empty marks every such field.
+- The title stands above the fields, not in the bar, so that it wraps and grows with the text size.
+
+**Fields and failures.** An optional field says "Optional", as in the web app; a field without a mark is required. What
+a field can fix shows at the field, and the first such field takes the focus. Any other failure is a small dialog.
+
+- iOS: rows of a grouped form, the small label above the text.
+- Android: Material's filled field in its look of June 2026.
+- "Optional" is the field's last line on both, where the hint and the error stand too. Beside the label it took width
+  from a control at the right, and the row wrapped too early. The right edge holds one thing: the field's control or
+  the error icon.
+- On Android that line stands inside the field's fill. Material draws it below, outside the fill, which split a joined
+  group at every optional field. Material's error colours keep the contrast inside: 5.0:1 in light, 5.5:1 in dark.
+- Up to three related fields are joined in a group, Material's connected text fields. An error keeps the group's shape
+  and makes its field taller. A message too long for one line wraps, where Material allows one line only.
+- Numbers, dates, choices, ratings and on/off follow in #1499 and join the same groups.
 
 These replace `Form.svelte`'s task bar (Cancel chip, title, submit `PageHeaderAction`). `waitFor` and
 the fingerprint rules carry over with the form logic in the shared library.
@@ -665,7 +681,7 @@ the fingerprint rules carry over with the form logic in the shared library.
 **Multi-step forms** (parking) are a nested stack inside the modal with no `presentation` of its
 own, as the reference app's order flow does.
 
-**Unsaved changes.** `usePreventRemove` while the form is dirty, with the platform's confirmation.
+**Unsaved changes.** `usePreventRemove` while the form is dirty, with the shared confirm dialog.
 On iOS the sheet's swipe-down must also ask. If the prototype shows `usePreventRemove` does not
 catch it, `gestureEnabled: false` applies while dirty.
 

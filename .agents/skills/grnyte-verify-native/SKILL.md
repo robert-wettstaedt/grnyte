@@ -7,17 +7,9 @@ description: Verify a new or changed screen or component of the native Expo app 
 
 This applies to every new or changed screen and every new reusable component in `apps/native`, before handing back. Temporary screens under `src/temp/` are exempt. Conventions and build facts are in `AGENTS.md` and `apps/native/AGENTS.md`.
 
-## Before building: native first
+## Before building
 
-Take the first option that does the job:
-
-1. Expo Router native navigation (stacks, tabs, sheets).
-2. `@expo/ui` universal components.
-3. `@expo/ui` platform-specific components (SwiftUI, Jetpack Compose).
-4. React Native core.
-5. Custom.
-
-Consult the `expo-ui`, `expo-native-ui`, `expo-router`, `expo-design-system` and `expo-animation` skills, Apple's Human Interface Guidelines and Material 3 first. When you build something custom, say in the hand-back which native element you considered.
+Follow "Guidelines first" and "Native first" in `apps/native/AGENTS.md`, section "UI".
 
 ## Story first
 

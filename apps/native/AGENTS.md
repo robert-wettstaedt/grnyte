@@ -24,6 +24,11 @@ By concern, no barrels:
 - `src/shell/`: what the navigator is built from, with stories.
 - `src/siblings/`: the bar that steps through siblings and holds a screen's primary action. A screen passes it
   `toSheetNav` over `summaryOf` its siblings, and the map sheet passes `hidden`. Its parts are Expo UI on Android.
+- `src/app/(modals)/`: every form, presented as a modal over the tabs. A form with steps is a folder with its own
+  stack. The page is `src/forms/FormScreen.tsx`; the question before input is discarded is `useLeaveGuard(dirty)`,
+  called where the form's values live: the page itself, or the steps' `_layout.tsx`, so it covers every step.
+  Links open a form's first step only: a later step has no Cancel. Its fields come from `src/forms/fields/`: rows of
+  a SwiftUI form on iOS, Material filled fields on Android.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which
@@ -40,7 +45,8 @@ By concern, no barrels:
 - `src/loading/`: placeholders shaped like the content they stand for. A screen wraps itself in `LoadingScreen`
   (`screen/`), passes text through `LoadingText`, images through `LoadingImage` (`image/`) and list rows through
   `Row` (`row/`), so the loading and the loaded state share one tree and one height.
-- `src/feedback/`: the vibrations, one function per meaning. Call it in the press itself, never after an answer.
+- `src/feedback/`: the vibrations, one function per meaning. Call it in the press itself, never after an
+  answer. `saveFailed` is the exception: the answer is what it reports.
 - `src/handoff/`: what a guidebook screen writes or hands to another app: save a favorite, share a link, open
   directions. `open.ts` touches the device; the rest are plain `.ts` rules with Node tests.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the
@@ -93,11 +99,28 @@ Storybook on the simulator and on devices.
 
 ## UI
 
+- **Guidelines first.** Before building or changing UI, open the pages on it in Apple's Human Interface Guidelines
+  and in Material 3 (`m3.material.io`, never Material 1 or 2), pictures included. For a Material component that is its
+  overview, specs and guidelines: the overview says when its look changed, and Compose can still default to the old
+  one. Search summaries do not count. Use a browser: a plain fetch of Material's site returns only the title. The first sketch or plan the user sees has a table
+  of the pages opened, as links, and every point where the design differs from them. No table: the design is not ready
+  to build. This rule stands only here; other docs point to it.
 - **Native first.** Before building a control, look for it in this order: Expo Router's native navigation
   (stacks, tabs, sheets), `@expo/ui` universal components, `@expo/ui` SwiftUI or Jetpack Compose components,
   React Native core, and only then something custom. The `expo-ui`, `expo-native-ui`, `expo-router`,
-  `expo-design-system` and `expo-animation` skills, Apple's Human Interface Guidelines and Material 3 come
-  before any new design. A custom control names in its hand-back the native one that did not fit.
+  `expo-design-system` and `expo-animation` skills come before any new design. A custom control names in its
+  hand-back the native one that did not fit.
+- **Forms** follow the user's decisions, and an exception needs their approval first:
+  - The action follows each system: iOS greys it out until the required fields are filled, Android never disables it
+    and each empty field says it is required.
+  - Optional fields say "Optional", in every form of both apps: small and muted as the field's last line, below its
+    text or its label. An error takes its place. The right edge is for one thing only, the field's own control or the
+    error icon. A field without a mark is required.
+  - Every field stands in a `FieldGroup`, up to three related ones joined and one alone in its own. An error keeps the group's shape and only makes its field taller.
+  - A failure no field is to blame for is a small dialog. What a field can fix shows at the field, all at once, and the
+    first failing field takes the focus. iOS cannot reach a field scrolled far away, so a dialog names it there.
+    On an iPhone in landscape the error stands beside the label, clear of the keyboard.
+  - The title stands above the fields, where it wraps and grows with the text size, never cut off in the bar.
 - **Compare with the PWA.** Before building a native screen, and again before hand-over, read its PWA
   counterpart and list every difference in behaviour, texts, states, field order and styling as fixed, on
   purpose or open.
@@ -163,8 +186,14 @@ Storybook on the simulator and on devices.
 - A debug build still loads its JavaScript from Metro when the phone's port 8081 reaches one, whoever started it,
   and only otherwise from its built-in bundle. Map 8081 to your own Metro (`adb reverse tcp:8081 tcp:<port>`) or
   remove the mapping. A JavaScript-only change then needs no new build: restart Metro and the app.
-- React Native draws edge to edge on Android, so the window does not shrink for the keyboard: a form sits in a
-  `KeyboardAvoidingView` with `behavior="padding"` on both platforms.
+- React Native draws edge to edge on Android, so the window does not shrink for the keyboard: a page of fields sits in
+  a `KeyboardAvoidingView` with `behavior="padding"`. `AuthPage`, without a native bar, uses it on both platforms;
+  `FormBody` uses it on Android only, because on iOS the SwiftUI form keeps the focused field visible itself.
+- A SwiftUI `Form` cannot be scrolled from JavaScript (`scrollPosition` does nothing on it), so what must be seen after
+  an action sits above the form or in a dialog. A modifier that comes and goes on a SwiftUI field makes it a new
+  field, which closes the keyboard: keep it in the list and change its value.
+- A scroll view under a native iOS bar needs `scrollToOverflowEnabled`: React Native clamps the scroll to a focused
+  field without counting the bar, and the field's label ends up behind it.
 - TalkBack reads a filled text field's text in place of its `accessibilityLabel`. Tie the visible label to the
   input as well: `nativeID` on the label, `accessibilityLabelledBy` on the input.
 - Every text field has a visible label above it and a placeholder in the muted colour: an example value where
