@@ -10,11 +10,11 @@ import { Screens } from '../start/Screens'
 import { SignedIn } from '../start/SignedIn'
 import { TryAgain } from '../start/TryAgain'
 import { API_ORIGIN, app, events, flows, push, store, VERSION } from '../sync/native'
-import { Refusals } from '../temp/refusals/Refusals'
 import { SignOutButton } from '../temp/signout/SignOutButton'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
 import { AppTheme } from '../theme/AppTheme'
 import { UploadProgress } from '../ui/pill/upload/UploadProgress'
+import { RefusalNotices } from '../ui/refusals/refusals'
 import { ToastHost } from '../ui/toast/ToastHost'
 
 function Layout() {
@@ -71,9 +71,10 @@ function Layout() {
             sessionEnded={app.sessionEnded}
           />
         </UploadProgress>
-        <Refusals />
         <UpdateNotice build={VERSION} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
-        <ToastHost />
+        <ToastHost>
+          <RefusalNotices />
+        </ToastHost>
       </SignedIn>
     )
   }

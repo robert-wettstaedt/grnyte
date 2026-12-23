@@ -28,9 +28,10 @@ import { createApi } from '../auth/api'
 import { createAuth } from '../auth/client'
 import { createFlows } from '../auth/flows'
 import { guard } from '../auth/guard'
+import { fill } from '../auth/message'
 import { sessionStore } from '../auth/session'
 import { createPush, type PushDeps } from '../push/push'
-import { fill, refusalNotice } from './refusal'
+import { refusalNotice } from './refusal'
 import { createStart } from './start'
 
 /** A folder of its own, so clearing the device is deleting what is in it. */

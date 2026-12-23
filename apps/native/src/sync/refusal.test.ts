@@ -1,11 +1,12 @@
+import en from '@grnyte/shared/messages/en'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
-import type { QueueEntry, Subject } from '@grnyte/shared/queue/queue'
+import type { QueueEntry, Refusal, Subject } from '@grnyte/shared/queue/queue'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { fill, refusalNotice, subjectLine } from './refusal'
+import { refusalLines, refusalNotice, subjectLine } from './refusal'
 
 let dir: string
 let db: PowerSyncDatabase
@@ -74,6 +75,44 @@ describe('refusalNotice', () => {
   })
 })
 
+describe('refusalLines', () => {
+  const lines = (refusal: Partial<Refusal>) =>
+    refusalLines({ args: '{}', id: 'w1', message: 'error_offline_title', name: 'log', ...refusal })
+
+  it('names the change and the reason, a message key resolved with its parameters', () => {
+    expect(lines({ message: '{"message":"error_server_title"}', subject: route })).toEqual([
+      'Route Midnight Lightning: ascent not saved',
+      en.error_server_title,
+    ])
+    expect(lines({ message: '{"message":"queued_conflictByOffline","params":{"name":"Ada"}}' })[1]).toBe(
+      'Ada changed this while you were offline',
+    )
+  })
+
+  it('words an unknown subject, a bare key, a plain sentence and no message', () => {
+    expect(lines({ message: 'error_server_title' })).toEqual([
+      'A change from this device wasn’t saved',
+      en.error_server_title,
+    ])
+    expect(lines({ message: 'The server is closed.' })[1]).toBe('The server is closed.')
+    expect(lines({ message: 'toString' })[1]).toBe('toString')
+    expect(lines({ message: null })[1]).toBe(en.error_generic_title)
+  })
+
+  it('counts what waits with a kept create', () => {
+    expect(lines({ dependents: 0 })).toHaveLength(2)
+    expect(lines({ dependents: 1 })[2]).toBe('1 more change depends on it and waits with it.')
+    expect(lines({ dependents: 3 })[2]).toBe('3 more changes depend on it and wait with it.')
+  })
+
+  it('says when the subject of a refused edit is gone, and only then', () => {
+    const gone = 'It was deleted meanwhile, so your edit cannot be opened again.'
+    expect(lines({ writes: ['{}'] })[2]).toBe(gone)
+    expect(lines({ href: '/ascents/1/edit', writes: ['{}'] })).toHaveLength(2)
+    expect(lines({})).toHaveLength(2)
+  })
+})
+
 describe('subjectLine', () => {
   it('words a nameless block by its place and anything else nameless as unnamed', () => {
     expect(subjectLine({ kind: 'block', name: '', order: 2, page: 'blocks:1', what: 'move' })).toBe(
@@ -82,11 +121,5 @@ describe('subjectLine', () => {
     expect(subjectLine({ kind: 'sector', name: ' ', page: 'areas:1', what: 'edit' })).toBe(
       'Sector Unnamed: edit not saved',
     )
-  })
-})
-
-describe('fill', () => {
-  it('fills every place and leaves an unknown one empty', () => {
-    expect(fill('{count} of {count}, {other}', { count: 3 })).toBe('3 of 3, ')
   })
 })

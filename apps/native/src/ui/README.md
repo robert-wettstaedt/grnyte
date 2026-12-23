@@ -21,6 +21,8 @@ Pairs to copy: `confirm/confirm.ts`, `toast/surface.tsx` and `toast/useBottomRoo
   anywhere once the signed-in layout is mounted: one made in a screen's first effect is dropped. At most 3 show at
   once, for 5 s, a failure for 8 s, an Undo until it is closed. After an `await` on the network, check that the same
   account is still signed in before you make one.
+- **Refusal notice**: `refusals/refusals.tsx` stands above the toasts and shows every queued write the server refused
+  until someone answers it. A screen does nothing for it.
 - **Confirm step**: `await confirm({ title, action, destructive })` from `confirm/confirm.ts` answers `'action'`,
   `'second'` or `undefined`. It is for a step that Undo cannot take back.
 - **Status pill**: a navigator with `screenLayout={pillScreen}` gives each screen a pill, and a screen calls

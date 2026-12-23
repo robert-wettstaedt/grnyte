@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { StyleSheet, useColorScheme, View } from 'react-native'
 import { useTheme } from '../../theme/useTheme'
 
+export const CARD_RADIUS = 26
+
 /** What a toast is drawn on: Liquid Glass, or a plain card before iOS 26. Android has its own file. */
 export function ToastSurface({ children }: { children: ReactNode }) {
   const { surface } = useTheme()
@@ -24,6 +26,6 @@ export function useToastColors() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 26 },
+  card: { borderRadius: CARD_RADIUS },
   shadow: { shadowOffset: { height: 4, width: 0 }, shadowOpacity: 0.2, shadowRadius: 12 },
 })
