@@ -5,6 +5,9 @@ export const TABS = [
   { href: '/profile', icon: 'profile', label: 'tab_profile', name: 'profile' },
 ] as const
 
+export const PILL_HEIGHT = 64
+export const PILL_GAP = 12
+
 /** Material's expanded width and its compact height: a rail needs both. */
 export function barShape({
   height,
@@ -20,6 +23,10 @@ export function barShape({
   const sheet = width < 600 && height >= 480 && /^\/explore\/place(\/|$)/.test(pathname)
   return sheet ? 'hidden' : 'pill'
 }
+
+/** The room the bar and the system take at the bottom: the rail is at the side. */
+export const barRoom = (shape: ReturnType<typeof barShape>, bottom: number) =>
+  bottom + (shape === 'pill' ? PILL_GAP + PILL_HEIGHT + PILL_GAP : 0)
 
 export function initials(name: string): string {
   const [first = '', second = ''] = name.trim().split(/\s+/)

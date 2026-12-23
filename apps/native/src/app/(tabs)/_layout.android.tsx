@@ -8,11 +8,9 @@ import { BarInsetContext } from '../../shell/barInset'
 import { useOwnName } from '../../shell/ownName'
 import { ProfileIcon } from '../../shell/ProfileIcon'
 import { TabItem } from '../../shell/TabItem'
-import { barShape, TABS } from '../../shell/tabs'
+import { barRoom, barShape, PILL_GAP, PILL_HEIGHT, TABS } from '../../shell/tabs'
 import { useTheme } from '../../theme/useTheme'
 
-const PILL_HEIGHT = 64
-const PILL_GAP = 12
 const RAIL_WIDTH = 96
 
 type BarStyle = { fill: string; hidden: boolean; insets: EdgeInsets; width: number }
@@ -28,7 +26,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs style={{ flex: 1, flexDirection: bar.direction }}>
-      <BarInsetContext value={insets.bottom + (shape === 'pill' ? PILL_GAP + PILL_HEIGHT + PILL_GAP : 0)}>
+      <BarInsetContext value={barRoom(shape, insets.bottom)}>
         <TabSlot style={{ flex: 1 }} />
       </BarInsetContext>
       <TabList asChild>

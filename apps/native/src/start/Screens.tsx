@@ -5,6 +5,7 @@ import type { Flows } from '../auth/flows'
 import { ProfileScreen } from '../auth/screens/ProfileScreen'
 import type { LegalPage } from '../auth/ui/TermsLine'
 import { MapLayersProvider } from '../map/layers/state'
+import { essentialsSynced } from '../sync/essentials'
 
 /** Over the map, which stays in view above it. */
 const MAP_SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
@@ -35,7 +36,7 @@ export function Screens({
 }) {
   const database = usePowerSync()
   const status = useStatus()
-  const synced = status.forStream({ name: 'essentials', parameters: null })?.subscription.hasSynced === true
+  const synced = essentialsSynced(status)
   /** A row that arrives after the first read, as when the profile was completed elsewhere, ends the step. */
   const syncedAt = status.lastSyncedAt?.getTime()
   const [profile, setProfile] = useState<'done' | 'missing' | 'unknown'>(newAccount ? 'missing' : 'unknown')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { barShape, initials } from './tabs'
+import { barRoom, barShape, initials } from './tabs'
 
 describe('barShape', () => {
   it.each([
@@ -31,6 +31,10 @@ describe('barShape', () => {
     expect(barShape({ height: 800, pathname: '/explore/places', width: 360 })).toBe('pill')
     expect(barShape({ height: 800, pathname: '/explore', width: 360 })).toBe('pill')
   })
+})
+
+it('keeps room at the bottom for the pill and its gaps, and for the system alone without one', () => {
+  expect([barRoom('pill', 24), barRoom('rail', 24), barRoom('hidden', 24)]).toEqual([112, 24, 24])
 })
 
 describe('initials', () => {

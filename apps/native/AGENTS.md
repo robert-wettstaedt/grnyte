@@ -17,6 +17,8 @@ By concern, no barrels:
   `useBarInset()`, which is 0 on iOS, where the first scroll view of a tab is inset by the system.
 - `src/start/`: what the root layout shows around the screens: the signed-in account's providers, the choice between
   the app and the profile step (`Screens.tsx`), and the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
+- `src/ui/`: the toast, the confirm step and the status pill, and `README.md`: where a platform difference lives and
+  how to write one.
 - `src/shell/`: what the navigator is built from, with stories.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
@@ -110,6 +112,8 @@ Storybook on the simulator and on devices.
   `npm ls <name>`; if a second copy appears, restore the committed lockfile and install once.
 - Storybook needs one copy of `@storybook/react-native-theming`, so it is a dev dependency of its own. With a copy
   under each Storybook package every story stops with "Cannot read property 'size' of undefined".
+- On Android a `SafeAreaProvider` ignores `pointerEvents` and takes every touch. Put the content inside it, never the
+  provider over the content (`src/ui/pill/PillHost.tsx`).
 - `@powersync/node` is pinned to the last release on the same `@powersync/common` as the React Native SDK.
 - Native module versions come from `node_modules/expo/bundledNativeModules.json`. `npx expo install` can fail
   where the npm config refuses releases younger than a few days; then install those versions by hand. For the
