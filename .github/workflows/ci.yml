@@ -42,6 +42,7 @@ env:
   PUBLIC_BUNNY_STREAM_LIBRARY_ID: foobar
   PUBLIC_BUNNY_STREAM_HOSTNAME: foobar
   CRON_API_KEY: foobar
+  CONDICASTER_FIXTURES: 1
 
 jobs:
   # Split by file across runners, each with its own Postgres: free on a public repo, and the suite is

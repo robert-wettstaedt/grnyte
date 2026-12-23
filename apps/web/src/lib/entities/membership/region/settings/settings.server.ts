@@ -1,5 +1,5 @@
 /**
- * The one way to write a key of a region's `settings`. It is a single jsonb blob with two
+ * The one way to write a key of a region's `settings`. It is a single jsonb blob of
  * independently edited keys, so every write locks the row, proves the key read whole, and merges.
  *
  * Separate from `settings.ts` because that one is isomorphic and cannot import drizzle.
@@ -38,6 +38,7 @@ export interface WritableKey<K extends keyof RegionSettings> {
 
 /** Which completeness flag answers for which key. */
 const completeness: { [K in keyof RegionSettings]: (stored: StoredSettings) => boolean } = {
+  forecast: (stored) => stored.readable,
   mapLayers: (stored) => stored.layersComplete,
   tags: (stored) => stored.tagsComplete,
 }

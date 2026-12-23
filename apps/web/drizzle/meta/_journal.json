@@ -603,6 +603,13 @@
       "when": 1797962838685,
       "tag": "0160_device_push_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 161,
+      "version": "7",
+      "when": 1797977168916,
+      "tag": "0161_forecast",
+      "breakpoints": true
     }
   ]
 }

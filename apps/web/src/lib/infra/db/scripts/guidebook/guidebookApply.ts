@@ -558,6 +558,8 @@ export async function applyOps(tx: Tx, db: Db, ops: Ops, ctx: ApplyContext) {
           await tx`update blocks set geolocation_fk = ${geo} where id = ${o.into} and geolocation_fk is null`
         }
         await tx`delete from import_refs where ${tx(`${kind}_fk`)} = ${o.gone}`
+        // One link per block or area, and the survivor may have its own.
+        await tx`delete from forecast_links where ${tx(`${kind}_fk`)} = ${o.gone}`
         await repoint(tx, CONTAINERS[kind], o.gone, o.into)
         if (geo != null) {
           await tx`delete from geolocations g where g.id = ${geo}

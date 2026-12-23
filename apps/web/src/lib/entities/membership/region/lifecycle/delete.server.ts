@@ -51,6 +51,9 @@ type Db = PostgresJsDatabase<typeof schema>
  * reactions, changes and notifications; membership notices have no event and go by region.
  */
 export async function deleteRegionRows(tx: Db, regionFk: number): Promise<FileStorageTarget[]> {
+  // First, as a forecast refresh holds this row when it reaches for the area's: the other order deadlocks.
+  // Not `for update`, which would also stop a member's edit halfway, and deadlock with that.
+  await tx.select({ id: regions.id }).from(regions).where(eq(regions.id, regionFk)).for('no key update')
   await tx.delete(events).where(eq(events.regionFk, regionFk))
   await tx.delete(notifications).where(eq(notifications.regionFk, regionFk))
   await tx.delete(favorites).where(eq(favorites.regionFk, regionFk))

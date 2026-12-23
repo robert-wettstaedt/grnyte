@@ -1,5 +1,6 @@
 import { APP_PERMISSION_ADMIN } from '$lib/auth/session'
 import type * as z from '$lib/components/forms/validation/zod'
+import type { ForecastDay, ForecastHour } from '$lib/entities/guidebook/attributes/forecast/provider/schema'
 import { videoReadiness } from '$lib/entities/guidebook/file/model/dto'
 import { DEFAULT_MAX_MEMBERS } from '$lib/entities/membership/region/model/limits'
 import type { RegionSettings } from '$lib/entities/membership/region/settings/settings'
@@ -2314,6 +2315,93 @@ export const userCounters = table('user_counters', {
     .references((): AnyColumn => authUsers.id, { onDelete: 'cascade' }),
   notifications: bigint('notifications', { mode: 'number' }).notNull().default(0),
 }).enableRLS()
+
+/** Region key of the forecast tables. Unlike `baseRegionFields` it cascades, so region deletion needs no step for them. */
+const forecastFields = {
+  ...baseFields,
+  /** Written in fixture mode: a server or a build outside it treats the row as absent. */
+  fixture: boolean('fixture').notNull(),
+  regionFk: integer('region_fk')
+    .notNull()
+    .references((): AnyColumn => regions.id, { onDelete: 'cascade' }),
+}
+
+/** One day of CondiCaster's forecast for one of its crags, kept per region so no region learns what another reads.
+ *  A row without `data` is a claim: a request is on its way. */
+export const forecastRecords = table(
+  'forecast_records',
+  {
+    ...forecastFields,
+    /** CondiCaster's id, not a row of ours. */
+    cragId: integer('crag_id').notNull(),
+    cragName: text('crag_name').notNull(),
+    data: jsonb().$type<ForecastDay | ForecastHour[]>(),
+    /** The day in the crag's own timezone. */
+    date: date({ mode: 'string' }).notNull(),
+    fetchedAt: timestamp('fetched_at', { withTimezone: true }),
+    refreshAfter: timestamp('refresh_after', { withTimezone: true }).notNull(),
+    resolution: text({ enum: ['daily', 'hourly'] }).notNull(),
+    timezone: text(),
+  },
+  (table) => [
+    uniqueIndex('forecast_records_key_idx').on(table.regionFk, table.cragId, table.date, table.resolution),
+    ...createBasicTablePolicies('forecast_records', table.regionFk, ['insert', 'update', 'delete']),
+  ],
+).enableRLS()
+
+/** Which CondiCaster crag an area or block reads its forecast from; `crag_id` null when there is none. */
+export const forecastLinks = table(
+  'forecast_links',
+  {
+    ...forecastFields,
+    areaFk: integer('area_fk')
+      .unique()
+      .references((): AnyColumn => areas.id, { onDelete: 'cascade' }),
+    blockFk: integer('block_fk')
+      .unique()
+      .references((): AnyColumn => blocks.id, { onDelete: 'cascade' }),
+    cragId: integer('crag_id'),
+    recheckAfter: timestamp('recheck_after', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    check('forecast_links_one_object', sql`num_nonnulls(${table.areaFk}, ${table.blockFk}) = 1`),
+    index('forecast_links_region_fk_idx').on(table.regionFk),
+    ...createBasicTablePolicies('forecast_links', table.regionFk, ['insert', 'update', 'delete']),
+  ],
+).enableRLS()
+
+/** The grid cells a region looked up. No policies and never synced: the cell says roughly where the region climbs.
+ *  `checked_at` is null while a lookup is on its way. */
+export const forecastCells = table(
+  'forecast_cells',
+  {
+    ...forecastFields,
+    cell: text().notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true }),
+    cragId: integer('crag_id'),
+    cragName: text('crag_name'),
+    recheckAfter: timestamp('recheck_after', { withTimezone: true }).notNull(),
+    timezone: text(),
+  },
+  (table) => [uniqueIndex('forecast_cells_key_idx').on(table.regionFk, table.cell)],
+).enableRLS()
+
+/** Requests sent to CondiCaster per region and UTC day. Outlives its region and its owner, so deleting a region does
+ *  not buy a fresh budget. No policies: only the refresh reads or writes it. */
+export const forecastUsage = table(
+  'forecast_usage',
+  {
+    ...baseFields,
+    day: date({ mode: 'string' }).notNull(),
+    /** The region's owner when the row was created; a handover leaves it. */
+    ownerFk: integer('owner_fk').references((): AnyColumn => users.id, { onDelete: 'set null' }),
+    regionFk: integer('region_fk').references((): AnyColumn => regions.id, { onDelete: 'set null' }),
+    requests: integer().notNull(),
+    /** The time a 429 named: no request of the region before it. */
+    retryAfter: timestamp('retry_after', { withTimezone: true }),
+  },
+  (table) => [uniqueIndex('forecast_usage_region_day_idx').on(table.regionFk, table.day)],
+).enableRLS()
 
 /** The write ids `/api/sync/mutate` has applied, with their answers, so a write sent twice applies once.
  *  No policies: only that route writes it, on the login role. Swept after 30 days. */

@@ -27,6 +27,7 @@ import {
   GOTRUE_CONTRACT_VERSION,
   unconfiguredProviders,
 } from './authConfig'
+import { checkCondicaster } from './condicaster'
 
 const failures: string[] = []
 
@@ -169,6 +170,10 @@ if (publicVapid.length > 0 && privateVapid.length > 0) {
   check(decoded(publicVapid) === 65, 'PUBLIC_VAPID_KEY decodes to a 65-byte P-256 public key')
   check(decoded(privateVapid) === 32, 'PRIVATE_VAPID_KEY decodes to a 32-byte P-256 private key')
 }
+
+const forecast = await checkCondicaster(process.env.CONDICASTER_API_KEY ?? '')
+if (forecast.level === 'warn') console.log(`warn  ${forecast.message}`)
+else check(forecast.level === 'ok', forecast.message)
 
 console.log(failures.length === 0 ? '\nall good' : `\n${failures.length} check(s) failed`)
 process.exit(failures.length === 0 ? 0 : 1)

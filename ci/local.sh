@@ -13,7 +13,7 @@ export SUPABASE_JWT_SECRET=ci-dummy-jwt-secret-at-least-32-characters-long
 export DATABASE_URL=postgres://postgres:postgres@localhost:25432/postgres
 export NEXTCLOUD_USER_NAME=foobar NEXTCLOUD_USER_PASSWORD=foobar BUNNY_STREAM_API_KEY=foobar
 export BUNNY_STREAM_READ_ONLY_KEY=foobar PUBLIC_BUNNY_STREAM_LIBRARY_ID=foobar
-export PUBLIC_BUNNY_STREAM_HOSTNAME=foobar CRON_API_KEY=foobar
+export PUBLIC_BUNNY_STREAM_HOSTNAME=foobar CRON_API_KEY=foobar CONDICASTER_FIXTURES=1
 # CI has no .env, but the checkout's .env fills any name left unset here: blank the ones that change a test.
 export SUPABASE_JWT_JWKS_URL=
 

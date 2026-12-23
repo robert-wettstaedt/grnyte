@@ -3,15 +3,7 @@ import type { MapLayer } from '@grnyte/shared/map/layers/stored'
 import { BARE, FULL, TEMPLATE, TEMPLATE_URL } from '@grnyte/shared/map/layers/stored.cases'
 import { BBOX_PLACEHOLDER } from '@grnyte/shared/map/layers/tileUrl'
 import { describe, expect, it } from 'vitest'
-import {
-  layerUrl,
-  mapLayerSchema,
-  mapLayerSegment,
-  readRegionSettings,
-  regionSettingsSchema,
-  sameLayer,
-  toLayerForm,
-} from './settings'
+import { layerUrl, mapLayerSchema, mapLayerSegment, readRegionSettings, sameLayer, toLayerForm } from './settings'
 import { DEFAULT_TAGS } from './tagVocabulary'
 
 describe('sameLayer', () => {
@@ -166,6 +158,37 @@ describe('layerUrl', () => {
 })
 
 describe('readRegionSettings', () => {
+  it('reads a blob that predates every key as no layers and the default tags', () => {
+    expect(readRegionSettings({})).toEqual({
+      layersComplete: true,
+      readable: true,
+      settings: { forecast: false, mapLayers: [], tags: DEFAULT_TAGS },
+      tagsComplete: true,
+    })
+  })
+
+  it('reads the forecast as on only when it is stored as true', () => {
+    expect(readRegionSettings({ forecast: true }).settings.forecast).toBe(true)
+    for (const forecast of [false, null, 1, 'true', {}]) {
+      expect(readRegionSettings({ forecast }).settings.forecast).toBe(false)
+    }
+  })
+
+  it.each([[[]], ['nope'], [7]])('vouches for nothing in a blob that is no object: %j', (blob) => {
+    expect(readRegionSettings(blob)).toMatchObject({ readable: false, settings: { forecast: false } })
+  })
+
+  it('refuses to vouch for layers that are no list', () => {
+    expect(readRegionSettings({ mapLayers: 'nonsense' })).toMatchObject({
+      layersComplete: false,
+      settings: { mapLayers: [] },
+    })
+  })
+
+  it('keeps an emptied vocabulary empty, since only an absent key means the defaults', () => {
+    expect(readRegionSettings({ tags: [] }).settings.tags).toEqual([])
+  })
+
   it('drops a stored maximum zoom the map cannot build a grid for, rather than throwing on the map', () => {
     const stored = readRegionSettings({
       mapLayers: [FULL, { ...TEMPLATE, maxZoom: 15.5 }, { ...TEMPLATE, maxZoom: 1e10 }],
@@ -222,26 +245,6 @@ describe('readRegionSettings', () => {
 
     expect(stored.settings.mapLayers).toEqual([FULL, TEMPLATE])
     expect(stored.layersComplete).toBe(true)
-  })
-})
-
-describe('regionSettingsSchema', () => {
-  it('reads a blob that predates map layers as having none', () => {
-    expect(regionSettingsSchema.parse({}).mapLayers).toEqual([])
-  })
-
-  it('refuses a blob that is not settings at all, so the caller can fall back', () => {
-    expect(regionSettingsSchema.safeParse(null).success).toBe(false)
-    expect(regionSettingsSchema.safeParse({ mapLayers: 'nonsense' }).success).toBe(false)
-  })
-
-  it('reads a blob that predates region tags as having the defaults, without losing its layers', () => {
-    expect(regionSettingsSchema.parse({}).tags).toEqual(DEFAULT_TAGS)
-    expect(regionSettingsSchema.parse({ mapLayers: [FULL] })).toEqual({ mapLayers: [FULL], tags: DEFAULT_TAGS })
-  })
-
-  it('keeps an emptied vocabulary empty, since only an absent key means the defaults', () => {
-    expect(regionSettingsSchema.parse({ tags: [] }).tags).toEqual([])
   })
 })
 

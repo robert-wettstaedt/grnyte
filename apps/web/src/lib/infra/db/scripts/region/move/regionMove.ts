@@ -22,6 +22,10 @@ export const HANDLED_TABLES = [
   'favorites',
   'files',
   'first_ascensionists',
+  'forecast_cells',
+  'forecast_links',
+  'forecast_records',
+  'forecast_usage',
   'geolocations',
   'import_refs',
   'moderation_decisions',
@@ -141,6 +145,11 @@ export async function assertTableCatalogue(tx: Tx, preflight: Preflight) {
 
 /** Areas, blocks, routes and everything hanging off them, per the maps. Leaves `area_fks` to the caller. */
 export async function carryContent(tx: Tx, source: number) {
+  // All of the source's forecast, as a record names the crag next to what moves. Page views fetch it again.
+  for (const table of ['forecast_cells', 'forecast_links', 'forecast_records']) {
+    await tx`delete from ${tx(table)} where region_fk = ${source}`
+  }
+
   await tx`update areas a set region_fk = m.region_id from map_area m where a.id = m.area_id`
   await tx`update blocks b set region_fk = m.region_id from map_block m where b.id = m.block_id`
   await tx`update routes r set region_fk = m.region_id from map_route m where r.id = m.route_id`

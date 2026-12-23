@@ -13,6 +13,7 @@
   import Disclosure from '$lib/components/overlay/Disclosure.svelte'
   import Breadcrumb, { CRUMB_LINK } from '$lib/components/shell/page/Breadcrumb.svelte'
   import { rowRef, uploaded } from '$lib/entities/device/deviceId.svelte'
+  import type { ForecastHour } from '$lib/entities/guidebook/attributes/forecast/provider/schema'
   import GradePicker from '$lib/entities/guidebook/attributes/grade/scale/GradePicker.svelte'
   import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import { blockBreadcrumbArea } from '$lib/entities/guidebook/block/model/breadcrumb'
@@ -27,10 +28,12 @@
   import { getLocale } from '$lib/paraglide/runtime'
   import { isOnline } from '$lib/ui/connectivity/online.svelte'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { motion } from '$lib/ui/context/motion.svelte'
   import { formatConditions, formatHumidity, temperatureField } from '$lib/ui/i18n/units.svelte'
   import { localIsoDay } from '@grnyte/shared/i18n/relativeTime'
   import { summaryOf } from '@grnyte/shared/sync/phase'
   import { getGradeBand } from '@grnyte/shared/theme/colors'
+  import { slide } from 'svelte/transition'
   import type { AscentDetail, AscentFormInput } from '../model/dto'
   import { routeAscentList } from '../model/resources.svelte'
   import AscentType from '../type/AscentType.svelte'
@@ -41,6 +44,8 @@
   // logging: the judgment cluster while it's fresh (type, grade, rating), then the
   // confirm-only date, low-priority conditions collapsed, free text, attachments.
   // The custom inputs keep their values in component state, which an effect writes into the store.
+  const PERCENT: { max: number; min: number; toInput?: (stored: number) => number } = { max: 100, min: 0 }
+
   interface Props {
     /** When editing: the ascent (its id, media and other notes). Its values come seeded in the store. */
     ascent?: AscentDetail
@@ -49,6 +54,8 @@
     /** When editing: the fields a refusal said someone else changed meanwhile. */
     conflicts?: Conflicts
     form: FormStore<AscentFormInput, unknown>
+    /** When adding: the hour that is running in the route's forecast. A new ascent dated today starts with it. */
+    prefill?: Pick<ForecastHour, 'humidity' | 'temperature'>
     /** The route being climbed. */
     route: RouteDetail
     /** Media picked in the add form, uploading in the background while the user types.
@@ -57,7 +64,7 @@
     uploads?: MediaUpload[]
   }
 
-  let { ascent, block, conflicts, form, route, uploads = $bindable([]) }: Props = $props()
+  let { ascent, block, conflicts, form, prefill, route, uploads = $bindable([]) }: Props = $props()
 
   const global = getGlobalState()
 
@@ -69,12 +76,6 @@
   let type = $state(seeded.type)
   let gradeFk = $state(seededNumber(seeded.gradeFk))
   let rating = $state(seededNumber(seeded.rating) ?? 0)
-  let temperature = $state(seededNumber(seeded.temperature))
-  let humidity = $state(seededNumber(seeded.humidity))
-
-  // Seeded once: an ascent that already carries conditions opens on them.
-  // svelte-ignore state_referenced_locally
-  let conditionsOpen = $state(temperature != null || humidity != null)
 
   // Local calendar date (what "today" means to the climber, not UTC). These two are compared for
   // equality against the date input's value and one of them is submitted, so they go through the
@@ -85,6 +86,38 @@
   const yesterday = localIsoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))
   // The stored value is a plain pg date (synced as UTC-midnight millis), so UTC getters.
   let date = $state(seeded.dateTime || today)
+
+  /** Whole, as the column stores it; undefined where the picker would not take it, so the form can be saved. */
+  const fitting = (value: null | number | undefined, { max, min, toInput = (stored: number) => stored } = PERCENT) => {
+    // `|| 0`: rounding -0.4 gives a minus zero.
+    const whole = value == null ? undefined : Math.round(value) || 0
+    return whole != null && toInput(whole) >= min && toInput(whole) <= max ? whole : undefined
+  }
+  /** What a field still holds of the forecast. A value the member changed is theirs, also when it is the same again. */
+  // svelte-ignore state_referenced_locally
+  const filled = $state(
+    date === today
+      ? {
+          humidity: seeded.humidity ? undefined : fitting(prefill?.humidity),
+          temperature: seeded.temperature ? undefined : fitting(prefill?.temperature, temperatureField()),
+        }
+      : {},
+  )
+  let temperature = $state(seededNumber(seeded.temperature) ?? filled.temperature)
+  let humidity = $state(seededNumber(seeded.humidity) ?? filled.humidity)
+  $effect(() => {
+    if (temperature !== filled.temperature) filled.temperature = undefined
+    if (humidity !== filled.humidity) filled.humidity = undefined
+  })
+  $effect(() => {
+    if (date === today) return
+    if (filled.temperature != null) temperature = filled.temperature = undefined
+    if (filled.humidity != null) humidity = filled.humidity = undefined
+  })
+
+  // Seeded once: an ascent that already carries conditions opens on them.
+  // svelte-ignore state_referenced_locally
+  let conditionsOpen = $state(temperature != null || humidity != null)
 
   // Component state, not inputs: each conflict reads and sets it here.
   const access = (value: () => unknown, set: (value: string) => void) => ({
@@ -300,12 +333,18 @@
     conflict={humidityConflict.view}
     format={formatHumidity}
     label={m.ascents_form_humidityLabel()}
-    max={100}
-    min={0}
+    max={PERCENT.max}
+    min={PERCENT.min}
     step={5}
     unit="%"
     bind:value={humidity}
   />
+
+  {#if filled.temperature != null || filled.humidity != null}
+    <p class="text-surface-600-400 text-sm" transition:slide={{ duration: motion() }}>
+      {m.ascents_form_forecastSource()}
+    </p>
+  {/if}
 
   <p class="text-surface-600-400 pt-1 text-sm">{m.ascents_form_conditionsHint()}</p>
 </Disclosure>

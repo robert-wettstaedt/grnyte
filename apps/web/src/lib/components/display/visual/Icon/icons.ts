@@ -16,6 +16,7 @@ import ChevronRight from '@lucide/svelte/icons/chevron-right'
 import CircleAlert from '@lucide/svelte/icons/circle-alert'
 import CircleUser from '@lucide/svelte/icons/circle-user'
 import Clock from '@lucide/svelte/icons/clock'
+import Cloud from '@lucide/svelte/icons/cloud'
 import CloudOff from '@lucide/svelte/icons/cloud-off'
 import Code from '@lucide/svelte/icons/code'
 import Compass from '@lucide/svelte/icons/compass'
@@ -114,6 +115,7 @@ export const icons = {
   'circle-alert': CircleAlert,
   clock: Clock,
   close: X,
+  cloud: Cloud,
   'cloud-off': CloudOff,
   code: Code,
   copy: Copy,

@@ -23,6 +23,7 @@ import {
   memberSchema,
   regionCreateSchema,
   regionFkSchema,
+  regionForecastSchema,
   regionMapLayersSchema,
   regionTagSchema,
   removeRegionTagSchema,
@@ -31,8 +32,10 @@ import {
 } from '../model/dto'
 import {
   addRegionTagRow,
+  dropRegionForecast,
   removeRegionTagRow,
   renameRegionTagRow,
+  setRegionForecastRow,
   updateRegionMapLayersRow,
   updateRegionRow,
 } from '../settings/edit.server'
@@ -94,6 +97,10 @@ export const regionsServerMutatorDefs = {
     revokeInvitation: defineServerMutator(invitationSchema, async ({ args, ctx, tx }) => {
       const { data } = await asCaller(tx, ctx, (db) => revokeRegionInvitationRow(args, { ...ctx, db }))
       return data
+    }),
+    setForecast: defineServerMutator(regionForecastSchema, async ({ args, ctx, tx }) => {
+      await asCaller(tx, ctx, (db) => setRegionForecastRow(args, { ...ctx, db }))
+      if (!args.on) await asPrivileged(tx, (db) => dropRegionForecast(db, args.regionFk))
     }),
     update: defineServerMutator(updateRegionSchema, async ({ args, ctx, tx }) => {
       await asCaller(tx, ctx, (db) => updateRegionRow(args, { ...ctx, db }, refuseWithField))

@@ -7,39 +7,30 @@ import {
   mapLayerKey,
   readMapLayers,
   sortedParams,
-  storedMapLayerSchema,
   type LonLatBounds,
   type MapLayer,
 } from '@grnyte/shared/map/layers/stored'
 import { BBOX_PLACEHOLDER } from '@grnyte/shared/map/layers/tileUrl'
 import { DEFAULT_TAGS } from './tagVocabulary'
 
-/**
- * A region's `settings` jsonb blob. The column is untyped at the database, so this is parsed where
- * the row enters the app (see `toRegionMembership`) rather than trusted.
- */
-export const regionSettingsSchema = z.object({
-  mapLayers: z._default(z.array(storedMapLayerSchema), []),
-  // `z.string()` and not `tagNameSchema`: re-validating on read would let one over-long tag fail
-  // the whole blob and take the region's map layers with it. A factory because `DEFAULT_TAGS` is frozen.
-  tags: z._default(z.array(z.string()), () => [...DEFAULT_TAGS]),
-})
-
-export type RegionSettings = z.infer<typeof regionSettingsSchema>
+/** A region's `settings` jsonb blob, as {@link readRegionSettings} reads it: the column is untyped at the database. */
+export interface RegionSettings {
+  /** Whether the region's pages show a forecast, which sends their rough location to CondiCaster. */
+  forecast: boolean
+  mapLayers: MapLayer[]
+  tags: string[]
+}
 
 /** What a stored `settings` blob reads as, and whether each key survived the read whole. */
 export interface StoredSettings {
   /** Every stored layer parsed. False when one was dropped or the blob is unreadable, so a screen
    *  must not write this key back: what it holds is short of what is stored. */
   layersComplete: boolean
+  /** False when the column holds something that is no object: merging a key into it would lose what is there. */
+  readable: boolean
   settings: RegionSettings
   /** The stored vocabulary parsed, on the same terms. */
   tagsComplete: boolean
-}
-
-/** A region with nothing configured: no layers, and the starting vocabulary a new region gets. */
-export function emptyRegionSettings(): RegionSettings {
-  return regionSettingsSchema.parse({})
 }
 
 /** A layer's page segment: short, and the same for as long as its address and parameters are. */
@@ -80,7 +71,7 @@ export function readRegionSettings(raw: unknown): StoredSettings {
   if (raw != null && (typeof raw !== 'object' || Array.isArray(raw))) {
     // `[]` and not the defaults: `regionTags` is the allowlist a route write is checked against,
     // so fabricated tags would become storable on real routes.
-    return { layersComplete: false, settings: unknownRegionSettings(), tagsComplete: false }
+    return { layersComplete: false, readable: false, settings: unknownRegionSettings(), tagsComplete: false }
   }
 
   const blob = (raw ?? {}) as Record<string, unknown>
@@ -93,7 +84,9 @@ export function readRegionSettings(raw: unknown): StoredSettings {
 
   return {
     layersComplete: storedLayers === undefined || exact,
+    readable: true,
     settings: {
+      forecast: blob.forecast === true,
       mapLayers,
       // Absent means nothing configured, so the defaults; unreadable means unknown, so nothing.
       // Copied, never the module array: one `push` downstream would rewrite it process-wide.
@@ -103,10 +96,10 @@ export function readRegionSettings(raw: unknown): StoredSettings {
   }
 }
 
-/** A region nothing is known about: no row yet, or an unreadable blob. Distinct from
- *  {@link emptyRegionSettings}: a save may overwrite "nothing configured", never "not known". */
+/** A region nothing is known about: no row yet, or an unreadable blob. Distinct from an empty blob: a save may
+ *  overwrite "nothing configured", never "not known". */
 export function unknownRegionSettings(): RegionSettings {
-  return { mapLayers: [], tags: [] }
+  return { forecast: false, mapLayers: [], tags: [] }
 }
 
 /**

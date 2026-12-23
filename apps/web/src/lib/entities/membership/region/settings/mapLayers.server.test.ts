@@ -6,7 +6,7 @@ import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connecti
 import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
 import type { MapLayer } from '@grnyte/shared/map/layers/stored'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { emptyRegionSettings, toLayerForm, type RegionSettings } from './settings'
+import { readRegionSettings, toLayerForm, type RegionSettings } from './settings'
 
 const REGION = '__map_layers_region__'
 const UNREADABLE = '__map_layers_unreadable_region__'
@@ -28,7 +28,7 @@ let outsider: ReturnType<typeof writeClient>
 let regionId = 0
 let unreadableRegionId = 0
 
-const settingsWith = (mapLayers: MapLayer[]): RegionSettings => ({ ...emptyRegionSettings(), mapLayers })
+const settingsWith = (mapLayers: MapLayer[]): RegionSettings => ({ ...readRegionSettings({}).settings, mapLayers })
 
 /** The one place a fixture may write `settings` directly: the INSERT, where there is nothing to
  *  merge with. Typed, because an `attributions` string where the schema wants `string[]` is

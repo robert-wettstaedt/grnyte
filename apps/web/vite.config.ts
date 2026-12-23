@@ -29,6 +29,7 @@ const SERIAL_TESTS = [
   'src/lib/sync/powersync/streams/syncFlags.server.test.ts',
   'src/lib/sync/read/readSlots.remote.test.ts',
   'src/lib/sync/write/syncMutate.server.test.ts',
+  'src/routes/api/tasks/cleanup/cleanup.server.test.ts',
 ]
 
 /** ngrok's free static domains, which local Apple sign-in tests need for an https callback. */

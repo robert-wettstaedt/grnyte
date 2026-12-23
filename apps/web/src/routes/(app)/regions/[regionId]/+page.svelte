@@ -72,6 +72,11 @@
   // From the membership rather than `regionDetail`: settings ride along on the synced region row
   // the shell already holds, so the row needs nothing added to the detail query.
   const membership = $derived(global.userRegions.find((region) => region.regionFk === regionId))
+  // Nothing until the region row is here: its settings read as off before that.
+  const forecastState = $derived.by(() => {
+    if (membership?.synced !== true) return undefined
+    return membership.settings.forecast ? m.common_on() : m.common_off()
+  })
   const mapLayerCount = $derived(membership?.settings.mapLayers.length ?? 0)
 
   // The one answer this screen gives to "what is this region called": four inline fallbacks had
@@ -224,6 +229,12 @@
               href={isAdmin ? resolve('/(app)/regions/[regionId]/name', { regionId: String(regionId) }) : undefined}
               label={m.settings_regionName()}
               value={name ?? detail.name}
+            />
+
+            <SettingLink
+              href={isAdmin ? resolve('/(app)/regions/[regionId]/forecast', { regionId: String(regionId) }) : undefined}
+              label={m.forecast_title()}
+              value={forecastState}
             />
 
             {#if detail.createdAt != null}

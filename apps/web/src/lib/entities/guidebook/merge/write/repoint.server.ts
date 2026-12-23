@@ -108,7 +108,7 @@ async function repointShared(db: Db, kind: MergeKind, source: number, survivor: 
 }
 
 /** Every foreign key into areas, blocks or routes, and what a merge does with it. */
-export const FOREIGN_KEYS: Record<string, 'children' | 'repointed'> = {
+export const FOREIGN_KEYS: Record<string, 'children' | 'left' | 'repointed'> = {
   'areas.merged_into': 'repointed',
   'areas.parent_fk': 'children',
   'ascents.route_fk': 'repointed',
@@ -126,6 +126,9 @@ export const FOREIGN_KEYS: Record<string, 'children' | 'repointed'> = {
   'files.area_fk': 'repointed',
   'files.block_fk': 'repointed',
   'files.route_fk': 'repointed',
+  // The survivor has its own, or gets one on its next page view.
+  'forecast_links.area_fk': 'left',
+  'forecast_links.block_fk': 'left',
   'geolocations.area_fk': 'repointed',
   'geolocations.block_fk': 'repointed',
   'import_refs.area_fk': 'repointed',

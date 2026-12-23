@@ -65,7 +65,7 @@ describe('toRegionMembership', () => {
 
     expect(membership.synced).toBe(true)
     expect(membership.layersComplete).toBe(true)
-    expect(membership.settings).toEqual({ mapLayers: [], tags: DEFAULT_TAGS })
+    expect(membership.settings).toEqual({ forecast: false, mapLayers: [], tags: DEFAULT_TAGS })
   })
 
   it('parses a stored layer through', () => {
@@ -174,7 +174,7 @@ describe('toRegionMembership', () => {
       expect(membership.layersComplete).toBe(false)
       expect(membership.tagsComplete).toBe(false)
       expect(membership.settings.mapLayers).toEqual([])
-      // Without it, reverting to `emptyRegionSettings()` stays green while every member gets
+      // Without it, reverting to an empty blob's settings stays green while every member gets
       // seven writable tags the region never had.
       expect(membership.settings.tags).toEqual([])
     }

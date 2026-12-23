@@ -2,6 +2,7 @@
   import { resolve } from '$app/paths'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
   import SettingSection from '$lib/components/controls/SettingSection.svelte'
+  import SettingSwitch from '$lib/components/controls/SettingSwitch.svelte'
   import PageHeader from '$lib/components/shell/page/PageHeader.svelte'
   import PushSetup from '$lib/entities/feed/notification/push/PushSetup.svelte'
   import { sendTestPush } from '$lib/entities/feed/notification/write/notifications.remote'
@@ -11,7 +12,6 @@
   import { notifyError, toaster } from '$lib/ui/context/toast/toast'
   import { back } from '$lib/ui/navigation/navigation.svelte'
   import { disablePush, enablePush, pushEndpoint, pushState } from '$lib/ui/pwa/push.svelte'
-  import SettingSwitch from '../SettingSwitch.svelte'
 
   const global = getGlobalState()
 

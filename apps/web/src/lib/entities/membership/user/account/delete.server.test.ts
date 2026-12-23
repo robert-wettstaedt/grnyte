@@ -90,6 +90,7 @@ async function removeFixtures() {
   const regions = await sql<{ id: number }[]>`select id from public.regions where name like ${PREFIX + '%'}`
   for (const { id } of regions) await db.transaction((tx) => deleteRegionRows(tx, id))
   await sql`delete from public.feedback where body like ${PREFIX + '%'}`
+  if (ids.usage != null) await sql`delete from public.forecast_usage where id = ${ids.usage}`
   await sql`delete from public.moderation_decisions where reason like ${PREFIX + '%'}`
   for (const user of [person, other]) {
     if (user == null) continue
@@ -240,6 +241,9 @@ async function seed() {
       (${sole}, ${person.userId}, ${person.authId}, 'region_admin', true),
       (${sole}, ${other.userId}, ${other.authId}, 'region_user', false)`
   await sql`insert into public.areas (name, created_by, region_fk, type) values ('Allein', ${person.userId}, ${sole}, 'area')`
+  ;[{ id: ids.usage }] = await sql<{ id: number }[]>`
+    insert into public.forecast_usage (region_fk, owner_fk, day, requests) values (${sole}, ${person.userId}, now(), 7)
+    returning id`
 }
 
 beforeAll(async () => {
@@ -341,6 +345,8 @@ describe.skipIf(!reachable)('deleteAccount', () => {
     expect(await deleteAccount(account(), caller())).toEqual({ kind: 'deleted' })
 
     expect(await references(person)).toEqual([])
+    const usage = await sql`select owner_fk, region_fk, requests from public.forecast_usage where id = ${ids.usage}`
+    expect([...usage]).toEqual([{ owner_fk: null, region_fk: null, requests: 7 }])
     expect(auth.deleteUser).toHaveBeenCalledWith(person.authId)
     expect(await markers()).toBe(1)
     expect(mails).toHaveLength(1)

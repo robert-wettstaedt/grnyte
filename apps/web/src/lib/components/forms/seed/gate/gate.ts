@@ -27,6 +27,20 @@ export interface WaitRow {
 /** What a seed keys on: the device uuid where a row has one, which its upload keeps while it swaps the serial. */
 export const seedKeyOf = (row: WaitRow) => row.uuid || row.id
 
+/** A wait for something that is no row, open once `ready`: it is never empty and never "not found". */
+export const readyWait = (ready: () => boolean): FormWait => ({
+  notFound: '',
+  resource: {
+    get data() {
+      return ready() ? { id: 'ready' } : undefined
+    },
+    get phase() {
+      return ready() ? { empty: false, kind: 'answered' as const } : { kind: 'loading' as const }
+    },
+  },
+  whole: false,
+})
+
 /** The state a form screen shows a reader who may not edit, with the way back to what it edits. */
 export function noEditPermission(
   primaryAction: { href: ResolvedPathname; label: string },

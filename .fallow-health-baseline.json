@@ -241,12 +241,6 @@
     "apps/web/src/lib/entities/guidebook/merge/combine/MergeSheet.svelte": {
       "complexity_moderate": {
         "count": 1
-      },
-      "crap_high": {
-        "count": 2
-      },
-      "crap_moderate": {
-        "count": 3
       }
     },
     "apps/web/src/lib/entities/guidebook/merge/move/MovePanel.svelte": {
@@ -487,9 +481,6 @@
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/AreaActions.svelte": {
       "complexity_high": {
         "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
       }
     },
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/BlocksList.svelte": {
@@ -577,14 +568,6 @@
     },
     "apps/web/src/routes/(app)/regions/[regionId]/+page.svelte": {
       "complexity_critical": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/web/src/routes/(app)/regions/[regionId]/InvitationRow.svelte": {
-      "crap_moderate": {
         "count": 1
       }
     },

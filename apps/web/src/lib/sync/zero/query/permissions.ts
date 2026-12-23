@@ -26,6 +26,8 @@ export const regionTables = [
   'favorites',
   'files',
   'firstAscensionists',
+  'forecastLinks',
+  'forecastRecords',
   'geolocations',
   'moderationDecisions',
   'notifications',
