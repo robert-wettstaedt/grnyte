@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { View } from 'react-native'
+import { Icon } from '../icons/Icon'
 import { BAR_COLORS } from './barColors'
-import { BarSymbol } from './BarSymbol'
 import { TabItem } from './TabItem'
 
 const meta = {
   args: {
     colors: BAR_COLORS.light,
-    icon: (color) => <BarSymbol color={color} symbol={{ android: 'explore', ios: 'map' }} />,
+    icon: (color) => <Icon color={color} name="explore" />,
     label: 'Explore',
     shape: 'pill',
   },

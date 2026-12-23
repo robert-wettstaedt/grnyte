@@ -132,7 +132,7 @@ page imports the moved code). Every screen issue adds its own strings to the sha
 English and German (decision 19, after #1300) and records itself as the first native reader of the
 tables and the mutator it uses (AGENTS.md deploy-skew rule).
 
-- [ ] 10.1 #1322 Icons (decision 25). Create: the library's icon list, `app/` `Icon` and `nativeIcon`, the
+- [x] 10.1 #1322 Icons (decision 25). Create: the library's icon list, `app/` `Icon` and `nativeIcon`, the
       app's Lucide map and the generator script. Modify: `apps/web/src/lib/components/display/visual/Icon/icons.ts` and
       `Icon.svelte` (typed against the list), AGENTS.md's icon line. Check: the type check fails for a
       name missing from either map; the PWA sweep; a device screenshot of a symbol, a fallback and an

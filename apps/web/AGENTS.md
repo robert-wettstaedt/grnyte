@@ -41,7 +41,8 @@ Supabase, Drizzle ORM.
   `split-region` copying the source's blob verbatim into new regions under its row lock.
 - Form fields live in a per-mount `createFormStore` (`$lib/components/forms/core/store.svelte`). Only auth pages
   and sign-out use Kit remote forms.
-- Icons: `<Icon name="...">`; only `icons.ts` and `Icon.svelte` import lucide.
+- Icons: `<Icon name="...">`, with a name from the shared list (`@grnyte/shared/theme/icons`), which the app draws
+  too. Only `icons.ts` and `Icon.svelte` import lucide here, and only `src/icons/generated.ts` in `apps/native`.
 - The page is pinch-zoomable (no `maximum-scale`). A floating control over a map or topo gets
   `no-page-zoom`; the tab bar, topo header and topo editor HUD (`touch-manipulation`) never do,
   they are the way back out. Text fields
