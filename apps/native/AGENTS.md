@@ -8,13 +8,15 @@ start and temporary screens only.
 
 By concern, no barrels:
 
-- `src/app/`: expo-router routes. `_layout.tsx` is the one provider: the start guard, the database and the
-  collections.
+- `src/app/`: expo-router routes. `_layout.tsx` runs the start guard and puts the screens into
+  `src/start/SignedIn.tsx`, the one provider of the database and the collections.
 - `src/app/(tabs)/`: the three tabs, each a stack. `_layout.android.tsx` is the Android navigator: headless tabs
   as a pill, or a rail from 840 dp wide and 480 dp high. `_layout.tsx` is the iOS one: `NativeTabs`, with the
   username's first character on a tinted disc as the Profile icon (`assets/avatar/`, drawn by
   `scripts/profile-avatars.mjs`). Every scrolling page in a tab pads its content by
   `useBarInset()`, which is 0 on iOS, where the first scroll view of a tab is inset by the system.
+- `src/start/`: what the root layout shows around the screens: the signed-in account's providers, the profile check and
+  the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
 - `src/shell/`: what the navigator is built from, with stories.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
   module that touches the device (key store, files, app state); no Node test loads it. It also defines the
@@ -22,8 +24,6 @@ By concern, no barrels:
 - `src/loading/`: placeholders shaped like the content they stand for. A screen wraps itself in `LoadingScreen`
   (`screen/`), passes text through `LoadingText`, images through `LoadingImage` (`image/`) and list rows through
   `Row` (`row/`), so the loading and the loaded state share one tree and one height. Colours sit in `colors.ts`.
-  A folder under `src/` holds at most 7 modules, counted as in the web app. A module defines one component and
-  has one concern: a folder that grows past 7 is split into subfolders by topic, never by merging modules.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), with its style, the tile policy and the
   directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
@@ -68,7 +68,8 @@ Storybook on the simulator and on devices.
   `expo-design-system` and `expo-animation` skills, Apple's Human Interface Guidelines and Material 3 come
   before any new design. A custom control names in its hand-back the native one that did not fit.
 - **Story first.** A reusable component gets `<Name>.stories.tsx` beside it, one story per state, before a
-  screen uses it. `src/stories.test.ts` fails for a component without one. `src/app/` and `src/temp/` are exempt.
+  screen uses it. `src/stories.test.ts` fails for a component without one. `src/app/` and `src/temp/` are exempt,
+  and so is a part that only modules of its own folder import, once a story there shows it or its parent.
 - **Storybook** runs inside the app. `npm run storybook -w @grnyte/native` starts Metro with
   `EXPO_PUBLIC_STORYBOOK_ENABLED=true`, and a debug build then opens the story browser in place of the app; it
   still needs `.env`. Without the flag Metro swaps every Storybook module for an empty one. `npm run check`

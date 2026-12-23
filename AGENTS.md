@@ -22,6 +22,11 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
   instead and create neither.
 - Code comments are one or two lines: the non-obvious fact, then stop. Existing long comments are
   not a model. Reasoning goes here, in `CONTEXT.md`, or a `schema.ts` column comment.
+- One React component per module (lint: `grnyte/one-component-per-module`), private helpers, stories and tests included.
+- One concern per module: definitions that have nothing to do with each other sit in separate modules.
+- At most 7 modules per folder; `apps/web/AGENTS.md` says what counts as one and what is exempt, and so are a
+  package's `src` root and the native app's `src/app` and `src/temp`. Split a folder that gets
+  too full into subfolders by topic. Never merge modules, or keep a second component in one, to stay under the limit.
 - i18n: keys in BOTH `en.json` and `de.json` of `packages/shared/messages/` (`domain_camelCase`, sorted), one
   prefix per domain (`areas_*`, never `area_*` beside it). No em-dashes anywhere.
 - Check a value at its point of use, not a re-derivation of it: green means nothing until the probe

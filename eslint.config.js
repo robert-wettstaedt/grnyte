@@ -9,6 +9,7 @@ import { defineConfig, includeIgnoreFile } from 'eslint/config'
 import globals from 'globals'
 import path from 'node:path'
 import ts from 'typescript-eslint'
+import oneComponentPerModule from './scripts/eslint/oneComponentPerModule.js'
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore')
 
@@ -320,6 +321,11 @@ export default defineConfig(
       // (it left a switch here tripping no-fallthrough). Not worth the control-flow risk.
       'perfectionist/sort-switch-case': 'off',
     },
+  },
+  {
+    files: ['**/*.tsx'],
+    plugins: { grnyte: { rules: { 'one-component-per-module': oneComponentPerModule } } },
+    rules: { 'grnyte/one-component-per-module': 'error' },
   },
   {
     files: ['apps/native/**/*.{ts,tsx}'],
