@@ -6,8 +6,8 @@ import MemberRow from './MemberRow.svelte'
 
 Element.prototype.animate = (() => ({ cancel() {} })) as never
 
-// Modal preloads this unawaited on import; a teardown mid-load fails the run as an unhandled error.
-beforeAll(() => import('$lib/components/overlay/Modal/Modal.mobile.svelte'))
+// The sheet's chunk, which would otherwise load inside the first `findBy`'s wait.
+beforeAll(() => import('$lib/components/overlay/Modal/Modal.mobile.svelte'), 30_000)
 
 const row = (owner: boolean) =>
   render(MemberRow, {

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/svelte'
-import { beforeAll, expect, it, vi } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import Page from './+page.svelte'
 
 vi.mock('$app/state', () => ({ page: { url: new URL('http://localhost/f/abc') } }))
@@ -10,9 +10,6 @@ vi.mock('$lib/entities/guidebook/file/write/files.remote', () => ({ deleteFile: 
 vi.hoisted(() => {
   window.matchMedia = (() => ({ addEventListener() {}, matches: false, removeEventListener() {} })) as never
 })
-
-// Modal preloads this unawaited on import; a teardown mid-load fails the run as an unhandled error.
-beforeAll(() => import('$lib/components/overlay/Modal/Modal.mobile.svelte'))
 
 const data = (legalReport: boolean) =>
   ({

@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-23
+skip_specs: true
+x-issue: 1426
+x-paths:
+  - 'apps/web/vitest-setup.js'
+  - 'apps/web/vitest-setup.test.ts'
+  - 'apps/web/src/lib/entities/guidebook/file/media/gallery/MediaGrid.svelte.test.ts'
+  - 'apps/web/src/routes/(app)/regions/*/MemberRow.svelte.test.ts'
+  - 'apps/web/src/routes/f/*/page.svelte.test.ts'
