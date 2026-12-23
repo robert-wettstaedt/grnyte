@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-23
+skip_specs: true
+x-issue: 1456
+x-paths:
+  - apps/native/src/sync/start.test.ts
+  - apps/native/vitest.config.ts
