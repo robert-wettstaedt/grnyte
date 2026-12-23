@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1326
+x-paths:
+  - apps/native/**
+  - packages/shared/messages/**
+  - scripts/ci/native-gaps*
+  - .fallowrc.jsonc
+  - openspec/changes/add-native-app/tasks.md

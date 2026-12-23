@@ -154,8 +154,9 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
 - [ ] 10.4 #1325 Action row and more menu by role (decision 27). Done: the permission helpers are in
       `packages/shared/src/entities/<domain>/<name>/permissions.ts`. Create: `app/` `ActionRow`, `MoreMenu`. Check: a test per role and screen against
       decision 27's table.
-- [ ] 10.5 #1326 Gaps for later screens (decision 32). Create: `app/` `notYet` and its union. Modify:
-      `.github/workflows/release-app.yml` (#1304). Check: the type check fails when a name is removed
+- [ ] 10.5 #1326 Gaps for later screens (decision 32). Done: `app/` `notYet` and its union, and the refusal as
+      `scripts/ci/native-gaps.mjs`. Left: the step that runs it for a production release, in
+      `.github/workflows/release-app.yml` once #1304 creates it. Check: the type check fails when a name is removed
       while still used; a production run refuses while a name remains and a tester run does not.
 - [x] 10.6 #1327 Markdown (decision 30). Done: the plugins and the pure reference helpers moved to
       `packages/shared/src/markdown/`. Create: the app's reference resolver over PowerSync and the
