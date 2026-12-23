@@ -204,6 +204,9 @@ This applies to an entry that has no framing of its own. Where the entry being r
 entity's own screen, that entity's framing SHALL win over the remembered camera: a reader going back
 to a thing expects to see the thing, and the entity is the more specific answer to where to point.
 
+In the native app, going back from one place to another inside the place's sheet or panel SHALL restore the camera the
+earlier place had, and SHALL transfer ownership to the reader.
+
 Going back from an entity's detail to the map it lies over only closes the detail. It SHALL leave the camera where it
 is, like the detail's close control, and SHALL NOT restore the camera from before the detail opened.
 
@@ -215,7 +218,7 @@ is, like the detail's close control, and SHALL NOT restore the camera from befor
 
 #### Scenario: Going back to an entity frames the entity
 
-- **WHEN** the reader moves the camera while an entity's detail is open, navigates forward, and then
+- **WHEN** the reader moves the camera in the web app while an entity's detail is open, navigates forward, and then
   goes back to that entity
 - **THEN** the camera SHALL frame the entity rather than restoring the moved camera
 
@@ -234,6 +237,11 @@ is, like the detail's close control, and SHALL NOT restore the camera from befor
 
 - **WHEN** the reader goes back from a detail, the camera stays, and they then open another screen and go back to the map
 - **THEN** the camera SHALL be where it was when they left the map, not where it was before the detail opened
+
+#### Scenario: Going back to a place in the app's sheet
+
+- **WHEN** the reader moves the map in the native app while an area is open, opens a block from its list, and goes back
+- **THEN** the area SHALL show and the camera SHALL be where the reader had left it
 
 ### Requirement: A route's detail offers its block on the map
 

@@ -1,0 +1,164 @@
+import { router, usePathname } from 'expo-router'
+import { createContext, use, useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react'
+import { Platform, useWindowDimensions } from 'react-native'
+import type { ScreenProps } from 'react-native-screens'
+import type { MapHandle } from '../camera/view'
+import { ask, back, close, CLOSED, showAgain, tap, type History } from './history'
+import { atMap, HALF, HANDLE, sheetUp, surfaceOf, type Surface } from './surface'
+import { IDLE, leave, next, settle, stand, type MapSheet } from './turn'
+
+interface Places {
+  /** The height the sheet rests at or is on its way to, by index. */
+  aim: number
+  /** Whether the open place is on its way in, or there, until it starts to leave. What makes room for it moves with it:
+   *  started before, it would freeze halfway while the phone builds the sheet. */
+  arrived: boolean
+  back: () => void
+  /** Whether the open place takes the tab bar's room. */
+  barHidden: boolean
+  close: () => void
+  /** Closes one of the map's own sheets. */
+  closeSheet: () => void
+  /** Opens one of the map's own sheets. The place's leaves first and comes back after it. */
+  goTo: (sheet: MapSheet) => void
+  /** The height of the open place's header with the handle above it: all the sheet shows at its lowest. */
+  header: number
+  history: History
+  /** Whether only the header shows. iOS does not say when its sheet leaves there, so for that one this stays false. */
+  lowered: boolean
+  /** Set by the map: where it looks now. */
+  map: RefObject<MapHandle | null>
+  /** Moves the sheet to a height, by index. */
+  moveTo: (index: number) => void
+  /** Told when the sheet starts on its way up. */
+  onRise: () => void
+  /** Opens a place from a list, a link or its parent's row: the map moves to it. */
+  open: (key: string) => void
+  /** The height the sheet rests at, by index. */
+  rest: number
+  setHeader: (height: number) => void
+  setMoving: (moving: boolean) => void
+  setRest: (index: number) => void
+  /** Told by the stacks each time what they show has finished moving. */
+  settled: () => void
+  setUp: (up: boolean) => void
+  sheet: RefObject<null | SheetCommands>
+  showAgain: () => void
+  /** Where a place shows in this window. */
+  surface: Surface
+  /** Opens a place by its marker. */
+  tap: (key: string) => void
+  /** Whether the sheet's route is in the stack. */
+  up: boolean
+  /** Whether it should be. */
+  wanted: boolean
+}
+type SheetCommands = NonNullable<ScreenProps['sheetRef']> extends Ref<infer Commands> ? Commands : never
+
+const PlacesContext = createContext<null | Places>(null)
+
+/** The places open on the map, for the map and for what shows them. */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules are the tests of history, surface and turn
+export function PlacesProvider({ children }: { children: ReactNode }) {
+  const [history, setHistory] = useState(CLOSED)
+  const [aim, setAim] = useState(HALF)
+  const [header, setHeader] = useState(72)
+  const [moving, setMoving] = useState(false)
+  const [rest, setRest] = useState(HALF)
+  const [risen, setRisen] = useState(false)
+  const [told, setTurn] = useState(IDLE)
+  const [up, setUp] = useState(false)
+  const map = useRef<MapHandle | null>(null)
+  const sheet = useRef<null | SheetCommands>(null)
+  const path = usePathname()
+  const surface = surfaceOf(useWindowDimensions())
+  const open = history.visits.length > 0
+  // Once the closed sheet is on its way out: the next place starts at half again.
+  const gone = !open && !up
+  if (gone && (rest !== HALF || aim !== HALF)) {
+    setAim(HALF)
+    setRest(HALF)
+  }
+  // Not taken back while one of the map's own sheets has its turn.
+  if (gone && risen) setRisen(false)
+  const arrived = surface === 'sheet' ? risen : open
+  /** Where the handle is the app's own, above the header. */
+  const handled = Platform.OS === 'android' || surface === 'card'
+  const turn = stand(told, { path, up })
+  if (turn !== told) setTurn(turn)
+  const coming = next(turn)
+  useEffect(() => {
+    if (coming != null) router.navigate(coming)
+  }, [coming])
+
+  function restAt(index: number) {
+    setAim(index)
+    setRest(index)
+  }
+
+  return (
+    <PlacesContext
+      value={{
+        aim,
+        arrived,
+        back: () => setHistory(back),
+        barHidden: arrived && surface !== 'panel' && atMap(path),
+        close: () => setHistory(close),
+        closeSheet: () => {
+          setTurn((now) => leave(now, Platform.OS))
+          router.back()
+        },
+        goTo: (aside) => setTurn((now) => ({ ...now, aside })),
+        header: header + (handled ? HANDLE : 0),
+        history,
+        lowered: handled && rest === 0 && !moving,
+        map,
+        moveTo: (index) => {
+          // Without its sheet, as while one of the map's own takes its place, it comes back at that height.
+          if (surface !== 'sheet' || !up) return restAt(index)
+          setAim(index)
+          sheet.current?.selectDetent(index)
+        },
+        onRise: () => setRisen(true),
+        open: (key) => {
+          const view = map.current?.view()
+          setHistory((now) => ask(now, key, view))
+        },
+        rest,
+        setHeader,
+        setMoving,
+        setRest: restAt,
+        settled: () => setTurn(settle),
+        setUp: (now) => {
+          setUp(now)
+          if (!now) setTurn((turn) => leave(turn, Platform.OS))
+        },
+        sheet,
+        showAgain: () => {
+          setHistory(showAgain)
+          // Full, the sheet hides what it is to show.
+          if (surface === 'sheet' && rest > HALF) sheet.current?.selectDetent(HALF)
+        },
+        surface,
+        tap: (key) => {
+          const view = map.current?.view()
+          setHistory((now) => tap(now, key, view))
+        },
+        up,
+        wanted:
+          open && surface === 'sheet' && turn.aside == null && !turn.leaving && sheetUp({ os: Platform.OS, path, up }),
+      }}
+    >
+      {children}
+    </PlacesContext>
+  )
+}
+
+/** Whether an open place has the tab bar's room. */
+export const useBarHidden = () => use(PlacesContext)?.barHidden ?? false
+
+export function usePlacesOpen(): Places {
+  const places = use(PlacesContext)
+  if (places == null) throw new Error('not on the map')
+  return places
+}

@@ -1,6 +1,6 @@
-import { Icon, Row, Text, type RowProps } from '@expo/ui'
-import { nativeIcon } from '../../icons/nativeIcon'
+import { Row, Text, type RowProps } from '@expo/ui'
 import { LABEL_SIZE, shownCount, useIconScale, useTextSize, type TileProps } from './look'
+import { TileIcon } from './TileIcon'
 
 type Props = Pick<TileProps, 'count' | 'icon' | 'label' | 'labelled' | 'selected'> & {
   iconModifiers?: RowProps['modifiers']
@@ -15,10 +15,11 @@ export function TileFace({ count, icon, iconModifiers, ink, label, labelled, mod
   const savers = shownCount(count)
   return (
     <Row alignment="center" modifiers={modifiers} spacing={6}>
-      <Icon
+      <TileIcon
         color={ink}
+        icon={icon}
         modifiers={iconModifiers}
-        name={nativeIcon(icon, selected)}
+        selected={selected}
         size={(labelled ? 20 : 22) * iconScale}
       />
       {labelled && (

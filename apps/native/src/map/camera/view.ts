@@ -1,8 +1,17 @@
 import { fromMercator, resolutionAt, toMercator } from '@grnyte/shared/geo/mercator'
-import type { CameraView } from '@grnyte/shared/map/camera'
+import type { CameraView, MapFocus } from '@grnyte/shared/map/camera'
 import type { LonLat } from '@grnyte/shared/map/markers/hull'
 import { TAP_SIZE } from '@grnyte/shared/map/markers/look'
 import { toNative, toShared } from '../markers/layout/bands'
+
+/** What a map tells of its camera. */
+export interface MapHandle {
+  /** Where it looks now. Absent before its first frame. */
+  view: () => MapView | undefined
+}
+
+/** Where a map looks. */
+export type MapView = Required<Pick<MapFocus, 'center' | 'zoom'>>
 
 /** Points of each edge that something covers. */
 export type Padding = [top: number, right: number, bottom: number, left: number]

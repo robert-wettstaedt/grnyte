@@ -7,7 +7,7 @@ export interface BarAction {
   disabled?: boolean
   label: string
   onPress: () => void
-  /** The one that finishes the sheet. iOS fills it; Material's title bars keep every action plain. */
+  /** The one that finishes the sheet. iOS fills it and draws a checkmark, as in our forms; Material's title bars keep every action plain. */
   primary?: boolean
 }
 
@@ -34,7 +34,9 @@ export function SheetBar({ actions = [], onClose, title }: SheetBarProps) {
         ],
         unstable_headerRightItems: () =>
           actions.map(({ disabled, label, onPress, primary }) => ({
+            accessibilityLabel: label,
             disabled,
+            icon: primary ? { name: ICONS.check.sf, type: 'sfSymbol' } : undefined,
             label,
             onPress,
             // iOS draws the label white whatever it is told, too faint on dark mode's light violet.

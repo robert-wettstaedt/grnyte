@@ -7,16 +7,18 @@ import { FilterForm } from '../../map/explore/filter/FilterForm'
 import { useFilterOptions } from '../../map/explore/filter/useFilterOptions'
 import { useMatches } from '../../map/explore/match/useMatches'
 import { NO_FILTER, useExplore } from '../../map/explore/state'
+import { usePlacesOpen } from '../../map/place/places'
 import { SheetBar } from '../../map/sheet/SheetBar'
 import { m } from '../../paraglide/messages'
 
 export default function MapFilterRoute() {
+  const { closeSheet } = usePlacesOpen()
   const { filter, setFilter } = useExplore()
   const { latestRange, range, rest, setRange, setRest } = useDraft()
   const { matches, synced } = useMatches(rest)
   const draft = withPart(rest, range)
   const apply = (next: typeof filter) => {
-    router.back()
+    closeSheet()
     // After the sheet starts to close: a large region takes a second to draw.
     startTransition(() => setFilter(next))
   }
@@ -31,7 +33,7 @@ export default function MapFilterRoute() {
           },
           { label: m.common_apply(), onPress: () => apply(withPart(rest, latestRange())), primary: true },
         ]}
-        onClose={router.back}
+        onClose={closeSheet}
         title={m.common_filter()}
       />
       <FilterForm

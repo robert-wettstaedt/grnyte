@@ -54,6 +54,7 @@
     }
   ],
   "areas_grades": "Grades",
+  "areas_inArea": "in {name}",
   "areas_manage": "Manage",
   "areas_mergeIntoOwnArea": "An area can't merge into anything inside it.",
   "areas_mergeMixedChildren": "These areas hold different things: one has blocks, the other has areas or sectors. Move them first so both hold the same kind.",
@@ -1718,6 +1719,7 @@
   "legal_terms_metaDescription": "The rules for using {name}: your content stays yours, the licence I need, and how liability works.",
   "legal_terms_title": "Terms of Service",
   "map_attribution": "Map data",
+  "map_changeHeight": "Change height",
   "map_clearFilters": "Clear filters",
   "map_clearSearch": "Clear search",
   "map_clearSearchAndFilters": "Clear search and filters",

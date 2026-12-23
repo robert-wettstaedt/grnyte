@@ -1,7 +1,8 @@
 import { isParsedFilterActive } from '@grnyte/shared/map/explore/filter'
-import { router } from 'expo-router'
-import { useRef, useState } from 'react'
-import { View } from 'react-native'
+import { useNavigation } from 'expo-router'
+import { StackActions } from 'expo-router/react-navigation'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Platform, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMatches } from '../../../map/explore/match/useMatches'
 import { rowShown } from '../../../map/explore/search/rowShown'
@@ -11,8 +12,10 @@ import { useOpenPlace } from '../../../map/explore/useOpenPlace'
 import { useRegionLayers } from '../../../map/layers/region/useRegionLayers'
 import { useMapLayers } from '../../../map/layers/state'
 import { MarkerMap } from '../../../map/markers/MarkerMap'
+import { PlacePanel } from '../../../map/place/panel/PlacePanel'
+import { usePlacesOpen } from '../../../map/place/places'
+import { coveredBy } from '../../../map/place/surface'
 import { useBarInset } from '../../../shell/barInset'
-import { PlaceSheet, SHEET } from '../../../temp/map/PlaceSheet'
 import type { PillOffer } from '../../../ui/pill/pill'
 import { usePillOffer } from '../../../ui/pill/usePillOffer'
 
@@ -35,12 +38,33 @@ export default function Explore() {
   const [focused, setFocused] = useState(false)
   const row = useRef<SearchRowRef>(null)
   const { matches, synced } = useMatches(filter, search)
-  const { asked, place, places, select, showAgain } = useOpenPlace(matches)
+  const { aim, arrived, goTo, header, history, map, moveTo, surface, tap, up, wanted } = usePlacesOpen()
+  const open = history.visits.at(-1)?.key
+  const { place, places } = useOpenPlace(matches, open)
+  const { height } = useWindowDimensions()
+  const cover = coveredBy({ header, rest: aim, surface, window: { ...insets, height } }, Platform.OS)
+  const covers = Math.max(cover.bottom, bottom)
   const regionLayers = useRegionLayers()
   const filtered = isParsedFilterActive(filter)
-  const narrowed = rowShown({ filtered, focused: false, placeOpen: true, search })
+  // Beside the panel an iPad has its tabs at the top, and iOS moves them down once they stand there alone.
+  const withTabs = surface === 'panel' && Platform.OS === 'ios'
+  const narrowed = rowShown({ filtered, focused: false, placeOpen: true, search, withTabs })
+  /** What covers the top while a place is open. */
+  const above = insets.top + (narrowed ? ROW : 0)
   const ready = places != null && regionLayers != null
   usePillOffer(ready && synced ? undefined : LOADING)
+
+  const navigation = useNavigation()
+  const bringUp = useEffectEvent(() => {
+    const stack = navigation.getState()
+    // A link to a place puts its sheet there by itself, before that one tells that it is up.
+    if (stack?.routes.some(({ name }) => name === 'place')) return
+    navigation.dispatch({ ...StackActions.push('place'), target: stack?.key })
+  })
+  const missing = wanted && !up
+  useEffect(() => {
+    if (missing) bringUp()
+  }, [missing])
 
   return (
     <View style={{ flex: 1 }}>
@@ -48,40 +72,40 @@ export default function Explore() {
         filtered={filtered}
         onFilter={() => {
           row.current?.blur()
-          router.navigate('/map-filter')
+          goTo('/map-filter')
         }}
         onFocus={setFocused}
         onSearch={setSearch}
         ref={row}
         search={search}
-        shown={rowShown({ filtered, focused, placeOpen: place != null, search })}
+        shown={rowShown({ filtered, focused, placeOpen: arrived, search, withTabs })}
       />
       {/* The map waits for its places, to start on them, and for the region layers: one added later loads the style again. */}
       {ready && (
         <MarkerMap
-          asked={asked}
+          asked={open == null || history.move == null ? undefined : { ...history.move, key: open }}
           at={AT}
-          bottom={bottom}
-          covered={[insets.top + (narrowed ? ROW : 0), 0, SHEET + bottom, 0]}
+          bottom={arrived ? covers : bottom}
+          covered={[above, 0, covers, cover.left]}
           hidden={hidden}
           margins={[insets.top + ROW, 40, bottom + 40, 40]}
-          onCredits={() => router.navigate('/map-credits')}
+          onCredits={() => goTo('/map-credits')}
           onLayers={(view) => {
             setView(view)
-            router.navigate('/map-layers')
+            goTo('/map-layers')
           }}
           onSelect={(next) => {
             row.current?.blur()
-            select(next)
+            if (next != null) tap(next.key)
+            else if (surface !== 'panel') moveTo(0)
           }}
           places={places}
+          ref={map}
           regionLayers={regionLayers}
           selected={place}
         />
       )}
-      {place != null && (
-        <PlaceSheet bottom={bottom} onClose={() => select(undefined)} onShow={showAgain} place={place} />
-      )}
+      {surface !== 'sheet' && <PlacePanel bottom={bottom} top={above} />}
     </View>
   )
 }

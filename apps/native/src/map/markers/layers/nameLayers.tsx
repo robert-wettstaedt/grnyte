@@ -4,7 +4,7 @@ import type { Side } from '@grnyte/shared/map/markers/names'
 import { markerRadius } from '@grnyte/shared/map/markers/tap'
 import { Layer } from '@maplibre/maplibre-react-native'
 import { NAME_FONT } from '../../glyphs'
-import { expression, get, onZoom, othersIn, solidRange, toNative, without } from '../layout/bands'
+import { expression, get, onZoom, openAmong, othersIn, solidRange, toNative, without, type Open } from '../layout/bands'
 import { belowFilter, NAME_SIZE, type LayerPlan } from '../layout/features'
 import { HALO_WIDTH, LEAD } from '../layout/nameLook'
 import type { sureNames } from '../layout/names'
@@ -42,12 +42,12 @@ export const nameLayerIds = (plan: LayerPlan): string[] => [
 
 interface NameLayerLook {
   gap: number
-  selected?: string
+  open?: Open
   theme: MapTheme
 }
 
 /** The names that give way to others, each kind under the one before it. */
-export const nameLayers = ({ labels }: LayerPlan, { gap, selected, theme }: NameLayerLook) =>
+export const nameLayers = ({ labels }: LayerPlan, { gap, open, theme }: NameLayerLook) =>
   labels.flatMap(({ band, below, kind, zooms }) => {
     const size = NAME_SIZE[kind]
     const beside = (markerRadius({ key: '', kind, zooms }) + gap) / size
@@ -58,7 +58,7 @@ export const nameLayers = ({ labels }: LayerPlan, { gap, selected, theme }: Name
     )
     // From the middle of its fade: a name takes room at any opacity.
     const from = solidRange(zooms).minzoom
-    const others = othersIn('label', band, selected)
+    const others = othersIn('label', band, open)
     if (zooms.handover == null) {
       return [
         <Layer
@@ -79,7 +79,7 @@ export const nameLayers = ({ labels }: LayerPlan, { gap, selected, theme }: Name
         : [
             <Layer
               beforeId={over('name', kind)}
-              filter={without(selected, belowFilter(band, below))}
+              filter={without(openAmong('label', band, open), belowFilter(band, below))}
               id={belowId(band)}
               key={belowId(band)}
               layout={{
@@ -109,11 +109,11 @@ export const nameLayers = ({ labels }: LayerPlan, { gap, selected, theme }: Name
   })
 
 /** The names that always show, whatever they cover. */
-export const sureLayers = ({ sure }: LayerPlan, { selected, theme }: Omit<NameLayerLook, 'gap'>) =>
+export const sureLayers = ({ sure }: LayerPlan, { open, theme }: Omit<NameLayerLook, 'gap'>) =>
   sure.map((at) => (
     <Layer
       beforeId={over('sure')}
-      filter={without(selected, ['==', ['get', 'zoom'], at])}
+      filter={without(open?.key, ['==', ['get', 'zoom'], at])}
       id={sureId(at)}
       key={sureId(at)}
       layout={{

@@ -11,7 +11,7 @@ import { nameLayers, sureFeatures, sureLayers } from './layers/nameLayers'
 import { outlineLayers, SelectedOutline } from './layers/outlineLayers'
 import { clearLayers, markerLayers, previewLayers } from './layers/pointLayers'
 import { over, STACK } from './layers/stack'
-import { hullFeatures, imageOf, joinPlans, layerPlan, pointFeatures, type Scheme } from './layout/features'
+import { hullFeatures, imageOf, joinPlans, layerPlan, openIn, pointFeatures, type Scheme } from './layout/features'
 import { nameLook } from './layout/nameLook'
 import { makeRoom, sureNames } from './layout/names'
 import type { Place } from './places/places'
@@ -65,7 +65,7 @@ export function MarkerLayers({ places: wanted, primary, scheme, selected, zoom, 
   const ring = selected == null ? undefined : `selected-${primary}-${imageOf(selected, scheme)}`
   // The ring is a new image with every selection, and needs its own layout once it has loaded.
   const ringAgain = { 'symbol-spacing': 250 + (useSettled(ring) % 2) }
-  const key = selected?.key
+  const open = selected == null ? undefined : openIn(places, selected)
 
   return (
     <>
@@ -84,7 +84,7 @@ export function MarkerLayers({ places: wanted, primary, scheme, selected, zoom, 
             ))}
           </GeoJSONSource>
           <GeoJSONSource data={hulls} id="hulls">
-            {outlineLayers(plan, { fading, selected: key, theme })}
+            {outlineLayers(plan, { fading, open, theme })}
           </GeoJSONSource>
 
           <SelectedOutline place={selected} primary={primary} theme={theme} />
@@ -92,8 +92,8 @@ export function MarkerLayers({ places: wanted, primary, scheme, selected, zoom, 
           <GeoJSONSource data={points} id="points">
             {[
               ...previewLayers(plan, { theme }),
-              ...nameLayers(plan, { gap: look.gap, selected: key, theme }),
-              ...markerLayers(plan, { again, fading, scheme, selected: key }),
+              ...nameLayers(plan, { gap: look.gap, open, theme }),
+              ...markerLayers(plan, { again, fading, open, scheme }),
               ...clearLayers(plan, { again, scheme }),
             ]}
           </GeoJSONSource>
@@ -103,10 +103,12 @@ export function MarkerLayers({ places: wanted, primary, scheme, selected, zoom, 
           )}
 
           <GeoJSONSource data={sure} id="sure">
-            {sureLayers(plan, { selected: key, theme })}
+            {sureLayers(plan, { open, theme })}
           </GeoJSONSource>
 
-          {selected != null && <SelectedName look={{ ...look, selected: key }} place={selected} theme={theme} />}
+          {selected != null && (
+            <SelectedName look={{ ...look, selected: selected.key }} place={selected} theme={theme} />
+          )}
         </>
       )}
     </>

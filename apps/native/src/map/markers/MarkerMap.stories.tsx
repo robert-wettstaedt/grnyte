@@ -11,6 +11,7 @@ function Crag({ at, open, places = CRAG, zoom }: { at?: string; open?: string; p
     <MarkerMap
       at={{ center: places.find(({ key }) => key === at)?.at ?? CRAG_CENTRE, zoom: zoom - 1 }}
       // A sheet over the lower third.
+      bottom={280}
       covered={[60, 0, 280, 0]}
       onCredits={() => undefined}
       onLayers={() => undefined}

@@ -1,3 +1,87 @@
+diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt
+--- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt
++++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt
+@@ -95,6 +95,10 @@
+     var sheetExpandsWhenScrolledToEdge: Boolean = true
+ 
+     var sheetDetents: SheetDetents = SheetDetents(listOf(1.0))
++        set(value) {
++            field = value
++            fragment?.asScreenStackFragment()?.sheetDelegate?.onDetentsChanged()
++        }
+     var sheetLargestUndimmedDetentIndex: Int = -1
+     var sheetInitialDetentIndex: Int = 0
+     var sheetClosesOnTouchOutside = true
+@@ -243,6 +247,8 @@
+         }
+     }
+ 
++    private var reportedSheetHeight = 0
++
+     internal fun onBottomSheetBehaviorDidLayout(coordinatorLayoutDidChange: Boolean) {
+         if (!usesFormSheetPresentation() || !isNativeStackScreen) {
+             return
+@@ -254,7 +260,9 @@
+             requestLayout()
+         }
+ 
+-        if (coordinatorLayoutDidChange) {
++        // New heights lay out the sheet alone, and React kept the size from before the turn.
++        if (coordinatorLayoutDidChange || (!isSheetFitToContents() && height != reportedSheetHeight)) {
++            reportedSheetHeight = height
+             updateShadowNodeScreenSize(width, height, top + translationY.toInt())
+         }
+ 
+diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt
+--- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt
++++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt
+@@ -113,9 +113,10 @@
+             bottomSheet: View,
+             slideOffset: Float,
+         ) {
+-            if (largestUndimmedOffset < slideOffset && slideOffset < firstDimmedOffset) {
++            // A hard fling reports no offset in between, and left the dimming as it was.
++            if (intervalLength > 0f) {
+                 val fraction = (slideOffset - largestUndimmedOffset) / intervalLength
+-                animator.setCurrentFraction(fraction)
++                animator.setCurrentFraction(fraction.coerceIn(0f, 1f))
+             }
+         }
+ 
+diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/SheetDelegate.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/SheetDelegate.kt
+--- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/SheetDelegate.kt
++++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/bottomsheet/SheetDelegate.kt
+@@ -163,6 +163,20 @@
+ 
+         // The sheet state observer reports the detent change once the sheet settles, the same as after a user-driven change.
+         behavior.state = screen.sheetDetents.sheetStateFromIndex(index)
++    }
++
++    /**
++     * A standing sheet takes over new heights, as when the window turned. Their number has to stay the same.
++     */
++    internal fun onDetentsChanged() {
++        val behavior = sheetBehavior ?: return
++        // One that is yet to come up is configured then.
++        if (!screen.isLaidOut || screen.sheetDetents.count < 2) return
++        // Of the whole container, as when the sheet came up: its inset was not known yet.
++        val containerHeight = tryResolveContainerHeight() ?: return
++        behavior.peekHeight = screen.sheetDetents.firstHeight(containerHeight)
++        updateBottomSheetMetrics(behavior)
++        screen.parent?.requestLayout()
+     }
+ 
+     internal fun updateBottomSheetMetrics(behavior: BottomSheetBehavior<Screen>) {
+@@ -209,7 +223,8 @@
+         }
+ 
+         behavior.apply {
+-            isHideable = true
++            // As on iOS: without the gesture a fling may not push the sheet off the screen.
++            isHideable = screen.isGestureEnabled
+             isDraggable = true
+         }
+ 
 diff --git a/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm b/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm
 --- a/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm
 +++ b/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm

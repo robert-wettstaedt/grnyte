@@ -1,0 +1,74 @@
+import { expect, test } from 'vitest'
+import { atMap, coveredBy, lowest, sheetUp, surfaceOf } from './surface'
+
+test.each([
+  [599, 800, 'sheet'],
+  [360, 480, 'sheet'],
+  [600, 800, 'panel'],
+  [599, 479, 'card'],
+  [851, 393, 'card'],
+])('a place in a window of %i x %i dp opens in a %s', (width, height, surface) => {
+  expect(surfaceOf({ height, width })).toBe(surface)
+})
+
+test.each([
+  ['/explore', true],
+  ['/explore/place', true],
+  // The map's own sheets take its place, everything else from the stack around the tabs goes over it.
+  ['/map-filter', false],
+  ['/map-filter/tags', false],
+  ['/map-layers', false],
+  ['/media/7', true],
+  ['/feed', false],
+  ['/feed/12', false],
+  ['/profile', false],
+  ['/explore/places', false],
+  ['/explore/route/3', false],
+])('iOS shows the sheet at %s: %s', (path, allowed) => {
+  expect(sheetUp({ os: 'ios', path, up: true })).toBe(allowed)
+  expect(sheetUp({ os: 'ios', path, up: false })).toBe(allowed)
+})
+
+test('an open place keeps the tab bar away on the map and on what lies over it', () => {
+  expect(['/explore', '/explore/place', '/map-layers', '/media/7'].map(atMap)).toEqual([true, true, true, true])
+  expect(['/feed', '/feed/12', '/profile', '/explore/route/3'].map(atMap)).toEqual([false, false, false, false])
+})
+
+test('Android hides the sheet by itself, and brings none up behind another page', () => {
+  expect(sheetUp({ os: 'android', path: '/feed', up: true })).toBe(true)
+  expect(sheetUp({ os: 'android', path: '/explore/route/3', up: true })).toBe(true)
+  expect(sheetUp({ os: 'android', path: '/feed', up: false })).toBe(false)
+  expect(sheetUp({ os: 'android', path: '/explore', up: false })).toBe(true)
+})
+
+const phone = { bottom: 34, height: 844, left: 0, top: 47 }
+
+test('the lowest height shows the header and nothing below it', () => {
+  // iOS measures a sheet between the safe areas, Android from the bottom of the window.
+  expect(lowest(90, phone, 'ios')).toBeCloseTo(90 / 763)
+  expect(lowest(90, phone, 'android')).toBeCloseTo(124 / 844)
+})
+
+test('the lowest height never passes the middle one, or the sheet stops the app', () => {
+  expect(lowest(200, { ...phone, height: 360 }, 'android')).toBe(0.5)
+})
+
+test('the sheet covers the bottom up to where it rests, and counts as half at full height', () => {
+  const at = (rest: number) => coveredBy({ header: 90, rest, surface: 'sheet', window: phone }, 'android')
+  expect(at(0)).toEqual({ bottom: 124, left: 0 })
+  expect(at(1)).toEqual({ bottom: 422, left: 0 })
+  expect(at(2)).toEqual(at(1))
+})
+
+test.each([
+  ['panel', 380],
+  ['card', 340],
+] as const)('the %s covers the leading side only', (surface, wide) => {
+  const { bottom, left } = coveredBy({ header: 90, rest: 1, surface, window: { ...phone, left: 47 } }, 'ios')
+  expect(bottom).toBe(0)
+  expect(left).toBeGreaterThanOrEqual(47 + wide)
+})
+
+test('the card keeps its gap from an edge without a cutout', () => {
+  expect(coveredBy({ header: 90, rest: 1, surface: 'card', window: { ...phone, left: 0 } }, 'ios').left).toBe(348)
+})

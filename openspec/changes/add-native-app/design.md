@@ -534,6 +534,8 @@ picker no longer overwrites a language chosen in the app.
   detents (title only, half, full):
   - not dismissible by dragging;
   - the map is interactive up to the half detent.
+- Window under 480 dp high, a phone held sideways: a narrow card on the leading side that goes down to its header, as Apple
+  Maps does.
 - Every other window: a panel about 380 dp wide on the leading side.
   - Leading because Apple's iOS 27 map example places the detail sheet there to keep the map
     visible, the PWA's desktop already does, and the panel is read before the map.
@@ -552,6 +554,8 @@ picker no longer overwrites a language chosen in the app.
 
 **Close** returns to the bare map, as the PWA's `dismiss(exploreReturn)` does, and retires the
 place history.
+
+**A tap on the empty map** lowers the sheet to its header and keeps the place open (decided 2026-12-23).
 
 **Back**
 
@@ -579,7 +583,7 @@ history entry's camera from `(map)/+layout.svelte`'s saved view.
 
 **Tab bar.** An open sheet covers the tab bar, as the PWA's sheet does. iOS's form sheet covers the
 system tab bar by itself; on Android the pill bar hides while a sheet is open and returns when it
-closes. Switching tabs is therefore not offered while a place is open; close returns to the map
+closes. The form sheet is glass, so at small heights the bar showed through: iOS hides it too. Switching tabs is therefore not offered while a place is open; close returns to the map
 with the bar. On wide windows the place opens in the panel beside the map, and the rail stays.
 
 **Siblings.** Previous and next stay, in a floating pill at the bottom of the place (decision 26).
@@ -614,8 +618,8 @@ with the bar. On wide windows the place opens in the panel beside the map, and t
 - The panel on wide windows is a plain React Native view beside the map. Expo exposes no leading
   sheet placement, and a panel is what Material's supporting-pane layout describes.
 - **Switching between sheet and panel** (a phone turned, a fold opened): the current place moves
-  across and stays open; its back history starts over in the new layout, since the sheet's stack and
-  the panel do not share one. Close and the parent row work as before.
+  across with its back history. The places are one list in the app's state, drawn as a native stack in
+  both (`native-map-sheet`), in place of the one router route per place above.
 
 **Route pages are pages, not places.** A route opens as a full page pushed on the Explore stack over
 the map and its sheet, as the PWA's route page is a page of its own (`(app)/routes/[id]`, outside

@@ -177,6 +177,12 @@ for it (`blockGeolocationSchema`, `guidebook/block/geolocation/geolocation.ts`, 
 These name concepts in code and in prose here, never in UI copy. They are in this file so that one
 word is used for each of them, not because a reader ever sees the word.
 
+**place**
+What a marker on the map stands for: an area, a sector, a block or a parking spot. A word for code
+only (`Place`, `map/place`), never copy: the app names the kind. Not an **entity**, which is the
+stored area, block or route: a parking spot is a place and no entity, a route an entity and no
+place. Both clients use it for the map and nowhere else.
+
 **readiness**
 Whether a video can be played yet: `pending`, `ready` or `failed`, on `bunny_streams.readiness`.
 Three states where the host has eleven, because no climber distinguishes queued from encoding, and
@@ -356,7 +362,7 @@ One changed column under an event: the column, and what it moved between. Most e
 no change row at all, because most of what a person does is not a diff.
 
 **field edit**
-An `update` event on an area, block, route or file: somebody changed a column on a place.
+An `update` event on an area, block, route or file: somebody changed a column on it.
 The narrowest reading of "an edit", and the only thing the feed may draw at compact tier.
 Deliberately not three neighbours it keeps being merged with: the `notifyGuidebookEdits`
 setting, which is broader in both directions (every verb, and everything that is not an

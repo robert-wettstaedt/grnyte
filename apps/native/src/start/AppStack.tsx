@@ -1,23 +1,34 @@
 import { Stack, useSegments } from 'expo-router'
 import type { ComponentProps } from 'react'
-import { Platform } from 'react-native'
+import { Platform, useWindowDimensions } from 'react-native'
+import { usePlacesOpen } from '../map/place/places'
+import { surfaceOf } from '../map/place/surface'
 import { SHEET_LOOK } from '../map/sheet/SheetStack'
 
 /** Over the map, which stays in view above it. */
 const MAP_SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
   ...SHEET_LOOK,
   presentation: 'formSheet',
-  sheetAllowedDetents: [0.4, 0.9],
   sheetGrabberVisible: true,
+  // The router says no for every Android screen, and our patch of the sheets takes that for one that stays.
+  unstable_nativeProps: { gestureEnabled: true },
 }
 
 /** The app's screens above the tabs, and how each comes up. */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; checked on devices
 export function AppStack() {
+  // On a phone held sideways the lower height shows hardly more than the title. iOS fills the screen there by itself.
+  // Two heights there too: with another number of them a sheet that stands while the phone turns stops the app.
+  const short = surfaceOf(useWindowDimensions()) === 'card' && Platform.OS === 'android'
+  const lists = { ...MAP_SHEET, sheetAllowedDetents: short ? [0.9, 0.9] : [0.4, 0.9] }
   const viewing = useSegments().join('/') === 'media/[id]'
   // iOS asks the screen under a transparent modal, so every screen turns light with the viewer. Android has no `auto`.
   const statusBarStyle = Platform.OS === 'ios' ? (viewing ? 'light' : 'auto') : undefined
   return (
-    <Stack screenOptions={{ headerShown: false, statusBarStyle }}>
+    <Stack
+      screenOptions={{ headerShown: false, statusBarStyle }}
+      unstable_nativeProps={{ onFinishTransitioning: usePlacesOpen().settled }}
+    >
       {/* Transparent, so a drag shows the page behind. */}
       <Stack.Screen
         name="media/[id]"
@@ -37,9 +48,9 @@ export function AppStack() {
         name="(modals)"
         options={{ animation: Platform.select({ android: 'slide_from_bottom' }), presentation: 'modal' }}
       />
-      <Stack.Screen name="map-layers" options={MAP_SHEET} />
-      <Stack.Screen name="map-credits" options={MAP_SHEET} />
-      <Stack.Screen name="map-filter" options={{ ...MAP_SHEET, sheetAllowedDetents: [0.5, 1] }} />
+      <Stack.Screen name="map-layers" options={lists} />
+      <Stack.Screen name="map-credits" options={lists} />
+      <Stack.Screen name="map-filter" options={{ ...MAP_SHEET, sheetAllowedDetents: short ? [1, 1] : [0.5, 1] }} />
     </Stack>
   )
 }

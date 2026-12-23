@@ -1,0 +1,87 @@
+import { useEffect, useEffectEvent, useState, type ComponentProps } from 'react'
+import { Platform, ScrollView, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { m } from '../../../paraglide/messages'
+import { kindOf } from '../../sheet/kind'
+import { SheetHeader } from '../../sheet/SheetHeader'
+import { usePlacesOpen } from '../places'
+import { floats } from '../surface'
+import { facts } from './data/facts'
+import { useDetails } from './data/useDetails'
+import { PlaceActions } from './PlaceActions'
+import { PlaceBody } from './PlaceBody'
+
+interface Props {
+  /** The one in front. */
+  current: boolean
+  /** For the list, where the page stays for the next place. */
+  list?: Pick<ComponentProps<typeof ScrollView>, 'onContentSizeChange' | 'onScroll' | 'onScrollBeginDrag' | 'ref'>
+  place: string
+}
+
+/** One place of the sheet or the panel. */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; its data is details.test.ts; checked on devices
+export function PlacePage({ current, list, place }: Props) {
+  const { back, close, lowered, open, setHeader, showAgain, surface } = usePlacesOpen()
+  const details = useDetails(place)
+  const insets = useSafeAreaInsets()
+  const [viewport, setViewport] = useState(0)
+  const [height, setHeight] = useState<number>()
+  const tell = useEffectEvent(setHeader)
+  // Also once it is in front again: its header does not change then.
+  useEffect(() => {
+    if (current && height != null) tell(height)
+  }, [current, height])
+  // iOS lets a low sheet with a tall header reach into the bottom safe area, where the list's first row would show cut.
+  const covered = lowered || viewport <= insets.bottom
+  return (
+    // A view of its own: the sheet on iOS stretches a list it finds straight inside itself over the header.
+    <View collapsable={false} onAccessibilityEscape={back} style={{ flex: 1 }}>
+      <SheetHeader
+        facts={details === null ? '' : details && facts(details)}
+        // Parking says what it is by its name.
+        kind={details == null || details.kind === 'parking' ? undefined : kindOf(details.kind)}
+        onClose={close}
+        onHeight={setHeight}
+        title={details === null ? gone(place) : details?.name}
+        // Below its own handle, not the system's grabber.
+        top={surface === 'sheet' ? undefined : surface === 'card' ? 4 : 16}
+      />
+      <ScrollView
+        contentContainerStyle={{
+          // Android passes a drag between the list and the sheet only while the list can scroll at all.
+          minHeight: viewport + 1,
+          paddingBottom: 16 + (floats(surface, Platform.OS) ? 0 : insets.bottom),
+        }}
+        {...list}
+        nestedScrollEnabled
+        onLayout={({ nativeEvent }) => setViewport(nativeEvent.layout.height)}
+        // Or its first row would show below the header, in the space of the system's own bar.
+        style={{ opacity: covered ? 0 : 1 }}
+      >
+        {details != null && (
+          <PlaceBody
+            actions={
+              <PlaceActions
+                kind={details.kind}
+                onShowOnMap={details.located ? showAgain : undefined}
+                place={place}
+                spot={details.spot}
+              />
+            }
+            details={details}
+            key={place}
+            onOpen={open}
+          />
+        )}
+      </ScrollView>
+    </View>
+  )
+}
+
+const gone = (place: string) =>
+  place.startsWith('block')
+    ? m.blocks_notFound()
+    : place.startsWith('parking')
+      ? m.parking_notFound()
+      : m.areas_notFound()

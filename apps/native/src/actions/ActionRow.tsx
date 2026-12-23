@@ -64,8 +64,7 @@ function saveTile(save: null | SaveState | undefined): Tile {
   }
 }
 
-// Material's gap between small buttons, and ours.
-const GAP = process.env.EXPO_OS === 'android' ? 12 : 8
+const GAP = 8
 // Narrower than this, five buttons fit side by side only with less space between them.
 const NARROW = 390
 
