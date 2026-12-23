@@ -1,9 +1,11 @@
-import { beforeNavigate } from '$app/navigation'
-import { updated } from '$app/state'
+import { afterNavigate, beforeNavigate } from '$app/navigation'
+import { page, updated } from '$app/state'
 import { reportClientError } from '$lib/infra/logging/capture/report'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import { lazyLoadRecovery } from '$lib/ui/pwa/worker/lazyLoadFailure'
 import { CLAIM_CHECK } from '$lib/ui/pwa/worker/serviceWorkerMessages'
 import { isUpdateReady, setUpdateReady } from '$lib/ui/pwa/worker/updateReady.svelte'
+import { setWorkerRegistration } from '$lib/ui/pwa/worker/workerStage'
 import { onMount } from 'svelte'
 import { pwaInfo } from 'virtual:pwa-info'
 
@@ -26,7 +28,9 @@ const FOCUS_CHECK_MS = 60 * 1000
  */
 export function registerServiceWorker(): void {
   beforeNavigate((navigation) => {
-    if (!isUpdateReady() || navigation.willUnload || navigation.to == null) {
+    const fullLoad = isUpdateReady() || lazyLoadRecovery(false) !== 'none'
+
+    if (!fullLoad || navigation.willUnload || navigation.to == null) {
       return
     }
 
@@ -40,7 +44,18 @@ export function registerServiceWorker(): void {
     location.href = navigation.to.url.href
   })
 
+  // Kit sets `page.error` before both calls, and skips `afterNavigate` after a failed first render.
+  const reloadErrorPage = () => {
+    if (lazyLoadRecovery(page.error != null) === 'reload') {
+      location.reload()
+    }
+  }
+
+  afterNavigate(reloadErrorPage)
+
   onMount(() => {
+    reloadErrorPage()
+
     // `pwaInfo` is a build-time constant and says nothing about this browser: Firefox private
     // windows and non-secure contexts have no `navigator.serviceWorker` to attach to.
     if (pwaInfo == null || !('serviceWorker' in navigator)) {
@@ -77,6 +92,7 @@ export function registerServiceWorker(): void {
      * `controllerchange` fires on every `clients.claim()`, every time.
      */
     const onControllerChange = () => {
+      reloadErrorPage()
       setUpdateReady(true)
 
       // A document loaded after a deploy is already the new build, so stand down again. Kit's
@@ -116,6 +132,7 @@ export function registerServiceWorker(): void {
             return
           }
 
+          setWorkerRegistration(registration)
           stopPolling = pollForUpdate(registration)
         },
         // A failed registration takes the offline shell, the image cache and push with it, and the

@@ -1,12 +1,15 @@
 import { randomId } from '$lib/components/forms/core/randomId'
+import type { WorkerStage } from '$lib/ui/pwa/worker/workerStage'
 import { loggedMessage, MAX_CAUSE_DEPTH, MAX_ERROR_LENGTH, stringifyError } from './stringify'
 
 /** The error ingest, as the DSN `https://<key>@<origin>/1` names it. The key is public: every build ships it. */
 export const ERROR_INGEST = { key: 'grnyte', path: '/api/1/envelope/' } as const
 
 export interface ErrorContext {
+  online: boolean
   release: string
   url: string
+  worker: WorkerStage
 }
 
 // shortcut: the newest frames only, a deep recursion has thousands; raise it if a stack ever ends too early.
@@ -35,7 +38,7 @@ export function errorEnvelope(error: unknown, scope: string | undefined, context
     platform: 'javascript',
     release: context.release,
     request: { url: context.url },
-    tags: scope == null ? undefined : { scope },
+    tags: { online: String(context.online), scope, worker: context.worker },
   }
   return [{ event_id: id }, { type: 'event' }, event].map((part) => JSON.stringify(part)).join('\n')
 }

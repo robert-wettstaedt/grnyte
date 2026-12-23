@@ -21,17 +21,22 @@ const text = (value: unknown, max = 200) =>
   typeof value === 'string' && value !== '' ? value.replaceAll('\0', '').slice(0, max).toWellFormed() : undefined
 const number = (value: unknown) => (typeof value === 'number' ? value : undefined)
 
+const field = (value: unknown, max?: number) => text(value, max) ?? null
+
 /** Named fields only: a device's `name` is often its owner's. */
 function describeBuild(event: Json, userAgent: null | string) {
   const contexts = record(event.contexts)
   const device = record(contexts.device)
   const os = record(contexts.os)
+  const tags = record(event.tags)
   return {
-    device: { family: text(device.family) ?? null, model: text(device.model) ?? null },
-    os: { name: text(os.name) ?? null, version: text(os.version) ?? null },
-    platform: text(event.platform) ?? null,
-    release: text(event.release) ?? null,
-    userAgent: text(userAgent, 300) ?? null,
+    device: { family: field(device.family), model: field(device.model) },
+    online: field(tags.online, 5),
+    os: { name: field(os.name), version: field(os.version) },
+    platform: field(event.platform),
+    release: field(event.release),
+    userAgent: field(userAgent, 300),
+    worker: field(tags.worker, 20),
   }
 }
 
