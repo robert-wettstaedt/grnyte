@@ -72,6 +72,16 @@
   /** Set once the sheet has actually been open, so the mount-time `false` is not read as a close. */
   let opened = $state(false)
 
+  // The library queues a closed sheet's removal from its open list on a zero timer and calls `onclose` before that fires.
+  // A sheet that opens first is removed while open and ignores outside clicks and Escape: wait on a timer queued behind.
+  let settled = $state(false)
+  let settling: ReturnType<typeof setTimeout> | undefined
+  const settle = () => {
+    settled = false
+    clearTimeout(settling)
+    settling = setTimeout(() => (settled = true))
+  }
+
   $effect(() => {
     if (!open) {
       sheetOpen = false
@@ -81,7 +91,7 @@
       return
     }
 
-    if (sheetOpen) {
+    if (sheetOpen || !settled) {
       return
     }
 
@@ -221,7 +231,7 @@
 {/snippet}
 
 <Portal>
-  <BottomSheet {settings} bind:isSheetOpen={sheetOpen}>
+  <BottomSheet {settings} bind:isSheetOpen={sheetOpen} onclose={settle}>
     {#if backdrop}
       <!-- Scrim behind the sheet; tap to dismiss. stopPropagation keeps the tap from
            reaching the map panel's document-click handler (which would collapse it). -->

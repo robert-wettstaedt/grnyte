@@ -1,7 +1,7 @@
 import './sheetTestEnv'
 import { render, waitFor } from '@testing-library/svelte'
 import { createRawSnippet } from 'svelte'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import Mobile from './Modal.mobile.svelte'
 
 const children = createRawSnippet(() => ({
@@ -65,6 +65,30 @@ it('still closes when a control outside removes itself on click', async () => {
 
 it('still closes on a click outside', async () => {
   await openSheet()
+
+  document.body.click()
+
+  await waitFor(() => expect(document.querySelector('.bottom-sheet')).toBeNull())
+})
+
+// The library drops a mounting sheet from its open list on a zero timer. Here the opening frame comes ahead of it, and
+// the timers of the mount are held back, as a browser does when the mount itself runs in a chain of timers.
+it('still closes on a click outside when the opening frame comes first', async () => {
+  const start = globalThis.setTimeout
+  let mounting = true
+  const timers = vi
+    .spyOn(globalThis, 'setTimeout')
+    .mockImplementation(((callback: () => void, ms = 0) => start(callback, mounting && ms === 0 ? 5 : ms)) as never)
+  const frames = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+    queueMicrotask(() => {
+      mounting = false
+      callback(0)
+    })
+    return 0
+  })
+  await openSheet()
+  frames.mockRestore()
+  timers.mockRestore()
 
   document.body.click()
 
