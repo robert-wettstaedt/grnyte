@@ -13,8 +13,6 @@ export function GradeBadge({ gradeId, label, look }: { gradeId: number; label: s
         style={{
           backgroundColor: getGradeColor(gradeId),
           borderRadius: 8 * fontScale,
-          height: 20 * fontScale,
-          justifyContent: 'center',
           paddingHorizontal: 8 * fontScale,
         }}
       >
@@ -24,6 +22,7 @@ export function GradeBadge({ gradeId, label, look }: { gradeId: number; label: s
             color: band == null ? UNGRADED_TEXT_COLOR : GRADE_TEXT_COLORS[band - 1],
             fontSize: 12,
             fontWeight: '600',
+            lineHeight: 20,
           }}
         >
           {label}

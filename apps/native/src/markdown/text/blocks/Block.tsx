@@ -41,9 +41,9 @@ export function Block({ look, node }: { look: Look; node: RootContent }) {
             accessibilityRole="header"
             dynamicTypeRamp={RAMPS[node.depth - 1]}
             selectable
-            style={[text, { fontSize: size, fontWeight: '600', lineHeight: size * 1.25 }]}
+            style={[text, { fontSize: size, fontWeight: '600', lineHeight: size * 1.35 }]}
           >
-            {inline(node.children, { colors, text: { ...text, fontSize: size, lineHeight: size * 1.25 } })}
+            {inline(node.children, { colors, text: { ...text, fontSize: size, lineHeight: size * 1.35 } })}
           </Text>
         </View>
       )
