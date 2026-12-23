@@ -218,4 +218,12 @@ Storybook on the simulator and on devices.
     Metro starts the temporary map screen there.
 - A debug build looks for Metro on port 8081. Another port on the iOS Simulator: `xcrun simctl spawn <UDID>
 defaults write rocks.grnyte.dev RCT_jsLocation localhost:<port>`, then start the app again.
+- `expo-updates` runs in Release builds only, starts itself in native code and is imported nowhere. It asks
+  `/api/updates` on every start; nothing is published yet. `scripts/updates-key.mjs` makes the signing key, the
+  certificate in `certs/` and the signed answer in `apps/web`. They belong together, and a test holds them to it.
+  A new key needs a new `keyid` in `app.config.ts` and the script, and the endpoint keeps the old answer for the
+  builds that ask for the old one in `expo-expect-signature`.
+- The runtime version is a fingerprint of the native code, the app config and `package.json`'s `scripts`. Version
+  and build number are not in it, nor are the edits `app.config.ts` makes to native files, and the certificate counts
+  only by its path and `keyid`. An update whose JavaScript needs a changed edit must not go to older builds.
 - `expo start` rewrites `tsconfig.json`'s `include`; restore the file before committing.
