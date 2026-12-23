@@ -62,8 +62,6 @@ export function GradeThumb({
 
   // A native gesture: the sheet and the form take a slanting drag away from React Native's own touches.
   const pan = usePanGesture({
-    // Or the claim of `GradeTrack` would end with the first move.
-    cancelsJSResponder: false,
     enabled: !disabled,
     minDistance: 0,
     // Caught while it still settles, it goes on from where it is seen.
@@ -113,8 +111,6 @@ export function GradeThumb({
         accessibilityState={{ disabled }}
         accessibilityValue={{ text: grade }}
         accessible
-        // Android: a view that takes no press gets no touch inside an `RNHostView`.
-        focusable
         onAccessibilityAction={({ nativeEvent }) => onMove(rung + (nativeEvent.actionName === 'increment' ? 1 : -1))}
         style={[
           {

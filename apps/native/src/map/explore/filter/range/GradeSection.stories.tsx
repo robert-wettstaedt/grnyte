@@ -1,8 +1,9 @@
 import type { GradingScale } from '@grnyte/shared/entities/guidebook/grade/label'
+import { boundsOf } from '@grnyte/shared/entities/guidebook/grade/range'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
 import { COUNTS, GRADES } from '../fixture'
-import { GradeRange } from './GradeRange'
+import { GradeSection } from './GradeSection'
 
 function Field({
   counts = COUNTS,
@@ -13,10 +14,9 @@ function Field({
   scale?: GradingScale
   start?: [number, number]
 }) {
-  const [value, setValue] = useState<[number, number]>(start ?? [0, GRADES.length - 1])
-  return (
-    <GradeRange countByGrade={counts ?? undefined} grades={GRADES} onChange={setValue} scale={scale} value={value} />
-  )
+  const [range, setRange] = useState(() => boundsOf(GRADES, start ?? [0, GRADES.length - 1]))
+  const totals = counts && { countByGrade: counts, total: [...counts.values()].reduce((sum, n) => sum + n, 0) }
+  return <GradeSection grades={GRADES} onRange={setRange} range={range} scale={scale} totals={totals ?? undefined} />
 }
 
 const meta = { component: Field } satisfies Meta<typeof Field>
