@@ -9,8 +9,8 @@
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { canAddArea } from '@grnyte/shared/entities/guidebook/area/permissions'
   import type { AreaDetail, AreaFormInput } from '../model/dto'
-  import { canAddArea } from '../model/permissions'
 
   // Shared field set for the create and edit area forms; the surrounding chrome lives in FormScaffold.
   interface Props {

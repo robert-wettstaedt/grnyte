@@ -4,11 +4,11 @@ import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import { toDisplayName, type DisplayName } from '$lib/entities/ref/displayName'
 import { areas, ascents, blocks, files, reactions, routes, topos } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
+import { canModerate } from '@grnyte/shared/entities/moderation/moderation/permissions'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull, or } from 'drizzle-orm'
 import type { Removal } from '../record/record.server'
 import { excerpt, type RemovableKind, type RemovalInput, type RemovedItem } from './dto'
-import { canModerate } from './permissions'
 
 type Authored = RemovedItem & { createdBy: null | number }
 type Caller = Pick<Context, 'user' | 'userRegions'>

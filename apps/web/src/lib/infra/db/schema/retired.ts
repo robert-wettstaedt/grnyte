@@ -1,4 +1,4 @@
-import { REGION_PERMISSION_DELETE, REGION_PERMISSION_READ } from '$lib/auth/session'
+import { REGION_PERMISSION_DELETE, REGION_PERMISSION_READ } from '@grnyte/shared/entities/membership/region/permissions'
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm'
 import { relations } from 'drizzle-orm'
 import {

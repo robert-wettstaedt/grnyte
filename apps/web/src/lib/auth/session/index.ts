@@ -1,5 +1,4 @@
 import type { Pathname } from '$app/types'
-import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import type { appRole } from '$lib/infra/db/schema/schema'
 
 export const APP_PERMISSION_ADMIN = 'app.admin'
@@ -44,11 +43,6 @@ const REDIRECT_BASE = 'https://redirect.invalid'
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\u0000-\u001F\u007F]/
 
-export const REGION_PERMISSION_DELETE = 'region.delete'
-export const REGION_PERMISSION_EDIT = 'region.edit'
-export const REGION_PERMISSION_READ = 'region.read'
-export const REGION_PERMISSION_ADMIN = 'region.admin'
-
 /** Actions behind a re-authentication. Targets: auth user id, auth user id, `regionFk`, `regionFk:userFk`. */
 export const REAUTH_ACTIONS = [
   'account.delete',
@@ -73,12 +67,6 @@ export const revokes = (action: ReauthAction, target: string): boolean =>
 export type AppPermission = typeof APP_PERMISSION_ADMIN
 
 export type ReauthAction = (typeof REAUTH_ACTIONS)[number]
-
-export type RegionPermission =
-  | typeof REGION_PERMISSION_ADMIN
-  | typeof REGION_PERMISSION_DELETE
-  | typeof REGION_PERMISSION_EDIT
-  | typeof REGION_PERMISSION_READ
 
 export interface SupabaseToken {
   /** How the session was made; a code verify writes an `otp` entry (timestamp in seconds). */
@@ -117,29 +105,6 @@ export type VerifiedToken = {
   readonly accessToken: string
   readonly claims: VerifiedClaims
   readonly [verifiedToken]: true
-}
-
-export function canDeleteCreatedRow(
-  userRegions: UserRegion[],
-  userId: number | undefined,
-  row: { createdBy?: null | number; regionFk: number },
-): boolean {
-  return (
-    checkRegionPermission(userRegions, [REGION_PERMISSION_DELETE], row.regionFk) ||
-    (userId != null &&
-      row.createdBy === userId &&
-      checkRegionPermission(userRegions, [REGION_PERMISSION_EDIT], row.regionFk))
-  )
-}
-
-export function checkRegionPermission(
-  userRegions: UserRegion[],
-  requiredPermissions: RegionPermission[],
-  regionId: null | number | undefined,
-): boolean {
-  return requiredPermissions.some((permission) =>
-    userRegions.some((region) => region.regionFk === regionId && region.permissions.includes(permission)),
-  )
 }
 
 /**

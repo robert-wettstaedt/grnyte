@@ -30,7 +30,7 @@ export interface MediaFile {
     type: AscentType
   }
   /** The owning ascent's creator when the file hangs on an ascent; lets the client
-   *  mirror the own-ascent-media RLS grants (see entities/guidebook/file/model/permissions.ts). */
+   *  mirror the own-ascent-media RLS grants (see canEditFile). */
   ascentCreatedBy: number | undefined
   /** Bunny Stream video GUID; `undefined` means the row is an image. */
   bunnyStreamFk: string | undefined

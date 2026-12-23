@@ -1,7 +1,8 @@
+import { userRegion } from '#entities/membership/region/access.harness'
+import { offersRemovalChoice } from '#entities/moderation/moderation/permissions'
 import { expect, it } from 'vitest'
-import { offersRemovalChoice } from './permissions'
 
-const member = (permissions: string[]) => [{ permissions, regionFk: 1 }] as never
+const member = (permissions: string[]) => [userRegion(1, ...permissions)]
 
 it.each([
   ['a maintainer', ['region.read', 'region.edit'], false, false],

@@ -59,7 +59,7 @@ vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
   blockDetail: () => ({ data: { areas: [], id: 3, name: 'Boulder 23', regionFk: 2 }, phase: { kind: 'answered' } }),
 }))
 const permission = vi.hoisted(() => ({ edit: true }))
-vi.mock('$lib/entities/logbook/ascent/model/permissions', () => ({ canEditAscent: () => permission.edit }))
+vi.mock('@grnyte/shared/entities/logbook/ascent/permissions', () => ({ canEditAscent: () => permission.edit }))
 vi.mock('$lib/entities/logbook/ascent/write/writes', () => ({ updateAscent }))
 vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   userById: (id: () => number) => ({

@@ -75,9 +75,9 @@ Supabase, Drizzle ORM.
   (`panel` + `backdrop={true}`); neither 375px nor jsdom can show it.
 - Reuse before building: grep first; refactor a near fit into `$lib` instead of copying. Prefer an
   entity DTO prop over many props. An entity lives in `src/lib/entities/<domain>/<name>/`: `model/` (dto,
-  mapper, permissions, queries, resources), `write/` (writes, mutators, mutators.server, queue), then at most 5
+  mapper, queries, resources), `write/` (writes, mutators, mutators.server, queue), then at most 5
   sub-feature folders, no loose files at its root. `entities/guidebook/area/` is the
-  template.
+  template. Its `can*` rules sit in `@grnyte/shared/entities/<domain>/<name>/permissions`.
 - At most 7 modules per folder under `src/lib`: a source file with its tests, stories and fixtures is one
   module, a subfolder is one. Group by sub-feature, never by kind of file (no `server/` or `tests/` folders);
   a component owned by one entity sits in that entity's folder. No barrel files. Exempt: `src/routes`,

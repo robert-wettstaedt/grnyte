@@ -3,7 +3,7 @@ import {
   REGION_PERMISSION_DELETE,
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
-} from '../src/lib/auth/session'
+} from '@grnyte/shared/entities/membership/region/permissions'
 import type { UserRegion } from '../src/lib/entities/membership/region/model/dto'
 import { emptyRegionSettings } from '../src/lib/entities/membership/region/settings/settings'
 import type { User } from '../src/lib/entities/membership/user/model/dto'

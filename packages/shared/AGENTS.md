@@ -9,8 +9,8 @@ transpiles it.
   has and React Native lacks (`DOMParser`) is the consumer's to pass in.
 - Import zod from `#forms/zod`, never from the package: it is `zod/mini` plus the English messages mini leaves out.
 - What belongs to one entity sits in `src/entities/<domain>/<name>/`, as in the web app: `schema.ts` for the zod schemas
-  of its writes, `queue.ts` for its queue entries. `queue/queueable.ts` lists the entries both apps queue.
-  Read `apps/web/.claude/rules/write-queue.md` before changing one.
+  of its writes, `queue.ts` for its queue entries, `permissions.ts` for who may change it. `queue/queueable.ts` lists the
+  entries both apps queue. Read `apps/web/.claude/rules/write-queue.md` before changing one.
 - The message catalogue lives here (`messages/`, `project.inlang/`), but each app compiles its own Paraglide runtime from
   it. A module that needs a translated string, the locale or the unit system takes it as an argument.
 - Import the package's own files through `#` subpaths (`#powersync/rows`), never relative paths: they break on

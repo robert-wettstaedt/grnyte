@@ -5,10 +5,10 @@ import { insertEvent, writeChanges } from '$lib/entities/feed/event/emit/event.s
 import { areas, blocks } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid, requireRow } from '$lib/infra/remote/access/require.server'
+import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
 import { error } from '@sveltejs/kit'
 import { and, asc, eq, isNull, type SQL } from 'drizzle-orm'
 import type { reorderBlocksSchema } from '../model/dto'
-import { canEditBlock } from '../model/permissions'
 import { BLOCK_ORDER_METADATA, reorderedSlots } from './order'
 
 /**

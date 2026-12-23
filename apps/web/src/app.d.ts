@@ -1,6 +1,7 @@
-import type { AppPermission, RegionPermission, VerifiedClaims, VerifiedToken } from '$lib/auth/session'
+import type { AppPermission, VerifiedClaims, VerifiedToken } from '$lib/auth/session'
 import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import type { InferResultType } from '$lib/infra/db/schema/types'
+import type { RegionPermission } from '@grnyte/shared/entities/membership/region/permissions'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
 // See https://kit.svelte.dev/docs/types#app

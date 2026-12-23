@@ -31,6 +31,7 @@ import {
   requireIssuedId,
   requireRow,
 } from '$lib/infra/remote/access/require.server'
+import { canAddRoute, canDeleteRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { areaAncestry, blockIsStranded, stampDeletedAt } from '../../area/model/area.server'
@@ -38,7 +39,6 @@ import { areaIdsOf } from '../../area/model/areaIds'
 import { refuseMerged } from '../../merge/write/restore.server'
 import { recalcUserGradeAndRating } from '../attributes/user-grade.server'
 import { restoreRouteSchema, type DeleteRouteSnapshot } from '../model/dto'
-import { canAddRoute, canDeleteRoute } from '../model/permissions'
 import { allowedTags } from './save.server'
 
 /** Delete and restore writes for a route; each body keeps its own gate. */

@@ -4,10 +4,10 @@ import type * as z from '$lib/components/forms/validation/zod'
 import { moderationDecisions } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { requireRow } from '$lib/infra/remote/access/require.server'
+import { canModerate } from '@grnyte/shared/entities/moderation/moderation/permissions'
 import { error } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { RemovableKind, undoRemovalSchema } from '../model/dto'
-import { canModerate } from '../model/permissions'
 import { reverseDecision } from './reverse.server'
 
 /** A decision on this object that is not reversed yet, which holds it down. */

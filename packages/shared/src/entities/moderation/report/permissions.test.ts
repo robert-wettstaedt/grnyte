@@ -1,9 +1,10 @@
+import { userRegion } from '#entities/membership/region/access.harness'
+import { canReport } from '#entities/moderation/report/permissions'
 import { expect, it } from 'vitest'
-import { canReport } from './permissions'
 
 const ME = 7
 const OTHER = 8
-const member = (permissions: string[]) => [{ permissions, regionFk: 1 }] as never
+const member = (permissions: string[]) => [userRegion(1, ...permissions)]
 
 it.each([
   ['a member, on somebody else s', ['region.read'], OTHER, true],

@@ -7,10 +7,10 @@ import type { UserRegion } from '$lib/entities/membership/region/model/dto'
 import * as schema from '$lib/infra/db/schema/schema'
 import { blocks, topos } from '$lib/infra/db/schema/schema'
 import { requireRow } from '$lib/infra/remote/access/require.server'
+import { canEditTopo } from '@grnyte/shared/entities/guidebook/topo/permissions'
 import { error } from '@sveltejs/kit'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import { canEditTopo } from '../model/permissions'
 
 type Db = PostgresJsDatabase<typeof schema>
 

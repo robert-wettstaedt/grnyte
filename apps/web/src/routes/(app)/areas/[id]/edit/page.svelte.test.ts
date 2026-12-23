@@ -28,7 +28,10 @@ vi.mock('$lib/entities/guidebook/area/model/resources.svelte', () => ({
   areaList: () => ({ data: [], phase: { kind: 'answered' } }),
 }))
 vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))
-vi.mock('$lib/entities/guidebook/area/model/permissions', () => ({ canAddArea: () => true, canEditArea: () => true }))
+vi.mock('@grnyte/shared/entities/guidebook/area/permissions', () => ({
+  canAddArea: () => true,
+  canEditArea: () => true,
+}))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/entities/guidebook/area/write/writes', () => ({ updateArea }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own

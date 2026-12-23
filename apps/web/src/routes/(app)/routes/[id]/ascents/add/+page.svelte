@@ -11,11 +11,11 @@
   import { routeDetail } from '$lib/entities/guidebook/route/model/resources.svelte'
   import AscentFormFields from '$lib/entities/logbook/ascent/form/AscentFormFields.svelte'
   import { type AscentFormInput } from '$lib/entities/logbook/ascent/model/dto'
-  import { canLogAscent } from '$lib/entities/logbook/ascent/model/permissions'
   import { createAscent } from '$lib/entities/logbook/ascent/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { canLogAscent } from '@grnyte/shared/entities/logbook/ascent/permissions'
   import { ascentActionSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
 
   const global = getGlobalState()

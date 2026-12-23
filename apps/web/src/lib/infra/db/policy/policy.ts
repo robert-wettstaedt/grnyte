@@ -1,4 +1,8 @@
-import { REGION_PERMISSION_DELETE, REGION_PERMISSION_EDIT, REGION_PERMISSION_READ } from '$lib/auth/session'
+import {
+  REGION_PERMISSION_DELETE,
+  REGION_PERMISSION_EDIT,
+  REGION_PERMISSION_READ,
+} from '@grnyte/shared/entities/membership/region/permissions'
 import type { SQL } from 'drizzle-orm'
 import { sql } from 'drizzle-orm'
 import { pgPolicy as policy, type PgColumn, type PgPolicyConfig } from 'drizzle-orm/pg-core'

@@ -6,6 +6,7 @@ import { blocks, geolocations, routes, type Block } from '$lib/infra/db/schema/s
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid } from '$lib/infra/remote/access/require.server'
 import { stringifyCoords } from '$lib/map/locate/coords'
+import { canDeleteBlock, canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
 import { error } from '@sveltejs/kit'
 import { eq, inArray } from 'drizzle-orm'
 import { chainRoutes, refreshAreaType, stampDeletedAt } from '../../area/model/area.server'
@@ -14,7 +15,6 @@ import { mergePair, refuseChangedSurvivor, refuseNewConflicts, type MergeRefuse 
 import { repoint, repointLevel } from '../../merge/write/repoint.server'
 import { removeGeolocation } from '../geolocation/geolocation.server'
 import { mergeBlocksSchema } from '../model/dto'
-import { canDeleteBlock, canEditBlock } from '../model/permissions'
 import { liveIdsIn, renumberArea } from '../order/order.server'
 
 // The pin is resolved on its own, below.

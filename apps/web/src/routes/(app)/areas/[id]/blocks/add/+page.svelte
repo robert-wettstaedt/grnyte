@@ -1,14 +1,12 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { PUBLIC_APPLICATION_NAME } from '$env/static/public'
-  import { checkRegionPermission, REGION_PERMISSION_EDIT } from '$lib/auth/session'
   import { refusalsWait, reopenCreate, type Reopened } from '$lib/components/feedback/WriteOutcomes/kept'
   import { randomId } from '$lib/components/forms/core/randomId'
   import { createFormStore } from '$lib/components/forms/core/store.svelte'
   import FormGate from '$lib/components/forms/seed/gate/FormGate.svelte'
   import { noEditPermission, seedKeyOf } from '$lib/components/forms/seed/gate/gate'
   import { rowNid } from '$lib/entities/device/deviceId.svelte'
-  import { canAddBlock } from '$lib/entities/guidebook/area/model/permissions'
   import { areaDetail } from '$lib/entities/guidebook/area/model/resources.svelte'
   import BlockForm from '$lib/entities/guidebook/block/form/BlockForm.svelte'
   import { blockActionSchema, type BlockFormInput } from '$lib/entities/guidebook/block/model/dto'
@@ -17,6 +15,8 @@
   import { coordsFromParams } from '$lib/map/base/map'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { canAddBlock } from '@grnyte/shared/entities/guidebook/area/permissions'
+  import { checkRegionPermission, REGION_PERMISSION_EDIT } from '@grnyte/shared/entities/membership/region/permissions'
 
   const store = createFormStore(blockActionSchema)
   // Opened from its refusal notice: the refused create under its own uuid, read in the seed.

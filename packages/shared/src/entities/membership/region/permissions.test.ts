@@ -1,13 +1,11 @@
+import { userRegion } from '#entities/membership/region/access.harness'
 import {
-  APP_PERMISSION_ADMIN,
+  canEditRegion,
   REGION_PERMISSION_ADMIN,
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
-} from '$lib/auth/session'
+} from '#entities/membership/region/permissions'
 import { describe, expect, it } from 'vitest'
-import { userRegion } from '../write/fixture'
-import type { UserRegion } from './dto'
-import { canEditRegion } from './permissions'
 
 const ADMIN_OF_1 = [userRegion(1, REGION_PERMISSION_READ, REGION_PERMISSION_EDIT, REGION_PERMISSION_ADMIN)]
 const MAINTAINER_OF_1 = [userRegion(1, REGION_PERMISSION_READ, REGION_PERMISSION_EDIT)]
@@ -38,8 +36,8 @@ describe('canEditRegion', () => {
     // never reads the app role, and Zero scopes sync on `region_members`. The app.admin RLS
     // policies on `regions` / `region_members` make app admins a database-level back office,
     // and this asserts that none of that leaks into an in-app permission.
-    const APP_ADMIN_MAINTAINER: UserRegion[] = [
-      { ...userRegion(1, REGION_PERMISSION_READ, REGION_PERMISSION_EDIT, APP_PERMISSION_ADMIN), role: 'app_admin' },
+    const APP_ADMIN_MAINTAINER = [
+      { ...userRegion(1, REGION_PERMISSION_READ, REGION_PERMISSION_EDIT, 'app.admin'), role: 'app_admin' },
     ]
 
     expect(canEditRegion(APP_ADMIN_MAINTAINER, 1)).toBe(false)

@@ -7,6 +7,7 @@ import { regionTags } from '$lib/entities/membership/region/settings/tagVocabula
 import { blocks, routes, routesToFirstAscensionists, routesToTags, type Route } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid, insertOnce, madeBefore, requireRowForm } from '$lib/infra/remote/access/require.server'
+import { canAddRoute, canEditRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
 import type { Conflict } from '@grnyte/shared/queue/queue'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { goneParent } from '../../area/lifecycle/guards.server'
@@ -15,7 +16,6 @@ import { areaIdsOf } from '../../area/model/areaIds'
 import { recalcUserGradeAndRating } from '../attributes/user-grade.server'
 import { resolveFirstAscensionists } from '../form/firstAscensionist.server'
 import { climberKey, type createRouteSchema, type RouteFormValue, type updateRouteSchema } from '../model/dto'
-import { canAddRoute, canEditRoute } from '../model/permissions'
 
 export type Refuse = (
   message: FormMessage,

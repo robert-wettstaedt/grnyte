@@ -5,8 +5,9 @@
  * No database. Both helpers take the load and the predicate as arguments, so the row a handler
  * would fetch is an ordinary return value here.
  */
-import { APP_PERMISSION_ADMIN, REGION_PERMISSION_READ } from '$lib/auth/session'
+import { APP_PERMISSION_ADMIN } from '$lib/auth/session'
 import { formError } from '$lib/components/forms/validation/schemas'
+import { REGION_PERMISSION_READ } from '@grnyte/shared/entities/membership/region/permissions'
 import { isHttpError, isValidationError } from '@sveltejs/kit'
 import { describe, expect, it } from 'vitest'
 import { requireAppAdmin, requireRow, requireRowForm } from './require.server'

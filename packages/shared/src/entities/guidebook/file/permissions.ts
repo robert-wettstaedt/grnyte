@@ -4,15 +4,18 @@ import {
   REGION_PERMISSION_DELETE,
   REGION_PERMISSION_EDIT,
   REGION_PERMISSION_READ,
-} from '$lib/auth/session'
-import type { UserRegion } from '$lib/entities/membership/region/model/dto'
-import type { MediaFile } from './dto'
+  type RegionAccess,
+} from '#entities/membership/region/permissions'
 
 /** Just the fields the permission checks read, so a server caller can gate without a full MediaFile. */
-type FilePermissionInput = Pick<MediaFile, 'ascentCreatedBy' | 'regionFk'>
+type FilePermissionInput = { ascentCreatedBy: number | undefined; regionFk: number }
 
 /** The own-ascent half of the files RLS: READ members may change media on their own ascents. */
-const ownsAscentMedia = (userRegions: UserRegion[], userId: number | undefined, file: FilePermissionInput): boolean =>
+const ownsAscentMedia = (
+  userRegions: readonly RegionAccess[],
+  userId: number | undefined,
+  file: FilePermissionInput,
+): boolean =>
   userId != null &&
   file.ascentCreatedBy === userId &&
   checkRegionPermission(userRegions, [REGION_PERMISSION_READ], file.regionFk)
@@ -24,7 +27,7 @@ const ownsAscentMedia = (userRegions: UserRegion[], userId: number | undefined, 
  * media. The own-ascent branch does mirror its RLS half.
  */
 export function canDeleteFile(
-  userRegions: UserRegion[],
+  userRegions: readonly RegionAccess[],
   userId: number | undefined,
   file: FilePermissionInput,
 ): boolean {
@@ -48,7 +51,11 @@ export function canDeleteFile(
  * paths that run through it. Note the discriminator is `ascentCreatedBy`: callers must
  * populate it for ascent media, or the file falls through to the EDIT branch.
  */
-export function canEditFile(userRegions: UserRegion[], userId: number | undefined, file: FilePermissionInput): boolean {
+export function canEditFile(
+  userRegions: readonly RegionAccess[],
+  userId: number | undefined,
+  file: FilePermissionInput,
+): boolean {
   if (file.ascentCreatedBy != null) {
     return (
       ownsAscentMedia(userRegions, userId, file) ||

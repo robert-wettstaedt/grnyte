@@ -3,10 +3,10 @@ import type * as z from '$lib/components/forms/validation/zod'
 import { areas, blocks, routes } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { requireRow } from '$lib/infra/remote/access/require.server'
+import { canDeleteArea } from '@grnyte/shared/entities/guidebook/area/permissions'
+import { canDeleteBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
+import { canDeleteRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
 import { and, eq, isNull, sql } from 'drizzle-orm'
-import { canDeleteArea } from '../../area/model/permissions'
-import { canDeleteBlock } from '../../block/model/permissions'
-import { canDeleteRoute } from '../../route/model/permissions'
 import type { MergePreview, mergePreviewSchema } from '../model/dto'
 
 const TABLES = { areas, blocks, routes }

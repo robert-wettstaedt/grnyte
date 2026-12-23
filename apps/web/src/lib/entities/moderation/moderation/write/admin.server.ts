@@ -5,11 +5,11 @@ import { toAuthor, toDisplayName } from '$lib/entities/ref/displayName'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { moderationDecisions, moderationDecisionSubjects, regions, users } from '$lib/infra/db/schema/schema'
 import { requireAppAdmin } from '$lib/infra/remote/access/require.server'
+import { canModerate } from '@grnyte/shared/entities/moderation/moderation/permissions'
 import { error } from '@sveltejs/kit'
 import { desc, eq, inArray } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type { DecisionRow } from '../model/dto'
-import { canModerate } from '../model/permissions'
 
 const LIST_LIMIT = 200
 const reverser = alias(users, 'reverser')

@@ -69,10 +69,10 @@ vi.mock('$lib/entities/guidebook/topo/model/resources.svelte', () => ({
   }),
 }))
 vi.mock('$lib/entities/logbook/ascent/model/resources.svelte', () => ({ userAscentStatus: () => new Map() }))
-vi.mock('$lib/entities/guidebook/topo/model/permissions', () => ({ canEditTopo: () => true }))
+vi.mock('@grnyte/shared/entities/guidebook/topo/permissions', () => ({ canEditTopo: () => true }))
 vi.mock('$lib/entities/guidebook/topo/write/writes', () => ({ saveTopoLines }))
 vi.mock('$lib/entities/guidebook/route/write/writes', () => ({ deleteRoute, restoreRoute: vi.fn() }))
-vi.mock('$lib/entities/guidebook/route/model/permissions', async (actual) => ({
+vi.mock('@grnyte/shared/entities/guidebook/route/permissions', async (actual) => ({
   ...(await actual<object>()),
   canDeleteRoute: () => true,
 }))

@@ -9,7 +9,6 @@
   import { createFormStore } from '$lib/components/forms/core/store.svelte'
   import { seedOnKeyChange } from '$lib/components/forms/seed/seed.svelte'
   import { createAreaSchema, type AreaFormInput } from '$lib/entities/guidebook/area/model/dto'
-  import { canAddArea } from '$lib/entities/guidebook/area/model/permissions'
   import AreaFormFields from '$lib/entities/guidebook/area/write/AreaFormFields.svelte'
   import { createArea } from '$lib/entities/guidebook/area/write/writes'
   import BelongsTo from '$lib/entities/guidebook/merge/picker/BelongsTo.svelte'
@@ -18,6 +17,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { replaceUrl } from '$lib/ui/navigation/navigation.svelte'
+  import { canAddArea } from '@grnyte/shared/entities/guidebook/area/permissions'
 
   // The top-level counterpart of `/areas/[id]/add`: an area with no parent, which is what a fresh
   // region needs before anything else can exist, and what a region covering two separate forests

@@ -7,10 +7,10 @@
  *
  * Its own module because the recipient rule is the one thing here worth testing against a real database.
  */
-import { REGION_PERMISSION_READ } from '$lib/auth/session'
 import { objectColumns, type EventObject } from '$lib/entities/feed/event/emit/event.server'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import { notifications, regionMembers, rolePermissions, users } from '$lib/infra/db/schema/schema'
+import { REGION_PERMISSION_READ } from '@grnyte/shared/entities/membership/region/permissions'
 import { getReferences } from '@grnyte/shared/markdown/remark-references'
 import { sourceTraits } from '@grnyte/shared/push/sourceType'
 import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'

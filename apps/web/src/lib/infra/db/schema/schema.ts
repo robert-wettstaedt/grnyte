@@ -1,10 +1,4 @@
-import {
-  APP_PERMISSION_ADMIN,
-  REGION_PERMISSION_ADMIN,
-  REGION_PERMISSION_DELETE,
-  REGION_PERMISSION_EDIT,
-  REGION_PERMISSION_READ,
-} from '$lib/auth/session'
+import { APP_PERMISSION_ADMIN } from '$lib/auth/session'
 import type * as z from '$lib/components/forms/validation/zod'
 import { videoReadiness } from '$lib/entities/guidebook/file/model/dto'
 import { DEFAULT_MAX_MEMBERS } from '$lib/entities/membership/region/model/limits'
@@ -16,6 +10,12 @@ import {
   removableKind,
   type RemovedItem,
 } from '$lib/entities/moderation/moderation/model/dto'
+import {
+  REGION_PERMISSION_ADMIN,
+  REGION_PERMISSION_DELETE,
+  REGION_PERMISSION_EDIT,
+  REGION_PERMISSION_READ,
+} from '@grnyte/shared/entities/membership/region/permissions'
 import { OUTLIVES_MEMBERSHIP } from '@grnyte/shared/push/sourceType'
 import { createId as createCuid2 } from '@paralleldrive/cuid2'
 import type { InferInsertModel, InferSelectModel } from 'drizzle-orm'

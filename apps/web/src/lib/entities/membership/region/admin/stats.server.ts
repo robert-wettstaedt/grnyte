@@ -29,11 +29,11 @@ import {
 import { authedRls } from '$lib/infra/remote/access/authed.server'
 import { requireAppAdmin } from '$lib/infra/remote/access/require.server'
 import { getLocale, type Locale } from '$lib/paraglide/runtime'
+import { canReadRegion } from '@grnyte/shared/entities/membership/region/permissions'
 import { error } from '@sveltejs/kit'
 import { and, count, countDistinct, eq, gte, isNotNull, isNull, notExists, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import type { regionFkSchema } from '../model/dto'
-import { canReadRegion } from '../model/permissions'
 import { activityMonths, activityWindowStart, emptyMemberSplit, type RegionStats, type RegionSummary } from './stats'
 
 type Db = PostgresJsDatabase<typeof schema>

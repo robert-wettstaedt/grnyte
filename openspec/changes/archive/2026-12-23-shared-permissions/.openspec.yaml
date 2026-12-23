@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1325
+x-paths:
+  - apps/web/src/**
+  - apps/web/.storybook/regions.ts
+  - apps/web/AGENTS.md
+  - packages/shared/src/entities/**
+  - packages/shared/AGENTS.md
+  - openspec/changes/add-native-app/tasks.md

@@ -52,7 +52,7 @@ vi.mock('$lib/map/explore/exploreData.svelte', () => ({
   createAreaPickerMapData: () => ({ areaExtent: undefined, mapData: {} }),
 }))
 vi.mock('$lib/map/locate/userLocation.svelte', () => ({ userLocation: () => ({ current: undefined }) }))
-vi.mock('$lib/entities/guidebook/block/model/permissions', () => ({ canEditBlock: () => true }))
+vi.mock('@grnyte/shared/entities/guidebook/block/permissions', () => ({ canEditBlock: () => true }))
 vi.mock('$lib/entities/membership/user/model/resources.svelte', () => ({
   userById: () => ({ data: { id: 4, username: 'ada' }, phase: { kind: 'answered' } }),
 }))

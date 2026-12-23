@@ -1,9 +1,9 @@
-import { checkRegionPermission, REGION_PERMISSION_READ } from '$lib/auth/session'
 import { formError } from '$lib/components/forms/validation/schemas'
 import { areas, blocks, favorites, routes } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid } from '$lib/infra/remote/access/require.server'
 import type { FavoriteEntityType } from '@grnyte/shared/entities/logbook/favorite/schema'
+import { checkRegionPermission, REGION_PERMISSION_READ } from '@grnyte/shared/entities/membership/region/permissions'
 import { error } from '@sveltejs/kit'
 import { and, eq } from 'drizzle-orm'
 

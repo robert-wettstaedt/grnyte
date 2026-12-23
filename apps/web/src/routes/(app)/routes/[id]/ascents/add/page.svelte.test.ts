@@ -32,7 +32,7 @@ vi.mock('$lib/entities/guidebook/route/model/resources.svelte', () => ({
     phase: { kind: 'answered' },
   }),
 }))
-vi.mock('$lib/entities/logbook/ascent/model/permissions', () => ({ canLogAscent: () => true }))
+vi.mock('@grnyte/shared/entities/logbook/ascent/permissions', () => ({ canLogAscent: () => true }))
 vi.mock('$lib/entities/logbook/ascent/write/writes', () => ({ createAscent }))
 vi.mock('$lib/components/shell/page/Breadcrumb.svelte', () => ({ CRUMB_LINK: '', default: () => {} }))
 vi.mock('$lib/components/display/text/MarkdownEditor/MarkdownEditor.svelte', () => ({ default: () => {} }))

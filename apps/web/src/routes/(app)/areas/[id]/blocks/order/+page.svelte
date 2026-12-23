@@ -12,7 +12,6 @@
   import { areaDetail } from '$lib/entities/guidebook/area/model/resources.svelte'
   import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
   import { blockName } from '$lib/entities/guidebook/block/model/mapper'
-  import { canEditBlock } from '$lib/entities/guidebook/block/model/permissions'
   import { blockList } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { orderBase } from '$lib/entities/guidebook/block/order/order'
   import { reorderBlocks } from '$lib/entities/guidebook/block/write/writes'
@@ -24,6 +23,7 @@
   import { motion, prefersStill } from '$lib/ui/context/motion.svelte'
   import { notifyError } from '$lib/ui/context/toast/toast'
   import { back } from '$lib/ui/navigation/navigation.svelte'
+  import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
   import { untrack } from 'svelte'
   import {
     dragHandle,

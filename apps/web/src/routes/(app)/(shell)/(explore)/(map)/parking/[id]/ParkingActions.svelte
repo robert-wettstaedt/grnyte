@@ -3,7 +3,6 @@
   import ShareButton from '$lib/components/controls/ShareButton.svelte'
   import ActionBar from '$lib/components/overlay/ActionBar.svelte'
   import MoreMenu from '$lib/components/overlay/MoreMenu.svelte'
-  import { canDeleteParking } from '$lib/entities/guidebook/area/model/permissions'
   import { deleteParking, restoreParking } from '$lib/entities/guidebook/area/write/writes'
   import type { DistanceState } from '$lib/entities/guidebook/attributes/geolocation/model/distance.svelte'
   import type { ParkingDetail } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
@@ -12,6 +11,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { withUndo } from '$lib/ui/context/toast/toast'
+  import { canDeleteParking } from '@grnyte/shared/entities/guidebook/area/permissions'
   import ShowOnMapButton from '../../ShowOnMapButton.svelte'
 
   /** Directions keeps the labelled slot here and nowhere else: it is all a parking pin is for. */
