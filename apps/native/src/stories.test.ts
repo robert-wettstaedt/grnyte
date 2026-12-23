@@ -10,6 +10,9 @@ const NO_LOOK = [
   join('ui', 'pill', 'upload', 'UploadProgress.tsx'),
 ]
 
+// They draw a bar with Expo Router's stack, which needs a route file: the sample form shows their states instead.
+const ROUTE_ONLY = ['FormBar.android', 'FormBar', 'FormScreen'].map((name) => join('forms', `${name}.tsx`))
+
 const src = import.meta.dirname
 const modules = (readdirSync(src, { recursive: true }) as string[]).filter((file) => /(?<!\.test)\.tsx?$/.test(file))
 const imports = modules.flatMap((from) =>
@@ -35,6 +38,7 @@ test('every component outside src/app and src/temp has a story beside it, or is 
     (file) =>
       !['app', 'temp'].includes(file.split(sep)[0]) &&
       !NO_LOOK.includes(file) &&
+      !ROUTE_ONLY.includes(file) &&
       /(^|[\\/])[A-Z][^\\/.]*\.tsx$/.test(file) &&
       !isShown(file),
   )

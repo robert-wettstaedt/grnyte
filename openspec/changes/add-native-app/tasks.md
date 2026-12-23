@@ -21,7 +21,7 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 - [ ] 2.4 #1267 Tabs on iOS
 - [ ] 2.5 #1255 Android tab bar: pill and rail
 - [ ] 2.6 #1268 Stack pages and the Android header
-- [ ] 2.7 #1269 Forms: modal presentation and unsaved-changes guard
+- [x] 2.7 #1269 Forms: modal presentation and unsaved-changes guard
 - [ ] 2.8 #1270 Overlays: toast, confirm dialog and status pill
 - [ ] 2.9 #1271 Settings: entry, screen and languages
 - [ ] 2.10 #1272 Map sheet and side panel

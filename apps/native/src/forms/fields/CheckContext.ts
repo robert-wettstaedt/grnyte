@@ -1,0 +1,23 @@
+import { createContext } from 'react'
+import type { Refusal } from '../../auth/api'
+
+/** What the fields are checked against: a new one for each press with a required field empty, and for each refusal. */
+export type Check = {
+  /** How often the action was pressed with a required field empty. Once it was, every such field says so. */
+  asked: number
+  /** True for the first to call it with this check: only the first failing field takes the focus. */
+  claim: (check: Check) => boolean
+  refusal?: Refusal
+}
+
+/** A `claim` of its own for each form. */
+export function createClaim() {
+  let claimed: Check | undefined
+  return (check: Check) => {
+    if (claimed === check) return false
+    claimed = check
+    return true
+  }
+}
+
+export const CheckContext = createContext<Check>({ asked: 0, claim: () => false })

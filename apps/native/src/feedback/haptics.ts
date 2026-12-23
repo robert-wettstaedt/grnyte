@@ -1,4 +1,11 @@
-import { AndroidHaptics, impactAsync, ImpactFeedbackStyle, performAndroidHapticsAsync } from 'expo-haptics'
+import {
+  AndroidHaptics,
+  impactAsync,
+  ImpactFeedbackStyle,
+  notificationAsync,
+  NotificationFeedbackType,
+  performAndroidHapticsAsync,
+} from 'expo-haptics'
 import { Platform } from 'react-native'
 
 /** A light tap as something switches on. A device that cannot play it, or Android below 14, stays still. */
@@ -11,3 +18,11 @@ const tap = (android: AndroidHaptics) =>
   void (Platform.OS === 'android' ? performAndroidHapticsAsync(android) : impactAsync(ImpactFeedbackStyle.Light)).catch(
     () => undefined,
   )
+
+/** The system's failure pattern as a save is refused. Android below 11 stays still. */
+export const saveFailed = () =>
+  void (
+    Platform.OS === 'android'
+      ? performAndroidHapticsAsync(AndroidHaptics.Reject)
+      : notificationAsync(NotificationFeedbackType.Error)
+  ).catch(() => undefined)
