@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-23
+skip_specs: true
+x-issue: 1266
+x-paths:
+  - apps/native/**
+  - package-lock.json
+  - .fallowrc.jsonc
+  - .agents/skills/grnyte-verify-native/SKILL.md

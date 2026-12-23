@@ -1,12 +1,11 @@
 import { usePathname, useSegments } from 'expo-router'
-import { useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { barRoom, barShape } from '../../shell/tabs'
+import { useWindowSize } from '../../shell/useWindowSize'
 
 export function useBottomRoom() {
   const { bottom } = useSafeAreaInsets()
-  const { height, width } = useWindowDimensions()
-  const shape = barShape({ height, pathname: usePathname(), width })
+  const shape = barShape({ ...useWindowSize(), pathname: usePathname() })
   const inTabs = useSegments()[0] === '(tabs)'
   return inTabs ? barRoom(shape, bottom) : bottom
 }

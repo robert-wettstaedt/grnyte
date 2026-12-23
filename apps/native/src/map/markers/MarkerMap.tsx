@@ -13,10 +13,11 @@ import {
   type ViewStateChangeEvent,
 } from '@maplibre/maplibre-react-native'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { StyleSheet, useWindowDimensions, View, type NativeSyntheticEvent } from 'react-native'
+import { StyleSheet, View, type NativeSyntheticEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ROUND_BUTTON, RoundButton } from '../../button/RoundButton'
 import { m } from '../../paraglide/messages'
+import { useWindowSize } from '../../shell/useWindowSize'
 import { BaseMap } from '../BaseMap'
 import { focusOf } from '../camera/focus'
 import { createView, type Padding } from '../camera/view'
@@ -37,8 +38,6 @@ import type { Place } from './places/places'
 const MAX_ZOOM = 23
 /** Kept free around a place opened from outside the map: its name hangs below it. */
 const FOCUS_MARGIN = 40
-/** Android's compact height: a phone held sideways. */
-const LOW = 480
 
 interface Props {
   /** `selected` was opened from outside the map, or "Show on map" was pressed. Asking again counts `request` up. */
@@ -91,7 +90,7 @@ export function MarkerMap({
   /** Where the credit and the buttons start: above what covers the map once a place is open. */
   const free = selected == null ? bottom : covered[2]
   /** No height for the buttons above the credit: they stand beside it. */
-  const low = useWindowDimensions().height < LOW
+  const low = useWindowSize().height === 'compact'
 
   /** Who moves the camera now, and to what. An open place claims it before its row is there to frame. */
   function wanted(): { claim?: MapCameraClaim; focus?: MapFocus | null } {

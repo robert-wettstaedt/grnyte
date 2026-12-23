@@ -12,9 +12,11 @@ export default function Feed() {
   const { tint } = useTheme()
   return (
     <>
-      <Stack.Screen options={{ title: m.tab_feed() }} />
+      {/* iOS only. An iPad's tab bar sits where a small title would be. */}
+      <Stack.Screen options={{ headerLargeTitleEnabled: true, title: m.tab_feed() }} />
       <FlatList
         contentContainerStyle={{ paddingBottom: barInset }}
+        contentInsetAdjustmentBehavior="automatic"
         data={ROWS}
         keyExtractor={(row) => row}
         ListHeaderComponent={

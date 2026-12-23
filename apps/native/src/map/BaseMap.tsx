@@ -9,7 +9,7 @@ import {
 } from '@maplibre/maplibre-react-native'
 import Constants from 'expo-constants'
 import { Fragment, useState, type ReactNode, type Ref } from 'react'
-import { StyleSheet, View, type ViewProps } from 'react-native'
+import { StyleSheet, useWindowDimensions, View, type ViewProps } from 'react-native'
 import { glyphsUrl } from './glyphs'
 import { CreditCorner } from './layers/credits/CreditCorner'
 import { baseStyle, switchedLayers } from './style'
@@ -55,8 +55,10 @@ export function BaseMap({
   ...map
 }: Props) {
   const scheme = useScheme()
+  const { scale } = useWindowDimensions()
   const parts = { glyphs: withNames ? glyphsUrl() : undefined, regionLayers }
-  const styleText = JSON.stringify(baseStyle(scheme === 'dark', parts))
+  // With the display density: a new one makes a new map, which loads its style from the start.
+  const styleText = `${scale} ${JSON.stringify(baseStyle(scheme === 'dark', parts))}`
   // The style on the map. `hidden` as it was when built: a switch must not change the style. `build` goes into the
   // style, because iOS skips a change that is taken back at once and would never report it loaded.
   const [style, setStyle] = useState({ build: 0, hidden, loaded: false, loads: 0, text: styleText })
@@ -66,10 +68,12 @@ export function BaseMap({
     <View onLayout={onLayout} style={StyleSheet.absoluteFill}>
       {/* MapLibre's own credit sits behind an info button, which the tile policy does not allow. */}
       {/* North stays up, as on the web: nothing on the map offers to straighten it. */}
+      {/* The map reads the display density once, when it is made: a new density needs a new map. */}
       <Map
         attribution={false}
         // Android: MapLibre names itself to TalkBack, beside the element that zooms.
         importantForAccessibility="no-hide-descendants"
+        key={scale}
         logo={false}
         mapStyle={{
           ...baseStyle(scheme === 'dark', { ...parts, hidden: style.hidden }),
@@ -94,7 +98,8 @@ export function BaseMap({
           </Fragment>
         )}
       </Map>
-      <CreditCorner bottom={bottom} onPress={onCredits} right={creditRight} />
+      {/* Android keeps a text's old layout at a new density, which would cut the credit off. */}
+      <CreditCorner bottom={bottom} key={`credit ${scale}`} onPress={onCredits} right={creditRight} />
     </View>
   )
 }
