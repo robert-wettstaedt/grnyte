@@ -1,0 +1,15 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1324
+x-paths:
+  - apps/native/src/siblings/**
+  - apps/native/src/icons/**
+  - apps/native/src/ui/motion/**
+  - apps/web/src/lib/components/display/visual/Icon/icons.ts
+  - apps/native/AGENTS.md
+  - apps/native/package.json
+  - package-lock.json
+  - packages/shared/messages/**
+  - packages/shared/src/theme/**
+  - openspec/changes/add-native-app/design.md
+  - openspec/changes/add-native-app/tasks.md

@@ -35,6 +35,7 @@ import _image from '@expo/material-symbols/image.xml'
 import _info from '@expo/material-symbols/info.xml'
 import _key from '@expo/material-symbols/key.xml'
 import _keyboard_arrow_down from '@expo/material-symbols/keyboard_arrow_down.xml'
+import _keyboard_arrow_up from '@expo/material-symbols/keyboard_arrow_up.xml'
 import _landscape from '@expo/material-symbols/landscape.xml'
 import _layers from '@expo/material-symbols/layers.xml'
 import _link from '@expo/material-symbols/link.xml'
@@ -116,6 +117,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   info: _info,
   key: _key,
   keyboard_arrow_down: _keyboard_arrow_down,
+  keyboard_arrow_up: _keyboard_arrow_up,
   landscape: _landscape,
   layers: _layers,
   link: _link,

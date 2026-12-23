@@ -20,6 +20,8 @@ By concern, no barrels:
 - `src/ui/`: the toast, the confirm step and the status pill, and `README.md`: where a platform difference lives and
   how to write one.
 - `src/shell/`: what the navigator is built from, with stories.
+- `src/siblings/`: the bar that steps through siblings and holds a screen's primary action. A screen passes it
+  `toSheetNav` over `summaryOf` its siblings, and the map sheet passes `hidden`.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which
@@ -40,6 +42,9 @@ By concern, no barrels:
   directions. `open.ts` touches the device; the rest are plain `.ts` rules with Node tests.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the
   directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
+- `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for one line
+  in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
+  `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
 - `src/auth/screens/` and `src/auth/ui/`: the signed-out pages and the profile step, and what they are built
   from. A screen takes its flows as props, so its stories run without a server; the layout passes the real ones.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
@@ -47,6 +52,7 @@ By concern, no barrels:
   `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception, to go with
   `src/temp/debug/` (#1150): the transport switch and `reconnect` in `sync/start.ts`, and `marks` in
   `sync/native.ts`, exist only for the debug screen.
+- `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps.
 
 Import the shared library as `@grnyte/shared/<path>`, never through its `#` aliases. Copy is read from the
 catalogue's English JSON (`@grnyte/shared/messages/en`) until the language runtime lands; a plural entry cannot

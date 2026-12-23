@@ -26,6 +26,9 @@ export const REFERENCE_TOMBSTONE = String.fromCharCode(0)
  */
 const REFERENCE_UNAVAILABLE = String.fromCharCode(1)
 
+/** The payload of a name still on its way, for a renderer that draws a placeholder; the PWA never writes it. */
+export const REFERENCE_ARRIVING = String.fromCharCode(2)
+
 // UTF-8 first: bare `btoa` throws on anything past Latin-1 ("Łysa", an emoji).
 export const encodeReferencePayload = (text: string): string =>
   btoa(Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(''))
@@ -102,6 +105,28 @@ interface RemarkReferencesOptions {
   labels: ReferenceLabels
 }
 
+/**
+ * Deleted target, or one this device cannot see right now: inert, muted text either way, and
+ * never a link to a page that would render a spinner or a 404. Nothing for a name.
+ */
+function placeholderFor(
+  decoded: null | string,
+  type: ReferenceType,
+  labels: ReferenceLabels,
+): PhrasingContent | undefined {
+  if (decoded === REFERENCE_ARRIVING) {
+    return { children: [{ type: 'text', value: '…' }], data: { arriving: true }, type: 'strong' }
+  }
+  if (decoded !== REFERENCE_TOMBSTONE && decoded !== REFERENCE_UNAVAILABLE) return undefined
+  return {
+    children: [
+      { type: 'text', value: decoded === REFERENCE_TOMBSTONE ? labels.notFound(type) : labels.unavailable(type) },
+    ],
+    data: { hName: 'span', hProperties: { class: 'reference-missing' }, missing: true },
+    type: 'strong',
+  }
+}
+
 export const remarkReferences: Plugin<[RemarkReferencesOptions], Root> = ({ encloseReferences = 'anchor', labels }) => {
   const replaceReferences: ReplaceFunction = (value) => {
     if (typeof value !== 'string') {
@@ -116,21 +141,8 @@ export const remarkReferences: Plugin<[RemarkReferencesOptions], Root> = ({ encl
     const type = rawType.toLowerCase() as ReferenceType
     const decoded = base64 == null ? null : decodeReferencePayload(base64)
 
-    // Deleted target, or one this device cannot see right now: inert, muted text either way, and
-    // never a link to a page that would render a spinner or a 404.
-    if (decoded === REFERENCE_TOMBSTONE || decoded === REFERENCE_UNAVAILABLE) {
-      const tombstone: PhrasingContent = {
-        children: [
-          {
-            type: 'text',
-            value: decoded === REFERENCE_TOMBSTONE ? labels.notFound(type) : labels.unavailable(type),
-          },
-        ],
-        data: { hName: 'span', hProperties: { class: 'reference-missing' } },
-        type: 'strong',
-      }
-      return [tombstone]
-    }
+    const placeholder = placeholderFor(decoded, type, labels)
+    if (placeholder != null) return [placeholder]
 
     const name = decoded ?? `${type}:${id}`
 

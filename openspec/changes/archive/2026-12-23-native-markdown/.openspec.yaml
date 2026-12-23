@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1327
+x-paths:
+  - apps/native/**
+  - packages/shared/package.json
+  - packages/shared/src/markdown/**
+  - apps/web/package.json
+  - apps/web/src/lib/components/display/text/Markdown/**
+  - package-lock.json
+  - .fallow-health-baseline.json
+  - openspec/changes/add-native-app/tasks.md

@@ -231,6 +231,17 @@ describe('start', () => {
   })
 })
 
+describe('openedAt', () => {
+  it('is when the database opened, in whole seconds, also after a run in the background opened it', async () => {
+    create()
+    now = 1_700
+    app.start('a')
+    now = 9_000
+    app.start('a')
+    expect(app.openedAt()).toBe(1_000)
+  })
+})
+
 describe('transport', () => {
   it('reconnects when switched, and not when set to the one in use', async () => {
     store('a')

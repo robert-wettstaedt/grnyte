@@ -143,19 +143,21 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
   - Apply note: an image without stored width and height (`schema.ts` allows null) reserves a fixed
     4:3 box.
 - [ ] 10.3 #1324 Sibling pill (decision 26). Done: `toSheetNav` and the query-phase helpers are in
-      `packages/shared/src/navigation/siblings.ts` and `packages/shared/src/sync/phase.ts`. Create: `app/` `SiblingPill.ios.tsx` and
-      `SiblingPill.android.tsx`. Port: `src/shell/ExpoPill.tsx`, `ExpoPill.android.tsx`,
+      `packages/shared/src/navigation/siblings.ts` and `packages/shared/src/sync/phase.ts`; the iOS bar is
+      `apps/native/src/siblings/SiblingPill.tsx`. Create: `SiblingPill.android.tsx` beside it. Port: `src/shell/ExpoPill.android.tsx`,
       `src/app/explore/place/bar/[mode].tsx` (fade). Check:
       the Maestro flow steps next and back on both platforms; the accessibility tree lists Previous,
       position, Next and the primary action; the pill hides at the smallest height.
       The route page's placement is 10.17.
+  - Apply note: a step mounts a new screen, and with it a new bar, whose siblings start unanswered. Tap Next twice
+    quickly on the first screen that has a real query: the bar must not leave and come back, nor lose the second tap.
 - [ ] 10.4 #1325 Action row and more menu by role (decision 27). Done: the permission helpers are in
       `packages/shared/src/entities/<domain>/<name>/permissions.ts`. Create: `app/` `ActionRow`, `MoreMenu`. Check: a test per role and screen against
       decision 27's table.
 - [ ] 10.5 #1326 Gaps for later screens (decision 32). Create: `app/` `notYet` and its union. Modify:
       `.github/workflows/release-app.yml` (#1304). Check: the type check fails when a name is removed
       while still used; a production run refuses while a name remains and a tester run does not.
-- [ ] 10.6 #1327 Markdown (decision 30). Done: the plugins and the pure reference helpers moved to
+- [x] 10.6 #1327 Markdown (decision 30). Done: the plugins and the pure reference helpers moved to
       `packages/shared/src/markdown/`. Create: the app's reference resolver over PowerSync and the
       tree renderer. Port: `src/shell/mdProbe/`, `src/app/explore/place/md.tsx`. Check: the PWA's
       `markdown.test.ts` passes from the library; the prototype's 10 samples render alike; a

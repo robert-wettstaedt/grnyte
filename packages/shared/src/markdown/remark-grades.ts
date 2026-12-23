@@ -12,34 +12,46 @@ const createGradeTokenRegex = (token: string): RegExp => {
   return new RegExp(`(^|[^0-9A-Za-z])(${escaped})(?![0-9A-Za-z+-])`, 'gi')
 }
 
-interface Grade {
-  FB: string | undefined
+export interface MarkdownGrade {
+  FB: null | string | undefined
   id: number
-  V: string | undefined
+  V: null | string | undefined
+}
+
+declare module 'mdast' {
+  interface StrongData {
+    /** A reference whose name is still on its way. */
+    arriving?: boolean
+    /** Which grade a badge names, for a renderer that draws it without the HTML properties. */
+    gradeId?: number
+    hName?: string
+    hProperties?: Record<string, string | string[]>
+    /** The label of a reference that is gone or not on this device, not a name. */
+    missing?: boolean
+  }
 }
 
 interface RemarkGradesOptions {
-  grades?: Grade[]
+  grades?: readonly MarkdownGrade[]
 }
 
 export const remarkGrades: Plugin<[RemarkGradesOptions?], Root> = ({ grades } = {}) => {
-  const makeBadge = (label: string, grade: Grade | null): PhrasingContent => {
-    const background = grade == null ? null : getGradeColor(grade)
-
+  const makeBadge = (label: string, grade: MarkdownGrade): PhrasingContent => {
     return {
       children: [{ type: 'text', value: label }],
       data: {
+        gradeId: grade.id,
         hName: 'span',
         hProperties: {
           className: ['badge', 'font-semibold', 'text-white'],
-          ...(background == null ? {} : { style: `background: ${background}` }),
+          style: `background: ${getGradeColor(grade)}`,
         },
       },
       type: 'strong',
     }
   }
 
-  const replaceWithGrade = (label: string, grade: Grade): ReplaceFunction => {
+  const replaceWithGrade = (label: string, grade: MarkdownGrade): ReplaceFunction => {
     return (...args) => {
       const prefix = typeof args[1] === 'string' ? (args[1] as string) : ''
       const badge = makeBadge(label, grade)
