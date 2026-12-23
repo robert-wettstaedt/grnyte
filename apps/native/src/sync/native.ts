@@ -122,8 +122,10 @@ const notify = (work: () => Promise<unknown>) =>
     () => undefined,
   ))
 
+export const API_ORIGIN = required('EXPO_PUBLIC_API_ORIGIN', process.env.EXPO_PUBLIC_API_ORIGIN)
+
 export const app = createStart({
-  apiOrigin: required('EXPO_PUBLIC_API_ORIGIN', process.env.EXPO_PUBLIC_API_ORIGIN),
+  apiOrigin: API_ORIGIN,
   appState: (listener) => {
     const subscription = AppState.addEventListener('change', (state) => listener(state === 'active'))
     return () => subscription.remove()
