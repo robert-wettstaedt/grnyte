@@ -75,7 +75,7 @@ Each overlay the PWA builds itself SHALL be the nearest operating-system primiti
 
 ### Requirement: The status pill carries everything screens offer through it
 
-The status pill SHALL appear on both platforms and SHALL carry everything a screen offers through it on the web: sync and loading state, the feed's new-activity action, and clearing an active map search or filter.
+The status pill SHALL appear on both platforms and SHALL carry everything a screen offers through it on the web: sync and loading state, and the feed's new-activity action. Clearing the map's search or filter is not among it: the map's own controls show what is on and take it back.
 
 #### Scenario: New activity in the feed
 

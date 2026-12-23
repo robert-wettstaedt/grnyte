@@ -226,7 +226,7 @@ Storybook on the simulator and on devices.
   again as a whole. Mount those afresh per loaded style: on Android a `Layer` outside a source stays with the old one.
   Their ids count places, since an address can hold an access key and ids reach the log.
 - Android gives TalkBack no link when a `Text` holds nothing but one: put the role and `onPress` on a `Pressable`
-  around it (`CreditsSheet`). A `Switch` that only shows its row's state is `disabled` there, or the Tab key stops on it too.
+  around it (`CreditsSheet`).
 - A raster source without `minzoom` asks for every wider tile up to zoom 0 once a tile fails.
 - Map markers (`src/map/markers/`) are images Skia draws and MapLibre places. What cost time:
   - `GeoJSONSource` clones its children, so `false` or `null` among them throws. Spread a conditional layer in.
@@ -244,7 +244,29 @@ Storybook on the simulator and on devices.
     (`<Metro>/apps/native/src/<file>.bundle?platform=ios&dev=true&transform.reactCompiler=true`) before trusting it.
   - Storybook's Metro needs the same `EXPO_PUBLIC_*` addresses as the app's.
   - A route cannot take a position from a link with commas in it; `EXPO_PUBLIC_MAP_AT=<long>,<lat>,<zoom>` on
-    Metro starts the temporary map screen there.
+    Metro starts the map there.
+- The map's camera, search and filter (`src/map/camera/`, `src/map/explore/`). What cost time:
+  - The map moves only through `createCamera` of the shared package. `camera/view.ts` keeps the last view beside it,
+    because MapLibre answers through promises, and `setStop` settles when a move starts, not when it ends.
+  - `useQuery` cannot be switched off (a read not needed runs a statement without rows) and hands out the rows of the
+    query before with `fetchReason: 'settings-changed'`: never join those with a new filter.
+  - The search row is one `Stack.Screen options`: `Stack.SearchBar` and `Stack.Toolbar` each show the header again,
+    whatever `headerShown` says.
+  - The search of a sheet's page is in its `Stack.Screen options` from the first render: iOS leaves out one that comes later.
+  - A drag inside a sheet needs a `react-native-gesture-handler` pan that starts at once (`GradeThumb`): the sheet takes
+    React Native's own touches as soon as the finger slants. On Android the `GestureHandlerRootView` goes around the
+    `ScrollView`, and what is dragged inside an `RNHostView` is `focusable`, or it gets no touch.
+  - A Compose list does not scroll in Android's sheet: a sheet's page is a `SheetForm`.
+  - A slot of a Compose field (`TrailingIcon`) that is added later never shows: keep it, and change what is inside.
+  - A half-high sheet is glass on iOS, which the router's own page background covers: `SHEET_LOOK` takes that away.
+  - `@expo/ui`'s shared `Picker` hides its value from VoiceOver: `PickerRow` is SwiftUI's own on iOS, and a row
+    with a menu on Android.
+  - A screen reader finds what lies on top, touchable or not: a view over the whole map took the place of the row's buttons.
+- `patches/` holds changes to packages, applied by `patch-package` after every install. A patched iOS library is listed in
+  `expo.autolinking.ios.buildFromSource`, or Expo may link its prebuilt copy, which has no patch.
+- Time the map without React's development mode: Android's dev menu, Settings, "JS Dev Mode" off, then `adb logcat -s
+ReactNativeJS`. With it on, clearing a search took twice as long.
+- Metro started with `CI=1` does not watch files: after an edit it serves the old bundle until it is restarted.
 - A debug build looks for Metro on port 8081. Another port on the iOS Simulator: `xcrun simctl spawn <UDID>
 defaults write rocks.grnyte.dev RCT_jsLocation localhost:<port>`, then start the app again.
 - `expo-updates` runs in Release builds only, starts itself in native code and is imported nowhere. It asks

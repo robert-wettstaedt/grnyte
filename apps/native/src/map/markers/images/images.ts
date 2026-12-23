@@ -111,9 +111,12 @@ function donut(place: Place, theme: MapTheme, ring?: string): MarkerImage {
 
 /** A number in the middle of a box of `size`. Drawn here: Skia ignores an SVG's vertical text alignment. */
 function drawCount(canvas: SkCanvas, text: string, size: number, fontSize: number, color: string) {
-  const font = fontOf(fontSize, 'bold')
-  const box = font.measureText(text)
-  canvas.drawText(text, size / 2 - box.x - box.width / 2, size / 2 - box.y - box.height / 2, paintOf(color), font)
+  // As shapes: the font's own measure is in whole points, which puts a "1" visibly beside the middle.
+  const digits = Skia.Path.MakeFromText(text, 0, 0, fontOf(fontSize, 'bold'))
+  if (digits == null) return
+  const box = digits.computeTightBounds()
+  canvas.translate(size / 2 - box.x - box.width / 2, size / 2 - box.y - box.height / 2)
+  canvas.drawPath(digits, paintOf(color))
 }
 
 function parking(theme: MapTheme, ring?: string): MarkerImage {

@@ -1,4 +1,4 @@
-import type { AscentStatus, RouteListFilter } from '$lib/entities/guidebook/route/model/resources.svelte'
+import type { AscentStatus, ParsedRouteFilter } from '@grnyte/shared/map/explore/filter'
 
 /**
  * Every URL search param the route filter owns, listed once so the modal's
@@ -15,15 +15,6 @@ export const FILTER_PARAM_KEYS = [
   'favorites',
   'firstAscensionists',
 ] as const
-
-export interface ParsedRouteFilter {
-  /** Ascent status, filtered client-side from the signed-in user's ascents. */
-  ascentStatus: AscentStatus | undefined
-  /** Whether to keep only the user's favorited routes (client-side). */
-  favoritesOnly: boolean
-  /** Params the Zero `listRoutes` query understands (filtered server-side). */
-  filter: RouteListFilter
-}
 
 export const isAscentStatus = (value: null | string): value is AscentStatus =>
   value === 'done' || value === 'todo' || value === 'project'
@@ -91,9 +82,3 @@ export const writeRouteFilter = (params: URLSearchParams, parsed: ParsedRouteFil
 
 /** True when any route filter is currently applied. */
 export const isFilterActive = (params: URLSearchParams): boolean => FILTER_PARAM_KEYS.some((key) => params.has(key))
-
-/** {@link isFilterActive} for already-parsed values, for callers holding a `ParsedRouteFilter`. */
-export const isParsedFilterActive = (parsed: ParsedRouteFilter): boolean =>
-  Object.values(parsed.filter).some((value) => value !== undefined) ||
-  parsed.ascentStatus !== undefined ||
-  parsed.favoritesOnly

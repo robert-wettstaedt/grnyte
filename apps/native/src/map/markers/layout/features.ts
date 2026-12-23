@@ -1,14 +1,22 @@
-import type { Zooms } from '@grnyte/shared/map/markers/fade'
+import { SWAP_ZOOMS, type Zooms } from '@grnyte/shared/map/markers/fade'
 import { HULL_ORDER, LABEL_PRIORITY, MARKER_ORDER, type MarkerKind } from '@grnyte/shared/map/markers/look'
 import { labelZooms, markerRadius, markerZooms } from '@grnyte/shared/map/markers/tap'
+import type { Changes, Gone } from '../fading/changes'
 import type { Place } from '../places/places'
 import { bandOf } from './bands'
-import { nameStart, sureZoom, type NameLook } from './names'
+import { acrossOf, nameStart, pointAt, shownWidth, sureZoom, type NameLook } from './names'
 
 export type Scheme = 'dark' | 'light'
 
 /** Points. An area's name may be larger than a block's. */
 export const NAME_SIZE: Record<MarkerKind, number> = { area: 13, block: 12, parking: 12, sector: 12 }
+
+/** Markers that come and go with this set of places, and which of the two pairs of fading layers draws them. */
+interface Fades {
+  fresh: ReadonlyMap<string, string>
+  gone: Gone[]
+  turn: 0 | 1
+}
 
 /** The image a marker draws. Everything that changes the picture is in the name: MapLibre keeps the first image
  *  registered under one. */
@@ -18,8 +26,10 @@ export function imageOf({ count, grades, kind, text }: Place, scheme: Scheme): s
   return `${kind}-${scheme}-${count}-${[...grades].map(([grade, n]) => `${grade}x${n}`).join('_')}`
 }
 
+const NOTHING_FADES: Fades = { fresh: new Map(), gone: [], turn: 0 }
+
 /** A block without room for its marker is a dot from block zoom until its room zoom. */
-const dotZooms = ({ kind, room = 0, zooms }: Place): undefined | Zooms =>
+export const dotZooms = ({ kind, room = 0, zooms }: Place): undefined | Zooms =>
   kind === 'block' && room > zooms.fullFrom ? { fullFrom: zooms.fullFrom, handover: room } : undefined
 
 /** The whole zooms where a name sits below its marker: from full view until the name always shows. */
@@ -29,40 +39,49 @@ const belowZooms = ({ zooms }: Place): number[] => {
 }
 
 /** Every marker's point, with what each layer filters and reads. No property name holds a dot: iOS reads none there. */
-export function pointFeatures(places: Place[], look: NameLook & { scheme: Scheme }): GeoJSON.FeatureCollection {
-  return {
-    features: places.map((place) => {
-      const beside = markerRadius(place) + look.gap
-      const starts = belowZooms(place)
-        .map((zoom) => [zoom, nameStart(place, zoom, 'below', look)])
-        .filter(([, start]) => start !== beside)
-        .map(([zoom, start]) => [`n${zoom}`, start / NAME_SIZE[place.kind]])
-      const dot = dotZooms(place)
-      return {
-        geometry: { coordinates: place.at, type: 'Point' },
-        properties: {
-          ...Object.fromEntries(starts),
-          ...(dot && { dot: bandOf(dot) }),
-          image: imageOf(place, look.scheme),
-          key: place.key,
-          label: shownBand(place, labelZooms(place)),
-          marker: shownBand(place, markerZooms(place)),
-          name: place.name,
-          ...(place.kind === 'block' && { preview: bandOf(place.zooms) }),
-          // MapLibre places the lowest first: within a kind the one with more routes keeps its name.
-          sort: -place.count,
-        },
-        type: 'Feature',
-      }
-    }),
-    type: 'FeatureCollection',
-  }
+export function pointFeatures(
+  places: Place[],
+  look: NameLook & { scheme: Scheme },
+  fading: Fades = NOTHING_FADES,
+): GeoJSON.FeatureCollection {
+  const gone = fading.gone.map(({ at, image, key }): GeoJSON.Feature => ({
+    geometry: { coordinates: at, type: 'Point' },
+    properties: { fading: image, gone: fading.turn, key },
+    type: 'Feature',
+  }))
+  const drawn = places.map((place): GeoJSON.Feature => {
+    const beside = markerRadius(place) + look.gap
+    const starts = belowZooms(place)
+      .map((zoom) => [zoom, nameStart(place, zoom, 'below', look)])
+      .filter(([, start]) => start !== beside)
+      .map(([zoom, start]) => [`n${zoom}`, start / NAME_SIZE[place.kind]])
+    const dot = dotZooms(place)
+    const fresh = fading.fresh.get(place.key)
+    return {
+      geometry: { coordinates: place.at, type: 'Point' },
+      properties: {
+        ...Object.fromEntries(starts),
+        ...(dot && { dot: bandOf(dot) }),
+        image: imageOf(place, look.scheme),
+        key: place.key,
+        label: shownBand(place, labelZooms(place)),
+        marker: shownBand(place, markerZooms(place)),
+        name: place.name,
+        ...(place.kind === 'block' && { preview: bandOf(place.zooms) }),
+        // MapLibre places the lowest first: within a kind the one with more routes keeps its name.
+        sort: -place.count,
+        ...(fresh != null && { fading: fresh, fresh: fading.turn }),
+      },
+      type: 'Feature',
+    }
+  })
+  return { features: [...gone, ...drawn], type: 'FeatureCollection' }
 }
 
 /** Markers and names have no preview, so it sets no band apart. */
 const shownBand = ({ kind }: Place, { fullFrom, handover }: Zooms) => `${kind}_${bandOf({ fullFrom, handover })}`
 
-const hullBand = ({ lone, zooms }: Place) => bandOf(zooms) + (lone ? '_lone' : '')
+export const hullBand = ({ lone, zooms }: Place) => bandOf(zooms) + (lone ? '_lone' : '')
 
 /** The layers a set of places needs, each list bottom to top. */
 export interface LayerPlan {
@@ -81,19 +100,43 @@ interface Band {
   zooms: Zooms
 }
 
-/** The outline of every area and sector. */
-export function hullFeatures(places: Place[]): GeoJSON.FeatureCollection {
+/** The whole zoom from which an outline shows around its own marker, or the marker has handed over. Until then, from the
+ *  marker's full view on, it would be a line under it. Absent where it never is. */
+export function bareFrom(place: Place, { fullFrom, handover = Infinity } = place.zooms): number | undefined {
+  const across = acrossOf((place.hull ?? []).map((corner) => pointAt(corner, 0)))
+  const until = Math.min(Math.log2(shownWidth(place) / across), handover - SWAP_ZOOMS)
+  return until > fullFrom ? Math.ceil(until) : undefined
+}
+
+/** The outline of every area and sector, and which of its layers draws it: `steady`, or one of those that fade. */
+export function hullFeatures(
+  places: Place[],
+  { came, left, turn }: Pick<Changes, 'came' | 'left'> & Pick<Fades, 'turn'> = { came: new Set(), left: [], turn: 0 },
+): GeoJSON.FeatureCollection {
+  const outline = (place: Place, fades: string): GeoJSON.Feature => ({
+    geometry: { coordinates: [place.hull!], type: 'Polygon' },
+    properties: { band: hullBand(place), bare: bareFrom(place), fades, key: place.key, kind: place.kind },
+    type: 'Feature',
+  })
+  const drawn = (all: Place[]) => all.filter(({ hull }) => hull != null)
   return {
-    features: places
-      .filter((place) => place.hull != null)
-      .map((place) => ({
-        geometry: { coordinates: [place.hull!], type: 'Polygon' },
-        properties: { band: hullBand(place), key: place.key, kind: place.kind },
-        type: 'Feature',
-      })),
+    features: [
+      ...drawn(left).map((place) => outline(place, `gone-${turn}`)),
+      ...drawn(places).map((place) => outline(place, came.has(place.key) ? `fresh-${turn}` : 'steady')),
+    ],
     type: 'FeatureCollection',
   }
 }
+
+/** `plan` with the layers of `before`: one taken off the map takes its markers with it before they could fade. */
+export const joinPlans = (before: LayerPlan, plan: LayerPlan): LayerPlan => ({
+  dots: distinct([...before.dots, ...plan.dots], [], () => 'block'),
+  hulls: distinct([...before.hulls, ...plan.hulls], HULL_ORDER, ({ kind }) => kind),
+  labels: distinct([...before.labels, ...plan.labels], LABEL_PRIORITY, ({ kind }) => kind),
+  markers: distinct([...before.markers, ...plan.markers], MARKER_ORDER, ({ kind }) => kind),
+  previews: distinct([...before.previews, ...plan.previews], [], () => 'block'),
+  sure: [...new Set([...before.sure, ...plan.sure])].sort((a, b) => a - b),
+})
 
 export function layerPlan(places: Place[]): LayerPlan {
   const shapes = places.filter((place) => place.hull != null)

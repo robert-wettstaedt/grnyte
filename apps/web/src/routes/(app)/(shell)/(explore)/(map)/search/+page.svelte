@@ -16,7 +16,6 @@
   import QueryError from '$lib/components/feedback/QueryState/QueryError.svelte'
   import OfflineNotice from '$lib/components/status/OfflineNotice.svelte'
   import { areaList } from '$lib/entities/guidebook/area/model/resources.svelte'
-  import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import { blockList } from '$lib/entities/guidebook/block/model/resources.svelte'
   import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
   import { routeList } from '$lib/entities/guidebook/route/model/resources.svelte'
@@ -29,6 +28,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { compareNames } from '$lib/ui/i18n/collator'
+  import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
   import { sheetState } from '../../Modal/sheetState.svelte'
   import { matchScore } from './score'
 

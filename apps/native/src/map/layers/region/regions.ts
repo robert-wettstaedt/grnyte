@@ -12,13 +12,14 @@ export interface RegionRow {
 export function layersOf(rows: readonly RegionRow[]): MapLayer[] {
   // shortcut: English order until the language runtime lands (#1301).
   const byName = sortByName(rows, 'en', ({ nid }) => nid)
-  return mergeMapLayers(byName.flatMap(({ settings }) => readMapLayers(storedLayers(settings)).layers))
+  return mergeMapLayers(byName.flatMap(({ settings }) => readMapLayers(storedSetting(settings, 'mapLayers')).layers))
 }
 
-function storedLayers(settings: null | string): unknown {
+/** One key of a region's settings. Absent is `undefined`, unreadable is `null`: tags then have no defaults. */
+export function storedSetting(settings: null | string, key: string): unknown {
   try {
-    return (JSON.parse(settings ?? '{}') as null | { mapLayers?: unknown })?.mapLayers
+    return (JSON.parse(settings ?? '{}') as null | Record<string, unknown>)?.[key]
   } catch {
-    return undefined
+    return null
   }
 }

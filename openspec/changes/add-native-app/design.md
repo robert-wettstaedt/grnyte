@@ -697,7 +697,7 @@ replaced, never stacked.
 | `ShareSheet`                   | system share sheet                                                                                     | system share sheet                                      |
 | Who reacted (`contextGesture`) | `ContextMenu`                                                                                          | `DropdownMenu`                                          |
 | Reaction picker                | `Popover` from the chip                                                                                | small modal bottom sheet                                |
-| Filter, event filter           | `formSheet`, medium and large                                                                          | modal bottom sheet                                      |
+| Filter, event filter           | `formSheet`, medium and large                                                                          | the router's `formSheet`, a Material bottom sheet       |
 | Comments                       | `formSheet`, large                                                                                     | modal bottom sheet                                      |
 | Move, merge, similar routes    | modal page with search                                                                                 | modal page with search                                  |
 | Toast with undo                | grnyte toast (glass banner)                                                                            | `Snackbar`                                              |
@@ -708,7 +708,8 @@ The toast and the status pill are the only custom overlays, beside the sibling p
 (bottom, 5 s; `apps/web/src/lib/ui/context/toast/toast.ts`), but shows one at a time, as Material asks. The pill keeps its 250 ms show delay and 200 ms linger
 (`apps/web/src/lib/components/status/pill/PillHost.svelte`) and everything screens offer through it on the
 web: sync and loading state, the feed's new-activity action (`EventFeed.svelte`), and the map's
-loading state and search or filter dismiss (`(map)/+layout.svelte`).
+loading state. Not the search or filter dismiss of `(map)/+layout.svelte`: the native search field has its own X,
+and the filter button is filled while a filter is on.
 
 ### 17. Shell: Adaptive layout
 

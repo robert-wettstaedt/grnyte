@@ -30,7 +30,8 @@ Pairs to copy: `confirm/ConfirmDialog.tsx`, `toast/surface.tsx` and `toast/useBo
   that Undo cannot take back. A `destructive` answer vibrates, so the caller adds none. Leaving a form asks
   with `sheet: true`. `notify({ action, title })` says something that only needs an OK.
 - **Status pill**: a navigator with `screenLayout={pillScreen}` gives each screen a pill, and a screen calls
-  `usePillOffer(offer)`. An action beats a status, a state to clear and "Loading…", in that order.
+  `usePillOffer(offer)`. An action beats a status, a state to clear and "Loading…", in that order. A screen that
+  draws something of its own at the top calls `usePillRoom(height)`, and the pill floats below it.
 - **Screens not built yet**: an entry whose screen comes with a later change calls `notYet(name)` from `notYet.ts`, with
   a name from `gaps.ts`. The change that builds the screen deletes the name, and the type check then finds the calls
   left. `scripts/ci/native-gaps.mjs` refuses a production release while a name is left.

@@ -31,7 +31,12 @@ describe('placeNames', () => {
   })
 
   it('leaves the open one below, whatever its place in the list', () => {
-    expect(place(name('a', 0, 0), name('b', 0, 0, { settled: true }))).toEqual({ a: 'above', b: 'below' })
+    expect(place(name('a', 0, 0), name('b', 0, 0, { settled: 'below' }))).toEqual({ a: 'above', b: 'below' })
+  })
+
+  it('keeps off a name held on another side', () => {
+    // b's name lies right of it, over the place below a.
+    expect(place(name('a', 60, 0), name('b', 0, 30, { settled: 'right' }))).toEqual({ a: 'above', b: 'right' })
   })
 
   it('leaves a side where the name would start far from its marker', () => {

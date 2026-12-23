@@ -1,4 +1,4 @@
-import { HALF_SIZE } from '@grnyte/shared/geo/mercator'
+import { resolutionAt } from '@grnyte/shared/geo/mercator'
 import { fade, nameZoom } from '@grnyte/shared/map/markers/fade'
 import type { LonLat } from '@grnyte/shared/map/markers/hull'
 import {
@@ -98,9 +98,6 @@ function hullShadow(
 
 const speck = (marker: MapMarker, color: string, zIndex: number) =>
   cached(marker, ['speck', color, zIndex].join(), () => new Style({ fill: new Fill({ color }), zIndex }))
-
-/** Map metres per pixel. */
-export const resolutionAt = (zoom: number) => (2 * HALF_SIZE) / 256 / 2 ** zoom
 
 /** The longer side of a marker's hull, in pixels. */
 const acrossOf = ({ hull }: MapMarker, zoom: number) => {

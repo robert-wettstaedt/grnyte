@@ -1,0 +1,17 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1289
+x-paths:
+  - apps/native/**
+  - packages/shared/messages/**
+  - packages/shared/src/**
+  - apps/web/src/lib/map/**
+  - apps/web/src/lib/entities/**
+  - apps/web/src/lib/components/**
+  - apps/web/src/lib/ui/navigation/search/**
+  - apps/web/src/routes/(app)/**
+  - package.json
+  - patches/**
+  - .fallowrc.jsonc
+  - package-lock.json
+  - openspec/changes/add-native-app/**

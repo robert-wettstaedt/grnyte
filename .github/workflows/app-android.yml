@@ -47,6 +47,11 @@ jobs:
         working-directory: apps/native
         run: npx expo prebuild --platform android
 
+      # One at a time: each uses every core, and with two at once the runner was shut down mid-build.
+      - name: Build the C++ parts
+        working-directory: apps/native/android
+        run: ./gradlew externalNativeBuildDebug --max-workers=1 -PreactNativeArchitectures=x86_64
+
       # One architecture: the build proves the native setup, and nothing installs the result.
       - name: Build the debug app
         working-directory: apps/native/android

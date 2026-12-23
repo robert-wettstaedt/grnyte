@@ -1,8 +1,8 @@
+import type { OpenEntity } from '@grnyte/shared/map/explore/narrow'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createExploreMapData } from './exploreData.svelte'
 import { parseRouteFilter } from './filter'
-import type { OpenEntity } from './narrow'
 
 const sync = $state({ confirmed: false, online: true, refused: false })
 // `answered`: every read answers, rows or none, as PowerSync's does once its stream is confirmed.

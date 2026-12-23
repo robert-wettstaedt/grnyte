@@ -1,4 +1,4 @@
-import { placesOf, type AreaRow, type BlockRow, type Place } from './places/places'
+import { locate, placesOf, type AreaRow, type BlockRow, type Place } from './places/places'
 
 // A made-up crag for the stories: one area of three sectors, one of them dense, with a parking spot.
 const AT: [number, number] = [14.85, 57.005]
@@ -53,5 +53,5 @@ const BLOCKS = [
   block(30, AREAS[3], 0.008, 0.004, { 20: 12 }),
 ]
 
-export const CRAG: Place[] = placesOf(BLOCKS, AREAS, { block: 'Block', parking: 'Parking' })
+export const CRAG: Place[] = placesOf(locate(BLOCKS, AREAS, 'Block'), AREAS, 'Parking')
 export const CRAG_CENTRE = AT

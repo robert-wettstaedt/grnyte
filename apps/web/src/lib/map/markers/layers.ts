@@ -1,3 +1,4 @@
+import { resolutionAt } from '@grnyte/shared/geo/mercator'
 import { fade, nameZoom, PARKING_ZOOMS, showsName } from '@grnyte/shared/map/markers/fade'
 import { TAP_SIZE } from '@grnyte/shared/map/markers/look'
 import { NAME_HEIGHT, placeNames, type Side } from '@grnyte/shared/map/markers/names'
@@ -15,16 +16,7 @@ import { getUid } from 'ol/util.js'
 import type { AreaShape, BlockShape } from '../base/data.svelte'
 import type { Coords } from '../base/map'
 import { MarkerPicture } from './layer'
-import {
-  hullStyle,
-  labelStyle,
-  markerStyle,
-  nameStart,
-  nameWidth,
-  resolutionAt,
-  type MapLook,
-  type MapMarker,
-} from './styles'
+import { hullStyle, labelStyle, markerStyle, nameStart, nameWidth, type MapLook, type MapMarker } from './styles'
 
 const NO_GRADES: Map<number, number> = new Map()
 
@@ -283,7 +275,7 @@ function sidesOf(all: MapMarker[], look: MapLook): Map<string, Side> {
     .sort((a, b) => b.marker.count - a.marker.count || a.marker.key.localeCompare(b.marker.key))
     .map(({ marker, x, y }) => ({
       key: marker.key,
-      settled: marker.key === look.selected,
+      settled: marker.key === look.selected ? ('below' as const) : undefined,
       startOf: (side: Side) => nameStart(marker, look, side),
       width: nameWidth(marker),
       x,

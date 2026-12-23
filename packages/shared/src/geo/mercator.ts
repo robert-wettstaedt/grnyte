@@ -3,6 +3,9 @@ const RADIUS = 6378137
 /** Half the width of the square world map (EPSG:3857), in metres. */
 export const HALF_SIZE = Math.PI * RADIUS
 
+/** Metres per point at a zoom, with tiles of 256 points. */
+export const resolutionAt = (zoom: number) => (2 * HALF_SIZE) / 256 / 2 ** zoom
+
 /** Where OpenLayers clamps y, far past `HALF_SIZE`; stored paths were written with it. */
 const MAX_Y = RADIUS * Math.log(Math.tan(Math.PI / 2))
 

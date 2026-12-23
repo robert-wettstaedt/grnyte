@@ -88,10 +88,12 @@ when placement ends, with the search text unchanged.
 
 ### Requirement: A detail screen shows when search narrows the map
 
-While a detail screen is open over the map and search text is active, the map SHALL show a quiet
-indicator naming the search text. It SHALL NOT be shown with no search text, nor on the explore or
+On the web, while a detail screen is open over the map and search text is active, the map SHALL show a
+quiet indicator naming the search text. It SHALL NOT be shown with no search text, nor on the explore or
 search screens, where the search bar itself is visible. Syncing status SHALL NOT replace it, but
 the map reporting that it is still loading SHALL take its place until loading ends.
+The native app SHALL show no indicator: its search row stays instead
+(`map/native-controls`).
 
 #### Scenario: Indicator on a detail screen
 
@@ -112,6 +114,11 @@ the map reporting that it is still loading SHALL take its place until loading en
 
 - **WHEN** the indicator is shown and part of the guidebook starts syncing
 - **THEN** the indicator SHALL remain shown
+
+#### Scenario: The native app
+
+- **WHEN** the reader of the native app opens a block while search text is active
+- **THEN** no indicator SHALL be shown, and the search row SHALL stay with that text
 
 ### Requirement: The indicator is visible and announced in context
 

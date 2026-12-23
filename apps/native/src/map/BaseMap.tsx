@@ -20,8 +20,12 @@ import { useScheme } from './useMapTheme'
 nameApp(TransformRequestManager, Constants.expoConfig?.version ?? '0.0.0')
 const retryCacheSize = sizeCache(OfflineManager)
 
-interface Props extends Pick<MapProps, 'onPress' | 'onRegionDidChange'> {
+interface Props extends Pick<MapProps, 'onPress' | 'onRegionDidChange' | 'onRegionIsChanging' | 'onRegionWillChange'> {
+  /** Points at the bottom that something else covers. */
+  bottom?: number
   children?: ReactNode
+  /** Points at the bottom right that the map's buttons cover. */
+  creditRight?: number
   /** Layers and images over the base map. A new style (the appearance, another region layer) drops them, and those sent
    *  while it loads, so they mount afresh once it has loaded. */
   drawn?: ReactNode
@@ -39,7 +43,9 @@ interface Props extends Pick<MapProps, 'onPress' | 'onRegionDidChange'> {
 
 /** Every full-screen grnyte map: the OSM base, dark in dark appearance, with its credit on the map. */
 export function BaseMap({
+  bottom,
   children,
+  creditRight,
   drawn,
   hidden,
   onCredits,
@@ -62,6 +68,8 @@ export function BaseMap({
       {/* North stays up, as on the web: nothing on the map offers to straighten it. */}
       <Map
         attribution={false}
+        // Android: MapLibre names itself to TalkBack, beside the element that zooms.
+        importantForAccessibility="no-hide-descendants"
         logo={false}
         mapStyle={{
           ...baseStyle(scheme === 'dark', { ...parts, hidden: style.hidden }),
@@ -86,7 +94,7 @@ export function BaseMap({
           </Fragment>
         )}
       </Map>
-      <CreditCorner onPress={onCredits} />
+      <CreditCorner bottom={bottom} onPress={onCredits} right={creditRight} />
     </View>
   )
 }

@@ -1,5 +1,3 @@
-import { fromMercator, HALF_SIZE } from '@grnyte/shared/geo/mercator'
-import { leastMove } from '@grnyte/shared/map/camera'
 import type { LonLat } from '@grnyte/shared/map/markers/hull'
 import { NAME_HEIGHT } from '@grnyte/shared/map/markers/names'
 import { markerRadius } from '@grnyte/shared/map/markers/tap'
@@ -14,15 +12,13 @@ export interface View {
   zoom: number
 }
 
-/** The least camera move that shows a tapped place in `free`, the part of the map nothing covers, or nothing where it
- *  already shows. A block or parking spot needs its marker and name, an area or sector its whole outline, and only
- *  an outline zooms the map out. */
-export function selectionMove(
+/** What of a tapped place has to show, on screen with the map zoomed out by `out`: a block or parking spot needs its
+ *  marker and name, an area or sector its whole outline. The map may zoom out for `outlineAt` only. */
+export function selectionBoxes(
   place: Place,
   { centre, size: [width, height], zoom }: View,
-  free: Box,
   look: Omit<NameLook, 'selected'>,
-): undefined | { centre: LonLat; zoom: number } {
+): { boxAt: (out: number) => Box; outlineAt?: (out: number) => Box } {
   const selected = { ...look, selected: place.key }
   const screen = (at: LonLat, out: number): [number, number] => {
     const [x, y] = pointAt(at, zoom - out)
@@ -44,9 +40,5 @@ export function selectionMove(
     return [Math.min(left, x - half), Math.min(top, y - around), Math.max(right, x + half), Math.max(bottom, foot)]
   }
 
-  const { out, shift } = leastMove(boxAt, free, [width / 2, height / 2], place.hull == null ? undefined : outlineAt)
-  if (out === 0 && shift[0] === 0 && shift[1] === 0) return undefined
-  const metres = (2 * HALF_SIZE) / 256 / 2 ** (zoom - out)
-  const [cx, cy] = pointAt(centre, zoom - out)
-  return { centre: fromMercator([(cx - shift[0]) * metres, -(cy - shift[1]) * metres]), zoom: zoom - out }
+  return { boxAt, outlineAt: place.hull == null ? undefined : outlineAt }
 }

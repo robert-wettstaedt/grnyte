@@ -12,13 +12,15 @@ import { downloadRefused } from '$lib/ui/connectivity/engine'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { quietly } from '$lib/ui/connectivity/pill.svelte'
 import type { MatchTest } from '$lib/ui/navigation/search/searchQuery.svelte'
+import { isParsedFilterActive, type ParsedRouteFilter } from '@grnyte/shared/map/explore/filter'
+import { narrowBlocks, type OpenEntity } from '@grnyte/shared/map/explore/narrow'
+import { countsFromRoutes, totalsOf } from '@grnyte/shared/map/explore/summary'
 import type { QueryPhase } from '@grnyte/shared/sync/phase'
 import { untrack } from 'svelte'
 import { blockBounds } from '../base/data.svelte'
 import type { MapData } from '../base/types'
-import { isParsedFilterActive, parseRouteFilter, type ParsedRouteFilter } from './filter'
+import { parseRouteFilter } from './filter'
 import { filteredRouteList } from './filteredRoutes.svelte'
-import { narrowBlocks, type OpenEntity } from './narrow'
 import { createSummaryCounts } from './summaryCounts.svelte'
 
 /**
@@ -107,29 +109,9 @@ export function createExploreMapData(
   // and `lineStrings` update while `blocks`/route counts (and the donut markers they
   // feed) keep stable references. That keeps the map's per-layer effects granular: an
   // update touches only the affected layer instead of rebuilding (and flashing) them all.
-  const routeCountByBlock = $derived.by(() => {
-    if (summaries.counts) return summaries.counts.routeCountByBlock
-    const counts = new Map<number, number>()
-    for (const route of routes.data) {
-      if (route.blockFk != null) counts.set(route.blockFk, (counts.get(route.blockFk) ?? 0) + 1)
-    }
-    return counts
-  })
-
-  const gradeCountByBlock = $derived.by(() => {
-    if (summaries.counts) return summaries.counts.gradeCountByBlock
-    const counts = new Map<number, Map<number, number>>()
-    for (const route of routes.data) {
-      if (route.blockFk == null || route.gradeFk == null) continue
-      let byGrade = counts.get(route.blockFk)
-      if (byGrade == null) {
-        byGrade = new Map<number, number>()
-        counts.set(route.blockFk, byGrade)
-      }
-      byGrade.set(route.gradeFk, (byGrade.get(route.gradeFk) ?? 0) + 1)
-    }
-    return counts
-  })
+  const counts = $derived(summaries.counts ?? countsFromRoutes(routes.data))
+  const routeCountByBlock = $derived(counts.routeCountByBlock)
+  const gradeCountByBlock = $derived(counts.gradeCountByBlock)
 
   const matchPhase = $derived(summaries.fromSummary ? summaries.phase : routes.phase)
   // A filter's counts not known yet: drawn now, the open entity (kept by any filter) would claim no routes.
@@ -172,15 +154,7 @@ export function createExploreMapData(
     return (route) => ids.has(route.id)
   })
   // Every route has a block, so the map's per-block counts are also the filter sheet's totals.
-  const filterCounts = $derived.by(() => {
-    let total = 0
-    for (const n of routeCountByBlock.values()) total += n
-    const countByGrade = new Map<number, number>()
-    for (const grades of gradeCountByBlock.values()) {
-      for (const [grade, n] of grades) countByGrade.set(grade, (countByGrade.get(grade) ?? 0) + n)
-    }
-    return { countByGrade, total }
-  })
+  const filterCounts = $derived(totalsOf(counts))
 
   // Per-field getters: bound one by one (or spread as getters), an unchanged field keeps its
   // reference and only the changed map layer re-runs. A spread of plain values re-runs them all.

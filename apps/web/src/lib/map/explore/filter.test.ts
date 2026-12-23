@@ -1,5 +1,6 @@
+import type { ParsedRouteFilter } from '@grnyte/shared/map/explore/filter'
 import { describe, expect, it } from 'vitest'
-import { parseRouteFilter, writeRouteFilter, type ParsedRouteFilter } from './filter'
+import { parseRouteFilter, writeRouteFilter } from './filter'
 
 const EMPTY: ParsedRouteFilter = {
   ascentStatus: undefined,

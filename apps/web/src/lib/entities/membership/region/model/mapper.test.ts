@@ -1,5 +1,5 @@
+import { DEFAULT_TAGS } from '@grnyte/shared/entities/membership/region/tags'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_TAGS } from '../settings/tagVocabulary'
 import type { RegionDetailRow, RegionMemberRow } from './mapper'
 import { invitationDelivery, INVITE_SENDING_MS, seatState, toRegionDetail, toRegionMembership } from './mapper'
 

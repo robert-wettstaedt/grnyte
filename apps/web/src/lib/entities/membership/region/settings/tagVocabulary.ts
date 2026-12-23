@@ -3,24 +3,6 @@ import * as z from '$lib/components/forms/validation/zod'
 import type { RegionMembership } from '../model/dto'
 
 /**
- * The vocabulary route tags started out as, before regions owned their own. Every region that
- * existed when they became region-based was frozen at its real list by migration 0089, so this is
- * only what a region created afterwards starts with.
- *
- * And only until that region edits a tag: the first edit writes the whole list back, so changing
- * this array never reaches a region that has touched its tags.
- */
-export const DEFAULT_TAGS: readonly string[] = Object.freeze([
-  'SD',
-  'benchmark',
-  'defined',
-  'high',
-  'project',
-  'trav-l-r',
-  'trav-r-l',
-])
-
-/**
  * Ceiling on a region's vocabulary. Both pickers are flat chip walls with no search, and every tag
  * syncs to every device in the region, so there is a point past which the feature stops being
  * usable rather than slow.
@@ -38,15 +20,6 @@ export const tagNameSchema = z.string({ error: formError('form_required') }).che
   z.maxLength(30, { error: formError('form_charsMax', { count: 30 }) }),
   z.refine((value) => !value.includes(','), { error: formError('regions_tagComma') }),
 )
-
-/**
- * Every tag name the caller's memberships put in reach, as one sorted list. Deduped, and not only
- * for tidiness: two regions using the same word would make a keyed `each` over the result throw
- * `each_key_duplicate`.
- */
-export function allRegionTags(userRegions: RegionMembership[]): string[] {
-  return [...new Set(userRegions.flatMap((region) => region.settings.tags))].sort()
-}
 
 /**
  * The tag vocabulary a region's admins have defined, for any caller holding the signed-in user's

@@ -1,11 +1,14 @@
 import { fromMercator } from '@grnyte/shared/geo/mercator'
+import { createCamera } from '@grnyte/shared/map/camera'
 import { SECTOR_ZOOMS } from '@grnyte/shared/map/markers/fade'
 import { hullOf, type LonLat } from '@grnyte/shared/map/markers/hull'
 import type { Box } from '@grnyte/shared/map/reveal'
 import { describe, expect, it } from 'vitest'
+import { createView } from '../../camera/view'
 import type { Place } from '../places/places'
+import { toNative, toShared } from './bands'
 import { pointAt } from './names'
-import { selectionMove, type View } from './selection'
+import { selectionBoxes } from './selection'
 
 const CENTRE: LonLat = [10, 50]
 const SIZE: [number, number] = [400, 800]
@@ -19,7 +22,18 @@ const off = (x: number, y: number, zoom: number): LonLat => {
   return fromMercator([(ox + x) * metres, -(oy + y) * metres])
 }
 
-const view = (zoom: number): View => ({ centre: CENTRE, size: SIZE, zoom })
+/** Where a tap on `place` takes a map at `zoom`, or nothing where it stays. */
+function revealed(place: Place, zoom: number) {
+  let move: undefined | { centre: LonLat; zoom: number }
+  const view = createView({
+    maxZoom: 23,
+    move: (stop) => (move = { centre: stop.center, zoom: toShared(stop.zoom) }),
+  })
+  view.seen({ byHand: false, center: CENTRE, zoom: toNative(zoom) })
+  const { boxAt, outlineAt } = selectionBoxes(place, { centre: CENTRE, size: SIZE, zoom }, look)
+  createCamera(15).reveal(view, boxAt, FREE, [SIZE[0] / 2, SIZE[1] / 2], outlineAt)
+  return move
+}
 
 const block = (at: LonLat): Place => ({
   at,
@@ -48,14 +62,14 @@ const after = (place: Place, move: { centre: LonLat; zoom: number }) => {
   return [SIZE[0] / 2 + x - cx, SIZE[1] / 2 + y - cy]
 }
 
-describe('selectionMove', () => {
+describe('a tapped place', () => {
   it('leaves the map still for a marker the sheet will not cover', () => {
-    expect(selectionMove(block(off(0, -200, 16)), view(16), FREE, look)).toBeUndefined()
+    expect(revealed(block(off(0, -200, 16)), 16)).toBeUndefined()
   })
 
   it('slides a covered marker clear of the sheet at the same zoom', () => {
     const low = block(off(50, 300, 16))
-    const move = selectionMove(low, view(16), FREE, look)!
+    const move = revealed(low, 16)!
     expect(move.zoom).toBe(16)
     const [x, y] = after(low, move)
     expect(x).toBeCloseTo(250, 0)
@@ -65,9 +79,9 @@ describe('selectionMove', () => {
   })
 
   it('zooms out by whole levels for an outline that does not fit, and never in', () => {
-    const wide = selectionMove(sector(3000), view(13), FREE, look)!
+    const wide = revealed(sector(3000), 13)!
     expect(wide.zoom).toBeLessThan(13)
     expect(Number.isInteger(13 - wide.zoom)).toBe(true)
-    expect(selectionMove(sector(100), view(13), FREE, look)).toBeUndefined()
+    expect(revealed(sector(100), 13)).toBeUndefined()
   })
 })

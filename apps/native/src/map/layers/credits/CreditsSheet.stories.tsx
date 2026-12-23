@@ -2,9 +2,7 @@ import { CREDIT_CASES } from '@grnyte/shared/map/layers/credit.cases'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { CreditsSheet } from './CreditsSheet'
 
-const meta = { args: { credits: [], onClose: () => undefined }, component: CreditsSheet } satisfies Meta<
-  typeof CreditsSheet
->
+const meta = { args: { credits: [] }, component: CreditsSheet } satisfies Meta<typeof CreditsSheet>
 export default meta
 type Story = StoryObj<typeof meta>
 

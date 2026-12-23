@@ -1,10 +1,10 @@
 import { formError } from '$lib/components/forms/validation/schemas'
+import { DEFAULT_TAGS } from '@grnyte/shared/entities/membership/region/tags'
 import type { MapLayer } from '@grnyte/shared/map/layers/stored'
 import { BARE, FULL, TEMPLATE, TEMPLATE_URL } from '@grnyte/shared/map/layers/stored.cases'
 import { BBOX_PLACEHOLDER } from '@grnyte/shared/map/layers/tileUrl'
 import { describe, expect, it } from 'vitest'
 import { layerUrl, mapLayerSchema, mapLayerSegment, readRegionSettings, sameLayer, toLayerForm } from './settings'
-import { DEFAULT_TAGS } from './tagVocabulary'
 
 describe('sameLayer', () => {
   it.each([

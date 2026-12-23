@@ -2,9 +2,9 @@
   import Picker from '$lib/components/forms/fields/Picker.svelte'
   import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
   import { gradeFgVar, gradeVar } from '$lib/entities/guidebook/attributes/grade/scale/color'
-  import { gradeLabel, scaleRungs } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import type { GradingScale } from '$lib/entities/membership/user/model/dto'
   import { m } from '$lib/paraglide/messages'
+  import { gradeLabel, scaleRungs } from '@grnyte/shared/entities/guidebook/grade/label'
   import { getGradeBand } from '@grnyte/shared/theme/colors'
 
   // A grade is a name, not a position: a native select chip plus ± that nudge one rung, hidden

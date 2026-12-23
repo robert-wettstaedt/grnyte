@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Flows } from '../auth/flows'
 import { ProfileScreen } from '../auth/screens/ProfileScreen'
 import type { LegalPage } from '../auth/ui/TermsLine'
+import { ExploreProvider } from '../map/explore/state'
 import { MapLayersProvider } from '../map/layers/state'
 import { essentialsSynced } from '../sync/essentials'
 import { AppStack } from './AppStack'
@@ -68,7 +69,9 @@ export function Screens({
   if (shown)
     return (
       <MapLayersProvider>
-        <AppStack />
+        <ExploreProvider>
+          <AppStack />
+        </ExploreProvider>
       </MapLayersProvider>
     )
   return (

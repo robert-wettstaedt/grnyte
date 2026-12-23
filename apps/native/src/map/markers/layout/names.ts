@@ -1,7 +1,7 @@
-import { HALF_SIZE, toMercator } from '@grnyte/shared/geo/mercator'
+import { resolutionAt, toMercator } from '@grnyte/shared/geo/mercator'
 import { fade, type Zooms } from '@grnyte/shared/map/markers/fade'
 import { MARKER_SIZE } from '@grnyte/shared/map/markers/look'
-import { placeNames, startPast, type Side } from '@grnyte/shared/map/markers/names'
+import { boxOf, placeNames, startPast, type NameBox, type Side } from '@grnyte/shared/map/markers/names'
 import { markerRadius, markerZooms } from '@grnyte/shared/map/markers/tap'
 import type { Place } from '../places/places'
 
@@ -14,9 +14,6 @@ export interface NameLook {
 
 /** From the lowest point of an outline to a name below it. */
 export const FOOT_GAP = 4
-
-/** Map metres per point. */
-const resolutionAt = (zoom: number) => (2 * HALF_SIZE) / 256 / 2 ** zoom
 
 /** Where `at` lies on the whole map at `zoom`, in points, y down. */
 export const pointAt = (at: [number, number], zoom: number): [number, number] => {
@@ -66,23 +63,77 @@ export const footAt = (place: Place): [number, number] => [
   Math.min(place.at[1], ...(place.hull ?? []).map(([, lat]) => lat)),
 ]
 
-/** Whether its own marker hides the outline: two thirds of it, because an outline is not always centred under it. */
+/** An outline this wide shows around its marker: two thirds of it, because it is not always centred under it. */
+export const shownWidth = ({ kind }: Place) => (MARKER_SIZE[kind] * 2) / 3
+
+/** The longer side of the box around a line. */
+export const acrossOf = (line: [number, number][]) =>
+  Math.max(...[0, 1].map((axis) => Math.max(...line.map((p) => p[axis])) - Math.min(...line.map((p) => p[axis]))))
+
+/** Whether its own marker hides the outline. */
 function isCovered(place: Place, line: [number, number][], zoom: number, selected?: string) {
-  const across = Math.max(
-    ...[0, 1].map((axis) => Math.max(...line.map((p) => p[axis])) - Math.min(...line.map((p) => p[axis]))),
-  )
-  return across < (MARKER_SIZE[place.kind] * 2) / 3 && fade('marker', zoom, markerZooms(place, selected)) === 1
+  return acrossOf(line) < shownWidth(place) && fade('marker', zoom, markerZooms(place, selected)) === 1
 }
 
 /** The one whole zoom before its children take over, where an area's or sector's name shows whatever it covers. */
 export const sureZoom = ({ fullFrom, handover }: Zooms): number | undefined =>
   handover == null ? undefined : Math.max(fullFrom, handover - 1)
 
+interface SureName {
+  side: Side
+  start: number
+  /** The whole zoom it is laid out for. */
+  zoom: number
+}
+
+/** The names among `names` that lie in the way of the open place's own, each on its new side. The rest stay: placing
+ *  all of a large region again takes half a second. */
+export function makeRoom(
+  names: ReadonlyMap<string, SureName>,
+  places: Place[],
+  open: Place,
+  look: Omit<NameLook, 'selected'>,
+): Map<string, SureName> {
+  const moved = new Map<string, SureName>()
+  const zoomsOpen = markerZooms(open, open.key)
+  for (const zoom of new Set([...names.values()].map((name) => name.zoom))) {
+    if (fade('label', zoom, zoomsOpen) === 0) continue
+    const nameOf = (place: Place, startOf: (side: Side) => number) => {
+      const [x, y] = pointAt(place.at, zoom)
+      return { key: place.key, startOf, width: look.widthOf(place), x, y }
+    }
+    const own = nameOf(open, (side) => nameStart(open, zoom, side, { ...look, selected: open.key }))
+    const ownBox = boxOf(own, 'below')
+    const shown = places.filter(({ key }) => key !== open.key && names.get(key)?.zoom === zoom)
+    const placed = shown.map((place) => {
+      const { side, start } = names.get(place.key)!
+      const held = nameOf(place, () => start)
+      return meet(boxOf(held, side), ownBox)
+        ? nameOf(place, (other) => nameStart(place, zoom, other, look))
+        : { ...held, settled: side }
+    })
+    if (placed.every((name) => 'settled' in name)) continue
+    const markers = places
+      .filter((place) => fade('marker', zoom, markerZooms(place, open.key)) > 0)
+      .map((place) => {
+        const [x, y] = pointAt(place.at, zoom)
+        return { radius: markerRadius(place, open.key), x, y }
+      })
+    const sides = placeNames([{ ...own, settled: 'below' }, ...placed], markers)
+    for (const name of placed) {
+      if ('settled' in name) continue
+      const side = sides.get(name.key) ?? 'below'
+      moved.set(name.key, { side, start: name.startOf(side), zoom })
+    }
+  }
+  return moved
+}
+
 /** Where each name goes that always shows, by place key: laid out for its own zoom among the markers and names drawn
- *  there, the area or sector with more routes choosing first. A selection moves none of them. */
-export function sureNames(places: Place[], look: NameLook): Map<string, { side: Side; start: number; zoom: number }> {
+ *  there, the area or sector with more routes choosing first. A selection moves only those in its way (`makeRoom`). */
+export function sureNames(places: Place[], look: NameLook): Map<string, SureName> {
   const shapes = places.filter(({ kind }) => kind === 'area' || kind === 'sector')
-  const result = new Map<string, { side: Side; start: number; zoom: number }>()
+  const result = new Map<string, SureName>()
   // Once, not per zoom: a large region has a thousand of them and a dozen zooms.
   const flat = shapes.map((place) => ({
     at: toMercator(place.at),
@@ -123,3 +174,5 @@ export function sureNames(places: Place[], look: NameLook): Map<string, { side: 
   }
   return result
 }
+
+const meet = (a: NameBox, b: NameBox) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]

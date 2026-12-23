@@ -1,6 +1,7 @@
 import { fingerprint } from '$lib/components/forms/seed/fingerprint'
 import { formError, nameSchema, stringToNumberOptional } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
+import { readTags } from '@grnyte/shared/entities/membership/region/tags'
 import { stringToIntOptional } from '@grnyte/shared/forms/fields'
 import {
   isValidBounds,
@@ -11,7 +12,6 @@ import {
   type MapLayer,
 } from '@grnyte/shared/map/layers/stored'
 import { BBOX_PLACEHOLDER } from '@grnyte/shared/map/layers/tileUrl'
-import { DEFAULT_TAGS } from './tagVocabulary'
 
 /** A region's `settings` jsonb blob, as {@link readRegionSettings} reads it: the column is untyped at the database. */
 export interface RegionSettings {
@@ -77,22 +77,13 @@ export function readRegionSettings(raw: unknown): StoredSettings {
   const blob = (raw ?? {}) as Record<string, unknown>
   const storedLayers = blob.mapLayers
   const { exact, layers: mapLayers } = readMapLayers(storedLayers)
-  // Per element here too: one unusable entry used to replace the whole vocabulary with defaults.
-  const storedTags = blob.tags
-  const tagList = Array.isArray(storedTags) ? storedTags : []
-  const readable = tagList.filter((tag) => typeof tag === 'string')
+  const { exact: tagsComplete, tags } = readTags(blob.tags)
 
   return {
     layersComplete: storedLayers === undefined || exact,
     readable: true,
-    settings: {
-      forecast: blob.forecast === true,
-      mapLayers,
-      // Absent means nothing configured, so the defaults; unreadable means unknown, so nothing.
-      // Copied, never the module array: one `push` downstream would rewrite it process-wide.
-      tags: storedTags === undefined ? [...DEFAULT_TAGS] : Array.isArray(storedTags) ? readable : [],
-    },
-    tagsComplete: storedTags === undefined || (Array.isArray(storedTags) && readable.length === tagList.length),
+    settings: { forecast: blob.forecast === true, mapLayers, tags },
+    tagsComplete,
   }
 }
 

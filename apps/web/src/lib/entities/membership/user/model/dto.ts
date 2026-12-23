@@ -1,8 +1,9 @@
 import { usernameSchema } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import { locales, type Locale } from '$lib/paraglide/runtime'
+import type { GradingScale } from '@grnyte/shared/entities/guidebook/grade/label'
 
-export type GradingScale = 'FB' | 'V'
+export type { GradingScale }
 export type UnitSystem = 'imperial' | 'metric'
 
 export interface User {

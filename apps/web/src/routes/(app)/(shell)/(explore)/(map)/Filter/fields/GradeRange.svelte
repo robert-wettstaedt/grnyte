@@ -1,8 +1,9 @@
 <script lang="ts">
   import type { Grade } from '$lib/entities/guidebook/attributes/grade/model/dto'
-  import { rungSpans, scaleRungs } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import type { GradingScale } from '$lib/entities/membership/user/model/dto'
   import { m } from '$lib/paraglide/messages'
+  import { rungSpans, scaleRungs } from '@grnyte/shared/entities/guidebook/grade/label'
+  import { barHeight, rungCounts, rungOf } from '@grnyte/shared/entities/guidebook/grade/range'
   import { getGradeColor } from '@grnyte/shared/theme/colors'
   import { Slider } from '@skeletonlabs/skeleton-svelte'
 
@@ -16,7 +17,7 @@
      *  hides the bars but leaves the slider usable. */
     routeCountByGrade: Map<number, number> | undefined
     /** Selected `[minIndex, maxIndex]` into `grades`. */
-    value: number[]
+    value: [number, number]
   }
 
   let { grades, gradingScale, routeCountByGrade, value = $bindable() }: Props = $props()
@@ -24,33 +25,13 @@
   const rungs = $derived(scaleRungs(grades, gradingScale))
   const spans = $derived(rungSpans(grades, rungs))
 
-  /** Which rung a stored grade index falls in. Clamped, so a bound off the end still lands. */
-  const rungOf = (index: number): number => {
-    const found = spans.findIndex((span) => index >= span.first && index <= span.last)
-    return found < 0 ? Math.min(Math.max(index, 0), spans.length - 1) : found
-  }
-
   // Read-only, so opening the panel and pressing Apply writes back the ids it read.
-  const rungValue = $derived([rungOf(value[0]), rungOf(value[1])])
+  const rungValue = $derived([rungOf(spans, value[0]), rungOf(spans, value[1])])
 
   const rangeLabel = (rung: number): string => rungs[rung]?.label ?? '—'
 
-  /** One bar per rung, summing the grades it covers. */
-  const rungCounts = $derived(
-    spans.map((span) =>
-      grades.slice(span.first, span.last + 1).reduce((sum, grade) => sum + (routeCountByGrade?.get(grade.id) ?? 0), 0),
-    ),
-  )
-  const maxCount = $derived(rungCounts.reduce((max, count) => Math.max(max, count), 0))
-
-  // Zero-count rungs collapse to nothing; otherwise scale to the tallest bar
-  // with a small floor so rare grades stay visible.
-  const barHeight = (count: number): number => {
-    if (maxCount === 0 || count === 0) {
-      return 0
-    }
-    return Math.max(10, (count / maxCount) * 100)
-  }
+  const counts = $derived(rungCounts(grades, spans, routeCountByGrade))
+  const maxCount = $derived(Math.max(0, ...counts))
 </script>
 
 <div class="flex flex-col gap-3">
@@ -71,7 +52,7 @@
           {@const selected = index >= rungValue[0] && index <= rungValue[1]}
           <div
             class={['w-1 rounded-t-xs transition-opacity', !selected && 'opacity-30']}
-            style="height: {barHeight(rungCounts[index])}%; background-color: {getGradeColor(rung.id)}"
+            style="height: {barHeight(counts[index], maxCount)}%; background-color: {getGradeColor(rung.id)}"
           ></div>
         {/each}
       </div>
