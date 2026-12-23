@@ -151,7 +151,7 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
       The route page's placement is 10.17.
   - Apply note: a step mounts a new screen, and with it a new bar, whose siblings start unanswered. Tap Next twice
     quickly on the first screen that has a real query: the bar must not leave and come back, nor lose the second tap.
-- [ ] 10.4 #1325 Action row and more menu by role (decision 27). Done: the permission helpers are in
+- [x] 10.4 #1325 Action row and more menu by role (decision 27). Done: the permission helpers are in
       `packages/shared/src/entities/<domain>/<name>/permissions.ts`. Create: `app/` `ActionRow`, `MoreMenu`. Check: a test per role and screen against
       decision 27's table.
 - [ ] 10.5 #1326 Gaps for later screens (decision 32). Done: `app/` `notYet` and its union, and the refusal as

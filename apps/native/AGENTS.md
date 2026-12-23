@@ -8,6 +8,8 @@ start and temporary screens only.
 
 By concern, no barrels:
 
+- `src/actions/`: the action row and more menu of every place and route screen. `rules/` says who sees what and what an
+  entry is called; `tile/` draws both as native buttons, one look for all.
 - `src/app/`: expo-router routes. `_layout.tsx` wraps everything in the theme (`src/theme/AppTheme.tsx`), runs the
   start guard and puts the screens into `src/start/SignedIn.tsx`, the one provider of the database and the collections.
 - `src/app/(tabs)/`: the three tabs, each a stack. `_layout.android.tsx` is the Android navigator: headless tabs
@@ -38,6 +40,7 @@ By concern, no barrels:
 - `src/loading/`: placeholders shaped like the content they stand for. A screen wraps itself in `LoadingScreen`
   (`screen/`), passes text through `LoadingText`, images through `LoadingImage` (`image/`) and list rows through
   `Row` (`row/`), so the loading and the loaded state share one tree and one height.
+- `src/feedback/`: the vibrations, one function per meaning. Call it in the press itself, never after an answer.
 - `src/handoff/`: what a guidebook screen writes or hands to another app: save a favorite, share a link, open
   directions. `open.ts` touches the device; the rest are plain `.ts` rules with Node tests.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the
