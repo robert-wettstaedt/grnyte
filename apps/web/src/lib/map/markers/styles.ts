@@ -7,15 +7,22 @@ import {
   LABEL_PRIORITY,
   MAP_THEMES,
   MARKER_ORDER,
-  MARKER_SIZE,
   PREVIEW_OPACITY,
   SHADOW_WIDTH,
   type MapTheme,
   type MarkerKind,
 } from '@grnyte/shared/map/markers/look'
-import { startPast, type Side } from '@grnyte/shared/map/markers/names'
-import { labelZooms, markerRadius, markerZooms, type TapTarget } from '@grnyte/shared/map/markers/tap'
-import { getHeight, getWidth } from 'ol/extent.js'
+import {
+  acrossOf,
+  FOOT_GAP,
+  isAlone,
+  isCovered,
+  nameStart as startOfName,
+  type NameLook,
+  type Ring,
+  type Side,
+} from '@grnyte/shared/map/markers/names'
+import { labelZooms, markerZooms, type TapTarget } from '@grnyte/shared/map/markers/tap'
 import Point from 'ol/geom/Point.js'
 import type Polygon from 'ol/geom/Polygon.js'
 import ImageState from 'ol/ImageState.js'
@@ -53,8 +60,6 @@ const nameFont = (kind: MarkerKind) => `600 ${kind === 'area' ? 13 : 12}px sans-
 const HALO_WIDTH = 3
 /** OpenLayers counts the halo and the shadow as part of the boxes that must not touch. */
 const nameGap = (theme: MapTheme) => HALO_WIDTH + (theme.shadow == null ? 2 : SHADOW_WIDTH + 1)
-/** From the lowest point of an outline to a name below it. */
-const FOOT_GAP = HALO_WIDTH + 1
 const HULL_SHADOW_OPACITY = 0.22
 
 const DOT_Z = 1
@@ -70,7 +75,7 @@ const withAlpha = (hex: string, alpha: number) => {
   return `rgba(${channel(1)}, ${channel(3)}, ${channel(5)}, ${alpha})`
 }
 
-const themeOf = ({ dark }: MapLook) => MAP_THEMES[dark ? 'dark' : 'light']
+const themeOf = ({ dark }: Pick<MapLook, 'dark'>) => MAP_THEMES[dark ? 'dark' : 'light']
 
 // Per marker, so its styles and pictures go when its data does.
 const cache = new WeakMap<MapMarker, Map<string, unknown>>()
@@ -99,16 +104,13 @@ function hullShadow(
 const speck = (marker: MapMarker, color: string, zIndex: number) =>
   cached(marker, ['speck', color, zIndex].join(), () => new Style({ fill: new Fill({ color }), zIndex }))
 
-/** The longer side of a marker's hull, in pixels. */
-const acrossOf = ({ hull }: MapMarker, zoom: number) => {
-  const box = hull?.getExtent()
-  return box == null ? Infinity : Math.max(getWidth(box), getHeight(box)) / resolutionAt(zoom)
-}
-
-/** Whether its own marker hides the hull: two thirds of it, because a hull is not always centred under it. */
-const isCovered = (marker: MapMarker, { selected, zoom }: MapLook) =>
-  acrossOf(marker, zoom) < (MARKER_SIZE[marker.kind] * 2) / 3 &&
-  fade('marker', zoom, markerZooms(marker, selected)) === 1
+/** Its outline as the shared name rules read it. */
+const ringOf = (marker: MapMarker): Ring | undefined =>
+  marker.hull &&
+  cached(marker, 'ring', () => {
+    const [x, y] = fromLonLat(marker.at)
+    return marker.hull!.getCoordinates()[0].map(([lx, ly]): [number, number] => [lx - x, y - ly])
+  })
 
 /** The outline and tint of an area or sector, on its hull. */
 export function hullStyle(marker: MapMarker, look: MapLook): Style[] {
@@ -117,12 +119,12 @@ export function hullStyle(marker: MapMarker, look: MapLook): Style[] {
   const tint = tenth(fade('tint', look.zoom, zooms))
   const full = tenth(fade(marker.lone && !selected ? 'tint' : 'outline', look.zoom, zooms))
   const outline = full + PREVIEW_OPACITY * tenth(fade('preview', look.zoom, zooms))
-  if (outline === 0 || isCovered(marker, look)) return []
+  if (outline === 0 || isCovered(marker, ringOf(marker), look.zoom, look.selected)) return []
   const strong = selected && full === 1
   const width = strong ? 2.5 : full >= 0.5 ? 1.25 : 1
   const zIndex = selected ? SELECTED_Z : zOf(HULL_ORDER, marker.kind)
   const line = strong ? look.primary : withAlpha(themeOf(look).hullOutline, outline)
-  if (acrossOf(marker, look.zoom) < SPECK_SIZE) return [speck(marker, line, zIndex)]
+  if (across(marker) / resolutionAt(look.zoom) < SPECK_SIZE) return [speck(marker, line, zIndex)]
   return [
     ...(full === 0 ? [] : hullShadow(marker, look, { opacity: outline, width, zIndex })),
     cached(marker, ['hull', tint, outline, selected && look.primary, look.dark].join(), () => {
@@ -140,9 +142,18 @@ export function hullStyle(marker: MapMarker, look: MapLook): Style[] {
   ]
 }
 
-/** Its marker gone, an unselected name takes the middle: below the marker's place can lie outside a small outline. */
-const isAlone = (marker: MapMarker, { selected, zoom }: MapLook) =>
-  tenth(fade('marker', zoom, markerZooms(marker, selected))) === 0
+/** The longer side of a marker's hull, in map metres. */
+function across(marker: MapMarker): number {
+  const ring = ringOf(marker)
+  return ring == null ? Infinity : acrossOf(ring)
+}
+
+export const nameLook = (look: Pick<MapLook, 'dark' | 'selected'>): NameLook<MapMarker> => ({
+  gap: nameGap(themeOf(look)),
+  ringOf,
+  selected: look.selected,
+  widthOf: nameWidth,
+})
 
 export const nameWidth = (marker: MapMarker) =>
   cached(marker, 'width', () => measureTextWidth(nameFont(marker.kind), marker.name))
@@ -150,22 +161,8 @@ export const nameWidth = (marker: MapMarker) =>
 /** Pixels from a marker's centre to its name: past its outline where that would run through the name. */
 export const nameStart = (marker: MapMarker, look: MapLook, side: Side = 'below'): number =>
   cached(marker, ['start', side, look.zoom, look.dark, marker.key === look.selected].join(), () =>
-    findNameStart(marker, look, side),
+    startOfName(marker, look.zoom, side, nameLook(look)),
   )
-
-function findNameStart(marker: MapMarker, look: MapLook, side: Side): number {
-  const alone = isAlone(marker, look)
-  const gap = nameGap(themeOf(look))
-  const start = alone ? 0 : markerRadius(marker, look.selected) + gap
-  if (marker.hull == null || (alone ? marker.key !== look.selected : isCovered(marker, look))) return start
-  const [x, y] = fromLonLat(marker.at)
-  const resolution = resolutionAt(look.zoom)
-  if (alone) return (y - marker.hull.getExtent()[1]) / resolution + FOOT_GAP
-  const line = marker.hull
-    .getCoordinates()[0]
-    .map(([lx, ly]): [number, number] => [(lx - x) / resolution, (y - ly) / resolution])
-  return startPast(line, side, { gap, start, width: nameWidth(marker) })
-}
 
 /** The direction of a name, seen from its marker's centre. */
 const SIDE_TEXT = {
@@ -180,7 +177,7 @@ export function labelStyle(marker: MapMarker, look: MapLook, side?: Side): Style
   const selected = marker.key === look.selected
   const opacity = tenth(fade('label', look.zoom, labelZooms(marker, look.selected)))
   if (opacity === 0) return []
-  const alone = isAlone(marker, look)
+  const alone = isAlone(marker, look.zoom, look.selected)
   // Selected, it always shows, and in the middle it would sit on its own blocks.
   const foot =
     alone && selected && marker.hull != null
@@ -188,7 +185,7 @@ export function labelStyle(marker: MapMarker, look: MapLook, side?: Side): Style
       : undefined
   const rest = { ...look, zoom: nameZoom(look.zoom) }
   // Its marker is fading in: the next level is the first to have a place for the name.
-  if (!alone && isAlone(marker, rest)) rest.zoom++
+  if (!alone && isAlone(marker, rest.zoom, rest.selected)) rest.zoom++
   const from = foot != null ? FOOT_GAP : alone ? 0 : nameStart(marker, rest, side)
   return [
     cached(marker, ['label', opacity, alone, selected, look.dark, side, from].join(), () => {

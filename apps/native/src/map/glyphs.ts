@@ -6,9 +6,7 @@ export const NAME_FONT = ['name']
 
 // MapLibre asks for 256 characters at a time and holds a name back for good when one range fails to load.
 const RANGES = Array.from({ length: 256 }, (_, i) => `${i * 256}-${i * 256 + 255}`)
-const packed: Record<string, string | undefined> = glyphs
-/** Changes with the font, so a new build writes its own. */
-const VERSION = String(Object.values(glyphs).reduce((sum, range) => sum + range.length, 0))
+const packed: Record<string, string | undefined> = glyphs.ranges
 
 let url: string | undefined
 
@@ -18,7 +16,7 @@ export function glyphsUrl(): string {
   if (url != null) return url
   const folder = new Directory(Paths.document, 'glyphs', NAME_FONT[0])
   const stamp = new File(folder, 'version')
-  if (!stamp.exists || stamp.textSync() !== VERSION) {
+  if (!stamp.exists || stamp.textSync() !== glyphs.version) {
     folder.create({ idempotent: true, intermediates: true })
     for (const range of RANGES) {
       const file = new File(folder, `${range}.pbf`)
@@ -27,7 +25,7 @@ export function glyphsUrl(): string {
       file.writeSync(packed[range] ?? '', { encoding: 'base64' })
     }
     stamp.create({ overwrite: true })
-    stamp.writeSync(VERSION)
+    stamp.writeSync(glyphs.version)
   }
   return (url = `${new Directory(Paths.document, 'glyphs').uri.replace(/\/$/, '')}/{fontstack}/{range}.pbf`)
 }

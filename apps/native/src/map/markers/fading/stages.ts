@@ -39,6 +39,13 @@ export function begin(last: Fading | undefined, places: Place[], scheme: Scheme,
   }
 }
 
+/** The layers that fade: two for each part, which take turns. Not one layer with a `symbol-sort-key`: with that, markers
+ *  blink whenever their tiles are laid out again. */
+export const TURNS = (['gone', 'fresh'] as const).flatMap((part) => ([0, 1] as const).map((of) => ({ of, part })))
+
+/** The new set is laid out or fading: what comes is drawn by the fading layers alone. */
+export const isWaiting = ({ stage }: Fading) => stage === 'ready' || stage === 'moving'
+
 const UNSEEN = { duration: 0, opacity: 0 }
 const SEEN = { duration: 0, opacity: 1 }
 

@@ -137,7 +137,11 @@ export function placesOf(blocks: Located[], areaRows: readonly AreaRow[], parkin
   const spots = blocks.map(({ block }) => (counts == null ? block : counted(block, counts)))
   // Hermes has no `Map.groupBy`.
   const regions = new Map<number, Spot[]>()
-  for (const block of spots) regions.set(block.regionFk, [...(regions.get(block.regionFk) ?? []), block])
+  for (const block of spots) {
+    const region = regions.get(block.regionFk)
+    if (region == null) regions.set(block.regionFk, [block])
+    else region.push(block)
+  }
   const tops = new Map([...regions.values()].flatMap((region) => [...crowdedTops(region, areaById)]))
 
   const shapes = areaShapes(spots, tops).map(({ area, blocks: inside, zooms }): Place => {

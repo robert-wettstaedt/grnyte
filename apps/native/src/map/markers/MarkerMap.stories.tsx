@@ -1,21 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
-import { CRAG, CRAG_CENTRE } from './fixture'
+import { CRAG, CRAG_CENTRE, WIDE } from './fixture'
 import { MarkerMap } from './MarkerMap'
 import type { Place } from './places/places'
 
 /** Zoom as the shared rules count it; MapLibre's is one less. */
-function Crag({ at, open, zoom }: { at?: string; open?: string; zoom: number }) {
-  const [selected, setSelected] = useState<Place | undefined>(CRAG.find(({ key }) => key === open))
+function Crag({ at, open, places = CRAG, zoom }: { at?: string; open?: string; places?: Place[]; zoom: number }) {
+  const [selected, setSelected] = useState<Place | undefined>(places.find(({ key }) => key === open))
   return (
     <MarkerMap
-      at={{ center: CRAG.find(({ key }) => key === at)?.at ?? CRAG_CENTRE, zoom: zoom - 1 }}
+      at={{ center: places.find(({ key }) => key === at)?.at ?? CRAG_CENTRE, zoom: zoom - 1 }}
       // A sheet over the lower third.
       covered={[60, 0, 280, 0]}
       onCredits={() => undefined}
       onLayers={() => undefined}
       onSelect={setSelected}
-      places={CRAG}
+      places={places}
       selected={selected}
     />
   )
@@ -31,6 +31,8 @@ export const AreaZoom: Story = { args: { zoom: 10 } }
 export const SectorZoom: Story = { args: { zoom: 12 } }
 /** One level before blocks: every sector's name shows, each on the side with the most room. */
 export const SectorNames: Story = { args: { zoom: 13.2 } }
+/** Names below their markers, hung from the outlines that would run through them, also between two whole zooms. */
+export const WideSectors: Story = { args: { places: WIDE, zoom: 12.6 } }
 /** Blocks with counts, "?" and "0", a dense sector as dots, parking. */
 export const BlockZoom: Story = { args: { zoom: 14.2 } }
 /** Names of blocks with room for them. */

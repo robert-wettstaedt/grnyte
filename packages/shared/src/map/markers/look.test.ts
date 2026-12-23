@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAP_THEMES, plateSizes } from './look'
+import { MAP_THEMES, plateLayers, plateOf, plateSizes, type MapTheme } from './look'
 
 /** Forest as the base map draws it in each theme, and relief shading, which stays light in both. */
 const FOREST = { dark: '#2f3a2f', light: '#add19e' }
@@ -53,5 +53,37 @@ describe('plateSizes', () => {
 
   it('grows a selected marker and puts the ring in place of the outline', () => {
     expect(plateSizes(20, undefined, true)).toEqual({ edged: 29, inner: 26, rim: 36, scale: 1.3, total: 36 })
+  })
+})
+
+describe('plateLayers', () => {
+  const colours = (theme: MapTheme, ring?: string) =>
+    plateLayers(theme, plateOf('block', theme), ring).layers.map(({ color }) => color)
+
+  it('stacks the outline and the fill, on a shadow where the theme has one', () => {
+    const { dark, light } = MAP_THEMES
+    expect(colours(light)).toEqual([light.markerOutline, light.block])
+    expect(colours(dark)).toEqual([...Array.from({ length: 4 }, () => dark.shadow), dark.markerOutline, dark.block])
+  })
+
+  it('puts the ring under all of it, in place of the outline where the theme has a shadow', () => {
+    const { dark, light } = MAP_THEMES
+    expect(colours(light, 'red')).toEqual(['red', light.markerOutline, light.block])
+    expect(colours(dark, 'red').slice(-2)).toEqual(['red', dark.block])
+  })
+
+  it('keeps every layer inside the image, around one middle', () => {
+    for (const theme of Object.values(MAP_THEMES)) {
+      for (const kind of ['area', 'block', 'dot', 'parking', 'sector'] as const) {
+        for (const ring of [undefined, 'red']) {
+          const { layers, total } = plateLayers(theme, plateOf(kind, theme), ring)
+          for (const { side, x, y } of layers) {
+            expect(x + side / 2).toBeCloseTo(total / 2)
+            expect(Math.min(x, y)).toBeGreaterThanOrEqual(0)
+            expect(y + side).toBeLessThanOrEqual(total + 1e-9)
+          }
+        }
+      }
+    }
   })
 })

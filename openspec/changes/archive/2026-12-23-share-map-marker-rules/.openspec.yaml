@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1434
+x-paths:
+  - packages/shared/src/map/markers/**
+  - apps/web/src/lib/map/markers/**
+  - apps/native/**
+  - .fallowrc.jsonc
+  - package-lock.json

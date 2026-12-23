@@ -1,10 +1,12 @@
+import { resolutionAt } from '@grnyte/shared/geo/mercator'
 import { SWAP_ZOOMS, type Zooms } from '@grnyte/shared/map/markers/fade'
 import { HULL_ORDER, LABEL_PRIORITY, MARKER_ORDER, type MarkerKind } from '@grnyte/shared/map/markers/look'
-import { labelZooms, markerRadius, markerZooms } from '@grnyte/shared/map/markers/tap'
+import { acrossOf, shownWidth } from '@grnyte/shared/map/markers/names'
+import { labelZooms, markerZooms } from '@grnyte/shared/map/markers/tap'
 import type { Changes, Gone } from '../fading/changes'
 import type { Place } from '../places/places'
-import { bandOf } from './bands'
-import { acrossOf, nameStart, pointAt, shownWidth, sureZoom, type NameLook } from './names'
+import { bandOf, filterOf, toNative } from './bands'
+import { hangOf, nameStart, ringOf, sureZoom, type NameLook } from './names'
 
 export type Scheme = 'dark' | 'light'
 
@@ -38,6 +40,28 @@ const belowZooms = ({ zooms }: Place): number[] => {
   return Array.from({ length: Math.max(0, until - zooms.fullFrom) }, (_, i) => zooms.fullFrom + i)
 }
 
+/** The names of a band that sit below their marker at the whole zooms `below`: each beside its marker, or hung from its
+ *  outline at the zooms its point notes. The first zoom also holds just before it, where the names already fade in. */
+export function belowFilter(band: string, below: number[]) {
+  const zoom = ['zoom']
+  const since = (at: number, i: number) => (i === 0 ? [] : [['>=', zoom, toNative(at)]])
+  const before = (at: number, i: number) => (i === 0 ? [] : [['<', zoom, toNative(at)]])
+  return filterOf([
+    'any',
+    [
+      'all',
+      ['==', ['get', 'label'], band],
+      ...below.map((at, i) => ['any', ...before(at, i), ['>=', zoom, toNative(at + 1)], ['!=', ['get', `h${at}`], 1]]),
+    ],
+    ...below.map((at, i) => [
+      'all',
+      ['==', ['get', 'hung'], `${band}_${at}`],
+      ...since(at, i),
+      ['<', zoom, toNative(at + 1)],
+    ]),
+  ])
+}
+
 /** Every marker's point, with what each layer filters and reads. No property name holds a dot: iOS reads none there. */
 export function pointFeatures(
   places: Place[],
@@ -49,31 +73,38 @@ export function pointFeatures(
     properties: { fading: image, gone: fading.turn, key },
     type: 'Feature',
   }))
-  const drawn = places.map((place): GeoJSON.Feature => {
-    const beside = markerRadius(place) + look.gap
-    const starts = belowZooms(place)
-      .map((zoom) => [zoom, nameStart(place, zoom, 'below', look)])
-      .filter(([, start]) => start !== beside)
-      .map(([zoom, start]) => [`n${zoom}`, start / NAME_SIZE[place.kind]])
+  const drawn = places.flatMap((place) => {
     const dot = dotZooms(place)
     const fresh = fading.fresh.get(place.key)
-    return {
+    const label = shownBand(place, labelZooms(place))
+    // MapLibre places the lowest first: within a kind the one with more routes keeps its name.
+    const named = { key: place.key, name: place.name, sort: -place.count }
+    const hung = belowZooms(place).flatMap((zoom) => {
+      const hang = hangOf(place, zoom, 'below', nameStart(place, zoom, 'below', look), look)
+      return hang == null ? [] : [{ ...hang, zoom }]
+    })
+    const own: GeoJSON.Feature = {
       geometry: { coordinates: place.at, type: 'Point' },
       properties: {
-        ...Object.fromEntries(starts),
+        ...named,
+        ...Object.fromEntries(hung.map(({ zoom }) => [`h${zoom}`, 1])),
         ...(dot && { dot: bandOf(dot) }),
         image: imageOf(place, look.scheme),
-        key: place.key,
-        label: shownBand(place, labelZooms(place)),
+        label,
         marker: shownBand(place, markerZooms(place)),
-        name: place.name,
         ...(place.kind === 'block' && { preview: bandOf(place.zooms) }),
-        // MapLibre places the lowest first: within a kind the one with more routes keeps its name.
-        sort: -place.count,
         ...(fresh != null && { fading: fresh, fresh: fading.turn }),
       },
       type: 'Feature',
     }
+    return [
+      own,
+      ...hung.map(({ at, start, zoom }): GeoJSON.Feature => ({
+        geometry: { coordinates: at, type: 'Point' },
+        properties: { ...named, hung: `${label}_${zoom}`, start: start / NAME_SIZE[place.kind] },
+        type: 'Feature',
+      })),
+    ]
   })
   return { features: [...gone, ...drawn], type: 'FeatureCollection' }
 }
@@ -103,8 +134,10 @@ interface Band {
 /** The whole zoom from which an outline shows around its own marker, or the marker has handed over. Until then, from the
  *  marker's full view on, it would be a line under it. Absent where it never is. */
 export function bareFrom(place: Place, { fullFrom, handover = Infinity } = place.zooms): number | undefined {
-  const across = acrossOf((place.hull ?? []).map((corner) => pointAt(corner, 0)))
-  const until = Math.min(Math.log2(shownWidth(place) / across), handover - SWAP_ZOOMS)
+  const ring = ringOf(place)
+  if (ring == null) return undefined
+  const across = acrossOf(ring) / resolutionAt(0)
+  const until = Math.min(Math.log2(shownWidth(place.kind) / across), handover - SWAP_ZOOMS)
   return until > fullFrom ? Math.ceil(until) : undefined
 }
 
@@ -188,10 +221,3 @@ function distinct<T extends Band>(all: T[], order: MarkerKind[], kindOf: (one: T
     (a, b) => order.indexOf(kindOf(b)) - order.indexOf(kindOf(a)) || a.zooms.fullFrom - b.zooms.fullFrom,
   )
 }
-
-/** The ids of the layers that draw names, for asking the map which name lies under a finger. */
-export const nameLayers = (plan: LayerPlan): string[] => [
-  ...plan.labels.flatMap(({ band, below }) => [...(below.length > 0 ? [`name-${band}-below`] : []), `name-${band}`]),
-  ...plan.sure.map((zoom) => `sure-${zoom}`),
-  'selected-name',
-]

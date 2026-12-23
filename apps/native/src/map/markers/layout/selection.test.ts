@@ -1,4 +1,4 @@
-import { fromMercator } from '@grnyte/shared/geo/mercator'
+import { fromMercator, resolutionAt } from '@grnyte/shared/geo/mercator'
 import { createCamera } from '@grnyte/shared/map/camera'
 import { SECTOR_ZOOMS } from '@grnyte/shared/map/markers/fade'
 import { hullOf, type LonLat } from '@grnyte/shared/map/markers/hull'
@@ -18,7 +18,7 @@ const look = { gap: 5, widthOf: () => 60 }
 
 const off = (x: number, y: number, zoom: number): LonLat => {
   const [ox, oy] = pointAt(CENTRE, zoom)
-  const metres = (2 * Math.PI * 6378137) / 256 / 2 ** zoom
+  const metres = resolutionAt(zoom)
   return fromMercator([(ox + x) * metres, -(oy + y) * metres])
 }
 

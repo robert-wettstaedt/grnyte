@@ -24,8 +24,9 @@ import { CREDIT_LINE, CREDIT_SPACE } from '../layers/credits/CreditCorner'
 import { MARKERS, type LayerView } from '../layers/entries'
 import { useScheme } from '../useMapTheme'
 import { ZoomActions } from '../ZoomActions'
+import { nameLayerIds } from './layers/nameLayers'
 import { toShared } from './layout/bands'
-import { layerPlan, nameLayers } from './layout/features'
+import { layerPlan } from './layout/features'
 import { nameLook } from './layout/nameLook'
 import { selectionBoxes } from './layout/selection'
 import { tappedPlace } from './layout/tap'
@@ -134,7 +135,7 @@ export function MarkerMap({
     // Nothing to hit, but a tap still closes the open place.
     if (!marked) return onSelect(undefined)
     const [named, nativeZoom] = await Promise.all([
-      map.current.queryRenderedFeatures(point, { layers: nameLayers(layerPlan(places)) }),
+      map.current.queryRenderedFeatures(point, { layers: nameLayerIds(layerPlan(places)) }),
       map.current.getZoom(),
     ])
     const names = named.map(({ properties }) => String(properties?.key))

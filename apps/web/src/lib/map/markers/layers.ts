@@ -1,8 +1,8 @@
 import { resolutionAt } from '@grnyte/shared/geo/mercator'
-import { fade, nameZoom, PARKING_ZOOMS, showsName } from '@grnyte/shared/map/markers/fade'
+import { nameZoom, PARKING_ZOOMS, showsName } from '@grnyte/shared/map/markers/fade'
 import { TAP_SIZE } from '@grnyte/shared/map/markers/look'
-import { NAME_HEIGHT, placeNames, type Side } from '@grnyte/shared/map/markers/names'
-import { markerRadius, markerZooms, type Hits } from '@grnyte/shared/map/markers/tap'
+import { selectionBox as boxOfSelection, sureNames } from '@grnyte/shared/map/markers/names'
+import { markerRadius, type Hits } from '@grnyte/shared/map/markers/tap'
 import type { Box } from '@grnyte/shared/map/reveal'
 import Feature from 'ol/Feature.js'
 import { Polygon } from 'ol/geom.js'
@@ -16,7 +16,16 @@ import { getUid } from 'ol/util.js'
 import type { AreaShape, BlockShape } from '../base/data.svelte'
 import type { Coords } from '../base/map'
 import { MarkerPicture } from './layer'
-import { hullStyle, labelStyle, markerStyle, nameStart, nameWidth, type MapLook, type MapMarker } from './styles'
+import {
+  hullStyle,
+  labelStyle,
+  markerStyle,
+  nameLook,
+  nameStart,
+  nameWidth,
+  type MapLook,
+  type MapMarker,
+} from './styles'
 
 const NO_GRADES: Map<number, number> = new Map()
 
@@ -136,15 +145,15 @@ export function createMarkerLayers(map: OlMap, { look, path, properties, visible
     renderOrder: (a: Feature, b: Feature) => markerOf(b).count - markerOf(a).count || byCreation(a, b),
   })
   const markers = layer(markerStyle, { declutter: DECLUTTER_GROUP })
-  let sides: undefined | { look: Look; places: Map<string, Side>; zoom: number }
+  let sides: undefined | { look: Look; places: ReturnType<typeof sureNames>; zoom: number }
   const sideOf = (marker: MapMarker, look: MapLook) => {
     // Once per level, so no name changes sides during a zoom.
     const zoom = nameZoom(look.zoom)
     if (sides?.look !== current || sides.zoom !== zoom) {
       const all = labels.getSource()!.getFeatures().map(markerOf)
-      sides = { look: current, places: sidesOf(all, { ...look, zoom }), zoom }
+      sides = { look: current, places: sureNames(all, zoom, nameLook(look)), zoom }
     }
-    return sides.places.get(marker.key)
+    return sides.places.get(marker.key)?.side
   }
   // Above the markers: the names that must stay readable among them.
   const sureLabels = layer(
@@ -252,34 +261,10 @@ function pixelsAt(map: OlMap, out: number) {
 function selectionBox(map: OlMap, marker: MapMarker, current: Look, out: number): Box {
   const { pixel, zoom } = pixelsAt(map, out)
   const [x, y] = pixel(fromLonLat(marker.at))
-  const around = markerRadius(marker, marker.key)
-  const half = Math.max(around, nameWidth(marker) / 2)
-  const foot = y + nameStart(marker, { ...current, selected: marker.key, zoom }) + NAME_HEIGHT
-  if (marker.hull == null) return [x - half, y - around, x + half, foot]
-  const [left, top, right, bottom] = outlineBox(map, marker, out)
-  return [Math.min(left, x - half), Math.min(top, y - around), Math.max(right, x + half), Math.max(bottom, foot)]
-}
-
-/** Where each name goes that must show at this zoom, the area or sector with more routes choosing first. */
-function sidesOf(all: MapMarker[], look: MapLook): Map<string, Side> {
-  const resolution = resolutionAt(look.zoom)
-  const spots = all
-    .filter(({ kind }) => kind === 'area' || kind === 'sector')
-    .map((marker) => {
-      const [x, y] = fromLonLat(marker.at)
-      return { marker, radius: markerRadius(marker, look.selected), x: x / resolution, y: -y / resolution }
-    })
-  const drawn = spots.filter(({ marker }) => fade('marker', look.zoom, markerZooms(marker, look.selected)) > 0)
-  const names = spots
-    .filter(({ marker }) => isSure(marker, look))
-    .sort((a, b) => b.marker.count - a.marker.count || a.marker.key.localeCompare(b.marker.key))
-    .map(({ marker, x, y }) => ({
-      key: marker.key,
-      settled: marker.key === look.selected ? ('below' as const) : undefined,
-      startOf: (side: Side) => nameStart(marker, look, side),
-      width: nameWidth(marker),
-      x,
-      y,
-    }))
-  return placeNames(names, drawn)
+  return boxOfSelection([x, y], {
+    outline: marker.hull && outlineBox(map, marker, out),
+    radius: markerRadius(marker, marker.key),
+    start: nameStart(marker, { ...current, selected: marker.key, zoom }),
+    width: nameWidth(marker),
+  })
 }
