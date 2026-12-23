@@ -1,6 +1,6 @@
 import { usePowerSync, useStatus } from '@powersync/react'
 import { Stack } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Flows } from '../auth/flows'
 import { ProfileScreen } from '../auth/screens/ProfileScreen'
 import type { LegalPage } from '../auth/ui/TermsLine'
@@ -15,12 +15,15 @@ export function Screens({
   newAccount,
   onOpenLegal,
   onSignOut,
+  sessionEnded,
 }: {
   account: string
   completeProfile: Flows['completeProfile']
   newAccount: boolean
   onOpenLegal: (page: LegalPage) => void
   onSignOut: () => void
+  /** Whether the open account's session ended for good; the app is then already signing out. */
+  sessionEnded: () => Promise<boolean>
 }) {
   const database = usePowerSync()
   const status = useStatus()
@@ -29,17 +32,27 @@ export function Screens({
   const syncedAt = status.lastSyncedAt?.getTime()
   const [profile, setProfile] = useState<'done' | 'missing' | 'unknown'>(newAccount ? 'missing' : 'unknown')
 
+  // Whether the session ended, asked once and not on every sync tick. An account confirmed just now is not asked.
+  const ended = useRef(newAccount ? Promise.resolve(false) : undefined)
   // Read once the stream has synced: a watched query still holds its older, empty answer at that moment.
   useEffect(() => {
     if (!synced) return
     let live = true
-    void database.getOptional('select nid from users where auth_user_fk = ?', [account]).then((row) => {
-      if (live) setProfile((held) => (held === 'done' || row != null ? 'done' : 'missing'))
-    })
+    // A deleted account's leftover sign-in syncs no profile either: it is signed out, not asked for one.
+    const read = async (row: unknown) => {
+      if (row != null) return 'done'
+      return (await (ended.current ??= sessionEnded())) ? undefined : 'missing'
+    }
+    void database
+      .getOptional('select nid from users where auth_user_fk = ?', [account])
+      .then(read)
+      .then((next) => {
+        if (live && next != null) setProfile((held) => (held === 'done' ? held : next))
+      })
     return () => {
       live = false
     }
-  }, [account, database, synced, syncedAt])
+  }, [account, database, sessionEnded, synced, syncedAt])
 
   if (profile !== 'missing') return <Stack screenOptions={{ headerShown: false }} />
   return (

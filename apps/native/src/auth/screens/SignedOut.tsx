@@ -33,10 +33,13 @@ const CODE_SUBTITLES: Record<Page, string> = {
 /** The signed-out flow. Its pages replace each other; the system back button steps towards the welcome. */
 export function SignedOut({
   flows,
+  notice,
   onOpenLegal,
   onSignedIn,
 }: {
   flows: Pick<Flows, 'choosePassword' | 'confirm' | 'forgot' | 'resend' | 'signIn' | 'signUp'>
+  /** Shown on the first screen. */
+  notice?: string
   onOpenLegal: (page: LegalPage) => void
   /** `newAccount`: an address was just confirmed, so the profile step comes next. */
   onSignedIn: (newAccount: boolean) => void
@@ -111,7 +114,14 @@ export function SignedOut({
     )
   }
   if (page === 'welcome') {
-    return <WelcomeScreen onCreateAccount={open('createAccount')} onOpenLegal={onOpenLegal} onSignIn={open('signIn')} />
+    return (
+      <WelcomeScreen
+        notice={notice}
+        onCreateAccount={open('createAccount')}
+        onOpenLegal={onOpenLegal}
+        onSignIn={open('signIn')}
+      />
+    )
   }
   const create = page === 'createAccount'
   return (

@@ -9,10 +9,13 @@ import { TermsLine, type LegalPage } from '../ui/TermsLine'
 
 /** The app's first screen, as the installed web app's: what it is, then the two ways in. */
 export function WelcomeScreen({
+  notice,
   onCreateAccount,
   onOpenLegal,
   onSignIn,
 }: {
+  /** Why the app is back here, said once: the session ended without the person signing out. */
+  notice?: string
   onCreateAccount: () => void
   onOpenLegal: (page: LegalPage) => void
   onSignIn: () => void
@@ -38,6 +41,24 @@ export function WelcomeScreen({
           </Text>
           <Text style={{ color: colors.muted, fontSize: 16, textAlign: 'center' }}>{en.landing_tagline}</Text>
         </View>
+        {notice != null && (
+          <Text
+            accessibilityLiveRegion="polite"
+            accessibilityRole="alert"
+            style={{
+              borderColor: colors.border,
+              borderRadius: 12,
+              borderWidth: 1,
+              color: colors.text,
+              fontSize: 14,
+              padding: 12,
+              textAlign: 'center',
+            }}
+            testID="notice"
+          >
+            {notice}
+          </Text>
+        )}
         <ActionButton label={en.auth_createAccount} onPress={onCreateAccount} testID="createAccount" />
         <ActionButton label={en.auth_welcomeSignIn} onPress={onSignIn} outlined testID="signIn" />
         <TermsLine onOpen={onOpenLegal} text={TERMS_AGREE} />

@@ -1,5 +1,6 @@
 // First: the modules below need what it installs when they load.
 import '../polyfills'
+import en from '@grnyte/shared/messages/en'
 import { lazy, useEffect, useState } from 'react'
 import { Linking } from 'react-native'
 import { guard, type StartView } from '../auth/guard'
@@ -20,6 +21,8 @@ function Layout() {
   const [refusedBelow, setRefusedBelow] = useState<null | string>()
   /** An address was confirmed just now, so its account has no profile yet. */
   const [newAccount, setNewAccount] = useState(false)
+  /** The session ended without the person signing out: the first screen says so until the next sign-in. */
+  const [notice, setNotice] = useState<string>()
 
   const check = () => void start().then(setView)
 
@@ -27,7 +30,10 @@ function Layout() {
     events.outdated = (minVersion) => setRefusedBelow(minVersion ?? null)
     // Nothing shows while the account's database closes: sign-in waits for the cleared device.
     events.leaving = () => setView(undefined)
-    events.signedOut = () => setView({ show: 'signIn' })
+    events.signedOut = (byItself) => {
+      setNotice((held) => held ?? (byItself ? en.auth_sessionEnded : undefined))
+      setView({ show: 'signIn' })
+    }
     check()
   }, [])
 
@@ -40,8 +46,10 @@ function Layout() {
       return (
         <SignedOut
           flows={flows}
+          notice={notice}
           onOpenLegal={openLegal}
           onSignedIn={(confirmed) => {
+            setNotice(undefined)
             setNewAccount(confirmed)
             check()
           }}
@@ -56,6 +64,7 @@ function Layout() {
           newAccount={newAccount}
           onOpenLegal={openLegal}
           onSignOut={() => void app.signOut({ discard: true })}
+          sessionEnded={app.sessionEnded}
         />
         <Refusals />
         <UpdateNotice build={VERSION} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
