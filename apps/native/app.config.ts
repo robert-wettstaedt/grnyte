@@ -1,4 +1,8 @@
 import type { ExpoConfig } from 'expo/config'
+import { withDangerousMod } from 'expo/config-plugins'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { userInfo } from 'node:os'
+import path from 'node:path'
 
 type Env = Record<string, string | undefined>
 
@@ -9,6 +13,20 @@ const VARIANTS = {
   development: { icon: './assets/icon-dev.png', id: 'rocks.grnyte.dev', name: 'grnyte dev' },
   production: { icon: './assets/icon.png', id: 'rocks.grnyte', name: 'grnyte' },
 }
+
+const WORKSPACE_SETTINGS = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>BuildLocationStyle</key>
+  <string>UseAppPreferences</string>
+  <key>DerivedDataCustomLocation</key>
+  <string>build/DerivedData</string>
+  <key>DerivedDataLocationStyle</key>
+  <string>WorkspaceRelativePath</string>
+</dict>
+</plist>
+`
 
 export function appConfig(env: Env): ExpoConfig {
   const { icon, id, name } = variantOf(env)
@@ -60,4 +78,22 @@ function versionOf(tag: string | undefined) {
   return version
 }
 
-export default () => appConfig(process.env)
+/** Xcode builds into `ios/build/DerivedData`, so a worktree's build goes with the worktree. */
+function withBuildInside(config: ExpoConfig): ExpoConfig {
+  return withDangerousMod(config, [
+    'ios',
+    async (mod) => {
+      const { platformProjectRoot, projectName } = mod.modRequest
+      // Xcode reads the build location from the per-user file only, not from `xcshareddata`.
+      const folder = path.join(
+        platformProjectRoot,
+        `${projectName}.xcworkspace/xcuserdata/${userInfo().username}.xcuserdatad`,
+      )
+      await mkdir(folder, { recursive: true })
+      await writeFile(path.join(folder, 'WorkspaceSettings.xcsettings'), WORKSPACE_SETTINGS)
+      return mod
+    },
+  ])
+}
+
+export default () => withBuildInside(appConfig(process.env))

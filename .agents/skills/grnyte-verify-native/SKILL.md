@@ -123,7 +123,7 @@ check. Report it as "tree checked, speech not heard", and do not hand the rest t
 - One native build runs at a time across agent sessions (Gradle, Xcode, `expo run`, `pod install`). Ask before you start one and say when it ends. Metro, bundling, lint and tests run in parallel.
 - Run `./gradlew app:assembleDebug …`, `adb install …`, `adb reverse …` and `phone.sh …` each as its own command, typed that way. A sandbox exception applies only when it covers every command in the call, and a permission rule matches the text as typed, so with `cd <dir> &&`, a pipe, a redirect or an env prefix the call stays sandboxed or stops on a prompt. Change folder in a call of its own, in a worktree shell with `builtin cd -q <absolute path>`.
 - Android: in `apps/native/android`, `./gradlew app:assembleDebug -PreactNativeArchitectures=arm64-v8a --offline --no-daemon`. A reused Gradle daemon does not find `node`, and `--offline` works once the dependencies are cached. The APK lands in `app/build/outputs/apk/debug/`.
-- iOS: `npx expo run:ios --device <UDID> --no-bundler`, on a simulator of your own, as a bare call too: sandboxed, devicectl and the Swift package manager fail. An env prefix such as `CI=1` was fine for this one. Run it as a background task, which keeps the output a redirect would. The simulator tool's `build` action always refuses with "strict sandbox": expected, not a reason to stop.
+- iOS: `npx expo run:ios --device <UDID> --no-bundler`, on a simulator of your own ("Cleaning up" has its name), as a bare call too: sandboxed, devicectl and the Swift package manager fail. An env prefix such as `CI=1` was fine for this one. Run it as a background task, which keeps the output a redirect would. The simulator tool's `build` action always refuses with "strict sandbox": expected, not a reason to stop.
 - A debug build loads its JavaScript from Metro, and its env with it, so a JavaScript-only change needs Metro restarted and the app relaunched, not a build, and only Metro needs `EXPO_NO_DOTENV=1`. Android asks the phone's port 8081: `adb reverse tcp:8081 tcp:<your port>`. iOS: `xcrun simctl launch --terminate-running-process <UDID> rocks.grnyte.dev -RCT_jsLocation localhost:<your port>`, which can hang while the Mac is busy. To keep the port across launches: `xcrun simctl spawn <UDID> defaults write rocks.grnyte.dev RCT_jsLocation localhost:<your port>`, then relaunch, and `defaults delete` it afterwards.
 
 ## The shared phone
@@ -141,6 +141,24 @@ One real Android phone serves every session, and every checkout builds the same 
 - The phone holds all background jobs ("Force all apps standby: true" in `dumpsys jobscheduler`): `cmd jobscheduler run -f` leaves a job waiting until the app is exempted for a moment with `cmd deviceidle tempwhitelist`. After `am kill`, WorkManager treats the first start as a force-stop and only reschedules, so run the job a second time in that process.
 - Cleanup after a merge never touches the phone: another session may hold it, and the next `take` replaces the app.
 - After a sign-in form is submitted, the password manager's sheet takes the focus and `uiautomator dump` comes back empty. Close the sheet first.
+
+## Cleaning up
+
+Name what you create after the issue, or nobody can tell later whose it is: `grnyte-<issue>`, or `grnyte-<issue>-<role>` when there are several. That covers simulators (`xcrun simctl create grnyte-<issue> "<device type>"`), Docker containers, networks, volumes and image tags, and files in the temp folder. While an issue has two worktrees, use the worktree's name in place of the number.
+
+```sh
+.agents/skills/grnyte-verify-native/cleanup.sh list <issue>     # what is there, with sizes; deletes nothing
+.agents/skills/grnyte-verify-native/cleanup.sh builds <issue>   # native builds only
+.agents/skills/grnyte-verify-native/cleanup.sh all <issue>      # those, bundlers, simulator, Docker, temp files, worktree, branch
+```
+
+- **While the owner is around, builds stay until the merge.** A rebuild costs more than the space.
+- **`builds`** is for overnight work or an owner who is away, once the pull request is open and its checks are done. The next iOS build runs `pod install` again. The packages Xcode downloaded stay.
+- **"Merged, clean everything up" means `all`.** Run `list` first and keep what is worth keeping: files git ignores, `docs/` for one, go with the worktree. Run `all` from your worktree, then leave it with ExitWorktree (`remove`). A squash merge makes that tool ask for `discard_changes: true`: pass it only when `all` did not refuse. Then run `all` once more from the main checkout, with the worktree's full name: that takes the branch.
+- From outside a worktree, both deleting modes want its full name, because an issue can have two.
+- `all` refuses a worktree with uncommitted or unpushed work. Both refuse one that another session holds.
+- It prints what it could not check or cannot tie to the issue. Pass those lines on. Never delete such an item yourself, and never run a Docker or simulator prune.
+- An iOS build lands in `apps/native/ios/build/DerivedData` (`app.config.ts`). A checkout generated before that still builds into Xcode's own folder, which the sandbox hides until the owner allows it under `sandbox.filesystem`.
 
 ## Hand-back
 

@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1478
+x-paths:
+  - .agents/skills/grnyte-verify-native/cleanup.sh
+  - .agents/skills/grnyte-verify-native/SKILL.md
+  - .agents/skills/start-issue/SKILL.md
+  - scripts/nativeCleanup.test.ts
+  - apps/native/app.config.ts
+  - apps/native/AGENTS.md
+  - ci/local.sh
+  - AGENTS.md
