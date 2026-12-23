@@ -243,13 +243,17 @@ Storybook on the simulator and on devices.
   around it (`CreditsSheet`).
 - A raster source without `minzoom` asks for every wider tile up to zoom 0 once a tile fails.
 - Map markers (`src/map/markers/`) are images Skia draws and MapLibre places. What cost time:
-  - `GeoJSONSource` clones its children, so `false` or `null` among them throws. Spread a conditional layer in.
+  - `GeoJSONSource` clones its children, so `false` or `null` among them throws. Spread a conditional layer in, and
+    split a long list into functions that return arrays of `Layer`s, never into components.
   - MapLibre's `Map` ignores `onLayout`; `BaseMap`'s own outer view reports the size.
   - An image is a 1x1 placeholder until it has loaded, and one that arrives after its tile was laid out never
     shows. `MarkerLayers.tsx` changes `symbol-spacing` after each group of images, which only lays the tiles out again.
   - A style change (the appearance, another region layer) drops every image and layer. Pass what is drawn over the
     base map as `BaseMap`'s `drawn`, which mounts it afresh once the new style has loaded.
   - A name above or below its point by `text-radial-offset` sits 7/24 em nearer than asked (`LEAD`).
+  - `text-radial-offset` is laid out once per whole zoom, while an outline doubles before the next. A name past its outline
+    therefore hangs from a point on that outline (`hangOf`), as a feature of its own per zoom. `symbol-sort-key` orders
+    within one layer only, so hung names and the others share theirs (`belowFilter`).
   - An unseen icon that keeps names off a marker needs no `icon-padding`, or it also hides the marker's own name.
     Android needs it as `['literal', [0]]` and stops on a bare `0`; iOS needs the `0` and stops on the list
     (`noPadding`). A layer value checked on one platform is not checked on the other.

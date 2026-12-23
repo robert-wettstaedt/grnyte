@@ -1,9 +1,10 @@
 import { AREA_ZOOMS, SECTOR_ZOOMS } from '@grnyte/shared/map/markers/fade'
 import { hullOf } from '@grnyte/shared/map/markers/hull'
+import { featureFilter } from '@maplibre/maplibre-gl-style-spec'
 import { describe, expect, it } from 'vitest'
 import type { Place } from '../places/places'
-import { bandOf } from './bands'
-import { bareFrom, hullFeatures, imageOf, layerPlan, pointFeatures } from './features'
+import { bandOf, toNative } from './bands'
+import { bareFrom, belowFilter, hullFeatures, imageOf, layerPlan, pointFeatures } from './features'
 
 const look = { gap: 5, scheme: 'light' as const, widthOf: () => 60 }
 
@@ -83,11 +84,35 @@ describe('pointFeatures', () => {
     })
   })
 
-  it('notes where a name starts only for the zooms where its outline pushes it out', () => {
-    const wide = propsOf(sector(1, { hull: hullOf([[10, 50]], 600) }))
-    expect(wide.n12).toBeGreaterThan(2)
-    expect(wide.n11).toBeUndefined()
-    expect(Object.keys(wide).every((name) => !name.includes('.'))).toBe(true)
+  it('hangs a name from its outline at the zooms where that would run through it, and at no other', () => {
+    const [own, ...hung] = pointFeatures([sector(1, { hull: hullOf([[10, 50]], 600) })], look).features
+    expect(own.properties).toMatchObject({ h11: 1, h12: 1 })
+    expect(hung.map(({ properties }) => properties!.hung)).toEqual(['sector_11_14__11', 'sector_11_14__12'])
+    expect(hung[1].properties).toMatchObject({ key: 'area-1', name: 'Sector 1', sort: -6 })
+    expect(hung[1].properties!.label).toBeUndefined()
+    expect((hung[1].geometry as GeoJSON.Point).coordinates[1]).toBeLessThan(50)
+
+    const small = pointFeatures([sector(1, { hull: hullOf([[10, 50]], 5) })], look).features
+    expect(small).toHaveLength(1)
+    expect(Object.keys(small[0].properties!).filter((name) => /^h\d/.test(name))).toEqual([])
+  })
+})
+
+describe('belowFilter', () => {
+  /** What the names below their markers draw with the map in the tiles of a whole zoom. */
+  const shown = (hull: Place['hull'], zoom: number) => {
+    const { filter } = featureFilter(belowFilter('sector_11_14_', [11, 12]), 'layers[0].filter')
+    return pointFeatures([sector(1, { hull }), block(2, 14)], look)
+      .features.filter(({ properties }) => filter({ zoom: toNative(zoom) }, { properties, type: 1 } as never))
+      .map(({ properties }) => properties!.hung ?? 'own')
+  }
+
+  it('draws each name once at every zoom, also just before its marker is in full view', () => {
+    const wide = hullOf([[10, 50]], 600)
+    expect(shown(wide, 10)).toEqual(['sector_11_14__11'])
+    expect(shown(wide, 11)).toEqual(['sector_11_14__11'])
+    expect(shown(wide, 12)).toEqual(['sector_11_14__12'])
+    for (const zoom of [10, 11, 12]) expect(shown(undefined, zoom)).toEqual(['own'])
   })
 })
 

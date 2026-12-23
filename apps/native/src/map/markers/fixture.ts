@@ -18,6 +18,14 @@ const AREAS = [
   area(4, 'Lone Stone', 'sector', 1),
 ]
 
+const WIDE_AREAS = [
+  area(5, 'Long Ridge', 'area', null),
+  area(6, 'West Slabs', 'sector', 5),
+  area(7, 'East Slabs', 'sector', 5),
+]
+
+const parentName = (sector: AreaRow) => [...AREAS, ...WIDE_AREAS].find(({ nid }) => nid === sector.parent_fk)?.name
+
 const block = (
   nid: number,
   sector: AreaRow,
@@ -29,7 +37,7 @@ const block = (
   area: JSON.stringify({
     id: sector.nid,
     name: sector.name,
-    parent: { id: 1, name: AREAS[0].name, type: 'area' },
+    parent: { id: sector.parent_fk, name: parentName(sector), type: 'area' },
     type: 'sector',
   }),
   area_fk: sector.nid,
@@ -55,3 +63,15 @@ const BLOCKS = [
 
 export const CRAG: Place[] = placesOf(locate(BLOCKS, AREAS, 'Block'), AREAS, 'Parking')
 export const CRAG_CENTRE = AT
+
+const WIDE_BLOCKS = [
+  ...[-0.016, -0.008, 0].flatMap((east, i) => [
+    block(40 + i, WIDE_AREAS[1], east, 0.004, { 8: 4 }),
+    block(50 + i, WIDE_AREAS[1], east, -0.004, { 11: 3 }),
+  ]),
+  block(60, WIDE_AREAS[2], 0.012, 0.005, { 5: 1 }),
+  block(61, WIDE_AREAS[2], 0.016, -0.005, { 14: 2 }),
+]
+
+/** Two sectors whose outlines run through their names at the zooms where those sit below. */
+export const WIDE: Place[] = placesOf(locate(WIDE_BLOCKS, WIDE_AREAS, 'Block'), WIDE_AREAS, 'Parking')

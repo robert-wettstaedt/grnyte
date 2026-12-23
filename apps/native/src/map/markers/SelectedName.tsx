@@ -2,9 +2,10 @@ import { fade, type Zooms } from '@grnyte/shared/map/markers/fade'
 import type { MapTheme } from '@grnyte/shared/map/markers/look'
 import { markerZooms } from '@grnyte/shared/map/markers/tap'
 import { GeoJSONSource, Layer } from '@maplibre/maplibre-react-native'
+import { ink, SELECTED_NAME, text } from './layers/nameLayers'
 import { expression, onZoom, solidRange, toNative } from './layout/bands'
 import { NAME_SIZE } from './layout/features'
-import { HALO_WIDTH, LEAD } from './layout/nameLook'
+import { LEAD } from './layout/nameLook'
 import { footAt, nameStart, pointAt, type NameLook } from './layout/names'
 import type { Place } from './places/places'
 
@@ -13,12 +14,11 @@ const MAX_NAME_ZOOM = 22
 interface Props {
   look: NameLook
   place: Place
-  text: object
   theme: MapTheme
 }
 
 /** The open place's name, above every other, shown as long as the place is drawn. */
-export function SelectedName({ look, place, text, theme }: Props) {
+export function SelectedName({ look, place, theme }: Props) {
   const zooms: Zooms = markerZooms(place, place.key)
   const size = NAME_SIZE[place.kind]
   // The name hangs from the foot of the outline, which stays in place between the whole zooms a start is laid out for.
@@ -35,7 +35,7 @@ export function SelectedName({ look, place, text, theme }: Props) {
   return (
     <GeoJSONSource data={data} id="selected-foot">
       <Layer
-        id="selected-name"
+        id={SELECTED_NAME}
         layout={{
           ...text,
           'text-allow-overlap': true,
@@ -49,12 +49,10 @@ export function SelectedName({ look, place, text, theme }: Props) {
           'text-size': size,
         }}
         minzoom={solidRange(zooms).minzoom}
-        paint={{
-          'text-color': theme.label,
-          'text-halo-color': theme.halo,
-          'text-halo-width': HALO_WIDTH,
-          'text-opacity': expression(onZoom(zooms, (z) => fade('label', z, zooms))),
-        }}
+        paint={ink(
+          theme,
+          onZoom(zooms, (z) => fade('label', z, zooms)),
+        )}
         type="symbol"
       />
     </GeoJSONSource>

@@ -36,6 +36,34 @@ export interface MapTheme {
   shadow?: string
 }
 
+/** What a marker's image is built on. */
+export interface Plate {
+  corner: number
+  /** Absent for a donut, which brings its own disc. */
+  fill?: string
+  outline?: string
+  size: number
+}
+
+/** A rounded square of a plate, in pixels from the image's top left. */
+interface PlateLayer {
+  color: string
+  opacity: number
+  radius: number
+  side: number
+  x: number
+  y: number
+}
+
+/** `dot` is a block without room for its marker. */
+export function plateOf(kind: 'dot' | MarkerKind, theme: MapTheme): Plate {
+  const size = kind === 'dot' ? CROWDED_DOT_SIZE : MARKER_SIZE[kind]
+  if (kind === 'parking')
+    return { corner: PARKING_CORNER_RADIUS, fill: theme.parking, outline: theme.parkingOutline, size }
+  if (kind === 'area' || kind === 'sector') return { corner: size / 2, outline: theme.donutOutline, size }
+  return { corner: size / 2, fill: theme.block, outline: theme.markerOutline, size }
+}
+
 /** The sides of a marker's layers, in pixels: its shape, that on its outline, on its outline or selection ring, and the
  *  image. */
 export function plateSizes(size: number, shadow: unknown, selected: boolean) {
@@ -44,6 +72,34 @@ export function plateSizes(size: number, shadow: unknown, selected: boolean) {
   const edged = inner + 2 * MARKER_OUTLINE_WIDTH
   const rim = selected ? inner + 2 * SELECTED_RING_WIDTH : edged
   return { edged, inner, rim, scale, total: Math.ceil(shadow == null ? rim : rim + 2 * SHADOW_WIDTH) }
+}
+
+/** Stacked shapes make the shadow: an SVG filter needs an id, and these are also put straight into a page. */
+const SHADOW_STEPS = 4
+const SHADOW_STEP_OPACITY = 0.2
+const SHADOW_DROP = 0.75
+
+/** A plate's layers, bottom to top: the shape on its outline or the selection ring, and that on the theme's shadow.
+ *  What is drawn on it starts at `inset` from the image's edges and is `scale` times as large. */
+export function plateLayers(theme: MapTheme, { corner, fill, outline, size }: Plate, ring?: string) {
+  const { shadow } = theme
+  const { edged, inner, rim, scale, total } = plateSizes(size, shadow, ring != null)
+  const layers: PlateLayer[] = []
+  const add = (side: number, color?: string, { drop = 0, opacity = 1 } = {}) => {
+    if (color == null) return
+    const edge = (total - side) / 2
+    layers.push({ color, opacity, radius: corner * scale + (side - inner) / 2, side, x: edge, y: edge + drop })
+  }
+  const outer = ring == null && outline == null ? inner : rim
+  const spread = (total - 2 * SHADOW_DROP - outer) / SHADOW_STEPS
+  for (let step = 1; step <= SHADOW_STEPS; step++)
+    add(outer + spread * step, shadow, { drop: SHADOW_DROP, opacity: SHADOW_STEP_OPACITY })
+  add(rim, ring)
+  // On a ring, a thin outline would only be a second one.
+  const line = ring != null && shadow != null ? undefined : outline
+  add(edged, line)
+  add(line == null ? edged : edged - 2 * theme.outlineWidth, fill)
+  return { inset: (total - inner) / 2, layers, scale, total }
 }
 
 export const MAP_THEMES: Record<'dark' | 'light', MapTheme> = {

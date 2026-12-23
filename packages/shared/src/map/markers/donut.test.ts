@@ -1,4 +1,4 @@
-import { computeDonutSegments, countSvg } from '#map/markers/donut'
+import { blockCount, buildGradeDonutSvg, computeDonutSegments, countSvg, donutCount } from '#map/markers/donut'
 import { getGradeColor, UNGRADED_COLOR } from '#theme/colors'
 import { describe, expect, it } from 'vitest'
 
@@ -43,5 +43,21 @@ describe('countSvg', () => {
     const svg = countSvg('17', { center: 12, color: '#000', fontSize: 10 })
     expect(Number(/ y="([\d.]+)"/.exec(svg)![1])).toBeCloseTo(12 + 3.6)
     expect(svg).not.toContain('baseline')
+  })
+})
+
+describe('the number in a marker', () => {
+  it('shrinks with its length, to stay inside the ring or the circle', () => {
+    for (const count of [(text: string) => donutCount(Number(text)), (text: string) => blockCount(text, '#fff')]) {
+      expect(count('1234').fontSize).toBeLessThan(count('12').fontSize)
+      expect(count('12').fontSize).toBe(count('1').fontSize)
+      expect(count('12').text).toBe('12')
+    }
+  })
+
+  it('is part of the donut, or left to who draws it', () => {
+    const { text, ...look } = donutCount(7)
+    expect(buildGradeDonutSvg(new Map([[3, 7]]), 7, 32)).toContain(countSvg(text, look))
+    expect(buildGradeDonutSvg(new Map([[3, 7]]), 7, 32, false)).not.toContain('<text')
   })
 })

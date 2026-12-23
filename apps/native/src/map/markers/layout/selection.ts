@@ -1,5 +1,5 @@
 import type { LonLat } from '@grnyte/shared/map/markers/hull'
-import { NAME_HEIGHT } from '@grnyte/shared/map/markers/names'
+import { selectionBox } from '@grnyte/shared/map/markers/names'
 import { markerRadius } from '@grnyte/shared/map/markers/tap'
 import type { Box } from '@grnyte/shared/map/reveal'
 import type { Place } from '../places/places'
@@ -31,13 +31,12 @@ export function selectionBoxes(
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
   }
   const boxAt = (out: number): Box => {
-    const [x, y] = screen(place.at, out)
-    const around = markerRadius(place, place.key)
-    const half = Math.max(around, look.widthOf(place) / 2)
-    const foot = y + nameStart(place, zoom - out, 'below', selected) + NAME_HEIGHT
-    if (place.hull == null) return [x - half, y - around, x + half, foot]
-    const [left, top, right, bottom] = outlineAt(out)
-    return [Math.min(left, x - half), Math.min(top, y - around), Math.max(right, x + half), Math.max(bottom, foot)]
+    return selectionBox(screen(place.at, out), {
+      outline: place.hull && outlineAt(out),
+      radius: markerRadius(place, place.key),
+      start: nameStart(place, zoom - out, 'below', selected),
+      width: look.widthOf(place),
+    })
   }
 
   return { boxAt, outlineAt: place.hull == null ? undefined : outlineAt }

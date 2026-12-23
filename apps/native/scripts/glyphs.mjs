@@ -1,6 +1,7 @@
-// Writes `assets/glyphs.json`: the map's name font as MapLibre glyph ranges, base64 by range. Run by hand after a
+// Writes `assets/glyphs.json`: the map's name font as MapLibre glyph ranges, base64 by range, and a version. Run by hand after a
 // font change: `node scripts/glyphs.mjs` from `apps/native`.
 import { allBmpRanges, generateGlyphPbfFiles } from 'maplibre-font-maker-node'
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -18,11 +19,13 @@ const fonts = readdirSync(folder)
 const ranges = allBmpRanges()
 const files = await generateGlyphPbfFiles({ fonts, fontstack: 'name', ranges })
 
-const glyphs = {}
+const packed = {}
 for (const { bytes, filename } of files) {
   const range = path.basename(filename, '.pbf')
   // An empty range is a few bytes of header; the app writes those itself.
-  if (bytes.length > 64) glyphs[range] = Buffer.from(bytes).toString('base64')
+  if (bytes.length > 64) packed[range] = Buffer.from(bytes).toString('base64')
 }
-writeFileSync(new URL('../assets/glyphs.json', import.meta.url), JSON.stringify(glyphs))
-console.log(`${Object.keys(glyphs).length} ranges from ${fonts.length} font files`)
+// The app writes its glyph files again when this changes.
+const version = createHash('sha256').update(JSON.stringify(packed)).digest('hex')
+writeFileSync(new URL('../assets/glyphs.json', import.meta.url), JSON.stringify({ ranges: packed, version }))
+console.log(`${Object.keys(packed).length} ranges from ${fonts.length} font files`)

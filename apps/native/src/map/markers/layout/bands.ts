@@ -1,5 +1,5 @@
 import { SWAP_ZOOMS, type Zooms } from '@grnyte/shared/map/markers/fade'
-import type { ExpressionSpecification } from '@maplibre/maplibre-gl-style-spec'
+import type { ExpressionSpecification, FilterSpecification } from '@maplibre/maplibre-gl-style-spec'
 
 /** MapLibre counts zoom on 512 px tiles, the shared rules on 256 px ones. */
 export const toNative = (zoom: number) => zoom - 1
@@ -53,4 +53,13 @@ export const noPadding = (os: string): unknown => (os === 'android' ? ['literal'
 
 // MapLibre's types name every expression form; these are built from data.
 export const expression = (value: unknown) => value as ExpressionSpecification
+export const filterOf = (value: unknown) => value as FilterSpecification
 export const get = (name: string) => expression(['get', name])
+
+/** What `filter` lets through, without the open place: it is drawn apart. */
+export const without = (selected: string | undefined, filter: unknown) =>
+  filterOf(['all', filter, ['!=', ['get', 'key'], selected ?? '']])
+
+/** The features of a band, without the open place. */
+export const othersIn = (property: string, band: string, selected?: string) =>
+  without(selected, ['==', ['get', property], band])

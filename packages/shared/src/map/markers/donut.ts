@@ -1,3 +1,4 @@
+import { MARKER_SIZE } from '#map/markers/look'
 import { getGradeColor, UNGRADED_COLOR } from '#theme/colors'
 
 // Radius chosen so the circumference is exactly 100, letting each arc's length
@@ -5,6 +6,14 @@ import { getGradeColor, UNGRADED_COLOR } from '#theme/colors'
 export const DONUT_RADIUS = 100 / (2 * Math.PI)
 export const DONUT_CENTER = DONUT_RADIUS + 2
 export const DONUT_STROKE_WIDTH = 4
+
+/** The number in a marker, centred both ways. Longer ones shrink to stay inside. */
+export interface Count {
+  center: number
+  color: string
+  fontSize: number
+  text: string
+}
 
 export interface DonutSegment {
   color: string
@@ -21,15 +30,20 @@ export interface DonutSegment {
  * centered count inside the SVG rather than as an overlaid element.
  *
  * @param size diameter in pixels.
+ * @param withCount whether the SVG holds the number: Skia cannot centre an SVG's text, so the app draws `donutCount`.
  */
-export function buildGradeDonutSvg(countByGrade: Map<number, number>, total: number, size: number): string {
+export function buildGradeDonutSvg(
+  countByGrade: Map<number, number>,
+  total: number,
+  size: number,
+  withCount = true,
+): string {
   const segments = computeDonutSegments(countByGrade, total)
   const c = DONUT_CENTER
   const r = DONUT_RADIUS
   const sw = DONUT_STROKE_WIDTH
 
-  // Font size in viewBox units; longer numbers shrink so they stay inside the hole.
-  const fontSize = Math.min(13, 40 / String(total).length)
+  const count = donutCount(total)
 
   const ring = segments
     .map(
@@ -45,19 +59,29 @@ export function buildGradeDonutSvg(countByGrade: Map<number, number>, total: num
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${c * 2} ${c * 2}">` +
     `<circle cx="${c}" cy="${c}" r="${r}" fill="#ffffff" stroke="#52525b" stroke-width="${sw}"/>` +
     ring +
-    countSvg(String(total), { center: c, color: '#1f2937', fontSize }) +
+    (withCount ? countSvg(count.text, count) : '') +
     `</svg>`
   )
 }
+
+/** In the units of the donut's view box, which is two centres wide. */
+export const donutCount = (total: number): Count => {
+  const text = String(total)
+  return { center: DONUT_CENTER, color: '#1f2937', fontSize: Math.min(13, 40 / text.length), text }
+}
+
+export const blockCount = (text: string, color: string): Count => ({
+  center: MARKER_SIZE.block / 2,
+  color,
+  fontSize: Math.min(11, 36 / text.length),
+  text,
+})
 
 /** Half the height of a digit, as a share of the font size: near enough in every system font. */
 const HALF_DIGIT = 0.36
 
 /** A marker's number, centred on `center` both ways. `dominant-baseline` centres the whole font, so digits sit too high. */
-export const countSvg = (
-  text: string,
-  { center, color, fontSize }: { center: number; color: string; fontSize: number },
-) =>
+export const countSvg = (text: string, { center, color, fontSize }: Omit<Count, 'text'>) =>
   `<text x="${center}" y="${center + HALF_DIGIT * fontSize}" text-anchor="middle" font-family="sans-serif" ` +
   `font-weight="700" font-size="${fontSize}" fill="${color}">${text}</text>`
 
