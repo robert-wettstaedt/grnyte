@@ -129,7 +129,7 @@ One real Android phone serves every session, and every checkout builds the same 
 
 `take` refuses unless this checkout's Metro answers on the port. It saves display size, density, font scale, rotation, night mode, the screen-reader settings and the port mappings on the phone, points the phone's 8081 at your Metro, maps each further port to itself (API, auth, sync), installs the APK if you pass one and wakes the phone. `return` puts all of it back and switches the display off. Then say the phone is free.
 
-- Changing density or font scale restarts the whole React app.
+- A build from before #1421 restarts the whole React app when density or font scale changes; a newer one keeps running.
 - The phone holds all background jobs ("Force all apps standby: true" in `dumpsys jobscheduler`): `cmd jobscheduler run -f` leaves a job waiting until the app is exempted for a moment with `cmd deviceidle tempwhitelist`. After `am kill`, WorkManager treats the first start as a force-stop and only reschedules, so run the job a second time in that process.
 - Cleanup after a merge never touches the phone: another session may hold it, and the next `take` replaces the app.
 - After a sign-in form is submitted, the password manager's sheet takes the focus and `uiautomator dump` comes back empty. Close the sheet first.

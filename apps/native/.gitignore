@@ -1,5 +1,6 @@
-ios/
-android/
+# Anchored: a local module in modules/ keeps its own ios/ folder.
+/ios/
+/android/
 .expo/
 expo-env.d.ts
 dist/

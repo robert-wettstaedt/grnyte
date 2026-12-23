@@ -1,5 +1,5 @@
 import type { ExpoConfig } from 'expo/config'
-import { withAppDelegate, withDangerousMod } from 'expo/config-plugins'
+import { AndroidConfig, withAndroidManifest, withAppDelegate, withDangerousMod } from 'expo/config-plugins'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { userInfo } from 'node:os'
 import path from 'node:path'
@@ -41,6 +41,8 @@ export function appConfig(env: Env): ExpoConfig {
       // Firebase's file for this package; without it the app gets no push token and says so.
       googleServicesFile: env.GOOGLE_SERVICES_JSON || undefined,
       package: id,
+      // With it on, back leaves the app from inside the map sheet.
+      predictiveBackGestureEnabled: false,
       versionCode: Number(build),
     },
     experiments: { reactCompiler: true },
@@ -48,8 +50,15 @@ export function appConfig(env: Env): ExpoConfig {
     extra: { apnsEnvironment: apns === 'production' ? 'production' : 'sandbox' },
     icon,
     // The signing team comes from the environment, never from this file.
-    ios: { appleTeamId: env.APPLE_TEAM_ID, buildNumber: build, bundleIdentifier: id },
+    ios: {
+      appleTeamId: env.APPLE_TEAM_ID,
+      buildNumber: build,
+      bundleIdentifier: id,
+      deploymentTarget: '26.0',
+      supportsTablet: true,
+    },
     name,
+    orientation: 'default',
     plugins: [
       'expo-router',
       '@maplibre/maplibre-react-native',
@@ -59,7 +68,12 @@ export function appConfig(env: Env): ExpoConfig {
       // WorkManager creates its database by reflection at launch, and R8 removes the constructor it calls.
       [
         'expo-build-properties',
-        { android: { extraProguardRules: '-keep class * extends androidx.room.RoomDatabase { <init>(); }' } },
+        {
+          android: {
+            extraProguardRules: '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+            minSdkVersion: 33,
+          },
+        },
       ],
     ],
     // An update fits only the builds whose native code hashes the same.
@@ -86,6 +100,12 @@ export function appConfig(env: Env): ExpoConfig {
 
 const LAUNCH = '    let delegate = ReactNativeDelegate()'
 const OFF = '    URLCache.shared = URLCache(memoryCapacity: 0, diskCapacity: 0)'
+
+/** Android restarts an activity, and React with it, for every change its manifest does not list. */
+export function keepRunning(activity: { $: Record<string, string | undefined> }) {
+  const listed = activity.$['android:configChanges']?.split('|') ?? []
+  activity.$['android:configChanges'] = [...new Set([...listed, 'density', 'fontScale'])].join('|')
+}
 
 /**
  * iOS keeps every answer the app fetches in a file, a sign-in's included. The launch code empties that file and
@@ -145,4 +165,8 @@ function withBuildInside(config: ExpoConfig): ExpoConfig {
   ])
 }
 
-export default () => withBuildInside(appConfig(process.env))
+export default () =>
+  withAndroidManifest(withBuildInside(appConfig(process.env)), (config) => {
+    keepRunning(AndroidConfig.Manifest.getMainActivityOrThrow(config.modResults))
+    return config
+  })

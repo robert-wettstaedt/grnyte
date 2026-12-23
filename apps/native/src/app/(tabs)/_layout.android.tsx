@@ -9,6 +9,7 @@ import { useOwnName } from '../../shell/ownName'
 import { ProfileIcon } from '../../shell/ProfileIcon'
 import { TabItem } from '../../shell/TabItem'
 import { barRoom, barShape, PILL_GAP, PILL_HEIGHT, TABS } from '../../shell/tabs'
+import { useWindowSize } from '../../shell/useWindowSize'
 import { useTheme } from '../../theme/useTheme'
 
 const RAIL_WIDTH = 96
@@ -18,9 +19,9 @@ type BarStyle = { fill: string; hidden: boolean; insets: EdgeInsets; width: numb
 /** One navigator and one tab list in both shapes, so a resize or fold keeps every tab's stack. A bare tab list pads the side insets itself. */
 export default function TabsLayout() {
   const fill = useTheme().surface
-  const { height, width } = useWindowDimensions()
+  const { scale, width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
-  const shape = barShape({ height, pathname: usePathname(), width })
+  const shape = barShape({ ...useWindowSize(), pathname: usePathname() })
   const bar = BARS[shape === 'rail' ? 'rail' : 'pill']
   const name = useOwnName()
 
@@ -33,6 +34,7 @@ export default function TabsLayout() {
         <View style={bar.style({ fill, hidden: shape === 'hidden', insets, width })}>
           {TABS.map((tab) => (
             <TabTrigger asChild href={tab.href} key={tab.name} name={tab.name}>
+              {/* A new display density leaves some text at its old size; a new item is measured afresh. */}
               <TabItem
                 icon={(color) =>
                   tab.name === 'profile' ? (
@@ -41,6 +43,7 @@ export default function TabsLayout() {
                     <Icon color={color} name={tab.icon} />
                   )
                 }
+                key={scale}
                 label={m[tab.label]()}
                 shape={bar.item}
               />

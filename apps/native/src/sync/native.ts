@@ -2,6 +2,7 @@ import { channelFor } from '@grnyte/shared/push/channel'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 import { PowerSyncDatabase } from '@powersync/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { requireNativeModule } from 'expo'
 import { BackgroundTaskResult, BackgroundTaskStatus, getStatusAsync, registerTaskAsync } from 'expo-background-task'
 import Constants from 'expo-constants'
 import { getRandomBytes, randomUUID } from 'expo-crypto'
@@ -42,6 +43,9 @@ const folder = () => new Directory(Paths.document, 'sync')
 const DATABASES = decodeURI(folder().uri)
   .replace(/^file:\/\//, '')
   .replace(/\/$/, '')
+
+/** Device and iCloud backups on iOS take the documents folder; Android's are off in `app.config.ts`. */
+const backup = Platform.OS === 'ios' ? requireNativeModule<{ exclude: (uri: string) => void }>('Backup') : undefined
 
 export const VERSION = Constants.expoConfig?.version ?? '0.0.0'
 
@@ -189,6 +193,7 @@ export const app = createStart({
   database: {
     open: (account, schema) => {
       if (!folder().exists) folder().create()
+      backup?.exclude(folder().uri)
       // A file an earlier sign-out could not delete goes now; one still held open waits for the next open.
       deleteFiles(`${account}.sqlite`)
       marks.connect = performance.now()

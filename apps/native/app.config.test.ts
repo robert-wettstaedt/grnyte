@@ -1,7 +1,7 @@
 import type { ExportedConfig } from 'expo/config-plugins'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { appConfig, noWebCache } from './app.config'
+import { appConfig, keepRunning, noWebCache } from './app.config'
 
 const PROD = {
   APP_VARIANT: 'production',
@@ -102,11 +102,36 @@ describe('version numbers', () => {
   })
 })
 
+describe('the devices it runs on', () => {
+  it('turns with the device, runs on iPad and needs iOS 26 and Android 13', () => {
+    const { android, ios, orientation, plugins } = appConfig({})
+
+    expect(orientation).toBe('default')
+    expect(ios).toMatchObject({ deploymentTarget: '26.0', supportsTablet: true })
+    expect(android?.predictiveBackGestureEnabled).toBe(false)
+    expect(plugins).toContainEqual([
+      'expo-build-properties',
+      { android: expect.objectContaining({ minSdkVersion: 33 }) },
+    ])
+  })
+
+  it('keeps the activity through a change of density or text size, beside what Expo lists', () => {
+    const activity = { $: { 'android:configChanges': 'orientation|density', 'android:name': '.MainActivity' } }
+
+    keepRunning(activity)
+
+    expect(activity.$['android:configChanges']).toBe('orientation|density|fontScale')
+  })
+})
+
 describe('the Android Release build', () => {
   it('keeps the constructor WorkManager creates its database with, which R8 removes', () => {
     const extraProguardRules = '-keep class * extends androidx.room.RoomDatabase { <init>(); }'
 
-    expect(appConfig({}).plugins).toContainEqual(['expo-build-properties', { android: { extraProguardRules } }])
+    expect(appConfig({}).plugins).toContainEqual([
+      'expo-build-properties',
+      { android: expect.objectContaining({ extraProguardRules }) },
+    ])
   })
 })
 

@@ -21,7 +21,8 @@ By concern, no barrels:
   the app and the profile step (`Screens.tsx`), and the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
 - `src/ui/`: the toast, the notice of a refused write, the confirm step and the status pill, and `README.md`: where a platform difference lives and
   how to write one.
-- `src/shell/`: what the navigator is built from, with stories.
+- `src/shell/`: what the navigator is built from, with stories. A layout that changes with the window reads
+  `useWindowSize()`, never a width of its own, the device or the orientation.
 - `src/siblings/`: the bar that steps through siblings and holds a screen's primary action. A screen passes it
   `toSheetNav` over `summaryOf` its siblings, and the map sheet passes `hidden`. Its parts are Expo UI on Android.
 - `src/app/(modals)/`: every form, presented as a modal over the tabs. A form with steps is a folder with its own
@@ -229,7 +230,10 @@ Storybook on the simulator and on devices.
   `GOOGLE_SERVICES_JSON` names Firebase's file; without it the card says push is unavailable.
 - Notifications raised by the app need the same permission. `EXPO_PUBLIC_REMINDER_SECONDS` at build time shortens the one-day reminder for a device check.
 - The database files live in a folder of their own (`src/sync/native.ts`), so clearing the device deletes what
-  is in it. Android's `allowBackup` is off for the same reason.
+  is in it. Android's `allowBackup` is off for the same reason, and on iOS `modules/backup`, a local Expo module,
+  keeps the folder out of backups: each open marks it again.
+- Android restarts the activity, and React with it, for a change its manifest does not list. `app.config.ts` adds
+  display density and text size to Expo's list; prebuild again after touching it.
 - MapLibre takes the app's User-Agent as a plain header (`TransformRequestManager.addHeader`): on iOS it
   replaces the system's whole string, so no config plugin is needed.
 - The tile server answers with an `Expires` in the past beside a valid `Cache-Control: max-age`, and MapLibre on
