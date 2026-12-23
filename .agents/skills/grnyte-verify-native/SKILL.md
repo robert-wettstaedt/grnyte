@@ -149,15 +149,24 @@ Name what you create after the issue, or nobody can tell later whose it is: `grn
 ```sh
 .agents/skills/grnyte-verify-native/cleanup.sh list <issue>     # what is there, with sizes; deletes nothing
 .agents/skills/grnyte-verify-native/cleanup.sh builds <issue>   # native builds only
-.agents/skills/grnyte-verify-native/cleanup.sh all <issue>      # those, bundlers, simulator, Docker, temp files, worktree, branch
+.agents/skills/grnyte-verify-native/cleanup.sh all <issue>      # those, bundlers, simulator, Docker, temp files; the branch once its worktree is gone
 ```
 
 - **While the owner is around, builds stay until the merge.** A rebuild costs more than the space.
 - **`builds`** is for overnight work or an owner who is away, once the pull request is open and its checks are done. The next iOS build runs `pod install` again. The packages Xcode downloaded stay.
-- **"Merged, clean everything up" means `all`.** Run `list` first and keep what is worth keeping: files git ignores, `docs/` for one, go with the worktree. Run `all` from your worktree, then leave it with ExitWorktree (`remove`). A squash merge makes that tool ask for `discard_changes: true`: pass it only when `all` did not refuse. Then run `all` once more from the main checkout, with the worktree's full name: that takes the branch.
+- **"Merged, clean everything up" means `all`.** Run `list` first and keep what is worth keeping: files git ignores, `docs/` for one, go with the worktree. Then, in this order:
+  1. Run `all` from your worktree. When it refuses, stop.
+  2. Leave with ExitWorktree (`remove`). A squash merge makes that tool ask for `discard_changes: true`: pass it only when `all` did not refuse. The tool refuses a worktree you left once and came back to: leave with `keep` instead. After that, or when you never were in it, run `git worktree remove .claude/worktrees/<name>` from the main checkout.
+  3. Run `all` once more from the main checkout, with the worktree's full name: that takes the branch.
+- **`git worktree remove` is a call of its own**: no `git -C`, no `&&`, never `--force`. The sandbox stops it halfway, with tracked files already deleted, unless the owner lists `git worktree remove *` under `sandbox.excludedCommands`. Check that before you run it; without the entry, give the owner the command. The script never removes the worktree itself for the same reason.
 - From outside a worktree, both deleting modes want its full name, because an issue can have two.
 - `all` refuses a worktree with uncommitted or unpushed work. Both refuse one that another session holds.
-- It prints what it could not check or cannot tie to the issue. Pass those lines on. Never delete such an item yourself, and never run a Docker or simulator prune.
+- **`Next:` lines are yours to do, not to pass on.** The one exception is `git worktree remove` without its settings entry (above).
+- **Processes:** the sandbox hides them from the script, so it names a `pgrep` call. Run it as printed, with no quotes, pipe or `&&`, and with no other command beside it.
+  - It finds something: stop what you started yourself with TaskStop. Tell the owner about the rest, each with its `kill <pid>`. Leave out the shell lines (`/bin/zsh -c ...`) that only wrap a command.
+  - Exit code 1: nothing runs. Say nothing.
+  - Exit code 3: the owner's settings lack `pgrep -fl .claude/worktrees/*` under `sandbox.excludedCommands`. One short line at most, and no command for the owner to run.
+- `Left` and `Note:` lines are what it cannot tie to the issue or could not check. Pass those on. Never delete such an item yourself, and never run a Docker or simulator prune.
 - An iOS build lands in `apps/native/ios/build/DerivedData` (`app.config.ts`). A checkout generated before that still builds into Xcode's own folder, which the sandbox hides until the owner allows it under `sandbox.filesystem`.
 
 ## Hand-back

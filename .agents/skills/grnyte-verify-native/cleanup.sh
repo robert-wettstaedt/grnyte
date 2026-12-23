@@ -58,7 +58,8 @@ owned() {
 
 # --- What there is ---
 
-BUILDS=() REST=() UNCLEAR=() NOTES=()
+# NOTES are for the owner, NEXT is what the agent does itself.
+BUILDS=() REST=() UNCLEAR=() NOTES=() NEXT=()
 kb() { du -sk "$1" 2>/dev/null | awk '{ print $1 }' || true; }
 human() { awk -v k="${1:-0}" 'BEGIN { if (k >= 1048576) printf "%.1f GB", k / 1048576; else printf "%d MB", (k + 512) / 1024 }'; }
 # An item is kind, kilobytes, id and label; the id is what the delete step gets.
@@ -179,9 +180,13 @@ find_docker() {
 }
 
 find_processes() {
-  local pattern="node .*$OWN_DIR/[^ ]*node_modules/" all pid command
+  local pattern="node .*$OWN_DIR/[^ ]*node_modules/" all pid command dir=${WT:-$MAIN/.claude/worktrees/$SLUG}
   if ! all=$(ps -axo pid=,command= 2>/dev/null); then
-    NOTES+=("Processes are not checked: the sandbox hides them. In a terminal of your own: pkill -f '$pattern'")
+    dir=${dir#"$MAIN"/}
+    if [ -z "$WT" ] && [ "$NAME" = "$ISSUE" ]; then dir="$dir-.+"; fi
+    # Unquoted and without a glob, because the owner's sandbox entry matches the command as it is written.
+    # The bare worktree path would also find the sandbox wrapper of every command that runs meanwhile.
+    NEXT+=("look for processes, as a call of its own: pgrep -fl $dir/node_modules/ $dir/apps/native/node_modules/")
     return
   fi
   while read -r pid command; do
@@ -276,30 +281,20 @@ delete() {
   fi
 }
 
-# `git worktree remove` stops halfway where the sandbox forbids a write, so ask first.
-delete_worktree() {
-  local admin probe size
+# Inside the sandbox `git worktree remove` can stop halfway, and no probe foresees every path it protects.
+# As a call of its own the owner's settings can let it out, so this script only names it.
+hand_over_worktree() {
+  local remove="from the main checkout, as a call of its own: git worktree remove '${WT#"$MAIN"/}'"
   if [[ $HERE/ == "$WT"/* ]]; then
-    NOTES+=("The worktree is still there, because you are in it. Leave it with ExitWorktree (remove), then run this from the main checkout for the branch: cleanup.sh all $SLUG")
-    return
-  fi
-  admin=$(git -C "$WT" rev-parse --absolute-git-dir)
-  for probe in "$admin" "$WT/.claude/skills"; do
-    [ -d "$probe" ] || continue
-    if ! { touch "$probe/.cleanup-probe" && rm "$probe/.cleanup-probe"; } 2>/dev/null; then
-      NOTES+=("The worktree is still there: the sandbox forbids removing it. In a terminal of your own: git -C '$MAIN' worktree remove '$WT'")
-      return
-    fi
-  done
-  size=$(kb "$WT")
-  # Without --force: git refuses what turned dirty since the check.
-  if git -C "$MAIN" worktree remove "$WT"; then
-    WT=''
-    REMOVED_KB=$((REMOVED_KB + size))
-    echo "  deleted  worktree $SLUG"
+    NEXT+=("leave the worktree with ExitWorktree (remove). If that refuses, leave with 'keep' and run, $remove")
   else
-    FAILED=1
-    echo "  FAILED   worktree $SLUG"
+    NEXT+=("remove the worktree $remove")
+  fi
+  NEXT+=("an agent runs that git command only if sandbox.excludedCommands lists it (SKILL.md, 'Cleaning up'), or else asks the owner to.")
+  if [[ $BRANCHES == "feature/$SLUG" || ($SLUG == "$ISSUE" && $BRANCHES == "feature/$ISSUE"-*) ]]; then
+    NEXT+=("then once more for the branch, from the main checkout: cleanup.sh all $SLUG")
+  elif [ -n "$BRANCHES" ]; then
+    NEXT+=("this script cannot find the branch once the worktree is gone, because of its name. Then delete it with: git branch -D $BRANCHES")
   fi
 }
 
@@ -360,10 +355,10 @@ if [ "$MODE" = list ]; then
   show 'Native builds (builds, all):' ${BUILDS[@]+"${BUILDS[@]}"}
   show 'Everything else (all):' ${REST[@]+"${REST[@]}"}
   if [ -n "$WT" ]; then
-    echo "Worktree (all): $(human "$(kb "$WT")"), its native builds included"
+    echo "Worktree (all names the command that removes it): $(human "$(kb "$WT")"), its native builds included"
     ignored
   fi
-  if [ -n "$BRANCHES" ]; then echo "Branch (all): $BRANCHES"; fi
+  if [ -n "$BRANCHES" ]; then echo "Branch (goes after the worktree): $BRANCHES"; fi
   if [ -n "$REFUSAL" ]; then echo "Would refuse 'all': $REFUSAL"; fi
 else
   before=$(free_kb)
@@ -374,7 +369,7 @@ else
   for item in ${BUILDS[@]+"${BUILDS[@]}"}; do delete "$item"; done
   if [ "$MODE" = all ]; then
     for item in ${REST[@]+"${REST[@]}"}; do if [[ $item != process* ]]; then delete "$item"; fi; done
-    if [ -n "$WT" ]; then ignored; delete_worktree; fi
+    if [ -n "$WT" ]; then ignored; hand_over_worktree; fi
     delete_branches
   fi
   after=$(free_kb)
@@ -385,4 +380,5 @@ else
 fi
 for item in ${UNCLEAR[@]+"${UNCLEAR[@]}"}; do echo "Left, not clear whose it is: $item"; done
 for item in ${NOTES[@]+"${NOTES[@]}"}; do echo "Note: $item"; done
+for item in ${NEXT[@]+"${NEXT[@]}"}; do echo "Next: $item"; done
 exit $FAILED

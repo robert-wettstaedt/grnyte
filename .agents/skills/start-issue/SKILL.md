@@ -87,6 +87,6 @@ Before you call the work done, each of these holds:
 - Native UI went through the whole of `/grnyte-verify-native`, its "Errors and warnings" and "Screen readers"
   sections included.
 - Screenshots of every visible change are posted in the thread at hand-over (`/review-loop`, "Stop").
-- After the merge, `cleanup.sh all <n>-<change>` ran (`/grnyte-verify-native`, "Cleaning up").
+- After the merge, the worktree and its branch are gone (`/grnyte-verify-native`, "Cleaning up").
 - The shared phone was used once, after the clean review, and returned (`/grnyte-verify-native`, "The shared
   phone").
