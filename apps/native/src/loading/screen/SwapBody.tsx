@@ -1,5 +1,5 @@
 import { View } from 'react-native'
-import { useLoadingColors } from '../colors'
+import { useTheme } from '../../theme/useTheme'
 import { LoadingImage } from '../image/LoadingImage'
 import { LoadingText } from '../LoadingText'
 import { ROW_TEXT } from '../row/Row'
@@ -15,7 +15,7 @@ export function SwapBody({
   onHeights: (name: string, height: number) => void
   sections: Sections
 }) {
-  const color = useLoadingColors().ink
+  const color = useTheme().text
   return (
     <View style={{ gap: 12 }}>
       <Measured onHeight={(height) => onHeights('header', height)}>

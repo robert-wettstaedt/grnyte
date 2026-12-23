@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, ScrollView, Text } from 'react-native'
-import { useLoadingColors } from '../colors'
+import { useTheme } from '../../theme/useTheme'
 import { LoadingScreen } from './LoadingScreen'
 import { SwapBody } from './SwapBody'
 import { LOADED, LOADING } from './swapSections'
@@ -11,7 +11,7 @@ type Heights = Record<string, number>
 export function SwapScreen() {
   const [state, setState] = useState<'loaded' | 'loading'>('loading')
   const [heights, setHeights] = useState<{ loaded: Heights; loading: Heights }>({ loaded: {}, loading: {} })
-  const color = useLoadingColors().ink
+  const color = useTheme().text
   return (
     <LoadingScreen>
       <ScrollView contentContainerStyle={{ gap: 12, padding: 16 }}>

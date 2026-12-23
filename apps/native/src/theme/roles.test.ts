@@ -46,11 +46,13 @@ it('takes each role from its Material colour', () => {
     secondaryContainer: 'secondaryContainer',
     surface: 'surface',
     surfaceContainer: 'surfaceContainer',
+    surfaceContainerHighest: 'surfaceContainerHighest',
   }
   expect(fromMaterial(material)).toEqual({
     background: 'surface',
     border: 'outline',
     error: 'error',
+    fill: 'surfaceContainerHighest',
     muted: 'onSurfaceVariant',
     onSelected: 'onSecondaryContainer',
     onTint: 'onPrimary',

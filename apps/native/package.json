@@ -16,6 +16,7 @@
   "dependencies": {
     "@azure/core-asynciterator-polyfill": "^1.0.2",
     "@expo/material-symbols": "^0.1.1",
+    "@expo/ui": "~58.2.0",
     "@grnyte/shared": "*",
     "@maplibre/maplibre-react-native": "^11.5.2",
     "@op-engineering/op-sqlite": "^18.2.5",

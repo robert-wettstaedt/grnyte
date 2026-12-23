@@ -1,6 +1,6 @@
 import { use, useEffect, useState } from 'react'
 import { Animated, type StyleProp, type ViewStyle } from 'react-native'
-import { useLoadingColors } from './colors'
+import { useTheme } from '../theme/useTheme'
 import { useReducedMotion } from './reducedMotion'
 import { ShownContext } from './screen/LoadingScreen'
 
@@ -27,7 +27,7 @@ let pulsing = 0
 
 /** A box in place of content that is loading. It takes its space at once and shows after the hold. Size it with `style`. */
 export function Placeholder({ style, waiting = true }: Props) {
-  const backgroundColor = useLoadingColors().fill
+  const backgroundColor = useTheme().fill
   const still = useReducedMotion()
   const shown = use(ShownContext)
   const [visible, setVisible] = useState(false)

@@ -5,6 +5,8 @@ export type Roles = {
   background: string
   border: string
   error: string
+  /** The ground of a placeholder. */
+  fill: string
   muted: string
   onSelected: string
   onTint: string
@@ -20,6 +22,7 @@ export const IOS_ROLES: { dark: Roles; light: Roles } = {
     background: '#000000',
     border: '#38383a',
     error: '#ff4245',
+    fill: '#7878805c',
     muted: '#ebebf599',
     onSelected: BRAND_COLORS.dark.tint,
     onTint: BRAND_COLORS.dark.onTint,
@@ -32,6 +35,7 @@ export const IOS_ROLES: { dark: Roles; light: Roles } = {
     background: '#ffffff',
     border: '#c6c6c8',
     error: '#ff383c',
+    fill: '#78788033',
     muted: '#3c3c4399',
     onSelected: BRAND_COLORS.light.tint,
     onTint: BRAND_COLORS.light.onTint,
@@ -52,7 +56,8 @@ type Material = Record<
   | 'primary'
   | 'secondaryContainer'
   | 'surface'
-  | 'surfaceContainer',
+  | 'surfaceContainer'
+  | 'surfaceContainerHighest',
   string
 >
 
@@ -61,6 +66,7 @@ export const fromMaterial = (material: Material): Roles => ({
   background: material.surface,
   border: material.outline,
   error: material.error,
+  fill: material.surfaceContainerHighest,
   muted: material.onSurfaceVariant,
   onSelected: material.onSecondaryContainer,
   onTint: material.onPrimary,

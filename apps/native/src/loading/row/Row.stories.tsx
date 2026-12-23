@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { View } from 'react-native'
 import { Row } from './Row'
@@ -23,7 +24,7 @@ export const LongTitle: Story = { args: { title: 'Die sehr lange Kante am nördl
 export const Loading: Story = { args: { detail: null, title: null } }
 export const DetailLoading: Story = { args: { detail: null } }
 export const Thumbnail: Story = {
-  args: { lead: 'thumb', leadContent: <View style={{ backgroundColor: '#7b45a8', flex: 1 }} /> },
+  args: { lead: 'thumb', leadContent: <View style={{ backgroundColor: BRAND_COLORS.light.tint, flex: 1 }} /> },
 }
 export const ThumbnailLoading: Story = { args: { lead: 'thumb' } }
 export const NoPicture: Story = { args: { lead: 'thumb', leadContent: null } }
