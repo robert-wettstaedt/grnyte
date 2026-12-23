@@ -15,7 +15,8 @@ const ALWAYS_IN_SCOPE = ['openspec/changes/archive/**', 'openspec/specs/**']
 const inGlob = (file: string, glob: string) =>
   glob.endsWith('/**') ? file.startsWith(glob.slice(0, -2)) : path.matchesGlob(file, glob)
 
-export function gate(change: ChangeView, changedFiles: string[]): GateResult {
+/** `draft`: open tasks are only noted, since some can be done only once the pull request exists. */
+export function gate(change: ChangeView, changedFiles: string[], draft = false): GateResult {
   const failures: string[] = []
   const notes: string[] = []
 
@@ -23,7 +24,7 @@ export function gate(change: ChangeView, changedFiles: string[]): GateResult {
   else if (change.tasks.length === 0) failures.push('tasks.md lists no tasks')
 
   for (const task of change.tasks.filter((item) => !item.done)) {
-    const judged = judgeOpen(task)
+    const judged = judgeOpen(task, draft)
     if ('failure' in judged) failures.push(judged.failure)
     else notes.push(judged.note)
   }
@@ -34,11 +35,12 @@ export function gate(change: ChangeView, changedFiles: string[]): GateResult {
   return { failures, notes, pass: failures.length === 0 }
 }
 
-function judgeOpen(task: TaskItem): { failure: string } | { note: string } {
+function judgeOpen(task: TaskItem, draft: boolean): { failure: string } | { note: string } {
+  const unfinished = (reason: string) => (draft ? { note: reason } : { failure: reason })
   const found = openMarker(task)
-  if (found == null) return { failure: `open task: ${task.description}` }
+  if (found == null) return unfinished(`open task: ${task.description}`)
   const { issue, marker } = found
-  if (marker === 'blocks-PR') return { failure: `open blocking item: ${task.description}` }
+  if (marker === 'blocks-PR') return unfinished(`open blocking item: ${task.description}`)
   if (marker === 'you') return { note: `waiting on you: ${task.description}` }
   if (issue == null) return { failure: `deferred item without an issue: ${task.description}` }
   return { note: `deferred to issue ${issue}: ${task.description}` }
