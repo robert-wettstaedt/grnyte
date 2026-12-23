@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { errorEnvelope } from './envelope'
+import { errorEnvelope, type ErrorContext } from './envelope'
 
-const context = { release: 'r1', url: 'https://grnyte.rocks/routes/12' }
+const context = {
+  online: true,
+  release: 'r1',
+  url: 'https://grnyte.rocks/routes/12',
+  worker: 'updating',
+} satisfies ErrorContext
 
 /** The event of an envelope, after checking the two lines the format puts before it. */
 function eventOf(envelope: string) {
@@ -27,7 +32,7 @@ describe('errorEnvelope', () => {
       release: 'r1',
       request: { url: 'https://grnyte.rocks/routes/12' },
     })
-    expect(event.tags).toBeUndefined()
+    expect(event.tags).toEqual({ online: 'true', worker: 'updating' })
   })
 
   it('reads a V8 stack into frames, oldest call first', () => {
@@ -74,7 +79,7 @@ describe('errorEnvelope', () => {
 
     expect(event.exception).toBeUndefined()
     expect(event.message).toBe('Object thrown with keys: password')
-    expect(event.tags).toEqual({ scope: 'sw' })
+    expect(event.tags).toEqual({ online: 'true', scope: 'sw', worker: 'updating' })
   })
 
   it('cuts a huge thrown string', () => {

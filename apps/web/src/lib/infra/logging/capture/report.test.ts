@@ -44,6 +44,7 @@ describe('reportClientError', () => {
 
   it('posts one envelope to the ingest, naming the page without its query', async () => {
     history.replaceState(null, '', '/routes/12?q=secret#hash')
+    isOnline.mockReturnValue(false)
     reportClientError(new TypeError(`blocked ${crypto.randomUUID()}`), 'sw')
 
     const [url, init] = send.mock.calls[0]
@@ -52,7 +53,7 @@ describe('reportClientError', () => {
     expect(sentEvent()).toMatchObject({
       exception: { values: [{ type: 'TypeError' }] },
       request: { url: `${location.origin}/routes/12` },
-      tags: { scope: 'sw' },
+      tags: { online: 'false', scope: 'sw', worker: 'none' },
     })
   })
 

@@ -115,6 +115,13 @@ describe.skipIf(!reachable)('error ingest', () => {
     )
   })
 
+  it('stores whether the page was online and where it stood with its worker', async () => {
+    const value = fresh('worker')
+    await send({ body: envelope([{ type: 'event' }, event(value, { tags: { online: 'false', worker: 'updating' } })]) })
+
+    expect((await rows(value))[0].navigator).toMatchObject({ online: 'false', worker: 'updating' })
+  })
+
   it('stores no account for a report that names a user', async () => {
     const { user } = await seedUsers({ user: 'user@grnyte.rocks' })
     const value = fresh('named')
@@ -160,10 +167,12 @@ describe.skipIf(!reachable)('error ingest', () => {
 
     expect((await rows(value))[0].navigator).toEqual({
       device: { family: 'iPhone', model: 'iPhone15,2' },
+      online: null,
       os: { name: 'iOS', version: '26.5' },
       platform: 'javascript',
       release: 'rocks.grnyte@1.0.0+1',
       userAgent: 'sentry.cocoa/8.57.0',
+      worker: null,
     })
   })
 
@@ -287,7 +296,12 @@ describe.skipIf(!reachable)('error ingest', () => {
     const error = Object.assign(new TypeError(`${TAG} ${value}`, { cause }), {
       stack: `TypeError: x\n    at inner (https://grnyte.rocks/a.js:2:7)\n    at outer (https://grnyte.rocks/a.js:1:3)`,
     })
-    const body = errorEnvelope(error, 'sw', { release: 'r1', url: 'https://grnyte.rocks/routes/12' })
+    const body = errorEnvelope(error, 'sw', {
+      online: true,
+      release: 'r1',
+      url: 'https://grnyte.rocks/routes/12',
+      worker: 'active',
+    })
     await send({ body, headers: { 'sec-fetch-site': 'same-origin' }, userId: user.userId })
 
     const [stored] = await rows(value)

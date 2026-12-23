@@ -1,5 +1,6 @@
 import { version } from '$app/environment'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import { workerStage } from '$lib/ui/pwa/worker/workerStage'
 import { ERROR_INGEST, errorEnvelope } from './envelope'
 import { MAX_ERROR_LENGTH, scoped, stringifyError } from './stringify'
 
@@ -34,8 +35,10 @@ export function reportClientError(error: unknown, scope?: string): void {
 
   try {
     const body = errorEnvelope(error, scope, {
+      online: isOnline(),
       release: version,
       url: location.origin + location.pathname,
+      worker: workerStage(),
     })
     // `keepalive` lets a report sent as the page unloads still leave, but refuses a body near 64 KiB.
     const keepalive = body.length < MAX_KEEPALIVE_CHARS
