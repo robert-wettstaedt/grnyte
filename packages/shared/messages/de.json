@@ -197,7 +197,6 @@
   "auth_emailInvalid": "Gib eine gültige E-Mail-Adresse ein",
   "auth_emailNotConfirmed": "Bestätige zuerst deine E-Mail-Adresse, den Link findest du in deinem Postfach",
   "auth_emailTaken": "Diese E-Mail-Adresse gehört schon zu einem Konto",
-  "auth_finishInWebApp": "Schließe die Einrichtung deines Kontos in der grnyte Web-App ab und melde dich dann hier an.",
   "auth_forgot": "Vergessen?",
   "auth_forgotCodeSubtitle": "Gib deine E-Mail ein, dann schicken wir dir einen Code.",
   "auth_forgotContestedSubtitle": "Dein bisheriges Passwort funktioniert nicht mehr. Fordere einen Code an und wähl ein neues.",

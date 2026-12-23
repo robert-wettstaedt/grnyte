@@ -1,14 +1,16 @@
 // First: the modules below need what it installs when they load.
 import '../polyfills'
-import { Stack } from 'expo-router'
 import { lazy, useEffect, useState } from 'react'
+import { Linking } from 'react-native'
 import { guard, type StartView } from '../auth/guard'
+import { SignedOut } from '../auth/screens/SignedOut'
+import type { LegalPage } from '../auth/ui/TermsLine'
+import { Screens } from '../start/Screens'
 import { SignedIn } from '../start/SignedIn'
 import { TryAgain } from '../start/TryAgain'
-import { app, events, store, VERSION } from '../sync/native'
+import { API_ORIGIN, app, events, flows, store, VERSION } from '../sync/native'
 import { Refusals } from '../temp/refusals/Refusals'
-import { SignIn } from '../temp/signin/SignIn'
-import { SignOutButton } from '../temp/signin/SignOutButton'
+import { SignOutButton } from '../temp/signout/SignOutButton'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
 import { AppTheme } from '../theme/AppTheme'
 
@@ -16,7 +18,8 @@ function Layout() {
   const [view, setView] = useState<StartView>()
   /** `undefined`: no refusal since the app started. Kept in memory, so it holds until the app is closed. */
   const [refusedBelow, setRefusedBelow] = useState<null | string>()
-  const [line, setLine] = useState<string>()
+  /** An address was confirmed just now, so its account has no profile yet. */
+  const [newAccount, setNewAccount] = useState(false)
 
   const check = () => void start().then(setView)
 
@@ -35,18 +38,25 @@ function Layout() {
     }
     if (view.show === 'signIn') {
       return (
-        <SignIn
-          line={line}
-          onSignedIn={() => {
-            setLine(undefined)
+        <SignedOut
+          flows={flows}
+          onOpenLegal={openLegal}
+          onSignedIn={(confirmed) => {
+            setNewAccount(confirmed)
             check()
           }}
         />
       )
     }
     return (
-      <SignedIn account={view.account} key={view.account} onNoProfile={setLine}>
-        <Stack screenOptions={{ headerShown: false }} />
+      <SignedIn account={view.account} key={view.account}>
+        <Screens
+          account={view.account}
+          completeProfile={flows.completeProfile}
+          newAccount={newAccount}
+          onOpenLegal={openLegal}
+          onSignOut={() => void app.signOut({ discard: true })}
+        />
         <Refusals />
         <UpdateNotice build={VERSION} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
       </SignedIn>
@@ -54,6 +64,8 @@ function Layout() {
   }
   return <AppTheme>{screen()}</AppTheme>
 }
+
+const openLegal = (page: LegalPage) => void Linking.openURL(`${API_ORIGIN}/legal/${page}`)
 
 // `npm run storybook` shows the stories with no sign-in. A dynamic import, so that other builds drop the module.
 export default process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true' ? lazy(() => import('../../.rnstorybook')) : Layout

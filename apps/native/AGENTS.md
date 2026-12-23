@@ -15,8 +15,8 @@ By concern, no barrels:
   username's first character on a tinted disc as the Profile icon (`assets/avatar/`, drawn by
   `scripts/profile-avatars.mjs`). Every scrolling page in a tab pads its content by
   `useBarInset()`, which is 0 on iOS, where the first scroll view of a tab is inset by the system.
-- `src/start/`: what the root layout shows around the screens: the signed-in account's providers, the profile check and
-  the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
+- `src/start/`: what the root layout shows around the screens: the signed-in account's providers, the choice between
+  the app and the profile step (`Screens.tsx`), and the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
 - `src/shell/`: what the navigator is built from, with stories.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
@@ -29,7 +29,7 @@ By concern, no barrels:
   outside it, except the map's own in `map/style.ts`, and text in the default colour through `ThemedText`:
   plain `Text` is black on iOS in dark too.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
-  module that touches the device (key store, files, app state); no Node test loads it. It also defines the
+  module that touches the device (key store, files, app state, native crypto); no Node test loads it. It also defines the
   background task that sends the queue, and raises the refusal notification and the reminder of unsent changes.
 - `src/loading/`: placeholders shaped like the content they stand for. A screen wraps itself in `LoadingScreen`
   (`screen/`), passes text through `LoadingText`, images through `LoadingImage` (`image/`) and list rows through
@@ -41,6 +41,8 @@ By concern, no barrels:
 - `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for one line
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
+- `src/auth/screens/` and `src/auth/ui/`: the signed-out pages and the profile step, and what they are built
+  from. A screen takes its flows as props, so its stories run without a server; the layout passes the real ones.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
   folder imports another; `src/app/` passes what one needs from the other. Nothing outside `src/temp/` and
   `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception, to go with
@@ -82,6 +84,9 @@ Storybook on the simulator and on devices.
   React Native core, and only then something custom. The `expo-ui`, `expo-native-ui`, `expo-router`,
   `expo-design-system` and `expo-animation` skills, Apple's Human Interface Guidelines and Material 3 come
   before any new design. A custom control names in its hand-back the native one that did not fit.
+- **Compare with the PWA.** Before building a native screen, and again before hand-over, read its PWA
+  counterpart and list every difference in behaviour, texts, states, field order and styling as fixed, on
+  purpose or open.
 - **Story first.** A reusable component gets `<Name>.stories.tsx` beside it, one story per state, before a
   screen uses it. `src/stories.test.ts` fails for a component without one. `src/app/` and `src/temp/` are exempt,
   and so is a part that only modules of its own folder import, once a story there shows it or its parent.
@@ -119,6 +124,12 @@ Storybook on the simulator and on devices.
   friends until its dependencies are cached, then `--offline` works. `xcodebuild` must run outside the sandbox,
   because the Swift package manager starts a sandbox of its own. `pod install` works there with
   `RCT_SKIP_CACHES=1` and `CP_HOME_DIR` and `CP_CACHE_DIR` pointed at a writable cache folder.
+- iOS writes every answer the app fetches to its web cache file, a sign-in's included, unless the answer says
+  `no-store`. `noWebCache` in `app.config.ts` empties that cache at launch and switches it off (a native change).
+  Android's cache keeps only `GET` answers.
+- `pod install` downloads the crypto module's OpenSSL from its GitHub release, checksum pinned in its podspec.
+- A text field is uncontrolled (`defaultValue`), and its return key submits the field's own text: under a slow JS
+  thread a controlled field drops typed characters, and state misses the last keys before return.
 - Hermes has no `crypto.randomUUID`, which the collections call when they load, and no `toSorted`. The first
   comes from `src/polyfills.ts`; for the second write `[...list].sort()`. Node tests pass either way, so only
   a device shows such a gap.
@@ -133,6 +144,16 @@ Storybook on the simulator and on devices.
   reflection and R8 removed: the app then crashes when it gets there, often at launch. After adding a native module
   or raising its version, build one, start it and use what the module does. A missing keep rule goes into
   `extraProguardRules` in `app.config.ts`.
+- A debug build still loads its JavaScript from Metro when the phone's port 8081 reaches one, whoever started it,
+  and only otherwise from its built-in bundle. Map 8081 to your own Metro (`adb reverse tcp:8081 tcp:<port>`) or
+  remove the mapping. A JavaScript-only change then needs no new build: restart Metro and the app.
+- React Native draws edge to edge on Android, so the window does not shrink for the keyboard: a form sits in a
+  `KeyboardAvoidingView` with `behavior="padding"` on both platforms.
+- TalkBack reads a filled text field's text in place of its `accessibilityLabel`. Tie the visible label to the
+  input as well: `nativeID` on the label, `accessibilityLabelledBy` on the input.
+- Every text field has a visible label above it and a placeholder in the muted colour: an example value where
+  one helps (`you@example.com`, `12345678`), else a short prompt ("Your password"). The placeholder never carries
+  a rule or the only name of the field, because it is gone once someone types; a rule goes in the hint below.
 - A build reads `.env` when it bundles. With the values in the environment instead, set `EXPO_NO_DOTENV=1`.
 - A worktree has no `.env` and needs none: an agent shell already holds the names in `.env.example`. Start
   Metro and builds with `EXPO_NO_DOTENV=1`, and never ask for the file to be copied.

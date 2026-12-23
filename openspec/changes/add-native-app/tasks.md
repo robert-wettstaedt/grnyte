@@ -30,7 +30,7 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 
 - [ ] 3.1 #1273 Native sign-in: outside setup
   - Apply note (#1302): the setup also registers the development app on the developer's stack, as `deployment/README.md` lists: the Apple App ID `rocks.grnyte.dev`, the stack's GoTrue Apple client IDs, a second Android app in Firebase, and `APP_BUNDLE_IDS` in the web app's `.env`.
-- [ ] 3.2 #1274 Native sign-in: password, code and profile flows on device
+- [x] 3.2 #1274 Native sign-in: password, code and profile flows on device
 - [ ] 3.3 #1275 Native sign-in: Google and Apple through the browser handoff
   - Apply note (#1302): on Android the app sends its own ID as `appId` on `oauth/start`, or the return goes to `rocks.grnyte:/auth`. Drive Apple sign-in and Google sign-in in "grnyte dev" against a developer's stack that lists both IDs.
 - [ ] 3.4 #1276 Native sign-in: re-auth, sign-out and app links on device

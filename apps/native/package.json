@@ -46,6 +46,9 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-nitro-modules": "^0.37.2",
+    "react-native-quick-base64": "^3.0.3",
+    "react-native-quick-crypto": "^1.1.11",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
@@ -63,6 +66,7 @@
     "@types/aes-js": "^3.1.4",
     "@types/mdast": "^4.0.4",
     "@types/react": "~19.3.0",
+    "altcha-lib": "^2.10.0",
     "storybook": "11.0.6",
     "typescript": "^6.0.0",
     "vitest": "^4.1.12"

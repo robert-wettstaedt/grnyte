@@ -24,10 +24,9 @@ export function useMeasure(transport: string) {
   // The map's place query, and one collection-backed query: the routes of the first block.
   const map = useQuery<{ nid: number }>(MAP_SQL)
   const firstBlock = map.data[0]?.nid ?? -1
-  const routesOfBlock = useLiveQuery(
-    (q) => q.from({ route: collections.routes }).where(({ route }) => eq(route.block_fk, firstBlock)),
-    [firstBlock],
-  )
+  const routesOfBlock = useLiveQuery({
+    query: (q) => q.from({ route: collections.routes }).where(({ route }) => eq(route.block_fk, firstBlock)),
+  })
 
   const [fresh, setFresh] = useState<boolean>()
   useEffect(() => void db.waitForReady().then(() => setFresh(db.currentStatus.hasSynced !== true)), [db])

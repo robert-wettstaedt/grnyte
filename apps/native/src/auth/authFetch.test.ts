@@ -48,7 +48,7 @@ describe('authFetch', () => {
     await expect(failing(RENEWAL, { method: 'POST' })).rejects.toThrow('Network request failed')
   })
 
-  it('aborts a sign-out that hangs for 5 seconds, and nothing else', async () => {
+  it('aborts a sign-out that hangs for 5 seconds, and any other call after 15', async () => {
     vi.useFakeTimers()
     const signals: AbortSignal[] = []
     const hanging = authFetch(((_: string, init: RequestInit) => {
@@ -63,6 +63,8 @@ describe('authFetch', () => {
     await vi.advanceTimersByTimeAsync(1)
 
     expect(signals[0]?.aborted).toBe(true)
-    expect(signals[1]?.aborted ?? false).toBe(false)
+    expect(signals[1]?.aborted).toBe(false)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(signals[1]?.aborted).toBe(true)
   })
 })

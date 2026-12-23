@@ -1,5 +1,5 @@
 import type { ExpoConfig } from 'expo/config'
-import { withDangerousMod } from 'expo/config-plugins'
+import { withAppDelegate, withDangerousMod } from 'expo/config-plugins'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { userInfo } from 'node:os'
 import path from 'node:path'
@@ -31,7 +31,7 @@ const WORKSPACE_SETTINGS = `<?xml version="1.0" encoding="UTF-8"?>
 export function appConfig(env: Env): ExpoConfig {
   const { icon, id, name } = variantOf(env)
   const build = buildOf(env.APP_BUILD_NUMBER)
-  return {
+  const config: ExpoConfig = {
     android: {
       // No device backup: the account's database must not come back after a sign-out.
       allowBackup: false,
@@ -60,6 +60,23 @@ export function appConfig(env: Env): ExpoConfig {
     userInterfaceStyle: 'automatic',
     version: versionOf(env.APP_VERSION_TAG),
   }
+  return withAppDelegate(config, (delegate) => {
+    delegate.modResults.contents = noWebCache(delegate.modResults.contents)
+    return delegate
+  })
+}
+
+const LAUNCH = '    let delegate = ReactNativeDelegate()'
+const OFF = '    URLCache.shared = URLCache(memoryCapacity: 0, diskCapacity: 0)'
+
+/**
+ * iOS keeps every answer the app fetches in a file, a sign-in's included. The launch code empties that file and
+ * switches the cache off. Map tiles have a cache of their own; a remote image shown with `Image` then has none.
+ */
+export function noWebCache(appDelegate: string) {
+  if (appDelegate.includes(OFF)) return appDelegate
+  if (!appDelegate.includes(LAUNCH)) throw new Error('The iOS launch code changed: noWebCache finds no place')
+  return appDelegate.replace(LAUNCH, `    URLCache.shared.removeAllCachedResponses()\n${OFF}\n${LAUNCH}`)
 }
 
 /** The stores refuse a build number they have seen, so the release workflow passes one that only grows. */
