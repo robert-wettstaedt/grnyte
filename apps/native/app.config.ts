@@ -61,8 +61,18 @@ export function appConfig(env: Env): ExpoConfig {
         { android: { extraProguardRules: '-keep class * extends androidx.room.RoomDatabase { <init>(); }' } },
       ],
     ],
+    // An update fits only the builds whose native code hashes the same.
+    runtimeVersion: { policy: 'fingerprint' },
     scheme: id,
     slug: 'grnyte-native',
+    updates: {
+      checkAutomatically: 'ON_LOAD',
+      codeSigningCertificate: './certs/code-signing.crt',
+      codeSigningMetadata: { alg: 'rsa-v1_5-sha256', keyid: 'main' },
+      // A start never waits for the check.
+      fallbackToCacheTimeout: 0,
+      url: env.EXPO_PUBLIC_API_ORIGIN && `${env.EXPO_PUBLIC_API_ORIGIN}/api/updates`,
+    },
     // The app follows the phone's appearance and has no theme switch of its own.
     userInterfaceStyle: 'automatic',
     version: versionOf(env.APP_VERSION_TAG),

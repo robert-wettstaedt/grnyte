@@ -1,4 +1,5 @@
 import type { ExportedConfig } from 'expo/config-plugins'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { appConfig, noWebCache } from './app.config'
 
@@ -129,5 +130,27 @@ describe('the web cache', () => {
 
   it('fails the build when the launch code is not the one it knows', () => {
     expect(() => noWebCache('func application() {}')).toThrow('launch')
+  })
+})
+
+describe('over-the-air updates', () => {
+  it('are asked for on every start, from the server the app talks to, without waiting for the answer', () => {
+    expect(appConfig(PROD).updates).toEqual({
+      checkAutomatically: 'ON_LOAD',
+      codeSigningCertificate: './certs/code-signing.crt',
+      codeSigningMetadata: { alg: 'rsa-v1_5-sha256', keyid: 'main' },
+      fallbackToCacheTimeout: 0,
+      url: 'https://grnyte.rocks/api/updates',
+    })
+    const answer = JSON.parse(readFileSync('../web/src/routes/api/updates/answer.json', 'utf8'))
+    expect(appConfig(PROD).updates?.codeSigningMetadata?.keyid).toBe(answer.keyid)
+    expect(appConfig({ EXPO_PUBLIC_API_ORIGIN: 'http://localhost:3000' }).updates?.url).toBe(
+      'http://localhost:3000/api/updates',
+    )
+    expect(appConfig(PROD).runtimeVersion).toEqual({ policy: 'fingerprint' })
+  })
+
+  it('are off in a build that names no server', () => {
+    expect(appConfig({}).updates?.url).toBeUndefined()
   })
 })

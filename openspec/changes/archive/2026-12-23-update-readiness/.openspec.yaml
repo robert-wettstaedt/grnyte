@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1305
+x-paths:
+  - apps/native/**
+  - apps/web/src/routes/api/updates/**
+  - package-lock.json
+  - .fallowrc.jsonc
+  - AGENTS.md
