@@ -1,0 +1,24 @@
+import { useEffect, type ReactNode } from 'react'
+import { Animated, useAnimatedValue, type StyleProp, type ViewStyle } from 'react-native'
+
+export const FADE_MS = 200
+
+type Props = { children?: ReactNode; shown: boolean; style?: StyleProp<ViewStyle> }
+
+/** Fades from wherever it is now, with reduced motion too: nothing moves. Never around glass, which breaks under an opacity. */
+export function BarFade({ children, shown, style }: Props) {
+  const opacity = useAnimatedValue(shown ? 1 : 0)
+  useEffect(() => {
+    Animated.timing(opacity, { duration: FADE_MS, toValue: shown ? 1 : 0, useNativeDriver: true }).start()
+  }, [opacity, shown])
+  return (
+    <Animated.View
+      accessibilityElementsHidden={!shown}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
+      pointerEvents={shown ? 'box-none' : 'none'}
+      style={[style, { opacity }]}
+    >
+      {children}
+    </Animated.View>
+  )
+}

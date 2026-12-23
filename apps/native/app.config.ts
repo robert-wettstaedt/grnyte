@@ -101,6 +101,10 @@ function variantOf(env: Env) {
   if ((name === 'production') !== (env.EXPO_PUBLIC_API_ORIGIN === PROD_ORIGIN)) {
     throw new Error(`EXPO_PUBLIC_API_ORIGIN is "${env.EXPO_PUBLIC_API_ORIGIN}": only production uses ${PROD_ORIGIN}`)
   }
+  // Without it no video has a picture, which a local build may live with.
+  if (name === 'production' && !env.EXPO_PUBLIC_BUNNY_STREAM_HOSTNAME) {
+    throw new Error('EXPO_PUBLIC_BUNNY_STREAM_HOSTNAME is not set')
+  }
   return VARIANTS[name]
 }
 

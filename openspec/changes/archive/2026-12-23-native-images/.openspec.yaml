@@ -1,0 +1,20 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1294
+x-paths:
+  - apps/native/**
+  - packages/shared/package.json
+  - packages/shared/src/media/**
+  - packages/shared/messages/**
+  - package-lock.json
+  - .fallowrc.jsonc
+  # The web app only imports the moved image and video rules from their new place.
+  - apps/web/src/lib/infra/media/**
+  - apps/web/src/lib/components/display/visual/Image/**
+  - apps/web/src/lib/entities/guidebook/file/media/**
+  - apps/web/src/routes/image/**
+  - apps/web/src/routes/f/**
+  - apps/web/src/lib/entities/guidebook/file/upload/**
+  - apps/web/src/lib/entities/feed/event/change/change.ts
+  - apps/web/src/lib/infra/db/scripts/**
+  - openspec/changes/add-native-app/**

@@ -62,7 +62,7 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 ## 6. Images and video (#1260)
 
 - [ ] 6.1 #1293 Images: Bearer access on /image
-- [ ] 6.2 #1294 Images: viewing and the sign-out wipe
+- [x] 6.2 #1294 Images: viewing and the sign-out wipe
 - [ ] 6.3 #1295 Media viewer: immersive mode and video controls
 - [ ] 6.4 #1296 Uploads: picking originals and iOS background uploads
 - [ ] 6.5 #1297 Uploads: Android upload module

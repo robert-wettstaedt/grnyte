@@ -7,7 +7,6 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import Image from '$lib/components/display/visual/Image/Image.svelte'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
-  import type { DerivativeSize } from '$lib/infra/media/images/derivatives'
   import {
     nextDerivativeStage,
     videoView,
@@ -16,12 +15,11 @@
   } from '$lib/infra/media/videos/view.svelte'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/context/motion.svelte'
+  import type { DerivativeSize } from '@grnyte/shared/media/images'
+  import { DERIVATIVE_RETRY_MS } from '@grnyte/shared/media/videos'
   import type { Snippet } from 'svelte'
   import type { ClassValue } from 'svelte/elements'
   import { fade } from 'svelte/transition'
-
-  /** One delayed retry of the derivative ladder, long enough for the host to have generated them. */
-  const DERIVATIVE_RETRY_MS = 60_000
 
   interface Props {
     /** Overlays drawn inside the tile's own positioned box, e.g. the uploader badge. */

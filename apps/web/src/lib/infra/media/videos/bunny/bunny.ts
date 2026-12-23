@@ -1,4 +1,5 @@
 import { PUBLIC_BUNNY_STREAM_HOSTNAME, PUBLIC_BUNNY_STREAM_LIBRARY_ID } from '$env/static/public'
+import { streamUrl, type StreamFile } from '@grnyte/shared/media/videos'
 
 /**
  * Bunny Stream URLs, keyed by the video GUID (which is `bunnyStreams.id` /
@@ -14,7 +15,7 @@ import { PUBLIC_BUNNY_STREAM_HOSTNAME, PUBLIC_BUNNY_STREAM_LIBRARY_ID } from '$e
  * send one explicitly, and adding `Referrer-Policy: no-referrer` or a CSP that strips it silently
  * breaks every poster, preview, playlist and iframe at once with no code change to blame.
  */
-const cdn = (guid: string, file: string) => `https://${PUBLIC_BUNNY_STREAM_HOSTNAME}/${guid}/${file}`
+const cdn = (guid: string, file: StreamFile) => streamUrl(PUBLIC_BUNNY_STREAM_HOSTNAME, guid, file)
 
 /** Animated, gif-like WebP preview, the grid tile for a video. */
 export const bunnyPreview = (guid: string) => cdn(guid, 'preview.webp')

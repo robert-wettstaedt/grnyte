@@ -16,12 +16,12 @@
  * error aborts, because skipping it leaves dimensions unwritten and migrate-topo-paths then
  * converts nothing at all, silently.
  */
+import { DERIVATIVE_SIZES } from '@grnyte/shared/media/images'
 import { eq } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import sharp from 'sharp'
 import {
   DERIVATIVE_QUALITY,
-  DERIVATIVE_SIZES,
   derivativePath,
   isDerivableImage,
   orientedDimensions,

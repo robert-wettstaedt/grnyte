@@ -35,6 +35,7 @@ let appState: (active: boolean) => void
 let signedOut: ReturnType<typeof vi.fn<StartDeps['signedOut']>>
 let outdated: ReturnType<typeof vi.fn<(minVersion: string | undefined) => void>>
 let refused: ReturnType<typeof vi.fn<StartDeps['refused']>>
+let clearImages: ReturnType<typeof vi.fn<() => Promise<void>>>
 let remind: ReturnType<typeof vi.fn<(queued: number) => void>>
 let app: ReturnType<typeof createStart>
 let aborted: string[]
@@ -110,6 +111,7 @@ const create = (storage: KeyValueStore = memory()) => {
     },
     auth,
     checkMs: 300,
+    clearImages,
     connection: { crudUploadThrottleMs: 10, retryDelayMs: 50 },
     database: {
       open: (account, schema) =>
@@ -156,6 +158,7 @@ beforeEach(async () => {
   outdated = vi.fn<(minVersion: string | undefined) => void>()
   refused = vi.fn<StartDeps['refused']>()
   remind = vi.fn<(queued: number) => void>()
+  clearImages = vi.fn(async () => {})
   sync = createServer((request, response) => {
     if (request.url?.includes('/sync/checkpoint-request')) {
       let body = ''
@@ -564,7 +567,7 @@ describe('wipe', () => {
     expect(signedOut).toHaveBeenCalledTimes(1)
   })
 
-  it('removes a database file left behind when no session is stored', async () => {
+  it('removes a database file and images left behind when no session is stored', async () => {
     writeFileSync(join(dir, 'a.sqlite'), '')
     create()
 
@@ -572,6 +575,37 @@ describe('wipe', () => {
 
     expect(files()).toEqual([])
     expect(signedOut.mock.calls).toEqual([[false]])
+    expect(clearImages).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears the images once the screens have left and before sign-in shows', async () => {
+    store('a')
+    const order: string[] = []
+    leave = () => void order.push('left')
+    clearImages.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      order.push('images')
+    })
+    signedOut.mockImplementation(() => void order.push('signedOut'))
+    create()
+    app.start('a')
+
+    await app.wipe()
+
+    expect(order).toEqual(['left', 'images', 'signedOut'])
+  })
+
+  it('clears the rest of the device when the images cannot be cleared', async () => {
+    store('a')
+    clearImages.mockRejectedValue(new Error('busy'))
+    create()
+    app.start('a')
+
+    await app.wipe()
+
+    expect(files()).toEqual([])
+    expect(held.size).toBe(0)
+    expect(signedOut).toHaveBeenCalledTimes(1)
   })
 })
 

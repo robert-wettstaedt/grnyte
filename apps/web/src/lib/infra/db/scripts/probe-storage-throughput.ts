@@ -16,15 +16,11 @@
  */
 // Not just for `--from-db`: `connectNextcloud` reads `process.env`, and nothing else here loads it.
 import 'dotenv/config'
+import { DERIVATIVE_SIZES } from '@grnyte/shared/media/images'
 import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import type { FileStat } from 'webdav'
-import {
-  DERIVATIVE_QUALITY,
-  DERIVATIVE_SIZES,
-  isDerivableImage,
-  orientedDimensions,
-} from '../../media/images/derivatives'
+import { DERIVATIVE_QUALITY, isDerivableImage, orientedDimensions } from '../../media/images/derivatives'
 import { connectNextcloud, inParallel, rethrowUnlessMissing, type NextcloudDav } from './guidebook/nextcloud'
 
 /** Downloads per concurrency level, never below the highest level or that level cannot fill its

@@ -69,6 +69,7 @@
       "apps/native/src/map/markers/images/useMarkerImages.ts",
       "apps/native/src/map/markers/MarkerLayers.tsx",
       "apps/native/src/map/markers/MarkerMap.tsx",
+      "apps/native/src/media/**/*.tsx",
     ],
   },
   "duplicates": {

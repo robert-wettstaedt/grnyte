@@ -1,3 +1,5 @@
+import { DERIVATIVE_SIZES, IMAGE_ROUTE, type DerivativeSize } from '@grnyte/shared/media/images'
+
 /**
  * Pre-generated webp derivatives: `<base>.<size>.webp` siblings stored next to
  * each original image and served for `?w=` requests (chosen over Nextcloud's
@@ -7,15 +9,10 @@
  * migration/upload pipelines share one source of truth for sizes and naming.
  */
 
-/** Long-edge px of the generated derivatives: thumbnail tiles + the full-screen viewer. */
-export const DERIVATIVE_SIZES = [256, 1024] as const
-
 export const DERIVATIVE_QUALITY = 80
 
 /** The Cache Storage name the service worker fills with derivatives, and sign-out deletes. */
 export const IMAGE_CACHE = 'images'
-
-export type DerivativeSize = (typeof DERIVATIVE_SIZES)[number]
 
 /** Storage path of the derivative for `path`, e.g. `/topos/138.jpg` → `/topos/138.1024.webp`. */
 export const derivativePath = (path: string, size: DerivativeSize): string =>
@@ -42,26 +39,9 @@ export const imageStoragePaths = (path: string): string[] => {
 export const pickDerivativeSize = (requestedWidth: number): DerivativeSize =>
   DERIVATIVE_SIZES.find((size) => size >= requestedWidth) ?? DERIVATIVE_SIZES.at(-1)!
 
-/** The route that serves stored images. Only {@link imageSrc} builds these URLs. Deliberately not
- *  typed as a `Pathname`: this module stays importable from the standalone migration scripts, which
- *  do not run through SvelteKit's generated types. */
-const IMAGE_ROUTE = '/image/'
-
 /**
- * The URL serving `path`: the `size` derivative, or the untouched original when `size` is
- * omitted (several MB, so ask for it only where the user zooms in).
- *
- * The single place a served image URL is built. `size` is a {@link DerivativeSize} rather than
- * a number on purpose: a width with no derivative behind it used to typecheck happily and then
- * get silently rounded UP by {@link pickDerivativeSize} at the server, so `?w=512` quietly
- * shipped the 1024 file. That cannot be written any more.
- */
-export const imageSrc = (path: string, size?: DerivativeSize): string =>
-  `${IMAGE_ROUTE}${path.replace(/^\/+/, '')}${size == null ? '' : `?w=${size}`}`
-
-/**
- * Whether `url` is a request for a generated derivative, i.e. what {@link imageSrc} builds with
- * a `size`. Lives next to it so the service worker's cache matcher cannot drift from the route
+ * Whether `url` is a request for a generated derivative, i.e. what `imageSrc` builds with
+ * a `size`. Built on the same {@link IMAGE_ROUTE} so the service worker's cache matcher cannot drift from the route
  * that serves them: it silently pointed at a path nothing served for months, and a matcher that
  * never fires looks exactly like one that always misses.
  */

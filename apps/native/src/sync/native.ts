@@ -7,6 +7,7 @@ import { BackgroundTaskResult, BackgroundTaskStatus, getStatusAsync, registerTas
 import Constants from 'expo-constants'
 import { getRandomBytes, randomUUID } from 'expo-crypto'
 import { Directory, Paths } from 'expo-file-system'
+import { Image } from 'expo-image'
 import {
   addPushTokenListener,
   AndroidImportance,
@@ -18,6 +19,7 @@ import {
   requestPermissionsAsync,
   SchedulableTriggerInputTypes,
   scheduleNotificationAsync,
+  setBadgeCountAsync,
   setNotificationChannelAsync,
 } from 'expo-notifications'
 import { AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY, deleteItemAsync, getItemAsync, setItemAsync } from 'expo-secure-store'
@@ -140,6 +142,9 @@ const api = createApi({
   version: VERSION,
 })
 
+/** A local build may have none, and its videos no picture. `app.config.ts` refuses a release without it. */
+export const STREAM_HOST = process.env.EXPO_PUBLIC_BUNNY_STREAM_HOSTNAME ?? ''
+
 /** The proof of work derives its keys natively: in JavaScript one solve takes the better part of a minute. */
 export const flows = createFlows({
   api,
@@ -179,6 +184,8 @@ export const app = createStart({
     return () => subscription.remove()
   },
   auth,
+  // Android answers `false` and clears nothing with no activity: the next start, still signed out, wipes again.
+  clearImages: async () => void (await Promise.all([Image.clearDiskCache(), Image.clearMemoryCache()])),
   database: {
     open: (account, schema) => {
       if (!folder().exists) folder().create()
@@ -208,6 +215,7 @@ export const app = createStart({
     // What a notification names is the signed-out person's.
     notify(dismissAllNotificationsAsync)
     void push.leave()
+    notify(() => setBadgeCountAsync(0))
     events.signedOut(ended)
   },
   store,
