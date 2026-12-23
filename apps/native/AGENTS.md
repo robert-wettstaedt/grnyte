@@ -37,7 +37,7 @@ By concern, no barrels:
   background task that sends the queue, and raises the refusal notification and the reminder of unsent changes.
 - `src/loading/`: placeholders shaped like the content they stand for. A screen wraps itself in `LoadingScreen`
   (`screen/`), passes text through `LoadingText`, images through `LoadingImage` (`image/`) and list rows through
-  `Row` (`row/`), so the loading and the loaded state share one tree and one height. Colours sit in `colors.ts`.
+  `Row` (`row/`), so the loading and the loaded state share one tree and one height.
 - `src/handoff/`: what a guidebook screen writes or hands to another app: save a favorite, share a link, open
   directions. `open.ts` touches the device; the rest are plain `.ts` rules with Node tests.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the

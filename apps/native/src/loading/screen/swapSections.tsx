@@ -1,3 +1,4 @@
+import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import icon from '../../../assets/icon.png'
@@ -19,7 +20,7 @@ export const LOADING: Sections = {
 }
 
 export const LOADED: Sections = {
-  chart: <View style={[CHART, { backgroundColor: '#7b45a8' }]} />,
+  chart: <View style={[CHART, { backgroundColor: BRAND_COLORS.light.tint }]} />,
   detail: 'Sandstone, 3 routes',
   image: icon,
   rows: ROUTES.map((name) => (
@@ -27,7 +28,7 @@ export const LOADED: Sections = {
       detail="7a"
       key={name}
       lead="thumb"
-      leadContent={<View style={{ backgroundColor: '#7b45a8', flex: 1 }} />}
+      leadContent={<View style={{ backgroundColor: BRAND_COLORS.light.tint, flex: 1 }} />}
       title={name}
     />
   )),

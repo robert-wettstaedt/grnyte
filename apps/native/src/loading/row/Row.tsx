@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { useLoadingColors } from '../colors'
+import { useTheme } from '../../theme/useTheme'
 import { LoadingText } from '../LoadingText'
 import { Placeholder } from '../Placeholder'
 
@@ -21,7 +21,7 @@ type Props = {
 
 /** One list row, loaded or loading: the same tree draws both, so a row is as tall as its placeholder. */
 export function Row({ detail, lead, leadContent, lines = 2, title }: Props) {
-  const colors = useLoadingColors()
+  const theme = useTheme()
   return (
     <View style={styles.row}>
       {lead != null && (
@@ -34,8 +34,8 @@ export function Row({ detail, lead, leadContent, lines = 2, title }: Props) {
         </View>
       )}
       <View style={styles.text}>
-        <LoadingText style={[ROW_TEXT.title, { color: colors.ink }]} value={title} width="66%" />
-        {lines === 2 && <LoadingText style={[ROW_TEXT.detail, { color: colors.dim }]} value={detail} width="33%" />}
+        <LoadingText style={[ROW_TEXT.title, { color: theme.text }]} value={title} width="66%" />
+        {lines === 2 && <LoadingText style={[ROW_TEXT.detail, { color: theme.muted }]} value={detail} width="33%" />}
       </View>
     </View>
   )
