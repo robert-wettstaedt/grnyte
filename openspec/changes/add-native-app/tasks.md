@@ -157,7 +157,7 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
 - [ ] 10.5 #1326 Gaps for later screens (decision 32). Create: `app/` `notYet` and its union. Modify:
       `.github/workflows/release-app.yml` (#1304). Check: the type check fails when a name is removed
       while still used; a production run refuses while a name remains and a tester run does not.
-- [ ] 10.6 #1327 Markdown (decision 30). Done: the plugins and the pure reference helpers moved to
+- [x] 10.6 #1327 Markdown (decision 30). Done: the plugins and the pure reference helpers moved to
       `packages/shared/src/markdown/`. Create: the app's reference resolver over PowerSync and the
       tree renderer. Port: `src/shell/mdProbe/`, `src/app/explore/place/md.tsx`. Check: the PWA's
       `markdown.test.ts` passes from the library; the prototype's 10 samples render alike; a

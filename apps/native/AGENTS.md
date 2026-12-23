@@ -42,6 +42,9 @@ By concern, no barrels:
   directions. `open.ts` touches the device; the rest are plain `.ts` rules with Node tests.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the
   directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
+- `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for one line
+  in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
+  `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
 - `src/auth/screens/` and `src/auth/ui/`: the signed-out pages and the profile step, and what they are built
   from. A screen takes its flows as props, so its stories run without a server; the layout passes the real ones.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
