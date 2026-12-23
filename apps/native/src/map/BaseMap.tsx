@@ -1,5 +1,6 @@
-import { MAP_THEMES } from '@grnyte/shared/map/markers/look'
+import type { MapLayer } from '@grnyte/shared/map/layers/stored'
 import {
+  Layer,
   Map,
   OfflineManager,
   TransformRequestManager,
@@ -7,33 +8,53 @@ import {
   type MapRef,
 } from '@maplibre/maplibre-react-native'
 import Constants from 'expo-constants'
-import type { ReactNode, Ref } from 'react'
-import { Linking, Pressable, StyleSheet, Text, useColorScheme, View, type ViewProps } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Fragment, useState, type ReactNode, type Ref } from 'react'
+import { StyleSheet, View, type ViewProps } from 'react-native'
 import { glyphsUrl } from './glyphs'
-import { baseStyle } from './style'
+import { CreditCorner } from './layers/credits/CreditCorner'
+import { baseStyle, switchedLayers } from './style'
 import { nameApp, sizeCache } from './tilePolicy'
+import { useScheme } from './useMapTheme'
 
 // Once, when the first screen with a map loads: before any tile is asked for.
 nameApp(TransformRequestManager, Constants.expoConfig?.version ?? '0.0.0')
 const retryCacheSize = sizeCache(OfflineManager)
 
-const EDGE = 8
-
-interface Props extends Pick<MapProps, 'onDidFinishLoadingStyle' | 'onPress' | 'onRegionDidChange'> {
+interface Props extends Pick<MapProps, 'onPress' | 'onRegionDidChange'> {
   children?: ReactNode
+  /** Layers and images over the base map. A new style (the appearance, another region layer) drops them, and those sent
+   *  while it loads, so they mount afresh once it has loaded. */
+  drawn?: ReactNode
+  /** Keys of the layers switched off. */
+  hidden?: ReadonlySet<string>
+  onCredits: () => void
   /** The map's size: MapLibre's own view reports none. */
   onLayout?: ViewProps['onLayout']
   ref?: Ref<MapRef>
+  /** Merged, bottom to top. */
+  regionLayers?: MapLayer[]
   /** For a map whose layers draw text: the name font is written to the phone on first use. */
   withNames?: boolean
 }
 
-/** Every full-screen grnyte map: the OSM base, dark in dark appearance, with its credit on the map. Layers go in as children. */
-export function BaseMap({ children, onLayout, withNames = false, ...map }: Props) {
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light'
-  const insets = useSafeAreaInsets()
-  const theme = MAP_THEMES[scheme]
+/** Every full-screen grnyte map: the OSM base, dark in dark appearance, with its credit on the map. */
+export function BaseMap({
+  children,
+  drawn,
+  hidden,
+  onCredits,
+  onLayout,
+  regionLayers = [],
+  withNames = false,
+  ...map
+}: Props) {
+  const scheme = useScheme()
+  const parts = { glyphs: withNames ? glyphsUrl() : undefined, regionLayers }
+  const styleText = JSON.stringify(baseStyle(scheme === 'dark', parts))
+  // The style on the map. `hidden` as it was when built: a switch must not change the style. `build` goes into the
+  // style, because iOS skips a change that is taken back at once and would never report it loaded.
+  const [style, setStyle] = useState({ build: 0, hidden, loaded: false, loads: 0, text: styleText })
+  if (style.text !== styleText) setStyle({ ...style, build: style.build + 1, hidden, loaded: false, text: styleText })
 
   return (
     <View onLayout={onLayout} style={StyleSheet.absoluteFill}>
@@ -42,41 +63,30 @@ export function BaseMap({ children, onLayout, withNames = false, ...map }: Props
       <Map
         attribution={false}
         logo={false}
-        mapStyle={baseStyle(scheme === 'dark', withNames ? glyphsUrl() : undefined)}
+        mapStyle={{
+          ...baseStyle(scheme === 'dark', { ...parts, hidden: style.hidden }),
+          metadata: { build: style.build },
+        }}
         onDidFinishLoadingMap={retryCacheSize}
+        onDidFinishLoadingStyle={() => setStyle((now) => ({ ...now, loaded: true, loads: now.loads + 1 }))}
         style={StyleSheet.absoluteFill}
         touchPitch={false}
         touchRotate={false}
         {...map}
       >
         {children}
+        {style.loaded && (
+          <Fragment key={style.loads}>
+            {/* The style's own layers, taken over by id: switching one in the style would load the whole style again.
+                Mounted per style, because on Android one that stays keeps switching the layer of the style before. */}
+            {switchedLayers(scheme === 'dark', regionLayers).map(({ key, layer }) => (
+              <Layer {...layer} key={layer.id} layout={{ visibility: hidden?.has(key) ? 'none' : 'visible' }} />
+            ))}
+            {drawn}
+          </Fragment>
+        )}
       </Map>
-      <Pressable
-        accessibilityRole="link"
-        onPress={() => void Linking.openURL('https://www.openstreetmap.org/copyright').catch(() => undefined)}
-        style={{
-          bottom: insets.bottom + EDGE,
-          // The small credit sits at the bottom of a touch area as tall as Android asks for.
-          justifyContent: 'flex-end',
-          minHeight: 48,
-          position: 'absolute',
-          right: insets.right + EDGE,
-        }}
-        testID="osmCredit"
-      >
-        {/* b3: 70 % of the halo colour, so the credit reads over any tile. */}
-        <Text
-          style={{
-            backgroundColor: `${theme.halo}b3`,
-            borderRadius: 4,
-            color: theme.label,
-            fontSize: 11,
-            paddingHorizontal: 4,
-          }}
-        >
-          © OpenStreetMap
-        </Text>
-      </Pressable>
+      <CreditCorner onPress={onCredits} />
     </View>
   )
 }

@@ -5,6 +5,7 @@ import type { MergeRefuse } from '$lib/entities/guidebook/merge/model/pair.serve
 import { forecastCells, forecastLinks, forecastRecords, regions } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { canEditRegion, canReadRegion } from '@grnyte/shared/entities/membership/region/permissions'
+import { mapLayerKey, type MapLayer } from '@grnyte/shared/map/layers/stored'
 import { error, invalid } from '@sveltejs/kit'
 import { eq } from 'drizzle-orm'
 import type {
@@ -14,7 +15,7 @@ import type {
   renameRegionTagSchema,
   updateRegionSchema,
 } from '../model/dto'
-import { mapLayerKey, sameLayer, type MapLayer, type RegionSettings } from './settings'
+import { sameLayer, type RegionSettings } from './settings'
 import { currentValue, lockRegionSettings, writableKey, writeRegionSettings, type WritableKey } from './settings.server'
 import { addTag, removeTag, renameTag } from './tags.server'
 import { MAX_TAGS } from './tagVocabulary'

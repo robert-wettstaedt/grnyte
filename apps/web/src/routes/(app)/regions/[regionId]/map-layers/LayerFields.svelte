@@ -7,13 +7,9 @@
   import FieldWrapper from '$lib/components/forms/fields/wrapper/FieldWrapper.svelte'
   import type * as z from '$lib/components/forms/validation/zod'
   import Disclosure from '$lib/components/overlay/Disclosure.svelte'
-  import {
-    mapLayerSegment,
-    type LonLatBounds,
-    type MapLayer,
-    type mapLayerSchema,
-  } from '$lib/entities/membership/region/settings/settings'
+  import { mapLayerSegment, type mapLayerSchema } from '$lib/entities/membership/region/settings/settings'
   import { m } from '$lib/paraglide/messages'
+  import type { LonLatBounds, MapLayer } from '@grnyte/shared/map/layers/stored'
   import { BBOX_PLACEHOLDER } from '@grnyte/shared/map/layers/tileUrl'
   import LayerCoverage from './LayerCoverage.svelte'
 

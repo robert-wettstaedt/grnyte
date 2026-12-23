@@ -4,8 +4,8 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { StoreField } from '$lib/components/forms/core/store.svelte'
   import FieldWrapper from '$lib/components/forms/fields/wrapper/FieldWrapper.svelte'
-  import type { LonLatBounds } from '$lib/entities/membership/region/settings/settings'
   import { m } from '$lib/paraglide/messages'
+  import type { LonLatBounds } from '@grnyte/shared/map/layers/stored'
 
   interface Props {
     field: StoreField<string | undefined>

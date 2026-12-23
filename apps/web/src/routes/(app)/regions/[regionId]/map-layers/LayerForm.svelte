@@ -20,19 +20,17 @@
   import { readCoverage } from '$lib/entities/membership/region/settings/coverage'
   import {
     layerUrl,
-    mapLayerKey,
     mapLayerSchema,
     mapLayerSegment,
     mapLayersText,
     toLayerForm,
-    type LonLatBounds,
-    type MapLayer,
   } from '$lib/entities/membership/region/settings/settings'
   import { updateRegionMapLayers } from '$lib/entities/membership/region/write/writes'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/context/motion.svelte'
   import { notifyError } from '$lib/ui/context/toast/toast'
   import { exit } from '$lib/ui/navigation/navigation.svelte'
+  import { mapLayerKey, type LonLatBounds, type MapLayer } from '@grnyte/shared/map/layers/stored'
   import { untrack } from 'svelte'
   import { slide } from 'svelte/transition'
   import LayerFields from './LayerFields.svelte'

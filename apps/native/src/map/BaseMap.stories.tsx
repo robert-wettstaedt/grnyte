@@ -2,7 +2,7 @@ import { Camera } from '@maplibre/maplibre-react-native'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { BaseMap } from './BaseMap'
 
-const meta = { component: BaseMap } satisfies Meta<typeof BaseMap>
+const meta = { args: { onCredits: () => undefined }, component: BaseMap } satisfies Meta<typeof BaseMap>
 export default meta
 
 /** Follows the phone's appearance: switch it to see the dark map. */

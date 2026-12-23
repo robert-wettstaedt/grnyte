@@ -1,7 +1,7 @@
+import type { MapLayer } from '@grnyte/shared/map/layers/stored'
 /** `sameLayer` decides whether a layer changed since a form loaded it; `mapLayersText` keys the form's seed. */
 import { assert, describe, expect, it } from 'vitest'
 import { mapLayersText, readRegionSettings, sameLayer } from './settings'
-import type { MapLayer } from './settings'
 
 const layer = (name: string, extra: Partial<MapLayer> = {}): MapLayer => ({
   attributions: null,

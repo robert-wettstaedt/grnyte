@@ -4,8 +4,9 @@
  */
 import { reachable, seedUsers, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
+import type { MapLayer } from '@grnyte/shared/map/layers/stored'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { readRegionSettings, toLayerForm, type MapLayer, type RegionSettings } from './settings'
+import { readRegionSettings, toLayerForm, type RegionSettings } from './settings'
 
 const REGION = '__map_layers_region__'
 const UNREADABLE = '__map_layers_unreadable_region__'
