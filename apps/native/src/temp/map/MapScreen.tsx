@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Button, Text, useColorScheme, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { openDirections } from '../../handoff/open'
+import { useRegionLayers } from '../../map/layers/region/useRegionLayers'
+import { useMapLayers } from '../../map/layers/state'
 import { MarkerMap } from '../../map/markers/MarkerMap'
 import type { Place } from '../../map/markers/places/places'
 import { usePlaces } from '../../map/markers/places/usePlaces'
@@ -17,13 +19,16 @@ export function MapScreen() {
   const insets = useSafeAreaInsets()
   const dark = useColorScheme() === 'dark'
   const places = usePlaces()
+  const regionLayers = useRegionLayers()
+  const { hidden, setView } = useMapLayers()
   const [selected, setSelected] = useState<Place>()
   // Metro started with `EXPO_PUBLIC_MAP_AT=<long>,<lat>,<zoom>` starts there: one region is measured that way.
   const [long, lat, zoom] = (process.env.EXPO_PUBLIC_MAP_AT ?? '').split(',').map(Number)
   const blocks = places.filter(({ kind }) => kind === 'block')
 
-  // The map starts on the blocks, so it waits for them.
-  if (blocks.length === 0) return <View style={{ flex: 1 }} testID="mapLoading" />
+  // The map starts on the blocks, so it waits for them. And for the region layers: a layer added later loads the style
+  // again.
+  if (blocks.length === 0 || regionLayers == null) return <View style={{ flex: 1 }} testID="mapLoading" />
   const longs = blocks.map(({ at }) => at[0])
   const lats = blocks.map(({ at }) => at[1])
   // Selecting keeps the object: a sync that redraws the places must not close the sheet.
@@ -33,8 +38,15 @@ export function MapScreen() {
     <View style={{ flex: 1 }}>
       <MarkerMap
         covered={[insets.top + BAR, 0, SHEET + insets.bottom, 0]}
+        hidden={hidden}
+        onCredits={() => router.navigate('/map-credits')}
+        onLayers={(view) => {
+          setView(view)
+          router.navigate('/map-layers')
+        }}
         onSelect={setSelected}
         places={places}
+        regionLayers={regionLayers}
         selected={open}
         view={
           Number.isFinite(zoom)

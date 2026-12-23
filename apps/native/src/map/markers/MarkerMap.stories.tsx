@@ -11,6 +11,8 @@ function Crag({ at, open, zoom }: { at?: string; open?: string; zoom: number }) 
     <MarkerMap
       // A sheet over the lower third.
       covered={[60, 0, 280, 0]}
+      onCredits={() => undefined}
+      onLayers={() => undefined}
       onSelect={setSelected}
       places={CRAG}
       selected={selected}

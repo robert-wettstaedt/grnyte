@@ -1,5 +1,8 @@
+import { mapLayerKey, type MapLayer } from '@grnyte/shared/map/layers/stored'
 import { describe, expect, it } from 'vitest'
-import { baseStyle } from './style'
+import { baseStyle, switchedLayers } from './style'
+
+const RELIEF: MapLayer = { name: 'Relief', type: 'template', url: 'https://a.test/relief' }
 
 const raster = (dark: boolean) => baseStyle(dark).layers.find((layer) => layer.type === 'raster')
 
@@ -29,8 +32,23 @@ describe('baseStyle', () => {
 
   it('names the glyphs for marker names only where a map has them', () => {
     expect(baseStyle(false).glyphs).toBeUndefined()
-    expect(baseStyle(true, 'file:///glyphs/{fontstack}/{range}.pbf').glyphs).toBe(
+    expect(baseStyle(true, { glyphs: 'file:///glyphs/{fontstack}/{range}.pbf' }).glyphs).toBe(
       'file:///glyphs/{fontstack}/{range}.pbf',
     )
+  })
+})
+
+describe('a style built while layers are switched off', () => {
+  it('starts with them hidden, so none shows until its switch has taken it over', () => {
+    const { layers } = baseStyle(false, { hidden: new Set([mapLayerKey(RELIEF)]), regionLayers: [RELIEF] })
+    expect(layers.map(({ layout }) => layout)).toEqual([undefined, undefined, { visibility: 'none' }])
+  })
+})
+
+describe('switchedLayers', () => {
+  it('pairs each layer of the style with the key its switch acts on', () => {
+    const layers = switchedLayers(true, [RELIEF])
+    expect(layers.map(({ key }) => key)).toEqual(['osm', mapLayerKey(RELIEF)])
+    expect(layers.map(({ layer }) => layer)).toEqual(baseStyle(true, { regionLayers: [RELIEF] }).layers.slice(1))
   })
 })

@@ -6,8 +6,9 @@
   import Thumb from '$lib/components/display/entity/EntityRow/row/Thumb.svelte'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { coverageImageUrl } from '$lib/entities/membership/region/settings/coverage'
-  import { mapLayerSegment, type MapLayer } from '$lib/entities/membership/region/settings/settings'
+  import { mapLayerSegment } from '$lib/entities/membership/region/settings/settings'
   import { m } from '$lib/paraglide/messages'
+  import type { MapLayer } from '@grnyte/shared/map/layers/stored'
 
   interface Props {
     layer: MapLayer

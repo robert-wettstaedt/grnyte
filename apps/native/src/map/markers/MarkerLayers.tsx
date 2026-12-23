@@ -40,8 +40,8 @@ interface Props {
   zoom: number
 }
 
-/** Areas, sectors, blocks and parking spots on a `BaseMap`, by the `map/markers` spec. Give it the scheme as its key:
- *  every image and layer of the other one goes with it. */
+/** Areas, sectors, blocks and parking spots on a `BaseMap`, by the `map/markers` spec. Mount it afresh
+ *  for another scheme: every image and layer of the old one goes with its style. */
 export function MarkerLayers({ places, primary, scheme, selected, zoom }: Props) {
   const theme = MAP_THEMES[scheme]
   // By hand: the compiler holds none of these, and a large region takes half a second to lay out.

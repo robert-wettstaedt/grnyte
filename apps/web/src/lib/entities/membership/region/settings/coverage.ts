@@ -1,6 +1,12 @@
+import {
+  isValidBounds,
+  MAX_MERCATOR_LAT,
+  unionBounds,
+  type LonLatBounds,
+  type MapLayer,
+} from '@grnyte/shared/map/layers/stored'
 import { BBOX_PLACEHOLDER, fillBbox, layerTemplate } from '@grnyte/shared/map/layers/tileUrl'
 import { transformExtent } from 'ol/proj.js'
-import { isValidBounds, MAX_MERCATOR_LAT, unionBounds, type LonLatBounds, type MapLayer } from './settings'
 
 const TIMEOUT_MS = 8000
 

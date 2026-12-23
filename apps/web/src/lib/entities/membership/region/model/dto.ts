@@ -9,7 +9,8 @@ import {
 import type { Author } from '$lib/entities/ref/displayName'
 import { locales } from '$lib/paraglide/runtime'
 import { stringToInt } from '@grnyte/shared/forms/fields'
-import { mapLayerSchema, storedMapLayerSchema, type RegionSettings } from '../settings/settings'
+import { storedMapLayerSchema } from '@grnyte/shared/map/layers/stored'
+import { mapLayerSchema, type RegionSettings } from '../settings/settings'
 import { tagNameSchema } from '../settings/tagVocabulary'
 
 /** How many regions one account may found. Anyone may start a region (the `regions` insert policy

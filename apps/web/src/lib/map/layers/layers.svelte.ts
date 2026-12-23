@@ -1,6 +1,6 @@
 import type { IconName } from '$lib/components/display/visual/Icon/icons'
-import { mapLayerKey, type MapLayer } from '$lib/entities/membership/region/settings/settings'
 import { decodePath } from '@grnyte/shared/geo/polyline'
+import { mapLayerKey, type MapLayer } from '@grnyte/shared/map/layers/stored'
 import { bboxTileUrl, layerTemplate } from '@grnyte/shared/map/layers/tileUrl'
 import { BLOCK_ZOOM } from '@grnyte/shared/map/tiers'
 import { intersects } from 'ol/extent.js'

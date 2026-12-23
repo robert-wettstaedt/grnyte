@@ -1,4 +1,7 @@
+import type { MapLayer } from '@grnyte/shared/map/layers/stored'
 import type { StyleSpecification } from '@maplibre/maplibre-react-native'
+import { OSM } from './layers/entries'
+import { regionSources, regionStyleLayers, type SwitchedLayer } from './layers/region/style'
 
 /** What shows where no tile has arrived: OSM's land colour, and in dark a surface a step above black. */
 const EMPTY = { dark: '#1e293b', light: '#f2efe9' }
@@ -12,17 +15,34 @@ const DARK_PAINT = {
   'raster-saturation': -0.6,
 }
 
-/** The base map every grnyte map draws on. The OSM credit is drawn by `BaseMap`, never from the source. */
-export function baseStyle(dark: boolean, glyphs?: string): StyleSpecification {
+interface StyleParts {
+  /** For the names of markers; a map without them needs none. */
+  glyphs?: string
+  /** Keys of the layers that start hidden. */
+  hidden?: ReadonlySet<string>
+  regionLayers?: MapLayer[]
+}
+
+/** The style's layers that the layers sheet switches, bottom to top. */
+export const switchedLayers = (dark: boolean, regionLayers: MapLayer[]): SwitchedLayer[] => [
+  { key: OSM, layer: { id: 'osm', source: 'osm', type: 'raster', ...(dark && { paint: DARK_PAINT }) } },
+  ...regionStyleLayers(regionLayers),
+]
+
+/** The base map every grnyte map draws on, with the region layers over it. Credits are drawn by `BaseMap` and the
+ *  credits sheet, never from a source. */
+export function baseStyle(dark: boolean, { glyphs, hidden, regionLayers = [] }: StyleParts = {}): StyleSpecification {
   return {
-    // For the names of markers; a map without them needs none.
     ...(glyphs != null && { glyphs }),
     layers: [
       { id: 'empty', paint: { 'background-color': dark ? EMPTY.dark : EMPTY.light }, type: 'background' },
-      { id: 'osm', source: 'osm', type: 'raster', ...(dark && { paint: DARK_PAINT }) },
+      ...switchedLayers(dark, regionLayers).map(({ key, layer }) =>
+        hidden?.has(key) ? { ...layer, layout: { visibility: 'none' as const } } : layer,
+      ),
     ],
     sources: {
       osm: { maxzoom: 19, tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, type: 'raster' },
+      ...regionSources(regionLayers),
     },
     version: 8,
   }

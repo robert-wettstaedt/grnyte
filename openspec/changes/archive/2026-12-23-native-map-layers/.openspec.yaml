@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1288
+x-paths:
+  - apps/native/**
+  - packages/shared/src/map/**
+  - apps/web/src/lib/map/**
+  - apps/web/src/lib/entities/membership/region/**
+  - apps/web/src/routes/(app)/regions/**
+  - package-lock.json
+  - .fallowrc.jsonc

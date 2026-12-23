@@ -170,13 +170,20 @@ Storybook on the simulator and on devices.
 - The tile server answers with an `Expires` in the past beside a valid `Cache-Control: max-age`, and MapLibre on
   iOS stores the `Expires`. A tile seen before is therefore drawn from the cache but asked for again with its
   `ETag` on the next start, and answered 304. The app cannot change that from JavaScript.
+- Region layers (`src/map/layers/`) sit in the map's style, because MapLibre's `RasterSource` takes no `bounds`. A
+  switch goes through a `Layer` with the id of the style's own, which MapLibre takes over: a changed style loads
+  again as a whole. Mount those afresh per loaded style: on Android a `Layer` outside a source stays with the old one.
+  Their ids count places, since an address can hold an access key and ids reach the log.
+- Android gives TalkBack no link when a `Text` holds nothing but one: put the role and `onPress` on a `Pressable`
+  around it (`CreditsSheet`). A `Switch` that only shows its row's state is `disabled` there, or the Tab key stops on it too.
+- A raster source without `minzoom` asks for every wider tile up to zoom 0 once a tile fails.
 - Map markers (`src/map/markers/`) are images Skia draws and MapLibre places. What cost time:
   - `GeoJSONSource` clones its children, so `false` or `null` among them throws. Spread a conditional layer in.
   - MapLibre's `Map` ignores `onLayout`; `BaseMap`'s own outer view reports the size.
   - An image is a 1x1 placeholder until it has loaded, and one that arrives after its tile was laid out never
     shows. `MarkerLayers.tsx` changes `symbol-spacing` after each group of images, which only lays the tiles out again.
-  - A style change (the appearance) drops every image and layer: mount the layers once `onDidFinishLoadingStyle`
-    fired for the current scheme, keyed by it.
+  - A style change (the appearance, another region layer) drops every image and layer. Pass what is drawn over the
+    base map as `BaseMap`'s `drawn`, which mounts it afresh once the new style has loaded.
   - A name above or below its point by `text-radial-offset` sits 7/24 em nearer than asked (`LEAD`).
   - An unseen icon that keeps names off a marker needs no `icon-padding`, or it also hides the marker's own name.
     Android needs it as `['literal', [0]]` and stops on a bare `0`; iOS needs the `0` and stops on the list

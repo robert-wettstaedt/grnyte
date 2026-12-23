@@ -43,6 +43,7 @@
     "expo-system-ui": "~58.0.7",
     "expo-task-manager": "~58.0.15",
     "lucide-react-native": "^1.91.0",
+    "parse5": "^8.1.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -69,6 +70,7 @@
     "maplibre-font-maker-node": "^0.5.0",
     "storybook": "11.0.6",
     "typescript": "^6.0.0",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "whatwg-url-minimum": "^0.2.0"
   }
 }

@@ -1,12 +1,12 @@
 <!-- One region layer over the base map, through the same `createRegionLayers` the map uses, with its
      coverage outlined. The caller debounces `layer`; each new value rebuilds the overlay. -->
 <script lang="ts">
-  import type { MapLayer } from '$lib/entities/membership/region/settings/settings'
   import { createBaseMap, type BaseMap } from '$lib/map/base/base.svelte'
   import { parseCredit } from '$lib/map/layers/attribution'
   import { createRegionLayers } from '$lib/map/layers/layers.svelte'
   import { m } from '$lib/paraglide/messages'
   import { contentExtent, type LatLng } from '@grnyte/shared/map/camera'
+  import type { MapLayer } from '@grnyte/shared/map/layers/stored'
   import Feature from 'ol/Feature.js'
   import { fromExtent } from 'ol/geom/Polygon'
   import VectorLayer from 'ol/layer/Vector.js'

@@ -1,6 +1,6 @@
+import type { MapLayer } from '@grnyte/shared/map/layers/stored'
 import { describe, expect, it } from 'vitest'
 import { coverageImageUrl, readCoverage } from './coverage'
-import type { MapLayer } from './settings'
 
 const WMS: MapLayer = {
   attributions: null,
