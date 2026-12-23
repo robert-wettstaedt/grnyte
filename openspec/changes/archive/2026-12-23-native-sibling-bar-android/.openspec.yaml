@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1324
+x-paths:
+  - apps/native/src/siblings/**
+  - apps/native/src/icons/**
+  - apps/native/AGENTS.md
+  - apps/native/src/theme/**
+  - packages/shared/messages/**
+  - openspec/changes/add-native-app/design.md
+  - openspec/changes/add-native-app/tasks.md

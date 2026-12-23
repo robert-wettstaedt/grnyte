@@ -143,9 +143,9 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
   - Apply note: an image without stored width and height (`schema.ts` allows null) reserves a fixed
     4:3 box.
 - [ ] 10.3 #1324 Sibling pill (decision 26). Done: `toSheetNav` and the query-phase helpers are in
-      `packages/shared/src/navigation/siblings.ts` and `packages/shared/src/sync/phase.ts`; the iOS bar is
-      `apps/native/src/siblings/SiblingPill.tsx`. Create: `SiblingPill.android.tsx` beside it. Port: `src/shell/ExpoPill.android.tsx`,
-      `src/app/explore/place/bar/[mode].tsx` (fade). Check:
+      `packages/shared/src/navigation/siblings.ts` and `packages/shared/src/sync/phase.ts`; the bar is
+      `apps/native/src/siblings/SiblingPill.tsx`, with its parts in `*.android.tsx` for Android. Port:
+      `src/app/explore/place/bar/[mode].tsx` (the lift by the sheet's hidden part, and hiding while it is dragged). Check:
       the Maestro flow steps next and back on both platforms; the accessibility tree lists Previous,
       position, Next and the primary action; the pill hides at the smallest height.
       The route page's placement is 10.17.

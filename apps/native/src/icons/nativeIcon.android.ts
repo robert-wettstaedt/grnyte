@@ -1,4 +1,3 @@
-// fallow-ignore-file unused-file -- the first caller is the toolbar of the action row (#1325)
 import { ICONS, type SymbolIconName } from '@grnyte/shared/theme/icons'
 import type { SFSymbol } from 'expo-symbols'
 import { MD_DRAWABLES } from './drawables'

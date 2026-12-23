@@ -1,5 +1,4 @@
 // Written by `npm run icons -w @grnyte/native` from the shared icon list. Do not edit.
-// fallow-ignore-file unused-file -- read by nativeIcon.android.ts, whose first caller comes with #1325
 import _add from '@expo/material-symbols/add.xml'
 import _alternate_email from '@expo/material-symbols/alternate_email.xml'
 import _arrow_back from '@expo/material-symbols/arrow_back.xml'

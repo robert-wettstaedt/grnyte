@@ -1121,8 +1121,9 @@ read `summaryOf` (AGENTS.md's collection-summary rule), never a partial list.
 
 **Primary action.** With the pill sits the screen's one primary action (inside the bar on iOS,
 beside the toolbar on Android), when the person may use it:
-"Add" on an area or block for maintainers and admins, "Log ascent" on a route for everyone. It does
-not depend on siblings: with fewer than two siblings the action shows alone, without chevrons.
+"Add" on an area or block for maintainers and admins, "Log" on a route for everyone, "Log" in German too.
+Longer labels ("Begehung eintragen", "Block hinzufügen") are cut off beside "124 von 188" on Android. The
+action does not depend on siblings: with fewer than two siblings the action shows alone, without chevrons.
 
 **Loading.** The bar floats over the content and reserves no space, so it moves nothing when it
 appears. The primary action shows with the screen, since it depends only on the role; the chevrons
@@ -1163,8 +1164,8 @@ link pushes a history entry, and from the sheet's "back walks the places" rule, 
     at the bottom of the page. With the bottom bar, at any width, the toolbar takes its place.
   - Both unprobed; checked in 10.17's runs on a tablet and an iPhone in landscape.
 
-**Hiding.** The pill hides at the sheet's smallest height and returns above it, sliding down and up.
-With reduced motion it appears and disappears without sliding or fading.
+**Hiding.** The pill hides at the sheet's smallest height and returns above it, sliding down and up on iOS
+and fading on Android. With reduced motion it appears and disappears without sliding or fading.
 
 **iOS: one shape, the tab bar accessory's.** On the route page iOS draws the accessory's container
 itself: a full-width glass bar attached to the tab bar, which the app cannot split (review D15). The

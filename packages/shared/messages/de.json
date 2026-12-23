@@ -2482,6 +2482,7 @@
       }
     }
   ],
+  "routes_log": "Log",
   "routes_logAscent": "Begehung eintragen",
   "routes_matchingCount": [
     {
