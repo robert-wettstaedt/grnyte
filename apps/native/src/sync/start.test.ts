@@ -32,7 +32,7 @@ let replies: { logout: Reply; mutate: Reply; renew: Reply }
 let held: Map<string, string>
 let now: number
 let appState: (active: boolean) => void
-let signedOut: ReturnType<typeof vi.fn<() => void>>
+let signedOut: ReturnType<typeof vi.fn<StartDeps['signedOut']>>
 let outdated: ReturnType<typeof vi.fn<(minVersion: string | undefined) => void>>
 let refused: ReturnType<typeof vi.fn<StartDeps['refused']>>
 let remind: ReturnType<typeof vi.fn<(queued: number) => void>>
@@ -109,6 +109,7 @@ const create = (storage: KeyValueStore = memory()) => {
       return () => {}
     },
     auth,
+    checkMs: 300,
     connection: { crudUploadThrottleMs: 10, retryDelayMs: 50 },
     database: {
       open: (account, schema) =>
@@ -151,7 +152,7 @@ beforeEach(async () => {
   replies = { logout: { status: 204 }, mutate: { body: { data: null }, status: 200 }, renew: 'network' }
   held = new Map()
   now = 0
-  signedOut = vi.fn<() => void>()
+  signedOut = vi.fn<StartDeps['signedOut']>()
   outdated = vi.fn<(minVersion: string | undefined) => void>()
   refused = vi.fn<StartDeps['refused']>()
   remind = vi.fn<(queued: number) => void>()
@@ -398,10 +399,84 @@ describe('remind', () => {
   })
 })
 
+const REFUSED: Reply = { body: { error_code: 'refresh_token_not_found', msg: 'gone' }, status: 400 }
+
+describe('sessionEnded', () => {
+  it('signs out a session whose renewal is refused for good, and says that it ended by itself', async () => {
+    store('a')
+    replies.renew = REFUSED
+    create()
+    app.start('a')
+
+    expect(await app.sessionEnded()).toBe(true)
+    await expect.poll(() => signedOut.mock.calls).toEqual([[true]])
+    expect(held.size).toBe(0)
+    expect(files()).toEqual([])
+  })
+
+  it.each<[string, Reply]>([
+    ['goes through', { body: session('a', 't2'), status: 200 }],
+    ['is not answered in time', 'hang'],
+    ['fails on the network', 'network'],
+  ])('keeps a session whose renewal %s', async (_, renew) => {
+    store('a')
+    replies.renew = renew
+    create()
+    app.start('a')
+
+    expect(await app.sessionEnded()).toBe(false)
+    expect(count('renew')).toBeGreaterThan(0)
+    expect(held.has(STORAGE_KEY)).toBe(true)
+    expect(signedOut).not.toHaveBeenCalled()
+  })
+
+  it('answers true for an expired session whose own renewal is refused, which starts the wipe by itself', async () => {
+    store('a')
+    replies.renew = REFUSED
+    create()
+    app.start('a')
+    store('a', 't', -HOUR_S)
+
+    expect(await app.sessionEnded()).toBe(true)
+    await expect.poll(() => signedOut.mock.calls).toEqual([[true]])
+  })
+
+  it('answers false within its limit for an expired session whose renewal keeps failing', async () => {
+    store('a', 't', -HOUR_S)
+    create()
+    app.start('a')
+
+    const asked = Date.now()
+    expect(await app.sessionEnded()).toBe(false)
+    expect(Date.now() - asked).toBeLessThan(2000)
+    expect(held.has(STORAGE_KEY)).toBe(true)
+    // The client retries a renewal for 30 s by the clock: let it end, so the stop is not held.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(Date.now() + HOUR_S * 1000)
+    await app.stop()
+  })
+
+  it('answers true while a wipe that took the account is still running', async () => {
+    store('a')
+    create()
+    app.start('a')
+    const wiping = app.wipe()
+
+    expect(await app.sessionEnded()).toBe(true)
+    await wiping
+  })
+
+  it('answers false with no account open, and asks nothing', async () => {
+    create()
+    expect(await app.sessionEnded()).toBe(false)
+    expect(count('renew')).toBe(0)
+  })
+})
+
 describe('wipe', () => {
-  const REFUSED: Reply = { body: { error_code: 'refresh_token_not_found', msg: 'gone' }, status: 400 }
   const cleared = async () => {
-    await expect.poll(() => signedOut.mock.calls.length).toBe(1)
+    // `true`: the session of an open account ended without the person asking.
+    await expect.poll(() => signedOut.mock.calls).toEqual([[true]])
     expect(files()).toEqual([])
     expect(held.size).toBe(0)
   }
@@ -485,6 +560,7 @@ describe('wipe', () => {
     await app.wipe()
 
     expect(files()).toEqual([])
+    expect(signedOut.mock.calls).toEqual([[false]])
   })
 })
 
@@ -500,7 +576,7 @@ describe('signOut', () => {
     expect(logoutUrl).toContain('scope=local')
     expect(files()).toEqual([])
     expect(held.size).toBe(0)
-    expect(signedOut).toHaveBeenCalledTimes(1)
+    expect(signedOut.mock.calls).toEqual([[false]])
   })
 
   it.each<[string, Reply]>([

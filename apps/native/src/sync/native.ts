@@ -58,7 +58,7 @@ export const store = sessionStore({
 export const events = {
   leaving: () => {},
   outdated: (_minVersion: string | undefined) => {},
-  signedOut: () => {},
+  signedOut: (_ended: boolean) => {},
 }
 
 /** `connect` in `performance.now()` time, for the first sync's measure. */
@@ -171,10 +171,10 @@ export const app = createStart({
       if (content != null) await scheduleNotificationAsync({ content, trigger: { channelId: await channel() } })
     }),
   remind: (queued) => notify(() => remind(queued)),
-  signedOut: () => {
+  signedOut: (ended) => {
     // What a notification names is the signed-out person's.
     notify(dismissAllNotificationsAsync)
-    events.signedOut()
+    events.signedOut(ended)
   },
   store,
   version: VERSION,

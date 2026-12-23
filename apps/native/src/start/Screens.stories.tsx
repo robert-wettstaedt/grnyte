@@ -18,6 +18,7 @@ const meta = {
     newAccount: true,
     onOpenLegal: nothing,
     onSignOut: nothing,
+    sessionEnded: async () => false,
   },
   component: Screens,
   decorators: [(Story) => <PowerSyncContext.Provider value={unsynced}>{Story()}</PowerSyncContext.Provider>],

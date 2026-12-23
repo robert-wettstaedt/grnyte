@@ -20,6 +20,8 @@ const RECONNECT_AFTER_MS = 3000
 const DRAIN_MS = 5000
 /** How long a background run waits for the queue: short, so the system never has to cut the run off. */
 const BACKGROUND_MS = 25_000
+/** How long the profile step waits for the auth service to say whether the session still stands. */
+const CHECK_MS = 5000
 /** How long a close waits for the screens' live queries to let go of the collections. */
 const LEAVE_MS = 2000
 
@@ -28,6 +30,7 @@ export interface StartDeps {
   /** Tells `listener` when the app comes to the foreground (`true`) or leaves it. Answers how to stop. */
   appState: (listener: (active: boolean) => void) => () => void
   auth: SessionAuth<StoredSession> & { onAuthStateChange(listener: (event: string) => void): unknown }
+  checkMs?: number
   /** A test shortens the retry delays here. */
   connection?: SyncOptions
   database: {
@@ -49,8 +52,8 @@ export interface StartDeps {
   refused: (db: AbstractPowerSyncDatabase, ...told: Parameters<Refused>) => void
   /** The changes queued as the app leaves the foreground, and `0` once an upload or a wipe leaves none. */
   remind: (queued: number) => void
-  /** The device was cleared: show sign-in. */
-  signedOut: () => void
+  /** The device was cleared: show sign-in. `ended`: an open account's session ended without the person asking. */
+  signedOut: (ended: boolean) => void
   store: { clear(): Promise<void> }
   transport?: SyncStreamConnectionMethod
   version: string
@@ -134,7 +137,7 @@ export function createStart(deps: StartDeps) {
         await deps.database.remove().catch(() => undefined)
         await deps.store.clear()
       } finally {
-        deps.signedOut()
+        deps.signedOut(closing != null && signingOut == null)
       }
     })().finally(() => void (wiping = undefined)))
 
@@ -256,6 +259,23 @@ export function createStart(deps: StartDeps) {
 
     /** The open database, for reads. */
     database: () => open?.db,
+
+    /**
+     * Whether the open account's session is gone for the auth service, as a deleted account's is: asked with a
+     * renewal, and a definitive refusal clears the device. No answer in time, or one that proves nothing, is `false`.
+     */
+    sessionEnded: (ms = deps.checkMs ?? CHECK_MS): Promise<boolean> => {
+      const account = open?.account
+      // No account, but a wipe in flight: it took the account this asks about.
+      if (account == null) return Promise.resolve(wiping != null)
+      const checked = (async () => {
+        const refused = (await session().catch(() => undefined))?.token
+        // An expired session renews on that read: refused there, the wipe is already running or done.
+        if (refused == null) return wiping != null || open?.account !== account
+        return (await checkSession(deps.auth, { refused, userId: account }).catch(() => undefined)) === 'signedOut'
+      })()
+      return Promise.race([checked, new Promise<boolean>((resolve) => setTimeout(resolve, ms, false))])
+    },
 
     /** Ends this device's session and clears it. Answers the changes not uploaded yet instead, unless `discard`. */
     signOut: ({ discard = false } = {}) =>
