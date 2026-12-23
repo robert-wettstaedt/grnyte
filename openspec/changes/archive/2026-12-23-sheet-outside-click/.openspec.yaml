@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-23
+skip_specs: true
+x-issue: 1486
+x-paths:
+  - apps/web/src/lib/components/overlay/Modal/**
