@@ -17,6 +17,7 @@ import _content_copy from '@expo/material-symbols/content_copy.xml'
 import _crown from '@expo/material-symbols/crown.xml'
 import _delete from '@expo/material-symbols/delete.xml'
 import _description from '@expo/material-symbols/description.xml'
+import _drive_file_move from '@expo/material-symbols/drive_file_move.xml'
 import _dynamic_feed from '@expo/material-symbols/dynamic_feed.xml'
 import _edit_square from '@expo/material-symbols/edit_square.xml'
 import _error from '@expo/material-symbols/error.xml'
@@ -58,6 +59,7 @@ import _play_arrow from '@expo/material-symbols/play_arrow.xml'
 import _redo from '@expo/material-symbols/redo.xml'
 import _remove from '@expo/material-symbols/remove.xml'
 import _rotate_left from '@expo/material-symbols/rotate_left.xml'
+import _route from '@expo/material-symbols/route.xml'
 import _schedule from '@expo/material-symbols/schedule.xml'
 import _search from '@expo/material-symbols/search.xml'
 import _send from '@expo/material-symbols/send.xml'
@@ -78,6 +80,10 @@ import _volume_off from '@expo/material-symbols/volume_off.xml'
 import _warning from '@expo/material-symbols/warning.xml'
 import _wifi_off from '@expo/material-symbols/wifi_off.xml'
 import _workspace_premium from '@expo/material-symbols/workspace_premium.xml'
+import _bookmark_fill from '../../assets/icons/bookmark_fill.xml'
+import _flag_fill from '../../assets/icons/flag_fill.xml'
+import _play_arrow_fill from '../../assets/icons/play_arrow_fill.xml'
+import _star_fill from '../../assets/icons/star_fill.xml'
 
 /** Vector drawables for native controls, by Material Symbol name. */
 export const MD_DRAWABLES: Record<string, number> = {
@@ -99,6 +105,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   crown: _crown,
   delete: _delete,
   description: _description,
+  drive_file_move: _drive_file_move,
   dynamic_feed: _dynamic_feed,
   edit_square: _edit_square,
   error: _error,
@@ -140,6 +147,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   redo: _redo,
   remove: _remove,
   rotate_left: _rotate_left,
+  route: _route,
   schedule: _schedule,
   search: _search,
   send: _send,
@@ -160,4 +168,11 @@ export const MD_DRAWABLES: Record<string, number> = {
   warning: _warning,
   wifi_off: _wifi_off,
   workspace_premium: _workspace_premium,
+}
+
+export const MD_FILLED_DRAWABLES: Record<string, number> = {
+  bookmark: _bookmark_fill,
+  flag: _flag_fill,
+  play_arrow: _play_arrow_fill,
+  star: _star_fill,
 }

@@ -1,0 +1,14 @@
+schema: spec-driven
+created: 2026-12-23
+skip_specs: true
+x-issue: 1325
+x-paths:
+  - apps/native/src/actions/**
+  - apps/native/src/feedback/**
+  - apps/native/src/icons/**
+  - apps/native/src/images.d.ts
+  - packages/shared/src/theme/icons.ts
+  - apps/native/AGENTS.md
+  - apps/native/package.json
+  - package-lock.json
+  - openspec/changes/add-native-app/tasks.md

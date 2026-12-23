@@ -37,8 +37,10 @@ export async function generate(): Promise<Record<string, string>> {
         .sort((a, b) => `${a}.`.localeCompare(`${b}.`))
         .map((name) => `import _${name} from '@expo/material-symbols/${name}.xml'\n`)
         .join('') +
+      filled.map((name) => `import _${name}_fill from '../../assets/icons/${name}_fill.xml'\n`).join('') +
       `\n/** Vector drawables for native controls, by Material Symbol name. */\n` +
-      `export const MD_DRAWABLES: Record<string, number> = ${record(drawables.map((name) => `${key(name)}: _${name}`))}\n`,
+      `export const MD_DRAWABLES: Record<string, number> = ${record(drawables.map((name) => `${key(name)}: _${name}`))}\n` +
+      `\nexport const MD_FILLED_DRAWABLES: Record<string, number> = ${record(filled.map((name) => `${key(name)}: _${name}_fill`))}\n`,
     'generated.ts':
       HEADER +
       `// fallow-ignore-file code-duplication -- the PWA keeps the same names in its own map, for Svelte components\n` +
