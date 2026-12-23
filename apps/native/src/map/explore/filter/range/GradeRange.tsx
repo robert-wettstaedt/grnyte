@@ -2,11 +2,12 @@ import { rungSpans, scaleRungs, type Grade, type GradingScale } from '@grnyte/sh
 import { barHeight, moveThumb, rungCounts, rungOf } from '@grnyte/shared/entities/guidebook/grade/range'
 import { getGradeColor } from '@grnyte/shared/theme/colors'
 import { useState } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { m } from '../../../../paraglide/messages'
 import { ThemedText } from '../../../../theme/ThemedText'
 import { TOUCH } from './GradeThumb'
 import { GradeTrack } from './GradeTrack'
+import { SteadyText } from './SteadyText'
 
 interface Props {
   /** Routes per grade id. Absent while they are not known, which hides the bars. */
@@ -27,6 +28,8 @@ export function GradeRange({ countByGrade, grades, onChange, scale, value }: Pro
   const rungs = scaleRungs(grades, scale)
   const spans = rungSpans(grades, rungs)
   const [low, high] = [rungOf(spans, value[0]), rungOf(spans, value[1])]
+  const labels = rungs.map(({ label }) => label)
+  const ends = [labels[low] ?? '—', labels[high] ?? '—']
   const counts = rungCounts(grades, spans, countByGrade)
   const tallest = Math.max(0, ...counts)
   const step = rungs.length > 1 ? width / (rungs.length - 1) : 0
@@ -41,9 +44,11 @@ export function GradeRange({ countByGrade, grades, onChange, scale, value }: Pro
         <ThemedText maxFontSizeMultiplier={2} numberOfLines={1} style={{ fontSize: 17 }}>
           {m.filter_grade()}
         </ThemedText>
-        <ThemedText maxFontSizeMultiplier={2} numberOfLines={1} style={{ fontSize: 15 }} testID="gradeRange">
-          {`${rungs[low]?.label ?? '—'} – ${rungs[high]?.label ?? '—'}`}
-        </ThemedText>
+        <View accessibilityLabel={ends.join(' – ')} accessible style={{ flexDirection: 'row' }} testID="gradeRange">
+          <SteadyText align="flex-end" options={labels} text={ends[0]} />
+          <SteadyText align="center" options={[' – ']} text=" – " />
+          <SteadyText align="flex-start" options={labels} text={ends[1]} />
+        </View>
       </View>
       {/* Its height stays without bars, so the thumbs do not jump. */}
       <View
@@ -67,17 +72,9 @@ export function GradeRange({ countByGrade, grades, onChange, scale, value }: Pro
             />
           ))}
       </View>
-      {/* The track starts on its grades, so it waits for its width. */}
-      <View style={{ height: TOUCH }}>
-        {width > 0 && (
-          <GradeTrack
-            disabled={disabled}
-            ends={[low, high]}
-            labels={rungs.map((rung) => rung.label)}
-            onMove={move}
-            width={width}
-          />
-        )}
+      {/* The track starts on its grades, so it waits for its width. Material's thumbs are as tall as its touch area. */}
+      <View style={{ height: TOUCH, marginTop: Platform.OS === 'android' ? 8 : 0 }}>
+        {width > 0 && <GradeTrack disabled={disabled} ends={[low, high]} labels={labels} onMove={move} width={width} />}
       </View>
     </View>
   )

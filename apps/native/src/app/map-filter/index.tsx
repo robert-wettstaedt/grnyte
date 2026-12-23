@@ -12,7 +12,7 @@ import { m } from '../../paraglide/messages'
 
 export default function MapFilterRoute() {
   const { filter, setFilter } = useExplore()
-  const { range, rest, setRange, setRest } = useDraft()
+  const { latestRange, range, rest, setRange, setRest } = useDraft()
   const { matches, synced } = useMatches(rest)
   const draft = withPart(rest, range)
   const apply = (next: typeof filter) => {
@@ -29,7 +29,7 @@ export default function MapFilterRoute() {
             label: m.common_reset(),
             onPress: () => apply(NO_FILTER),
           },
-          { label: m.common_apply(), onPress: () => apply(draft), primary: true },
+          { label: m.common_apply(), onPress: () => apply(withPart(rest, latestRange())), primary: true },
         ]}
         onClose={router.back}
         title={m.common_filter()}

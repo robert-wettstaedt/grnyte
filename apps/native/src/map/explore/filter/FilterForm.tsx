@@ -1,14 +1,11 @@
 import { FieldGroup, ListItem, RNHostView } from '@expo/ui'
-import { boundsOf, indexesOf } from '@grnyte/shared/entities/guidebook/grade/range'
 import type { AscentStatus, ParsedRouteFilter } from '@grnyte/shared/map/explore/filter'
-import { View } from 'react-native'
 import { m } from '../../../paraglide/messages'
-import { ThemedText } from '../../../theme/ThemedText'
 import { SheetForm } from '../../sheet/SheetForm'
 import type { Matches } from '../match/useMatches'
 import type { GradeBounds } from './draft'
-import { chosenCount, routesLeft, withAscents, withMedia, withRating } from './edit'
-import { GradeRange } from './range/GradeRange'
+import { chosenCount, withAscents, withMedia, withRating } from './edit'
+import { GradeSection } from './range/GradeSection'
 import { leading } from './rows/leading'
 import { toggleRow } from './rows/toggleRow'
 import { usePickerRow } from './rows/usePickerRow'
@@ -49,25 +46,7 @@ export function FilterForm({ draft, onChange, onClimbers, onRange, onTags, optio
       {grades.length > 0 && (
         <FieldGroup.Section>
           <RNHostView matchContents={{ vertical: true }}>
-            {/* No width of its own: its host first lays it out at that, and the handles would jump to the real one. */}
-            <View style={{ minWidth: '100%', width: 0 }}>
-              <GradeRange
-                countByGrade={totals?.countByGrade}
-                grades={grades}
-                onChange={(value) => onRange(boundsOf(grades, value))}
-                scale={scale}
-                value={indexesOf(grades, range)}
-              />
-              <ThemedText
-                accessibilityLiveRegion="polite"
-                maxFontSizeMultiplier={2}
-                numberOfLines={1}
-                style={{ fontSize: 15 }}
-                testID="routesLeft"
-              >
-                {totals ? m.routes_routesCount({ count: routesLeft(totals, range) }) : ' '}
-              </ThemedText>
-            </View>
+            <GradeSection grades={grades} onRange={onRange} range={range} scale={scale} totals={totals} />
           </RNHostView>
         </FieldGroup.Section>
       )}
