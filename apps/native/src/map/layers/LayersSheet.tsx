@@ -63,7 +63,7 @@ export function LayersSheet({ entries, hidden, onClose, onToggle }: Props) {
                   {/* Android: disabled, or the Tab key stops here a second time. Its thumb would be the system's teal. */}
                   <Switch
                     disabled={android}
-                    thumbColor={android ? (shown ? theme.onTint : theme.background) : undefined}
+                    thumbColor={android ? (shown ? theme.onTint : theme.muted) : undefined}
                     trackColor={{ false: android ? theme.border : undefined, true: theme.tint }}
                     value={shown}
                   />
