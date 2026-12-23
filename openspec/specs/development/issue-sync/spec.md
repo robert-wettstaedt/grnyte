@@ -140,9 +140,16 @@ When several active changes name one issue, its status SHALL be the least advanc
 - **WHEN** issue #1145 has one change In review and another In progress
 - **THEN** its status is In progress and its Open tasks is the sum of both
 
-### Requirement: A change is ready for a pull request only when nothing blocks it
+### Requirement: A pull request is ready for review only when nothing blocks its change
 
 The gate SHALL fail, naming each reason, when an active change has no `tasks.md`, an unchecked spec task, an unchecked `[blocks-PR]` or unmarked Discovered item, a `[later]` item without an issue, or a file in its diff outside its `x-paths`. The diff SHALL be taken against the branch the change merges into, as last fetched, plus uncommitted and untracked files. Paths written by archiving SHALL count as in scope. `[you]` items SHALL be reported without failing it.
+
+Asked for a draft pull request, the gate SHALL report unchecked spec tasks and unchecked `[blocks-PR]` or unmarked items without failing, and SHALL fail for every other reason as before.
+
+#### Scenario: A draft with an open task
+
+- **WHEN** the gate is asked for a draft and the only open task is one that needs the pull request, such as the full tests in CI
+- **THEN** it passes and reports the task, and asked without draft it fails
 
 #### Scenario: Open deferred work with its issue
 
@@ -156,7 +163,7 @@ The gate SHALL fail, naming each reason, when an active change has no `tasks.md`
 
 ### Requirement: The review loop gates implementation reviews only
 
-The review loop SHALL run the gate first when it reviews the implementation of an active change, and SHALL stop if the gate fails. It SHALL NOT run the gate in plan mode or for work without a change.
+The review loop SHALL run the gate for a draft first when it reviews the implementation of an active change, and SHALL stop if the gate fails or an open task could be done before the pull request exists. It SHALL NOT run the gate in plan mode or for work without a change.
 
 #### Scenario: Plan review
 

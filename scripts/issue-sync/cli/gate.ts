@@ -1,10 +1,12 @@
+import { parseArgs } from 'node:util'
 import { gate } from '../core/gate'
 import { archivedInDevelop, changedFiles, fetchDevelop, topLevel, worktreeRoots } from '../edges/git'
 import { changesIn } from '../edges/openspec'
 
-const name = process.argv[2]
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { draft: { type: 'boolean' } } })
+const [name] = positionals
 if (name == null) {
-  console.error('usage: npm run issues:gate -- <change>')
+  console.error('usage: npm run issues:gate -- <change> [--draft]')
   process.exit(2)
 }
 
@@ -23,9 +25,10 @@ if (change == null) {
   process.exit(2)
 }
 
-const result = gate(change, changedFiles(top))
+const result = gate(change, changedFiles(top), values.draft)
 console.log(`base: origin/develop${fetched ? '' : ' (not fetched: the last fetched state)'}`)
 for (const failure of result.failures) console.log(`FAIL  ${failure}`)
 for (const note of result.notes) console.log(`note  ${note}`)
-console.log(result.pass ? 'ready for a pull request' : `not ready: ${result.failures.length} reason(s)`)
+const ready = values.draft ? 'ready for a draft pull request' : 'ready for review'
+console.log(result.pass ? ready : `not ready: ${result.failures.length} reason(s)`)
 process.exit(result.pass ? 0 : 1)

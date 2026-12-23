@@ -69,6 +69,21 @@ describe('gate', () => {
     })
   })
 
+  it('lists open tasks for a draft without failing, and still fails on what no draft may have', () => {
+    const tasks = [
+      task('2.1 Run it in CI'),
+      found('[blocks-PR] Fix the flaky check'),
+      found('[later] Verify on a phone'),
+    ]
+
+    expect(gate(change({ tasks }), ['src/x.ts'], true)).toEqual({
+      failures: ['deferred item without an issue: [later] Verify on a phone', 'outside x-paths: src/x.ts'],
+      notes: ['open task: 2.1 Run it in CI', 'open blocking item: [blocks-PR] Fix the flaky check'],
+      pass: false,
+    })
+    expect(gate(change({ tasks: tasks.slice(0, 2) }), [], true).pass).toBe(true)
+  })
+
   it('fails on a file outside the paths, but not on the change folder or what archiving writes', () => {
     const files = [
       'src/routes/landing/x.svelte',

@@ -107,7 +107,8 @@ Several agents share this repo and one local dev stack.
   issue (`x-issue`), whose comment then shows the change's open tasks (`scripts/issue-sync/README.md`).
 - **Record found work before acting on it**: in scope, under `## Discovered` in `tasks.md`, marked
   `[blocks-PR]`, `[later] #n` or `[you]`; out of scope, `npm run issues:followup`, never `gh issue create`.
-- **Stay inside the change's `x-paths`**; widen them in `.openspec.yaml` first. `npm run issues:gate -- <change>`
-  decides when a pull request may open.
+- **Stay inside the change's `x-paths`**; widen them in `.openspec.yaml` first. `npm run issues:gate -- <change> --draft`
+  decides when a pull request may open, as a draft: tasks may still be open. Without `--draft` it decides when the
+  pull request may be marked ready for review: every task is done.
 - **Nothing personal or environment-specific in anything written** (specs, tasks, comments, commits,
   issues): no names, hostnames, local paths, addresses or keys. Task text becomes public on its issue.
