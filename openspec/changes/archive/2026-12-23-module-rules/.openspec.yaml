@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-23
+skip_specs: true
+x-issue: 1481
+x-paths:
+  - eslint.config.js
+  - scripts/eslint/**
+  - apps/native/src/app/**
+  - apps/native/src/start/**
+  - apps/native/src/stories.test.ts
+  - apps/native/AGENTS.md
+  - .agents/skills/review-loop/SKILL.md
+  - AGENTS.md

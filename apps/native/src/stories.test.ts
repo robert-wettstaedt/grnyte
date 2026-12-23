@@ -1,14 +1,37 @@
-import { existsSync, readdirSync } from 'node:fs'
-import { join, sep } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, sep } from 'node:path'
 import { expect, test } from 'vitest'
 
-test('every component outside src/app and src/temp has a story beside it', () => {
-  const src = import.meta.dirname
-  const missing = (readdirSync(src, { recursive: true }) as string[]).filter(
+// They provide or check and draw nothing themselves.
+const NO_LOOK = [join('start', 'SignedIn.tsx'), join('start', 'ProfileCheck.tsx')]
+
+const src = import.meta.dirname
+const modules = (readdirSync(src, { recursive: true }) as string[]).filter((file) => /(?<!\.test)\.tsx?$/.test(file))
+const imports = modules.flatMap((from) =>
+  [...readFileSync(join(src, from), 'utf8').matchAll(/(?:from |import\()'(\.[^']+)'/g)].map(([, path]) => ({
+    from,
+    to: join(dirname(from), path),
+  })),
+)
+
+/** It has a story, or only its own folder imports it and one of those modules is shown. */
+const isShown = (file: string, seen: string[] = []): boolean => {
+  const name = file.replace(/(\.\w+)?\.tsx?$/, '')
+  if (existsSync(join(src, `${name}.stories.tsx`))) return true
+  const importers = imports.filter(({ to }) => to === name).map(({ from }) => from)
+  return (
+    importers.every((from) => dirname(from) === dirname(file)) &&
+    importers.some((from) => !seen.includes(from) && isShown(from, [...seen, file]))
+  )
+}
+
+test('every component outside src/app and src/temp has a story beside it, or is a part of one in its folder', () => {
+  const missing = modules.filter(
     (file) =>
       !['app', 'temp'].includes(file.split(sep)[0]) &&
+      !NO_LOOK.includes(file) &&
       /(^|[\\/])[A-Z][^\\/.]*\.tsx$/.test(file) &&
-      !existsSync(join(src, file.replace(/\.tsx$/, '.stories.tsx'))),
+      !isShown(file),
   )
   expect(missing).toEqual([])
 })

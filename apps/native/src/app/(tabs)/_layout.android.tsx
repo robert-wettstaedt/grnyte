@@ -37,7 +37,13 @@ export default function TabsLayout() {
             <TabTrigger asChild href={tab.href} key={tab.name} name={tab.name}>
               <TabItem
                 colors={colors}
-                icon={(color) => <TabIcon color={color} name={name} tab={tab} />}
+                icon={(color) =>
+                  tab.name === 'profile' ? (
+                    <ProfileIcon color={color} name={name} symbol={{ android: tab.md, ios: tab.sf }} />
+                  ) : (
+                    <BarSymbol color={color} symbol={{ android: tab.md, ios: tab.sf }} />
+                  )
+                }
                 label={en[tab.label]}
                 shape={bar.item}
               />
@@ -76,12 +82,6 @@ const BARS = {
   pill: { direction: 'column', item: 'pill', style: pillStyle },
   rail: { direction: 'row-reverse', item: 'rail', style: railStyle },
 } as const
-
-function TabIcon({ color, name, tab }: { color: string; name?: string; tab: (typeof TABS)[number] }) {
-  const symbol = { android: tab.md, ios: tab.sf }
-  if (tab.name === 'profile') return <ProfileIcon color={color} name={name} symbol={symbol} />
-  return <BarSymbol color={color} symbol={symbol} />
-}
 
 function useBarColors() {
   return BAR_COLORS[useColorScheme() === 'dark' ? 'dark' : 'light']
