@@ -14,6 +14,8 @@ import { Refusals } from '../temp/refusals/Refusals'
 import { SignOutButton } from '../temp/signout/SignOutButton'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
 import { AppTheme } from '../theme/AppTheme'
+import { UploadProgress } from '../ui/pill/upload/UploadProgress'
+import { ToastHost } from '../ui/toast/ToastHost'
 
 function Layout() {
   const [view, setView] = useState<StartView>()
@@ -58,16 +60,19 @@ function Layout() {
     }
     return (
       <SignedIn account={view.account} key={view.account}>
-        <Screens
-          account={view.account}
-          completeProfile={flows.completeProfile}
-          newAccount={newAccount}
-          onOpenLegal={openLegal}
-          onSignOut={() => void app.signOut({ discard: true })}
-          sessionEnded={app.sessionEnded}
-        />
+        <UploadProgress>
+          <Screens
+            account={view.account}
+            completeProfile={flows.completeProfile}
+            newAccount={newAccount}
+            onOpenLegal={openLegal}
+            onSignOut={() => void app.signOut({ discard: true })}
+            sessionEnded={app.sessionEnded}
+          />
+        </UploadProgress>
         <Refusals />
         <UpdateNotice build={VERSION} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
+        <ToastHost />
       </SignedIn>
     )
   }

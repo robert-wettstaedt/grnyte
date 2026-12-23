@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Flows } from '../auth/flows'
 import { ProfileScreen } from '../auth/screens/ProfileScreen'
 import type { LegalPage } from '../auth/ui/TermsLine'
+import { essentialsSynced } from '../sync/essentials'
 
 /**
  * The app, or the profile step for an account without a profile once its own rows have synced.
@@ -27,7 +28,7 @@ export function Screens({
 }) {
   const database = usePowerSync()
   const status = useStatus()
-  const synced = status.forStream({ name: 'essentials', parameters: null })?.subscription.hasSynced === true
+  const synced = essentialsSynced(status)
   /** A row that arrives after the first read, as when the profile was completed elsewhere, ends the step. */
   const syncedAt = status.lastSyncedAt?.getTime()
   const [profile, setProfile] = useState<'done' | 'missing' | 'unknown'>(newAccount ? 'missing' : 'unknown')
