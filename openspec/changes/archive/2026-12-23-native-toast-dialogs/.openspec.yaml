@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1447
+x-paths:
+  - apps/native/package.json
+  - package-lock.json
+  - .fallowrc.jsonc
+  - apps/native/src/ui/**
+  - apps/native/src/app/_layout.tsx
+  - apps/native/src/feedback/**
+  - apps/native/app.config.ts
+  - openspec/changes/add-native-app/design.md

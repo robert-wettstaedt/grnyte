@@ -3,7 +3,9 @@ import type { ReactNode } from 'react'
 import { StyleSheet, useColorScheme, View } from 'react-native'
 import { useTheme } from '../../theme/useTheme'
 
+export const ACTION_WEIGHT = '600'
 export const CARD_RADIUS = 26
+export const TEXT_SIZE = 15
 
 /** What a toast is drawn on: Liquid Glass, or a plain card before iOS 26. Android has its own file. */
 export function ToastSurface({ children }: { children: ReactNode }) {

@@ -35,14 +35,44 @@ describe('the toaster', () => {
     expect(titles()).toEqual([])
   })
 
-  it('shows 3 at once, and gives a waiting one its full time from when it shows', async () => {
-    for (const title of ['1', '2', '3', '4']) toaster.create({ title, type: 'info' })
-    expect(titles()).toEqual(['1', '2', '3'])
-    await advance(5100)
-    expect(titles()).toEqual(['4'])
+  it('replaces the toast on screen, and tells it that nobody acted', async () => {
+    const onClose = vi.fn()
+    toaster.create({ onClose, title: 'Moved', type: 'success' })
+    await advance(4000)
+    toaster.create({ title: 'Saved', type: 'success' })
+    expect(titles()).toEqual(['Saved'])
+    expect(onClose.mock.calls).toEqual([[false]])
+    await advance(4900)
+    expect(titles()).toEqual(['Saved'])
+  })
+
+  it('keeps a failure from what comes after it, and shows the newest of those for its full time', async () => {
+    const onClose = vi.fn()
+    toaster.create({ title: 'Failed', type: 'error' })
+    toaster.create({ onClose, title: 'Saved', type: 'success' })
+    toaster.create({ title: 'Saved again', type: 'success' })
+    expect(onClose.mock.calls).toEqual([[false]])
+    await advance(7900)
+    expect(titles()).toEqual(['Failed'])
+    await advance(200)
+    expect(titles()).toEqual(['Saved again'])
     await advance(4700)
-    expect(titles()).toEqual(['4'])
+    expect(titles()).toEqual(['Saved again'])
     await advance(300)
+    expect(titles()).toEqual([])
+  })
+
+  it.each([
+    ['a newer failure', { title: 'Next', type: 'error' as const }],
+    ['a toast with an Undo', undoToast({ message: 'Next', onUndo: vi.fn() })],
+  ])('replaces a failure with %s, and drops what waits', (_what, next) => {
+    const onClose = vi.fn()
+    toaster.create({ title: 'Failed', type: 'error' })
+    toaster.create({ onClose, title: 'Saved', type: 'success' })
+    toaster.create(next)
+    expect(titles()).toEqual(['Next'])
+    expect(onClose.mock.calls).toEqual([[false]])
+    for (const { id } of toaster.visible()) toaster.dismiss(id)
     expect(titles()).toEqual([])
   })
 
@@ -75,25 +105,25 @@ describe('the toaster', () => {
     expect(titles()).toEqual([])
   })
 
-  it('shows a waiting failure before what waited longer', () => {
-    for (const title of ['1', '2', '3', '4']) toaster.create({ title, type: 'info' })
-    for (const title of ['first failure', 'second failure']) toaster.create({ title, type: 'error' })
-    expect(titles()).toEqual(['1', '2', '3'])
-    for (const { id } of toaster.visible()) toaster.dismiss(id)
-    expect(titles()).toEqual(['first failure', 'second failure', '4'])
-  })
-
   it('gives a toast its time again after the app was away', async () => {
     toaster.create({ title: 'Failed', type: 'error' })
     await advance(7000)
     toaster.pause()
     toaster.create({ title: 'Made while away', type: 'success' })
     await advance(60_000)
-    expect(titles()).toEqual(['Failed', 'Made while away'])
     toaster.resume()
-    await advance(4900)
-    expect(titles()).toEqual(['Failed', 'Made while away'])
-    await advance(3200)
+    await advance(7900)
+    expect(titles()).toEqual(['Failed'])
+    await advance(200)
+    expect(titles()).toEqual(['Made while away'])
+  })
+
+  it('gives a covered Undo its time again after the app was away, before it is back on screen', async () => {
+    toaster.create(undoToast({ duration: 6000, message: 'Removed', onUndo: () => {} }))
+    toaster.create({ title: 'Failed', type: 'error' })
+    toaster.pause()
+    toaster.resume()
+    await advance(8100)
     expect(titles()).toEqual([])
   })
 
@@ -120,7 +150,8 @@ describe('the toaster', () => {
 
   it('drops everything on a clear, the waiting ones and their callbacks included', async () => {
     const onClose = vi.fn()
-    for (const title of ['1', '2', '3', '4']) toaster.create({ onClose, title, type: 'info' })
+    toaster.create({ onClose, title: 'Failed', type: 'error' })
+    toaster.create({ onClose, title: 'Saved', type: 'success' })
     toaster.clear()
     await advance(20_000)
     expect(titles()).toEqual([])
@@ -137,6 +168,42 @@ describe('an Undo toast', () => {
     toaster.dismiss(id)
     toaster.dismiss(id)
     expect(onClose.mock.calls).toEqual([[false]])
+  })
+
+  it('comes back after what has no action, and is not told that it closed', async () => {
+    const onClose = vi.fn()
+    toaster.create(undoToast({ message: 'Block deleted', onClose, onUndo: vi.fn() }))
+    toaster.create({ title: 'Failed', type: 'error' })
+    toaster.create({ title: 'Saved', type: 'success' })
+    expect(titles()).toEqual(['Failed'])
+    await advance(8100)
+    expect(titles()).toEqual(['Saved'])
+    await advance(5000)
+    expect(titles()).toEqual(['Block deleted'])
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('goes for a newer Undo, also while something covers it', () => {
+    const onClose = vi.fn()
+    toaster.create(undoToast({ message: 'Block deleted', onClose, onUndo: vi.fn() }))
+    toaster.create({ title: 'Saved', type: 'success' })
+    const id = toaster.create(undoToast({ message: 'Sector deleted', onUndo: vi.fn() }))
+    expect(titles()).toEqual(['Sector deleted'])
+    expect(onClose.mock.calls).toEqual([[false]])
+    toaster.dismiss(id)
+    expect(titles()).toEqual([])
+  })
+
+  it("keeps to its caller's time while something covers it", async () => {
+    const onClose = vi.fn()
+    toaster.create(undoToast({ duration: 3000, message: 'Member removed', onClose, onUndo: vi.fn() }))
+    await advance(1000)
+    toaster.create({ title: 'Saved', type: 'success' })
+    await advance(2100)
+    expect(titles()).toEqual(['Saved'])
+    expect(onClose.mock.calls).toEqual([[false]])
+    await advance(3000)
+    expect(titles()).toEqual([])
   })
 
   it('goes after the time its caller gives', async () => {
@@ -162,11 +229,14 @@ describe('an Undo toast', () => {
     expect(onClose.mock.calls).toEqual([[true]])
   })
 
-  it('says it was undone when it is closed while the undo runs', async () => {
+  it.each([
+    ['closed', (id: number) => toaster.dismiss(id)],
+    ['replaced', () => toaster.create(undoToast({ message: 'Next', onUndo: vi.fn() }))],
+  ])('says it was undone when it is %s while the undo runs', async (_how, end) => {
     const onClose = vi.fn()
     const id = toaster.create(undoToast({ message: 'Moved', onClose, onUndo: () => new Promise(() => {}) }))
     void toaster.act(id)
-    toaster.dismiss(id)
+    end(id)
     expect(onClose.mock.calls).toEqual([[true]])
   })
 

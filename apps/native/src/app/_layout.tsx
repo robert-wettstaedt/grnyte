@@ -13,6 +13,7 @@ import { API_ORIGIN, app, events, flows, push, store, VERSION } from '../sync/na
 import { SignOutButton } from '../temp/signout/SignOutButton'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
 import { AppTheme } from '../theme/AppTheme'
+import { ConfirmHost } from '../ui/confirm/ConfirmHost'
 import { UploadProgress } from '../ui/pill/upload/UploadProgress'
 import { RefusalNotices } from '../ui/refusals/refusals'
 import { ToastHost } from '../ui/toast/ToastHost'
@@ -75,6 +76,7 @@ function Layout() {
         <ToastHost>
           <RefusalNotices />
         </ToastHost>
+        <ConfirmHost />
       </SignedIn>
     )
   }

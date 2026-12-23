@@ -17,6 +17,11 @@ it('puts Cancel first, so that each system places it, and answers nothing for it
   expect(answer.mock.calls).toEqual([[undefined], ['action']])
 })
 
+it('gives a message that asks nothing only its own button', () => {
+  const buttons = confirmButtons({ action: 'OK', alone: true, title: 'No connection.' }, vi.fn())
+  expect(buttons.map(({ text }) => text)).toEqual(['OK'])
+})
+
 it('leaves an action that destroys nothing plain', () => {
   const buttons = confirmButtons({ action: 'Publish', title: 'Publish?' }, vi.fn())
   expect(buttons[1]).toMatchObject({ style: 'default', text: 'Publish' })

@@ -13,18 +13,22 @@ A screen never asks which platform it runs on. It calls one component or functio
 A pair names the same props in the app's words (`destructive`), not a platform's (`buttonNegative`). A value that
 differs, and nothing else, may use `process.env.EXPO_OS` inside such a component, but never in a screen.
 
-Pairs to copy: `confirm/confirm.ts`, `toast/surface.tsx` and `toast/useBottomRoom.ts`.
+Pairs to copy: `confirm/ConfirmDialog.tsx`, `toast/surface.tsx` and `toast/useBottomRoom.ts`.
 
 ## What is here
 
 - **Toast**: `toaster.create({ title, type })` and `notifyUndo({ message, onUndo })` from `toast/toaster.ts`, from
-  anywhere once the signed-in layout is mounted: one made in a screen's first effect is dropped. At most 3 show at
-  once, for 5 s, a failure for 8 s, an Undo until it is closed. After an `await` on the network, check that the same
+  anywhere once the signed-in layout is mounted: one made in a screen's first effect is dropped. One shows at a
+  time, for 5 s, a failure for 8 s. A new one replaces it, but what has no action waits behind a failure. An Undo stays
+  until it is used, closed or replaced by a newer Undo: any other toast covers it and it comes back. Give a `duration`
+  only where the server stops accepting the Undo. After an `await` on the network, check that the same
   account is still signed in before you make one.
 - **Refusal notice**: `refusals/refusals.tsx` stands above the toasts and shows every queued write the server refused
   until someone answers it. A screen does nothing for it.
 - **Confirm step**: `await confirm({ title, action, destructive })` from `confirm/confirm.ts` answers `'action'`,
-  `'second'` or `undefined`. It is for a step that Undo cannot take back.
+  `'second'` or `undefined`, which is also the answer without the signed-in layout's `ConfirmHost`. It is for a step
+  that Undo cannot take back. A `destructive` answer vibrates, so the caller adds none. Leaving a form asks
+  with `sheet: true`. `notify({ action, title })` says something that only needs an OK.
 - **Status pill**: a navigator with `screenLayout={pillScreen}` gives each screen a pill, and a screen calls
   `usePillOffer(offer)`. An action beats a status, a state to clear and "Loading…", in that order.
 - **Screens not built yet**: an entry whose screen comes with a later change calls `notYet(name)` from `notYet.ts`, with
