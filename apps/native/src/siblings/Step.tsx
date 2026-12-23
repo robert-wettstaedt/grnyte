@@ -1,8 +1,8 @@
-import en from '@grnyte/shared/messages/en'
 import type { SheetNav } from '@grnyte/shared/navigation/siblings'
 import { router } from 'expo-router'
 import { Pressable } from 'react-native'
 import { Icon } from '../icons/Icon'
+import { m } from '../paraglide/messages'
 import { useTheme } from '../theme/useTheme'
 import { styles } from './styles'
 
@@ -11,7 +11,7 @@ export function Step({ direction, to }: { direction: 'next' | 'previous'; to: Sh
   const { text } = useTheme()
   return (
     <Pressable
-      accessibilityLabel={direction === 'next' ? en.common_nextEntry : en.common_previousEntry}
+      accessibilityLabel={direction === 'next' ? m.common_nextEntry() : m.common_previousEntry()}
       accessibilityRole="button"
       accessibilityValue={{ text: to.label }}
       onPress={() => router.replace(to.href)}

@@ -7,9 +7,30 @@ export const isImperialRegion = (region: string | undefined): boolean =>
 const celsiusToFahrenheit = (celsius: number): number => celsius * 1.8 + 32
 const fahrenheitToCelsius = (fahrenheit: number): number => (fahrenheit - 32) / 1.8
 
-/** A number in the unit it is ALREADY in, localized, never converted. */
-const formatUnit = (value: number, unit: string, locale: string, maximumFractionDigits = 0): string =>
-  new Intl.NumberFormat(locale, { maximumFractionDigits, style: 'unit', unit }).format(value)
+const SYMBOLS = {
+  celsius: '°C',
+  fahrenheit: '°F',
+  foot: 'ft',
+  inch: 'in',
+  kilometer: 'km',
+  'kilometer-per-hour': 'km/h',
+  meter: 'm',
+  mile: 'mi',
+  'mile-per-hour': 'mph',
+  millimeter: 'mm',
+}
+type Unit = keyof typeof SYMBOLS
+
+/**
+ * A number in the unit it is ALREADY in, localized, never converted.
+ * By hand, because Hermes on iOS ignores the `unit` of `style: 'unit'` and converts to the region's own.
+ */
+function formatUnit(value: number, unit: Unit, locale: string, maximumFractionDigits = 0): string {
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value)
+  const german = locale.startsWith('de')
+  const symbol = german && unit === 'mile-per-hour' ? 'mi/h' : SYMBOLS[unit]
+  return `${number}${symbol.startsWith('°') && !german ? '' : ' '}${symbol}`
+}
 
 /** "18°C" / "18 °C" / "64°F" for a Celsius value: the unit from the reader's system, the spacing from their language. */
 export const formatCelsius = (celsius: number, locale: string, imperial: boolean): string =>
@@ -77,7 +98,7 @@ export const temperatureField = (
 
 /** The unit a distance reads best in. To the nearest 10 from 100 m (300 ft) on, but exact below: the feed
  *  reports how far a pin moved, and a 4 m nudge must not read as "0 m". */
-const pickDistanceUnit = (metres: number, imperial: boolean): { unit: string; value: number } => {
+const pickDistanceUnit = (metres: number, imperial: boolean): { unit: Unit; value: number } => {
   if (imperial) {
     const feet = metres / 0.3048
     return metres < 1609.344

@@ -1,9 +1,8 @@
-import en from '@grnyte/shared/messages/en'
 import { useEffect, useState } from 'react'
 import { Text } from 'react-native'
+import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 import type { Refusal } from '../api'
-import { fill } from '../message'
 import { ActionButton } from '../ui/ActionButton'
 import { AuthPage } from '../ui/AuthPage'
 import { Field } from '../ui/Field'
@@ -30,8 +29,9 @@ export function CodeScreen({
   onSubmit: (code: string) => Promise<Refusal | undefined>
   /** When the code was mailed, if not just now. */
   sentAt?: number
-  subtitle: string
-  title: string
+  /** Called here, as the page is keyed by the language and its parent is not. */
+  subtitle: () => string
+  title: () => string
 }) {
   const colors = useTheme()
   const [code, setCode] = useState('')
@@ -68,12 +68,12 @@ export function CodeScreen({
   // A locked code takes no more tries: only a new one helps, so the resend shows at once.
   const locked = refusal?.code === 'auth_codeLocked'
   return (
-    <AuthPage subtitle={subtitle} title={title}>
+    <AuthPage subtitle={subtitle()} title={title()}>
       <Field
         autoFocus
-        hint={en.auth_codeLifetime}
+        hint={m.auth_codeLifetime()}
         kind="code"
-        label={en.auth_codeLabel}
+        label={m.auth_codeLabel()}
         name="code"
         onChangeText={type}
         onSubmit={() => {
@@ -85,7 +85,7 @@ export function CodeScreen({
       <ActionButton
         busy={confirm.busy}
         disabled={code.length < LENGTH || locked}
-        label={en.auth_codeContinue}
+        label={m.auth_codeContinue()}
         onPress={() => check(code)}
         testID="submit"
       />
@@ -93,12 +93,12 @@ export function CodeScreen({
         <Text
           style={{ color: colors.muted, fontSize: 15, minHeight: 48, textAlign: 'center', textAlignVertical: 'center' }}
         >
-          {fill(en.auth_codeResendIn, { time: `${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}` })}
+          {m.auth_codeResendIn({ time: `${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}` })}
         </Text>
       ) : (
         <ActionButton
           busy={resend.busy}
-          label={en.auth_codeResend}
+          label={m.auth_codeResend()}
           onPress={() => {
             setLast('resend')
             void resend.submit()
@@ -107,7 +107,7 @@ export function CodeScreen({
           testID="resend"
         />
       )}
-      <ActionButton label={en.auth_codeGoBack} lead={en.auth_codeWrongAddress} onPress={onBack} quiet testID="back" />
+      <ActionButton label={m.auth_codeGoBack()} lead={m.auth_codeWrongAddress()} onPress={onBack} quiet testID="back" />
     </AuthPage>
   )
 }

@@ -1,5 +1,5 @@
-import en from '@grnyte/shared/messages/en'
 import { Button, View } from 'react-native'
+import { m } from '../paraglide/messages'
 import { ThemedText } from '../theme/ThemedText'
 import { useTheme } from '../theme/useTheme'
 
@@ -7,8 +7,8 @@ import { useTheme } from '../theme/useTheme'
 export function TryAgain({ onRetry }: { onRetry: () => void }) {
   return (
     <View style={{ backgroundColor: useTheme().background, flex: 1, gap: 12, justifyContent: 'center', padding: 24 }}>
-      <ThemedText testID="storeUnreadable">{en.auth_storeUnreadable}</ThemedText>
-      <Button onPress={onRetry} title={en.common_retry} />
+      <ThemedText testID="storeUnreadable">{m.auth_storeUnreadable()}</ThemedText>
+      <Button onPress={onRetry} title={m.common_retry()} />
     </View>
   )
 }

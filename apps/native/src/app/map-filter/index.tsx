@@ -1,5 +1,4 @@
 import { isParsedFilterActive } from '@grnyte/shared/map/explore/filter'
-import en from '@grnyte/shared/messages/en'
 import { router } from 'expo-router'
 import { startTransition } from 'react'
 import { useDraft } from '../../map/explore/filter/draft'
@@ -9,6 +8,7 @@ import { useFilterOptions } from '../../map/explore/filter/useFilterOptions'
 import { useMatches } from '../../map/explore/match/useMatches'
 import { NO_FILTER, useExplore } from '../../map/explore/state'
 import { SheetBar } from '../../map/sheet/SheetBar'
+import { m } from '../../paraglide/messages'
 
 export default function MapFilterRoute() {
   const { filter, setFilter } = useExplore()
@@ -26,13 +26,13 @@ export default function MapFilterRoute() {
         actions={[
           {
             disabled: !isParsedFilterActive(filter) && !isParsedFilterActive(draft),
-            label: en.common_reset,
+            label: m.common_reset(),
             onPress: () => apply(NO_FILTER),
           },
-          { label: en.common_apply, onPress: () => apply(draft), primary: true },
+          { label: m.common_apply(), onPress: () => apply(draft), primary: true },
         ]}
         onClose={router.back}
-        title={en.common_filter}
+        title={m.common_filter()}
       />
       <FilterForm
         draft={rest}

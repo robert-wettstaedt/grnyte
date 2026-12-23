@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import { useState } from 'react'
 import { Pressable, StyleSheet } from 'react-native'
+import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 import { useMedia } from '../access'
 import type { MediaFile } from '../files'
@@ -19,9 +19,9 @@ type Props = {
 }
 
 const LABEL = {
-  media: en.common_playVideo,
-  preparing: en.media_videoPreparing,
-  unavailable: en.media_videoUnavailable,
+  media: m.common_playVideo,
+  preparing: m.media_videoPreparing,
+  unavailable: m.media_videoUnavailable,
 }
 
 /** A photo or a video at a given height, as wide as its shape asks for. */
@@ -48,9 +48,9 @@ export function MediaTile({ compact = false, file, height, onPress }: Props) {
         />
       )
     }
-    if (state === 'preparing') return <TileNotice icon="hourglass" text={compact ? undefined : en.media_preparing} />
+    if (state === 'preparing') return <TileNotice icon="hourglass" text={compact ? undefined : m.media_preparing()} />
     if (state === 'unavailable') {
-      return <TileNotice icon="image-off" text={compact ? undefined : en.media_unavailable} />
+      return <TileNotice icon="image-off" text={compact ? undefined : m.media_unavailable()} />
     }
     return (
       <VideoPoster fit="cover" guid={guid} missing={<TileNotice icon="play" />} onAspect={setPosterAspect} preview />
@@ -59,7 +59,7 @@ export function MediaTile({ compact = false, file, height, onPress }: Props) {
 
   return (
     <Pressable
-      accessibilityLabel={guid != null ? LABEL[state] : failed ? en.media_photoFailed : en.media_openImage}
+      accessibilityLabel={guid != null ? LABEL[state]() : failed ? m.media_photoFailed() : m.media_openImage()}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [

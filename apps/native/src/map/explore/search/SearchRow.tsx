@@ -1,8 +1,8 @@
-import en from '@grnyte/shared/messages/en'
 import { ICONS } from '@grnyte/shared/theme/icons'
 import { Stack } from 'expo-router'
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import type { SearchBarCommands } from 'react-native-screens'
+import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
 import { filterLabel } from './filterLabel'
 
@@ -44,7 +44,7 @@ export function SearchRow({ filtered, onFilter, onFocus, onSearch, ref, search, 
           onBlur: () => onFocus(false),
           onChangeText: ({ nativeEvent }) => onSearch(nativeEvent.text),
           onFocus: () => onFocus(true),
-          placeholder: en.common_searchShort,
+          placeholder: m.common_searchShort(),
           // With an empty title, what keeps the field open in one row on an iPhone.
           placement: 'integrated',
           ref: bar,
@@ -56,7 +56,7 @@ export function SearchRow({ filtered, onFilter, onFocus, onSearch, ref, search, 
           {
             accessibilityLabel: filterLabel(filtered),
             icon: { name: ICONS.filter.sf, type: 'sfSymbol' },
-            label: en.common_filter,
+            label: m.common_filter(),
             onPress: onFilter,
             tintColor: filtered ? tint : undefined,
             type: 'button',

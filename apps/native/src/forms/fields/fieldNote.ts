@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import type { Refusal } from '../../auth/api'
 import { message } from '../../auth/message'
+import { m } from '../../paraglide/messages'
 
 /** One line of text in a form. */
 export type TextFieldProps = {
@@ -23,12 +23,12 @@ type Shown = Pick<TextFieldProps, 'hint' | 'name' | 'optional' | 'value'> & {
   refusedValue?: string
 }
 
-const OPTIONAL = `${en.common_optional[0].toUpperCase()}${en.common_optional.slice(1)}`
+const optionalNote = () => m.common_optional().replace(/^./, (first) => first.toUpperCase())
 
 /** What stands below a field: what is wrong with it, or else that it is optional and its hint. */
 export function fieldNote({ asked, hint, name, optional, refusal, refusedValue, value }: Shown) {
-  if (asked && !optional && value.trim() === '') return { failed: true, note: en.form_required }
+  if (asked && !optional && value.trim() === '') return { failed: true, note: m.form_required() }
   if (refusal?.field === name && value === refusedValue) return { failed: true, note: message(refusal) }
-  const note = optional ? [OPTIONAL, hint].filter(Boolean).join('. ') : hint
+  const note = optional ? [optionalNote(), hint].filter(Boolean).join('. ') : hint
   return { failed: false, note }
 }

@@ -1,10 +1,10 @@
-import en from '@grnyte/shared/messages/en'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { View } from 'react-native'
+import { m } from '../../../paraglide/messages'
 import { PageNotice } from './PageNotice'
 
 const meta = {
-  args: { hint: en.media_preparingHint, icon: 'hourglass', title: en.media_preparing },
+  args: { hint: '', icon: 'hourglass', title: '' },
   component: PageNotice,
   decorators: [
     (Story) => (
@@ -18,4 +18,6 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-export const Preparing: Story = {}
+export const Preparing: Story = {
+  render: (args) => <PageNotice {...args} hint={m.media_preparingHint()} title={m.media_preparing()} />,
+}

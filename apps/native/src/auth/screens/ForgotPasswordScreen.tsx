@@ -1,5 +1,5 @@
-import en from '@grnyte/shared/messages/en'
 import { useState } from 'react'
+import { m } from '../../paraglide/messages'
 import type { Refusal } from '../api'
 import { blank } from '../message'
 import { ActionButton } from '../ui/ActionButton'
@@ -25,20 +25,20 @@ export function ForgotPasswordScreen({
   return (
     <AuthPage
       refusal={refusal}
-      subtitle={contested ? en.auth_forgotContestedSubtitle : en.auth_forgotCodeSubtitle}
-      title={en.auth_forgotTitle}
+      subtitle={contested ? m.auth_forgotContestedSubtitle() : m.auth_forgotCodeSubtitle()}
+      title={m.auth_forgotTitle()}
     >
       <Field
         kind="email"
-        label={en.auth_email}
+        label={m.auth_email()}
         name="email"
         onChangeText={setEmail}
         onSubmit={send}
         refusal={refusal}
         value={email}
       />
-      <ActionButton busy={busy} label={en.auth_sendResetCode} onPress={() => send()} testID="submit" />
-      <ActionButton label={en.auth_backToSignIn} onPress={onSignIn} quiet testID="signIn" />
+      <ActionButton busy={busy} label={m.auth_sendResetCode()} onPress={() => send()} testID="submit" />
+      <ActionButton label={m.auth_backToSignIn()} onPress={onSignIn} quiet testID="signIn" />
     </AuthPage>
   )
 }

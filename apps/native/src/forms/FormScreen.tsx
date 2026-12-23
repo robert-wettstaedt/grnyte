@@ -1,9 +1,9 @@
-import en from '@grnyte/shared/messages/en'
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AccessibilityInfo, Keyboard } from 'react-native'
 import type { Refusal } from '../auth/api'
 import { message } from '../auth/message'
 import { saveFailed } from '../feedback/haptics'
+import { m } from '../paraglide/messages'
 import type { Action } from './bar'
 import { CheckContext, createClaim, type Check } from './fields/CheckContext'
 import { FormBar } from './FormBar'
@@ -57,7 +57,7 @@ export function FormScreen({
       waiting.current = undefined
       if (!latest.current.incomplete) return latest.current.onPress()
       setAsked((count) => count + 1)
-      AccessibilityInfo.announceForAccessibility(en.form_required)
+      AccessibilityInfo.announceForAccessibility(m.form_required())
     }, 100)
   }
   return (

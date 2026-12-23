@@ -9,10 +9,10 @@ import {
   Text,
 } from '@expo/ui/jetpack-compose'
 import { height, verticalScroll } from '@expo/ui/jetpack-compose/modifiers'
-import en from '@grnyte/shared/messages/en'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { Fragment, useState } from 'react'
 import { nativeIcon } from '../../icons/nativeIcon'
+import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 import type { ActionScreen, MenuEntry } from '../rules/entries'
 import { menuGroups, menuItem } from '../rules/menu'
@@ -39,7 +39,7 @@ export function MoreMenu({ entries, onSelect, screen }: Props) {
   return (
     <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint} style={host}>
       <Box>
-        <TileButton {...look} icon="more" label={en.common_more} onPress={show} />
+        <TileButton {...look} icon="more" label={m.common_more()} onPress={show} />
         <DropdownMenuPopup
           expanded={open}
           modifiers={[verticalScroll()]}

@@ -18,10 +18,10 @@ import {
   Shapes,
   weight,
 } from '@expo/ui/jetpack-compose/modifiers'
-import en from '@grnyte/shared/messages/en'
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Keyboard } from 'react-native'
 import { nativeIcon } from '../../../icons/nativeIcon'
+import { m } from '../../../paraglide/messages'
 import type { SearchRowRef } from './SearchRow'
 
 /** Height, text and margin are Google Maps': Material's own field is taller, with smaller text. */
@@ -97,7 +97,7 @@ export function PillField({ label, onFocus, onSearch, placeholder, ref, start = 
                 change('')
               }}
             >
-              <Icon accessibilityLabel={en.map_clearSearch} name={nativeIcon('close')} size={24} />
+              <Icon accessibilityLabel={m.map_clearSearch()} name={nativeIcon('close')} size={24} />
             </IconButton>
           )}
           {trailing}

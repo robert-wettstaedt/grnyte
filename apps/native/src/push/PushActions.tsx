@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { ActionButton } from '../auth/ui/ActionButton'
+import { m } from '../paraglide/messages'
 
 /** The ask card's buttons: the ask itself, or the way to the system's settings once it was refused. */
 export function PushActions({
@@ -22,7 +22,7 @@ export function PushActions({
   if (state === 'denied') {
     return (
       <View style={{ flexDirection: 'row' }}>
-        <ActionButton label={en.push_openSettings} onPress={onOpenSettings} outlined testID="push-settings" />
+        <ActionButton label={m.push_openSettings()} onPress={onOpenSettings} outlined testID="push-settings" />
       </View>
     )
   }
@@ -30,14 +30,16 @@ export function PushActions({
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <ActionButton
         busy={busy}
-        label={en.push_enable}
+        label={m.push_enable()}
         onPress={() => {
           setBusy(true)
           void onEnable().finally(() => setBusy(false))
         }}
         testID="push-enable"
       />
-      {dismissible ? <ActionButton label={en.push_dismiss} onPress={onDismiss} outlined testID="push-dismiss" /> : null}
+      {dismissible ? (
+        <ActionButton label={m.push_dismiss()} onPress={onDismiss} outlined testID="push-dismiss" />
+      ) : null}
     </View>
   )
 }

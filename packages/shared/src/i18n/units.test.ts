@@ -8,7 +8,7 @@ import {
   isImperialRegion,
   temperatureField,
 } from '#i18n/units'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 it.each([
   ['US', true],
@@ -82,6 +82,7 @@ it.each([
   [12.4, 'en', false, '12 km/h'],
   [12.4, 'de', false, '12 km/h'],
   [12.4, 'en', true, '8 mph'],
+  [12.4, 'de', true, '8 mi/h'],
   [0, 'en', false, '0 km/h'],
 ])('formatWind(%d, %s, imperial %s) is %s', (kmh, locale, imperial, text) => {
   expect(formatWind(kmh, locale, imperial)).toBe(text)
@@ -96,4 +97,19 @@ it.each([
   [0.1, 'en', true, '0.004 in'],
 ])('formatRain(%d, %s, imperial %s) is %s', (mm, locale, imperial, text) => {
   expect(formatRain(mm, locale, imperial)).toBe(text)
+})
+
+it('never asks Intl for a unit: Hermes on iOS picks its own', () => {
+  const { NumberFormat } = Intl
+  const format = vi.spyOn(Intl, 'NumberFormat').mockImplementation(function (locale, options) {
+    return new NumberFormat(locale, options)
+  })
+  for (const imperial of [false, true]) {
+    for (const write of [formatCelsius, formatMetres, formatRain, formatWind]) write(18, 'en', imperial)
+    temperatureField('en', imperial).format(18)
+  }
+
+  expect(format).toHaveBeenCalled()
+  expect(format.mock.calls.filter(([, options]) => options?.style === 'unit')).toEqual([])
+  format.mockRestore()
 })

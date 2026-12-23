@@ -1,7 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import { useStatus } from '@powersync/react'
 import { use } from 'react'
-import { fill } from '../../../auth/message'
+import { m } from '../../../paraglide/messages'
 import { essentialsSynced } from '../../../sync/essentials'
 import type { PillOffer } from '../pill'
 import { UploadContext } from '../upload/UploadProgress'
@@ -19,6 +18,6 @@ export function AppOffers({ focused }: { focused: boolean }) {
   const uploading = focused && status.connected && upload.total >= LONG_UPLOAD
 
   usePillOffer(arriving ? SYNCING : undefined)
-  usePillOffer(uploading ? { kind: 'status', label: fill(en.queued_uploading, upload) } : undefined)
+  usePillOffer(uploading ? { kind: 'status', label: m.queued_uploading(upload) } : undefined)
   return null
 }

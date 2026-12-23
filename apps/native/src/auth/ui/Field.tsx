@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import { useState, type ComponentRef, type Ref, type RefObject } from 'react'
 import { Platform, Pressable, Text, TextInput, View, type TextInputProps } from 'react-native'
+import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 import type { Refusal } from '../api'
 import { message } from '../message'
@@ -25,14 +25,12 @@ const KINDS = {
     autoCapitalize: 'none',
     autoComplete: 'new-password',
     autoCorrect: false,
-    placeholder: en.auth_passwordPlaceholder,
     textContentType: 'newPassword',
   },
   password: {
     autoCapitalize: 'none',
     autoComplete: 'current-password',
     autoCorrect: false,
-    placeholder: en.auth_passwordPlaceholder,
     textContentType: 'password',
   },
   username: { autoCapitalize: 'none', autoComplete: 'username-new', autoCorrect: false, textContentType: 'username' },
@@ -112,6 +110,8 @@ export function Field({
               color: colors.text,
               flex: 1,
               fontSize: 17,
+              // iOS reuses the code's field for the next page and keeps its spacing unless told otherwise.
+              letterSpacing: 0,
               minHeight: 48,
               paddingHorizontal: 14,
               paddingVertical: 10,
@@ -122,6 +122,7 @@ export function Field({
           submitBehavior={next == null ? 'blurAndSubmit' : 'submit'}
           testID={name}
           {...(kind === 'code' ? { value } : { defaultValue: initial })}
+          placeholder={secret ? m.auth_passwordPlaceholder() : undefined}
           {...KINDS[kind]}
           {...input}
         />
@@ -133,7 +134,7 @@ export function Field({
             testID={`${name}-show`}
           >
             <Text style={{ color: colors.tint, fontSize: 15, fontWeight: '600' }}>
-              {shown ? en.auth_passwordHide : en.auth_passwordShow}
+              {shown ? m.auth_passwordHide() : m.auth_passwordShow()}
             </Text>
           </Pressable>
         )}

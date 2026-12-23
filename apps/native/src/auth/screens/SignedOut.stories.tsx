@@ -20,6 +20,7 @@ const meta = {
       signIn: async (email) => code(email, false),
       signUp: async (email) => code(email, false),
     },
+    locale: 'en',
     onOpenLegal: nothing,
     onSignedIn: nothing,
   },

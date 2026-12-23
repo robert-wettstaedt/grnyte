@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import type { IconName } from '@grnyte/shared/theme/icons'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
+import { m } from '../../paraglide/messages'
 import { MAX_TEXT_SCALE } from '../a11y/textScale'
 import { useAnnounce } from '../a11y/useAnnounce'
 import { Slide } from '../motion/Slide'
@@ -45,7 +45,7 @@ export function ToastCard({
             <ToastAction busy={toast.busy} label={toast.action.label} onPress={onAct} testID="toastAction" />
           )}
           <Pressable
-            accessibilityLabel={en.common_close}
+            accessibilityLabel={m.common_close()}
             accessibilityRole="button"
             onPress={onClose}
             style={({ pressed }) => [styles.close, pressed && styles.pressed]}

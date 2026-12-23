@@ -32,6 +32,10 @@ describe('the app variant', () => {
     })
   })
 
+  it('offers English and German in the system settings of both platforms', () => {
+    expect(appConfig({}).plugins).toContainEqual(['expo-localization', { supportedLocales: ['en', 'de'] }])
+  })
+
   it('gives each variant its own icon', () => {
     expect(appConfig({}).icon).not.toBe(appConfig(PROD).icon)
   })

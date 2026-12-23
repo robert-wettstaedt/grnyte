@@ -1,6 +1,6 @@
 import { FieldGroup } from '@expo/ui'
-import en from '@grnyte/shared/messages/en'
 import { Fragment } from 'react'
+import { m } from '../../paraglide/messages'
 import { toggleRow } from '../explore/filter/rows/toggleRow'
 import { SheetForm } from '../sheet/SheetForm'
 import type { LayerEntry } from './entries'
@@ -14,8 +14,8 @@ interface Props {
 /** Every layer of the map with its switch, those that draw where the map is apart from the others. */
 export function LayersSheet({ entries, hidden, onToggle }: Props) {
   const sections = [
-    { entries: entries.filter(({ inView }) => inView), title: en.map_layersInView },
-    { entries: entries.filter(({ inView }) => !inView), title: en.map_layersOutOfView },
+    { entries: entries.filter(({ inView }) => inView), title: m.map_layersInView() },
+    { entries: entries.filter(({ inView }) => !inView), title: m.map_layersOutOfView() },
   ].filter((section) => section.entries.length > 0)
 
   return (

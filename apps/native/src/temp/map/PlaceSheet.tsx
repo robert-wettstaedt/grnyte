@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import { Button, Text, useColorScheme, View } from 'react-native'
 import { openDirections } from '../../handoff/open'
 import type { Place } from '../../map/markers/places/places'
+import { m } from '../../paraglide/messages'
 
 export const SHEET = 200
 
@@ -38,13 +38,13 @@ export function PlaceSheet({ bottom, onClose, onShow, place }: Props) {
         {place.name}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        <Button onPress={onShow} testID="showOnMap" title={en.map_showOnMap} />
+        <Button onPress={onShow} testID="showOnMap" title={m.map_showOnMap()} />
         <Button
           onPress={() => openDirections({ lat: place.at[1], long: place.at[0] })}
           testID="directions"
-          title={en.common_directions}
+          title={m.common_directions()}
         />
-        <Button onPress={onClose} testID="closePlace" title={en.common_close} />
+        <Button onPress={onClose} testID="closePlace" title={m.common_close()} />
       </View>
     </View>
   )

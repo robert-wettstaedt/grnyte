@@ -1,6 +1,6 @@
-import { formatLocalDate } from '@grnyte/shared/i18n/relativeTime'
 import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useTimeAgo } from '../../../i18n/ago'
 import type { MediaFile } from '../../files'
 import { BarFade } from './BarFade'
 import { Capsule } from './Capsule'
@@ -10,8 +10,7 @@ const BESIDE = 96
 
 /** Who uploaded the file, and when. */
 export function ViewerTitle({ file: { createdAt, uploader }, shown }: { file: MediaFile; shown: boolean }) {
-  // shortcut: English and never "3 days ago", until the language runtime brings the locale (#1301).
-  const date = formatLocalDate(createdAt, 'en')
+  const date = useTimeAgo(createdAt)
   const { width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   // The system lets a wide title run under its buttons.

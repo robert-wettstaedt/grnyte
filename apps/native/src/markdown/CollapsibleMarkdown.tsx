@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import { useState } from 'react'
 import { Pressable, Text, useWindowDimensions, View, type ViewStyle } from 'react-native'
+import { m } from '../paraglide/messages'
 import { useTheme } from '../theme/useTheme'
 import { Markdown } from './Markdown'
 
@@ -45,7 +45,7 @@ export function CollapsibleMarkdown({ markdown }: { markdown: string }) {
           style={{ alignSelf: 'center', justifyContent: 'center', minHeight: 48, paddingHorizontal: 16 }}
         >
           <Text style={{ color: colors.tint, fontSize: 14, fontWeight: '500' }}>
-            {expanded ? en.common_showLess : en.common_showMore}
+            {expanded ? m.common_showLess() : m.common_showMore()}
           </Text>
         </Pressable>
       ) : null}

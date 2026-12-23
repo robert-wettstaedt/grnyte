@@ -1,8 +1,7 @@
 import { FieldGroup, ListItem, Text } from '@expo/ui'
 import type { FirstAscensionistGroup } from '@grnyte/shared/entities/guidebook/firstAscensionist/group'
 import type { ParsedRouteFilter } from '@grnyte/shared/map/explore/filter'
-import en from '@grnyte/shared/messages/en'
-import { fill } from '../../../../auth/message'
+import { m } from '../../../../paraglide/messages'
 import { SheetForm } from '../../../sheet/SheetForm'
 import { isChosen, toggleClimber } from '../edit'
 import { selectable } from '../rows/selectable'
@@ -34,14 +33,14 @@ export function ClimberList({ climbers, draft, me, onChange, search }: Props) {
   )
   return (
     <SheetForm>
-      {mine != null && term === '' && <FieldGroup.Section>{row(mine, en.filter_firstAscentByMe)}</FieldGroup.Section>}
+      {mine != null && term === '' && <FieldGroup.Section>{row(mine, m.filter_firstAscentByMe())}</FieldGroup.Section>}
       <FieldGroup.Section>
         {listed.map((climber) => row(climber))}
         {/* Without a search an empty list has not been read yet. */}
-        {term !== '' && found.length === 0 && <Text>{en.filter_noResults}</Text>}
+        {term !== '' && found.length === 0 && <Text>{m.filter_noResults()}</Text>}
         {found.length > listed.length && (
           <FieldGroup.SectionFooter>
-            <Text>{fill(en.filter_firstAscensionistsMore, { count: found.length - listed.length })}</Text>
+            <Text>{m.filter_firstAscensionistsMore({ count: found.length - listed.length })}</Text>
           </FieldGroup.SectionFooter>
         )}
       </FieldGroup.Section>

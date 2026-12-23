@@ -5,3 +5,4 @@ expo-env.d.ts
 dist/
 reports/
 .stryker-tmp/
+src/paraglide/

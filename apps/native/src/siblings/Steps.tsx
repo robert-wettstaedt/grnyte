@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import type { SheetNav } from '@grnyte/shared/navigation/siblings'
 import { Animated, View } from 'react-native'
+import { m } from '../paraglide/messages'
 import { ThemedText } from '../theme/ThemedText'
 import { useSpring } from '../ui/motion/useSpring'
 import { Step } from './Step'
@@ -17,7 +17,7 @@ export function Steps({ nav }: { nav?: null | SheetNav }) {
       {/* As tall as the buttons: VoiceOver orders by the top edge, and would read it after "Next". */}
       <View accessibilityRole="text" accessible style={{ height: 44, justifyContent: 'center' }}>
         <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.text}>
-          {en.common_position.replace('{position}', `${nav.position}`).replace('{total}', `${nav.total}`)}
+          {m.common_position({ position: nav.position, total: nav.total })}
         </ThemedText>
       </View>
       <Step direction="next" to={nav.next} />

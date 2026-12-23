@@ -1,5 +1,6 @@
 import { sortByName } from '@grnyte/shared/i18n/collator'
 import { mergeMapLayers, readMapLayers, type MapLayer } from '@grnyte/shared/map/layers/stored'
+import { getLocale } from '../../../paraglide/runtime'
 
 export interface RegionRow {
   name: null | string
@@ -10,8 +11,7 @@ export interface RegionRow {
 
 /** The layers of every region the reader belongs to, as the web stacks and merges them. */
 export function layersOf(rows: readonly RegionRow[]): MapLayer[] {
-  // shortcut: English order until the language runtime lands (#1301).
-  const byName = sortByName(rows, 'en', ({ nid }) => nid)
+  const byName = sortByName(rows, getLocale(), ({ nid }) => nid)
   return mergeMapLayers(byName.flatMap(({ settings }) => readMapLayers(storedSetting(settings, 'mapLayers')).layers))
 }
 

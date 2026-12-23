@@ -1,9 +1,9 @@
-import en from '@grnyte/shared/messages/en'
 import { usePathname } from 'expo-router'
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui'
 import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context'
 import { Icon } from '../../icons/Icon'
+import { m } from '../../paraglide/messages'
 import { BarInsetContext } from '../../shell/barInset'
 import { useOwnName } from '../../shell/ownName'
 import { ProfileIcon } from '../../shell/ProfileIcon'
@@ -41,7 +41,7 @@ export default function TabsLayout() {
                     <Icon color={color} name={tab.icon} />
                   )
                 }
-                label={en[tab.label]}
+                label={m[tab.label]()}
                 shape={bar.item}
               />
             </TabTrigger>

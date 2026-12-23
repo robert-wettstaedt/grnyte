@@ -1,5 +1,5 @@
-import en from '@grnyte/shared/messages/en'
 import { Text, View } from 'react-native'
+import { m } from '../paraglide/messages'
 import { useTheme } from '../theme/useTheme'
 import { cardFor, type PushView } from './push'
 import { PushActions } from './PushActions'
@@ -15,9 +15,9 @@ interface Props {
 }
 
 const TEXTS = {
-  denied: { body: en.push_deniedBodyApp, title: en.push_deniedTitle },
-  prompt: { body: en.push_promptBody, title: en.push_promptTitle },
-  unavailable: { body: en.push_unavailable, title: undefined },
+  denied: { body: m.push_deniedBodyApp, title: m.push_deniedTitle },
+  prompt: { body: m.push_promptBody, title: m.push_promptTitle },
+  unavailable: { body: m.push_unavailable, title: undefined },
 }
 
 /**
@@ -46,10 +46,10 @@ export function PushSetup({ dismissible = false, onDismiss, onEnable, onOpenSett
       <View style={{ gap: 4 }}>
         {title == null ? null : (
           <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 17, fontWeight: '600' }}>
-            {title}
+            {title()}
           </Text>
         )}
-        <Text style={{ color: colors.muted, fontSize: 15 }}>{body}</Text>
+        <Text style={{ color: colors.muted, fontSize: 15 }}>{body()}</Text>
       </View>
       <PushActions
         dismissible={dismissible}

@@ -1,9 +1,9 @@
 import { rungSpans, scaleRungs, type Grade, type GradingScale } from '@grnyte/shared/entities/guidebook/grade/label'
 import { barHeight, moveThumb, rungCounts, rungOf } from '@grnyte/shared/entities/guidebook/grade/range'
-import en from '@grnyte/shared/messages/en'
 import { getGradeColor } from '@grnyte/shared/theme/colors'
 import { useState } from 'react'
 import { View } from 'react-native'
+import { m } from '../../../../paraglide/messages'
 import { ThemedText } from '../../../../theme/ThemedText'
 import { TOUCH } from './GradeThumb'
 import { GradeTrack } from './GradeTrack'
@@ -39,7 +39,7 @@ export function GradeRange({ countByGrade, grades, onChange, scale, value }: Pro
     <View>
       <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'space-between' }}>
         <ThemedText maxFontSizeMultiplier={2} numberOfLines={1} style={{ fontSize: 17 }}>
-          {en.filter_grade}
+          {m.filter_grade()}
         </ThemedText>
         <ThemedText maxFontSizeMultiplier={2} numberOfLines={1} style={{ fontSize: 15 }} testID="gradeRange">
           {`${rungs[low]?.label ?? '—'} – ${rungs[high]?.label ?? '—'}`}

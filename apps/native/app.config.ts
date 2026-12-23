@@ -55,6 +55,7 @@ export function appConfig(env: Env): ExpoConfig {
       '@maplibre/maplibre-react-native',
       ['expo-notifications', { mode: apns }],
       'expo-background-task',
+      ['expo-localization', { supportedLocales: ['en', 'de'] }],
       // WorkManager creates its database by reflection at launch, and R8 removes the constructor it calls.
       [
         'expo-build-properties',

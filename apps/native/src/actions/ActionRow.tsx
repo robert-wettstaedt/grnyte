@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import type { ComponentProps, ReactNode } from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { switchedOn } from '../feedback/haptics'
+import { m } from '../paraglide/messages'
 import { rowActions, type ActionScreen, type RowAction } from './rules/entries'
 import { ActionTile } from './tile/ActionTile'
 import { EDGE } from './tile/look'
@@ -32,10 +32,10 @@ type Tile = ComponentProps<typeof ActionTile>
 /** The actions under a place's or route's header, the same for every role: Directions stands out, or else Favorite. */
 export function ActionRow({ children, onDirections, onShare, onShowOnMap, save, screen }: Props) {
   const tiles: Partial<Record<RowAction, Tile>> = {
-    ...(onDirections && { directions: { icon: 'navigation', label: en.common_directions, onPress: onDirections } }),
-    ...(onShowOnMap && { 'show-on-map': { icon: 'map-pin', label: en.map_showOnMap, onPress: onShowOnMap } }),
+    ...(onDirections && { directions: { icon: 'navigation', label: m.common_directions(), onPress: onDirections } }),
+    ...(onShowOnMap && { 'show-on-map': { icon: 'map-pin', label: m.map_showOnMap(), onPress: onShowOnMap } }),
     save: saveTile(save),
-    share: { icon: 'share', label: en.share_share, onPress: onShare },
+    share: { icon: 'share', label: m.share_share(), onPress: onShare },
   }
   const actions = rowActions(screen, Object.keys(tiles) as RowAction[])
   const gap = (useWindowDimensions().width < NARROW ? 5 : GAP) - 2 * EDGE
@@ -50,7 +50,7 @@ export function ActionRow({ children, onDirections, onShare, onShowOnMap, save, 
 }
 
 function saveTile(save: null | SaveState | undefined): Tile {
-  const tile = { icon: 'bookmark', label: en.favorites_label } as const
+  const tile = { icon: 'bookmark', label: m.favorites_label() } as const
   if (!save) return { ...tile, selected: false }
   const { count, onToggle, saved } = save
   return {

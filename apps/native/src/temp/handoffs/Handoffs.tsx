@@ -1,8 +1,8 @@
-import en from '@grnyte/shared/messages/en'
 import { usePowerSync, useQuery } from '@powersync/react'
 import { Button, Text, View } from 'react-native'
 import { openDirections, shareLink } from '../../handoff/open'
 import { saveFavorite } from '../../handoff/save'
+import { m } from '../../paraglide/messages'
 import { useSignedIn } from '../../sync/collections'
 
 /** Temporary: save, share and directions on one synced block, until the place screens call them (#1272). */
@@ -24,10 +24,10 @@ export function Handoffs() {
       <Button
         onPress={() => void saveFavorite(db, account, { entityId: block.nid, entityType: 'block', saved: !saved })}
         testID="save"
-        title={saved ? en.favorites_remove : en.favorites_add}
+        title={saved ? m.favorites_remove() : m.favorites_add()}
       />
-      <Button onPress={() => shareLink(`/blocks/${block.nid}`)} testID="share" title={en.share_share} />
-      <Button onPress={() => openDirections(block)} testID="directions" title={en.common_directions} />
+      <Button onPress={() => shareLink(`/blocks/${block.nid}`)} testID="share" title={m.share_share()} />
+      <Button onPress={() => openDirections(block)} testID="directions" title={m.common_directions()} />
     </View>
   )
 }

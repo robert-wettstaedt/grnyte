@@ -1,10 +1,10 @@
-import en from '@grnyte/shared/messages/en'
 import { Text } from 'react-native'
+import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 
 export type LegalPage = 'privacy' | 'terms'
 
-const TITLES: Record<LegalPage, string> = { privacy: en.legal_privacy_title, terms: en.legal_terms_title }
+const TITLES: Record<LegalPage, () => string> = { privacy: m.legal_privacy_title, terms: m.legal_terms_title }
 
 /** The terms notice: `text` with `{terms}` and `{privacy}` as links to the web pages. */
 export function TermsLine({ onOpen, text }: { onOpen: (page: LegalPage) => void; text: string }) {
@@ -21,7 +21,7 @@ export function TermsLine({ onOpen, text }: { onOpen: (page: LegalPage) => void;
             style={{ textDecorationLine: 'underline' }}
             testID={part}
           >
-            {TITLES[part as LegalPage]}
+            {TITLES[part as LegalPage]()}
           </Text>
         ) : (
           part

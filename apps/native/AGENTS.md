@@ -49,6 +49,8 @@ By concern, no barrels:
   answer. `saveFailed` is the exception: the answer is what it reports.
 - `src/handoff/`: what a guidebook screen writes or hands to another app: save a favorite, share a link, open
   directions. `open.ts` touches the device; the rest are plain `.ts` rules with Node tests.
+- `src/i18n/`: the app's language (`locale.ts`), a moment as "3 hours ago" (`ago.ts`), the `Intl` APIs Hermes lacks
+  (`intl.ts`) and a story with every shared format.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the
   directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
 - `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for one line
@@ -69,9 +71,21 @@ By concern, no barrels:
   `sync/native.ts`, exist only for the debug screen.
 - `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps.
 
-Import the shared library as `@grnyte/shared/<path>`, never through its `#` aliases. Copy is read from the
-catalogue's English JSON (`@grnyte/shared/messages/en`) until the language runtime lands; a plural entry cannot
-be formatted that way.
+Import the shared library as `@grnyte/shared/<path>`, never through its `#` aliases.
+
+## Copy and language
+
+- Copy is `m.some_key()` from `src/paraglide/messages`, never the catalogue's JSON. `paraglide.mjs` compiles that
+  folder (ignored) whenever Metro, Vitest or `npm run check` starts. After a catalogue edit beside a running Metro,
+  `npm run generate:paraglide -w @grnyte/native`.
+- The language is the system's for the app: the first one grnyte ships, else English. `getLocale()` from
+  `src/paraglide/runtime` answers it; pass it to the shared formatters.
+- It can change while the app runs. The React Compiler keeps a message for as long as its component is mounted, so
+  whatever shows text is keyed by the language, close to the root: `Stack`, the notices and each signed-out page.
+  Key the text, not a component that holds state or opens the database. A constant holds
+  `m.key`, not `m.key()`; ESLint refuses the call where it would run at load.
+- A new message that needs another `Intl` API than the shared formatters use has to be tried on a device. Hermes has
+  `Collator`, `DateTimeFormat` and `NumberFormat` (no compact notation on iOS); `src/i18n/intl.ts` adds four more.
 
 ## Commands
 

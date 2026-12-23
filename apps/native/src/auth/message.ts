@@ -1,13 +1,13 @@
-import en from '@grnyte/shared/messages/en'
+import { m } from '../paraglide/messages'
 import type { Refusal } from './api'
 
 export const APP_NAME = 'grnyte'
 
 /** Refusals whose code is not a catalogue key, by code or by `code:field`. */
-const LINES: Record<string, string> = {
-  api_version_retired: en.appUpdate_requiredTitle,
-  app_update_required: en.appUpdate_requiredTitle,
-  'invalid_request:email': en.auth_emailInvalid,
+const LINES: Record<string, () => string> = {
+  api_version_retired: m.appUpdate_requiredTitle,
+  app_update_required: m.appUpdate_requiredTitle,
+  'invalid_request:email': m.auth_emailInvalid,
 }
 
 /** The first empty field's refusal, as the web's forms word it, so a press on the button always answers. */
@@ -17,28 +17,23 @@ export function blank(fields: Record<string, string>): Refusal | undefined {
   return { code: field === 'email' ? 'auth_emailInvalid' : 'form_required', field }
 }
 
-/** `text` with each `{name}` replaced by its param. */
-export function fill(text: string, params: Record<string, unknown> = {}): string {
-  return text.replace(/\{(\w+)\}/g, (place, name: string) => (name in params ? String(params[name]) : place))
-}
+/** Every key is `domain_name`. This keeps out what any object has, such as `toString` and `__proto__`. */
+const KEY = /^[a-z]\w*_/i
 
-/** What a refusal says on screen. English until the language runtime lands (#1301). */
+export const isMessage = (code: string): code is keyof typeof m => KEY.test(code) && code in m
+
+/** What a refusal says on screen. */
 export function message({ code, field, message: text, params }: Refusal): string {
   // Only `refused_for_security` carries a text of its own.
   if (text != null) return text
-  const line =
-    LINES[`${code}:${field}`] ??
-    LINES[code] ??
-    (Object.hasOwn(en, code) ? (en as Record<string, unknown>)[code] : undefined)
-  const worded = typeof line === 'string' ? line : counted(line, params?.count)
-  return fill(worded ?? en.auth_unexpectedError, params)
+  if (!KEY.test(code)) return m.auth_unexpectedError()
+  const key = isMessage(code) ? code : 'auth_unexpectedError'
+  const line = (LINES[`${code}:${field}`] ?? LINES[code] ?? m[key]) as (params: Refusal['params']) => string
+  return line(params)
 }
 
-// shortcut: English one/other of a `count` only, replaced by the language runtime (#1301).
-function counted(line: unknown, count: unknown): string | undefined {
-  const [{ match } = { match: undefined }] = (Array.isArray(line) ? line : []) as { match?: Record<string, string> }[]
-  return match?.[`countPlural=${count === 1 ? 'one' : 'other'}`]
-}
+/** The sign-in screens' terms notice, as the web composes it. `TermsLine` fills the places with its links. */
+export const termsAgree = () => `${m.auth_termsAgree({ name: APP_NAME })} {terms} & {privacy}.`
 
-/** The sign-in screens' terms notice, as the web composes it. */
-export const TERMS_AGREE = `${fill(en.auth_termsAgree, { name: APP_NAME })} {terms} & {privacy}.`
+/** The profile step's terms notice, for `TermsLine` too. */
+export const profileTerms = () => m.auth_profileTerms({ privacy: '{privacy}', terms: '{terms}' })

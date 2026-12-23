@@ -1,5 +1,4 @@
 import de from '@grnyte/shared/messages/de'
-import en from '@grnyte/shared/messages/en'
 import { toSheetNav } from '@grnyte/shared/navigation/siblings'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState, type ComponentProps } from 'react'
@@ -10,7 +9,7 @@ import { SiblingPill } from './SiblingPill'
 
 const blocks = (count: number) => Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `Block ${i + 1}` }))
 const nav = toSheetNav(blocks(12), 3, () => '/')
-const action = { label: en.routes_log, onPress: () => undefined }
+const action = { label: 'Log', onPress: () => undefined }
 
 type Pill = ComponentProps<typeof SiblingPill>
 

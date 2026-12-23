@@ -5,6 +5,7 @@ import { ProfileScreen } from '../auth/screens/ProfileScreen'
 import type { LegalPage } from '../auth/ui/TermsLine'
 import { ExploreProvider } from '../map/explore/state'
 import { MapLayersProvider } from '../map/layers/state'
+import type { Locale } from '../paraglide/runtime'
 import { essentialsSynced } from '../sync/essentials'
 import { AppStack } from './AppStack'
 
@@ -15,6 +16,7 @@ import { AppStack } from './AppStack'
 export function Screens({
   account,
   completeProfile,
+  locale,
   newAccount,
   onOpenLegal,
   onShown,
@@ -23,6 +25,7 @@ export function Screens({
 }: {
   account: string
   completeProfile: Flows['completeProfile']
+  locale: Locale
   newAccount: boolean
   onOpenLegal: (page: LegalPage) => void
   /** The app itself shows, not the profile step: an account without a profile cannot register for push. */
@@ -70,12 +73,13 @@ export function Screens({
     return (
       <MapLayersProvider>
         <ExploreProvider>
-          <AppStack />
+          <AppStack key={locale} />
         </ExploreProvider>
       </MapLayersProvider>
     )
   return (
     <ProfileScreen
+      key={locale}
       onOpenLegal={onOpenLegal}
       onSignOut={onSignOut}
       onSubmit={async (values) => {

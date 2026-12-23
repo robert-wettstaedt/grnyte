@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import { DatabaseSync } from 'node:sqlite'
 import { expect, it } from 'vitest'
+import { m } from '../paraglide/messages'
 import { FILE_SQL, toMediaFile, type FileRow } from './files'
 
 const ROW: FileRow = {
@@ -38,7 +38,7 @@ it('has no shape without both sizes', () => {
 })
 
 it('names a deleted uploader, and nobody while the row has not synced', () => {
-  expect(toMediaFile({ ...ROW, created_by: null, username: null }).uploader).toBe(en.profile_deleted)
+  expect(toMediaFile({ ...ROW, created_by: null, username: null }).uploader).toBe(m.profile_deleted())
   expect(toMediaFile({ ...ROW, username: null }).uploader).toBeUndefined()
 })
 

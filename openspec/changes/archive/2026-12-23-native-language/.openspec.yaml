@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1301
+x-paths:
+  - apps/native/**
+  - packages/shared/src/i18n/**
+  - package-lock.json
+  - eslint.config.js
+  - .prettierignore
+  - .agents/skills/grnyte-verify-native/SKILL.md
+  - .agents/skills/add-i18n-keys/SKILL.md
+  - openspec/changes/add-native-app/tasks.md

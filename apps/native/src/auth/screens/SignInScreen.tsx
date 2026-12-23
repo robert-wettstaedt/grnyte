@@ -1,8 +1,8 @@
-import en from '@grnyte/shared/messages/en'
 import { useRef, useState, type ComponentRef } from 'react'
 import type { TextInput } from 'react-native'
+import { m } from '../../paraglide/messages'
 import type { Refusal } from '../api'
-import { APP_NAME, blank, fill, TERMS_AGREE } from '../message'
+import { APP_NAME, blank, termsAgree } from '../message'
 import { ActionButton } from '../ui/ActionButton'
 import { AuthPage } from '../ui/AuthPage'
 import { Field } from '../ui/Field'
@@ -33,12 +33,12 @@ export function SignInScreen({
     async (mail: string, word: string) => blank({ email: mail, password: word }) ?? onSubmit(mail, word),
   )
   const send = (typed = password) => void submit(email.trim(), typed)
-  const title = create ? en.auth_createAccount : en.auth_signIn
+  const title = create ? m.auth_createAccount() : m.auth_signIn()
   return (
-    <AuthPage refusal={refusal} subtitle={create ? en.auth_signUpSubtitle : en.auth_signInSubtitle} title={title}>
+    <AuthPage refusal={refusal} subtitle={create ? m.auth_signUpSubtitle() : m.auth_signInSubtitle()} title={title}>
       <Field
         kind="email"
-        label={en.auth_email}
+        label={m.auth_email()}
         name="email"
         next={passwordField}
         onChangeText={setEmail}
@@ -46,9 +46,9 @@ export function SignInScreen({
         value={email}
       />
       <Field
-        hint={create ? en.auth_passwordHint : undefined}
+        hint={create ? m.auth_passwordHint() : undefined}
         kind={create ? 'newPassword' : 'password'}
-        label={en.auth_password}
+        label={m.auth_password()}
         name="password"
         onChangeText={setPassword}
         onSubmit={send}
@@ -57,15 +57,15 @@ export function SignInScreen({
         value={password}
       />
       <ActionButton busy={busy} label={title} onPress={() => send()} testID="submit" />
-      {!create && <ActionButton label={en.auth_forgotTitle} onPress={onForgot} quiet testID="forgot" />}
+      {!create && <ActionButton label={m.auth_forgotTitle()} onPress={onForgot} quiet testID="forgot" />}
       <ActionButton
-        label={create ? en.auth_signIn : en.auth_createAccount}
-        lead={create ? en.auth_haveAccount : fill(en.auth_noAccount, { name: APP_NAME })}
+        label={create ? m.auth_signIn() : m.auth_createAccount()}
+        lead={create ? m.auth_haveAccount() : m.auth_noAccount({ name: APP_NAME })}
         onPress={onSwitch}
         quiet
         testID="switch"
       />
-      <TermsLine onOpen={onOpenLegal} text={TERMS_AGREE} />
+      <TermsLine onOpen={onOpenLegal} text={termsAgree()} />
     </AuthPage>
   )
 }

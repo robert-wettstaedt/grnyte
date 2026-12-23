@@ -1,8 +1,8 @@
-import en from '@grnyte/shared/messages/en'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import { m } from '../../../../paraglide/messages'
 import { useTheme } from '../../../../theme/useTheme'
 import { GradeThumb, TOUCH } from './GradeThumb'
 
@@ -55,7 +55,7 @@ export function GradeTrack({ disabled, ends: [low, high], labels, onMove, width 
         <GradeThumb
           disabled={disabled || step === 0}
           grade={labels[low]}
-          label={`${en.filter_grade} min`}
+          label={`${m.filter_grade()} min`}
           limits={[0, high]}
           moving={moving[0]}
           onMove={(rung) => onMove(0, rung)}
@@ -69,7 +69,7 @@ export function GradeTrack({ disabled, ends: [low, high], labels, onMove, width 
         <GradeThumb
           disabled={disabled || step === 0}
           grade={labels[high]}
-          label={`${en.filter_grade} max`}
+          label={`${m.filter_grade()} max`}
           limits={[low, last]}
           moving={moving[1]}
           onMove={(rung) => onMove(1, rung)}

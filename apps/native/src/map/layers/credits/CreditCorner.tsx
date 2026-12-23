@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import { Pressable, Text } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { m } from '../../../paraglide/messages'
 import { useMapTheme } from '../../useMapTheme'
 
 const EDGE = 8
@@ -24,7 +24,7 @@ export function CreditCorner({ bottom, onPress, right = 0 }: Props) {
   const theme = useMapTheme()
   return (
     <Pressable
-      accessibilityHint={en.map_showAttribution}
+      accessibilityHint={m.map_showAttribution()}
       accessibilityRole="button"
       onPress={onPress}
       style={{

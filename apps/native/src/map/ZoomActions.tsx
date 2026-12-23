@@ -1,5 +1,5 @@
-import en from '@grnyte/shared/messages/en'
 import { View } from 'react-native'
+import { m } from '../paraglide/messages'
 
 interface Props {
   /** Points at the bottom that something covers. */
@@ -14,10 +14,10 @@ export function ZoomActions({ bottom, onZoom, top }: Props) {
   return (
     <View
       accessibilityActions={[
-        { label: en.map_zoomIn, name: 'increment' },
-        { label: en.map_zoomOut, name: 'decrement' },
+        { label: m.map_zoomIn(), name: 'increment' },
+        { label: m.map_zoomOut(), name: 'decrement' },
       ]}
-      accessibilityLabel={en.map_label}
+      accessibilityLabel={m.map_label()}
       accessibilityRole="adjustable"
       accessible
       onAccessibilityAction={({ nativeEvent }) => onZoom(nativeEvent.actionName === 'increment' ? 1 : -1)}

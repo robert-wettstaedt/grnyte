@@ -1,5 +1,5 @@
-import en from '@grnyte/shared/messages/en'
 import { Stack } from 'expo-router'
+import { m } from '../../../paraglide/messages'
 
 export interface ClimberSearchProps {
   onSearch: (text: string) => void
@@ -16,7 +16,7 @@ export function ClimberSearch({ onSearch }: ClimberSearchProps) {
           hideWhenScrolling: false,
           obscureBackground: false,
           onChangeText: ({ nativeEvent }) => onSearch(nativeEvent.text),
-          placeholder: en.common_searchShort,
+          placeholder: m.common_searchShort(),
           placement: 'stacked',
         },
       }}

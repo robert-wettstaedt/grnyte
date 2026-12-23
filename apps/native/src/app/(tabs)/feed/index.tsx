@@ -1,5 +1,6 @@
 import { Link, Stack } from 'expo-router'
 import { FlatList } from 'react-native'
+import { m } from '../../../paraglide/messages'
 import { useBarInset } from '../../../shell/barInset'
 import { useTheme } from '../../../theme/useTheme'
 
@@ -11,7 +12,7 @@ export default function Feed() {
   const { tint } = useTheme()
   return (
     <>
-      <Stack.Screen options={{ title: 'Feed' }} />
+      <Stack.Screen options={{ title: m.tab_feed() }} />
       <FlatList
         contentContainerStyle={{ paddingBottom: barInset }}
         data={ROWS}

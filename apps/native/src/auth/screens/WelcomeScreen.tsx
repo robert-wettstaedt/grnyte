@@ -1,21 +1,21 @@
-import en from '@grnyte/shared/messages/en'
 import { Image, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import icon from '../../../assets/icon.png'
+import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
-import { APP_NAME, TERMS_AGREE } from '../message'
+import { APP_NAME, termsAgree } from '../message'
 import { ActionButton } from '../ui/ActionButton'
 import { TermsLine, type LegalPage } from '../ui/TermsLine'
 
 /** The app's first screen, as the installed web app's: what it is, then the two ways in. */
 export function WelcomeScreen({
-  notice,
+  endedByItself = false,
   onCreateAccount,
   onOpenLegal,
   onSignIn,
 }: {
-  /** Why the app is back here, said once: the session ended without the person signing out. */
-  notice?: string
+  /** The app is back here without the person signing out, which it says. */
+  endedByItself?: boolean
   onCreateAccount: () => void
   onOpenLegal: (page: LegalPage) => void
   onSignIn: () => void
@@ -39,9 +39,9 @@ export function WelcomeScreen({
           <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 34, fontWeight: '700' }}>
             {APP_NAME}
           </Text>
-          <Text style={{ color: colors.muted, fontSize: 16, textAlign: 'center' }}>{en.landing_tagline}</Text>
+          <Text style={{ color: colors.muted, fontSize: 16, textAlign: 'center' }}>{m.landing_tagline()}</Text>
         </View>
-        {notice != null && (
+        {endedByItself && (
           <Text
             accessibilityLiveRegion="polite"
             accessibilityRole="alert"
@@ -56,12 +56,12 @@ export function WelcomeScreen({
             }}
             testID="notice"
           >
-            {notice}
+            {m.auth_sessionEnded()}
           </Text>
         )}
-        <ActionButton label={en.auth_createAccount} onPress={onCreateAccount} testID="createAccount" />
-        <ActionButton label={en.auth_welcomeSignIn} onPress={onSignIn} outlined testID="signIn" />
-        <TermsLine onOpen={onOpenLegal} text={TERMS_AGREE} />
+        <ActionButton label={m.auth_createAccount()} onPress={onCreateAccount} testID="createAccount" />
+        <ActionButton label={m.auth_welcomeSignIn()} onPress={onSignIn} outlined testID="signIn" />
+        <TermsLine onOpen={onOpenLegal} text={termsAgree()} />
       </View>
     </View>
   )

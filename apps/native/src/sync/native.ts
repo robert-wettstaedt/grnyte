@@ -1,4 +1,3 @@
-import en from '@grnyte/shared/messages/en'
 import { channelFor } from '@grnyte/shared/push/channel'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 import { PowerSyncDatabase } from '@powersync/react-native'
@@ -30,8 +29,9 @@ import { createApi } from '../auth/api'
 import { createAuth } from '../auth/client'
 import { createFlows } from '../auth/flows'
 import { guard } from '../auth/guard'
-import { fill } from '../auth/message'
 import { sessionStore } from '../auth/session'
+import { followSystem } from '../i18n/locale'
+import { m } from '../paraglide/messages'
 import { createPush, type PushDeps } from '../push/push'
 import { refusalNotice } from './refusal'
 import { createStart } from './start'
@@ -91,7 +91,7 @@ async function channel() {
   if (Platform.OS === 'android') {
     await setNotificationChannelAsync(CHANNEL, {
       importance: AndroidImportance.DEFAULT,
-      name: en.push_channelUploadsSync,
+      name: m.push_channelUploadsSync(),
     })
   }
   return CHANNEL
@@ -119,7 +119,7 @@ async function remind(queued: number) {
     return dismissNotificationAsync(REMINDER)
   }
   await scheduleNotificationAsync({
-    content: { body: fill(en.queued_reminderBody, { count: queued }), title: en.queued_reminderTitle },
+    content: { body: m.queued_reminderBody({ count: queued }), title: m.queued_reminderTitle() },
     identifier: REMINDER,
     trigger: { channelId: await channel(), seconds: REMINDER_S, type: SchedulableTriggerInputTypes.TIME_INTERVAL },
   })
@@ -232,6 +232,8 @@ AppState.addEventListener('change', (state) => {
 
 // Defined when the module loads, which `index.ts` does before the router: Android runs it with no screen mounted.
 defineTask(SEND_TASK, async () => {
+  // No layout follows the system's language here, and a refusal is worded in it.
+  followSystem()
   const next = await guard(store)
   if (next.show === 'app') await app.background(next.account)
   // The system may suspend the app once this returns.
