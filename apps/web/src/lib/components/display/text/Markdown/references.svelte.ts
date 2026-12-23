@@ -7,6 +7,7 @@ import { usersByIds } from '$lib/entities/membership/user/model/resources.svelte
 import type { QueryResource } from '$lib/sync/resource/resource.svelte'
 import { quietly } from '$lib/ui/connectivity/pill.svelte'
 import type { MarkdownReference, MarkdownReferencesIds } from '@grnyte/shared/markdown/remark-references'
+import { unresolvedReferences, type ReadAnswer } from '@grnyte/shared/markdown/unresolved'
 import { expectingMore } from '@grnyte/shared/sync/phase'
 
 /**
@@ -16,7 +17,7 @@ import { expectingMore } from '@grnyte/shared/sync/phase'
  *
  * Any requested id the query does not answer is surfaced as a placeholder rather than
  * left alone, since an unenriched token renders as literal `!blocks:12!` in the prose.
- * See {@link unresolved} for which placeholder, and why offline gets its own.
+ * See {@link unresolvedReferences} for which placeholder, and why offline gets its own.
  */
 export function markdownReferences(ids: () => MarkdownReferencesIds) {
   // Quietly: a reference resolving in prose says nothing about the screen, so it never holds its pill.
@@ -68,35 +69,12 @@ function resolveReferences(ids: () => MarkdownReferencesIds) {
     (user) => user.username,
   )
 
-  /**
-   * Every requested id the query did not answer, labelled by why we think it did not.
-   *
-   * An answered result is authoritative: the id is not there because the target was deleted, so it
-   * gets a tombstone. A store that never synced does not answer, so an id missing from it gets the
-   * softer "not available" instead: it may be perfectly alive, on a device that never synced it.
-   *
-   * Still loading and online is neither: return nothing and let the name arrive. The alternative is
-   * a placeholder that flashes in the middle of a sentence and is then replaced.
-   *
-   * Something must be emitted in both of the first two cases, because an unenriched `!blocks:12!`
-   * does not match the render plugin's pattern at all and survives into the page as literal text.
-   */
-  const unresolved = (
-    type: EntityType,
-    requested: number[],
-    resource: QueryResource<MarkdownReference[]>,
-  ): MarkdownReference[] => {
-    // Still coming: emit nothing rather than a placeholder that flashes mid-sentence. Every other
-    // phase (partial and error too) must emit one, or the raw token renders as text.
-    if (expectingMore(resource.phase)) return []
+  // Offline, a stream that ever synced answers from disk, so a synced guidebook still tombstones.
+  const answerOf = ({ phase }: QueryResource<MarkdownReference[]>): ReadAnswer =>
+    expectingMore(phase) ? 'arriving' : phase.kind === 'answered' ? 'answered' : 'unanswered'
 
-    // Offline, a stream that ever synced answers from disk, so a synced guidebook still tombstones.
-    const authoritative = resource.phase.kind === 'answered'
-
-    return requested
-      .filter((id) => !resource.data.some((ref) => ref.id === id))
-      .map((id) => ({ id, missing: true, name: '', type, unavailable: !authoritative }))
-  }
+  const unresolved = (type: EntityType, requested: number[], resource: QueryResource<MarkdownReference[]>) =>
+    unresolvedReferences(type, requested, resource.data, answerOf(resource))
 
   return {
     get data(): MarkdownReference[] {

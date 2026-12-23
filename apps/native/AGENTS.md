@@ -26,6 +26,9 @@ By concern, no barrels:
   `Row` (`row/`), so the loading and the loaded state share one tree and one height. Colours sit in `colors.ts`.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), with its style, the tile policy and the
   directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
+- `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for one line
+  in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
+  `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
   folder imports another; `src/app/` passes what one needs from the other. Nothing outside `src/temp/` and
   `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception, to go with

@@ -126,7 +126,7 @@ export const remarkReferences: Plugin<[RemarkReferencesOptions], Root> = ({ encl
             value: decoded === REFERENCE_TOMBSTONE ? labels.notFound(type) : labels.unavailable(type),
           },
         ],
-        data: { hName: 'span', hProperties: { class: 'reference-missing' } },
+        data: { hName: 'span', hProperties: { class: 'reference-missing' }, missing: true },
         type: 'strong',
       }
       return [tombstone]

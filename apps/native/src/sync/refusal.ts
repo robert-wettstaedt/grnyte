@@ -24,11 +24,15 @@ const LINE = {
   reorder: en.queued_subjectReorder,
 }
 
-/** What was not saved, as the web's notice words it: a nameless block goes by its place, anything else is "Unnamed". */
+/** A nameless block goes by its place in the area, anything else is "Unnamed", as on the web. */
+export const displayName = (name: null | string, order?: null | number) =>
+  name?.trim() || (order == null ? en.common_unnamed : `${en.common_block} ${order + 1}`)
+
+/** What was not saved, as the web's notice words it. */
 export const subjectLine = ({ kind, name, order, what }: Subject) =>
   fill(LINE[what], {
     kind: KIND[kind],
-    name: name.trim() || (order == null ? en.common_unnamed : `${en.common_block} ${order + 1}`),
+    name: displayName(name, order),
   })
 
 /**

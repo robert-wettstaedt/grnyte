@@ -1,4 +1,4 @@
-import type { Image, ImageReference, Link, LinkReference, Root, Strong } from 'mdast'
+import type { Definition, Image, ImageReference, Link, LinkReference, Resource, Root, Strong, Text } from 'mdast'
 import { type Plugin } from 'unified'
 import { visit } from 'unist-util-visit'
 
@@ -18,7 +18,7 @@ import { visit } from 'unist-util-visit'
  * `rehype-sanitize` would do this too, and a great deal else, but the pipeline emits no raw HTML
  * (there is no `rehype-raw` on it), so the URL is the only thing left to sanitize.
  */
-const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:'])
+export const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:'])
 
 /**
  * Whether a URL is one of those, with a relative one counting as safe.
@@ -43,24 +43,22 @@ function isSafeUrl(url: string): boolean {
  * A refused link becomes `strong`, exactly as `remarkDisableLinks` renders one, so the words
  * somebody wrote still read as they wrote them: the text of a link is content, the target is not.
  *
- * Reference syntax counts too: `[text][id]` holds an identifier resolved against a `definition`, so
- * a guard on `link`/`image` alone lets `[x][i]` + `[i]: javascript:...` through as a live anchor.
+ * Reference syntax counts too: `[text][id]` becomes a plain link here, resolved as `mdast-util-to-hast`
+ * does it (upper-cased, first definition wins), so the URL that is checked is the one that is drawn.
  */
 export const remarkSafeUrls: Plugin<[], Root> = () => (tree) => {
-  // Keyed AND resolved as `mdast-util-to-hast` does it: upper-cased, and first definition wins on a
-  // repeated identifier (CommonMark). Taking the last would check a URL the renderer never uses.
-  const definitions = new Map<string, string>()
+  const definitions = new Map<string, Definition>()
   visit(tree, 'definition', (node) => {
     const id = node.identifier.toUpperCase()
 
     if (!definitions.has(id)) {
-      definitions.set(id, node.url)
+      definitions.set(id, node)
     }
   })
 
   // `undefined` means no matching definition, which reverts to literal text downstream: safe.
-  const targetOf = (node: Image | ImageReference | Link | LinkReference): string | undefined =>
-    node.type === 'image' || node.type === 'link' ? node.url : definitions.get(node.identifier.toUpperCase())
+  const targetOf = (node: Image | ImageReference | Link | LinkReference) =>
+    'url' in node ? node : definitions.get(node.identifier.toUpperCase())
 
   visit(tree, (node, index, parent) => {
     if (parent == null || index == null) {
@@ -68,22 +66,27 @@ export const remarkSafeUrls: Plugin<[], Root> = () => (tree) => {
     }
 
     if (node.type === 'link' || node.type === 'linkReference') {
-      const url = targetOf(node)
+      const target = targetOf(node)
 
-      if (url != null && !isSafeUrl(url)) {
-        const strong: Strong = { children: node.children, type: 'strong' }
-        parent.children[index] = strong as (typeof parent.children)[number]
+      if (target != null) {
+        parent.children[index] = linkTo(target, node.children) as (typeof parent.children)[number]
       }
 
       return
     }
 
     if (node.type === 'image' || node.type === 'imageReference') {
-      const url = targetOf(node)
+      const target = targetOf(node)
 
-      if (url != null && !isSafeUrl(url)) {
-        parent.children[index] = { type: 'text', value: node.alt ?? '' } as (typeof parent.children)[number]
+      if (target != null) {
+        parent.children[index] = imageOf(target, node.alt) as (typeof parent.children)[number]
       }
     }
   })
 }
+
+const linkTo = ({ title, url }: Resource, children: Link['children']): Link | Strong =>
+  isSafeUrl(url) ? { children, title, type: 'link', url } : { children, type: 'strong' }
+
+const imageOf = ({ title, url }: Resource, alt: Image['alt']): Image | Text =>
+  isSafeUrl(url) ? { alt, title, type: 'image', url } : { type: 'text', value: alt ?? '' }

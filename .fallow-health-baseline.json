@@ -692,11 +692,6 @@
       "crap_moderate": {
         "count": 3
       }
-    },
-    "packages/shared/src/markdown/remark-safe-urls.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
     }
   },
   "runtime_coverage_findings": [],

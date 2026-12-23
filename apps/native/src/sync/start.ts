@@ -68,6 +68,7 @@ export function createStart(deps: StartDeps) {
         away: () => void
         collections: Collections
         db: AbstractPowerSyncDatabase
+        openedAt: number
         reconnect: () => void
         stop: () => void
         /** The upload in flight, settled once it has told what it left. */
@@ -226,6 +227,8 @@ export function createStart(deps: StartDeps) {
       away: () => void (leftAt ??= deps.now()),
       collections: buildCollections(db),
       db,
+      // In whole seconds, as the sync stamps its streams.
+      openedAt: Math.floor(deps.now() / 1000) * 1000,
       reconnect,
       stop: stopListening,
     }
@@ -256,6 +259,8 @@ export function createStart(deps: StartDeps) {
 
     /** The open database, for reads. */
     database: () => open?.db,
+    /** When it opened: a stream synced since then has caught up. */
+    openedAt: () => open?.openedAt,
 
     /** Ends this device's session and clears it. Answers the changes not uploaded yet instead, unless `discard`. */
     signOut: ({ discard = false } = {}) =>
