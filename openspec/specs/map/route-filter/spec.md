@@ -84,7 +84,7 @@ applies, so the map under it, the detail indicator and the explore screen reflec
 
 ### Requirement: The detail indicator names an active filter
 
-The detail screen indicator SHALL also be shown while only a filter is active, and SHALL name what
+On the web, the detail screen indicator SHALL also be shown while only a filter is active, and SHALL name what
 narrows the map: the search text, that filters are on, or both. Its clear control SHALL clear the
 search text and the filter together, leaving the detail open.
 
@@ -103,6 +103,11 @@ search text and the filter together, leaving the detail open.
 - **WHEN** the reader presses the clear control and then closes the detail
 - **THEN** the map SHALL draw every block while the detail is open, and the explore screen SHALL
   show no search text and no filter
+
+#### Scenario: The native app
+
+- **WHEN** a filter is on and the reader of the native app opens a block
+- **THEN** no indicator SHALL be shown, and the search row SHALL stay with its filter button marked
 
 ### Requirement: A grade-range filter needs no route rows on the map
 

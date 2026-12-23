@@ -15,7 +15,6 @@ function Sheet({ layers, off = [] }: { layers: MapLayer[]; off?: string[] }) {
     <LayersSheet
       entries={layerEntries(layers, TYROL)}
       hidden={hidden}
-      onClose={() => undefined}
       onToggle={(key) => setHidden(toggled(hidden, key))}
     />
   )

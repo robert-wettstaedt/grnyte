@@ -1,7 +1,7 @@
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { MapEntity } from '$lib/map/base/types'
 import type { MapCameraClaim, MapFocus } from '@grnyte/shared/map/camera'
-import { ENTITY_FOCUS_ZOOM } from '@grnyte/shared/map/tiers'
+import { boxFocus, pointFocus } from '@grnyte/shared/map/focus'
 
 /** A tap on the map, and the URL it was last seen under. */
 export interface MapTap {
@@ -89,20 +89,18 @@ export function selectedMarker(
 function framing(entity: MapEntity, { blocks, id, padding, parkingLocations }: TargetInput): MapFocus | null {
   if (entity === 'parking') {
     const parking = parkingLocations.find((location) => location.id === id)
-    return parking == null ? null : { center: [parking.lat, parking.long], minZoom: ENTITY_FOCUS_ZOOM, padding }
+    return parking == null ? null : pointFocus(parking, padding)
   }
 
   if (entity === 'blocks') {
     const block = blocks.find((candidate) => candidate.id === id)
-    return block?.geolocation == null
-      ? null
-      : { center: [block.geolocation.lat, block.geolocation.long], minZoom: ENTITY_FOCUS_ZOOM, padding }
+    return block?.geolocation == null ? null : pointFocus(block.geolocation, padding)
   }
 
   // An area is framed by the blocks under it, anywhere in its subtree.
-  const geoBlocks = blocks.filter((block) => block.geolocation != null && block.areas.some((area) => area.id === id))
-  if (geoBlocks.length === 0) return null
-  const lats = geoBlocks.map((block) => block.geolocation!.lat)
-  const lngs = geoBlocks.map((block) => block.geolocation!.long)
-  return { extent: [Math.min(...lats), Math.min(...lngs), Math.max(...lats), Math.max(...lngs)], padding }
+  const inside = blocks.filter((block) => block.areas.some((area) => area.id === id))
+  return boxFocus(
+    inside.flatMap((block) => block.geolocation ?? []),
+    padding,
+  )
 }

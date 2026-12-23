@@ -1,0 +1,96 @@
+diff --git a/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm b/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm
+--- a/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm
++++ b/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm
+@@ -162,7 +162,10 @@
+   BOOL isInFullScreenModal = nav == nil && _screenView.stackPresentation == RNSScreenStackPresentationFullScreenModal;
+   // if nav is nil, it means we can be in a fullScreen modal, so there is no nextVC, but we still want to update
+   if (vc != nil && (nextVC == vc || isInFullScreenModal || isPresentingVC)) {
+-    [RNSScreenStackHeaderConfig updateViewController:self.screenView.controller withConfig:self animated:YES];
++    // Hiding and showing the bar slides it, under reduced motion too.
++    [RNSScreenStackHeaderConfig updateViewController:self.screenView.controller
++                                          withConfig:self
++                                            animated:!UIAccessibilityIsReduceMotionEnabled()];
+     // As the header might have change in `updateViewController` we need to ensure that header height
+     // returned by the `onHeaderHeightChange` event is correct.
+     [self.screenView.controller calculateAndNotifyHeaderHeightChangeIsModal:NO];
+diff --git a/node_modules/react-native-screens/ios/RNSSearchBar.h b/node_modules/react-native-screens/ios/RNSSearchBar.h
+index 32efddb..b014b60 100644
+--- a/node_modules/react-native-screens/ios/RNSSearchBar.h
++++ b/node_modules/react-native-screens/ios/RNSSearchBar.h
+@@ -14,9 +14,9 @@
+ 
+ @interface RNSSearchBar :
+ #if defined(__cplusplus)
+-    RCTViewComponentView <UISearchBarDelegate, RCTRNSSearchBarViewProtocol>
++    RCTViewComponentView <UISearchBarDelegate, UISearchControllerDelegate, RCTRNSSearchBarViewProtocol>
+ #else
+-    UIView <UISearchBarDelegate>
++    UIView <UISearchBarDelegate, UISearchControllerDelegate>
+ #endif
+ 
+ @property (nonatomic) BOOL hideWhenScrolling;
+diff --git a/node_modules/react-native-screens/ios/RNSSearchBar.mm b/node_modules/react-native-screens/ios/RNSSearchBar.mm
+index 2345734..6d9253f 100644
+--- a/node_modules/react-native-screens/ios/RNSSearchBar.mm
++++ b/node_modules/react-native-screens/ios/RNSSearchBar.mm
+@@ -17,6 +17,7 @@ namespace react = facebook::react;
+ @implementation RNSSearchBar {
+   UISearchController *_controller;
+   UIColor *_textColor;
++  NSString *_lastKnownText;
+ 
+   // We use those booleans to log a warning if user attempts to restore
+   // default behavior after setting explicit value for the prop.
+@@ -46,6 +47,8 @@ namespace react = facebook::react;
+ #endif
+ 
+   _controller.searchBar.delegate = self;
++  _controller.delegate = self;
++  _lastKnownText = @"";
+ 
+   _isObscureBackgroundSet = NO;
+   _isHideNavigationBarSet = NO;
+@@ -91,6 +94,7 @@ namespace react = facebook::react;
+ 
+ - (void)emitOnChangeTextEventWithText:(NSString *)text
+ {
++  _lastKnownText = [text copy];
+   if (_eventEmitter != nullptr) {
+     std::dynamic_pointer_cast<const react::RNSSearchBarEventEmitter>(_eventEmitter)
+         ->onChangeText(react::RNSSearchBarEventEmitter::OnChangeText{.text = RCTStringFromNSString(text)});
+@@ -248,6 +252,18 @@ namespace react = facebook::react;
+ 
+ #pragma mark delegate methods
+ 
++// From https://github.com/software-mansion/react-native-screens/pull/5128: on iOS 27 the round X empties the field
++// without calling the search bar's delegate.
++- (void)didDismissSearchController:(UISearchController *)searchController
++{
++  if (@available(iOS 27.0, *)) {
++    NSString *text = searchController.searchBar.text ?: @"";
++    if (![_lastKnownText isEqualToString:text]) {
++      [self emitOnChangeTextEventWithText:text];
++    }
++  }
++}
++
+ - (void)searchBarTextDidBeginEditing:(UISearchBar *)searchBar
+ {
+ #if !TARGET_OS_TV
+@@ -303,7 +319,7 @@ namespace react = facebook::react;
+ 
+ - (void)clearText
+ {
+-  [_controller.searchBar setText:@""];
++  [self setText:@""];
+ }
+ 
+ - (void)toggleCancelButton:(BOOL)flag
+@@ -316,6 +332,7 @@ namespace react = facebook::react;
+ - (void)setText:(NSString *)text
+ {
+   [_controller.searchBar setText:text];
++  _lastKnownText = [_controller.searchBar.text ?: @"" copy];
+ }
+ 
+ - (void)cancelSearch

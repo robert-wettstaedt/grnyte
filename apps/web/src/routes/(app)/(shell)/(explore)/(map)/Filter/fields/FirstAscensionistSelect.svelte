@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
-  import type { FirstAscensionistGroup } from '$lib/entities/guidebook/attributes/firstAscensionist/model/dto'
   import { m } from '$lib/paraglide/messages'
+  import type { FirstAscensionistGroup } from '@grnyte/shared/entities/guidebook/firstAscensionist/group'
 
   interface Props {
     /** The signed-in user's id, for the "first ascent by me" shortcut. */

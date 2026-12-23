@@ -13,6 +13,15 @@
     "test:mutation": "stryker run stryker.config.mjs",
     "test:run": "vitest run"
   },
+  "expo": {
+    "autolinking": {
+      "ios": {
+        "buildFromSource": [
+          "RNScreens"
+        ]
+      }
+    }
+  },
   "dependencies": {
     "@azure/core-asynciterator-polyfill": "^1.0.2",
     "@expo/material-symbols": "^0.1.1",

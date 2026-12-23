@@ -2,7 +2,6 @@
   import RouteRow from '$lib/components/display/entity/EntityRow/RouteRow.svelte'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import QueryState from '$lib/components/feedback/QueryState/QueryState.svelte'
-  import { gradeLabel } from '$lib/entities/guidebook/attributes/grade/scale/label'
   import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
   import type { AscentType } from '$lib/entities/logbook/ascent/model/dto'
   import ShowMoreList from '$lib/entities/membership/user/profile/lists/ShowMoreList.svelte'
@@ -10,6 +9,7 @@
   import { m } from '$lib/paraglide/messages'
   import type { QueryResource } from '$lib/sync/resource/resource.svelte'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
+  import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
 
   // A list of route rows (projects, first ascents, favorite routes) sharing the
   // expand-to-reveal "Show on map" / "Details" behaviour. Tapping a row expands it;

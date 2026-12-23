@@ -1,11 +1,13 @@
 export interface Name extends Omit<Spot, 'radius'> {
   key: string
-  /** Its name stays below, and the others make room. */
-  settled?: boolean
+  /** Its name stays on this side, and the others make room. */
+  settled?: Side
   /** Pixels from the marker's centre to the name on a side. */
   startOf: (side: Side) => number
   width: number
 }
+
+export type NameBox = [left: number, top: number, right: number, bottom: number]
 
 export type Side = 'above' | 'below' | 'left' | 'right'
 
@@ -15,8 +17,6 @@ export interface Spot {
   x: number
   y: number
 }
-
-type Box = [left: number, top: number, right: number, bottom: number]
 
 /** Of a name, halo included. */
 export const NAME_HEIGHT = 18
@@ -28,7 +28,8 @@ const CELL = 128
 /** A name that starts further than this from its marker looks like another's. */
 const REACH = 50
 
-const boxOf = ({ startOf, width, x, y }: Name, side: Side): Box => {
+/** What a name covers on one side of its marker. */
+export const boxOf = ({ startOf, width, x, y }: Omit<Name, 'key'>, side: Side): NameBox => {
   const start = startOf(side)
   if (side === 'right') return [x + start, y - NAME_HEIGHT / 2, x + start + width, y + NAME_HEIGHT / 2]
   if (side === 'left') return [x - start - width, y - NAME_HEIGHT / 2, x - start, y + NAME_HEIGHT / 2]
@@ -36,7 +37,7 @@ const boxOf = ({ startOf, width, x, y }: Name, side: Side): Box => {
   return [x - width / 2, top, x + width / 2, top + NAME_HEIGHT]
 }
 
-const shared = (a: Box, b: Box) =>
+const shared = (a: NameBox, b: NameBox) =>
   Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
 
 /** The side of its marker where each name covers the least, the first in the list choosing first. */
@@ -48,7 +49,7 @@ export function placeNames(names: Name[], markers: Spot[]): Map<string, Side> {
     places.set(name.key, side)
     taken.add(boxOf(name, side), NAME_WEIGHT)
   }
-  for (const name of names) if (name.settled) settle(name, 'below')
+  for (const name of names) if (name.settled) settle(name, name.settled)
   for (const name of names) {
     if (name.settled) continue
     let best: Side = 'below'
@@ -84,8 +85,8 @@ export function startPast(
 
 /** What is already placed, by square of the screen: a large region has a thousand names. */
 function createTaken() {
-  const cells = new Map<string, { box: Box; weight: number }[]>()
-  const over = ([left, top, right, bottom]: Box) => {
+  const cells = new Map<string, { box: NameBox; weight: number }[]>()
+  const over = ([left, top, right, bottom]: NameBox) => {
     const keys: string[] = []
     for (let x = Math.floor(left / CELL); x <= right / CELL; x++) {
       for (let y = Math.floor(top / CELL); y <= bottom / CELL; y++) keys.push(`${x},${y}`)
@@ -93,7 +94,7 @@ function createTaken() {
     return keys
   }
   return {
-    add(box: Box, weight: number) {
+    add(box: NameBox, weight: number) {
       const one = { box, weight }
       for (const key of over(box)) {
         const cell = cells.get(key)
@@ -101,7 +102,7 @@ function createTaken() {
         else cell.push(one)
       }
     },
-    cost(box: Box): number {
+    cost(box: NameBox): number {
       const near = new Set(over(box).flatMap((key) => cells.get(key) ?? []))
       return [...near].reduce((sum, one) => sum + shared(box, one.box) * one.weight, 0)
     },

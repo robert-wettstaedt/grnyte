@@ -1,6 +1,7 @@
 import { SyncStreamConnectionMethod } from '@powersync/common'
 import { useQuery } from '@powersync/react'
 import { triggerTaskWorkerForTestingAsync } from 'expo-background-task'
+import { router } from 'expo-router'
 import { useState, type ReactNode } from 'react'
 import { Button, Platform, ScrollView, Share } from 'react-native'
 import { app, VERSION } from '../../sync/native'
@@ -59,6 +60,7 @@ export function Debug({ notice, signOut }: { notice: ReactNode; signOut: ReactNo
         title="Run background task (iOS dev build only)"
       />
       <Button onPress={() => void Share.share({ message: lines.join('\n') })} title="Share results" />
+      <Button onPress={() => router.navigate('/media')} testID="openMedia" title="Open the photos" />
       {signOut}
     </ScrollView>
   )

@@ -1,3 +1,5 @@
+import { narrowBlocks, type OpenEntity } from '@grnyte/shared/map/explore/narrow'
+import type { Counts, SummaryBlock } from '@grnyte/shared/map/explore/summary'
 import { PARKING_ZOOMS, sectorBlockZooms } from '@grnyte/shared/map/markers/fade'
 import { outlineOf, type LonLat } from '@grnyte/shared/map/markers/hull'
 import { roomZooms } from '@grnyte/shared/map/markers/room'
@@ -6,6 +8,7 @@ import type { TapTarget } from '@grnyte/shared/map/markers/tap'
 
 /** A row of `AREA_MAP_SQL`, as far as the map reads it. */
 export interface AreaRow {
+  description?: null | string
   name: string
   nid: number
   parent_fk: null | number
@@ -19,6 +22,7 @@ export interface BlockRow {
   /** JSON: the block's area with one parent. */
   area: null | string
   area_fk: null | number
+  description?: null | string
   /** JSON: `estimated`, `lat`, `long`. */
   geolocation: null | string
   /** JSON: routes per grade id, and under `none` those without a grade. */
@@ -27,6 +31,16 @@ export interface BlockRow {
   nid: number
   order: null | number
   region_fk: number
+}
+
+/** A block with a location, as {@link narrow} searches it. */
+export interface Located {
+  /** Every area it is in, up to the root. */
+  areas: { id: number }[]
+  block: Spot
+  description: string
+  id: number
+  name: string
 }
 
 /** One thing the map draws: an area or sector with its outline, a block or a parking spot. */
@@ -46,7 +60,15 @@ export interface Place extends TapTarget {
   text?: string
 }
 
-interface Located {
+interface Ref {
+  id: number
+  name: string
+  parentFk?: null | number
+  type: null | string
+}
+
+interface Spot {
+  /** Its own area with one parent, as the marker rules read it: not the whole way to the root. */
   areas: Ref[]
   at: LonLat
   count: number
@@ -57,36 +79,68 @@ interface Located {
   regionFk: number
 }
 
-interface Ref {
-  id: number
-  name: string
-  parentFk?: null | number
-  type: null | string
-}
-
 const NO_GRADES = new Map<number, number>()
 
 const parse = <T>(text: null | string): T | undefined => (text == null ? undefined : (JSON.parse(text) as T))
 
-/** Everything the map draws from the map's two reads. `copy` holds the words for a nameless block and for parking. */
-export function placesOf(
-  blockRows: readonly BlockRow[],
+/** What the search and the filter leave of the map. */
+export interface Narrowing {
+  /** The routes the filter keeps, per block. Absent without a filter. */
+  counts?: Counts
+  /** Never hidden. */
+  open: OpenEntity
+  /** Blocks holding a route the search matches. */
+  routeBlocks: ReadonlySet<number>
+  search: string
+}
+
+/** The blocks that have a location. `word` names a nameless one. */
+export function locate(blockRows: readonly BlockRow[], areaRows: readonly AreaRow[], word: string): Located[] {
+  const parents = new Map(areaRows.map(({ nid, parent_fk }) => [nid, parent_fk]))
+  const chainOf = (id: null | number | undefined): { id: number }[] =>
+    id == null ? [] : [{ id }, ...chainOf(parents.get(id))]
+  return blockRows.flatMap((row) => {
+    const block = spotOf(row, word)
+    if (block == null) return []
+    const { id, name } = block
+    return [{ areas: chainOf(row.area_fk), block, description: row.description ?? '', id, name }]
+  })
+}
+
+/** The blocks left. An open area keeps those at any depth below it. `previous` comes back where it holds the same. */
+export function narrow(
+  blocks: Located[],
   areaRows: readonly AreaRow[],
-  copy: { block: string; parking: string },
-): Place[] {
-  const blocks = blockRows.map((row) => located(row, copy.block)).filter((block) => block != null)
+  { counts, open, routeBlocks, search }: Narrowing,
+  previous?: Located[],
+): Located[] {
+  return narrowBlocks({
+    areas: areaRows.map(({ description, name, nid }) => ({ description: description ?? '', id: nid, name })),
+    blocks,
+    filterActive: counts != null,
+    open,
+    previous,
+    routeBlocks,
+    routeCountByBlock: counts?.routeCountByBlock ?? new Map(),
+    search,
+  })
+}
+
+/** Everything the map draws: `blocks` with the areas around them, and all parking. `counts` replaces the blocks' own. */
+export function placesOf(blocks: Located[], areaRows: readonly AreaRow[], parking: string, counts?: Counts): Place[] {
   const areaById = new Map(
     areaRows.map((row): [number, Ref] => [
       row.nid,
       { id: row.nid, name: row.name, parentFk: row.parent_fk, type: row.type },
     ]),
   )
+  const spots = blocks.map(({ block }) => (counts == null ? block : counted(block, counts)))
   // Hermes has no `Map.groupBy`.
-  const regions = new Map<number, Located[]>()
-  for (const block of blocks) regions.set(block.regionFk, [...(regions.get(block.regionFk) ?? []), block])
+  const regions = new Map<number, Spot[]>()
+  for (const block of spots) regions.set(block.regionFk, [...(regions.get(block.regionFk) ?? []), block])
   const tops = new Map([...regions.values()].flatMap((region) => [...crowdedTops(region, areaById)]))
 
-  const shapes = areaShapes(blocks, tops).map(({ area, blocks: inside, zooms }): Place => {
+  const shapes = areaShapes(spots, tops).map(({ area, blocks: inside, zooms }): Place => {
     const { centre, hull, kind, lone } = outlineOf(
       inside.map(({ at }) => at),
       area.type,
@@ -127,32 +181,33 @@ export function placesOf(
     })
   })
 
-  const spots = new Map<number, Place>()
+  const parkings = new Map<number, Place>()
   for (const row of areaRows) {
     for (const spot of parse<{ lat: number; long: number; nid: number }[]>(row.parking) ?? []) {
-      spots.set(spot.nid, parkingPlace(spot, copy.parking))
+      parkings.set(spot.nid, parkingPlace(spot, parking))
     }
   }
-  return [...shapes, ...full, ...spots.values()]
+  return [...shapes, ...full, ...parkings.values()]
 }
 
-function located(row: BlockRow, word: string): Located | undefined {
+const counted = (block: Spot, { gradeCountByBlock, routeCountByBlock }: Counts): Spot => ({
+  ...block,
+  count: routeCountByBlock.get(block.id) ?? 0,
+  grades: gradeCountByBlock.get(block.id) ?? NO_GRADES,
+})
+
+function spotOf(row: BlockRow, word: string): Spot | undefined {
   const spot = parse<{ estimated: number; lat: number; long: number }>(row.geolocation)
   if (spot == null) return undefined
   const area = parse<Ref & { parent?: null | Ref }>(row.area)
-  const grades = new Map<number, number>()
-  let count = 0
-  for (const [grade, routes] of Object.entries(parse<Record<string, number>>(row.grade_counts) ?? {})) {
-    count += routes
-    if (grade !== 'none') grades.set(Number(grade), routes)
-  }
+  const { gradeCounts, routeCount } = summaryOf(row)
   return {
     // Outermost first, as `areaShapes` reads them.
     areas: area == null ? [] : [...(area.parent == null ? [] : [area.parent]), area],
     at: [spot.long, spot.lat],
-    count,
+    count: routeCount,
     estimated: spot.estimated === 1,
-    grades,
+    grades: gradeCounts,
     id: row.nid,
     name: row.name || `${word} ${(row.order ?? 0) + 1}`,
     regionFk: row.region_fk,
@@ -169,3 +224,14 @@ const parkingPlace = (spot: { lat: number; long: number; nid: number }, name: st
   name,
   zooms: PARKING_ZOOMS,
 })
+
+/** A block's routes, per grade and in all: one without a grade counts in all only. */
+export function summaryOf({ grade_counts, nid }: Pick<BlockRow, 'grade_counts' | 'nid'>): SummaryBlock {
+  const gradeCounts = new Map<number, number>()
+  let routeCount = 0
+  for (const [grade, routes] of Object.entries(parse<Record<string, number>>(grade_counts) ?? {})) {
+    routeCount += routes
+    if (grade !== 'none') gradeCounts.set(Number(grade), routes)
+  }
+  return { gradeCounts, id: nid, routeCount }
+}

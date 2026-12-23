@@ -2,9 +2,13 @@ import { CROWDED_SECTOR_ZOOMS, CROWDED_TOP_ZOOMS, SECTOR_ZOOMS } from '@grnyte/s
 import { holds } from '@grnyte/shared/map/markers/hull'
 import { CROWDED_TIER } from '@grnyte/shared/map/tiers'
 import { describe, expect, it } from 'vitest'
-import { placesOf, type AreaRow, type BlockRow } from './places'
+import { locate, narrow, placesOf, type AreaRow, type BlockRow, type Narrowing } from './places'
 
-const COPY = { block: 'Block', parking: 'Parking' }
+const draw = (blocks: BlockRow[], areas: AreaRow[], narrowing?: Narrowing) => {
+  const located = locate(blocks, areas, 'Block')
+  const kept = narrowing == null ? located : narrow(located, areas, narrowing)
+  return placesOf(kept, areas, 'Parking', narrowing?.counts)
+}
 
 const area = (nid: number, type: string, parent_fk: null | number = null, parking: object[] = []): AreaRow => ({
   name: `${type} ${nid}`,
@@ -28,8 +32,7 @@ const block = (nid: number, at: [number, number] | null, more: Partial<BlockRow>
   ...more,
 })
 
-const byKey = (blocks: BlockRow[], areas = AREAS) =>
-  new Map(placesOf(blocks, areas, COPY).map((place) => [place.key, place]))
+const byKey = (blocks: BlockRow[], areas = AREAS) => new Map(draw(blocks, areas).map((place) => [place.key, place]))
 
 describe('placesOf', () => {
   it('draws an area as the hull of its blocks, without the empty corner of an L', () => {
@@ -83,7 +86,7 @@ describe('placesOf', () => {
 
   it('draws a parking spot once, with the word for parking', () => {
     const spot = { lat: 50, long: 10, nid: 7 }
-    const places = placesOf([], [area(1, 'area', null, [spot]), area(2, 'sector', 1, [spot])], COPY)
+    const places = draw([], [area(1, 'area', null, [spot]), area(2, 'sector', 1, [spot])])
     expect(places).toHaveLength(1)
     expect(places[0]).toMatchObject({ at: [10, 50], key: 'parking-7', kind: 'parking', name: 'Parking' })
   })
@@ -108,5 +111,70 @@ describe('placesOf', () => {
     expect(places.get('area-1000')!.zooms).toEqual(CROWDED_TOP_ZOOMS)
     expect(places.get('area-500')!.zooms).toEqual(CROWDED_SECTOR_ZOOMS)
     expect(places.get('block-1')!.zooms.previewFrom).toBe(CROWDED_SECTOR_ZOOMS.fullFrom)
+  })
+})
+
+describe('narrowed by a search or a filter', () => {
+  const NONE: Narrowing = { open: null, routeBlocks: new Set(), search: '' }
+  const spot = { lat: 50, long: 10, nid: 7 }
+  const forest = { ...area(2, 'sector', 1, [spot]), description: 'Above the river' }
+  const rows = [
+    block(1, [10, 50], { grade_counts: '{"12":2,"15":1}', name: 'Egg' }),
+    block(2, [10, 50.01], { description: 'Sloper start', grade_counts: '{"15":1}', name: 'Cube' }),
+  ]
+  const drawn = (more: Partial<Narrowing>, blocks = rows, areas = [area(1, 'area'), forest]) =>
+    new Map(draw(blocks, areas, { ...NONE, ...more }).map((place) => [place.key, place]))
+  const keys = (more: Partial<Narrowing>) => [...drawn(more).keys()].filter((key) => key.startsWith('block'))
+  const counts = {
+    gradeCountByBlock: new Map([[1, new Map([[12, 2]])]]),
+    routeCountByBlock: new Map([[1, 2]]),
+  }
+
+  it('drops a block the filter leaves nothing of, and counts what is left', () => {
+    const places = drawn({ counts })
+    expect(places.has('block-2')).toBe(false)
+    expect(places.get('block-1')).toMatchObject({ count: 2, text: '2' })
+    expect(places.get('area-2')!.count).toBe(2)
+    expect([...places.get('area-2')!.grades]).toEqual([[12, 2]])
+  })
+
+  it('finds a block by its name or description, by its area and by a route', () => {
+    expect(keys({ search: 'egg' })).toEqual(['block-1'])
+    expect(keys({ search: 'SLOPER' })).toEqual(['block-2'])
+    expect(keys({ search: 'river' })).toEqual(['block-1', 'block-2'])
+    expect(keys({ routeBlocks: new Set([2]), search: 'rubber' })).toEqual(['block-2'])
+    expect(keys({ counts, routeBlocks: new Set([2]), search: 'rubber' })).toEqual([])
+  })
+
+  it('keeps the open block, with none of its routes counted', () => {
+    expect(drawn({ counts, open: { id: 2, kind: 'blocks' } }).get('block-2')).toMatchObject({ count: 0, text: '0' })
+  })
+
+  it('leaves nothing but the parking where nothing matches', () => {
+    expect([...drawn({ search: 'nowhere' }).keys()]).toEqual(['parking-7'])
+  })
+
+  // The map's rows name a sector and its parent only.
+  it('keeps every block under an open area three levels up, and still draws the area between', () => {
+    const areas = [area(9, 'area'), area(1, 'area', 9), forest]
+    expect([...drawn({ open: { id: 9, kind: 'areas' }, search: 'nowhere' }, rows, areas).keys()]).toEqual([
+      'area-1',
+      'area-2',
+      'block-1',
+      'block-2',
+      'parking-7',
+    ])
+  })
+
+  it('hands back the blocks it had where the same are left, so a tap lays nothing out again', () => {
+    const areas = [area(1, 'area'), forest]
+    const blocks = locate(rows, areas, 'Block')
+    const search = { ...NONE, search: 'egg' }
+    const found = narrow(blocks, areas, search)
+    const opened = (open: Narrowing['open']) => narrow(blocks, areas, { ...search, open }, found)
+    expect(opened({ id: 1, kind: 'blocks' })).toBe(found)
+    expect(opened({ id: 77, kind: 'areas' })).toBe(found)
+    expect(opened({ id: 2, kind: 'blocks' }).map(({ id }) => id)).toEqual([1, 2])
+    expect(narrow(blocks, areas, NONE)).toBe(blocks)
   })
 })

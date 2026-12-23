@@ -9,6 +9,7 @@ function Crag({ at, open, zoom }: { at?: string; open?: string; zoom: number }) 
   const [selected, setSelected] = useState<Place | undefined>(CRAG.find(({ key }) => key === open))
   return (
     <MarkerMap
+      at={{ center: CRAG.find(({ key }) => key === at)?.at ?? CRAG_CENTRE, zoom: zoom - 1 }}
       // A sheet over the lower third.
       covered={[60, 0, 280, 0]}
       onCredits={() => undefined}
@@ -16,7 +17,6 @@ function Crag({ at, open, zoom }: { at?: string; open?: string; zoom: number }) 
       onSelect={setSelected}
       places={CRAG}
       selected={selected}
-      view={{ center: CRAG.find(({ key }) => key === at)?.at ?? CRAG_CENTRE, zoom: zoom - 1 }}
     />
   )
 }

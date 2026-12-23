@@ -1,9 +1,11 @@
 import { Stack, useSegments } from 'expo-router'
 import type { ComponentProps } from 'react'
 import { Platform } from 'react-native'
+import { SHEET_LOOK } from '../map/sheet/SheetStack'
 
 /** Over the map, which stays in view above it. */
 const MAP_SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
+  ...SHEET_LOOK,
   presentation: 'formSheet',
   sheetAllowedDetents: [0.4, 0.9],
   sheetGrabberVisible: true,
@@ -37,6 +39,7 @@ export function AppStack() {
       />
       <Stack.Screen name="map-layers" options={MAP_SHEET} />
       <Stack.Screen name="map-credits" options={MAP_SHEET} />
+      <Stack.Screen name="map-filter" options={{ ...MAP_SHEET, sheetAllowedDetents: [0.5, 1] }} />
     </Stack>
   )
 }

@@ -3,7 +3,7 @@ import { hullOf, hullPad } from '@grnyte/shared/map/markers/hull'
 import { MARKER_OUTLINE_WIDTH, MARKER_SIZE } from '@grnyte/shared/map/markers/look'
 import { describe, expect, it } from 'vitest'
 import type { Place } from '../places/places'
-import { nameStart, sureNames } from './names'
+import { makeRoom, nameStart, sureNames } from './names'
 
 const GAP = 5
 const look = { gap: GAP, widthOf: () => 60 }
@@ -80,5 +80,42 @@ describe('sureNames', () => {
       zooms: { fullFrom: 14 },
     }
     expect(sureNames([block], look).size).toBe(0)
+  })
+})
+
+describe('makeRoom', () => {
+  // In points at 13, the zoom these names always show.
+  const near = (id: number, x: number, y: number, more: Partial<Place> = {}) =>
+    sector(id, [10 + x / 5825, 50 - y / 9063], { hull: undefined, ...more })
+  const open = near(1, 0, 0)
+
+  it('moves only a name in the way of the open one', () => {
+    const [inTheWay, above, apart] = [near(2, 0, 62), near(3, 300, 0), near(4, -300, 0)]
+    const places = [open, inTheWay, above, apart]
+    const names = new Map([
+      ['area-1', { side: 'right' as const, start: 22, zoom: 13 }],
+      ['area-2', { side: 'above' as const, start: 22, zoom: 13 }],
+      ['area-3', { side: 'above' as const, start: 22, zoom: 13 }],
+      ['area-4', { side: 'below' as const, start: 22, zoom: 13 }],
+    ])
+    const moved = makeRoom(names, places, open, look)
+    expect([...moved.keys()]).toEqual(['area-2'])
+    expect(moved.get('area-2')).toMatchObject({ side: 'below', zoom: 13 })
+  })
+
+  it('keeps off a neighbour held on the right', () => {
+    const [inTheWay, neighbour] = [near(2, 0, 62), near(3, -60, 92)]
+    const names = new Map([
+      ['area-2', { side: 'above' as const, start: 22, zoom: 13 }],
+      ['area-3', { side: 'right' as const, start: 22, zoom: 13 }],
+    ])
+    // Below lies the neighbour's name.
+    expect(makeRoom(names, [open, inTheWay, neighbour], open, look).get('area-2')!.side).toBe('right')
+  })
+
+  it('has nothing to do for an open block, named at zooms where no name always shows', () => {
+    const block: Place = { ...near(9, 0, 0), key: 'block-9', kind: 'block', zooms: { fullFrom: 14 } }
+    const names = new Map([['area-2', { side: 'above' as const, start: 22, zoom: 13 }]])
+    expect(makeRoom(names, [block, near(2, 0, 62)], block, look).size).toBe(0)
   })
 })

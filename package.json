@@ -15,6 +15,7 @@
     "packages/*"
   ],
   "scripts": {
+    "postinstall": "patch-package",
     "test": "vitest run && npm run test:run --workspaces --if-present",
     "check": "npm run check --workspaces --if-present",
     "check:prod": "npx tsx deployment/check-prod.ts",
@@ -48,6 +49,7 @@
     "eslint-plugin-svelte": "^3.16.0",
     "fallow": "3.38.1",
     "globals": "^16.0.0",
+    "patch-package": "^8.0.1",
     "prettier": "^3.5.3",
     "prettier-plugin-svelte": "^3.0.0",
     "prettier-plugin-tailwindcss": "^0.8.0",

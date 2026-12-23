@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 /** Longer than the phone takes to read a group of images. */
-const IMAGE_MS = 300
+export const IMAGE_MS = 300
 
 /** Counts up once the images of the groups so far have had time to load, and again for those that came meanwhile. */
 export function useSettled(groups: unknown): number {

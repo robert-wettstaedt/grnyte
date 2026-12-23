@@ -2,8 +2,14 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, sep } from 'node:path'
 import { expect, test } from 'vitest'
 
-// They provide or offer and draw nothing themselves.
+// They provide or offer and draw nothing themselves, or a stack draws them, which Storybook does not have.
 const NO_LOOK = [
+  join('map', 'explore', 'search', 'ClimberSearch.tsx'),
+  join('map', 'explore', 'search', 'SearchRow.tsx'),
+  join('map', 'sheet', 'SheetBar.tsx'),
+  join('map', 'sheet', 'SheetForm.tsx'),
+  join('map', 'sheet', 'SheetStack.tsx'),
+  join('map', 'ZoomActions.tsx'),
   join('start', 'SignedIn.tsx'),
   join('ui', 'pill', 'screen', 'AppOffers.tsx'),
   join('ui', 'pill', 'screen', 'FocusedScreen.tsx'),

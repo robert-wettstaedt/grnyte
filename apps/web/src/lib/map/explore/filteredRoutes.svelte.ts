@@ -1,11 +1,10 @@
-/* eslint-disable svelte/prefer-svelte-reactivity -- the sets are rebuilt wholesale inside
-   $derived (the new reference is the reactivity) and never mutated afterwards. */
 import { userAscentList } from '$lib/entities/logbook/ascent/model/resources.svelte'
 import { userFavoriteList } from '$lib/entities/logbook/favorite/model/resources.svelte'
 import type { QueryResource } from '$lib/sync/resource/resource.svelte'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import type { ParsedRouteFilter } from '@grnyte/shared/map/explore/filter'
+import { ownRoutes } from '@grnyte/shared/map/explore/own'
 import type { QueryPhase } from '@grnyte/shared/sync/phase'
-import type { ParsedRouteFilter } from './filter'
 
 /**
  * Routes matching the current filter. Combines a server-side route query with
@@ -27,42 +26,19 @@ export function filteredRouteList<T extends { id: number }>(
   const userAscents = userAscentList(userId, () => filter().ascentStatus != null)
   const userFavorites = userFavoriteList(userId, () => filter().favoritesOnly)
 
-  const favoriteRouteIds = $derived(new Set(userFavorites.data.map((favorite) => favorite.routeId)))
-
-  const ascentRouteIds = $derived.by(() => {
-    const sent = new Set<number>()
-    const attempted = new Set<number>()
-    for (const ascent of userAscents.data) {
-      if (ascent.type === 'attempt') {
-        attempted.add(ascent.routeFk)
-      } else {
-        sent.add(ascent.routeFk)
-      }
-    }
-    return { attempted, sent }
-  })
-
-  const data = $derived.by(() => {
-    let result = routes.data
-
-    switch (filter().ascentStatus) {
-      case 'done':
-        result = result.filter((route) => ascentRouteIds.sent.has(route.id))
-        break
-      case 'todo':
-        result = result.filter((route) => !ascentRouteIds.sent.has(route.id))
-        break
-      case 'project':
-        result = result.filter((route) => ascentRouteIds.attempted.has(route.id) && !ascentRouteIds.sent.has(route.id))
-        break
-    }
-
-    if (filter().favoritesOnly) {
-      result = result.filter((route) => favoriteRouteIds.has(route.id))
-    }
-
-    return result
-  })
+  const keeps = $derived(
+    ownRoutes(
+      filter(),
+      userAscents.data,
+      userFavorites.data.map((favorite) => favorite.routeId),
+    ),
+  )
+  // The same array while neither is on, so the markers it feeds do not flash.
+  const data = $derived(
+    filter().ascentStatus == null && !filter().favoritesOnly
+      ? routes.data
+      : routes.data.filter((route) => keeps(route.id)),
+  )
 
   // The client-side filters read the user's ascents and favorites, so the result is only whole once
   // those are too.

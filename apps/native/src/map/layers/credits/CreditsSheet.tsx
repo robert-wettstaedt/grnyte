@@ -1,7 +1,6 @@
-import en from '@grnyte/shared/messages/en'
-import { Linking, Pressable, Text } from 'react-native'
+import { Linking, Pressable, ScrollView, Text } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ThemedText } from '../../../theme/ThemedText'
-import { SheetPage } from '../SheetPage'
 import { parseCredit } from './credit'
 
 const OSM_CREDIT = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -9,7 +8,6 @@ const OSM_CREDIT = '© <a href="https://www.openstreetmap.org/copyright">OpenStr
 interface Props {
   /** The region layers' credits as stored: HTML an admin wrote. */
   credits: string[]
-  onClose: () => void
 }
 
 const linkTo = (href: string) => ({
@@ -18,9 +16,20 @@ const linkTo = (href: string) => ({
 })
 
 /** Who made the map's data. Every region layer is credited, switched on or not. */
-export function CreditsSheet({ credits, onClose }: Props) {
+export function CreditsSheet({ credits }: Props) {
+  const insets = useSafeAreaInsets()
   return (
-    <SheetPage onClose={onClose} title={en.map_attribution}>
+    <ScrollView
+      contentContainerStyle={{
+        gap: 8,
+        paddingBottom: insets.bottom + 16,
+        paddingLeft: insets.left + 16,
+        paddingRight: insets.right + 16,
+      }}
+      contentInsetAdjustmentBehavior="automatic"
+      // Android's sheet takes every drag otherwise.
+      nestedScrollEnabled
+    >
       {[...new Set([OSM_CREDIT, ...credits])].map((credit) => {
         const parts = parseCredit(credit)
         const whole = parts.length === 1 ? parts[0].href : undefined
@@ -46,6 +55,6 @@ export function CreditsSheet({ credits, onClose }: Props) {
           </Pressable>
         )
       })}
-    </SheetPage>
+    </ScrollView>
   )
 }

@@ -3,22 +3,16 @@ import { narrowedList, sqlResource } from '$lib/sync/powersync/live/resource.sve
 import { holdWhileDeleting } from '$lib/sync/resource/deleting.svelte'
 import type { QueryResource } from '$lib/sync/resource/resource.svelte'
 import { sortByName } from '$lib/ui/i18n/collator'
+import type { RouteFilter } from '@grnyte/shared/map/explore/filter'
+import { filterParameters } from '@grnyte/shared/map/explore/parameters'
 import { json, toZeroRow } from '@grnyte/shared/powersync/rows'
 import { ROUTE_LIST_SQL, ROUTE_MAP_SQL, ROUTES_BY_ID_SQL } from '@grnyte/shared/powersync/sql'
 import { matchesText } from '@grnyte/shared/powersync/text'
 import { toRouteDetail, toRouteListItem, type RouteListRow } from './mapper'
 
-export type AscentStatus = 'done' | 'project' | 'todo'
-
-export interface RouteListFilter {
+export interface RouteListFilter extends RouteFilter {
   areaId?: number
   content?: string
-  firstAscensionists?: number[]
-  hasBeta?: boolean
-  hasTopo?: boolean
-  maxGrade?: number
-  minGrade?: number
-  minRating?: number
   /** Only routes whose name starts with this (case-insensitive). */
   namePrefix?: string
   /** Cap the result set (e.g. a search preview). */
@@ -30,7 +24,6 @@ export interface RouteListFilter {
   /** Ordering (pairs with `sortOrder`); by id otherwise. */
   sort?: 'createdAt' | 'firstAscentYear' | 'grade' | 'name' | 'rating'
   sortOrder?: 'asc' | 'desc'
-  tags?: string[]
 }
 
 /** A `ROUTE_LIST_SQL` row: the route's columns, its related rows as JSON text. */
@@ -65,21 +58,11 @@ const SORTS = {
 const hasText = (filter: RouteListFilter) =>
   filter.content != null || filter.namePrefix != null || filter.references != null
 
-/** `ROUTE_FILTERS`' parameters, in order. */
-const filterParameters = (filter: RouteListFilter) =>
-  [
-    filter.regionFk,
-    filter.areaId == null ? null : areaToken(filter.areaId),
-    filter.minGrade,
-    filter.maxGrade,
-    filter.minRating,
-    jsonList(filter.tags),
-    jsonList(filter.firstAscensionists),
-    filter.hasTopo ? 1 : null,
-    filter.hasBeta ? 1 : null,
-  ].map((value) => value ?? null)
-
-const jsonList = (values?: readonly unknown[]) => (values?.length ? JSON.stringify(values) : null)
+const parametersOf = (filter: RouteListFilter) =>
+  filterParameters(filter, {
+    areaToken: filter.areaId == null ? undefined : areaToken(filter.areaId),
+    regionFk: filter.regionFk,
+  })
 
 // Beta lives on ascents' files too, which the region activity stream carries.
 const streamsOf = (filter: RouteListFilter) => (filter.hasBeta ? ['guidebook', 'region_activity'] : 'guidebook')
@@ -133,7 +116,7 @@ export function routeList(filter: () => RouteListFilter = () => ({}), opts?: { e
 
 /** Slim route rows for the map (no related rows). `name` is raw, for search matching only. */
 export function routeMapList(filter: () => RouteListFilter = () => ({}), opts?: { enabled?: () => boolean }) {
-  const parameters = $derived(filterParameters(filter()))
+  const parameters = $derived(parametersOf(filter()))
   return sqlResource(
     () => ROUTE_MAP_SQL,
     () => parameters,
@@ -181,7 +164,7 @@ function routeRows<T extends { id: number }>(
 
   const all = sqlResource(
     () => `${ROUTE_LIST_SQL} ${order} limit ?10`,
-    () => [...filterParameters(filter()), filter().pageSize ?? -1],
+    () => [...parametersOf(filter()), filter().pageSize ?? -1],
     toItems,
     () => streamsOf(filter()),
     { enabled: () => !text && enabled() },
@@ -189,7 +172,7 @@ function routeRows<T extends { id: number }>(
   const hits = sqlResource(
     // By name, JS orders the rows; SQLite would sort the region by bytes only for that to be thrown away.
     () => `${ROUTE_MAP_SQL} ${byName ? 'order by r.nid' : order}`,
-    () => filterParameters(filter()),
+    () => parametersOf(filter()),
     (rows: MapRow[]) => {
       const matched = rows.filter(matchesText(filter()))
       const named = byName ? sortByName(matched, (row) => row.id, filter().sortOrder) : matched

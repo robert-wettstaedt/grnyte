@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { AscentStatus } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { m } from '$lib/paraglide/messages'
+  import type { AscentStatus } from '@grnyte/shared/map/explore/filter'
 
   interface Props {
     /** Selected ascent status; `''` means no filter ("any"). */

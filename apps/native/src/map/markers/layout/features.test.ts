@@ -3,7 +3,7 @@ import { hullOf } from '@grnyte/shared/map/markers/hull'
 import { describe, expect, it } from 'vitest'
 import type { Place } from '../places/places'
 import { bandOf } from './bands'
-import { hullFeatures, imageOf, layerPlan, pointFeatures } from './features'
+import { bareFrom, hullFeatures, imageOf, layerPlan, pointFeatures } from './features'
 
 const look = { gap: 5, scheme: 'light' as const, widthOf: () => 60 }
 
@@ -100,6 +100,15 @@ describe('hullFeatures', () => {
     ])
     expect(features[0].geometry).toMatchObject({ type: 'Polygon' })
   })
+
+  it('marks the ones that fade for the layers that do so', () => {
+    const { features } = hullFeatures([sector(1), sector(2)], { came: new Set(['area-2']), left: [sector(3)], turn: 1 })
+    expect(features.map(({ properties }) => [properties!.key, properties!.fades])).toEqual([
+      ['area-3', 'gone-1'],
+      ['area-1', 'steady'],
+      ['area-2', 'fresh-1'],
+    ])
+  })
 })
 
 describe('layerPlan', () => {
@@ -127,5 +136,29 @@ describe('layerPlan', () => {
 
   it('has a layer of names that always show for each zoom before a handover', () => {
     expect(plan.sure).toEqual([10, 13])
+  })
+})
+
+describe('bareFrom', () => {
+  // Two thirds of a sector's marker are 21.3 points: a circle of 280 m is as wide just before zoom 12.
+  const round = (metres: number, more: Partial<Place> = {}) => sector(1, { hull: hullOf([[10, 50]], metres), ...more })
+
+  it('is the whole zoom from which an outline is larger than its marker', () => {
+    expect(bareFrom(round(280))).toBe(12)
+    expect(bareFrom(round(140))).toBe(13)
+  })
+
+  it('is absent for an outline larger from the start: it is a preview before that, and stays', () => {
+    expect(bareFrom(round(900))).toBeUndefined()
+  })
+
+  it('ends where the marker has handed over, however small the outline', () => {
+    expect(bareFrom(round(5))).toBe(SECTOR_ZOOMS.handover)
+  })
+
+  it('is noted on the outline for its layers', () => {
+    const [small, large] = hullFeatures([round(5), round(900)]).features.map(({ properties }) => properties!)
+    expect(small.bare).toBe(14)
+    expect(large.bare).toBeUndefined()
   })
 })

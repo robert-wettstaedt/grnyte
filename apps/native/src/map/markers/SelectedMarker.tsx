@@ -7,20 +7,20 @@ import type { Place } from './places/places'
 
 interface Props {
   again: object
+  /** The layer this marker goes under. */
+  beforeId: string
   place: Place
   ring: string
-  /** The layer this marker goes under. */
-  under?: string
 }
 
 /** The open place's marker, above every other: larger, on a ring in the primary colour. */
-export function SelectedMarker({ again, place, ring, under }: Props) {
+export function SelectedMarker({ again, beforeId, place, ring }: Props) {
   const zooms: Zooms = markerZooms(place, place.key)
   const data: GeoJSON.Feature = { geometry: { coordinates: place.at, type: 'Point' }, properties: {}, type: 'Feature' }
   return (
     <GeoJSONSource data={data} id="selected">
       <Layer
-        beforeId={under}
+        beforeId={beforeId}
         id="selected-marker"
         layout={{ ...again, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-image': ring }}
         paint={{ 'icon-opacity': expression(onZoom(zooms, (z) => fade('marker', z, zooms))) }}
@@ -29,7 +29,7 @@ export function SelectedMarker({ again, place, ring, under }: Props) {
       />
       {/* Its unseen copy, as for every marker: the ring is larger than the copy of the marker under it. */}
       <Layer
-        beforeId={under}
+        beforeId={beforeId}
         id="clear-selected"
         layout={{
           ...again,

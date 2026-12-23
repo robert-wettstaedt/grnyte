@@ -1,5 +1,1 @@
-export interface Grade {
-  FB: string | undefined
-  id: number
-  V: string | undefined
-}
+export type { Grade } from '@grnyte/shared/entities/guidebook/grade/label'

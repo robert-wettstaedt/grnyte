@@ -74,6 +74,8 @@
       "apps/native/src/map/markers/MarkerLayers.tsx",
       "apps/native/src/map/markers/MarkerMap.tsx",
       "apps/native/src/media/**/*.tsx",
+      // The filter sheet and what lies over the map: the same, shown state by state in their stories.
+      "apps/native/src/map/explore/**/*.tsx",
     ],
   },
   "duplicates": {

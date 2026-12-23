@@ -4,14 +4,16 @@
   import LoadingIndicator from '$lib/components/feedback/states/LoadingIndicator.svelte'
   import { besideSheet, FRAME_BOX } from '$lib/components/overlay/Modal/layout/placement'
   import Modal from '$lib/components/overlay/Modal/Modal.svelte'
-  import { groupFirstAscensionists } from '$lib/entities/guidebook/attributes/firstAscensionist/model/mapper'
   import { firstAscensionistList } from '$lib/entities/guidebook/attributes/firstAscensionist/model/resources.svelte'
-  import type { AscentStatus } from '$lib/entities/guidebook/route/model/resources.svelte'
-  import { allRegionTags } from '$lib/entities/membership/region/settings/tagVocabulary'
   import { FILTER_PARAM_KEYS, isFilterActive, parseRouteFilter, writeRouteFilter } from '$lib/map/explore/filter'
   import { m } from '$lib/paraglide/messages'
+  import { getLocale } from '$lib/paraglide/runtime'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { replaceUrl } from '$lib/ui/navigation/navigation.svelte'
+  import { groupFirstAscensionists } from '@grnyte/shared/entities/guidebook/firstAscensionist/group'
+  import { boundsOf, indexesOf } from '@grnyte/shared/entities/guidebook/grade/range'
+  import { allTags } from '@grnyte/shared/entities/membership/region/tags'
+  import type { AscentStatus } from '@grnyte/shared/map/explore/filter'
   import { summaryOf, type QueryPhase } from '@grnyte/shared/sync/phase'
   import { SvelteURL } from 'svelte/reactivity'
   import AscentStatusSelect from './fields/AscentStatusSelect.svelte'
@@ -71,23 +73,12 @@
   const firstAscensionists = firstAscensionistList()
   // The filter spans every region the user belongs to, and a climber has one row
   // per region, so the rows are collapsed into one entry per person.
-  const firstAscensionistGroups = $derived(groupFirstAscensionists(firstAscensionists.data))
+  const firstAscensionistGroups = $derived(groupFirstAscensionists(firstAscensionists.data, getLocale()))
 
   let open = $state(false)
 
-  // The slider works in grade-array index space; the URL stores grade ids
-  // (`gradeFk`). These convert between the two.
-  const lastIndex = $derived(Math.max(0, global.grades.length - 1))
-
-  const indexOfGrade = (gradeFk: number | undefined, fallback: number): number => {
-    if (gradeFk == null) {
-      return fallback
-    }
-    const index = global.grades.findIndex((grade) => grade.id === gradeFk)
-    return index === -1 ? fallback : index
-  }
-
-  let value = $state<number[]>([0, 0])
+  // `[minIndex, maxIndex]` into the grades; the URL stores grade ids.
+  let value = $state<[number, number]>([0, 0])
   let minRating = $state(0)
   let ascentStatus = $state<'' | AscentStatus>('')
   let selectedTags = $state<string[]>([])
@@ -140,10 +131,10 @@
   )
 
   // Every region the user belongs to, because the route queries this filter drives span all of them
-  // (there is no current-region selector in the app). The dedup `allRegionTags` does is load-bearing
+  // (there is no current-region selector in the app). The dedup `allTags` does is load-bearing
   // here: two regions using the same word would make `TagSelect`'s keyed each throw
   // `each_key_duplicate`.
-  const tagOptions = $derived(allRegionTags(global.userRegions))
+  const tagOptions = $derived(allTags(global.userRegions.map((region) => region.settings.tags)))
 
   const mediaSummary = $derived.by(() => {
     if (mediaFilters.length === 0) {
@@ -160,7 +151,7 @@
   const toggleOpen = () => {
     if (!open) {
       const applied = parseRouteFilter(page.url.searchParams)
-      value = [indexOfGrade(applied.filter.minGrade, 0), indexOfGrade(applied.filter.maxGrade, lastIndex)]
+      value = indexesOf(global.grades, applied.filter)
       minRating = applied.filter.minRating ?? 0
       ascentStatus = applied.ascentStatus ?? ''
       selectedTags = applied.filter.tags ?? []
@@ -184,18 +175,15 @@
 
   const applyFilter = async () => {
     const url = new SvelteURL(page.url)
-    const [minIndex, maxIndex] = value
 
-    // An end of the slider is no bound, which the writer then leaves out of the URL.
     writeRouteFilter(url.searchParams, {
       ascentStatus: ascentStatus === '' ? undefined : ascentStatus,
       favoritesOnly,
       filter: {
+        ...boundsOf(global.grades, value),
         firstAscensionists: selectedFirstAscensionists,
         hasBeta: mediaFilters.includes('hasBeta') || undefined,
         hasTopo: mediaFilters.includes('hasTopo') || undefined,
-        maxGrade: maxIndex >= lastIndex ? undefined : global.grades[maxIndex].id,
-        minGrade: minIndex <= 0 ? undefined : global.grades[minIndex].id,
         minRating,
         tags: selectedTags,
       },

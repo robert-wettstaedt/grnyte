@@ -1,35 +1,24 @@
-import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { queuedIntents } from '@grnyte/shared/queue/queue'
-import { PowerSyncDatabase } from '@powersync/node'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { deviceDatabase } from '../sync/deviceDatabase.harness'
 import { saveFavorite } from './save'
 
 const OFFLINE = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
 
-let dir: string
 let db: PowerSyncDatabase
+let remove: () => Promise<void>
 
 const favorites = () => db.getAll('select block_fk, user_fk from favorites')
 const queued = async () => (await queuedIntents(db)).map(({ args, name }) => ({ args: JSON.parse(args), name }))
 
 beforeEach(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'grnyte-save-'))
-  db = new PowerSyncDatabase({
-    database: { dbFilename: 'a.sqlite', dbLocation: dir, implementation: { type: 'node:sqlite' } },
-    schema: deviceSchema,
-  })
-  await db.waitForReady()
+  ;({ db, remove } = await deviceDatabase())
   await db.execute(`insert into users (id, nid, auth_user_fk) values ('4', 4, 'account')`)
   await db.execute(`insert into blocks (id, nid, region_fk) values ('7', 7, 1)`)
 })
 
-afterEach(async () => {
-  await db.close()
-  rmSync(dir, { force: true, recursive: true })
-})
+afterEach(() => remove())
 
 describe('saveFavorite', () => {
   it('shows the favorite at once and queues the write for the server', async () => {
