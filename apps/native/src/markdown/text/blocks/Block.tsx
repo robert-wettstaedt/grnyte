@@ -43,7 +43,7 @@ export function Block({ look, node }: { look: Look; node: RootContent }) {
             selectable
             style={[text, { fontSize: size, fontWeight: '600', lineHeight: size * 1.25 }]}
           >
-            {inline(node.children, colors)}
+            {inline(node.children, { colors, text: { ...text, fontSize: size, lineHeight: size * 1.25 } })}
           </Text>
         </View>
       )

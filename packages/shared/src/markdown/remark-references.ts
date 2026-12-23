@@ -26,6 +26,9 @@ export const REFERENCE_TOMBSTONE = String.fromCharCode(0)
  */
 const REFERENCE_UNAVAILABLE = String.fromCharCode(1)
 
+/** The payload of a name still on its way, for a renderer that draws a placeholder; the PWA never writes it. */
+export const REFERENCE_ARRIVING = String.fromCharCode(2)
+
 // UTF-8 first: bare `btoa` throws on anything past Latin-1 ("Łysa", an emoji).
 export const encodeReferencePayload = (text: string): string =>
   btoa(Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(''))
@@ -130,6 +133,10 @@ export const remarkReferences: Plugin<[RemarkReferencesOptions], Root> = ({ encl
         type: 'strong',
       }
       return [tombstone]
+    }
+
+    if (decoded === REFERENCE_ARRIVING) {
+      return [{ children: [{ type: 'text', value: '…' }], data: { arriving: true }, type: 'strong' }]
     }
 
     const name = decoded ?? `${type}:${id}`

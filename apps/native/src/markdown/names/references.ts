@@ -1,5 +1,7 @@
 import {
+  encodeReferencePayload,
   enrichMarkdownWithReferences,
+  REFERENCE_ARRIVING,
   referenceRegex,
   type MarkdownReference,
   type MarkdownReferencesIds,
@@ -35,7 +37,7 @@ export const namesParameters = (ids: MarkdownReferencesIds, answers: Answers): s
 
 /**
  * What a missing row of this type means: deleted once its stream has synced since the database opened, or offline if
- * it ever did. shortcut: back online after an offline start, a missing name shows "…" until the first sync ends.
+ * it ever did. shortcut: back online after an offline start, a missing name shows a placeholder until the first sync ends.
  */
 export function answerOf(
   status: Pick<SyncStatus, 'connected' | 'downloadError' | 'forStream'>,
@@ -49,7 +51,7 @@ export function answerOf(
   return stream?.hasSynced ? 'answered' : 'unanswered'
 }
 
-/** The text with each reference named, or marked missing. One still on its way shows as "…", not as its raw token. */
+/** The text with each reference named, or marked missing. One still on its way is marked for a placeholder. */
 export function nameReferences(
   markdown: string,
   ids: MarkdownReferencesIds,
@@ -69,5 +71,8 @@ export function nameReferences(
       answers[type],
     ),
   )
-  return enrichMarkdownWithReferences(markdown, [...found, ...missing]).replace(new RegExp(referenceRegex, 'gi'), '…')
+  return enrichMarkdownWithReferences(markdown, [...found, ...missing]).replace(
+    new RegExp(referenceRegex, 'gi'),
+    (token) => `${token.slice(0, -1)}:${encodeReferencePayload(REFERENCE_ARRIVING)}!`,
+  )
 }

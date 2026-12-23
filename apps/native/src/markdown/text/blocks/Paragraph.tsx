@@ -13,7 +13,7 @@ export function Paragraph({ look, nodes }: { look: Look; nodes: PhrasingContent[
       return <Picture alt={first.alt ?? ''} key={`${index}:${first.url}`} look={look} url={first.url} />
     return (
       <Text key={index} selectable style={look.text}>
-        {inline(part, look.colors)}
+        {inline(part, look)}
       </Text>
     )
   })

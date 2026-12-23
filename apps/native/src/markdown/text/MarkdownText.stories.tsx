@@ -15,6 +15,13 @@ type Story = StoryObj<typeof meta>
 export const Basic: Story = {}
 export const GitHubFlavoured: Story = { args: { markdown: SAMPLES.gfm } }
 export const Grades: Story = { args: { markdown: SAMPLES.grades } }
+/** In a heading, at the end of a line, and right below each other. */
+export const GradesInLines: Story = {
+  args: {
+    markdown:
+      '# A 7A heading\n\nA line of plain words so long that the badge FB 9A+ has to wrap, then\\\n6A\\\n7A\\\nV17 below each other.\n\n- 6A in a list\n- **7A in bold**\n\n> 6A in a quote',
+  },
+}
 export const References: Story = { args: { markdown: SAMPLES.refs } }
 export const Unsafe: Story = { args: { markdown: SAMPLES.unsafe } }
 export const Images: Story = {

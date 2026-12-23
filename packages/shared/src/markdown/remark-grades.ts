@@ -20,6 +20,8 @@ export interface MarkdownGrade {
 
 declare module 'mdast' {
   interface StrongData {
+    /** A reference whose name is still on its way. */
+    arriving?: boolean
     /** Which grade a badge names, for a renderer that draws it without the HTML properties. */
     gradeId?: number
     hName?: string

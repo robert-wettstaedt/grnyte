@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from '@storybook/react-native'
 import { Markdown } from './Markdown'
 import { onPage } from './text/onPage'
 
-// A database of its own that never connects: what it does not hold stays on its way ("…").
+// A database of its own that never connects: what it does not hold stays on its way.
 const database = new PowerSyncDatabase({ database: { dbFilename: 'markdown-story.sqlite' }, schema: deviceSchema })
 void database.writeTransaction(async (tx) => {
   for (const table of ['areas', 'blocks', 'grades', 'routes', 'users']) await tx.execute(`delete from ${table}`)

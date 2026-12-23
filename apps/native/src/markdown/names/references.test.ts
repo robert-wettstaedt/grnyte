@@ -43,10 +43,11 @@ describe('references', () => {
     expect(out).not.toContain('Other')
   })
 
-  it('says neither "not found" nor the raw token while rows may still come', async () => {
-    const out = await shown('see !routes:1! and !routes:99!', 'arriving')
+  it('marks a name still on its way for a placeholder, and not a "…" somebody wrote', async () => {
+    const out = await shown('see !routes:1! … !routes:99!', 'arriving')
     expect(out).toContain('Riss')
-    expect(out).toContain('and …')
+    expect(out.match(/"arriving":true/g)).toHaveLength(1)
+    expect(out).toContain('" … "')
     expect(out).not.toContain('99')
     expect(out).not.toContain('not found')
   })
@@ -65,7 +66,7 @@ describe('references', () => {
     const answers = { areas: 'arriving', blocks: 'answered', routes: 'unanswered', users: 'answered' } as const
     const text = '!areas:9! !BLOCKS:9! !routes:9!'
     const out = JSON.stringify(markdownTree(nameReferences(text, getReferences(text), [], answers), [], false).blocks)
-    expect(out).toMatch(/… .*Block not found.*Route unavailable offline/)
+    expect(out).toMatch(/"arriving":true.*Block not found.*Route unavailable offline/)
   })
 
   it('says "unavailable" when the device could not know', async () => {

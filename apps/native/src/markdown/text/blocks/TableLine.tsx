@@ -13,7 +13,8 @@ interface Props {
 }
 
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by the WideTable story
-export function TableLine({ align, columns, index, look: { colors, text }, row }: Props) {
+export function TableLine({ align, columns, index, look, row }: Props) {
+  const { colors, text } = look
   const style: TextStyle = index === 0 ? { ...text, fontWeight: '600' } : text
   const border: ViewStyle = { borderBottomWidth: 1, borderColor: colors.border, borderRightWidth: 1 }
   const cells = row.children.slice(0, columns.length)
@@ -24,7 +25,7 @@ export function TableLine({ align, columns, index, look: { colors, text }, row }
       {cells.map((cell, column) => (
         <View key={column} style={[border, { paddingHorizontal: 12, paddingVertical: 6, width: columns[column] }]}>
           <Text selectable style={[style, { textAlign: align[column] ?? 'left' }]}>
-            {inline(cell.children, colors)}
+            {inline(cell.children, look)}
           </Text>
         </View>
       ))}

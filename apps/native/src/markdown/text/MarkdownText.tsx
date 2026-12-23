@@ -18,11 +18,12 @@ interface Props {
 export function MarkdownText({ grades, markdown, preview = false }: Props) {
   const look = useMarkdownLook()
   const { colors } = look
+  const line = { colors, text: { color: colors.muted, fontSize: 12, lineHeight: 20 } }
   const { blocks, footnotes } = markdownTree(markdown, grades, preview)
   if (preview) {
     return (
-      <Text numberOfLines={1} style={{ color: colors.muted, fontSize: 12 }}>
-        {inline(blocks, colors)}
+      <Text numberOfLines={1} style={line.text}>
+        {inline(blocks, line)}
       </Text>
     )
   }

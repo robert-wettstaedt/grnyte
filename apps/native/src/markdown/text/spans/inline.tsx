@@ -2,17 +2,19 @@ import type { Nodes } from 'mdast'
 import { toString } from 'mdast-util-to-string'
 import { Fragment, type ReactNode } from 'react'
 import { Text } from 'react-native'
-import { badgeColors, type MarkdownColors } from '../../colors'
-import { MONO } from '../look'
+import { MONO, type Look } from '../look'
+import { ArrivingName } from './ArrivingName'
+import { GradeBadge } from './GradeBadge'
 import { openLink } from './openLink'
 
 /** The text inside a block: nested text, as only that wraps like a sentence. */
-export const inline = (nodes: Nodes[], colors: MarkdownColors): ReactNode =>
-  nodes.map((node, index) => <Fragment key={index}>{span(node, colors)}</Fragment>)
+export const inline = (nodes: Nodes[], look: Look): ReactNode =>
+  nodes.map((node, index) => <Fragment key={index}>{span(node, look)}</Fragment>)
 
 // fallow-ignore-next-line complexity -- one branch per kind of text; drawn by the stories
-function span(node: Nodes, colors: MarkdownColors): ReactNode {
-  const inner = 'children' in node ? inline(node.children, colors) : null
+function span(node: Nodes, look: Look): ReactNode {
+  const { colors } = look
+  const inner = 'children' in node ? inline(node.children, look) : null
   switch (node.type) {
     case 'break':
       return '\n'
@@ -42,11 +44,9 @@ function span(node: Nodes, colors: MarkdownColors): ReactNode {
         </Text>
       )
     case 'strong':
-      if (node.data?.gradeId != null) {
-        // No-break spaces: as padding, which text inside text does not take on iOS, and so that a badge never wraps.
-        const label = `\u00a0${toString(node).replaceAll(' ', '\u00a0')}\u00a0`
-        return <Text style={[badgeColors(node.data.gradeId), { fontWeight: '600' }]}>{label}</Text>
-      }
+      if (node.data?.gradeId != null)
+        return <GradeBadge gradeId={node.data.gradeId} label={toString(node)} look={look} />
+      if (node.data?.arriving) return <ArrivingName look={look} />
       if (node.data?.missing) return <Text style={{ color: colors.muted, fontStyle: 'italic' }}>{inner}</Text>
       return <Text style={{ fontWeight: '600' }}>{inner}</Text>
     case 'text':
