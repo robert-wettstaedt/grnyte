@@ -10,6 +10,7 @@ import { Refusals } from '../temp/refusals/Refusals'
 import { SignIn } from '../temp/signin/SignIn'
 import { SignOutButton } from '../temp/signin/SignOutButton'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
+import { AppTheme } from '../theme/AppTheme'
 
 function Layout() {
   const [view, setView] = useState<StartView>()
@@ -27,28 +28,31 @@ function Layout() {
     check()
   }, [])
 
-  if (view == null) return null
-  if (view.show === 'tryAgain') {
-    return <TryAgain onRetry={check} />
-  }
-  if (view.show === 'signIn') {
+  const screen = () => {
+    if (view == null) return null
+    if (view.show === 'tryAgain') {
+      return <TryAgain onRetry={check} />
+    }
+    if (view.show === 'signIn') {
+      return (
+        <SignIn
+          line={line}
+          onSignedIn={() => {
+            setLine(undefined)
+            check()
+          }}
+        />
+      )
+    }
     return (
-      <SignIn
-        line={line}
-        onSignedIn={() => {
-          setLine(undefined)
-          check()
-        }}
-      />
+      <SignedIn account={view.account} key={view.account} onNoProfile={setLine}>
+        <Stack screenOptions={{ headerShown: false }} />
+        <Refusals />
+        <UpdateNotice build={VERSION} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
+      </SignedIn>
     )
   }
-  return (
-    <SignedIn account={view.account} key={view.account} onNoProfile={setLine}>
-      <Stack screenOptions={{ headerShown: false }} />
-      <Refusals />
-      <UpdateNotice build={VERSION} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
-    </SignedIn>
-  )
+  return <AppTheme>{screen()}</AppTheme>
 }
 
 // `npm run storybook` shows the stories with no sign-in. A dynamic import, so that other builds drop the module.

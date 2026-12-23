@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router'
-import { ScrollView, Text } from 'react-native'
+import { ScrollView } from 'react-native'
 import { useBarInset } from '../../../shell/barInset'
+import { ThemedText } from '../../../theme/ThemedText'
 
 /** Temporary pushed page, to check that it keeps the bar. */
 export default function Event() {
@@ -11,7 +12,7 @@ export default function Event() {
       contentInsetAdjustmentBehavior="automatic"
     >
       <Stack.Screen options={{ title: `Event ${id}` }} />
-      <Text testID="eventPage">Event {id}</Text>
+      <ThemedText testID="eventPage">Event {id}</ThemedText>
     </ScrollView>
   )
 }

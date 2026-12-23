@@ -1,8 +1,10 @@
 import en from '@grnyte/shared/messages/en'
 import { useState } from 'react'
-import { Button, Text, TextInput, useColorScheme, View } from 'react-native'
+import { Button, TextInput, View } from 'react-native'
 import { signIn, type SignInResult } from '../../auth/signIn'
 import { auth } from '../../sync/native'
+import { ThemedText } from '../../theme/ThemedText'
+import { useTheme } from '../../theme/useTheme'
 
 const ERRORS: Record<Exclude<SignInResult, 'signedIn'>, string> = {
   failed: en.auth_unexpectedError,
@@ -16,8 +18,8 @@ export function SignIn({ line, onSignedIn }: { line?: string; onSignedIn: () => 
   const [password, setPassword] = useState('')
   const [error, setError] = useState(line)
   const [busy, setBusy] = useState(false)
-  // No theme yet: unstyled text is black on iOS and the bare window turns dark with the phone, so both are set.
-  const [ink, paper] = useColorScheme() === 'dark' ? ['#fff', '#000'] : ['#000', '#fff']
+  const theme = useTheme()
+  const field = { borderColor: theme.muted, borderWidth: 1, color: theme.text, padding: 12 }
 
   const submit = async () => {
     setBusy(true)
@@ -28,7 +30,7 @@ export function SignIn({ line, onSignedIn }: { line?: string; onSignedIn: () => 
   }
 
   return (
-    <View style={{ backgroundColor: paper, flex: 1, gap: 12, justifyContent: 'center', padding: 24 }}>
+    <View style={{ backgroundColor: theme.background, flex: 1, gap: 12, justifyContent: 'center', padding: 24 }}>
       <TextInput
         accessibilityLabel={en.auth_email}
         autoCapitalize="none"
@@ -36,7 +38,7 @@ export function SignIn({ line, onSignedIn }: { line?: string; onSignedIn: () => 
         keyboardType="email-address"
         onChangeText={setEmail}
         placeholder={en.auth_email}
-        style={{ borderColor: ink, borderWidth: 1, color: ink, padding: 12 }}
+        style={field}
         testID="email"
         value={email}
       />
@@ -46,15 +48,11 @@ export function SignIn({ line, onSignedIn }: { line?: string; onSignedIn: () => 
         onChangeText={setPassword}
         placeholder={en.auth_password}
         secureTextEntry
-        style={{ borderColor: ink, borderWidth: 1, color: ink, padding: 12 }}
+        style={field}
         testID="password"
         value={password}
       />
-      {error != null && (
-        <Text style={{ color: ink }} testID="error">
-          {error}
-        </Text>
-      )}
+      {error != null && <ThemedText testID="error">{error}</ThemedText>}
       <Button disabled={busy} onPress={() => void submit()} testID="signIn" title={en.auth_signIn} />
     </View>
   )

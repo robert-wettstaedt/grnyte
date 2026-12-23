@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1335
+x-paths:
+  - apps/native/**
+  - openspec/changes/add-native-app/tasks.md

@@ -3,8 +3,9 @@ import { useQuery } from '@powersync/react'
 import { triggerTaskWorkerForTestingAsync } from 'expo-background-task'
 import { requestPermissionsAsync } from 'expo-notifications'
 import { useState, type ReactNode } from 'react'
-import { Button, Platform, ScrollView, Share, Text } from 'react-native'
+import { Button, Platform, ScrollView, Share } from 'react-native'
 import { app, VERSION } from '../../sync/native'
+import { ThemedText } from '../../theme/ThemedText'
 import { useMeasure } from './useMeasure'
 import { useSoak } from './useSoak'
 import { useTestAscent } from './useTestAscent'
@@ -38,9 +39,9 @@ export function Debug({ signOut }: { signOut: ReactNode }) {
   return (
     <ScrollView contentContainerStyle={{ gap: 8, padding: 24, paddingTop: 64 }}>
       {lines.map((line) => (
-        <Text key={line} testID="line">
+        <ThemedText key={line} testID="line">
           {line}
-        </Text>
+        </ThemedText>
       ))}
       <Button onPress={() => setTransport(app.transport(other))} title={`Switch to ${other}`} />
       {ascent.controls}
