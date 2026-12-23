@@ -21,7 +21,7 @@ By concern, no barrels:
   how to write one.
 - `src/shell/`: what the navigator is built from, with stories.
 - `src/siblings/`: the bar that steps through siblings and holds a screen's primary action. A screen passes it
-  `toSheetNav` over `summaryOf` its siblings, and the map sheet passes `hidden`.
+  `toSheetNav` over `summaryOf` its siblings, and the map sheet passes `hidden`. Its parts are Expo UI on Android.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which

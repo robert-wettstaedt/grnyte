@@ -6,7 +6,7 @@ import { Steps } from './Steps'
 type Props = {
   /** When the person may use it. */
   action?: Action
-  /** Slides the bar away: at the map sheet's smallest height. */
+  /** Takes the bar away: at the map sheet's smallest height. */
   hidden?: boolean
   /** Null while the siblings may not be counted yet, and with nothing to step to. */
   nav?: null | SheetNav

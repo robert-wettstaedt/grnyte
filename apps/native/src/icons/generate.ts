@@ -32,7 +32,6 @@ export async function generate(): Promise<Record<string, string>> {
   const files = {
     'drawables.ts':
       HEADER +
-      `// fallow-ignore-file unused-file -- read by nativeIcon.android.ts, whose first caller comes with #1325\n` +
       // The order the import lint asks for: `close_fullscreen.xml` before `close.xml`.
       [...drawables]
         .sort((a, b) => `${a}.`.localeCompare(`${b}.`))

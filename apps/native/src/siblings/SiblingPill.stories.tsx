@@ -10,7 +10,7 @@ import { SiblingPill } from './SiblingPill'
 
 const blocks = (count: number) => Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `Block ${i + 1}` }))
 const nav = toSheetNav(blocks(12), 3, () => '/')
-const action = { label: en.routes_addRoute, onPress: () => undefined }
+const action = { label: en.routes_log, onPress: () => undefined }
 
 type Pill = ComponentProps<typeof SiblingPill>
 
@@ -48,6 +48,10 @@ export const Default: Story = {}
 export const WithoutAction: Story = { args: { action: undefined } }
 export const WithoutSiblings: Story = { args: { nav: null } }
 export const LongTexts: Story = {
+  args: { action: { ...action, label: de.common_add }, nav: toSheetNav(blocks(188), 124, () => '/') },
+}
+/** Longer than any label in use: it is cut off, and the button stays in the row. */
+export const LabelTooLong: Story = {
   args: { action: { ...action, label: de.routes_logAscent }, nav: toSheetNav(blocks(188), 124, () => '/') },
 }
 export const Hidden: Story = { args: { turn: { hidden: true, title: 'Smallest height' } } }
