@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1429
+x-paths:
+  - apps/native/**
+  - packages/shared/src/queue/**
+  - apps/web/src/lib/sync/powersync/db/**
+  - openspec/changes/add-native-app/specs/interface/native-look/**

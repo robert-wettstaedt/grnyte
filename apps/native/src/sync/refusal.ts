@@ -1,10 +1,7 @@
 import en from '@grnyte/shared/messages/en'
-import type { QueueEntry, Subject } from '@grnyte/shared/queue/queue'
+import type { QueueEntry, Refusal, Subject } from '@grnyte/shared/queue/queue'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
-
-/** Fills a catalogue line's `{name}` places, until the language runtime does (#1301). */
-export const fill = (line: string, values: Record<string, number | string>) =>
-  line.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''))
+import { fill, message } from '../auth/message'
 
 const KIND = {
   area: en.areas_typeArea,
@@ -35,6 +32,14 @@ export const subjectLine = ({ kind, name, order, what }: Subject) =>
     name: displayName(name, order),
   })
 
+/** What the notice of a refused write says, a line each: the change, the reason, and what else the person must know. */
+export function refusalLines({ dependents, href, message: sent, subject, writes }: Refusal): string[] {
+  const lines = [subject == null ? en.queued_refusedTitle : subjectLine(subject), reason(sent)]
+  if (writes != null && href == null) lines.push(en.queued_subjectGone)
+  if (dependents) lines.push(message({ code: 'queued_dependents', params: { count: dependents } }))
+  return lines
+}
+
 /**
  * The notification for a write that ended refused, or none: the app is on screen and shows it, or the write was
  * refused under another one (`cause`), whose notification covers the group.
@@ -55,4 +60,21 @@ export async function refusalNotice(
   if (covered != null) return undefined
   const subject = await entries[name]?.describe?.(JSON.parse(args) as never, db)
   return { body: subject == null ? undefined : subjectLine(subject), title: en.queued_refusedTitle }
+}
+
+/** The server's reason in words: a message key, alone or as `formError` wraps it. Anything else shows as sent. */
+function reason(sent: null | string): string {
+  if (sent == null) return en.error_generic_title
+  const error = unwrap(sent)
+  const code = error?.message ?? sent
+  return Object.hasOwn(en, code) ? message({ code, params: error?.params }) : code
+}
+
+/** What `formError` wrapped, or nothing for a bare key or a plain sentence. */
+function unwrap(sent: string): null | { message?: string; params?: Record<string, unknown> } {
+  try {
+    return JSON.parse(sent) as ReturnType<typeof unwrap>
+  } catch {
+    return null
+  }
 }

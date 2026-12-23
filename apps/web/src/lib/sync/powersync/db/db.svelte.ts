@@ -1,5 +1,4 @@
 import { browser } from '$app/environment'
-import { parseConflicts } from '$lib/components/forms/seed/was'
 import type { ResumeState } from '$lib/components/status/statusBar'
 import { m } from '$lib/paraglide/messages'
 import type { ConnectionName } from '$lib/sync/resource/connection'
@@ -16,15 +15,9 @@ import { notifyUndo, provideQueuedUndo } from '$lib/ui/context/toast/toast'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import { placedSubject, subjectKey, type SubjectTable } from '@grnyte/shared/queue/keys'
-import {
-  queuedChanges,
-  queuedIntents,
-  queuedWrites,
-  requeueGroup,
-  settle,
-  type Refusal,
-} from '@grnyte/shared/queue/queue'
+import { queuedChanges, queuedIntents, queuedWrites, requeueGroup, settle } from '@grnyte/shared/queue/queue'
 import { READ_STATE } from '@grnyte/shared/queue/queueable'
+import { readRefusals } from '@grnyte/shared/queue/refusals'
 import {
   PowerSyncDatabase,
   SyncStreamConnectionMethod,
@@ -709,33 +702,12 @@ function watchQueued(opened: PowerSyncDatabase): void {
 
 function watchRefusals(opened: PowerSyncDatabase): void {
   const read = async () => {
-    const kept = await opened.getAll<Omit<Refusal, 'conflicts'> & { cause: null | string; conflicts?: null | string }>(
-      `select id, name, args, message, field, cause, conflicts from write_outcomes where status = 'refused' order by created_at`,
-    )
-    const rows = kept.map(({ conflicts, ...row }) => ({ ...row, conflicts: parseConflicts(conflicts) }))
-    // One notice per root: a write refused with its create goes under it while that refusal is still shown.
-    const shown = new Set(rows.map((row) => row.id))
-    const isRoot = (row: (typeof rows)[number]) => row.cause == null || !shown.has(row.cause)
-    const reopen = (row: Refusal) => queueable[row.name]?.reopen(JSON.parse(row.args) as never, opened, row.field)
-    const textOf = (row: Refusal) => queueable[row.name]?.text?.(JSON.parse(row.args) as never)
-    const subjectOf = async (row: Refusal) => {
-      const subject = await queueable[row.name]?.describe?.(JSON.parse(row.args) as never, opened)
-      return subject == null ? undefined : namedSubject(subject)
-    }
-    const withHrefs = await Promise.all(
-      rows.filter(isRoot).map(async ({ cause: _, ...row }) => {
-        const group = [row, ...rows.filter((other) => other.cause === row.id)]
-        const texts = group.map(textOf).filter((text) => !!text)
-        const text = texts.length > 0 ? texts.join('\n\n') : undefined
-        // Each edit carries the whole form, so Open restores the newest; the root's id keys the notice and Dismiss.
-        const edits = queueable[row.name]?.subject == null ? undefined : group.map((write) => write.args)
-        const args = edits?.at(-1) ?? row.args
-        const dependents = queueable[row.name]?.keepsGroup ? group.length - 1 : undefined
-        return { ...row, args, dependents, href: await reopen(row), subject: await subjectOf(row), text, writes: edits }
-      }),
-    )
+    const next = (await readRefusals(opened, queueable)).map(({ subject, ...refusal }) => ({
+      ...refusal,
+      subject: subject == null ? undefined : namedSubject(subject),
+    }))
     if (db !== opened) return
-    if (withHrefs.length > 0 || refused.length > 0) refused = withHrefs
+    if (next.length > 0 || refused.length > 0) refused = next
     refusedRead = true
   }
   // Answered even when unread: a detail page waiting on the answer would otherwise wait for good.

@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
 import { AppState, KeyboardAvoidingView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Slide } from '../motion/Slide'
@@ -8,8 +8,11 @@ import { ToastCard } from './ToastCard'
 import { toaster } from './toaster'
 import { useBottomRoom } from './useBottomRoom'
 
-/** Draws the toasts, once, in the signed-in layout. They go with it: none outlives the account it speaks of. */
-export function ToastHost() {
+/**
+ * Draws the toasts, once, in the signed-in layout. They go with it: none outlives the account it speaks of.
+ * `children` stand above them in the same column, for what stays until it is answered.
+ */
+export function ToastHost({ children }: { children?: ReactNode }) {
   const visible = useSyncExternalStore(toaster.subscribe, toaster.visible)
   const { drop, present } = usePresence(visible)
   const { left, right } = useSafeAreaInsets()
@@ -35,6 +38,7 @@ export function ToastHost() {
         style={[StyleSheet.absoluteFill, styles.fill, { paddingLeft: left, paddingRight: right }]}
       >
         <View pointerEvents="box-none" style={[styles.list, { marginBottom: room + 12 }]}>
+          {children}
           {present.map(({ item, leaving }) => (
             <Slide from={400} id={item.id} key={item.id} leaving={leaving} onGone={drop}>
               <ToastCard
