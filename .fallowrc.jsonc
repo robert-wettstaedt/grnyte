@@ -29,6 +29,8 @@
     "@babel/plugin-transform-async-generator-functions",
     // Read by the Android build for `userInterfaceStyle`, imported nowhere.
     "expo-system-ui",
+    // Expo loads its config plugin by name (`apps/native/app.config.ts`).
+    "expo-build-properties",
   ],
   "ignoreExportsUsedInFile": true,
   "rules": {

@@ -100,6 +100,10 @@ Storybook on the simulator and on devices.
 - An Android Release build refuses plain HTTP, on purpose. Against a local stack use a debug build with the
   bundle built in (`debuggableVariants = []` in the generated `android/app/build.gradle`), and `adb reverse`
   each port.
+- Only a Release build on Android is shrunk (R8), so only it shows a class or constructor that a library reaches by
+  reflection and R8 removed: the app then crashes when it gets there, often at launch. After adding a native module
+  or raising its version, build one, start it and use what the module does. A missing keep rule goes into
+  `extraProguardRules` in `app.config.ts`.
 - A build reads `.env` when it bundles. With the values in the environment instead, set `EXPO_NO_DOTENV=1`.
 - A worktree has no `.env` and needs none: an agent shell already holds the names in `.env.example`. Start
   Metro and builds with `EXPO_NO_DOTENV=1`, and never ask for the file to be copied.

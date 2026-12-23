@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-23
+skip_specs: true
+x-issue: 1459
+x-paths:
+  - apps/native/app.config.ts
+  - apps/native/app.config.test.ts
+  - apps/native/package.json
+  - apps/native/AGENTS.md
+  - package-lock.json
+  - .fallowrc.jsonc
