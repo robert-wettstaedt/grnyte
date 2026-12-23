@@ -105,6 +105,28 @@ interface RemarkReferencesOptions {
   labels: ReferenceLabels
 }
 
+/**
+ * Deleted target, or one this device cannot see right now: inert, muted text either way, and
+ * never a link to a page that would render a spinner or a 404. Nothing for a name.
+ */
+function placeholderFor(
+  decoded: null | string,
+  type: ReferenceType,
+  labels: ReferenceLabels,
+): PhrasingContent | undefined {
+  if (decoded === REFERENCE_ARRIVING) {
+    return { children: [{ type: 'text', value: '…' }], data: { arriving: true }, type: 'strong' }
+  }
+  if (decoded !== REFERENCE_TOMBSTONE && decoded !== REFERENCE_UNAVAILABLE) return undefined
+  return {
+    children: [
+      { type: 'text', value: decoded === REFERENCE_TOMBSTONE ? labels.notFound(type) : labels.unavailable(type) },
+    ],
+    data: { hName: 'span', hProperties: { class: 'reference-missing' }, missing: true },
+    type: 'strong',
+  }
+}
+
 export const remarkReferences: Plugin<[RemarkReferencesOptions], Root> = ({ encloseReferences = 'anchor', labels }) => {
   const replaceReferences: ReplaceFunction = (value) => {
     if (typeof value !== 'string') {
@@ -119,25 +141,8 @@ export const remarkReferences: Plugin<[RemarkReferencesOptions], Root> = ({ encl
     const type = rawType.toLowerCase() as ReferenceType
     const decoded = base64 == null ? null : decodeReferencePayload(base64)
 
-    // Deleted target, or one this device cannot see right now: inert, muted text either way, and
-    // never a link to a page that would render a spinner or a 404.
-    if (decoded === REFERENCE_TOMBSTONE || decoded === REFERENCE_UNAVAILABLE) {
-      const tombstone: PhrasingContent = {
-        children: [
-          {
-            type: 'text',
-            value: decoded === REFERENCE_TOMBSTONE ? labels.notFound(type) : labels.unavailable(type),
-          },
-        ],
-        data: { hName: 'span', hProperties: { class: 'reference-missing' }, missing: true },
-        type: 'strong',
-      }
-      return [tombstone]
-    }
-
-    if (decoded === REFERENCE_ARRIVING) {
-      return [{ children: [{ type: 'text', value: '…' }], data: { arriving: true }, type: 'strong' }]
-    }
+    const placeholder = placeholderFor(decoded, type, labels)
+    if (placeholder != null) return [placeholder]
 
     const name = decoded ?? `${type}:${id}`
 

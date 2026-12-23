@@ -1,7 +1,7 @@
 import en from '@grnyte/shared/messages/en'
 import { useState } from 'react'
 import { Pressable, Text, useWindowDimensions, View, type ViewStyle } from 'react-native'
-import { useMarkdownColors } from './colors'
+import { useTheme } from '../theme/useTheme'
 import { Markdown } from './Markdown'
 
 /** As the PWA's, at the normal text size. */
@@ -21,7 +21,7 @@ const fade = (background: string): ViewStyle => ({
 /** A description with everything past a few lines behind "Show more". Nothing for an empty one. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its two stories
 export function CollapsibleMarkdown({ markdown }: { markdown: string }) {
-  const colors = useMarkdownColors()
+  const colors = useTheme()
   const limit = COLLAPSED * Math.max(useWindowDimensions().fontScale, 1)
   const [height, setHeight] = useState(0)
   // The text that is open, so another one starts collapsed.
