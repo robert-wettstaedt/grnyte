@@ -67,3 +67,11 @@ describe('version numbers', () => {
     expect(() => appConfig({ ...PROD, APP_BUILD_NUMBER: build })).toThrow('APP_BUILD_NUMBER')
   })
 })
+
+describe('the Android Release build', () => {
+  it('keeps the constructor WorkManager creates its database with, which R8 removes', () => {
+    const extraProguardRules = '-keep class * extends androidx.room.RoomDatabase { <init>(); }'
+
+    expect(appConfig({}).plugins).toContainEqual(['expo-build-properties', { android: { extraProguardRules } }])
+  })
+})
