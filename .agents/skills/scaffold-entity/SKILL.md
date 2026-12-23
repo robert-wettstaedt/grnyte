@@ -26,12 +26,15 @@ In `model/`:
 - `resources.svelte.ts`: reactive resource factories (`xList(idGetter)`) that map rows via `toX`. A synced
   table reads live through `psResource` over `collections()` (`$lib/sync/powersync/`); rows no stream holds are a
   server read through `createResource` (`apps/web/src/lib/sync/resource/resource.svelte.ts`), not live.
-- `permissions.ts`: only if the UI gates on it. `canEditX`/`canDeleteX` wrapping
-  `checkRegionPermission(userRegions, [REGION_PERMISSION_*], x.regionFk)` from `$lib/auth/session`.
 
 In `write/`: `writes.ts` (what components call), `mutators.ts` and `mutators.server.ts`, and `queue.ts` when the
 mutator is queueable. A queue entry the native app also uses goes to `packages/shared/src/entities/<domain>/<name>/queue.ts`,
 with the zod schema of its args in `schema.ts` beside it.
+
+In `packages/shared/src/entities/<domain>/<name>/`: `permissions.ts` and its test, only if the UI gates on it.
+`canEditX`/`canDeleteX` take `readonly RegionAccess[]` and wrap
+`checkRegionPermission(userRegions, [REGION_PERMISSION_*], x.regionFk)` from `#entities/membership/region/permissions`.
+Import them from `@grnyte/shared/entities/<domain>/<name>/permissions`.
 
 ## Wiring steps
 
