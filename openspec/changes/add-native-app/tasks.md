@@ -187,10 +187,10 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
       asks; denied and approximate show nothing.
   - Apply note: a last known position older than 10 minutes counts as none, so the line shows
     "Show distance" again instead of a stale distance.
-- [ ] 10.16 #1337 Copy shared by the building blocks: the pill's position ("3 of 12"), "Show distance", the
+- [x] 10.16 #1337 Copy shared by the building blocks: the pill's position ("3 of 12"), "Show distance", the
       not-built-yet notice and the placeholders' loading announcement, in `en.json` and `de.json` of the
       shared catalogue. Check: a test that both catalogues hold the same keys (`machine-translate` only fills
-      gaps, it reports nothing); both languages on a device.
+      gaps, it reports nothing); both languages on a device, in the issues whose screens show a text.
 - [ ] 10.17 #1338 Route page placement (decision 26, review D11 and D14). Modify: the iOS tabs component
       (#1267): `NativeTabs.BottomAccessory` set by the route page on focus and cleared on blur, and
       `minimizeBehavior` `onScrollDown` only while it shows; the Android tab bar (#1255): hidden on the
