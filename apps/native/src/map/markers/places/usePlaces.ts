@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import { AREA_MAP_SQL, MAP_SQL } from '@grnyte/shared/powersync/sql'
 import { usePowerSync, useQuery, useStatus } from '@powersync/react'
 import { useEffect, useMemo, useState } from 'react'
+import { m } from '../../../paraglide/messages'
 import type { Matches } from '../../explore/match/useMatches'
 import { entityOf } from '../../explore/open'
 import { comparing } from '../../rows'
@@ -19,14 +19,14 @@ export function usePlaces(
   const blocks = useQuery<BlockRow>(MAP_SQL, [], { rowComparator: BLOCKS })
   const areas = useQuery<AreaRow>(AREA_MAP_SQL, [], { rowComparator: AREAS })
   // By hand: the compiler holds no value built from an object made here, and a large region takes long to lay out.
-  const located = useMemo(() => locate(blocks.data, areas.data, en.common_block), [areas.data, blocks.data])
+  const located = useMemo(() => locate(blocks.data, areas.data, m.common_block()), [areas.data, blocks.data])
   const [last, setLast] = useState(NONE)
   // The same array while the same blocks are left: a tap lays nothing out again.
   const kept = matches == null ? NONE : narrow(located, areas.data, { ...matches, open: entityOf(open) }, last)
   if (kept !== last) setLast(kept)
   const counts = matches?.counts
   const places = useMemo(
-    () => placesOf(kept, areas.data, en.areas_parkingLocations, counts),
+    () => placesOf(kept, areas.data, m.areas_parkingLocations(), counts),
     [areas.data, counts, kept],
   )
   const empty = useEmptyGuidebook(blocks.data.length === 0)

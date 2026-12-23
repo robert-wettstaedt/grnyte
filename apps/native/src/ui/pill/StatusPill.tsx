@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
+import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 import { MAX_TEXT_SCALE } from '../a11y/textScale'
 import type { PillOffer } from './pill'
@@ -84,7 +84,7 @@ export const announcementOf = (offer: PillOffer) =>
   offer.kind === 'dismiss' ? offer.announcement : offer.kind === 'action' ? offer.label : statusLabel(offer)
 
 const statusLabel = (offer: Extract<PillOffer, { kind: 'status' | 'syncing' }>) =>
-  offer.kind === 'syncing' ? en.common_syncing : offer.label
+  offer.kind === 'syncing' ? m.common_syncing() : offer.label
 
 const styles = StyleSheet.create({
   // Keeps the ripple inside the corners. On iOS it would cut off the shadow.

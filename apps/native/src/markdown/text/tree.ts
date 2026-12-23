@@ -1,24 +1,25 @@
 import { markdownProcessor } from '@grnyte/shared/markdown/processor'
 import type { MarkdownGrade } from '@grnyte/shared/markdown/remark-grades'
 import type { ReferenceLabels } from '@grnyte/shared/markdown/remark-references'
-import en from '@grnyte/shared/messages/en'
 import type { FootnoteDefinition, Parent, PhrasingContent, Root, RootContent } from 'mdast'
 import { visit } from 'unist-util-visit'
+import { m } from '../../paraglide/messages'
+import { getLocale } from '../../paraglide/runtime'
 
 const labels: ReferenceLabels = {
   notFound: (type) =>
     ({
-      areas: en.reference_areaNotFound,
-      blocks: en.reference_blockNotFound,
-      routes: en.reference_routeNotFound,
-      users: en.reference_userNotFound,
+      areas: m.reference_areaNotFound(),
+      blocks: m.reference_blockNotFound(),
+      routes: m.reference_routeNotFound(),
+      users: m.reference_userNotFound(),
     })[type],
   unavailable: (type) =>
     ({
-      areas: en.reference_areaUnavailable,
-      blocks: en.reference_blockUnavailable,
-      routes: en.reference_routeUnavailable,
-      users: en.reference_userUnavailable,
+      areas: m.reference_areaUnavailable(),
+      blocks: m.reference_blockUnavailable(),
+      routes: m.reference_routeUnavailable(),
+      users: m.reference_userUnavailable(),
     })[type],
 }
 
@@ -49,11 +50,11 @@ export function imagesApart(nodes: PhrasingContent[]): PhrasingContent[][] {
   return parts.filter((part) => part.length > 0)
 }
 
-/** The tree a renderer draws as it is, once per text: a list that scrolls back draws the same text again. */
+/** The tree a renderer draws as it is, once per text and language: a list that scrolls back draws the same text again. */
 export function markdownTree(markdown: string, grades: readonly MarkdownGrade[], preview: boolean): MarkdownTree {
   const cache = caches.get(grades) ?? new Map<string, MarkdownTree>()
   caches.set(grades, cache)
-  const key = `${preview}:${markdown}`
+  const key = `${getLocale()}:${preview}:${markdown}`
   const kept = cache.get(key)
   if (kept != null) return kept
   if (cache.size >= KEPT) cache.clear()

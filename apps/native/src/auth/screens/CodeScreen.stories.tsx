@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
+import { m } from '../../paraglide/messages'
 import { hangs, nothing, refuses } from '../story.harness'
 import { CodeScreen } from './CodeScreen'
 
@@ -7,8 +8,8 @@ const meta = {
     onBack: nothing,
     onResend: refuses('auth_unexpectedError'),
     onSubmit: refuses('auth_codeWrong', 'code'),
-    subtitle: 'We sent an 8-digit code to ada@example.com.',
-    title: 'Check your email',
+    subtitle: () => m.auth_codeSentTo({ email: 'ada@example.com' }),
+    title: m.auth_codeTitle,
   },
   component: CodeScreen,
 } satisfies Meta<typeof CodeScreen>

@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import { ICONS } from '@grnyte/shared/theme/icons'
 import { NativeTabs } from 'expo-router/native-tabs'
+import { m } from '../../paraglide/messages'
 import { AVATARS } from '../../shell/avatars'
 import { useOwnName } from '../../shell/ownName'
 import { TABS } from '../../shell/tabs'
@@ -14,7 +14,7 @@ export default function TabsLayout() {
     <NativeTabs minimizeBehavior="never" tintColor={useTheme().tint}>
       {TABS.map((tab) => (
         <NativeTabs.Trigger key={tab.name} name={tab.name}>
-          <NativeTabs.Trigger.Label>{en[tab.label]}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Label>{m[tab.label]()}</NativeTabs.Trigger.Label>
           {tab.name === 'profile' && avatar ? (
             <NativeTabs.Trigger.Icon renderingMode="original" src={avatar} />
           ) : (

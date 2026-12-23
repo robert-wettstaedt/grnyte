@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { ICONS } from '@grnyte/shared/theme/icons'
 import { Stack } from 'expo-router'
+import { m } from '../../paraglide/messages'
 
 export interface BarAction {
   disabled?: boolean
@@ -25,9 +25,9 @@ export function SheetBar({ actions = [], onClose, title }: SheetBarProps) {
         title,
         unstable_headerLeftItems: () => [
           {
-            accessibilityLabel: en.common_close,
+            accessibilityLabel: m.common_close(),
             icon: { name: ICONS.close.sf, type: 'sfSymbol' },
-            label: en.common_close,
+            label: m.common_close(),
             onPress: onClose,
             type: 'button',
           },

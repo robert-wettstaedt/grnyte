@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import type { Refusal } from '@grnyte/shared/queue/queue'
 import { StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
+import { m } from '../../paraglide/messages'
 import { refusalLines } from '../../sync/refusal'
 import { MAX_TEXT_SCALE } from '../a11y/textScale'
 import { TEXT_SIZE, ToastSurface, useToastColors } from '../toast/surface'
@@ -40,13 +40,13 @@ export function RefusalCard({
       <View style={styles.actions}>
         {/* shortcut: the words go out through the share sheet, until Open and a Copy button bring them back (#1475). */}
         {text == null ? null : (
-          <ToastAction label={en.share_share} onPress={() => onShare(text)} testID="refusalShare" />
+          <ToastAction label={m.share_share()} onPress={() => onShare(text)} testID="refusalShare" />
         )}
         {writes == null && dependents == null ? (
-          <ToastAction label={en.queued_dismiss} onPress={onDismiss} testID="refusalDismiss" />
+          <ToastAction label={m.queued_dismiss()} onPress={onDismiss} testID="refusalDismiss" />
         ) : (
           <ToastAction
-            label={dependents == null ? en.queued_discard : en.queued_discardCreate}
+            label={dependents == null ? m.queued_discard() : m.queued_discardCreate()}
             onPress={onDiscard}
             testID="refusalDiscard"
           />

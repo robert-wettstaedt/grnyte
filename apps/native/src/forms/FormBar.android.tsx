@@ -1,8 +1,8 @@
 import { Host, Text, TextButton } from '@expo/ui/jetpack-compose'
 import { testID } from '@expo/ui/jetpack-compose/modifiers'
-import en from '@grnyte/shared/messages/en'
 import { Stack } from 'expo-router'
 import { ActivityIndicator, View } from 'react-native'
+import { m } from '../paraglide/messages'
 import { useTheme } from '../theme/useTheme'
 import type { Bar } from './bar'
 import { CloseButton } from './CloseButton'
@@ -13,7 +13,7 @@ export function FormBar({ action: { busy, destructive, label, onPress }, onCance
   return (
     <Stack.Screen
       options={{
-        headerLeft: onCancel && (() => <CloseButton label={en.common_close} onPress={onCancel} />),
+        headerLeft: onCancel && (() => <CloseButton label={m.common_close()} onPress={onCancel} />),
         headerRight: () =>
           busy ? (
             <View

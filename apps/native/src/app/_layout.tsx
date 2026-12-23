@@ -1,11 +1,12 @@
 // First: the modules below need what it installs when they load.
 import '../polyfills'
-import en from '@grnyte/shared/messages/en'
+import { useLocales } from 'expo-localization'
 import { lazy, useEffect, useState } from 'react'
 import { Linking } from 'react-native'
 import { guard, type StartView } from '../auth/guard'
 import { SignedOut } from '../auth/screens/SignedOut'
 import type { LegalPage } from '../auth/ui/TermsLine'
+import { followSystem } from '../i18n/locale'
 import { Screens } from '../start/Screens'
 import { SignedIn } from '../start/SignedIn'
 import { TryAgain } from '../start/TryAgain'
@@ -19,13 +20,15 @@ import { RefusalNotices } from '../ui/refusals/refusals'
 import { ToastHost } from '../ui/toast/ToastHost'
 
 function Layout() {
+  // Read again when the app returns: what shows text below is keyed by it, never what holds the account or its state.
+  const locale = followSystem(useLocales())
   const [view, setView] = useState<StartView>()
   /** `undefined`: no refusal since the app started. Kept in memory, so it holds until the app is closed. */
   const [refusedBelow, setRefusedBelow] = useState<null | string>()
   /** An address was confirmed just now, so its account has no profile yet. */
   const [newAccount, setNewAccount] = useState(false)
   /** The session ended without the person signing out: the first screen says so until the next sign-in. */
-  const [notice, setNotice] = useState<string>()
+  const [endedByItself, setEndedByItself] = useState(false)
 
   const check = () => void start().then(setView)
 
@@ -34,7 +37,7 @@ function Layout() {
     // Nothing shows while the account's database closes: sign-in waits for the cleared device.
     events.leaving = () => setView(undefined)
     events.signedOut = (byItself) => {
-      setNotice((held) => held ?? (byItself ? en.auth_sessionEnded : undefined))
+      setEndedByItself((held) => held || byItself)
       setView({ show: 'signIn' })
     }
     check()
@@ -43,16 +46,17 @@ function Layout() {
   const screen = () => {
     if (view == null) return null
     if (view.show === 'tryAgain') {
-      return <TryAgain onRetry={check} />
+      return <TryAgain key={locale} onRetry={check} />
     }
     if (view.show === 'signIn') {
       return (
         <SignedOut
+          endedByItself={endedByItself}
           flows={flows}
-          notice={notice}
+          locale={locale}
           onOpenLegal={openLegal}
           onSignedIn={(confirmed) => {
-            setNotice(undefined)
+            setEndedByItself(false)
             setNewAccount(confirmed)
             check()
           }}
@@ -65,6 +69,7 @@ function Layout() {
           <Screens
             account={view.account}
             completeProfile={flows.completeProfile}
+            locale={locale}
             newAccount={newAccount}
             onOpenLegal={openLegal}
             onShown={() => void push.sync()}
@@ -72,9 +77,9 @@ function Layout() {
             sessionEnded={app.sessionEnded}
           />
         </UploadProgress>
-        <UpdateNotice build={VERSION} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
+        <UpdateNotice build={VERSION} key={locale} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
         <ToastHost>
-          <RefusalNotices />
+          <RefusalNotices locale={locale} />
         </ToastHost>
         <ConfirmHost />
       </SignedIn>

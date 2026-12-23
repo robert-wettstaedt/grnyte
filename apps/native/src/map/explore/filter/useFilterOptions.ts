@@ -6,6 +6,7 @@ import type { Grade, GradingScale } from '@grnyte/shared/entities/guidebook/grad
 import { allTags, readTags } from '@grnyte/shared/entities/membership/region/tags'
 import { useQuery } from '@powersync/react'
 import { useGrades } from '../../../markdown/names/grades'
+import { getLocale } from '../../../paraglide/runtime'
 import { useSignedIn } from '../../../sync/collections'
 import { storedSetting } from '../../layers/region/regions'
 
@@ -31,10 +32,9 @@ export function useFilterOptions(): FilterOptions {
     [account],
   ).data[0]
   return {
-    // shortcut: English order until the language runtime lands (#1301).
     firstAscensionists: groupFirstAscensionists(
       climbers.data.map(({ userFk, ...climber }) => ({ ...climber, userFk: userFk ?? undefined })),
-      'en',
+      getLocale(),
     ),
     grades: useGrades().map(({ FB, id, V }) => ({ FB: FB ?? undefined, id, V: V ?? undefined })),
     me,

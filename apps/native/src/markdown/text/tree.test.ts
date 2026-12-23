@@ -1,5 +1,6 @@
 import type { Nodes, Paragraph, Strong } from 'mdast'
 import { describe, expect, it } from 'vitest'
+import { setLocale } from '../../paraglide/runtime'
 import { GRADES, SAMPLES } from './samples'
 import { imagesApart, markdownTree } from './tree'
 
@@ -59,6 +60,14 @@ describe('markdownTree', () => {
     expect(read(SAMPLES.refs).blocks).toEqual([
       'See <a /routes/12>Łysa Góra 🧗</a> on <a /blocks/3>Big Boulder</a> by <a /users/7>@anna</a>. Gone: <gone>Area not found</gone>. Offline: <gone>Route unavailable offline</gone>.',
     ])
+  })
+
+  it('reads a kept text again when the language changes', () => {
+    read(SAMPLES.refs)
+    setLocale('de', { reload: false })
+    const { blocks } = read(SAMPLES.refs)
+    setLocale('en', { reload: false })
+    expect(blocks[0]).toContain('<gone>Gebiet nicht gefunden</gone>')
   })
 
   it('badges the grades the PWA badges', () => {

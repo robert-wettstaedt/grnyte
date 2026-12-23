@@ -7,6 +7,7 @@ package-lock.json
 
 # Generated
 /apps/web/src/lib/paraglide/
+/apps/native/src/paraglide/
 # `npm run generate:zql -w @grnyte/web` output. drizzle-zero already runs prettier over it (`generate --format`),
 # so reformatting it here only fights the generator on every regeneration.
 /apps/web/src/lib/sync/zero/zql-schema.gen.ts

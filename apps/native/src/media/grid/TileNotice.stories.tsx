@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { View } from 'react-native'
+import { m } from '../../paraglide/messages'
 import { TileNotice } from './TileNotice'
 
 const meta = {
@@ -19,4 +19,4 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Icon: Story = {}
-export const WithText: Story = { args: { text: en.media_preparing } }
+export const WithText: Story = { render: (args) => <TileNotice {...args} text={m.media_preparing()} /> }

@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import { useState } from 'react'
 import { ActivityIndicator, Platform, StyleSheet } from 'react-native'
+import { m } from '../../../paraglide/messages'
 import { useMedia } from '../../access'
 import { MediaImage } from '../../image/MediaImage'
 import { CenterIcon } from './CenterIcon'
@@ -70,7 +70,7 @@ export function Photo({
       )}
       {loading && (
         <ActivityIndicator
-          accessibilityLabel={en.media_loading}
+          accessibilityLabel={m.media_loading()}
           color="#fff"
           pointerEvents="none"
           size="large"

@@ -77,7 +77,7 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 
 ## 8. Foundations (#1299)
 
-- [ ] 8.1 #1301 App language and Intl polyfills
+- [x] 8.1 #1301 App language and Intl polyfills
   - Apply note (#1374): the emoji check itself already passed in Release builds on both platforms. Once the app can react, save an emoji reaction on an iPhone and an Android phone.
 - [x] 8.2 #1302 App variants and version numbers
   - Apply note (P56): the development variant is a development client that loads JS from a link; never distribute it, and keep the test that prod's default `APP_BUNDLE_IDS` refuses `rocks.grnyte.dev`.

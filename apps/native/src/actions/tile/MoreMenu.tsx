@@ -1,8 +1,8 @@
 import { Button, Host, Menu, Section } from '@expo/ui/swift-ui'
 import { accessibilityLabel, buttonStyle } from '@expo/ui/swift-ui/modifiers'
-import en from '@grnyte/shared/messages/en'
 import type { SFSymbol } from 'expo-symbols'
 import { nativeIcon } from '../../icons/nativeIcon'
+import { m } from '../../paraglide/messages'
 import type { ActionScreen, MenuEntry } from '../rules/entries'
 import { menuGroups, menuItem } from '../rules/menu'
 import { useTileLook } from './look'
@@ -18,8 +18,8 @@ export function MoreMenu({ entries, onSelect, screen }: Props) {
   return (
     <Host ignoreSafeArea="all" matchContents={{ vertical: true }} style={host}>
       <Menu
-        label={<TileFace icon="more" ink={look.ink} label={en.common_more} modifiers={tileShape(look)} />}
-        modifiers={[buttonStyle('plain'), accessibilityLabel(en.common_more)]}
+        label={<TileFace icon="more" ink={look.ink} label={m.common_more()} modifiers={tileShape(look)} />}
+        modifiers={[buttonStyle('plain'), accessibilityLabel(m.common_more())]}
       >
         {menuGroups(entries).map((group) => (
           <Section key={group[0]}>

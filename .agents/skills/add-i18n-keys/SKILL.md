@@ -6,7 +6,8 @@ description: Add or edit i18n message keys in this app (Paraglide JS). Use whene
 # Add i18n message keys (Paraglide)
 
 User-facing strings are Paraglide messages, accessed as `import { m } from '$lib/paraglide/messages'`
-→ `m.some_key()`. Never hard-code display text in components.
+→ `m.some_key()` (the native app from its own `src/paraglide/messages`, see `apps/native/AGENTS.md`). Never hard-code
+display text in components.
 
 ## Rules
 

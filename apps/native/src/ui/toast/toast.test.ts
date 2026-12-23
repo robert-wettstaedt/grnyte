@@ -1,5 +1,5 @@
-import en from '@grnyte/shared/messages/en'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { m } from '../../paraglide/messages'
 import { createToaster, undoToast } from './toast'
 
 let toaster: ReturnType<typeof createToaster>
@@ -248,7 +248,7 @@ describe('an Undo toast', () => {
     toaster.dismiss(id)
     fail()
     await acting
-    expect(titles()).toEqual([en.error_generic_title])
+    expect(titles()).toEqual([m.error_generic_title()])
   })
 
   it('reports no failure once everything was cleared', async () => {
@@ -272,6 +272,6 @@ describe('an Undo toast', () => {
   ])('says so when the undo %s', async (_how, onUndo) => {
     const id = toaster.create(undoToast({ message: 'Moved', onUndo }))
     await toaster.act(id)
-    expect(toaster.visible()).toMatchObject([{ title: en.error_generic_title, type: 'error' }])
+    expect(toaster.visible()).toMatchObject([{ title: m.error_generic_title(), type: 'error' }])
   })
 })

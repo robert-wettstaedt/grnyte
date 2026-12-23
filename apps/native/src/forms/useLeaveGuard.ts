@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import { useNavigation, usePreventRemove, useRouter, type Href } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { BackHandler, Keyboard } from 'react-native'
+import { m } from '../paraglide/messages'
 import { confirm } from '../ui/confirm/confirm'
 
 /**
@@ -47,7 +47,7 @@ export function useLeaveGuard(dirty: boolean) {
     asking.current = question
     // Else iOS raises it again when the question closes, over a form that is leaving.
     Keyboard.dismiss()
-    void confirm({ action: en.form_discard, destructive: true, sheet: true, title: en.form_leaveConfirm }).then(
+    void confirm({ action: m.form_discard(), destructive: true, sheet: true, title: m.form_leaveConfirm() }).then(
       (answer) => {
         if (asking.current !== question) return
         asking.current = undefined

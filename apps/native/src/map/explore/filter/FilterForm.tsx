@@ -1,10 +1,8 @@
 import { FieldGroup, ListItem, RNHostView } from '@expo/ui'
 import { boundsOf, indexesOf } from '@grnyte/shared/entities/guidebook/grade/range'
 import type { AscentStatus, ParsedRouteFilter } from '@grnyte/shared/map/explore/filter'
-import en from '@grnyte/shared/messages/en'
 import { View } from 'react-native'
-import { fill } from '../../../auth/message'
-import { routesText } from '../../../i18n/text'
+import { m } from '../../../paraglide/messages'
 import { ThemedText } from '../../../theme/ThemedText'
 import { SheetForm } from '../../sheet/SheetForm'
 import type { Matches } from '../match/useMatches'
@@ -29,17 +27,17 @@ interface Props {
   totals?: Matches['totals']
 }
 
-const RATINGS = [
-  { label: en.common_any, value: 'any' },
-  ...[1, 2, 3].map((count) => ({ label: fill(en.filter_ratingMin, { count }), value: String(count) })),
+const ratings = () => [
+  { label: m.common_any(), value: 'any' },
+  ...[1, 2, 3].map((count) => ({ label: m.filter_ratingMin({ count }), value: String(count) })),
 ]
-const ASCENTS: { label: string; value: 'any' | AscentStatus }[] = [
-  { label: en.common_any, value: 'any' },
-  { label: en.filter_ascentTodo, value: 'todo' },
-  { label: en.filter_ascentProject, value: 'project' },
-  { label: en.filter_ascentDone, value: 'done' },
+const ascents = (): { label: string; value: 'any' | AscentStatus }[] => [
+  { label: m.common_any(), value: 'any' },
+  { label: m.filter_ascentTodo(), value: 'todo' },
+  { label: m.filter_ascentProject(), value: 'project' },
+  { label: m.filter_ascentDone(), value: 'done' },
 ]
-const picked = (count: number) => (count > 0 ? fill(en.filter_selectedCount, { count }) : en.common_any)
+const picked = (count: number) => (count > 0 ? m.filter_selectedCount({ count }) : m.common_any())
 
 /** What narrows the map. Nothing here changes it: the sheet applies the draft. */
 export function FilterForm({ draft, onChange, onClimbers, onRange, onTags, options, range, totals }: Props) {
@@ -67,7 +65,7 @@ export function FilterForm({ draft, onChange, onClimbers, onRange, onTags, optio
                 style={{ fontSize: 15 }}
                 testID="routesLeft"
               >
-                {totals ? routesText(routesLeft(totals, range)) : ' '}
+                {totals ? m.routes_routesCount({ count: routesLeft(totals, range) }) : ' '}
               </ThemedText>
             </View>
           </RNHostView>
@@ -75,31 +73,31 @@ export function FilterForm({ draft, onChange, onClimbers, onRange, onTags, optio
       )}
       <FieldGroup.Section>
         {pickerRow({
-          label: en.filter_rating,
+          label: m.filter_rating(),
           onChange: (value) => onChange(withRating(draft, value === 'any' ? value : Number(value))),
-          options: RATINGS,
+          options: ratings(),
           value: String(filter.minRating ?? 'any'),
         })}
         {pickerRow({
-          label: en.filter_ascent,
+          label: m.filter_ascent(),
           onChange: (value) => onChange(withAscents(draft, value)),
-          options: ASCENTS,
+          options: ascents(),
           value: ascentStatus ?? 'any',
         })}
       </FieldGroup.Section>
       <FieldGroup.Section>
         {toggleRow({
-          label: en.filter_favoritesOnly,
+          label: m.filter_favoritesOnly(),
           onChange: (on) => onChange({ ...draft, favoritesOnly: on }),
           value: favoritesOnly,
         })}
         {toggleRow({
-          label: en.filter_hasTopo,
+          label: m.filter_hasTopo(),
           onChange: (on) => onChange(withMedia(draft, 'hasTopo', on)),
           value: filter.hasTopo ?? false,
         })}
         {toggleRow({
-          label: en.filter_hasBeta,
+          label: m.filter_hasBeta(),
           onChange: (on) => onChange(withMedia(draft, 'hasBeta', on)),
           value: filter.hasBeta ?? false,
         })}
@@ -107,11 +105,11 @@ export function FilterForm({ draft, onChange, onClimbers, onRange, onTags, optio
       {(tags.length > 0 || firstAscensionists.length > 0) && (
         <FieldGroup.Section>
           {tags.length > 0 && (
-            <ListItem {...leading(picked(filter.tags?.length ?? 0), onTags)}>{en.filter_tags}</ListItem>
+            <ListItem {...leading(picked(filter.tags?.length ?? 0), onTags)}>{m.filter_tags()}</ListItem>
           )}
           {firstAscensionists.length > 0 && (
             <ListItem {...leading(picked(chosenCount(draft, firstAscensionists)), onClimbers)}>
-              {en.filter_firstAscensionists}
+              {m.filter_firstAscensionists()}
             </ListItem>
           )}
         </FieldGroup.Section>

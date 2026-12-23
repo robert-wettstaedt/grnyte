@@ -1,4 +1,3 @@
-import en from '@grnyte/shared/messages/en'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import type { QueueEntry, Refusal, Subject } from '@grnyte/shared/queue/queue'
 import { PowerSyncDatabase } from '@powersync/node'
@@ -6,6 +5,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { m } from '../paraglide/messages'
+import { setLocale } from '../paraglide/runtime'
 import { refusalLines, refusalNotice, subjectLine } from './refusal'
 
 let dir: string
@@ -82,7 +83,7 @@ describe('refusalLines', () => {
   it('names the change and the reason, a message key resolved with its parameters', () => {
     expect(lines({ message: '{"message":"error_server_title"}', subject: route })).toEqual([
       'Route Midnight Lightning: ascent not saved',
-      en.error_server_title,
+      m.error_server_title(),
     ])
     expect(lines({ message: '{"message":"queued_conflictByOffline","params":{"name":"Ada"}}' })[1]).toBe(
       'Ada changed this while you were offline',
@@ -92,11 +93,11 @@ describe('refusalLines', () => {
   it('words an unknown subject, a bare key, a plain sentence and no message', () => {
     expect(lines({ message: 'error_server_title' })).toEqual([
       'A change from this device wasn’t saved',
-      en.error_server_title,
+      m.error_server_title(),
     ])
     expect(lines({ message: 'The server is closed.' })[1]).toBe('The server is closed.')
     expect(lines({ message: 'toString' })[1]).toBe('toString')
-    expect(lines({ message: null })[1]).toBe(en.error_generic_title)
+    expect(lines({ message: null })[1]).toBe(m.error_generic_title())
   })
 
   it('counts what waits with a kept create', () => {
@@ -114,6 +115,13 @@ describe('refusalLines', () => {
 })
 
 describe('subjectLine', () => {
+  it('follows a change of language', () => {
+    setLocale('de', { reload: false })
+    const line = subjectLine(route)
+    setLocale('en', { reload: false })
+    expect(line).toBe('Route Midnight Lightning: Begehung nicht gespeichert')
+  })
+
   it('words a nameless block by its place and anything else nameless as unnamed', () => {
     expect(subjectLine({ kind: 'block', name: '', order: 2, page: 'blocks:1', what: 'move' })).toBe(
       'Block Block 3: not moved',

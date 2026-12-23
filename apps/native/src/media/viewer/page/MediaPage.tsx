@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import { useState } from 'react'
 import { Platform, View } from 'react-native'
 import type { SharedValue } from 'react-native-reanimated'
+import { m } from '../../../paraglide/messages'
 import type { MediaFile } from '../../files'
 import { VideoPoster } from '../../image/VideoPoster'
 import { useVideoState } from '../../useVideoState'
@@ -20,9 +20,9 @@ const MOST_PIXELS = Platform.select({
   default: 100_000_000,
 })
 
-const NOTICE: Record<'preparing' | 'unavailable', Notice> = {
-  preparing: { hint: en.media_preparingHint, icon: 'hourglass', title: en.media_preparing },
-  unavailable: { hint: en.media_unavailableHint, icon: 'image-off', title: en.media_unavailable },
+const NOTICE: Record<'preparing' | 'unavailable', () => Notice> = {
+  preparing: () => ({ hint: m.media_preparingHint(), icon: 'hourglass', title: m.media_preparing() }),
+  unavailable: () => ({ hint: m.media_unavailableHint(), icon: 'image-off', title: m.media_unavailable() }),
 }
 
 type Props = {
@@ -44,12 +44,12 @@ export function MediaPage({ box, drag, file, onDismiss, onFocus, onTap, onZoomed
   const { guid } = file
   const aspect = file.aspect ?? loadedAspect
 
-  const notice = guid == null || state === 'media' ? undefined : NOTICE[state]
+  const notice = guid == null || state === 'media' ? undefined : NOTICE[state]()
 
   const label = () => {
     if (notice != null) return `${notice.title}. ${notice.hint}`
-    if (guid != null) return en.media_video
-    return failed.large && failed.small ? en.media_photoFailed : en.media_photo
+    if (guid != null) return m.media_video()
+    return failed.large && failed.small ? m.media_photoFailed() : m.media_photo()
   }
 
   const content = () => {

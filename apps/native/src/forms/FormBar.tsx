@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import { Stack } from 'expo-router'
 import { ActivityIndicator, View } from 'react-native'
 import { nativeIcon } from '../icons/nativeIcon'
+import { m } from '../paraglide/messages'
 import { useTheme } from '../theme/useTheme'
 import type { Bar } from './bar'
 
@@ -14,7 +14,7 @@ export function FormBar({ action: { busy, destructive, incomplete, label, onPres
       {onCancel != null && (
         <Stack.Toolbar placement="left">
           <Stack.Toolbar.Button icon={nativeIcon('close')} onPress={onCancel}>
-            {en.common_cancel}
+            {m.common_cancel()}
           </Stack.Toolbar.Button>
         </Stack.Toolbar>
       )}

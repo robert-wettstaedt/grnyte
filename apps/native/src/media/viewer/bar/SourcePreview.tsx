@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { m } from '../../../paraglide/messages'
 import { BarFade } from './BarFade'
 import { Capsule } from './Capsule'
 
@@ -10,7 +10,7 @@ export function SourcePreview({ host, shown, url }: { host: string; shown: boole
   // The text and not the glass, which cannot be see-through.
   const text = (pressed: boolean) => (
     <Text maxFontSizeMultiplier={1.6} numberOfLines={2} style={[styles.text, pressed && styles.pressed]}>
-      {`${en.media_source}: ${host}`}
+      {`${m.media_source()}: ${host}`}
     </Text>
   )
   return (

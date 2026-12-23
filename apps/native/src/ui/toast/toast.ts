@@ -1,4 +1,4 @@
-import en from '@grnyte/shared/messages/en'
+import { m } from '../../paraglide/messages'
 
 // The web's values (`apps/web/src/lib/ui/context/toast/toast.ts`).
 const TOAST_MS = 5000
@@ -108,7 +108,7 @@ export function createToaster({ timeout = async (ms) => ms }: { timeout?: (ms: n
       } catch (cause) {
         console.error('[toast] action failed', cause)
         // Not once the toasts were cleared: whoever pressed it is gone.
-        if (clears === before) create({ title: en.error_generic_title, type: 'error' })
+        if (clears === before) create({ title: m.error_generic_title(), type: 'error' })
       }
       close(id)
     },
@@ -152,7 +152,7 @@ export const undoToast = ({
   onClose?: (undone: boolean) => void
   onUndo: () => unknown
 }): ToastOptions => ({
-  action: { label: en.common_undo, onPress: onUndo },
+  action: { label: m.common_undo(), onPress: onUndo },
   duration,
   onClose,
   title: message,

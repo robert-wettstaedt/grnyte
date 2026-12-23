@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import { Platform, Pressable } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { Icon } from '../../../icons/Icon'
+import { m } from '../../../paraglide/messages'
 import { BarFade } from './BarFade'
 import { Capsule } from './Capsule'
 
@@ -12,7 +12,7 @@ const SIZE = IOS ? 44 : 48
 export function CloseButton({ onPress, shown }: { onPress: () => void; shown: boolean }) {
   const cross = (
     <Pressable
-      accessibilityLabel={en.common_close}
+      accessibilityLabel={m.common_close()}
       accessibilityRole="button"
       android_ripple={{ borderless: true, color: '#ffffff40' }}
       onPress={onPress}

@@ -25,7 +25,7 @@ Run at least this, on both iOS and Android. A layout-heavy screen deserves more.
 
 Every run also covers the accessibility tree: each control has a role and a label, the order makes sense, and touch targets are at least 44pt on iOS and 48dp on Android.
 
-The app has no theme or language runtime yet, so copy comes from the English catalogue. Until they land, record dark or German as "not yet switchable" for a screen that cannot switch, and the issue that brings theme or language re-runs it.
+The app follows the system's language for it, so German is a switch per platform (below), with no rebuild. It follows the system's appearance too.
 
 ### iOS
 
@@ -38,7 +38,7 @@ xcrun simctl ui <UDID> content_size extra-small      # default: large; largest: 
 xcrun simctl launch --terminate-running-process <UDID> rocks.grnyte.dev -AppleLanguages "(de)" -AppleLocale de_DE
 ```
 
-The language arguments on that last line are unverified: the help confirms only that arguments reach the app. Without the tool, `idb` taps and types (memory: `idb-simulator-only`).
+The language arguments hold for that launch only; `"(fr, de)"` sets a list. Changing the language in the Settings app is a separate check, because the system then restarts the app itself. Without the tool, `idb` taps and types (memory: `idb-simulator-only`).
 
 ### Android
 
@@ -165,9 +165,9 @@ Name what you create after the issue, or nobody can tell later whose it is: `grn
 
 Report a short table of the runs, screenshots of anything that looked wrong, and what you did not check and why.
 
-| Axis | Platform | Result |
-| --- | --- | --- |
-| baseline | iOS | pass |
-| German | Android | not yet switchable |
+| Axis     | Platform | Result |
+| -------- | -------- | ------ |
+| baseline | iOS      | pass   |
+| dark     | Android  | pass   |
 
 The screen-reader pass belongs in the table, as a run of yours.

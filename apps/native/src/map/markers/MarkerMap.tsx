@@ -3,7 +3,6 @@ import { createCamera, type LatLng, type MapCameraClaim, type MapFocus } from '@
 import type { MapLayer } from '@grnyte/shared/map/layers/stored'
 import type { Box } from '@grnyte/shared/map/reveal'
 import { BLOCK_LABEL_ZOOM } from '@grnyte/shared/map/tiers'
-import en from '@grnyte/shared/messages/en'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import {
   Camera,
@@ -17,6 +16,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { StyleSheet, useWindowDimensions, View, type NativeSyntheticEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ROUND_BUTTON, RoundButton } from '../../button/RoundButton'
+import { m } from '../../paraglide/messages'
 import { BaseMap } from '../BaseMap'
 import { focusOf } from '../camera/focus'
 import { createView, type Padding } from '../camera/view'
@@ -216,7 +216,7 @@ export function MarkerMap({
           right: insets.right + 8,
         }}
       >
-        <RoundButton icon="layers" label={en.map_toggleLayers} onPress={() => void openLayers()} testID="layers" />
+        <RoundButton icon="layers" label={m.map_toggleLayers()} onPress={() => void openLayers()} testID="layers" />
       </View>
     </View>
   )

@@ -1,10 +1,10 @@
 import { Host, Icon } from '@expo/ui'
 import { FilledIconButton, IconButton } from '@expo/ui/jetpack-compose'
-import en from '@grnyte/shared/messages/en'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { Stack } from 'expo-router'
 import { View } from 'react-native'
 import { nativeIcon } from '../../../icons/nativeIcon'
+import { m } from '../../../paraglide/messages'
 import { FLOATING_SHADOW } from '../../../theme/shadow'
 import { filterLabel } from './filterLabel'
 import { PillField } from './PillField.android'
@@ -21,10 +21,10 @@ export function SearchRow({ filtered, onFilter, onFocus, onSearch, ref, search, 
         <View style={{ borderRadius: 24, boxShadow: FLOATING_SHADOW }}>
           <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint}>
             <PillField
-              label={en.common_search}
+              label={m.common_search()}
               onFocus={onFocus}
               onSearch={onSearch}
-              placeholder={en.common_searchShort}
+              placeholder={m.common_searchShort()}
               ref={ref}
               start={search}
               trailing={

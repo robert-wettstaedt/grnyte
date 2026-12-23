@@ -1,5 +1,5 @@
-import en from '@grnyte/shared/messages/en'
 import { useState } from 'react'
+import { m } from '../../paraglide/messages'
 import type { Refusal } from '../api'
 import { blank } from '../message'
 import { ActionButton } from '../ui/ActionButton'
@@ -24,14 +24,14 @@ export function NewPasswordScreen({
   return (
     <AuthPage
       refusal={refusal}
-      subtitle={reset ? en.auth_newPasswordSubtitle : en.auth_chooseSubtitle}
-      title={reset ? en.auth_newPasswordTitle : en.auth_chooseTitle}
+      subtitle={reset ? m.auth_newPasswordSubtitle() : m.auth_chooseSubtitle()}
+      title={reset ? m.auth_newPasswordTitle() : m.auth_chooseTitle()}
     >
       <Field
         autoFocus
-        hint={en.auth_passwordHint}
+        hint={m.auth_passwordHint()}
         kind="newPassword"
-        label={en.auth_newPassword}
+        label={m.auth_newPassword()}
         name="password"
         onChangeText={setPassword}
         onSubmit={send}
@@ -40,11 +40,11 @@ export function NewPasswordScreen({
       />
       <ActionButton
         busy={busy}
-        label={reset ? en.auth_savePassword : en.auth_codeContinue}
+        label={reset ? m.auth_savePassword() : m.auth_codeContinue()}
         onPress={() => send()}
         testID="submit"
       />
-      <ActionButton label={en.auth_backToSignIn} onPress={onSignIn} quiet testID="signIn" />
+      <ActionButton label={m.auth_backToSignIn()} onPress={onSignIn} quiet testID="signIn" />
     </AuthPage>
   )
 }

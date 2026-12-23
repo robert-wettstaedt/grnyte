@@ -1,7 +1,7 @@
-import en from '@grnyte/shared/messages/en'
 import { useQuery } from '@powersync/react'
 import { useState, type ReactNode } from 'react'
 import { Button, Modal, View } from 'react-native'
+import { m } from '../../paraglide/messages'
 import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
 import { notice } from '../../update/notice'
@@ -32,8 +32,8 @@ export function UpdateNotice({
           style={{ backgroundColor: theme.background, flex: 1, gap: 16, justifyContent: 'center', padding: 24 }}
           testID="updateRequired"
         >
-          <ThemedText style={{ fontSize: 20, fontWeight: '600' }}>{en.appUpdate_requiredTitle}</ThemedText>
-          <ThemedText>{en.appUpdate_requiredBody}</ThemedText>
+          <ThemedText style={{ fontSize: 20, fontWeight: '600' }}>{m.appUpdate_requiredTitle()}</ThemedText>
+          <ThemedText>{m.appUpdate_requiredBody()}</ThemedText>
           {signOut}
         </View>
       </Modal>
@@ -48,9 +48,9 @@ export function UpdateNotice({
     >
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <View style={{ backgroundColor: theme.surface, gap: 12, padding: 24 }} testID="updateOptional">
-          <ThemedText style={{ fontSize: 20, fontWeight: '600' }}>{en.appUpdate_optionalTitle}</ThemedText>
-          <ThemedText>{en.appUpdate_optionalBody}</ThemedText>
-          <Button onPress={() => setDismissed(true)} testID="updateDismiss" title={en.appUpdate_optionalDismiss} />
+          <ThemedText style={{ fontSize: 20, fontWeight: '600' }}>{m.appUpdate_optionalTitle()}</ThemedText>
+          <ThemedText>{m.appUpdate_optionalBody()}</ThemedText>
+          <Button onPress={() => setDismissed(true)} testID="updateDismiss" title={m.appUpdate_optionalDismiss()} />
         </View>
       </View>
     </Modal>

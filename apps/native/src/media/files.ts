@@ -1,5 +1,5 @@
-import en from '@grnyte/shared/messages/en'
 import { ms } from '@grnyte/shared/powersync/rows'
+import { m } from '../paraglide/messages'
 
 export interface FileRow {
   ascent_fk: null | number
@@ -51,5 +51,5 @@ export const toMediaFile = (row: FileRow): MediaFile => ({
   readiness: row.readiness ?? undefined,
   source: row.source ?? undefined,
   // An uploader who deleted their account; a row still on its way names nobody yet.
-  uploader: row.created_by == null ? en.profile_deleted : (row.username ?? undefined),
+  uploader: row.created_by == null ? m.profile_deleted() : (row.username ?? undefined),
 })

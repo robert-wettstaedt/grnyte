@@ -1,5 +1,5 @@
 import { mapLayerKey, type LonLatBounds, type MapLayer } from '@grnyte/shared/map/layers/stored'
-import en from '@grnyte/shared/messages/en'
+import { m } from '../../paraglide/messages'
 
 /** The keys of the two rows that are no region layer. */
 export const OSM = 'osm'
@@ -29,7 +29,7 @@ export const layerEntries = (layers: MapLayer[], view: LayerView | undefined): L
     kind: 'region',
     label: layer.name,
   })),
-  { inView: true, key: MARKERS, kind: 'markers', label: en.map_markers },
+  { inView: true, key: MARKERS, kind: 'markers', label: m.map_markers() },
 ]
 
 function drawsIn({ bounds, minZoom }: MapLayer, view: LayerView): boolean {

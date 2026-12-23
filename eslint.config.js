@@ -104,6 +104,25 @@ const noDrizzleMassAssignment = [
   },
 ]
 
+const noBarrel = [
+  {
+    message: "Avoid barrel files: don't re-export a folder's modules from index.ts. Import the modules directly.",
+    selector: 'ExportAllDeclaration',
+  },
+  {
+    message: "Avoid barrel files: don't re-export a folder's modules from index.ts. Import the modules directly.",
+    selector: 'ExportNamedDeclaration[source]',
+  },
+]
+
+const noMessageAtLoad = [
+  {
+    message:
+      'Runs once, when the file loads, so the text keeps that language. Store `m.key` and call it where it shows.',
+    selector: 'CallExpression[callee.object.name="m"]:not(:function *)',
+  },
+]
+
 /** The global import restrictions minus the secret key, so the files allowed that key keep the rest. */
 const restrictedImports = {
   paths: [
@@ -151,7 +170,7 @@ const noSecretKeyImport = {
 // The pure formatters take a clock, and a captured `Date.now()` froze eight screens' labels.
 const noFrozenClockImport = {
   importNames: ['formatDay', 'formatDayDate', 'formatMomentDate', 'formatUploadedAt'],
-  message: "Use the matching helper from '$lib/ui/i18n/ago.svelte', which redraws as the clock ticks.",
+  message: "Use the helper from '$lib/ui/i18n/ago.svelte' (native: 'i18n/ago'), which redraws as the clock ticks.",
   regex: '(^|/)relativeTime$',
 }
 const noDynamicPrivateEnv = [
@@ -176,6 +195,7 @@ export default defineConfig(
       'apps/native/ios/',
       'apps/native/android/',
       'apps/native/.expo/',
+      'apps/native/src/paraglide/',
       'apps/web/drizzle/',
       'prototypes/',
       'apps/web/src/lib/paraglide/',
@@ -208,8 +228,13 @@ export default defineConfig(
     },
   },
   {
-    // The clock-reading wrappers themselves, and tests that pin a clock.
-    files: ['apps/web/src/lib/ui/i18n/ago.svelte.ts', '**/*.test.ts'],
+    // The clock-reading wrappers themselves, and tests and the native story that pin a clock.
+    files: [
+      'apps/web/src/lib/ui/i18n/ago.svelte.ts',
+      'apps/native/src/i18n/ago.ts',
+      'apps/native/src/i18n/formats.stories.tsx',
+      '**/*.test.ts',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -277,14 +302,7 @@ export default defineConfig(
         ...noDrizzleMassAssignment,
         ...noRawErrorMessage,
         ...noDynamicPrivateEnv,
-        {
-          message: "Avoid barrel files: don't re-export a folder's modules from index.ts. Import the modules directly.",
-          selector: 'ExportAllDeclaration',
-        },
-        {
-          message: "Avoid barrel files: don't re-export a folder's modules from index.ts. Import the modules directly.",
-          selector: 'ExportNamedDeclaration[source]',
-        },
+        ...noBarrel,
       ],
     },
   },
@@ -331,7 +349,24 @@ export default defineConfig(
     files: ['apps/native/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     // The preset carries the React Compiler's rules (purity, refs, set-state-in-effect).
-    rules: { ...reactHooks.configs.recommended.rules, 'react-hooks/exhaustive-deps': 'error' },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      'no-restricted-syntax': ['error', ...noDrizzleMassAssignment, ...noDynamicPrivateEnv, ...noMessageAtLoad],
+      'react-hooks/exhaustive-deps': 'error',
+    },
+  },
+  {
+    // Again for the native app, whose block above replaced the barrel rule's options.
+    files: ['apps/native/**/index.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...noDrizzleMassAssignment,
+        ...noDynamicPrivateEnv,
+        ...noMessageAtLoad,
+        ...noBarrel,
+      ],
+    },
   },
   // eslint-plugin-storybook came with the Storybook install and was never registered, so none of
   // its rules ran. Its story rules only parse CSF `.stories.ts` and every story here is Svelte

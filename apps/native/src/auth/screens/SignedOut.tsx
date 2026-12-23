@@ -1,9 +1,9 @@
-import en from '@grnyte/shared/messages/en'
 import { useEffect, useState } from 'react'
 import { BackHandler } from 'react-native'
+import { m } from '../../paraglide/messages'
+import type { Locale } from '../../paraglide/runtime'
 import type { Refusal } from '../api'
 import type { CodeStep, Flows, Session, Step } from '../flows'
-import { fill } from '../message'
 import type { LegalPage } from '../ui/TermsLine'
 import { CodeScreen } from './CodeScreen'
 import { ForgotPasswordScreen } from './ForgotPasswordScreen'
@@ -21,25 +21,32 @@ interface View {
   /** Carried back from the code to the page that asked for it. */
   email?: string
   page: Page
+  /** When the code was mailed: its page starts anew when the language changes. */
+  sentAt?: number
 }
 
-const CODE_SUBTITLES: Record<Page, string> = {
-  createAccount: en.auth_codeSentTo,
-  forgot: en.auth_codeSentToIfAccount,
-  signIn: en.auth_codeSentToSignIn,
-  welcome: '',
+const CODE_SUBTITLES: Record<Page, (params: { email: string }) => string> = {
+  createAccount: m.auth_codeSentTo,
+  forgot: m.auth_codeSentToIfAccount,
+  signIn: m.auth_codeSentToSignIn,
+  welcome: () => '',
 }
 
-/** The signed-out flow. Its pages replace each other; the system back button steps towards the welcome. */
+/**
+ * The signed-out flow. Its pages replace each other; the system back button steps towards the welcome.
+ * Each page is keyed by the language, the flow is not: a code stays asked for when the language changes.
+ */
 export function SignedOut({
+  endedByItself,
   flows,
-  notice,
+  locale,
   onOpenLegal,
   onSignedIn,
 }: {
+  /** The session ended by itself: the first screen says so. */
+  endedByItself?: boolean
   flows: Pick<Flows, 'choosePassword' | 'confirm' | 'forgot' | 'resend' | 'signIn' | 'signUp'>
-  /** Shown on the first screen. */
-  notice?: string
+  locale: Locale
   onOpenLegal: (page: LegalPage) => void
   /** `newAccount`: an address was just confirmed, so the profile step comes next. */
   onSignedIn: (newAccount: boolean) => void
@@ -64,12 +71,14 @@ export function SignedOut({
   }, [atStart, busy])
 
   /** Moves to where `step` leads, or answers its refusal for the page to show. */
-  const follow = async (pending: Promise<Step>): Promise<Refusal | undefined> => {
+  const follow = async (call: () => Promise<Step>): Promise<Refusal | undefined> => {
+    // A page that started anew for another language can submit again.
+    if (busy) return undefined
     setBusy(true)
-    const step = await pending.finally(() => setBusy(false))
+    const step = await call().finally(() => setBusy(false))
     if (step.kind === 'refused') return step.refusal
     if (step.kind === 'signedIn') onSignedIn(code?.reset === false)
-    else if (step.kind === 'code') setView({ ...view, code: step, email: step.email })
+    else if (step.kind === 'code') setView({ ...view, code: step, email: step.email, sentAt: Date.now() })
     else if (step.kind === 'choosePassword') setView({ ...view, choose: step })
     else setView({ contested: true, email: step.email, page: 'forgot' })
     return undefined
@@ -81,8 +90,9 @@ export function SignedOut({
   if (choose != null) {
     return (
       <NewPasswordScreen
+        key={locale}
         onSignIn={open('signIn')}
-        onSubmit={(password) => follow(flows.choosePassword(choose.session, password))}
+        onSubmit={(password) => follow(() => flows.choosePassword(choose.session, password))}
         reset={choose.reset}
       />
     )
@@ -90,16 +100,19 @@ export function SignedOut({
   if (code != null) {
     return (
       <CodeScreen
+        key={locale}
         onBack={() => {
           if (!busy) setView({ ...view, code: undefined })
         }}
         onResend={async () => {
           const answer = await flows.resend(code)
+          if (answer.ok) setView((now) => ({ ...now, sentAt: Date.now() }))
           return answer.ok ? undefined : answer.refusal
         }}
-        onSubmit={(digits) => follow(flows.confirm(code, digits))}
-        subtitle={fill(CODE_SUBTITLES[page], { email: code.email })}
-        title={page === 'signIn' ? en.auth_confirmEmailTitle : en.auth_codeTitle}
+        onSubmit={(digits) => follow(() => flows.confirm(code, digits))}
+        sentAt={view.sentAt}
+        subtitle={() => CODE_SUBTITLES[page]({ email: code.email })}
+        title={page === 'signIn' ? m.auth_confirmEmailTitle : m.auth_codeTitle}
       />
     )
   }
@@ -108,15 +121,17 @@ export function SignedOut({
       <ForgotPasswordScreen
         contested={view.contested}
         email={view.email}
+        key={locale}
         onSignIn={open('signIn')}
-        onSubmit={(email) => follow(flows.forgot(email))}
+        onSubmit={(email) => follow(() => flows.forgot(email))}
       />
     )
   }
   if (page === 'welcome') {
     return (
       <WelcomeScreen
-        notice={notice}
+        endedByItself={endedByItself}
+        key={locale}
         onCreateAccount={open('createAccount')}
         onOpenLegal={onOpenLegal}
         onSignIn={open('signIn')}
@@ -129,10 +144,12 @@ export function SignedOut({
       create={create}
       email={view.email}
       // Its own fields for each of the two pages: a typed password does not cross over.
-      key={page}
+      key={`${page} ${locale}`}
       onForgot={open('forgot')}
       onOpenLegal={onOpenLegal}
-      onSubmit={(email, password) => follow(create ? flows.signUp(email, password) : flows.signIn(email, password))}
+      onSubmit={(email, password) =>
+        follow(() => (create ? flows.signUp(email, password) : flows.signIn(email, password)))
+      }
       onSwitch={open(create ? 'signIn' : 'createAccount')}
     />
   )

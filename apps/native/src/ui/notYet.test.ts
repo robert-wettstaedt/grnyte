@@ -1,5 +1,5 @@
-import en from '@grnyte/shared/messages/en'
 import { expect, it, vi } from 'vitest'
+import { m } from '../paraglide/messages'
 import { GAPS } from './gaps'
 import { notYet } from './notYet'
 import { toaster } from './toast/toaster'
@@ -13,5 +13,5 @@ vi.mock('./toast/toaster', async () => {
 it('says that the screen is not built yet', () => {
   toaster.subscribe(() => {})
   notYet(GAPS[0])
-  expect(toaster.visible()).toMatchObject([{ title: en.common_notBuiltYet, type: 'info' }])
+  expect(toaster.visible()).toMatchObject([{ title: m.common_notBuiltYet(), type: 'info' }])
 })

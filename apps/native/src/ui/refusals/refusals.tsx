@@ -1,10 +1,11 @@
-import en from '@grnyte/shared/messages/en'
 import { settle, type Refusal } from '@grnyte/shared/queue/queue'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 import { readRefusals } from '@grnyte/shared/queue/refusals'
 import { usePowerSync, useStatus } from '@powersync/react'
 import { useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, AppState, Keyboard, ScrollView, Share, StyleSheet, useWindowDimensions } from 'react-native'
+import { m } from '../../paraglide/messages'
+import type { Locale } from '../../paraglide/runtime'
 import { refusalLines } from '../../sync/refusal'
 import { Slide } from '../motion/Slide'
 import { CARD_RADIUS } from '../toast/surface'
@@ -14,7 +15,7 @@ import { RefusalCard } from './RefusalCard'
 const stays = () => {}
 
 /** Every queued write the server refused, over whatever is open, until it is dismissed or discarded. */
-export function RefusalNotices() {
+export function RefusalNotices({ locale }: { locale: Locale }) {
   const db = usePowerSync()
   const most = useWindowDimensions().height / 2
   const [content, setContent] = useState(0)
@@ -32,7 +33,7 @@ export function RefusalNotices() {
   const discard = ({ dependents, id }: Refusal) => {
     setDiscarded((ids) => [...ids, id])
     const toast = notifyUndo({
-      message: dependents == null ? en.queued_discarded : en.queued_discardedCreate,
+      message: dependents == null ? m.queued_discarded() : m.queued_discardedCreate(),
       onClose: (undone) => {
         if (!undone) dismiss(id)
       },
@@ -63,7 +64,7 @@ export function RefusalNotices() {
       >
         {shown.map((refusal) => (
           <RefusalCard
-            key={refusal.id}
+            key={`${refusal.id} ${locale}`}
             onDiscard={() => discard(refusal)}
             onDismiss={() => dismiss(refusal.id)}
             onShare={share}

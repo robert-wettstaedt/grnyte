@@ -1,6 +1,6 @@
-import en from '@grnyte/shared/messages/en'
 import type { RefObject } from 'react'
 import type { HostInstance } from 'react-native'
+import { m } from '../../paraglide/messages'
 
 export type ConfirmAnswer = 'action' | 'second' | undefined
 
@@ -27,7 +27,7 @@ export const confirmButtons = (
   { action, alone = false, destructive, second }: ConfirmRequest,
   answer: (answer: ConfirmAnswer) => void,
 ) => [
-  ...(alone ? [] : [{ onPress: () => answer(undefined), style: 'cancel' as const, text: en.common_cancel }]),
+  ...(alone ? [] : [{ onPress: () => answer(undefined), style: 'cancel' as const, text: m.common_cancel() }]),
   ...(second == null
     ? []
     : [{ onPress: () => answer('second'), style: styleOf(second.destructive), text: second.label }]),

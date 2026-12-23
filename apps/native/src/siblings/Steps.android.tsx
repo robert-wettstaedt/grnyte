@@ -1,9 +1,9 @@
 import { Box, HorizontalFloatingToolbar, Host, Text } from '@expo/ui/jetpack-compose'
 import { fillMaxHeight, height, padding } from '@expo/ui/jetpack-compose/modifiers'
-import en from '@grnyte/shared/messages/en'
 import type { SheetNav } from '@grnyte/shared/navigation/siblings'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { Animated } from 'react-native'
+import { m } from '../paraglide/messages'
 import { useSpring } from '../ui/motion/useSpring'
 import { Step } from './Step'
 import { styles, useComposeText } from './styles'
@@ -21,7 +21,7 @@ export function Steps({ nav }: { nav?: null | SheetNav }) {
           <Step direction="previous" to={nav.prev} />
           <Box contentAlignment="center" modifiers={[fillMaxHeight(), padding(4, 0, 4, 0)]}>
             <Text maxLines={1} style={text}>
-              {en.common_position.replace('{position}', `${nav.position}`).replace('{total}', `${nav.total}`)}
+              {m.common_position({ position: nav.position, total: nav.total })}
             </Text>
           </Box>
           <Step direction="next" to={nav.next} />

@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest'
-import { blank, fill, message } from './message'
+import { afterEach, describe, expect, it } from 'vitest'
+import { setLocale } from '../paraglide/runtime'
+import { blank, message, termsAgree } from './message'
+
+afterEach(() => setLocale('en', { reload: false }))
 
 describe('message', () => {
   it('reads the line of a catalogue key', () => {
@@ -20,20 +23,23 @@ describe('message', () => {
     expect(message({ code: 'invalid_request', field: 'email' })).toBe('Enter a valid email address')
   })
 
-  it('falls back to the generic line for a code without one, and for an entry it cannot word', () => {
-    for (const code of ['invalid_request', 'ascents_deleteConfirm', 'toString']) {
+  it('falls back to the generic line for a code without one', () => {
+    for (const code of ['invalid_request', 'toString', '__proto__']) {
       expect(message({ code })).toBe('Something went wrong, please try again')
     }
   })
 })
 
-describe('fill', () => {
-  it('puts params into their places and leaves an unknown place as it is', () => {
-    expect(fill('We sent a code to {email}, {other}.', { email: 'a@example.com' })).toBe(
-      'We sent a code to a@example.com, {other}.',
-    )
-  })
+it('words everything in the language of the moment, not the one the app started in', () => {
+  setLocale('de', { reload: false })
 
+  expect(message({ code: 'auth_codeLocked' })).toBe('Zu viele Versuche. Fordere einen neuen Code an.')
+  expect(message({ code: 'app_update_required' })).toBe('Aktualisiere grnyte, um weiterzumachen')
+  expect(message({ code: 'invalid_request' })).toBe('Etwas ist schiefgelaufen, bitte versuche es erneut')
+  expect(termsAgree()).toBe('Wenn du fortfährst, akzeptierst du grnytes {terms} & {privacy}.')
+})
+
+describe('blank', () => {
   it('refuses the first empty field in the words of the web forms', () => {
     expect(message(blank({ email: ' ', password: '' })!)).toBe('Enter a valid email address')
     expect(blank({ email: 'a@example.com', password: '' })).toEqual({ code: 'form_required', field: 'password' })
