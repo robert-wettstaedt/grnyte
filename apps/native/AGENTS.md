@@ -262,7 +262,8 @@ Storybook on the simulator and on devices.
   - `@expo/ui`'s shared `Picker` hides its value from VoiceOver: `PickerRow` is SwiftUI's own on iOS, and a row
     with a menu on Android.
   - A screen reader finds what lies on top, touchable or not: a view over the whole map took the place of the row's buttons.
-- `patches/` holds changes to packages, applied by `patch-package` after every install. A patched iOS library is listed in
+- `patches/` holds changes to packages, applied by this package's `postinstall`. Not the root's: Vercel installs from
+  `apps/web`, which runs the root's scripts without its dev dependencies. A patched iOS library is listed in
   `expo.autolinking.ios.buildFromSource`, or Expo may link its prebuilt copy, which has no patch.
 - Time the map without React's development mode: Android's dev menu, Settings, "JS Dev Mode" off, then `adb logcat -s
 ReactNativeJS`. With it on, clearing a search took twice as long.
