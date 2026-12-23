@@ -12,9 +12,11 @@
     "./map/*": "./src/map/*.ts",
     "./markdown/*": "./src/markdown/*.ts",
     "./messages/*": "./messages/*.json",
+    "./navigation/*": "./src/navigation/*.ts",
     "./powersync/*": "./src/powersync/*.ts",
     "./push/*": "./src/push/*.ts",
     "./queue/*": "./src/queue/*.ts",
+    "./sync/*": "./src/sync/*.ts",
     "./theme/*": "./src/theme/*.ts",
     "./topo/*": "./src/topo/*.ts",
     "./upload/*": "./src/upload/*.ts"
@@ -28,9 +30,11 @@
     "#map/*": "./src/map/*.ts",
     "#markdown/*": "./src/markdown/*.ts",
     "#messages/*": "./messages/*.json",
+    "#navigation/*": "./src/navigation/*.ts",
     "#powersync/*": "./src/powersync/*.ts",
     "#push/*": "./src/push/*.ts",
     "#queue/*": "./src/queue/*.ts",
+    "#sync/*": "./src/sync/*.ts",
     "#theme/*": "./src/theme/*.ts",
     "#topo/*": "./src/topo/*.ts",
     "#upload/*": "./src/upload/*.ts"

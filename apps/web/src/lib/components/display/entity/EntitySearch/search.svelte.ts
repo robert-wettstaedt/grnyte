@@ -6,8 +6,8 @@ import { userList } from '$lib/entities/membership/user/model/resources.svelte'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { EntityKind } from '$lib/entities/ref/href'
 import { m } from '$lib/paraglide/messages'
-import { expectingMore, type QueryPhase } from '$lib/sync/resource/resource.svelte'
 import { quietly } from '$lib/ui/connectivity/pill.svelte'
+import { expectingMore, type QueryPhase } from '@grnyte/shared/sync/phase'
 import { entityItemMappers } from './entityItems'
 
 /** A lightweight entity reference: the shape the `@` picker suggests and inserts. */

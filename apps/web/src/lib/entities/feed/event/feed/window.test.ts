@@ -1,4 +1,4 @@
-import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
 import { describe, expect, it } from 'vitest'
 import { firstWindowConfirmed, shownWindowPhase } from './window'
 

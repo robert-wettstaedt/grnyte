@@ -1,7 +1,7 @@
 /* eslint-disable svelte/prefer-svelte-reactivity -- the params and the id set are built wholesale per
    write and never mutated after, so the new $state.raw value is the reactivity. */
 import { FILTER_PARAM_KEYS, parseRouteFilter, type ParsedRouteFilter } from '$lib/map/explore/filter'
-import type { QueryPhase } from '$lib/sync/resource/resource.svelte'
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
 
 // The live text in the explore search bar, shared so the map can filter its
 // markers as the user types: independent of the committed `?q=` that the

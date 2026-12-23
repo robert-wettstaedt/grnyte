@@ -2,10 +2,11 @@ import { powerSyncOpen } from '$lib/sync/powersync/db/db.svelte'
 import { sqlResource } from '$lib/sync/powersync/live/resource.svelte'
 import { holdThread } from '$lib/sync/powersync/live/threads'
 import { threadAnswer, type ThreadRow } from '$lib/sync/powersync/streams/shape/commentRows'
-import type { QueryPhase, QueryResource } from '$lib/sync/resource/resource.svelte'
+import type { QueryResource } from '$lib/sync/resource/resource.svelte'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { getGlobalState } from '$lib/ui/context/global.svelte'
 import { COMMENTS_SQL } from '@grnyte/shared/powersync/sql'
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
 import type { CommentListItem } from './dto'
 
 /** How much further back "load earlier" reaches each time, matching the query's first window. */

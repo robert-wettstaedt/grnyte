@@ -1,5 +1,6 @@
-import type { QueryPhase, QueryResource } from '$lib/sync/resource/resource.svelte'
+import type { QueryResource } from '$lib/sync/resource/resource.svelte'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
 import type { ParsedRouteFilter } from './filter'
 import { answersFromSummary, countsFromSummary, inGradeRange, withoutRoutes } from './summary'
 

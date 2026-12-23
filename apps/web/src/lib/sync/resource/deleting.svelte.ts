@@ -1,5 +1,6 @@
+import type { QueryPhase } from '@grnyte/shared/sync/phase'
 import { SvelteMap } from 'svelte/reactivity'
-import type { QueryPhase, QueryResource } from './resource.svelte'
+import type { QueryResource } from './resource.svelte'
 
 /** How long a delete may take before the screen says so: the skeletons' hold, so a fast one never flashes. */
 export const DELETING_HOLD_MS = 250
