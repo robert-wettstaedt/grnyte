@@ -46,6 +46,11 @@ function write(path: string, content = 'x') {
   writeFileSync(path, content)
 }
 
+const branch = (name: string) => git(main, 'branch', '--list', `feature/${name}`)
+
+const search = (name: string) =>
+  `pgrep -fl .claude/worktrees/${name}/node_modules/ .claude/worktrees/${name}/apps/native/node_modules/`
+
 const calls = () => (existsSync(join(root, 'calls')) ? readFileSync(join(root, 'calls'), 'utf8').split('\n') : [])
 const deletions = () =>
   calls().filter((call) => / (rm|rmi|delete|prune)\b/.test(call) && !/^(docker|xcrun) \S+ (ls|list)/.test(call))
@@ -162,8 +167,7 @@ describe('cleanup.sh', () => {
       `docker volume rm grnyte-${ISSUE}-data`,
     ])
     expect(output).toContain(`not clear whose it is: container grnyte-ci-${ISSUE}`)
-    expect(existsSync(own)).toBe(false)
-    expect(git(main, 'branch', '--list', `feature/${NAME}`)).toBe('')
+    expect(existsSync(join(own, 'apps/native/ios/build'))).toBe(false)
     expect(existsSync(join(root, 'tmp', `grnyte-${ISSUE}-log`))).toBe(false)
     expect(existsSync(join(root, 'tmp', 'grnyte-990002-log'))).toBe(true)
     expect(existsSync(join(other, 'apps/native/ios/build'))).toBe(true)
@@ -190,9 +194,18 @@ describe('cleanup.sh', () => {
     expect(refused.output).toContain('1 unpushed commit(s)')
     expect(existsSync(own)).toBe(true)
 
-    fake('gh', `*"--state merged"*) echo ${git(own, 'rev-parse', 'HEAD')} ;;`)
+    const merged = `*"--state merged"*) echo ${git(own, 'rev-parse', 'HEAD')} ;;`
+    fake('gh', merged)
     expect(run('all', NAME).status).toBe(0)
-    expect(existsSync(own)).toBe(false)
+
+    git(main, 'worktree', 'remove', own)
+    fake('gh', '')
+    expect(run('all', NAME).output).toContain(`Branch feature/${NAME} is still there: 1 unpushed commit(s)`)
+    expect(branch(NAME)).not.toBe('')
+
+    fake('gh', merged)
+    expect(run('all', NAME).status).toBe(0)
+    expect(branch(NAME)).toBe('')
   })
 
   it('refuses a worktree that another session holds', () => {
@@ -208,12 +221,58 @@ describe('cleanup.sh', () => {
   it('leaves the worktree it is called from, and takes the branch once the worktree is gone', () => {
     const { output } = run('all', ISSUE, own)
     expect(output).toContain('ExitWorktree')
+    expect(output).toContain(`git worktree remove '.claude/worktrees/${NAME}'`)
     expect(existsSync(own)).toBe(true)
     expect(existsSync(join(own, 'apps/native/ios/build'))).toBe(false)
 
     git(main, 'worktree', 'remove', own)
     expect(run('all', NAME).status).toBe(0)
-    expect(git(main, 'branch', '--list', `feature/${NAME}`)).toBe('')
+    expect(branch(NAME)).toBe('')
+  })
+
+  it('never removes the worktree itself, and names the command that does', () => {
+    const { output, status } = run('all', NAME)
+
+    expect(status).toBe(0)
+    expect(output).toContain(`git worktree remove '.claude/worktrees/${NAME}'\n`)
+    expect(output).toContain(`cleanup.sh all ${NAME}\n`)
+    expect(git(own, 'status', '--porcelain')).toBe('')
+    expect(branch(NAME)).not.toBe('')
+  })
+
+  it('leaves the search for processes to the agent where ps is blocked, and gives the owner no command', () => {
+    fake('ps', '*) exit 1 ;;')
+
+    const { output, status } = run('list', NAME)
+
+    expect(status).toBe(0)
+    expect(output).toContain(`Next: look for processes, as a call of its own: ${search(NAME)}\n`)
+    expect(output).not.toContain('Note:')
+    expect(output).not.toContain('pkill')
+
+    git(main, 'worktree', 'remove', '--force', own)
+    expect(run('list', NAME).output).toContain(`${search(NAME)}\n`)
+    expect(run('list', ISSUE).output).toContain(`${search(`${ISSUE}-.+`)}\n`)
+  })
+
+  it('names a branch that it will not find again without the worktree', () => {
+    git(own, 'branch', '--move', 'linear/990001')
+
+    const { output } = run('all', NAME)
+
+    expect(output).toContain('git branch -D linear/990001')
+    expect(output).not.toContain(`cleanup.sh all ${NAME}\n`)
+  })
+
+  it('finds the branch of a removed worktree that was named with only the number', () => {
+    const bare = '990003'
+    const path = join(main, '.claude/worktrees', bare)
+    git(main, 'worktree', 'add', '--quiet', '-b', `feature/${bare}-long-name`, path)
+    expect(run('all', bare).output).toContain(`cleanup.sh all ${bare}\n`)
+
+    git(main, 'worktree', 'remove', path)
+    expect(run('all', bare).status).toBe(0)
+    expect(branch(`${bare}-long-name`)).toBe('')
   })
 
   it('leaves what carries only the issue number while the issue has a second worktree', () => {
@@ -296,7 +355,7 @@ describe('cleanup.sh', () => {
 
     expect(existsSync(join(second, 'apps/native/ios/build'))).toBe(true)
     expect(deletions()).toEqual([])
-    expect(git(main, 'branch', '--list', `feature/${NAME}`)).toBe('')
+    expect(branch(NAME)).toBe('')
     expect(git(main, 'branch', '--list', `feature/${ISSUE}-second`)).not.toBe('')
   })
 
