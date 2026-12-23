@@ -18,7 +18,8 @@ const AUTH = 'https://auth.example'
 const API = 'https://api.example'
 const HOUR_S = 3600
 
-type Reply = 'hang' | 'network' | { body?: unknown; status: number }
+type Answer = { body?: unknown; status: number }
+type Reply = 'hang' | 'network' | Answer | Promise<Answer>
 
 let dir: string
 let sync: Server
@@ -69,11 +70,12 @@ const reply = (kind: 'logout' | 'mutate' | 'renew', init?: RequestInit) => {
       }),
     )
   }
-  return Promise.resolve(new Response(JSON.stringify(answer.body ?? {}), { status: answer.status }))
+  return Promise.resolve(answer).then(({ body, status }) => new Response(JSON.stringify(body ?? {}), { status }))
 }
 const fetch = ((input: string, init?: RequestInit) => {
   const url = String(input)
   if (url.includes('grant_type=refresh_token')) return reply('renew', init)
+  if (url.includes('grant_type=password')) return Promise.resolve(Response.json(session('b', 'token-b')))
   if (url.includes('/logout')) {
     logoutUrl = url
     return reply('logout', init)
@@ -433,7 +435,7 @@ describe('remind', () => {
   })
 })
 
-const REFUSED: Reply = { body: { error_code: 'refresh_token_not_found', msg: 'gone' }, status: 400 }
+const REFUSED: Answer = { body: { error_code: 'refresh_token_not_found', msg: 'gone' }, status: 400 }
 
 describe('sessionEnded', () => {
   it('signs out a session whose renewal is refused for good, and says that it ended by itself', async () => {
@@ -747,6 +749,87 @@ describe('signOut', () => {
     await new Promise((resolve) => setTimeout(resolve, 200))
     expect(held.has(STORAGE_KEY)).toBe(true)
     expect(files()).toEqual([])
+  })
+})
+
+describe('the next person signs in after a sign-out', () => {
+  const signIn = (auth: ReturnType<typeof create>) => auth.signInWithPassword({ email: 'b@example.com', password: 'p' })
+  /** Account `a` signed out, and the device cleared. */
+  const signedOutOfA = async () => {
+    store('a')
+    const auth = create()
+    app.start('a')
+    await app.signOut()
+    expect(signedOut).toHaveBeenCalledTimes(1)
+    return auth
+  }
+
+  it('keeps their session and database when a renewal from before the sign-out is refused meanwhile', async () => {
+    let refuse = () => {}
+    replies.renew = new Promise((resolve) => (refuse = () => resolve(REFUSED)))
+    store('a')
+    const auth = create()
+    app.start('a')
+    expect(await app.sessionEnded()).toBe(false)
+    await app.signOut()
+
+    // Clearing takes a moment on a phone: the sign-in falls into it.
+    clearImages.mockImplementation(() => new Promise((resolve) => setTimeout(resolve, 300)))
+    const opened = vi.fn()
+    auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') void signIn(auth).then(() => app.start('b').waitForReady().then(opened))
+    })
+    refuse()
+    await expect.poll(() => opened.mock.calls.length).toBe(1)
+    await new Promise((resolve) => setTimeout(resolve, 600))
+
+    expect(held.get(STORAGE_KEY) ?? 'nothing').toContain('token-b')
+    expect(files()).toContain('b.sqlite')
+    expect(signedOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears the device when their session is refused for good', async () => {
+    await signedOutOfA()
+    store('b')
+    app.start('b')
+    replies.renew = REFUSED
+
+    expect(await app.sessionEnded()).toBe(true)
+    await expect.poll(() => signedOut.mock.calls).toEqual([[false], [true]])
+    expect(files()).toEqual([])
+  })
+
+  it('clears the device when their database opened while the last account was still being cleared', async () => {
+    store('a')
+    create()
+    app.start('a')
+    const wiping = app.wipe()
+    app.start('b')
+    await wiping
+    store('b')
+    replies.renew = REFUSED
+
+    expect(await app.sessionEnded()).toBe(true)
+    await expect.poll(() => signedOut.mock.calls.length).toBe(2)
+  })
+
+  it.each<[string, (auth: ReturnType<typeof create>) => Promise<{ error: unknown }>]>([
+    ['with a password', signIn],
+    [
+      'with a session whose token has expired',
+      (auth) => {
+        replies.renew = { body: session('b', 'token-b'), status: 200 }
+        const claims = Buffer.from(JSON.stringify({ exp: 1 })).toString('base64url')
+        return auth.setSession({ access_token: `e30.${claims}.c2ln`, refresh_token: 'r' })
+      },
+    ],
+  ])('clears the device when their session, started %s, ends before their database opens', async (_, begin) => {
+    const auth = await signedOutOfA()
+    expect((await begin(auth)).error).toBeNull()
+    expect(held.has(STORAGE_KEY)).toBe(true)
+    await auth.signOut({ scope: 'local' })
+
+    await expect.poll(() => signedOut.mock.calls.length).toBe(2)
   })
 })
 

@@ -81,6 +81,8 @@ export function createStart(deps: StartDeps) {
       }
   let transport = deps.transport ?? TRANSPORT
   let wiping: Promise<void> | undefined
+  /** The device was cleared, and no account has signed in or opened since. */
+  let cleared = false
   let signingOut: Promise<'signedOut' | { left: 'unknown' | number }> | undefined
 
   const session = async () => {
@@ -141,6 +143,7 @@ export function createStart(deps: StartDeps) {
         // A file that will not go must not keep the session: opening the next account's database removes it.
         await deps.database.remove().catch(() => undefined)
         await deps.store.clear()
+        cleared = open == null
       } finally {
         deps.signedOut(closing != null && signingOut == null)
       }
@@ -151,7 +154,10 @@ export function createStart(deps: StartDeps) {
 
   // The auth client awaits its subscribers, and a wipe waits for an upload that may be waiting on the client.
   deps.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') void wipe()
+    // A session handed over with an expired token is renewed first, and only that is told.
+    if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') cleared = false
+    // A renewal from before a sign-out can be refused after it: a second wipe would take the next person's session.
+    if (event === 'SIGNED_OUT' && !cleared) void wipe()
   })
 
   /** Waits for the queue to empty, then answers the changes still worth a question. */
@@ -174,6 +180,7 @@ export function createStart(deps: StartDeps) {
   /** Opens `account`'s database, connects it and sends its queue. */
   const start = (account: string): AbstractPowerSyncDatabase => {
     if (open?.account === account) return open.db
+    cleared = false
     const db = deps.database.open(account, deviceSchema)
     const upload = createUploader({
       entries: sharedQueueable,

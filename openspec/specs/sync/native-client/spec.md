@@ -55,7 +55,7 @@ When the native app returns to the foreground after more than 3 seconds away, it
 
 ### Requirement: Signing out removes the account's data from the device
 
-Signing out in the native app SHALL end that device's session at the authentication service and no other device's, then remove the account's local database and stored session. No row of the account SHALL remain readable on the device afterwards. Without a connection the device's data SHALL be removed all the same.
+Signing out in the native app SHALL end that device's session at the authentication service and no other device's, then remove the account's local database and stored session. No row of the account SHALL remain readable on the device afterwards. Without a connection the device's data SHALL be removed all the same. An answer about the ended session that arrives later SHALL NOT remove anything of the next account's.
 
 #### Scenario: Another account signs in next
 
@@ -66,6 +66,11 @@ Signing out in the native app SHALL end that device's session at the authenticat
 
 - **WHEN** a person signs out in the native app while signed in to the PWA on a laptop
 - **THEN** the laptop stays signed in
+
+#### Scenario: A renewal from before the sign-out is refused late
+
+- **WHEN** one account signs out while its token renewal is still unanswered, and the renewal is refused just as another account signs in
+- **THEN** the second account stays signed in and keeps its database
 
 ### Requirement: Signing out asks before unsent writes are lost
 
