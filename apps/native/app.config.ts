@@ -57,6 +57,9 @@ export function appConfig(env: Env): ExpoConfig {
       deploymentTarget: '26.0',
       supportsTablet: true,
     },
+    // What the system's prompts say in German. English is in the plugins' own options.
+    // Under `ios`: a loose key would also become an Android string without a default.
+    locales: { de: { ios: { NSLocationWhenInUseUsageDescription: 'grnyte zeigt dir auf der Karte, wo du bist.' } } },
     name,
     orientation: 'default',
     plugins: [
@@ -65,6 +68,18 @@ export function appConfig(env: Env): ExpoConfig {
       ['expo-notifications', { mode: apns }],
       'expo-background-task',
       ['expo-localization', { supportedLocales: ['en', 'de'] }],
+      // While the app is in use only: no always sentence, and no motion one, which the heading does not need.
+      [
+        'expo-location',
+        {
+          locationAlwaysAndWhenInUsePermission: false,
+          locationAlwaysPermission: false,
+          // No second prompt for the precise location after the reader chose an approximate one.
+          locationFullAccuracyPermission: false,
+          locationWhenInUsePermission: 'grnyte shows where you are on the map.',
+          motionUsagePermission: false,
+        },
+      ],
       // WorkManager creates its database by reflection at launch, and R8 removes the constructor it calls.
       [
         'expo-build-properties',

@@ -15,3 +15,6 @@ export const STACK = [
   over('clear'),
   over('sure'),
 ]
+
+/** The lowest layer of the reader's position: every marker layer goes under it. */
+export const POSITION_LAYER = 'position-circle'

@@ -3,6 +3,9 @@ import type { StyleSpecification } from '@maplibre/maplibre-react-native'
 import { OSM } from './layers/entries'
 import { regionSources, regionStyleLayers, type SwitchedLayer } from './layers/region/style'
 
+/** The reader's position, as on the web map. */
+export const POSITION = { dot: '#3b82f6', edge: '#ffffff', stale: '#9ca3af' }
+
 /** What shows where no tile has arrived: OSM's land colour, and in dark a surface a step above black. */
 const EMPTY = { dark: '#1e293b', light: '#f2efe9' }
 

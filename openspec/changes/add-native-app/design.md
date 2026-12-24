@@ -239,9 +239,9 @@ screens save a list (forms, the topo editor), since none of the four areas here 
   layer, matching the web's CSS filter. Region layers stay as they are, so markers draw the theme's `shadow` in their
   image and hull outlines get a wider, faint dark line layer below them (`map/markers`).
 - Location: `expo-location`'s new API with its default provider chain (Google Play services, then
-  the Android framework), while-in-use only, heading from the compass. The dot and heading cone are
-  a GeoJSON point layer fed from it, not MapLibre's own location component, so one source works
-  without Play services.
+  the Android framework), while-in-use only. The heading comes from `react-native-compass-heading`. The dot and heading cone are
+  GeoJSON layers fed from it, not MapLibre's own location component: on iOS that one takes the first
+  tap on a place under it and asks for the permission by itself.
 - Long press to create a block or parking spot uses the map's press events. The location picker,
   the parking path editor and the reorder map come with their screens in later changes, over the
   same map; approach paths are drawn here with the shared polyline codec.
