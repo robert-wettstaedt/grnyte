@@ -10,13 +10,15 @@ const server = (status: number, body: unknown) => {
     return new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })
   }) as typeof globalThis.fetch
   const outdated: (string | undefined)[] = []
+  const app = { language: 'en' }
   const api = createApi({
     fetch,
+    language: () => app.language,
     origin: 'https://grnyte.example',
     outdated: (min) => outdated.push(min),
     version: '1.2.3',
   })
-  return { api, calls, outdated }
+  return { api, app, calls, outdated }
 }
 
 afterEach(() => vi.useRealTimers())
@@ -30,7 +32,11 @@ describe('the app API client', () => {
     expect(calls[0].url).toBe('https://grnyte.example/api/app/v1/signup')
     expect(calls[0].init.method).toBe('POST')
     expect(calls[0].init.body).toBe('{"email":"a@example.com"}')
-    expect(calls[0].init.headers).toEqual({ 'content-type': 'application/json', 'x-app-version': '1.2.3' })
+    expect(calls[0].init.headers).toEqual({
+      'accept-language': 'en',
+      'content-type': 'application/json',
+      'x-app-version': '1.2.3',
+    })
   })
 
   it('reads without a body, and sends a token as a Bearer', async () => {
@@ -39,10 +45,20 @@ describe('the app API client', () => {
     await api('challenge')
     expect(calls[0].init.method).toBe('GET')
     expect(calls[0].init.body).toBeUndefined()
-    expect(calls[0].init.headers).toEqual({ 'x-app-version': '1.2.3' })
+    expect(calls[0].init.headers).toEqual({ 'accept-language': 'en', 'x-app-version': '1.2.3' })
 
     await api('profile', { body: {}, token: 'abc' })
     expect(calls[1].init.headers).toMatchObject({ authorization: 'Bearer abc' })
+  })
+
+  it("sends the app's language of the moment, so a sign-up stores it", async () => {
+    const { api, app, calls } = server(200, {})
+
+    await api('challenge')
+    app.language = 'de'
+    await api('profile', { body: {} })
+
+    expect(calls.map(({ init }) => (init.headers as Record<string, string>)['accept-language'])).toEqual(['en', 'de'])
   })
 
   it('answers a refusal with its code, field and params', async () => {
@@ -85,7 +101,13 @@ describe('the app API client', () => {
           }),
         ),
       )) as typeof globalThis.fetch
-    const api = createApi({ fetch: stalling, origin: 'https://grnyte.example', outdated: () => {}, version: '1.2.3' })
+    const api = createApi({
+      fetch: stalling,
+      language: () => 'en',
+      origin: 'https://grnyte.example',
+      outdated: () => {},
+      version: '1.2.3',
+    })
 
     const answer = api('challenge')
     await vi.advanceTimersByTimeAsync(15_000)
