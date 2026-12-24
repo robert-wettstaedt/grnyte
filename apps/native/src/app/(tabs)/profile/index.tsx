@@ -1,9 +1,10 @@
 import { Stack, useRouter } from 'expo-router'
 import { useSyncExternalStore } from 'react'
-import { Linking, View } from 'react-native'
+import { View } from 'react-native'
 import { m } from '../../../paraglide/messages'
 import { PushSetup } from '../../../push/PushSetup'
 import { SettingsButton } from '../../../settings/SettingsButton'
+import { openNotifications } from '../../../settings/system'
 import { useBarInset } from '../../../shell/barInset'
 import { push } from '../../../sync/native'
 import { Debug } from '../../../temp/debug/Debug'
@@ -23,7 +24,7 @@ export default function Profile() {
           <PushSetup
             onDismiss={() => void push.dismiss()}
             onEnable={push.enable}
-            onOpenSettings={() => void Linking.openSettings()}
+            onOpenSettings={openNotifications}
             view={view}
           />
         }

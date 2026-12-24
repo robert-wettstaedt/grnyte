@@ -1,0 +1,14 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1271
+x-paths:
+  - apps/native/src/settings/**
+  - 'apps/native/src/app/(tabs)/profile/**'
+  - apps/native/src/icons/**
+  - apps/native/src/stories.test.ts
+  - apps/native/package.json
+  - apps/native/app.config.ts
+  - apps/native/AGENTS.md
+  - package-lock.json
+  - packages/shared/messages/**
+  - packages/shared/src/theme/icons.ts

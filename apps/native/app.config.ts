@@ -55,6 +55,8 @@ export function appConfig(env: Env): ExpoConfig {
       buildNumber: build,
       bundleIdentifier: id,
       deploymentTarget: '26.0',
+      // The app's page in Settings offers its language also on a phone with one language.
+      infoPlist: { UIPrefersShowingLanguageSettings: true },
       supportsTablet: true,
     },
     // What the system's prompts say in German. English is in the plugins' own options.

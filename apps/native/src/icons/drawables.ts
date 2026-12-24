@@ -55,6 +55,7 @@ import _my_location from '@expo/material-symbols/my_location.xml'
 import _navigation from '@expo/material-symbols/navigation.xml'
 import _notifications from '@expo/material-symbols/notifications.xml'
 import _open_in_full from '@expo/material-symbols/open_in_full.xml'
+import _open_in_new from '@expo/material-symbols/open_in_new.xml'
 import _pause from '@expo/material-symbols/pause.xml'
 import _person from '@expo/material-symbols/person.xml'
 import _play_arrow from '@expo/material-symbols/play_arrow.xml'
@@ -149,6 +150,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   navigation: _navigation,
   notifications: _notifications,
   open_in_full: _open_in_full,
+  open_in_new: _open_in_new,
   pause: _pause,
   person: _person,
   play_arrow: _play_arrow,

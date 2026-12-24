@@ -3,7 +3,9 @@ import { enqueue } from '@grnyte/shared/queue/queue'
 import { usePowerSync, useQuery } from '@powersync/react'
 import { Stack } from 'expo-router'
 import { m } from '../../../paraglide/messages'
+import { getLocale } from '../../../paraglide/runtime'
 import { SettingsForm, type Settings as Stored } from '../../../settings/SettingsForm'
+import { openLanguage, openNotifications } from '../../../settings/system'
 import { useSignedIn } from '../../../sync/collections'
 
 /** The account's settings, read from the device. A choice shows at once and is sent when there is a connection. */
@@ -22,7 +24,10 @@ export default function Settings() {
       {/* No row yet, while it loads or before the first sync: defaults would pass for the account's choices. */}
       {row != null && (
         <SettingsForm
+          language={getLocale()}
           onChange={(choice) => void enqueue(db, 'users.updateSettings', settingsQueue, choice, account)}
+          onLanguage={openLanguage}
+          onNotifications={openNotifications}
           settings={row}
         />
       )}

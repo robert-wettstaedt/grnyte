@@ -26,6 +26,7 @@ import Compass from '@lucide/svelte/icons/compass'
 import Copy from '@lucide/svelte/icons/copy'
 import Crown from '@lucide/svelte/icons/crown'
 import Ellipsis from '@lucide/svelte/icons/ellipsis'
+import ExternalLink from '@lucide/svelte/icons/external-link'
 import Eye from '@lucide/svelte/icons/eye'
 import EyeOff from '@lucide/svelte/icons/eye-off'
 import FileText from '@lucide/svelte/icons/file-text'
@@ -130,6 +131,7 @@ export const icons = {
   crown: Crown,
   edit: SquarePen,
   explore: Compass,
+  'external-link': ExternalLink,
   eye: Eye,
   'eye-off': EyeOff,
   feed: Newspaper,
