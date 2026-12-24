@@ -74,8 +74,9 @@ outline SHALL NOT show before the marker that belongs over it.
 ### Requirement: The row leaves for an open place unless something narrows the map
 
 When a place opens and neither search text nor a filter is active, the row SHALL slide out of view. It SHALL stay while
-either is active or the field has the focus, and SHALL slide back when the place closes. With reduced motion on, it
-SHALL come and go without sliding. Opening a place SHALL close the keyboard and keep the search text.
+either is active, the field has the focus, or the native app's search list is open, and SHALL slide back when the place
+closes. With reduced motion on, it SHALL come and go without sliding. Opening a place SHALL close the keyboard and keep the
+search text.
 
 #### Scenario: Nothing narrows the map
 
@@ -90,8 +91,8 @@ SHALL come and go without sliding. Opening a place SHALL close the keyboard and 
 #### Scenario: Clearing while a place is open
 
 - **WHEN** a place is open, no filter is on, and the reader clears the search text
-- **THEN** the row SHALL stay while the field has the focus and slide away once it has not, and the place SHALL stay
-  open
+- **THEN** the row SHALL stay while the field has the focus or the search list is open, and slide away once neither
+  holds, and the place SHALL stay open
 
 ### Requirement: The map has no zoom buttons, and zoom needs no pinch
 
