@@ -29,8 +29,8 @@
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { compareNames } from '$lib/ui/i18n/collator'
   import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
+  import { matchScore } from '@grnyte/shared/map/explore/score'
   import { sheetState } from '../../Modal/sheetState.svelte'
-  import { matchScore } from './score'
 
   const global = getGlobalState()
 

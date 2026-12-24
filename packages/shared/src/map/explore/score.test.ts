@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchScore } from './score'
+import { matchScore } from '#map/explore/score'
 
 describe('matchScore', () => {
   it('ranks exact > prefix > word-prefix > substring > miss', () => {

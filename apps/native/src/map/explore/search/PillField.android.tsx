@@ -29,8 +29,12 @@ const SIZE = 20
 
 interface Props {
   label: string
+  /** Stands in the magnifier's place while it is given: the way out of a search being typed. */
+  onBack?: () => void
   onFocus?: (focused: boolean) => void
   onSearch: (text: string) => void
+  /** The keyboard's Search key. */
+  onSubmit?: (text: string) => void
   placeholder: string
   ref?: Ref<SearchRowRef>
   /** What is searched when the field appears: after that it keeps its own text. */
@@ -40,7 +44,17 @@ interface Props {
 }
 
 /** A field that looks like Material's search bar, which itself has no place for a button. Goes inside a `Host`. */
-export function PillField({ label, onFocus, onSearch, placeholder, ref, start = '', trailing }: Props) {
+export function PillField({
+  label,
+  onBack,
+  onFocus,
+  onSearch,
+  onSubmit,
+  placeholder,
+  ref,
+  start = '',
+  trailing,
+}: Props) {
   const { onSurface, onSurfaceVariant, primary, surfaceContainerHigh } = useMaterialColors()
   const field = useRef<TextFieldRef>(null)
   const first = useRef(start)
@@ -50,7 +64,20 @@ export function PillField({ label, onFocus, onSearch, placeholder, ref, start = 
     setFilled(text !== '')
     onSearch(text)
   }
-  useImperativeHandle(ref, () => ({ blur }), [])
+  // No list of what it depends on: `change` is a new one each time.
+  useImperativeHandle(ref, () => ({
+    blur,
+    end: () => {
+      void field.current?.clear()
+      change('')
+      blur()
+    },
+    setText: (text) => {
+      // Only typing reports a change.
+      void field.current?.setText(text)
+      change(text)
+    },
+  }))
   useEffect(() => {
     if (first.current !== '') void field.current?.setText(first.current)
     // Back only closes the keyboard, and would leave a field that nobody types in with the focus.
@@ -61,6 +88,7 @@ export function PillField({ label, onFocus, onSearch, placeholder, ref, start = 
   return (
     <BasicTextField
       cursorColor={primary}
+      keyboardActions={{ onSearch: onSubmit }}
       keyboardOptions={{ autoCorrectEnabled: false, imeAction: 'search' }}
       modifiers={[fillMaxWidth(), semantics({ contentDescription: label })]}
       onFocusChanged={onFocus}
@@ -76,12 +104,18 @@ export function PillField({ label, onFocus, onSearch, placeholder, ref, start = 
             defaultMinSize({ minHeight: 48 }),
             clip(Shapes.Circle),
             background(surfaceContainerHigh),
-            padding(16, 0, 0, 0),
+            padding(onBack == null ? 16 : 4, 0, 0, 0),
           ]}
           verticalAlignment="center"
         >
-          <Icon color={onSurfaceVariant} name={nativeIcon('search')} size={24} />
-          <Box contentAlignment="centerStart" modifiers={[weight(1), padding(12, 0, 0, 0)]}>
+          {onBack == null ? (
+            <Icon color={onSurfaceVariant} name={nativeIcon('search')} size={24} />
+          ) : (
+            <IconButton onClick={onBack}>
+              <Icon accessibilityLabel={m.common_back()} name={nativeIcon('arrow-left')} size={24} />
+            </IconButton>
+          )}
+          <Box contentAlignment="centerStart" modifiers={[weight(1), padding(onBack == null ? 12 : 0, 0, 0, 0)]}>
             <BasicTextField.InnerTextField />
             <BasicTextField.Placeholder>
               <Text color={onSurfaceVariant} maxLines={1} style={{ fontSize: SIZE }}>

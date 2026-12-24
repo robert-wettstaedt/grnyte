@@ -2514,14 +2514,28 @@
   "routes_searchPlaceholder": "Search routes",
   "routes_showDetails": "Details",
   "routes_viewRoute": "View route",
+  "search_clearRecent": "Clear",
+  "search_emptyHint": "Search areas, blocks and routes by name",
   "search_hint": "Search areas, blocks, routes and people",
   "search_newlyAdded": "Newly added",
   "search_noResults": "No results for “{query}”",
+  "search_rating": "{count} of 3 stars",
   "search_recent": "Recent searches",
   "search_recentlyViewed": "Recently viewed",
   "search_removeRecent": "Remove search",
+  "search_resultCount": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} result",
+        "countPlural=other": "{count} results"
+      }
+    }
+  ],
   "search_showAll": "Show all {count}",
   "search_topResults": "Top results",
+  "search_unrated": "Not rated yet",
   "settings_account": "Account",
   "settings_admin": "Admin",
   "settings_app": "App",

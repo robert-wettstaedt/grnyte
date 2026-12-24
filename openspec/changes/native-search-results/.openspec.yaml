@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1462
+x-paths:
+  - apps/native/**
+  - packages/shared/messages/**
+  - packages/shared/src/map/explore/**
+  - packages/shared/src/powersync/localTables.ts
+  - apps/web/src/routes/(app)/(shell)/(explore)/(map)/search/**
+  - openspec/changes/add-native-app/**

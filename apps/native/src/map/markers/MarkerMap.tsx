@@ -1,6 +1,7 @@
 import { fromMercator } from '@grnyte/shared/geo/mercator'
 import { createCamera, type LatLng, type MapCameraClaim, type MapFocus } from '@grnyte/shared/map/camera'
 import type { MapLayer } from '@grnyte/shared/map/layers/stored'
+import type { LonLat } from '@grnyte/shared/map/markers/hull'
 import type { Box } from '@grnyte/shared/map/reveal'
 import { BLOCK_LABEL_ZOOM } from '@grnyte/shared/map/tiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
@@ -30,6 +31,7 @@ import { nameLayerIds } from './layers/nameLayers'
 import { toShared } from './layout/bands'
 import { layerPlan } from './layout/features'
 import { nameLook } from './layout/nameLook'
+import { searchFocus } from './layout/searchFocus'
 import { isOnScreen, selectionBoxes } from './layout/selection'
 import { tappedPlace } from './layout/tap'
 import { MarkerLayers } from './MarkerLayers'
@@ -64,6 +66,9 @@ interface Props {
   /** Says where the map looks now. */
   ref?: Ref<MapHandle>
   regionLayers?: MapLayer[]
+  /** A search that was sent: the matches the map draws, best first, once they answer its text. Framed once per
+   *  `request`, only if none shows, and not after the reader has moved the map since. */
+  searched?: { at?: readonly LonLat[]; request: number }
   selected?: Place
 }
 
@@ -81,6 +86,7 @@ export function MarkerMap({
   places,
   ref,
   regionLayers,
+  searched,
   selected,
 }: Props) {
   const insets = useSafeAreaInsets()
@@ -120,11 +126,32 @@ export function MarkerMap({
         focus: selected && focusOf(selected, [top, right, bottom, left]),
       }
     }
+    if (searched?.at != null) {
+      const focus = searchedFocus(searched.at, searched.request)
+      return focus == null ? {} : { claim: { key: `search:${searched.request}`, kind: 'entity' }, focus }
+    }
     if (at == null || start != null) return {}
     return {
       claim: { key: 'start', kind: 'reader' },
       focus: { center: [at.center[1], at.center[0]], zoom: toShared(at.zoom) },
     }
+  }
+
+  /** Decided once per search: what changes the drawn places later must not move the map again. */
+  const decided = useRef<{ focus: MapFocus | null; request: number }>(undefined)
+  /** The search during which the reader moved the map. */
+  const movedIn = useRef<number>(undefined)
+  function searchedFocus(at: readonly LonLat[], request: number): MapFocus | null {
+    if (movedIn.current === request) return null
+    if (decided.current?.request === request) return decided.current.focus
+    const now = seen(size)
+    if (now == null) return null
+    const [top, right, bottom, left] = covered
+    const free: Box = [left, top, size[0] - right, size[1] - bottom]
+    const [above, beside, below, before] = covered.map((edge) => edge + FOCUS_MARGIN)
+    const focus = searchFocus(at, now, free, [above, beside, below, before])
+    decided.current = { focus, request }
+    return focus
   }
 
   function frame(next: [number, number]) {
@@ -140,7 +167,8 @@ export function MarkerMap({
   })
   // The edges too: the tab bar's height can arrive after the first frame.
   const [above, , below] = margins
-  useEffect(() => onChange(), [places, asked?.key, asked?.request, above, below])
+  const answered = searched?.at != null
+  useEffect(() => onChange(), [places, asked?.key, asked?.request, searched?.request, answered, above, below])
 
   /** What the camera shows with the map this large. */
   function seen(size: [number, number]) {
@@ -171,7 +199,10 @@ export function MarkerMap({
 
   function onMoving({ nativeEvent }: NativeSyntheticEvent<ViewStateChangeEvent>) {
     const { center, userInteraction, zoom: at } = nativeEvent
-    if (userInteraction) camera.readerMoved()
+    if (userInteraction) {
+      camera.readerMoved()
+      movedIn.current = searched?.request
+    }
     view.seen({ byHand: userInteraction, center, zoom: at })
   }
 

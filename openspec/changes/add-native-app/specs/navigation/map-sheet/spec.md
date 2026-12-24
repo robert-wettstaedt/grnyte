@@ -64,12 +64,17 @@ SHALL stay open and marked. At the smallest height, and beside a panel, such a t
 
 ### Requirement: Close returns to the bare map
 
-The close button SHALL close the sheet or panel and return to the map with no place open, whatever places were opened before. Closing SHALL keep the map's position.
+The close button SHALL close the sheet or panel and return to the map with no place open, whatever places were opened before. Where the place was opened from the search results, close SHALL return to those results instead, and close on the results SHALL return to the map with no place open. Closing SHALL keep the map's position.
 
 #### Scenario: Closing after several places
 
 - **WHEN** a person opens an area, then a sub-area, then a block, and presses close
 - **THEN** the map shows with no place open, at the same position
+
+#### Scenario: Closing a place opened from the search results
+
+- **WHEN** a person opens a place from the search results and presses close
+- **THEN** the search results show again, and the map keeps its position
 
 ### Requirement: Back walks the places opened in the sheet
 

@@ -2,8 +2,11 @@ import { useEffect, useEffectEvent, useState, type ComponentProps } from 'react'
 import { Platform, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { m } from '../../../paraglide/messages'
+import { SearchList } from '../../explore/results/SearchList'
+import { useExplore } from '../../explore/state'
 import { kindOf } from '../../sheet/kind'
 import { SheetHeader } from '../../sheet/SheetHeader'
+import { RESULTS } from '../history'
 import { usePlacesOpen } from '../places'
 import { floats } from '../surface'
 import { facts } from './data/facts'
@@ -24,6 +27,8 @@ interface Props {
 export function PlacePage({ current, list, place }: Props) {
   const { back, close, lowered, open, setHeader, showAgain, surface } = usePlacesOpen()
   const details = useDetails(place)
+  const results = place === RESULTS
+  const { found } = useExplore()
   const insets = useSafeAreaInsets()
   const [viewport, setViewport] = useState(0)
   const [height, setHeight] = useState<number>()
@@ -38,12 +43,12 @@ export function PlacePage({ current, list, place }: Props) {
     // A view of its own: the sheet on iOS stretches a list it finds straight inside itself over the header.
     <View collapsable={false} onAccessibilityEscape={back} style={{ flex: 1 }}>
       <SheetHeader
-        facts={details === null ? '' : details && facts(details)}
+        facts={results || details === null ? '' : details && facts(details)}
         // Parking says what it is by its name.
         kind={details == null || details.kind === 'parking' ? undefined : kindOf(details.kind)}
         onClose={close}
         onHeight={setHeight}
-        title={details === null ? gone(place) : details?.name}
+        title={results ? counted(found) : details === null ? gone(place) : details?.name}
         // Below its own handle, not the system's grabber.
         top={surface === 'sheet' ? undefined : surface === 'card' ? 4 : 16}
       />
@@ -59,6 +64,7 @@ export function PlacePage({ current, list, place }: Props) {
         // Or its first row would show below the header, in the space of the system's own bar.
         style={{ opacity: covered ? 0 : 1 }}
       >
+        {results && <SearchList heading={false} />}
         {details != null && (
           <PlaceBody
             actions={
@@ -78,6 +84,10 @@ export function PlacePage({ current, list, place }: Props) {
     </View>
   )
 }
+
+/** The count, once it is known: not while the answer or the first sync is awaited. */
+const counted = ({ results, state }: ReturnType<typeof useExplore>['found']) =>
+  state === 'results' || state === 'none' ? m.search_resultCount({ count: results.length }) : undefined
 
 const gone = (place: string) =>
   place.startsWith('block')

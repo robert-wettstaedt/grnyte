@@ -1,10 +1,13 @@
 import type { ParsedRouteFilter } from '@grnyte/shared/map/explore/filter'
 import { createContext, useContext, useState, type ReactNode } from 'react'
+import { useResults } from './results/useResults'
 
 export const NO_FILTER: ParsedRouteFilter = { ascentStatus: undefined, favoritesOnly: false, filter: {} }
 
 interface ExploreState {
   filter: ParsedRouteFilter
+  /** What the search finds, as a list. */
+  found: ReturnType<typeof useResults>
   search: string
   setFilter: (filter: ParsedRouteFilter) => void
   setSearch: (search: string) => void
@@ -17,7 +20,8 @@ const Context = createContext<ExploreState | null>(null)
 export function ExploreProvider({ children }: { children: ReactNode }) {
   const [filter, setFilter] = useState(NO_FILTER)
   const [search, setSearch] = useState('')
-  return <Context value={{ filter, search, setFilter, setSearch }}>{children}</Context>
+  const found = useResults(search)
+  return <Context value={{ filter, found, search, setFilter, setSearch }}>{children}</Context>
 }
 
 export function useExplore(): ExploreState {

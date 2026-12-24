@@ -552,6 +552,8 @@ picker no longer overwrites a language chosen in the app.
 - No breadcrumb: NN/g finds breadcrumbs on mobile cost more than they help.
 - This replaces the PWA's `SheetHeading` (`headerLeft`, subtitle line, title).
 
+A place opened from the search results closes to those results, and the results close to the bare map (`native-search-results`).
+
 **Close** returns to the bare map, as the PWA's `dismiss(exploreReturn)` does, and retires the
 place history.
 
