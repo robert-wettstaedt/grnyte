@@ -29,6 +29,8 @@ export function AppStack() {
       screenOptions={{ headerShown: false, statusBarStyle }}
       unstable_nativeProps={{ onFinishTransitioning: usePlacesOpen().settled }}
     >
+      {/* Only the empty first page is ever under it, so it appears in place. */}
+      <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
       {/* Transparent, so a drag shows the page behind. */}
       <Stack.Screen
         name="media/[id]"
