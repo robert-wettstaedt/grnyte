@@ -34,7 +34,16 @@ worktree from inside one." Do nothing else.
    - `git branch feature/<n>-<change>`, then `git switch feature/<n>-<change>`. The sandbox cannot write
      `.git/config`, so `git switch -c` with an upstream fails.
    - `git branch -D worktree-<n>-<change>`, the branch `EnterWorktree` made.
-4. `npm ci`.
+4. `PUPPETEER_SKIP_DOWNLOAD=1 npm ci --prefer-offline --no-audit`: Puppeteer's browser download can stop the install.
+
+Only a worktree without `node_modules` gets `npm ci`. The sandbox may not delete the `.pem` files in `expo-updates`,
+so over an existing install it stops with `EPERM` and leaves it broken. After that first install:
+
+- After a rebase or a changed lock file, or to add a package: `PUPPETEER_SKIP_DOWNLOAD=1 npm install`, for a new
+  one with `<package> -w <workspace>`. `cleanup EPERM` warnings about `.expo-updates-*` are harmless.
+- An install that a failed `npm ci` broke: `npm install` does not repair it. Move the root `node_modules` and
+  `apps/native/node_modules` into a new folder in `$TMPDIR`, then run step 4 again.
+- Never clone `node_modules` from another worktree: the copy lacks the `.pem` files, and Android builds read one.
 
 ## 4. Create and link the change
 
