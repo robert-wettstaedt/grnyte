@@ -2,6 +2,8 @@ import { useEffect, type ReactNode } from 'react'
 import { Animated, useAnimatedValue, type StyleProp, type ViewStyle } from 'react-native'
 
 export const FADE_MS = 200
+/** Behind a bar over a photo: keeps white on a bright one legible, the clock included. */
+export const BAR_GROUND = { backgroundImage: 'linear-gradient(#000000b3, #00000099 88%, #00000000)', flex: 1 }
 
 type Props = { children?: ReactNode; shown: boolean; style?: StyleProp<ViewStyle> }
 

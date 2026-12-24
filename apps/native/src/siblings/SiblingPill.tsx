@@ -6,17 +6,21 @@ import { Steps } from './Steps'
 type Props = {
   /** When the person may use it. */
   action?: Action
+  /** Over a photo: dark glass and light text, whatever the appearance. iOS only. */
+  dark?: boolean
   /** Takes the bar away: at the map sheet's smallest height. */
   hidden?: boolean
   /** Null while the siblings may not be counted yet, and with nothing to step to. */
   nav?: null | SheetNav
+  /** Takes a step in place of replacing the screen by its link. */
+  onStep?: (href: string) => void
 }
 
 /** Steps to the previous or next sibling and holds the screen's primary action. Floats at the bottom of its parent. */
-export function SiblingPill({ action, hidden, nav }: Props) {
+export function SiblingPill({ action, dark, hidden, nav, onStep }: Props) {
   return (
-    <Bar alignSelf={side(nav != null, action != null)} shown={!hidden && (action != null || nav != null)}>
-      <Steps nav={nav} />
+    <Bar alignSelf={side(nav != null, action != null)} dark={dark} shown={!hidden && (action != null || nav != null)}>
+      <Steps dark={dark} nav={nav} onStep={onStep} />
       {action != null && <PrimaryAction {...action} />}
     </Bar>
   )

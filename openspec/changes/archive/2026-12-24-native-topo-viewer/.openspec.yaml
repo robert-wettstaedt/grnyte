@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1298
+x-paths:
+  - apps/native/**
+  - packages/shared/src/topo/**
+  - apps/web/src/lib/entities/guidebook/topo/lines/**
+  - apps/web/src/lib/entities/guidebook/merge/move/MoveSheet.svelte
+  - apps/web/src/routes/(app)/blocks/[id]/topos/**
+  - apps/web/src/routes/(app)/(shell)/(explore)/blocks/[id]/topos/**
+  - apps/web/src/routes/**/blocks/*/+page.svelte
+  - apps/web/src/routes/**/routes/*/+page.svelte
+  - .fallow-dupes-baseline.json

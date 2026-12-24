@@ -1,9 +1,10 @@
 import { Stack, useSegments } from 'expo-router'
 import { useEffect, type ComponentProps } from 'react'
-import { Platform, useWindowDimensions } from 'react-native'
+import { Platform, useWindowDimensions, View } from 'react-native'
 import { usePlacesOpen } from '../map/place/places'
 import { surfaceOf } from '../map/place/surface'
 import { SHEET_LOOK } from '../map/sheet/SheetStack'
+import { BAR_GROUND } from '../media/viewer/bar/BarFade'
 import { showSegments } from '../pages/onTab'
 
 /** Over the map, which stays in view above it. */
@@ -25,7 +26,7 @@ export function AppStack() {
   const segments = useSegments()
   // A page opened from here on goes onto the tab that shows.
   useEffect(() => showSegments(segments), [segments])
-  const viewing = segments.join('/') === 'media/[id]'
+  const viewing = ['blocks/[id]/topos/[topoId]', 'media/[id]'].includes(segments.join('/'))
   // iOS asks the screen under a transparent modal, so every screen turns light with the viewer. Android has no `auto`.
   const statusBarStyle = Platform.OS === 'ios' ? (viewing ? 'light' : 'auto') : undefined
   return (
@@ -48,6 +49,20 @@ export function AppStack() {
           // The viewer is black in both themes.
           headerUserInterfaceStyle: 'dark',
           presentation: 'transparentModal',
+          title: '',
+        }}
+      />
+      {/* The system's header, over the page: an enlarged photo shows behind it. */}
+      <Stack.Screen
+        name="blocks/[id]/topos/[topoId]"
+        options={{
+          headerBackButtonDisplayMode: 'minimal',
+          headerBackground: () => <View style={BAR_GROUND} />,
+          headerShown: true,
+          headerTintColor: '#fff',
+          headerTransparent: true,
+          // Black in both themes.
+          headerUserInterfaceStyle: 'dark',
           title: '',
         }}
       />
