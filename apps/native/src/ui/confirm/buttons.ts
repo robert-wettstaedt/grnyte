@@ -17,8 +17,6 @@ export type ConfirmRequest = {
     destructive?: boolean
     label: string
   }
-  /** iOS asks at the bottom edge, as for unsaved changes when a form is left. */
-  sheet?: boolean
   title: string
 }
 

@@ -27,8 +27,8 @@ Pairs to copy: `confirm/ConfirmDialog.tsx`, `toast/surface.tsx` and `toast/useBo
   until someone answers it. A screen does nothing for it.
 - **Confirm step**: `await confirm({ title, action, destructive })` from `confirm/confirm.ts` answers `'action'`,
   `'second'` or `undefined`, which is also the answer without the signed-in layout's `ConfirmHost`. It is for a step
-  that Undo cannot take back. A `destructive` answer vibrates, so the caller adds none. Leaving a form asks
-  with `sheet: true`. `notify({ action, title })` says something that only needs an OK.
+  that Undo cannot take back. A `destructive` answer vibrates, so the caller adds none.
+  `notify({ action, title })` says something that only needs an OK.
 - **Status pill**: a navigator with `screenLayout={pillScreen}` gives each screen a pill, and a screen calls
   `usePillOffer(offer)`. An action beats a status, a state to clear and "Loading…", in that order. A screen that
   draws something of its own at the top calls `usePillRoom(height)`, and the pill floats below it.

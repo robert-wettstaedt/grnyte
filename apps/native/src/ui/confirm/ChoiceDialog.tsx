@@ -12,8 +12,8 @@ type Rect = { height: number; width: number; x: number; y: number }
 const LAID_OUT_MS = 50
 
 /**
- * iOS's dialog for a choice, opened from an invisible view over the control that asked, or at the bottom edge without
- * one. In the overlay: from the root view it would close an open modal.
+ * iOS's dialog for a choice, opened from an invisible view over the control that asked, or at the bottom edge when that
+ * cannot be measured. In the overlay: from the root view it would close an open modal.
  */
 // shortcut: a control inside a sheet is measured from the sheet's top, so its dialog opens too high; correct it when a sheet asks.
 export function ChoiceDialog({ open }: { open: OpenRequest }) {

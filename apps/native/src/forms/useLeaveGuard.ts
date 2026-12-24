@@ -47,19 +47,17 @@ export function useLeaveGuard(dirty: boolean) {
     asking.current = question
     // Else iOS raises it again when the question closes, over a form that is leaving.
     Keyboard.dismiss()
-    void confirm({ action: m.form_discard(), destructive: true, sheet: true, title: m.form_leaveConfirm() }).then(
-      (answer) => {
-        if (asking.current !== question) return
-        asking.current = undefined
-        if (answer == null) return held.current()
-        gone.current = true
-        setLeaving(true)
-        const behind = navigation.canGoBack()
-        repeat()
-        // `repeat` lifts the guard, but cannot replay the way to the start page.
-        if (!behind) leave()
-      },
-    )
+    void confirm({ action: m.form_discard(), destructive: true, title: m.form_leaveConfirm() }).then((answer) => {
+      if (asking.current !== question) return
+      asking.current = undefined
+      if (answer == null) return held.current()
+      gone.current = true
+      setLeaving(true)
+      const behind = navigation.canGoBack()
+      repeat()
+      // `repeat` lifts the guard, but cannot replay the way to the start page.
+      if (!behind) leave()
+    })
   })
   return {
     cancel: () => leave(),
