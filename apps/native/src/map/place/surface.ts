@@ -39,6 +39,9 @@ export function atMap(path: string): boolean {
   return !ELSEWHERE.some((href) => path === href || path.startsWith(`${href}/`))
 }
 
+/** Whether the map itself shows at `path`: the tab, an open place and the map's own sheets. Not a full page over it. */
+export const mapInView = (path: string) => path === '/explore' || path === '/explore/place' || path.startsWith('/map-')
+
 /** Whether the sheet of an open place may stand at `path`. iOS draws it over every tab and page, so there it has to go.
  *  Android hides one that is `up` by itself, but brings none up there. One sheet at a time: the map's own take its place. */
 export function sheetUp({ os, path, up }: { os: string; path: string; up: boolean }): boolean {

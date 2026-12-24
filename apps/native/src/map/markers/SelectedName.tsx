@@ -3,6 +3,7 @@ import type { MapTheme } from '@grnyte/shared/map/markers/look'
 import { markerZooms } from '@grnyte/shared/map/markers/tap'
 import { GeoJSONSource, Layer } from '@maplibre/maplibre-react-native'
 import { ink, selectedNameId, text } from './layers/nameLayers'
+import { POSITION_LAYER } from './layers/stack'
 import { expression, onZoom, solidRange, toNative } from './layout/bands'
 import { NAME_SIZE } from './layout/features'
 import { LEAD } from './layout/nameLook'
@@ -38,6 +39,7 @@ export function SelectedName({ look, place, settled, theme }: Props) {
   return (
     <GeoJSONSource data={data} id={`selected-foot-${place.key}`}>
       <Layer
+        beforeId={POSITION_LAYER}
         id={selectedNameId(place.key)}
         layout={{
           ...text,

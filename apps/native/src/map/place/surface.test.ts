@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { atMap, coveredBy, lowest, sheetUp, surfaceOf } from './surface'
+import { atMap, coveredBy, lowest, mapInView, sheetUp, surfaceOf } from './surface'
 
 test.each([
   [599, 800, 'sheet'],
@@ -32,6 +32,11 @@ test.each([
 test('an open place keeps the tab bar away on the map and on what lies over it', () => {
   expect(['/explore', '/explore/place', '/map-layers', '/media/7'].map(atMap)).toEqual([true, true, true, true])
   expect(['/feed', '/feed/12', '/profile', '/explore/route/3'].map(atMap)).toEqual([false, false, false, false])
+})
+
+test('the map shows on its tab, under an open place and under its own sheets, not under a full page', () => {
+  expect(['/explore', '/explore/place', '/map-layers'].map(mapInView)).toEqual([true, true, true])
+  expect(['/media/7', '/sample', '/feed', '/profile', '/explore/route/3'].map(mapInView)).toEqual(Array(5).fill(false))
 })
 
 test('Android hides the sheet by itself, and brings none up behind another page', () => {

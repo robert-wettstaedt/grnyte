@@ -82,6 +82,7 @@ import _wifi_off from '@expo/material-symbols/wifi_off.xml'
 import _workspace_premium from '@expo/material-symbols/workspace_premium.xml'
 import _bookmark_fill from '../../assets/icons/bookmark_fill.xml'
 import _flag_fill from '../../assets/icons/flag_fill.xml'
+import _my_location_fill from '../../assets/icons/my_location_fill.xml'
 import _play_arrow_fill from '../../assets/icons/play_arrow_fill.xml'
 import _star_fill from '../../assets/icons/star_fill.xml'
 
@@ -173,6 +174,7 @@ export const MD_DRAWABLES: Record<string, number> = {
 export const MD_FILLED_DRAWABLES: Record<string, number> = {
   bookmark: _bookmark_fill,
   flag: _flag_fill,
+  my_location: _my_location_fill,
   play_arrow: _play_arrow_fill,
   star: _star_fill,
 }

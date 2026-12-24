@@ -1,6 +1,6 @@
 import { MAP_THEMES } from '@grnyte/shared/map/markers/look'
 import { GeoJSONSource, Images, Layer } from '@maplibre/maplibre-react-native'
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { NO_CHANGES } from './fading/changes'
 import { isWaiting } from './fading/stages'
 import { useFading } from './fading/useFading'
@@ -11,7 +11,7 @@ import { useSettled } from './images/useSettled'
 import { nameLayers, sureFeatures, sureLayers } from './layers/nameLayers'
 import { outlineLayers, SelectedOutline } from './layers/outlineLayers'
 import { clearLayers, markerLayers, previewLayers } from './layers/pointLayers'
-import { over, STACK } from './layers/stack'
+import { over, POSITION_LAYER, STACK } from './layers/stack'
 import {
   asDrawn,
   hullFeatures,
@@ -44,8 +44,16 @@ interface Props {
 }
 
 /** Areas, sectors, blocks and parking spots on a `BaseMap`, by the `map/markers` spec. Mount it afresh
- *  for another scheme: every image and layer of the old one goes with its style. */
-export function MarkerLayers({ places: wanted, primary, scheme, selected: opened, zoom, zoomNow }: Props) {
+ *  for another scheme: every image and layer of the old one goes with its style. Memoised: the map around it draws
+ *  again with every position and compass reading. */
+export const MarkerLayers = memo(function MarkerLayers({
+  places: wanted,
+  primary,
+  scheme,
+  selected: opened,
+  zoom,
+  zoomNow,
+}: Props) {
   const theme = MAP_THEMES[scheme]
   // By hand: the compiler holds none of these, and a large region takes half a second to lay out.
   const { fading, show } = useFading(scheme, zoomNow)
@@ -103,7 +111,7 @@ export function MarkerLayers({ places: wanted, primary, scheme, selected: opened
         <>
           <GeoJSONSource data={EMPTY} id="stack">
             {STACK.map((id) => (
-              <Layer id={id} key={id} type="symbol" />
+              <Layer beforeId={POSITION_LAYER} id={id} key={id} type="symbol" />
             ))}
           </GeoJSONSource>
           <GeoJSONSource data={hulls} id="hulls">
@@ -148,7 +156,7 @@ export function MarkerLayers({ places: wanted, primary, scheme, selected: opened
       )}
     </>
   )
-}
+})
 
 /** Everything drawn that depends only on the places and the scheme: a selection costs no new layout. */
 function layout(places: Place[], scheme: Scheme) {

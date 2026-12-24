@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1290
+x-paths:
+  - apps/native/**
+  - packages/shared/messages/**
+  - packages/shared/src/theme/icons.ts
+  - package-lock.json
+  - openspec/changes/add-native-app/**

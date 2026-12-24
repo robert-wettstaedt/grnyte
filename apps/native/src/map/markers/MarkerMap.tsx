@@ -17,6 +17,7 @@ import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type 
 import { Animated, StyleSheet, View, type NativeSyntheticEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ROUND_BUTTON, RoundButton } from '../../button/RoundButton'
+import { switchedOn } from '../../feedback/haptics'
 import { m } from '../../paraglide/messages'
 import { useWindowSize } from '../../shell/useWindowSize'
 import { useSpring } from '../../ui/motion/useSpring'
@@ -25,6 +26,9 @@ import { focusOf } from '../camera/focus'
 import { createView, type MapHandle, type MapView, type Padding } from '../camera/view'
 import { CREDIT_LINE, CREDIT_SPACE } from '../layers/credits/CreditCorner'
 import { MARKERS, type LayerView } from '../layers/entries'
+import { LocationLayers } from '../location/LocationLayers'
+import { useFollow } from '../location/useFollow'
+import type { MapLocation } from '../location/useLocation'
 import { useScheme } from '../useMapTheme'
 import { ZoomActions } from '../ZoomActions'
 import { nameLayerIds } from './layers/nameLayers'
@@ -55,6 +59,8 @@ interface Props {
   covered?: Padding
   /** Keys of the layers switched off. */
   hidden?: ReadonlySet<string>
+  /** Where the reader is, and the location button's press. */
+  location: MapLocation
   /** Points of each edge kept free around the content the map starts on. */
   margins?: Padding
   onCredits: () => void
@@ -79,6 +85,7 @@ export function MarkerMap({
   bottom: barred,
   covered = [0, 0, 0, 0],
   hidden,
+  location,
   margins = [40, 40, 80, 40],
   onCredits,
   onLayers,
@@ -93,7 +100,9 @@ export function MarkerMap({
   const bottom = barred ?? insets.bottom
   const scheme = useScheme()
   const map = useRef<MapRef>(null)
-  const [{ attach, camera, view }] = useState(createRig)
+  /** The map goes where the reader goes, until they move it. */
+  const [following, setFollowing] = useState(false)
+  const [{ attach, camera, view }] = useState(() => createRig(setFollowing))
   const [size, setSize] = useState<[number, number]>([0, 0])
   /** Set once the map's size is known and something had the chance to frame it, so its first frame is in place. */
   const [start, setStart] = useState<{ view?: InitialViewState }>()
@@ -101,6 +110,8 @@ export function MarkerMap({
   const marked = !hidden?.has(MARKERS)
   /** No height for the buttons above the credit: they stand beside it. */
   const low = useWindowSize().height === 'compact'
+  /** What the button group takes from the right: side by side in a low window. */
+  const buttonsWidth = (low ? 2 : 1) * (ROUND_BUTTON + 8)
   const translateY = useSpring(-bottom)
 
   /** What the camera shows. */
@@ -182,7 +193,7 @@ export function MarkerMap({
     if (now == null) return
     const [top, right, bottom, left] = covered
     // The buttons stay over the map beside an open place.
-    const buttons = insets.right + 8 + ROUND_BUTTON
+    const buttons = insets.right + buttonsWidth
     const clear: Box = [left, top, size[0] - Math.max(right, buttons), size[1] - bottom - CREDIT_LINE]
     const { boxAt, outlineAt } = selectionBoxes(place, now, nameLook(scheme))
     camera.reveal(view, boxAt, clear, [size[0] / 2, size[1] / 2], outlineAt)
@@ -193,7 +204,8 @@ export function MarkerMap({
   const onSize = useEffectEvent(() => {
     const then = seen(before.current)
     before.current = size
-    if (selected != null && then != null && isOnScreen(selected, then)) reveal(selected)
+    // Not while the map follows the reader: a reveal would take the camera from them.
+    if (!following && selected != null && then != null && isOnScreen(selected, then)) reveal(selected)
   })
   useEffect(() => onSize(), [size])
 
@@ -220,6 +232,11 @@ export function MarkerMap({
     if (place != null) reveal(place)
   }
 
+  const follow = useFollow(camera, view, location, size, selected == null ? UNCOVERED : covered)
+  async function locate() {
+    if ((await follow()) && !following) switchedOn()
+  }
+
   async function openLayers() {
     if (map.current == null) return
     const [bounds, nativeZoom] = await Promise.all([map.current.getBounds(), map.current.getZoom()])
@@ -244,18 +261,22 @@ export function MarkerMap({
       {start != null && (
         <BaseMap
           bottom={bottom}
-          creditRight={low ? ROUND_BUTTON + 8 : 0}
+          creditRight={low ? buttonsWidth : 0}
           drawn={
-            marked && (
-              <MarkerLayers
-                places={places}
-                primary={BRAND_COLORS[scheme].tint}
-                scheme={scheme}
-                selected={selected}
-                zoom={zoom}
-                zoomNow={view.getZoom}
-              />
-            )
+            <>
+              {/* First: the markers go under its lowest layer. */}
+              <LocationLayers position={location.position} />
+              {marked && (
+                <MarkerLayers
+                  places={places}
+                  primary={BRAND_COLORS[scheme].tint}
+                  scheme={scheme}
+                  selected={selected}
+                  zoom={zoom}
+                  zoomNow={view.getZoom}
+                />
+              )}
+            </>
           }
           hidden={hidden}
           onCredits={onCredits}
@@ -277,6 +298,7 @@ export function MarkerMap({
       <Animated.View
         style={{
           bottom: low ? 8 : CREDIT_SPACE,
+          flexDirection: low ? 'row' : 'column',
           gap: 8,
           position: 'absolute',
           right: insets.right + 8,
@@ -284,18 +306,27 @@ export function MarkerMap({
         }}
       >
         <RoundButton icon="layers" label={m.map_toggleLayers()} onPress={() => void openLayers()} testID="layers" />
+        <RoundButton
+          active={following}
+          icon="locate"
+          label={following ? m.map_followingLocation() : m.map_showMyLocation()}
+          onPress={() => void locate()}
+          testID="locate"
+        />
       </Animated.View>
     </View>
   )
 }
 
-function createRig() {
+const UNCOVERED: Padding = [0, 0, 0, 0]
+
+function createRig(onFollow: (following: boolean) => void) {
   let mover: CameraRef | null = null
   return {
     attach: (ref: CameraRef | null) => {
       mover = ref
     },
-    camera: createCamera(BLOCK_LABEL_ZOOM),
+    camera: createCamera(BLOCK_LABEL_ZOOM, ({ kind }) => onFollow(kind === 'location')),
     view: createView({
       maxZoom: MAX_ZOOM,
       // With an easing: without one Android jumps.

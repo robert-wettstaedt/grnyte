@@ -51,7 +51,7 @@ export const ICONS = {
   layers: { lucide: 'layers', md: 'layers', sf: 'square.3.layers.3d' },
   link: { lucide: 'link', md: 'link', sf: 'link' },
   list: { lucide: 'list', md: 'list', sf: 'list.bullet' },
-  locate: { lucide: 'locate-fixed', md: 'my_location', sf: 'location' },
+  locate: { filled: true, lucide: 'locate-fixed', md: 'my_location', sf: 'location' },
   lock: { lucide: 'lock', md: 'lock', sf: 'lock' },
   'log-out': { lucide: 'log-out', md: 'logout', sf: 'rectangle.portrait.and.arrow.right' },
   mail: { lucide: 'mail', md: 'mail', sf: 'envelope' },
