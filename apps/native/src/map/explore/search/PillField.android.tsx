@@ -6,6 +6,7 @@ import {
   Row,
   Text,
   useMaterialColors,
+  useNativeState,
   type TextFieldRef,
 } from '@expo/ui/jetpack-compose'
 import {
@@ -57,7 +58,9 @@ export function PillField({
 }: Props) {
   const { onSurface, onSurfaceVariant, primary, surfaceContainerHigh } = useMaterialColors()
   const field = useRef<TextFieldRef>(null)
-  const first = useRef(start)
+  // As state, not `setText` at mount: Compose takes that call only once it has drawn the field.
+  const value = useNativeState(start)
+  const selection = useNativeState({ end: start.length, start: start.length })
   const [filled, setFilled] = useState(start !== '')
   const blur = () => void field.current?.blur()
   const change = (text: string) => {
@@ -79,7 +82,6 @@ export function PillField({
     },
   }))
   useEffect(() => {
-    if (first.current !== '') void field.current?.setText(first.current)
     // Back only closes the keyboard, and would leave a field that nobody types in with the focus.
     const hidden = Keyboard.addListener('keyboardDidHide', blur)
     return () => hidden.remove()
@@ -94,8 +96,10 @@ export function PillField({
       onFocusChanged={onFocus}
       onValueChange={change}
       ref={field}
+      selection={selection}
       singleLine
       textStyle={{ color: onSurface, fontSize: SIZE }}
+      value={value}
     >
       <BasicTextField.DecorationBox>
         <Row
