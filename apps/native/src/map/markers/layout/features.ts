@@ -170,10 +170,14 @@ export function hullFeatures(
   }
 }
 
+/** The open place as the map draws it now: the set that is about to show can move an area's marker or change its count. */
+export const asDrawn = (places: Place[], selected: Place): Place =>
+  places.find(({ key }) => key === selected.key) ?? selected
+
 /** `selected` among the drawn `places`, whose layers may still be those from before a change. */
 export function openIn(places: Place[], selected: Place): Open {
-  const place = places.find(({ key }) => key === selected.key) ?? selected
-  return { bands: { band: hullBand(place), ...pointBands(place) }, key: place.key }
+  const place = asDrawn(places, selected)
+  return { bands: { band: hullBand(place), label: pointBands(place).label }, key: place.key }
 }
 
 /** `plan` with the layers of `before`: one taken off the map takes its markers with it before they could fade. */

@@ -11,10 +11,12 @@ interface Props {
   beforeId: string
   place: Place
   ring: string
+  /** Whether the name under the smaller marker is gone: until then the ring may not push it away. */
+  settled: boolean
 }
 
 /** The open place's marker, above every other: larger, on a ring in the primary colour. */
-export function SelectedMarker({ again, beforeId, place, ring }: Props) {
+export function SelectedMarker({ again, beforeId, place, ring, settled }: Props) {
   const zooms: Zooms = markerZooms(place, place.key)
   const data: GeoJSON.Feature = { geometry: { coordinates: place.at, type: 'Point' }, properties: {}, type: 'Feature' }
   return (
@@ -28,19 +30,21 @@ export function SelectedMarker({ again, beforeId, place, ring }: Props) {
         {...drawnRange(zooms)}
       />
       {/* Its unseen copy, as for every marker: the ring is larger than the copy of the marker under it. */}
-      <Layer
-        beforeId={beforeId}
-        id="clear-selected"
-        layout={{
-          ...again,
-          'icon-allow-overlap': true,
-          'icon-image': ring,
-          'icon-padding': expression(noPadding(Platform.OS)),
-        }}
-        paint={{ 'icon-opacity': 0 }}
-        type="symbol"
-        {...solidRange(zooms)}
-      />
+      {settled && (
+        <Layer
+          beforeId={beforeId}
+          id="clear-selected"
+          layout={{
+            ...again,
+            'icon-allow-overlap': true,
+            'icon-image': ring,
+            'icon-padding': expression(noPadding(Platform.OS)),
+          }}
+          paint={{ 'icon-opacity': 0 }}
+          type="symbol"
+          {...solidRange(zooms)}
+        />
+      )}
     </GeoJSONSource>
   )
 }

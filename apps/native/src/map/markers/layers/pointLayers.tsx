@@ -3,18 +3,7 @@ import { PREVIEW_DOT_SIZE, PREVIEW_OPACITY, type MapTheme } from '@grnyte/shared
 import { Layer } from '@maplibre/maplibre-react-native'
 import { Platform } from 'react-native'
 import { isWaiting, opacityOf, TURNS, type Fading } from '../fading/stages'
-import {
-  drawnRange,
-  expression,
-  get,
-  noPadding,
-  onZoom,
-  openAmong,
-  othersIn,
-  solidRange,
-  without,
-  type Open,
-} from '../layout/bands'
+import { drawnRange, expression, filterOf, get, noPadding, onZoom, solidRange, steadyIn } from '../layout/bands'
 import type { LayerPlan, Scheme } from '../layout/features'
 import { over } from './stack'
 
@@ -51,21 +40,13 @@ const PARTS = (['==', '!='] as const).flatMap((isDot) => TURNS.map((turn) => ({ 
 interface MarkerLook {
   again: Again
   fading: Fading
-  open?: Open
   scheme: Scheme
 }
 
-/** Every marker but the open one, then those that fade. */
-export function markerLayers({ dots, markers }: LayerPlan, { again, fading, open, scheme }: MarkerLook) {
-  /** Markers fading in are left to their own layer until they are in. */
+/** Every marker, then those that fade. The open one stays under its ring: taken out, it is gone until the ring is in. */
+export function markerLayers({ dots, markers }: LayerPlan, { again, fading, scheme }: MarkerLook) {
   const steady = (property: 'dot' | 'marker', band: string) =>
-    isWaiting(fading)
-      ? without(openAmong(property, band, open), [
-          'all',
-          ['==', ['get', property], band],
-          ['!=', ['get', 'fresh'], fading.turn],
-        ])
-      : othersIn(property, band, open)
+    steadyIn(property, band, isWaiting(fading) ? fading.turn : undefined)
   return [
     ...dots.map(({ band, zooms }) => (
       <Layer
@@ -97,7 +78,7 @@ export function markerLayers({ dots, markers }: LayerPlan, { again, fading, open
       return (
         <Layer
           beforeId={over('clear')}
-          filter={without(open?.key, ['all', ['==', ['get', part], of], [isDot, ['get', 'fading'], `dot-${scheme}`]])}
+          filter={filterOf(['all', ['==', ['get', part], of], [isDot, ['get', 'fading'], `dot-${scheme}`]])}
           id={id}
           key={id}
           layout={{ ...icon, ...again, 'icon-image': get('fading') }}

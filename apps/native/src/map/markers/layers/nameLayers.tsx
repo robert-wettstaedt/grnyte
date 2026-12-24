@@ -31,13 +31,14 @@ export const ink = (theme: MapTheme, opacity: unknown) => ({
 const nameId = (band: string) => `name-${band}`
 const belowId = (band: string) => `name-${band}-below`
 const sureId = (zoom: number) => `sure-${zoom}`
-export const SELECTED_NAME = 'selected-name'
+/** One layer for each open place: a name that stays while it gives way is no new symbol, which would fade in. */
+export const selectedNameId = (key: string) => `selected-name-${key}`
 
 /** The ids of the layers that draw names, for asking the map which name lies under a finger. */
-export const nameLayerIds = (plan: LayerPlan): string[] => [
+export const nameLayerIds = (plan: LayerPlan, open?: string): string[] => [
   ...plan.labels.flatMap(({ band, below }) => [...(below.length > 0 ? [belowId(band)] : []), nameId(band)]),
   ...plan.sure.map(sureId),
-  SELECTED_NAME,
+  ...(open == null ? [] : [selectedNameId(open)]),
 ]
 
 interface NameLayerLook {

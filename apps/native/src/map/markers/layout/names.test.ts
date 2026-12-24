@@ -5,7 +5,7 @@ import { MARKER_OUTLINE_WIDTH, MARKER_SIZE } from '@grnyte/shared/map/markers/lo
 import { boxOf, type Side } from '@grnyte/shared/map/markers/names'
 import { describe, expect, it } from 'vitest'
 import type { Place } from '../places/places'
-import { hangOf, makeRoom, nameStart, pointAt, sureNames } from './names'
+import { hangOf, keepsName, makeRoom, nameStart, openLook, pointAt, sureNames } from './names'
 
 const GAP = 5
 const look = { gap: GAP, widthOf: () => 60 }
@@ -197,5 +197,37 @@ describe('hangOf', () => {
       }
     }
     expect(hung).toBeGreaterThan(3)
+  })
+})
+
+describe('keepsName', () => {
+  const block: Place = {
+    ...sector(1, [10, 50]),
+    hull: undefined,
+    key: 'block-1',
+    kind: 'block',
+    zooms: { fullFrom: 14 },
+  }
+
+  it('holds for a place without an outline, once its plain name is in full view', () => {
+    expect(keepsName(block, 16)).toBe(true)
+    expect(keepsName(block, 14)).toBe(false)
+    expect(keepsName({ ...block, room: 15.5 }, 15.7)).toBe(true)
+    expect(keepsName({ ...block, room: 15.5 }, 15)).toBe(false)
+    expect(keepsName(sector(1, [10, 50]), 13.2)).toBe(false)
+  })
+})
+
+describe('openLook', () => {
+  it('starts the name of a place without an outline where its plain name starts', () => {
+    const block: Place = {
+      ...sector(1, [10, 50]),
+      hull: undefined,
+      key: 'block-1',
+      kind: 'block',
+      zooms: { fullFrom: 14 },
+    }
+    expect(nameStart(block, 16, 'below', openLook(block, look))).toBe(nameStart(block, 16, 'below', look))
+    expect(openLook(sector(1, [10, 50]), look).gap).toBe(GAP)
   })
 })
