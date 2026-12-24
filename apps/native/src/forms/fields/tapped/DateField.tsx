@@ -12,9 +12,10 @@ import { localIsoDay } from '@grnyte/shared/i18n/relativeTime'
 import { useWindowDimensions } from 'react-native'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
+import { LARGE_TEXT } from '../../../ui/a11y/textScale'
 import { useCheck } from '../check/useCheck'
 import { noonOf, startDay, type DateFieldProps } from './day'
-import { FieldRow, LARGE } from './FieldRow'
+import { FieldRow } from './FieldRow'
 
 /** A day, on the system's compact date picker. That one cannot be empty, so a button stands in for it until then. */
 export function DateField(props: DateFieldProps) {
@@ -22,7 +23,7 @@ export function DateField(props: DateFieldProps) {
   const colors = useTheme()
   const { failed, note } = useCheck(props)
   // The largest day fills the row.
-  const large = useWindowDimensions().fontScale > LARGE
+  const large = useWindowDimensions().fontScale > LARGE_TEXT
   const hint = accessibilityHint(note ?? '')
   const day = value != null && (
     <DatePicker

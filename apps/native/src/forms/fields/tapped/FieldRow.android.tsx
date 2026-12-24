@@ -12,11 +12,9 @@ import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import type { ComponentProps } from 'react'
 import { useWindowDimensions, View } from 'react-native'
 import { useTheme } from '../../../theme/useTheme'
+import { LARGE_TEXT } from '../../../ui/a11y/textScale'
 import { useFieldLook } from '../text/fieldLook.android'
 import type { FieldRowProps } from './FieldRow'
-
-/** From this text size on, the control stands below its label. */
-export const LARGE = 1.5
 
 /** As `FieldRow.tsx`, in the look of Material's filled field. `modifiers` make one control of the whole row. */
 export function FieldRow({
@@ -31,7 +29,7 @@ export function FieldRow({
 }: Omit<FieldRowProps, 'below'> & { modifiers?: ComponentProps<typeof Column>['modifiers'] }) {
   const { box } = useFieldLook(failed)
   const colors = useTheme()
-  const large = useWindowDimensions().fontScale > LARGE
+  const large = useWindowDimensions().fontScale > LARGE_TEXT
   const title = (
     <Text
       color={failed ? colors.error : colors.text}

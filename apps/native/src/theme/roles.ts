@@ -5,7 +5,7 @@ export type Roles = {
   background: string
   border: string
   error: string
-  /** The ground of a placeholder. */
+  /** The ground of a placeholder, a picture that loads or code: it shows on `background` and on `surface`. */
   fill: string
   muted: string
   onSelected: string

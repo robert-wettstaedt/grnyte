@@ -1,7 +1,8 @@
-import { getGradeBand, getGradeColor, GRADE_TEXT_COLORS, UNGRADED_TEXT_COLOR } from '@grnyte/shared/theme/colors'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../../icons/Icon'
 import { m } from '../../../paraglide/messages'
+import { GradeTag } from '../../../route/GradeTag'
+import { Stars } from '../../../route/Stars'
 import { ThemedText } from '../../../theme/ThemedText'
 import { useTheme } from '../../../theme/useTheme'
 import { kindOf } from '../../sheet/kind'
@@ -16,14 +17,11 @@ interface Props {
   result: Result
 }
 
-const STARS = [1, 2, 3]
-
 /** One search result: what kind of thing it is, its name and where it lies. A route also shows its grade and rating. */
 export function ResultRow({ grade, last = false, onPress, result }: Props) {
   const { border, muted, selected, text } = useTheme()
   const { icon, word } = kindOf(result.kind)
   const name = result.name || m.common_unnamed()
-  const band = result.gradeFk == null ? undefined : getGradeBand(result.gradeFk)
   const rating = result.rating ?? 0
   const spoken = [
     name,
@@ -56,21 +54,8 @@ export function ResultRow({ grade, last = false, onPress, result }: Props) {
       </View>
       {result.kind === 'route' && (
         <View style={styles.route}>
-          {grade != null && result.gradeFk != null && (
-            <View style={[styles.grade, { backgroundColor: getGradeColor(result.gradeFk) }]}>
-              <Text
-                numberOfLines={1}
-                style={[styles.gradeText, { color: band == null ? UNGRADED_TEXT_COLOR : GRADE_TEXT_COLORS[band - 1] }]}
-              >
-                {grade}
-              </Text>
-            </View>
-          )}
-          <View style={styles.stars}>
-            {STARS.map((star) => (
-              <Icon color={star <= rating ? text : muted} filled={star <= rating} key={star} name="star" size={12} />
-            ))}
-          </View>
+          {grade != null && result.gradeFk != null && <GradeTag gradeId={result.gradeFk} label={grade} />}
+          <Stars rating={rating} />
         </View>
       )}
     </Pressable>
@@ -79,8 +64,6 @@ export function ResultRow({ grade, last = false, onPress, result }: Props) {
 
 const styles = StyleSheet.create({
   detail: { fontSize: 13, lineHeight: 18 },
-  grade: { borderRadius: 8, paddingHorizontal: 8 },
-  gradeText: { fontSize: 12, fontWeight: '600', lineHeight: 20 },
   name: { fontSize: 17, lineHeight: 22 },
   route: { alignItems: 'flex-end', gap: 4 },
   row: {
@@ -92,6 +75,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  stars: { flexDirection: 'row', gap: 1 },
   text: { flex: 1, gap: 2 },
 })

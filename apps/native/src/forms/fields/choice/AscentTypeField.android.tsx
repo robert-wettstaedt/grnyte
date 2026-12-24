@@ -1,12 +1,13 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import Animated from 'react-native-reanimated'
+import { groundOf } from '../../../ascents/types'
 import { Icon } from '../../../icons/Icon'
 import { useReducedMotion } from '../../../loading/reducedMotion'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
 import { useCheck } from '../check/useCheck'
 import { useFieldLook } from '../text/fieldLook.android'
-import { groundOf, tileRows, type AscentTypeFieldProps } from './ascentTypes'
+import { tileRows, type AscentTypeFieldProps } from './ascentTypes'
 
 const Tile = Animated.createAnimatedComponent(Pressable)
 

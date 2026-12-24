@@ -59,9 +59,12 @@ By concern, no barrels:
   (`intl.ts`) and a story with every shared format.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the
   directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
-- `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for one line
+- `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for two lines
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
+- `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
+  (`types.ts`, the form's tiles too) and the row that opens in place (`row/AscentRow.tsx`). `src/route/` holds the
+  grade tag and the stars that rows share.
 - `src/push/`: this phone's push registration as plain `.ts` rules, and the ask card.
 - `src/media/`: photos and videos. `sources.ts` is the one place that builds an image request: the account's token
   for the app's own images, the `Referer` for the video host, and the account in the cache key. `AccountMedia`
@@ -85,6 +88,8 @@ By concern, no barrels:
 - `src/settings/`: the settings page's rows (`SettingsForm`) and the gear that opens it. The screen is its route,
   `(tabs)/profile/settings.tsx`: it reads the account's `user_settings` row and queues a choice as
   `users.updateSettings`, which only the native app's queue list (`nativeQueueable`) holds.
+- `src/ui/group.ts`: the ground, corners and lines of a rounded group, for a long list that the system's own grouped list
+  cannot draw. A short one is an Expo UI list.
 - `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps. Colors may use a
   Reanimated transition instead, with duration 0 under reduced motion.
 

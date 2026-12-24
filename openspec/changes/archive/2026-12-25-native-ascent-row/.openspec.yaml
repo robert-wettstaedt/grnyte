@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1334
+x-paths:
+  - apps/native/**
+  - apps/web/src/lib/infra/db/schema/schema.ts

@@ -22,7 +22,7 @@ export function Picture({ alt, look, url }: { alt: string; look: Look; url: stri
       source={{ uri: target.url }}
       style={
         size == null
-          ? { backgroundColor: look.colors.surface, height: 160, width: '100%' }
+          ? { backgroundColor: look.colors.fill, height: 160, width: '100%' }
           : { aspectRatio: size.width / size.height, maxWidth: '100%', width: size.width }
       }
     />
