@@ -24,6 +24,8 @@ export const GAPS = [
   // Logbook (#1315)
   'log-ascent',
   'ascent-edit',
+  // Route page (#1333)
+  'route-page',
   // Moderation (#1318)
   'report',
   'audit-log',

@@ -3,7 +3,7 @@ import { createContext, use, useEffect, useRef, useState, type ReactNode, type R
 import { Platform, useWindowDimensions } from 'react-native'
 import type { ScreenProps } from 'react-native-screens'
 import type { MapHandle } from '../camera/view'
-import { ask, back, close, CLOSED, showAgain, tap, type History } from './history'
+import { ask, back, close, CLOSED, endSearch, showAgain, showResults, tap, type History } from './history'
 import { atMap, HALF, HANDLE, sheetUp, surfaceOf, type Surface } from './surface'
 import { IDLE, leave, next, settle, stand, type MapSheet } from './turn'
 
@@ -19,6 +19,8 @@ interface Places {
   close: () => void
   /** Closes one of the map's own sheets. */
   closeSheet: () => void
+  /** Ends the search: its results go, a place stays. */
+  endSearch: () => void
   /** Opens one of the map's own sheets. The place's leaves first and comes back after it. */
   goTo: (sheet: MapSheet) => void
   /** The height of the open place's header with the handle above it: all the sheet shows at its lowest. */
@@ -36,6 +38,8 @@ interface Places {
   open: (key: string) => void
   /** The height the sheet rests at, by index. */
   rest: number
+  /** The Search key: the results become the first step, and the map may move to them. */
+  search: () => void
   setHeader: (height: number) => void
   setMoving: (moving: boolean) => void
   setRest: (index: number) => void
@@ -44,10 +48,15 @@ interface Places {
   setUp: (up: boolean) => void
   sheet: RefObject<null | SheetCommands>
   showAgain: () => void
+  /** The field took the focus. */
+  startTyping: () => void
   /** Where a place shows in this window. */
   surface: Surface
   /** Opens a place by its marker. */
   tap: (key: string) => void
+  /** Whether a search is being typed: from the field's focus until a result, the Search key or the way out. The search
+   *  list covers the map then. Not the focus, which a drag on the list takes away. */
+  typing: boolean
   /** Whether the sheet's route is in the stack. */
   up: boolean
   /** Whether it should be. */
@@ -67,6 +76,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const [rest, setRest] = useState(HALF)
   const [risen, setRisen] = useState(false)
   const [told, setTurn] = useState(IDLE)
+  const [typing, setTyping] = useState(false)
   const [up, setUp] = useState(false)
   const map = useRef<MapHandle | null>(null)
   const sheet = useRef<null | SheetCommands>(null)
@@ -91,6 +101,22 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     if (coming != null) router.navigate(coming)
   }, [coming])
 
+  /** Opened while a search is typed, a place is a result: the list stays below it, and the typing ends. */
+  function openWith(add: typeof ask, key: string) {
+    const view = map.current?.view()
+    setHistory((now) => add(typing ? showResults(now, false) : now, key, view))
+    // Lowered or full before the search, it would hide what was asked for.
+    if (typing) moveTo(HALF)
+    setTyping(false)
+  }
+
+  function moveTo(index: number) {
+    // Without its sheet, as while one of the map's own takes its place, it comes back at that height.
+    if (surface !== 'sheet' || !up) return restAt(index)
+    setAim(index)
+    sheet.current?.selectDetent(index)
+  }
+
   function restAt(index: number) {
     setAim(index)
     setRest(index)
@@ -102,29 +128,30 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
         aim,
         arrived,
         back: () => setHistory(back),
-        barHidden: arrived && surface !== 'panel' && atMap(path),
+        barHidden: (arrived || typing) && surface !== 'panel' && atMap(path),
         close: () => setHistory(close),
         closeSheet: () => {
           setTurn((now) => leave(now, Platform.OS))
           router.back()
+        },
+        endSearch: () => {
+          setTyping(false)
+          setHistory(endSearch)
         },
         goTo: (aside) => setTurn((now) => ({ ...now, aside })),
         header: header + (handled ? HANDLE : 0),
         history,
         lowered: handled && rest === 0 && !moving,
         map,
-        moveTo: (index) => {
-          // Without its sheet, as while one of the map's own takes its place, it comes back at that height.
-          if (surface !== 'sheet' || !up) return restAt(index)
-          setAim(index)
-          sheet.current?.selectDetent(index)
-        },
+        moveTo,
         onRise: () => setRisen(true),
-        open: (key) => {
-          const view = map.current?.view()
-          setHistory((now) => ask(now, key, view))
-        },
+        open: (key) => openWith(ask, key),
         rest,
+        search: () => {
+          setTyping(false)
+          setHistory((now) => showResults(now, true))
+          moveTo(HALF)
+        },
         setHeader,
         setMoving,
         setRest: restAt,
@@ -139,14 +166,18 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
           // Full, the sheet hides what it is to show.
           if (surface === 'sheet' && rest > HALF) sheet.current?.selectDetent(HALF)
         },
+        startTyping: () => setTyping(true),
         surface,
-        tap: (key) => {
-          const view = map.current?.view()
-          setHistory((now) => tap(now, key, view))
-        },
+        tap: (key) => openWith(tap, key),
+        typing,
         up,
         wanted:
-          open && surface === 'sheet' && turn.aside == null && !turn.leaving && sheetUp({ os: Platform.OS, path, up }),
+          open &&
+          !typing &&
+          surface === 'sheet' &&
+          turn.aside == null &&
+          !turn.leaving &&
+          sheetUp({ os: Platform.OS, path, up }),
       }}
     >
       {children}

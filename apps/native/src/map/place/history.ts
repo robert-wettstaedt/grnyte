@@ -11,7 +11,7 @@ export interface History {
 
 export interface Visit {
   id: number
-  /** `area-1`, `block-1` or `parking-1`, as the map's markers. */
+  /** `area-1`, `block-1` or `parking-1`, as the map's markers, or `RESULTS`. */
   key: string
   /** The camera when it was left for another place. */
   view?: MapView
@@ -37,7 +37,27 @@ export function back({ count, visits }: History): History {
   return { count: count + 1, move: view && { request: count + 1, view }, visits: left }
 }
 
-export const close = ({ count }: History): History => ({ count, visits: [] })
+/** Back to the search results where the place was opened from them, else to the bare map. The camera stays. */
+export function close({ count, visits }: History): History {
+  const below = visits.length > 1 && visits[0].key === RESULTS
+  return { count, visits: below ? visits.slice(0, 1) : [] }
+}
+
+/** The key of the search results, which stand in the history as a place does. */
+export const RESULTS = 'results'
+
+/** The results as the first step, alone. A search that was `sent` asks the camera, and is a new page, which starts at
+ *  its top. */
+export function showResults({ count, visits }: History, sent: boolean): History {
+  const page = !sent && visits[0]?.key === RESULTS ? visits[0] : { id: count + 1, key: RESULTS }
+  return { count: count + 1, move: sent ? { request: count + 1 } : undefined, visits: [{ id: page.id, key: RESULTS }] }
+}
+
+/** Without the results. A place opened from them stays. */
+export const endSearch = ({ count, visits }: History): History => ({
+  count,
+  visits: visits.filter(({ key }) => key !== RESULTS),
+})
 
 function add(history: History, key: string, view?: MapView): History {
   const { count, visits } = history

@@ -27,6 +27,8 @@ export const localTables = {
     },
     { localOnly: true },
   ),
+  /** The map searches a person ran on this device, newest by `used_at`. Never sent anywhere. */
+  recent_searches: new Table({ text: column.text, used_at: column.text }, { localOnly: true }),
   /** What a queued delete took off the device, by the deleted row's uuid: `{ root, rows }` as JSON, for an Undo
    *  before the server's copy returns. Kept a day, as a drop. */
   removed_rows: new Table({ created_at: column.text, rows: column.text }, { localOnly: true }),

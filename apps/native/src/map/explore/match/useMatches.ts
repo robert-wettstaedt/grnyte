@@ -3,10 +3,10 @@ import { filterParameters } from '@grnyte/shared/map/explore/parameters'
 import { totalsOf, type Counts } from '@grnyte/shared/map/explore/summary'
 import { ROUTE_MAP_SQL } from '@grnyte/shared/powersync/sql'
 import { useQuery, useStatus } from '@powersync/react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSignedIn } from '../../../sync/collections'
 import { summaryOf, type BlockRow } from '../../markers/places/places'
-import { comparing } from '../../rows'
+import { comparing, NOTHING_SQL } from '../../rows'
 import {
   FAVOURITES_SQL,
   matchesOf,
@@ -17,6 +17,7 @@ import {
   type RouteRow,
   type Rows,
 } from './matches'
+import { useLater } from './useLater'
 
 /** The answer for one filter and one search. */
 export interface Matches {
@@ -28,8 +29,6 @@ export interface Matches {
 }
 
 const SEARCH_MS = 250
-// `useQuery` cannot be switched off, so a read that is not needed asks for no rows.
-const NOTHING_SQL = 'select id from users where 0'
 
 type Summary = Pick<BlockRow, 'grade_counts' | 'nid'>
 const SUMMARIES = { rowComparator: comparing<Summary>('nid', 'grade_counts') }
@@ -43,7 +42,7 @@ const SENT = { rowComparator: comparing<Rows['sent'][number]>('nid', 'blockFk', 
 // fallow-ignore-next-line complexity -- CRAP only: a hook over live reads, its rules are tested beside it
 export function useMatches(filter: ParsedRouteFilter, typed = ''): { matches?: Matches; synced: boolean } {
   const { account } = useSignedIn()
-  const search = useLater(typed.trim())
+  const search = useLater(typed.trim(), SEARCH_MS)
   const { ascents, favourites, ready, routes, sent, summaries } = useReads(filter, search, account)
   const answer = useMemo((): Matches | undefined => {
     if (!ready) return undefined
@@ -64,16 +63,6 @@ export function useMatches(filter: ParsedRouteFilter, typed = ''): { matches?: M
     (name) => status.forStream({ name, parameters: null })?.subscription.hasSynced === true,
   )
   return { matches: answer ?? last, synced }
-}
-
-/** `value` once it has stood still. */
-function useLater(value: string): string {
-  const [later, setLater] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setLater(value), SEARCH_MS)
-    return () => clearTimeout(timer)
-  }, [value])
-  return later
 }
 
 /** The rows the answer is built from. `ready` once all of them belong to this filter and this search. */

@@ -16,7 +16,7 @@ const CORNER = 28
  *  sideways a card that comes in from below and goes down to its header. `bottom` and `top` are covered: by the tab bar, and by the search row while it shows. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; checked on devices
 export function PlacePanel({ bottom, top }: { bottom: number; top: number }) {
-  const { back, header, history, moveTo, rest, surface } = usePlacesOpen()
+  const { back, header, history, moveTo, rest, surface, typing } = usePlacesOpen()
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light'
   const insets = useSafeAreaInsets()
   const window = useWindowDimensions()
@@ -46,10 +46,17 @@ export function PlacePanel({ bottom, top }: { bottom: number; top: number }) {
   return (
     // Its bottom edge stays where it is and cuts off what goes down.
     <Animated.View
-      accessibilityElementsHidden={!open}
-      importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
+      // Under the search list it is out of reach too.
+      accessibilityElementsHidden={!open || typing}
+      importantForAccessibility={open && !typing ? 'auto' : 'no-hide-descendants'}
       pointerEvents={open ? 'box-none' : 'none'}
-      style={[styles.frame, frame, clear && styles.floats, { transform: [{ translateX }, { translateY }], width }]}
+      style={[
+        styles.frame,
+        frame,
+        clear && styles.floats,
+        // The search list over it is glass too, and it would show through.
+        { opacity: typing ? 0 : 1, transform: [{ translateX }, { translateY }], width },
+      ]}
       testID="placePanel"
     >
       <Animated.View {...(card && handlers)} style={{ flex: 1, transform: [{ translateY: place }] }}>

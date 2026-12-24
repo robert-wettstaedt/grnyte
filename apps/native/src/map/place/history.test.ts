@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest'
-import { ask, back, CLOSED, showAgain, tap, type History } from './history'
+import { describe, expect, it, test } from 'vitest'
+import { ask, back, close, CLOSED, endSearch, RESULTS, showAgain, showResults, tap, type History } from './history'
 
 const A = { center: [50, 8] as [number, number], zoom: 15 }
 const B = { center: [51, 9] as [number, number], zoom: 18 }
@@ -48,4 +48,44 @@ test('back from the first place closes, and leaves the camera', () => {
 test('the same place visited twice is two visits', () => {
   const { visits } = ask(ask(ask(CLOSED, 'area-1'), 'block-1'), 'area-1')
   expect(new Set(visits.map(({ id }) => id)).size).toBe(3)
+})
+
+describe('the search results as a step', () => {
+  it('shows the results alone, whatever was open', () => {
+    const shown = showResults(tap(tap(CLOSED, 'area-1'), 'block-2'), true)
+    expect(keys(shown)).toEqual([RESULTS])
+  })
+
+  it('asks the camera only for a search that was sent', () => {
+    expect(showResults(CLOSED, true).move).toEqual({ request: 1 })
+    expect(showResults(CLOSED, false).move).toBeUndefined()
+  })
+
+  it('makes a search sent again a new request and a new page, and keeps the page under a result', () => {
+    const first = showResults(CLOSED, true)
+    const again = showResults(first, true)
+    expect(again.move?.request).not.toBe(first.move?.request)
+    expect(again.visits[0].id).not.toBe(first.visits[0].id)
+    expect(showResults(first, false).visits[0].id).toBe(first.visits[0].id)
+  })
+
+  it('goes back to the results when a place opened from them is closed, and the camera stays', () => {
+    const place = ask(showResults(CLOSED, true), 'block-2')
+    expect(keys(place)).toEqual([RESULTS, 'block-2'])
+    const closed = close(place)
+    expect(keys(closed)).toEqual([RESULTS])
+    expect(closed.move).toBeUndefined()
+  })
+
+  it('closes the results themselves, and a place without results below', () => {
+    expect(keys(close(showResults(CLOSED, true)))).toEqual([])
+    expect(keys(close(tap(CLOSED, 'block-2')))).toEqual([])
+  })
+
+  it('ends the search under an open place and leaves the place', () => {
+    const place = tap(showResults(CLOSED, true), 'block-2')
+    expect(keys(endSearch(place))).toEqual(['block-2'])
+    expect(keys(endSearch(showResults(CLOSED, true)))).toEqual([])
+    expect(endSearch(place).move).toBeUndefined()
+  })
 })

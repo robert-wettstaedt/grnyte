@@ -1,17 +1,20 @@
 import { isParsedFilterActive } from '@grnyte/shared/map/explore/filter'
 import { useNavigation } from 'expo-router'
 import { StackActions } from 'expo-router/react-navigation'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { Platform, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMatches } from '../../../map/explore/match/useMatches'
+import { SearchCover } from '../../../map/explore/results/SearchCover'
 import { rowShown } from '../../../map/explore/search/rowShown'
 import { SearchRow, type SearchRowRef } from '../../../map/explore/search/SearchRow'
+import { useMapSearch } from '../../../map/explore/search/useMapSearch'
 import { useExplore } from '../../../map/explore/state'
 import { useOpenPlace } from '../../../map/explore/useOpenPlace'
 import { useRegionLayers } from '../../../map/layers/region/useRegionLayers'
 import { useMapLayers } from '../../../map/layers/state'
 import { MarkerMap } from '../../../map/markers/MarkerMap'
+import { RESULTS } from '../../../map/place/history'
 import { PlacePanel } from '../../../map/place/panel/PlacePanel'
 import { usePlacesOpen } from '../../../map/place/places'
 import { coveredBy } from '../../../map/place/surface'
@@ -34,12 +37,12 @@ export default function Explore() {
   // iOS counts its tab bar into the safe area, Android's floating bar is only in the other.
   const bottom = Math.max(useBarInset(), insets.bottom)
   const { hidden, setView } = useMapLayers()
-  const { filter, search, setSearch } = useExplore()
-  const [focused, setFocused] = useState(false)
+  const { filter, search } = useExplore()
   const row = useRef<SearchRowRef>(null)
   const { matches, synced } = useMatches(filter, search)
-  const { aim, arrived, goTo, header, history, map, moveTo, surface, tap, up, wanted } = usePlacesOpen()
-  const open = history.visits.at(-1)?.key
+  const { aim, arrived, goTo, header, history, map, moveTo, surface, tap, typing, up, wanted } = usePlacesOpen()
+  const front = history.visits.at(-1)?.key
+  const open = front === RESULTS ? undefined : front
   const { place, places } = useOpenPlace(matches, open)
   const { height } = useWindowDimensions()
   const cover = coveredBy({ header, rest: aim, surface, window: { ...insets, height } }, Platform.OS)
@@ -48,7 +51,7 @@ export default function Explore() {
   const filtered = isParsedFilterActive(filter)
   // Beside the panel an iPad has its tabs at the top, and iOS moves them down once they stand there alone.
   const withTabs = surface === 'panel' && Platform.OS === 'ios'
-  const narrowed = rowShown({ filtered, focused: false, placeOpen: true, search, withTabs })
+  const narrowed = rowShown({ filtered, focused: typing, placeOpen: true, search, withTabs })
   /** What covers the top while a place is open. */
   const above = insets.top + (narrowed ? ROW : 0)
   const ready = places != null && regionLayers != null
@@ -66,6 +69,10 @@ export default function Explore() {
     if (missing) bringUp()
   }, [missing])
 
+  const { end, focused, pick, row: searching, searched } = useMapSearch(row, matches, places)
+  /** Only the map behind the list on a phone: beside the panel it stays in use. */
+  const covered = typing && surface !== 'panel'
+
   return (
     <View style={{ flex: 1 }}>
       <SearchRow
@@ -74,38 +81,52 @@ export default function Explore() {
           row.current?.blur()
           goTo('/map-filter')
         }}
-        onFocus={setFocused}
-        onSearch={setSearch}
+        {...searching}
         ref={row}
         search={search}
-        shown={rowShown({ filtered, focused, placeOpen: arrived, search, withTabs })}
+        shown={rowShown({ filtered, focused: focused || typing, placeOpen: arrived, search, withTabs })}
       />
       {/* The map waits for its places, to start on them, and for the region layers: one added later loads the style again. */}
       {ready && (
-        <MarkerMap
-          asked={open == null || history.move == null ? undefined : { ...history.move, key: open }}
-          at={AT}
-          bottom={arrived ? covers : bottom}
-          covered={[above, 0, covers, cover.left]}
-          hidden={hidden}
-          margins={[insets.top + ROW, 40, bottom + 40, 40]}
-          onCredits={() => goTo('/map-credits')}
-          onLayers={(view) => {
-            setView(view)
-            goTo('/map-layers')
-          }}
-          onSelect={(next) => {
-            row.current?.blur()
-            if (next != null) tap(next.key)
-            else if (surface !== 'panel') moveTo(0)
-          }}
-          places={places}
-          ref={map}
-          regionLayers={regionLayers}
-          selected={place}
-        />
+        <View
+          accessibilityElementsHidden={covered}
+          // Kept as a view of its own: one that comes and goes takes the map out of the window, and it loads again.
+          collapsable={false}
+          importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
+          style={{ flex: 1 }}
+        >
+          <MarkerMap
+            // The results have no place to frame, only the view they were left with.
+            asked={
+              front == null || history.move == null || (open == null && history.move.view == null)
+                ? undefined
+                : { ...history.move, key: front }
+            }
+            at={AT}
+            bottom={arrived ? covers : bottom}
+            covered={[above, 0, covers, cover.left]}
+            hidden={hidden}
+            margins={[insets.top + ROW, 40, bottom + 40, 40]}
+            onCredits={() => goTo('/map-credits')}
+            onLayers={(view) => {
+              setView(view)
+              goTo('/map-layers')
+            }}
+            onSelect={(next) => {
+              row.current?.blur()
+              if (next != null) tap(next.key)
+              else if (surface !== 'panel') moveTo(0)
+            }}
+            places={places}
+            ref={map}
+            regionLayers={regionLayers}
+            searched={searched}
+            selected={place}
+          />
+        </View>
       )}
       {surface !== 'sheet' && <PlacePanel bottom={bottom} top={above} />}
+      {typing && <SearchCover bottom={bottom} onEnd={end} onPick={pick} top={insets.top + ROW} />}
     </View>
   )
 }
