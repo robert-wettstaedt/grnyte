@@ -61,6 +61,7 @@ export function Debug({ notice, signOut }: { notice: ReactNode; signOut: ReactNo
       />
       <Button onPress={() => void Share.share({ message: lines.join('\n') })} title="Share results" />
       <Button onPress={() => router.navigate('/media')} testID="openMedia" title="Open the photos" />
+      <Button onPress={() => router.navigate('/blocks')} testID="openTopos" title="Open the topos" />
       {signOut}
     </ScrollView>
   )

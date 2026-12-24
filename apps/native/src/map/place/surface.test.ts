@@ -32,6 +32,7 @@ test.each([
 test('an open place keeps the tab bar away on the map and on what lies over it', () => {
   expect(['/explore', '/explore/place', '/map-layers', '/media/7'].map(atMap)).toEqual([true, true, true, true])
   expect(['/feed', '/feed/12', '/profile', '/explore/route/3'].map(atMap)).toEqual([false, false, false, false])
+  expect(atMap('/blocks/1/topos/2')).toBe(false)
 })
 
 test('the map shows on its tab, under an open place and under its own sheets, not under a full page', () => {

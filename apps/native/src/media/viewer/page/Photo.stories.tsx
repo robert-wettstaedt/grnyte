@@ -11,6 +11,7 @@ const meta = {
     onTried: () => {},
     original: false,
     path: '/photo.jpg',
+    pixels: 12_000_000,
   },
   component: Photo,
   decorators: [

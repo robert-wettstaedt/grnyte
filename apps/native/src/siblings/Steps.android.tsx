@@ -1,30 +1,43 @@
-import { Box, HorizontalFloatingToolbar, Host, Text } from '@expo/ui/jetpack-compose'
+import { Box, HorizontalFloatingToolbar, Host } from '@expo/ui/jetpack-compose'
 import { fillMaxHeight, height, padding } from '@expo/ui/jetpack-compose/modifiers'
 import type { SheetNav } from '@grnyte/shared/navigation/siblings'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
+import { router } from 'expo-router'
 import { Animated } from 'react-native'
+import { RollingText } from '../forms/fields/grade/RollingText.android'
 import { m } from '../paraglide/messages'
+import { useBefore } from '../ui/motion/useBefore'
 import { useSpring } from '../ui/motion/useSpring'
 import { Step } from './Step'
 import { styles, useComposeText } from './styles'
 
 /** Stays mounted without siblings, so they fade in only when they arrive late. */
-export function Steps({ nav }: { nav?: null | SheetNav }) {
+export function Steps({
+  nav,
+  onStep = router.replace,
+}: {
+  dark?: boolean
+  nav?: null | SheetNav
+  onStep?: (href: string) => void
+}) {
   const opacity = useSpring(Number(nav != null))
   const text = useComposeText()
+  const before = useBefore(nav?.position)
   if (nav == null) return null
 
   return (
     <Animated.View style={[styles.floating, { opacity }]}>
       <Host matchContents seedColor={BRAND_COLORS.light.tint}>
         <HorizontalFloatingToolbar modifiers={[height(48)]}>
-          <Step direction="previous" to={nav.prev} />
+          <Step direction="previous" onStep={onStep} to={nav.prev} />
           <Box contentAlignment="center" modifiers={[fillMaxHeight(), padding(4, 0, 4, 0)]}>
-            <Text maxLines={1} style={text}>
-              {m.common_position({ position: nav.position, total: nav.total })}
-            </Text>
+            <RollingText
+              down={before != null && before > nav.position}
+              style={text}
+              text={m.common_position({ position: nav.position, total: nav.total })}
+            />
           </Box>
-          <Step direction="next" to={nav.next} />
+          <Step direction="next" onStep={onStep} to={nav.next} />
         </HorizontalFloatingToolbar>
       </Host>
     </Animated.View>

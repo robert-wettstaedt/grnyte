@@ -1,0 +1,20 @@
+import { convertPathToPoints } from '@grnyte/shared/topo/path'
+import type { LineInput } from './draw'
+
+const line = (id: number, path: string, more: Partial<LineInput> = {}): LineInput => ({
+  gradeFk: undefined,
+  id,
+  number: id,
+  points: convertPathToPoints(path),
+  topType: 'top',
+  ...more,
+})
+
+/** Two lines from one hold, a two-hold start that tops out, a line whose start the photo does not show, a hard one. */
+export const LINES = [
+  line(1, 'M0.15,0.8 L0.12,0.5 L0.2,0.2 Z', { gradeFk: 3 }),
+  line(2, 'M0.15,0.8 L0.3,0.55 L0.35,0.25 Z', { gradeFk: 9 }),
+  line(3, 'M0.5,0.85 L0.55,0.5 L0.5,0.15 Z M0.6,0.8', { gradeFk: 14, topType: 'topout' }),
+  line(4, 'L0.75,0.97 L0.8,0.5 L0.72,0.2 Z'),
+  line(5, 'M0.9,0.8 L0.92,0.3 Z', { gradeFk: 20 }),
+]

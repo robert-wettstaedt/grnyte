@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { doubleTapped, FIT, fitted, largest, pinned, zoomedAbout } from './zoom'
+import { doubleTapped, FIT, fitted, inContent, largest, pinned, zoomedAbout } from './zoom'
 
 const BOX = { height: 800, width: 400 }
 /** A 4:3 photo in the box: as wide as it, 300 high. */
@@ -57,4 +57,14 @@ it('doubles on a double tap, then goes back to fit from the largest', () => {
 
   expect([once.scale, twice.scale]).toEqual([2, 4])
   expect(doubleTapped(twice, point, BOX, PHOTO)).toEqual(FIT)
+})
+
+describe('inContent', () => {
+  it('is the touch itself at fit', () => {
+    expect(inContent(FIT, { x: 30, y: -40 })).toEqual({ x: 30, y: -40 })
+  })
+
+  it('counts back the move and the zoom', () => {
+    expect(inContent({ scale: 2, x: 100, y: -50 }, { x: 30, y: -40 })).toEqual({ x: -35, y: 5 })
+  })
 })

@@ -6,6 +6,7 @@ export const MAX_TEXT_SCALE = 1.3
 
 export const styles = StyleSheet.create({
   floating: { borderRadius: 24, boxShadow: FLOATING_SHADOW },
+  light: { color: '#fff' },
   pressed: { opacity: 0.5 },
   text: { fontSize: 15, fontVariant: ['tabular-nums'], fontWeight: '600' },
 })
