@@ -3,7 +3,7 @@ import { nothing } from '../../auth/story.harness'
 import { FormBody } from '../FormBody'
 import { CheckContext } from './CheckContext'
 import { FieldGroup } from './FieldGroup'
-import { TextField } from './TextField'
+import { TextField } from './text/TextField'
 
 const meta = {
   args: {

@@ -17,7 +17,6 @@ const meta = {
     completeProfile: async () => ({ ok: false, refusal: { code: 'auth_usernameInvalid', field: 'username' } }),
     locale: 'en',
     newAccount: true,
-    onOpenLegal: nothing,
     onShown: nothing,
     onSignOut: nothing,
     sessionEnded: async () => false,
@@ -30,3 +29,6 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const NewAccount: Story = {}
+
+/** An account signed in before, whose rows have not answered yet: neither the app nor the step. */
+export const Unknown: Story = { args: { newAccount: false } }

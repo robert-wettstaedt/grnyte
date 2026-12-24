@@ -22,7 +22,7 @@ export function PushActions({
   if (state === 'denied') {
     return (
       <View style={{ flexDirection: 'row' }}>
-        <ActionButton label={m.push_openSettings()} onPress={onOpenSettings} outlined testID="push-settings" />
+        <ActionButton inline label={m.push_openSettings()} onPress={onOpenSettings} outlined testID="push-settings" />
       </View>
     )
   }
@@ -30,6 +30,7 @@ export function PushActions({
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <ActionButton
         busy={busy}
+        inline
         label={m.push_enable()}
         onPress={() => {
           setBusy(true)
@@ -38,7 +39,7 @@ export function PushActions({
         testID="push-enable"
       />
       {dismissible ? (
-        <ActionButton label={m.push_dismiss()} onPress={onDismiss} outlined testID="push-dismiss" />
+        <ActionButton inline label={m.push_dismiss()} onPress={onDismiss} outlined testID="push-dismiss" />
       ) : null}
     </View>
   )

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSubmit } from '../../auth/ui/useSubmit'
 import { FieldGroup } from '../../forms/fields/FieldGroup'
-import { TextField } from '../../forms/fields/TextField'
+import { TextField } from '../../forms/fields/text/TextField'
 import { FormScreen } from '../../forms/FormScreen'
 import { useLeaveGuard } from '../../forms/useLeaveGuard'
 

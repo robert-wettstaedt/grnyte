@@ -1,0 +1,22 @@
+import type { TextFieldKeyboardOptions, TextFieldTextStyle } from '@expo/ui/jetpack-compose'
+import type { FieldKind } from './field'
+
+const AS_TYPED = { autoCorrectEnabled: false, capitalization: 'none' } as const
+
+/** What each kind tells the keyboard, and its autofill hint. An email is a user name, so a password manager fills the pair. */
+export const KINDS: Record<
+  FieldKind,
+  { autofill?: string; keyboard: TextFieldKeyboardOptions; style?: TextFieldTextStyle }
+> = {
+  code: {
+    autofill: 'one-time-code',
+    keyboard: { keyboardType: 'number' },
+    // As the web's code field: large, spaced digits in the middle.
+    style: { fontFamily: 'monospace', fontSize: 22, letterSpacing: 6, textAlign: 'center' },
+  },
+  email: { autofill: 'username', keyboard: { ...AS_TYPED, keyboardType: 'email' } },
+  newPassword: { autofill: 'new-password', keyboard: { ...AS_TYPED, keyboardType: 'password' } },
+  password: { autofill: 'password', keyboard: { ...AS_TYPED, keyboardType: 'password' } },
+  text: { keyboard: { capitalization: 'sentences' } },
+  username: { autofill: 'username-new', keyboard: AS_TYPED },
+}

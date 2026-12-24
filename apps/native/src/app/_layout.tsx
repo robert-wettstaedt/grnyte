@@ -2,16 +2,14 @@
 import '../polyfills'
 import { useLocales } from 'expo-localization'
 import { lazy, useEffect, useState } from 'react'
-import { Linking } from 'react-native'
 import { guard, type StartView } from '../auth/guard'
-import { SignedOut } from '../auth/screens/SignedOut'
-import type { LegalPage } from '../auth/ui/TermsLine'
 import { followSystem } from '../i18n/locale'
 import { PlacesProvider } from '../map/place/places'
 import { Screens } from '../start/Screens'
 import { SignedIn } from '../start/SignedIn'
+import { SignedOutStack } from '../start/SignedOutStack'
 import { TryAgain } from '../start/TryAgain'
-import { API_ORIGIN, app, events, flows, push, store, VERSION } from '../sync/native'
+import { app, events, flows, push, store, VERSION } from '../sync/native'
 import { SignOutButton } from '../temp/signout/SignOutButton'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
 import { AppTheme } from '../theme/AppTheme'
@@ -51,11 +49,10 @@ function Layout() {
     }
     if (view.show === 'signIn') {
       return (
-        <SignedOut
+        <SignedOutStack
           endedByItself={endedByItself}
           flows={flows}
           locale={locale}
-          onOpenLegal={openLegal}
           onSignedIn={(confirmed) => {
             setEndedByItself(false)
             setNewAccount(confirmed)
@@ -73,7 +70,6 @@ function Layout() {
               completeProfile={flows.completeProfile}
               locale={locale}
               newAccount={newAccount}
-              onOpenLegal={openLegal}
               onShown={() => void push.sync()}
               onSignOut={() => void app.signOut({ discard: true })}
               sessionEnded={app.sessionEnded}
@@ -90,8 +86,6 @@ function Layout() {
   }
   return <AppTheme>{screen()}</AppTheme>
 }
-
-const openLegal = (page: LegalPage) => void Linking.openURL(`${API_ORIGIN}/legal/${page}`)
 
 // `npm run storybook` shows the stories with no sign-in. A dynamic import, so that other builds drop the module.
 export default process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true' ? lazy(() => import('../../.rnstorybook')) : Layout

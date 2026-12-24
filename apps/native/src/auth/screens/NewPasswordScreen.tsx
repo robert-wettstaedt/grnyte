@@ -1,11 +1,16 @@
+import { passwordSchema } from '@grnyte/shared/forms/account'
 import { useState } from 'react'
+import { FormButton } from '../../forms/actions/FormButton'
+import { FieldGroup } from '../../forms/fields/FieldGroup'
+import { TextField } from '../../forms/fields/text/TextField'
+import { useFormCheck } from '../../forms/useFormCheck'
 import { m } from '../../paraglide/messages'
 import type { Refusal } from '../api'
-import { blank } from '../message'
-import { ActionButton } from '../ui/ActionButton'
 import { AuthPage } from '../ui/AuthPage'
-import { Field } from '../ui/Field'
+import { rule } from '../ui/rule'
 import { useSubmit } from '../ui/useSubmit'
+
+const PASSWORD = rule(passwordSchema, 'password')
 
 /** After a confirmed code: a reset's new password, or a contested sign-up's first one. */
 export function NewPasswordScreen({
@@ -19,32 +24,35 @@ export function NewPasswordScreen({
   reset: boolean
 }) {
   const [password, setPassword] = useState('')
-  const { busy, refusal, submit } = useSubmit(async (word: string) => blank({ password: word }) ?? onSubmit(word))
-  const send = (typed = password) => void submit(typed)
+  const { busy, refusal, submit } = useSubmit(async (word: string) => PASSWORD(word) ?? onSubmit(word))
+  const action = {
+    busy,
+    incomplete: password === '',
+    label: reset ? m.auth_savePassword() : m.auth_codeContinue(),
+    onPress: () => void submit(password),
+  }
+  const form = useFormCheck(action, refusal)
   return (
     <AuthPage
-      refusal={refusal}
+      form={form}
+      links={<FormButton label={m.auth_backToSignIn()} onPress={onSignIn} quiet testID="signIn" />}
       subtitle={reset ? m.auth_newPasswordSubtitle() : m.auth_chooseSubtitle()}
       title={reset ? m.auth_newPasswordTitle() : m.auth_chooseTitle()}
     >
-      <Field
-        autoFocus
-        hint={m.auth_passwordHint()}
-        kind="newPassword"
-        label={m.auth_newPassword()}
-        name="password"
-        onChangeText={setPassword}
-        onSubmit={send}
-        refusal={refusal}
-        value={password}
-      />
-      <ActionButton
-        busy={busy}
-        label={reset ? m.auth_savePassword() : m.auth_codeContinue()}
-        onPress={() => send()}
-        testID="submit"
-      />
-      <ActionButton label={m.auth_backToSignIn()} onPress={onSignIn} quiet testID="signIn" />
+      <FieldGroup>
+        <TextField
+          autoFocus
+          check={PASSWORD}
+          hint={m.auth_passwordHint()}
+          kind="newPassword"
+          label={m.auth_newPassword()}
+          name="password"
+          onChangeText={setPassword}
+          onSubmit={form.press}
+          placeholder={m.auth_passwordPlaceholder()}
+          value={password}
+        />
+      </FieldGroup>
     </AuthPage>
   )
 }

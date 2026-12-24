@@ -691,8 +691,12 @@ own, as the reference app's order flow does.
 On iOS the sheet's swipe-down must also ask. If the prototype shows `usePreventRemove` does not
 catch it, `gestureEnabled: false` applies while dirty.
 
-**Full pages, not modals:** sign-in, sign-up, the profile step and the first region. They are
-replaced, never stacked.
+**Full pages, not modals:** sign-in, sign-up, the profile step and the first region. The signed-out pages are a stack
+of their own in `src/app/signed-out/`, above a welcome page, with the system's back button: sign in and create account
+replace each other, a confirmed code is removed from the stack, and the profile step stands alone without a way back.
+They are built from the same fields as the forms. Their action is a wide button pinned to the bottom of the page, on
+top of the keyboard, because they have no bar action; a phone on its side and large text let it scroll below the
+fields. Leaving one asks nothing.
 
 ### 16. Shell: Overlays
 

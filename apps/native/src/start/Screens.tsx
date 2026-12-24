@@ -1,16 +1,17 @@
-import { usePowerSync, useStatus } from '@powersync/react'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent } from 'react'
+import { ActivityIndicator, View } from 'react-native'
 import type { Flows } from '../auth/flows'
 import { ProfileScreen } from '../auth/screens/ProfileScreen'
-import type { LegalPage } from '../auth/ui/TermsLine'
 import { ExploreProvider } from '../map/explore/state'
 import { MapLayersProvider } from '../map/layers/state'
+import { m } from '../paraglide/messages'
 import type { Locale } from '../paraglide/runtime'
-import { essentialsSynced } from '../sync/essentials'
+import { useTheme } from '../theme/useTheme'
 import { AppStack } from './AppStack'
+import { useProfile } from './profile/useProfile'
 
 /**
- * The app, or the profile step for an account without a profile once its own rows have synced.
+ * The app, or the profile step for an account without a profile. Until the device knows which, neither shows.
  * A new account shows the step at once; an account that completed it is never asked again.
  */
 export function Screens({
@@ -18,7 +19,6 @@ export function Screens({
   completeProfile,
   locale,
   newAccount,
-  onOpenLegal,
   onShown,
   onSignOut,
   sessionEnded,
@@ -27,48 +27,28 @@ export function Screens({
   completeProfile: Flows['completeProfile']
   locale: Locale
   newAccount: boolean
-  onOpenLegal: (page: LegalPage) => void
   /** The app itself shows, not the profile step: an account without a profile cannot register for push. */
   onShown: () => void
   onSignOut: () => void
   /** Whether the open account's session ended for good; the app is then already signing out. */
   sessionEnded: () => Promise<boolean>
 }) {
-  const database = usePowerSync()
-  const status = useStatus()
-  const synced = essentialsSynced(status)
-  /** A row that arrives after the first read, as when the profile was completed elsewhere, ends the step. */
-  const syncedAt = status.lastSyncedAt?.getTime()
-  const [profile, setProfile] = useState<'done' | 'missing' | 'unknown'>(newAccount ? 'missing' : 'unknown')
-
-  // Whether the session ended, asked once and not on every sync tick. An account confirmed just now is not asked.
-  const ended = useRef(newAccount ? Promise.resolve(false) : undefined)
-  // Read once the stream has synced: a watched query still holds its older, empty answer at that moment.
-  useEffect(() => {
-    if (!synced) return
-    let live = true
-    // A deleted account's leftover sign-in syncs no profile either: it is signed out, not asked for one.
-    const read = async (row: unknown) => {
-      if (row != null) return 'done'
-      return (await (ended.current ??= sessionEnded())) ? undefined : 'missing'
-    }
-    void database
-      .getOptional('select nid from users where auth_user_fk = ?', [account])
-      .then(read)
-      .then((next) => {
-        if (live && next != null) setProfile((held) => (held === 'done' ? held : next))
-      })
-    return () => {
-      live = false
-    }
-  }, [account, database, sessionEnded, synced, syncedAt])
-
-  const shown = profile !== 'missing'
+  const colors = useTheme()
+  const { complete, profile } = useProfile({ account, completeProfile, newAccount, sessionEnded })
+  const shown = profile === 'done'
   const whenShown = useEffectEvent(onShown)
   useEffect(() => {
     if (shown) whenShown()
   }, [shown])
 
+  // Not the app: an account without a profile would see it for a moment, and could use it.
+  if (profile === 'unknown') {
+    return (
+      <View style={{ alignItems: 'center', backgroundColor: colors.background, flex: 1, justifyContent: 'center' }}>
+        <ActivityIndicator accessibilityLabel={m.common_syncing()} color={colors.tint} />
+      </View>
+    )
+  }
   if (shown)
     return (
       <MapLayersProvider>
@@ -77,16 +57,5 @@ export function Screens({
         </ExploreProvider>
       </MapLayersProvider>
     )
-  return (
-    <ProfileScreen
-      key={locale}
-      onOpenLegal={onOpenLegal}
-      onSignOut={onSignOut}
-      onSubmit={async (values) => {
-        const answer = await completeProfile(values)
-        if (answer.ok) setProfile('done')
-        return answer.ok ? undefined : answer.refusal
-      }}
-    />
-  )
+  return <ProfileScreen key={locale} onSignOut={onSignOut} onSubmit={complete} />
 }

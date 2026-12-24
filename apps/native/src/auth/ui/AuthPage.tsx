@@ -1,66 +1,52 @@
-import type { ReactNode } from 'react'
-import { Image, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import icon from '../../../assets/icon.png'
-import { useTheme } from '../../theme/useTheme'
-import type { Refusal } from '../api'
-import { APP_NAME, message } from '../message'
+import type { ReactElement, ReactNode } from 'react'
+import { Platform, useWindowDimensions } from 'react-native'
+import { FormButton } from '../../forms/actions/FormButton'
+import { CheckContext } from '../../forms/fields/CheckContext'
+import { FormBody } from '../../forms/FormBody'
+import type { useFormCheck } from '../../forms/useFormCheck'
+import { ActionButton } from './ActionButton'
+import { pinsButton } from './pinned'
 
-/** A full page of the signed-out flow: heading, a refusal that belongs to no field, then the form. */
+/** A page of the signed-out flow: the title and a line under it, the fields, the wide action, then the links. */
 export function AuthPage({
   children,
-  refusal,
+  form,
+  links,
   subtitle,
+  terms,
   title,
 }: {
   children: ReactNode
-  /** Shown above the form unless it names a field, which shows it itself. */
-  refusal?: Refusal
+  /** The page calls the hook, so that its fields' return key can press too. */
+  form: ReturnType<typeof useFormCheck>
+  /** Quiet buttons below the action. */
+  links?: ReactNode
   subtitle: string
+  terms?: ReactElement
   title: string
 }) {
-  const colors = useTheme()
-  const insets = useSafeAreaInsets()
+  const window = useWindowDimensions()
+  const pinned = pinsButton(window.height, window.fontScale)
+  const { action } = form
+  const props = {
+    busy: action.busy,
+    // As a form's bar: iOS greys the action out, Android takes the press and the fields answer.
+    disabled: Platform.OS === 'ios' && action.incomplete,
+    label: action.label,
+    onPress: form.press,
+    testID: 'submit',
+  }
   return (
-    // Android too: the app draws edge to edge, so the window does not shrink for the keyboard.
-    <KeyboardAvoidingView behavior="padding" style={{ backgroundColor: colors.background, flex: 1 }}>
-      <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: 'center',
-          paddingBottom: insets.bottom + 24,
-          paddingLeft: insets.left + 24,
-          paddingRight: insets.right + 24,
-          paddingTop: insets.top + 24,
-        }}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* A phone's width at most, so a tablet or a landscape phone keeps a readable form. */}
-        <View style={{ alignSelf: 'center', gap: 16, maxWidth: 440, width: '100%' }}>
-          {/* The app's mark above every page, as on the web's phone layout. */}
-          <View style={{ alignItems: 'center', alignSelf: 'center', flexDirection: 'row', gap: 10, marginBottom: 14 }}>
-            <Image accessibilityIgnoresInvertColors source={icon} style={{ borderRadius: 9, height: 32, width: 32 }} />
-            <Text style={{ color: colors.text, fontSize: 21, fontWeight: '700' }}>{APP_NAME}</Text>
-          </View>
-          <View style={{ gap: 6 }}>
-            <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 26, fontWeight: '700' }}>
-              {title}
-            </Text>
-            <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 21 }}>{subtitle}</Text>
-          </View>
-          {refusal != null && refusal.field == null && (
-            <Text
-              accessibilityLiveRegion="polite"
-              accessibilityRole="alert"
-              style={{ color: colors.error }}
-              testID="error"
-            >
-              {message(refusal)}
-            </Text>
-          )}
-          {children}
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <FormBody
+      busy={action.busy ?? false}
+      footer={terms}
+      pinned={pinned ? <ActionButton {...props} /> : undefined}
+      subtitle={subtitle}
+      title={title}
+    >
+      <CheckContext value={form.check}>{children}</CheckContext>
+      {!pinned && <FormButton {...props} />}
+      {links}
+    </FormBody>
   )
 }

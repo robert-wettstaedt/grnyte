@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-23
+x-issue: 1488
+x-paths:
+  - apps/native/**
+  - packages/shared/src/forms/**
+  - packages/shared/messages/**
+  - apps/web/src/lib/components/forms/validation/**
+  - openspec/changes/add-native-app/**

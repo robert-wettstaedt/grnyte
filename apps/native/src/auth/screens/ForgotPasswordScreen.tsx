@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { FormButton } from '../../forms/actions/FormButton'
+import { FieldGroup } from '../../forms/fields/FieldGroup'
+import { TextField } from '../../forms/fields/text/TextField'
+import { useFormCheck } from '../../forms/useFormCheck'
 import { m } from '../../paraglide/messages'
 import type { Refusal } from '../api'
-import { blank } from '../message'
-import { ActionButton } from '../ui/ActionButton'
 import { AuthPage } from '../ui/AuthPage'
-import { Field } from '../ui/Field'
 import { useSubmit } from '../ui/useSubmit'
 
 export function ForgotPasswordScreen({
@@ -20,25 +21,32 @@ export function ForgotPasswordScreen({
   onSubmit: (email: string) => Promise<Refusal | undefined>
 }) {
   const [email, setEmail] = useState(initialEmail)
-  const { busy, refusal, submit } = useSubmit(async (mail: string) => blank({ email: mail }) ?? onSubmit(mail))
-  const send = (typed = email) => void submit(typed.trim())
+  const { busy, refusal, submit } = useSubmit(onSubmit)
+  const action = {
+    busy,
+    incomplete: email.trim() === '',
+    label: m.auth_sendResetCode(),
+    onPress: () => void submit(email.trim()),
+  }
+  const form = useFormCheck(action, refusal)
   return (
     <AuthPage
-      refusal={refusal}
+      form={form}
+      links={<FormButton label={m.auth_backToSignIn()} onPress={onSignIn} quiet testID="signIn" />}
       subtitle={contested ? m.auth_forgotContestedSubtitle() : m.auth_forgotCodeSubtitle()}
       title={m.auth_forgotTitle()}
     >
-      <Field
-        kind="email"
-        label={m.auth_email()}
-        name="email"
-        onChangeText={setEmail}
-        onSubmit={send}
-        refusal={refusal}
-        value={email}
-      />
-      <ActionButton busy={busy} label={m.auth_sendResetCode()} onPress={() => send()} testID="submit" />
-      <ActionButton label={m.auth_backToSignIn()} onPress={onSignIn} quiet testID="signIn" />
+      <FieldGroup>
+        <TextField
+          kind="email"
+          label={m.auth_email()}
+          name="email"
+          onChangeText={setEmail}
+          onSubmit={form.press}
+          placeholder="you@example.com"
+          value={email}
+        />
+      </FieldGroup>
     </AuthPage>
   )
 }
