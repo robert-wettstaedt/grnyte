@@ -1,29 +1,26 @@
-import { Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../icons/Icon'
 import { initials } from './tabs'
 
 type Props = { color: string; name?: string }
 
-/** The person's initials, and the profile icon until their name has synced. */
+/** The person's letter on a disc, and the profile icon until their name has synced. */
 export function ProfileIcon({ color, name }: Props) {
-  const letters = initials(name ?? '')
-  if (letters === '') return <Icon color={color} name="profile" />
+  const letter = initials(name ?? '').charAt(0)
+  if (letter === '') return <Icon color={color} name="profile" />
   return (
-    <View
-      style={{
-        alignItems: 'center',
-        borderColor: color,
-        borderRadius: 12,
-        borderWidth: 1.5,
-        height: 24,
-        justifyContent: 'center',
-        width: 24,
-      }}
-    >
+    <View style={styles.icon}>
+      {/* The disc of the iOS tab: the colour may carry alpha already, so the opacity is the view's. */}
+      <View style={[StyleSheet.absoluteFill, styles.disc, { backgroundColor: color }]} />
       {/* An icon, so it keeps its size when the system text grows. */}
-      <Text allowFontScaling={false} style={{ color, fontSize: 11, fontWeight: '700' }}>
-        {letters}
+      <Text allowFontScaling={false} style={{ color, fontSize: 13, fontWeight: '700' }}>
+        {letter}
       </Text>
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+  disc: { borderRadius: 12, opacity: 0.22 },
+  icon: { alignItems: 'center', height: 24, justifyContent: 'center', width: 24 },
+})
