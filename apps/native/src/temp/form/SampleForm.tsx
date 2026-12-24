@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useSubmit } from '../../auth/ui/useSubmit'
-import { FieldGroup } from '../../forms/fields/FieldGroup'
+import { FieldGroup } from '../../forms/fields/group/FieldGroup'
 import { TextField } from '../../forms/fields/text/TextField'
 import { FormScreen } from '../../forms/FormScreen'
 import { useLeaveGuard } from '../../forms/useLeaveGuard'
+import { SampleFields, type SampleValues } from './SampleFields'
 
 // Temporary, with `SampleSteps`: the first real form replaces them. Its labels are English literals.
 
@@ -12,13 +13,18 @@ export function SampleForm() {
   const [note, setNote] = useState('')
   const [path, setPath] = useState('')
   const [rest, setRest] = useState<Record<string, string>>({})
+  const [fields, setFields] = useState<SampleValues>({})
   const other = (name: string) => ({
     name,
     onChangeText: (text: string) => setRest((texts) => ({ ...texts, [name]: text })),
     optional: true,
     value: rest[name] ?? '',
   })
-  const { cancel, finish } = useLeaveGuard([note, path, ...Object.values(rest)].some((text) => text !== ''))
+  const { cancel, finish } = useLeaveGuard(
+    [note, path, ...Object.values(rest), ...Object.values(fields)].some(
+      (value) => value != null && value !== '' && value !== false,
+    ),
+  )
   const { busy, refusal, submit } = useSubmit(async () => {
     await new Promise((resolve) => setTimeout(resolve, 1500))
     if (note.toLowerCase() === 'refuse') return { code: 'form_noPermission' }
@@ -31,7 +37,7 @@ export function SampleForm() {
       action={{
         busy,
         destructive,
-        incomplete: note.trim() === '' || path.trim() === '',
+        incomplete: note.trim() === '' || path.trim() === '' || fields.type == null,
         label: destructive ? 'Delete' : 'Save',
         onPress: submit,
         saves: !destructive,
@@ -45,16 +51,7 @@ export function SampleForm() {
         <TextField label="Path" name="path" onChangeText={setPath} placeholder="How to get there" value={path} />
         <TextField hint="Everybody in the region sees it." label="Contact" {...other('contact')} />
       </FieldGroup>
-      {[1, 4].map((first) => (
-        <FieldGroup key={first}>
-          {[first, first + 1, first + 2].map((row) => (
-            <TextField key={row} label={`Row ${row}`} {...other(`row${row}`)} />
-          ))}
-        </FieldGroup>
-      ))}
-      <FieldGroup>
-        <TextField label="Last" {...other('last')} />
-      </FieldGroup>
+      <SampleFields onChange={setFields} />
     </FormScreen>
   )
 }

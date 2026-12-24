@@ -1607,6 +1607,7 @@
       }
     }
   ],
+  "form_choose": "Wählen",
   "form_discard": "Änderungen verwerfen",
   "form_leaveConfirm": "Ohne Speichern der Änderungen verlassen?",
   "form_noAdminPermission": "Du kannst das ansehen, aber zum Ändern brauchst du Adminrechte in dieser Region. Frag einen Admin der Region.",

@@ -5,7 +5,7 @@ import { message } from '../auth/message'
 import { saveFailed } from '../feedback/haptics'
 import { m } from '../paraglide/messages'
 import type { Action } from './actions/bar'
-import { createClaim, type Check } from './fields/CheckContext'
+import { createClaim, type Check } from './fields/check/CheckContext'
 import { showRefusal } from './showRefusal'
 
 /** A form's check: what its fields are told, and the press that asks them before it acts. */

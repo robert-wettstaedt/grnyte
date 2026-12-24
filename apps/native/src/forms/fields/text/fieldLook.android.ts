@@ -1,7 +1,7 @@
 import { useMaterialColors } from '@expo/ui/jetpack-compose'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { use } from 'react'
-import { PlaceContext } from '../PlaceContext'
+import { PlaceContext } from '../group/PlaceContext'
 
 const NONE = 'transparent'
 

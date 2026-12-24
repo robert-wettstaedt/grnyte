@@ -9,12 +9,14 @@ import Award from '@lucide/svelte/icons/award'
 import Bell from '@lucide/svelte/icons/bell'
 import Bold from '@lucide/svelte/icons/bold'
 import Bookmark from '@lucide/svelte/icons/bookmark'
+import Calendar from '@lucide/svelte/icons/calendar'
 import Check from '@lucide/svelte/icons/check'
 import ChevronDown from '@lucide/svelte/icons/chevron-down'
 import ChevronLeft from '@lucide/svelte/icons/chevron-left'
 import ChevronRight from '@lucide/svelte/icons/chevron-right'
 import ChevronUp from '@lucide/svelte/icons/chevron-up'
 import CircleAlert from '@lucide/svelte/icons/circle-alert'
+import CircleDashed from '@lucide/svelte/icons/circle-dashed'
 import CircleUser from '@lucide/svelte/icons/circle-user'
 import Clock from '@lucide/svelte/icons/clock'
 import Cloud from '@lucide/svelte/icons/cloud'
@@ -94,6 +96,7 @@ import Volume1 from '@lucide/svelte/icons/volume-1'
 import VolumeX from '@lucide/svelte/icons/volume-x'
 import WifiOff from '@lucide/svelte/icons/wifi-off'
 import X from '@lucide/svelte/icons/x'
+import Zap from '@lucide/svelte/icons/zap'
 import type { Component } from 'svelte'
 
 /** Each name of the shared list as its Lucide component. The list names the Lucide icon, and a test holds both together. */
@@ -108,13 +111,16 @@ export const icons = {
   bell: Bell,
   block: Stone,
   bold: Bold,
+  bolt: Zap,
   bookmark: Bookmark,
+  calendar: Calendar,
   check: Check,
   'chevron-down': ChevronDown,
   'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,
   'chevron-up': ChevronUp,
   'circle-alert': CircleAlert,
+  'circle-dashed': CircleDashed,
   clock: Clock,
   close: X,
   cloud: Cloud,

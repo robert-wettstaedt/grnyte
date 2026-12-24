@@ -29,13 +29,16 @@ By concern, no barrels:
   stack. The page is `src/forms/FormScreen.tsx`; the question before input is discarded is `useLeaveGuard(dirty)`,
   called where the form's values live: the page itself, or the steps' `_layout.tsx`, so it covers every step.
   Links open a form's first step only: a later step has no Cancel. Its fields come from `src/forms/fields/`: rows of
-  a SwiftUI form on iOS, Material filled fields on Android.
+  a SwiftUI form on iOS, Material filled fields on Android. `TextField` takes text; `NumberField` a number, with minus
+  and plus where a `step` is given; `DateField` an ISO day; `GradeField` a grade; `RatingField` one to three stars;
+  `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
+  `AscentTypeField` how an ascent went, as the web's tiles.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which
   writes `generated.ts` and `drawables.ts`, the only importers of lucide and of the Material Symbols. The package
   ships outlines only: `npx add-material-symbols --fill -o assets/icons <name>` fetches the filled drawing a new
-  `filled` name needs.
+  `filled` name needs. A drawing that Material lacks goes there too, drawn by hand.
 - `src/theme/`: `useTheme()` answers the colour roles of the appearance that is on, as hex values: the system's
   colours with grnyte's violet on iOS, a Material palette from the violet on Android. Draw no colour literal
   outside it, except the map's own in `map/style.ts` and the photo viewer's, which is black and white in both appearances, and text in the default colour through `ThemedText`:
@@ -50,6 +53,8 @@ By concern, no barrels:
   answer. `saveFailed` is the exception: the answer is what it reports.
 - `src/handoff/`: what a guidebook screen writes or hands to another app: save a favorite, share a link, open
   directions. `open.ts` touches the device; the rest are plain `.ts` rules with Node tests.
+- `src/button/`: the round buttons of the app. A new stack with title bars takes `backBar` in its `screenOptions`: on
+  Android the system's back arrow has no ground, unlike every other bar button.
 - `src/i18n/`: the app's language (`locale.ts`), a moment as "3 hours ago" (`ago.ts`), the `Intl` APIs Hermes lacks
   (`intl.ts`) and a story with every shared format.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the
@@ -77,7 +82,8 @@ By concern, no barrels:
   `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception, to go with
   `src/temp/debug/` (#1150): the transport switch and `reconnect` in `sync/start.ts`, and `marks` in
   `sync/native.ts`, exist only for the debug screen.
-- `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps.
+- `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps. Colors may use a
+  Reanimated transition instead, with duration 0 under reduced motion.
 
 Import the shared library as `@grnyte/shared/<path>`, never through its `#` aliases.
 
@@ -138,7 +144,9 @@ Storybook on the simulator and on devices.
     and each empty field says it is required.
   - Optional fields say "Optional", in every form of both apps: small and muted as the field's last line, below its
     text or its label. An error takes its place. The right edge is for one thing only, the field's own control or the
-    error icon. A field without a mark is required.
+    error icon. Two exceptions: a grade has its chip and minus and plus, an optional date its cross. A field without a mark is required.
+  - A field keeps its place and its width whatever its value: a grade's chip is as wide as the empty one, a rating keeps
+    room for its longest hint. In large text, where there is no room to spare, both give way.
   - Every field stands in a `FieldGroup`, up to three related ones joined and one alone in its own. An error keeps the group's shape and only makes its field taller.
   - A failure no field is to blame for is a small dialog. What a field can fix shows at the field, all at once, and the
     first failing field takes the focus. iOS cannot reach a field scrolled far away, so a dialog names it there.
@@ -164,6 +172,8 @@ Storybook on the simulator and on devices.
 
 ## Facts that cost time once
 
+- On Android, Expo UI 58.2 `background` does not animate, whatever its `animationSpec`: the color jumps. `GradeChip.android.tsx`
+  lets a React Native view blend it. A color change counts as animated only once a recording shows it between two colors.
 - The default Metro config bundles the shared library, its `#` imports included. `metro.config.js`
   only wraps that default for Storybook; add to it only for a resolution the default cannot do.
 - PowerSync on React Native needs `@azure/core-asynciterator-polyfill` imported first (`src/polyfills.ts`,

@@ -7,7 +7,7 @@ import {
   useNativeState,
   type TextFieldRef,
 } from '@expo/ui/jetpack-compose'
-import { fillMaxWidth, padding, semantics, testID } from '@expo/ui/jetpack-compose/modifiers'
+import { fillMaxWidth, semantics, testID } from '@expo/ui/jetpack-compose/modifiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
@@ -15,6 +15,7 @@ import { nativeIcon } from '../../../icons/nativeIcon'
 import { m } from '../../../paraglide/messages'
 import { isSecret, type TextFieldProps } from './field'
 import { useFieldLook } from './fieldLook.android'
+import { FieldNote } from './FieldNote.android'
 import { KINDS } from './kinds.android'
 import { useField } from './useField'
 import { useReveal } from './useReveal'
@@ -24,7 +25,7 @@ import { useReveal } from './useReveal'
 export function TextField(props: TextFieldProps) {
   const { kind = 'text', label, name, placeholder, value } = props
   const text = useNativeState(value)
-  const { failed, note, onChangeText, onFocusChange, ref, submit } = useField<TextFieldRef>(props)
+  const { failed, note, onChangeText, onFocusChange, ref, submit } = useField<TextFieldRef>(props, text)
   const { box, colors, faint } = useFieldLook(failed)
   const [focused, setFocused] = useState(false)
   const secret = isSecret(kind)
@@ -94,14 +95,7 @@ export function TextField(props: TextFieldProps) {
               </MaterialField.TrailingIcon>
             )
           )}
-          {note != null && (
-            <MaterialField.SupportingText>
-              {/* Material leaves no space below it, where the field's fill ends. */}
-              <Text modifiers={[padding(0, 0, 0, 8)]} style={{ typography: 'bodySmall' }}>
-                {note}
-              </Text>
-            </MaterialField.SupportingText>
-          )}
+          <FieldNote note={note} />
         </MaterialField>
       </Host>
     </View>

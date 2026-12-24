@@ -1,8 +1,8 @@
 import { useQuery, useStatus } from '@powersync/react'
 import { useMemo, useState } from 'react'
+import { useLater } from '../../../loading/useLater'
 import { m } from '../../../paraglide/messages'
 import { comparing, NOTHING_SQL } from '../../rows'
-import { useLater } from '../match/useLater'
 import {
   AREAS_SQL,
   BLOCKS_SQL,

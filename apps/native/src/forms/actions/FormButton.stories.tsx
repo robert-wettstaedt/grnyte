@@ -20,7 +20,11 @@ type Story = StoryObj<typeof meta>
 
 export const Filled: Story = {}
 export const Busy: Story = { args: { busy: true } }
+export const Destructive: Story = { args: { destructive: true, label: 'Delete' } }
 export const Disabled: Story = { args: { disabled: true } }
+export const Inline: Story = { args: { inline: true, label: 'Save' } }
+/** As wide as `Inline`, so that a bar does not move. */
+export const InlineBusy: Story = { args: { busy: true, inline: true, label: 'Save' } }
 export const Outlined: Story = { args: { outlined: true } }
 export const Quiet: Story = { args: { quiet: true } }
 export const QuietBusy: Story = { args: { busy: true, quiet: true } }

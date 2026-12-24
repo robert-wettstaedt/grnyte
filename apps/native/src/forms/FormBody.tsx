@@ -8,10 +8,11 @@ import {
   listRowInsets,
   scrollDismissesKeyboard,
 } from '@expo/ui/swift-ui/modifiers'
-import { KeyboardAvoidingView, PlatformColor, useWindowDimensions, View } from 'react-native'
+import { KeyboardAvoidingView, PlatformColor, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../theme/useTheme'
 import type { Body } from './actions/bar'
+import { useMargin } from './fields/group/useMargin'
 
 // On a tablet a form as wide as the window is hard to read: Android's stops at the same width.
 const WIDE = { alignSelf: 'center', maxWidth: 672, width: '100%' } as const
@@ -20,8 +21,7 @@ const WIDE = { alignSelf: 'center', maxWidth: 672, width: '100%' } as const
 export function FormBody({ busy, children, footer, pinned, subtitle, title }: Body) {
   const colors = useTheme()
   const insets = useSafeAreaInsets()
-  // The system's own margin, which the form's rows keep: wider from 414 points.
-  const margin = useWindowDimensions().width < 414 ? 16 : 20
+  const margin = useMargin()
   return (
     <KeyboardAvoidingView
       behavior="padding"

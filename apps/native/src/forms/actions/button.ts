@@ -2,6 +2,8 @@
 export type FormButtonProps = {
   /** Working: shows it and takes no press. */
   busy?: boolean
+  /** Filled in the error colour. */
+  destructive?: boolean
   disabled?: boolean
   /** As wide as its label, for buttons that share a row. */
   inline?: boolean

@@ -1,22 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { nothing } from '../../../auth/story.harness'
-import { FormBody } from '../../FormBody'
-import { CheckContext } from '../CheckContext'
-import { FieldGroup } from '../FieldGroup'
+import { CheckContext } from '../check/CheckContext'
+import { inForm, pressed } from '../check/story.harness'
 import { TextField } from './TextField'
 
 const meta = {
   args: { label: 'Name', name: 'name', onChangeText: nothing, placeholder: 'Its name', value: '' },
   component: TextField,
-  decorators: [
-    (Story) => (
-      <FormBody busy={false} title="Sample form">
-        <FieldGroup>
-          <Story />
-        </FieldGroup>
-      </FormBody>
-    ),
-  ],
+  decorators: [inForm],
 } satisfies Meta<typeof TextField>
 
 export default meta
@@ -26,16 +17,7 @@ export const Empty: Story = {}
 export const Filled: Story = { args: { value: 'North Forest' } }
 export const Hint: Story = { args: { hint: 'Everybody in the region sees it.' } }
 export const Optional: Story = { args: { hint: 'Everybody in the region sees it.', optional: true } }
-/** After a press on the action while it was empty. */
-export const Required: Story = {
-  decorators: [
-    (Story) => (
-      <CheckContext value={{ asked: 1, claim: () => false }}>
-        <Story />
-      </CheckContext>
-    ),
-  ],
-}
+export const Required: Story = { decorators: [pressed] }
 export const Refused: Story = {
   args: { value: 'N' },
   decorators: [

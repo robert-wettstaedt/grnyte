@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-23
+skip_specs: true
+x-issue: 1499
+x-paths:
+  - apps/native/**
+  - packages/shared/messages/**
+  - packages/shared/src/theme/icons.ts
+  - apps/web/src/lib/components/display/visual/Icon/icons.ts
+  - openspec/changes/add-native-app/design.md
+  - openspec/changes/add-native-app/specs/interface/native-forms/**
+  - .fallowrc.jsonc

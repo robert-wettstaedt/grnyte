@@ -663,7 +663,7 @@ the same height, and a pushed page shows above the sheet with the tab bar and a 
 
 - iOS: Cancel leading as a close cross, Save trailing as a checkmark in `variant="prominent"`. Delete and Next stay
   words, Delete without the prominent look. The action is greyed out until the required fields are filled.
-- Android: a close cross leading, Save as a text action trailing. It is never disabled: a press with a required field
+- Android: a close cross leading, Save as a filled button with its word trailing, Delete filled in the error color. It is never disabled: a press with a required field
   empty marks every such field.
 - The title stands above the fields, not in the bar, so that it wraps and grows with the text size.
 
@@ -679,7 +679,8 @@ a field can fix shows at the field, and the first such field takes the focus. An
   group at every optional field. Material's error colours keep the contrast inside: 5.0:1 in light, 5.5:1 in dark.
 - Up to three related fields are joined in a group, Material's connected text fields. An error keeps the group's shape
   and makes its field taller. A message too long for one line wraps, where Material allows one line only.
-- Numbers, dates, choices, ratings and on/off follow in #1499 and join the same groups.
+- Numbers, dates, choices, grades, ratings and on/off (#1499) join the same groups. A grade has its chip and minus and
+  plus at the right edge, and an optional date its cross: the two exceptions to one control there.
 
 These replace `Form.svelte`'s task bar (Cancel chip, title, submit `PageHeaderAction`). `waitFor` and
 the fingerprint rules carry over with the form logic in the shared library.

@@ -1,9 +1,9 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
+import { useLater } from '../../../loading/useLater'
 import { m } from '../../../paraglide/messages'
 import { ThemedText } from '../../../theme/ThemedText'
 import { useTheme } from '../../../theme/useTheme'
 import { notYet } from '../../../ui/notYet'
-import { useLater } from '../match/useLater'
 import type { Result, stateOf } from './find'
 import { ResultRow } from './ResultRow'
 

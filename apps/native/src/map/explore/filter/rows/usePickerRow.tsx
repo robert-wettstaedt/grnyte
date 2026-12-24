@@ -1,12 +1,13 @@
 import type { PickerItemValue } from '@expo/ui'
-import { Picker, Text } from '@expo/ui/swift-ui'
-import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers'
+import { Picker } from '@expo/ui/swift-ui'
+import { pickerStyle } from '@expo/ui/swift-ui/modifiers'
+import { menuOptions, type Option } from '../../../../forms/fields/choice/menuOptions'
 
 export interface PickerRowProps<Value extends PickerItemValue> {
   /** Its own in the form. */
   label: string
   onChange: (value: Value) => void
-  options: readonly { label: string; value: Value }[]
+  options: readonly Option<Value>[]
   value: Value
 }
 
@@ -15,10 +16,6 @@ export const usePickerRow = () => pickerRow
 
 const pickerRow = <Value extends PickerItemValue>({ label, onChange, options, value }: PickerRowProps<Value>) => (
   <Picker label={label} modifiers={[pickerStyle('menu')]} onSelectionChange={onChange} selection={value}>
-    {options.map((option) => (
-      <Text key={option.value} modifiers={[tag(option.value)]}>
-        {option.label}
-      </Text>
-    ))}
+    {menuOptions(options)}
   </Picker>
 )

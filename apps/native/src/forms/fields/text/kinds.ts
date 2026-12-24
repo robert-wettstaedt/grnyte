@@ -21,10 +21,14 @@ export const KINDS: Record<FieldKind, ReturnType<typeof keyboardType>[]> = {
     kerning(6),
     multilineTextAlignment('center'),
   ],
+  decimal: [keyboardType('decimal-pad')],
   email: [keyboardType('email-address'), textContentType('username'), ...AS_TYPED],
   // A shown password is a plain field, which would correct it.
   newPassword: [textContentType('newPassword'), ...AS_TYPED],
+  number: [keyboardType('numeric')],
   password: [textContentType('password'), ...AS_TYPED],
+  // The number pads have no minus.
+  signed: [keyboardType('numbers-and-punctuation'), autocorrectionDisabled()],
   text: [],
   username: [textContentType('username'), ...AS_TYPED],
 }

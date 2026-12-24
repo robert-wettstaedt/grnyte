@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { Refusal } from '../../auth/api'
+import type { Refusal } from '../../../auth/api'
 
 /** What the fields are checked against: a new one for each press with a required field empty, and for each refusal. */
 export type Check = {
