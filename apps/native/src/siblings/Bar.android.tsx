@@ -7,7 +7,7 @@ import { useSpring } from '../ui/motion/useSpring'
 const FADED_MS = 600
 
 /** The toolbar and the button beside it. It fades: the map sheet moves its content, and a slide would fight that. */
-export function Bar({ children, shown }: { children: ReactNode; shown: boolean }) {
+export function Bar({ children, shown }: { children: ReactNode; dark?: boolean; shown: boolean }) {
   const { bottom, left, right } = useSafeAreaInsets()
   const opacity = useSpring(Number(shown))
   const present = usePresent(shown)

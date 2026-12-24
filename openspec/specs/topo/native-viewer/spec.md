@@ -1,0 +1,79 @@
+# topo/native-viewer Specification
+
+## Purpose
+
+TBD - created by archiving change native-topo-viewer. Update Purpose after archive.
+
+## Requirements
+
+### Requirement: The app draws a topo as the web app does
+
+The app's topo page SHALL draw the topo's photo with every route line of the shared path model over it: the line in its
+grade's colour, the bracket across several start holds, a ring on each start hold, the end marker for a top or a top out,
+and the route's number below its start. Lines SHALL be numbered left to right as in the web app. A line of a deleted route
+SHALL NOT be drawn. When the photo cannot be loaded the lines SHALL still be drawn.
+
+#### Scenario: Same topo in both apps
+
+- **WHEN** the same topo is open in the web app and in the app
+- **THEN** every line, hold, end marker and number SHALL lie at the same place on the photo, at rest and zoomed in
+
+#### Scenario: The photo is not on the device
+
+- **WHEN** the page opens offline and the photo was never loaded
+- **THEN** the lines SHALL be drawn on an empty frame of the photo's shape
+
+### Requirement: A line can be marked
+
+A tap on a line, its number or its row in the list SHALL mark that line and dim the others, and a second tap SHALL take
+the mark away. A tap on a start hold that several lines share SHALL step through those lines and then clear the mark. The
+row of the marked line SHALL be scrolled into view and SHALL tell a screen reader that it is selected.
+
+#### Scenario: Tap on a line
+
+- **WHEN** the reader taps a line while none is marked
+- **THEN** that line SHALL keep its strength, the others SHALL be dimmed, and its row SHALL be marked
+
+#### Scenario: Arriving from a route
+
+- **WHEN** the page opens with a route named in its link
+- **THEN** that route's line SHALL be marked
+
+### Requirement: The list makes room for the photo
+
+In a narrow upright window the routes of the photo SHALL stand in a sheet with four heights that never lies over the
+photo at fit: the photo SHALL be shown whole in the room above the sheet, SHALL follow the sheet while it is dragged,
+and SHALL stay zoomable there. The sheet SHALL be movable without a drag, by its handle. In a wide or low window the
+list SHALL stand in a panel on the leading side, unless the photo shows larger above a sheet.
+
+#### Scenario: Beside the panel
+
+- **WHEN** the list stands in a panel
+- **THEN** the photo SHALL stand beside it and below the header
+
+#### Scenario: The sheet at its full height
+
+- **WHEN** the sheet is at its full height
+- **THEN** the photo SHALL not show under it
+
+#### Scenario: Dragging the sheet
+
+- **WHEN** the reader drags the sheet up from its lowest height
+- **THEN** the photo SHALL shrink and move up with the finger, and no part of it SHALL be under the sheet
+
+#### Scenario: A landscape photo on an upright tablet
+
+- **WHEN** a panel would stand in the window, the window is high enough for a sheet, and the photo shows larger above
+  a sheet than beside the panel
+- **THEN** the list SHALL stand in the sheet
+
+#### Scenario: Enlarged
+
+- **WHEN** the reader enlarges the photo
+- **THEN** it SHALL show through behind the page's header and the sheet, and SHALL be movable until each of its edges
+  stands clear of both
+
+#### Scenario: Screen reader
+
+- **WHEN** a screen reader user activates the handle
+- **THEN** the sheet SHALL move to its next height

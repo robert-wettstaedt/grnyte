@@ -73,6 +73,7 @@ export function Debug({ notice, signOut }: { notice: ReactNode; signOut: ReactNo
         testID="openAscents"
         title="Open a route's ascents"
       />
+      <Button onPress={() => router.navigate('/blocks')} testID="openTopos" title="Open the topos" />
       {signOut}
     </ScrollView>
   )

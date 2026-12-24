@@ -64,3 +64,9 @@ export const doubleTapped = (zoom: Zoom, point: Point, box: Size, photo: Size): 
   if (zoom.scale >= largest(box, photo) - 1e-6) return FIT
   return zoomedAbout(zoom, zoom.scale * 2, point, box, photo)
 }
+
+/** Where a touch at `point` lies in the content as it is at fit. */
+export const inContent = (zoom: Zoom, point: Point): Point => {
+  'worklet'
+  return { x: (point.x - zoom.x) / zoom.scale, y: (point.y - zoom.y) / zoom.scale }
+}

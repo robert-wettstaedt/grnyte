@@ -119,6 +119,14 @@ By concern, no barrels:
   its target: when it lands (`land` in `welcome/timeline.ts`) and when it returns from a pull (`returned` in
   `welcome/rock/pull.ts`), which also moves with reduced motion, but then without passing it. The press under
   the finger springs back past its size too, by less than one can see.
+- `src/ui/sheet/`: `DetailsSheet`, details that never cover what they belong to: a sheet with four heights that
+  moves and scales what stands above it, or a panel beside it where the window is wide or low (`layout.ts`). It has no header: the page's holds the title. The
+  system's sheets report no position while dragged, so it is a view; its rules are `heights.ts`. Nearly solid, so an enlarged
+  photo shows through, and not glass: over a black page glass turns grey under dark text.
+- `src/topo/`: a topo's photo with its route lines. `data/topoQuery.ts` reads a block's topos, `drawing/draw.ts`
+  turns the shared path model into what `TopoDrawing` paints with `react-native-svg`, and `drawing/hit.ts` finds the
+  line a tap means by distance: the drawing takes no touch, since the zoom's gestures sit on the same view.
+  `viewer/view.ts` holds what the page shows and marks; the components only draw it.
 - The worklets plugin turns a `function` with `'worklet'` into a `const`, which is not hoisted, and the lint's
   sorting moves a private helper below the exported function that calls it. The app then stops when the module
   loads, and no Node test sees it. A module's worklets do not call each other, or they are `const` arrows in order

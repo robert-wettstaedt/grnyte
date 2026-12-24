@@ -18,7 +18,18 @@ import Animated, {
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { leaves, resisted } from './drag'
-import { doubleTapped, FIT, fitted, pinned, reach, zoomedAbout, type Point, type Size, type Zoom } from './zoom'
+import {
+  doubleTapped,
+  FIT,
+  fitted,
+  inContent,
+  pinned,
+  reach,
+  zoomedAbout,
+  type Point,
+  type Size,
+  type Zoom,
+} from './zoom'
 
 type Props = {
   /** Width over height of what is zoomed: its edges are the limit, not the box's. */
@@ -26,14 +37,21 @@ type Props = {
   box: Size
   children: ReactNode
   /** How far the content is dragged down or up, for the backdrop behind it. */
-  drag: SharedValue<number>
-  /** Dragged far or fast enough to go. */
-  onDismiss: () => void
+  drag?: SharedValue<number>
+  /** The part around the box's middle that is seen, where something covers the rest: what is zoomed stays inside it. */
+  frame?: Size
+  /** Dragged far or fast enough to go. Left out, nothing is dragged away. */
+  onDismiss?: () => void
   /** Larger than fit: `onZoomed` comes with the first touch of a pinch, inward ones too. */
   onEnlarged: () => void
-  onTap: () => void
+  /** With where it landed in the content at fit, from its middle, and how large the content is. */
+  onTap: (point: Point, scale: number) => void
   /** Told when it leaves fit and when it is back. */
   onZoomed: (zoomed: boolean) => void
+  /** The scale something outside draws the whole box at, as above a sheet that has come up: a finger's way is in the window's measure. */
+  shrunk?: number
+  /** Enlarged, the content shows past the box, under what lies over the page. Left out, the box cuts it off. */
+  spills?: boolean
   /** Off for a notice, which is still dragged and tapped. */
   zoomable: boolean
   zoomed: boolean
@@ -57,11 +75,14 @@ export function ZoomView({
   aspect,
   box,
   children,
-  drag,
+  drag: given,
+  frame = box,
   onDismiss,
   onEnlarged,
   onTap,
   onZoomed,
+  shrunk = 1,
+  spills,
   zoomable,
   zoomed,
 }: Props) {
@@ -70,7 +91,19 @@ export function ZoomView({
   const y = useSharedValue(FIT.y)
   /** Where the drag was when a finger caught it. */
   const caught = useSharedValue(0)
+  const own = useSharedValue(0)
+  const drag = given ?? own
   const photo = fitted(box, aspect)
+
+  // A frame of another size, as above a sheet at another height: what is zoomed stays inside the new edges.
+  const { height, width } = frame
+  useEffect(() => {
+    const now = { height, width }
+    const next = pinned({ scale: scale.get(), x: x.get(), y: y.get() }, now, fitted(box, aspect))
+    // Only what lies outside: setting a value ends a zoom that is on its way.
+    if (next.x !== x.get()) x.set(next.x)
+    if (next.y !== y.get()) y.set(next.y)
+  }, [aspect, box, height, scale, width, x, y])
 
   // Pages laid out again mid-drag end it without telling the gesture.
   useEffect(() => () => drag.set(0), [drag])
@@ -113,7 +146,7 @@ export function ZoomView({
       if (!zoomable) return
       const point = middle({ x: event.focalX, y: event.focalY })
       const held = current()
-      const next = zoomedAbout(held, held.scale * event.scaleChange, point, box, photo)
+      const next = zoomedAbout(held, held.scale * event.scaleChange, point, frame, photo)
       if (held.scale <= 1 && next.scale > 1) scheduleOnRN(onEnlarged)
       place(next)
     },
@@ -124,27 +157,27 @@ export function ZoomView({
     enabled: zoomed,
     onDeactivate: (event) => {
       'worklet'
-      const limit = reach(scale.get(), box, photo)
-      x.set(glide(x.get(), limit.x, event.velocityX))
-      y.set(glide(y.get(), limit.y, event.velocityY))
+      const limit = reach(scale.get(), frame, photo)
+      x.set(glide(x.get(), limit.x, event.velocityX / shrunk))
+      y.set(glide(y.get(), limit.y, event.velocityY / shrunk))
     },
     onUpdate: (event) => {
       'worklet'
       const held = current()
       // Two fingers pinch as well, which keeps the photo inside its edges.
       if (event.numberOfPointers > 1) {
-        place(pinned({ ...held, x: held.x + event.changeX, y: held.y + event.changeY }, box, photo))
+        place(pinned({ ...held, x: held.x + event.changeX / shrunk, y: held.y + event.changeY / shrunk }, frame, photo))
         return
       }
-      const limit = reach(held.scale, box, photo)
-      x.set(resisted(held.x, event.changeX, limit.x))
-      y.set(resisted(held.y, event.changeY, limit.y))
+      const limit = reach(held.scale, frame, photo)
+      x.set(resisted(held.x, event.changeX / shrunk, limit.x))
+      y.set(resisted(held.y, event.changeY / shrunk, limit.y))
     },
   })
 
   const dismiss = usePanGesture({
     activeOffsetY: [-12, 12],
-    enabled: !zoomed,
+    enabled: !zoomed && onDismiss != null,
     failOffsetX: [-12, 12],
     maxPointers: 1,
     onActivate: () => {
@@ -162,7 +195,7 @@ export function ZoomView({
       // Out the way it was thrown, and only then closed: until then a finger can catch it.
       drag.set(
         withSpring(Math.sign(moved) * box.height, { ...LEAVE, velocity }, (finished) => {
-          if (finished) scheduleOnRN(onDismiss)
+          if (finished && onDismiss != null) scheduleOnRN(onDismiss)
         }),
       )
     },
@@ -177,7 +210,7 @@ export function ZoomView({
     numberOfTaps: 2,
     onActivate: (event) => {
       'worklet'
-      const next = doubleTapped(current(), middle(event), box, photo)
+      const next = doubleTapped(current(), middle(event), frame, photo)
       scale.set(withSpring(next.scale, SETTLE))
       x.set(withSpring(next.x, SETTLE))
       y.set(withSpring(next.y, SETTLE))
@@ -186,9 +219,10 @@ export function ZoomView({
     },
   })
   const tap = useTapGesture({
-    onActivate: () => {
+    onActivate: (event) => {
       'worklet'
-      scheduleOnRN(onTap)
+      const zoom = current()
+      scheduleOnRN(onTap, inContent(zoom, middle(event)), zoom.scale)
     },
   })
 
@@ -203,7 +237,7 @@ export function ZoomView({
 
   return (
     <GestureDetector gesture={gesture}>
-      <View collapsable={false} style={[box, styles.box]}>
+      <View collapsable={false} style={[box, !spills && styles.box]}>
         <Animated.View style={[box, moved]}>{children}</Animated.View>
       </View>
     </GestureDetector>
