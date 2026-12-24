@@ -34,6 +34,7 @@ import { sessionStore } from '../auth/session'
 import { followSystem } from '../i18n/locale'
 import { m } from '../paraglide/messages'
 import { getLocale } from '../paraglide/runtime'
+import { createContributions } from '../profile/contributions'
 import { createPush, type PushDeps } from '../push/push'
 import { refusalNotice } from './refusal'
 import { createStart } from './start'
@@ -160,6 +161,10 @@ export const flows = createFlows({
 
 const { android, extra, ios } = Constants.expoConfig ?? {}
 
+const session = async () => (await auth.getSession()).data.session?.access_token
+
+export const contributionCount = createContributions({ api, session })
+
 export const push = createPush({
   api,
   build: {
@@ -170,7 +175,7 @@ export const push = createPush({
   },
   permission: getPermissionsAsync,
   request: () => requestPermissionsAsync(),
-  session: async () => (await auth.getSession()).data.session?.access_token,
+  session,
   storage: AsyncStorage,
   token: async () => String((await getDevicePushTokenAsync()).data),
   uuid: randomUUID,

@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-24
+skip_specs: true
+x-issue: 1550
+x-paths:
+  - apps/native/src/profile/**
+  - apps/native/src/sync/native.ts
+  - apps/native/src/temp/debug/Debug.tsx
+  - apps/native/AGENTS.md
+  - apps/web/src/lib/auth/app/contract/v1.ts

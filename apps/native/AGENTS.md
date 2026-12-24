@@ -65,6 +65,8 @@ By concern, no barrels:
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too) and the row that opens in place (`row/AscentRow.tsx`). `src/route/` holds the
   grade tag and the stars that rows share.
+- `src/profile/`: the signed-in person's numbers. `useNumbers()` answers each as a value, on its way or unavailable,
+  because a 0 may only show once ascents and routes have synced.
 - `src/push/`: this phone's push registration as plain `.ts` rules, and the ask card.
 - `src/media/`: photos and videos. `sources.ts` is the one place that builds an image request: the account's token
   for the app's own images, the `Referer` for the video host, and the account in the cache key. `AccountMedia`
