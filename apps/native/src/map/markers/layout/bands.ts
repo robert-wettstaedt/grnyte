@@ -60,15 +60,24 @@ export const get = (name: string) => expression(['get', name])
 export const without = (selected: string | undefined, filter: unknown) =>
   filterOf(['all', filter, ['!=', ['get', 'key'], selected ?? '']])
 
-/** The open place, and the band of each kind of layer that would draw it too. */
+/** The open place, and the band of each kind of layer that leaves it out. */
 export interface Open {
-  bands: Partial<Record<'band' | 'dot' | 'label' | 'marker', string>>
+  bands: Record<'band' | 'label', string>
   key: string
 }
 
 /** The open place's key for a layer that would draw it. A new filter on every layer of a large map holds a phone up. */
 export const openAmong = (property: keyof Open['bands'], band: string, open?: Open) =>
   open?.bands[property] === band ? open.key : undefined
+
+/** The markers or dots of a band, the open place too: its ring covers it, and it never leaves the map on a tap.
+ *  Those of the turn `fadingIn` are left to their own layer until they are in. */
+export const steadyIn = (property: 'dot' | 'marker', band: string, fadingIn?: 0 | 1) =>
+  filterOf(
+    fadingIn == null
+      ? ['==', ['get', property], band]
+      : ['all', ['==', ['get', property], band], ['!=', ['get', 'fresh'], fadingIn]],
+  )
 
 /** The features of a band, without the open place. */
 export const othersIn = (property: keyof Open['bands'], band: string, open?: Open) =>

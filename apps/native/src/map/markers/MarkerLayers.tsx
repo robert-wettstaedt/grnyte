@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { NO_CHANGES } from './fading/changes'
 import { isWaiting } from './fading/stages'
 import { useFading } from './fading/useFading'
+import { useTrailing } from './fading/useTrailing'
 import { markerImage } from './images/images'
 import { useMarkerImages } from './images/useMarkerImages'
 import { useSettled } from './images/useSettled'
@@ -11,9 +12,18 @@ import { nameLayers, sureFeatures, sureLayers } from './layers/nameLayers'
 import { outlineLayers, SelectedOutline } from './layers/outlineLayers'
 import { clearLayers, markerLayers, previewLayers } from './layers/pointLayers'
 import { over, STACK } from './layers/stack'
-import { hullFeatures, imageOf, joinPlans, layerPlan, openIn, pointFeatures, type Scheme } from './layout/features'
+import {
+  asDrawn,
+  hullFeatures,
+  imageOf,
+  joinPlans,
+  layerPlan,
+  openIn,
+  pointFeatures,
+  type Scheme,
+} from './layout/features'
 import { nameLook } from './layout/nameLook'
-import { makeRoom, sureNames } from './layout/names'
+import { keepsName, makeRoom, sureNames } from './layout/names'
 import type { Place } from './places/places'
 import { SelectedMarker } from './SelectedMarker'
 import { SelectedName } from './SelectedName'
@@ -35,12 +45,14 @@ interface Props {
 
 /** Areas, sectors, blocks and parking spots on a `BaseMap`, by the `map/markers` spec. Mount it afresh
  *  for another scheme: every image and layer of the old one goes with its style. */
-export function MarkerLayers({ places: wanted, primary, scheme, selected, zoom, zoomNow }: Props) {
+export function MarkerLayers({ places: wanted, primary, scheme, selected: opened, zoom, zoomNow }: Props) {
   const theme = MAP_THEMES[scheme]
   // By hand: the compiler holds none of these, and a large region takes half a second to lay out.
   const { fading, show } = useFading(scheme, zoomNow)
   const groups = useMarkerImages(wanted, scheme, zoom, show)
   const places = fading?.places ?? NOWHERE
+  // Its plain marker stays under the ring, so the ring goes where that one is drawn.
+  const selected = opened && asDrawn(places, opened)
   const { look, names, plan: needed } = useMemo(() => layout(places, scheme), [places, scheme])
   const { came, fresh, gone, left, turn } = fading ?? NO_FADE
   const waiting = fading != null && isWaiting(fading)
@@ -66,6 +78,17 @@ export function MarkerLayers({ places: wanted, primary, scheme, selected, zoom, 
   // The ring is a new image with every selection, and needs its own layout once it has loaded.
   const ringAgain = { 'symbol-spacing': 250 + (useSettled(ring) % 2) }
   const open = selected == null ? undefined : openIn(places, selected)
+  // A name fades in as a new symbol: the one it replaces stays until then, on a tap and on a close.
+  // Only where both are drawn on one spot, or the name would show twice.
+  const late = useTrailing(selected)
+  // Asked once for each selection, where the map really is: a block's name can come in at a half zoom.
+  const [chosen, setChosen] = useState({ at: zoom, key: selected?.key })
+  if (chosen.key !== selected?.key) setChosen({ at: zoomNow() ?? zoom, key: selected?.key })
+  const stays = (place?: Place) =>
+    place != null && keepsName(place, chosen.at) && places.some(({ key }) => key === place.key)
+  const named = late?.key === selected?.key || !stays(selected) ? open : undefined
+  const leaving = late?.key !== selected?.key && stays(late) ? late : undefined
+  const namesOpen = [leaving, selected].filter((place) => place != null)
 
   return (
     <>
@@ -92,23 +115,35 @@ export function MarkerLayers({ places: wanted, primary, scheme, selected, zoom, 
           <GeoJSONSource data={points} id="points">
             {[
               ...previewLayers(plan, { theme }),
-              ...nameLayers(plan, { gap: look.gap, open, theme }),
-              ...markerLayers(plan, { again, fading, open, scheme }),
+              ...nameLayers(plan, { gap: look.gap, open: named, theme }),
+              ...markerLayers(plan, { again, fading, scheme }),
               ...clearLayers(plan, { again, scheme }),
             ]}
           </GeoJSONSource>
 
           {selected != null && ring != null && (
-            <SelectedMarker again={ringAgain} beforeId={over('clear')} place={selected} ring={ring} />
+            <SelectedMarker
+              again={ringAgain}
+              beforeId={over('clear')}
+              place={selected}
+              ring={ring}
+              settled={named != null}
+            />
           )}
 
           <GeoJSONSource data={sure} id="sure">
-            {sureLayers(plan, { open, theme })}
+            {sureLayers(plan, { open: named, theme })}
           </GeoJSONSource>
 
-          {selected != null && (
-            <SelectedName look={{ ...look, selected: selected.key }} place={selected} theme={theme} />
-          )}
+          {namesOpen.map((place) => (
+            <SelectedName
+              key={place.key}
+              look={look}
+              place={place}
+              settled={named != null && place === selected}
+              theme={theme}
+            />
+          ))}
         </>
       )}
     </>

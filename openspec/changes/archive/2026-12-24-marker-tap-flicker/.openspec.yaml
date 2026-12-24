@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1514
+x-paths:
+  - apps/native/src/map/markers/**

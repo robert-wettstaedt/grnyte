@@ -180,7 +180,7 @@ export function MarkerMap({
     // Nothing to hit, but a tap still lowers the sheet of the open place.
     if (!marked) return onSelect(undefined)
     const [named, nativeZoom] = await Promise.all([
-      map.current.queryRenderedFeatures(point, { layers: nameLayerIds(layerPlan(places)) }),
+      map.current.queryRenderedFeatures(point, { layers: nameLayerIds(layerPlan(places), selected?.key) }),
       map.current.getZoom(),
     ])
     const names = named.map(({ properties }) => String(properties?.key))

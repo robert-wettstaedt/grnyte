@@ -16,7 +16,7 @@ import {
   type NameLook as SharedLook,
   type Side,
 } from '@grnyte/shared/map/markers/names'
-import { markerRadius, markerZooms } from '@grnyte/shared/map/markers/tap'
+import { labelZooms, markerRadius, markerZooms } from '@grnyte/shared/map/markers/tap'
 import type { Box } from '@grnyte/shared/map/reveal'
 import type { Place } from '../places/places'
 
@@ -119,7 +119,7 @@ export function makeRoom(
       const [x, y] = pointAt(place.at, zoom)
       return { key: place.key, startOf, width: look.widthOf(place), x, y }
     }
-    const own = nameOf(open, (side) => nameStart(open, zoom, side, { ...look, selected: open.key }))
+    const own = nameOf(open, (side) => nameStart(open, zoom, side, openLook(open, look)))
     const ownBox = boxOf(own, 'below')
     const shown = places.filter(({ key }) => key !== open.key && names.get(key)?.zoom === zoom)
     const placed = shown.map((place) => {
@@ -146,6 +146,18 @@ export function makeRoom(
   }
   return moved
 }
+
+/** Whether the plain name of `place` shows at `zoom` where the open place's goes: under a marker without an outline. */
+export const keepsName = (place: Place, zoom: number): boolean =>
+  place.hull == null && fade('label', zoom, labelZooms(place)) === 1
+
+/** How the open place's name is laid out. Without an outline it starts where the plain name does: the map fades a
+ *  name in at a new place, and cannot move one. */
+export const openLook = <Look extends Omit<NameLook, 'selected'>>(open: Place, look: Look) => ({
+  ...look,
+  gap: open.hull == null ? look.gap - markerRadius(open, open.key) + markerRadius(open) : look.gap,
+  selected: open.key,
+})
 
 /** Where each name goes that always shows, by place key, each laid out for its own zoom. A selection moves only those in
  *  its way (`makeRoom`). */
