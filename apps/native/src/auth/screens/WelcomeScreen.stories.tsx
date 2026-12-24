@@ -3,7 +3,7 @@ import { nothing } from '../story.harness'
 import { WelcomeScreen } from './WelcomeScreen'
 
 const meta = {
-  args: { onCreateAccount: nothing, onOpenLegal: nothing, onSignIn: nothing },
+  args: { onCreateAccount: nothing, onSignIn: nothing },
   component: WelcomeScreen,
 } satisfies Meta<typeof WelcomeScreen>
 

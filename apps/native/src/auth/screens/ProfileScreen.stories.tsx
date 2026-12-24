@@ -3,7 +3,7 @@ import { hangs, nothing, refuses } from '../story.harness'
 import { ProfileScreen } from './ProfileScreen'
 
 const meta = {
-  args: { onOpenLegal: nothing, onSignOut: nothing, onSubmit: refuses('auth_usernameInvalid', 'username') },
+  args: { onSignOut: nothing, onSubmit: refuses('auth_usernameInvalid', 'username') },
   component: ProfileScreen,
 } satisfies Meta<typeof ProfileScreen>
 

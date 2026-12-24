@@ -10,13 +10,6 @@ const LINES: Record<string, () => string> = {
   'invalid_request:email': m.auth_emailInvalid,
 }
 
-/** The first empty field's refusal, as the web's forms word it, so a press on the button always answers. */
-export function blank(fields: Record<string, string>): Refusal | undefined {
-  const field = Object.keys(fields).find((name) => fields[name].trim() === '')
-  if (field == null) return undefined
-  return { code: field === 'email' ? 'auth_emailInvalid' : 'form_required', field }
-}
-
 /** Every key is `domain_name`. This keeps out what any object has, such as `toString` and `__proto__`. */
 const KEY = /^[a-z]\w*_/i
 

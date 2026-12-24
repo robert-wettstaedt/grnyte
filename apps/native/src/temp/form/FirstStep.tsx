@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { FieldGroup } from '../../forms/fields/FieldGroup'
-import { TextField } from '../../forms/fields/TextField'
+import { TextField } from '../../forms/fields/text/TextField'
 import { FormScreen } from '../../forms/FormScreen'
 import { useSteps } from './useSteps'
 

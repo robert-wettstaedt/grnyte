@@ -51,6 +51,10 @@ export function AppStack() {
       <Stack.Screen name="map-layers" options={lists} />
       <Stack.Screen name="map-credits" options={lists} />
       <Stack.Screen name="map-filter" options={{ ...MAP_SHEET, sheetAllowedDetents: short ? [1, 1] : [0.5, 1] }} />
+      {/* No `redirectTo`: a link to it is ignored, and the page being read stays. */}
+      <Stack.Protected guard={false}>
+        <Stack.Screen name="signed-out" />
+      </Stack.Protected>
     </Stack>
   )
 }

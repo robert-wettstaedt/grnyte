@@ -5,7 +5,8 @@
 Where leaving a screen would discard work the reader has entered, the app SHALL ask before
 discarding it, and SHALL ask on every way out, including the platform's back gesture and button, not
 only the app's own controls. In the native app this covers every form, and swiping a form's sheet
-down counts as a way out.
+down counts as a way out. The signed-out pages are exempt: an address and a password are typed again
+in a moment, and a password is not kept on a page that was left.
 
 #### Scenario: Abandoning a partly filled multi-step form
 

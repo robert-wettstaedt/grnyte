@@ -1,0 +1,35 @@
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { expect, test } from 'vitest'
+import { redirectSystemPath } from '../app/+native-intent'
+import { SIGNED_IN_ROUTES } from './routes'
+
+const app = join(import.meta.dirname, '..', 'app')
+
+/** A folder with a layout is one route, any other file is a route of its own. */
+const routesIn = (folder: string): string[] =>
+  readdirSync(join(app, folder), { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name)
+    if (!entry.isDirectory()) return entry.name.startsWith('_layout') ? [] : [path.replace(/(\.\w+)?\.tsx?$/, '')]
+    return readdirSync(join(app, path)).some((file) => file.startsWith('_layout')) ? [path] : routesIn(path)
+  })
+
+test('every route at the root is shut while nobody is signed in', () => {
+  expect(existsSync(join(app, 'signed-out', '_layout.tsx'))).toBe(true)
+  const routes = routesIn('.').filter((route) => route !== 'signed-out' && route !== '+native-intent')
+  expect(SIGNED_IN_ROUTES.toSorted()).toEqual([...new Set(routes)].toSorted())
+})
+
+test('a link into the sign-in pages starts the app as any launch does, and does nothing in the running app', () => {
+  for (const path of [
+    'rocks.grnyte.dev:///signed-out/forgot',
+    'rocks.grnyte.dev://signed-out',
+    'rocks.grnyte.dev:signed-out/forgot',
+    '/signed-out?a=1',
+  ]) {
+    expect(redirectSystemPath({ initial: true, path })).toBe('/')
+    expect(redirectSystemPath({ initial: false, path })).toBeNull()
+  }
+  for (const path of ['/areas/1', '/signed-outing', 'rocks.grnyte.dev:///map-filter'])
+    expect(redirectSystemPath({ initial: false, path })).toBe(path)
+})

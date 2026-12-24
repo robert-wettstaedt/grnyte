@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { profileTerms, termsAgree } from '../message'
-import { nothing } from '../story.harness'
 import { TermsLine } from './TermsLine'
 
 const meta = {
-  args: { onOpen: nothing, text: '' },
+  args: { text: '' },
   component: TermsLine,
 } satisfies Meta<typeof TermsLine>
 

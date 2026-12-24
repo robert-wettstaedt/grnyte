@@ -64,7 +64,14 @@ By concern, no barrels:
   `/media/[id]` with the ids it pages through. The viewer's bar is the system's own (`viewer/bar/viewerBar.tsx`
   fills it): only its contents fade, since a hidden header starts an iOS modal over.
 - `src/auth/screens/` and `src/auth/ui/`: the signed-out pages and the profile step, and what they are built
-  from. A screen takes its flows as props, so its stories run without a server; the layout passes the real ones.
+  from. A screen takes its flows as props, so its stories run without a server; the routes pass the real ones.
+  `AuthPage` is `FormBody` with the page's action pinned to the bottom (`ui/pinned.ts` says when it scrolls instead);
+  the fields are the forms' `TextField` with a `kind` (`text`, `email`, `password`, `newPassword`, `username`, `code`)
+  and `ChoiceField`. A button inside a form is `src/forms/actions/FormButton`; outside one, `ActionButton`.
+- `src/app/signed-out/`: the signed-out pages as a stack of their own, shown by `src/start/SignedOutStack.tsx` while
+  nobody is signed in. Each root stack guards the other's routes, and `src/start/routes.test.ts` fails when a root
+  route is missing from the signed-out stack's list, where it would be open. What the flow holds between two pages
+  lives in memory in `src/auth/signedOut/`, never in route parameters; `next.ts` decides the pages after a step.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
   folder imports another; `src/app/` passes what one needs from the other. Nothing outside `src/temp/` and
   `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception, to go with
@@ -82,7 +89,8 @@ Import the shared library as `@grnyte/shared/<path>`, never through its `#` alia
 - The language is the system's for the app: the first one grnyte ships, else English. `getLocale()` from
   `src/paraglide/runtime` answers it; pass it to the shared formatters.
 - It can change while the app runs. The React Compiler keeps a message for as long as its component is mounted, so
-  whatever shows text is keyed by the language, close to the root: `Stack`, the notices and each signed-out page.
+  whatever shows text is keyed by the language, close to the root: `Stack`, the notices and each signed-out page
+  (the screen inside its route, never the signed-out layout, which holds the flow's state).
   Key the text, not a component that holds state or opens the database. A constant holds
   `m.key`, not `m.key()`; ESLint refuses the call where it would run at load.
 - A new message that needs another `Intl` API than the shared formatters use has to be tried on a device. Hermes has
@@ -201,9 +209,9 @@ Storybook on the simulator and on devices.
 - A debug build still loads its JavaScript from Metro when the phone's port 8081 reaches one, whoever started it,
   and only otherwise from its built-in bundle. Map 8081 to your own Metro (`adb reverse tcp:8081 tcp:<port>`) or
   remove the mapping. A JavaScript-only change then needs no new build: restart Metro and the app.
-- React Native draws edge to edge on Android, so the window does not shrink for the keyboard: a page of fields sits in
-  a `KeyboardAvoidingView` with `behavior="padding"`. `AuthPage`, without a native bar, uses it on both platforms;
-  `FormBody` uses it on Android only, because on iOS the SwiftUI form keeps the focused field visible itself.
+- React Native draws edge to edge on Android, so the window does not shrink for the keyboard: `FormBody` pads itself by
+  the keyboard's height there. `KeyboardAvoidingView` misses a keyboard that is already open when the page appears. On
+  iOS the SwiftUI form keeps the focused field visible itself, and the view only lifts what a page pins to the bottom.
 - A SwiftUI `Form` cannot be scrolled from JavaScript (`scrollPosition` does nothing on it), so what must be seen after
   an action sits above the form or in a dialog. A modifier that comes and goes on a SwiftUI field makes it a new
   field, which closes the keyboard: keep it in the list and change its value.

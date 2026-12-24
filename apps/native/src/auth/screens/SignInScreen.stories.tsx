@@ -5,7 +5,6 @@ import { SignInScreen } from './SignInScreen'
 const meta = {
   args: {
     onForgot: nothing,
-    onOpenLegal: nothing,
     onSubmit: refuses('auth_unexpectedError'),
     onSwitch: nothing,
   },

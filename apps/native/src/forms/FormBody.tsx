@@ -1,21 +1,50 @@
-import { Form, Host, Section, Text } from '@expo/ui/swift-ui'
-import { disabled, font, foregroundStyle, headerProminence, scrollDismissesKeyboard } from '@expo/ui/swift-ui/modifiers'
-import { View } from 'react-native'
+import { Form, Host, RNHostView, Section, Text, VStack } from '@expo/ui/swift-ui'
+import {
+  disabled,
+  font,
+  foregroundStyle,
+  headerProminence,
+  listRowBackground,
+  listRowInsets,
+  scrollDismissesKeyboard,
+} from '@expo/ui/swift-ui/modifiers'
+import { KeyboardAvoidingView, PlatformColor, useWindowDimensions, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../theme/useTheme'
-import type { Body } from './bar'
+import type { Body } from './actions/bar'
+
+// On a tablet a form as wide as the window is hard to read: Android's stops at the same width.
+const WIDE = { alignSelf: 'center', maxWidth: 672, width: '100%' } as const
 
 /** The system's grouped form. It scrolls, and keeps the focused field clear of the keyboard, by itself. */
-export function FormBody({ busy, children, title }: Body) {
+export function FormBody({ busy, children, footer, pinned, subtitle, title }: Body) {
   const colors = useTheme()
+  const insets = useSafeAreaInsets()
+  // The system's own margin, which the form's rows keep: wider from 414 points.
+  const margin = useWindowDimensions().width < 414 ? 16 : 20
   return (
-    <View style={{ backgroundColor: colors.surface, flex: 1 }}>
-      <Host seedColor={colors.tint} style={{ flex: 1 }}>
+    <KeyboardAvoidingView
+      behavior="padding"
+      enabled={pinned != null}
+      // The page starts under its clear bar. What is pinned keeps the home bar's space, which the keyboard covers.
+      keyboardVerticalOffset={8 - Math.max(insets.bottom, 12)}
+      // The form's own background, which no role of the theme names in both appearances.
+      style={{ backgroundColor: PlatformColor('systemGroupedBackground'), flex: 1 }}
+    >
+      <Host seedColor={colors.tint} style={{ ...WIDE, flex: 1 }}>
         <Form modifiers={[disabled(busy), scrollDismissesKeyboard('interactively')]}>
           <Section
             header={
-              <Text modifiers={[font({ textStyle: 'title', weight: 'bold' }), foregroundStyle(colors.text)]}>
-                {title}
-              </Text>
+              <VStack alignment="leading" spacing={6}>
+                <Text modifiers={[font({ textStyle: 'title', weight: 'bold' }), foregroundStyle(colors.text)]}>
+                  {title}
+                </Text>
+                {subtitle != null && (
+                  <Text modifiers={[font({ textStyle: 'subheadline' }), foregroundStyle(colors.muted)]}>
+                    {subtitle}
+                  </Text>
+                )}
+              </VStack>
             }
             // Before iOS 26 a standard header is set in capitals.
             modifiers={[headerProminence('increased')]}
@@ -23,8 +52,29 @@ export function FormBody({ busy, children, title }: Body) {
             {null}
           </Section>
           {children}
+          {footer != null && (
+            <Section
+              modifiers={[listRowBackground('clear'), listRowInsets({ bottom: 0, leading: 0, top: 0, trailing: 0 })]}
+            >
+              <RNHostView matchContents={{ vertical: true }}>{footer}</RNHostView>
+            </Section>
+          )}
         </Form>
       </Host>
-    </View>
+      {pinned != null && (
+        <View
+          pointerEvents={busy ? 'none' : 'auto'}
+          style={{
+            ...WIDE,
+            paddingBottom: Math.max(insets.bottom, 12),
+            paddingLeft: insets.left + margin,
+            paddingRight: insets.right + margin,
+            paddingTop: 8,
+          }}
+        >
+          {pinned}
+        </View>
+      )}
+    </KeyboardAvoidingView>
   )
 }
