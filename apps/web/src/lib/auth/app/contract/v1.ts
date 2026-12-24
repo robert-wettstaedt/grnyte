@@ -348,6 +348,7 @@ export const V1 = {
     request: none,
     response: z.object({ expiration: z.number(), signature: z.string(), token: z.string(), videoId: z.string() }),
   },
+  // No released build calls it yet; the first one with a profile page is its first.
   'users/contribution-count': { request: z.object({ userId: z.number() }), response: z.object({ count: z.number() }) },
 }
 
