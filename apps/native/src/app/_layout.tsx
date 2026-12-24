@@ -4,6 +4,7 @@ import { useLocales } from 'expo-localization'
 import { lazy, useEffect, useState } from 'react'
 import { guard, type StartView } from '../auth/guard'
 import { followSystem } from '../i18n/locale'
+import { LocationProvider } from '../map/location/read/LocationProvider'
 import { PlacesProvider } from '../map/place/places'
 import { Screens } from '../start/Screens'
 import { SignedIn } from '../start/SignedIn'
@@ -63,23 +64,25 @@ function Layout() {
     }
     return (
       <SignedIn account={view.account} key={view.account} storedToken={view.token}>
-        <PlacesProvider>
-          <UploadProgress>
-            <Screens
-              account={view.account}
-              completeProfile={flows.completeProfile}
-              locale={locale}
-              newAccount={newAccount}
-              onShown={() => void push.sync()}
-              onSignOut={() => void app.signOut({ discard: true })}
-              sessionEnded={app.sessionEnded}
-            />
-          </UploadProgress>
-          <UpdateNotice build={VERSION} key={locale} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
-          <ToastHost>
-            <RefusalNotices locale={locale} />
-          </ToastHost>
-        </PlacesProvider>
+        <LocationProvider>
+          <PlacesProvider>
+            <UploadProgress>
+              <Screens
+                account={view.account}
+                completeProfile={flows.completeProfile}
+                locale={locale}
+                newAccount={newAccount}
+                onShown={() => void push.sync()}
+                onSignOut={() => void app.signOut({ discard: true })}
+                sessionEnded={app.sessionEnded}
+              />
+            </UploadProgress>
+            <UpdateNotice build={VERSION} key={locale} refusedBelow={refusedBelow} signOut={<SignOutButton />} />
+            <ToastHost>
+              <RefusalNotices locale={locale} />
+            </ToastHost>
+          </PlacesProvider>
+        </LocationProvider>
         <ConfirmHost />
       </SignedIn>
     )

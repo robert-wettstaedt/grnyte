@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent } from 'react'
 import { freeView } from '../camera/free'
 import type { createView, Padding } from '../camera/view'
 import { circleZoom } from './features'
-import type { MapLocation } from './useLocation'
+import type { MapLocation } from './read/useLocation'
 
 type View = ReturnType<typeof createView>
 

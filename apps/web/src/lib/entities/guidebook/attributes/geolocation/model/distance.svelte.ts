@@ -1,5 +1,6 @@
-import { formatMetres, haversineMetres, type Coords } from '$lib/map/base/map'
+import { formatMetres, type Coords } from '$lib/map/base/map'
 import { userLocation } from '$lib/map/locate/userLocation.svelte'
+import { haversineMetres } from '@grnyte/shared/geo/distance'
 
 export type DistanceState = {
   readonly distance: string | undefined

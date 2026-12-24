@@ -2,38 +2,65 @@ import { Location, LocationAccuracy, LocationProfile, type LocationPermissionRes
 import { useEffect, useEffectEvent, useState } from 'react'
 import { AppState, Linking, Platform } from 'react-native'
 import CompassHeading from 'react-native-compass-heading'
-import { m } from '../../paraglide/messages'
-import { confirm } from '../../ui/confirm/confirm'
-import { toaster } from '../../ui/toast/toaster'
-import { isStale, type Position } from './features'
-import { eased, hasTurned } from './heading'
+import { m } from '../../../paraglide/messages'
+import { confirm } from '../../../ui/confirm/confirm'
+import { toaster } from '../../../ui/toast/toaster'
+import { isOld, isStale, type Position } from '../features'
+import { eased, hasTurned } from '../heading'
 import { pressOf } from './press'
+
+/** What the reader allowed. */
+export interface Access {
+  approximate: boolean
+  /** The system has put the question, or the reader answered it in the settings. */
+  asked: boolean
+  granted: boolean
+}
+
+/** Where the reader was last. */
+export interface LastPosition {
+  at: Position['at']
+  /** Too long ago to measure a distance from. */
+  old: boolean
+}
 
 /** The reader's position for a map. */
 export interface MapLocation {
+  /** Absent until the system has said it. */
+  access?: Access
+  /** The last position, also while the map is out of view or the app in the background. */
+  last?: LastPosition
   /** The location button's press. Answers whether a position will come. */
   locate: () => Promise<boolean>
+  /** The map is in view and the app in front: a position can come. */
+  looking: boolean
   position?: Position
   /** The reader allowed it, the map is in view and the position still comes. */
   shown: boolean
 }
 
-type Fix = Pick<Position, 'accuracy' | 'at'> & { seen: number }
+type Fix = Pick<Position, 'accuracy' | 'at'> & {
+  seen: number
+  /** By the system: a watch starts with the last known one. */
+  taken: number
+}
 
 const unavailable = () => toaster.create({ title: m.map_locationUnavailable(), type: 'error' })
 
-const NO_ACCESS = { approximate: false, granted: false }
-const accessOf = ({ accuracy, granted }: LocationPermissionResponse) => ({
+const accessOf = ({ accuracy, granted, status }: LocationPermissionResponse): Access => ({
   approximate: accuracy === LocationAccuracy.REDUCED,
+  asked: status !== 'undetermined',
   granted,
 })
 
 /** Reads where the phone is and where it points while `active`, once the reader has allowed it. It never asks by
  *  itself: only `locate` does. */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests
 export function useLocation(active: boolean): MapLocation {
-  const { approximate, failed, front, granted, setAccess, setFailed } = useAccess()
+  const { access, failed, front, setAccess, setFailed } = useAccess()
+  const { approximate, granted } = access ?? { approximate: false, granted: false }
   const shown = active && granted && !failed
-  const position = useReading(shown && front, approximate, () => setFailed(true))
+  const reading = useReading(shown && front, approximate, () => setFailed(true))
 
   async function locate() {
     const allowed = await press(setAccess)
@@ -41,12 +68,12 @@ export function useLocation(active: boolean): MapLocation {
     return allowed
   }
 
-  return { locate, position, shown }
+  return { ...reading, access, locate, looking: active && front, shown }
 }
 
 /** What the reader allowed, read whenever the app comes to the front. */
 function useAccess() {
-  const [access, setAccess] = useState(NO_ACCESS)
+  const [access, setAccess] = useState<Access>()
   /** The watch stopped by itself. A press tries again, and so does coming back to the app. */
   const [failed, setFailed] = useState(false)
   /** Not in the background: there iOS would ask by itself once an "allow once" has ended. */
@@ -67,7 +94,7 @@ function useAccess() {
   }, [])
 
   return {
-    ...access,
+    access,
     failed,
     front,
     setAccess: (answer: LocationPermissionResponse) => setAccess(accessOf(answer)),
@@ -129,28 +156,33 @@ function useCompass(on: boolean) {
   return heading
 }
 
-/** The time an old position is told by. Android only: iOS stops reporting while the phone rests, which is no old
- *  position, so its clock stands still. */
-const clock = Platform.OS === 'android' ? Date.now : () => 0
-
 /** Only an exact position has a cone to turn. */
 const hasCone = (fix: Fix | undefined, approximate: boolean) => fix != null && !approximate
 
 /** The position and the compass heading while `on`, with the heading turned to the screen. */
-function useReading(on: boolean, approximate: boolean, onLost: () => void): Position | undefined {
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests
+function useReading(on: boolean, approximate: boolean, onLost: () => void): Pick<MapLocation, 'last' | 'position'> {
   const [fix, setFix] = useState<Fix>()
+  /** The clock. On iOS it stands still from the start of the watch: a phone at rest gets no new position there, and its
+   *  last one is not old. */
   const [now, setNow] = useState(0)
-  const lost = useEffectEvent(onLost)
+  const lost = useEffectEvent(() => {
+    // Nothing would tell when it has become old.
+    setFix(undefined)
+    onLost()
+  })
 
   useEffect(() => {
     if (!on) return
     const watcher = startWatch(setFix, lost)
+    const start = setTimeout(() => setNow(Date.now()))
     // Android's providers do not say when location is switched off.
     const alive = setInterval(() => {
-      setNow(clock())
+      if (Platform.OS === 'android') setNow(Date.now())
       if (!Location.hasLocationServicesEnabled()) lost()
     }, 5000)
     return () => {
+      clearTimeout(start)
       clearInterval(alive)
       watcher?.dispose()
       // Kept and shown as old until the next one, as map apps do after a pause.
@@ -161,15 +193,16 @@ function useReading(on: boolean, approximate: boolean, onLost: () => void): Posi
   // After the first position: without a last known one, Android's compass asks for a position of its own.
   const seen = on ? fix : undefined
   const heading = useCompass(hasCone(seen, approximate))
-  return (
-    seen && {
+  return {
+    last: fix && { at: fix.at, old: isOld(fix.taken, now) },
+    position: seen && {
       accuracy: seen.accuracy,
       approximate,
       at: seen.at,
       heading,
       stale: isStale(seen.seen, now),
-    }
-  )
+    },
+  }
 }
 
 /** Whether the device's own location switch is on. Android offers to switch it on. */
@@ -191,8 +224,13 @@ function startWatch(onFix: (fix: Fix) => void, onLost: () => void) {
   try {
     return Location.watchPosition({
       onError: onLost,
-      onPosition: ({ coordinates: { latitude, longitude }, horizontalAccuracy }) =>
-        onFix({ accuracy: horizontalAccuracy ?? undefined, at: [longitude, latitude], seen: Date.now() }),
+      onPosition: ({ coordinates: { latitude, longitude }, horizontalAccuracy, timestamp }) =>
+        onFix({
+          accuracy: horizontalAccuracy ?? undefined,
+          at: [longitude, latitude],
+          seen: Date.now(),
+          taken: timestamp,
+        }),
       profile: LocationProfile.OTHER_NAVIGATION,
     })
   } catch {

@@ -1,6 +1,7 @@
 import { browser } from '$app/environment'
 import { getLocale } from '$lib/paraglide/runtime'
 import { isImperialLocale } from '$lib/ui/i18n/units.svelte'
+import { haversineMetres } from '@grnyte/shared/geo/distance'
 import * as units from '@grnyte/shared/i18n/units'
 
 // iOS deep-links into Apple Maps; everywhere else Google Maps' universal URL
@@ -51,16 +52,6 @@ export const mapsUrl = (dest: MapsDestination): string => {
   return apple
     ? `https://maps.apple.com/?daddr=${dest.lat},${dest.long}&dirflg=d`
     : `https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.long}`
-}
-
-/** Great-circle distance in metres between two coordinates (haversine). */
-export const haversineMetres = (a: Coords, b: Coords): number => {
-  const R = 6_371_000
-  const toRad = (deg: number) => (deg * Math.PI) / 180
-  const dLat = toRad(b.lat - a.lat)
-  const dLon = toRad(b.long - a.long)
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2
-  return 2 * R * Math.asin(Math.sqrt(h))
 }
 
 /** The shared distance format, in the reader's language and unit system. */

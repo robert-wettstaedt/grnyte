@@ -13,6 +13,7 @@ import { facts } from './data/facts'
 import { useDetails } from './data/useDetails'
 import { PlaceActions } from './PlaceActions'
 import { PlaceBody } from './PlaceBody'
+import { PlaceDistance } from './PlaceDistance'
 
 interface Props {
   /** The one in front. */
@@ -25,9 +26,11 @@ interface Props {
 /** One place of the sheet or the panel. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its data is details.test.ts; checked on devices
 export function PlacePage({ current, list, place }: Props) {
-  const { back, close, lowered, open, setHeader, showAgain, surface } = usePlacesOpen()
+  const { back, close, history, lowered, open, setHeader, showAgain, surface, typing } = usePlacesOpen()
   const details = useDetails(place)
   const results = place === RESULTS
+  // A closed panel keeps its last places, and the search covers an open one.
+  const front = current && !typing && history.visits.length > 0
   const { found } = useExplore()
   const insets = useSafeAreaInsets()
   const [viewport, setViewport] = useState(0)
@@ -76,6 +79,7 @@ export function PlacePage({ current, list, place }: Props) {
               />
             }
             details={details}
+            distance={details.spot && <PlaceDistance front={front} spot={details.spot} />}
             key={place}
             onOpen={open}
           />

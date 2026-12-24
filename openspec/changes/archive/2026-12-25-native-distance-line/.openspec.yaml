@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1336
+x-paths:
+  - apps/native/**
+  - apps/web/src/**
+  - packages/shared/src/geo/**
+  - packages/shared/messages/**
+  - openspec/changes/add-native-app/**
