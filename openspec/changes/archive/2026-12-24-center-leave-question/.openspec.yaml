@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-24
+skip_specs: true
+x-issue: 1545
+x-paths:
+  - apps/native/src/forms/useLeaveGuard.ts
+  - apps/native/src/ui/README.md
+  - apps/native/src/ui/confirm/**
+  - openspec/changes/add-native-app/design.md
+  - openspec/changes/add-native-app/specs/interface/confirmations/**

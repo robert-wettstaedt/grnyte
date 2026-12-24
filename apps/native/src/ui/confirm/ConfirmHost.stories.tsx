@@ -20,7 +20,7 @@ function Buttons() {
       second: { anchor, destructive: true, label: 'Delete only the route' },
       title: 'Delete route?',
     })
-  const leave = () => ask({ action: 'Discard', destructive: true, sheet: true, title: 'Discard changes?' })
+  const leave = () => ask({ action: 'Discard', destructive: true, title: 'Discard changes?' })
   const tell = () => void notify({ action: 'OK', title: 'No connection. Please try again.' })
   return (
     <View style={{ flex: 1, gap: 8, justifyContent: 'space-between', padding: 24 }}>
@@ -35,7 +35,6 @@ function Buttons() {
           title="Destructive"
         />
         <Button onPress={() => ask({ action: 'Publish', title: 'Publish the topo?' })} title="Plain" />
-        <Button onPress={leave} title="Leave a form" />
         <Button onPress={tell} title="Notice" />
         <Button
           onPress={() => {

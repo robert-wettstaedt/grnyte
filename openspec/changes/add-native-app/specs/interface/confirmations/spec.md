@@ -29,6 +29,12 @@ In the native app, a confirm step SHALL be the platform's own dialog: an alert o
 - **WHEN** a climber taps Delete on their ascent in the native app on an iPhone
 - **THEN** a system alert asks for confirmation, with Delete in the destructive style and Cancel
 
+#### Scenario: Leaving a changed form on an iPhone
+
+- **WHEN** a person has typed into a form in the native app on an iPhone or iPad and leaves it
+- **THEN** a system alert in the middle of the screen asks, with Discard changes in the destructive style and Cancel, and
+  Cancel keeps the form and its input
+
 #### Scenario: Leaving a region on Android
 
 - **WHEN** a member chooses to leave a region in the native app on Android

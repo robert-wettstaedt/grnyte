@@ -704,7 +704,7 @@ fields. Leaving one asks nothing.
 | PWA                            | Native iOS                                                                                             | Native Android                                          |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
 | `MoreMenu`                     | `Menu` at the end of the action row on places and routes (decision 27); `Stack.Toolbar.Menu` elsewhere | `DropdownMenu` there; toolbar menu (Material) elsewhere |
-| `Dialog` confirm               | `Alert`; `ConfirmationDialog` for destructive choices                                                  | `AlertDialog`                                           |
+| `Dialog` confirm               | `Alert`, also on leaving a changed form; `ConfirmationDialog` for destructive choices                  | `AlertDialog`                                           |
 | `ShareSheet`                   | system share sheet                                                                                     | system share sheet                                      |
 | Who reacted (`contextGesture`) | `ContextMenu`                                                                                          | `DropdownMenu`                                          |
 | Reaction picker                | `Popover` from the chip                                                                                | small modal bottom sheet                                |
