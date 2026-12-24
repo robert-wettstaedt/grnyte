@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1531
+x-paths:
+  - apps/native/src/shell/**
+  - 'apps/native/src/app/(tabs)/_layout.android.tsx'
