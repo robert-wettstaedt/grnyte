@@ -16,6 +16,8 @@ type Props = {
   file: MediaFile
   height: number
   onPress: () => void
+  /** Leaves out who made it, where the place around it says so. */
+  uncredited?: boolean
 }
 
 const LABEL = {
@@ -25,7 +27,7 @@ const LABEL = {
 }
 
 /** A photo or a video at a given height, as wide as its shape asks for. */
-export function MediaTile({ compact = false, file, height, onPress }: Props) {
+export function MediaTile({ compact = false, file, height, onPress, uncredited = false }: Props) {
   const colors = useTheme()
   const { online, photo } = useMedia()
   const state = useVideoState(file)
@@ -64,12 +66,12 @@ export function MediaTile({ compact = false, file, height, onPress }: Props) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
-        { aspectRatio: aspect, backgroundColor: colors.surface, height, opacity: pressed ? 0.7 : 1 },
+        { aspectRatio: aspect, backgroundColor: colors.fill, height, opacity: pressed ? 0.7 : 1 },
       ]}
       testID={`media-${file.id}`}
     >
       {picture()}
-      {file.ofAscent && file.uploader != null && <UploaderBadge name={file.uploader} />}
+      {!uncredited && file.ofAscent && file.uploader != null && <UploaderBadge name={file.uploader} />}
     </Pressable>
   )
 }

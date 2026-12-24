@@ -21,7 +21,7 @@ export function TableLine({ align, columns, index, look, row }: Props) {
   // One view for all the cells a row leaves out: a short text can name a huge table.
   const rest = columns.slice(cells.length)
   return (
-    <View style={{ backgroundColor: index % 2 ? undefined : colors.surface, flexDirection: 'row' }}>
+    <View style={{ backgroundColor: index % 2 ? undefined : colors.fill, flexDirection: 'row' }}>
       {cells.map((cell, column) => (
         <View key={column} style={[border, { paddingHorizontal: 12, paddingVertical: 6, width: columns[column] }]}>
           <Text selectable style={[style, { textAlign: align[column] ?? 'left' }]}>

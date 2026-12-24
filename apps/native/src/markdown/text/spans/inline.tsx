@@ -29,7 +29,7 @@ function span(node: Nodes, look: Look): ReactNode {
     case 'image':
       return node.alt
     case 'inlineCode':
-      return <Text style={[MONO, { backgroundColor: colors.surface }]}>{node.value}</Text>
+      return <Text style={[MONO, { backgroundColor: colors.fill }]}>{node.value}</Text>
     case 'link':
       return (
         <Text
@@ -52,7 +52,7 @@ function span(node: Nodes, look: Look): ReactNode {
     case 'text':
       return node.value
     default:
-      // A block in a one-line preview: its words.
+      // A block in a two-line preview: its words.
       return inner
   }
 }

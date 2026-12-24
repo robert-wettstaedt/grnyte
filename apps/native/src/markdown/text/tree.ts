@@ -63,7 +63,7 @@ export function markdownTree(markdown: string, grades: readonly MarkdownGrade[],
   return tree
 }
 
-/** `preview`: one line inside a pressable row, so no line breaks, links or images, as the PWA's `short`. */
+/** `preview`: two lines inside a pressable row, so no line breaks, links or images, as the PWA's `short`. */
 function build(markdown: string, grades: readonly MarkdownGrade[], preview: boolean): MarkdownTree {
   const processor = markdownProcessor({ disableLinks: preview, grades, labels })
   const root = processor.runSync(processor.parse(preview ? markdown.replace(/[\r\n]+/g, ' ') : markdown)) as Root

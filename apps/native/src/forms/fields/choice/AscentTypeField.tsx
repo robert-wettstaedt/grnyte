@@ -20,12 +20,13 @@ import {
   strokeBorder,
 } from '@expo/ui/swift-ui/modifiers'
 import { useWindowDimensions } from 'react-native'
+import { groundOf } from '../../../ascents/types'
 import { nativeIcon } from '../../../icons/nativeIcon'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
 import { useCheck } from '../check/useCheck'
 import { FieldRow } from '../tapped/FieldRow'
-import { groundOf, tileRows, type AscentTypeFieldProps } from './ascentTypes'
+import { tileRows, type AscentTypeFieldProps } from './ascentTypes'
 
 const GLYPH = font({ textStyle: 'title3', weight: 'semibold' })
 const TILE = shapes.roundedRectangle({ cornerRadius: 12 })

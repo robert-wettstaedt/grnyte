@@ -34,8 +34,7 @@ const SEED = [
 ]
 
 beforeEach(async () => {
-  ;({ db, remove } = await deviceDatabase())
-  for (const sql of SEED) await db.execute(sql)
+  ;({ db, remove } = await deviceDatabase(SEED))
 })
 
 afterEach(() => remove())

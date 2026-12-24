@@ -1,0 +1,81 @@
+import { ms } from '@grnyte/shared/powersync/rows'
+import { ASCENT_STATUS_COLORS } from '@grnyte/shared/theme/colors'
+import { FILE_SQL, toMediaFile, type FileRow, type MediaFile } from '../media/files'
+import type { AscentType } from './types'
+
+/** One ascent as a row draws it: the climber's take on a route and what they attached. */
+export interface Ascent {
+  /** `undefined`: their name has not arrived yet. `null`: it never will, they left the region. */
+  climber: null | string | undefined
+  // fallow-ignore-next-line code-duplication -- the PWA's row type has its own media type and name rule
+  createdBy: number
+  /** The day, as UTC midnight. */
+  dateTime: number | undefined
+  files: MediaFile[]
+  gradeFk: number | undefined
+  humidity: number | undefined
+  /** Negative while it waits to upload: nothing may link to it. */
+  id: number
+  notes: string
+  pending: boolean
+  rating: number | undefined
+  regionFk: number
+  temperature: number | undefined
+  type: AscentType
+  /** Stays the same when the server's copy replaces a waiting row. */
+  uuid: string
+}
+
+export interface AscentRecord {
+  created_by: number
+  date_time: null | string
+  grade_fk: null | number
+  humidity: null | number
+  id: string
+  nid: number
+  notes: null | string
+  pending: null | number
+  rating: null | number
+  region_fk: number
+  temperature: null | number
+  type: string
+  username: null | string
+}
+
+/** Every ascent of route ?1 with its climber's name. */
+export const ASCENTS_SQL = `select a.id, a.nid, a.created_by, a.date_time, a.grade_fk, a.humidity, a.notes, a.pending,
+  a.rating, a.region_fk, a.temperature, a.type, u.username
+  from ascents a left join users u on u.nid = a.created_by
+  where a.route_fk = ?`
+
+/** The photos and videos of route ?1's ascents, newest first, which is the order the viewer pages in. */
+export const ASCENT_FILES_SQL = `${FILE_SQL}
+  where f.ascent_fk in (select nid from ascents where route_fk = ?) order by f.created_at desc, f.id`
+
+const given = <T>(value: null | T | undefined) => value ?? undefined
+const isType = (type: string): type is AscentType => type in ASCENT_STATUS_COLORS
+
+/** `membersSynced`: every person the device may hold has arrived, so a name that is missing now never comes. */
+export function toAscents(
+  records: readonly AscentRecord[],
+  files: readonly FileRow[],
+  membersSynced: boolean,
+): Ascent[] {
+  return records.map((record) => ({
+    climber: record.username ?? (membersSynced ? null : undefined),
+    createdBy: record.created_by,
+    dateTime: given(ms(record.date_time)),
+    files: files.filter((file) => file.ascent_fk === record.nid).map(toMediaFile),
+    gradeFk: given(record.grade_fk),
+    humidity: given(record.humidity),
+    id: record.nid,
+    notes: record.notes?.trim() ?? '',
+    pending: record.pending === 1,
+    rating: given(record.rating),
+    regionFk: record.region_fk,
+    temperature: given(record.temperature),
+    // A type a later version adds reads as a try, so that the row still shows.
+    type: isType(record.type) ? record.type : 'attempt',
+    uuid: record.id,
+  }))
+}

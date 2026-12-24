@@ -12,9 +12,7 @@ import {
 import type { ReactNode } from 'react'
 import { useWindowDimensions } from 'react-native'
 import { useTheme } from '../../../theme/useTheme'
-
-/** From this text size on, the control stands below its label. */
-export const LARGE = 1.5
+import { LARGE_TEXT } from '../../../ui/a11y/textScale'
 
 export type FieldRowProps = {
   /** The control stands below its label at every text size, as wide as the row. iPhone only. */
@@ -34,7 +32,7 @@ export type FieldRowProps = {
 export function FieldRow({ below = false, children, failed, label, name, note, onLabelPress, room }: FieldRowProps) {
   const colors = useTheme()
   const { fontScale, height } = useWindowDimensions()
-  const large = fontScale > LARGE
+  const large = fontScale > LARGE_TEXT
   const stacked = below || large
   // As in `TextField`: on a phone in landscape the keyboard covers what stands below.
   const beside = height < 500 && failed && label != null

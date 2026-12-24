@@ -1,0 +1,38 @@
+import { Platform, StyleSheet, useColorScheme } from 'react-native'
+import { useTheme } from '../theme/useTheme'
+
+const IOS = Platform.OS === 'ios'
+
+/** The room beside a group, and between its edge and its content: iOS 26 lists, Material's list items. */
+export const GROUP = { margin: 16, padding: IOS ? 20 : 16 }
+
+const OUTER = IOS ? 26 : 16
+const INNER = IOS ? 0 : 4
+const GAP = IOS ? 0 : 2
+
+/** The corners of a row in a group. Android's rows stand apart by a gap, iOS draws a line (`SEPARATOR`). */
+export function groupRow(first: boolean, last: boolean) {
+  const top = first ? OUTER : INNER
+  const bottom = last ? OUTER : INNER
+  return {
+    borderBottomLeftRadius: bottom,
+    borderBottomRightRadius: bottom,
+    borderTopLeftRadius: top,
+    borderTopRightRadius: top,
+    marginHorizontal: GROUP.margin,
+    marginTop: first ? 0 : GAP,
+    overflow: 'hidden' as const,
+  }
+}
+
+/** The line below a row, null on Android. Its `left` is where the row's text starts. */
+export const SEPARATOR = IOS
+  ? ({ bottom: 0, height: StyleSheet.hairlineWidth, position: 'absolute', right: GROUP.padding } as const)
+  : null
+
+/** The grounds of a grouped page. In light mode iOS puts white groups on grey, the other way round from its cards. */
+export function useGroupColors() {
+  const { background, surface } = useTheme()
+  const swapped = useColorScheme() !== 'dark' && IOS
+  return swapped ? { group: background, page: surface } : { group: surface, page: background }
+}

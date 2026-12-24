@@ -3,12 +3,12 @@ import { useWindowDimensions } from 'react-native'
 import { useReducedMotion } from '../../../loading/reducedMotion'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
-import { LARGE } from '../tapped/FieldRow'
+import { LARGE_TEXT } from '../../../ui/a11y/textScale'
 
 /** What the grade's chip has in common on both systems. */
 export function useChipLook(gradeId: number | undefined) {
   const { muted } = useTheme()
-  const large = useWindowDimensions().fontScale > LARGE
+  const large = useWindowDimensions().fontScale > LARGE_TEXT
   const still = useReducedMotion()
   const band = getGradeBand(gradeId)
   return {

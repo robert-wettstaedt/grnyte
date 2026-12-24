@@ -145,7 +145,7 @@ export const rolePermissionsRelations = relations(rolePermissions, ({ many }) =>
   regionMembers: many(regionMembers),
 }))
 
-// Native app, first build 0.1.0, reads `id`, `auth_user_fk`.
+// Native app, first build 0.1.0, reads `id`, `auth_user_fk`, `username`.
 export const users = table(
   'users',
   {
@@ -1021,7 +1021,8 @@ export const routesToFirstAscensionistsRelations = relations(routesToFirstAscens
  * "Send" is the umbrella for all three (see CONTEXT.md); it is deliberately not a value here.
  */
 export const ascentTypeEnum: ['flash', 'redpoint', 'repeat', 'attempt'] = ['flash', 'redpoint', 'repeat', 'attempt']
-// Native app, first build 0.1.0, reads `uuid`, and writes the columns of `ascents.create`.
+// Native app, first build 0.1.0, reads every column but `accolade`, `created_at` and `deleted_at`,
+// and writes the columns of `ascents.create`.
 export const ascents = table(
   'ascents',
   {

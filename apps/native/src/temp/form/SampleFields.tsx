@@ -1,7 +1,7 @@
 import { localIsoDay } from '@grnyte/shared/i18n/relativeTime'
 import { useState } from 'react'
+import type { AscentType } from '../../ascents/types'
 import { AscentTypeField } from '../../forms/fields/choice/AscentTypeField'
-import type { AscentType } from '../../forms/fields/choice/ascentTypes'
 import { FONT_LADDER } from '../../forms/fields/grade/fixture'
 import { GradeField } from '../../forms/fields/grade/GradeField'
 import { FieldGroup } from '../../forms/fields/group/FieldGroup'

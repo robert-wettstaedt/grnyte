@@ -26,7 +26,7 @@ export function Block({ look, node }: { look: Look; node: RootContent }) {
       )
     case 'code':
       return (
-        <ScrollView horizontal style={{ backgroundColor: colors.surface, borderRadius: 6 }}>
+        <ScrollView horizontal style={{ backgroundColor: colors.fill, borderRadius: 6 }}>
           <Text selectable style={[text, MONO, { lineHeight: 20, padding: 16 }]}>
             {node.value}
           </Text>
