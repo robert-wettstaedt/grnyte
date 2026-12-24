@@ -1,5 +1,5 @@
 import { isParsedFilterActive } from '@grnyte/shared/map/explore/filter'
-import { useNavigation, usePathname } from 'expo-router'
+import { useNavigation } from 'expo-router'
 import { StackActions } from 'expo-router/react-navigation'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { Platform, useWindowDimensions, View } from 'react-native'
@@ -13,12 +13,12 @@ import { useExplore } from '../../../map/explore/state'
 import { useOpenPlace } from '../../../map/explore/useOpenPlace'
 import { useRegionLayers } from '../../../map/layers/region/useRegionLayers'
 import { useMapLayers } from '../../../map/layers/state'
-import { useLocation } from '../../../map/location/useLocation'
+import { useMapLocation } from '../../../map/location/read/LocationProvider'
 import { MarkerMap } from '../../../map/markers/MarkerMap'
 import { RESULTS } from '../../../map/place/history'
 import { PlacePanel } from '../../../map/place/panel/PlacePanel'
 import { usePlacesOpen } from '../../../map/place/places'
-import { coveredBy, mapInView } from '../../../map/place/surface'
+import { coveredBy } from '../../../map/place/surface'
 import { useBarInset } from '../../../shell/barInset'
 import type { PillOffer } from '../../../ui/pill/pill'
 import { usePillOffer } from '../../../ui/pill/usePillOffer'
@@ -49,8 +49,7 @@ export default function Explore() {
   const cover = coveredBy({ header, rest: aim, surface, window: { ...insets, height } }, Platform.OS)
   const covers = Math.max(cover.bottom, bottom)
   const regionLayers = useRegionLayers()
-  // Only while the map is in view, an open place over it included: the position is read for nothing else.
-  const location = useLocation(mapInView(usePathname()))
+  const location = useMapLocation()
   const filtered = isParsedFilterActive(filter)
   // Beside the panel an iPad has its tabs at the top, and iOS moves them down once they stand there alone.
   const withTabs = surface === 'panel' && Platform.OS === 'ios'

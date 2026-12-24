@@ -1,6 +1,6 @@
 import { resolutionAt } from '@grnyte/shared/geo/mercator'
 import { describe, expect, it } from 'vitest'
-import { circleZoom, isStale, positionFeatures, ringAround } from './features'
+import { circleZoom, isOld, isStale, positionFeatures, ringAround } from './features'
 
 /** One degree of latitude, and of longitude at the equator, in metres. */
 const DEGREE = 111_319.49
@@ -84,6 +84,13 @@ describe('positionFeatures', () => {
 
   it('is empty without a position', () => {
     expect(positionFeatures(undefined).features).toEqual([])
+  })
+})
+
+describe('isOld', () => {
+  it('counts a position as old ten minutes after the system took it', () => {
+    expect(isOld(1000, 601_000)).toBe(false)
+    expect(isOld(1000, 601_001)).toBe(true)
   })
 })
 

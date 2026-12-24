@@ -17,13 +17,14 @@
   import { reorderBlocks } from '$lib/entities/guidebook/block/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { runCommand } from '$lib/infra/remote/access/mutation'
-  import { haversineMetres, sectorReferencePoint, type Coords } from '$lib/map/base/map'
+  import { sectorReferencePoint, type Coords } from '$lib/map/base/map'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { motion, prefersStill } from '$lib/ui/context/motion.svelte'
   import { notifyError } from '$lib/ui/context/toast/toast'
   import { back } from '$lib/ui/navigation/navigation.svelte'
   import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
+  import { haversineMetres } from '@grnyte/shared/geo/distance'
   import { untrack } from 'svelte'
   import {
     dragHandle,

@@ -13,7 +13,12 @@ function Crag({ at, open, places = CRAG, zoom }: { at?: string; open?: string; p
       // A sheet over the lower third.
       bottom={280}
       covered={[60, 0, 280, 0]}
-      location={{ locate: () => Promise.resolve(false), shown: false }}
+      location={{
+        access: { approximate: false, asked: false, granted: false },
+        locate: () => Promise.resolve(false),
+        looking: false,
+        shown: false,
+      }}
       onCredits={() => undefined}
       onLayers={() => undefined}
       onSelect={setSelected}

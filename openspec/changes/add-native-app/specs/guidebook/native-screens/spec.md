@@ -45,19 +45,14 @@ Save SHALL store the place or route for the person and show its state; while the
 - **WHEN** a person is offline on a route page
 - **THEN** save is shown as unavailable
 
-### Requirement: Detail screens ask for location only on a person's request
+### Requirement: The distance sort asks for location only when chosen
 
-Opening a guidebook screen SHALL NOT ask for location permission. With precise location granted, a place's location line SHALL show its distance from the person's last known position. When permission was not asked yet, the line SHALL offer to show the distance, and asking happens on that tap or on choosing the distance sort. When permission is denied or only approximate, the app SHALL show no distance and SHALL NOT offer the distance sort.
-
-#### Scenario: First visit
-
-- **WHEN** a person who was never asked opens a block
-- **THEN** no permission prompt appears, and the location line offers "Show distance"
+Opening the routes list SHALL NOT ask for location permission. When permission was not asked yet, choosing the distance sort SHALL ask. When permission is denied or only approximate, the app SHALL NOT offer the distance sort.
 
 #### Scenario: Approximate location
 
 - **WHEN** a person granted only approximate location
-- **THEN** no distance is shown and the routes list does not offer sorting by distance
+- **THEN** the routes list does not offer sorting by distance
 
 ### Requirement: The routes list can be searched, sorted and filtered the platform's way
 
