@@ -1,0 +1,18 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1271
+x-paths:
+  - apps/native/src/settings/**
+  - 'apps/native/src/app/(tabs)/profile/**'
+  - apps/native/src/sync/**
+  - apps/native/src/ui/refusals/refusals.tsx
+  - apps/native/src/stories.test.ts
+  - apps/native/AGENTS.md
+  - packages/shared/messages/**
+  - packages/shared/src/entities/membership/user/**
+  - packages/shared/src/queue/queueable.ts
+  - apps/web/src/lib/entities/membership/user/write/mutators.ts
+  - apps/web/src/lib/entities/membership/user/model/dto.ts
+  - apps/web/src/lib/infra/db/schema/schema.ts
+  - apps/web/src/lib/sync/powersync/queue/contract/**
+  - apps/native/src/map/sheet/**

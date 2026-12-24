@@ -2,6 +2,7 @@ import { markFeedSeenQueue, markReadQueue } from '#entities/feed/notification/qu
 import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '#entities/feed/reaction/queue'
 import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '#entities/logbook/ascent/queue'
 import { favoriteQueue } from '#entities/logbook/favorite/queue'
+import { settingsQueue } from '#entities/membership/user/queue'
 import type { QueueEntry } from '#queue/queue'
 
 /** The mutators both apps queue on the device instead of sending at once, by name. Each one must deduplicate on a key in
@@ -17,6 +18,12 @@ export const sharedQueueable: Record<string, QueueEntry<never>> = {
   'reactions.postComment': postCommentQueue as QueueEntry<never>,
   'reactions.restoreComment': restoreCommentQueue as QueueEntry<never>,
   'reactions.toggle': reactionQueue as QueueEntry<never>,
+}
+
+/** What the native app queues: a settings choice too, which the web app still sends at once. */
+export const nativeQueueable: Record<string, QueueEntry<never>> = {
+  ...sharedQueueable,
+  'users.updateSettings': settingsQueue as QueueEntry<never>,
 }
 
 /** Read state, not the person's changes: the sign-out prompt never counts these, though the drain still sends them. */

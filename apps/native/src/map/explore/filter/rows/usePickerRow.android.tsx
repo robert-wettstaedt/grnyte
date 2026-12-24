@@ -1,4 +1,4 @@
-import { Icon, ListItem, type PickerItemValue } from '@expo/ui'
+import { Icon, ListItem, Row, Text, type PickerItemValue } from '@expo/ui'
 import { DropdownMenu, useMaterialColors } from '@expo/ui/jetpack-compose'
 import { useState } from 'react'
 import { menuOptions } from '../../../../forms/fields/choice/menuOptions.android'
@@ -13,25 +13,37 @@ export function usePickerRow() {
   const [open, setOpen] = useState<string>()
   const close = () => setOpen(undefined)
 
-  return <Value extends PickerItemValue>({ label, onChange, options, value }: PickerRowProps<Value>) => (
-    <ListItem
-      onPress={() => setOpen(label)}
-      supportingText={options.find((option) => option.value === value)?.label ?? ''}
-      trailing={
-        <DropdownMenu expanded={open === label} onDismissRequest={close}>
-          <DropdownMenu.Trigger>
-            <Icon color={onSurfaceVariant} name={nativeIcon('chevron-down')} size={24} />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Items>
-            {menuOptions(options, value, secondaryContainer, (picked) => {
-              onChange(picked)
-              close()
-            })}
-          </DropdownMenu.Items>
-        </DropdownMenu>
-      }
-    >
-      {label}
-    </ListItem>
-  )
+  return <Value extends PickerItemValue>({ detail, label, onChange, options, value }: PickerRowProps<Value>) => {
+    const chosen = options.find((option) => option.value === value)?.label ?? ''
+    const arrow = <Icon color={onSurfaceVariant} name={nativeIcon('chevron-down')} size={24} />
+    return (
+      <ListItem
+        onPress={() => setOpen(label)}
+        // With a line of detail below the name, the choice moves to the row's end, Material's trailing text.
+        supportingText={detail ?? chosen}
+        trailing={
+          <DropdownMenu expanded={open === label} onDismissRequest={close}>
+            <DropdownMenu.Trigger>
+              {detail ? (
+                <Row alignment="center" spacing={8}>
+                  <Text textStyle={{ color: onSurfaceVariant }}>{chosen}</Text>
+                  {arrow}
+                </Row>
+              ) : (
+                arrow
+              )}
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Items>
+              {menuOptions(options, value, secondaryContainer, (picked) => {
+                onChange(picked)
+                close()
+              })}
+            </DropdownMenu.Items>
+          </DropdownMenu>
+        }
+      >
+        {label}
+      </ListItem>
+    )
+  }
 }

@@ -29,6 +29,8 @@ const ROUTE_ONLY = [
   join('forms', 'actions', 'FormBar.android.tsx'),
   join('forms', 'actions', 'FormBar.tsx'),
   join('forms', 'FormScreen.tsx'),
+  join('settings', 'SettingsButton.android.tsx'),
+  join('settings', 'SettingsButton.tsx'),
   join('start', 'SignedOutStack.tsx'),
 ]
 

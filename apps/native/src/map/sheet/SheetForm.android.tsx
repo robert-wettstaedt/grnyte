@@ -5,13 +5,13 @@ import { ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 /** As `SheetForm.tsx`. `FieldGroup` scrolls by itself, but the sheet does not notice and takes every drag. */
-export function SheetForm({ children }: { children: ReactNode }) {
+export function SheetForm({ bottom, children }: { bottom?: number; children: ReactNode }) {
   const insets = useSafeAreaInsets()
   return (
     <ScrollView
       contentContainerStyle={{
         padding: 16,
-        paddingBottom: insets.bottom + 16,
+        paddingBottom: (bottom ?? insets.bottom) + 16,
         paddingLeft: insets.left + 16,
         paddingRight: insets.right + 16,
       }}
