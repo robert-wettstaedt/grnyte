@@ -82,6 +82,9 @@ By concern, no barrels:
   `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception, to go with
   `src/temp/debug/` (#1150): the transport switch and `reconnect` in `sync/start.ts`, and `marks` in
   `sync/native.ts`, exist only for the debug screen.
+- `src/settings/`: the settings page's rows (`SettingsForm`) and the gear that opens it. The screen is its route,
+  `(tabs)/profile/settings.tsx`: it reads the account's `user_settings` row and queues a choice as
+  `users.updateSettings`, which only the native app's queue list (`nativeQueueable`) holds.
 - `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps. Colors may use a
   Reanimated transition instead, with duration 0 under reduced motion.
 

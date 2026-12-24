@@ -2600,6 +2600,8 @@
   "settings_gradeScaleV": "V-scale",
   "settings_invitations": "Invitations",
   "settings_language": "Language",
+  "settings_languageContact": "Messages",
+  "settings_languageContactDetail": "Emails and notifications",
   "settings_languageHint": "For the app on this device.",
   "settings_legal": "Legal",
   "settings_mailForwardingOff": "Mail to this address does not reach you",

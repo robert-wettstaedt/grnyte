@@ -1,5 +1,5 @@
 import { channelFor } from '@grnyte/shared/push/channel'
-import { sharedQueueable } from '@grnyte/shared/queue/queueable'
+import { nativeQueueable } from '@grnyte/shared/queue/queueable'
 import { PowerSyncDatabase } from '@powersync/react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { requireNativeModule } from 'expo'
@@ -214,7 +214,7 @@ export const app = createStart({
   // Without the notification permission both do nothing.
   refused: (db, intent) =>
     notify(async () => {
-      const content = await refusalNotice(db, sharedQueueable, intent, AppState.currentState === 'active')
+      const content = await refusalNotice(db, nativeQueueable, intent, AppState.currentState === 'active')
       if (content != null) await scheduleNotificationAsync({ content, trigger: { channelId: await channel() } })
     }),
   remind: (queued) => notify(() => remind(queued)),

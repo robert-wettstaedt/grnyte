@@ -573,5 +573,15 @@
       ],
       "topoId": 9
     }
+  ],
+  "users.updateSettings": [
+    {
+      "contactLocale": "de",
+      "gradingScale": "V",
+      "unitSystem": "imperial"
+    },
+    {
+      "unitSystem": null
+    }
   ]
 }

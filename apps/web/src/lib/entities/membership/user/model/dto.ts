@@ -1,7 +1,8 @@
 import { usernameSchema } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
-import { locales, type Locale } from '$lib/paraglide/runtime'
+import { type Locale } from '$lib/paraglide/runtime'
 import type { GradingScale } from '@grnyte/shared/entities/guidebook/grade/label'
+import { settingsArgs } from '@grnyte/shared/entities/membership/user/schema'
 
 export type { GradingScale }
 export type UnitSystem = 'imperial' | 'metric'
@@ -49,12 +50,11 @@ export interface UserSettings {
 
 export const updateUsernameSchema = z.object({ username: usernameSchema })
 
+// `contactLocale` is written from EXPLICIT picks only (the settings email and notification language row), never from an
+// auto-detected browser language: one visit on a colleague's German laptop must not silently switch which language we
+// mail somebody in.
 export const userSettingsSchema = z.object({
-  // Written from EXPLICIT picks only (the settings email and notification language row), never from an auto-detected
-  // browser language: one visit on a colleague's German laptop must not silently switch which
-  // language we mail somebody in.
-  contactLocale: z.optional(z.enum(locales)),
-  gradingScale: z.optional(z.enum(['FB', 'V'])),
+  ...settingsArgs.shape,
   // The six push switches. They govern push and nothing else: what lands in the inbox and what
   // lands in the feed is not affected by any of them.
   notifyAscents: z.optional(z.boolean()),
@@ -63,6 +63,4 @@ export const userSettingsSchema = z.object({
   notifyDirected: z.optional(z.boolean()),
   notifyGuidebookEdits: z.optional(z.boolean()),
   notifyReactions: z.optional(z.boolean()),
-  // null follows the locale.
-  unitSystem: z.optional(z.nullable(z.enum(['metric', 'imperial']))),
 })

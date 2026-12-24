@@ -194,6 +194,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   userSettings: one(userSettings, { fields: [users.userSettingsFk], references: [userSettings.id] }),
 }))
 
+// Native app, first build 0.1.0, reads `contact_locale`, `grading_scale`, `unit_system`.
 export const userSettings = table(
   'user_settings',
   {

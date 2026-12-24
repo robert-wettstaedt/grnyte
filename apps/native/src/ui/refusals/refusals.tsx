@@ -1,5 +1,5 @@
 import { settle, type Refusal } from '@grnyte/shared/queue/queue'
-import { sharedQueueable } from '@grnyte/shared/queue/queueable'
+import { nativeQueueable } from '@grnyte/shared/queue/queueable'
 import { readRefusals } from '@grnyte/shared/queue/refusals'
 import { usePowerSync, useStatus } from '@powersync/react'
 import { useEffect, useRef, useState } from 'react'
@@ -114,7 +114,7 @@ function useRefusals() {
     const read = async () => {
       const asked = ++latest
       try {
-        const next = await readRefusals(db, sharedQueueable)
+        const next = await readRefusals(db, nativeQueueable)
         // A slower older read must not bring a dismissed one back.
         if (asked === latest) setRefusals((held) => (held.length + next.length === 0 ? held : next))
       } catch (cause) {

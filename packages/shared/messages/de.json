@@ -2609,6 +2609,8 @@
   "settings_gradeScaleV": "V-Skala",
   "settings_invitations": "Einladungen",
   "settings_language": "Sprache",
+  "settings_languageContact": "Mitteilungen",
+  "settings_languageContactDetail": "E-Mails und Benachrichtigungen",
   "settings_languageHint": "Für die App auf diesem Gerät.",
   "settings_legal": "Rechtliches",
   "settings_mailForwardingOff": "E-Mails an diese Adresse erreichen dich nicht",

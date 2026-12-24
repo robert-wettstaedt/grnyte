@@ -2,7 +2,7 @@ import { checkSession, type SessionAuth, type StoredSession } from '@grnyte/shar
 import { buildCollections, type Collections } from '@grnyte/shared/powersync/collections'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { createUploader, queuedChanges, queuedWrites } from '@grnyte/shared/queue/queue'
-import { READ_STATE, sharedQueueable } from '@grnyte/shared/queue/queueable'
+import { nativeQueueable, READ_STATE } from '@grnyte/shared/queue/queueable'
 import {
   SyncStreamConnectionMethod,
   type AbstractPowerSyncDatabase,
@@ -183,7 +183,7 @@ export function createStart(deps: StartDeps) {
     cleared = false
     const db = deps.database.open(account, deviceSchema)
     const upload = createUploader({
-      entries: sharedQueueable,
+      entries: nativeQueueable,
       outdated: deps.outdated,
       refused: (...told) => deps.refused(db, ...told),
       send: createSend({
