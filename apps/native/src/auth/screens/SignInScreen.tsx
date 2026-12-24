@@ -1,7 +1,7 @@
 import { passwordSchema } from '@grnyte/shared/forms/account'
 import { useRef, useState } from 'react'
 import { FormButton } from '../../forms/actions/FormButton'
-import { FieldGroup } from '../../forms/fields/FieldGroup'
+import { FieldGroup } from '../../forms/fields/group/FieldGroup'
 import type { FieldRef } from '../../forms/fields/text/field'
 import { TextField } from '../../forms/fields/text/TextField'
 import { useFormCheck } from '../../forms/useFormCheck'

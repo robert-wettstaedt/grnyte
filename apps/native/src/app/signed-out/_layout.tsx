@@ -1,10 +1,10 @@
-import { Stack, useRouter } from 'expo-router'
+import { Stack } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { Platform } from 'react-native'
 import { FlowContext } from '../../auth/signedOut/FlowContext'
 import type { Held } from '../../auth/signedOut/next'
 import { useRoot } from '../../auth/signedOut/RootContext'
-import { RoundButton } from '../../button/RoundButton'
+import { BackButton } from '../../button/BackButton'
 import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 import { ConfirmHost } from '../../ui/confirm/ConfirmHost'
@@ -14,7 +14,6 @@ export default function SignedOut() {
   // Passed to each title: the compiler would keep a title that reads the language by itself.
   const { locale } = useRoot()
   const colors = useTheme()
-  const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [held, setHeld] = useState<Held>({})
   const flow = useMemo(() => ({ busy, held, setBusy, setHeld }), [busy, held])
@@ -34,15 +33,7 @@ export default function SignedOut() {
           ...Platform.select({
             android: {
               headerBackVisible: false,
-              headerLeft: () => (
-                <RoundButton
-                  flat
-                  icon="arrow-left"
-                  label={m.common_back({}, { locale })}
-                  onPress={router.back}
-                  testID="back"
-                />
-              ),
+              headerLeft: () => <BackButton label={m.common_back({}, { locale })} />,
             },
           }),
         }}

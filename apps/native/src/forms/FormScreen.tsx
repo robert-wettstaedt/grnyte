@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { Refusal } from '../auth/api'
 import type { Action } from './actions/bar'
 import { FormBar } from './actions/FormBar'
-import { CheckContext } from './fields/CheckContext'
+import { CheckContext } from './fields/check/CheckContext'
 import { FormBody } from './FormBody'
 import { useFormCheck } from './useFormCheck'
 

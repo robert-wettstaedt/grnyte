@@ -2,7 +2,7 @@ import { Host, Text as MaterialText, SegmentedButton, SingleChoiceSegmentedButto
 import { fillMaxWidth, testID } from '@expo/ui/jetpack-compose/modifiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { Text, View } from 'react-native'
-import { useTheme } from '../../theme/useTheme'
+import { useTheme } from '../../../theme/useTheme'
 import type { ChoiceFieldProps } from './choice'
 
 // shortcut: Material's older segmented button, until `@expo/ui` has the connected button group that replaces it.
@@ -18,7 +18,10 @@ export function ChoiceField<Value extends string>({
   const colors = useTheme()
   return (
     <View accessibilityLabel={label} accessibilityRole="radiogroup" style={{ gap: 6 }}>
-      <Text style={{ color: colors.muted, fontSize: 12, paddingHorizontal: 16 }}>{label}</Text>
+      {/* The group already says it. */}
+      <Text importantForAccessibility="no" style={{ color: colors.muted, fontSize: 12, paddingHorizontal: 16 }}>
+        {label}
+      </Text>
       <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint} style={{ width: '100%' }}>
         <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
           {options.map((option) => (

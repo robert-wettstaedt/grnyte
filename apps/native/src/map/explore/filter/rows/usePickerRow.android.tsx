@@ -1,6 +1,7 @@
 import { Icon, ListItem, type PickerItemValue } from '@expo/ui'
-import { DropdownMenu, SelectableDropdownMenuItem, Text, useMaterialColors } from '@expo/ui/jetpack-compose'
+import { DropdownMenu, useMaterialColors } from '@expo/ui/jetpack-compose'
 import { useState } from 'react'
+import { menuOptions } from '../../../../forms/fields/choice/menuOptions.android'
 import { nativeIcon } from '../../../../icons/nativeIcon'
 import type { PickerRowProps } from './usePickerRow'
 
@@ -22,24 +23,10 @@ export function usePickerRow() {
             <Icon color={onSurfaceVariant} name={nativeIcon('chevron-down')} size={24} />
           </DropdownMenu.Trigger>
           <DropdownMenu.Items>
-            {options.map((option) => (
-              <SelectableDropdownMenuItem
-                colors={{ selectedContainerColor: secondaryContainer }}
-                key={option.value}
-                onClick={() => {
-                  onChange(option.value)
-                  close()
-                }}
-                selected={option.value === value}
-              >
-                <SelectableDropdownMenuItem.Text>
-                  <Text>{option.label}</Text>
-                </SelectableDropdownMenuItem.Text>
-                <SelectableDropdownMenuItem.SelectedLeadingIcon>
-                  <Icon name={nativeIcon('check')} size={20} />
-                </SelectableDropdownMenuItem.SelectedLeadingIcon>
-              </SelectableDropdownMenuItem>
-            ))}
+            {menuOptions(options, value, secondaryContainer, (picked) => {
+              onChange(picked)
+              close()
+            })}
           </DropdownMenu.Items>
         </DropdownMenu>
       }

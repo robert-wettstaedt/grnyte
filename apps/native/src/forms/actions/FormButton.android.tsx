@@ -1,4 +1,5 @@
 import {
+  Box,
   Button,
   CircularProgressIndicator,
   FlowRow,
@@ -6,8 +7,9 @@ import {
   OutlinedButton,
   Text,
   TextButton,
+  useMaterialColors,
 } from '@expo/ui/jetpack-compose'
-import { align, fillMaxWidth, semantics, size, testID as tag } from '@expo/ui/jetpack-compose/modifiers'
+import { align, alpha, fillMaxWidth, semantics, size, testID as tag } from '@expo/ui/jetpack-compose/modifiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { useTheme } from '../../theme/useTheme'
 import { flags, type FormButtonProps } from './button'
@@ -17,25 +19,35 @@ export function FormButton(props: FormButtonProps) {
   const { label, lead, onPress, testID } = props
   const { busy, off, outlined, quiet, wide } = flags(props)
   const colors = useTheme()
+  const { onError } = useMaterialColors({ seedColor: BRAND_COLORS.light.tint })
   const Kind = quiet ? TextButton : outlined ? OutlinedButton : Button
-  const ink = quiet ? colors.tint : outlined ? colors.text : colors.onTint
+  const ink = quiet ? colors.tint : outlined ? colors.text : props.destructive ? onError : colors.onTint
   const button = (
     <Kind
-      colors={quiet || outlined ? { contentColor: ink } : { containerColor: colors.tint, contentColor: ink }}
+      colors={
+        quiet || outlined
+          ? { contentColor: ink }
+          : { containerColor: props.destructive ? colors.error : colors.tint, contentColor: ink }
+      }
       enabled={!busy && !off}
       // A working button shows no text.
       modifiers={[tag(testID), semantics({ contentDescription: label }), ...(wide ? [fillMaxWidth()] : [])]}
       onClick={onPress}
     >
-      {busy ? (
-        <CircularProgressIndicator
-          color={quiet || outlined ? colors.tint : ink}
-          modifiers={[size(20, 20)]}
-          strokeWidth={2}
-        />
-      ) : (
-        <Text style={{ textAlign: 'center', typography: 'labelLarge' }}>{label}</Text>
-      )}
+      <Box contentAlignment="center">
+        {/* Stays below the spinner, so that the button keeps its size. */}
+        <Text modifiers={busy ? [alpha(0)] : []} style={{ textAlign: 'center', typography: 'labelLarge' }}>
+          {label}
+        </Text>
+        {busy && (
+          <CircularProgressIndicator
+            // The button is disabled meanwhile, and its fill grey.
+            color={props.destructive ? colors.error : colors.tint}
+            modifiers={[size(20, 20)]}
+            strokeWidth={2}
+          />
+        )}
+      </Box>
     </Kind>
   )
   // A row takes the page's width too: only then does it wrap at large text.

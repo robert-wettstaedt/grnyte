@@ -20,7 +20,7 @@ Every add, edit, log, report and remove form, and every settings form that chang
 
 ### Requirement: Cancel and Save sit where each platform puts them
 
-On iOS a form SHALL show Cancel as a close cross on the leading side and Save as a checkmark, in the prominent style, on the trailing side of its top bar, so that long words leave the title its room. An action that keeps no input (Delete, Next) SHALL stay a word. On Android it SHALL show a close cross on the leading side and Save as a text action on the trailing side. Save SHALL name the action (Save, Log, Delete), never Done or OK. Where an icon stands for an action, a screen reader SHALL read that name.
+On iOS a form SHALL show Cancel as a close cross on the leading side and Save as a checkmark, in the prominent style, on the trailing side of its top bar, so that long words leave the title its room. An action that keeps no input (Delete, Next) SHALL stay a word. On Android it SHALL show a close cross on the leading side and Save as a filled button with its word on the trailing side, in the error color where it destroys. Save SHALL name the action (Save, Log, Delete), never Done or OK. Where an icon stands for an action, a screen reader SHALL read that name.
 
 #### Scenario: Logging an ascent on Android
 

@@ -1607,6 +1607,7 @@
       }
     }
   ],
+  "form_choose": "Choose",
   "form_discard": "Discard changes",
   "form_leaveConfirm": "Leave without saving your changes?",
   "form_noAdminPermission": "You can view this, but changing it needs admin access in this region. Ask a region admin.",

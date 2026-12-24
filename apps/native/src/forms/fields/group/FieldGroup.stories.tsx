@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { nothing } from '../../auth/story.harness'
-import { FormBody } from '../FormBody'
-import { CheckContext } from './CheckContext'
+import { nothing } from '../../../auth/story.harness'
+import { FormBody } from '../../FormBody'
+import { CheckContext } from '../check/CheckContext'
+import { TextField } from '../text/TextField'
 import { FieldGroup } from './FieldGroup'
-import { TextField } from './text/TextField'
 
 const meta = {
   args: {

@@ -32,6 +32,7 @@ import { useWindowDimensions } from 'react-native'
 import { nativeIcon } from '../../../icons/nativeIcon'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
+import { useMargin } from '../group/useMargin'
 import { isSecret, type TextFieldProps } from './field'
 import { KINDS } from './kinds'
 import { useField } from './useField'
@@ -44,7 +45,7 @@ export function TextField(props: TextFieldProps) {
   const { kind = 'text', label, name, placeholder, value } = props
   const colors = useTheme()
   const text = useNativeState(value)
-  const field = useField<SecureFieldRef>(props)
+  const field = useField<SecureFieldRef>(props, text)
   const { failed, focus, missed, note, onChangeText, ref, submit } = field
   const secret = isSecret(kind)
   const [shown, setShown] = useReveal()
@@ -73,7 +74,7 @@ export function TextField(props: TextFieldProps) {
       modifiers={[
         frame({ alignment: 'leading', maxWidth: Infinity }),
         // The row's own insets would take no tap.
-        padding({ horizontal: 16, vertical: 12 }),
+        padding({ horizontal: useMargin(), vertical: 12 }),
         contentShape(shapes.rectangle()),
         onTapGesture(focus),
         listRowInsets(NO_INSETS),

@@ -3,7 +3,9 @@ import _add from '@expo/material-symbols/add.xml'
 import _alternate_email from '@expo/material-symbols/alternate_email.xml'
 import _arrow_back from '@expo/material-symbols/arrow_back.xml'
 import _arrow_forward from '@expo/material-symbols/arrow_forward.xml'
+import _bolt from '@expo/material-symbols/bolt.xml'
 import _bookmark from '@expo/material-symbols/bookmark.xml'
+import _calendar_today from '@expo/material-symbols/calendar_today.xml'
 import _chat_bubble from '@expo/material-symbols/chat_bubble.xml'
 import _check from '@expo/material-symbols/check.xml'
 import _chevron_left from '@expo/material-symbols/chevron_left.xml'
@@ -80,7 +82,9 @@ import _volume_off from '@expo/material-symbols/volume_off.xml'
 import _warning from '@expo/material-symbols/warning.xml'
 import _wifi_off from '@expo/material-symbols/wifi_off.xml'
 import _workspace_premium from '@expo/material-symbols/workspace_premium.xml'
+import _bolt_fill from '../../assets/icons/bolt_fill.xml'
 import _bookmark_fill from '../../assets/icons/bookmark_fill.xml'
+import _circle_dashed from '../../assets/icons/circle_dashed.xml'
 import _flag_fill from '../../assets/icons/flag_fill.xml'
 import _my_location_fill from '../../assets/icons/my_location_fill.xml'
 import _play_arrow_fill from '../../assets/icons/play_arrow_fill.xml'
@@ -92,11 +96,14 @@ export const MD_DRAWABLES: Record<string, number> = {
   alternate_email: _alternate_email,
   arrow_back: _arrow_back,
   arrow_forward: _arrow_forward,
+  bolt: _bolt,
   bookmark: _bookmark,
+  calendar_today: _calendar_today,
   chat_bubble: _chat_bubble,
   check: _check,
   chevron_left: _chevron_left,
   chevron_right: _chevron_right,
+  circle_dashed: _circle_dashed,
   close: _close,
   close_fullscreen: _close_fullscreen,
   cloud: _cloud,
@@ -172,6 +179,7 @@ export const MD_DRAWABLES: Record<string, number> = {
 }
 
 export const MD_FILLED_DRAWABLES: Record<string, number> = {
+  bolt: _bolt_fill,
   bookmark: _bookmark_fill,
   flag: _flag_fill,
   my_location: _my_location_fill,

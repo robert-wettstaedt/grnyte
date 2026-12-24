@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router'
 import { View } from 'react-native'
+import { backBar } from '../../button/backBar.android'
 import { useTheme } from '../../theme/useTheme'
 import { TITLE } from './sheetTitle'
 
@@ -24,6 +25,7 @@ export function SheetStack() {
       />
       <Stack
         screenOptions={{
+          ...backBar,
           headerShadowVisible: false,
           headerStyle: { backgroundColor: background },
           headerTitleStyle: TITLE,

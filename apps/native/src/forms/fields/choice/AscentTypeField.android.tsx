@@ -1,0 +1,98 @@
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import Animated from 'react-native-reanimated'
+import { Icon } from '../../../icons/Icon'
+import { useReducedMotion } from '../../../loading/reducedMotion'
+import { m } from '../../../paraglide/messages'
+import { useTheme } from '../../../theme/useTheme'
+import { useCheck } from '../check/useCheck'
+import { useFieldLook } from '../text/fieldLook.android'
+import { groundOf, tileRows, type AscentTypeFieldProps } from './ascentTypes'
+
+const Tile = Animated.createAnimatedComponent(Pressable)
+
+/** As `AscentTypeField.tsx`. Material's segmented button swaps the icon of the chosen one for a check mark. */
+export function AscentTypeField(props: AscentTypeFieldProps) {
+  const { name, onChange, optional, value } = props
+  const label = m.ascents_form_typeLabel()
+  const colors = useTheme()
+  const { failed, note } = useCheck({ ...props, label })
+  const { box, faint } = useFieldLook(failed)
+  const still = useReducedMotion()
+  const rows = tileRows(useWindowDimensions().fontScale)
+  return (
+    <View accessibilityLabel={label} accessibilityRole="radiogroup" style={[box, styles.field]}>
+      {/* The group already says it. */}
+      <Text importantForAccessibility="no" style={[styles.label, { color: failed ? colors.error : colors.text }]}>
+        {label}
+      </Text>
+      {rows.map((row) => (
+        <View key={row[0].type} style={styles.row}>
+          {row.map(({ color, icon, label: word, type }) => {
+            const chosen = type === value
+            return (
+              <View key={type} style={styles.clip}>
+                <Tile
+                  accessibilityLabel={word}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: chosen }}
+                  android_ripple={{ color: groundOf(color), foreground: true }}
+                  onPress={() => onChange(chosen && optional ? undefined : type)}
+                  style={[
+                    styles.tile,
+                    rows.length === 4 && styles.wide,
+                    {
+                      // Its own color without any of it: "transparent" would blend through black.
+                      backgroundColor: chosen ? groundOf(color) : `${color}00`,
+                      borderColor: chosen ? color : faint,
+                      transitionDuration: still ? 0 : 250,
+                      transitionProperty: ['backgroundColor', 'borderColor'],
+                    },
+                  ]}
+                  testID={`${name}-${type}`}
+                >
+                  <Icon {...icon} color={color} />
+                  <Text
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                    numberOfLines={1}
+                    style={[rows.length === 1 ? styles.small : styles.word, { color: colors.text }]}
+                  >
+                    {word}
+                  </Text>
+                </Tile>
+              </View>
+            )
+          })}
+        </View>
+      ))}
+      {note != null && (
+        <Text style={[styles.note, { color: failed ? colors.error : colors.muted }]} testID={`${name}-note`}>
+          {note}
+        </Text>
+      )}
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  // Android's ripple keeps to a parent's round corners, never to its own.
+  clip: { borderRadius: 12, flex: 1, overflow: 'hidden' },
+  field: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
+  label: { fontSize: 16, lineHeight: 24 },
+  note: { fontSize: 12, lineHeight: 16 },
+  row: { flexDirection: 'row', gap: 6 },
+  small: { fontSize: 11, fontWeight: '600', textAlign: 'center' },
+  tile: {
+    alignItems: 'center',
+    borderRadius: 12,
+    borderWidth: 1,
+    flexGrow: 1,
+    gap: 6,
+    justifyContent: 'center',
+    minHeight: 64,
+    paddingHorizontal: 2,
+    paddingVertical: 10,
+  },
+  wide: { flexDirection: 'row' },
+  word: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
+})

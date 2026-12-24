@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import { Platform, useWindowDimensions } from 'react-native'
 import { FormButton } from '../../forms/actions/FormButton'
-import { CheckContext } from '../../forms/fields/CheckContext'
+import { CheckContext } from '../../forms/fields/check/CheckContext'
 import { FormBody } from '../../forms/FormBody'
 import type { useFormCheck } from '../../forms/useFormCheck'
 import { ActionButton } from './ActionButton'

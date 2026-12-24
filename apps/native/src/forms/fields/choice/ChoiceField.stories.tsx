@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { nothing } from '../../auth/story.harness'
-import { FormBody } from '../FormBody'
+import { nothing } from '../../../auth/story.harness'
+import { inForm } from '../check/story.harness'
 import { ChoiceField } from './ChoiceField'
-import { FieldGroup } from './FieldGroup'
 
 const meta = {
   args: {
@@ -17,15 +16,7 @@ const meta = {
     value: 'FB',
   },
   component: ChoiceField,
-  decorators: [
-    (Story) => (
-      <FormBody busy={false} title="Sample form">
-        <FieldGroup>
-          <Story />
-        </FieldGroup>
-      </FormBody>
-    ),
-  ],
+  decorators: [inForm],
 } satisfies Meta<typeof ChoiceField>
 
 export default meta

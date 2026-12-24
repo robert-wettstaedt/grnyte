@@ -14,9 +14,12 @@ export const KINDS: Record<
     // As the web's code field: large, spaced digits in the middle.
     style: { fontFamily: 'monospace', fontSize: 22, letterSpacing: 6, textAlign: 'center' },
   },
+  decimal: { keyboard: { keyboardType: 'decimal' } },
   email: { autofill: 'username', keyboard: { ...AS_TYPED, keyboardType: 'email' } },
   newPassword: { autofill: 'new-password', keyboard: { ...AS_TYPED, keyboardType: 'password' } },
+  number: { keyboard: { keyboardType: 'number' } },
   password: { autofill: 'password', keyboard: { ...AS_TYPED, keyboardType: 'password' } },
+  signed: { keyboard: { keyboardType: 'decimal' } },
   text: { keyboard: { capitalization: 'sentences' } },
   username: { autofill: 'username-new', keyboard: AS_TYPED },
 }

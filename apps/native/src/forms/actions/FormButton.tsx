@@ -11,6 +11,7 @@ import {
   listRowBackground,
   listRowInsets,
   listRowSeparator,
+  tint,
 } from '@expo/ui/swift-ui/modifiers'
 import { useTheme } from '../../theme/useTheme'
 import { flags, type FormButtonProps } from './button'
@@ -38,6 +39,7 @@ export function FormButton(props: FormButtonProps) {
         modifiers={[
           buttonStyle(quiet ? 'borderless' : outlined ? 'bordered' : 'borderedProminent'),
           controlSize(quiet ? 'regular' : 'large'),
+          ...(props.destructive ? [tint(colors.error)] : []),
           disabled(busy || off),
           // A working button shows no text.
           accessibilityLabel(label),
