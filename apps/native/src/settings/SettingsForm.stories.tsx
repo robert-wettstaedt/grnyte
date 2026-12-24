@@ -3,9 +3,17 @@ import { useState } from 'react'
 import { SettingsForm, type Settings } from './SettingsForm'
 
 /** Keeps a choice, as the device does. */
-function Kept({ start }: { start: Settings }) {
+function Kept({ language, start }: { language: Settings['contactLocale']; start: Settings }) {
   const [settings, setSettings] = useState(start)
-  return <SettingsForm onChange={(choice) => setSettings({ ...settings, ...choice })} settings={settings} />
+  return (
+    <SettingsForm
+      language={language}
+      onChange={(choice) => setSettings({ ...settings, ...choice })}
+      onLanguage={() => {}}
+      onNotifications={() => {}}
+      settings={settings}
+    />
+  )
 }
 
 const meta = { component: Kept } satisfies Meta<typeof Kept>
@@ -14,9 +22,9 @@ type Story = StoryObj<typeof meta>
 
 /** A new account: everything as the server starts it. */
 export const Defaults: Story = {
-  args: { start: { contactLocale: 'en', gradingScale: 'FB', unitSystem: null } },
+  args: { language: 'en', start: { contactLocale: 'en', gradingScale: 'FB', unitSystem: null } },
 }
 /** Every select off its default. */
 export const Chosen: Story = {
-  args: { start: { contactLocale: 'de', gradingScale: 'V', unitSystem: 'imperial' } },
+  args: { language: 'de', start: { contactLocale: 'en', gradingScale: 'V', unitSystem: 'imperial' } },
 }

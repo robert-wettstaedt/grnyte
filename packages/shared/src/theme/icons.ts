@@ -34,6 +34,7 @@ export const ICONS = {
   crown: { lucide: 'crown', md: 'crown', sf: 'crown' },
   edit: { lucide: 'square-pen', md: 'edit_square', sf: 'square.and.pencil' },
   explore: { lucide: 'compass', md: 'explore', sf: 'map' },
+  'external-link': { lucide: 'external-link', md: 'open_in_new', sf: 'arrow.up.forward' },
   eye: { lucide: 'eye', md: 'visibility', sf: 'eye' },
   'eye-off': { lucide: 'eye-off', md: 'visibility_off', sf: 'eye.slash' },
   feed: { lucide: 'newspaper', md: 'dynamic_feed', sf: 'newspaper' },
