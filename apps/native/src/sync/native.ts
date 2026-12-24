@@ -33,6 +33,7 @@ import { guard } from '../auth/guard'
 import { sessionStore } from '../auth/session'
 import { followSystem } from '../i18n/locale'
 import { m } from '../paraglide/messages'
+import { getLocale } from '../paraglide/runtime'
 import { createPush, type PushDeps } from '../push/push'
 import { refusalNotice } from './refusal'
 import { createStart } from './start'
@@ -141,6 +142,7 @@ export const API_ORIGIN = required('EXPO_PUBLIC_API_ORIGIN', process.env.EXPO_PU
 
 const api = createApi({
   fetch,
+  language: getLocale,
   origin: API_ORIGIN,
   outdated: (minVersion) => events.outdated(minVersion),
   version: VERSION,
