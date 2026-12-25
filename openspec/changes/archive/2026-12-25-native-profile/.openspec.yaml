@@ -1,0 +1,16 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1550
+x-paths:
+  - apps/native/src/profile/**
+  - apps/native/src/settings/useGradeScale.ts
+  - apps/native/src/settings/useGradeOf.ts
+  - 'apps/native/src/app/(tabs)/profile/**'
+  - apps/native/src/temp/debug/Debug.tsx
+  - apps/native/src/ascents/row/**
+  - apps/native/src/map/explore/results/SearchList.tsx
+  - apps/native/src/map/explore/filter/useFilterOptions.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/AGENTS.md
+  - packages/shared/messages/**
+  - packages/shared/src/entities/guidebook/grade/label.ts

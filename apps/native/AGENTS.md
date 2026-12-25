@@ -62,11 +62,12 @@ By concern, no barrels:
 - `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for two lines
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
+- `src/profile/`: the signed-in person's page: `ProfileHeader` and its numbers. `useNumbers()` answers each as a value,
+  on its way or unavailable, because a 0 may only show once ascents and routes have synced. `Avatar` is every
+  climber's letter on a disc, in rows too.
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too) and the row that opens in place (`row/AscentRow.tsx`). `src/route/` holds the
   grade tag and the stars that rows share.
-- `src/profile/`: the signed-in person's numbers. `useNumbers()` answers each as a value, on its way or unavailable,
-  because a 0 may only show once ascents and routes have synced.
 - `src/push/`: this phone's push registration as plain `.ts` rules, and the ask card.
 - `src/media/`: photos and videos. `sources.ts` is the one place that builds an image request: the account's token
   for the app's own images, the `Referer` for the video host, and the account in the cache key. `AccountMedia`
@@ -87,7 +88,8 @@ By concern, no barrels:
   `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception, to go with
   `src/temp/debug/` (#1150): the transport switch and `reconnect` in `sync/start.ts`, and `marks` in
   `sync/native.ts`, exist only for the debug screen.
-- `src/settings/`: the settings page's rows (`SettingsForm`) and the gear that opens it. The screen is its route,
+- `src/settings/`: the settings page's rows (`SettingsForm`), the gear that opens it, and what other screens read of the
+  settings: `useGradeOf()` answers a grade in the person's scale, `useGradeScale()` the scale. The screen is its route,
   `(tabs)/profile/settings.tsx`: it reads the account's `user_settings` row and queues a choice as
   `users.updateSettings`, which only the native app's queue list (`nativeQueueable`) holds.
 - `src/ui/group.ts`: the ground, corners and lines of a rounded group, for a long list that the system's own grouped list

@@ -5,6 +5,7 @@ import { Icon } from '../../icons/Icon'
 import { LoadingText } from '../../loading/LoadingText'
 import type { MediaFile } from '../../media/files'
 import { m } from '../../paraglide/messages'
+import { Avatar, ROW_AVATAR } from '../../profile/Avatar'
 import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
@@ -13,7 +14,6 @@ import { GROUP, groupRow, SEPARATOR, useGroupColors } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import type { Ascent } from '../ascent'
 import type { AscentAction } from './actions'
-import { Avatar, AVATAR } from './Avatar'
 import { RowActions } from './RowActions'
 import { climberName, conditionsOf, dayOf, spokenRow, waitingOf } from './spoken'
 import { Thumbs } from './Thumbs'
@@ -46,7 +46,7 @@ interface Props {
 }
 
 // Where the row's text starts, beside the avatar.
-const INDENT = AVATAR + 12
+const INDENT = ROW_AVATAR + 12
 // What the row itself says is not read out a second time.
 const UNSPOKEN = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } as const
 
