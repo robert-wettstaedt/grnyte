@@ -13,7 +13,7 @@ export function useLeaveGuard(dirty: boolean) {
   const router = useRouter()
   const [leaving, setLeaving] = useState(false)
   const guarded = dirty && !leaving
-  /** A form opened by a link from a closed app has nothing behind it. */
+  /** A form opened by a link that came while the app started has nothing behind it. */
   const leave = (to?: Href) => {
     // Asked of the form's own route: the focused page may be a later step, which can go back.
     if (!navigation.canGoBack()) return router.replace(to ?? '/')

@@ -19,6 +19,9 @@ import { UploadProgress } from '../ui/pill/upload/UploadProgress'
 import { RefusalNotices } from '../ui/refusals/refusals'
 import { ToastHost } from '../ui/toast/ToastHost'
 
+/** A page opened by a link from a closed app has the tabs under it. */
+export const unstable_settings = { anchor: '(tabs)' }
+
 function Layout() {
   // Read again when the app returns: what shows text below is keyed by it, never what holds the account or its state.
   const locale = followSystem(useLocales())
