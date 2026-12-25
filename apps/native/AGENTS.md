@@ -32,7 +32,8 @@ By concern, no barrels:
   a SwiftUI form on iOS, Material filled fields on Android. `TextField` takes text; `NumberField` a number, with minus
   and plus where a `step` is given; `DateField` an ISO day; `GradeField` a grade; `RatingField` one to three stars;
   `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
-  `AscentTypeField` how an ascent went, as the web's tiles.
+  `AscentTypeField` how an ascent went, as the web's tiles; `PageField` a long text, typed on a page of its own whose
+  body is `TextPage`.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which
