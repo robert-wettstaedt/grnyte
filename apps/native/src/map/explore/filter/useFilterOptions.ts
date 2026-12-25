@@ -5,9 +5,8 @@ import {
 import type { Grade, GradingScale } from '@grnyte/shared/entities/guidebook/grade/label'
 import { allTags, readTags } from '@grnyte/shared/entities/membership/region/tags'
 import { useQuery } from '@powersync/react'
-import { useGrades } from '../../../markdown/names/grades'
 import { getLocale } from '../../../paraglide/runtime'
-import { useGradeScale } from '../../../settings/useGradeScale'
+import { useGrading } from '../../../settings/useGrading'
 import { useSignedIn } from '../../../sync/collections'
 import { storedSetting } from '../../layers/region/regions'
 
@@ -33,9 +32,8 @@ export function useFilterOptions(): FilterOptions {
       climbers.data.map(({ userFk, ...climber }) => ({ ...climber, userFk: userFk ?? undefined })),
       getLocale(),
     ),
-    grades: useGrades().map(({ FB, id, V }) => ({ FB: FB ?? undefined, id, V: V ?? undefined })),
     me,
-    scale: useGradeScale() ?? 'FB',
+    ...useGrading(),
     tags: allTags(regions.data.map(({ settings }) => readTags(storedSetting(settings, 'tags')).tags)),
   }
 }

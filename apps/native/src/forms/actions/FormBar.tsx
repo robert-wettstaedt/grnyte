@@ -6,11 +6,11 @@ import { useTheme } from '../../theme/useTheme'
 import type { Bar } from './bar'
 
 /** Icons as in the system's own forms. An action that destroys is a plain word, never the prominent one. */
-export function FormBar({ action: { busy, destructive, incomplete, label, onPress, saves }, onCancel, title }: Bar) {
+export function FormBar({ action, onCancel, shown = false, title }: Bar) {
   const colors = useTheme()
   return (
     <>
-      <Stack.Screen options={{ headerTitle: '', title }} />
+      <Stack.Screen options={{ headerTitle: shown ? title : '', title }} />
       {onCancel != null && (
         <Stack.Toolbar placement="left">
           <Stack.Toolbar.Button icon={nativeIcon('close')} onPress={onCancel}>
@@ -18,31 +18,33 @@ export function FormBar({ action: { busy, destructive, incomplete, label, onPres
           </Stack.Toolbar.Button>
         </Stack.Toolbar>
       )}
-      <Stack.Toolbar placement="right">
-        {busy ? (
-          <Stack.Toolbar.View>
-            <View
-              accessibilityLabel={label}
-              accessibilityRole="button"
-              accessibilityState={{ busy: true, disabled: true }}
-              accessible
-              style={{ alignItems: 'center', height: 44, justifyContent: 'center', width: 44 }}
+      {action != null && (
+        <Stack.Toolbar placement="right">
+          {action.busy ? (
+            <Stack.Toolbar.View>
+              <View
+                accessibilityLabel={action.label}
+                accessibilityRole="button"
+                accessibilityState={{ busy: true, disabled: true }}
+                accessible
+                style={{ alignItems: 'center', height: 44, justifyContent: 'center', width: 44 }}
+              >
+                <ActivityIndicator color={colors.tint} />
+              </View>
+            </Stack.Toolbar.View>
+          ) : (
+            <Stack.Toolbar.Button
+              disabled={action.incomplete}
+              icon={action.saves ? nativeIcon('check') : undefined}
+              onPress={action.onPress}
+              tintColor={action.destructive ? colors.error : colors.tint}
+              variant={action.destructive ? undefined : 'prominent'}
             >
-              <ActivityIndicator color={colors.tint} />
-            </View>
-          </Stack.Toolbar.View>
-        ) : (
-          <Stack.Toolbar.Button
-            disabled={incomplete}
-            icon={saves ? nativeIcon('check') : undefined}
-            onPress={onPress}
-            tintColor={destructive ? colors.error : colors.tint}
-            variant={destructive ? undefined : 'prominent'}
-          >
-            {label}
-          </Stack.Toolbar.Button>
-        )}
-      </Stack.Toolbar>
+              {action.label}
+            </Stack.Toolbar.Button>
+          )}
+        </Stack.Toolbar>
+      )}
     </>
   )
 }

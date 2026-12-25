@@ -6,14 +6,21 @@ export type Action = {
   destructive?: boolean
   /** A required field is empty: iOS greys the action out, Android takes the press and the fields say so. */
   incomplete?: boolean
-  /** Names what it does (Save, Log, Delete, Next), never Done or OK. */
+  /** Names what it does (Save, Log, Delete, Next). Done only hands a step's input to its form, never OK. */
   label: string
   onPress: () => void
   /** Keeps what was entered: iOS draws it as a checkmark. Any other action stays a word. */
   saves?: boolean
 }
 
-export type Bar = { action: Action; onCancel?: () => void; title: string }
+export type Bar = {
+  /** Left out on a page that only says something, such as that there is nothing to edit. */
+  action?: Action
+  onCancel?: () => void
+  /** The title stands in the bar: for a page without fields, whose body does not show it. */
+  shown?: boolean
+  title: string
+}
 
 /** What a page of fields shows below the bar. */
 export type Body = {

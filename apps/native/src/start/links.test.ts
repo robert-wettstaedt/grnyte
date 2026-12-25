@@ -41,7 +41,7 @@ test.each(['android', 'ios'] as const)('a page opened by a link has a page behin
   const explore = '(tabs)(*explore(*index))'
   expect(start('/media/1', platform)).toEqual([explore, '*media/[id]'])
   expect(start('/blocks/1/topos/2', platform)).toEqual([explore, '*blocks/[id]/topos/[topoId]'])
-  expect(start('/sample', platform)).toEqual([explore, '*(modals)(*sample)'])
+  expect(start('/routes/7/ascents/add', platform)).toEqual([explore, '*(modals)(*routes/[id]/ascents/add(*index))'])
   expect(start('/map-credits', platform)).toEqual([explore, '*map-credits(*index)'])
   expect(start('/nowhere', platform)).toEqual([explore, '*+not-found'])
   expect(start('/profile/settings', platform)).toEqual(['*(tabs)(explore(*index) *profile(index *settings))'])
