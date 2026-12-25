@@ -7,6 +7,7 @@ import {
   listRowBackground,
   listRowInsets,
   scrollDismissesKeyboard,
+  scrollEdgeEffectStyle,
 } from '@expo/ui/swift-ui/modifiers'
 import { KeyboardAvoidingView, PlatformColor, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -32,7 +33,14 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
       style={{ backgroundColor: PlatformColor('systemGroupedBackground'), flex: 1 }}
     >
       <Host seedColor={colors.tint} style={{ ...WIDE, flex: 1 }}>
-        <Form modifiers={[disabled(busy), scrollDismissesKeyboard('interactively')]}>
+        <Form
+          modifiers={[
+            disabled(busy),
+            scrollDismissesKeyboard('interactively'),
+            // From iOS 26 the fields fade under the bar's buttons. The system's own choice shows no effect here.
+            scrollEdgeEffectStyle('soft', 'top'),
+          ]}
+        >
           <Section
             header={
               <VStack alignment="leading" spacing={6}>
