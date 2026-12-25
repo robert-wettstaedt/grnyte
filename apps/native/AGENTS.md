@@ -34,7 +34,8 @@ By concern, no barrels:
   a SwiftUI form on iOS, Material filled fields on Android. `TextField` takes text; `NumberField` a number, with minus
   and plus where a `step` is given; `DateField` an ISO day; `GradeField` a grade; `RatingField` one to three stars;
   `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
-  `AscentTypeField` how an ascent went, as the web's tiles.
+  `AscentTypeField` how an ascent went, as the web's tiles; `PageField` a long text, typed on a page of its own whose
+  body is `TextPage`.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which
@@ -241,7 +242,8 @@ Storybook on the simulator and on devices.
   Android's cache keeps only `GET` answers.
 - `pod install` downloads the crypto module's OpenSSL from its GitHub release, checksum pinned in its podspec.
 - A text field is uncontrolled (`defaultValue`), and its return key submits the field's own text: under a slow JS
-  thread a controlled field drops typed characters, and state misses the last keys before return.
+  thread a controlled field drops typed characters, and state misses the last keys before return. React Native's
+  `TextInput` writes `defaultValue` again when its color or text size changes on iOS: pass the current text then.
 - Hermes has no `crypto.randomUUID`, which the collections call when they load, and no `toSorted`. The first
   comes from `src/polyfills.ts`; for the second write `[...list].sort()`. Node tests pass either way, so only
   a device shows such a gap.
