@@ -14,7 +14,7 @@
  * Claims are derived by reading `card.ts`, `Reactions.svelte`, `ReactionChip.svelte` and
  * `Comments.svelte`, so they say what those DO, not what they should.
  */
-import type { ReactionListItem } from '$lib/entities/feed/reaction/model/dto'
+import type { ReactionListItem } from '@grnyte/shared/entities/feed/reaction/chips'
 import type { EventCase } from './types'
 import { ascentEntity, change, eventAgo, ME, PEOPLE } from './world'
 

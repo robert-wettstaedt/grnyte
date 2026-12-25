@@ -1,6 +1,7 @@
 import * as z from '$lib/components/forms/validation/zod'
 import { removalSchema, type CommentRemover } from '$lib/entities/moderation/moderation/model/dto'
 import type { Author } from '$lib/entities/ref/displayName'
+import type { ReactionChip } from '@grnyte/shared/entities/feed/reaction/chips'
 import { commentIdSchema } from '@grnyte/shared/entities/feed/reaction/schema'
 
 /** One comment under a card, ready to render. */
@@ -35,39 +36,5 @@ export interface CommentListItem {
   /** The device id, which names a comment in a write before it has a serial. */
   uuid: string
 }
-
-/**
- * One emoji chip on an event: the emoji, how many people sent it, and whether you are one of them.
- *
- * Counted over one event's reactions and nothing else.
- */
-export interface ReactionChip {
-  count: number
-  emoji: string
-  /** Whether the signed-in user is one of the reactors, which is what the toggle reads. */
-  mine: boolean
-  /** Every reactor, in the order they arrived. What the long press popover lists. */
-  names: string[]
-}
-
-/** One person's one emoji on one event. */
-export interface ReactionListItem {
-  emoji: string
-  userFk: null | number
-  /** The reactor's username; empty while the user row has not synced. */
-  userName: string
-}
-
-/**
- * The quick row, in this order, for everyone.
- *
- * Fixed rather than recently-used: a reordering row means the button under your thumb changes
- * meaning week to week, and for five fingertip-sized targets that is how the wrong one gets sent.
- * Muscle memory is the point.
- *
- * Five distinct meanings, not three shades of "nice": agreement, disagreement, effort, impressed,
- * doubt. The full picker is behind them; this is only what the app promotes.
- */
-export const QUICK_REACTIONS = ['👍', '👎', '💪', '🔥', '🤔'] as const
 
 export const deleteCommentSchema = z.extend(commentIdSchema, { removal: z.optional(removalSchema) })

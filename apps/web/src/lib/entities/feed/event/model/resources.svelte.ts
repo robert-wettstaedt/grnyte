@@ -11,6 +11,7 @@ import { createResource, holdWhileArriving, type QueryResource } from '$lib/sync
 import { queries } from '$lib/sync/zero/query/queries'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { getGlobalState } from '$lib/ui/context/global.svelte'
+import type { EventObjectType } from '@grnyte/shared/entities/feed/event/object'
 import {
   EVENT_LATEST_AREA_SQL,
   EVENT_LATEST_BLOCK_SQL,
@@ -19,7 +20,6 @@ import {
   EVENTS_BY_ID_SQL,
 } from '@grnyte/shared/powersync/sql'
 import type { QueryPhase } from '@grnyte/shared/sync/phase'
-import type { EventObjectType } from './dto'
 import { toEvent, type EventListItem } from './mapper'
 
 /** A place in the list, as the pair the list is ordered by. See `queries.ts`. */

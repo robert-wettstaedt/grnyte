@@ -10,10 +10,10 @@
  */
 import { sql } from '$lib/infra/db/connection/testDb'
 import { queries } from '$lib/sync/zero/query/queries'
+import { EVENT_OBJECT_COLUMNS } from '@grnyte/shared/entities/feed/event/object'
 import { afterAll, describe, expect, it } from 'vitest'
 import { eventRow } from '../emit/fixture'
 import { seedEventRegion, zero } from '../emit/testContext'
-import { EVENT_OBJECT_COLUMNS } from './dto'
 import { toEvent, type EventRow } from './mapper'
 
 const seeded = await seedEventRegion('mapper')

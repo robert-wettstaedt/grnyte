@@ -2,10 +2,11 @@ import * as schema from '$lib/infra/db/schema/schema'
 import { ascents } from '$lib/infra/db/schema/schema'
 import { stringifyError } from '$lib/infra/logging/capture/stringify'
 import { logServerFailure } from '$lib/infra/logging/failure.server'
+import { parseAccolade } from '@grnyte/shared/entities/logbook/ascent/accolade'
 import { and, eq, gte, inArray, isNotNull, isNull, or } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import type { AscentType } from '../model/dto'
-import { deriveAccolade, parseAccolade, type AccoladeAscent } from './accolade'
+import { deriveAccolade, type AccoladeAscent } from './accolade'
 
 type Db = PostgresJsDatabase<typeof schema>
 

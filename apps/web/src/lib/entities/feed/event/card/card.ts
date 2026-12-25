@@ -5,14 +5,13 @@ import {
   type EventEntityMap,
   type EventEntityRef,
 } from '$lib/entities/feed/event/model/entity'
-import type { ReactionChip } from '$lib/entities/feed/reaction/model/dto'
-import { reactionChips } from '$lib/entities/feed/reaction/model/mapper'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
-import type { Accolade } from '$lib/entities/logbook/ascent/summary/accolade'
 import { toDisplayName } from '$lib/entities/ref/displayName'
 import { m } from '$lib/paraglide/messages'
+import { FIELD_EDIT_OBJECT_TYPES } from '@grnyte/shared/entities/feed/event/object'
+import { reactionChips, type ReactionChip } from '@grnyte/shared/entities/feed/reaction/chips'
+import type { Accolade } from '@grnyte/shared/entities/logbook/ascent/accolade'
 import type { EventGroup } from '../feed/grouping'
-import { FIELD_EDIT_OBJECT_TYPES } from '../model/dto'
 import type { EventListItem } from '../model/mapper'
 import { eventLines } from './text/line'
 

@@ -1,5 +1,5 @@
+import { isAscentEvent } from '@grnyte/shared/entities/feed/event/object'
 import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
-import { isAscentEvent } from '../model/dto'
 import type { EventListItem } from '../model/mapper'
 
 export interface EventGroup {

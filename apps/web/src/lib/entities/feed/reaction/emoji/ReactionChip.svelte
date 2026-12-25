@@ -8,8 +8,8 @@
 -->
 <script lang="ts">
   import Modal from '$lib/components/overlay/Modal/Modal.svelte'
-  import type { ReactionChip } from '$lib/entities/feed/reaction/model/dto'
   import { m } from '$lib/paraglide/messages'
+  import type { ReactionChip } from '@grnyte/shared/entities/feed/reaction/chips'
   import { createContextAttachment } from '../comments/contextGesture'
 
   interface Props {
