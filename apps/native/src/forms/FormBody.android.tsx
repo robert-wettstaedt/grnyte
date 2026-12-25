@@ -1,14 +1,10 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation'
-import { use, useState, useSyncExternalStore } from 'react'
-import { Keyboard, ScrollView, Text, View } from 'react-native'
+import { use, useState } from 'react'
+import { ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../theme/useTheme'
 import type { Body } from './actions/bar'
-
-const onKeyboard = (changed: () => void) => {
-  const events = [Keyboard.addListener('keyboardDidShow', changed), Keyboard.addListener('keyboardDidHide', changed)]
-  return () => events.forEach((event) => event.remove())
-}
+import { useKeyboard } from './useKeyboard'
 
 export function FormBody({ busy, children, footer, pinned, subtitle, title }: Body) {
   const colors = useTheme()
@@ -16,8 +12,7 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
   // Not `useHeaderHeight`, which throws outside a navigator: the profile step stands outside any.
   const header = use(HeaderHeightContext)
   const [height, setHeight] = useState(0)
-  // Not `KeyboardAvoidingView`: it misses a keyboard that is already open when the page appears.
-  const keyboardTop = useSyncExternalStore(onKeyboard, () => Keyboard.metrics()?.screenY)
+  const keyboardTop = useKeyboard()?.screenY
   return (
     // The app draws edge to edge, so the window does not shrink for the keyboard.
     <View

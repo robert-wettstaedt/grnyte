@@ -1,0 +1,22 @@
+import type { FieldProps } from '../check/fieldProps'
+
+/** A long text, typed on a page of its own. */
+export type PageFieldProps = Omit<FieldProps<string>, 'onChange'> & {
+  /** Opens the page, whose text area is `TextPage`. */
+  onOpen: () => void
+}
+
+export type TextPageProps = {
+  label: string
+  name: string
+  onChangeText: (text: string) => void
+  placeholder: string
+  /** Only the first one is written to it: text written back by a slow JS thread drops keys. */
+  value: string
+}
+
+/** How many lines of the text the row shows. */
+export const PREVIEW_LINES = 3
+
+/** The text as the row shows it: an empty line would take one of the few. */
+export const previewOf = (text: string) => text.trim().replace(/\s*\n\s*/g, '\n')
