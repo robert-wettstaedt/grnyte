@@ -7,6 +7,9 @@ import { useOwnName } from '../../shell/ownName'
 import { TABS } from '../../shell/tabs'
 import { useTheme } from '../../theme/useTheme'
 
+/** The tab under a page opened by a link: without it, the router takes Feed. */
+export const unstable_settings = { anchor: 'explore' }
+
 /** The iOS tabs. Android has its own file. */
 export default function TabsLayout() {
   // A username starts with an ASCII letter or digit. Without one, or before it syncs, the tab keeps its symbol.

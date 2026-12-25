@@ -12,6 +12,8 @@ By concern, no barrels:
   entry is called; `tile/` draws both as native buttons, one look for all.
 - `src/app/`: expo-router routes. `_layout.tsx` wraps everything in the theme (`src/theme/AppTheme.tsx`), runs the
   start guard and puts the screens into `src/start/SignedIn.tsx`, the one provider of the database and the collections.
+  The root, the tabs and each tab's stack name an `anchor` in `unstable_settings`, or a page opened by a link from a
+  closed app has no way back; `src/start/links.test.ts` holds the pages such a start puts in the stack.
 - `src/app/(tabs)/`: the three tabs, each a stack. `_layout.android.tsx` is the Android navigator: headless tabs
   as a pill, or a rail from 840 dp wide and 480 dp high. `_layout.tsx` is the iOS one: `NativeTabs`, with the
   username's first character on a tinted disc as the Profile icon (`assets/avatar/`, drawn by

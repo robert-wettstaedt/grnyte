@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-25
+x-issue: 1522
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/app/_layout.tsx
+  - apps/native/src/app/index.tsx
+  - apps/native/src/app/(tabs)/**
+  - apps/native/src/app/+native-intent.ts
+  - apps/native/src/forms/useLeaveGuard.ts
+  - apps/native/src/start/**

@@ -17,6 +17,9 @@ const RAIL_WIDTH = 96
 
 type BarStyle = { fill: string; insets: EdgeInsets; width: number }
 
+/** The tab under a page opened by a link: without it, the router takes Feed. */
+export const unstable_settings = { anchor: 'explore' }
+
 /** One navigator and one tab list in both shapes, so a resize or fold keeps every tab's stack. A bare tab list pads the side insets itself. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; checked on a phone
 export default function TabsLayout() {

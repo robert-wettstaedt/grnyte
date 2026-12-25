@@ -20,7 +20,7 @@ test('every route at the root is shut while nobody is signed in', () => {
   expect(SIGNED_IN_ROUTES.toSorted()).toEqual([...new Set(routes)].toSorted())
 })
 
-test('a link into the sign-in pages starts the app as any launch does, and does nothing in the running app', () => {
+test('a link to the sign-in pages or to no page starts the app as any launch does, and does nothing in the running app', () => {
   for (const path of [
     'rocks.grnyte.dev:///signed-out/forgot',
     'rocks.grnyte.dev://signed-out',
@@ -28,6 +28,10 @@ test('a link into the sign-in pages starts the app as any launch does, and does 
     '/signed-out?a=1',
   ]) {
     expect(redirectSystemPath({ initial: true, path })).toBe('/')
+    expect(redirectSystemPath({ initial: false, path })).toBeNull()
+  }
+  for (const path of ['/', 'rocks.grnyte.dev://', 'rocks.grnyte.dev:///', 'rocks.grnyte.dev:///?a=1']) {
+    expect(redirectSystemPath({ initial: true, path })).toBe(path)
     expect(redirectSystemPath({ initial: false, path })).toBeNull()
   }
   for (const path of ['/areas/1', '/signed-outing', 'rocks.grnyte.dev:///map-filter'])
