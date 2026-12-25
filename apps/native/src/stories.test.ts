@@ -9,6 +9,7 @@ const NO_LOOK = [
   join('map', 'explore', 'search', 'ClimberSearch.tsx'),
   join('map', 'explore', 'search', 'SearchRow.tsx'),
   join('map', 'location', 'read', 'LocationProvider.tsx'),
+  join('map', 'place', 'body', 'coordinates', 'PlaceCoordinates.tsx'),
   join('map', 'place', 'body', 'PlaceActions.tsx'),
   join('map', 'place', 'body', 'PlaceDistance.tsx'),
   join('map', 'place', 'body', 'PlacePage.tsx'),

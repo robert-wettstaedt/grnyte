@@ -45,7 +45,7 @@ other shows, and SHALL return at the height it had once the other is closed, how
 
 ### Requirement: The sheet header holds a title, one line of facts and a close button
 
-The header of a place SHALL show its name, one line of facts about it, and a close button on the trailing side. It SHALL NOT show a back button or the parent's name. The body's first action row SHALL carry the show-on-map action `map/camera-ownership` requires for a place with a location, reachable at every sheet height above the smallest.
+The header of a place SHALL show its name, one line of facts about it, and a close button on the trailing side. It SHALL NOT show a back button or the parent's name. A parking spot SHALL have no line of facts. The body's first action row SHALL carry the show-on-map action `map/camera-ownership` requires for a place with a location, reachable at every sheet height above the smallest.
 
 #### Scenario: A block header
 

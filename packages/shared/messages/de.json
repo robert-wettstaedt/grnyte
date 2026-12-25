@@ -1993,6 +1993,7 @@
   "parking_approach": "Zustieg",
   "parking_byCoordinates": "Koordinaten",
   "parking_clearPath": "Weg löschen",
+  "parking_coordinatesCopied": "Koordinaten kopiert",
   "parking_coordinatesHint": "Dezimalgrad. Füge ein „lat, lng“-Paar direkt aus einer Karten-App ein.",
   "parking_copyCoordinates": "Koordinaten kopieren",
   "parking_delete": "Parkplatz löschen",

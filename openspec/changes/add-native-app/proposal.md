@@ -72,7 +72,7 @@ checks moved here from `add-native-auth-handoff` on 2026-11-17.
     change (`split-contact-language`) that ships before the first native build reaches testers.
   - Notification settings link to the system's notification settings.
 - **Map sheet.** On a compact, tall window, place details sit in a bottom sheet over the map:
-  - The header holds a title, one line of facts and an X that closes the sheet to the bare map.
+  - The header holds a title, one line of facts (none for a parking spot) and an X that closes the sheet to the bare map.
   - Back walks the places opened in the sheet: the system back on Android, the swipe-back on iOS.
   - The parent moves from the header into a row at the top of the sheet's body.
   - On every other window the same content sits in a panel about 380 dp wide on the leading side.
@@ -350,6 +350,6 @@ those deploys: the old error remote function stays until they are gone.
   prefixes.
 - **Release workflow:** refuses a production release while any not-built-yet entry remains
   (`notYet`); tester builds still go out.
-- **Content links:** `/parking` joins the link list and the Android intent filters with the parking
-  screen.
+- **Content links:** `/parking` joins the link list with the parking screen, and the Android intent
+  filters with the opening of links (#1309).
 - **AGENTS.md:** the icon rule names the app's Lucide map beside `icons.ts`.

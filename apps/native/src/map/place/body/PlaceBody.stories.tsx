@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native'
 import { ScrollView } from 'react-native'
 import { ActionRow } from '../../../actions/ActionRow'
 import { DistanceLine } from '../../location/line/DistanceLine'
+import { CoordinatesRow } from './coordinates/CoordinatesRow'
 import { PlaceBody } from './PlaceBody'
 
 const nothing = () => undefined
@@ -49,6 +50,14 @@ export const BlockAsk: Story = {
 export const Sector: Story = { args: { details: { ...place, blocks: names('block', 12), kind: 'sector' } } }
 export const Area: Story = { args: { details: { ...place, areas: names('area', 3), kind: 'area' } } }
 export const Empty: Story = { args: { details: { ...place, kind: 'block', located: false } } }
+export const Parking: Story = {
+  args: {
+    actions: <ActionRow onDirections={nothing} onShare={nothing} onShowOnMap={nothing} screen="parking" />,
+    coordinates: <CoordinatesRow copied={false} onCopy={nothing} words="50.50000°N, 8.25000°E" />,
+    details: { ...place, kind: 'parking', parent: { key: 'area-1', name: 'North Forest' } },
+    distance: <DistanceLine kind="distance" onAsk={nothing} words="350 m away" />,
+  },
+}
 export const LongParent: Story = {
   args: {
     details: {

@@ -52,7 +52,7 @@ By concern, no barrels:
 - `src/feedback/`: the vibrations, one function per meaning. Call it in the press itself, never after an
   answer. `saveFailed` is the exception: the answer is what it reports.
 - `src/handoff/`: what a guidebook screen writes or hands to another app: save a favorite, share a link, open
-  directions. `open.ts` touches the device; the rest are plain `.ts` rules with Node tests.
+  directions, copy a text. `open.ts` and `useCopy.ts` touch the device; the rest are plain `.ts` rules with Node tests.
 - `src/button/`: the round buttons of the app. A new stack with title bars takes `backBar` in its `screenOptions`: on
   Android the system's back arrow has no ground, unlike every other bar button.
 - `src/i18n/`: the app's language (`locale.ts`), a moment as "3 hours ago" (`ago.ts`), the `Intl` APIs Hermes lacks

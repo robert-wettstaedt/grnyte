@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-25
+x-issue: 1331
+x-paths:
+  - apps/native/**
+  - apps/web/src/lib/auth/app/**
+  - packages/shared/messages/**
+  - package-lock.json
+  - openspec/changes/add-native-app/**

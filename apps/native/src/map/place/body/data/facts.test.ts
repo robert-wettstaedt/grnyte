@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Details } from './details'
-import { facts } from './facts'
+import { coordinates, facts } from './facts'
 
 const place: Details = {
   areas: [],
@@ -17,9 +17,24 @@ test.each<[string, Partial<Details>]>([
   ['7 routes', { areas: [link, link], kind: 'area', routeCount: 7 }],
   ['1 route', { blocks: [link] }],
   ['1 route', { kind: 'block' }],
-  ['50.50000°N, 8.25000°E', { kind: 'parking', spot: { lat: 50.5, long: 8.25 } }],
-  ['33.90000°S, 18.42000°W', { kind: 'parking', spot: { lat: -33.9, long: -18.42 } }],
-  ['', { kind: 'parking' }],
 ])('%s', (line, of) => {
-  expect(facts({ ...place, ...of })).toBe(line)
+  expect(facts('block-1', { ...place, ...of })).toBe(line)
+})
+
+test('a line to come while a place loads, and none once it is gone', () => {
+  expect(facts('block-1', undefined)).toBeUndefined()
+  expect(facts('block-1', null)).toBe('')
+})
+
+test('no line for a parking spot, from its loading on', () => {
+  const spot = { lat: 50.5, long: 8.25 }
+  expect(facts('parking-1', { ...place, kind: 'parking', spot })).toBe('')
+  expect(facts('parking-1', undefined)).toBe('')
+})
+
+test.each([
+  ['50.50000°N, 8.25000°E', { lat: 50.5, long: 8.25 }],
+  ['33.90000°S, 18.42000°W', { lat: -33.9, long: -18.42 }],
+])('a spot at %s', (words, spot) => {
+  expect(coordinates(spot)).toBe(words)
 })

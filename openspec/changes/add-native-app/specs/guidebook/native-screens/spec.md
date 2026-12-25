@@ -15,7 +15,7 @@ The native app's area, block, parking, routes list, route and route ascents scre
 
 ### Requirement: The header states the type and the counts
 
-A place's header SHALL show its name and one fact line of its type and counts: "Area · 124 routes", "Sector · 12 blocks · 124 routes", "Block · 8 routes", or "Parking". Distance SHALL NOT be part of the header.
+A place's header SHALL show its name and one fact line of its type and counts: "Area · 124 routes", "Sector · 12 blocks · 124 routes", or "Block · 8 routes". A parking spot SHALL show its name, "Parking", without a fact line. Distance SHALL NOT be part of the header.
 
 #### Scenario: A sector header
 

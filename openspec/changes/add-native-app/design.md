@@ -546,7 +546,7 @@ picker no longer overwrites a language chosen in the app.
 
 **Header**
 
-- Title, one fact line, and a trailing close button.
+- Title, one fact line (none for a parking spot), and a trailing close button.
 - No back button: the HIG separates Back from Close, and NN/g found people confuse the two in a
   sheet.
 - No breadcrumb: NN/g finds breadcrumbs on mobile cost more than they help.
@@ -1405,8 +1405,8 @@ screen exists. Dropped: the install prompt (`InstallApp`) and the admin's first-
 deviation is listed in the screen's issue.
 
 **Header** (decision 14's one fact line) is the type and counts: "Area · 124 routes",
-"Sector · 12 blocks · 124 routes", "Block · 8 routes", "Parking". Distance is not in the header; it
-sits in the body's location line (decision 35).
+"Sector · 12 blocks · 124 routes", "Block · 8 routes". A parking spot has none: its name is "Parking".
+Distance is not in the header; it sits in the body's location line (decision 35).
 
 **Map filter.** When the map's route filter (#1289) is active, rows it excludes are dimmed and lists
 show "n of N". Area and block screens have no filter control of their own.
