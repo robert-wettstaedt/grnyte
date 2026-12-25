@@ -1,4 +1,5 @@
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
+import { decodeMetadata } from '@grnyte/shared/entities/feed/event/metadata'
 // The cast comes from the case wall, so a name in a unit test and the same id on the wall are
 // the same person. Two lists drifting would make one file's "Sofia Brandt" another's stranger.
 import { ME, PEOPLE } from '../../cases/world'
@@ -16,7 +17,6 @@ import type { CardGroup } from '../cardView'
  * Not imported by the app.
  */
 import type { CardLine } from './line'
-import { decodeMetadata } from './metadata'
 
 let nextId = 1
 

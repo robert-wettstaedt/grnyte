@@ -1,6 +1,5 @@
 import { formError } from '$lib/components/forms/validation/schemas'
 import type * as z from '$lib/components/forms/validation/zod'
-import { stringifyDeletionScale } from '$lib/entities/feed/event/card/text/metadata'
 import { canHardDelete, deleteEvent, insertEvent } from '$lib/entities/feed/event/emit/event.server'
 import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto'
 import { planRemoval } from '$lib/entities/moderation/moderation/model/subjects.server'
@@ -16,6 +15,7 @@ import {
   requireIssuedId,
   requireRow,
 } from '$lib/infra/remote/access/require.server'
+import { stringifyDeletionScale } from '@grnyte/shared/entities/feed/event/metadata'
 import { canAddBlock } from '@grnyte/shared/entities/guidebook/area/permissions'
 import { canDeleteBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
 import { error } from '@sveltejs/kit'

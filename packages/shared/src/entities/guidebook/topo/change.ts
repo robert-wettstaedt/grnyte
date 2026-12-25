@@ -14,9 +14,6 @@
  * ends of the change: the lines as the edit left them, with the ones it moved or erased
  * ghosted underneath. A line is ~100 characters, an order less than the descriptions the
  * `prose` renderer already stores twice per row.
- *
- * No imports, like `coords.ts`: the writers are server bodies and the readers are feed
- * components, so this has to stay clean enough for both bundles.
  */
 
 /** Which topo mutation wrote the row: the five are genuinely different events, not one

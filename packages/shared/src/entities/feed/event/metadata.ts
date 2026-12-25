@@ -1,5 +1,5 @@
-import { parseTopoChange, type TopoChange } from '$lib/entities/guidebook/topo/editor/change'
-import { parseCoords, type StoredCoords } from '$lib/map/locate/coords'
+import { parseTopoChange, type TopoChange } from '#entities/guidebook/topo/change'
+import { parseCoords, type StoredCoords } from '#geo/coords'
 
 /**
  * Whose ascent a deletion took, as its row recorded it.

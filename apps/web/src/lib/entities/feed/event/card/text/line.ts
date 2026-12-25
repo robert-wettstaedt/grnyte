@@ -1,7 +1,7 @@
 import type { Author } from '$lib/entities/ref/displayName'
+import { decodeMetadata, type EventMetadata } from '@grnyte/shared/entities/feed/event/metadata'
 import type { EventObjectType } from '../../model/dto'
 import type { EventChangeItem, EventListItem, EventVerb } from '../../model/mapper'
-import { decodeMetadata, type EventMetadata } from './metadata'
 
 /**
  * One line a card can speak: an event, narrowed to the one thing that line is about.

@@ -1,14 +1,14 @@
-import { parseTopoChange } from '$lib/entities/guidebook/topo/editor/change'
-import { parseCoords } from '$lib/map/locate/coords'
-import { describe, expect, it } from 'vitest'
-import { EVENT_CASES } from '../../cases/index'
 import {
   decodeMetadata,
   parseDeletedAscent,
   parseDeletionScale,
   stringifyDeletedAscent,
+  stringifyDeletionScale,
   type EventMetadata,
-} from './metadata'
+} from '#entities/feed/event/metadata'
+import { parseTopoChange } from '#entities/guidebook/topo/change'
+import { parseCoords } from '#geo/coords'
+import { describe, expect, it } from 'vitest'
 
 const PARSERS = {
   coords: parseCoords,
@@ -28,7 +28,7 @@ const payload = (decoded: EventMetadata) =>
           ? decoded.scale
           : undefined
 
-const EDGES = [
+const RAW = [
   undefined,
   '',
   ' ',
@@ -46,18 +46,17 @@ const EDGES = [
   '{}',
   '{"action":"bogus"}',
   '{"action":"lines"}',
+  '{"action":"lines","topoId":1}',
   '{"routes":0}',
+  '{"blocks":3,"routes":42}',
   '{"climberFk":7}',
+  '{"climberFk":7,"climberName":"Ada Rossi"}',
   'ada@example.com',
   'Ada Rossi',
 ]
 
 describe('decodeMetadata', () => {
-  const corpus = [
-    ...new Set([...EVENT_CASES.flatMap((entry) => entry.events.map((event) => event.metadata)), ...EDGES]),
-  ]
-
-  it.each(corpus)('agrees with every parser on %j', (raw) => {
+  it.each(RAW)('agrees with every parser on %j', (raw) => {
     const decoded = decodeMetadata(raw)
     const hits = Object.entries(PARSERS).filter(([, parse]) => parse(raw) != null)
 
@@ -66,10 +65,17 @@ describe('decodeMetadata', () => {
     if (hits.length === 0) expect(decoded.kind).toBe(raw == null || raw === '' ? 'none' : 'text')
   })
 
-  it('covers every encoding the catalogue writes', () => {
-    expect(new Set(corpus.map((raw) => decodeMetadata(raw).kind))).toEqual(
+  it('covers every encoding a writer uses', () => {
+    expect(new Set(RAW.map((raw) => decodeMetadata(raw).kind))).toEqual(
       new Set(['coords', 'deletedAscent', 'deletionScale', 'none', 'text', 'topo']),
     )
+  })
+})
+
+describe('stringifyDeletionScale', () => {
+  it('stores only the counts above zero', () => {
+    expect(stringifyDeletionScale({ areas: 0, blocks: 3, routes: 42 })).toBe('{"blocks":3,"routes":42}')
+    expect(stringifyDeletionScale({ areas: 0, blocks: 0, routes: 0 })).toBeUndefined()
   })
 })
 

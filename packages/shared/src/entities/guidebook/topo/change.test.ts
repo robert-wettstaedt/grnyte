@@ -1,5 +1,11 @@
+import {
+  diffTopoLines,
+  parseTopoChange,
+  parseTopoLines,
+  stringifyTopoChange,
+  stringifyTopoLines,
+} from '#entities/guidebook/topo/change'
 import { describe, expect, it } from 'vitest'
-import { diffTopoLines, parseTopoChange, parseTopoLines, stringifyTopoChange, stringifyTopoLines } from './change'
 
 const line = (routeFk: number, over: Partial<{ name: string; path: string; topType: string }> = {}) => ({
   name: `Route ${routeFk}`,
