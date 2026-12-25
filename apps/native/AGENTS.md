@@ -44,7 +44,8 @@ By concern, no barrels:
 - `src/theme/`: `useTheme()` answers the colour roles of the appearance that is on, as hex values: the system's
   colours with grnyte's violet on iOS, a Material palette from the violet on Android. Draw no colour literal
   outside it, except the map's own in `map/style.ts` and the photo viewer's, which is black and white in both appearances, and text in the default colour through `ThemedText`:
-  plain `Text` is black on iOS in dark too.
+  plain `Text` is black on iOS in dark too. `brandArt.ts` holds the colours of the logo and of the welcome page's
+  rings: they are the brand's own, so the same on both platforms.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
   module that touches the device (key store, files, app state, native crypto); no Node test loads it. It also defines the
   background task that sends the queue, and raises the refusal notification and the reminder of unsent changes.
@@ -84,6 +85,13 @@ By concern, no barrels:
   `AuthPage` is `FormBody` with the page's action pinned to the bottom (`ui/pinned.ts` says when it scrolls instead);
   the fields are the forms' `TextField` with a `kind` (`text`, `email`, `password`, `newPassword`, `username`, `code`)
   and `ChoiceField`. A button inside a form is `src/forms/actions/FormButton`; outside one, `ActionButton`.
+- `src/auth/screens/welcome/`: the welcome page. One clock in seconds drives all of it (`useClock.ts`, held by the
+  route): `timeline.ts` and `rings.ts` are pure functions of that time and `place.ts` of the page's layout, each
+  with Node tests, and `rings.test.ts` draws the real shader with `canvaskit-wasm`. A story shows any moment by its
+  clock. Nothing of the page shows before it has read its own layout, which is final only once both native buttons
+  have their height.
+- `src/logo/`: the logo drawn from its shapes, so that its faces can take light. A test pins `faces.ts` to
+  `apps/web/static/logo.svg`.
 - `src/app/signed-out/`: the signed-out pages as a stack of their own, shown by `src/start/SignedOutStack.tsx` while
   nobody is signed in. Each root stack guards the other's routes, and `src/start/routes.test.ts` fails when a root
   route is missing from the signed-out stack's list, where it would be open. What the flow holds between two pages
@@ -100,7 +108,12 @@ By concern, no barrels:
 - `src/ui/group.ts`: the ground, corners and lines of a rounded group, for a long list that the system's own grouped list
   cannot draw. A short one is an Expo UI list.
 - `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps. Colors may use a
-  Reanimated transition instead, with duration 0 under reduced motion.
+  Reanimated transition instead, with duration 0 under reduced motion. The one motion that passes its target is the
+  logo's landing on the welcome page (`land` in `welcome/timeline.ts`).
+- The worklets plugin turns a `function` with `'worklet'` into a `const`, which is not hoisted, and the lint's
+  sorting moves a private helper below the exported function that calls it. The app then stops when the module
+  loads, and no Node test sees it. A module's worklets do not call each other, or they are `const` arrows in order
+  (`media/viewer/page/zoom.ts`).
 
 Import the shared library as `@grnyte/shared/<path>`, never through its `#` aliases.
 

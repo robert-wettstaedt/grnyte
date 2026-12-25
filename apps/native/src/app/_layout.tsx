@@ -32,8 +32,14 @@ function Layout() {
   const [newAccount, setNewAccount] = useState(false)
   /** The session ended without the person signing out: the first screen says so until the next sign-in. */
   const [endedByItself, setEndedByItself] = useState(false)
+  /** Nothing but the signed-out pages has shown since the app's start. False for good once another view has. */
+  const [opensApp, setOpensApp] = useState(true)
 
-  const check = () => void start().then(setView)
+  const check = () =>
+    void start().then((next) => {
+      if (next.show !== 'signIn') setOpensApp(false)
+      setView(next)
+    })
 
   useEffect(() => {
     events.outdated = (minVersion) => setRefusedBelow(minVersion ?? null)
@@ -62,6 +68,7 @@ function Layout() {
             setNewAccount(confirmed)
             check()
           }}
+          opensApp={opensApp}
         />
       )
     }
