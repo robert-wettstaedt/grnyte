@@ -4,7 +4,6 @@ import { triggerTaskWorkerForTestingAsync } from 'expo-background-task'
 import { router } from 'expo-router'
 import { useState, type ReactNode } from 'react'
 import { Button, Platform, ScrollView, Share } from 'react-native'
-import { useNumbers } from '../../profile/useNumbers'
 import { app, VERSION } from '../../sync/native'
 import { ThemedText } from '../../theme/ThemedText'
 import { useMeasure } from './useMeasure'
@@ -21,7 +20,6 @@ export function Debug({ notice, signOut }: { notice: ReactNode; signOut: ReactNo
   const measure = useMeasure(transport)
   const ascent = useTestAscent()
   const soak = useSoak()
-  const numbers = useNumbers()
   const [task, setTask] = useState('not run')
   const counts = useQuery<Record<string, number>>(
     `select (select count(*) from areas) as areas, (select count(*) from blocks) as blocks,
@@ -33,8 +31,6 @@ export function Debug({ notice, signOut }: { notice: ReactNode; signOut: ReactNo
     `grnyte ${VERSION}, ${Platform.OS} ${Platform.Version}, ${transport}`,
     ...measure.lines,
     `rows: ${JSON.stringify(counts ?? {})}`,
-    // Until the profile page shows them (#1550).
-    `profile: ${JSON.stringify(numbers)}`,
     ...ascent.lines,
     ...soak.lines,
     `background task: ${task}`,

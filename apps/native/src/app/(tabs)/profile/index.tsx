@@ -1,35 +1,41 @@
+import { DASH } from '@grnyte/shared/entities/guidebook/grade/label'
+import { formatCompactCount } from '@grnyte/shared/i18n/count'
 import { Stack, useRouter } from 'expo-router'
-import { useSyncExternalStore } from 'react'
-import { View } from 'react-native'
+import { Button, ScrollView } from 'react-native'
+import { LoadingScreen } from '../../../loading/screen/LoadingScreen'
 import { m } from '../../../paraglide/messages'
-import { PushSetup } from '../../../push/PushSetup'
+import { figureText } from '../../../profile/header/figureText'
+import { ProfileHeader } from '../../../profile/header/ProfileHeader'
+import { useNumbers } from '../../../profile/useNumbers'
 import { SettingsButton } from '../../../settings/SettingsButton'
-import { openNotifications } from '../../../settings/system'
+import { useGradeOf } from '../../../settings/useGradeOf'
 import { useBarInset } from '../../../shell/barInset'
-import { push } from '../../../sync/native'
-import { Debug } from '../../../temp/debug/Debug'
-import { SignOutButton } from '../../../temp/signout/SignOutButton'
+import { useOwnName } from '../../../shell/ownName'
+import { useGroupColors } from '../../../ui/group'
 
 export default function Profile() {
   const barInset = useBarInset()
   const router = useRouter()
-  const view = useSyncExternalStore(push.subscribe, push.view)
+  const { contributions, hardest, sends } = useNumbers()
+  const gradeOf = useGradeOf()
   return (
-    <View style={{ flex: 1, paddingBottom: barInset }}>
+    <LoadingScreen>
       <Stack.Screen options={{ title: m.profile_title() }} />
       <SettingsButton onPress={() => router.push('/profile/settings')} />
-      <Debug
-        // Until the settings and the inbox hold it (#1271, #1284).
-        notice={
-          <PushSetup
-            onDismiss={() => void push.dismiss()}
-            onEnable={push.enable}
-            onOpenSettings={openNotifications}
-            view={view}
-          />
-        }
-        signOut={<SignOutButton />}
-      />
-    </View>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: barInset }}
+        contentInsetAdjustmentBehavior="automatic"
+        style={{ backgroundColor: useGroupColors().page }}
+      >
+        <ProfileHeader
+          contributions={figureText(contributions, formatCompactCount)}
+          hardest={figureText(hardest, (gradeFk) => (gradeFk == null ? DASH : gradeOf(gradeFk)))}
+          name={useOwnName()}
+          sends={figureText(sends, formatCompactCount)}
+        />
+        {/* Temporary, with the page it opens (#1150). */}
+        <Button onPress={() => router.push('/profile/debug')} testID="openDebug" title="Debug" />
+      </ScrollView>
+    </LoadingScreen>
   )
 }

@@ -1,7 +1,5 @@
-import { gradeLabel, type GradingScale } from '@grnyte/shared/entities/guidebook/grade/label'
 import { usePowerSync, useQuery } from '@powersync/react'
-import { useGrades } from '../../../markdown/names/grades'
-import { useSignedIn } from '../../../sync/collections'
+import { useGradeOf } from '../../../settings/useGradeOf'
 import { usePlacesOpen } from '../../place/places'
 import { useExplore } from '../state'
 import { placeKey } from './find'
@@ -20,12 +18,7 @@ export function SearchList({ heading, onPick }: Props) {
   const { found, search } = useExplore()
   const { open } = usePlacesOpen()
   const db = usePowerSync()
-  const { account } = useSignedIn()
-  const grades = useGrades().map(({ FB, id, V }) => ({ FB: FB ?? undefined, id, V: V ?? undefined }))
-  const scale =
-    useQuery<{ grading_scale: GradingScale | null }>('select grading_scale from user_settings where auth_user_fk = ?', [
-      account,
-    ]).data[0]?.grading_scale ?? 'FB'
+  const gradeOf = useGradeOf()
   const recents = useQuery<{ id: string; text: string }>(RECENTS_SQL).data
   if (found.state === 'recents') {
     if (onPick == null) return null
@@ -40,7 +33,7 @@ export function SearchList({ heading, onPick }: Props) {
   }
   return (
     <ResultList
-      gradeOf={(gradeFk) => gradeLabel(grades, scale, gradeFk)}
+      gradeOf={gradeOf}
       heading={heading}
       onOpen={(result) => {
         const key = placeKey(result)

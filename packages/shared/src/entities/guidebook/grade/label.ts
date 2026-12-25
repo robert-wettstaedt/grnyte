@@ -11,6 +11,9 @@ export interface GradeRung {
   label: string
 }
 
+/** Stands where a grade or a number would, when there is none. */
+export const DASH = '—'
+
 export type GradingScale = 'FB' | 'V'
 
 /** The `grades` index range one rung covers, both ends inclusive. */
@@ -24,13 +27,17 @@ export interface RungSpan {
  * (`FB 6A+` → `6A+`). Returns an em-dash for ungraded routes. Shared by every
  * route row so grades read identically across blocks, areas and the routes list.
  */
-export function gradeLabel(grades: Grade[], scale: GradingScale, gradeFk: null | number | undefined): string {
+export function gradeLabel(
+  grades: readonly { FB: null | string | undefined; id: number; V: null | string | undefined }[],
+  scale: GradingScale,
+  gradeFk: null | number | undefined,
+): string {
   if (gradeFk == null) {
-    return '—'
+    return DASH
   }
   const value = grades.find((grade) => grade.id === gradeFk)?.[scale]
   if (value == null) {
-    return '—'
+    return DASH
   }
   return value.startsWith(`${scale} `) ? value.slice(scale.length + 1) : value
 }
