@@ -6,7 +6,7 @@ import type { Bar } from './bar'
 import { FormButton } from './FormButton'
 
 /** The way out or back, and the action as Material's filled button, which is never greyed out: a press says what is missing. */
-export function FormBar({ action: { busy, destructive, label, onPress }, onCancel, title }: Bar) {
+export function FormBar({ action, onCancel, title }: Bar) {
   return (
     <Stack.Screen
       options={{
@@ -17,16 +17,18 @@ export function FormBar({ action: { busy, destructive, label, onPress }, onCance
           ) : (
             <RoundButton flat icon="close" label={m.common_close()} onPress={onCancel} testID="formCancel" />
           ),
-        headerRight: () => (
-          <FormButton
-            busy={busy}
-            destructive={destructive}
-            inline
-            label={label}
-            onPress={onPress}
-            testID="formAction"
-          />
-        ),
+        headerRight:
+          action &&
+          (() => (
+            <FormButton
+              busy={action.busy}
+              destructive={action.destructive}
+              inline
+              label={action.label}
+              onPress={action.onPress}
+              testID="formAction"
+            />
+          )),
         headerTitle: '',
         title,
       }}

@@ -31,7 +31,7 @@ export function useCheck<Value>(
     if (focused.current || !failed) return
     // SwiftUI keeps the focus it could not give, and ignores the next one: only a new native field forgets it.
     setMissed((count) => count + 1)
-    showRefusal(`${field.label}: ${note}`)
+    showRefusal(note ?? '', field.label)
   })
   useEffect(() => {
     if (!fails() || !check.claim(check)) return

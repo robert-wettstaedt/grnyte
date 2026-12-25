@@ -13,7 +13,12 @@ export type Action = {
   saves?: boolean
 }
 
-export type Bar = { action: Action; onCancel?: () => void; title: string }
+export type Bar = {
+  /** Left out on a page that only says something, such as that there is nothing to edit. */
+  action?: Action
+  onCancel?: () => void
+  title: string
+}
 
 /** What a page of fields shows below the bar. */
 export type Body = {

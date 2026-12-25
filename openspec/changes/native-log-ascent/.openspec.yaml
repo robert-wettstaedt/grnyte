@@ -1,0 +1,27 @@
+schema: spec-driven
+created: 2026-12-25
+x-issue: 1541
+x-paths:
+  - apps/native/src/logbook/**
+  - apps/native/src/app/(modals)/routes/**
+  - apps/native/src/forms/FormScreen.tsx
+  - apps/native/src/forms/actions/**
+  - apps/native/src/auth/api.ts
+  - apps/native/src/ui/refusals/refusals.tsx
+  - apps/native/src/ui/README.md
+  - apps/native/src/auth/message.ts
+  - apps/native/src/forms/fields/group/useMargin.ts
+  - apps/native/src/forms/fields/check/useCheck.ts
+  - apps/native/src/forms/showRefusal.ts
+  - apps/native/src/forms/fields/choice/ChoiceField.tsx
+  - apps/native/src/forms/fields/text/TextField.tsx
+  - apps/native/src/sync/refusal.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/src/temp/form/**
+  - apps/native/src/app/(modals)/sample.tsx
+  - apps/native/src/app/(tabs)/feed/index.tsx
+  - apps/native/src/markdown/names/**
+  - apps/native/src/map/explore/filter/useFilterOptions.ts
+  - apps/native/src/map/explore/results/SearchList.tsx
+  - apps/native/src/map/place/surface.test.ts
+  - apps/native/AGENTS.md

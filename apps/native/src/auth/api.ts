@@ -7,7 +7,7 @@ export type Api = <T>(path: string, options?: { body?: unknown; token?: string }
 export interface Refusal {
   code: string
   field?: string
-  /** The server's own text, on `refused_for_security` only. */
+  /** The server's own text, on `refused_for_security`, or of a queued write it refused. */
   message?: string
   minVersion?: string
   params?: Record<string, unknown>

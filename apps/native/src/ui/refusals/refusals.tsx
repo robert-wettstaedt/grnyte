@@ -2,6 +2,7 @@ import { settle, type Refusal } from '@grnyte/shared/queue/queue'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 import { readRefusals } from '@grnyte/shared/queue/refusals'
 import { usePowerSync, useStatus } from '@powersync/react'
+import { useSegments } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, AppState, Keyboard, ScrollView, Share, StyleSheet, useWindowDimensions } from 'react-native'
 import { m } from '../../paraglide/messages'
@@ -14,7 +15,7 @@ import { RefusalCard } from './RefusalCard'
 
 const stays = () => {}
 
-/** Every queued write the server refused, over whatever is open, until it is dismissed or discarded. */
+/** Every queued write the server refused, over whatever is open but a form, until it is dismissed or discarded. */
 export function RefusalNotices({ locale }: { locale: Locale }) {
   const db = usePowerSync()
   const most = useWindowDimensions().height / 2
@@ -25,8 +26,12 @@ export function RefusalNotices({ locale }: { locale: Locale }) {
   const undos = useRef<number[]>([])
   const [sharing, setSharing] = useSharing()
   const typing = useKeyboardOpen()
+  // It would cover the form's last fields.
+  const filling = useSegments()[0] === '(modals)'
+  // Away while the keyboard is up, which leaves no room for both, and under the share sheet, which iOS draws below it.
+  const hidden = sharing || typing || filling
   const shown = refusals.filter(({ id }) => !discarded.includes(id))
-  useAnnounceNew(shown)
+  useAnnounceNew(shown, hidden)
 
   const dismiss = (id: string) =>
     void settle(db, id).catch((cause: unknown) => console.error('[refusals] not dismissed', cause))
@@ -51,8 +56,7 @@ export function RefusalNotices({ locale }: { locale: Locale }) {
       .finally(() => setSharing(false))
   }
 
-  // Away while the keyboard is up, which leaves no room for both, and under the share sheet, which iOS draws below it.
-  if (shown.length === 0 || sharing || typing) return null
+  if (shown.length === 0 || hidden) return null
   return (
     <Slide from={400} id={0} leaving={false} onGone={stays}>
       <ScrollView
@@ -76,10 +80,11 @@ export function RefusalNotices({ locale }: { locale: Locale }) {
   )
 }
 
-/** Reads out the ones that came, together: several announcements at once cut each other off. */
-function useAnnounceNew(shown: readonly Refusal[]) {
+/** Reads out the ones that came, once on screen and together: several announcements at once cut each other off. */
+function useAnnounceNew(shown: readonly Refusal[], hidden: boolean) {
   const announced = useRef<ReadonlySet<string>>(new Set())
   useEffect(() => {
+    if (hidden) return
     const lines = shown.filter(({ id }) => !announced.current.has(id)).flatMap(refusalLines)
     announced.current = new Set(shown.map(({ id }) => id))
     if (lines.length > 0) AccessibilityInfo.announceForAccessibility(lines.join('\n'))

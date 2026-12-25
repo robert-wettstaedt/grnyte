@@ -17,7 +17,7 @@ export const isMessage = (code: string): code is keyof typeof m => KEY.test(code
 
 /** What a refusal says on screen. */
 export function message({ code, field, message: text, params }: Refusal): string {
-  // Only `refused_for_security` carries a text of its own.
+  // `refused_for_security` and a refused queued write carry a text of their own.
   if (text != null) return text
   if (!KEY.test(code)) return m.auth_unexpectedError()
   const key = isMessage(code) ? code : 'auth_unexpectedError'

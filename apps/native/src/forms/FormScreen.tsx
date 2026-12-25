@@ -12,6 +12,7 @@ export function FormScreen({
   children,
   onCancel,
   refusal,
+  subtitle,
   title,
 }: {
   action: Action
@@ -21,12 +22,13 @@ export function FormScreen({
   onCancel?: () => void
   /** Shown at the field it names, or in a dialog when no field of the page has that name. */
   refusal?: Refusal
+  subtitle?: string
   title: string
 }) {
   const { check, press } = useFormCheck(action, refusal)
   return (
     <>
-      <FormBody busy={action.busy ?? false} title={title}>
+      <FormBody busy={action.busy ?? false} subtitle={subtitle} title={title}>
         <CheckContext value={check}>{children}</CheckContext>
       </FormBody>
       <FormBar action={{ ...action, onPress: press }} onCancel={onCancel} title={title} />

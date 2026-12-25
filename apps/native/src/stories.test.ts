@@ -24,11 +24,13 @@ const NO_LOOK = [
   join('ui', 'pill', 'upload', 'UploadProgress.tsx'),
 ]
 
-// They draw with Expo Router's stack, which needs a route file: the sample form and the app show their states instead.
+// They draw with Expo Router's stack, which needs a route file: the app shows their states instead.
 const ROUTE_ONLY = [
   join('forms', 'actions', 'FormBar.android.tsx'),
   join('forms', 'actions', 'FormBar.tsx'),
   join('forms', 'FormScreen.tsx'),
+  join('logbook', 'ascent', 'AscentForm.tsx'),
+  join('logbook', 'ascent', 'AscentScreen.tsx'),
   join('start', 'SignedOutStack.tsx'),
 ]
 

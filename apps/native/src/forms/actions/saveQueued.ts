@@ -1,0 +1,38 @@
+import { answerOf, enqueue, settleShown, type QueueEntry } from '@grnyte/shared/queue/queue'
+import type { AbstractPowerSyncDatabase } from '@powersync/common'
+import type { Refusal } from '../../auth/api'
+import { reason } from '../../sync/refusal'
+
+/** As the PWA's. */
+const ANSWER_WAIT_MS = 10_000
+
+/** `waiting`: stored on this device, without the server's answer yet. */
+export type Saved = { refusal: Refusal } | { waiting: boolean }
+
+/** The form that saves. `onStored`: the write is on this device, so leaving loses nothing from now on. */
+export interface SavingForm {
+  isOpen: () => boolean
+  onStored: () => void
+}
+
+/**
+ * Saves a form through the device's queue. With a connection it waits a moment for the server, so that a refusal
+ * shows on the form. Once the form is no longer open, a refusal is left for `RefusalNotices`.
+ */
+export async function saveQueued<Args>(
+  db: AbstractPowerSyncDatabase,
+  { account, args, entry, name }: { account: string; args: Args; entry: QueueEntry<Args>; name: string },
+  form: SavingForm,
+  wait = ANSWER_WAIT_MS,
+): Promise<Saved> {
+  const id = await enqueue(db, name, entry, args, account)
+  form.onStored()
+  const answer = db.connected ? await answerOf(db, id, wait) : undefined
+  if (answer == null) return { waiting: true }
+  const refused = answer.status === 'refused'
+  // Not awaited: a form that is closed meanwhile would lose the refusal.
+  if (!refused || form.isOpen())
+    void settleShown(db, id, entry, args).catch((cause: unknown) => console.error('[form] answer kept', cause))
+  if (!refused) return { waiting: false }
+  return { refusal: { code: 'refused', field: answer.field ?? undefined, message: reason(answer.message ?? null) } }
+}

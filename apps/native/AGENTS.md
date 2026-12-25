@@ -28,7 +28,8 @@ By concern, no barrels:
 - `src/app/(modals)/`: every form, presented as a modal over the tabs. A form with steps is a folder with its own
   stack. The page is `src/forms/FormScreen.tsx`; the question before input is discarded is `useLeaveGuard(dirty)`,
   called where the form's values live: the page itself, or the steps' `_layout.tsx`, so it covers every step.
-  Links open a form's first step only: a later step has no Cancel. Its fields come from `src/forms/fields/`: rows of
+  Links open a form's first step only: a later step has no Cancel. It saves through `useQueuedSave`
+  and `saveQueued` (`src/forms/actions/`): store the write, wait a moment for the server, keep a refusal on the form. Its fields come from `src/forms/fields/`: rows of
   a SwiftUI form on iOS, Material filled fields on Android. `TextField` takes text, with
   `multiline` several lines (on iOS `modules/caret` then keeps the caret above the keyboard); `NumberField` a number, with minus
   and plus where a `step` is given; `DateField` an ISO day; `GradeField` a grade; `RatingField` one to three stars;
@@ -60,6 +61,7 @@ By concern, no barrels:
   (`intl.ts`) and a story with every shared format.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the
   directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
+- `src/logbook/`: the climber's own records. `ascent/` is the form that logs one.
 - `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for one line
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.

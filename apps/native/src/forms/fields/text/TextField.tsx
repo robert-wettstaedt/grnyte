@@ -33,7 +33,7 @@ import { useWindowDimensions } from 'react-native'
 import { nativeIcon } from '../../../icons/nativeIcon'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
-import { useMargin } from '../group/useMargin'
+import { ROW_INSET } from '../group/useMargin'
 import { isSecret, type TextFieldProps } from './field'
 import { KINDS } from './kinds'
 import { useCaretInSight } from './lines/useCaretInSight'
@@ -79,7 +79,7 @@ export function TextField(props: TextFieldProps) {
       modifiers={[
         frame({ alignment: 'leading', maxWidth: Infinity }),
         // The row's own insets would take no tap.
-        padding({ horizontal: useMargin(), vertical: 12 }),
+        padding({ horizontal: ROW_INSET, vertical: 12 }),
         contentShape(shapes.rectangle()),
         onTapGesture(focus),
         listRowInsets(NO_INSETS),

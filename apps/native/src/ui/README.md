@@ -24,7 +24,7 @@ Pairs to copy: `confirm/ConfirmDialog.tsx`, `toast/surface.tsx` and `toast/useBo
   only where the server stops accepting the Undo. After an `await` on the network, check that the same
   account is still signed in before you make one.
 - **Refusal notice**: `refusals/refusals.tsx` stands above the toasts and shows every queued write the server refused
-  until someone answers it. A screen does nothing for it.
+  until someone answers it. It waits while a form is open. A screen does nothing for it.
 - **Confirm step**: `await confirm({ title, action, destructive })` from `confirm/confirm.ts` answers `'action'`,
   `'second'` or `undefined`, which is also the answer without the signed-in layout's `ConfirmHost`. It is for a step
   that Undo cannot take back. A `destructive` answer vibrates, so the caller adds none.
