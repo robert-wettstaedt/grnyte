@@ -1,13 +1,16 @@
 import { useSyncExternalStore } from 'react'
 import { AccessibilityInfo } from 'react-native'
+import { useReducedMotion as useReducedAtStart } from 'react-native-reanimated'
 
-let still = false
+let still: boolean | undefined
 let listening = false
 const readers = new Set<() => void>()
 
 /** The system's reduced motion setting. */
 export function useReducedMotion(): boolean {
-  return useSyncExternalStore(subscribe, () => still)
+  // Reanimated read the setting when the app started, so the first render knows it. The own read follows changes.
+  const atStart = useReducedAtStart()
+  return useSyncExternalStore(subscribe, () => still) ?? atStart
 }
 
 function subscribe(reader: () => void) {

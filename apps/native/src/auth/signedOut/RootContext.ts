@@ -10,6 +10,8 @@ export interface SignedOutRoot {
   locale: Locale
   /** `newAccount`: an address was just confirmed, so the profile step comes next. */
   onSignedIn: (newAccount: boolean) => void
+  /** Nothing but the signed-out pages has shown since the app's start: the welcome page then plays its entrance. */
+  opensApp: boolean
 }
 
 export const RootContext = createContext<SignedOutRoot | undefined>(undefined)

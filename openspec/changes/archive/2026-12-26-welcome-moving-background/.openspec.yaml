@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1515
+x-paths:
+  - apps/native/**
+  - .fallowrc.jsonc
+  - package-lock.json
