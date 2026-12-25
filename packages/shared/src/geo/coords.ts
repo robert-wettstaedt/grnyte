@@ -1,12 +1,4 @@
-/**
- * How a location change stores its old/new pair on a change row.
- *
- * Its own file rather than `map.ts` because the writers are server code: `map.ts` reaches for
- * `navigator` and the unit preference to format distances, and none of that belongs in a
- * remote function's bundle for two string helpers. The type import below is erased at build,
- * so this module has no runtime dependencies at all.
- */
-import type { Coords } from '../base/map'
+export type Coords = { lat: number; long: number }
 
 /** A pin as a change row stores it. `estimated` marks a rough guess (an EXIF backfill, or
  *  a pin the author flagged as approximate), which the feed then says out loud. */

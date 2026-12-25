@@ -3,12 +3,12 @@
  * create, move, merge and delete is in the list, in order. It refuses the run when a row it updates no longer holds
  * the list's `old` value, and fails it when a postcondition does not hold.
  */
+import { stringifyCoords } from '@grnyte/shared/geo/coords'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { blank } from '../../../../components/forms/validation/schemas'
 import { objectColumns } from '../../../../entities/feed/event/emit/event.server'
 import { refreshAreaType, stampDeletedAt } from '../../../../entities/guidebook/area/model/area.server'
 import { recalcUserGradeAndRating } from '../../../../entities/guidebook/route/attributes/user-grade.server'
-import { stringifyCoords } from '../../../../map/locate/coords'
 import * as schema from '../../schema/schema'
 import { countOf, type Preflight, type Tx } from '../region/move/regionMove'
 import {

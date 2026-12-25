@@ -1,5 +1,4 @@
 import { formError } from '$lib/components/forms/validation/schemas'
-import { stringifyDeletedAscent } from '$lib/entities/feed/event/card/text/metadata'
 import { canHardDelete, insertEvent } from '$lib/entities/feed/event/emit/event.server'
 import { notify } from '$lib/entities/feed/notification/write/notification.server'
 import { deleteFileRows, removeFileStorage } from '$lib/entities/guidebook/file/cleanup/cleanup.server'
@@ -9,6 +8,7 @@ import { planRemoval } from '$lib/entities/moderation/moderation/model/subjects.
 import { ascents, files, users } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid, deletedBefore, requireRow } from '$lib/infra/remote/access/require.server'
+import { stringifyDeletedAscent } from '@grnyte/shared/entities/feed/event/metadata'
 import { canEditAscent } from '@grnyte/shared/entities/logbook/ascent/permissions'
 import { and, eq, isNull } from 'drizzle-orm'
 import { recordAccolades } from '../summary/accolade.server'

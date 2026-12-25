@@ -1,4 +1,3 @@
-import { stringifyDeletedAscent } from '$lib/entities/feed/event/card/text/metadata'
 import { BLOCK_ORDER_METADATA } from '$lib/entities/guidebook/block/order/order'
 // @vitest-environment node
 /**
@@ -14,6 +13,7 @@ import { BLOCK_ORDER_METADATA } from '$lib/entities/guidebook/block/order/order'
  */
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { m } from '$lib/paraglide/messages'
+import { stringifyDeletedAscent } from '@grnyte/shared/entities/feed/event/metadata'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { digestCopy, entityNames, type DigestEvent } from './digest.server'
 

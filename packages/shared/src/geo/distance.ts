@@ -1,4 +1,4 @@
-type Coords = { lat: number; long: number }
+import type { Coords } from '#geo/coords'
 
 /** Great-circle distance in metres between two coordinates (haversine). */
 export const haversineMetres = (a: Coords, b: Coords): number => {

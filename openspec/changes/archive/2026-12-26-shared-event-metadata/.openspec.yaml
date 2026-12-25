@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-25
+x-issue: 1573
+x-paths:
+  - apps/web/src/**
+  - packages/shared/**
+skip_specs: true

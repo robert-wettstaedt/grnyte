@@ -14,8 +14,8 @@
  * block minutes apart write ONE event with two change rows.
  */
 import { BLOCK_ORDER_METADATA } from '$lib/entities/guidebook/block/order/order'
-import { stringifyCoords } from '$lib/map/locate/coords'
-import { stringifyDeletionScale } from '../card/text/metadata'
+import { stringifyDeletionScale } from '@grnyte/shared/entities/feed/event/metadata'
+import { stringifyCoords } from '@grnyte/shared/geo/coords'
 import type { EventCase } from './types'
 import { blockEntity, change, eventAgo, GEOLOCATION, ME } from './world'
 

@@ -22,6 +22,7 @@
  *   TOPO_ID=1123   limit to one topo
  *   SKIP_IDS=1,2   leave these rows alone
  */
+import { diffTopoLines, parseTopoChange, parseTopoLines } from '@grnyte/shared/entities/guidebook/topo/change'
 import {
   centroid,
   isNormalized,
@@ -36,7 +37,6 @@ import { writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import Database from 'postgres'
 import drizzleConfig from '../../../../../../drizzle.config'
-import { diffTopoLines, parseTopoChange, parseTopoLines } from '../../../../entities/guidebook/topo/editor/change'
 import * as schema from '../../schema/schema'
 import { selectTopoPathRows } from './migrate-topo-paths'
 

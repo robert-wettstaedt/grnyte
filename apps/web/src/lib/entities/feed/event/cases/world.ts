@@ -23,9 +23,9 @@ import { blockName } from '$lib/entities/guidebook/block/model/mapper'
  * Storybook and tests only. Nothing in the app imports this.
  */
 import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
-import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '$lib/entities/guidebook/topo/editor/change'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import { deletedUserName, toDisplayName } from '$lib/entities/ref/displayName'
+import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '@grnyte/shared/entities/guidebook/topo/change'
 import type { EventObjectType } from '../model/dto'
 import type { EventEntity } from '../model/entity'
 import type { EventChangeItem, EventListItem } from '../model/mapper'
