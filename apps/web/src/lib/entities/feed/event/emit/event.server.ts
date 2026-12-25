@@ -1,12 +1,12 @@
 import * as schema from '$lib/infra/db/schema/schema'
 import { events } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
+import { EVENT_OBJECT_COLUMNS, type EventObjectType } from '@grnyte/shared/entities/feed/event/object'
 import type { Conflict } from '@grnyte/shared/queue/queue'
 import { and, count, eq, gt, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { REFINABLE } from '../card/text/verbs'
 import { changed } from '../change/changed'
-import { EVENT_OBJECT_COLUMNS, type EventObjectType } from '../model/dto'
 
 export interface EventInput {
   actorFk: number

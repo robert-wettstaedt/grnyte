@@ -2,12 +2,12 @@ import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation
 import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
 import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
 import type { AscentType } from '$lib/entities/logbook/ascent/model/dto'
-import type { Accolade } from '$lib/entities/logbook/ascent/summary/accolade'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Coords } from '$lib/map/base/map'
+import type { EventObjectType } from '@grnyte/shared/entities/feed/event/object'
+import type { Accolade } from '@grnyte/shared/entities/logbook/ascent/accolade'
 import type { CardLine } from '../card/text/line'
 import { verbEntry } from '../card/text/verbs'
-import type { EventObjectType } from './dto'
 
 /**
  * The hydration contract: what the feed has to fetch, and the shape it hands back.

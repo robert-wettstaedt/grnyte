@@ -15,7 +15,6 @@
   import Modal from '$lib/components/overlay/Modal/Modal.svelte'
   import { eventLines } from '$lib/entities/feed/event/card/text/line'
   import { metaLine } from '$lib/entities/feed/event/card/text/meta'
-  import type { EventObjectType } from '$lib/entities/feed/event/model/dto'
   import { eventList } from '$lib/entities/feed/event/model/resources.svelte'
   import { usersByIds } from '$lib/entities/membership/user/model/resources.svelte'
   import { toAuthor } from '$lib/entities/ref/displayName'
@@ -24,6 +23,7 @@
   import { now } from '$lib/ui/device/now.svelte'
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'
+  import type { EventObjectType } from '@grnyte/shared/entities/feed/event/object'
   import EventLog from '../../feed/EventLog.svelte'
 
   interface Props {

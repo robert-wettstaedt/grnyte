@@ -1,4 +1,3 @@
-import { isAscentEvent } from '$lib/entities/feed/event/model/dto'
 import type { DigestEvent } from '$lib/entities/feed/notification/digest/digest.server'
 import type { NotificationSourceType } from '$lib/entities/feed/notification/model/dto'
 /**
@@ -11,6 +10,7 @@ import type { NotificationSourceType } from '$lib/entities/feed/notification/mod
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import { toDisplayName } from '$lib/entities/ref/displayName'
 import type { Locale } from '$lib/paraglide/runtime'
+import { isAscentEvent } from '@grnyte/shared/entities/feed/event/object'
 import { sourceTraits } from '@grnyte/shared/push/sourceType'
 
 /**

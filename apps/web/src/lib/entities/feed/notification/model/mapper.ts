@@ -1,10 +1,10 @@
-import { objectOf } from '$lib/entities/feed/event/model/dto'
 import type { EventEntity } from '$lib/entities/feed/event/model/entity'
 import { toEventEntity } from '$lib/entities/feed/event/model/mapper'
 import type { RegionMembership } from '$lib/entities/membership/region/model/dto'
 import { toActor } from '$lib/entities/ref/displayName'
 import { queries } from '$lib/sync/zero/query/queries'
 import type { QueryRow } from '$lib/sync/zero/types'
+import { objectOf } from '@grnyte/shared/entities/feed/event/object'
 import type { NotificationListItem } from './dto'
 
 export type NotificationRow = QueryRow<typeof queries.listNotifications>

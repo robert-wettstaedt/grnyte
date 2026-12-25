@@ -18,8 +18,8 @@ import {
 } from '$lib/entities/feed/event/cases/world'
 import { groupEvents, type EventGroup } from '$lib/entities/feed/event/feed/grouping'
 import type { EventListItem } from '$lib/entities/feed/event/model/mapper'
-import type { ReactionListItem } from '$lib/entities/feed/reaction/model/dto'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
+import type { ReactionListItem } from '@grnyte/shared/entities/feed/reaction/chips'
 
 // The change-line stories render `ChangeView`s with no event behind them, so they state lines.
 export { changes, line } from '$lib/entities/feed/event/card/text/line.fixture'

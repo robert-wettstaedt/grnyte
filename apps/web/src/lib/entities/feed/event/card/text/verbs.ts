@@ -1,8 +1,7 @@
 import type { IconName } from '$lib/components/display/visual/Icon/icons'
 import type { MessageKey } from '$lib/ui/i18n/message'
+import type { EventObjectType, EventVerb } from '@grnyte/shared/entities/feed/event/object'
 import type { ChangeKind, PairFormat } from '../../change/change'
-import type { EventObjectType } from '../../model/dto'
-import type { EventVerb } from '../../model/mapper'
 
 /** The verbs an `update` folds into (`joins` in event.server.ts): the only ones change rows sit under. */
 export const REFINABLE: ReadonlySet<EventVerb> = new Set<EventVerb>(['add', 'create', 'update'])
