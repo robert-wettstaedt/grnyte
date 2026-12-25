@@ -57,3 +57,32 @@ export const PasswordRefused: Story = {
 export const Username: Story = { args: { kind: 'username', label: 'Username', name: 'username', placeholder: 'ada' } }
 export const Code: Story = { args: { kind: 'code', label: 'Code', name: 'code', placeholder: '12345678' } }
 export const LongLabel: Story = { args: { label: 'Beschreibung des Zustiegs', placeholder: 'So kommst du hin' } }
+
+const notes = {
+  label: 'Notes',
+  multiline: true,
+  name: 'notes',
+  optional: true,
+  placeholder: 'Beta, conditions, who you climbed with',
+}
+const LINES =
+  'Sit start on the left arete.\n\nThe crux is the long move to the sloper: keep the right heel until the hand has settled.'
+export const SeveralLines: Story = { args: notes }
+export const SeveralLinesFilled: Story = { args: { ...notes, value: LINES } }
+/** More than it shows at once: it scrolls inside. */
+export const SeveralLinesLong: Story = { args: { ...notes, value: Array(6).fill(LINES).join('\n\n') } }
+export const SeveralLinesRequired: Story = { args: { ...notes, optional: false }, decorators: [pressed] }
+/** The last of many fields, as on a page: what is typed stays above the keyboard. */
+export const SeveralLinesLast: Story = {
+  args: notes,
+  decorators: [
+    (Story) => (
+      <>
+        {['Area', 'Block', 'Route', 'Grade', 'Rating', 'Date'].map((label) => (
+          <TextField key={label} label={label} name={label} onChangeText={nothing} value="" />
+        ))}
+        <Story />
+      </>
+    ),
+  ],
+}

@@ -9,21 +9,23 @@ import {
 } from '@expo/ui/jetpack-compose'
 import { fillMaxWidth, semantics, testID } from '@expo/ui/jetpack-compose/modifiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
-import { useEffect, useState } from 'react'
-import { View } from 'react-native'
+import { use, useEffect, useRef, useState } from 'react'
+import { View, type HostInstance } from 'react-native'
 import { nativeIcon } from '../../../icons/nativeIcon'
 import { m } from '../../../paraglide/messages'
 import { isSecret, type TextFieldProps } from './field'
 import { useFieldLook } from './fieldLook.android'
 import { FieldNote } from './FieldNote.android'
 import { KINDS } from './kinds.android'
+import { InSightContext } from './lines/InSightContext.android'
+import { useLineRange } from './lines/useLineRange'
 import { useField } from './useField'
 import { useReveal } from './useReveal'
 
 // `@expo/ui` text takes no size from the field around it, so each one names Material's.
 /** Material's filled field, with the label and its note inside. */
 export function TextField(props: TextFieldProps) {
-  const { kind = 'text', label, name, placeholder, value } = props
+  const { kind = 'text', label, multiline = false, name, placeholder, value } = props
   const text = useNativeState(value)
   const { failed, note, onChangeText, onFocusChange, ref, submit } = useField<TextFieldRef>(props, text)
   const { box, colors, faint } = useFieldLook(failed)
@@ -32,6 +34,10 @@ export function TextField(props: TextFieldProps) {
   const [shown, setShown] = useReveal()
   const { autofill, keyboard, style } = KINDS[kind]
   const { autoFocus } = props
+  const { room, showWhole } = use(InSightContext)
+  // One, because this page does not follow the caret.
+  const lines = useLineRange(1, room)
+  const boxRef = useRef<HostInstance>(null)
   useEffect(() => {
     if (!autoFocus) return
     // Compose takes a focus only once the field is on screen.
@@ -39,7 +45,8 @@ export function TextField(props: TextFieldProps) {
     return () => clearTimeout(focusing)
   }, [autoFocus, ref])
   return (
-    <View style={box}>
+    // It grows as lines are added, and the page does not follow by itself.
+    <View onLayout={() => multiline && focused && showWhole(boxRef.current)} ref={boxRef} style={box}>
       <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint} style={{ width: '100%' }}>
         <MaterialField
           colors={colors}
@@ -47,7 +54,8 @@ export function TextField(props: TextFieldProps) {
           keyboardActions={{ onGo: submit, onNext: submit }}
           keyboardOptions={{
             ...keyboard,
-            imeAction: props.next != null ? 'next' : props.onSubmit != null ? 'go' : 'default',
+            // Any other action would take the return key's place.
+            imeAction: multiline ? 'default' : props.next != null ? 'next' : props.onSubmit != null ? 'go' : 'default',
           }}
           modifiers={[fillMaxWidth(), testID(name), semantics({ contentType: autofill })]}
           onFocusChanged={(now) => {
@@ -56,7 +64,7 @@ export function TextField(props: TextFieldProps) {
           }}
           onValueChange={onChangeText}
           ref={ref}
-          singleLine
+          {...(multiline ? { maxLines: lines.max, minLines: lines.min } : { singleLine: true })}
           textStyle={style ?? { fontSize: 16 }}
           value={text}
           visualTransformation={secret && !shown ? 'password' : 'none'}

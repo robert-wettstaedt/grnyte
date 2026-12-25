@@ -11,7 +11,7 @@ export const isSecret = (kind: FieldKind) => kind === 'newPassword' || kind === 
 /** What takes the focus from the return key. */
 export type FieldRef = { focus: () => void }
 
-/** One line of text in a form. */
+/** Text in a form, one line of it unless `multiline`. */
 export type TextFieldProps = Omit<FieldProps<string>, 'onChange'> & {
   /** Takes the focus when its page opens: for a page with one thing to type. */
   autoFocus?: boolean
@@ -19,7 +19,9 @@ export type TextFieldProps = Omit<FieldProps<string>, 'onChange'> & {
   check?: (value: string) => Refusal | undefined
   /** `text` unless given. */
   kind?: FieldKind
-  /** The field the return key moves on to. Without one the key submits. */
+  /** Several lines: the field grows with its text, and the return key starts a new line. For the kind `text` only. */
+  multiline?: boolean
+  /** The field the return key moves on to. Without one the key submits. Without effect when `multiline`, as `onSubmit`. */
   next?: RefObject<FieldRef | null>
   onChangeText: (text: string) => void
   /** The return key. */

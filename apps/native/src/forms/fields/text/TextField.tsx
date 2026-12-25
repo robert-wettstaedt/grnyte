@@ -20,6 +20,7 @@ import {
   foregroundStyle,
   frame,
   labelStyle,
+  lineLimit,
   listRowInsets,
   onSubmit,
   onTapGesture,
@@ -35,6 +36,8 @@ import { useTheme } from '../../../theme/useTheme'
 import { useMargin } from '../group/useMargin'
 import { isSecret, type TextFieldProps } from './field'
 import { KINDS } from './kinds'
+import { useCaretInSight } from './lines/useCaretInSight'
+import { useLineRange } from './lines/useLineRange'
 import { useField } from './useField'
 import { useReveal } from './useReveal'
 
@@ -42,7 +45,7 @@ const NO_INSETS = { bottom: 0, leading: 0, top: 0, trailing: 0 }
 
 /** A row of the form's group: the small label, the text below it and its note. A tap anywhere on it starts typing. */
 export function TextField(props: TextFieldProps) {
-  const { kind = 'text', label, name, placeholder, value } = props
+  const { kind = 'text', label, multiline = false, name, placeholder, value } = props
   const colors = useTheme()
   const text = useNativeState(value)
   const field = useField<SecureFieldRef>(props, text)
@@ -67,6 +70,8 @@ export function TextField(props: TextFieldProps) {
   // On a phone in landscape the keyboard starts right below the text, so an error stands beside the label.
   const { fontScale, height } = useWindowDimensions()
   const beside = height < 500 && failed
+  const lines = useLineRange(3)
+  const showCaret = useCaretInSight(multiline && focused)
   const Field = secret && !shown ? SecureField : SwiftField
   return (
     <VStack
@@ -94,6 +99,7 @@ export function TextField(props: TextFieldProps) {
       {/* A hidden password's field is a point lower than a shown one's: the eye would move what stands below. */}
       <HStack modifiers={[frame({ minHeight: Math.ceil(22 * fontScale) })]} spacing={8}>
         <Field
+          {...(multiline && { axis: 'vertical' })}
           autoFocus={swapping || (props.autoFocus && !swapped)}
           key={`${missed}${shown}`}
           modifiers={[
@@ -101,12 +107,19 @@ export function TextField(props: TextFieldProps) {
             accessibilityLabel(beside ? `${label}, ${note}` : label),
             // Always there: with a modifier that comes and goes SwiftUI makes a new field, and typing loses the keyboard.
             accessibilityHint(beside ? '' : (note ?? '')),
-            submitLabel(props.next != null ? 'next' : props.onSubmit != null ? 'go' : 'return'),
-            onSubmit(() => submit()),
+            ...(multiline
+              ? [lineLimit(lines)]
+              : [
+                  submitLabel(props.next != null ? 'next' : props.onSubmit != null ? 'go' : 'return'),
+                  onSubmit(() => submit()),
+                ]),
             ...KINDS[kind],
           ]}
           onFocusChange={onFocusChange}
-          onTextChange={onChangeText}
+          onTextChange={(now) => {
+            onChangeText(now)
+            if (multiline) showCaret()
+          }}
           placeholder={placeholder}
           // A callback: the two fields' refs differ, and both can take the focus.
           ref={(native: null | SecureFieldRef) => void (ref.current = native)}

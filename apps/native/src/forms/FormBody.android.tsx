@@ -1,9 +1,10 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation'
-import { use, useState, useSyncExternalStore } from 'react'
-import { Keyboard, ScrollView, Text, View } from 'react-native'
+import { use, useRef, useState, useSyncExternalStore } from 'react'
+import { Keyboard, ScrollView, Text, View, type HostInstance, type ScrollViewInstance } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../theme/useTheme'
 import type { Body } from './actions/bar'
+import { InSightContext } from './fields/text/lines/InSightContext.android'
 
 const onKeyboard = (changed: () => void) => {
   const events = [Keyboard.addListener('keyboardDidShow', changed), Keyboard.addListener('keyboardDidHide', changed)]
@@ -16,6 +17,19 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
   // Not `useHeaderHeight`, which throws outside a navigator: the profile step stands outside any.
   const header = use(HeaderHeightContext)
   const [height, setHeight] = useState(0)
+  const [room, setRoom] = useState(0)
+  const page = useRef<ScrollViewInstance>(null)
+  const scrolled = useRef(0)
+  const showWhole = (field: HostInstance | null) => {
+    const content = page.current?.getInnerViewRef()
+    if (content == null) return
+    page.current?.getNativeScrollRef()?.measure((_x, _y, _width, pageHeight) =>
+      field?.measureLayout(content, (_fieldX, fieldTop, _fieldWidth, fieldHeight) => {
+        const y = fieldTop + fieldHeight + 8 - pageHeight
+        if (y > scrolled.current) page.current?.scrollTo({ animated: false, y })
+      }),
+    )
+  }
   // Not `KeyboardAvoidingView`: it misses a keyboard that is already open when the page appears.
   const keyboardTop = useSyncExternalStore(onKeyboard, () => Keyboard.metrics()?.screenY)
   return (
@@ -36,6 +50,9 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
           paddingTop: (header == null ? insets.top : 0) + 24,
         }}
         keyboardShouldPersistTaps="handled"
+        onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
+        onScroll={({ nativeEvent }) => (scrolled.current = nativeEvent.contentOffset.y)}
+        ref={page}
       >
         {/* The web's form column: a tablet or a landscape phone keeps a readable width. */}
         <View
@@ -50,7 +67,7 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
             </Text>
             {subtitle != null && <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>}
           </View>
-          {children}
+          <InSightContext value={{ room, showWhole }}>{children}</InSightContext>
           {footer}
         </View>
       </ScrollView>

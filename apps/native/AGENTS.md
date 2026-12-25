@@ -29,7 +29,8 @@ By concern, no barrels:
   stack. The page is `src/forms/FormScreen.tsx`; the question before input is discarded is `useLeaveGuard(dirty)`,
   called where the form's values live: the page itself, or the steps' `_layout.tsx`, so it covers every step.
   Links open a form's first step only: a later step has no Cancel. Its fields come from `src/forms/fields/`: rows of
-  a SwiftUI form on iOS, Material filled fields on Android. `TextField` takes text; `NumberField` a number, with minus
+  a SwiftUI form on iOS, Material filled fields on Android. `TextField` takes text, with
+  `multiline` several lines (on iOS `modules/caret` then keeps the caret above the keyboard); `NumberField` a number, with minus
   and plus where a `step` is given; `DateField` an ISO day; `GradeField` a grade; `RatingField` one to three stars;
   `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
   `AscentTypeField` how an ascent went, as the web's tiles.
@@ -221,8 +222,9 @@ Storybook on the simulator and on devices.
   remove the mapping. A JavaScript-only change then needs no new build: restart Metro and the app.
 - React Native draws edge to edge on Android, so the window does not shrink for the keyboard: `FormBody` pads itself by
   the keyboard's height there. `KeyboardAvoidingView` misses a keyboard that is already open when the page appears. On
-  iOS the SwiftUI form keeps the focused field visible itself, and the view only lifts what a page pins to the bottom.
-- A SwiftUI `Form` cannot be scrolled from JavaScript (`scrollPosition` does nothing on it), so what must be seen after
+  iOS the SwiftUI form scrolls to a field that takes the focus, but not as a field of several lines grows: `modules/caret`,
+  a local Expo module, does that. The view only lifts what a page pins to the bottom.
+- A SwiftUI `Form` cannot be scrolled from JavaScript, except to the caret with `modules/caret` (`scrollPosition` does nothing on it), so what must be seen after
   an action sits above the form or in a dialog. A modifier that comes and goes on a SwiftUI field makes it a new
   field, which closes the keyboard: keep it in the list and change its value.
 - A scroll view under a native iOS bar needs `scrollToOverflowEnabled`: React Native clamps the scroll to a focused

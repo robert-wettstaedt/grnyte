@@ -17,7 +17,7 @@ import { useMargin } from './fields/group/useMargin'
 // On a tablet a form as wide as the window is hard to read: Android's stops at the same width.
 const WIDE = { alignSelf: 'center', maxWidth: 672, width: '100%' } as const
 
-/** The system's grouped form. It scrolls, and keeps the focused field clear of the keyboard, by itself. */
+/** The system's grouped form. It scrolls, also to a field that takes the focus, by itself. */
 export function FormBody({ busy, children, footer, pinned, subtitle, title }: Body) {
   const colors = useTheme()
   const insets = useSafeAreaInsets()
