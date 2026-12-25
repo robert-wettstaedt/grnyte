@@ -37,3 +37,11 @@ test('a link to the sign-in pages or to no page starts the app as any launch doe
   for (const path of ['/areas/1', '/signed-outing', 'rocks.grnyte.dev:///map-filter'])
     expect(redirectSystemPath({ initial: false, path })).toBe(path)
 })
+
+test.each([true, false])('opens a link to a later page of a form at its first one (cold: %s)', (initial) => {
+  const open = (path: string) => redirectSystemPath({ initial, path })
+  expect(open('rocks.grnyte.app:///routes/7/ascents/add/notes')).toBe('rocks.grnyte.app:///routes/7/ascents/add')
+  expect(open('/routes/7/ascents/add/notes/')).toBe('/routes/7/ascents/add')
+  expect(open('/routes/7/ascents/add/notes?a=1')).toBe('/routes/7/ascents/add?a=1')
+  expect(open('/routes/7/ascents/add')).toBe('/routes/7/ascents/add')
+})

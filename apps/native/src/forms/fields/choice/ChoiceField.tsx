@@ -10,7 +10,7 @@ import {
   pickerStyle,
 } from '@expo/ui/swift-ui/modifiers'
 import { useTheme } from '../../../theme/useTheme'
-import { useMargin } from '../group/useMargin'
+import { ROW_INSET } from '../group/useMargin'
 import type { ChoiceFieldProps } from './choice'
 import { menuOptions } from './menuOptions'
 
@@ -31,7 +31,7 @@ export function ChoiceField<Value extends string>({
       modifiers={[
         frame({ alignment: 'leading', maxWidth: Infinity }),
         // The same insets as a text field's row.
-        padding({ horizontal: useMargin(), vertical: 12 }),
+        padding({ horizontal: ROW_INSET, vertical: 12 }),
         listRowInsets({ bottom: 0, leading: 0, top: 0, trailing: 0 }),
       ]}
       spacing={8}

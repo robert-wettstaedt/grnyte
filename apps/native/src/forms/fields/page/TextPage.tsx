@@ -31,7 +31,8 @@ export function TextPage({ label, name, onChangeText, placeholder, value }: Text
   const caret = useRef({ end: value.length, start: value.length })
   const keyboard = useKeyboard()
   const { fontScale, height } = useWindowDimensions()
-  // iOS writes `defaultValue` into the field again when the text's color or size changes, so it is then the current text.
+  // A new text color or size writes `defaultValue` into the field again, so it is then the current text. Android does
+  // that before this renders, so there it always is.
   const look = `${colors.text} ${fontScale}`
   const [written, setWritten] = useState({ look, text: value })
   if (written.look !== look) {
@@ -68,7 +69,7 @@ export function TextPage({ label, name, onChangeText, placeholder, value }: Text
       <TextInput
         accessibilityLabel={label}
         autoFocus
-        defaultValue={written.text}
+        defaultValue={IOS ? written.text : value}
         multiline
         onChangeText={onChangeText}
         onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}

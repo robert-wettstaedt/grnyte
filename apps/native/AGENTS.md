@@ -30,7 +30,11 @@ By concern, no barrels:
 - `src/app/(modals)/`: every form, presented as a modal over the tabs. A form with steps is a folder with its own
   stack. The page is `src/forms/FormScreen.tsx`; the question before input is discarded is `useLeaveGuard(dirty)`,
   called where the form's values live: the page itself, or the steps' `_layout.tsx`, so it covers every step.
-  Links open a form's first step only: a later step has no Cancel. Its fields come from `src/forms/fields/`: rows of
+  A page that edits one value of the form keeps it to itself until Done and asks with a guard of its own. It is left by
+  an X on iOS and the back arrow on Android, as in the systems' calendars (`AscentNotes`).
+  Links open a form's first step only: a later step has no Cancel. It saves through `useQueuedSave`
+  and `saveQueued` (`src/forms/actions/`): store the write, wait a moment for the server, keep a refusal on the form.
+  Its fields come from `src/forms/fields/`: rows of
   a SwiftUI form on iOS, Material filled fields on Android. `TextField` takes text; `NumberField` a number, with minus
   and plus where a `step` is given; `DateField` an ISO day; `GradeField` a grade; `RatingField` one to three stars;
   `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
@@ -71,7 +75,8 @@ By concern, no barrels:
   climber's letter on a disc, in rows too.
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
-  (`list/`) and the page that reads for it (`screen/`). `src/route/` holds the grade tag and the stars that rows share.
+  (`list/`), the page that reads for it (`screen/`) and the form that logs one (`form/`). `src/route/` holds the grade tag
+  and the stars that rows share.
 - `src/account/`: the signed-in person as a screen's rules read them (`useReader()`: id, units, what they may do per
   region). Their grade scale is in `src/settings/`.
 - `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows.
@@ -258,7 +263,8 @@ Storybook on the simulator and on devices.
 - `pod install` downloads the crypto module's OpenSSL from its GitHub release, checksum pinned in its podspec.
 - A text field is uncontrolled (`defaultValue`), and its return key submits the field's own text: under a slow JS
   thread a controlled field drops typed characters, and state misses the last keys before return. React Native's
-  `TextInput` writes `defaultValue` again when its color or text size changes on iOS: pass the current text then.
+  `TextInput` writes `defaultValue` again when its color or text size changes: pass the current text then. Android does
+  it before the app renders, so there pass the current text always.
 - Hermes has no `crypto.randomUUID`, which the collections call when they load, and no `toSorted`. The first
   comes from `src/polyfills.ts`; for the second write `[...list].sort()`. Node tests pass either way, so only
   a device shows such a gap.

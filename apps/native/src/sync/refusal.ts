@@ -32,6 +32,14 @@ export const subjectLine = ({ kind, name, order, what }: Subject) =>
     name: displayName(name, order),
   })
 
+/** The server's reason in words: a message key, alone or as `formError` wraps it. Anything else shows as sent. */
+export function reason(sent: null | string): string {
+  if (sent == null) return m.error_generic_title()
+  const error = unwrap(sent)
+  const code = error?.message ?? sent
+  return isMessage(code) ? message({ code, params: error?.params }) : code
+}
+
 /** What the notice of a refused write says, a line each: the change, the reason, and what else the person must know. */
 export function refusalLines({ dependents, href, message: sent, subject, writes }: Refusal): string[] {
   const lines = [subject == null ? m.queued_refusedTitle() : subjectLine(subject), reason(sent)]
@@ -60,14 +68,6 @@ export async function refusalNotice(
   if (covered != null) return undefined
   const subject = await entries[name]?.describe?.(JSON.parse(args) as never, db)
   return { body: subject == null ? undefined : subjectLine(subject), title: m.queued_refusedTitle() }
-}
-
-/** The server's reason in words: a message key, alone or as `formError` wraps it. Anything else shows as sent. */
-function reason(sent: null | string): string {
-  if (sent == null) return m.error_generic_title()
-  const error = unwrap(sent)
-  const code = error?.message ?? sent
-  return isMessage(code) ? message({ code, params: error?.params }) : code
 }
 
 /** What `formError` wrapped, or nothing for a bare key or a plain sentence. */

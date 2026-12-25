@@ -19,16 +19,6 @@ export default function Feed() {
         contentInsetAdjustmentBehavior="automatic"
         data={ROWS}
         keyExtractor={(row) => row}
-        ListHeaderComponent={
-          <>
-            <Link href="/sample" style={{ color: tint, fontSize: 16, padding: 16 }} testID="sampleForm">
-              Sample form
-            </Link>
-            <Link href="/steps" style={{ color: tint, fontSize: 16, padding: 16 }} testID="sampleSteps">
-              Sample form with steps
-            </Link>
-          </>
-        }
         renderItem={({ item }) => (
           <Link href={`/feed/${item}`} style={{ color: tint, fontSize: 16, padding: 16 }} testID={`event${item}`}>
             Event {item}

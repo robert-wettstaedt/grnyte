@@ -4,9 +4,13 @@ import { BackHandler, Keyboard } from 'react-native'
 import { m } from '../paraglide/messages'
 import { confirm } from '../ui/confirm/confirm'
 
+/** The guards that the newest way out ran into: closing a form from a page of it also asks the page. One answer frees all. */
+let stopped: { action?: unknown; free: (() => void)[] } = { free: [] }
+
 /**
  * The ways out of a form. While `dirty`, every one but `finish` asks first: Cancel, the sheet's swipe and Android's
- * back. Call it once per form, where its values live: the page, or the layout of a form with steps.
+ * back. Call it where the values live: the page, the layout of a form with steps, or a step that keeps its own until
+ * they are applied.
  */
 export function useLeaveGuard(dirty: boolean) {
   const navigation = useNavigation()
@@ -41,7 +45,15 @@ export function useLeaveGuard(dirty: boolean) {
     })
     return () => back.remove()
   }, [guarded, router])
-  const release = usePreventRemove(guarded, ({ repeat }) => {
+  const lift = useRef<() => void>(() => undefined)
+  const release = usePreventRemove(guarded, ({ data, repeat }) => {
+    if (stopped.action !== data.action) stopped = { action: data.action, free: [] }
+    const { free } = stopped
+    free.push(() => {
+      gone.current = true
+      setLeaving(true)
+      lift.current()
+    })
     // Each attempt asks anew and only the newest counts: a question iOS failed to show would lock the form.
     const question = {}
     asking.current = question
@@ -51,14 +63,16 @@ export function useLeaveGuard(dirty: boolean) {
       if (asking.current !== question) return
       asking.current = undefined
       if (answer == null) return held.current()
-      gone.current = true
-      setLeaving(true)
       const behind = navigation.canGoBack()
+      free.forEach((pass) => pass())
       repeat()
-      // `repeat` lifts the guard, but cannot replay the way to the start page.
+      // `repeat` cannot replay the way to the start page.
       if (!behind) leave()
     })
   })
+  useEffect(() => {
+    lift.current = release
+  }, [release])
   return {
     cancel: () => leave(),
     /** After a save: closes the form, onto `to` if given. */
