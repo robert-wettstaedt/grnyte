@@ -1984,6 +1984,7 @@
   "parking_approach": "Approach",
   "parking_byCoordinates": "Coordinates",
   "parking_clearPath": "Clear path",
+  "parking_coordinatesCopied": "Coordinates copied",
   "parking_coordinatesHint": "Decimal degrees. Paste a “lat, lng” pair straight from any maps app.",
   "parking_copyCoordinates": "Copy coordinates",
   "parking_delete": "Delete parking",

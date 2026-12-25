@@ -80,6 +80,8 @@ describe('the Apple association file', () => {
       '/feed/*',
       '/users',
       '/users/*',
+      '/parking',
+      '/parking/*',
     ])
   })
 

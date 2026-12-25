@@ -170,9 +170,9 @@ tables and the mutator it uses (AGENTS.md deploy-skew rule).
 - [ ] 10.8 #1329 Area and sector screen (decisions 33, 37). Create: the `app/` route. Blocked by 10.1 to
       10.7, 10.14, 10.15 and #1289 (map filter). Check: decision 38.
 - [ ] 10.9 #1330 Block screen. Blocked as 10.8. Check: decision 38.
-- [ ] 10.10 #1331 Parking screen. Blocked by 10.1, 10.2, 10.4, 10.5, 10.14 and 10.15. Modify: add `/parking` to `APP_LINK_PREFIXES`
-      (`apps/web/src/lib/auth/app/contract/constants.ts`) and the Android intent filters. Check: decision 38, including the
-      link flow.
+- [x] 10.10 #1331 Parking screen: a parking spot in the place sheet, with its coordinates to copy (`native-parking-page`). `/parking`
+      is in `APP_LINK_PREFIXES`; opening such a link, the Android intent filters included, is in #1309, deleting a spot in #1557
+      and its Maestro flow in #1558.
 - [ ] 10.11 #1332 All routes of an area: FlashList, search, sort and filter per platform (decisions 29,
       36). Port: `src/shell/routesProbe/`, `src/app/explore/place/routes.tsx`, `src/shell/listProbe/`.
       Blocked by 10.1, 10.2, 10.4, 10.7, 10.15 and #1289 (the filter screen). Check: decision 38, the

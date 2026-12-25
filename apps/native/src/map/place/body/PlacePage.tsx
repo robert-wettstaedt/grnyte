@@ -9,6 +9,7 @@ import { SheetHeader } from '../../sheet/SheetHeader'
 import { RESULTS } from '../history'
 import { usePlacesOpen } from '../places'
 import { floats } from '../surface'
+import { PlaceCoordinates } from './coordinates/PlaceCoordinates'
 import { facts } from './data/facts'
 import { useDetails } from './data/useDetails'
 import { PlaceActions } from './PlaceActions'
@@ -46,7 +47,7 @@ export function PlacePage({ current, list, place }: Props) {
     // A view of its own: the sheet on iOS stretches a list it finds straight inside itself over the header.
     <View collapsable={false} onAccessibilityEscape={back} style={{ flex: 1 }}>
       <SheetHeader
-        facts={results || details === null ? '' : details && facts(details)}
+        facts={results ? '' : facts(place, details)}
         // Parking says what it is by its name.
         kind={details == null || details.kind === 'parking' ? undefined : kindOf(details.kind)}
         onClose={close}
@@ -78,6 +79,7 @@ export function PlacePage({ current, list, place }: Props) {
                 spot={details.spot}
               />
             }
+            coordinates={details.kind === 'parking' && details.spot && <PlaceCoordinates spot={details.spot} />}
             details={details}
             distance={details.spot && <PlaceDistance front={front} spot={details.spot} />}
             key={place}
