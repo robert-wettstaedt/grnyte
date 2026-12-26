@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1588
+x-paths:
+  - apps/native/src/map/explore/filter/lists/**
+  - apps/native/src/map/explore/results/**
+  - apps/native/src/map/place/body/**
+  - apps/native/src/map/sheet/**
+  - apps/native/src/stories.test.ts
+  - apps/native/src/ui/notice/**
+  - apps/native/src/ui/README.md
+  - packages/shared/messages/**

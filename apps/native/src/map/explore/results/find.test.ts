@@ -114,8 +114,9 @@ describe('stateOf', () => {
     expect(stateOf('eggs', egg, true)).toBe('results')
   })
 
-  it('does not say "nothing found" for an answer to another text', () => {
-    expect(stateOf('eggs', none, true)).toBe('waiting')
+  it('keeps an empty answer too while the next is read, but not the one to the empty field', () => {
+    expect(stateOf('eggs', none, true)).toBe('none')
+    expect(stateOf('e', { results: [], search: '' }, true)).toBe('waiting')
   })
 
   it('says nothing was found only once the device has everything', () => {

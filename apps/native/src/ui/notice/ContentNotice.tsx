@@ -9,10 +9,10 @@ import type { ContentNoticeProps } from './props'
 import { useSpoken } from './useSpoken'
 
 /** What a page shows in place of content it does not have, in the middle of the room the page gives it (`README.md`). */
-export function ContentNotice({ action, announce = false, description, icon, testID, title }: ContentNoticeProps) {
+export function ContentNotice({ action, announce, description, icon, testID, title }: ContentNoticeProps) {
   const { tint } = useTheme()
   const { fadeIn } = useLayoutMotion()
-  useSpoken(title == null ? description : `${title}. ${description}`, announce)
+  useSpoken({ announce, description, title })
   return (
     <Animated.View
       entering={fadeIn}
