@@ -1,22 +1,15 @@
-import { convertPathToPoints } from '@grnyte/shared/topo/path'
+import { orderRoutesByTopo, type OrderedLine } from '#topo/order'
+import { convertPathToPoints } from '#topo/path'
 import { describe, expect, it } from 'vitest'
-import type { TopoLine, TopoView } from '../model/dto'
-import { orderRoutesByTopo } from './order'
 
-/** `id` only ever differs from `routeId` for a route drawn twice on one topo. */
-const line = (routeId: number, path: string, id = routeId): TopoLine => ({
-  gradeFk: undefined,
-  id,
-  name: '',
-  path,
-  points: convertPathToPoints(path),
-  routeId,
-  topType: 'top',
-})
+const line = (routeId: number, path: string): OrderedLine => ({ points: convertPathToPoints(path), routeId })
 
-const view = (id: number, ...lines: TopoLine[]): TopoView => ({ id, imagePath: '', lines })
+interface View {
+  lines: OrderedLine[]
+}
+const view = (_id: number, ...lines: OrderedLine[]): View => ({ lines })
 
-const idsInOrder = (routes: { id: number }[], views: TopoView[]) => orderRoutesByTopo(routes, views).map((r) => r.id)
+const idsInOrder = (routes: { id: number }[], views: View[]) => orderRoutesByTopo(routes, views).map((r) => r.id)
 
 describe('orderRoutesByTopo', () => {
   it('orders by leftmost start hold within a topo', () => {
@@ -41,14 +34,14 @@ describe('orderRoutesByTopo', () => {
   // Both draw orders, because the rule is leftmost-wins and not last-wins or first-wins.
   it('anchors a route drawn twice on one topo to its leftmost line, drawn second', () => {
     const views = [
-      view(1, line(10, 'M900,900 L900,200 Z'), line(10, 'M100,900 L100,200 Z', 11), line(20, 'M400,900 L400,200 Z')),
+      view(1, line(10, 'M900,900 L900,200 Z'), line(10, 'M100,900 L100,200 Z'), line(20, 'M400,900 L400,200 Z')),
     ]
     expect(idsInOrder([{ id: 20 }, { id: 10 }], views)).toEqual([10, 20])
   })
 
   it('anchors a route drawn twice on one topo to its leftmost line, drawn first', () => {
     const views = [
-      view(1, line(10, 'M100,900 L100,200 Z'), line(10, 'M900,900 L900,200 Z', 11), line(20, 'M400,900 L400,200 Z')),
+      view(1, line(10, 'M100,900 L100,200 Z'), line(10, 'M900,900 L900,200 Z'), line(20, 'M400,900 L400,200 Z')),
     ]
     expect(idsInOrder([{ id: 20 }, { id: 10 }], views)).toEqual([10, 20])
   })

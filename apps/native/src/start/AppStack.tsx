@@ -1,9 +1,10 @@
 import { Stack, useSegments } from 'expo-router'
 import type { ComponentProps } from 'react'
-import { Platform, useWindowDimensions } from 'react-native'
+import { Platform, useWindowDimensions, View } from 'react-native'
 import { usePlacesOpen } from '../map/place/places'
 import { surfaceOf } from '../map/place/surface'
 import { SHEET_LOOK } from '../map/sheet/SheetStack'
+import { BAR_GROUND } from '../media/viewer/bar/BarFade'
 
 /** Over the map, which stays in view above it. */
 const MAP_SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
@@ -21,7 +22,7 @@ export function AppStack() {
   // Two heights there too: with another number of them a sheet that stands while the phone turns stops the app.
   const short = surfaceOf(useWindowDimensions()) === 'card' && Platform.OS === 'android'
   const lists = { ...MAP_SHEET, sheetAllowedDetents: short ? [0.9, 0.9] : [0.4, 0.9] }
-  const viewing = useSegments().join('/') === 'media/[id]'
+  const viewing = ['blocks/[id]/topos/[topoId]', 'media/[id]'].includes(useSegments().join('/'))
   // iOS asks the screen under a transparent modal, so every screen turns light with the viewer. Android has no `auto`.
   const statusBarStyle = Platform.OS === 'ios' ? (viewing ? 'light' : 'auto') : undefined
   return (
@@ -43,6 +44,20 @@ export function AppStack() {
           // The viewer is black in both themes.
           headerUserInterfaceStyle: 'dark',
           presentation: 'transparentModal',
+          title: '',
+        }}
+      />
+      {/* The system's header, over the page: an enlarged photo shows behind it. */}
+      <Stack.Screen
+        name="blocks/[id]/topos/[topoId]"
+        options={{
+          headerBackButtonDisplayMode: 'minimal',
+          headerBackground: () => <View style={BAR_GROUND} />,
+          headerShown: true,
+          headerTintColor: '#fff',
+          headerTransparent: true,
+          // Black in both themes.
+          headerUserInterfaceStyle: 'dark',
           title: '',
         }}
       />

@@ -11,7 +11,7 @@ export function SheetHandle({ lowered, onPress }: { lowered: boolean; onPress: (
       accessibilityLabel={m.map_changeHeight()}
       accessibilityRole="button"
       accessibilityState={{ expanded: !lowered }}
-      hitSlop={{ bottom: 12 }}
+      hitSlop={{ bottom: 24 }}
       onPress={onPress}
       style={{ alignItems: 'center', alignSelf: 'center', height: HANDLE, justifyContent: 'center', width: 96 }}
     >

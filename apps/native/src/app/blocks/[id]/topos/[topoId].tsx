@@ -1,0 +1,34 @@
+import { useQuery } from '@powersync/react'
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { useHeaderHeight } from 'expo-router/react-navigation'
+import { BarTitle } from '../../../../media/viewer/bar/BarTitle'
+import { m } from '../../../../paraglide/messages'
+import { blockToposQuery, foundOf, type BlockToposRow } from '../../../../topo/data/topoQuery'
+import { useGradeLabel } from '../../../../topo/data/useGradeLabel'
+import { useSettled } from '../../../../topo/data/useSettled'
+import { TopoViewer } from '../../../../topo/viewer/TopoViewer'
+
+/** A topo of a block. `?route=<id>` marks that route's line. */
+export default function Topo() {
+  const { id, route, topoId } = useLocalSearchParams<{ id: string; route?: string; topoId: string }>()
+  const { parameters, sql } = blockToposQuery(Number(id), m.common_block())
+  const { data, isLoading } = useQuery<BlockToposRow>(sql, parameters)
+  const settled = useSettled()
+  const grade = useGradeLabel()
+  // The system's header lies over the page.
+  const top = useHeaderHeight()
+  const router = useRouter()
+  return (
+    <TopoViewer
+      bar={(title) => <Stack.Screen options={{ headerTitle: title && (() => <BarTitle {...title} />) }} />}
+      found={foundOf(data[0], Number(topoId), settled && !isLoading)}
+      grade={grade}
+      // On the same screen: a new one would read the block again, and lay out before it knows the photo's shape.
+      onTopo={(topo) => router.setParams({ route: undefined, topoId: String(topo) })}
+      // No number for no route, which marks nothing.
+      route={Number(route)}
+      top={top}
+      topoId={Number(topoId)}
+    />
+  )
+}

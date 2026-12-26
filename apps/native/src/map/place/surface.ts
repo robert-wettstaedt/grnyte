@@ -31,7 +31,8 @@ export function surfaceOf(window: { height: number; width: number }): Surface {
 /** Whether it stands clear of the bottom edge. As in Apple Maps the card does; Material's sheets stand on it. */
 export const floats = (surface: Surface, os: string) => surface === 'panel' || (surface === 'card' && os === 'ios')
 
-const ELSEWHERE = TABS.map(({ href }) => href).filter((href) => href !== '/explore')
+// A topo's page is pushed over everything, the map included.
+const ELSEWHERE = [...TABS.map(({ href }) => href).filter((href) => href !== '/explore'), '/blocks']
 
 /** Whether `path` is the map, or something over it. */
 export function atMap(path: string): boolean {

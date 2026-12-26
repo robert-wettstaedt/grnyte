@@ -96,6 +96,14 @@ By concern, no barrels:
   cannot draw. A short one is an Expo UI list.
 - `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps. Colors may use a
   Reanimated transition instead, with duration 0 under reduced motion.
+- `src/ui/sheet/`: `DetailsSheet`, details that never cover what they belong to: a sheet with four heights that
+  moves and scales what stands above it, or a panel beside it where the window is wide or low (`layout.ts`). It has no header: the page's holds the title. The
+  system's sheets report no position while dragged, so it is a view; its rules are `heights.ts`. Nearly solid, so an enlarged
+  photo shows through, and not glass: over a black page glass turns grey under dark text.
+- `src/topo/`: a topo's photo with its route lines. `data/topoQuery.ts` reads a block's topos, `drawing/draw.ts`
+  turns the shared path model into what `TopoDrawing` paints with `react-native-svg`, and `drawing/hit.ts` finds the
+  line a tap means by distance: the drawing takes no touch, since the zoom's gestures sit on the same view.
+  `viewer/view.ts` holds what the page shows and marks; the components only draw it.
 
 Import the shared library as `@grnyte/shared/<path>`, never through its `#` aliases.
 

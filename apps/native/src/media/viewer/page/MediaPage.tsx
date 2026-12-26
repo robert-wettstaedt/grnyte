@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Platform, View } from 'react-native'
+import { View } from 'react-native'
 import type { SharedValue } from 'react-native-reanimated'
 import { m } from '../../../paraglide/messages'
 import type { MediaFile } from '../../files'
@@ -10,15 +10,6 @@ import { PageNotice, type Notice } from './PageNotice'
 import { Photo } from './Photo'
 import type { Size } from './zoom'
 import { ZoomView } from './ZoomView'
-
-/**
- * The largest original that is shown, in pixels. iOS decodes it whole, at 4 bytes a pixel, and is ended for too much
- * memory; Android before 10 throws for a bitmap over 100 MB; later ones scale it down themselves.
- */
-const MOST_PIXELS = Platform.select({
-  android: Number(Platform.Version) < 29 ? 25_000_000 : Infinity,
-  default: 100_000_000,
-})
 
 const NOTICE: Record<'preparing' | 'unavailable', () => Notice> = {
   preparing: () => ({ hint: m.media_preparingHint(), icon: 'hourglass', title: m.media_preparing() }),
@@ -60,9 +51,9 @@ export function MediaPage({ box, drag, file, onDismiss, onFocus, onTap, onZoomed
           box={box}
           onAspect={setLoadedAspect}
           onTried={(size, missed) => setFailed((before) => ({ ...before, [size]: missed }))}
-          // Without a stored size it stays at the 1024.
-          original={zoomed && enlarged && file.pixels != null && file.pixels <= MOST_PIXELS}
+          original={zoomed && enlarged}
           path={file.path}
+          pixels={file.pixels}
         />
       )
     }

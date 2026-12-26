@@ -1,7 +1,7 @@
 import type { NativeStackNavigationOptions } from 'expo-router'
 import { Platform } from 'react-native'
 import type { MediaFile } from '../../files'
-import { BarFade } from './BarFade'
+import { BAR_GROUND, BarFade } from './BarFade'
 import { CloseButton } from './CloseButton'
 import { ViewerTitle } from './ViewerTitle'
 
@@ -13,13 +13,7 @@ export function viewerBar(
 ): NativeStackNavigationOptions {
   const close = <CloseButton onPress={onClose} shown={shown} />
   return {
-    // Keeps white on a bright photo legible, the clock included.
-    headerBackground: () => (
-      <BarFade
-        shown={shown}
-        style={{ backgroundImage: 'linear-gradient(#000000b3, #00000099 88%, #00000000)', flex: 1 }}
-      />
-    ),
+    headerBackground: () => <BarFade shown={shown} style={BAR_GROUND} />,
     headerTitle: file == null ? '' : () => <ViewerTitle file={file} shown={shown} />,
     ...(Platform.OS === 'ios'
       ? // The button brings its own glass.
