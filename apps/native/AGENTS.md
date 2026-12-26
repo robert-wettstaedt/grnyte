@@ -90,7 +90,8 @@ By concern, no barrels:
   route): `timeline.ts` and `rings.ts` are pure functions of that time and `place.ts` of the page's layout, each
   with Node tests, and `rings.test.ts` draws the real shader with `canvaskit-wasm`. A story shows any moment by its
   clock. Nothing of the page shows before it has read its own layout, which is final only once both native buttons
-  have their height.
+  have their height. `rock/` holds the touches on the logo. A knock's wave runs on the page's clock; the pull, the
+  press and a knock's light do not, since they answer a finger also while the clock stands.
 - `src/logo/`: the logo drawn from its shapes, so that its faces can take light. A test pins `faces.ts` to
   `apps/web/static/logo.svg`.
 - `src/app/signed-out/`: the signed-out pages as a stack of their own, shown by `src/start/SignedOutStack.tsx` while
@@ -109,12 +110,16 @@ By concern, no barrels:
 - `src/ui/group.ts`: the ground, corners and lines of a rounded group, for a long list that the system's own grouped list
   cannot draw. A short one is an Expo UI list.
 - `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps. Colors may use a
-  Reanimated transition instead, with duration 0 under reduced motion. The one motion that passes its target is the
-  logo's landing on the welcome page (`land` in `welcome/timeline.ts`).
+  Reanimated transition instead, with duration 0 under reduced motion. Only the logo on the welcome page passes
+  its target: when it lands (`land` in `welcome/timeline.ts`) and when it returns from a pull (`returned` in
+  `welcome/rock/pull.ts`), which also moves with reduced motion, but then without passing it. The press under
+  the finger springs back past its size too, by less than one can see.
 - The worklets plugin turns a `function` with `'worklet'` into a `const`, which is not hoisted, and the lint's
   sorting moves a private helper below the exported function that calls it. The app then stops when the module
   loads, and no Node test sees it. A module's worklets do not call each other, or they are `const` arrows in order
   (`media/viewer/page/zoom.ts`).
+- Inside a hook the React Compiler lifts a callback, such as a `forEach` body, out of the gesture's worklet, and the
+  touch then crashes ("Tried to synchronously call a Remote Function"). Use a loop, or a module-level worklet.
 
 Import the shared library as `@grnyte/shared/<path>`, never through its `#` aliases.
 

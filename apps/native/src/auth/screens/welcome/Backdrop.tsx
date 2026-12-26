@@ -4,6 +4,8 @@ import { useDerivedValue, type SharedValue } from 'react-native-reanimated'
 import { RING_COLORS } from '../../../theme/brandArt'
 import type { Layout } from './place'
 import { RINGS, ringUniforms } from './rings'
+import type { Knocks } from './rock/knocks'
+import type { Way } from './rock/pull'
 
 // A device's Skia throws where it does not compile the shader. The page then stands on its plain ground.
 function compile() {
@@ -25,13 +27,18 @@ const COLORS = { dark: channels(RING_COLORS.dark), light: channels(RING_COLORS.l
 
 /** The welcome page's moving background: the rings around the logo. It fills the window behind the page and takes no touches. */
 export function Backdrop({
+  knocks,
   layout,
+  rock,
   scroll,
   size,
   time,
 }: {
+  knocks: SharedValue<Knocks>
   /** What the page has read of its own layout. */
   layout: SharedValue<Layout>
+  /** How far the logo is pulled from its place. */
+  rock: SharedValue<Way>
   /** How far the page is scrolled. */
   scroll: SharedValue<number>
   /** The logo's side. */
@@ -42,7 +49,10 @@ export function Backdrop({
   const { height, width } = useWindowDimensions()
   const colors = COLORS[useColorScheme() === 'dark' ? 'dark' : 'light']
   const uniforms = useDerivedValue(() =>
-    ringUniforms(time.get(), { ...layout.get(), scroll: scroll.get(), size, window: { height, width } }, colors),
+    ringUniforms(time.get(), { ...layout.get(), scroll: scroll.get(), size, window: { height, width } }, colors, {
+      knocks: knocks.get(),
+      rock: rock.get(),
+    }),
   )
   if (!effect) return null
   return (

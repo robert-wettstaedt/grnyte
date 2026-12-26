@@ -17,6 +17,9 @@ export const confirmed = () => tap(AndroidHaptics.Confirm)
 /** A light tap as something is copied. Android below 11 stays still. */
 export const copied = () => tap(AndroidHaptics.Confirm)
 
+/** A light tap as somebody knocks on the welcome page's logo. */
+export const knocked = () => tap(AndroidHaptics.Context_Click)
+
 const tap = (android: AndroidHaptics) =>
   void (Platform.OS === 'android' ? performAndroidHapticsAsync(android) : impactAsync(ImpactFeedbackStyle.Light)).catch(
     () => undefined,

@@ -42,28 +42,26 @@ describe('the landing', () => {
   })
 })
 
-describe('the wave', () => {
-  it('has no front until the logo arrives', () => {
-    expect([front(-1, REACH), front(0, REACH), front(WAVE, REACH)]).toEqual([0, 0, 0])
+describe('a wave, in seconds since it left', () => {
+  it('has no front until it leaves', () => {
+    expect([front(-1, REACH), front(0, REACH)]).toEqual([0, 0])
   })
 
   it('runs outward, slows and never falls back', () => {
-    const fronts = steps(0, 3, 0.01).map((time) => front(time, REACH))
+    const fronts = steps(0, 3, 0.01).map((since) => front(since, REACH))
     for (let index = 1; index < fronts.length; index++) expect(fronts[index]).toBeGreaterThanOrEqual(fronts[index - 1])
-    expect(front(WAVE + 0.6, REACH)).toBeCloseTo(0.83, 2)
+    expect(front(0.6, REACH)).toBeCloseTo(0.83, 2)
   })
 
   it('has reached its end 1.2 s later and stays there', () => {
-    expect(front(WAVE + 1.19, REACH)).toBeLessThan(REACH)
-    expect(front(WAVE + 1.2, REACH)).toBeCloseTo(REACH, 9)
-    expect([front(WAVE + 1.21, REACH), front(SETTLED, REACH)]).toEqual([REACH, REACH])
+    expect(front(1.19, REACH)).toBeLessThan(REACH)
+    expect([front(1.2, REACH), front(1.21, REACH), front(SETTLED, REACH)]).toEqual([REACH, REACH, REACH])
   })
 
   it('is strongest as it leaves and has no strength before or after', () => {
-    expect([wake(0), wake(WAVE), wake(WAVE + 1.21), wake(SETTLED)]).toEqual([0, 0, 0, 0])
-    expect(wake(WAVE + 1.2)).toBeCloseTo(0, 9)
-    expect(wake(WAVE + 0.001)).toBeGreaterThan(0.99)
-    expect(wake(WAVE + 0.6)).toBeCloseTo(0.75, 9)
+    expect([wake(-1), wake(0), wake(1.2), wake(SETTLED)]).toEqual([0, 0, 0, 0])
+    expect(wake(0.001)).toBeGreaterThan(0.99)
+    expect(wake(0.6)).toBeCloseTo(0.75, 9)
   })
 })
 
@@ -105,8 +103,8 @@ describe('the texts', () => {
 
 it('is at rest when settled', () => {
   expect(Math.abs(land(SETTLED) - 1)).toBeLessThan(1e-9)
-  expect(front(SETTLED, REACH)).toBe(REACH)
-  expect(wake(SETTLED)).toBe(0)
+  expect(front(SETTLED - WAVE, REACH)).toBe(REACH)
+  expect(wake(SETTLED - WAVE)).toBe(0)
   expect([rise(SETTLED, NAME_RISES), rise(SETTLED, TAGLINE_RISES)]).toEqual([1, 1])
   expect([0, 1, 2, 3, 4].map((face) => light(SETTLED, face))).toEqual([1, 1, 1, 1, 1])
 })
