@@ -62,7 +62,7 @@ export const ICONS = {
   map: { lucide: 'map', md: 'map', sf: 'map' },
   'map-pin': { lucide: 'map-pin', md: 'location_on', sf: 'mappin' },
   'map-pin-search': { lucide: 'map-pin-search' },
-  'map-pin-x': { lucide: 'map-pin-x' },
+  'map-pin-x': { lucide: 'map-pin-x', md: 'location_off', sf: 'mappin.slash' },
   maximize: { lucide: 'maximize-2', md: 'open_in_full', sf: 'arrow.up.left.and.arrow.down.right' },
   merge: { lucide: 'merge', md: 'merge', sf: 'arrow.triangle.merge' },
   messageCircle: { lucide: 'message-circle', md: 'chat_bubble', sf: 'bubble.left' },

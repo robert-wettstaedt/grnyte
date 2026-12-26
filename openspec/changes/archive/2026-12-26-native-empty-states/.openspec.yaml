@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1588
+x-paths:
+  - apps/native/src/ui/**
+  - apps/native/src/icons/**
+  - apps/native/AGENTS.md
+  - packages/shared/src/theme/**

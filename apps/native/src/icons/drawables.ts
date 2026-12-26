@@ -43,6 +43,7 @@ import _layers from '@expo/material-symbols/layers.xml'
 import _link from '@expo/material-symbols/link.xml'
 import _list from '@expo/material-symbols/list.xml'
 import _local_parking from '@expo/material-symbols/local_parking.xml'
+import _location_off from '@expo/material-symbols/location_off.xml'
 import _location_on from '@expo/material-symbols/location_on.xml'
 import _lock from '@expo/material-symbols/lock.xml'
 import _logout from '@expo/material-symbols/logout.xml'
@@ -138,6 +139,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   link: _link,
   list: _list,
   local_parking: _local_parking,
+  location_off: _location_off,
   location_on: _location_on,
   lock: _lock,
   logout: _logout,
