@@ -5,12 +5,13 @@ import { useEffect, useEffectEvent, useRef } from 'react'
 import { Platform, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMatches } from '../../../map/explore/match/useMatches'
+import { useOpenPlace } from '../../../map/explore/open/useOpenPlace'
 import { SearchCover } from '../../../map/explore/results/SearchCover'
 import { rowShown } from '../../../map/explore/search/rowShown'
 import { SearchRow, type SearchRowRef } from '../../../map/explore/search/SearchRow'
 import { useMapSearch } from '../../../map/explore/search/useMapSearch'
+import { useSpokenAnswer } from '../../../map/explore/spoken/useSpokenAnswer'
 import { useExplore } from '../../../map/explore/state'
-import { useOpenPlace } from '../../../map/explore/useOpenPlace'
 import { useRegionLayers } from '../../../map/layers/region/useRegionLayers'
 import { useMapLayers } from '../../../map/layers/state'
 import { useMapLocation } from '../../../map/location/read/LocationProvider'
@@ -72,6 +73,7 @@ export default function Explore() {
   }, [missing])
 
   const { end, focused, pick, row: searching, searched } = useMapSearch(row, matches, places)
+  useSpokenAnswer()
   /** Only the map behind the list on a phone: beside the panel it stays in use. */
   const covered = typing && surface !== 'panel'
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { Place } from '../markers/places/places'
-import { usePlaces } from '../markers/places/usePlaces'
-import type { Matches } from './match/useMatches'
+import type { Place } from '../../markers/places/places'
+import { usePlaces } from '../../markers/places/usePlaces'
+import type { Matches } from '../match/useMatches'
 import { openPlace } from './open'
 
 /** What the map draws, and the place whose key is `open` as it draws it. */

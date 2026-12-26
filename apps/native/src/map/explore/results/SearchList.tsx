@@ -9,7 +9,7 @@ import { forget, forgetAll, RECENTS_SQL, remember } from './recent/recents'
 import { ResultList } from './ResultList'
 
 interface Props {
-  /** Reads out that nothing was found. The list below the field leaves it to `SearchCover`, which waits for the typing. */
+  /** Reads out that nothing was found. The list below the field leaves it to `useSpokenAnswer`, which waits for the typing. */
   announce?: boolean
   heading?: boolean
   /** Puts a recent search into the field. Left out, the recent searches do not show. */

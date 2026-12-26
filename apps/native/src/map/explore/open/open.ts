@@ -1,5 +1,5 @@
 import type { OpenEntity } from '@grnyte/shared/map/explore/narrow'
-import type { AreaRow, Place } from '../markers/places/places'
+import type { AreaRow, Place } from '../../markers/places/places'
 
 /** What a narrowed map must keep. Parking is never narrowed. */
 export function entityOf(key = ''): OpenEntity {

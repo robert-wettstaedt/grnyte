@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CRAG } from '../markers/fixture'
+import { CRAG } from '../../markers/fixture'
 import { entityOf, openPlace } from './open'
 
 const area = (nid: number) => ({ name: `area ${nid}`, nid, parent_fk: null, parking: null, type: 'area' })

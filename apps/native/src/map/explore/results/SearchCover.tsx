@@ -3,18 +3,12 @@ import { useIsFocused } from 'expo-router'
 import { useEffect, useEffectEvent, useRef, type ComponentRef } from 'react'
 import { BackHandler, Platform, ScrollView, StyleSheet, useColorScheme, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useLater } from '../../../loading/useLater'
-import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
-import { useAnnounce } from '../../../ui/a11y/useAnnounce'
 import { usePlacesOpen } from '../../place/places'
-import { PANEL_GAP, PANEL_WIDTH } from '../../place/surface'
+import { FIELD, PANEL_GAP, PANEL_WIDTH } from '../../place/surface'
 import { useGround } from '../../place/useGround'
 import { useExplore } from '../state'
 import { SearchList } from './SearchList'
-
-/** How long a text stands before its count is read out. */
-const RESTED_MS = 1000
 
 interface Props {
   /** What the tab bar covers, where it shows. */
@@ -37,11 +31,8 @@ export function SearchCover({ bottom, onEnd, onPick, top }: Props) {
   const under = !panel && Platform.OS === 'ios'
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light'
   const ground = useGround()
-  // Spoken once the typing has rested: a screen reader's focus is in the field.
   const { found } = useExplore()
   const focused = useIsFocused()
-  const said = useLater(spokenOf(found), RESTED_MS)
-  useAnnounce((focused && said) || undefined)
   // Each answer starts at its top.
   const list = useRef<ComponentRef<typeof ScrollView>>(null)
   useEffect(() => list.current?.scrollTo({ animated: false, y: 0 }), [found.search])
@@ -56,62 +47,51 @@ export function SearchCover({ bottom, onEnd, onPick, top }: Props) {
     return () => listener.remove()
   }, [focused])
 
+  const gap = Math.max(top, PANEL_GAP)
+  // iPadOS puts the search field at the right edge, Android's spans the map.
+  const beside = Platform.OS === 'android' ? FIELD : { right: insets.right + PANEL_GAP, width: PANEL_WIDTH }
+  const room = height - gap - Math.max(bottom, PANEL_GAP)
   const frame = panel
     ? {
         borderColor: border,
         borderRadius: 28,
         borderWidth: StyleSheet.hairlineWidth,
-        maxHeight: height - Math.max(top, PANEL_GAP) - Math.max(bottom, PANEL_GAP),
-        // Where the system puts the search field on a large window.
-        right: insets.right + PANEL_GAP,
-        top: Math.max(top, PANEL_GAP),
-        width: PANEL_WIDTH,
+        // At most two thirds of the window high, as Material asks.
+        maxHeight: Platform.OS === 'android' ? Math.min(room, (height * 2) / 3) : room,
       }
-    : {
-        bottom: 0,
-        left: 0,
-        paddingLeft: insets.left,
-        paddingRight: insets.right,
-        paddingTop: under ? 0 : top,
-        right: 0,
-        top: 0,
-      }
+    : { flex: 1, paddingLeft: insets.left, paddingRight: insets.right, paddingTop: under ? 0 : top }
   // The panel's own look where it stands in its place.
   const Frame = panel ? GlassView : View
   return (
-    <Frame
-      colorScheme={scheme}
-      style={[styles.cover, frame, { backgroundColor: panel ? ground : background }]}
-      testID="searchCover"
-    >
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 16 + (panel ? 0 : insets.bottom), paddingTop: under ? top : 0 }}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        ref={list}
-        scrollIndicatorInsets={{ top: under ? top : 0 }}
+    <View pointerEvents="box-none" style={panel ? [styles.place, beside, { top: gap }] : StyleSheet.absoluteFill}>
+      <Frame
+        colorScheme={scheme}
+        style={[styles.cover, frame, { backgroundColor: panel ? ground : background }]}
+        testID="searchCover"
       >
-        <SearchList onPick={onPick} />
-      </ScrollView>
-      {/* The rows fade out under the search field, not cut off below it. */}
-      {!panel && !under && (
-        <View
-          pointerEvents="none"
-          style={[styles.edge, { backgroundImage: `linear-gradient(${background}, ${background}00)`, top }]}
-        />
-      )}
-    </Frame>
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: 16 + (panel ? 0 : insets.bottom), paddingTop: under ? top : 0 }}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          ref={list}
+          scrollIndicatorInsets={{ top: under ? top : 0 }}
+        >
+          <SearchList onPick={onPick} />
+        </ScrollView>
+        {/* The rows fade out under the search field, not cut off below it. */}
+        {!panel && !under && (
+          <View
+            pointerEvents="none"
+            style={[styles.edge, { backgroundImage: `linear-gradient(${background}, ${background}00)`, top }]}
+          />
+        )}
+      </Frame>
+    </View>
   )
 }
 
-/** What a screen reader hears of an answer. */
-function spokenOf({ pending, results, search, state }: ReturnType<typeof useExplore>['found']): string {
-  if (state === 'results') return m.search_resultCount({ count: results.length })
-  // The one before stays while the next is read: it is not the answer to what was just typed.
-  return state === 'none' && !pending ? m.search_noResults({ query: search ?? '' }) : ''
-}
-
 const styles = StyleSheet.create({
-  cover: { overflow: 'hidden', position: 'absolute' },
+  cover: { overflow: 'hidden' },
   edge: { height: 12, left: 0, position: 'absolute', right: 0 },
+  place: { position: 'absolute' },
 })
