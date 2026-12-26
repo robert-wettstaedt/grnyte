@@ -1,5 +1,6 @@
 import { m } from '$lib/paraglide/messages'
 import { baseLocale, isLocale, type Locale } from '$lib/paraglide/runtime'
+import { splitSentence, type SentenceSegment } from '@grnyte/shared/i18n/message/sentence'
 
 /**
  * Every key paraglide compiled, as a literal union. Keys that are only known at runtime
@@ -12,9 +13,6 @@ export type MessageKey = keyof typeof m
 export interface MessageOptions {
   locale?: Locale
 }
-
-/** A resolved message cut into literal text and the placeholders a caller renders itself. */
-export type MessageSegment = { part: string; text?: never } | { part?: never; text: string }
 
 type MessageFn = (params?: Record<string, unknown>, options?: MessageOptions) => string
 
@@ -51,9 +49,6 @@ export function resolveMessage(key: MessageKey, params?: Record<string, unknown>
   return message?.(params, options) ?? key
 }
 
-/** Cannot occur in message text, so splitting on it can never cut a translation in half. */
-const SENTINEL = '\u0000'
-
 /**
  * Resolve a message, then cut it around the placeholders the caller wants to render as
  * markup rather than text. `Message.svelte` renders the pieces.
@@ -68,12 +63,6 @@ export function splitMessage(
   key: MessageKey,
   params: Record<string, unknown>,
   parts: readonly string[],
-): MessageSegment[] {
-  const sentinels = Object.fromEntries(parts.map((part) => [part, `${SENTINEL}${part}${SENTINEL}`]))
-
-  // Each placeholder contributes exactly two separators, so odd indices are the part names.
-  return resolveMessage(key, { ...params, ...sentinels })
-    .split(SENTINEL)
-    .map((segment, index): MessageSegment => (index % 2 === 1 ? { part: segment } : { text: segment }))
-    .filter((segment) => segment.part != null || segment.text!.length > 0)
+): SentenceSegment[] {
+  return splitSentence((marks) => resolveMessage(key, { ...params, ...marks }), parts)
 }

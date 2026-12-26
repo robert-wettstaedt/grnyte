@@ -10,7 +10,7 @@ import {
 } from '#entities/feed/event/entity'
 import type { EventGroupKind } from '#entities/feed/event/grouping'
 import type { CardEntity, EventActor } from '#entities/feed/event/item'
-import type { MessageKey } from '#i18n/messages'
+import type { MessageKey } from '#i18n/message/key'
 import { calendarDay } from '#i18n/relativeTime'
 import { mediaWord, storedMedia, type MediaWord } from '#media/word'
 

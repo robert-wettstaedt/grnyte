@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1574
+x-paths:
+  - apps/native/src/feed/**
+  - apps/native/src/i18n/**
+  - apps/native/AGENTS.md
+  - apps/web/src/lib/ui/i18n/**
+  - apps/web/src/lib/entities/feed/event/change/change.ts
+  - packages/shared/src/i18n/**
+  - packages/shared/src/entities/feed/event/card/**
+skip_specs: true
