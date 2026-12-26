@@ -342,4 +342,16 @@ describe.skipIf(!reachable)('error ingest', () => {
     expect(status).toBe(200)
     expect(await rows(value)).toHaveLength(0)
   })
+
+  it('keeps a phone whose model contains "bot"', async () => {
+    const value = fresh('cubot')
+    await send({
+      body: envelope([{ type: 'event' }, event(value)]),
+      headers: {
+        'user-agent': 'Mozilla/5.0 (Linux; Android 13; CUBOT X70) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36',
+      },
+    })
+
+    expect(await rows(value)).toHaveLength(1)
+  })
 })
