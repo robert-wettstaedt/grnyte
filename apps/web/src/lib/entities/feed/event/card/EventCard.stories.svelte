@@ -1,7 +1,7 @@
 <script module lang="ts">
   import type { EventCardView } from '$lib/entities/feed/event/card/card'
   import { EVENT_CASES } from '$lib/entities/feed/event/cases/index'
-  import { groupEvents } from '$lib/entities/feed/event/feed/grouping'
+  import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import type { ComponentProps } from 'svelte'
   import EventCard from './EventCard.svelte'

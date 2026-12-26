@@ -1,9 +1,10 @@
 <script module lang="ts">
   import { eventCard, type EventCardView } from '$lib/entities/feed/event/card/card'
   import { EVENT_CASES } from '$lib/entities/feed/event/cases/index'
-  import { groupEvents } from '$lib/entities/feed/event/feed/grouping'
-  import type { EventListItem } from '$lib/entities/feed/event/model/mapper'
+  import type { EventEntity } from '$lib/entities/feed/event/model/entity'
   import { overwriteGetLocale } from '$lib/paraglide/runtime'
+  import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
+  import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
   import type { EventObjectType } from '@grnyte/shared/entities/feed/event/object'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import EventCard from './EventCard.svelte'
@@ -51,7 +52,7 @@
    * An object that resolved to nothing stays nothing: those cards say their degraded sentence,
    * which is wording worth reading too.
    */
-  const bare = (event: EventListItem, owner: 'other' | 'self'): EventListItem => {
+  const bare = (event: EventListItem<EventEntity>, owner: 'other' | 'self'): EventListItem<EventEntity> => {
     if (event.entity == null) {
       return event
     }

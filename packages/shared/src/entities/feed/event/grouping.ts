@@ -1,8 +1,8 @@
-import { isAscentEvent } from '@grnyte/shared/entities/feed/event/object'
-import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
-import type { EventListItem } from '../model/mapper'
+import type { CardEntity, EventListItem } from '#entities/feed/event/item'
+import { isAscentEvent } from '#entities/feed/event/object'
+import { calendarDay } from '#i18n/relativeTime'
 
-export interface EventGroup {
+export interface EventGroup<E extends CardEntity = CardEntity> {
   /** The actor, null once they deleted their account. Every key but a batch's carries one; a batch takes its newest event's. */
   actorFk: null | number
   /** Epoch millis of the group's newest event: what the feed sorts and dates by. */
@@ -12,7 +12,7 @@ export interface EventGroup {
    * into the create it belongs to leads with that create, since the headline reads the card's verb
    * off the front. Never empty.
    */
-  events: EventListItem[]
+  events: EventListItem<E>[]
   /**
    * Keying id for `{#each}`. The group's own key plus its oldest member, so a card keeps its
    * identity (and its expand state) when newer events join it. A reaction hangs off an event, not
@@ -58,9 +58,12 @@ const BURST_OBJECT_TYPES = new Set(['area', 'block', 'route'])
  * second time, if a real week of edits ever shows six lines is too many.
  */
 /** `batches: false` for an entity's own log, where an import's events read as the edits they are. */
-export function groupEvents(events: readonly EventListItem[], { batches = true } = {}): EventGroup[] {
+export function groupEvents<E extends CardEntity>(
+  events: readonly EventListItem<E>[],
+  { batches = true } = {},
+): EventGroup<E>[] {
   const sorted = [...events].sort((a, b) => b.createdAt - a.createdAt || b.id - a.id)
-  const groups: { group: EventGroup; key: string }[] = []
+  const groups: { group: EventGroup<E>; key: string }[] = []
   /**
    * The groups a later event could still join, per key. Newest first within a key.
    *
@@ -74,7 +77,7 @@ export function groupEvents(events: readonly EventListItem[], { batches = true }
    * older than every group already open, and an older group's oldest member is further away still:
    * if the newest group fails the window, the ones behind it fail it harder.
    */
-  const open = new Map<string, EventGroup[]>()
+  const open = new Map<string, EventGroup<E>[]>()
 
   for (const event of sorted) {
     const kind = kindOf(event, batches)
@@ -90,7 +93,7 @@ export function groupEvents(events: readonly EventListItem[], { batches = true }
       continue
     }
 
-    const group: EventGroup = {
+    const group: EventGroup<E> = {
       actorFk: event.actorFk,
       createdAt: event.createdAt,
       events: [event],
@@ -281,11 +284,13 @@ function localityKey(event: EventListItem): string {
  * submit of five photos inside "made 12 edits in Nordblock", which is the exact thing the separate
  * `upload` kind exists to prevent.
  */
-function mergeCreatedWithMedia(groups: { group: EventGroup; key: string }[]): { group: EventGroup; key: string }[] {
-  const merged = new Set<EventGroup>()
+function mergeCreatedWithMedia<E extends CardEntity>(
+  groups: { group: EventGroup<E>; key: string }[],
+): { group: EventGroup<E>; key: string }[] {
+  const merged = new Set<EventGroup<E>>()
   // Indexed by the create each group is about, so an upload finds its half in one lookup instead of
   // rescanning every group on the page for every submit.
-  const byCreate = new Map<string, { create: EventListItem; entry: (typeof groups)[number] }[]>()
+  const byCreate = new Map<string, { create: EventListItem<E>; entry: (typeof groups)[number] }[]>()
 
   for (const entry of groups) {
     const creates = entry.group.events.filter((event) => event.verb === 'create')

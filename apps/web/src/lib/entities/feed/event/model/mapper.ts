@@ -6,90 +6,15 @@ import { fileParent, toMediaFile } from '$lib/entities/guidebook/file/model/mapp
 import { toRouteListItem, type RouteListRow } from '$lib/entities/guidebook/route/model/mapper'
 import type { RegionMembership } from '$lib/entities/membership/region/model/dto'
 import { regionCrumb, regionDisplayName } from '$lib/entities/membership/region/model/mapper'
-import { toActor, toDisplayName, type Author } from '$lib/entities/ref/displayName'
+import { toActor, toDisplayName } from '$lib/entities/ref/displayName'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import { entityHref } from '$lib/entities/ref/href'
 import type { queries } from '$lib/sync/zero/query/queries'
 import type { QueryRow } from '$lib/sync/zero/types'
-import { objectOf, type EventObjectType, type EventVerb } from '@grnyte/shared/entities/feed/event/object'
-import type { ReactionListItem } from '@grnyte/shared/entities/feed/reaction/chips'
+import type { EventChangeItem, EventListItem } from '@grnyte/shared/entities/feed/event/item'
+import { objectOf, type EventObjectType } from '@grnyte/shared/entities/feed/event/object'
 import { parseAccolade } from '@grnyte/shared/entities/logbook/ascent/accolade'
 import { decodePath } from '@grnyte/shared/geo/polyline'
-
-export interface EventChangeItem {
-  columnName: string
-  newValue: string | undefined
-  /** Set only when one call moved several rows; null means the event's own object. */
-  objectId: number | string | undefined
-  objectType: EventObjectType | undefined
-  oldValue: string | undefined
-}
-
-/**
- * One event, ready to render.
- *
- * The entity is `entity`, resolved here because the row already carries it: no `entityId`/
- * `entityType` to look up, and no separate hydration result to marry to it.
- */
-export interface EventListItem {
-  /** Who acted, to draw: see `toActor`. */
-  actor: Author
-  /** Null once the actor deleted their account. */
-  actorFk: null | number
-  /** The bulk import this event came from, if any: a batch folds into one card. */
-  batch: string | undefined
-  /** Set on a batch's head only: how many events the batch holds. */
-  batchSize: number | undefined
-  changes: EventChangeItem[]
-  /**
-   * How many live comments hang under this event, replies included.
-   *
-   * The number, not the text: a thread is fetched when somebody opens it (`commentList`), so the
-   * feed carries what the button has to say and nothing else.
-   */
-  commentCount: number
-  createdAt: number
-  /**
-   * What the event is about, already resolved. From the server never a tombstone: a removed entity
-   * soft-deletes and still answers with its own name. `undefined` means the object contributes no
-   * entity (a file, which has no page), or, on a device, which holds no soft-deleted rows, that it was
-   * deleted: the card draws that as a tombstone.
-   */
-  entity: EventEntity | undefined
-  id: number
-  /** Free-form string the writer attached: a role, an invited address, a topo change. */
-  metadata: string | undefined
-  objectId: number | string
-  objectType: EventObjectType
-  /**
-   * The closest thing to "same place" the event knows, which is what a burst card groups on. Not
-   * a stored column: it is read off the object's own foreign key, since a polymorphic ref cannot
-   * be traversed, so it cannot disagree with the row it describes.
-   */
-  parent: undefined | { id: number | string; type: EventObjectType }
-  /**
-   * The parent, resolved, for the headline that names it: "Made 12 edits in Nordblock" names the
-   * block, and none of those twelve events is about it. Read off the relation the row already
-   * carried, so it costs no query. Thinner than {@link entity} on purpose, since nothing renders
-   * it as a row; only the headline and the session summary read its name.
-   *
-   * Absent for a file, whose entity IS its parent's (the card keys that one under both).
-   */
-  parentEntity: EventEntity | undefined
-  /**
-   * Whether enough of the community turned up for the card to say so.
-   *
-   * Stored rather than counted here: reactions sync as related rows, so an event with 200 of them
-   * would ship 200 rows to every reader only to answer this. The trigger already knows.
-   */
-  promoted: boolean
-  /** The emoji sent on THIS event. A card shows one bar per event, not one per card. */
-  reactions: ReactionListItem[]
-  /** The region as a row, on a batch event only: an import names no smaller place. */
-  region: EventEntity | undefined
-  regionFk: number
-  verb: EventVerb
-}
 
 export type EventRow = QueryRow<typeof queries.listEvents>
 
@@ -104,7 +29,7 @@ void _routeRelationIsStillAny
 
 /** A synced row as the feed renders it. */
 /** `settled`: the device's user rows have all synced (`usersSettled`); the server read always names the actor. */
-export function toEvent(row: EventRow, userRegions: RegionMembership[], settled = false): EventListItem {
+export function toEvent(row: EventRow, userRegions: RegionMembership[], settled = false): EventListItem<EventEntity> {
   const object = objectOf(row)
 
   return {

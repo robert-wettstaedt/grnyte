@@ -26,7 +26,6 @@
   import { eventCard } from '$lib/entities/feed/event/card/card'
   import EventCard from '$lib/entities/feed/event/card/EventCard.svelte'
   import { topoBlockIds } from '$lib/entities/feed/event/feed/feed.svelte'
-  import { groupEvents } from '$lib/entities/feed/event/feed/grouping'
   import { eventList } from '$lib/entities/feed/event/model/resources.svelte'
   import CommentComposer from '$lib/entities/feed/reaction/comments/CommentComposer.svelte'
   import Comments from '$lib/entities/feed/reaction/comments/Comments.svelte'
@@ -36,6 +35,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { back } from '$lib/ui/navigation/navigation.svelte'
+  import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
 
   const global = getGlobalState()
 

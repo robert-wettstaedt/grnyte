@@ -1,5 +1,6 @@
+import type { EventEntity } from '$lib/entities/feed/event/model/entity'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
-import type { EventListItem } from '../model/mapper'
+import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
 
 export type CaseDomain =
   'account' | 'area' | 'ascent' | 'block' | 'file' | 'grouping' | 'region' | 'route' | 'social' | 'topo'
@@ -23,7 +24,7 @@ export interface EventCase {
    * Empty is a case worth keeping: it says the action deliberately writes nothing, which is where
    * a reader most often expects a card and finds none.
    */
-  events: EventListItem[]
+  events: EventListItem<EventEntity>[]
   /**
    * What the card is expected to render.
    *

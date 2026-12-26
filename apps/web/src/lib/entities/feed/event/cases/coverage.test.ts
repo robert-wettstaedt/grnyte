@@ -1,4 +1,3 @@
-import { eventVerb } from '$lib/infra/db/schema/schema'
 // @vitest-environment node
 /**
  * The catalogue covers what the app writes, checked against the app rather than claimed.
@@ -13,11 +12,12 @@ import { eventVerb } from '$lib/infra/db/schema/schema'
  * on any edit above a call and teach everybody to update it blindly; the file is asserted, the
  * line is there for a reader who wants to jump to the source.
  */
+import { eventVerb } from '$lib/infra/db/schema/schema'
+import { eventLines } from '@grnyte/shared/entities/feed/event/card/line'
+import { VERBS as CATALOGUE, verbEntry, WRITTEN_ROWS } from '@grnyte/shared/entities/feed/event/card/verbs'
 import { readFileSync } from 'node:fs'
 import { globSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { eventLines } from '../card/text/line'
-import { VERBS as CATALOGUE, verbEntry, WRITTEN_ROWS } from '../card/text/verbs'
 import { EVENT_CASES } from './index'
 
 /** The nine verbs, off the schema: what a quoted word on a `verb:` line has to be to be one. */

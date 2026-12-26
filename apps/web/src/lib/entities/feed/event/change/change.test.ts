@@ -1,10 +1,11 @@
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
+import type { CardLine } from '@grnyte/shared/entities/feed/event/card/line'
+import { entityMap, line } from '@grnyte/shared/entities/feed/event/card/line.harness'
 import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '@grnyte/shared/entities/guidebook/topo/change'
 import { stringifyCoords } from '@grnyte/shared/geo/coords'
 import { describe, expect, it } from 'vitest'
-import type { CardLine } from '../card/text/line'
-import { entityMap, line } from '../card/text/line.fixture'
-import { changeViews, storedMedia, type ChangeContext, type ChangeView } from './change'
+import type { EventEntity } from '../model/entity'
+import { changeViews, type ChangeContext, type ChangeView } from './change'
 
 /**
  * What a change line says, asserted against message keys and raw values rather than against
@@ -277,7 +278,7 @@ describe('location', () => {
         { lat: 47.2, long: 8.6 },
       ],
     ]
-    const entities = entityMap([
+    const entities = entityMap<EventEntity>([
       [
         { id: '301', type: 'area' },
         { name: 'Westwand', paths, row: 'area' },
@@ -334,7 +335,6 @@ describe('file', () => {
 
   it('says media for a row written before the word was stored', () => {
     expect(change({ columnName: 'file', verb: 'remove' })).toMatchObject({ media: 'none' })
-    expect(storedMedia('nonsense')).toBe('none')
   })
 })
 

@@ -10,8 +10,8 @@
  */
 import { sql } from '$lib/infra/db/connection/testDb'
 import { queries } from '$lib/sync/zero/query/queries'
+import { REFINABLE } from '@grnyte/shared/entities/feed/event/card/verbs'
 import { afterAll, describe, expect, it } from 'vitest'
-import { REFINABLE } from '../card/text/verbs'
 import { seedEventRegion, zero } from '../emit/testContext'
 
 /** The ONLY region these tests read, and their own: no other suite writes into it mid-assertion. */

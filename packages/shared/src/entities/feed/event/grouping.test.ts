@@ -1,7 +1,7 @@
+import { event } from '#entities/feed/event/event.harness'
+import { groupEvents } from '#entities/feed/event/grouping'
+import type { EventListItem } from '#entities/feed/event/item'
 import { describe, expect, it } from 'vitest'
-import { event } from '../emit/fixture'
-import type { EventListItem } from '../model/mapper'
-import { groupEvents } from './grouping'
 
 const MINUTE = 60 * 1000
 const day = (n: number, hour = 12) => new Date(2026, 0, n, hour).getTime()
@@ -13,7 +13,7 @@ const ascent = (partial: Partial<EventListItem> = {}) =>
 const underBlock = { parent: { id: 400, type: 'block' } } as const
 
 /** An ascent's entity, carrying only the climb day a session ends at. */
-const climbedOn = (at: number) => ({ climbedAt: at, name: '', row: 'none' as const })
+const climbedOn = (at: number) => ({ climbedAt: at, name: '' })
 
 /** An upload: the object is the file, and the parent is what it landed on. */
 const upload = (partial: Partial<EventListItem> = {}) =>

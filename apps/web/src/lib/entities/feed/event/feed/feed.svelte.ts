@@ -1,17 +1,19 @@
-import type { EventEntityRef } from '$lib/entities/feed/event/model/entity'
+import type { EventEntity } from '$lib/entities/feed/event/model/entity'
 import { markEventFeedSeen } from '$lib/entities/feed/notification/write/writes'
 import { toposByBlockIds } from '$lib/entities/guidebook/topo/model/resources.svelte'
 import { reportIfOnline } from '$lib/infra/logging/capture/report'
 import type { QueryResource } from '$lib/sync/resource/resource.svelte'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { getGlobalState } from '$lib/ui/context/global.svelte'
+import type { CardDensity } from '@grnyte/shared/entities/feed/event/card/card'
+import type { EventEntityRef } from '@grnyte/shared/entities/feed/event/entity'
+import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
+import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import { decodeMetadata } from '@grnyte/shared/entities/feed/event/metadata'
 import type { EventObjectType } from '@grnyte/shared/entities/feed/event/object'
 import { SvelteSet } from 'svelte/reactivity'
-import { eventCard, type CardDensity, type EventCardView } from '../card/card'
-import type { EventListItem } from '../model/mapper'
+import { eventCard, type EventCardView } from '../card/card'
 import { eventList, type EventCursor } from '../model/resources.svelte'
-import { groupEvents } from './grouping'
 import { firstWindowConfirmed, shownWindowPhase } from './window'
 
 export interface EventFeedFilter {
@@ -47,7 +49,7 @@ export interface EventFeedResult {
   /** Rows that arrived while the reader was reading. */
   readonly newCount: number
   /** The window on screen, for `QueryState` to read loading, error and empty off. */
-  readonly resource: QueryResource<EventListItem[]>
+  readonly resource: QueryResource<EventListItem<EventEntity>[]>
   /** The cards, newest first, each already decided. */
   readonly views: EventCardView[]
 }
@@ -138,7 +140,7 @@ export function eventFeed(filter: () => EventFeedFilter = () => ({})): EventFeed
   })
 
   // An entity's log keeps its rows on hand: they are that entity's own, not another query's leftovers.
-  const shown: QueryResource<EventListItem[]> = {
+  const shown: QueryResource<EventListItem<EventEntity>[]> = {
     get data() {
       return events.data
     },

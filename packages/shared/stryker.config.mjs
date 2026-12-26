@@ -9,5 +9,5 @@ export default {
   mutate: ['src/**/*.ts', '!src/**/*.test.ts', '!src/**/*.harness.ts', '!src/powersync/schema.ts'],
   reporters: ['html', 'clear-text', 'progress'],
   testRunner: 'vitest',
-  vitest: { configFile: 'vitest.config.ts' },
+  vitest: { configFile: 'vitest.stryker.config.ts' },
 }

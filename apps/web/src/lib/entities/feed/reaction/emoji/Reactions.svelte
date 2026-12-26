@@ -5,7 +5,7 @@
   deletion) are social, not technical.
 -->
 <script lang="ts">
-  import type { EventReactionBar } from '$lib/entities/feed/event/card/card'
+  import type { EventReactionBar } from '@grnyte/shared/entities/feed/event/card/card'
   import CommentSheet from '../comments/CommentSheet.svelte'
   import ReactionChip from './ReactionChip.svelte'
   import ReactionPicker from './ReactionPicker.svelte'

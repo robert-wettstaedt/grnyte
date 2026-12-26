@@ -1,5 +1,5 @@
+import { line } from '@grnyte/shared/entities/feed/event/card/line.harness'
 import { describe, expect, it } from 'vitest'
-import { line } from './line.fixture'
 import { metaLine } from './meta'
 
 const NOW = new Date(2026, 2, 6, 12).getTime()

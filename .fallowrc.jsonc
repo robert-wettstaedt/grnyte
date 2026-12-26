@@ -14,6 +14,7 @@
     "scripts/ci/native-gaps.mjs",
     "apps/web/memlab/*.cjs",
     "apps/web/stryker/vitest.config.ts",
+    "packages/shared/vitest.stryker.config.ts",
     // Run by hand to diff two builds' remote ids (`node scripts/remote-ids.mjs`).
     "apps/web/scripts/remote-ids.mjs",
     // Run by hand to redraw the iOS Profile tab's avatars.

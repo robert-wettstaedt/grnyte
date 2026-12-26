@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-25
+x-issue: 1573
+x-paths:
+  - apps/web/src/**
+  - packages/shared/**
+  - CONTEXT.md
+  - .fallowrc.jsonc
+  - .fallow-dupes-baseline.json
+  - .fallow-health-baseline.json
+  - apps/web/stryker/**
+skip_specs: true

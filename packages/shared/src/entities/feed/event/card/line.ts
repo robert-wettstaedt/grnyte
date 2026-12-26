@@ -1,7 +1,6 @@
-import type { Author } from '$lib/entities/ref/displayName'
-import { decodeMetadata, type EventMetadata } from '@grnyte/shared/entities/feed/event/metadata'
-import type { EventObjectType, EventVerb } from '@grnyte/shared/entities/feed/event/object'
-import type { EventChangeItem, EventListItem } from '../../model/mapper'
+import type { EventActor, EventChangeItem, EventListItem } from '#entities/feed/event/item'
+import { decodeMetadata, type EventMetadata } from '#entities/feed/event/metadata'
+import type { EventObjectType, EventVerb } from '#entities/feed/event/object'
 
 /**
  * One line a card can speak: an event, narrowed to the one thing that line is about.
@@ -18,8 +17,8 @@ import type { EventChangeItem, EventListItem } from '../../model/mapper'
  * so the card reads them there.
  */
 export interface CardLine {
-  /** Who acted, to draw: see `toActor`. */
-  actor: Author
+  /** Who acted, to draw. */
+  actor: EventActor
   actorFk: null | number
   /** Whether this line's column ended up empty, which two sentences differ on. */
   cleared: boolean
@@ -28,7 +27,7 @@ export interface CardLine {
   createdAt: number
   /** `metadata` decoded; the raw string stays for grouping, `oldValue` and the invitee address. */
   decoded: EventMetadata
-  /** The event's id. Several lines of one event share it; `change.ts` keys on it plus the column. */
+  /** The event's id. Several lines of one event share it; the web's `change.ts` keys on it plus the column. */
   id: number
   metadata: string | undefined
   newValue: string | undefined
