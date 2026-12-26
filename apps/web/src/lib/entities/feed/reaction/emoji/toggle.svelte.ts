@@ -1,10 +1,9 @@
 import * as z from '$lib/components/forms/validation/zod'
-import type { ReactionChip } from '$lib/entities/feed/reaction/model/dto'
-import { withOwnEmoji } from '$lib/entities/feed/reaction/model/mapper'
 import { toggleReaction } from '$lib/entities/feed/reaction/write/writes'
 import { toAuthor } from '$lib/entities/ref/displayName'
 import { createTap } from '$lib/ui/connectivity/wanted.svelte'
 import { getGlobalState } from '$lib/ui/context/global.svelte'
+import { withOwnEmoji, type ReactionChip } from '@grnyte/shared/entities/feed/reaction/chips'
 import { toggleReactionSchema } from '@grnyte/shared/entities/feed/reaction/schema'
 
 /** What a reaction hangs off: an event, or one comment under it. */

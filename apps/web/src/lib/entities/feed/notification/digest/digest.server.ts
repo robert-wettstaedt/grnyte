@@ -2,7 +2,6 @@ import { headlineEntityName } from '$lib/entities/feed/event/card/cardView'
 import { eventLines } from '$lib/entities/feed/event/card/text/line'
 import { verbKey } from '$lib/entities/feed/event/card/text/verbs'
 import { groupEvents } from '$lib/entities/feed/event/feed/grouping'
-import { objectOf, type EventObjectType } from '$lib/entities/feed/event/model/dto'
 import { eventEntityKey, eventRefs, type EventEntityRef } from '$lib/entities/feed/event/model/entity'
 import type { EventListItem } from '$lib/entities/feed/event/model/mapper'
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
@@ -14,6 +13,7 @@ import { areas, ascents, blocks, routes, users } from '$lib/infra/db/schema/sche
 import { m } from '$lib/paraglide/messages'
 import { baseLocale, type Locale } from '$lib/paraglide/runtime'
 import { resolveMessage } from '$lib/ui/i18n/message'
+import { objectOf, type EventObjectType } from '@grnyte/shared/entities/feed/event/object'
 import { eq, inArray } from 'drizzle-orm'
 
 /**

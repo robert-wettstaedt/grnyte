@@ -10,9 +10,9 @@
 <script lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import Modal from '$lib/components/overlay/Modal/Modal.svelte'
-  import { QUICK_REACTIONS } from '$lib/entities/feed/reaction/model/dto'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/context/motion.svelte'
+  import { QUICK_REACTIONS } from '@grnyte/shared/entities/feed/reaction/chips'
   import { scale } from 'svelte/transition'
   import { dismissOutside } from '../comments/dismiss'
   import EmojiPicker from './EmojiPicker.svelte'

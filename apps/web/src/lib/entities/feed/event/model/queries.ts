@@ -1,8 +1,8 @@
 import * as z from '$lib/components/forms/validation/zod'
 import { regionMemberCan, relatedRegion } from '$lib/sync/zero/query/permissions'
 import { zql } from '$lib/sync/zero/zql-schema.gen'
+import { EVENT_OBJECT_COLUMNS, type EventObjectType } from '@grnyte/shared/entities/feed/event/object'
 import { defineQuery } from '@rocicorp/zero'
-import { EVENT_OBJECT_COLUMNS, type EventObjectType } from './dto'
 
 const objectTypes = Object.keys(EVENT_OBJECT_COLUMNS) as [EventObjectType, ...EventObjectType[]]
 

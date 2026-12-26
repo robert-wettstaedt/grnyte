@@ -1,11 +1,9 @@
 import type { EventEntity } from '$lib/entities/feed/event/model/entity'
-import type { ReactionListItem } from '$lib/entities/feed/reaction/model/dto'
 import { toReaction } from '$lib/entities/feed/reaction/model/mapper'
 import { toGeolocation } from '$lib/entities/guidebook/attributes/geolocation/model/mapper'
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import { fileParent, toMediaFile } from '$lib/entities/guidebook/file/model/mapper'
 import { toRouteListItem, type RouteListRow } from '$lib/entities/guidebook/route/model/mapper'
-import { parseAccolade } from '$lib/entities/logbook/ascent/summary/accolade'
 import type { RegionMembership } from '$lib/entities/membership/region/model/dto'
 import { regionCrumb, regionDisplayName } from '$lib/entities/membership/region/model/mapper'
 import { toActor, toDisplayName, type Author } from '$lib/entities/ref/displayName'
@@ -13,8 +11,10 @@ import type { DisplayName } from '$lib/entities/ref/displayName'
 import { entityHref } from '$lib/entities/ref/href'
 import type { queries } from '$lib/sync/zero/query/queries'
 import type { QueryRow } from '$lib/sync/zero/types'
+import { objectOf, type EventObjectType, type EventVerb } from '@grnyte/shared/entities/feed/event/object'
+import type { ReactionListItem } from '@grnyte/shared/entities/feed/reaction/chips'
+import { parseAccolade } from '@grnyte/shared/entities/logbook/ascent/accolade'
 import { decodePath } from '@grnyte/shared/geo/polyline'
-import { objectOf, type EventObjectType } from './dto'
 
 export interface EventChangeItem {
   columnName: string
@@ -92,8 +92,6 @@ export interface EventListItem {
 }
 
 export type EventRow = QueryRow<typeof queries.listEvents>
-
-export type EventVerb = EventRow['verb']
 
 /**
  * `EventRow['route']` resolves to `any`, so `routeEntity`'s crumbs are `DisplayName` by convention

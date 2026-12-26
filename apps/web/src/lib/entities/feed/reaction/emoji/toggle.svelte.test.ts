@@ -1,4 +1,4 @@
-import type { ReactionChip } from '$lib/entities/feed/reaction/model/dto'
+import type { ReactionChip } from '@grnyte/shared/entities/feed/reaction/chips'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createReactionToggle } from './toggle.svelte'
