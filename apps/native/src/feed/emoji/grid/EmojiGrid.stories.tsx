@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
-import { getLocale } from '../../../../paraglide/runtime'
+import { getLocale } from '../../../paraglide/runtime'
 import { loadEmoji, type Emoji } from '../search'
 import { EmojiGrid } from './EmojiGrid'
 

@@ -2,6 +2,7 @@
 import '../polyfills'
 import { useLocales } from 'expo-localization'
 import { lazy, useEffect, useState } from 'react'
+import { View } from 'react-native'
 import { guard, type StartView } from '../auth/guard'
 import { followSystem } from '../i18n/locale'
 import { LocationProvider } from '../map/location/read/LocationProvider'
@@ -15,6 +16,7 @@ import { app, events, flows, push, store, VERSION } from '../sync/native'
 import { SignOutButton } from '../temp/signout/SignOutButton'
 import { UpdateNotice } from '../temp/update/UpdateNotice'
 import { AppTheme } from '../theme/AppTheme'
+import { swallowsOutsideTap } from '../ui/bubble/outsideTap'
 import { ConfirmHost } from '../ui/confirm/ConfirmHost'
 import { UploadProgress } from '../ui/pill/upload/UploadProgress'
 import { RefusalNotices } from '../ui/refusals/refusals'
@@ -98,7 +100,13 @@ function Layout() {
       </SignedIn>
     )
   }
-  return <AppTheme>{screen()}</AppTheme>
+  return (
+    <AppTheme>
+      <View {...swallowsOutsideTap} style={{ flex: 1 }}>
+        {screen()}
+      </View>
+    </AppTheme>
+  )
 }
 
 // `npm run storybook` shows the stories with no sign-in. A dynamic import, so that other builds drop the module.

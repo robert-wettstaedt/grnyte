@@ -13,6 +13,8 @@ import { ToggleRow } from './ToggleRow'
 interface Props {
   /** The first line is all that stands beside the picture: both share their middle. */
   centered?: boolean
+  /** Below everything else, whether the row is open or not. */
+  end?: ReactNode
   expanded: boolean
   files: MediaFile[]
   /** The first of its group: round corners above. */
@@ -32,6 +34,8 @@ interface Props {
   /** The picture at the start, `leadingWidth` wide. */
   leading: ReactNode
   leadingWidth: number
+  /** `end` holds more once the row is open. */
+  more?: boolean
   note?: string
   onMedia: (file: MediaFile) => void
   onToggle: () => void
@@ -45,17 +49,19 @@ export const GAP = 12
 
 /**
  * A row with a note and photos that opens in place, and says so with an arrow. It opens only if that shows more: larger
- * photos, the foot, or a note that two lines cut.
+ * photos, the foot, more at its end, or a note that two lines cut.
  */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function OpeningRow({
   centered = false,
+  end,
   expanded,
   files,
   foot,
   head,
   leading,
   leadingWidth,
+  more = false,
   note,
   onMedia,
   onToggle,
@@ -64,7 +70,7 @@ export function OpeningRow({
 }: Props) {
   const motion = useLayoutMotion()
   const [heights, setHeights] = useState({ preview: 0, whole: 0 })
-  const sure = files.length > 0 || !!foot || (note != null && wantsWhole(note))
+  const sure = more || files.length > 0 || !!foot || (note != null && wantsWhole(note))
   // Half a point apart is rounding, not another line. An open row can always close, also when a sync took away what opened it.
   const opens = expanded || sure || (note != null && heights.whole > heights.preview + 1)
   return (
@@ -99,6 +105,7 @@ export function OpeningRow({
               </Animated.View>
             )}
           </LayoutAnimationConfig>
+          {end}
         </View>
       </View>
     </ToggleRow>

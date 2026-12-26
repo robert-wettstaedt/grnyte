@@ -1,5 +1,5 @@
 import type { IconName } from '@grnyte/shared/theme/icons'
-import { m } from '../../../../paraglide/messages'
+import { m } from '../../../paraglide/messages'
 
 interface Group {
   icon: IconName

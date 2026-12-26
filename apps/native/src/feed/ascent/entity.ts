@@ -1,8 +1,8 @@
-import type { CardRow } from '@grnyte/shared/entities/feed/event/card/cardView'
+import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import type { CardEntity } from '@grnyte/shared/entities/feed/event/item'
 import type { MediaFile } from '../../media/files'
 
-export type ClimbRow = CardRow<FeedEntity>
+export type ClimbRow = EventCardView<FeedEntity>['rows'][number]
 
 /** What an entry of the feed is about, as the app's cards read it. */
 export interface FeedEntity extends CardEntity {

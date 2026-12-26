@@ -1,5 +1,5 @@
 import { normalizeEmoji } from '@grnyte/shared/entities/feed/reaction/schema'
-import type { Locale } from '../../../paraglide/runtime'
+import type { Locale } from '../../paraglide/runtime'
 
 export interface Emoji {
   emoji: string

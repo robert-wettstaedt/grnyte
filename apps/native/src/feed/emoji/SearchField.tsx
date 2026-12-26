@@ -1,9 +1,9 @@
 import { useBottomSheet } from '@expo/ui/community/bottom-sheet'
 import { useRef, type ComponentRef } from 'react'
 import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native'
-import { Icon } from '../../../icons/Icon'
-import { m } from '../../../paraglide/messages'
-import { useTheme } from '../../../theme/useTheme'
+import { Icon } from '../../icons/Icon'
+import { m } from '../../paraglide/messages'
+import { useTheme } from '../../theme/useTheme'
 
 interface Props {
   /** Whether it holds text. */
