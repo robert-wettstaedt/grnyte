@@ -4,6 +4,7 @@ import { start } from '../../auth/screens/welcome/timeline'
 import { useClock } from '../../auth/screens/welcome/useClock'
 import { WelcomeScreen } from '../../auth/screens/welcome/WelcomeScreen'
 import { useRoot } from '../../auth/signedOut/RootContext'
+import { endSplash } from '../../start/splash/splash'
 
 export default function Welcome() {
   const { endedByItself, locale, opensApp } = useRoot()
@@ -18,7 +19,8 @@ export default function Welcome() {
       endedByItself={endedByItself}
       key={locale}
       onCreateAccount={() => router.navigate('/signed-out/create-account')}
-      onLayoutKnown={begin}
+      // The logo stands as the splash shows it until that is gone.
+      onLayoutKnown={() => void endSplash().then(begin)}
       onSignIn={() => router.navigate('/signed-out/sign-in')}
     />
   )

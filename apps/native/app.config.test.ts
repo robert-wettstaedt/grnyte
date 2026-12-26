@@ -1,7 +1,10 @@
 import type { ExportedConfig } from 'expo/config-plugins'
 import { readFileSync } from 'node:fs'
+import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import { appConfig, keepRunning, noWebCache } from './app.config'
+import { appConfig, keepRunning, noWebCache, placeSplash } from './app.config'
+import { LOGO_SIDE } from './src/auth/screens/welcome/place'
+import { IOS_ROLES } from './src/theme/roles'
 
 const PROD = {
   APP_VARIANT: 'production',
@@ -102,6 +105,26 @@ describe('version numbers', () => {
   })
 })
 
+describe('the splash', () => {
+  const splash = () => appConfig({}).plugins?.find((entry) => entry[0] === 'expo-splash-screen')?.[1]
+
+  it("is the welcome page's logo on the page's own background", () => {
+    expect(splash()).toMatchObject({
+      imageWidth: LOGO_SIDE,
+      ios: {
+        backgroundColor: IOS_ROLES.light.background,
+        dark: { backgroundColor: IOS_ROLES.dark.background },
+      },
+    })
+  })
+
+  it('has an image that is sharp on every phone, and nothing in the corners of its tile', async () => {
+    const { data, info } = await sharp(splash().image).raw().toBuffer({ resolveWithObject: true })
+    expect(info).toMatchObject({ channels: 4, height: 528, width: 528 })
+    expect([data[3], data[(264 * 528 + 264) * 4 + 3]]).toEqual([0, 255])
+  })
+})
+
 describe('the devices it runs on', () => {
   it('turns with the device, runs on iPad and needs iOS 26 and Android 13', () => {
     const { android, ios, orientation, plugins } = appConfig({})
@@ -149,16 +172,53 @@ describe('the web cache', () => {
     expect(at('let delegate = ReactNativeDelegate()')).toBeGreaterThan(at('URLCache.shared = URLCache('))
   })
 
-  it('is part of the config a build is generated from', () => {
-    expect((appConfig({}) as ExportedConfig).mods?.ios?.appDelegate).toBeTypeOf('function')
-  })
-
   it('changes launch code it has already changed no further', () => {
     expect(noWebCache(noWebCache(launch))).toBe(noWebCache(launch))
   })
 
   it('fails the build when the launch code is not the one it knows', () => {
     expect(() => noWebCache('func application() {}')).toThrow('launch')
+  })
+})
+
+describe('the iOS launch code', () => {
+  it('gets both changes when a build is generated', async () => {
+    const contents = '    let delegate = ReactNativeDelegate()\n  // Extension point for config-plugins\n'
+    const config = appConfig({}) as ExportedConfig
+    const generate = config.mods?.ios?.appDelegate as unknown as (props: object) => Promise<{
+      modResults: { contents: string }
+    }>
+
+    const { modResults } = await generate({ ...config, modRequest: {}, modResults: { contents } })
+
+    expect(modResults.contents).toBe(placeSplash(noWebCache(contents)))
+    expect(modResults.contents).toContain('URLCache.shared = URLCache(')
+    expect(modResults.contents).toContain('override func customize(')
+  })
+})
+
+describe('the splash on iOS', () => {
+  const hook = 'class ReactNativeDelegate {\n  // Extension point for config-plugins\n\n  func bundleURL() {}\n}\n'
+
+  it('is laid out at the size of the window as soon as it is there, without an animation', () => {
+    expect(placeSplash(hook)).toContain(`
+  override func customize(_ rootView: UIView) {
+    super.customize(rootView)
+    guard let window = UIApplication.shared.delegate?.window ?? nil else { return }
+    UIView.performWithoutAnimation {
+      rootView.frame = window.bounds
+      rootView.layoutIfNeeded()
+    }
+  }
+`)
+  })
+
+  it('changes launch code it has already changed no further', () => {
+    expect(placeSplash(placeSplash(hook))).toBe(placeSplash(hook))
+  })
+
+  it('fails the build when the launch code is not the one it knows', () => {
+    expect(() => placeSplash('class ReactNativeDelegate {}')).toThrow('launch')
   })
 })
 

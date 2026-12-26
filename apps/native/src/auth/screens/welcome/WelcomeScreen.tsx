@@ -17,7 +17,7 @@ import { APP_NAME, termsAgree } from '../../message'
 import { ActionButton } from '../../ui/ActionButton'
 import { TermsLine } from '../../ui/TermsLine'
 import { Backdrop } from './Backdrop'
-import { BLOCK_GAP, CONTENT_WIDTH, landFrom, logoSize, type Layout } from './place'
+import { BLOCK_GAP, CONTENT_WIDTH, landing, logoSize, type Layout } from './place'
 import { useRock } from './rock/useRock'
 import { land, NAME_RISES, rise, SETTLED, TAGLINE_RISES } from './timeline'
 
@@ -78,12 +78,12 @@ export function WelcomeScreen({
 
   // The page shows as a whole: the buttons never stand alone while the logo waits for its place.
   const shown = useAnimatedStyle(() => ({ opacity: time.get() < 0 ? 0 : 1 }))
-  const landing = useAnimatedStyle(() => {
-    const from = landFrom({ ...layout.get(), safeTop: insets.top, size, window: { height } })
+  const moved = useAnimatedStyle(() => {
+    const way = landing({ ...layout.get(), safeTop: insets.top, size, window: { height, width } }, land(entrance.get()))
     const { x, y } = rock.get()
     // The finger's way comes on top of the landing's, so a rock that is touched in the entrance follows and lands at once.
     return {
-      transform: [{ translateX: x }, { translateY: from * (1 - land(entrance.get())) + y }, { scale: press.get() }],
+      transform: [{ translateX: way.x + x }, { translateY: way.y + y }, { scale: way.scale * press.get() }],
     }
   })
   const nameRise = useRise(entrance, NAME_RISES)
@@ -122,7 +122,7 @@ export function WelcomeScreen({
               {/* The box that is read is a plain view around the one that lands, so the landing is not in its numbers. */}
               <View collapsable={false} ref={slot} style={{ zIndex: 1 }}>
                 <GestureDetector gesture={gesture}>
-                  <Animated.View style={landing}>
+                  <Animated.View style={moved}>
                     <Logo glows={glows} size={size} time={entrance} />
                   </Animated.View>
                 </GestureDetector>

@@ -82,6 +82,17 @@ export function appConfig(env: Env): ExpoConfig {
           motionUsagePermission: false,
         },
       ],
+      // The logo where the welcome page's landing starts, on the page's background. Android's is Material's surface for
+      // our violet, read from a screenshot: the app itself knows it only at runtime.
+      [
+        'expo-splash-screen',
+        {
+          android: { backgroundColor: '#fff7fc', dark: { backgroundColor: '#161217' } },
+          image: './assets/splash.png',
+          imageWidth: 132,
+          ios: { backgroundColor: '#ffffff', dark: { backgroundColor: '#000000' } },
+        },
+      ],
       // WorkManager creates its database by reflection at launch, and R8 removes the constructor it calls.
       [
         'expo-build-properties',
@@ -110,7 +121,7 @@ export function appConfig(env: Env): ExpoConfig {
     version: versionOf(env.APP_VERSION_TAG),
   }
   return withAppDelegate(config, (delegate) => {
-    delegate.modResults.contents = noWebCache(delegate.modResults.contents)
+    delegate.modResults.contents = placeSplash(noWebCache(delegate.modResults.contents))
     return delegate
   })
 }
@@ -132,6 +143,28 @@ export function noWebCache(appDelegate: string) {
   if (appDelegate.includes(OFF)) return appDelegate
   if (!appDelegate.includes(LAUNCH)) throw new Error('The iOS launch code changed: noWebCache finds no place')
   return appDelegate.replace(LAUNCH, `    URLCache.shared.removeAllCachedResponses()\n${OFF}\n${LAUNCH}`)
+}
+
+const HOOK = '  // Extension point for config-plugins\n'
+const PLACED = `
+  override func customize(_ rootView: UIView) {
+    super.customize(rootView)
+    guard let window = UIApplication.shared.delegate?.window ?? nil else { return }
+    UIView.performWithoutAnimation {
+      rootView.frame = window.bounds
+      rootView.layoutIfNeeded()
+    }
+  }
+`
+
+/**
+ * The splash's logo stands where its storyboard drew it until the first layout, which iOS may run while the launch image
+ * fades: on a foldable a second logo then slides in. So it is laid out before that, at the window's size.
+ */
+export function placeSplash(appDelegate: string) {
+  if (appDelegate.includes(PLACED)) return appDelegate
+  if (!appDelegate.includes(HOOK)) throw new Error('The iOS launch code changed: placeSplash finds no place')
+  return appDelegate.replace(HOOK, `${HOOK}${PLACED}`)
 }
 
 /** The stores refuse a build number they have seen, so the release workflow passes one that only grows. */

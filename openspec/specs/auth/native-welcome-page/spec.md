@@ -46,7 +46,7 @@ The entrance SHALL play when the welcome page is the first thing the app shows a
 
 ### Requirement: The entrance is one chain that begins with the logo's landing
 
-In the entrance the logo SHALL start in the middle of the window, or higher where the page leaves it less room, move to its place and pass it once. When it first reaches its place, a wave SHALL run outward from under it, and the contour rings SHALL appear where the wave has passed. The logo's faces SHALL brighten one after the other, and the name and the tagline SHALL rise into place. Within two seconds the logo, its faces, the wave and the texts SHALL be at rest, unless the person touches the logo meanwhile.
+In the entrance the logo SHALL start in the middle of the window at the size the splash screen shows it, move to its place and its size there, and pass its place once, staying inside the safe area. When it first reaches its place, a wave SHALL run outward from under it, and the contour rings SHALL appear where the wave has passed. The logo's faces SHALL brighten one after the other, and the name and the tagline SHALL rise into place. Within two seconds the logo, its faces, the wave and the texts SHALL be at rest, unless the person touches the logo meanwhile.
 
 #### Scenario: Nothing of the rings before the logo has landed
 
@@ -61,7 +61,13 @@ In the entrance the logo SHALL start in the middle of the window, or higher wher
 #### Scenario: The entrance on a phone on its side
 
 - **WHEN** a person without a session starts the app on a phone in landscape
-- **THEN** the logo starts above the buttons, and at no moment covers them or the terms line
+- **THEN** the logo starts in the middle of the window, behind the buttons where they stand there, and shrinks to its size on the way to its place
+- **AND** at no moment does it cover the buttons or the terms line
+
+#### Scenario: The entrance at the largest text
+
+- **WHEN** a person without a session starts the app with the system's text size at its largest
+- **THEN** the logo starts in the middle of the window, and passes its place without leaving the safe area
 
 ### Requirement: The rings stay away from the buttons
 
@@ -158,12 +164,12 @@ The name SHALL be a heading and the first element, followed by the tagline, the 
 
 ### Requirement: The page fits every window
 
-In a low window and at enlarged text the page SHALL scroll rather than overlap or cut anything, and the name SHALL stay on one line. The logo, the name and the tagline SHALL rest where the page's own layout puts them, at every text size and in every language. When the page appears, nothing of it SHALL show before that layout is final, so that nothing moves a second time when the buttons take their size and no part of the page stands alone.
+In a low window and at enlarged text the page SHALL scroll rather than overlap or cut anything at rest. Only the logo MAY pass behind the buttons, while it lands or is pulled, and the name SHALL stay on one line. The logo, the name and the tagline SHALL rest where the page's own layout puts them, at every text size and in every language. When the page appears, nothing of it SHALL show before that layout is final, so that nothing moves a second time when the buttons take their size and no part of the page stands alone.
 
 #### Scenario: A phone on its side
 
 - **WHEN** the page shows on a phone in landscape
-- **THEN** the logo is smaller, the page scrolls to the buttons, and nothing overlaps
+- **THEN** the logo is smaller, the page scrolls to the buttons, and at rest nothing overlaps
 
 #### Scenario: The largest text
 

@@ -9,6 +9,7 @@ import { PlacesProvider } from '../map/place/places'
 import { Screens } from '../start/Screens'
 import { SignedIn } from '../start/SignedIn'
 import { SignedOutStack } from '../start/SignedOutStack'
+import { holdSplash } from '../start/splash/splash'
 import { TryAgain } from '../start/TryAgain'
 import { app, events, flows, push, store, VERSION } from '../sync/native'
 import { SignOutButton } from '../temp/signout/SignOutButton'
@@ -101,7 +102,11 @@ function Layout() {
 }
 
 // `npm run storybook` shows the stories with no sign-in. A dynamic import, so that other builds drop the module.
-export default process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true' ? lazy(() => import('../../.rnstorybook')) : Layout
+const STORIES = process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === 'true'
+export default STORIES ? lazy(() => import('../../.rnstorybook')) : Layout
+
+// No story would end it.
+if (!STORIES) holdSplash()
 
 /** Nothing stored: a database file left behind is removed before sign-in shows. */
 async function start(): Promise<StartView> {
