@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router'
+import { View } from 'react-native'
 import { BackButton } from '../../button/BackButton'
 import { RoundButton } from '../../button/RoundButton'
 import { m } from '../../paraglide/messages'
@@ -6,17 +7,21 @@ import type { Bar } from './bar'
 import { FormButton } from './FormButton'
 
 /** The way out or back, and the action as Material's filled button, which is never greyed out: a press says what is missing. */
-export function FormBar({ action, onCancel, shown = false, title }: Bar) {
+export function FormBar({ action, onCancel, title, titleBelow = false }: Bar) {
   return (
     <Stack.Screen
       options={{
         headerBackVisible: false,
-        headerLeft: () =>
-          onCancel == null ? (
-            <BackButton />
-          ) : (
-            <RoundButton flat icon="close" label={m.common_close()} onPress={onCancel} testID="formCancel" />
-          ),
+        headerLeft: () => (
+          // The title bar leaves no room between its button and the title.
+          <View style={{ marginRight: 12 }}>
+            {onCancel == null ? (
+              <BackButton />
+            ) : (
+              <RoundButton flat icon="close" label={m.common_close()} onPress={onCancel} testID="formCancel" />
+            )}
+          </View>
+        ),
         headerRight:
           action &&
           (() => (
@@ -29,7 +34,9 @@ export function FormBar({ action, onCancel, shown = false, title }: Bar) {
               testID="formAction"
             />
           )),
-        headerTitle: shown ? title : '',
+        headerTitle: titleBelow ? '' : title,
+        // Material's title large. The stack's own is smaller and medium.
+        headerTitleStyle: { fontFamily: 'sans-serif', fontSize: 22, fontWeight: '400' },
         title,
       }}
     />

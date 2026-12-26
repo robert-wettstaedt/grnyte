@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react'
+import { Platform, useWindowDimensions } from 'react-native'
 import type { Refusal } from '../auth/api'
 import type { Action } from './actions/bar'
 import { FormBar } from './actions/FormBar'
 import { CheckContext } from './fields/check/CheckContext'
 import { FormBody } from './FormBody'
 import { useFormCheck } from './useFormCheck'
+
+const NONE: Action = { label: '', onPress: () => undefined }
 
 /** A form in the `(modals)` group, or one step of it: the platform's top bar over a group of fields. */
 export function FormScreen({
@@ -15,23 +18,33 @@ export function FormScreen({
   subtitle,
   title,
 }: {
-  action: Action
+  /** Left out on a page that only says something. */
+  action?: Action
   /** Fields from `fields/`. */
   children: ReactNode
   /** Left out on a later step, whose bar carries the system's back button instead. */
   onCancel?: () => void
   /** Shown at the field it names, or in a dialog when no field of the page has that name. */
   refusal?: Refusal
+  /** A line above the fields, such as what the form is about. */
   subtitle?: string
   title: string
 }) {
-  const { check, press } = useFormCheck(action, refusal)
+  const { check, press } = useFormCheck(action ?? NONE, refusal)
+  const { fontScale, width } = useWindowDimensions()
+  // Android's bar would cut the title: 145 for what keeps its size, 180 for a title and an action that grow with the text.
+  const titleBelow = Platform.OS === 'android' && width < 145 + 180 * fontScale
   return (
     <>
-      <FormBody busy={action.busy ?? false} subtitle={subtitle} title={title}>
+      <FormBody busy={action?.busy ?? false} subtitle={subtitle} title={titleBelow ? title : undefined}>
         <CheckContext value={check}>{children}</CheckContext>
       </FormBody>
-      <FormBar action={{ ...action, onPress: press }} onCancel={onCancel} title={title} />
+      <FormBar
+        action={action && { ...action, onPress: press }}
+        onCancel={onCancel}
+        title={title}
+        titleBelow={titleBelow}
+      />
     </>
   )
 }

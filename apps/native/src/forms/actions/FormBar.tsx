@@ -6,11 +6,11 @@ import { useTheme } from '../../theme/useTheme'
 import type { Bar } from './bar'
 
 /** Icons as in the system's own forms. An action that destroys is a plain word, never the prominent one. */
-export function FormBar({ action, onCancel, shown = false, title }: Bar) {
+export function FormBar({ action, onCancel, title }: Bar) {
   const colors = useTheme()
   return (
     <>
-      <Stack.Screen options={{ headerTitle: shown ? title : '', title }} />
+      <Stack.Screen options={{ title }} />
       {onCancel != null && (
         <Stack.Toolbar placement="left">
           <Stack.Toolbar.Button icon={nativeIcon('close')} onPress={onCancel}>

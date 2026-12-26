@@ -39,12 +39,18 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
           pointerEvents={busy ? 'none' : 'auto'}
           style={{ alignSelf: 'center', gap: 20, maxWidth: 640, width: '100%' }}
         >
-          <View style={{ gap: 6 }}>
-            <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 24 }}>
-              {title}
-            </Text>
-            {subtitle != null && <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>}
-          </View>
+          {(title ?? subtitle) != null && (
+            <View style={{ gap: 6 }}>
+              {title != null && (
+                <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 24 }}>
+                  {title}
+                </Text>
+              )}
+              {subtitle != null && (
+                <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>
+              )}
+            </View>
+          )}
           {children}
           {footer}
         </View>
