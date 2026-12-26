@@ -1,7 +1,18 @@
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { describe, expect, it } from 'vitest'
 import { contrast } from './contrast'
-import { fromMaterial, IOS_ROLES, navigationColors } from './roles'
+import { fromMaterial, IOS_ROLES, navigationColors, TINT_WASH } from './roles'
+
+/** `color` over `ground` at the strength of a wash. */
+const washed = (color: string, ground: string) =>
+  `#${[1, 3, 5]
+    .map((at) => {
+      const [top, below] = [color, ground].map((hex) => parseInt(hex.slice(at, at + 2), 16))
+      return Math.round(top * TINT_WASH + below * (1 - TINT_WASH))
+        .toString(16)
+        .padStart(2, '0')
+    })
+    .join('')}`
 
 describe.each(['dark', 'light'] as const)('the iOS roles in %s', (scheme) => {
   const roles = IOS_ROLES[scheme]
@@ -18,6 +29,7 @@ describe.each(['dark', 'light'] as const)('the iOS roles in %s', (scheme) => {
     expect(contrast(roles.text, roles.background)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(roles.text, roles.surface)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(roles.onTint, roles.tint)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(roles.onTintWash, washed(roles.tint, roles.surface))).toBeGreaterThanOrEqual(4.5)
   })
 })
 
@@ -25,6 +37,7 @@ it('takes each role from its Material colour', () => {
   const material = {
     error: 'error',
     onPrimary: 'onPrimary',
+    onPrimaryContainer: 'onPrimaryContainer',
     onSecondaryContainer: 'onSecondaryContainer',
     onSurface: 'onSurface',
     onSurfaceVariant: 'onSurfaceVariant',
@@ -43,6 +56,7 @@ it('takes each role from its Material colour', () => {
     muted: 'onSurfaceVariant',
     onSelected: 'onSecondaryContainer',
     onTint: 'onPrimary',
+    onTintWash: 'onPrimaryContainer',
     selected: 'secondaryContainer',
     surface: 'surfaceContainer',
     text: 'onSurface',

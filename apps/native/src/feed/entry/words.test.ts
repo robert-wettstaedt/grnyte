@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { overwriteGetLocale } from '../../paraglide/runtime'
-import { cardOf, NOW, READER } from './stories.fixture'
+import { cardOf, FEED_NOW, READER } from './stories.fixture'
 import { detailOf, sentenceOf, spokenEntry } from './words'
 
 // West of Greenwich a day read in local time is the day before. Set before the first date is formatted.
@@ -69,16 +69,16 @@ describe('sentenceOf', () => {
 
 describe('detailOf', () => {
   it('ends with the time', () => {
-    expect(detailOf({ climbedAt: undefined, createdAt: NOW - 2 * HOUR, summary: undefined }, NOW)).toBe(AGO)
+    expect(detailOf({ climbedAt: undefined, createdAt: FEED_NOW - 2 * HOUR, summary: undefined }, FEED_NOW)).toBe(AGO)
   })
 
   it('puts the counts and the day of the climb first', () => {
     const view = {
       climbedAt: Date.UTC(2026, 11, 20),
-      createdAt: NOW - 2 * HOUR,
+      createdAt: FEED_NOW - 2 * HOUR,
       summary: [{ text: 'Nordblock' }, { key: 'events_moreEntities', params: { count: 3 } } as const],
     }
-    expect(detailOf(view, NOW)).toBe(`Nordblock · 3 more · Climbed on Dec 20 · ${AGO}`)
+    expect(detailOf(view, FEED_NOW)).toBe(`Nordblock · 3 more · Climbed on Dec 20 · ${AGO}`)
   })
 })
 

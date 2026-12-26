@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { Avatar } from '../../profile/Avatar'
 import { useTheme } from '../../theme/useTheme'
 import { GROUP, SEPARATOR } from '../../ui/group'
+import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import { Sentence } from './Sentence'
 import { detailOf, sentenceOf, spokenEntry, type EntryView } from './words'
 
@@ -23,11 +25,13 @@ interface Props {
 export function FeedEntry({ children, last = false, now, onPerson, view }: Props) {
   const { border, muted } = useTheme()
   const { actor } = view
+  const { spring } = useLayoutMotion()
   const parts = sentenceOf(view)
   const detail = detailOf(view, now)
   const linked = onPerson != null && actor.id != null && actor.name !== ''
   return (
-    <View style={styles.entry}>
+    // Its height moves with what opens inside it, and so do the line at its end and the entries below.
+    <Animated.View layout={spring} style={styles.entry}>
       <View style={styles.head}>
         <Pressable
           accessibilityElementsHidden={!linked}
@@ -48,8 +52,10 @@ export function FeedEntry({ children, last = false, now, onPerson, view }: Props
         </View>
       </View>
       {children}
-      {SEPARATOR && !last && <View style={[SEPARATOR, styles.separator, { backgroundColor: border }]} />}
-    </View>
+      {SEPARATOR && !last && (
+        <Animated.View layout={spring} style={[SEPARATOR, styles.separator, { backgroundColor: border }]} />
+      )}
+    </Animated.View>
   )
 }
 

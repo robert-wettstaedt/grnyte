@@ -15,6 +15,8 @@ type Props = {
   compact?: boolean
   file: MediaFile
   height: number
+  /** Cuts a narrow picture to this width, so that a finger still hits it. */
+  minWidth?: number
   onPress: () => void
   /** Leaves out who made it, where the place around it says so. */
   uncredited?: boolean
@@ -27,7 +29,7 @@ const LABEL = {
 }
 
 /** A photo or a video at a given height, as wide as its shape asks for. */
-export function MediaTile({ compact = false, file, height, onPress, uncredited = false }: Props) {
+export function MediaTile({ compact = false, file, height, minWidth, onPress, uncredited = false }: Props) {
   const colors = useTheme()
   const { online, photo } = useMedia()
   const state = useVideoState(file)
@@ -66,7 +68,9 @@ export function MediaTile({ compact = false, file, height, onPress, uncredited =
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
-        { aspectRatio: aspect, backgroundColor: colors.fill, height, opacity: pressed ? 0.7 : 1 },
+        { aspectRatio: aspect, backgroundColor: colors.fill, height, minWidth, opacity: pressed ? 0.7 : 1 },
+        // Or the shape would make a widened tile taller instead of cutting its picture.
+        minWidth != null && { maxHeight: height },
       ]}
       testID={`media-${file.id}`}
     >

@@ -18,6 +18,8 @@ export interface CardAccolade {
   accolade: Accolade | { kind: 'community' }
   /** The route's name as stored. Empty when it has none: the app says what an unnamed route is called. */
   name: string
+  /** The climb or place it is about, as the card's rows name theirs. */
+  ref: EventEntityRef
 }
 
 /**
@@ -224,7 +226,7 @@ function accoladeOf(group: EventGroup): CardAccolade | undefined {
     // anybody for it.
     return accolade == null || event.verb !== 'create' || event.objectType !== 'ascent'
       ? []
-      : [{ accolade, name: event.entity?.name ?? '' }]
+      : [{ accolade, name: event.entity?.name ?? '', ref: refOf(event) }]
   })
 
   const earned = claims.find((claim) => claim.accolade.kind === 'project') ?? claims[0]
@@ -243,7 +245,9 @@ function accoladeOf(group: EventGroup): CardAccolade | undefined {
   // could lift a card straight out of the compact tier it was put in.
   const promoted = group.events.find((event) => event.promoted && PROMOTABLE_VERBS.has(event.verb))
 
-  return promoted == null ? undefined : { accolade: { kind: 'community' }, name: promoted.entity?.name ?? '' }
+  return promoted == null
+    ? undefined
+    : { accolade: { kind: 'community' }, name: promoted.entity?.name ?? '', ref: refOf(promoted) }
 }
 
 /**
@@ -333,6 +337,12 @@ function eventKey(ref: { id: number | string; type: string }): string {
  */
 function isFieldEdit(event: EventListItem): boolean {
   return event.verb === 'update' && FIELD_EDIT_OBJECT_TYPES.has(event.objectType)
+}
+
+/** What an event is about on the card. A file has no row of its own: what it hangs on speaks for it. */
+function refOf({ objectId, objectType, parent }: EventListItem): EventEntityRef {
+  const about = objectType === 'file' && parent != null ? parent : { id: objectId, type: objectType }
+  return { id: String(about.id), type: about.type }
 }
 
 /**

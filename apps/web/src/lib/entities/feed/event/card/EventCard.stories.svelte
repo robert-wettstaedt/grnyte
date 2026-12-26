@@ -370,7 +370,11 @@
   args={{
     view: {
       ...mine(session),
-      accolade: { accolade: { days: 124, kind: 'project', sessions: 23 }, name: 'Verschneidung' },
+      accolade: {
+        accolade: { days: 124, kind: 'project', sessions: 23 },
+        name: 'Verschneidung',
+        ref: { id: '1', type: 'ascent' },
+      },
       tier: 'hero',
     },
   }}
@@ -381,7 +385,13 @@
      competes only with flashes, while a redpoint and a repeat compete with each other. -->
 <Story
   name="Banner: ceiling"
-  args={{ view: { ...mine(flash), accolade: { accolade: { kind: 'ceiling' }, name: 'Rampe' }, tier: 'hero' } }}
+  args={{
+    view: {
+      ...mine(flash),
+      accolade: { accolade: { kind: 'ceiling' }, name: 'Rampe', ref: { id: '1', type: 'ascent' } },
+      tier: 'hero',
+    },
+  }}
 />
 
 <!-- A repeat can wear it too, which is only defensible because of the pooling. On its own a repeat
@@ -399,7 +409,7 @@
         objectType: 'ascent',
         verb: 'create',
       }),
-      accolade: { accolade: { kind: 'ceiling' }, name: 'Verschneidung' },
+      accolade: { accolade: { kind: 'ceiling' }, name: 'Verschneidung', ref: { id: '1', type: 'ascent' } },
       tier: 'hero',
     },
   }}
@@ -410,7 +420,13 @@
      the accolade is the rarer thing. -->
 <Story
   name="Banner: community turned up"
-  args={{ view: { ...mine(flash), accolade: { accolade: { kind: 'community' }, name: 'Rampe' }, tier: 'hero' } }}
+  args={{
+    view: {
+      ...mine(flash),
+      accolade: { accolade: { kind: 'community' }, name: 'Rampe', ref: { id: '1', type: 'ascent' } },
+      tier: 'hero',
+    },
+  }}
 />
 
 <!-- A session holding two claims still shows ONE. The notable ascent is not lifted out into a card
@@ -421,7 +437,11 @@
   args={{
     view: {
       ...mine(session),
-      accolade: { accolade: { days: 41, kind: 'project', sessions: 6 }, name: 'Kante' },
+      accolade: {
+        accolade: { days: 41, kind: 'project', sessions: 6 },
+        name: 'Kante',
+        ref: { id: '1', type: 'ascent' },
+      },
       tier: 'hero',
     },
   }}

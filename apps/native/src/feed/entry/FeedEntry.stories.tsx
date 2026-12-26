@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native'
 import { nothing } from '../../auth/story.harness'
 import { useTheme } from '../../theme/useTheme'
 import { FeedEntry } from './FeedEntry'
-import { cardOf, NOW, READER } from './stories.fixture'
+import { cardOf, FEED_NOW, READER } from './stories.fixture'
 
 const kante = { climberFk: 1, name: 'Kante direkt' }
 const session = [
@@ -20,7 +20,7 @@ const edited = (climberName: string | undefined) =>
   })
 
 const meta = {
-  args: { last: true, now: NOW, onPerson: nothing, view: cardOf({ entity: kante, verb: 'create' }) },
+  args: { last: true, now: FEED_NOW, onPerson: nothing, view: cardOf({ entity: kante, verb: 'create' }) },
   component: FeedEntry,
   decorators: [
     (Story) => {
@@ -97,11 +97,11 @@ export const WithContent: Story = {
 export const BelowEachOther: Story = {
   render: () => (
     <>
-      <FeedEntry now={NOW} onPerson={nothing} view={cardOf(...session)}>
+      <FeedEntry now={FEED_NOW} onPerson={nothing} view={cardOf(...session)}>
         <View style={{ backgroundColor: '#8886', borderRadius: 16, height: 120 }} />
       </FeedEntry>
-      <FeedEntry now={NOW} onPerson={nothing} view={cardOf({ objectType: 'user', verb: 'accept' })} />
-      <FeedEntry last now={NOW} onPerson={nothing} view={cardOf({ entity: kante, verb: 'create' })} />
+      <FeedEntry now={FEED_NOW} onPerson={nothing} view={cardOf({ objectType: 'user', verb: 'accept' })} />
+      <FeedEntry last now={FEED_NOW} onPerson={nothing} view={cardOf({ entity: kante, verb: 'create' })} />
     </>
   ),
 }

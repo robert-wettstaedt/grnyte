@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
+import { useState } from 'react'
 import { withMedia } from '../../media/stories.fixture'
 import { GroupPage } from '../../ui/group.fixture'
 import { anAscent, NOW, photos, renderNote } from '../stories.fixture'
@@ -38,6 +39,14 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Closed: Story = {}
+/** Opens and closes on a tap, for the motion. */
+export const Toggles: Story = {
+  args: { ascent: anAscent({ files: photos(6), notes: LONG }) },
+  render: function Toggles(args) {
+    const [expanded, setExpanded] = useState(false)
+    return <AscentRow {...args} expanded={expanded} onToggle={() => setExpanded(!expanded)} />
+  },
+}
 export const Between: Story = { args: { first: false, last: false } }
 export const Open: Story = { args: { expanded: true } }
 export const OwnOpen: Story = { args: { actions: ['edit', 'delete'], expanded: true } }

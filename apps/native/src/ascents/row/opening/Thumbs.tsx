@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native'
-import Animated, { ReduceMotion, useAnimatedStyle, withSpring } from 'react-native-reanimated'
-import { useReducedMotion } from '../../loading/reducedMotion'
-import type { MediaFile } from '../../media/files'
-import { MediaTile } from '../../media/grid/MediaTile'
+import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated'
+import { useReducedMotion } from '../../../loading/reducedMotion'
+import type { MediaFile } from '../../../media/files'
+import { MediaTile } from '../../../media/grid/MediaTile'
+import { ROW_SPRING } from '../../../ui/motion/useLayoutMotion'
 
 const LARGE = 96
-const SMALL = 48
+const SMALL = 64
+// 48 while small, the least a finger needs on Android.
+const NARROWEST = 72
 // Enough to reach a phone's edge. shortcut: a tablet's edge needs more if all of them are upright; count by `aspect` then.
 const CLOSED = 12
-// `useReducedMotion` decides: left to Reanimated, the setting would count as it was when the app started.
-const SPRING = { dampingRatio: 1, duration: 400, reduceMotion: ReduceMotion.Never }
 
 type Props = {
   files: MediaFile[]
@@ -28,10 +29,10 @@ export function Thumbs({ files, large, margin, onOpen }: Props) {
   const [opened, setOpened] = useState(large)
   if (large && !opened) setOpened(true)
   const strip = useRef<ScrollViewInstance>(null)
-  // Laid out large and drawn at half size: a scale moves without a new layout in every frame.
+  // Laid out large and drawn smaller: a scale moves without a new layout in every frame.
   const scale = large ? 1 : SMALL / LARGE
   const grown = useAnimatedStyle(() => ({
-    transform: [{ scale: still ? scale : withSpring(scale, SPRING) }],
+    transform: [{ scale: still ? scale : withSpring(scale, ROW_SPRING) }],
   }))
   useEffect(() => {
     if (!large) strip.current?.scrollTo({ animated: !still, x: 0 })
@@ -48,7 +49,15 @@ export function Thumbs({ files, large, margin, onOpen }: Props) {
       >
         <Animated.View style={[styles.strip, grown]}>
           {(opened ? files : files.slice(0, CLOSED)).map((file) => (
-            <MediaTile compact file={file} height={LARGE} key={file.id} onPress={() => onOpen(file)} uncredited />
+            <MediaTile
+              compact
+              file={file}
+              height={LARGE}
+              key={file.id}
+              minWidth={NARROWEST}
+              onPress={() => onOpen(file)}
+              uncredited
+            />
           ))}
         </Animated.View>
       </ScrollView>

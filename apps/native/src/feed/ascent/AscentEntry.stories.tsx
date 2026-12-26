@@ -1,0 +1,140 @@
+import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
+import type { Meta, StoryObj } from '@storybook/react-native'
+import { ScrollView } from 'react-native'
+import { renderNote } from '../../ascents/stories.fixture'
+import { nothing } from '../../auth/story.harness'
+import { aFile, withMedia } from '../../media/stories.fixture'
+import { useTheme } from '../../theme/useTheme'
+import { cardOf, FEED_NOW } from '../entry/stories.fixture'
+import { AscentEntry } from './AscentEntry'
+import type { FeedEntity } from './entity'
+
+const LONG =
+  'Finally. Left heel high, then no hesitation at the lip. The last move is easier than it looks once you trust the foot, and the crimp stays dry even after rain.'
+const DAYS_AGO = Date.UTC(2026, 11, 20)
+const PROJECT = { days: 41, kind: 'project', sessions: 5 } as const
+const GRADES: Record<number, string> = { 10: '5C', 13: '6B', 15: '6C+', 16: '7A', 17: '7A+' }
+
+const file = (id: string, more: Parameters<typeof aFile>[0] = {}) => ({
+  ...aFile({ id, ofAscent: true, ...more }),
+  bunnyStreamFk: more.guid,
+})
+const FILES = [file('a', { aspect: 9 / 16 }), file('b', { aspect: undefined, guid: 'v' }), file('c')]
+
+let objectId = 0
+const ascent = (entity: Partial<FeedEntity>, more: Partial<EventListItem<FeedEntity>> = {}) => ({
+  entity: {
+    ascentType: 'redpoint' as const,
+    climbedAt: Date.UTC(2026, 11, 24),
+    climberFk: 1,
+    gradeFk: 16,
+    name: 'Riss',
+    rating: 3,
+    routeId: 1,
+    ...entity,
+  },
+  objectId: ++objectId,
+  objectType: 'ascent' as const,
+  verb: 'create' as const,
+  ...more,
+})
+const full = (more: Partial<FeedEntity> = {}) =>
+  ascent({ ascentGradeFk: 15, ascentRating: 3, humidity: 60, note: LONG, temperature: 4, ...more })
+const kante = (more: Partial<FeedEntity> = {}) =>
+  ascent({ ascentRating: 2, ascentType: 'flash', gradeFk: 13, name: 'Kante direkt', rating: 2, ...more })
+const dach = (more: Partial<FeedEntity> = {}) =>
+  ascent({ ascentType: 'attempt', gradeFk: 17, name: 'Dach', note: 'One hang.', ...more })
+const platte = () => ascent({ ascentType: 'repeat', gradeFk: 10, name: 'Platte', rating: 1 })
+
+const meta = {
+  args: {
+    gradeOf: (id) => GRADES[id],
+    imperial: false,
+    last: true,
+    now: FEED_NOW,
+    onMedia: nothing,
+    onPerson: nothing,
+    onRoute: nothing,
+    renderNote,
+    view: cardOf<FeedEntity>(full()),
+  },
+  component: AscentEntry,
+  decorators: [
+    withMedia,
+    (Story) => {
+      const { background } = useTheme()
+      return (
+        <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: background }}>
+          <Story />
+        </ScrollView>
+      )
+    },
+  ],
+} satisfies Meta<typeof AscentEntry>
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const One: Story = {}
+/** Nothing to open: the climb is no button. */
+export const Bare: Story = { args: { view: cardOf<FeedEntity>(platte()) } }
+export const NoGradeAndStars: Story = {
+  args: { view: cardOf<FeedEntity>(ascent({ gradeFk: undefined, rating: undefined })) },
+}
+export const Session: Story = { args: { view: cardOf<FeedEntity>(full(), kante(), dach(), platte()) } }
+/** Logged days after the climb: the line below the sentence says when it was. */
+export const LoggedLater: Story = {
+  args: { view: cardOf<FeedEntity>(full({ accolade: PROJECT, climbedAt: DAYS_AGO }), kante({ climbedAt: DAYS_AGO })) },
+}
+export const OneLoggedLater: Story = { args: { view: cardOf<FeedEntity>(kante({ climbedAt: DAYS_AGO })) } }
+/** Only the climbs with more to see open: the long note and the one with a link. */
+export const Notes: Story = {
+  args: {
+    view: cardOf<FeedEntity>(dach(), dach({ note: LONG }), dach({ note: 'As in the [topo](https://example.com).' })),
+  },
+}
+export const LongSession: Story = {
+  args: { view: cardOf<FeedEntity>(full(), kante(), dach(), platte(), ascent({ name: 'Bauch' }), kante()) },
+}
+export const Photos: Story = { args: { view: cardOf<FeedEntity>(kante({ files: FILES })) } }
+/** Two climbs have photos, and so has one that is left out. */
+export const SessionPhotos: Story = {
+  args: {
+    view: cardOf<FeedEntity>(
+      full({ files: FILES }),
+      kante({ files: [file('d')] }),
+      dach(),
+      platte(),
+      kante({ files: [file('e'), file('f')] }),
+    ),
+  },
+}
+export const ProjectAlone: Story = { args: { view: cardOf<FeedEntity>(full({ accolade: PROJECT, files: FILES })) } }
+/** The claim's climb was logged third and stands first, its photos in its row. */
+export const Project: Story = {
+  args: { view: cardOf<FeedEntity>(kante(), dach(), full({ accolade: PROJECT, files: FILES }), platte()) },
+}
+export const Hardest: Story = { args: { view: cardOf<FeedEntity>(kante({ accolade: { kind: 'ceiling' } })) } }
+export const CommunityFavorite: Story = {
+  args: { view: cardOf<FeedEntity>(kante(), { ...full(), promoted: true }) },
+}
+export const LongName: Story = {
+  args: {
+    view: cardOf<FeedEntity>(
+      full({ accolade: { ...PROJECT, days: 547, sessions: 23 }, name: 'Verschneidung am linken Pfeiler' }),
+    ),
+  },
+}
+export const Unnamed: Story = { args: { view: cardOf<FeedEntity>(ascent({ name: '' })) } }
+export const Deleted: Story = {
+  args: { view: cardOf<FeedEntity>({ objectId: 99, objectType: 'ascent', verb: 'create' }, kante()) },
+}
+/** Opening a climb moves the entry below. */
+export const Two: Story = {
+  args: { last: false },
+  render: (args) => (
+    <>
+      <AscentEntry {...args} view={cardOf<FeedEntity>(full({ accolade: PROJECT, files: FILES }), dach())} />
+      <AscentEntry {...args} last view={cardOf<FeedEntity>(kante({ files: FILES }))} />
+    </>
+  ),
+}

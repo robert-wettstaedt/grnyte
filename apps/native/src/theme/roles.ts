@@ -10,11 +10,16 @@ export type Roles = {
   muted: string
   onSelected: string
   onTint: string
+  /** Text on a wash of `tint` (`TINT_WASH`), where `tint` itself is too light to read. */
+  onTintWash: string
   selected: string
   surface: string
   text: string
   tint: string
 }
+
+/** How strong `tint` lies over the ground of a part that stands out. */
+export const TINT_WASH = 0.15
 
 /** Apple's system colours written out, with grnyte's violet as the tint. They do not follow "Increase Contrast". */
 export const IOS_ROLES: { dark: Roles; light: Roles } = {
@@ -26,6 +31,7 @@ export const IOS_ROLES: { dark: Roles; light: Roles } = {
     muted: '#ebebf599',
     onSelected: BRAND_COLORS.dark.tint,
     onTint: BRAND_COLORS.dark.onTint,
+    onTintWash: '#d2ade7',
     selected: '#7878805c',
     surface: '#1c1c1e',
     text: '#ffffff',
@@ -39,6 +45,7 @@ export const IOS_ROLES: { dark: Roles; light: Roles } = {
     muted: '#3c3c4399',
     onSelected: BRAND_COLORS.light.tint,
     onTint: BRAND_COLORS.light.onTint,
+    onTintWash: '#682486',
     selected: '#78788033',
     surface: '#f2f2f7',
     text: '#000000',
@@ -49,6 +56,7 @@ export const IOS_ROLES: { dark: Roles; light: Roles } = {
 type Material = Record<
   | 'error'
   | 'onPrimary'
+  | 'onPrimaryContainer'
   | 'onSecondaryContainer'
   | 'onSurface'
   | 'onSurfaceVariant'
@@ -70,6 +78,7 @@ export const fromMaterial = (material: Material): Roles => ({
   muted: material.onSurfaceVariant,
   onSelected: material.onSecondaryContainer,
   onTint: material.onPrimary,
+  onTintWash: material.onPrimaryContainer,
   selected: material.secondaryContainer,
   surface: material.surfaceContainer,
   text: material.onSurface,
