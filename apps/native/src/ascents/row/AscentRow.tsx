@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
-import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { Icon } from '../../icons/Icon'
 import { LoadingText } from '../../loading/LoadingText'
 import type { MediaFile } from '../../media/files'
@@ -9,12 +8,11 @@ import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
 import { LARGE_TEXT } from '../../ui/a11y/textScale'
-import { GROUP, useGroupColors } from '../../ui/group'
-import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
+import { useGroupColors } from '../../ui/group'
 import type { Ascent } from '../ascent'
 import type { AscentAction } from './actions'
-import { Thumbs } from './opening/Thumbs'
-import { ToggleRow, UNSPOKEN } from './opening/ToggleRow'
+import { OpeningRow } from './opening/OpeningRow'
+import { UNSPOKEN } from './opening/ToggleRow'
 import { RowActions } from './RowActions'
 import { climberName, conditionsOf, dayOf, spokenRow, waitingOf } from './spoken'
 import { TypeBadge } from './TypeBadge'
@@ -45,9 +43,6 @@ interface Props {
   renderNote: (markdown: string, preview: boolean) => ReactNode
 }
 
-// Where the row's text starts, beside the avatar.
-const INDENT = ROW_AVATAR + 12
-
 /** One ascent: who, how it went, when, their grade and rating, their note and photos. A tap opens it in place. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function AscentRow({
@@ -70,28 +65,29 @@ export function AscentRow({
   const grade = ascent.gradeFk == null ? undefined : gradeOf(ascent.gradeFk)
   const name = climberName(ascent)
   const facts = [conditionsOf(ascent, imperial), waitingOf(ascent)].filter(Boolean).join(' · ')
-  const motion = useLayoutMotion()
   const { group } = useGroupColors()
   // Beside the date, a name would keep only a letter or two.
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   const hasNote = ascent.notes !== ''
+  const second = grade != null || ascent.rating != null
   return (
-    <ToggleRow
+    <OpeningRow
+      centered={!second && !hasNote && !large}
       expanded={expanded}
+      files={ascent.files}
       first={first}
+      foot={
+        (facts !== '' || actions.length > 0) && (
+          <View style={styles.foot}>
+            <Text {...UNSPOKEN} style={[styles.facts, { color: muted }]}>
+              {facts}
+            </Text>
+            <RowActions actions={actions} onAction={onAction} />
+          </View>
+        )
+      }
       ground={group}
-      highlight={highlight}
-      indent={INDENT}
-      label={spokenRow(ascent, grade, now, imperial)}
-      last={last}
-      onToggle={onToggle}
-      testID={`ascent-${ascent.id}`}
-    >
-      <View style={[styles.head, (large || hasNote) && styles.top]}>
-        {/* The name beside it leads to the same place. */}
-        <Pressable {...UNSPOKEN} disabled={ascent.climber == null} focusable={false} onPress={onClimber}>
-          <Avatar name={name} />
-        </Pressable>
+      head={
         <View style={styles.text}>
           <View style={[styles.line, large && styles.wrapped]}>
             <View style={[styles.name, name == null && styles.nameless, large && styles.wide]}>
@@ -120,41 +116,37 @@ export function AscentRow({
               {dayOf(ascent, now)}
             </Text>
           </View>
-          {(grade != null || ascent.rating != null) && (
+          {second && (
             <View {...UNSPOKEN} style={styles.line}>
               {ascent.gradeFk != null && grade != null && <GradeTag gradeId={ascent.gradeFk} label={grade} />}
               {ascent.rating != null && <Stars rating={ascent.rating} />}
             </View>
           )}
-          {hasNote && renderNote(ascent.notes, !expanded)}
         </View>
-      </View>
-      {ascent.files.length > 0 && (
-        <View style={styles.indent}>
-          <Thumbs files={ascent.files} large={expanded} margin={GROUP.padding} onOpen={onMedia} />
-        </View>
-      )}
-      {/* A row that is drawn for the first time stands still: only a tap moves it. */}
-      <LayoutAnimationConfig skipEntering>
-        {expanded && (facts !== '' || actions.length > 0) && (
-          <Animated.View entering={motion.fadeIn} exiting={motion.fadeOut} style={[styles.indent, styles.foot]}>
-            <Text {...UNSPOKEN} style={[styles.facts, { color: muted }]}>
-              {facts}
-            </Text>
-            <RowActions actions={actions} onAction={onAction} />
-          </Animated.View>
-        )}
-      </LayoutAnimationConfig>
-    </ToggleRow>
+      }
+      highlight={highlight}
+      label={spokenRow(ascent, grade, now, imperial)}
+      last={last}
+      leading={
+        // The name beside it leads to the same place.
+        <Pressable {...UNSPOKEN} disabled={ascent.climber == null} focusable={false} onPress={onClimber}>
+          <Avatar name={name} />
+        </Pressable>
+      }
+      leadingWidth={ROW_AVATAR}
+      note={hasNote ? ascent.notes : undefined}
+      onMedia={onMedia}
+      onToggle={onToggle}
+      renderNote={renderNote}
+      testID={`ascent-${ascent.id}`}
+    />
   )
 }
 
 const styles = StyleSheet.create({
   day: { fontSize: 13, lineHeight: 18 },
   facts: { flexGrow: 1, flexShrink: 1, fontSize: 13, lineHeight: 18 },
-  foot: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, minHeight: 32 },
-  head: { alignItems: 'center', flexDirection: 'row', gap: 12 },
-  indent: { marginLeft: INDENT },
+  foot: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4, minHeight: 32 },
   line: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   link: { alignSelf: 'flex-start' },
   // Never narrower than its icons: a long name gives way instead.
@@ -162,8 +154,7 @@ const styles = StyleSheet.create({
   name: { flexShrink: 1 },
   nameless: { width: 96 },
   nameText: { fontSize: 16, fontWeight: '600', lineHeight: 22 },
-  text: { flex: 1, gap: 4 },
-  top: { alignItems: 'flex-start' },
+  text: { gap: 4 },
   wide: { width: '100%' },
   wrapped: { flexWrap: 'wrap' },
 })

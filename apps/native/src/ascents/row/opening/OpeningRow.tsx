@@ -11,6 +11,8 @@ import { Thumbs } from './Thumbs'
 import { ToggleRow } from './ToggleRow'
 
 interface Props {
+  /** The first line is all that stands beside the picture: both share their middle. */
+  centered?: boolean
   expanded: boolean
   files: MediaFile[]
   /** The first of its group: round corners above. */
@@ -21,6 +23,8 @@ interface Props {
   ground: string
   /** The first line, beside the arrow. */
   head: ReactNode
+  /** The ground of the row a link led to. It fades when this turns off. */
+  highlight?: boolean
   /** The whole row for a screen reader. What is drawn of it takes `UNSPOKEN`. */
   label: string
   /** The last of its group: round corners and no line below. */
@@ -45,6 +49,7 @@ export const GAP = 12
  */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function OpeningRow({
+  centered = false,
   expanded,
   files,
   foot,
@@ -67,7 +72,7 @@ export function OpeningRow({
       <View style={styles.row}>
         <View style={{ width: leadingWidth }}>{leading}</View>
         <View style={styles.body}>
-          <View style={styles.top}>
+          <View style={[styles.top, centered && { alignItems: 'center', minHeight: leadingWidth }]}>
             <View style={styles.head}>{head}</View>
             <Arrow expanded={expanded} shown={opens} />
           </View>
