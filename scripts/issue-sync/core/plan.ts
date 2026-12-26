@@ -14,7 +14,7 @@ export interface Fields {
 
 export interface IssueProgress {
   isOpen: boolean
-  /** The repository's statuses, or undefined where GitHub offers none. */
+  /** The repository's statuses, or the roadmap column's options; undefined where GitHub offers none. */
   options?: StatusOption[]
   status?: string
 }
@@ -22,7 +22,7 @@ export interface IssueProgress {
 export interface StatusOption {
   id: string
   name: string
-  /** Whether an issue in this status is open or closed. */
+  /** Whether an issue in this status is open or closed. GitHub gives none for a column's option. */
   state?: 'CLOSED' | 'OPEN'
 }
 
@@ -61,9 +61,13 @@ export function planFollowup(
   return new RegExp(`^follow-up to #${parent}(?!\\d)`).test(issue.body) ? 'add' : 'skip'
 }
 
-/** Setting a status opens or closes the issue to match, so a closed issue and a closing status are never touched. */
+/**
+ * For the issue's status and for the roadmap's Status column, whose names differ in case. Setting a status opens or
+ * closes the issue to match, so a closed issue and a closing status are never touched.
+ */
 export function planStatus(issue: IssueProgress, wanted: Status): StatusPlan {
-  if (!issue.isOpen || issue.status === wanted) return { kind: 'skip' }
-  const option = issue.options?.find((candidate) => candidate.name === wanted && candidate.state === 'OPEN')
+  const isWanted = (name?: string) => name?.toLowerCase() === wanted.toLowerCase()
+  if (!issue.isOpen || isWanted(issue.status)) return { kind: 'skip' }
+  const option = issue.options?.find((candidate) => isWanted(candidate.name) && candidate.state === 'OPEN')
   return option == null ? { kind: 'unavailable' } : { id: option.id, kind: 'set' }
 }
