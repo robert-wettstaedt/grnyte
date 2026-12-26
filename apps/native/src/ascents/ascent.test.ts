@@ -2,7 +2,7 @@ import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import type { FileRow } from '../media/files'
 import { deviceDatabase } from '../sync/deviceDatabase.harness'
-import { ASCENT_FILES_SQL, ASCENTS_SQL, toAscents, type AscentRecord } from './ascent'
+import { ASCENT_FILES_SQL, ASCENT_ROUTE_SQL, ASCENTS_SQL, toAscents, type AscentRecord } from './ascent'
 
 let db: PowerSyncDatabase
 let remove: () => Promise<void>
@@ -67,4 +67,9 @@ it('marks an ascent that waits to upload, and reads an unknown type as a try', a
     pending: true,
     type: 'attempt',
   })
+})
+
+it('finds the route of an ascent', async () => {
+  expect(await db.getOptional(ASCENT_ROUTE_SQL, [4])).toEqual({ route_fk: 6 })
+  expect(await db.getOptional(ASCENT_ROUTE_SQL, [99])).toBeNull()
 })

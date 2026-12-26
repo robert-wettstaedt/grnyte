@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-24
+x-issue: 1334
+x-paths:
+  - apps/native/**
+  - packages/shared/messages/**
+  - packages/shared/src/entities/logbook/ascent/**
+  - apps/web/src/lib/infra/db/schema/schema.ts
+  - apps/web/src/lib/entities/logbook/ascent/summary/**
+  - apps/web/src/routes/(app)/routes/[id]/**

@@ -7,5 +7,14 @@ export const SHEET_LOOK = isLiquidGlassAvailable() ? { contentStyle: { backgroun
 
 /** The pages of a sheet over the map, each with the system's title bar. */
 export function SheetStack() {
-  return <Stack screenOptions={{ ...SHEET_LOOK, headerShadowVisible: false, headerTitleStyle: TITLE }} />
+  return (
+    <Stack
+      screenOptions={{
+        ...SHEET_LOOK,
+        headerBackButtonDisplayMode: 'minimal',
+        headerShadowVisible: false,
+        headerTitleStyle: TITLE,
+      }}
+    />
+  )
 }

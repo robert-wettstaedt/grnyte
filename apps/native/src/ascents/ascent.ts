@@ -52,6 +52,9 @@ export const ASCENTS_SQL = `select a.id, a.nid, a.created_by, a.date_time, a.gra
 export const ASCENT_FILES_SQL = `${FILE_SQL}
   where f.ascent_fk in (select nid from ascents where route_fk = ?) order by f.created_at desc, f.id`
 
+/** The route an ascent belongs to. */
+export const ASCENT_ROUTE_SQL = 'select route_fk from ascents where nid = ?'
+
 const given = <T>(value: null | T | undefined) => value ?? undefined
 const isType = (type: string): type is AscentType => type in ASCENT_STATUS_COLORS
 

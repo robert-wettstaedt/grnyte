@@ -1,9 +1,10 @@
 import { Stack, useSegments } from 'expo-router'
-import type { ComponentProps } from 'react'
+import { useEffect, type ComponentProps } from 'react'
 import { Platform, useWindowDimensions } from 'react-native'
 import { usePlacesOpen } from '../map/place/places'
 import { surfaceOf } from '../map/place/surface'
 import { SHEET_LOOK } from '../map/sheet/SheetStack'
+import { showSegments } from '../pages/onTab'
 
 /** Over the map, which stays in view above it. */
 const MAP_SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
@@ -21,7 +22,10 @@ export function AppStack() {
   // Two heights there too: with another number of them a sheet that stands while the phone turns stops the app.
   const short = surfaceOf(useWindowDimensions()) === 'card' && Platform.OS === 'android'
   const lists = { ...MAP_SHEET, sheetAllowedDetents: short ? [0.9, 0.9] : [0.4, 0.9] }
-  const viewing = useSegments().join('/') === 'media/[id]'
+  const segments = useSegments()
+  // A page opened from here on goes onto the tab that shows.
+  useEffect(() => showSegments(segments), [segments])
+  const viewing = segments.join('/') === 'media/[id]'
   // iOS asks the screen under a transparent modal, so every screen turns light with the viewer. Android has no `auto`.
   const statusBarStyle = Platform.OS === 'ios' ? (viewing ? 'light' : 'auto') : undefined
   return (

@@ -11,7 +11,7 @@ export function SampleSteps() {
   return (
     <StepsContext value={{ ...guard, name, path, setName, setPath }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <Stack screenOptions={{ headerShadowVisible: false }} />
+      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }} />
     </StepsContext>
   )
 }

@@ -4,6 +4,7 @@ import { triggerTaskWorkerForTestingAsync } from 'expo-background-task'
 import { router } from 'expo-router'
 import { useState, type ReactNode } from 'react'
 import { Button, Platform, ScrollView, Share } from 'react-native'
+import { openPage } from '../../pages/onTab'
 import { app, VERSION } from '../../sync/native'
 import { ThemedText } from '../../theme/ThemedText'
 import { useMeasure } from './useMeasure'
@@ -24,6 +25,11 @@ export function Debug({ notice, signOut }: { notice: ReactNode; signOut: ReactNo
   const counts = useQuery<Record<string, number>>(
     `select (select count(*) from areas) as areas, (select count(*) from blocks) as blocks,
        (select count(*) from routes) as routes, (select count(*) from ascents) as ascents`,
+  ).data[0]
+
+  // Until the route page (#1333) links to the list: the route with the most ascents.
+  const busiest = useQuery<{ route_fk: number }>(
+    'select route_fk from ascents group by route_fk order by count(*) desc limit 1',
   ).data[0]
 
   // Shared as text: numbers only, no account, region or route name.
@@ -61,6 +67,12 @@ export function Debug({ notice, signOut }: { notice: ReactNode; signOut: ReactNo
       />
       <Button onPress={() => void Share.share({ message: lines.join('\n') })} title="Share results" />
       <Button onPress={() => router.navigate('/media')} testID="openMedia" title="Open the photos" />
+      <Button
+        disabled={busiest == null}
+        onPress={() => openPage(`/routes/${busiest?.route_fk}/ascents`)}
+        testID="openAscents"
+        title="Open a route's ascents"
+      />
       {signOut}
     </ScrollView>
   )

@@ -4,6 +4,8 @@ import { expect, test } from 'vitest'
 
 // They provide or offer and draw nothing themselves, or need a stack or the account's database, which Storybook does not have.
 const NO_LOOK = [
+  join('ascents', 'screen', 'AscentLink.tsx'),
+  join('ascents', 'screen', 'AscentsScreen.tsx'),
   join('map', 'explore', 'results', 'SearchCover.tsx'),
   join('map', 'explore', 'results', 'SearchList.tsx'),
   join('map', 'explore', 'search', 'ClimberSearch.tsx'),
