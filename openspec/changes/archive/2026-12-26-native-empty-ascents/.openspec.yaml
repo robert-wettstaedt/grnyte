@@ -1,0 +1,15 @@
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1588
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/ascents/**
+  - apps/native/src/markdown/names/references.ts
+  - apps/native/src/profile/numbers.ts
+  - apps/native/src/start/profile/useProfile.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/src/sync/**
+  - apps/native/src/ui/notice/**
+  - apps/native/src/ui/README.md
+  - apps/native/src/ui/pill/screen/AppOffers.tsx
+  - packages/shared/messages/**

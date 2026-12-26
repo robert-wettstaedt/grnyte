@@ -3,6 +3,8 @@ import type { SymbolIconName } from '@grnyte/shared/theme/icons'
 export interface ContentNoticeProps {
   /** The way on, where there is one. */
   action?: { label: string; onPress: () => void }
+  /** Has the screen reader read the words when they appear or change. */
+  announce?: boolean
   /** One sentence. */
   description: string
   icon: SymbolIconName

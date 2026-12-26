@@ -74,6 +74,7 @@ export const LongTexts: Story = {
   },
 }
 export const Appearing: Story = {
+  args: { announce: true },
   render: function Appearing(args) {
     const [shown, setShown] = useState(false)
     return (

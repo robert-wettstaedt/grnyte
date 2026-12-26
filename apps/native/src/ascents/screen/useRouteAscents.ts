@@ -1,6 +1,8 @@
 import { splitAscents } from '@grnyte/shared/entities/logbook/ascent/list'
-import { useQuery, useStatus } from '@powersync/react'
+import { useStatus } from '@powersync/react'
 import { toMediaFile, type FileRow } from '../../media/files'
+import { isOffline } from '../../sync/read/offline'
+import { useRead } from '../../sync/read/useRead'
 import { ASCENT_FILES_SQL, ASCENTS_SQL, toAscents, type AscentRecord } from '../ascent'
 import { filterAscents, filterChoices, listState, type TypeFilter } from '../list/filter'
 
@@ -12,28 +14,38 @@ const ROUTE_SQL = 'select name, user_grade_fk from routes where nid = ?'
 export function useRouteAscents(routeId: number, userId: number | undefined, filter: TypeFilter) {
   const status = useStatus()
   const synced = (name: string) => status.forStream({ name, parameters: null })?.subscription.hasSynced === true
-  const route = useQuery<{ name: null | string; user_grade_fk: null | number }>(ROUTE_SQL, [routeId])
-  const records = useQuery<AscentRecord>(ASCENTS_SQL, [routeId])
-  const files = useQuery<FileRow>(ASCENT_FILES_SQL, [routeId]).data
-  const all = toAscents(records.data, files, synced('members'))
+  const [guidebookSynced, activitySynced] = [synced('guidebook'), synced('region_activity')]
+  const route = useRead<{ name: null | string; user_grade_fk: null | number }>(ROUTE_SQL, [routeId], guidebookSynced)
+  const records = useRead<AscentRecord>(ASCENTS_SQL, [routeId], activitySynced)
+  const files = useRead<FileRow>(ASCENT_FILES_SQL, [routeId], activitySynced)
+  const all = toAscents(records.data, files.data, synced('members'))
   const shown = filterAscents(all, filter)
+  const state = listState({
+    activitySynced,
+    ascentsRead: records,
+    guidebookSynced,
+    offline: isOffline(status),
+    route: route.data[0],
+    routeRead: route,
+    shown: shown.length,
+    userId,
+  })
   return {
     ...splitAscents(shown, userId),
     all,
     choices: filterChoices(all),
     gradeFk: route.data[0]?.user_grade_fk ?? undefined,
     /** Every photo and video, whatever the filter shows, in the order the viewer pages in. */
-    media: files.map(toMediaFile),
+    media: files.data.map(toMediaFile),
     name: route.data[0]?.name ?? undefined,
+    retry: () => {
+      route.retry()
+      records.retry()
+      files.retry()
+    },
+    /** There is no route to name, and none is on its way. */
+    routeMissing: route.data[0] == null && state !== 'loading',
     shown,
-    state: listState({
-      activitySynced: synced('region_activity'),
-      ascentsRead: !records.isLoading,
-      guidebookSynced: synced('guidebook'),
-      route: route.data[0],
-      routeRead: !route.isLoading,
-      shown: shown.length,
-      userId,
-    }),
+    state,
   }
 }
