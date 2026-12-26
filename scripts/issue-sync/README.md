@@ -1,6 +1,6 @@
 # Issue sync
 
-The issue sync shows each OpenSpec change's open tasks on the roadmap issue that the change names as `x-issue` in its `.openspec.yaml`. It keeps one comment on the issue, sets the issue's status, and sets Worktree and Open tasks on the private roadmap project. A `launchd` agent runs it on the developer's Mac and watches `openspec/changes/` in every worktree. The design is in `openspec/changes/archive/*-add-issue-sync/design.md`.
+The issue sync shows each OpenSpec change's open tasks on the roadmap issue that the change names as `x-issue` in its `.openspec.yaml`. It keeps one comment on the issue, sets the issue's status, and sets Status, Worktree and Open tasks on the private roadmap project. A `launchd` agent runs it on the developer's Mac and watches `openspec/changes/` in every worktree. The design is in `openspec/changes/archive/*-add-issue-sync/design.md`.
 
 ## Layout
 
@@ -27,6 +27,8 @@ The issue sync shows each OpenSpec change's open tasks on the roadmap issue that
 | The gate passes, or the change is archived | In review    |
 
 The least advanced change decides when several changes name one issue. The sync never opens or closes an issue. An issue stays In review until a release into `main` or the developer closes it, and GitHub then shows Done. Do not set the status of an open linked issue by hand, because the next pass replaces it.
+
+The roadmap project has a Status column of its own, and its views show that one. GitHub does not copy the issue's status into it, so the sync writes both: the issue's status first, then the column's option of the same name. The same rules hold for the column. An issue that no change names keeps its status and its column as they are, and GitHub sets the column to Done when an issue closes.
 
 ## Install
 

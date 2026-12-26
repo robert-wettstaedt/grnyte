@@ -7,6 +7,8 @@ export const REPO = 'robert-wettstaedt/grnyte'
 export const PROJECT_ID = 'PVT_kwHOAC5RuM4BB6l2'
 
 export const FIELD_NAMES: Record<keyof Fields, string> = { Open: 'Open tasks', Worktree: 'Worktree' }
+/** The roadmap's own single-select column, apart from the issue's status; GitHub does not keep the two alike. */
+export const STATUS_COLUMN = 'Status'
 
 export interface Comment {
   author: string
@@ -18,11 +20,17 @@ export interface IssueOnProject {
   body: string
   /** The issue's own node id, to add it to the project. */
   contentId: string
-  /** Current values of the sync's fields; absent when unset. */
-  fields: Partial<Fields>
   /** The project item, or undefined when the issue is not on the roadmap project. */
-  itemId?: string
+  item?: RoadmapItem
   number: number
+}
+
+export interface RoadmapItem {
+  /** Current values of Worktree and Open tasks; absent when unset. */
+  fields: Partial<Fields>
+  id: string
+  /** The roadmap's Status column; absent when unset. */
+  statusColumn?: string
 }
 
 export function createComment(issue: number, body: string): void {
@@ -98,6 +106,7 @@ const ISSUE_QUERY = `query($owner: String!, $name: String!, $number: Int!) {
               nodes {
                 ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { name } } }
                 ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { name } } }
+                ... on ProjectV2ItemFieldSingleSelectValue { name field { ... on ProjectV2FieldCommon { name } } }
               }
             }
           }
@@ -111,9 +120,11 @@ export interface ProjectField {
   dataType: string
   id: string
   name: string
+  /** The choices of a single-select field. */
+  options?: { id: string; name: string }[]
 }
 
-type FieldValue = { field?: { name: string }; number?: number; text?: string }
+type FieldValue = { field?: { name: string }; name?: string; number?: number; text?: string }
 
 export function addItem(contentId: string): void {
   graphql(
@@ -151,7 +162,12 @@ export function issueOnProject(number: number): IssueOnProject | undefined {
   const worktree = value(FIELD_NAMES.Worktree)?.text
   if (open != null) fields.Open = open
   if (worktree != null) fields.Worktree = worktree
-  return { body: issue.body ?? '', contentId: issue.id, fields, itemId: item?.id, number: issue.number }
+  return {
+    body: issue.body ?? '',
+    contentId: issue.id,
+    item: item && { fields, id: item.id, statusColumn: value(STATUS_COLUMN)?.name },
+    number: issue.number,
+  }
 }
 
 /** An issue's state and status; a preview API, so it is read apart from the project query. Throws for a pull request. */
@@ -212,6 +228,12 @@ export function projectFields(): ProjectField[] {
                   name
                   dataType
                 }
+                ... on ProjectV2SingleSelectField {
+                  options {
+                    id
+                    name
+                  }
+                }
               }
             }
           }
@@ -223,8 +245,10 @@ export function projectFields(): ProjectField[] {
   return data.node.fields.nodes.filter((field) => field.id != null)
 }
 
+/** For a single-select field, `value` is the id of an option. */
 export function setField(itemId: string, field: ProjectField, value: number | string): void {
-  const typed = typeof value === 'number' ? { number: value } : { text: value }
+  const kind =
+    field.dataType === 'SINGLE_SELECT' ? 'singleSelectOptionId' : typeof value === 'number' ? 'number' : 'text'
   graphql(
     `
       mutation ($input: UpdateProjectV2ItemFieldValueInput!) {
@@ -235,7 +259,7 @@ export function setField(itemId: string, field: ProjectField, value: number | st
         }
       }
     `,
-    { input: { fieldId: field.id, itemId, projectId: PROJECT_ID, value: typed } },
+    { input: { fieldId: field.id, itemId, projectId: PROJECT_ID, value: { [kind]: value } } },
   )
 }
 

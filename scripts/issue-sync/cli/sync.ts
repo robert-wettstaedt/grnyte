@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { openMarker } from '../core/discovered'
 import { isPrivate } from '../core/guard'
-import { planComment, planFields, planFollowup, planStatus, type Fields } from '../core/plan'
+import { planComment, planFields, planFollowup, planStatus } from '../core/plan'
 import { openCount, rollUp } from '../core/progress'
 import { renderComment, renderSection, type Section } from '../core/render'
 import { topLevel, worktreeRoots } from '../edges/git'
@@ -19,8 +19,10 @@ import {
   self,
   setField,
   setStatus,
+  STATUS_COLUMN,
   updateComment,
   type ProjectField,
+  type RoadmapItem,
 } from '../edges/github'
 import { DENYLIST_FILE, readDenylist, readLocal, type Judged } from '../edges/local'
 import { loadState, saveState, type State } from '../edges/state'
@@ -109,25 +111,24 @@ function pass(top: string, denylist: string[], state: State, options: PassOption
       ctx.say(`issue ${issue}: a linked change cannot be read, skipped`)
       continue
     }
-    let onProject = false
+    let item: RoadmapItem | undefined
     try {
-      const info = issueOnProject(issue)
-      if (info?.itemId == null) {
+      item = issueOnProject(issue)?.item
+      if (item == null) {
         ctx.say(`issue ${issue}: not on the roadmap project, skipped`)
         continue
       }
-      onProject = true
       const at = syncComment(ctx, issue, judged)
       if (at != null) deferred.set(issue, at)
-      syncFields(ctx, issue, { fields: info.fields, itemId: info.itemId }, judged)
+      syncFields(ctx, issue, item, judged)
       syncFollowups(ctx, issue, judged)
     } catch (error) {
       errors.push(`issue ${issue}: ${message(error)}`)
     }
-    if (!onProject) continue
-    // On its own, so neither the preview API nor a failed project write costs the other.
+    if (item == null) continue
+    // On its own, so a failure here costs neither the comment nor the other fields, nor the reverse.
     try {
-      syncStatus(ctx, issue, judged)
+      syncStatus(ctx, issue, item, judged)
     } catch (error) {
       errors.push(`issue ${issue}, status: ${message(error)}`)
     }
@@ -215,12 +216,7 @@ function syncComment(ctx: Context, issue: number, judged: Judged[]): number | un
   ctx.state.issues[issue] = { lastWrite: ctx.now }
 }
 
-function syncFields(
-  ctx: Context,
-  issue: number,
-  item: { fields: Partial<Fields>; itemId: string },
-  judged: Judged[],
-): void {
+function syncFields(ctx: Context, issue: number, item: RoadmapItem, judged: Judged[]): void {
   const { open } = summary(judged)
   const worktrees = judged
     .filter((entry) => !entry.view.archived)
@@ -228,7 +224,7 @@ function syncFields(
   const desired = { Open: open, Worktree: [...new Set(worktrees)].join(', ') || 'none' }
   for (const { field, value } of planFields(item.fields, desired)) {
     ctx.say(`issue ${issue}: set ${FIELD_NAMES[field]} to ${value}`)
-    ctx.write.setField(item.itemId, ctx.field(FIELD_NAMES[field]), value)
+    ctx.write.setField(item.id, ctx.field(FIELD_NAMES[field]), value)
   }
 }
 
@@ -246,7 +242,7 @@ function syncFollowups(ctx: Context, issue: number, judged: Judged[]): void {
       continue
     }
     if (followup == null) continue
-    if (planFollowup({ body: followup.body, number }, issue, { added, onProject: followup.itemId != null }) === 'skip')
+    if (planFollowup({ body: followup.body, number }, issue, { added, onProject: followup.item != null }) === 'skip')
       continue
     ctx.say(`issue ${issue}: add follow-up issue ${number} to the project`)
     ctx.write.addItem(followup.contentId)
@@ -254,14 +250,27 @@ function syncFollowups(ctx: Context, issue: number, judged: Judged[]): void {
   }
 }
 
-function syncStatus(ctx: Context, issue: number, judged: Judged[]): void {
+/** The issue's own status, then the roadmap's Status column, which follows it. */
+function syncStatus(ctx: Context, issue: number, item: RoadmapItem, judged: Judged[]): void {
   const wanted = summary(judged).status
   const current = issueProgress(issue)
   const plan = planStatus(current, wanted)
-  if (plan.kind === 'unavailable') ctx.say(`issue ${issue}: GitHub offers no open status "${wanted}", status skipped`)
-  if (plan.kind !== 'set') return
-  ctx.say(`issue ${issue}: set status to ${wanted}`)
-  ctx.write.setStatus(current.contentId, plan.id)
+  if (plan.kind === 'unavailable')
+    return ctx.say(`issue ${issue}: GitHub offers no open status "${wanted}", status skipped`)
+  if (plan.kind === 'set') {
+    ctx.say(`issue ${issue}: set status to ${wanted}`)
+    ctx.write.setStatus(current.contentId, plan.id)
+  }
+
+  const field = ctx.field(STATUS_COLUMN)
+  // An option has no state of its own; the only one that closes an issue, "Done", is never wanted.
+  const options = field.options?.map((option) => ({ ...option, state: 'OPEN' as const }))
+  const column = planStatus({ isOpen: current.isOpen, options, status: item.statusColumn }, wanted)
+  if (column.kind === 'unavailable')
+    return ctx.say(`issue ${issue}: the roadmap's Status column has no option "${wanted}", column skipped`)
+  if (column.kind !== 'set') return
+  ctx.say(`issue ${issue}: set the roadmap's Status column from ${item.statusColumn ?? 'nothing'} to ${wanted}`)
+  ctx.write.setField(item.id, field, column.id)
 }
 
 const args = process.argv.slice(2)

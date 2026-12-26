@@ -59,6 +59,18 @@ describe('planStatus', () => {
     expect(planStatus({ isOpen: true, options, status: 'In progress' }, 'In progress')).toEqual({ kind: 'skip' })
   })
 
+  it('reads names without regard to case, since the roadmap column says "In Progress"', () => {
+    const column = [option('c1', 'Todo'), option('c2', 'In Progress')]
+
+    expect(planStatus({ isOpen: true, options: column, status: 'In Progress' }, 'In progress')).toEqual({
+      kind: 'skip',
+    })
+    expect(planStatus({ isOpen: true, options: column, status: 'Todo' }, 'In progress')).toEqual({
+      id: 'c2',
+      kind: 'set',
+    })
+  })
+
   it('leaves a closed issue alone, since an open status would reopen it', () => {
     expect(planStatus({ isOpen: false, options, status: 'Done' }, 'In progress')).toEqual({ kind: 'skip' })
   })
