@@ -1,5 +1,6 @@
 import { useRef, type ComponentRef } from 'react'
 import { Platform, Text, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native'
+import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, {
   useAnimatedRef,
   useAnimatedStyle,
@@ -17,6 +18,7 @@ import { ActionButton } from '../../ui/ActionButton'
 import { TermsLine } from '../../ui/TermsLine'
 import { Backdrop } from './Backdrop'
 import { BLOCK_GAP, CONTENT_WIDTH, landFrom, logoSize, type Layout } from './place'
+import { useRock } from './rock/useRock'
 import { land, NAME_RISES, rise, SETTLED, TAGLINE_RISES } from './timeline'
 
 /** The app's first screen, as the installed web app's: what it is, then the two ways in. Its logo lands on moving rings. */
@@ -53,6 +55,8 @@ export function WelcomeScreen({
   // The entrance's time stops where the page rests: from then on a frame works out the rings alone.
   const entrance = useDerivedValue(() => Math.min(time.get(), SETTLED))
 
+  const { gesture, glows, knocks, press, rock } = useRock(time)
+
   // The native buttons report their height one layout late: only then are the logo's box and the block's top final.
   const read = () => {
     if (!buttons.current.first || !buttons.current.second) return
@@ -76,14 +80,18 @@ export function WelcomeScreen({
   const shown = useAnimatedStyle(() => ({ opacity: time.get() < 0 ? 0 : 1 }))
   const landing = useAnimatedStyle(() => {
     const from = landFrom({ ...layout.get(), safeTop: insets.top, size, window: { height } })
-    return { transform: [{ translateY: from * (1 - land(entrance.get())) }] }
+    const { x, y } = rock.get()
+    // The finger's way comes on top of the landing's, so a rock that is touched in the entrance follows and lands at once.
+    return {
+      transform: [{ translateX: x }, { translateY: from * (1 - land(entrance.get())) + y }, { scale: press.get() }],
+    }
   })
   const nameRise = useRise(entrance, NAME_RISES)
   const taglineRise = useRise(entrance, TAGLINE_RISES)
 
   return (
-    <View style={{ backgroundColor: colors.background, flex: 1 }}>
-      <Backdrop layout={layout} scroll={scroll} size={size} time={time} />
+    <GestureHandlerRootView style={{ backgroundColor: colors.background, flex: 1 }}>
+      <Backdrop knocks={knocks} layout={layout} rock={rock} scroll={scroll} size={size} time={time} />
       {/* It scrolls where its lines do not fit: the largest text, or a phone on its side. */}
       <Animated.ScrollView contentContainerStyle={{ flexGrow: 1 }} ref={scroller}>
         <View
@@ -106,12 +114,18 @@ export function WelcomeScreen({
             ]}
           >
             {/* The group's size follows the window's height, the text size and the notice. */}
-            <View onLayout={read} style={{ alignItems: 'center', flexGrow: 1, gap: 14, justifyContent: 'center' }}>
+            {/* Isolated, so that the logo's `zIndex` lifts it over the texts and not over the buttons. */}
+            <View
+              onLayout={read}
+              style={{ alignItems: 'center', flexGrow: 1, gap: 14, isolation: 'isolate', justifyContent: 'center' }}
+            >
               {/* The box that is read is a plain view around the one that lands, so the landing is not in its numbers. */}
-              <View collapsable={false} ref={slot}>
-                <Animated.View style={landing}>
-                  <Logo size={size} time={entrance} />
-                </Animated.View>
+              <View collapsable={false} ref={slot} style={{ zIndex: 1 }}>
+                <GestureDetector gesture={gesture}>
+                  <Animated.View style={landing}>
+                    <Logo glows={glows} size={size} time={entrance} />
+                  </Animated.View>
+                </GestureDetector>
               </View>
               {/* A screen reader finds the name and the tagline before they have risen: the outer views are its elements. */}
               <View accessibilityLabel={APP_NAME} accessibilityRole="header" accessible>
@@ -167,7 +181,7 @@ export function WelcomeScreen({
           </Animated.View>
         </View>
       </Animated.ScrollView>
-    </View>
+    </GestureHandlerRootView>
   )
 }
 

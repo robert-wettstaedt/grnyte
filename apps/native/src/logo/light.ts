@@ -1,8 +1,8 @@
 const FIRST = 0.44
 const STEP = 0.09
-const RISE = 0.12
-const FALL = 0.7
-const PEAK = 2.2
+export const RISE = 0.12
+export const FALL = 0.7
+export const PEAK = 2.2
 
 /** How bright a face is at a time of the entrance, where 1 is its own colour. The faces light one after the other. */
 export function light(time: number, face: number) {

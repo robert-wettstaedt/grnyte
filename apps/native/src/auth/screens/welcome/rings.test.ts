@@ -5,7 +5,8 @@ import { contrast } from '../../../theme/contrast'
 import { IOS_ROLES } from '../../../theme/roles'
 import { LAYOUTS } from './fixture'
 import { logoSize } from './place'
-import { RINGS, ringUniforms } from './rings'
+import { RINGS, ringUniforms, type Touch } from './rings'
+import { knock, NO_KNOCKS } from './rock/knocks'
 import { WAVE } from './timeline'
 
 type Layout = (typeof LAYOUTS)[keyof typeof LAYOUTS]
@@ -24,13 +25,16 @@ beforeAll(async () => {
 
 const rgba = (hex: string) => Array.from(kit.parseColorString(hex))
 
+const UNTOUCHED: Touch = { knocks: NO_KNOCKS, rock: { x: 0, y: 0 } }
+
 /** The uniforms of a layout at a time. */
-function at(time: number, layout: Layout, scheme: 'dark' | 'light' = 'dark', scroll = 0) {
+function at(time: number, layout: Layout, scheme: 'dark' | 'light' = 'dark', scroll = 0, touch: Partial<Touch> = {}) {
   const { bright, high, low } = RING_COLORS[scheme]
   return ringUniforms(
     time,
     { ...layout, scroll, size: logoSize(layout.window) },
     { bright: rgba(bright), high: rgba(high), low: rgba(low) },
+    { ...UNTOUCHED, ...touch },
   )
 }
 
@@ -187,22 +191,22 @@ describe('the wave', () => {
     const picture = draw(uniforms, LAYOUTS.phone)
     const drawn = spread(picture, uniforms.summit, (pixel) => picture.pixels[pixel + 3] > 0)
     // A quarter of the way through, the front is 0.5 units out: half the window's width, well inside the window.
-    expect(uniforms.front).toBeCloseTo(0.5, 1)
+    expect(uniforms.fronts[0]).toBeCloseTo(0.5, 1)
     expect(drawn.count).toBeGreaterThan(1000)
-    expect(drawn.farthest).toBeLessThanOrEqual(uniforms.front * uniforms.unit)
-    expect(drawn.farthest).toBeGreaterThan((uniforms.front - 0.18) * uniforms.unit)
+    expect(drawn.farthest).toBeLessThanOrEqual(uniforms.fronts[0] * uniforms.unit)
+    expect(drawn.farthest).toBeGreaterThan((uniforms.fronts[0] - 0.18) * uniforms.unit)
   })
 
   it('draws its bright lines only in the band behind the front', () => {
     const uniforms = at(WAVE + 0.5, LAYOUTS.phone)
-    expect(uniforms.wake).toBeCloseTo(0.83, 2)
-    const [lit, plain] = [draw(uniforms, LAYOUTS.phone), draw({ ...uniforms, wake: 0 }, LAYOUTS.phone)]
+    expect(uniforms.wakes[0]).toBeCloseTo(0.83, 2)
+    const [lit, plain] = [draw(uniforms, LAYOUTS.phone), draw({ ...uniforms, wakes: [0, 0, 0, 0] }, LAYOUTS.phone)]
     const changed = spread(lit, uniforms.summit, (pixel) =>
       [0, 1, 2, 3].some((channel) => lit.pixels[pixel + channel] !== plain.pixels[pixel + channel]),
     )
     expect(changed.count).toBeGreaterThan(200)
-    expect(changed.farthest).toBeLessThanOrEqual(uniforms.front * uniforms.unit)
-    expect(changed.nearest).toBeGreaterThanOrEqual((uniforms.front - 0.38) * uniforms.unit)
+    expect(changed.farthest).toBeLessThanOrEqual(uniforms.fronts[0] * uniforms.unit)
+    expect(changed.nearest).toBeGreaterThanOrEqual((uniforms.fronts[0] - 0.38) * uniforms.unit)
   })
 
   it('draws its bright lines in the bright colour', () => {
@@ -249,7 +253,10 @@ describe('the fade', () => {
     for (const layout of [LAYOUTS.phone, LAYOUTS.tablet, LAYOUTS.side]) {
       const uniforms = at(WAVE + 1.21, layout)
       const rows = [0, uniforms.fade[1]]
-      const [ended, everywhere] = [draw(uniforms, layout, rows), draw({ ...uniforms, front: 1e6 }, layout, rows)]
+      const [ended, everywhere] = [
+        draw(uniforms, layout, rows),
+        draw({ ...uniforms, fronts: [1e6, 0, 0, 0] }, layout, rows),
+      ]
       expect(Buffer.compare(ended.pixels, everywhere.pixels)).toBe(0)
     }
   })
@@ -282,6 +289,62 @@ describe('the heavy ring', () => {
     expect(next[1]).toBe(0)
     expect(fifth[1]).toBe(4)
     for (const flow of [first, next, fifth]) expect(flow[0]).toBeCloseTo(0.16, 9)
+  })
+})
+
+describe('a knock', () => {
+  const knocked = (...times: number[]) => ({ knocks: times.reduce(knock, NO_KNOCKS) })
+  /** Where a picture differs from the one without bright lines, as distances from the summit. */
+  const lines = (uniforms: Uniforms) => {
+    const [lit, plain] = [draw(uniforms, LAYOUTS.phone), draw({ ...uniforms, wakes: [0, 0, 0, 0] }, LAYOUTS.phone)]
+    return [...pixelsOf(lit, uniforms.summit)]
+      .filter(({ at: pixel }) => [0, 1, 2, 3].some((byte) => lit.pixels[pixel + byte] !== plain.pixels[pixel + byte]))
+      .map(({ far }) => far / uniforms.unit)
+  }
+
+  it('draws its bright lines only in the band behind its own front', () => {
+    const uniforms = at(20.5, LAYOUTS.phone, 'dark', 0, knocked(20))
+    expect(uniforms.fronts[1]).toBeCloseTo(0.72, 1)
+    const far = lines(uniforms)
+    expect(far.length).toBeGreaterThan(200)
+    expect(Math.max(...far)).toBeLessThanOrEqual(uniforms.fronts[1])
+    expect(Math.min(...far)).toBeGreaterThanOrEqual(uniforms.fronts[1] - 0.38)
+  })
+
+  it('shows the bands of two waves at once', () => {
+    const uniforms = at(20.8, LAYOUTS.phone, 'dark', 0, knocked(20, 20.7))
+    const far = lines(uniforms)
+    const [outer, inner] = [uniforms.fronts[1], uniforms.fronts[2]]
+    expect(outer - 0.38).toBeGreaterThan(inner)
+    expect(far.filter((at) => at <= inner).length).toBeGreaterThan(20)
+    expect(far.filter((at) => at >= outer - 0.38).length).toBeGreaterThan(200)
+    expect(far.filter((at) => at > inner && at < outer - 0.38)).toEqual([])
+  })
+
+  it('shows no ring where the landing has not brought the rings yet', () => {
+    const uniforms = at(WAVE + 0.3, LAYOUTS.phone, 'dark', 0, knocked(WAVE + 0.01))
+    const picture = draw({ ...uniforms, wakes: [0, 0, 0, 0] }, LAYOUTS.phone)
+    const rings = spread(picture, uniforms.summit, (pixel) => picture.pixels[pixel + 3] > 0)
+    expect(rings.farthest).toBeLessThanOrEqual(uniforms.fronts[0] * uniforms.unit)
+  })
+
+  it('leaves every ring in place once its push is over, one count further', () => {
+    const [before, after] = [at(40, LAYOUTS.phone), at(40, LAYOUTS.phone, 'dark', 0, knocked(20))]
+    expect(after.flow[0]).toBeCloseTo(before.flow[0], 9)
+    expect(after.flow[1]).toBe((before.flow[1] + 1) % 5)
+  })
+})
+
+describe('a pulled rock', () => {
+  it('takes the summit along and leaves the fade where it was', () => {
+    const uniforms = at(12, LAYOUTS.phone, 'dark', 0, { rock: { x: 60, y: -40 } })
+    expect(uniforms).toMatchObject({ fade: [247.5, 645], summit: [261, 273.5] })
+  })
+
+  it('shows rings up to the corners that it moves away from', () => {
+    const uniforms = at(12, LAYOUTS.tablet, 'dark', 0, { rock: { x: 200, y: 200 } })
+    const everywhere = draw({ ...uniforms, fronts: [1e6, 0, 0, 0] }, LAYOUTS.tablet)
+    expect(Buffer.compare(draw(uniforms, LAYOUTS.tablet).pixels, everywhere.pixels)).toBe(0)
   })
 })
 
