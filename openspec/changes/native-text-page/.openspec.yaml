@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-25
+skip_specs: true
+x-issue: 1540
+x-paths:
+  - apps/native/src/forms/**
+  - apps/native/AGENTS.md

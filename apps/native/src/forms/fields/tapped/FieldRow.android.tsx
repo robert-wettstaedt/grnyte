@@ -18,6 +18,7 @@ import type { FieldRowProps } from './FieldRow'
 
 /** As `FieldRow.tsx`, in the look of Material's filled field. `modifiers` make one control of the whole row. */
 export function FieldRow({
+  below,
   children,
   failed,
   label = '',
@@ -26,15 +27,16 @@ export function FieldRow({
   note,
   onLabelPress,
   room,
-}: Omit<FieldRowProps, 'below'> & { modifiers?: ComponentProps<typeof Column>['modifiers'] }) {
+}: FieldRowProps & { modifiers?: ComponentProps<typeof Column>['modifiers'] }) {
   const { box } = useFieldLook(failed)
   const colors = useTheme()
   const large = useWindowDimensions().fontScale > LARGE_TEXT
+  const stacked = below ?? large
   const title = (
     <Text
       color={failed ? colors.error : colors.text}
       modifiers={[
-        large ? padding(0, 12, 0, 0) : weight(1),
+        stacked ? padding(0, 12, 0, 0) : weight(1),
         ...(onLabelPress ? [clickable(onLabelPress, { indication: false })] : []),
       ]}
       style={{ typography: 'bodyLarge' }}
@@ -47,13 +49,13 @@ export function FieldRow({
     <View style={[box, { overflow: 'hidden' }]}>
       <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint} style={{ width: '100%' }}>
         <Column modifiers={[fillMaxWidth(), ...modifiers, padding(16, 0, 8, 0)]}>
-          {large && title}
+          {stacked && title}
           <Row
             horizontalArrangement={{ spacedBy: 4 }}
             modifiers={[fillMaxWidth(), defaultMinSize({ minHeight: 56 })]}
             verticalAlignment="center"
           >
-            {!large && title}
+            {!stacked && title}
             {children}
           </Row>
           {(note != null || (room != null && !large)) && (
