@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1595
+x-paths:
+  - apps/native/src/ascents/**
+skip_specs: true

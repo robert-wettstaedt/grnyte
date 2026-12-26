@@ -1,8 +1,11 @@
 import { referenceRegex } from '@grnyte/shared/markdown/remark-references'
 
 const PLACE = new RegExp(referenceRegex, 'i')
-/** Whether a note names areas, blocks, routes or users, which are read from the device each time it is drawn anew. */
-export const namesPlaces = (note: string) => PLACE.test(note)
+/**
+ * Whether the whole note is drawn in a closed row too: its names would be read again and show placeholders for a moment.
+ * Not with a picture, which would load before anyone opens the row.
+ */
+export const staysDrawn = (note: string) => PLACE.test(note) && !note.includes('![')
 
 // Rather one too many: a link or an end that is missed could not be reached.
 const LINK = /[[<@]|:\/\/|www\./i

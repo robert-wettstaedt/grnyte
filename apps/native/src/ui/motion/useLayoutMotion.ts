@@ -1,7 +1,8 @@
 import { FadeIn, FadeOut, LinearTransition, ReduceMotion } from 'react-native-reanimated'
 import { useReducedMotion } from '../../loading/reducedMotion'
 
-const FADE = 150
+/** How long `fadeIn` and `fadeOut` take. */
+export const FADE = 150
 // Reanimated reads the reduced motion setting once at launch. The hook below follows it.
 const { Never } = ReduceMotion
 const MOVING = {
