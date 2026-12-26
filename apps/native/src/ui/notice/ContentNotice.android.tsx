@@ -10,11 +10,11 @@ import type { ContentNoticeProps } from './props'
 import { useSpoken } from './useSpoken'
 
 /** As `ContentNotice.tsx`. Material has no such component: its type and colors in Apple's arrangement. */
-export function ContentNotice({ action, announce = false, description, icon, testID, title }: ContentNoticeProps) {
+export function ContentNotice({ action, announce, description, icon, testID, title }: ContentNoticeProps) {
   const { muted } = useTheme()
   const { fadeIn } = useLayoutMotion()
   const large = useWindowDimensions().fontScale > LARGE_TEXT
-  useSpoken(title == null ? description : `${title}. ${description}`, announce)
+  useSpoken({ announce, description, title })
   return (
     <Animated.View entering={fadeIn} style={styles.notice} testID={testID}>
       <Icon color={muted} name={icon} size={48} />

@@ -1,8 +1,9 @@
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '../../../../icons/Icon'
 import { m } from '../../../../paraglide/messages'
 import { ThemedText } from '../../../../theme/ThemedText'
 import { useTheme } from '../../../../theme/useTheme'
+import { ContentNotice } from '../../../../ui/notice/ContentNotice'
 
 interface Props {
   onClear: () => void
@@ -15,7 +16,13 @@ interface Props {
 /** The searches run on this device, newest first. Without any, what can be searched. */
 export function RecentList({ onClear, onPick, onRemove, recents }: Props) {
   const { border, muted, selected, tint } = useTheme()
-  if (recents.length === 0) return <Text style={[styles.hint, { color: muted }]}>{m.search_emptyHint()}</Text>
+  if (recents.length === 0)
+    // The view keeps it at the top: in a page that has room it would grow and stand in the middle.
+    return (
+      <View>
+        <ContentNotice description={m.search_emptyHint()} icon="history" title={m.search_noRecent()} />
+      </View>
+    )
   return (
     <>
       <View style={styles.head}>
@@ -76,7 +83,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
   },
-  hint: { fontSize: 15, lineHeight: 20, paddingHorizontal: 16, paddingVertical: 24, textAlign: 'center' },
   pick: {
     alignItems: 'center',
     flex: 1,

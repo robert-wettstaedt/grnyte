@@ -28,6 +28,7 @@ type Story = StoryObj<typeof meta>
 
 export const Found: Story = {}
 export const NothingFound: Story = { args: { results: [], state: 'none' } }
+export const NothingFoundTypingOn: Story = { args: { pending: true, results: [], state: 'none' } }
 export const StillLoading: Story = { args: { results: [], state: 'syncing' } }
 export const Waiting: Story = { args: { results: [], state: 'waiting' } }
 export const MoreThanShown: Story = {

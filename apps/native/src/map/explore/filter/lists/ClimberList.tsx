@@ -2,6 +2,7 @@ import { FieldGroup, ListItem, Text } from '@expo/ui'
 import type { FirstAscensionistGroup } from '@grnyte/shared/entities/guidebook/firstAscensionist/group'
 import type { ParsedRouteFilter } from '@grnyte/shared/map/explore/filter'
 import { m } from '../../../../paraglide/messages'
+import { SearchNotice } from '../../../../ui/notice/SearchNotice'
 import { SheetForm } from '../../../sheet/SheetForm'
 import { isChosen, toggleClimber } from '../edit'
 import { selectable } from '../rows/selectable'
@@ -32,12 +33,11 @@ export function ClimberList({ climbers, draft, me, onChange, search }: Props) {
     </ListItem>
   )
   return (
-    <SheetForm>
+    // With nobody at all they are still being read: the filter leads here only when there are some.
+    <SheetForm empty={climbers.length > 0 && found.length === 0 && <SearchNotice announce query={search.trim()} />}>
       {mine != null && term === '' && <FieldGroup.Section>{row(mine, m.filter_firstAscentByMe())}</FieldGroup.Section>}
       <FieldGroup.Section>
         {listed.map((climber) => row(climber))}
-        {/* Without a search an empty list has not been read yet. */}
-        {term !== '' && found.length === 0 && <Text>{m.filter_noResults()}</Text>}
         {found.length > listed.length && (
           <FieldGroup.SectionFooter>
             <Text>{m.filter_firstAscensionistsMore({ count: found.length - listed.length })}</Text>

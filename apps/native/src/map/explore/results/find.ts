@@ -120,17 +120,16 @@ export function resultsOf(typed: string, { areas, blocks, regions, routes }: Row
   return found.sort(byRelevance)
 }
 
-/** What the list shows for the text in the field and the last whole answer: an empty answer counts only for this very
- *  text, and as "nothing found" only once the device holds everything. */
+/** What the list shows for the text in the field and the last whole answer, which stays until the next one is there. An
+ *  empty one says "nothing found" only once the device holds everything, and is none if it was for the empty field. */
 export function stateOf(
   typed: string,
   answer: undefined | { results: readonly Result[]; search: string },
   synced: boolean,
 ): 'none' | 'recents' | 'results' | 'syncing' | 'waiting' {
   if (typed.trim() === '') return 'recents'
-  if (answer == null) return 'waiting'
+  if (answer == null || answer.search === '') return 'waiting'
   if (answer.results.length > 0) return 'results'
-  if (answer.search !== typed.trim()) return 'waiting'
   return synced ? 'none' : 'syncing'
 }
 

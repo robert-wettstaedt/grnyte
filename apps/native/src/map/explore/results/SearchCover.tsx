@@ -39,13 +39,14 @@ export function SearchCover({ bottom, onEnd, onPick, top }: Props) {
   const ground = useGround()
   // Spoken once the typing has rested: a screen reader's focus is in the field.
   const { found } = useExplore()
-  useAnnounce(useLater(spokenOf(found), RESTED_MS) || undefined)
+  const focused = useIsFocused()
+  const said = useLater(spokenOf(found), RESTED_MS)
+  useAnnounce((focused && said) || undefined)
   // Each answer starts at its top.
   const list = useRef<ComponentRef<typeof ScrollView>>(null)
   useEffect(() => list.current?.scrollTo({ animated: false, y: 0 }), [found.search])
   const end = useEffectEvent(onEnd)
   // Only while the map's screen is in front: a sheet over it has its own way back.
-  const focused = useIsFocused()
   useEffect(() => {
     if (!focused) return
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -103,10 +104,11 @@ export function SearchCover({ bottom, onEnd, onPick, top }: Props) {
   )
 }
 
-/** What a screen reader hears of an answer. On Android the note that nothing was found speaks for itself. */
-function spokenOf({ results, search, state }: ReturnType<typeof useExplore>['found']): string {
+/** What a screen reader hears of an answer. */
+function spokenOf({ pending, results, search, state }: ReturnType<typeof useExplore>['found']): string {
   if (state === 'results') return m.search_resultCount({ count: results.length })
-  return state === 'none' && Platform.OS === 'ios' ? m.search_noResults({ query: search ?? '' }) : ''
+  // The one before stays while the next is read: it is not the answer to what was just typed.
+  return state === 'none' && !pending ? m.search_noResults({ query: search ?? '' }) : ''
 }
 
 const styles = StyleSheet.create({

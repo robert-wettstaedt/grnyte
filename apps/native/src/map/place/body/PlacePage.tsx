@@ -1,7 +1,9 @@
+import { useIsFocused } from 'expo-router'
 import { useEffect, useEffectEvent, useState, type ComponentProps } from 'react'
 import { Platform, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { m } from '../../../paraglide/messages'
+import { ContentNotice } from '../../../ui/notice/ContentNotice'
 import { SearchList } from '../../explore/results/SearchList'
 import { useExplore } from '../../explore/state'
 import { kindOf } from '../../sheet/kind'
@@ -32,6 +34,8 @@ export function PlacePage({ current, list, place }: Props) {
   const results = place === RESULTS
   // A closed panel keeps its last places, and the search covers an open one.
   const front = current && !typing && history.visits.length > 0
+  // The panel stays beside the tabs: another one may be in front.
+  const heard = useIsFocused() && front
   const { found } = useExplore()
   const insets = useSafeAreaInsets()
   const [viewport, setViewport] = useState(0)
@@ -68,7 +72,17 @@ export function PlacePage({ current, list, place }: Props) {
         // Or its first row would show below the header, in the space of the system's own bar.
         style={{ opacity: covered ? 0 : 1 }}
       >
-        {results && <SearchList heading={false} />}
+        {results && <SearchList announce={heard} heading={false} />}
+        {/* The page of the results has no details either. The view keeps the notice at the top: see `SearchNotice`. */}
+        {!results && details === null && (
+          <View>
+            <ContentNotice
+              announce={heard && `${gone(place)}. ${m.error_gone_body()}`}
+              description={m.error_gone_body()}
+              icon="map-pin-x"
+            />
+          </View>
+        )}
         {details != null && (
           <PlaceBody
             actions={

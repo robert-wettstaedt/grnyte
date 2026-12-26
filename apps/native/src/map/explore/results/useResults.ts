@@ -32,6 +32,8 @@ const REGIONS = { rowComparator: comparing<Rows['regions'][number]>('nid', 'name
 /** The search list for the text in the field, live. `results` keeps the last whole answer while the next is read. */
 // fallow-ignore-next-line complexity -- CRAP only: a hook over live reads, its rules are tested beside it
 export function useResults(typed: string): {
+  /** The answer is not for the text in the field yet. */
+  pending: boolean
   results: readonly Result[]
   /** The text `results` answer. */
   search?: string
@@ -65,5 +67,10 @@ export function useResults(typed: string): {
   const status = useStatus()
   const synced = STREAMS.every((name) => status.forStream({ name, parameters: null })?.subscription.hasSynced === true)
   const shown = answer ?? last
-  return { results: shown?.results ?? [], search: shown?.search, state: stateOf(typed, shown, synced) }
+  return {
+    pending: shown?.search !== typed.trim(),
+    results: shown?.results ?? [],
+    search: shown?.search,
+    state: stateOf(typed, shown, synced),
+  }
 }

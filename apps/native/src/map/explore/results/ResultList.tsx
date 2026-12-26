@@ -3,11 +3,14 @@ import { useLater } from '../../../loading/useLater'
 import { m } from '../../../paraglide/messages'
 import { ThemedText } from '../../../theme/ThemedText'
 import { useTheme } from '../../../theme/useTheme'
+import { SearchNotice } from '../../../ui/notice/SearchNotice'
 import { notYet } from '../../../ui/notYet'
 import type { Result, stateOf } from './find'
 import { ResultRow } from './ResultRow'
 
 interface Props {
+  /** Reads out that nothing was found. */
+  announce?: boolean
   /** A grade as it reads in the reader's scale. */
   gradeOf: (gradeFk: number) => string | undefined
   /** Left out where a title above already says what this is. */
@@ -16,7 +19,7 @@ interface Props {
   onOpen: (result: Result) => void
   /** The answer is not for the text in the field yet. */
   pending?: boolean
-  /** The text in the field. */
+  /** The text that `results` answer. */
   query: string
   results: readonly Result[]
   state: Exclude<ReturnType<typeof stateOf>, 'recents'>
@@ -28,7 +31,16 @@ const SHOWN = 50
 const BLINK_MS = 300
 
 /** What a search found, best first, or why there is nothing. It scrolls with whatever holds it. */
-export function ResultList({ gradeOf, heading = true, onOpen, pending = false, query, results, state }: Props) {
+export function ResultList({
+  announce = false,
+  gradeOf,
+  heading = true,
+  onOpen,
+  pending = false,
+  query,
+  results,
+  state,
+}: Props) {
   const { muted } = useTheme()
   const busy = useLater(pending ? 'busy' : '', BLINK_MS) !== '' && pending
   const shown = results.slice(0, SHOWN)
@@ -39,8 +51,14 @@ export function ResultList({ gradeOf, heading = true, onOpen, pending = false, q
     </Text>
   )
   if (state === 'waiting') return busy ? <ActivityIndicator color={muted} style={styles.waiting} /> : null
-  if (state === 'syncing') return note(m.common_syncing())
-  if (state === 'none') return note(m.search_noResults({ query: query.trim() }))
+  if (state === 'syncing' || state === 'none')
+    return (
+      <View>
+        {state === 'none' ? <SearchNotice announce={announce && !pending} query={query} /> : note(m.common_syncing())}
+        {/* Over the words, not above them: they do not move for a slow answer. */}
+        {busy && <ActivityIndicator color={muted} size="small" style={styles.over} />}
+      </View>
+    )
   return (
     <>
       {heading && (
@@ -75,6 +93,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   note: { fontSize: 15, lineHeight: 20, paddingHorizontal: 16, paddingVertical: 16 },
+  over: { position: 'absolute', right: 16, top: 12 },
   title: { fontSize: 17, fontWeight: '600' },
   waiting: { paddingVertical: 24 },
 })
