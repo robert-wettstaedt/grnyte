@@ -109,6 +109,6 @@ export function AscentsScreen() {
 const styles = StyleSheet.create({
   count: { fontSize: 13, lineHeight: 18 },
   head: { gap: 4, paddingHorizontal: 16, paddingTop: 12 },
-  line: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 18 },
+  line: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, minHeight: 18 },
   name: { fontSize: 20, fontWeight: '700', lineHeight: 25 },
 })
