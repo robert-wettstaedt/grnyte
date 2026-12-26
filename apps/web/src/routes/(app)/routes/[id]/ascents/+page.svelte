@@ -14,7 +14,7 @@
   import type { AscentType, RouteAscent } from '$lib/entities/logbook/ascent/model/dto'
   import { routeAscentList } from '$lib/entities/logbook/ascent/model/resources.svelte'
   import AscentRow from '$lib/entities/logbook/ascent/summary/AscentRow.svelte'
-  import { splitAscents } from '$lib/entities/logbook/ascent/summary/list'
+  import { splitAscents } from '@grnyte/shared/entities/logbook/ascent/list'
   import { ASCENT_TYPES, STATUS } from '$lib/entities/logbook/ascent/type/AscentType.svelte'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'

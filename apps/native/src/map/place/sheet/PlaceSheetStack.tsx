@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router'
 import { Platform, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { backBar } from '../../../button/backBar'
 import { pillScreen } from '../../../ui/pill/screen/pillScreen'
 import { SHEET_LOOK } from '../../sheet/SheetStack'
 import { usePlacesOpen } from '../places'
@@ -12,7 +13,7 @@ export function PlaceSheetStack() {
   const { height } = useWindowDimensions()
   const { bottom, left, top } = useSafeAreaInsets()
   return (
-    <Stack screenLayout={pillScreen} unstable_nativeProps={{ onFinishTransitioning: settled }}>
+    <Stack screenLayout={pillScreen} screenOptions={backBar} unstable_nativeProps={{ onFinishTransitioning: settled }}>
       <Stack.Screen name="index" />
       <Stack.Screen
         listeners={{

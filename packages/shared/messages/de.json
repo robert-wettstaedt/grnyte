@@ -117,6 +117,16 @@
   "ascents_editAscent": "Begehung bearbeiten",
   "ascents_empty": "Noch keine Begehungen.",
   "ascents_filterAll": "Alle",
+  "ascents_filteredCount": [
+    {
+      "declarations": ["input count", "input matching", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{matching} von {count} Begehung",
+        "countPlural=other": "{matching} von {count} Begehungen"
+      }
+    }
+  ],
   "ascents_form_conditionDown": "{label} verringern",
   "ascents_form_conditionUp": "{label} erhöhen",
   "ascents_form_conditionsHint": "Hilft anderen bei der Tagesplanung und ordnet deine Gradmeinung ein.",

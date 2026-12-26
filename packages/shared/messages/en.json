@@ -117,6 +117,16 @@
   "ascents_editAscent": "Edit ascent",
   "ascents_empty": "No ascents yet.",
   "ascents_filterAll": "All",
+  "ascents_filteredCount": [
+    {
+      "declarations": ["input count", "input matching", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{matching} of {count} ascent",
+        "countPlural=other": "{matching} of {count} ascents"
+      }
+    }
+  ],
   "ascents_form_conditionDown": "Lower {label}",
   "ascents_form_conditionUp": "Raise {label}",
   "ascents_form_conditionsHint": "Helps others pick their day, and puts your grade opinion in context.",

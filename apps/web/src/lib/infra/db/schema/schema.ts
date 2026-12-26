@@ -131,6 +131,7 @@ export const userRolesRelations = relations(userRoles, ({ one }) => ({
   rolePermission: one(rolePermissions, { fields: [userRoles.role], references: [rolePermissions.role] }),
 }))
 
+// Native app, first build 0.1.0, reads `permission`, `role`.
 export const rolePermissions = table(
   'role_permissions',
   {
@@ -194,7 +195,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   userSettings: one(userSettings, { fields: [users.userSettingsFk], references: [userSettings.id] }),
 }))
 
-// Native app, first build 0.1.0, reads `contact_locale`, `grading_scale`, `unit_system`.
+// Native app, first build 0.1.0, reads `auth_user_fk`, `contact_locale`, `grading_scale`, `unit_system`.
 export const userSettings = table(
   'user_settings',
   {
@@ -383,7 +384,7 @@ export const regionsRelations = relations(regions, ({ many, one }) => ({
   members: many(regionMembers),
 }))
 
-// Native app, first build 0.1.0, reads `is_active`, `region_fk`, `user_fk`.
+// Native app, first build 0.1.0, reads `auth_user_fk`, `is_active`, `region_fk`, `role`, `user_fk`.
 export const regionMembers = table(
   'region_members',
   {
@@ -665,7 +666,7 @@ export const blocksRelations = relations(blocks, ({ many, one }) => ({
   topos: many(topos),
 }))
 
-// Native app, first build 0.1.0, reads `id`, `block_fk`, `region_fk`.
+// Native app, first build 0.1.0, reads `id`, `block_fk`, `name`, `region_fk`, `user_grade_fk`.
 export const routes = table(
   'routes',
   {

@@ -66,8 +66,11 @@ By concern, no barrels:
   on its way or unavailable, because a 0 may only show once ascents and routes have synced. `Avatar` is every
   climber's letter on a disc, in rows too.
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
-  (`types.ts`, the form's tiles too) and the row that opens in place (`row/AscentRow.tsx`). `src/route/` holds the
-  grade tag and the stars that rows share.
+  (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
+  (`list/`) and the page that reads for it (`screen/`). `src/route/` holds the grade tag and the stars that rows share.
+- `src/account/`: the signed-in person as a screen's rules read them (`useReader()`: id, units, what they may do per
+  region). Their grade scale is in `src/settings/`.
+- `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows.
 - `src/push/`: this phone's push registration as plain `.ts` rules, and the ask card.
 - `src/media/`: photos and videos. `sources.ts` is the one place that builds an image request: the account's token
   for the app's own images, the `Referer` for the video host, and the account in the cache key. `AccountMedia`
@@ -310,6 +313,8 @@ Storybook on the simulator and on devices.
     `ScrollView`, and what is dragged inside an `RNHostView` is `focusable`, or it gets no touch.
   - A Compose list does not scroll in Android's sheet: a sheet's page is a `SheetForm`.
   - A slot of a Compose field (`TrailingIcon`) that is added later never shows: keep it, and change what is inside.
+  - iOS back buttons show the symbol alone, as Apple's guidelines say: a new `Stack` whose pages go back takes `backBar` or
+    `headerBackButtonDisplayMode: 'minimal'`.
   - A half-high sheet is glass on iOS, which the router's own page background covers: `SHEET_LOOK` takes that away.
   - `@expo/ui`'s shared `Picker` hides its value from VoiceOver: `PickerRow` is SwiftUI's own on iOS, and a row
     with a menu on Android.

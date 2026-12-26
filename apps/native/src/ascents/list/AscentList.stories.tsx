@@ -1,0 +1,70 @@
+import type { Meta, StoryObj } from '@storybook/react-native'
+import { withMedia } from '../../media/stories.fixture'
+import { AscentRow } from '../row/AscentRow'
+import { anAscent, NOW, photos, renderNote } from '../stories.fixture'
+import { AscentList } from './AscentList'
+
+const nothing = () => undefined
+const MINE = [anAscent({ climber: 'grace hopper', createdBy: 1, id: 9, type: 'redpoint', uuid: 'm1' })]
+const COMMUNITY = [
+  anAscent({ files: photos(5), uuid: 'c1' }),
+  anAscent({ climber: 'alan turing', id: 2, notes: '', rating: 3, type: 'repeat', uuid: 'c2' }),
+  anAscent({
+    climber: null,
+    gradeFk: undefined,
+    id: 3,
+    rating: undefined,
+    type: 'attempt',
+    uuid: 'c3',
+  }),
+]
+
+const meta = {
+  args: {
+    community: COMMUNITY,
+    mine: MINE,
+    renderRow: (ascent, { first, last }) => (
+      <AscentRow
+        actions={ascent.createdBy === 1 ? ['edit', 'delete'] : ['report']}
+        ascent={ascent}
+        expanded={ascent.uuid === 'm1'}
+        first={first}
+        gradeOf={() => '7A'}
+        imperial={false}
+        last={last}
+        now={NOW}
+        onAction={nothing}
+        onClimber={nothing}
+        onMedia={nothing}
+        onToggle={nothing}
+        renderNote={renderNote}
+      />
+    ),
+    state: 'rows',
+  },
+  component: AscentList,
+  decorators: [withMedia],
+} satisfies Meta<typeof AscentList>
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Both: Story = {}
+export const OnlyOwn: Story = { args: { community: [] } }
+export const OnlyOthers: Story = { args: { mine: [] } }
+export const None: Story = { args: { community: [], mine: [], state: 'empty' } }
+export const Loading: Story = { args: { community: [], mine: [], state: 'loading' } }
+export const RouteNotFound: Story = { args: { community: [], mine: [], state: 'notFound' } }
+/** A link to a row far down the list: it shows without a touch. */
+export const LinkedFarDown: Story = {
+  args: {
+    community: Array.from({ length: 40 }, (_, index) =>
+      anAscent({
+        climber: `climber ${index + 1}`,
+        id: index + 10,
+        notes: index % 3 === 0 ? 'Great line.' : '',
+        uuid: `f${index + 1}`,
+      }),
+    ),
+    scrollTo: 'f36',
+  },
+}
