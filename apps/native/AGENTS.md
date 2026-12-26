@@ -21,7 +21,7 @@ By concern, no barrels:
   `useBarInset()`, which is 0 on iOS, where the first scroll view of a tab is inset by the system.
 - `src/start/`: what the root layout shows around the screens: the signed-in account's providers, the choice between
   the app and the profile step (`Screens.tsx`), and the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
-- `src/ui/`: the toast, the notice of a refused write, the view for missing content (`ContentNotice`), the confirm step and the status pill, and `README.md`: where a platform difference lives and
+- `src/ui/`: the toast, the notice of a refused write, the view for missing content (`ContentNotice`), the sheet (`Sheet`), the confirm step and the status pill, and `README.md`: where a platform difference lives and
   how to write one.
 - `src/shell/`: what the navigator is built from, with stories. A layout that changes with the window reads
   `useWindowSize()`, never a width of its own, the device or the orientation.

@@ -10,6 +10,7 @@ import Bell from '@lucide/svelte/icons/bell'
 import Bold from '@lucide/svelte/icons/bold'
 import Bookmark from '@lucide/svelte/icons/bookmark'
 import Calendar from '@lucide/svelte/icons/calendar'
+import Car from '@lucide/svelte/icons/car'
 import Check from '@lucide/svelte/icons/check'
 import ChevronDown from '@lucide/svelte/icons/chevron-down'
 import ChevronLeft from '@lucide/svelte/icons/chevron-left'
@@ -35,6 +36,7 @@ import FolderInput from '@lucide/svelte/icons/folder-input'
 import Gauge from '@lucide/svelte/icons/gauge'
 import GripHorizontal from '@lucide/svelte/icons/grip-horizontal'
 import GripVertical from '@lucide/svelte/icons/grip-vertical'
+import Heart from '@lucide/svelte/icons/heart'
 import History from '@lucide/svelte/icons/history'
 import Hourglass from '@lucide/svelte/icons/hourglass'
 import Image from '@lucide/svelte/icons/image'
@@ -43,6 +45,7 @@ import Info from '@lucide/svelte/icons/info'
 import Italic from '@lucide/svelte/icons/italic'
 import KeyRound from '@lucide/svelte/icons/key-round'
 import Layers from '@lucide/svelte/icons/layers'
+import Lightbulb from '@lucide/svelte/icons/lightbulb'
 import Link from '@lucide/svelte/icons/link'
 import Link2Off from '@lucide/svelte/icons/link-2-off'
 import List from '@lucide/svelte/icons/list'
@@ -65,6 +68,7 @@ import Mountain from '@lucide/svelte/icons/mountain'
 import Navigation from '@lucide/svelte/icons/navigation'
 import Newspaper from '@lucide/svelte/icons/newspaper'
 import Pause from '@lucide/svelte/icons/pause'
+import PawPrint from '@lucide/svelte/icons/paw-print'
 import Pickaxe from '@lucide/svelte/icons/pickaxe'
 import Play from '@lucide/svelte/icons/play'
 import Plus from '@lucide/svelte/icons/plus'
@@ -77,6 +81,7 @@ import Send from '@lucide/svelte/icons/send'
 import Settings from '@lucide/svelte/icons/settings'
 import Share from '@lucide/svelte/icons/share'
 import Smartphone from '@lucide/svelte/icons/smartphone'
+import Smile from '@lucide/svelte/icons/smile'
 import SmilePlus from '@lucide/svelte/icons/smile-plus'
 import SquareParking from '@lucide/svelte/icons/square-parking'
 import SquarePen from '@lucide/svelte/icons/square-pen'
@@ -93,6 +98,8 @@ import User from '@lucide/svelte/icons/user'
 import UserCheck from '@lucide/svelte/icons/user-check'
 import Users from '@lucide/svelte/icons/users'
 import UsersRound from '@lucide/svelte/icons/users-round'
+import Utensils from '@lucide/svelte/icons/utensils'
+import Volleyball from '@lucide/svelte/icons/volleyball'
 import Volume1 from '@lucide/svelte/icons/volume-1'
 import VolumeX from '@lucide/svelte/icons/volume-x'
 import WifiOff from '@lucide/svelte/icons/wifi-off'
@@ -109,12 +116,14 @@ export const icons = {
   'arrow-up-down': ArrowUpDown,
   'at-sign': AtSign,
   award: Award,
+  ball: Volleyball,
   bell: Bell,
   block: Stone,
   bold: Bold,
   bolt: Zap,
   bookmark: Bookmark,
   calendar: Calendar,
+  car: Car,
   check: Check,
   'chevron-down': ChevronDown,
   'chevron-left': ChevronLeft,
@@ -139,9 +148,11 @@ export const icons = {
   filter: ListFilter,
   flag: Flag,
   'folder-input': FolderInput,
+  food: Utensils,
   gauge: Gauge,
   'grip-horizontal': GripHorizontal,
   'grip-vertical': GripVertical,
+  heart: Heart,
   history: History,
   hourglass: Hourglass,
   image: Image,
@@ -150,6 +161,7 @@ export const icons = {
   italic: Italic,
   key: KeyRound,
   layers: Layers,
+  lightbulb: Lightbulb,
   link: Link,
   list: List,
   locate: LocateFixed,
@@ -172,6 +184,7 @@ export const icons = {
   'no-signal': WifiOff,
   parking: SquareParking,
   pause: Pause,
+  paw: PawPrint,
   pickaxe: Pickaxe,
   play: Play,
   plus: Plus,
@@ -184,6 +197,7 @@ export const icons = {
   settings: Settings,
   share: Share,
   smartphone: Smartphone,
+  smile: Smile,
   smilePlus: SmilePlus,
   star: Star,
   'step-back': StepBack,

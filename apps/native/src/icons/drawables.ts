@@ -19,11 +19,13 @@ import _content_copy from '@expo/material-symbols/content_copy.xml'
 import _crown from '@expo/material-symbols/crown.xml'
 import _delete from '@expo/material-symbols/delete.xml'
 import _description from '@expo/material-symbols/description.xml'
+import _directions_car from '@expo/material-symbols/directions_car.xml'
 import _drive_file_move from '@expo/material-symbols/drive_file_move.xml'
 import _dynamic_feed from '@expo/material-symbols/dynamic_feed.xml'
 import _edit_square from '@expo/material-symbols/edit_square.xml'
 import _error from '@expo/material-symbols/error.xml'
 import _explore from '@expo/material-symbols/explore.xml'
+import _favorite from '@expo/material-symbols/favorite.xml'
 import _filter_list from '@expo/material-symbols/filter_list.xml'
 import _flag from '@expo/material-symbols/flag.xml'
 import _format_bold from '@expo/material-symbols/format_bold.xml'
@@ -40,6 +42,7 @@ import _keyboard_arrow_down from '@expo/material-symbols/keyboard_arrow_down.xml
 import _keyboard_arrow_up from '@expo/material-symbols/keyboard_arrow_up.xml'
 import _landscape from '@expo/material-symbols/landscape.xml'
 import _layers from '@expo/material-symbols/layers.xml'
+import _lightbulb from '@expo/material-symbols/lightbulb.xml'
 import _link from '@expo/material-symbols/link.xml'
 import _list from '@expo/material-symbols/list.xml'
 import _local_parking from '@expo/material-symbols/local_parking.xml'
@@ -51,6 +54,7 @@ import _mail from '@expo/material-symbols/mail.xml'
 import _map from '@expo/material-symbols/map.xml'
 import _merge from '@expo/material-symbols/merge.xml'
 import _mobile from '@expo/material-symbols/mobile.xml'
+import _mood from '@expo/material-symbols/mood.xml'
 import _more_vert from '@expo/material-symbols/more_vert.xml'
 import _my_location from '@expo/material-symbols/my_location.xml'
 import _navigation from '@expo/material-symbols/navigation.xml'
@@ -59,9 +63,11 @@ import _open_in_full from '@expo/material-symbols/open_in_full.xml'
 import _open_in_new from '@expo/material-symbols/open_in_new.xml'
 import _pause from '@expo/material-symbols/pause.xml'
 import _person from '@expo/material-symbols/person.xml'
+import _pets from '@expo/material-symbols/pets.xml'
 import _play_arrow from '@expo/material-symbols/play_arrow.xml'
 import _redo from '@expo/material-symbols/redo.xml'
 import _remove from '@expo/material-symbols/remove.xml'
+import _restaurant from '@expo/material-symbols/restaurant.xml'
 import _rotate_left from '@expo/material-symbols/rotate_left.xml'
 import _route from '@expo/material-symbols/route.xml'
 import _schedule from '@expo/material-symbols/schedule.xml'
@@ -72,6 +78,7 @@ import _share from '@expo/material-symbols/share.xml'
 import _skip_next from '@expo/material-symbols/skip_next.xml'
 import _skip_previous from '@expo/material-symbols/skip_previous.xml'
 import _speed from '@expo/material-symbols/speed.xml'
+import _sports_soccer from '@expo/material-symbols/sports_soccer.xml'
 import _star from '@expo/material-symbols/star.xml'
 import _swap_vert from '@expo/material-symbols/swap_vert.xml'
 import _sync from '@expo/material-symbols/sync.xml'
@@ -115,11 +122,13 @@ export const MD_DRAWABLES: Record<string, number> = {
   crown: _crown,
   delete: _delete,
   description: _description,
+  directions_car: _directions_car,
   drive_file_move: _drive_file_move,
   dynamic_feed: _dynamic_feed,
   edit_square: _edit_square,
   error: _error,
   explore: _explore,
+  favorite: _favorite,
   filter_list: _filter_list,
   flag: _flag,
   format_bold: _format_bold,
@@ -136,6 +145,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   keyboard_arrow_up: _keyboard_arrow_up,
   landscape: _landscape,
   layers: _layers,
+  lightbulb: _lightbulb,
   link: _link,
   list: _list,
   local_parking: _local_parking,
@@ -147,6 +157,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   map: _map,
   merge: _merge,
   mobile: _mobile,
+  mood: _mood,
   more_vert: _more_vert,
   my_location: _my_location,
   navigation: _navigation,
@@ -155,9 +166,11 @@ export const MD_DRAWABLES: Record<string, number> = {
   open_in_new: _open_in_new,
   pause: _pause,
   person: _person,
+  pets: _pets,
   play_arrow: _play_arrow,
   redo: _redo,
   remove: _remove,
+  restaurant: _restaurant,
   rotate_left: _rotate_left,
   route: _route,
   schedule: _schedule,
@@ -168,6 +181,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   skip_next: _skip_next,
   skip_previous: _skip_previous,
   speed: _speed,
+  sports_soccer: _sports_soccer,
   star: _star,
   swap_vert: _swap_vert,
   sync: _sync,

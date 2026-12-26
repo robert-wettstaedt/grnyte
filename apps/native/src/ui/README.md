@@ -32,6 +32,9 @@ Pairs to copy: `confirm/ConfirmDialog.tsx`, `toast/surface.tsx` and `toast/useBo
   `flexGrow: 1` without bars, under iOS bars the page's height less the insets. In a sheet it stands at the top, in a `View` of its own height.
   `<SearchNotice query>` is the one for a search without a match. Either is read out by
   itself only with `announce`, which a page sets while it is in front.
+- **Sheet**: `<Sheet title open onClose>` from `sheet/Sheet.tsx` is the system's bottom sheet over a part of a page that keeps its `open`
+  and takes something back from it, such as a choice. `tall` for a list, which is a React Native one with `nestedScrollEnabled`. A sheet
+  that is a page of its own, with an address, is a route with `presentation: 'formSheet'`.
 - **Confirm step**: `await confirm({ title, action, destructive })` from `confirm/confirm.ts` answers `'action'`,
   `'second'` or `undefined`, which is also the answer without the signed-in layout's `ConfirmHost`. It is for a step
   that Undo cannot take back. A `destructive` answer vibrates, so the caller adds none.
