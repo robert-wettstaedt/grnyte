@@ -28,6 +28,10 @@ export function leftOut(count: number, files: NonNullable<FeedEntity['files']>, 
     .join(' · ')
 }
 
+/** Whether the button to react shows: always on the `single` climb of an entry, else after a reaction or while it is open. */
+export const showsAdd = ({ bar }: ClimbRow, { expanded, single }: { expanded: boolean; single: boolean }) =>
+  bar != null && !bar.readonly && (single || expanded || bar.chips.length > 0)
+
 /** The climb in one sentence for a screen reader. The note follows on its own. */
 export function spokenClimb(
   { ascent, entity }: ClimbRow,

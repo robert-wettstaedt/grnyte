@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { overwriteGetLocale } from '../../paraglide/runtime'
 import type { ClimbRow, FeedEntity } from './entity'
-import { climbOrder, isSingle, leftOut, photosOf, spokenClimb } from './rules'
+import { climbOrder, isSingle, leftOut, photosOf, showsAdd, spokenClimb } from './rules'
 
 const NOTHING = { gradeFk: undefined, humidity: undefined, rating: undefined, temperature: undefined }
 const climb = (row: Partial<ClimbRow> = {}): ClimbRow => ({
@@ -26,6 +26,15 @@ const photo = (id: string, guid?: string): NonNullable<FeedEntity['files']>[numb
   source: undefined,
   uploader: undefined,
 })
+const bar = (more: Partial<NonNullable<ClimbRow['bar']>> = {}) => ({
+  chips: [],
+  commentCount: 0,
+  eventId: 1,
+  readonly: false,
+  regionFk: 1,
+  ...more,
+})
+const CHIP = { count: 1, emoji: '🔥', mine: false, names: ['Ada'] }
 const gradeOf = (id: number) => ({ 16: '7A', 17: '7A+' })[id]
 const said = (row: ClimbRow) => spokenClimb(row, gradeOf, false)
 
@@ -60,6 +69,26 @@ describe('isSingle', () => {
     expect(isSingle([climb()], 0)).toBe(true)
     expect(isSingle([climb(), climb()], 0)).toBe(false)
     expect(isSingle([climb()], 1)).toBe(false)
+  })
+})
+
+describe('showsAdd', () => {
+  const closed = { expanded: false, single: false }
+
+  it('shows the button on the only climb, on one with a reaction and on an open one', () => {
+    expect(showsAdd(climb({ bar: bar() }), { ...closed, single: true })).toBe(true)
+    expect(showsAdd(climb({ bar: bar({ chips: [CHIP] }) }), closed)).toBe(true)
+    expect(showsAdd(climb({ bar: bar() }), { ...closed, expanded: true })).toBe(true)
+  })
+
+  it('leaves it out on a closed climb of a session nobody reacted to', () => {
+    expect(showsAdd(climb({ bar: bar() }), closed)).toBe(false)
+  })
+
+  it("never shows it on the reader's own climb or on one without a bar", () => {
+    const open = { expanded: true, single: true }
+    expect(showsAdd(climb({ bar: bar({ chips: [CHIP], readonly: true }) }), open)).toBe(false)
+    expect(showsAdd(climb(), open)).toBe(false)
   })
 })
 

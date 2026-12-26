@@ -1,5 +1,5 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
-import { useTheme } from '../../../../theme/useTheme'
+import { useTheme } from '../../../theme/useTheme'
 import type { EmojiRow } from '../search'
 import { GROUPS } from './groups'
 

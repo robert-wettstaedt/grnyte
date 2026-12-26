@@ -11,8 +11,9 @@ import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
 import { LARGE_TEXT } from '../../ui/a11y/textScale'
+import { ReactionBar } from '../reaction/ReactionBar'
 import type { ClimbRow } from './entity'
-import { photosOf, spokenClimb } from './rules'
+import { photosOf, showsAdd, spokenClimb } from './rules'
 
 /** How a climb is read and where it leads, the same for every climb of an entry. */
 export interface ClimbReader {
@@ -21,6 +22,8 @@ export interface ClimbReader {
   /** The reader's units: °F in place of °C. */
   imperial: boolean
   onMedia: (file: MediaFile) => void
+  /** What the reader holds for an event from now on, or nothing. */
+  onReact: (eventId: number, emoji: string | undefined) => void
   onRoute: (id: number) => void
   /** Draws the note: two lines as `preview`, else whole. */
   renderNote: (markdown: string, preview: boolean) => ReactNode
@@ -40,11 +43,11 @@ export const INDENT = BADGE + GAP
 
 /** One climb of an entry: how it went, the route, its stars and grade, and the note. A tap adds the climber's own take. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function Climb({ first, gradeOf, imperial, last, onMedia, onRoute, renderNote, row, single }: Props) {
+export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRoute, renderNote, row, single }: Props) {
   const { muted, surface, text } = useTheme()
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   const [expanded, setExpanded] = useState(false)
-  const { ascent, entity, note } = row
+  const { ascent, bar, entity, note } = row
   const tag = (id: number | undefined) => {
     const label = id == null ? undefined : gradeOf(id)
     return id != null && label != null && <GradeTag gradeId={id} label={label} />
@@ -54,8 +57,10 @@ export function Climb({ first, gradeOf, imperial, last, onMedia, onRoute, render
   const ownGrade = tag(ascent?.gradeFk)
   const ownStars = stars(ascent?.rating)
   const routeId = entity?.routeId
+  const adds = showsAdd(row, { expanded, single })
   return (
     <OpeningRow
+      end={bar && <ReactionBar adds={adds} bar={bar} onReact={(emoji) => onReact(bar.eventId, emoji)} />}
       expanded={expanded}
       files={photosOf(row, single)}
       first={first}
@@ -106,6 +111,7 @@ export function Climb({ first, gradeOf, imperial, last, onMedia, onRoute, render
         </View>
       }
       leadingWidth={BADGE}
+      more={!adds && showsAdd(row, { expanded: true, single })}
       note={note}
       onMedia={onMedia}
       onToggle={() => setExpanded((open) => !open)}

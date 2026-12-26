@@ -1,0 +1,15 @@
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1576
+x-paths:
+  - apps/native/src/feed/**
+  - apps/native/src/ascents/row/opening/**
+  - apps/native/src/ui/motion/**
+  - apps/native/src/ui/bubble/**
+  - apps/native/src/ui/README.md
+  - apps/native/src/icons/**
+  - apps/native/AGENTS.md
+  - apps/native/.rnstorybook/**
+  - apps/native/src/app/_layout.tsx
+  - packages/shared/messages/**
+skip_specs: true

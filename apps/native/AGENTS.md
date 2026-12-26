@@ -21,7 +21,7 @@ By concern, no barrels:
   `useBarInset()`, which is 0 on iOS, where the first scroll view of a tab is inset by the system.
 - `src/start/`: what the root layout shows around the screens: the signed-in account's providers, the choice between
   the app and the profile step (`Screens.tsx`), and the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
-- `src/ui/`: the toast, the notice of a refused write, the view for missing content (`ContentNotice`), the sheet (`Sheet`), the confirm step and the status pill, and `README.md`: where a platform difference lives and
+- `src/ui/`: the toast, the notice of a refused write, the view for missing content (`ContentNotice`), the sheet (`Sheet`), the confirm step, the status pill and the bubble, and `README.md`: where a platform difference lives and
   how to write one.
 - `src/shell/`: what the navigator is built from, with stories. A layout that changes with the window reads
   `useWindowSize()`, never a width of its own, the device or the orientation.
@@ -86,6 +86,8 @@ By concern, no barrels:
   `OpeningRow` (`ascents/row/opening/`): the arrow, the note, the photos and the motion of a row that opens in place.
   `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next page and the saves.
   Its rules are plain functions beside it.
+  `reaction/ReactionBar.tsx` is the row of emoji under each climb: it reports what the reader holds from now on and saves
+  nothing.
 - `src/push/`: this phone's push registration as plain `.ts` rules, and the ask card.
 - `src/media/`: photos and videos. `sources.ts` is the one place that builds an image request: the account's token
   for the app's own images, the `Referer` for the video host, and the account in the cache key. `AccountMedia`

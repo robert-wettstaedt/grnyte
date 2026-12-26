@@ -5,9 +5,10 @@ import { renderNote } from '../../ascents/stories.fixture'
 import { nothing } from '../../auth/story.harness'
 import { aFile, withMedia } from '../../media/stories.fixture'
 import { useTheme } from '../../theme/useTheme'
-import { cardOf, FEED_NOW } from '../entry/stories.fixture'
+import { cardOf, FEED_NOW, READER } from '../entry/stories.fixture'
 import { AscentEntry } from './AscentEntry'
 import type { FeedEntity } from './entity'
+import { Reacting } from './Reacting.fixture'
 
 const LONG =
   'Finally. Left heel high, then no hesitation at the lip. The last move is easier than it looks once you trust the foot, and the crimp stays dry even after rain.'
@@ -20,6 +21,12 @@ const file = (id: string, more: Parameters<typeof aFile>[0] = {}) => ({
   bunnyStreamFk: more.guid,
 })
 const FILES = [file('a', { aspect: 9 / 16 }), file('b', { aspect: undefined, guid: 'v' }), file('c')]
+
+const REACTIONS = [
+  { emoji: '🔥', userFk: 1, userName: 'Mira' },
+  { emoji: '🔥', userFk: 2, userName: 'Tom' },
+  { emoji: '💪', userFk: READER, userName: 'Ada' },
+]
 
 let objectId = 0
 const ascent = (entity: Partial<FeedEntity>, more: Partial<EventListItem<FeedEntity>> = {}) => ({
@@ -54,6 +61,7 @@ const meta = {
     now: FEED_NOW,
     onMedia: nothing,
     onPerson: nothing,
+    onReact: nothing,
     onRoute: nothing,
     renderNote,
     view: cardOf<FeedEntity>(full()),
@@ -86,7 +94,7 @@ export const LoggedLater: Story = {
   args: { view: cardOf<FeedEntity>(full({ accolade: PROJECT, climbedAt: DAYS_AGO }), kante({ climbedAt: DAYS_AGO })) },
 }
 export const OneLoggedLater: Story = { args: { view: cardOf<FeedEntity>(kante({ climbedAt: DAYS_AGO })) } }
-/** Only the climbs with more to see open: the long note and the one with a link. */
+/** Each opens for the button to react, the last two also for the rest of their note. */
 export const Notes: Story = {
   args: {
     view: cardOf<FeedEntity>(dach(), dach({ note: LONG }), dach({ note: 'As in the [topo](https://example.com).' })),
@@ -127,6 +135,38 @@ export const LongName: Story = {
 export const Unnamed: Story = { args: { view: cardOf<FeedEntity>(ascent({ name: '' })) } }
 export const Deleted: Story = {
   args: { view: cardOf<FeedEntity>({ objectId: 99, objectType: 'ascent', verb: 'create' }, kante()) },
+}
+/** The second climb has reactions, the others show the button once they are open. What is tapped stays. */
+export const Reactions: Story = {
+  args: { view: cardOf<FeedEntity>(full(), { ...kante(), reactions: REACTIONS }, platte()) },
+  render: (args) => <Reacting {...args} />,
+}
+export const ReactionsOnOne: Story = {
+  args: { view: cardOf<FeedEntity>({ ...full(), reactions: REACTIONS }) },
+  render: (args) => <Reacting {...args} />,
+}
+/** The reader's own: a tap or a hold shows who it was. */
+export const ReactionsOnOwn: Story = {
+  args: {
+    view: cardOf<FeedEntity>({ ...full(), actorFk: READER, reactions: REACTIONS }, { ...platte(), actorFk: READER }),
+  },
+}
+/** The fifth climb has reactions, the sixth only a comment. */
+export const ReactionsOnLeftOut: Story = {
+  args: {
+    view: cardOf<FeedEntity>(
+      full(),
+      kante(),
+      dach(),
+      platte(),
+      { ...ascent({ name: 'Bauch' }), reactions: REACTIONS },
+      {
+        ...kante(),
+        commentCount: 2,
+      },
+    ),
+  },
+  render: (args) => <Reacting {...args} />,
 }
 /** Opening a climb moves the entry below. */
 export const Two: Story = {
