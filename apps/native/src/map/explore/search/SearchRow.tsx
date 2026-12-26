@@ -90,12 +90,12 @@ export function SearchRow({
         unstable_headerLeftItems: () => [
           {
             accessibilityLabel: filterLabel(filtered),
-            icon: { name: ICONS.filter.sf, type: 'sfSymbol' },
+            // Not `prominent`, which Apple keeps for actions such as Done.
+            icon: { name: filtered ? `${ICONS.filter.sf}.circle.fill` : ICONS.filter.sf, type: 'sfSymbol' },
             label: m.common_filter(),
             onPress: onFilter,
             tintColor: filtered ? tint : undefined,
             type: 'button',
-            variant: filtered ? 'prominent' : 'plain',
           },
         ],
       }}
