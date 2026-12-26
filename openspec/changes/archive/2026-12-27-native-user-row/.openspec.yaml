@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1576
+x-paths:
+  - apps/native/src/profile/**
+skip_specs: true
