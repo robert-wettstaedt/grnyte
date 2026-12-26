@@ -21,7 +21,7 @@ By concern, no barrels:
   `useBarInset()`, which is 0 on iOS, where the first scroll view of a tab is inset by the system.
 - `src/start/`: what the root layout shows around the screens: the signed-in account's providers, the choice between
   the app and the profile step (`Screens.tsx`), and the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
-- `src/ui/`: the toast, the notice of a refused write, the confirm step and the status pill, and `README.md`: where a platform difference lives and
+- `src/ui/`: the toast, the notice of a refused write, the view for missing content (`ContentNotice`), the confirm step and the status pill, and `README.md`: where a platform difference lives and
   how to write one.
 - `src/shell/`: what the navigator is built from, with stories. A layout that changes with the window reads
   `useWindowSize()`, never a width of its own, the device or the orientation.
@@ -84,7 +84,8 @@ By concern, no barrels:
   from. A screen takes its flows as props, so its stories run without a server; the routes pass the real ones.
   `AuthPage` is `FormBody` with the page's action pinned to the bottom (`ui/pinned.ts` says when it scrolls instead);
   the fields are the forms' `TextField` with a `kind` (`text`, `email`, `password`, `newPassword`, `username`, `code`)
-  and `ChoiceField`. A button inside a form is `src/forms/actions/FormButton`; outside one, `ActionButton`.
+  and `ChoiceField`. A button inside a form or another `Host` is `src/forms/actions/FormButton`; elsewhere `ActionButton`,
+  which brings the `Host` (on Android `FormButton` has its own).
 - `src/auth/screens/welcome/`: the welcome page. One clock in seconds drives all of it (`useClock.ts`, held by the
   route): `timeline.ts` and `rings.ts` are pure functions of that time and `place.ts` of the page's layout, each
   with Node tests, and `rings.test.ts` draws the real shader with `canvaskit-wasm`. A story shows any moment by its
