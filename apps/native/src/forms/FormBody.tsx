@@ -41,24 +41,28 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
             scrollEdgeEffectStyle('soft', 'top'),
           ]}
         >
-          <Section
-            header={
-              <VStack alignment="leading" spacing={6}>
-                <Text modifiers={[font({ textStyle: 'title', weight: 'bold' }), foregroundStyle(colors.text)]}>
-                  {title}
-                </Text>
-                {subtitle != null && (
-                  <Text modifiers={[font({ textStyle: 'subheadline' }), foregroundStyle(colors.muted)]}>
-                    {subtitle}
-                  </Text>
-                )}
-              </VStack>
-            }
-            // Before iOS 26 a standard header is set in capitals.
-            modifiers={[headerProminence('increased')]}
-          >
-            {null}
-          </Section>
+          {(title ?? subtitle) != null && (
+            <Section
+              header={
+                <VStack alignment="leading" spacing={6}>
+                  {title != null && (
+                    <Text modifiers={[font({ textStyle: 'title', weight: 'bold' }), foregroundStyle(colors.text)]}>
+                      {title}
+                    </Text>
+                  )}
+                  {subtitle != null && (
+                    <Text modifiers={[font({ textStyle: 'subheadline' }), foregroundStyle(colors.muted)]}>
+                      {subtitle}
+                    </Text>
+                  )}
+                </VStack>
+              }
+              // Before iOS 26 a standard header is set in capitals.
+              modifiers={[headerProminence('increased')]}
+            >
+              {null}
+            </Section>
+          )}
           {children}
           {footer != null && (
             <Section

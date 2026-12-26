@@ -24,4 +24,5 @@ type Story = StoryObj<typeof meta>
 
 export const Fields: Story = {}
 export const Saving: Story = { args: { busy: true } }
+export const LineOnly: Story = { args: { subtitle: 'Karma · 7A', title: undefined } }
 export const LongTitle: Story = { args: { title: 'Zustiegsbeschreibung bearbeiten' } }

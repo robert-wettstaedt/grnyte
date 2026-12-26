@@ -17,7 +17,7 @@ const meta = {
   render: function Fields({ values: initial, ...args }) {
     const [values, setValues] = useState(initial)
     return (
-      <FormBody busy={false} subtitle="Karma · 7A" title="Log ascent">
+      <FormBody busy={false} subtitle="Karma · 7A">
         <AscentFields
           {...args}
           onChange={(change) => setValues((current) => ({ ...current, ...change }))}

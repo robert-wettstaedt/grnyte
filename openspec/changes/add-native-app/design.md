@@ -665,7 +665,7 @@ the same height, and a pushed page shows above the sheet with the tab bar and a 
   words, Delete without the prominent look. The action is greyed out until the required fields are filled.
 - Android: a close cross leading, Save as a filled button with its word trailing, Delete filled in the error color. It is never disabled: a press with a required field
   empty marks every such field.
-- The title stands above the fields, not in the bar, so that it wraps and grows with the text size.
+- The title stands in the bar, short enough to fit. On Android it moves above the fields in large text or a narrow window, where it can wrap (#1591).
 
 **Fields and failures.** An optional field says "Optional", as in the web app; a field without a mark is required. What
 a field can fix shows at the field, and the first such field takes the focus. Any other failure is a small dialog.

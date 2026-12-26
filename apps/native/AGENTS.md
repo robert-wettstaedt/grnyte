@@ -212,7 +212,12 @@ Storybook on the simulator and on devices.
   - A failure no field is to blame for is a small dialog. What a field can fix shows at the field, all at once, and the
     first failing field takes the focus. iOS cannot reach a field scrolled far away, so a dialog names it there.
     On an iPhone in landscape the error stands beside the label, clear of the keyboard.
-  - The title stands above the fields, where it wraps and grows with the text size, never cut off in the bar.
+  - The title stands in the top bar, and a line about the form above the fields. Android's bar has room for about 13
+    characters beside a short action such as "Log" on a phone 360 dp wide, and fewer beside a longer one. In large text
+    or a narrow window `FormScreen` moves the title above the fields; a longer title or action needs that rule checked on a device again.
+- **A grade is always its badge** (`GradeTag`, or `GradeChip` in a field), never plain text beside a name. What is read
+  out says it in words, and so do a system menu that takes nothing but text and the profile's hardest grade, which has a
+  card of its own. The line above the ascent form's fields (#1594) and the map filter's range (#1592) still have to follow.
 - **Compare with the PWA.** Before building a native screen, and again before hand-over, read its PWA
   counterpart and list every difference in behaviour, texts, states, field order and styling as fixed, on
   purpose or open.

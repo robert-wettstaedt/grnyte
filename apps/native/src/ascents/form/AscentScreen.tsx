@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FormBar } from '../../forms/actions/FormBar'
-import { FormBody } from '../../forms/FormBody'
+import { FormScreen } from '../../forms/FormScreen'
 import { m } from '../../paraglide/messages'
 import { useAscentForm } from './AscentContext'
 import { AscentForm } from './AscentForm'
@@ -9,8 +8,8 @@ import { RouteNotFound } from './RouteNotFound'
 /** The first page of the form, once its route is known. */
 export function AscentScreen() {
   const { cancel, route } = useAscentForm()
-  // A read from the device takes no time worth a word.
-  const [note, setNote] = useState<string>()
+  // A read from the device takes no time worth a word. Not left out: iOS draws a form with nothing in it white.
+  const [note, setNote] = useState('')
   useEffect(() => {
     const timer = setTimeout(() => setNote(m.common_syncing()), 500)
     return () => clearTimeout(timer)
@@ -18,11 +17,8 @@ export function AscentScreen() {
   if (route != null) return <AscentForm route={route} />
   if (route === null) return <RouteNotFound onCancel={cancel} />
   return (
-    <>
-      <FormBody busy={false} subtitle={note} title={m.routes_logAscent()}>
-        {null}
-      </FormBody>
-      <FormBar onCancel={cancel} title={m.routes_logAscent()} />
-    </>
+    <FormScreen onCancel={cancel} subtitle={note} title={m.ascents_form_newTitle()}>
+      {null}
+    </FormScreen>
   )
 }

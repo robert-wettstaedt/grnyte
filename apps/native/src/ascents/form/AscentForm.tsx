@@ -35,7 +35,7 @@ export function AscentForm({ route }: { route: AscentRoute }) {
       onCancel={cancel}
       refusal={refusal}
       subtitle={[name, grade].filter(Boolean).join(' · ')}
-      title={m.routes_logAscent()}
+      title={m.ascents_form_newTitle()}
     >
       <AscentFields
         grades={grades}

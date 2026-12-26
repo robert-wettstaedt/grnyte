@@ -24,7 +24,6 @@ export function AscentNotes() {
         }}
         // As in the system's own forms: there iOS closes such a page with an X, Android with the back arrow.
         onCancel={Platform.OS === 'ios' ? cancel : undefined}
-        shown
         title={m.ascents_form_notesLabel()}
       />
       <TextPage

@@ -17,9 +17,9 @@ export type Bar = {
   /** Left out on a page that only says something, such as that there is nothing to edit. */
   action?: Action
   onCancel?: () => void
-  /** The title stands in the bar: for a page without fields, whose body does not show it. */
-  shown?: boolean
   title: string
+  /** The bar has no room for the title, so the page shows it above the fields. */
+  titleBelow?: boolean
 }
 
 /** What a page of fields shows below the bar. */
@@ -30,8 +30,8 @@ export type Body = {
   footer?: ReactElement
   /** Stays at the bottom of the page, on top of the keyboard: the page's one action. */
   pinned?: ReactElement
-  /** A line under the title. */
+  /** A line above the fields, under the title where there is one. */
   subtitle?: string
-  /** Above the fields instead of in the bar, which would cut a long or large one off. */
-  title: string
+  /** Only where no bar shows it. */
+  title?: string
 }
