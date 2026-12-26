@@ -1,5 +1,6 @@
 import { seedEventRegion, zero } from '$lib/entities/feed/event/emit/testContext'
-import { toEvent, type EventListItem } from '$lib/entities/feed/event/model/mapper'
+import type { EventEntity } from '$lib/entities/feed/event/model/entity'
+import { toEvent } from '$lib/entities/feed/event/model/mapper'
 /**
  * The feed on the device against the server's `listEvents`: real writes on the throwaway DB, what the member's
  * device would hold (`SyncedWorld`, PowerSync's own rules engine) loaded into a Node PowerSync database, and the
@@ -8,6 +9,7 @@ import { toEvent, type EventListItem } from '$lib/entities/feed/event/model/mapp
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { queries } from '$lib/sync/zero/query/queries'
+import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import * as statements from '@grnyte/shared/powersync/sql'
 import { PowerSyncDatabase } from '@powersync/node'
@@ -20,6 +22,8 @@ import { toEventRow, windowAnswer, windowParameters, type WindowRow } from '../s
 import { ascentEvents, dropSeededRegions, seedFeedRegion, settle, type SeededRegion } from '../syncFlags.fixture'
 
 type Args = Parameters<typeof queries.listEvents>[0]
+
+type Item = EventListItem<EventEntity>
 type Region = NonNullable<Awaited<ReturnType<typeof seedEventRegion>>>
 
 const REGION_NAME = '__feed_device_region__'
@@ -71,11 +75,11 @@ afterAll(async () => {
 const syncDevice = (authId: string) => loadDevice(db, authId, (table) => sql`select * from ${sql('public.' + table)}`)
 
 // `true`: `syncDevice` syncs every stream, members included, so a missing user row is never coming.
-const cards = (rows: { card: null | string }[]): EventListItem[] =>
+const cards = (rows: { card: null | string }[]): Item[] =>
   rows.flatMap((row) => (row.card == null ? [] : [toEvent(toEventRow(row.card), [], true)]))
 
 // `files.created_at` keeps microseconds, which every PowerSync file read cuts to ms (`rows.ts`, `ms`): not this change's.
-const toMs = (item: EventListItem): EventListItem =>
+const toMs = (item: Item): Item =>
   item.entity?.files == null
     ? item
     : {
@@ -91,7 +95,7 @@ async function aboutDeleted(): Promise<Set<number>> {
   return new Set(rows.map((row) => row.id))
 }
 
-async function device(args: Args): Promise<{ complete: boolean; items: EventListItem[] }> {
+async function device(args: Args): Promise<{ complete: boolean; items: Item[] }> {
   const { cards: found, complete } = windowAnswer(await deviceWindow(args), args.limit ?? 50, args.after)
   return { complete, items: cards(found.map((card) => ({ card }))) }
 }
@@ -101,7 +105,7 @@ async function deviceWindow(args: Args): Promise<WindowRow[]> {
   return db.getAll<WindowRow>(statements.EVENT_WINDOW_SQL, windowParameters({ ...args, limit: args.limit ?? 50 }))
 }
 
-async function server(args: Args, authId = region.ctx.authUserId): Promise<EventListItem[]> {
+async function server(args: Args, authId = region.ctx.authUserId): Promise<Item[]> {
   const ctx = { authUserId: authId, pageState: await getUserPermissions(authId) }
   const rows = (await zero.run(queries.listEvents.fn({ args, ctx }) as never)) as Parameters<typeof toEvent>[0][]
   return rows.map((row) => toMs(toEvent(row, [])))
@@ -112,7 +116,7 @@ describe.skipIf(!reachable)('the feed window on the device', () => {
 
   it('draws the first page as the server does, cards and order', async () => {
     const gone = await aboutDeleted()
-    const live = (items: EventListItem[]) => items.filter((item) => !gone.has(item.id))
+    const live = (items: Item[]) => items.filter((item) => !gone.has(item.id))
     const ours = await device({ limit: 50, regionFk: region.regionId })
     expect(ours.complete).toBe(true)
     expect(live(ours.items)).toEqual(live(await server({ limit: 50, regionFk: region.regionId })))
@@ -135,12 +139,12 @@ describe.skipIf(!reachable)('the feed window on the device', () => {
   })
 
   it('narrows by category, region and cursor as the server does', async () => {
-    const ids = async (items: Promise<EventListItem[] | { items: EventListItem[] }>) => {
+    const ids = async (items: Promise<Item[] | { items: Item[] }>) => {
       const answer = await items
       return (Array.isArray(answer) ? answer : answer.items).map((item) => item.id)
     }
     const [newest, second] = await server({ limit: 50, regionFk: region.regionId })
-    const cursor = (item: EventListItem) => ({ createdAt: item.createdAt, id: item.id })
+    const cursor = (item: Item) => ({ createdAt: item.createdAt, id: item.id })
     for (const args of [
       { category: 'ascent' as const, limit: 50, regionFk: region.regionId },
       { category: 'update' as const, limit: 50, regionFk: region.regionId },
@@ -275,7 +279,7 @@ describe.skipIf(!reachable)('the horizon', () => {
   }, 120_000)
 
   it('answers exactly down to the horizon and says when it cannot go further', async () => {
-    const ids = (items: EventListItem[]) => items.map((item) => item.id)
+    const ids = (items: Item[]) => items.map((item) => item.id)
     for (const category of ['ascent', 'update'] as const) {
       const args = { category, limit: 100, regionFk: seeded.region }
       const ours = await device(args)

@@ -66,14 +66,6 @@ export interface MediaFile {
 export type VideoReadiness = (typeof videoReadiness)[number]
 
 /**
- * Which word a file is: the one test, so the sentence a removal STORES and the sentence a feed
- * card SAYS can never disagree about the same row.
- */
-export function mediaWord(file: { bunnyStreamFk: null | string | undefined }): 'photo' | 'video' {
-  return file.bunnyStreamFk == null ? 'photo' : 'video'
-}
-
-/**
  * A credit URL. The scheme filter is the point: a bare `z.url()` takes `javascript:` and `data:`,
  * and this value ends up in an `href`. The client gate lives in a component, so a direct command
  * call would otherwise walk straight past it.

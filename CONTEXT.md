@@ -366,7 +366,7 @@ An `update` event on an area, block, route or file: somebody changed a column on
 The narrowest reading of "an edit", and the only thing the feed may draw at compact tier.
 Deliberately not three neighbours it keeps being merged with: the `notifyGuidebookEdits`
 setting, which is broader in both directions (every verb, and everything that is not an
-ascent or a person); `BURST_OBJECT_TYPES` in `grouping.ts`, which asks which objects share
+ascent or a person); `BURST_OBJECT_TYPES` in the shared `grouping.ts`, which asks which objects share
 a burst card and excludes files; and a `delete`, a role change or an ascent correction,
 none of which are background. Three sets, three questions.
 
@@ -401,7 +401,7 @@ which of the two it means: "Jonas edited Mara's ascent", never "Jonas edited an 
 
 **group**
 Events folded into one card: one actor, one kind of doing, close in time. First match wins and
-the kinds are `EventGroupKind` in `grouping.ts`. None is a stored entity, they exist only for
+the kinds are `EventGroupKind` in the shared `grouping.ts`. None is a stored entity, they exist only for
 the feed.
 
 **headline verb**
@@ -423,12 +423,12 @@ raw values, never resolved copy and never a formatted string), because the unit,
 the grading scale belong to whoever is reading.
 
 **change kind**
-Which shape a change line takes. The set is `ChangeKind` in `change.ts`; a column declares its
-own in its catalogue entry in `verbs.ts`, next to its label, so a column states how it renders
+Which shape a change line takes. The set is `ChangeKind` in the shared `verbs.ts`; a column declares its
+own in its catalogue entry there, next to its label, so a column states how it renders
 where it states what it is called. A `pair` also declares the `format` its two chips read through.
 
 **entity ref**
-What a card row points at: an id plus an `EventObjectType` (`EventEntityRef` in `entity.ts`),
+What a card row points at: an id plus an `EventObjectType` (`EventEntityRef` in the shared `entity.ts`),
 derived from the event's real foreign keys, never a stored polymorphic pair.
 
 **tombstone**

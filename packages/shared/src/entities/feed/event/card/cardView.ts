@@ -1,25 +1,24 @@
-import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
-import { mediaWord, type MediaFile } from '$lib/entities/guidebook/file/model/dto'
-import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
-import type { Author } from '$lib/entities/ref/displayName'
-import type { MessageKey } from '$lib/ui/i18n/message'
-import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
-import { changeViews, storedMedia, type ChangeView, type MediaWord } from '../change/change'
-import type { EventGroupKind } from '../feed/grouping'
+import type { CardLine } from '#entities/feed/event/card/line'
+import { verbEntry, verbKey } from '#entities/feed/event/card/verbs'
 import {
   catalogueParentRef,
   eventEntityKey,
   eventRefs,
   lineRef,
-  type EventEntity,
   type EventEntityMap,
   type EventEntityRef,
-} from '../model/entity'
-import type { CardLine } from './text/line'
-import { verbEntry, verbKey } from './text/verbs'
+} from '#entities/feed/event/entity'
+import type { EventGroupKind } from '#entities/feed/event/grouping'
+import type { CardEntity, EventActor } from '#entities/feed/event/item'
+import type { MessageKey } from '#i18n/messages'
+import { calendarDay } from '#i18n/relativeTime'
+import { mediaWord, storedMedia, type MediaWord } from '#media/word'
+
+/** A photo or a video, in the caller's own type. */
+export type CardFile<E extends CardEntity = CardEntity> = NonNullable<E['files']>[number]
 
 /** The lines one group of events produced. Built by `eventCard` from an `EventGroup`. */
-export interface CardGroup {
+export interface CardGroup<E extends CardEntity = CardEntity> {
   /** The actor, null once they deleted their account. Every group key but a batch's carries one; a batch takes its newest event's. */
   actorFk: null | number
   /** How many events a batch holds, off its head. */
@@ -30,7 +29,7 @@ export interface CardGroup {
   id: string
   kind: EventGroupKind
   /** The region a batch ran in: its card's one row. */
-  region?: EventEntity
+  region?: E
   /**
    * Newest first, with one deliberate exception: a group that merged an upload into the create it
    * belongs to leads with that create, since the headline reads the card's verb off the front.
@@ -65,7 +64,7 @@ export interface CardHeadline {
  * tombstone once the thing it names is gone. There is no pending state, because an entity arrives
  * nested with the row that names it and there is no second wave to wait for.
  */
-export interface CardRow {
+export interface CardRow<E extends CardEntity = CardEntity> {
   /**
    * What THIS ascent was logged with, when one of the lines behind the row logged it.
    *
@@ -75,7 +74,7 @@ export interface CardRow {
    * already say what moved.
    */
   ascent: CardAscent | undefined
-  entity: EventEntity | undefined
+  entity: E | undefined
   /** The name to show on a tombstone, taken off the newest line that named the entity. */
   name: string | undefined
   /** What the climber wrote about this ascent, quoted under its row. Unlike {@link ascent} an
@@ -94,13 +93,11 @@ export interface CardRow {
  * component is what genuinely cannot leave it: the relative clock, the grade labels that
  * need `globalState`, and the expand toggle.
  */
-export interface CardView {
-  /** Who acted, to draw: see `toActor`. */
-  actor: Author
+export interface CardView<E extends CardEntity = CardEntity> {
+  /** Who acted, to draw. */
+  actor: EventActor
   /** Who acted, so the face beside the headline can lead to them. */
   actorFk: null | number
-  /** The expanded half: one decided line per changed column. See `change.ts`. */
-  changes: ChangeView[]
   /**
    * When the ascents on this card were climbed, if that is a different calendar day from the
    * one they were logged on. Absent otherwise: same-day logging is the norm, and repeating the
@@ -118,9 +115,9 @@ export interface CardView {
    * for an entity deleted without its name ever being stored or added without one.
    */
   entityUnnamed: boolean
-  files: MediaFile[]
+  files: CardFile<E>[]
   /** The pin a block was placed with, when this is the card that placed it. */
-  geolocation: Geolocation | undefined
+  geolocation: E['geolocation']
   headline: CardHeadline
   /** `{#each}` key. Carried through from the group so a card keeps its expand state. */
   id: string
@@ -128,7 +125,7 @@ export interface CardView {
   mine: boolean
   /** Rows beyond {@link MAX_ROWS}, reported as a count instead of rendered. */
   overflowCount: number
-  rows: CardRow[]
+  rows: CardRow<E>[]
   summary: MessagePart[] | undefined
 }
 
@@ -163,13 +160,12 @@ interface CardVerb {
  * to where the reader already is. Only the rows drop; the headline still names it, because the
  * sentence is one translated string and German puts the participle after the object.
  */
-export function cardView(
-  group: CardGroup,
-  entities: EventEntityMap | undefined,
+export function cardView<E extends CardEntity>(
+  group: CardGroup<E>,
+  entities: EventEntityMap<E> | undefined,
   currentUserFk: number | undefined,
-  topos?: ReadonlyMap<number, TopoView>,
   omit?: EventEntityRef,
-): CardView {
+): CardView<E> {
   if (group.kind === 'batch') {
     return batchView(group, currentUserFk)
   }
@@ -283,7 +279,7 @@ export function cardView(
   // row, once a card that places two blocks at once is a thing anybody does.
   const lone = created.length === 1 ? created[0] : undefined
 
-  const rows = rowRefs.slice(0, MAX_ROWS).map((ref): CardRow => {
+  const rows = rowRefs.slice(0, MAX_ROWS).map((ref): CardRow<E> => {
     const entity = entityOf(ref)
     // The lines that put this row on the card, not the group's newest line: a burst spanning two
     // deleted routes must not label both tombstones with the same name, and a session's five rows
@@ -318,7 +314,6 @@ export function cardView(
   return {
     actor: newest.actor,
     actorFk: group.actorFk,
-    changes: changeViews(group.rows, { entities, topos }),
     climbedAt: climbedAt != null && climbedAt !== calendarDay(group.createdAt) ? climbedAt : undefined,
     climberName: climber?.climberName ?? recorded?.climberName,
     createdAt: group.createdAt,
@@ -347,7 +342,7 @@ export function cardView(
  * invitation deliberately has no hydrated subject at all, so a digest that consulted the database
  * alone would announce both with `common_unnamed`.
  */
-export function headlineEntityName(line: CardLine, entity: EventEntity | null | undefined): string | undefined {
+export function headlineEntityName(line: CardLine, entity: CardEntity | null | undefined): string | undefined {
   const entry = verbEntry(line)
 
   // A stored subject is never the hydrated one: an invitation names an address the invitee
@@ -369,14 +364,13 @@ export function headlineEntityName(line: CardLine, entity: EventEntity | null | 
 
 /** An import as one card: its headline over the region it ran in, since its thousands of rows say
  *  nothing a reader can act on. */
-function batchView(group: CardGroup, currentUserFk: number | undefined): CardView {
+function batchView<E extends CardEntity>(group: CardGroup<E>, currentUserFk: number | undefined): CardView<E> {
   const newest = group.rows[0]
   const mine = currentUserFk != null && group.actorFk === currentUserFk
 
   return {
     actor: newest.actor,
     actorFk: group.actorFk,
-    changes: [],
     climbedAt: undefined,
     climberName: undefined,
     createdAt: group.createdAt,
@@ -539,7 +533,7 @@ function headlineName({
   newest: CardLine
   placeName: string | undefined
   spoken: CardLine | undefined
-  subject: EventEntity | null | undefined
+  subject: CardEntity | null | undefined
   subjects: number
 }): string | undefined {
   // An upload names what it was attached to, never the file: a file's own name is a cuid.
@@ -573,7 +567,7 @@ function headlineName({
  * type. A grade of nothing and a rating of no stars is what every ascent starts as, so drawing
  * the strip for one would put an empty row of placeholders on most session cards.
  */
-function loggedAscent(entity: EventEntity | null | undefined): CardAscent | undefined {
+function loggedAscent(entity: CardEntity | null | undefined): CardAscent | undefined {
   if (entity?.ascentType == null) {
     return undefined
   }

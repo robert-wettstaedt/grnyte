@@ -12,12 +12,6 @@ import { defineConfig } from 'vitest/config'
  */
 const PROJECT = process.env.STRYKER_PROJECT === 'server' ? 'server' : 'browser'
 
-/**
- * Stryker forces `pool: 'threads'`, and a worker thread keeps the timezone it started with: a test
- * that reassigns `process.env.TZ` mid-run reads the old zone and fails the initial test run.
- */
-const THREAD_HOSTILE_TESTS = ['src/lib/entities/feed/event/card/cardView.test.ts']
-
 if (PROJECT === 'server') {
   // Stryker gives each test-runner child `STRYKER_MUTATOR_WORKER`, and the script starts one
   // Postgres per worker at `STRYKER_DB_BASE_PORT + i`. Assigned before `vite.config.ts` is imported,
@@ -30,21 +24,9 @@ if (PROJECT === 'server') {
 
 const { default: baseConfig } = await import('../vite.config.ts')
 
-const project = (baseConfig.test?.projects ?? []).flatMap((candidate) => {
-  if (typeof candidate !== 'object' || !('test' in candidate) || candidate.test?.name !== PROJECT) {
-    return []
-  }
-  if (PROJECT === 'server') {
-    return [candidate]
-  }
-
-  return [
-    {
-      ...candidate,
-      test: { ...candidate.test, exclude: [...(candidate.test?.exclude ?? []), ...THREAD_HOSTILE_TESTS] },
-    },
-  ]
-})
+const project = (baseConfig.test?.projects ?? []).filter(
+  (candidate) => typeof candidate === 'object' && 'test' in candidate && candidate.test?.name === PROJECT,
+)
 
 export default defineConfig({
   ...baseConfig,

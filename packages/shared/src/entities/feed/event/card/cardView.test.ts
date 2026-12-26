@@ -1,12 +1,11 @@
+import { cardView, type CardGroup } from '#entities/feed/event/card/cardView'
+import type { CardLine } from '#entities/feed/event/card/line'
+import { entityMap, group, line } from '#entities/feed/event/card/line.harness'
+import { WRITTEN_ROWS } from '#entities/feed/event/card/verbs'
+import type { EventEntityMap, EventEntityRef } from '#entities/feed/event/entity'
+import type { CardEntity } from '#entities/feed/event/item'
 import { describe, expect, it } from 'vitest'
-import type { EventEntity, EventEntityMap } from '../model/entity'
-import type { EventEntityRef } from '../model/entity'
-import { cardView, type CardGroup } from './cardView'
-import type { CardLine } from './text/line'
-import { entityMap, group, line } from './text/line.fixture'
-import { WRITTEN_ROWS } from './text/verbs'
 
-/** The card for a set of events, folded exactly as the feed folds them. */
 /**
  * The card those lines make.
  *
@@ -21,10 +20,10 @@ function card(
   omit?: EventEntityRef,
   kind?: CardGroup['kind'],
 ) {
-  return cardView(group(rows, kind), entities, currentUserFk, undefined, omit)
+  return cardView(group(rows, kind), entities, currentUserFk, omit)
 }
 
-const route = (name: string): EventEntity => ({ name, row: 'route' })
+const route = (name: string): CardEntity => ({ name })
 
 /** One logged ascent, which groups into a session keyed on the climber alone. */
 function ascentRow(partial: Partial<CardLine>): CardLine {
@@ -55,7 +54,7 @@ describe('batch card', () => {
   ]
 
   it('says who imported how many changes, under the region and nothing else', () => {
-    const region: EventEntity = { name: 'Frankenjura', row: 'area' }
+    const region: CardEntity = { name: 'Frankenjura' }
     const view = cardView({ ...group(rows, 'batch'), region }, undefined, undefined)
 
     expect(view.headline.key).toBe('events_groupImport')
@@ -63,7 +62,6 @@ describe('batch card', () => {
     expect(view.summary).toBeUndefined()
     expect(view.rows.map((row) => row.entity)).toEqual([region])
     expect(view.overflowCount).toBe(0)
-    expect(view.changes).toEqual([])
     expect(view.geolocation).toBeUndefined()
   })
 
@@ -224,7 +222,7 @@ describe('headline keys', () => {
     ])
   })
 
-  // The catalogue is type-checked against paraglide, so this is about the lookup rather than
+  // The catalogue is type-checked against the messages, so this is about the lookup rather than
   // the keys: a row the mutation layer writes must find its own entry, not degrade past it.
   it('resolves every event the mutation layer writes to its catalogue entry', () => {
     const degraded = WRITTEN_ROWS.map((partial) => ({
@@ -284,10 +282,7 @@ describe('headline name', () => {
     const rows = [line({ oldValue: '', parentId: '400', parentType: 'block', verb: 'delete' })]
     const entities = entityMap([
       [{ id: '1', type: 'route' }, null],
-      [
-        { id: '400', type: 'block' },
-        { name: 'Nordblock', row: 'block' },
-      ],
+      [{ id: '400', type: 'block' }, { name: 'Nordblock' }],
     ])
 
     expect(card(rows, entities).entityName).toBeUndefined()
@@ -320,12 +315,7 @@ describe('headline name', () => {
       line({ columnName: 'name', id: 1, objectId: '1', parentId: '400', parentType: 'block' }),
       line({ columnName: 'rating', id: 2, objectId: '2', parentId: '400', parentType: 'block' }),
     ]
-    const entities = entityMap([
-      [
-        { id: '400', type: 'block' },
-        { name: 'Nordblock', row: 'block' },
-      ],
-    ])
+    const entities = entityMap([[{ id: '400', type: 'block' }, { name: 'Nordblock' }]])
 
     expect(card(rows, entities).entityName).toBe('Nordblock')
   })
@@ -459,12 +449,7 @@ describe('summary', () => {
         parentType: 'block',
       }),
     ]
-    const entities = entityMap([
-      [
-        { id: '400', type: 'block' },
-        { name: 'Nordblock', row: 'block' },
-      ],
-    ])
+    const entities = entityMap([[{ id: '400', type: 'block' }, { name: 'Nordblock' }]])
     const view = card(rows, entities)
 
     expect(view.entityName).toBe('Nordblock')
@@ -527,13 +512,13 @@ describe('person and owner', () => {
     const own = entityMap([
       [
         { id: '9', type: 'ascent' },
-        { climberFk: 7, name: 'Rampe', row: 'route' },
+        { climberFk: 7, name: 'Rampe' },
       ],
     ])
     const theirs = entityMap([
       [
         { id: '9', type: 'ascent' },
-        { climberFk: 3, name: 'Rampe', row: 'route' },
+        { climberFk: 3, name: 'Rampe' },
       ],
     ])
 
@@ -584,11 +569,11 @@ describe('person and owner', () => {
     const entities = entityMap([
       [
         { id: '9', type: 'ascent' },
-        { climberFk: 7, name: 'Karma', row: 'route' },
+        { climberFk: 7, name: 'Karma' },
       ],
       [
         { id: 'f1', type: 'file' },
-        { files: [{ bunnyStreamFk: 'guid', id: 'f1' } as never], name: '', row: 'none' },
+        { files: [{ bunnyStreamFk: 'guid', id: 'f1' }], name: '' },
       ],
     ])
 
@@ -609,14 +594,8 @@ describe('uploads', () => {
     })
 
   const block = entityMap([
-    [
-      { id: '400', type: 'block' },
-      { name: 'Nordblock', row: 'block' },
-    ],
-    [
-      { id: 'f1', type: 'file' },
-      { name: 'Nordblock', row: 'none' },
-    ],
+    [{ id: '400', type: 'block' }, { name: 'Nordblock' }],
+    [{ id: 'f1', type: 'file' }, { name: 'Nordblock' }],
   ])
 
   it('names what the photo landed on, never the file', () => {
@@ -639,9 +618,9 @@ describe('uploads', () => {
   it('says which kind of media landed, and neither word for a mixed submit', () => {
     // Off the hydrated file rather than the row: the row records that a file was added and
     // nothing about what it was, so every upload logged before this would read as a photo.
-    const file = (id: string, video: boolean): [{ id: string; type: 'file' }, EventEntity] => [
+    const file = (id: string, video: boolean): [{ id: string; type: 'file' }, CardEntity] => [
       { id, type: 'file' },
-      { files: [{ bunnyStreamFk: video ? 'guid' : undefined, id } as never], name: '', row: 'none' },
+      { files: [{ bunnyStreamFk: video ? 'guid' : undefined, id }], name: '' },
     ]
     const rows = [1, 2].map((n) => upload({ createdAt: 60_000 * n, id: n, objectId: `f${n}` }))
     const mediaOf = (entries: Parameters<typeof entityMap>[0]) => card(rows, entityMap(entries)).headline.params.media
@@ -656,7 +635,7 @@ describe('uploads', () => {
     // Logging an ascent with a clip is one card built from two rows, and both of them answer
     // with the same file: the ascent hydrates with it hanging off it, the upload row hydrates
     // with it directly. The thumbnails are keyed by file id, so a second copy is a crash.
-    const clip = [{ bunnyStreamFk: 'guid', id: 'f1' }] as never
+    const clip = [{ bunnyStreamFk: 'guid', id: 'f1' }]
     const rows = [
       ascentRow({ createdAt: 0, id: 1, objectId: '9001', parentId: '500' }),
       upload({ createdAt: 60_000, id: 2, objectId: 'f1', parentId: '9001', parentType: 'ascent' }),
@@ -664,11 +643,11 @@ describe('uploads', () => {
     const entities = entityMap([
       [
         { id: '9001', type: 'ascent' },
-        { ascentType: 'flash', files: clip, name: 'Rampe', row: 'route' },
+        { ascentType: 'flash', files: clip, name: 'Rampe' },
       ],
       [
         { id: 'f1', type: 'file' },
-        { files: clip, name: '', row: 'none' },
+        { files: clip, name: '' },
       ],
     ])
 
@@ -690,32 +669,26 @@ describe('uploads', () => {
   // name is a cuid and its only page is the media viewer, so a row for it leads nowhere.
   it('renders the parent as the row for an upload, and the file as its media', () => {
     const entities = entityMap([
-      [
-        { id: '400', type: 'block' },
-        { name: 'Nordblock', row: 'block' },
-      ],
+      [{ id: '400', type: 'block' }, { name: 'Nordblock' }],
       [
         { id: 'f1', type: 'file' },
-        { files: [{ id: 'f1' } as never], name: 'Nordblock', row: 'none' },
+        { files: [{ bunnyStreamFk: null, id: 'f1' }], name: 'Nordblock' },
       ],
     ])
     const view = card([upload({ id: 1, objectId: 'f1' })], entities)
 
     expect(view.rows.map((row) => row.ref)).toEqual([{ id: '400', type: 'block' }])
-    expect(view.rows.map((row) => row.entity?.row)).toEqual(['block'])
+    expect(view.rows.map((row) => row.entity?.name)).toEqual(['Nordblock'])
     expect(view.files).toHaveLength(1)
   })
 
   // Five photos from one submit all name the same parent, so the card shows one row, not five.
   it('collapses a multi-file upload onto the one parent row', () => {
     const entities = entityMap([
-      [
-        { id: '400', type: 'block' },
-        { name: 'Nordblock', row: 'block' },
-      ],
-      ...Array.from({ length: 3 }, (_, index): [{ id: string; type: 'file' }, EventEntity] => [
+      [{ id: '400', type: 'block' }, { name: 'Nordblock' }],
+      ...Array.from({ length: 3 }, (_, index): [{ id: string; type: 'file' }, CardEntity] => [
         { id: `f${index}`, type: 'file' },
-        { files: [{ id: `f${index}` } as never], name: 'Nordblock', row: 'none' },
+        { files: [{ bunnyStreamFk: null, id: `f${index}` }], name: 'Nordblock' },
       ]),
     ])
     const view = card(
@@ -730,32 +703,13 @@ describe('uploads', () => {
   // A member who was removed is out of the region, so their row is a dead end even while the
   // entity still hydrates. The headline still names them.
   it('renders no row for a member removal or a departure', () => {
-    const entities = entityMap([
-      [
-        { id: '5', type: 'user' },
-        { name: 'Mara Lindqvist', row: 'user' },
-      ],
-    ])
+    const entities = entityMap([[{ id: '5', type: 'user' }, { name: 'Mara Lindqvist' }]])
     const removed = card([line({ columnName: 'role', objectId: '5', objectType: 'user', verb: 'remove' })], entities)
     const left = card([line({ columnName: 'membership', objectId: '5', objectType: 'user', verb: 'leave' })], entities)
 
     expect(removed.rows).toEqual([])
     expect(removed.entityName).toBe('Mara Lindqvist')
     expect(left.rows).toEqual([])
-  })
-})
-
-// The change list itself is `change.ts`, tested there. What belongs to the card is that it
-// carries one, decided from the same rows the headline read.
-describe('changes', () => {
-  it('carries a line per column the catalogue knows, and none for a create', () => {
-    const rows = [
-      line({ columnName: 'gradeFk', createdAt: 2, id: 1 }),
-      line({ columnName: 'somethingNobodyWrites', createdAt: 1, id: 2 }),
-    ]
-
-    expect(card(rows).changes.map((change) => change.kind)).toEqual(['grade'])
-    expect(card([line({ verb: 'create' })]).changes).toEqual([])
   })
 })
 
@@ -768,7 +722,7 @@ describe('create cards', () => {
     const entities = entityMap([
       [
         { id: '400', type: 'block' },
-        { geolocation: pin, name: 'Nordblock', row: 'block' },
+        { geolocation: pin, name: 'Nordblock' },
       ],
     ])
 
@@ -776,12 +730,7 @@ describe('create cards', () => {
   })
 
   it('draws no pin for a block created without one', () => {
-    const entities = entityMap([
-      [
-        { id: '400', type: 'block' },
-        { name: 'Nordblock', row: 'block' },
-      ],
-    ])
+    const entities = entityMap([[{ id: '400', type: 'block' }, { name: 'Nordblock' }]])
 
     expect(card([blockRow()], entities).geolocation).toBeUndefined()
   })
@@ -790,7 +739,7 @@ describe('create cards', () => {
     const entities = entityMap([
       [
         { id: '400', type: 'block' },
-        { geolocation: pin, name: 'Nordblock', row: 'block' },
+        { geolocation: pin, name: 'Nordblock' },
       ],
     ])
 
@@ -809,7 +758,6 @@ describe('create cards', () => {
           ascentType: 'flash',
           humidity: 45,
           name: 'Rampe',
-          row: 'route',
           temperature: 18,
         },
       ],
@@ -828,11 +776,11 @@ describe('create cards', () => {
     const entities = entityMap([
       [
         { id: '9001', type: 'ascent' },
-        { ascentGradeFk: 14, ascentType: 'flash', name: 'Rampe', note: 'First go.', row: 'route' },
+        { ascentGradeFk: 14, ascentType: 'flash', name: 'Rampe', note: 'First go.' },
       ],
       [
         { id: '9002', type: 'ascent' },
-        { ascentGradeFk: 9, ascentRating: 2, ascentType: 'attempt', name: 'Riss', row: 'route' },
+        { ascentGradeFk: 9, ascentRating: 2, ascentType: 'attempt', name: 'Riss' },
       ],
     ])
 
@@ -850,7 +798,7 @@ describe('create cards', () => {
     const entities = entityMap([
       [
         { id: '9001', type: 'ascent' },
-        { ascentGradeFk: 14, ascentType: 'flash', name: 'Rampe', row: 'route' },
+        { ascentGradeFk: 14, ascentType: 'flash', name: 'Rampe' },
       ],
     ])
 
@@ -868,7 +816,7 @@ describe('create cards', () => {
     const entities = entityMap([
       [
         { id: '9001', type: 'ascent' },
-        { ascentRating: 0, ascentType: 'flash', name: 'Rampe', row: 'route' },
+        { ascentRating: 0, ascentType: 'flash', name: 'Rampe' },
       ],
     ])
 
@@ -887,7 +835,7 @@ describe('climb date', () => {
       entityMap([
         [
           { id: '9001', type: 'ascent' },
-          { ascentType: 'flash', climbedAt, name: 'Rampe', row: 'route' },
+          { ascentType: 'flash', climbedAt, name: 'Rampe' },
         ],
       ]),
     ).climbedAt
@@ -939,11 +887,11 @@ describe('climb date', () => {
     const entities = entityMap([
       [
         { id: '9001', type: 'ascent' },
-        { ascentType: 'flash', climbedAt: DAY, name: 'Rampe', row: 'route' },
+        { ascentType: 'flash', climbedAt: DAY, name: 'Rampe' },
       ],
       [
         { id: '9002', type: 'ascent' },
-        { ascentType: 'flash', climbedAt: 0, name: 'Kante', row: 'route' },
+        { ascentType: 'flash', climbedAt: 0, name: 'Kante' },
       ],
     ])
 

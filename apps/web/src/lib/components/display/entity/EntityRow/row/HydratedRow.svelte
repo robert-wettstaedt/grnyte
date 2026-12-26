@@ -7,9 +7,10 @@
 -->
 <script lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
-  import type { CardRow } from '$lib/entities/feed/event/card/cardView'
+  import type { EventEntity } from '$lib/entities/feed/event/model/entity'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { resolveMessage, type MessageKey } from '$lib/ui/i18n/message'
+  import type { CardRow } from '@grnyte/shared/entities/feed/event/card/cardView'
   import type { EventObjectType } from '@grnyte/shared/entities/feed/event/object'
   import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
   import AreaRow from '../AreaRow.svelte'
@@ -18,7 +19,7 @@
   import UserRow from '../UserRow.svelte'
 
   interface Props {
-    row: CardRow
+    row: CardRow<EventEntity>
     /** Passed through to the row primitives. `option` is the flat, tighter row for nesting
      *  inside another card; `card` is the bordered list item. */
     variant?: 'card' | 'option'

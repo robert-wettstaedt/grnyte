@@ -1,7 +1,7 @@
 import type { Author } from '$lib/entities/ref/displayName'
 import type { MessageKey } from '$lib/ui/i18n/message'
+import type { CardLine } from '@grnyte/shared/entities/feed/event/card/line'
 import { isDatedMoment } from '@grnyte/shared/i18n/relativeTime'
-import type { CardLine } from './line'
 
 /**
  * The one line a detail page shows above its log: who last touched this record, and when.

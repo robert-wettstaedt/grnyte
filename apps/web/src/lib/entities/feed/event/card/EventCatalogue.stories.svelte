@@ -20,7 +20,7 @@
   import { EVENT_CASES } from '$lib/entities/feed/event/cases/index'
   import type { CaseDomain, EventCase } from '$lib/entities/feed/event/cases/types'
   import { ME } from '$lib/entities/feed/event/cases/world'
-  import { groupEvents } from '$lib/entities/feed/event/feed/grouping'
+  import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
   import { defineMeta } from '@storybook/addon-svelte-csf'
   import EventCard from './EventCard.svelte'
 

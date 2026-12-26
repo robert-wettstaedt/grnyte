@@ -11,12 +11,13 @@
   import RelativeTime from '$lib/components/display/text/RelativeTime.svelte'
   import Avatar from '$lib/components/display/visual/Avatar.svelte'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
-  import type { CardRow } from '$lib/entities/feed/event/card/cardView'
-  import type { EventEntityRef } from '$lib/entities/feed/event/model/entity'
+  import type { EventEntity } from '$lib/entities/feed/event/model/entity'
   import MediaTile from '$lib/entities/guidebook/file/media/gallery/MediaTile.svelte'
   import { regionCrumb } from '$lib/entities/membership/region/model/mapper'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'
+  import type { CardRow } from '@grnyte/shared/entities/feed/event/card/cardView'
+  import type { EventEntityRef } from '@grnyte/shared/entities/feed/event/entity'
   import type { NotificationListItem } from '../model/dto'
   import { isReportNotice, notificationView } from './caption'
 
@@ -77,7 +78,7 @@
         }`
   })
 
-  const rowFor = (ref: EventEntityRef): CardRow => ({
+  const rowFor = (ref: EventEntityRef): CardRow<EventEntity> => ({
     // Neither on an inbox row. The strip and the note are what a feed card says ABOUT an ascent it
     // is reporting; a notification is one line telling you it happened, and the ascent's own
     // screen is one tap away.

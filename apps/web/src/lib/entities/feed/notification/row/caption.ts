@@ -1,8 +1,8 @@
-import type { EventEntityRef } from '$lib/entities/feed/event/model/entity'
 import { roleLabelFor } from '$lib/entities/membership/rolePermission/model/mapper'
 import type { RemovableKind, RemovedItem } from '$lib/entities/moderation/moderation/model/dto'
 import type { ReportNotice } from '$lib/entities/moderation/report/model/dto'
 import type { MessageKey, MessageOptions } from '$lib/ui/i18n/message'
+import type { EventEntityRef } from '@grnyte/shared/entities/feed/event/entity'
 import { sourceTraits } from '@grnyte/shared/push/sourceType'
 import type { NotificationListItem, NotificationSourceType } from '../model/dto'
 

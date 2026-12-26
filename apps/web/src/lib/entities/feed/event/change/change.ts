@@ -1,16 +1,18 @@
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import { type Coords } from '$lib/map/base/map'
-import type { MessageKey } from '$lib/ui/i18n/message'
+import type { CardLine } from '@grnyte/shared/entities/feed/event/card/line'
+import { verbEntry, type PairFormat, type VerbField } from '@grnyte/shared/entities/feed/event/card/verbs'
+import { eventEntityKey, lineRef, type EventEntityMap } from '@grnyte/shared/entities/feed/event/entity'
 import { diffTopoLines, type TopoLineDiff, type TopoLineState } from '@grnyte/shared/entities/guidebook/topo/change'
 import { parseCoords, type StoredCoords } from '@grnyte/shared/geo/coords'
 import { haversineMetres } from '@grnyte/shared/geo/distance'
+import type { MessageKey } from '@grnyte/shared/i18n/messages'
 import { sourceHost } from '@grnyte/shared/media/videos'
+import { storedMedia, type MediaWord } from '@grnyte/shared/media/word'
 import { getGradeBand, type GradeBand } from '@grnyte/shared/theme/colors'
 import { convertPathToPoints, type TopoPoint } from '@grnyte/shared/topo/path'
 import { diffWords } from 'diff'
-import type { CardLine } from '../card/text/line'
-import { verbEntry, type VerbField } from '../card/text/verbs'
-import { eventEntityKey, lineRef, type EventEntityMap } from '../model/entity'
+import type { EventEntity } from '../model/entity'
 
 /**
  * What one changed column says, decided before any markup touches it.
@@ -26,14 +28,10 @@ import { eventEntityKey, lineRef, type EventEntityMap } from '../model/entity'
 /** What the change lines need beyond the rows themselves. */
 export interface ChangeContext {
   /** Hydration, for the approach paths a location thumbnail draws. */
-  entities?: EventEntityMap
+  entities?: EventEntityMap<EventEntity>
   /** The topo photos those rows changed, keyed by `topos.id`. */
   topos?: ReadonlyMap<number, TopoView>
 }
-
-/** Which of the eleven shapes a change line takes. Declared by the catalogue, in `verbs.ts`. */
-export type ChangeKind =
-  'ascentType' | 'chips' | 'file' | 'grade' | 'location' | 'pair' | 'prose' | 'rating' | 'source' | 'tags' | 'topo'
 
 /** A pin on a change line's map thumbnail. Structurally a `StaticMapPoint`, declared here so
  *  a pure module does not import from a component; the markup's props check the two agree. */
@@ -96,16 +94,6 @@ export type ChangeView = ChangeBase &
     | { kind: 'file'; media: MediaWord }
   )
 
-/**
- * Which word a sentence about media uses. `none` covers three cases that all have to read
- * the same way: nothing has synced yet, the file is gone, and a submit that mixed the two,
- * where neither "photo" nor "video" is true of the card.
- */
-export type MediaWord = 'none' | 'photo' | 'video'
-
-/** Which formatter a `pair`'s two chips read through. `text` shows the value as stored. */
-export type PairFormat = 'date' | 'humidity' | 'name' | 'role' | 'temperature' | 'text'
-
 /** One run of a prose diff: text that survived the edit, text it added, text it took out. */
 export interface ProseSegment {
   kind: 'added' | 'removed' | 'same'
@@ -162,15 +150,6 @@ export function changeViews(rows: readonly CardLine[], ctx: ChangeContext = {}):
     const field = verbEntry(line)?.field
     return field == null ? [] : [changeView(line, field, ctx)]
   })
-}
-
-/**
- * The word a removal row stored for the file it removed, or `none` for one written before
- * they did. Also the card's headline word for a removal, which is why it lives here rather
- * than in `card.ts`: that module reads this one, never the other way round.
- */
-export function storedMedia(value: null | string | undefined): MediaWord {
-  return value === 'photo' || value === 'video' ? value : 'none'
 }
 
 function changeView(line: CardLine, field: VerbField, ctx: ChangeContext): ChangeView {

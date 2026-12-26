@@ -25,10 +25,10 @@ import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import { deletedUserName, toDisplayName } from '$lib/entities/ref/displayName'
+import type { EventChangeItem, EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import type { EventObjectType } from '@grnyte/shared/entities/feed/event/object'
 import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '@grnyte/shared/entities/guidebook/topo/change'
 import type { EventEntity } from '../model/entity'
-import type { EventChangeItem, EventListItem } from '../model/mapper'
 
 /** The signed-in climber, so a card reads "You ...". */
 export const ME = 1
@@ -129,8 +129,8 @@ export function change(partial: Partial<EventChangeItem> & Pick<EventChangeItem,
  */
 export function eventAgo(
   minutesAgo: number,
-  partial: Omit<Partial<EventListItem>, 'actorFk'> & Pick<EventListItem, 'actorFk'>,
-): EventListItem {
+  partial: Omit<Partial<EventListItem<EventEntity>>, 'actorFk'> & Pick<EventListItem, 'actorFk'>,
+): EventListItem<EventEntity> {
   const objectType = partial.objectType ?? 'route'
   const objectId = partial.objectId ?? 500
   const parent = 'parent' in partial ? partial.parent : parentOf(objectType, objectId)

@@ -16,13 +16,25 @@ import {
   topoViews,
   video,
 } from '$lib/entities/feed/event/cases/world'
-import { groupEvents, type EventGroup } from '$lib/entities/feed/event/feed/grouping'
-import type { EventListItem } from '$lib/entities/feed/event/model/mapper'
+import type { EventEntity } from '$lib/entities/feed/event/model/entity'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
+import { groupEvents, type EventGroup } from '@grnyte/shared/entities/feed/event/grouping'
+import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import type { ReactionListItem } from '@grnyte/shared/entities/feed/reaction/chips'
 
 // The change-line stories render `ChangeView`s with no event behind them, so they state lines.
-export { changes, line } from '$lib/entities/feed/event/card/text/line.fixture'
+export { changes } from '$lib/entities/feed/event/card/text/line.fixture'
+export {
+  ascentEntity,
+  eventAgo,
+  ME,
+  PEOPLE,
+  photo,
+  topoLines,
+  topoMetadata,
+  topoViews as topos,
+} from '$lib/entities/feed/event/cases/world'
+export { line } from '@grnyte/shared/entities/feed/event/card/line.harness'
 /**
  * The design's sample week, as the EVENTS the mutation layer writes, folded by the real
  * `groupEvents` and decided by the real `eventCard`.
@@ -36,9 +48,9 @@ export { changes, line } from '$lib/entities/feed/event/card/text/line.fixture'
  * renders a bar the app never shows empty in practice, and the whole point of the week is that a
  * story shows what the feed shows.
  *
- * The two builders below (`line`, `changes`) state a card LINE rather than an event, because
+ * The two builders above (`line`, `changes`) state a card LINE rather than an event, because
  * `EventChanges` is a change-line component that takes `ChangeView`s directly and has no events
- * behind it. They come from `line.fixture`, which the card layer's unit tests share.
+ * behind it. The card layer's unit tests share them.
  */
 
 const NOTES = 'Cold and dry, the crux crimp finally felt sticky. Went second try after brushing the top.'
@@ -62,7 +74,7 @@ function reorderOf(id: string) {
  * twelve-edit burst, a topo redraw, a corrected video credit, a block reorder, a new area, a grade change, a
  * removed photo, a deleted route, a role grant, and one card whose object resolves to nothing.
  */
-export const sampleWeek: { events: EventListItem[]; topos: ReadonlyMap<number, TopoView> } = {
+export const sampleWeek: { events: EventListItem<EventEntity>[]; topos: ReadonlyMap<number, TopoView> } = {
   events: [
     // The fullest single card there is: an ascent with its photos and notes, reacted to and
     // talked under, so the bar shows both halves at once.
@@ -275,21 +287,21 @@ export const sampleWeek: { events: EventListItem[]; topos: ReadonlyMap<number, T
 }
 
 /** The week folded by the real grouping rules, which is where every card below starts. */
-export const sampleWeekGroups: EventGroup[] = groupEvents(sampleWeek.events)
+export const sampleWeekGroups: EventGroup<EventEntity>[] = groupEvents(sampleWeek.events)
 
 /**
  * The same week with nothing resolved: an entity arrives with its event, so a card that cannot
  * name its object never gets one later. Every row is a tombstone and every headline takes the
  * placeholder, and the list still holds its shape, which is what the story is about.
  */
-export const unresolvedWeek: EventListItem[] = sampleWeek.events.map((event) => ({
+export const unresolvedWeek: EventListItem<EventEntity>[] = sampleWeek.events.map((event) => ({
   ...event,
   entity: undefined,
   parentEntity: undefined,
 }))
 
 /** Cards for a set of events, folded and decided exactly as the feed does. */
-export const eventViews = (events: readonly EventListItem[], currentUserFk: number | undefined = ME) =>
+export const eventViews = (events: readonly EventListItem<EventEntity>[], currentUserFk: number | undefined = ME) =>
   groupEvents(events).map((group) => eventCard(group, currentUserFk, sampleWeek.topos))
 
 /**
@@ -297,14 +309,14 @@ export const eventViews = (events: readonly EventListItem[], currentUserFk: numb
  * card story picks single groups out of the week and the feed story takes them all, and both were
  * passing the same reader and the same topo views by hand.
  */
-export const sampleWeekView = (group: EventGroup, currentUserFk: number | undefined = ME): EventCardView =>
+export const sampleWeekView = (group: EventGroup<EventEntity>, currentUserFk: number | undefined = ME): EventCardView =>
   eventCard(group, currentUserFk, sampleWeek.topos)
 
 /** The whole week as cards. The events are overridable so a story can show it unresolved. */
-export const sampleWeekViews = (events: readonly EventListItem[] = sampleWeek.events) => eventViews(events)
+export const sampleWeekViews = (events: readonly EventListItem<EventEntity>[] = sampleWeek.events) => eventViews(events)
 
 /** One group at feed density, for the stories that show a single tier on its own. */
-export const feedView = (group: EventGroup, currentUserFk: number | undefined = ME): EventCardView =>
+export const feedView = (group: EventGroup<EventEntity>, currentUserFk: number | undefined = ME): EventCardView =>
   eventCard(group, currentUserFk, sampleWeek.topos, undefined, 'mixed')
 
 /**
@@ -314,16 +326,5 @@ export const feedView = (group: EventGroup, currentUserFk: number | undefined = 
  * card says: a card drawn as a one-liner has no anatomy to show. This one is the surface where
  * the tiers are visible against each other, which is the only place the change reads as a change.
  */
-export const feedDensityViews = (events: readonly EventListItem[] = sampleWeek.events) =>
+export const feedDensityViews = (events: readonly EventListItem<EventEntity>[] = sampleWeek.events) =>
   groupEvents(events).map((group) => feedView(group))
-
-export {
-  ascentEntity,
-  eventAgo,
-  ME,
-  PEOPLE,
-  photo,
-  topoLines,
-  topoMetadata,
-  topoViews as topos,
-} from '$lib/entities/feed/event/cases/world'

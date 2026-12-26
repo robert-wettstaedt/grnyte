@@ -1,16 +1,42 @@
-import type { IconName } from '$lib/components/display/visual/Icon/icons'
-import type { MessageKey } from '$lib/ui/i18n/message'
-import type { EventObjectType, EventVerb } from '@grnyte/shared/entities/feed/event/object'
-import type { ChangeKind, PairFormat } from '../../change/change'
+import type { EventObjectType, EventVerb } from '#entities/feed/event/object'
+import type { MessageKey } from '#i18n/messages'
 
-/** The verbs an `update` folds into (`joins` in event.server.ts): the only ones change rows sit under. */
+/** The icons change lines use, by the web's icon names. */
+export type ChangeIcon =
+  | 'bookmark'
+  | 'edit'
+  | 'file-text'
+  | 'folder-input'
+  | 'history'
+  | 'image'
+  | 'info'
+  | 'link'
+  | 'map-pin'
+  | 'merge'
+  | 'parking'
+  | 'pickaxe'
+  | 'route'
+  | 'star'
+  | 'trending-up'
+  | 'user'
+  | 'users'
+  | 'users-round'
+
+/** Which of the eleven shapes a change line takes. Declared by the catalogue below. */
+export type ChangeKind =
+  'ascentType' | 'chips' | 'file' | 'grade' | 'location' | 'pair' | 'prose' | 'rating' | 'source' | 'tags' | 'topo'
+
+/** Which formatter a `pair`'s two chips read through. `text` shows the value as stored. */
+export type PairFormat = 'date' | 'humidity' | 'name' | 'role' | 'temperature' | 'text'
+
+/** The verbs an `update` folds into (`joins` in the web's `event.server.ts`): the only ones change rows sit under. */
 export const REFINABLE: ReadonlySet<EventVerb> = new Set<EventVerb>(['add', 'create', 'update'])
 
 /**
  * The label, icon and change-line shape for one changed column.
  *
  * The shape is declared here rather than mapped somewhere else, so a column states how it
- * renders where it states what it is called. `change.ts` reads this and needs no table of its
+ * renders where it states what it is called. The web's `change.ts` reads this and needs no table of its
  * own; a shape it does not handle is a compile error rather than a silently plain-text row.
  */
 export interface VerbField {
@@ -20,7 +46,7 @@ export interface VerbField {
   cleared?: true
   /** Only on `pair`: which formatter the two chips read through. */
   format?: PairFormat
-  icon: IconName
+  icon: ChangeIcon
   kind: ChangeKind
   labelKey: MessageKey
   /** Only on `pair`: one value, no before, so it shows as one chip rather than "nothing to X". */
@@ -92,7 +118,7 @@ export interface VerbEntry {
    * change has one, a member removal writes the same column and has none.
    */
   field?: VerbField
-  /** The paraglide key, written out so `tsc` checks it against the compiled catalogue. */
+  /** The message key, written out so `tsc` checks it against the message catalogue. */
   key: MessageKey
   /**
    * Where the headline's `{name}` comes from, when it is not the hydrated subject.
@@ -130,11 +156,11 @@ export interface VerbEntry {
  * string, and that is the point of the file: a composed key is a `string` all the way to the
  * screen, so a message that was never written (or was renamed, or dropped) only shows up as
  * its own key printed on a card. Spelled out, the same mistake is a type error, because
- * `MessageKey` is the union of what paraglide compiled.
+ * `MessageKey` is the union of the catalogue's keys.
  *
  * Add a row here when a writer starts producing a new triple. What guarantees a triple resolves is
  * `verbs.test.ts`, which feeds the whole catalogue back through the lookup, plus
- * `cases/coverage.test.ts`, which reads every write site in the app and fails when one has no card.
+ * the web's `cases/coverage.test.ts`, which reads every write site in the app and fails when one has no card.
  */
 export const VERBS = [
   { key: 'events_areaCreated', objectType: 'area', tombstone: 'newValue', verb: 'create' },
@@ -543,7 +569,7 @@ export function verbEntry(line: VerbLookup): undefined | VerbEntry {
 
 /**
  * The sentence a row renders as: its catalogue entry, the vaguer verb for its entity, or the
- * generic one. Always a key paraglide has, so nothing can print itself onto a card.
+ * generic one. Always a key the catalogue has, so nothing can print itself onto a card.
  */
 export function verbKey(line: VerbLookup): MessageKey {
   return (

@@ -8,7 +8,7 @@
 <script lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { readStoredName } from '$lib/entities/feed/event/card/text/storedName'
-  import type { ChangeView, PairFormat, SourceSide } from '$lib/entities/feed/event/change/change'
+  import type { ChangeView, SourceSide } from '$lib/entities/feed/event/change/change'
   import RouteGrade from '$lib/entities/guidebook/route/attributes/RouteGrade.svelte'
   import RouteRating from '$lib/entities/guidebook/route/attributes/RouteRating.svelte'
   import Topo from '$lib/entities/guidebook/topo/view/Topo.svelte'
@@ -23,6 +23,7 @@
   import { dayDate } from '$lib/ui/i18n/ago.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'
   import { formatCelsius, formatHumidity } from '$lib/ui/i18n/units.svelte'
+  import type { PairFormat } from '@grnyte/shared/entities/feed/event/card/verbs'
   import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
   import { getGradeBand } from '@grnyte/shared/theme/colors'
   import ProseDiff from './ProseDiff.svelte'

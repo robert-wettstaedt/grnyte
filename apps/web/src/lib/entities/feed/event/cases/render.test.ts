@@ -1,7 +1,7 @@
 import { resolveMessage } from '$lib/ui/i18n/message'
+import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
 import { describe, expect, it } from 'vitest'
 import { eventCard } from '../card/card'
-import { groupEvents } from '../feed/grouping'
 import { EVENT_CASES } from './index'
 import { ME } from './world'
 

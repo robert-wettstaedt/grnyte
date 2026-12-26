@@ -1,9 +1,3 @@
-import { headlineEntityName } from '$lib/entities/feed/event/card/cardView'
-import { eventLines } from '$lib/entities/feed/event/card/text/line'
-import { verbKey } from '$lib/entities/feed/event/card/text/verbs'
-import { groupEvents } from '$lib/entities/feed/event/feed/grouping'
-import { eventEntityKey, eventRefs, type EventEntityRef } from '$lib/entities/feed/event/model/entity'
-import type { EventListItem } from '$lib/entities/feed/event/model/mapper'
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
 import { toAuthor, toDisplayName } from '$lib/entities/ref/displayName'
 import { alreadyDisplayable, type DisplayName } from '$lib/entities/ref/displayName'
@@ -13,6 +7,12 @@ import { areas, ascents, blocks, routes, users } from '$lib/infra/db/schema/sche
 import { m } from '$lib/paraglide/messages'
 import { baseLocale, type Locale } from '$lib/paraglide/runtime'
 import { resolveMessage } from '$lib/ui/i18n/message'
+import { headlineEntityName } from '@grnyte/shared/entities/feed/event/card/cardView'
+import { eventLines } from '@grnyte/shared/entities/feed/event/card/line'
+import { verbKey } from '@grnyte/shared/entities/feed/event/card/verbs'
+import { eventEntityKey, eventRefs, type EventEntityRef } from '@grnyte/shared/entities/feed/event/entity'
+import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
+import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import { objectOf, type EventObjectType } from '@grnyte/shared/entities/feed/event/object'
 import { eq, inArray } from 'drizzle-orm'
 
@@ -137,7 +137,7 @@ export async function digestCopy(
   // hydrated subject at all. Looking only at what `entityNames` found would announce both of
   // those with `common_unnamed`.
   const hydrated = subject == null ? undefined : names.get(eventEntityKey(subject))
-  const name = headlineEntityName(lead, hydrated == null ? null : { name: hydrated, row: 'none' })
+  const name = headlineEntityName(lead, hydrated == null ? null : { name: hydrated })
 
   const title = resolveMessage(
     verbKey(lead),
@@ -277,7 +277,6 @@ function toEventItem(event: DigestEvent): EventListItem {
             ascentType: event.ascentType as never,
             climbedAt: event.ascentClimbedAt == null ? undefined : new Date(event.ascentClimbedAt).getTime(),
             name: '',
-            row: 'none',
           },
     id: event.id,
     metadata: event.metadata ?? undefined,

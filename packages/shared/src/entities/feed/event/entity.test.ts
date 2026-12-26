@@ -1,6 +1,6 @@
+import { line } from '#entities/feed/event/card/line.harness'
+import { eventRefs } from '#entities/feed/event/entity'
 import { describe, expect, it } from 'vitest'
-import { line } from '../card/text/line.fixture'
-import { eventRefs } from './entity'
 
 /**
  * The four roles one pass answers. Each was its own collector, and each rule below is the reason

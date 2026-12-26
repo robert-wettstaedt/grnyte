@@ -1,3 +1,4 @@
+import type { EventEntity } from '$lib/entities/feed/event/model/entity'
 import { usersSettled } from '$lib/sync/powersync/db/db.svelte'
 import { sqlResource } from '$lib/sync/powersync/live/resource.svelte'
 import {
@@ -11,6 +12,7 @@ import { createResource, holdWhileArriving, type QueryResource } from '$lib/sync
 import { queries } from '$lib/sync/zero/query/queries'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { getGlobalState } from '$lib/ui/context/global.svelte'
+import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import type { EventObjectType } from '@grnyte/shared/entities/feed/event/object'
 import {
   EVENT_LATEST_AREA_SQL,
@@ -20,7 +22,7 @@ import {
   EVENTS_BY_ID_SQL,
 } from '@grnyte/shared/powersync/sql'
 import type { QueryPhase } from '@grnyte/shared/sync/phase'
-import { toEvent, type EventListItem } from './mapper'
+import { toEvent } from './mapper'
 
 /** A place in the list, as the pair the list is ordered by. See `queries.ts`. */
 export interface EventCursor {
@@ -65,7 +67,7 @@ type Kind = 'ids' | 'latest' | 'server' | 'window'
 export function eventList(
   filter: () => EventListFilter = () => ({}),
   opts?: { enabled?: () => boolean },
-): QueryResource<EventListItem[]> & { readonly cut: boolean } {
+): QueryResource<EventListItem<EventEntity>[]> & { readonly cut: boolean } {
   const global = getGlobalState()
   const on = () => opts?.enabled?.() !== false
   const kind = $derived(kindOf(filter()))
@@ -105,7 +107,7 @@ export function eventList(
   )
 
   const active = $derived(kind === 'latest' ? latest : kind === 'ids' ? byId : window)
-  const device: QueryResource<EventListItem[]> = {
+  const device: QueryResource<EventListItem<EventEntity>[]> = {
     get data() {
       if (kind === 'latest') return latest.data
       return kind === 'ids' ? byId.data.items : windowItems
@@ -139,7 +141,7 @@ export function eventList(
 
   // The rows last shown, by the list apart from its window: neither source carries them across a window move.
   const list = $derived(JSON.stringify({ ...filter(), limit: undefined, upTo: undefined }))
-  let shown: undefined | { data: EventListItem[]; list: string }
+  let shown: undefined | { data: EventListItem<EventEntity>[]; list: string }
   const current = () => (serverWanted ? server : device)
   const holding = () => current().phase.kind !== 'answered' && shown?.list === list && shown.data.length > 0
 
@@ -176,7 +178,10 @@ function kindOf(filter: EventListFilter): Kind {
 }
 
 /** `kept`, under the rows of `fresh` that are newer than its first, as the list orders them. */
-function newerOnTop(fresh: EventListItem[], kept: EventListItem[]): EventListItem[] {
+function newerOnTop(
+  fresh: EventListItem<EventEntity>[],
+  kept: EventListItem<EventEntity>[],
+): EventListItem<EventEntity>[] {
   const [top] = kept
   return [
     ...fresh.filter((item) => item.createdAt > top.createdAt || (item.createdAt === top.createdAt && item.id > top.id)),
