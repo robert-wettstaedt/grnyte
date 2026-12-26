@@ -9,6 +9,7 @@ import type { Locale } from '../paraglide/runtime'
 import { useTheme } from '../theme/useTheme'
 import { AppStack } from './AppStack'
 import { useProfile } from './profile/useProfile'
+import { SplashExit } from './splash/SplashExit'
 
 /**
  * The app, or the profile step for an account without a profile. Until the device knows which, neither shows.
@@ -41,21 +42,29 @@ export function Screens({
     if (shown) whenShown()
   }, [shown])
 
-  // Not the app: an account without a profile would see it for a moment, and could use it.
-  if (profile === 'unknown') {
-    return (
-      <View style={{ alignItems: 'center', backgroundColor: colors.background, flex: 1, justifyContent: 'center' }}>
-        <ActivityIndicator accessibilityLabel={m.common_syncing()} color={colors.tint} />
-      </View>
-    )
+  const page = () => {
+    // Not the app: an account without a profile would see it for a moment, and could use it.
+    if (profile === 'unknown') {
+      return (
+        <View style={{ alignItems: 'center', backgroundColor: colors.background, flex: 1, justifyContent: 'center' }}>
+          <ActivityIndicator accessibilityLabel={m.common_syncing()} color={colors.tint} />
+        </View>
+      )
+    }
+    if (shown)
+      return (
+        <MapLayersProvider>
+          <ExploreProvider>
+            <AppStack key={locale} />
+          </ExploreProvider>
+        </MapLayersProvider>
+      )
+    return <ProfileScreen key={locale} onSignOut={onSignOut} onSubmit={complete} />
   }
-  if (shown)
-    return (
-      <MapLayersProvider>
-        <ExploreProvider>
-          <AppStack key={locale} />
-        </ExploreProvider>
-      </MapLayersProvider>
-    )
-  return <ProfileScreen key={locale} onSignOut={onSignOut} onSubmit={complete} />
+  return (
+    <>
+      {page()}
+      <SplashExit stands={profile !== 'unknown'} />
+    </>
+  )
 }

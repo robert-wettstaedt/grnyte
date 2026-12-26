@@ -97,6 +97,13 @@ By concern, no barrels:
   clock. Nothing of the page shows before it has read its own layout, which is final only once both native buttons
   have their height. `rock/` holds the touches on the logo. A knock's wave runs on the page's clock; the pull, the
   press and a knock's light do not, since they answer a finger also while the clock stands.
+- `src/start/splash/`: the splash and the way out of it. The root layout holds it, and whatever a start shows first
+  ends it with `endSplash()`, or the app stays behind its splash for good: the welcome page, `TryAgain` and
+  `SplashExit` over the signed-in app do today. A page whose logo moves stands still until `endSplash()` answers.
+  `SplashExit` plays the takeover on a plain start only; its fade is a fixed curve, since a spring has no fixed end. The
+  image comes from `scripts/splash.mjs`. `placeSplash` in `app.config.ts` keeps iOS from showing the logo twice on a
+  foldable. A development build shows the splash differently: judge its look in a
+  Release build, or in a debug build with its bundle built in.
 - `src/logo/`: the logo drawn from its shapes, so that its faces can take light. A test pins `faces.ts` to
   `apps/web/static/logo.svg`.
 - `src/app/signed-out/`: the signed-out pages as a stack of their own, shown by `src/start/SignedOutStack.tsx` while

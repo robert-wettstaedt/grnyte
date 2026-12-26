@@ -1,0 +1,18 @@
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1515
+x-paths:
+  - .fallowrc.jsonc
+  - apps/native/AGENTS.md
+  - apps/native/app.config.ts
+  - apps/native/app.config.test.ts
+  - apps/native/assets/splash.png
+  - apps/native/package.json
+  - apps/native/scripts/splash.mjs
+  - apps/native/src/app/_layout.tsx
+  - apps/native/src/app/signed-out/index.tsx
+  - apps/native/src/auth/screens/welcome/**
+  - apps/native/src/logo/Logo.tsx
+  - apps/native/src/start/**
+  - apps/native/src/stories.test.ts
+  - package-lock.json

@@ -24,6 +24,7 @@ const NO_LOOK = [
   join('map', 'sheet', 'SheetStack.tsx'),
   join('map', 'ZoomActions.tsx'),
   join('start', 'SignedIn.tsx'),
+  join('start', 'splash', 'SplashExit.tsx'),
   join('ui', 'pill', 'screen', 'AppOffers.tsx'),
   join('ui', 'pill', 'screen', 'FocusedScreen.tsx'),
   join('ui', 'pill', 'upload', 'UploadProgress.tsx'),

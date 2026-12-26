@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { LAYOUTS } from './fixture'
-import { landFrom, logoSize } from './place'
+import { landing, logoSize } from './place'
 
-function from(layout: (typeof LAYOUTS)[keyof typeof LAYOUTS]) {
-  return landFrom({ ...layout, size: logoSize(layout.window) })
+/** Where the logo stands in a layout, once its landing has gone this share of its way. */
+function at(layout: (typeof LAYOUTS)[keyof typeof LAYOUTS], share: number) {
+  return landing({ ...layout, size: logoSize(layout.window) }, share)
 }
+
+/** The farthest the landing's spring goes, worked out by hand from its damping of 0.6. */
+const FARTHEST = 1.0948
 
 describe("the logo's size", () => {
   it('is 76 where the window is low, and 132 elsewhere', () => {
@@ -14,32 +18,39 @@ describe("the logo's size", () => {
   })
 })
 
-describe('where the landing starts', () => {
-  it("is the window's middle on a phone, an Android phone, a small phone and a tablet", () => {
-    expect(from(LAYOUTS.phone)).toBeCloseTo(123.5, 6)
-    expect(from(LAYOUTS.android)).toBeCloseTo(122.15, 6)
-    expect(from(LAYOUTS.tablet)).toBeCloseTo(126, 6)
-    // A phone of 375 by 667 with 20 above and nothing below, assumed: the room is 412 high and the logo 96 into it.
-    expect(landFrom({ blockTop: 472, logoTop: 140, safeTop: 20, size: 132, window: { height: 667 } })).toBeCloseTo(
-      127.5,
-      6,
-    )
-    for (const layout of [LAYOUTS.phone, LAYOUTS.android, LAYOUTS.tablet]) {
-      expect(layout.logoTop + from(layout) + 66).toBeCloseTo(layout.window.height / 2, 6)
+describe('the landing', () => {
+  it("starts at the splash's logo in every window: 132 wide, in the window's middle", () => {
+    for (const layout of Object.values(LAYOUTS)) {
+      const size = logoSize(layout.window)
+      const { scale, x, y } = at(layout, 0)
+      expect(size * scale).toBeCloseTo(132, 6)
+      expect(layout.logoLeft + size / 2 + x).toBeCloseTo(layout.window.width / 2, 6)
+      expect(layout.logoTop + size / 2 + y).toBeCloseTo(layout.window.height / 2, 6)
     }
+    expect(at(LAYOUTS.phone, 0).y).toBeCloseTo(123.5, 6)
+    expect(at(LAYOUTS.side, 0).y).toBeCloseTo(138.5, 6)
   })
 
-  it("is higher on a phone on its side, and keeps the page's gap to the block", () => {
-    expect(from(LAYOUTS.side)).toBeCloseTo(88.5, 6)
-    expect(LAYOUTS.side.logoTop + from(LAYOUTS.side) + 76).toBeCloseTo(LAYOUTS.side.blockTop - 16, 6)
+  it("starts there too where the insets put the page's logo off the middle", () => {
+    expect(at({ ...LAYOUTS.side, logoLeft: 379 }, 0).x).toBe(20)
   })
 
-  it('keeps the top of the overshoot inside the safe area at the largest text', () => {
-    expect(from(LAYOUTS.largest)).toBeCloseTo(253, 0)
-    expect(LAYOUTS.largest.logoTop - from(LAYOUTS.largest) * 0.0948).toBeCloseTo(62, 1)
+  it('ends at the logo of the page', () => {
+    for (const layout of Object.values(LAYOUTS)) expect(at(layout, 1)).toEqual({ scale: 1, x: 0, y: 0 })
   })
 
-  it('is never above the resting place', () => {
-    expect(landFrom({ blockTop: 800, logoTop: 500, safeTop: 62, size: 132, window: { height: 874 } })).toBe(0)
+  it('passes its place by 11.7 on a phone, and never grows smaller than the logo of the page', () => {
+    expect(at(LAYOUTS.phone, FARTHEST).y).toBeCloseTo(-11.7, 1)
+    expect(at(LAYOUTS.side, FARTHEST).scale).toBe(1)
+  })
+
+  it('stops at the safe area at the largest text, where it would pass its place by 27', () => {
+    expect(at(LAYOUTS.largest, FARTHEST).y).toBeCloseTo(-24, 1)
+  })
+
+  it('comes from above where the logo rests below the middle, and may pass its place there', () => {
+    const page = { logoLeft: 135, logoTop: 500, safeTop: 62, size: 132, window: { height: 874, width: 402 } }
+    expect(landing(page, 0).y).toBe(-129)
+    expect(landing(page, FARTHEST).y).toBeCloseTo(12.2, 1)
   })
 })

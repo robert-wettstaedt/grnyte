@@ -19,6 +19,7 @@
     "apps/web/scripts/remote-ids.mjs",
     // Run by hand to redraw the iOS Profile tab's avatars.
     "apps/native/scripts/profile-avatars.mjs",
+    "apps/native/scripts/splash.mjs",
     // Run by hand with the live key (`npx tsx scripts/condicaster-shape.ts`).
     "scripts/condicaster-shape.ts",
     // Run by hand to make the key that signs updates.

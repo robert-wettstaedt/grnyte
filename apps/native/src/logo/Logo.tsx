@@ -28,8 +28,9 @@ export function Logo({
     useLit(time, 4, glows),
   ]
   return (
-    // Smart Invert leaves the logo's colours alone, as it does a picture's.
-    <Canvas accessibilityIgnoresInvertColors style={{ height: size, width: size }}>
+    // Smart Invert leaves the logo's colours alone, as it does a picture's. The warm-up paints the logo in its page's first
+    // frame: Android takes the splash away at once, and the canvas itself draws up to three frames later.
+    <Canvas accessibilityIgnoresInvertColors androidWarmup style={{ height: size, width: size }}>
       <Group transform={[{ scale: size / BOX }]}>
         <Path color={TILE_FILL} path={TILE} />
         {faces.map((color, face) => (
