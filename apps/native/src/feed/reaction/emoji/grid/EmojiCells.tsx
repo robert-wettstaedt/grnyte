@@ -1,0 +1,64 @@
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useTheme } from '../../../../theme/useTheme'
+import type { EmojiRow } from '../search'
+import { GROUPS } from './groups'
+
+interface Props extends EmojiRow {
+  onChoose: (emoji: string) => void
+  /** The height its title takes, if it has one. */
+  onTitle: (height: number) => void
+  own: string | undefined
+  /** Of one cell. */
+  width: number
+}
+
+/** The least a finger needs: 44 on iOS, 48 on Android. */
+export const CELL = Platform.OS === 'ios' ? 44 : 48
+
+/** One row of emoji to tap, below its group's title if it is the first. */
+export function EmojiCells({ cells, onChoose, onTitle, opens, own, width }: Props) {
+  const { muted, selected } = useTheme()
+  return (
+    <View>
+      {opens != null && (
+        // All as high as each other, on one line, so that the grid knows where each group starts.
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={2}
+          numberOfLines={1}
+          onLayout={({ nativeEvent }) => onTitle(nativeEvent.layout.height)}
+          style={[styles.title, { color: muted }]}
+        >
+          {GROUPS[opens]?.title()}
+        </Text>
+      )}
+      <View style={styles.row}>
+        {cells.map(({ emoji, name }) => (
+          <Pressable
+            accessibilityLabel={name}
+            accessibilityRole="button"
+            accessibilityState={{ selected: emoji === own }}
+            key={emoji}
+            onPress={() => onChoose(emoji)}
+            style={({ pressed }) => [styles.cell, { opacity: pressed ? 0.6 : 1, width }]}
+            testID={`emoji-${emoji}`}
+          >
+            {emoji === own && <View style={[styles.own, { backgroundColor: selected }]} />}
+            {/* A picture, so it keeps its size when the text grows. */}
+            <Text allowFontScaling={false} style={styles.emoji}>
+              {emoji}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  cell: { alignItems: 'center', height: CELL, justifyContent: 'center' },
+  emoji: { fontSize: 28, lineHeight: 36 },
+  own: { borderRadius: CELL / 2, height: CELL, position: 'absolute', width: CELL },
+  row: { flexDirection: 'row' },
+  title: { fontSize: 13, fontWeight: '600', lineHeight: 18, paddingBottom: 4, paddingHorizontal: 4, paddingTop: 12 },
+})

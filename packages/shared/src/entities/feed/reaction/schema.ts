@@ -10,16 +10,16 @@ const wholeEmoji = new RegExp(`^(?:${emojiRegex().source})$`)
 /** A character that shows as text unless U+FE0F or a skin tone follows, such as U+2764. */
 const bareSymbol = /(?!\p{Emoji_Presentation})\p{Emoji}(?![\uFE0F\p{Emoji_Modifier}])/u
 
+/** Drops a variation selector (U+FE0F) from an emoji that needs none: the picker sends many with it, which RGI does
+ *  not match. A red heart keeps its own, since U+2764 alone is a text glyph. */
+export function normalizeEmoji(value: string): string {
+  return value.replaceAll(/(\p{Emoji_Presentation})\uFE0F+/gu, '$1')
+}
+
 /** Whether `value` is one emoji of the Unicode RGI set, skin tones and joined ones included. Not `\p{RGI_Emoji}`:
  *  that needs the `v` flag, which Hermes, the engine of the native app, lacks. */
 function isEmoji(value: string): boolean {
   return wholeEmoji.test(value) && !bareSymbol.test(value)
-}
-
-/** Drops a variation selector (U+FE0F) from an emoji that needs none: the picker sends many with it, which RGI does
- *  not match. A red heart keeps its own, since U+2764 alone is a text glyph. */
-function normalizeEmoji(value: string): string {
-  return value.replaceAll(/(\p{Emoji_Presentation})\uFE0F+/gu, '$1')
 }
 
 /** A device-made emoji row's id: negative, so it never meets a serial id, and one per target. */

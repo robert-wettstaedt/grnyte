@@ -1,0 +1,15 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1576
+x-paths:
+  - apps/native/src/feed/reaction/emoji/**
+  - apps/native/src/ui/**
+  - apps/native/AGENTS.md
+  - apps/native/package.json
+  - package-lock.json
+  - apps/native/src/icons/**
+  - apps/web/src/lib/components/display/visual/Icon/**
+  - packages/shared/messages/**
+  - packages/shared/src/entities/feed/reaction/**
+  - packages/shared/src/theme/**
+skip_specs: true
