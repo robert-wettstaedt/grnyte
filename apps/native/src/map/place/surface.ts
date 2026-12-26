@@ -5,6 +5,8 @@ import { windowSize } from '../../shell/windowSize'
 export const HALF = 1
 export const FULL = 2
 export const PANEL_WIDTH = 380
+/** Android's search field in the map's width, and the list below it: Material's widest search bar, with its margin inside. */
+export const FIELD = { alignSelf: 'center', maxWidth: 720, paddingHorizontal: 12, width: '100%' } as const
 /** Of the panel where a phone is held sideways. */
 export const CARD_WIDTH = 340
 /** The drag handle, above the header. On a sheet iOS lays its own over the header. */
@@ -39,8 +41,11 @@ export function atMap(path: string): boolean {
   return !ELSEWHERE.some((href) => path === href || path.startsWith(`${href}/`))
 }
 
+/** Whether the map or an open place is in front at `path`, with nothing over them. */
+export const mapInFront = (path: string) => path === '/explore' || path === '/explore/place'
+
 /** Whether the map itself shows at `path`: the tab, an open place and the map's own sheets. Not a full page over it. */
-export const mapInView = (path: string) => path === '/explore' || path === '/explore/place' || path.startsWith('/map-')
+export const mapInView = (path: string) => mapInFront(path) || path.startsWith('/map-')
 
 /** Whether the sheet of an open place may stand at `path`. iOS draws it over every tab and page, so there it has to go.
  *  Android hides one that is `up` by itself, but brings none up there. One sheet at a time: the map's own take its place. */

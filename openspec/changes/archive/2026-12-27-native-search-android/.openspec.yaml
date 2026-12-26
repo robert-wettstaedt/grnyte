@@ -1,0 +1,15 @@
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1603
+x-paths:
+  - apps/native/src/app/(tabs)/explore/index.tsx
+  - apps/native/src/map/explore/open*
+  - apps/native/src/map/explore/open/**
+  - apps/native/src/map/explore/results/**
+  - apps/native/src/map/explore/search/SlideAway.android.tsx
+  - apps/native/src/map/explore/spoken/**
+  - apps/native/src/map/explore/useOpenPlace.ts
+  - apps/native/src/map/markers/places/usePlaces.ts
+  - apps/native/src/map/place/surface*
+  - apps/native/src/ui/a11y/useSaid.ts
+  - apps/native/src/ui/notice/useSpoken.ts

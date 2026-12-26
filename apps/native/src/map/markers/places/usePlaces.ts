@@ -3,7 +3,7 @@ import { usePowerSync, useQuery, useStatus } from '@powersync/react'
 import { useEffect, useMemo, useState } from 'react'
 import { m } from '../../../paraglide/messages'
 import type { Matches } from '../../explore/match/useMatches'
-import { entityOf } from '../../explore/open'
+import { entityOf } from '../../explore/open/open'
 import { comparing } from '../../rows'
 import { locate, narrow, placesOf, type AreaRow, type BlockRow, type Located, type Place } from './places'
 
