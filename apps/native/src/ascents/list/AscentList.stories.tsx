@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { withMedia } from '../../media/stories.fixture'
 import { AscentRow } from '../row/AscentRow'
+import { noticeOf } from '../screen/notice'
 import { anAscent, NOW, photos, renderNote } from '../stories.fixture'
 import { AscentList } from './AscentList'
 
@@ -40,7 +41,6 @@ const meta = {
         renderNote={renderNote}
       />
     ),
-    state: 'rows',
   },
   component: AscentList,
   decorators: [withMedia],
@@ -51,9 +51,27 @@ type Story = StoryObj<typeof meta>
 export const Both: Story = {}
 export const OnlyOwn: Story = { args: { community: [] } }
 export const OnlyOthers: Story = { args: { mine: [] } }
-export const None: Story = { args: { community: [], mine: [], state: 'empty' } }
-export const Loading: Story = { args: { community: [], mine: [], state: 'loading' } }
-export const RouteNotFound: Story = { args: { community: [], mine: [], state: 'notFound' } }
+export const Loading: Story = { args: { community: [], loading: true, mine: [] } }
+const without = (page: Partial<Parameters<typeof noticeOf>[0]>): Story => ({
+  args: {
+    community: [],
+    mine: [],
+    notice: noticeOf({
+      filter: 'all',
+      onRetry: nothing,
+      onShowAll: nothing,
+      others: false,
+      state: 'empty',
+      what: 'route',
+      ...page,
+    }),
+  },
+})
+export const None: Story = without({})
+export const NoneOfThisType: Story = without({ filter: 'redpoint', others: true })
+export const NotDownloaded: Story = without({ state: 'notDownloaded' })
+export const Failed: Story = without({ state: 'failed' })
+export const RouteNotFound: Story = without({ state: 'notFound' })
 /** A link to a row far down the list: it shows without a touch. */
 export const LinkedFarDown: Story = {
   args: {

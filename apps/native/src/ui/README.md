@@ -29,8 +29,8 @@ Pairs to copy: `confirm/ConfirmDialog.tsx`, `toast/surface.tsx` and `toast/useBo
   content a page does not have: an empty list, a filter or search without a match, an entry that is gone, a read that
   failed. One sentence that helps, and a button only where there is a way on. Leave the title out where the header says it.
   It stands in the middle of the room the page gives it, so the scroll content is at least as high as what shows of it:
-  `flexGrow: 1` without bars, under iOS bars the page's height less the insets. It does not speak by
-  itself, so a page whose reader must hear it calls `useAnnounce`.
+  `flexGrow: 1` without bars, under iOS bars the page's height less the insets. A screen reader hears it only with
+  `announce`, which a page sets while it is in front.
 - **Confirm step**: `await confirm({ title, action, destructive })` from `confirm/confirm.ts` answers `'action'`,
   `'second'` or `undefined`, which is also the answer without the signed-in layout's `ConfirmHost`. It is for a step
   that Undo cannot take back. A `destructive` answer vibrates, so the caller adds none.

@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router'
+import { Stack, useIsFocused, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -20,6 +20,7 @@ import { TypeFilter } from '../list/TypeFilter'
 import { ascentActions } from '../row/actions'
 import { AscentRow } from '../row/AscentRow'
 import { ASCENT_TYPES } from '../types'
+import { noticeOf } from './notice'
 import { useRouteAscents } from './useRouteAscents'
 
 const GAP = { delete: 'ascent-delete', edit: 'ascent-edit', report: 'report' } as const
@@ -53,6 +54,15 @@ export function AscentsScreen() {
     return () => clearTimeout(fade)
   }, [linked, still])
   const routeGrade = read.gradeFk == null ? undefined : gradeOf(read.gradeFk)
+  const focused = useIsFocused()
+  const notice = noticeOf({
+    filter,
+    onRetry: read.retry,
+    onShowAll: () => setFilter('all'),
+    others: read.all.length > 0,
+    state: read.state,
+    what: 'route',
+  })
   const count =
     filter === 'all'
       ? m.ascents_count({ count: read.all.length })
@@ -60,14 +70,14 @@ export function AscentsScreen() {
   return (
     <>
       <Stack.Screen options={{ title: m.ascents_title() }} />
-      {read.state !== 'notFound' && <TypeFilter choices={read.choices} onChange={setFilter} value={filter} />}
+      {!read.routeMissing && <TypeFilter choices={read.choices} onChange={setFilter} value={filter} />}
       {/* Measured here, the insets include the bars of this page. */}
       <SafeAreaProvider>
         <AscentList
           bottom={inset}
           community={read.community}
           header={
-            read.state === 'notFound' ? undefined : (
+            read.routeMissing ? undefined : (
               <View style={styles.head}>
                 <ThemedText numberOfLines={2} style={styles.name}>
                   {read.name}
@@ -79,7 +89,9 @@ export function AscentsScreen() {
               </View>
             )
           }
+          loading={read.state === 'loading'}
           mine={read.mine}
+          notice={notice && { ...notice, announce: focused }}
           renderRow={(ascent, { first, last }) => (
             <AscentRow
               actions={ascentActions(reader.access, reader.id, ascent)}
@@ -99,7 +111,6 @@ export function AscentsScreen() {
             />
           )}
           scrollTo={linked}
-          state={read.state}
         />
       </SafeAreaProvider>
     </>
