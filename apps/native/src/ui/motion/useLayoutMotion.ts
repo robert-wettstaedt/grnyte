@@ -10,6 +10,8 @@ const MOVING = {
   fadeOut: FadeOut.duration(FADE).reduceMotion(Never),
   spring: LinearTransition.springify(400).dampingRatio(1).reduceMotion(Never),
 }
+/** The same spring for a value a row animates itself. Reduced motion is up to the caller, as with `Never` above. */
+export const ROW_SPRING = { dampingRatio: 1, duration: 400, reduceMotion: Never }
 const STILL: Partial<typeof MOVING> = {}
 
 /**

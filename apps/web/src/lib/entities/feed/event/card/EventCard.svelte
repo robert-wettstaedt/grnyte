@@ -14,7 +14,7 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import Message from '$lib/components/feedback/states/Message.svelte'
   import Name from '$lib/components/feedback/states/Name.svelte'
-  import { projectBanner, type EventCardView } from '$lib/entities/feed/event/card/card'
+  import type { EventCardView } from '$lib/entities/feed/event/card/card'
   import Reactions from '$lib/entities/feed/reaction/emoji/Reactions.svelte'
   import MediaThumbnail from '$lib/entities/guidebook/file/media/gallery/MediaThumbnail.svelte'
   import RouteGrade from '$lib/entities/guidebook/route/attributes/RouteGrade.svelte'
@@ -28,6 +28,7 @@
   import { dayDate } from '$lib/ui/i18n/ago.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'
   import type { CardAscent } from '@grnyte/shared/entities/feed/event/card/cardView'
+  import { claimMessage } from '@grnyte/shared/entities/feed/event/card/claim'
   import { eventEntityKey } from '@grnyte/shared/entities/feed/event/entity'
   import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
   import { getGradeBand } from '@grnyte/shared/theme/colors'
@@ -213,6 +214,7 @@
          Full-bleed to the card's own radius: it is the first thing read, not a chip inside the
          header competing with the clock. -->
     {#if view.accolade != null}
+      {@const claim = claimMessage(view.accolade.accolade, view.accolade.name)}
       <!-- A flat tint rather than a gradient, and the paired `700-300` ink rather than a fixed
            light one. Both are the house idiom (see ReactionChip, NavRail, MenuRow): a gradient
            would have been the only one in the app, and a fixed `primary-100` foreground reads as
@@ -222,13 +224,7 @@
         transition:slide={{ duration }}
       >
         <Icon class="shrink-0" name="award" size={13} />
-        {#if view.accolade.accolade.kind === 'project'}
-          {projectBanner(view.accolade.accolade, view.accolade.name)}
-        {:else if view.accolade.accolade.kind === 'ceiling'}
-          {m.events_accoladeCeiling({ name: view.accolade.name })}
-        {:else}
-          {m.events_accoladeCommunity()}
-        {/if}
+        {resolveMessage(claim.key, claim.params)}
       </p>
     {/if}
 

@@ -281,7 +281,11 @@ describe('eventCard accolade', () => {
     )
 
     expect(view.tier).toBe('hero')
-    expect(view.accolade).toEqual({ accolade: { days: 124, kind: 'project', sessions: 23 }, name: 'Hazel Nut' })
+    expect(view.accolade).toEqual({
+      accolade: { days: 124, kind: 'project', sessions: 23 },
+      name: 'Hazel Nut',
+      ref: view.rows[0].ref,
+    })
   })
 
   it('leaves a send with no claim at standard, so big keeps meaning something', () => {
@@ -305,10 +309,10 @@ describe('eventCard accolade', () => {
     ])
 
     expect(rest).toHaveLength(0)
-    expect(eventCard(group, 1, undefined, 'mixed').accolade?.accolade).toEqual({
-      days: 124,
-      kind: 'project',
-      sessions: 23,
+    expect(eventCard(group, 1, undefined, 'mixed').accolade).toEqual({
+      accolade: { days: 124, kind: 'project', sessions: 23 },
+      name: 'Hazel Nut',
+      ref: { id: '21', type: 'ascent' },
     })
   })
 
@@ -322,6 +326,22 @@ describe('eventCard accolade', () => {
 
     expect(view.accolade?.accolade).toEqual({ kind: 'community' })
     expect(view.tier).toBe('hero')
+  })
+
+  it('takes a popular photo for the ascent it hangs on, which is the row the card shows', () => {
+    const parent = { id: 20, type: 'ascent' as const }
+    const view = eventCard(
+      groupEvents([
+        send({ createdAt: noon, id: 1, objectId: 20 }),
+        event({ createdAt: noon, id: 2, objectId: 'abc', objectType: 'file', parent, promoted: true, verb: 'add' }),
+      ])[0],
+      1,
+      undefined,
+      'mixed',
+    )
+
+    expect(view.accolade?.ref).toEqual({ id: '20', type: 'ascent' })
+    expect(view.rows.map((row) => row.ref)).toEqual([view.accolade?.ref])
   })
 
   it('lets the climb outrank the applause when both would claim the slot', () => {

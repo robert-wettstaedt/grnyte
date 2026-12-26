@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1575
+x-paths:
+  - apps/native/src/feed/**
+  - apps/native/src/ascents/**
+  - apps/native/src/theme/**
+  - apps/native/AGENTS.md
+  - apps/web/src/lib/entities/feed/event/card/**
+  - packages/shared/src/entities/feed/event/card/**
+skip_specs: true

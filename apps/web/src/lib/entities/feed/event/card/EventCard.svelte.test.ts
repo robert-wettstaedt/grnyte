@@ -47,7 +47,11 @@ it('credits a deleted actor without a face or a link to lead to', () => {
 const projectCard = (days: number) => ({
   view: {
     ...theirs!,
-    accolade: { accolade: { days, kind: 'project' as const, sessions: 17 }, name: toDisplayName('Foobar') },
+    accolade: {
+      accolade: { days, kind: 'project' as const, sessions: 17 },
+      name: toDisplayName('Foobar'),
+      ref: { id: '1', type: 'ascent' as const },
+    },
   },
 })
 

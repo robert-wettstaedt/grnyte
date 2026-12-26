@@ -1,6 +1,5 @@
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
 import { toDisplayName } from '$lib/entities/ref/displayName'
-import { m } from '$lib/paraglide/messages'
 import {
   groupEntities,
   eventCard as sharedCard,
@@ -10,7 +9,6 @@ import {
 import { eventLines } from '@grnyte/shared/entities/feed/event/card/line'
 import type { EventEntityRef } from '@grnyte/shared/entities/feed/event/entity'
 import type { EventGroup } from '@grnyte/shared/entities/feed/event/grouping'
-import type { Accolade } from '@grnyte/shared/entities/logbook/ascent/accolade'
 import { changeViews, type ChangeView } from '../change/change'
 import type { EventEntity } from '../model/entity'
 
@@ -38,15 +36,4 @@ export function eventCard(
         ? []
         : changeViews(group.events.flatMap(eventLines), { entities: groupEntities(group), topos }),
   }
-}
-
-/** Rounded to nearest, since "over" states a span. Years take over at 351, where months would say 12. */
-export function projectBanner({ days, sessions }: Extract<Accolade, { kind: 'project' }>, name: string): string {
-  if (days >= 351) {
-    return m.events_accoladeProjectYears({ name, sessions, years: Math.round((days / 365) * 2) / 2 })
-  }
-
-  return days >= 61
-    ? m.events_accoladeProjectMonths({ months: Math.round(days / 30.44), name, sessions })
-    : m.events_accoladeProject({ days, name, sessions })
 }
