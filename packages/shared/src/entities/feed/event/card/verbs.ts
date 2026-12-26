@@ -1,5 +1,5 @@
 import type { EventObjectType, EventVerb } from '#entities/feed/event/object'
-import type { MessageKey } from '#i18n/messages'
+import type { MessageKey } from '#i18n/message/key'
 
 /** The icons change lines use, by the web's icon names. */
 export type ChangeIcon =

@@ -74,6 +74,8 @@ By concern, no barrels:
 - `src/account/`: the signed-in person as a screen's rules read them (`useReader()`: id, units, what they may do per
   region). Their grade scale is in `src/settings/`.
 - `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows.
+- `src/feed/`: the feed's entries. `entry/FeedEntry.tsx` is the frame each one has: avatar, sentence, counts and time,
+  open on the page. The sentence comes from the shared `eventCard`; what the entry is about goes in as children.
 - `src/push/`: this phone's push registration as plain `.ts` rules, and the ask card.
 - `src/media/`: photos and videos. `sources.ts` is the one place that builds an image request: the account's token
   for the app's own images, the `Referer` for the video host, and the account in the cache key. `AccountMedia`

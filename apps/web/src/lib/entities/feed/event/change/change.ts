@@ -6,7 +6,7 @@ import { eventEntityKey, lineRef, type EventEntityMap } from '@grnyte/shared/ent
 import { diffTopoLines, type TopoLineDiff, type TopoLineState } from '@grnyte/shared/entities/guidebook/topo/change'
 import { parseCoords, type StoredCoords } from '@grnyte/shared/geo/coords'
 import { haversineMetres } from '@grnyte/shared/geo/distance'
-import type { MessageKey } from '@grnyte/shared/i18n/messages'
+import type { MessageKey } from '@grnyte/shared/i18n/message/key'
 import { sourceHost } from '@grnyte/shared/media/videos'
 import { storedMedia, type MediaWord } from '@grnyte/shared/media/word'
 import { getGradeBand, type GradeBand } from '@grnyte/shared/theme/colors'
