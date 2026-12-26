@@ -1,3 +1,4 @@
+import { missing, type Read } from '../../sync/read/missing'
 import type { Ascent } from '../ascent'
 import { TYPE_ORDER, type AscentType } from '../types'
 
@@ -18,23 +19,27 @@ export interface TypeFilterProps {
 export const filterAscents = <T extends Pick<Ascent, 'type'>>(ascents: readonly T[], filter: TypeFilter): T[] =>
   ascents.filter(({ type }) => filter === 'all' || type === filter)
 
-/**
- * What the page shows. Nothing is said to be missing before its stream has arrived: a route before the guidebook,
- * an ascent before the region's activity.
- */
+export type ListState = 'empty' | 'failed' | 'loading' | 'notDownloaded' | 'notFound' | 'rows'
+
+/** What the page shows. Nothing is missing before its stream has arrived: a route needs the guidebook, an ascent the activity. */
 export function listState(read: {
   activitySynced: boolean
-  ascentsRead: boolean
+  ascentsRead: Read
   guidebookSynced: boolean
+  offline: boolean
   route: unknown
-  routeRead: boolean
+  routeRead: Read
   /** How many the filter leaves. */
   shown: number
   userId: number | undefined
-}): 'empty' | 'loading' | 'notFound' | 'rows' {
-  if (read.route == null) return read.guidebookSynced && read.routeRead ? 'notFound' : 'loading'
+}): ListState {
+  const { offline } = read
+  if (read.route == null) {
+    const why = missing({ ...read.routeRead, offline, synced: read.guidebookSynced })
+    return why === 'gone' ? 'notFound' : why
+  }
   // Before it is known who reads, their own ascents would show among the others.
-  if (read.userId == null) return 'loading'
-  if (read.shown > 0) return 'rows'
-  return read.activitySynced && read.ascentsRead ? 'empty' : 'loading'
+  if (read.shown > 0) return read.userId == null ? 'loading' : 'rows'
+  const why = missing({ ...read.ascentsRead, offline, synced: read.activitySynced })
+  return why === 'gone' ? 'empty' : why
 }

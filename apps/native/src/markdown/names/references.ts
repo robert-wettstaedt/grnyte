@@ -9,6 +9,7 @@ import {
 } from '@grnyte/shared/markdown/remark-references'
 import { unresolvedReferences, type ReadAnswer } from '@grnyte/shared/markdown/unresolved'
 import type { SyncStatus } from '@powersync/common'
+import { isOffline } from '../../sync/read/offline'
 import { displayName } from '../../sync/refusal'
 
 export type Answers = Record<ReferenceType, ReadAnswer>
@@ -46,8 +47,7 @@ export function answerOf(
 ): ReadAnswer {
   const stream = status.forStream({ name: STREAMS[type], parameters: null })?.subscription
   if (stream?.lastSyncedAt != null && stream.lastSyncedAt.getTime() >= openedAt) return 'answered'
-  // Offline is a failed attempt, not a missing connection: the first one has not ended yet right after the start.
-  if (status.connected || status.downloadError == null) return 'arriving'
+  if (!isOffline(status)) return 'arriving'
   return stream?.hasSynced ? 'answered' : 'unanswered'
 }
 

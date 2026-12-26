@@ -1,7 +1,7 @@
 import { usePowerSync, useStatus } from '@powersync/react'
 import { useEffect, useRef, useState } from 'react'
 import type { Flows } from '../../auth/flows'
-import { essentialsSynced } from '../../sync/essentials'
+import { essentialsSynced } from '../../sync/read/essentials'
 import { profileOf, type Profile } from './profileOf'
 
 /** Whether the open account has a profile, read from the device, and the call that completes it. */

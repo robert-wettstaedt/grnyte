@@ -240,6 +240,7 @@ Storybook on the simulator and on devices.
   "Missing 'WRITE' permission".
 - A watched query still holds its older answer at the moment a stream reports synced. Read once with
   `getOptional` after `hasSynced` where the answer decides something (the missing-profile sign-out).
+  A page that says why something is missing reads through `useRead` (`src/sync/read/`), which reads again then.
 - An Android Release build refuses plain HTTP, on purpose. Against a local stack use a debug build with the
   bundle built in (`debuggableVariants = []` in the generated `android/app/build.gradle`), and `adb reverse`
   each port.

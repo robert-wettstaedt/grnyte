@@ -1,7 +1,7 @@
 import { useStatus } from '@powersync/react'
 import { use } from 'react'
 import { m } from '../../../paraglide/messages'
-import { essentialsSynced } from '../../../sync/essentials'
+import { essentialsSynced } from '../../../sync/read/essentials'
 import type { PillOffer } from '../pill'
 import { UploadContext } from '../upload/UploadProgress'
 import { usePillOffer } from '../usePillOffer'

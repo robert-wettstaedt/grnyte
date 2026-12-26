@@ -1,5 +1,6 @@
 import type { SyncStatus } from '@powersync/common'
 import { SENT_ROUTES_SQL } from '../map/explore/match/matches'
+import { isOffline } from '../sync/read/offline'
 
 /** `arriving`: it may still come. `unavailable`: offline and it never came, or it cannot be read. */
 export type NumberState = 'arriving' | 'known' | 'unavailable'
@@ -37,9 +38,9 @@ export function shownOf(state: NumberState, row: OwnNumbers | undefined, error?:
   return { hardest: missing, sends: missing } as const
 }
 
-/** Whether the device can answer. Offline is a failed attempt, not a missing connection, as in `answerOf`. */
+/** Whether the device can answer. */
 export function stateOf(status: Pick<SyncStatus, 'connected' | 'downloadError' | 'forStream'>): NumberState {
   const synced = STREAMS.every((name) => status.forStream({ name, parameters: null })?.subscription.hasSynced === true)
   if (synced) return 'known'
-  return status.connected || status.downloadError == null ? 'arriving' : 'unavailable'
+  return isOffline(status) ? 'unavailable' : 'arriving'
 }
