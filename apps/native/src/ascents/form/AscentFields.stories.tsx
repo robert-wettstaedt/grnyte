@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
 import { FONT_LADDER } from '../../forms/fields/grade/fixture'
 import { FormBody } from '../../forms/FormBody'
+import { RouteLine } from '../../route/RouteLine'
 import { AscentFields } from './AscentFields'
 
 const meta = {
@@ -17,7 +18,7 @@ const meta = {
   render: function Fields({ values: initial, ...args }) {
     const [values, setValues] = useState(initial)
     return (
-      <FormBody busy={false} subtitle="Karma · 7A">
+      <FormBody busy={false} subtitle={<RouteLine grade="8A" gradeFk={21} name="Karma" rating={2} />}>
         <AscentFields
           {...args}
           onChange={(change) => setValues((current) => ({ ...current, ...change }))}

@@ -21,6 +21,7 @@ const WIDE = { alignSelf: 'center', maxWidth: 672, width: '100%' } as const
 /** The system's grouped form. It scrolls, and keeps the focused field clear of the keyboard, by itself. */
 export function FormBody({ busy, children, footer, pinned, subtitle, title }: Body) {
   const colors = useTheme()
+  const line = typeof subtitle === 'string' ? subtitle : undefined
   const insets = useSafeAreaInsets()
   const margin = useMargin()
   return (
@@ -41,7 +42,7 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
             scrollEdgeEffectStyle('soft', 'top'),
           ]}
         >
-          {(title ?? subtitle) != null && (
+          {(title ?? line) != null && (
             <Section
               header={
                 <VStack alignment="leading" spacing={6}>
@@ -50,10 +51,8 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
                       {title}
                     </Text>
                   )}
-                  {subtitle != null && (
-                    <Text modifiers={[font({ textStyle: 'subheadline' }), foregroundStyle(colors.muted)]}>
-                      {subtitle}
-                    </Text>
+                  {line != null && (
+                    <Text modifiers={[font({ textStyle: 'subheadline' }), foregroundStyle(colors.muted)]}>{line}</Text>
                   )}
                 </VStack>
               }
@@ -61,6 +60,16 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
               modifiers={[headerProminence('increased')]}
             >
               {null}
+            </Section>
+          )}
+          {typeof subtitle === 'object' && (
+            <Section>
+              <RNHostView matchContents={{ vertical: true }}>
+                <View style={{ flexDirection: 'row' }}>
+                  {/* Starts narrow and grows: SwiftUI never makes the row narrower than its content starts, so long text would run out of it. */}
+                  <View style={{ flexGrow: 1, width: 200 }}>{subtitle}</View>
+                </View>
+              </RNHostView>
             </Section>
           )}
           {children}

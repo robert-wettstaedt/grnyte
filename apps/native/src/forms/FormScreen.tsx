@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { Platform, useWindowDimensions } from 'react-native'
 import type { Refusal } from '../auth/api'
 import type { Action } from './actions/bar'
@@ -27,7 +27,7 @@ export function FormScreen({
   /** Shown at the field it names, or in a dialog when no field of the page has that name. */
   refusal?: Refusal
   /** A line above the fields, such as what the form is about. */
-  subtitle?: string
+  subtitle?: ReactElement | string
   title: string
 }) {
   const { check, press } = useFormCheck(action ?? NONE, refusal)

@@ -30,8 +30,8 @@ export type Body = {
   footer?: ReactElement
   /** Stays at the bottom of the page, on top of the keyboard: the page's one action. */
   pinned?: ReactElement
-  /** A line above the fields, under the title where there is one. */
-  subtitle?: string
+  /** A line above the fields, under the title where there is one: a text, or React Native content in a card. */
+  subtitle?: ReactElement | string
   /** Only where no bar shows it. */
   title?: string
 }

@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1594
+x-paths:
+  - apps/native/src/route/RouteLine*
+  - apps/native/src/forms/FormBody*
+  - apps/native/src/forms/FormScreen.tsx
+  - apps/native/src/forms/actions/bar.ts
+  - apps/native/src/ascents/form/**
+  - apps/native/AGENTS.md
+  - openspec/specs/logbook/native-ascent-form/**
