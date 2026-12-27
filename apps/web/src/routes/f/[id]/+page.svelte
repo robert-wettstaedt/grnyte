@@ -17,7 +17,6 @@
   import { chromeClass, createMediaChrome } from '$lib/entities/guidebook/file/media/viewer/chrome.svelte'
   import MediaStage from '$lib/entities/guidebook/file/media/viewer/MediaStage.svelte'
   import { MEDIA_TOOL } from '$lib/entities/guidebook/file/media/viewer/toolbar'
-  import type { FileParent } from '$lib/entities/guidebook/file/model/mapper'
   // Remote functions, not `writes.ts`: this page renders outside `(app)`, with no Zero client.
   import { deleteFile, setFileVisibility } from '$lib/entities/guidebook/file/write/files.remote'
   import { legalReportHref } from '$lib/entities/moderation/report/model/href'
@@ -28,6 +27,7 @@
   import { notifyError, toaster } from '$lib/ui/context/toast/toast'
   import { setUnitPreference } from '$lib/ui/i18n/units.svelte'
   import { exit } from '$lib/ui/navigation/navigation.svelte'
+  import type { FileParent } from '@grnyte/shared/entities/guidebook/file/parent'
   import { imageSrc } from '@grnyte/shared/media/images'
   import { onDestroy, untrack } from 'svelte'
 
@@ -76,7 +76,6 @@
   // Where to land after a delete: the file's owning entity (its share page is now a 404),
   // falling back home if there somehow is no parent.
   // A file's parent names its type in the singular; `entityHref` keys on the plural route segment.
-  // Keyed on `FileParent['type']`, so a parent kind added to the mapper must answer here too.
   const PARENT_KIND: Record<FileParent['type'], EntityKind> = {
     area: 'areas',
     ascent: 'ascents',

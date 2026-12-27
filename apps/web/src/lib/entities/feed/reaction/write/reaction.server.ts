@@ -10,11 +10,11 @@ import {
   repointNotifications,
   retractNotifications,
 } from '$lib/entities/feed/notification/write/notification.server'
-import { fileParent } from '$lib/entities/guidebook/file/model/mapper'
 import { pinnedTx } from '$lib/infra/db/connection/pinned.server'
 import type * as schema from '$lib/infra/db/schema/schema'
 import { files, reactions } from '$lib/infra/db/schema/schema'
 import { objectOf } from '@grnyte/shared/entities/feed/event/object'
+import { fileParent } from '@grnyte/shared/entities/guidebook/file/parent'
 import { getReferences } from '@grnyte/shared/markdown/remark-references'
 import { and, eq, isNull } from 'drizzle-orm'
 

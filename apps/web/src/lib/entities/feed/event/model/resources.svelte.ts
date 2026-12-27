@@ -1,19 +1,14 @@
 import type { EventEntity } from '$lib/entities/feed/event/model/entity'
 import { usersSettled } from '$lib/sync/powersync/db/db.svelte'
 import { sqlResource } from '$lib/sync/powersync/live/resource.svelte'
-import {
-  cardsOf,
-  toEventRow,
-  windowAnswer,
-  windowParameters,
-  type WindowRow,
-} from '$lib/sync/powersync/streams/shape/eventRows'
+import { toEventRow } from '$lib/sync/powersync/streams/shape/eventRows'
 import { createResource, holdWhileArriving, type QueryResource } from '$lib/sync/resource/resource.svelte'
 import { queries } from '$lib/sync/zero/query/queries'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import { getGlobalState } from '$lib/ui/context/global.svelte'
 import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import type { EventObjectType } from '@grnyte/shared/entities/feed/event/object'
+import { cardsOf, windowAnswer, windowParameters, type WindowRow } from '@grnyte/shared/entities/feed/event/read/window'
 import {
   EVENT_LATEST_AREA_SQL,
   EVENT_LATEST_BLOCK_SQL,

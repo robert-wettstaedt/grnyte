@@ -4,7 +4,7 @@ import { useContext } from 'react'
 import { SignedInContext } from '../../sync/collections'
 import { MarkdownText } from '../text/MarkdownText'
 import type { Grades } from './grades'
-import { answerOf, nameReferences, NAMES_SQL, namesParameters, TYPES, type Answers, type NameRow } from './references'
+import { answersOf, nameReferences, NAMES_SQL, namesParameters, TYPES, type Answers, type NameRow } from './references'
 
 interface Props {
   grades: Grades
@@ -18,7 +18,7 @@ interface Props {
 export function NamedMarkdown({ grades, ids, markdown, preview }: Props) {
   const status = useStatus()
   const openedAt = useContext(SignedInContext)?.openedAt ?? Infinity
-  const answers = Object.fromEntries(TYPES.map((type) => [type, answerOf(status, type, openedAt)])) as Answers
+  const answers = answersOf(status, openedAt)
   const { data, error, fetchReason, isLoading } = useQuery<NameRow>(NAMES_SQL, namesParameters(ids, answers))
   // Until the new parameters' first result, the rows are the previous read's.
   const reading = isLoading || fetchReason === 'settings-changed'

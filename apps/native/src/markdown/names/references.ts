@@ -8,8 +8,7 @@ import {
   type ReferenceType,
 } from '@grnyte/shared/markdown/remark-references'
 import { unresolvedReferences, type ReadAnswer } from '@grnyte/shared/markdown/unresolved'
-import type { SyncStatus } from '@powersync/common'
-import { isOffline } from '../../sync/read/offline'
+import { answerOf } from '../../sync/read/answer'
 import { displayName } from '../../sync/refusal'
 
 export type Answers = Record<ReferenceType, ReadAnswer>
@@ -36,20 +35,9 @@ export const namesParameters = (ids: MarkdownReferencesIds, answers: Answers): s
   JSON.stringify(answers),
 ]
 
-/**
- * What a missing row of this type means: deleted once its stream has synced since the database opened, or offline if
- * it ever did. shortcut: back online after an offline start, a missing name shows a placeholder until the first sync ends.
- */
-export function answerOf(
-  status: Pick<SyncStatus, 'connected' | 'downloadError' | 'forStream'>,
-  type: ReferenceType,
-  openedAt: number,
-): ReadAnswer {
-  const stream = status.forStream({ name: STREAMS[type], parameters: null })?.subscription
-  if (stream?.lastSyncedAt != null && stream.lastSyncedAt.getTime() >= openedAt) return 'answered'
-  if (!isOffline(status)) return 'arriving'
-  return stream?.hasSynced ? 'answered' : 'unanswered'
-}
+/** What a missing row of each type means. */
+export const answersOf = (status: Parameters<typeof answerOf>[0], openedAt: number) =>
+  Object.fromEntries(TYPES.map((type) => [type, answerOf(status, [STREAMS[type]], openedAt)])) as Answers
 
 /** The text with each reference named, or marked missing. One still on its way is marked for a placeholder. */
 export function nameReferences(

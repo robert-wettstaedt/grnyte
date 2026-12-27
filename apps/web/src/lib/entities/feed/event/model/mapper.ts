@@ -2,7 +2,7 @@ import type { EventEntity } from '$lib/entities/feed/event/model/entity'
 import { toReaction } from '$lib/entities/feed/reaction/model/mapper'
 import { toGeolocation } from '$lib/entities/guidebook/attributes/geolocation/model/mapper'
 import { blockName } from '$lib/entities/guidebook/block/model/mapper'
-import { fileParent, toMediaFile } from '$lib/entities/guidebook/file/model/mapper'
+import { toMediaFile } from '$lib/entities/guidebook/file/model/mapper'
 import { toRouteListItem, type RouteListRow } from '$lib/entities/guidebook/route/model/mapper'
 import type { RegionMembership } from '$lib/entities/membership/region/model/dto'
 import { regionCrumb, regionDisplayName } from '$lib/entities/membership/region/model/mapper'
@@ -13,6 +13,7 @@ import type { queries } from '$lib/sync/zero/query/queries'
 import type { QueryRow } from '$lib/sync/zero/types'
 import type { EventChangeItem, EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import { objectOf, type EventObjectType } from '@grnyte/shared/entities/feed/event/object'
+import { eventParentRef } from '@grnyte/shared/entities/feed/event/read/parent'
 import { parseAccolade } from '@grnyte/shared/entities/logbook/ascent/accolade'
 import { decodePath } from '@grnyte/shared/geo/polyline'
 
@@ -70,31 +71,6 @@ const EMPTY_OBJECTS = {
   file: undefined,
   route: undefined,
   subject: undefined,
-}
-
-/**
- * The one hop up from an event's object: an area's parent, a block's area, a route's block, an
- * ascent's route, and whatever a file landed on.
- *
- * Exported so the push digest, which groups a burst the same way, reads this instead of its own
- * copy of the mapping: the two drifting would mean a push that groups differently from the feed
- * it is summarising.
- */
-export function eventParentRef(fks: {
-  areaParentFk: null | number | undefined
-  ascentRouteFk: null | number | undefined
-  blockAreaFk: null | number | undefined
-  file: null | Parameters<typeof fileParent>[0] | undefined
-  routeBlockFk: null | number | undefined
-}): undefined | { id: number | string; type: EventObjectType } {
-  if (fks.areaParentFk != null) return { id: fks.areaParentFk, type: 'area' }
-  if (fks.blockAreaFk != null) return { id: fks.blockAreaFk, type: 'area' }
-  if (fks.routeBlockFk != null) return { id: fks.routeBlockFk, type: 'block' }
-  if (fks.ascentRouteFk != null) return { id: fks.ascentRouteFk, type: 'route' }
-  if (fks.file != null) return fileParent(fks.file)
-
-  // A user has none: a person's region membership is not a place.
-  return undefined
 }
 
 /**

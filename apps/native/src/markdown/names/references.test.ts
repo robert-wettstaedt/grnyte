@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { markdownTree } from '../text/tree'
-import { answerOf, nameReferences, NAMES_SQL, namesParameters, type NameRow } from './references'
+import { answersOf, nameReferences, NAMES_SQL, namesParameters, type NameRow } from './references'
 
 let dir: string
 let db: PowerSyncDatabase
@@ -74,37 +74,20 @@ describe('references', () => {
   })
 })
 
-describe('answerOf', () => {
-  const OPENED = 10_000
-  const status = (over: { connected?: boolean; failed?: boolean; stream?: string; synced?: number }) => ({
-    connected: over.connected ?? false,
-    downloadError: over.failed ? new Error('offline') : undefined,
-    forStream: ({ name }: { name: string }) =>
-      (name === (over.stream ?? 'guidebook')
-        ? { subscription: { hasSynced: over.synced != null, lastSyncedAt: over.synced && new Date(over.synced) } }
+it.each([
+  ['areas', 'map'],
+  ['blocks', 'map'],
+  ['routes', 'guidebook'],
+  ['users', 'members'],
+] as const)('reads whether %s have arrived from the %s stream', (type, stream) => {
+  const synced = (name: string) => ({
+    connected: true,
+    downloadError: undefined,
+    forStream: (asked: { name: string }) =>
+      (asked.name === name
+        ? { subscription: { hasSynced: true, lastSyncedAt: new Date(12_000) } }
         : undefined) as never,
   })
-
-  it('has answered once the stream synced since the database opened, connected or not', () => {
-    expect(answerOf(status({ connected: true, synced: 12_000 }), 'routes', OPENED)).toBe('answered')
-    expect(answerOf(status({ failed: true, synced: 12_000 }), 'routes', OPENED)).toBe('answered')
-  })
-
-  it('is still arriving while connected, or before the first attempt to connect has failed', () => {
-    expect(answerOf(status({ connected: true, synced: 5000 }), 'routes', OPENED)).toBe('arriving')
-    expect(answerOf(status({ synced: 5000 }), 'routes', OPENED)).toBe('arriving')
-  })
-
-  it('answers from disk offline if the stream ever synced, and cannot answer if it never did', () => {
-    expect(answerOf(status({ failed: true, synced: 5000 }), 'routes', OPENED)).toBe('answered')
-    expect(answerOf(status({ failed: true }), 'routes', OPENED)).toBe('unanswered')
-  })
-  it.each([
-    ['areas', 'map'],
-    ['blocks', 'map'],
-    ['users', 'members'],
-  ] as const)('reads %s from the %s stream', (type, stream) => {
-    expect(answerOf(status({ failed: true, stream, synced: 12_000 }), type, OPENED)).toBe('answered')
-    expect(answerOf(status({ failed: true, stream: 'other', synced: 12_000 }), type, OPENED)).toBe('unanswered')
-  })
+  expect(answersOf(synced(stream), 10_000)[type]).toBe('answered')
+  expect(answersOf(synced('other'), 10_000)[type]).toBe('arriving')
 })

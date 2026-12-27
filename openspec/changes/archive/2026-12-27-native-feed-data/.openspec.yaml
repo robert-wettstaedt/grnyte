@@ -1,0 +1,17 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1577
+x-paths:
+  - apps/native/src/feed/**
+  - apps/native/src/sync/read/**
+  - apps/native/src/markdown/names/**
+  - apps/native/AGENTS.md
+  - packages/shared/src/entities/feed/event/**
+  - packages/shared/src/entities/guidebook/file/**
+  - apps/web/src/lib/sync/powersync/streams/**
+  - apps/web/src/lib/entities/feed/**
+  - apps/web/src/lib/entities/guidebook/file/**
+  - apps/web/src/lib/entities/moderation/**
+  - apps/web/src/routes/f/**
+  - apps/web/vite.config.ts
+skip_specs: true
