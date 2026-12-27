@@ -92,7 +92,9 @@ By concern, no barrels:
   `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next page and the saves.
   Its rules are plain functions beside it.
   `reaction/ReactionBar.tsx` is the row of emoji under each climb: it reports what the reader holds from now on and saves
-  nothing.
+  nothing. `card/FeedCard.tsx` gives an entry the look of its kind, and `target.ts` beside it says what that is and where
+  the entry leads. `page/` is the page: `items.ts` turns the entries into rows under a heading per day, and `useTop.ts`
+  holds new entries back while one reads further down.
 - `src/push/`: this phone's push registration as plain `.ts` rules, and the ask card.
 - `src/media/`: photos and videos. `sources.ts` is the one place that builds an image request: the account's token
   for the app's own images, the `Referer` for the video host, and the account in the cache key. `AccountMedia`

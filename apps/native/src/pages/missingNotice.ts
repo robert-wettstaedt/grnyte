@@ -1,5 +1,6 @@
 import { m } from '../paraglide/messages'
 import type { ContentNoticeProps } from '../ui/notice/props'
+import { readNotice } from '../ui/notice/readNotice'
 
 export type MissingState = 'failed' | 'loading' | 'notDownloaded' | 'notFound'
 
@@ -14,18 +15,8 @@ export function missingNotice(page: {
 }): ContentNoticeProps | undefined {
   switch (page.state) {
     case 'failed':
-      return {
-        action: { label: m.common_retry(), onPress: page.onRetry },
-        description: m.error_generic_body(),
-        icon: 'alert-triangle',
-        title: m.error_generic_title(),
-      }
     case 'notDownloaded':
-      return {
-        description: m.error_notDownloaded_body(),
-        icon: 'no-signal',
-        title: m.error_notDownloaded_title(),
-      }
+      return readNotice(page.state, page.onRetry)
     case 'notFound':
       return { description: m.error_gone_body(), icon: 'map-pin-x', title: GONE[page.what]() }
     default:

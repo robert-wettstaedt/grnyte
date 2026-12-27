@@ -1,0 +1,120 @@
+import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
+import type { Meta, StoryObj } from '@storybook/react-native'
+import { useState, type ComponentProps } from 'react'
+import { Button } from 'react-native'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { renderNote } from '../../ascents/stories.fixture'
+import { nothing } from '../../auth/story.harness'
+import { m } from '../../paraglide/messages'
+import { readNotice } from '../../ui/notice/readNotice'
+import type { FeedEntity } from '../ascent/entity'
+import { FeedCard } from '../card/FeedCard'
+import { cardOf, FEED_NOW } from '../entry/stories.fixture'
+import { FeedList } from './FeedList'
+import { useTop } from './useTop'
+
+const block = (id: number, createdAt: number, name = `Block ${id}`) =>
+  ({ createdAt, entity: { name }, id, objectId: id, objectType: 'block', verb: 'create' }) as const
+const VIEWS = Array.from({ length: 30 }, (_, index) =>
+  cardOf<FeedEntity>(block(30 - index, FEED_NOW - 3_600_000 - Math.floor(index / 6) * DAY_MS - (index % 6) * 60_000)),
+)
+
+const climb = (id: number, name: string, note?: string) =>
+  ({
+    createdAt: FEED_NOW - 7_200_000,
+    entity: {
+      ascentType: 'redpoint',
+      climbedAt: Date.UTC(2026, 11, 24),
+      climberFk: 1,
+      gradeFk: 16,
+      name,
+      note,
+      rating: 3,
+    },
+    id,
+    objectId: id,
+    objectType: 'ascent',
+    verb: 'create',
+  }) as const
+const CLIMBS = [
+  climb(
+    91,
+    'Riss',
+    'Left heel high, then no hesitation at the lip. The last move is easier than it looks once you trust the foot, and the crimp stays dry even after rain.',
+  ),
+  climb(92, 'Dach'),
+]
+const SESSION = cardOf<FeedEntity>(...CLIMBS)
+
+interface Props extends Omit<ComponentProps<typeof FeedList>, 'list' | 'renderEntry'> {
+  /** What the first entry becomes, in place of a new one above it. */
+  grown?: (typeof VIEWS)[number]
+}
+
+/** Takes new entries in as the page does: at the top, and scrolls there first. */
+function Page({ grown, views: first, ...props }: Props) {
+  const [views, setViews] = useState(first)
+  const { list, toTop, whenReached } = useTop()
+  whenReached(() => {
+    if (grown) return setViews([grown, ...views.slice(1)])
+    const id = 100 + views.length
+    setViews([cardOf<FeedEntity>(block(id, FEED_NOW - 1_800_000 + id * 1000, 'New block')), ...views])
+  })
+  return (
+    <>
+      <FeedList
+        {...props}
+        list={list}
+        renderEntry={(view, last) => (
+          <FeedCard
+            gradeOf={() => '7A'}
+            imperial={false}
+            last={last}
+            now={FEED_NOW}
+            onFollow={nothing}
+            onMedia={nothing}
+            onPerson={nothing}
+            onReact={nothing}
+            onRoute={nothing}
+            renderNote={renderNote}
+            view={view}
+          />
+        )}
+        views={views}
+      />
+      <Button onPress={toTop} testID="takeIn" title="Take in a new entry" />
+    </>
+  )
+}
+
+const meta = {
+  args: { end: undefined, now: FEED_NOW, onOlder: nothing, onRetry: nothing, views: VIEWS },
+  component: Page,
+  decorators: [
+    (Story) => (
+      <SafeAreaProvider>
+        <Story />
+      </SafeAreaProvider>
+    ),
+  ],
+} satisfies Meta<typeof Page>
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Days: Story = {}
+export const Ascents: Story = { args: { views: [VIEWS[0], SESSION, ...VIEWS.slice(6, 9)] } }
+export const FirstGrows: Story = {
+  args: { grown: cardOf<FeedEntity>(climb(93, 'Kante'), ...CLIMBS), views: [SESSION, ...VIEWS.slice(6, 9)] },
+}
+export const Empty: Story = {
+  args: { views: [] },
+  render: (args) => (
+    <Page {...args} notice={{ description: m.feed_emptyBody(), icon: 'feed', title: m.feed_empty() }} />
+  ),
+}
+export const Loading: Story = { args: { loading: true, views: [] } }
+export const Failed: Story = { args: { notice: readNotice('failed', nothing), views: [] } }
+export const NotDownloaded: Story = { args: { notice: readNotice('notDownloaded', nothing), views: [] } }
+export const Older: Story = { args: { end: 'older', views: VIEWS.slice(0, 2) } }
+export const RecentOnly: Story = { args: { end: 'recentOnly', views: VIEWS.slice(0, 2) } }
+export const FailedAtTheEnd: Story = { args: { end: 'failed', views: VIEWS.slice(0, 2) } }

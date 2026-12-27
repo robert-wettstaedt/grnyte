@@ -72,6 +72,17 @@ describe('detailOf', () => {
     expect(detailOf({ climbedAt: undefined, createdAt: FEED_NOW - 2 * HOUR, summary: undefined }, FEED_NOW)).toBe(AGO)
   })
 
+  it('names the time of day once the day is over, which the heading above names', () => {
+    const at = (createdAt: number) => detailOf({ climbedAt: undefined, createdAt, summary: undefined }, FEED_NOW)
+    // The clock of the page is up to a minute old.
+    expect(at(FEED_NOW + 16 * HOUR)).toBe('just now')
+    // Eight in the morning in Denver: nine hours before is still the evening before.
+    expect(at(FEED_NOW - 9 * HOUR)).toMatch(/^11:00\sPM$/)
+    expect(at(FEED_NOW - 9 * 24 * HOUR)).toMatch(/^8:00\sAM$/)
+    overwriteGetLocale(() => 'de')
+    expect(at(FEED_NOW - 9 * HOUR)).toBe('23:00')
+  })
+
   it('puts the counts and the day of the climb first', () => {
     const view = {
       climbedAt: Date.UTC(2026, 11, 20),

@@ -1,6 +1,7 @@
 import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { splitSentence } from '@grnyte/shared/i18n/message/sentence'
-import { dayDate, timeAgo } from '../../i18n/ago'
+import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
+import { dayDate, timeAgo, timeOfDay } from '../../i18n/ago'
 import { messageByKey } from '../../i18n/byKey'
 import { m } from '../../paraglide/messages'
 
@@ -28,8 +29,11 @@ export function detailOf(
   return [
     ...(summary ?? []).map((part) => (part.key == null ? part.text : messageByKey(part.key, part.params))),
     ...(climbedAt == null ? [] : [m.events_summaryClimbedOn({ date: dayDate(climbedAt, now) })]),
+    // The list has a heading for each day, so an older entry says only when on that day.
     // The number stays with its unit. The whole time in one piece would break inside a word at the largest text.
-    timeAgo(createdAt, now).replace(/(\d) /, '$1\u00a0'),
+    calendarDay(createdAt) >= calendarDay(now)
+      ? timeAgo(createdAt, now).replace(/(\d) /, '$1\u00a0')
+      : timeOfDay(createdAt),
   ].join(' · ')
 }
 

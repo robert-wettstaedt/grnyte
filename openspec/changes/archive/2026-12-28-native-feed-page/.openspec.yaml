@@ -1,0 +1,17 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1578
+x-paths:
+  - apps/native/src/feed/**
+  - apps/native/src/app/(tabs)/feed/index.tsx
+  - apps/native/src/ascents/list/AscentList.tsx
+  - apps/native/src/ascents/screen/notice.ts
+  - apps/native/src/ui/notice/**
+  - apps/native/src/ui/README.md
+  - apps/native/src/ui/group.ts
+  - apps/native/src/i18n/ago.ts
+  - apps/native/src/map/place/places.tsx
+  - apps/native/src/stories.test.ts
+  - apps/native/AGENTS.md
+  - packages/shared/messages/**
+skip_specs: true

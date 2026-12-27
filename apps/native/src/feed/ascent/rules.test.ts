@@ -73,22 +73,18 @@ describe('isSingle', () => {
 })
 
 describe('showsAdd', () => {
-  const closed = { expanded: false, single: false }
-
-  it('shows the button on the only climb, on one with a reaction and on an open one', () => {
-    expect(showsAdd(climb({ bar: bar() }), { ...closed, single: true })).toBe(true)
-    expect(showsAdd(climb({ bar: bar({ chips: [CHIP] }) }), closed)).toBe(true)
-    expect(showsAdd(climb({ bar: bar() }), { ...closed, expanded: true })).toBe(true)
+  it('shows the button on a climb with a reaction and on an open one', () => {
+    expect(showsAdd(climb({ bar: bar({ chips: [CHIP] }) }), false)).toBe(true)
+    expect(showsAdd(climb({ bar: bar() }), true)).toBe(true)
   })
 
   it('leaves it out on a closed climb of a session nobody reacted to', () => {
-    expect(showsAdd(climb({ bar: bar() }), closed)).toBe(false)
+    expect(showsAdd(climb({ bar: bar() }), false)).toBe(false)
   })
 
   it("never shows it on the reader's own climb or on one without a bar", () => {
-    const open = { expanded: true, single: true }
-    expect(showsAdd(climb({ bar: bar({ chips: [CHIP], readonly: true }) }), open)).toBe(false)
-    expect(showsAdd(climb(), open)).toBe(false)
+    expect(showsAdd(climb({ bar: bar({ chips: [CHIP], readonly: true }) }), true)).toBe(false)
+    expect(showsAdd(climb(), true)).toBe(false)
   })
 })
 

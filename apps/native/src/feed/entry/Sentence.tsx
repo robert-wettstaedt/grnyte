@@ -18,7 +18,10 @@ export function Sentence({ parts }: { parts: SentencePart[] | undefined }) {
   )
 }
 
+/** The height of one line of it, before the text grows. */
+export const SENTENCE_LINE = 22
+
 const styles = StyleSheet.create({
   name: { fontWeight: '600' },
-  sentence: { fontSize: 16, lineHeight: 22 },
+  sentence: { fontSize: 16, lineHeight: SENTENCE_LINE },
 })

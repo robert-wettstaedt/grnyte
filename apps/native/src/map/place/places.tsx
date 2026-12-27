@@ -91,6 +91,8 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     setAim(HALF)
     setRest(HALF)
   }
+  // A sheet that went before it could move, as on the way here from another tab: the next one starts there.
+  if (!up && rest !== aim) setRest(aim)
   // Not taken back while one of the map's own sheets has its turn.
   if (gone && risen) setRisen(false)
   const arrived = surface === 'sheet' ? risen : open
@@ -195,11 +197,12 @@ export function usePlacesOpen(): Places {
 
 /** Leaves the page in front for the map, with a place open on it. */
 export function useShowOnMap(): (key: string) => void {
-  const { open, setRest } = usePlacesOpen()
+  const { moveTo, open } = usePlacesOpen()
   return (key) => {
     open(key)
-    // The sheet of the last place, dragged to full height, would hide the map.
-    setRest(HALF)
+    // As the last place was left, lowered or full, its sheet would hide the place or the map.
+    moveTo(HALF)
+    // Not `navigate`: over a page in that tab it would put a second map.
     router.dismissTo('/explore')
   }
 }

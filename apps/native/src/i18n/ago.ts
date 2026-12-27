@@ -1,3 +1,4 @@
+import { perLocale } from '@grnyte/shared/i18n/perLocale'
 import { formatDay, formatDayDate, formatUploadedAt } from '@grnyte/shared/i18n/relativeTime'
 import { useEffect, useState } from 'react'
 import { m } from '../paraglide/messages'
@@ -14,11 +15,15 @@ export const timeAgo = (timestamp: number, now: number) =>
 export function useNow(): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    const clock = setInterval(() => setNow(Date.now()), 60_000)
-    return () => clearInterval(clock)
+    const ticking = setInterval(() => setNow(Date.now()), 60_000)
+    return () => clearInterval(ticking)
   }, [])
   return now
 }
+
+const clock = perLocale((locale) => new Intl.DateTimeFormat(locale, { timeStyle: 'short' }))
+/** The time of day, "2:05 PM" or "14:05", below a heading that names the day. */
+export const timeOfDay = (timestamp: number) => clock(getLocale()).format(timestamp)
 
 /** A day as "Today", "2 days ago" or a date, counted from `now` (`useNow`). */
 export const dayAgo = (day: number, now: number) => formatDay(day, now, getLocale())

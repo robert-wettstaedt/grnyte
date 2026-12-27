@@ -11,6 +11,8 @@ import { Thumbs } from './Thumbs'
 import { ToggleRow } from './ToggleRow'
 
 interface Props {
+  /** No row above or below to line up with: without anything to open, no room is kept for the arrow. */
+  alone?: boolean
   /** The first line is all that stands beside the picture: both share their middle. */
   centered?: boolean
   /** Below everything else, whether the row is open or not. */
@@ -53,6 +55,7 @@ export const GAP = 12
  */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function OpeningRow({
+  alone = false,
   centered = false,
   end,
   expanded,
@@ -80,7 +83,8 @@ export function OpeningRow({
         <View style={styles.body}>
           <View style={[styles.top, centered && { alignItems: 'center', minHeight: leadingWidth }]}>
             <View style={styles.head}>{head}</View>
-            <Arrow expanded={expanded} shown={opens} />
+            {/* A note keeps the room: whether it opens is known only once it is measured. */}
+            {(opens || !alone || note != null) && <Arrow expanded={expanded} shown={opens} />}
           </View>
           {note != null && (
             <RowNote

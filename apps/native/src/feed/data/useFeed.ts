@@ -1,4 +1,3 @@
-// fallow-ignore-file unused-file -- the feed's page imports it (#1578), which removes this line
 import { eventCard, type EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
 import { cardsOf, type WindowRow } from '@grnyte/shared/entities/feed/event/read/window'
@@ -19,6 +18,7 @@ import {
   FEED_STREAMS,
   feedState,
   isFirstLook,
+  isOutrun,
   newestOf,
   PAGE_SIZE,
   pageOf,
@@ -36,9 +36,10 @@ interface Region {
 }
 const REGIONS = comparing<Region>('nid', 'name')
 
-/** The feed, live from the device. `inFront`: whether the reader sees it, as a tab can be mounted unseen. */
+/** The feed, live from the device. `inFront`: whether the reader sees it, as a tab can be mounted unseen. `away`: whether
+ *  they have scrolled down. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
-export function useFeed({ inFront }: { inFront: boolean }) {
+export function useFeed({ away, inFront }: { away: boolean; inFront: boolean }) {
   const db = usePowerSync()
   const status = useStatus()
   const { account, openedAt } = useSignedIn()
@@ -62,7 +63,12 @@ export function useFeed({ inFront }: { inFront: boolean }) {
   // Set while rendering, so that no frame shows the state before it.
   if (read.answered && answeredLimit !== limit) setAnsweredLimit(limit)
   const acknowledge = () => setMark(newestOf(news, read.data, mark))
-  if (mark == null && isFirstLook({ answer, inFront, page: read })) acknowledge()
+  if (
+    mark == null
+      ? isFirstLook({ answer, away, inFront, page: read })
+      : isOutrun({ arrivals, inFront, mark, page: read })
+  )
+    acknowledge()
 
   useEffect(() => {
     if (mark != null) void markFeedSeen(db, account, mark.createdAt)
