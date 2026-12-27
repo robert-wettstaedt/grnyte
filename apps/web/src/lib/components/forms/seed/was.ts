@@ -1,4 +1,4 @@
-import { changed } from '$lib/entities/feed/event/change/changed'
+import { changed } from '@grnyte/shared/entities/feed/event/changed'
 import type { Conflict } from '@grnyte/shared/queue/queue'
 
 /** A kept `Conflict[]`, stored as JSON text. */
@@ -63,15 +63,4 @@ export function restoreList<V>(
     ]
   }
   return restored
-}
-
-/** The seeded values of the fields an edit changed: what its save replaces (design D1). */
-export function wasOf<K extends string, T extends Record<K, unknown>>(
-  seed: T,
-  values: Partial<Record<K, unknown>>,
-  keys: readonly K[],
-) {
-  const was: Partial<Pick<T, K>> = {}
-  for (const key of keys) if (changed(seed[key], values[key])) was[key] = seed[key]
-  return was
 }

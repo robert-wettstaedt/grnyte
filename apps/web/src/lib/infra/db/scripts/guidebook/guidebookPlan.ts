@@ -1,10 +1,10 @@
-import * as z from '../../../../components/forms/validation/zod'
 /**
  * The database-free half of `guidebook-import.ts`: the operation list step 3 of the guidebook pipeline writes
  * (`step3_ops.json`), and the helpers its writes are logged with. Every update carries the snapshot's value as
  * `old`; the writer refuses the run when the database no longer holds it.
  */
-import { changed } from '../../../../entities/feed/event/change/changed'
+import { changed } from '@grnyte/shared/entities/feed/event/changed'
+import * as z from '../../../../components/forms/validation/zod'
 import { diffChanges, type EventChange, type EventDiff } from '../../../../entities/feed/event/emit/event.server'
 
 const id = z.int().check(z.positive())

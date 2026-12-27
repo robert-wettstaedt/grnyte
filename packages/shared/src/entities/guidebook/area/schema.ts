@@ -1,0 +1,30 @@
+import { intFromString, rowIdFromString, stringToIntOptional } from '#forms/fields'
+import { formError } from '#forms/formError'
+import * as z from '#forms/zod'
+
+/** The add/edit-area form's fields. */
+export const areaActionSchema = z.object({
+  description: z._default(z.optional(z.string()), ''),
+  // An area made offline is named by its device id.
+  id: z.optional(rowIdFromString),
+  name: z
+    .string({ error: formError('form_required') })
+    .check(z.trim(), z.minLength(3, { error: formError('form_charsMin', { count: 3 }) })),
+  // For `parentFk`, `stringToIntOptional` and not `z.optional(stringToInt)`. The latter admits
+  // `undefined` and nothing else, while a top-level area's hidden `parentFk` submits an EMPTY
+  // STRING. That was refused with `form_numInvalid` on a field the edit form does not render, so
+  // Save did nothing and said nothing. "No parent" and "field absent" are the same thing here, and
+  // both spell '' in a form. `id` above is the other case and is fine as it stands: the form omits
+  // it entirely on a create rather than submitting it blank.
+  parentFk: stringToIntOptional,
+  // Not `stringToInt`: this renders as a `<select>`, and its generic "enter a valid number" was
+  // being shown to somebody whose only available action is to pick one.
+  regionFk: intFromString(formError('areas_regionRequired')),
+})
+
+const wasText = z.optional(z.nullable(z.string()))
+
+/** `areas.update`: `was` holds the seeded values of the fields it changed, only the editable ones (design D1). */
+export const updateAreaSchema = z.extend(areaActionSchema, {
+  was: z.strictObject({ description: wasText, name: wasText }),
+})

@@ -1,5 +1,6 @@
 import { markFeedSeenQueue, markReadQueue } from '#entities/feed/notification/queue'
 import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '#entities/feed/reaction/queue'
+import { areaQueue } from '#entities/guidebook/area/queue'
 import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '#entities/logbook/ascent/queue'
 import { favoriteQueue } from '#entities/logbook/favorite/queue'
 import { settingsQueue } from '#entities/membership/user/queue'
@@ -8,6 +9,7 @@ import type { QueueEntry } from '#queue/queue'
 /** The mutators both apps queue on the device instead of sending at once, by name. Each one must deduplicate on a key in
  *  its args (an edit: its `was` and new values): an intent may be sent after the server forgot its write id. */
 export const sharedQueueable: Record<string, QueueEntry<never>> = {
+  'areas.update': areaQueue as QueueEntry<never>,
   'ascents.create': ascentQueue as QueueEntry<never>,
   'ascents.delete': ascentDeleteQueue as QueueEntry<never>,
   'ascents.update': ascentEditQueue as QueueEntry<never>,

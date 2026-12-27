@@ -1,5 +1,6 @@
 import * as z from '$lib/components/forms/validation/zod'
 import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
+import { updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
 import { defineMutator } from '@rocicorp/zero'
 import {
   addParkingSchema,
@@ -8,7 +9,6 @@ import {
   moveAreasSchema,
   restoreAreaSchema,
   restoreParkingSchema,
-  updateAreaSchema,
 } from '../model/dto'
 
 // Each validates and writes nothing: forms, creates and deletes wait for the server (ids are serial).

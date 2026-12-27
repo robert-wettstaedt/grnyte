@@ -5,7 +5,7 @@
   import { editSession } from '$lib/components/forms/seed/gate/editSession.svelte'
   import FormGate from '$lib/components/forms/seed/gate/FormGate.svelte'
   import { seedKeyOf } from '$lib/components/forms/seed/gate/gate'
-  import { restoreFields, wasOf, type RefusedWrite } from '$lib/components/forms/seed/was'
+  import { restoreFields, type RefusedWrite } from '$lib/components/forms/seed/was'
   import { rowArg, rowNid, rowRef } from '$lib/entities/device/deviceId.svelte'
   import { areaDetail } from '$lib/entities/guidebook/area/model/resources.svelte'
   import BlockForm from '$lib/entities/guidebook/block/form/BlockForm.svelte'
@@ -19,6 +19,7 @@
   import { notifyError, toaster } from '$lib/ui/context/toast/toast'
   import { exit } from '$lib/ui/navigation/navigation.svelte'
   import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
+  import { wasOf } from '@grnyte/shared/forms/was'
 
   // Shared body for the two block-editor routes: /edit opens on the form, /move jumps
   // straight to the map picker. Both submit `updateBlock`, so the form must carry the
