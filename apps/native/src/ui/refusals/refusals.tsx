@@ -4,7 +4,8 @@ import { readRefusals } from '@grnyte/shared/queue/refusals'
 import { usePowerSync, useStatus } from '@powersync/react'
 import { useSegments } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
-import { AccessibilityInfo, AppState, Keyboard, ScrollView, Share, StyleSheet, useWindowDimensions } from 'react-native'
+import { AccessibilityInfo, AppState, ScrollView, Share, StyleSheet, useWindowDimensions } from 'react-native'
+import { useKeyboard } from '../../forms/useKeyboard'
 import { m } from '../../paraglide/messages'
 import type { Locale } from '../../paraglide/runtime'
 import { refusalLines } from '../../sync/refusal'
@@ -25,7 +26,7 @@ export function RefusalNotices({ locale }: { locale: Locale }) {
   const [discarded, setDiscarded] = useState<readonly string[]>([])
   const undos = useRef<number[]>([])
   const [sharing, setSharing] = useSharing()
-  const typing = useKeyboardOpen()
+  const typing = useKeyboard() != null
   // It would cover the form's last fields.
   const filling = useSegments()[0] === '(modals)'
   // Away while the keyboard is up, which leaves no room for both, and under the share sheet, which iOS draws below it.
@@ -89,24 +90,6 @@ function useAnnounceNew(shown: readonly Refusal[], hidden: boolean) {
     announced.current = new Set(shown.map(({ id }) => id))
     if (lines.length > 0) AccessibilityInfo.announceForAccessibility(lines.join('\n'))
   })
-}
-
-function useKeyboardOpen() {
-  const [open, setOpen] = useState(() => Keyboard.isVisible())
-  useEffect(() => {
-    // Android tells only once it is done.
-    const [show, hide] =
-      process.env.EXPO_OS === 'ios'
-        ? (['keyboardWillShow', 'keyboardWillHide'] as const)
-        : (['keyboardDidShow', 'keyboardDidHide'] as const)
-    const opens = Keyboard.addListener(show, () => setOpen(true))
-    const closes = Keyboard.addListener(hide, () => setOpen(false))
-    return () => {
-      opens.remove()
-      closes.remove()
-    }
-  }, [])
-  return open
 }
 
 /** Read again when one is stored or settled, and after a sync, which may have taken what it names off the device. */

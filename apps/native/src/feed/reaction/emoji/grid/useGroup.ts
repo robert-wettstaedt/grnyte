@@ -2,33 +2,37 @@ import { startTransition, useRef, useState } from 'react'
 
 /** The group one looks at, the one the list starts at, and the ways to change them. */
 export function useGroup(columns: number, query: string) {
-  const [active, setActive] = useState(0)
-  /** The group the list starts at, and how often it was sent to one. */
-  const [start, setStart] = useState({ group: 0, jumps: 0 })
-  /** Ahead of `start` until the list sent there is drawn. */
+  /** `group` is the one the list starts at, and `jumps` how often it was sent to one. In one state: React plays the
+   *  scrolls it had skipped again, which would undo a new search's start if that were set apart from them. */
+  const [at, setAt] = useState({ active: 0, columns, group: 0, jumps: 0, query })
+  /** Ahead of `at.jumps` until the list sent there is drawn. */
   const asked = useRef(0)
   // Each search starts at the top again, and a turned phone at the group one looks at.
-  const [laid, setLaid] = useState({ columns, query })
-  if (laid.columns !== columns || laid.query !== query) {
-    const group = laid.query === query ? active : 0
-    setLaid({ columns, query })
-    setActive(group)
-    setStart({ ...start, group })
+  if (at.columns !== columns || at.query !== query) {
+    const group = at.query === query ? at.active : 0
+    setAt({ ...at, active: group, columns, group, query })
   }
+  // With the search and the columns it was seen in: `now` can still hold those of a search that was erased before it showed.
+  const look = (group: number) =>
+    setAt((now) =>
+      now.query === query && now.columns === columns && now.active === group
+        ? now
+        : { ...now, active: group, columns, query },
+    )
   return {
-    active,
+    active: at.active,
     /** At once, as the emoji keyboard does it. As a new list, which is drawn before it shows: scrolled there, the old one
      *  would be empty for a moment. */
     go: (group: number) => {
-      setActive(group)
+      look(group)
       asked.current += 1
-      const next = { group, jumps: asked.current }
-      startTransition(() => setStart(next))
+      const jumps = asked.current
+      startTransition(() => setAt((now) => ({ ...now, group, jumps })))
     },
     see: (group: number) => {
       // The old list may still be rolling when it is sent somewhere.
-      if (asked.current === start.jumps) setActive(group)
+      if (asked.current === at.jumps) look(group)
     },
-    start,
+    start: at,
   }
 }
