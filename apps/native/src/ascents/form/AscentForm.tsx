@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useRef } from 'react'
 import { FormScreen } from '../../forms/FormScreen'
 import { m } from '../../paraglide/messages'
+import { RouteLine } from '../../route/RouteLine'
 import { useGradeOf } from '../../settings/useGradeOf'
 import { useGrading } from '../../settings/useGrading'
 import { useAscentForm } from './AscentContext'
@@ -17,7 +18,6 @@ export function AscentForm({ route }: { route: AscentRoute }) {
   const gradeOf = useGradeOf()
   const grade = route.gradeFk == null ? undefined : gradeOf(route.gradeFk)
   const { busy, cancel, onChange, refusal, submit, today, values } = useAscentForm()
-  const name = route.name || m.common_unnamed()
   const notesOpened = useRef(-Infinity)
   return (
     <FormScreen
@@ -34,7 +34,7 @@ export function AscentForm({ route }: { route: AscentRoute }) {
       }}
       onCancel={cancel}
       refusal={refusal}
-      subtitle={[name, grade].filter(Boolean).join(' · ')}
+      subtitle={<RouteLine grade={grade} gradeFk={route.gradeFk} name={route.name} rating={route.rating} />}
       title={m.ascents_form_newTitle()}
     >
       <AscentFields

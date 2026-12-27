@@ -11,23 +11,23 @@ let remove: () => Promise<void>
 
 beforeEach(async () => {
   ;({ db, remove } = await deviceDatabase())
-  await db.execute(`insert into routes (id, nid, name, user_grade_fk) values (?, 7, 'Karma', 12), (?, -3, '', null)`, [
-    KARMA,
-    OFFLINE,
-  ])
+  await db.execute(
+    `insert into routes (id, nid, name, user_grade_fk, user_rating) values (?, 7, 'Karma', 12, 2), (?, -3, '', null, null)`,
+    [KARMA, OFFLINE],
+  )
 })
 
 afterEach(() => remove())
 
 it('finds a route by its number and by its uuid', async () => {
-  const karma = { gradeFk: 12, id: KARMA, name: 'Karma' }
+  const karma = { gradeFk: 12, id: KARMA, name: 'Karma', rating: 2 }
 
   expect(await readAscentRoute(db, '7')).toEqual(karma)
   expect(await readAscentRoute(db, KARMA)).toEqual(karma)
 })
 
-it('finds a route made on the device, without a name or a grade', async () => {
-  expect(await readAscentRoute(db, OFFLINE)).toEqual({ gradeFk: null, id: OFFLINE, name: '' })
+it('finds a route made on the device, without a name, a grade or a rating', async () => {
+  expect(await readAscentRoute(db, OFFLINE)).toEqual({ gradeFk: null, id: OFFLINE, name: '', rating: null })
 })
 
 it('answers null for a route that is not on the device', async () => {

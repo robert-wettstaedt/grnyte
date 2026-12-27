@@ -4,9 +4,11 @@ import { ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../theme/useTheme'
 import type { Body } from './actions/bar'
+import { useFieldLook } from './fields/text/fieldLook.android'
 import { useKeyboard } from './useKeyboard'
 
 export function FormBody({ busy, children, footer, pinned, subtitle, title }: Body) {
+  const { box } = useFieldLook(false)
   const colors = useTheme()
   const insets = useSafeAreaInsets()
   // Not `useHeaderHeight`, which throws outside a navigator: the profile step stands outside any.
@@ -46,8 +48,16 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
                   {title}
                 </Text>
               )}
-              {subtitle != null && (
+              {typeof subtitle === 'string' ? (
                 <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>
+              ) : (
+                subtitle && (
+                  <View
+                    style={[box, { marginTop: title == null ? 0 : 10, paddingHorizontal: 16, paddingVertical: 12 }]}
+                  >
+                    {subtitle}
+                  </View>
+                )
               )}
             </View>
           )}

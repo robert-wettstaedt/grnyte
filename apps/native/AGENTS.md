@@ -76,7 +76,7 @@ By concern, no barrels:
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
   (`list/`), the page that reads for it (`screen/`) and the form that logs one (`form/`). `src/route/` holds the grade tag
-  and the stars that rows share.
+  and the stars that rows share, and the line that names a form's route.
 - `src/account/`: the signed-in person as a screen's rules read them (`useReader()`: id, units, what they may do per
   region). Their grade scale is in `src/settings/`.
 - `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows.
@@ -219,7 +219,7 @@ Storybook on the simulator and on devices.
     or a narrow window `FormScreen` moves the title above the fields; a longer title or action needs that rule checked on a device again.
 - **A grade is always its badge** (`GradeTag`, or `GradeChip` in a field), never plain text beside a name. What is read
   out says it in words, and so do a system menu that takes nothing but text and the profile's hardest grade, which has a
-  card of its own. The line above the ascent form's fields (#1594) and the map filter's range (#1592) still have to follow.
+  card of its own. The map filter's range (#1592) still has to follow.
 - **Compare with the PWA.** Before building a native screen, and again before hand-over, read its PWA
   counterpart and list every difference in behaviour, texts, states, field order and styling as fixed, on
   purpose or open.

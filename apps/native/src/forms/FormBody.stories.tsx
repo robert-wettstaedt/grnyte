@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { nothing } from '../auth/story.harness'
+import { RouteLine } from '../route/RouteLine'
 import { FieldGroup } from './fields/group/FieldGroup'
 import { TextField } from './fields/text/TextField'
 import { FormBody } from './FormBody'
@@ -24,5 +25,14 @@ type Story = StoryObj<typeof meta>
 
 export const Fields: Story = {}
 export const Saving: Story = { args: { busy: true } }
-export const LineOnly: Story = { args: { subtitle: 'Karma · 7A', title: undefined } }
+export const LineOnly: Story = { args: { subtitle: 'Enter the code from the email.', title: undefined } }
+/** Content in a card: a long text wraps in it. */
+export const Card: Story = {
+  args: {
+    subtitle: (
+      <RouteLine grade="8A" gradeFk={21} name="The long way up and all the way back down, sit start" rating={2} />
+    ),
+    title: undefined,
+  },
+}
 export const LongTitle: Story = { args: { title: 'Zustiegsbeschreibung bearbeiten' } }
