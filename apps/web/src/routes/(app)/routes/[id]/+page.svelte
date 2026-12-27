@@ -30,12 +30,10 @@
   import RouteGrade from '$lib/entities/guidebook/route/attributes/RouteGrade.svelte'
   import RouteRating from '$lib/entities/guidebook/route/attributes/RouteRating.svelte'
   import { routeDetail } from '$lib/entities/guidebook/route/model/resources.svelte'
-  import { selectTopoForRoute } from '$lib/entities/guidebook/topo/model/mapper'
   import { blockTopoList } from '$lib/entities/guidebook/topo/model/resources.svelte'
   import Topo from '$lib/entities/guidebook/topo/view/Topo.svelte'
   import { routeAscentList } from '$lib/entities/logbook/ascent/model/resources.svelte'
   import AscentRow from '$lib/entities/logbook/ascent/summary/AscentRow.svelte'
-  import { splitAscents } from '@grnyte/shared/entities/logbook/ascent/list'
   import { createSaveState } from '$lib/entities/logbook/favorite/write/save.svelte'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages.js'
@@ -46,10 +44,12 @@
   import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
   import { canEditRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
   import { canEditTopo } from '@grnyte/shared/entities/guidebook/topo/permissions'
+  import { splitAscents } from '@grnyte/shared/entities/logbook/ascent/list'
   import { toSheetNav } from '@grnyte/shared/navigation/siblings'
   import { subjectKey } from '@grnyte/shared/queue/keys'
   import { expectingMore, summaryOf } from '@grnyte/shared/sync/phase'
   import { getGradeBand } from '@grnyte/shared/theme/colors'
+  import { bestTopo } from '@grnyte/shared/topo/best'
   import { orderRoutesByTopo } from '@grnyte/shared/topo/order'
   import { SvelteMap } from 'svelte/reactivity'
   import { fade } from 'svelte/transition'
@@ -92,7 +92,7 @@
   const ascentsUnavailable = $derived(ascents.phase.kind === 'unavailable')
 
   // The most complete drawing of this route across the block's topos.
-  const hit = $derived(selectTopoForRoute(topos.data, routeId))
+  const hit = $derived(bestTopo(topos.data, routeId))
 
   const blockHref = $derived(
     route.data == null ? resolve('/(app)/(shell)/(explore)/(map)/explore') : entityHref('blocks', route.data.blockFk),

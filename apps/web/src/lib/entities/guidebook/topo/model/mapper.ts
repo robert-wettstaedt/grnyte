@@ -16,16 +16,8 @@ import type { TopoLine, TopoView } from './dto'
 type BlockRow = QueryRow<typeof queries.blockTopos>
 
 /**
- * Find which topo to show for a single route. A route can be drawn on several
- * topos; pick the one where its line has the most points (the most complete
- * drawing), falling back to the first match.
- *
- * KNOWN, not fixed: on a partial Zero snapshot a drawn route looks undrawn, so this returns
- * nothing. The topo editor no longer asks this early, but the next caller will be misled.
- */
-/**
  * From a route's own `topoRoutes` rows, pick the most complete drawn line and its
- * image: the thumbnail a route row shows. Mirrors {@link selectTopoForRoute}'s
+ * image: the thumbnail a route row shows. Mirrors `bestTopo`'s
  * "most points wins", but reads straight off the route (no block context needed).
  */
 export function routeTopoThumb(
@@ -46,19 +38,6 @@ export function routeTopoThumb(
       best = { imageHeight: file?.height ?? undefined, imagePath, imageWidth: file?.width ?? undefined, points }
     }
   }
-  return best
-}
-
-export function selectTopoForRoute(views: TopoView[], routeId: number): undefined | { line: TopoLine; view: TopoView } {
-  let best: undefined | { line: TopoLine; view: TopoView }
-
-  for (const view of views) {
-    const line = view.lines.find((candidate) => candidate.routeId === routeId)
-    if (line != null && (best == null || line.points.length > best.line.points.length)) {
-      best = { line, view }
-    }
-  }
-
   return best
 }
 

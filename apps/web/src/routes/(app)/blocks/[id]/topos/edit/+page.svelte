@@ -25,7 +25,7 @@
   import { deleteRoute, restoreRoute } from '$lib/entities/guidebook/route/write/writes'
   import { TopoEditor, type LineValue } from '$lib/entities/guidebook/topo/editor/editor.svelte'
   import TopoEditorStage from '$lib/entities/guidebook/topo/editor/TopoEditorStage.svelte'
-  import { selectTopoForRoute } from '$lib/entities/guidebook/topo/model/mapper'
+  import { bestTopo } from '@grnyte/shared/topo/best'
   import { blockTopoList } from '$lib/entities/guidebook/topo/model/resources.svelte'
   import Topo from '$lib/entities/guidebook/topo/view/Topo.svelte'
   import {
@@ -130,14 +130,14 @@
   // fallow-ignore-next-line complexity -- unchanged by the offline edits; held here so the page baseline can shrink
   $effect(() => {
     // `settled`, because this effect can DRAW: `?route=` arms a line, which stamps the basis.
-    // A partial snapshot also makes `selectTopoForRoute` miss a route that is already drawn, so it
+    // A partial snapshot also makes `bestTopo` miss a route that is already drawn, so it
     // would arm a second one. Deferring is safe: nothing is latched until it runs.
     if (selectionApplied || topos.phase.kind !== 'answered' || topos.data.length === 0 || !editorLive) return
     selectionApplied = true
 
     const routeParam = page.url.searchParams.get('route')
     if (routeParam != null) {
-      const hit = selectTopoForRoute(topos.data, Number(routeParam))
+      const hit = bestTopo(topos.data, Number(routeParam))
       editor.topoId = hit?.view.id ?? topos.data[0].id
       if (hit == null) {
         // Not drawn anywhere: start a fresh line, armed to place the first point.
