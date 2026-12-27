@@ -1,34 +1,12 @@
-import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
-import { barsOf } from '../entry/bars/bars'
-import { EntryBars } from '../entry/bars/EntryBars'
-import { FeedEntry } from '../entry/FeedEntry'
-import type { ClimbReader } from './Climb'
-import { ClimbGroup } from './ClimbGroup'
-import type { FeedEntity } from './entity'
-import { PhotoStrip } from './PhotoStrip'
-import { isSingle } from './rules'
+import type { ComponentProps } from 'react'
+import { RowsEntry } from '../entry/RowsEntry'
+import { Climb, type ClimbReader } from './Climb'
 
-interface Props extends ClimbReader {
-  /** The last of its list: no line below it. */
-  last?: boolean
-  /** The time the list read once (`useNow`). */
-  now: number
-  onPerson?: () => void
-  view: EventCardView<FeedEntity>
-}
+type Props = ClimbReader & Omit<ComponentProps<typeof RowsEntry>, 'inRows' | 'renderRow'>
 
-/** An entry about one ascent, its photos large, or a session with each climb's photos in its row. A claim comes before both. */
-// fallow-ignore-next-line complexity -- CRAP only: no component runner; its states have stories
-export function AscentEntry({ last, now, onPerson, view, ...reader }: Props) {
-  const { accolade, bars = [], files, rows } = view
-  const single = isSingle(rows)
-  const photos = <PhotoStrip files={single ? files : []} onOpen={reader.onMedia} />
-  return (
-    <FeedEntry last={last} now={now} onPerson={onPerson} view={view}>
-      {accolade == null && photos}
-      <ClimbGroup bars={bars} claim={accolade} rows={rows} {...reader} />
-      {accolade != null && photos}
-      {single && <EntryBars bars={barsOf(view)} onReact={reader.onReact} />}
-    </FeedEntry>
-  )
+/** An entry about one ascent, its photos large, or a session with each climb's photos in its row. */
+export function AscentEntry({ gradeOf, imperial, onRoute, renderNote, ...entry }: Props) {
+  const { onMedia, onReact } = entry
+  const reader = { gradeOf, imperial, onMedia, onReact, onRoute, renderNote }
+  return <RowsEntry {...entry} inRows renderRow={(row, place) => <Climb {...reader} {...place} row={row} />} />
 }

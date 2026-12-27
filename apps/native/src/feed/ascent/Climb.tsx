@@ -1,7 +1,6 @@
-import type { EventReactionBar } from '@grnyte/shared/entities/feed/event/card/card'
 import { useState, type ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { GAP, OpeningRow } from '../../ascents/row/opening/OpeningRow'
+import { OpeningRow } from '../../ascents/row/opening/OpeningRow'
 import { UNSPOKEN } from '../../ascents/row/opening/ToggleRow'
 import { conditionsOf } from '../../ascents/row/spoken'
 import { TypeBadge } from '../../ascents/row/TypeBadge'
@@ -12,11 +11,13 @@ import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
 import { BADGE } from '../../ui/group'
-import { ReactionBar } from '../reaction/ReactionBar'
+import type { RowPlace } from '../entry/RowsEntry'
+import type { EntryRow } from '../rows/entity'
 import { NameLine } from '../rows/NameLine'
+import { RowBars } from '../rows/RowBars'
+import { photosOf, showsAdd } from '../rows/rules'
 import { useNameLine } from '../rows/useNameLine'
-import type { ClimbRow } from './entity'
-import { photosOf, showsAdd, spokenClimb } from './rules'
+import { spokenClimb } from './rules'
 
 /** How a climb is read and where it leads, the same for every climb of an entry. */
 export interface ClimbReader {
@@ -32,18 +33,9 @@ export interface ClimbReader {
   renderNote: (markdown: string, preview: boolean) => ReactNode
 }
 
-interface Props extends ClimbReader {
-  first: boolean
-  last: boolean
-  /** Reactions to other events about this climb, such as a photo of it that was logged on its own. */
-  others: EventReactionBar[]
-  row: ClimbRow
-  /** The only climb of its entry: its photos and reactions stand outside of its row. */
-  single: boolean
+interface Props extends ClimbReader, RowPlace {
+  row: EntryRow
 }
-
-/** Where a climb's text starts, beside its badge. */
-export const INDENT = BADGE + GAP
 
 /** One climb of an entry: how it went, the route, its stars and grade, and the note. A tap adds the climber's own take. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
@@ -75,21 +67,7 @@ export function Climb({
     <OpeningRow
       alone={single}
       centered={!large}
-      end={
-        !single && (
-          <>
-            {bar && <ReactionBar adds={adds} bar={bar} onReact={(emoji) => onReact(bar.eventId, emoji)} />}
-            {others.map((other) => (
-              <ReactionBar
-                adds={false}
-                bar={other}
-                key={other.eventId}
-                onReact={(emoji) => onReact(other.eventId, emoji)}
-              />
-            ))}
-          </>
-        )
-      }
+      end={!single && <RowBars adds={adds} bar={bar} onReact={onReact} others={others} />}
       expanded={expanded}
       files={photosOf(row, single)}
       first={first}

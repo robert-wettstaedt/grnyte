@@ -3,6 +3,7 @@ import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated'
 import { Icon } from '../../../icons/Icon'
 import { useReducedMotion } from '../../../loading/reducedMotion'
 import { useTheme } from '../../../theme/useTheme'
+import { useFirstLine } from '../../../ui/group'
 import { ROW_SPRING } from '../../../ui/motion/useLayoutMotion'
 
 interface Props {
@@ -14,13 +15,14 @@ interface Props {
 /** Says that a row opens: down while it is closed, up while it is open. */
 export function Arrow({ expanded, shown }: Props) {
   const { muted } = useTheme()
+  const height = useFirstLine()
   const still = useReducedMotion()
   const turn = expanded ? '180deg' : '0deg'
   const turned = useAnimatedStyle(() => ({
     transform: [{ rotate: still ? turn : withSpring(turn, ROW_SPRING) }],
   }))
   return (
-    <View style={styles.room}>
+    <View style={[styles.room, { height }]}>
       {shown && (
         <Animated.View style={turned}>
           <Icon color={muted} name="chevron-down" size={16} />
@@ -31,6 +33,5 @@ export function Arrow({ expanded, shown }: Props) {
 }
 
 const styles = StyleSheet.create({
-  // As high as the first line beside it.
-  room: { height: 24, justifyContent: 'center', width: 16 },
+  room: { justifyContent: 'center', width: 16 },
 })

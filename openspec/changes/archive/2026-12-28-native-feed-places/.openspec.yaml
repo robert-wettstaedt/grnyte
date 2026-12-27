@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1579
+x-paths:
+  - apps/native/src/feed/**
+  - apps/native/src/ui/group.ts
+  - apps/native/src/ascents/row/**
+  - apps/native/AGENTS.md
+skip_specs: true

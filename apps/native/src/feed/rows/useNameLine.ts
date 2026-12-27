@@ -1,7 +1,7 @@
 import { useWindowDimensions } from 'react-native'
 import { LARGE_TEXT } from '../../ui/a11y/textScale'
 import { useFirstLine } from '../../ui/group'
-import type { FeedEntity } from '../ascent/entity'
+import type { FeedEntity } from './entity'
 
 /** The stars below the grade, and the gap between them. */
 const STARS = 14

@@ -5,7 +5,7 @@ import { parseAccolade } from '@grnyte/shared/entities/logbook/ascent/accolade'
 import { ms } from '@grnyte/shared/powersync/rows'
 import { toMediaFile, type FileRow } from '../../media/files'
 import { displayName } from '../../sync/refusal'
-import type { FeedEntity } from '../ascent/entity'
+import type { FeedEntity } from '../rows/entity'
 import { personName } from './person'
 
 export interface EventContext {
@@ -19,6 +19,7 @@ interface AreaRow {
   name: string
   parent?: AreaRow | null
   parent_fk: Fk
+  type: null | string
 }
 interface AscentRow {
   accolade: null | string
@@ -162,8 +163,13 @@ function entityOf(row: CardRow, name: Name): FeedEntity | undefined {
   return placeOf(row, name)
 }
 
-const placeOf = ({ area, ascent, block, route }: Objects, name: Name): FeedEntity | undefined =>
-  named(area ?? block) ?? routeEntity(route) ?? (ascent == null ? undefined : ascentEntity(ascent, name))
+function placeOf({ area, ascent, block, route }: Objects, name: Name): FeedEntity | undefined {
+  if (area != null) return { name: area.name.trim(), places: around(area.parent), sector: area.type === 'sector' }
+  if (block != null) return { name: displayName(block.name, block.order), places: around(block.area) }
+  return routeEntity(route) ?? (ascent == null ? undefined : ascentEntity(ascent, name))
+}
+
+const around = (...places: Parameters<typeof named>[0][]) => places.flatMap((place) => named(place)?.name || [])
 
 const routeEntity = (route: null | RouteRow | undefined): FeedEntity | undefined =>
   route == null
@@ -171,6 +177,7 @@ const routeEntity = (route: null | RouteRow | undefined): FeedEntity | undefined
     : {
         gradeFk: given(route.user_grade_fk),
         name: route.name.trim(),
+        places: around(route.block?.area, route.block),
         rating: given(route.user_rating),
         routeId: route.nid,
       }

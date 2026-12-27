@@ -4,19 +4,21 @@ import { Arrow } from '../../ascents/row/opening/Arrow'
 import { ToggleRow, UNSPOKEN } from '../../ascents/row/opening/ToggleRow'
 import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
+import { BADGE, PICTURE_GAP } from '../../ui/group'
 import { SWAP } from '../../ui/motion/useLayoutMotion'
+
+/** Where the text of the rows above starts. */
+const INDENT = BADGE + PICTURE_GAP
 
 interface Props {
   expanded: boolean
-  /** Where the text of the rows above starts. */
-  indent: number
   onToggle: () => void
   /** What stands behind it while it is closed. */
   text: string
 }
 
 /** The last row of an entry's group: it opens the rows the entry leaves out, and closes them again. */
-export function MoreRow({ expanded, indent, onToggle, text }: Props) {
+export function MoreRow({ expanded, onToggle, text }: Props) {
   const { muted, surface } = useTheme()
   const label = expanded ? m.common_showLess() : text
   return (
@@ -24,13 +26,13 @@ export function MoreRow({ expanded, indent, onToggle, text }: Props) {
       expanded={expanded}
       first={false}
       ground={surface}
-      indent={indent}
+      indent={INDENT}
       label={label}
       last
       onToggle={onToggle}
       testID="moreRows"
     >
-      <View {...UNSPOKEN} style={[styles.line, { paddingLeft: indent }]}>
+      <View {...UNSPOKEN} style={styles.line}>
         <LayoutAnimationConfig skipEntering>
           <Animated.Text {...SWAP} key={String(expanded)} style={[styles.text, { color: muted }]}>
             {label}
@@ -43,6 +45,6 @@ export function MoreRow({ expanded, indent, onToggle, text }: Props) {
 }
 
 const styles = StyleSheet.create({
-  line: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  line: { alignItems: 'center', flexDirection: 'row', gap: 8, paddingLeft: INDENT },
   text: { flex: 1, fontSize: 13, lineHeight: 18 },
 })

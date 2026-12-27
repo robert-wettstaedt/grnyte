@@ -113,3 +113,22 @@ it('names the place an event happened in, for the entries that fold several', as
     { id: 20, type: 'block' },
   ])
 })
+
+it('says where a place lies, the nearest last, and nothing about one that is gone', async () => {
+  await db.execute('update areas set parent_fk = null, type = ?', ['sector'])
+  await db.execute(
+    `insert into areas (id, nid, name, region_fk, type) values ('top', 99, 'Frankenjura Nord', 1, 'area')`,
+  )
+  await db.execute('update areas set parent_fk = 99 where nid = 10')
+  await db.execute(`update blocks set name = '', "order" = 2 where nid = 20`)
+  const of = async (columns: object) => (await events())[at(columns)].entity
+  expect(await of({ block_fk: 21 })).toMatchObject({ places: ['Steinbruch'] })
+  expect(await of({ route_fk: 30 })).toMatchObject({ places: ['Steinbruch', 'Block 3'] })
+  expect(await of({ area_fk: 10 })).toMatchObject({ places: ['Frankenjura Nord'], sector: true })
+  await db.execute('update areas set parent_fk = null')
+  expect(await of({ area_fk: 10 })).toMatchObject({ places: [] })
+
+  expect(await of({ file_fk: 'video' })).toMatchObject({ places: ['Steinbruch', 'Block 3'] })
+  await db.execute('delete from routes')
+  expect((await of({ file_fk: 'video' }))?.places).toBeUndefined()
+})

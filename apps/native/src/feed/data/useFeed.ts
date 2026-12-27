@@ -9,8 +9,8 @@ import { useOwnName } from '../../shell/ownName'
 import { useSignedIn } from '../../sync/collections'
 import { answerOf } from '../../sync/read/answer'
 import { useRead } from '../../sync/read/useRead'
-import type { FeedEntity } from '../ascent/entity'
 import { viewOf } from '../card/view'
+import type { FeedEntity } from '../rows/entity'
 import { toEvent } from './event'
 import {
   arrivalsParameters,

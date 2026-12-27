@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import type { MediaFile } from '../../../media/files'
-import { GROUP } from '../../../ui/group'
+import { GROUP, PICTURE_GAP } from '../../../ui/group'
 import { useLayoutMotion } from '../../../ui/motion/useLayoutMotion'
 import { Arrow } from './Arrow'
 import { wantsWhole } from './note'
@@ -46,9 +46,6 @@ interface Props {
   testID?: string
 }
 
-/** Between the picture at the start and the text. */
-export const GAP = 12
-
 /**
  * A row with a note and photos that opens in place, and says so with an arrow. It opens only if that shows more: larger
  * photos, the foot, more at its end, or a note that two lines cut.
@@ -77,7 +74,7 @@ export function OpeningRow({
   // Half a point apart is rounding, not another line. An open row can always close, also when a sync took away what opened it.
   const opens = expanded || sure || (note != null && heights.whole > heights.preview + 1)
   return (
-    <ToggleRow {...row} expanded={expanded} indent={leadingWidth + GAP} onToggle={opens ? onToggle : undefined}>
+    <ToggleRow {...row} expanded={expanded} indent={leadingWidth + PICTURE_GAP} onToggle={opens ? onToggle : undefined}>
       <View style={styles.row}>
         <View style={{ width: leadingWidth }}>{leading}</View>
         <View style={styles.body}>
@@ -120,6 +117,6 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 4 },
   head: { flex: 1 },
   photos: { marginVertical: 4 },
-  row: { flexDirection: 'row', gap: GAP },
+  row: { flexDirection: 'row', gap: PICTURE_GAP },
   top: { flexDirection: 'row', gap: 8 },
 })
