@@ -5,7 +5,7 @@ import type { AscentValues } from './device/logAscent'
 
 type AscentForm = ReturnType<typeof useQueuedSave> & {
   onChange: (change: Partial<AscentValues>) => void
-  /** As `useAscentRoute` answers it. */
+  /** As `useFormRow` answers it. */
   route: AscentRoute | null | undefined
   /** The day the form opened, `YYYY-MM-DD`. */
   today: string

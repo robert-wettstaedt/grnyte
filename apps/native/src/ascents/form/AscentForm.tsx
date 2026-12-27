@@ -1,5 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useRef } from 'react'
+import { useLocalSearchParams } from 'expo-router'
+import { useOpenStep } from '../../forms/fields/page/useOpenStep'
 import { FormScreen } from '../../forms/FormScreen'
 import { m } from '../../paraglide/messages'
 import { RouteLine } from '../../route/RouteLine'
@@ -11,24 +11,21 @@ import type { AscentRoute } from './device/ascentRoute'
 
 /** The first page of the form: everything but the notes' text, and the action. */
 export function AscentForm({ route }: { route: AscentRoute }) {
-  const router = useRouter()
   // As the page was opened: with the route's other id the notes would open in a second, empty form.
   const { id } = useLocalSearchParams<{ id: string }>()
   const { grades, scale } = useGrading()
   const gradeOf = useGradeOf()
   const grade = route.gradeFk == null ? undefined : gradeOf(route.gradeFk)
   const { busy, cancel, onChange, refusal, submit, today, values } = useAscentForm()
-  const notesOpened = useRef(-Infinity)
+  const { open, opening } = useOpenStep()
   return (
     <FormScreen
       action={{
         busy,
         incomplete: values.date == null || values.type == null,
         label: m.routes_log(),
-        // The press acts 100 ms late, and the notes take a moment to cover the button. A save would close them with what is typed.
-        // Not `isFocused`: iOS says so only once the way back has ended, and a press during it would be lost.
         onPress: () => {
-          if (performance.now() - notesOpened.current > 700) submit()
+          if (!opening()) submit()
         },
         saves: true,
       }}
@@ -40,11 +37,7 @@ export function AscentForm({ route }: { route: AscentRoute }) {
       <AscentFields
         grades={grades}
         onChange={onChange}
-        onOpenNotes={() => {
-          notesOpened.current = performance.now()
-          // `navigate`: two quick taps open one page.
-          router.navigate(`/routes/${id}/ascents/add/notes`)
-        }}
+        onOpenNotes={() => open(`/routes/${id}/ascents/add/notes`)}
         scale={scale}
         today={today}
         values={values}

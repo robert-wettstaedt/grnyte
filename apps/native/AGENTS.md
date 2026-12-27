@@ -31,7 +31,9 @@ By concern, no barrels:
   stack. The page is `src/forms/FormScreen.tsx`; the question before input is discarded is `useLeaveGuard(dirty)`,
   called where the form's values live: the page itself, or the steps' `_layout.tsx`, so it covers every step.
   A page that edits one value of the form keeps it to itself until Done and asks with a guard of its own. It is left by
-  an X on iOS and the back arrow on Android, as in the systems' calendars (`AscentNotes`).
+  an X on iOS and the back arrow on Android, as in the systems' calendars: `TextStep` is
+  that page for a long text, opened with `useOpenStep`. A form about a row of the device reads it with `useFormRow`, and shows
+  `FormWaiting` until it is there and `FormNotice` when there is no form to show (`src/forms/row/`).
   Links open a form's first step only: a later step has no Cancel. It saves through `useQueuedSave`
   and `saveQueued` (`src/forms/actions/`): store the write, wait a moment for the server, keep a refusal on the form.
   Its fields come from `src/forms/fields/`: rows of
