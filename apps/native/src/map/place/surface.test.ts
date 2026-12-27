@@ -25,14 +25,37 @@ test.each([
   ['/explore/places', false],
   ['/explore/route/3', false],
 ])('iOS shows the sheet at %s: %s', (path, allowed) => {
-  expect(sheetUp({ os: 'ios', path, up: true })).toBe(allowed)
-  expect(sheetUp({ os: 'ios', path, up: false })).toBe(allowed)
+  expect(sheetUp({ os: 'ios', path, surface: 'sheet', up: true })).toBe(allowed)
+  expect(sheetUp({ os: 'ios', path, surface: 'sheet', up: false })).toBe(allowed)
+})
+
+test.each(['ios', 'android'])(
+  'a form leaves the sheet as it is on %s: one that stands stays, and none comes up',
+  (os) => {
+    for (const path of [
+      '/areas/7/edit',
+      '/areas/7/edit/description',
+      '/routes/3/ascents/add',
+      '/blocks/2/edit',
+      '/areas/add',
+    ]) {
+      expect(sheetUp({ os, path, surface: 'sheet', up: true })).toBe(true)
+      expect(sheetUp({ os, path, surface: 'sheet', up: false })).toBe(false)
+    }
+  },
+)
+
+test('a turned phone puts the sheet away, but on iOS not from under a form, which would go with it', () => {
+  expect(sheetUp({ os: 'ios', path: '/explore/place', surface: 'card', up: true })).toBe(false)
+  expect(sheetUp({ os: 'android', path: '/explore/place', surface: 'card', up: true })).toBe(false)
+  expect(sheetUp({ os: 'ios', path: '/areas/7/edit', surface: 'card', up: true })).toBe(true)
 })
 
 test('an open place keeps the tab bar away on the map and on what lies over it', () => {
   expect(['/explore', '/explore/place', '/map-layers', '/media/7'].map(atMap)).toEqual([true, true, true, true])
   expect(['/feed', '/feed/12', '/profile', '/explore/route/3'].map(atMap)).toEqual([false, false, false, false])
   expect(atMap('/blocks/1/topos/2')).toBe(false)
+  expect(['/areas/7/edit', '/blocks/2/edit'].map(atMap)).toEqual([true, true])
 })
 
 test('the map shows on its tab, under an open place and under its own sheets, not under a full page', () => {
@@ -47,11 +70,16 @@ test('the map or its place is in front, not one of the sheets of the map or a fu
   expect(['/map-filter', '/media/7', '/feed', '/explore/route/3'].map(mapInFront)).toEqual(Array(4).fill(false))
 })
 
+test('on Android a turned phone puts the sheet away under a form too, or it would slide out beside the card later', () => {
+  expect(sheetUp({ os: 'android', path: '/areas/7/edit', surface: 'card', up: true })).toBe(false)
+  expect(sheetUp({ os: 'android', path: '/areas/7/edit', surface: 'sheet', up: true })).toBe(true)
+})
+
 test('Android hides the sheet by itself, and brings none up behind another page', () => {
-  expect(sheetUp({ os: 'android', path: '/feed', up: true })).toBe(true)
-  expect(sheetUp({ os: 'android', path: '/explore/route/3', up: true })).toBe(true)
-  expect(sheetUp({ os: 'android', path: '/feed', up: false })).toBe(false)
-  expect(sheetUp({ os: 'android', path: '/explore', up: false })).toBe(true)
+  expect(sheetUp({ os: 'android', path: '/feed', surface: 'sheet', up: true })).toBe(true)
+  expect(sheetUp({ os: 'android', path: '/explore/route/3', surface: 'sheet', up: true })).toBe(true)
+  expect(sheetUp({ os: 'android', path: '/feed', surface: 'sheet', up: false })).toBe(false)
+  expect(sheetUp({ os: 'android', path: '/explore', surface: 'sheet', up: false })).toBe(true)
 })
 
 const phone = { bottom: 34, height: 844, left: 0, top: 47 }

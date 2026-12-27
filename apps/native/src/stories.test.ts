@@ -14,6 +14,7 @@ const NO_LOOK = [
   join('map', 'place', 'body', 'coordinates', 'PlaceCoordinates.tsx'),
   join('map', 'place', 'body', 'PlaceActions.tsx'),
   join('map', 'place', 'body', 'PlaceDistance.tsx'),
+  join('map', 'place', 'body', 'PlaceMenu.tsx'),
   join('map', 'place', 'body', 'PlacePage.tsx'),
   join('map', 'place', 'panel', 'PlacePanel.tsx'),
   join('map', 'place', 'PlaceStack.tsx'),
@@ -32,6 +33,10 @@ const NO_LOOK = [
 
 // They draw with Expo Router's stack, which needs a route file: the app shows their states instead.
 const ROUTE_ONLY = [
+  join('areas', 'form', 'AreaDescription.tsx'),
+  join('areas', 'form', 'AreaForm.tsx'),
+  join('areas', 'form', 'AreaScreen.tsx'),
+  join('areas', 'form', 'AreaSteps.tsx'),
   join('ascents', 'form', 'AscentForm.tsx'),
   join('ascents', 'form', 'AscentNotes.tsx'),
   join('ascents', 'form', 'AscentScreen.tsx'),

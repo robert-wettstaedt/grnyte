@@ -1,3 +1,7 @@
+import { isForm } from './surface'
+
+/** A form that the place's sheet makes way for. */
+export type FormPath = `/${string}/edit`
 export type MapSheet = '/map-credits' | '/map-filter' | '/map-layers'
 
 /** One sheet at a time. iOS drops one that is asked for while another still slides away. So after one that the app itself
@@ -5,30 +9,41 @@ export type MapSheet = '/map-credits' | '/map-filter' | '/map-layers'
 export interface Turn {
   /** Whether the last sheet has finished coming up. */
   arrived: boolean
-  /** The map's own sheet that is to come up. */
-  aside?: MapSheet
+  /** The map's own sheet, or the form, that is to come up. */
+  aside?: FormPath | MapSheet
+  /** Whether the form that stands has gone already: a finger took it away. */
+  ended?: boolean
   /** Whether one that the app closed still slides away. */
   leaving: boolean
   /** Whose sheet stands. */
-  sheet?: 'map' | 'place'
+  sheet?: 'form' | 'map' | 'place'
 }
 
 export const IDLE: Turn = { arrived: false, leaving: false }
 
-/** Told what stands: whether the place's sheet is `up`, and the path, which names the map's own. */
-export function stand(turn: Turn, { path, up }: { path: string; up: boolean }): Turn {
-  const sheet = up ? 'place' : path.startsWith('/map-') ? 'map' : undefined
+/** Told what stands: whether the place's sheet is `up`, and the path, which names a form or the map's own. */
+export function stand(turn: Turn, { os, path, up }: { os: string; path: string; up: boolean }): Turn {
+  const sheet = up ? 'place' : isForm(path) ? 'form' : path.startsWith('/map-') ? 'map' : undefined
   const aside = path === turn.aside ? undefined : turn.aside
   if (sheet === turn.sheet && aside === turn.aside) return turn
   // One that went stays `arrived` until the next comes: whether its end is told once or twice hangs on it.
-  return { ...turn, arrived: turn.arrived && (sheet == null || sheet === turn.sheet), aside, sheet }
+  return {
+    ...turn,
+    arrived: turn.arrived && (sheet == null || sheet === turn.sheet),
+    aside,
+    ended: false,
+    // A form closes itself, so its path alone tells that it goes.
+    leaving: turn.sheet === 'form' && sheet !== 'form' ? os === 'ios' && !turn.ended : turn.leaving,
+    sheet,
+  }
 }
 
 /** The app closes the one that stands. */
 export const leave = (turn: Turn, os: string): Turn => ({ ...turn, leaving: os === 'ios' })
 
 /** A sheet has finished moving. Closed while it still came up, one says so twice: its way out ends with the second. */
-export const settle = (turn: Turn): Turn => (turn.arrived ? { ...turn, leaving: false } : { ...turn, arrived: true })
+export const settle = (turn: Turn): Turn =>
+  turn.arrived ? { ...turn, ended: turn.sheet === 'form', leaving: false } : { ...turn, arrived: true }
 
-/** The map's own sheet that may come up now. */
+/** What was asked for, once it may come up. */
 export const next = ({ aside, leaving, sheet }: Turn) => (sheet === 'place' || leaving ? undefined : aside)

@@ -75,12 +75,13 @@ By concern, no barrels:
 - `src/profile/`: the signed-in person's page: `ProfileHeader` and its numbers. `useNumbers()` answers each as a value,
   on its way or unavailable, because a 0 may only show once ascents and routes have synced. `Avatar` is every
   climber's letter on a disc, in rows too.
+- `src/areas/form/`: the form that edits an area or a sector, opened from the place's more menu (`PlaceMenu`).
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
   (`list/`), the page that reads for it (`screen/`) and the form that logs one (`form/`). `src/route/` holds the grade tag
   and the stars that rows share, the line that names a form's route, and what the route's page reads (`data/`).
 - `src/account/`: the signed-in person as a screen's rules read them (`useReader()`: id, units, what they may do per
-  region). Their grade scale is in `src/settings/`.
+  region, and `ready` once that is read). Their grade scale is in `src/settings/`.
 - `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows.
 - `src/feed/`: the feed's entries. `entry/FeedEntry.tsx` is the frame each one has: avatar, sentence, counts and time,
   open on the page. The sentence comes from the shared `eventCard`; what the entry is about goes in as children.

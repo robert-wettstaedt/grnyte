@@ -8,7 +8,7 @@ import {
   Spacer,
   Text,
 } from '@expo/ui/jetpack-compose'
-import { height, verticalScroll } from '@expo/ui/jetpack-compose/modifiers'
+import { height, padding, verticalScroll } from '@expo/ui/jetpack-compose/modifiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { Fragment, useState } from 'react'
 import { nativeIcon } from '../../icons/nativeIcon'
@@ -21,6 +21,9 @@ import { TileButton } from './TileButton'
 
 // Material's space between two groups.
 const GAP = [height(2)]
+
+// A scrolling column cuts off what is drawn past its top and bottom, the groups' shadow too.
+const SCROLLING = [verticalScroll(), padding(0, 8, 0, 8)]
 
 type Props = { entries: MenuEntry[]; onSelect: (entry: MenuEntry) => void; screen: ActionScreen }
 
@@ -42,7 +45,7 @@ export function MoreMenu({ entries, onSelect, screen }: Props) {
         <TileButton {...look} icon="more" label={m.common_more()} onPress={show} />
         <DropdownMenuPopup
           expanded={open}
-          modifiers={[verticalScroll()]}
+          modifiers={SCROLLING}
           onDismissRequest={() => setOpen(false)}
           // As Expo UI's own menu: clipped, a popup near the bottom edge comes loose from its button.
           properties={{ clippingEnabled: false }}

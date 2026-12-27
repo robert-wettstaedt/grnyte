@@ -4,7 +4,7 @@ import type { FieldProps } from '../check/fieldProps'
 
 /** What each kind tells the keyboard and the system's autofill. A password kind also hides its text. */
 export type FieldKind =
-  'code' | 'decimal' | 'email' | 'newPassword' | 'number' | 'password' | 'signed' | 'text' | 'username'
+  'code' | 'decimal' | 'email' | 'name' | 'newPassword' | 'number' | 'password' | 'signed' | 'text' | 'username'
 
 export const isSecret = (kind: FieldKind) => kind === 'newPassword' || kind === 'password'
 

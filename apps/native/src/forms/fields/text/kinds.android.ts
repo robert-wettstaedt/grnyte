@@ -16,6 +16,8 @@ export const KINDS: Record<
   },
   decimal: { keyboard: { keyboardType: 'decimal' } },
   email: { autofill: 'username', keyboard: { ...AS_TYPED, keyboardType: 'email' } },
+  // Of a place or a route. Correction would swap a rare name for a word it knows.
+  name: { keyboard: { autoCorrectEnabled: false, capitalization: 'words' } },
   newPassword: { autofill: 'new-password', keyboard: { ...AS_TYPED, keyboardType: 'password' } },
   number: { keyboard: { keyboardType: 'number' } },
   password: { autofill: 'password', keyboard: { ...AS_TYPED, keyboardType: 'password' } },

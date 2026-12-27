@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest'
 import { IDLE, leave, next, settle, stand, type Turn } from './turn'
 
-const EXPLORE = { path: '/explore', up: false }
-const PLACE = { path: '/explore/place', up: true }
-const LAYERS = { path: '/map-layers', up: false }
+const EXPLORE = { os: 'ios', path: '/explore', up: false }
+const PLACE = { ...EXPLORE, path: '/explore/place', up: true }
+const LAYERS = { ...EXPLORE, path: '/map-layers' }
+const FORM = { ...EXPLORE, path: '/areas/7/edit' }
 
 /** Opened, and all the way up. */
 const standing = (turn: Turn = IDLE) => settle(stand(turn, PLACE))
@@ -41,4 +42,39 @@ test('a sheet that came up is no longer asked for', () => {
   const shown = stand({ ...IDLE, aside: '/map-layers' }, LAYERS)
   expect(shown.aside).toBeUndefined()
   expect(stand(shown, LAYERS)).toBe(shown)
+})
+
+/** The form that a place's menu opened, all the way up. */
+const editing = () => {
+  const left = settle(closing({ ...standing(), aside: '/areas/7/edit' }))
+  expect(next(left)).toBe('/areas/7/edit')
+  return settle(stand(left, FORM))
+}
+
+test('after a form the next sheet waits until the form has slid away', () => {
+  const left = stand(editing(), EXPLORE)
+  expect(left.leaving).toBe(true)
+  expect(settle(left).leaving).toBe(false)
+})
+
+test('a form closed on its way up is first told as arrived, then as gone', () => {
+  const left = settle(stand(stand(IDLE, FORM), EXPLORE))
+  expect(left.leaving).toBe(true)
+  expect(settle(left).leaving).toBe(false)
+})
+
+test('a form that a finger took away tells its end before its path goes, and nothing waits', () => {
+  expect(stand(settle(editing()), EXPLORE).leaving).toBe(false)
+})
+
+test("a form's own pages are still the form", () => {
+  const typing = stand(editing(), { ...FORM, path: '/areas/7/edit/description' })
+  expect(typing.leaving).toBe(false)
+  expect(stand(typing, EXPLORE).leaving).toBe(true)
+})
+
+test('nothing waits for a form on Android, or for one that a link opened over a standing place', () => {
+  expect(stand(editing(), { ...EXPLORE, os: 'android' }).leaving).toBe(false)
+  const linked = settle(stand(standing(), { ...FORM, up: true }))
+  expect(stand(linked, PLACE).leaving).toBe(false)
 })

@@ -3,10 +3,13 @@ import { getLocales } from 'expo-localization'
 import { useSignedIn } from '../sync/collections'
 import { ACCESS_SQL, READER_SQL, toReader, type Reader, type ReaderRecord } from './reader'
 
-/** The signed-in person, live from the device. */
-export function useReader(): Reader {
+/** The signed-in person, live from the device. `ready`: both are read, so no access in a region means that. */
+export function useReader(): Reader & { ready: boolean } {
   const { account } = useSignedIn()
-  const record = useQuery<ReaderRecord>(READER_SQL, [account]).data[0]
-  const grants = useQuery<{ permission: string; region_fk: number }>(ACCESS_SQL, [account]).data
-  return toReader(record, grants, getLocales()[0]?.regionCode ?? undefined)
+  const profile = useQuery<ReaderRecord>(READER_SQL, [account])
+  const grants = useQuery<{ permission: string; region_fk: number }>(ACCESS_SQL, [account])
+  return {
+    ...toReader(profile.data[0], grants.data, getLocales()[0]?.regionCode ?? undefined),
+    ready: !grants.isLoading && !profile.isLoading,
+  }
 }

@@ -86,12 +86,7 @@ export function PlacePage({ current, list, place }: Props) {
         {details != null && (
           <PlaceBody
             actions={
-              <PlaceActions
-                kind={details.kind}
-                onShowOnMap={details.located ? showAgain : undefined}
-                place={place}
-                spot={details.spot}
-              />
+              <PlaceActions details={details} onShowOnMap={details.located ? showAgain : undefined} place={place} />
             }
             coordinates={details.kind === 'parking' && details.spot && <PlaceCoordinates spot={details.spot} />}
             details={details}

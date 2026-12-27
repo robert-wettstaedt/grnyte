@@ -15,7 +15,7 @@ beforeEach(async () => {
   ]
   for (const row of areas) {
     await db.execute(
-      'insert into areas (id, nid, name, parent_fk, type, region_fk) values (uuid(), ?, ?, ?, ?, 1)',
+      'insert into areas (id, nid, name, parent_fk, type, region_fk, created_by) values (uuid(), ?, ?, ?, ?, 1, 4)',
       row,
     )
   }
@@ -60,6 +60,7 @@ test('an area names its parent, what it holds and whether the map can show it', 
     kind: 'area',
     located: true,
     name: 'Forest',
+    owner: { createdBy: 4, regionFk: 1 },
     parent: undefined,
     // Of all that lies below it.
     routeCount: 3,
