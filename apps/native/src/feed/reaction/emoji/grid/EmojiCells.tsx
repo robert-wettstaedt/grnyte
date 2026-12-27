@@ -17,7 +17,7 @@ export const CELL = Platform.OS === 'ios' ? 44 : 48
 
 /** One row of emoji to tap, below its group's title if it is the first. */
 export function EmojiCells({ cells, onChoose, onTitle, opens, own, width }: Props) {
-  const { muted, selected } = useTheme()
+  const { muted, selected, text } = useTheme()
   return (
     <View>
       {opens != null && (
@@ -44,8 +44,8 @@ export function EmojiCells({ cells, onChoose, onTitle, opens, own, width }: Prop
             testID={`emoji-${emoji}`}
           >
             {emoji === own && <View style={[styles.own, { backgroundColor: selected }]} />}
-            {/* A picture, so it keeps its size when the text grows. */}
-            <Text allowFontScaling={false} style={styles.emoji}>
+            {/* A picture, so it keeps its size when the text grows. A few, such as ♀, are drawn in the text's color. */}
+            <Text allowFontScaling={false} style={[styles.emoji, { color: text }]}>
               {emoji}
             </Text>
           </Pressable>
