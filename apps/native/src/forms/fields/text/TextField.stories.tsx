@@ -34,6 +34,7 @@ export const Refused: Story = {
     ),
   ],
 }
+export const Name: Story = { args: { kind: 'name', label: 'Area name', name: 'name', value: 'Nagoldtal' } }
 export const Email: Story = { args: { kind: 'email', label: 'Email', name: 'email', placeholder: 'you@example.com' } }
 export const Password: Story = {
   args: { kind: 'password', label: 'Password', name: 'password', placeholder: 'Your password', value: 'hunter12' },

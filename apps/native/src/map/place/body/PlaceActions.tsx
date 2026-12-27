@@ -4,17 +4,18 @@ import { openDirections, shareLink } from '../../../handoff/open'
 import { saveFavorite } from '../../../handoff/save'
 import { useSignedIn } from '../../../sync/collections'
 import type { Details } from './data/details'
+import { PlaceMenu } from './PlaceMenu'
 
 interface Props {
-  kind: Details['kind']
+  details: Details
   onShowOnMap?: () => void
   place: string
-  spot: Details['spot']
 }
 
 /** The buttons of a place. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by the PlaceBody stories
-export function PlaceActions({ kind, onShowOnMap, place, spot }: Props) {
+export function PlaceActions({ details, onShowOnMap, place }: Props) {
+  const { kind, spot } = details
   const db = usePowerSync()
   const { account } = useSignedIn()
   const id = Number(place.split('-')[1])
@@ -36,5 +37,9 @@ export function PlaceActions({ kind, onShowOnMap, place, spot }: Props) {
     onToggle: () => void saveFavorite(db, account, { entityId: id, entityType, saved: !saved }),
     saved,
   }
-  return <ActionRow {...shared} save={isLoading ? null : save} screen={kind} />
+  return (
+    <ActionRow {...shared} save={isLoading ? null : save} screen={kind}>
+      <PlaceMenu details={details} id={id} />
+    </ActionRow>
+  )
 }

@@ -547,7 +547,7 @@ export const gradesRelations = relations(grades, ({ many }) => ({
 
 export const areaVisibilityEnum: ['public', 'private'] = ['public', 'private']
 export const areaTypeEnum: ['area', 'sector'] = ['area', 'sector']
-// Native app, first build 0.1.0, reads `id`, `name`, `type`, `parent_fk`.
+// Native app, first build 0.1.0, reads `id`, `created_by`, `description`, `name`, `parent_fk`, `region_fk`, `type`.
 export const areas = table(
   'areas',
   {

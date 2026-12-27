@@ -44,4 +44,11 @@ test.each([true, false])('opens a link to a later page of a form at its first on
   expect(open('/routes/7/ascents/add/notes/')).toBe('/routes/7/ascents/add')
   expect(open('/routes/7/ascents/add/notes?a=1')).toBe('/routes/7/ascents/add?a=1')
   expect(open('/routes/7/ascents/add')).toBe('/routes/7/ascents/add')
+  expect(open('/areas/7/edit/description?a=1')).toBe('/areas/7/edit?a=1')
+  expect(open('/areas/7/edit')).toBe('/areas/7/edit')
+  // Forms to come need no line of their own.
+  expect(open('/blocks/2/edit/description')).toBe('/blocks/2/edit')
+  // The router leaves out empty parts.
+  expect(open('/areas/7/edit//description')).toBe('/areas/7/edit')
+  expect(open('/areas/7/edit/description//')).toBe('/areas/7/edit')
 })

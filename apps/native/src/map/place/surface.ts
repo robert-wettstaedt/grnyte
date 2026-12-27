@@ -36,8 +36,16 @@ export const floats = (surface: Surface, os: string) => surface === 'panel' || (
 // A topo's page is pushed over everything, the map included.
 const ELSEWHERE = [...TABS.map(({ href }) => href).filter((href) => href !== '/explore'), '/blocks']
 
+/** Whether `path` is a form's, such as `/areas/7/edit`, or a later page of one. */
+export const isForm = (path: string) =>
+  path
+    .split('/')
+    .slice(2)
+    .some((part) => part === 'add' || part === 'edit')
+
 /** Whether `path` is the map, or something over it. */
 export function atMap(path: string): boolean {
+  if (isForm(path)) return true
   if (path.startsWith('/explore/')) return path === '/explore/place'
   return !ELSEWHERE.some((href) => path === href || path.startsWith(`${href}/`))
 }
@@ -50,7 +58,20 @@ export const mapInView = (path: string) => mapInFront(path) || path.startsWith('
 
 /** Whether the sheet of an open place may stand at `path`. iOS draws it over every tab and page, so there it has to go.
  *  Android hides one that is `up` by itself, but brings none up there. One sheet at a time: the map's own take its place. */
-export function sheetUp({ os, path, up }: { os: string; path: string; up: boolean }): boolean {
+export function sheetUp({
+  os,
+  path,
+  surface,
+  up,
+}: {
+  os: string
+  path: string
+  surface: Surface
+  up: boolean
+}): boolean {
+  // On iOS a form that a link opened over it would go with it, and one that came up later would cover the form.
+  if (isForm(path) && (os === 'ios' || surface === 'sheet')) return up
+  if (surface !== 'sheet') return false
   if (os !== 'ios' && up) return true
   return atMap(path) && !path.startsWith('/map-')
 }

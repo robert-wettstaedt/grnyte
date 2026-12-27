@@ -23,6 +23,9 @@ export const KINDS: Record<FieldKind, ReturnType<typeof keyboardType>[]> = {
   ],
   decimal: [keyboardType('decimal-pad')],
   email: [keyboardType('email-address'), textContentType('username'), ...AS_TYPED],
+  // Of a place or a route: correction would swap a rare name for a word it knows. Only this keyboard is without the spell
+  // checker, which selects a whole unknown name at a tap. A German one keeps its umlauts.
+  name: [keyboardType('ascii-capable'), textInputAutocapitalization('words'), autocorrectionDisabled()],
   // A shown password is a plain field, which would correct it.
   newPassword: [textContentType('newPassword'), ...AS_TYPED],
   number: [keyboardType('numeric')],

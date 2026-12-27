@@ -8,6 +8,8 @@ export interface Details {
   /** Whether the map can show it. */
   located: boolean
   name: string
+  /** What the more menu's rules ask, of an area or a sector. */
+  owner?: { createdBy: null | number; regionFk: number }
   parent?: Link
   routeCount: number
   routes: string[]
@@ -20,10 +22,12 @@ export interface DetailsRow {
   blocks?: string
   /** One per block, as JSON. */
   counts: string
+  created_by?: null | number
   located: number
   name: null | string
   order?: number
   parent: null | string
+  region_fk?: number
   routes?: string
   spot?: null | string
   type?: null | string
@@ -50,7 +54,7 @@ const PARENT = (column: string) =>
 const BELOW = `with recursive below (nid) as (select ?1 union select c.nid from below join areas c on c.parent_fk = below.nid)`
 
 const SQL = {
-  area: `select a.name, a.type, ${PARENT('a.parent_fk')} as parent, ${BLOCK_LIST} as blocks,
+  area: `select a.name, a.type, a.region_fk, a.created_by, ${PARENT('a.parent_fk')} as parent, ${BLOCK_LIST} as blocks,
       (select json_group_array(json_object('id', c.nid, 'name', c.name) order by c.name collate nocase, c.nid)
         from areas c where c.parent_fk = a.nid) as areas,
       (${BELOW} select json_group_array(b.grade_counts) from blocks b where b.area_fk in (select nid from below)) as counts,
@@ -90,6 +94,7 @@ export function detailsOf(
     kind: kind === 'area' && row.type === 'sector' ? 'sector' : kind,
     located: row.located === 1,
     name: kind === 'block' ? blockName(row) : kind === 'parking' ? words.parking : row.name || words.unnamed,
+    owner: row.region_fk == null ? undefined : { createdBy: row.created_by ?? null, regionFk: row.region_fk },
     parent: parent && { key: `area-${parent.id}`, name: parent.name || words.unnamed },
     routeCount: (parse<(null | string)[]>(row.counts) ?? []).reduce(
       (sum, grade_counts) => sum + summaryOf({ grade_counts, nid: 0 }).routeCount,

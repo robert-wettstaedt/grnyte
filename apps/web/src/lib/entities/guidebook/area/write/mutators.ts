@@ -14,6 +14,7 @@ import {
 // Each validates and writes nothing: forms, creates and deletes wait for the server (ids are serial).
 const waitForServer = async () => {}
 
+// Native app, first build 0.1.0, calls `update`.
 export const areasMutatorDefs = {
   areas: {
     addParking: defineMutator(addParkingSchema, waitForServer),

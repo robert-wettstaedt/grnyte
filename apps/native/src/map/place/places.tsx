@@ -5,7 +5,7 @@ import type { ScreenProps } from 'react-native-screens'
 import type { MapHandle } from '../camera/view'
 import { ask, back, close, CLOSED, endSearch, showAgain, showResults, tap, type History } from './history'
 import { atMap, HALF, HANDLE, sheetUp, surfaceOf, type Surface } from './surface'
-import { IDLE, leave, next, settle, stand, type MapSheet } from './turn'
+import { IDLE, leave, next, settle, stand, type FormPath, type MapSheet } from './turn'
 
 interface Places {
   /** The height the sheet rests at or is on its way to, by index. */
@@ -36,6 +36,8 @@ interface Places {
   onRise: () => void
   /** Opens a place from a list, a link or its parent's row: the map moves to it. */
   open: (key: string) => void
+  /** Opens a form about the open place. iOS draws the place's sheet over every page: there it leaves first and comes back after. */
+  openForm: (form: FormPath) => void
   /** The height the sheet rests at, by index. */
   rest: number
   /** The Search key: the results become the first step, and the map may move to them. */
@@ -94,7 +96,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const arrived = surface === 'sheet' ? risen : open
   /** Where the handle is the app's own, above the header. */
   const handled = Platform.OS === 'android' || surface === 'card'
-  const turn = stand(told, { path, up })
+  const turn = stand(told, { os: Platform.OS, path, up })
   if (turn !== told) setTurn(turn)
   const coming = next(turn)
   useEffect(() => {
@@ -146,6 +148,8 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
         moveTo,
         onRise: () => setRisen(true),
         open: (key) => openWith(ask, key),
+        openForm: (form) =>
+          Platform.OS === 'ios' && up ? setTurn((now) => ({ ...now, aside: form })) : router.navigate(form),
         rest,
         search: () => {
           setTyping(false)
@@ -172,12 +176,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
         typing,
         up,
         wanted:
-          open &&
-          !typing &&
-          surface === 'sheet' &&
-          turn.aside == null &&
-          !turn.leaving &&
-          sheetUp({ os: Platform.OS, path, up }),
+          open && !typing && turn.aside == null && !turn.leaving && sheetUp({ os: Platform.OS, path, surface, up }),
       }}
     >
       {children}
