@@ -141,6 +141,29 @@ export const Guidebook: Story = {
     ],
   },
 }
+const edit = (...events: Parameters<typeof cardOf<FeedEntity>>) =>
+  cardOf<FeedEntity>(...events.map((each) => ({ ...each, verb: 'update' as const })))
+/** Edits among what weighs more. */
+export const Edits: Story = {
+  args: {
+    views: [
+      cardOf<FeedEntity>(route(71, 'Kante direkt')),
+      edit(route(75, 'Riss')),
+      edit(route(76, 'Dach'), route(77, 'Platte')),
+      edit(block(78, HOUR_AGO, 'Nordblock')),
+      SESSION,
+      edit({ ...route(80, 'Gone'), entity: undefined }),
+      edit({
+        ...climb(94, 'Kante'),
+        changes: [{ columnName: 'source', newValue: 'b', objectId: undefined, objectType: undefined, oldValue: 'a' }],
+        objectId: 'v',
+        objectType: 'file',
+        parent: { id: 94, type: 'ascent' },
+      }),
+      edit(block(79, HOUR_AGO - DAY_MS, 'Westblock')),
+    ],
+  },
+}
 export const Empty: Story = {
   args: { views: [] },
   render: (args) => (

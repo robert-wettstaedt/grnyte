@@ -63,7 +63,6 @@ function Growing(props: ComponentProps<typeof PlaceEntry>) {
 const meta = {
   args: {
     gradeOf: (grade) => GRADES[grade],
-    last: true,
     now: FEED_NOW,
     onMedia: nothing,
     onOpen: nothing,

@@ -57,7 +57,6 @@ const meta = {
   args: {
     gradeOf: (id) => GRADES[id],
     imperial: false,
-    last: true,
     now: FEED_NOW,
     onMedia: nothing,
     onPerson: nothing,
@@ -107,12 +106,11 @@ export const LongSession: Story = {
 const TWELVE = cardOf<FeedEntity>(...[0, 1, 2].flatMap(() => [full(), kante(), dach(), platte()]))
 /** Opening and closing moves the entries below. */
 export const VeryLongSession: Story = {
-  args: { last: false },
   render: (args) => (
     <>
       <AscentEntry {...args} view={TWELVE} />
       <AscentEntry {...args} view={cardOf<FeedEntity>(kante())} />
-      <AscentEntry {...args} last view={TWELVE} />
+      <AscentEntry {...args} view={TWELVE} />
     </>
   ),
 }
@@ -200,11 +198,10 @@ export const ReactionsOnOwn: Story = {
 }
 /** Opening a climb moves the entry below. */
 export const Two: Story = {
-  args: { last: false },
   render: (args) => (
     <>
       <AscentEntry {...args} view={cardOf<FeedEntity>(full({ accolade: PROJECT, files: FILES }), dach())} />
-      <AscentEntry {...args} last view={cardOf<FeedEntity>(kante({ files: FILES }))} />
+      <AscentEntry {...args} view={cardOf<FeedEntity>(kante({ files: FILES }))} />
     </>
   ),
 }

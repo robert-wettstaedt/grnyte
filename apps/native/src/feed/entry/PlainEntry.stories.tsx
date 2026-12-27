@@ -22,7 +22,6 @@ const block = { entity: { name: 'Nordblock' }, objectType: 'block' } as const
 
 const meta = {
   args: {
-    last: true,
     now: FEED_NOW,
     onMedia: nothing,
     onOpen: nothing,
@@ -47,7 +46,6 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Added: Story = {}
-export const QuietEdit: Story = { args: { view: { ...cardOf<FeedEntity>(block), tier: 'compact' } } }
 export const Photo: Story = { args: { view: cardOf<FeedEntity>(photo('a')) } }
 export const Photos: Story = {
   args: { view: cardOf<FeedEntity>(photo('a', { aspect: 9 / 16 }), photo('b'), photo('c')) },

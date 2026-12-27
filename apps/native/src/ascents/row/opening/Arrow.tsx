@@ -6,6 +6,8 @@ import { useTheme } from '../../../theme/useTheme'
 import { useFirstLine } from '../../../ui/group'
 import { ROW_SPRING } from '../../../ui/motion/useLayoutMotion'
 
+export const ARROW = 16
+
 interface Props {
   expanded: boolean
   /** Without anything to open only its room stays, so that what stands before it lines up from row to row. */
@@ -25,7 +27,7 @@ export function Arrow({ expanded, shown }: Props) {
     <View style={[styles.room, { height }]}>
       {shown && (
         <Animated.View style={turned}>
-          <Icon color={muted} name="chevron-down" size={16} />
+          <Icon color={muted} name="chevron-down" size={ARROW} />
         </Animated.View>
       )}
     </View>
@@ -33,5 +35,5 @@ export function Arrow({ expanded, shown }: Props) {
 }
 
 const styles = StyleSheet.create({
-  room: { justifyContent: 'center', width: 16 },
+  room: { justifyContent: 'center', width: ARROW },
 })

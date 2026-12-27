@@ -96,9 +96,10 @@ By concern, no barrels:
   `OpeningRow` (`ascents/row/opening/`): the arrow, the note, the photos and the motion of a row that opens in place.
   `place/PlaceEntry.tsx` fills it with new or changed areas, blocks and routes, each a row that opens it. Both put their
   rows into `entry/RowsEntry.tsx`, which places the claim, the photos and the reactions. Everything else is an
-  `entry/PlainEntry.tsx`: the sentence and added photos. `rows/` holds what the rows of every kind of entry share.
-  `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next page and the saves.
-  Its rules are plain functions beside it.
+  `entry/PlainEntry.tsx`: the sentence and added photos. `entry/edit/EditEntry.tsx` stands around each of them: an edit
+  nobody reacted to is one small line that opens, and it draws the line between entries. `rows/` holds what the rows of
+  every kind of entry share. `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next
+  page and the saves. Its rules are plain functions beside it.
   `reaction/ReactionBar.tsx` is the row of emoji under each climb: it reports what the reader holds from now on and saves
   nothing. `card/FeedCard.tsx` gives an entry the look of its kind, and `target.ts` beside it says what that is and where
   the entry leads. `page/` is the page: `items.ts` turns the entries into rows under a heading per day, and `useTop.ts`

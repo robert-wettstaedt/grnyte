@@ -20,7 +20,7 @@ const edited = (climberName: string | undefined) =>
   })
 
 const meta = {
-  args: { last: true, now: FEED_NOW, onPerson: nothing, view: cardOf({ entity: kante, verb: 'create' }) },
+  args: { now: FEED_NOW, onPerson: nothing, view: cardOf({ entity: kante, verb: 'create' }) },
   component: FeedEntry,
   decorators: [
     (Story) => {
@@ -102,7 +102,7 @@ export const BelowEachOther: Story = {
         <View style={{ backgroundColor: '#8886', borderRadius: 16, height: 120 }} />
       </FeedEntry>
       <FeedEntry now={FEED_NOW} onPerson={nothing} view={cardOf({ objectType: 'user', verb: 'accept' })} />
-      <FeedEntry last now={FEED_NOW} onPerson={nothing} view={cardOf({ entity: kante, verb: 'create' })} />
+      <FeedEntry now={FEED_NOW} onPerson={nothing} view={cardOf({ entity: kante, verb: 'create' })} />
     </>
   ),
 }

@@ -18,8 +18,7 @@ interface Props extends Omit<ComponentProps<typeof FeedEntry>, 'children' | 'vie
 export function PlainEntry({ onMedia, onReact, view, ...entry }: Props) {
   return (
     <FeedEntry {...entry} view={view}>
-      {/* A quiet edit is one line, also when it is about a video. */}
-      <PhotoStrip files={view.tier === 'compact' ? [] : view.files} onOpen={onMedia} />
+      <PhotoStrip files={view.files} onOpen={onMedia} />
       <EntryBars bars={barsOf(view)} onReact={onReact} />
     </FeedEntry>
   )

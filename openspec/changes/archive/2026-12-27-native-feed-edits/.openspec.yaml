@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1580
+x-paths:
+  - apps/native/src/feed/**
+  - apps/native/src/ascents/row/opening/Arrow.tsx
+  - apps/native/AGENTS.md
+skip_specs: true

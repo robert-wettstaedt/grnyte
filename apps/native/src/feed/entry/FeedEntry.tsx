@@ -1,18 +1,19 @@
 import type { ReactNode } from 'react'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
+import { ARROW } from '../../ascents/row/opening/Arrow'
 import { Avatar, ROW_AVATAR } from '../../profile/Avatar'
 import { useTheme } from '../../theme/useTheme'
-import { GROUP, SEPARATOR, useFirstLineInset } from '../../ui/group'
+import { GROUP, useFirstLineInset } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
-import { Sentence } from './Sentence'
-import { detailOf, sentenceOf, spokenEntry, type EntryView } from './words'
+import { Sentence } from './sentence/Sentence'
+import { detailOf, sentenceOf, spokenEntry, type EntryView } from './sentence/words'
 
 interface Props {
   /** What the entry is about, below the sentence and as wide as the entry. */
   children?: ReactNode
-  /** The last of its list: no line below it. */
-  last?: boolean
+  /** Leaves room at the end of its first line for the arrow that closes it (`EditEntry`). */
+  closes?: boolean
   /** The time the list read once (`useNow`). */
   now: number
   /** Opens what the entry is about. With it the sentence and the line below are a link. */
@@ -24,8 +25,8 @@ interface Props {
 
 /** One entry of the feed: who did what and when, open on the page. A name on its way holds the sentence back. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function FeedEntry({ children, last = false, now, onOpen, onPerson, view }: Props) {
-  const { border, muted } = useTheme()
+export function FeedEntry({ children, closes = false, now, onOpen, onPerson, view }: Props) {
+  const { muted } = useTheme()
   const marginTop = useFirstLineInset(ROW_AVATAR)
   const { actor } = view
   const { spring } = useLayoutMotion()
@@ -39,9 +40,9 @@ export function FeedEntry({ children, last = false, now, onOpen, onPerson, view 
     </>
   )
   return (
-    // Its height moves with what opens inside it, and so do the line at its end and the entries below.
+    // Its height moves with what opens inside it, and so do the entries below.
     <Animated.View layout={spring} style={styles.entry}>
-      <View style={styles.head}>
+      <View style={[styles.head, closes && styles.room]}>
         <Pressable
           accessibilityElementsHidden={!linked}
           accessibilityLabel={actor.name}
@@ -73,19 +74,20 @@ export function FeedEntry({ children, last = false, now, onOpen, onPerson, view 
         )}
       </View>
       {children}
-      {SEPARATOR && !last && (
-        <Animated.View layout={spring} style={[SEPARATOR, styles.separator, { backgroundColor: border }]} />
-      )}
     </Animated.View>
   )
 }
 
+/** Above and below each entry. Android has no line between them, only the space of both. */
+export const ENTRY_SPACE = Platform.OS === 'ios' ? 14 : 12
+/** The arrow and the gap before it. */
+export const CLOSE_ROOM = ARROW + 12
+
 const styles = StyleSheet.create({
   detail: { fontSize: 13, lineHeight: 18 },
-  // Android has no line between entries, only the space of both.
-  entry: { gap: 12, paddingHorizontal: GROUP.margin, paddingVertical: Platform.OS === 'ios' ? 14 : 12 },
+  entry: { gap: 12, paddingHorizontal: GROUP.margin, paddingVertical: ENTRY_SPACE },
   head: { flexDirection: 'row', gap: 12 },
   pressed: { opacity: 0.6 },
-  separator: { left: 0, right: 0 },
+  room: { paddingRight: CLOSE_ROOM },
   text: { flex: 1, gap: 2 },
 })

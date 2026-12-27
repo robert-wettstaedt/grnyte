@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { overwriteGetLocale } from '../../paraglide/runtime'
-import { cardOf, FEED_NOW, READER } from './stories.fixture'
+import { overwriteGetLocale } from '../../../paraglide/runtime'
+import { cardOf, FEED_NOW, READER } from '../stories.fixture'
 import { detailOf, sentenceOf, spokenEntry } from './words'
 
 // West of Greenwich a day read in local time is the day before. Set before the first date is formatted.
@@ -11,9 +11,10 @@ const HOUR = 3_600_000
 const AGO = '2\u00a0hours ago'
 const kante = { climberFk: 1, name: 'Kante direkt' }
 
+const waits = (view: ReturnType<typeof cardOf>) => sentenceOf(view).some(({ kind }) => kind === 'waiting')
 const spoken = (view: ReturnType<typeof cardOf>) =>
   sentenceOf(view)
-    ?.map((part) => part.text)
+    .map((part) => part.text)
     .join('')
 
 afterEach(() => overwriteGetLocale(() => 'en'))
@@ -32,7 +33,8 @@ describe('sentenceOf', () => {
   })
 
   it('waits for the name of the person who acted', () => {
-    expect(sentenceOf(cardOf({ ...created, actor: { id: 1, name: '' } }))).toBeUndefined()
+    expect(waits(cardOf({ ...created, actor: { id: 1, name: '' } }))).toBe(true)
+    expect(waits(cardOf(created))).toBe(false)
   })
 
   it('does not wait where the sentence names nobody', () => {
@@ -47,7 +49,7 @@ describe('sentenceOf', () => {
         entity: { climberFk: 2, climberName, name: 'Riss' },
         objectType: 'ascent',
       })
-    expect(sentenceOf(edited(undefined))).toBeUndefined()
+    expect(waits(edited(undefined))).toBe(true)
     expect(spoken(edited('mara'))).toContain('mara')
   })
 
@@ -56,14 +58,14 @@ describe('sentenceOf', () => {
     for (const verb of ['update', 'remove'] as const) {
       const changed = (name: string) =>
         cardOf({ changes: verb === 'update' ? [role] : [], entity: { name }, objectType: 'user', verb })
-      expect(sentenceOf(changed(''))).toBeUndefined()
+      expect(waits(changed(''))).toBe(true)
       expect(spoken(changed('lea'))).toContain('lea')
     }
   })
 
   it('says that a thing has no name, apart from the names', () => {
     const parts = sentenceOf(cardOf({ ...created, entity: { name: '' } }))
-    expect(parts?.at(-1)).toEqual({ kind: 'unnamed', text: 'Unnamed' })
+    expect(parts.at(-1)).toEqual({ kind: 'unnamed', text: 'Unnamed' })
   })
 })
 
@@ -83,25 +85,25 @@ describe('detailOf', () => {
     expect(at(FEED_NOW - 9 * HOUR)).toBe('23:00')
   })
 
-  it('puts the counts and the day of the climb first', () => {
+  it('puts the counts, each with its word, and the day of the climb first', () => {
     const view = {
       climbedAt: Date.UTC(2026, 11, 20),
       createdAt: FEED_NOW - 2 * HOUR,
       summary: [{ text: 'Nordblock' }, { key: 'events_moreEntities', params: { count: 3 } } as const],
     }
-    expect(detailOf(view, FEED_NOW)).toBe(`Nordblock · 3 more · Climbed on Dec 20 · ${AGO}`)
+    expect(detailOf(view, FEED_NOW)).toBe(`Nordblock\u00a0· 3\u00a0more\u00a0· Climbed on Dec 20\u00a0· ${AGO}`)
   })
 })
 
-it('reads the sentence and the line below as one, and only the line while the sentence waits', () => {
-  expect(
-    spokenEntry(
-      [
-        { kind: 'name', text: 'ada' },
-        { kind: 'text', text: ' joined' },
-      ],
-      '2 hours ago',
-    ),
-  ).toBe('ada joined, 2 hours ago')
-  expect(spokenEntry(undefined, '2 hours ago')).toBe('2 hours ago')
+describe('spokenEntry', () => {
+  const said = (name: string) =>
+    spokenEntry(sentenceOf(cardOf({ actor: { id: 1, name }, entity: { name: 'Riss' }, objectType: 'route' })), AGO)
+
+  it('reads the sentence and the line below as one', () => {
+    expect(said('ada')).toBe(`ada edited the route Riss, ${AGO}`)
+  })
+
+  it('says "Someone" while a name is on its way', () => {
+    expect(said('')).toBe(`Someone edited the route Riss, ${AGO}`)
+  })
 })
