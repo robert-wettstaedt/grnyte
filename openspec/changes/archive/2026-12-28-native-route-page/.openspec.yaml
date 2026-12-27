@@ -1,0 +1,32 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1333
+x-paths:
+  - apps/native/src/route/**
+  - apps/native/src/app/(tabs)/**
+  - apps/native/src/app/+native-intent.ts
+  - apps/native/src/ascents/list/AscentList.tsx
+  - apps/native/src/ascents/screen/notice.ts
+  - apps/native/src/map/explore/results/**
+  - apps/native/src/map/location/read/**
+  - apps/native/src/app/blocks/**
+  - apps/native/src/ascents/screen/AscentLink.tsx
+  - apps/native/src/map/markers/places/usePlaces.ts
+  - apps/native/src/map/place/body/data/useDetails.ts
+  - apps/native/src/map/place/panel/PlacePanel.tsx
+  - apps/native/src/map/place/places.tsx
+  - apps/native/src/map/place/surface*
+  - apps/native/src/map/place/turn*
+  - apps/native/src/markdown/text/spans/openLink*
+  - apps/native/src/pages/**
+  - apps/native/src/start/*.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/src/sync/read/useSynced.ts
+  - apps/native/src/ui/group.ts
+  - apps/native/src/ui/kind/**
+  - apps/native/src/map/place/body/PlacePage.tsx
+  - apps/native/src/map/sheet/**
+  - apps/native/src/siblings/**
+  - packages/shared/messages/**
+  - apps/native/src/ui/pill/GradePill.tsx
+  - apps/native/AGENTS.md

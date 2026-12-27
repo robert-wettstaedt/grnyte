@@ -5,7 +5,7 @@ import type { ScreenProps } from 'react-native-screens'
 import type { MapHandle } from '../camera/view'
 import { ask, back, close, CLOSED, endSearch, showAgain, showResults, tap, type History } from './history'
 import { atMap, HALF, HANDLE, sheetUp, surfaceOf, type Surface } from './surface'
-import { IDLE, leave, next, settle, stand, type FormPath, type MapSheet } from './turn'
+import { IDLE, leave, next, settle, stand, type Aside, type FormPath } from './turn'
 
 interface Places {
   /** The height the sheet rests at or is on its way to, by index. */
@@ -21,8 +21,8 @@ interface Places {
   closeSheet: () => void
   /** Ends the search: its results go, a place stays. */
   endSearch: () => void
-  /** Opens one of the map's own sheets. The place's leaves first and comes back after it. */
-  goTo: (sheet: MapSheet) => void
+  /** Opens one of the map's own sheets or a page. The place's sheet leaves first and comes back after it. */
+  goTo: (aside: Aside) => void
   /** The height of the open place's header with the handle above it: all the sheet shows at its lowest. */
   header: number
   history: History
@@ -191,4 +191,15 @@ export function usePlacesOpen(): Places {
   const places = use(PlacesContext)
   if (places == null) throw new Error('not on the map')
   return places
+}
+
+/** Leaves the page in front for the map, with a place open on it. */
+export function useShowOnMap(): (key: string) => void {
+  const { open, setRest } = usePlacesOpen()
+  return (key) => {
+    open(key)
+    // The sheet of the last place, dragged to full height, would hide the map.
+    setRest(HALF)
+    router.dismissTo('/explore')
+  }
 }

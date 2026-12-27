@@ -15,6 +15,8 @@ interface Props {
   bottom: number
   /** The way out: Android's back, once the keyboard is closed. */
   onEnd: () => void
+  /** A page is about to open over the list. */
+  onLeave: () => void
   onPick: (text: string) => void
   /** What the search row covers. */
   top: number
@@ -22,7 +24,7 @@ interface Props {
 
 /** The search list while a search is typed: over the whole map on a phone, below the search field on a large window,
  *  as high as its rows. */
-export function SearchCover({ bottom, onEnd, onPick, top }: Props) {
+export function SearchCover({ bottom, onEnd, onLeave, onPick, top }: Props) {
   const { background, border } = useTheme()
   const insets = useSafeAreaInsets()
   const { height } = useWindowDimensions()
@@ -76,7 +78,7 @@ export function SearchCover({ bottom, onEnd, onPick, top }: Props) {
           ref={list}
           scrollIndicatorInsets={{ top: under ? top : 0 }}
         >
-          <SearchList onPick={onPick} />
+          <SearchList onLeave={onLeave} onPick={onPick} />
         </ScrollView>
         {/* The rows fade out under the search field, not cut off below it. */}
         {!panel && !under && (

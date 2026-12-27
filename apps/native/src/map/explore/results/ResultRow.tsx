@@ -2,10 +2,11 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../../icons/Icon'
 import { m } from '../../../paraglide/messages'
 import { GradeTag } from '../../../route/GradeTag'
+import { ratingWords } from '../../../route/ratingWords'
 import { Stars } from '../../../route/Stars'
 import { ThemedText } from '../../../theme/ThemedText'
 import { useTheme } from '../../../theme/useTheme'
-import { kindOf } from '../../sheet/kind'
+import { kindOf } from '../../../ui/kind/kind'
 import type { Result } from './find'
 
 interface Props {
@@ -23,12 +24,7 @@ export function ResultRow({ grade, last = false, onPress, result }: Props) {
   const { icon, word } = kindOf(result.kind)
   const name = result.name || m.common_unnamed()
   const rating = result.rating ?? 0
-  const spoken = [
-    name,
-    word,
-    result.where,
-    ...(result.kind === 'route' ? [grade, rating > 0 ? m.search_rating({ count: rating }) : m.search_unrated()] : []),
-  ]
+  const spoken = [name, word, result.where, ...(result.kind === 'route' ? [grade, ratingWords(rating)] : [])]
   return (
     <Pressable
       accessibilityLabel={spoken.filter(Boolean).join(', ')}

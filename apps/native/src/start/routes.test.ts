@@ -1,8 +1,11 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test } from 'vitest'
-import { redirectSystemPath } from '../app/+native-intent'
+import { expect, test, vi } from 'vitest'
 import { SIGNED_IN_ROUTES } from './routes'
+
+vi.mock('expo-router', () => ({ router: { push: vi.fn() } }))
+
+const { redirectSystemPath } = await import('../app/+native-intent')
 
 const app = join(import.meta.dirname, '..', 'app')
 
@@ -51,4 +54,13 @@ test.each([true, false])('opens a link to a later page of a form at its first on
   // The router leaves out empty parts.
   expect(open('/areas/7/edit//description')).toBe('/areas/7/edit')
   expect(open('/areas/7/edit/description//')).toBe('/areas/7/edit')
+})
+
+test.each([true, false])('opens a link to a route in the tab that shows (cold: %s)', (initial) => {
+  const open = (path: string) => redirectSystemPath({ initial, path })
+  for (const path of ['/routes/7', 'https://grnyte.example/routes/7/', 'app.dev:///routes/7', 'app.dev://routes/7'])
+    expect(open(path)).toBe('/explore/routes/7')
+  expect(open('/routes/7/ascents?ascent=3')).toBe('/explore/routes/7/ascents?ascent=3')
+  // No page of the app yet.
+  expect(open('/routes/7/edit')).toBe('/routes/7/edit')
 })

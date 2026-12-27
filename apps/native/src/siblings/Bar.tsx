@@ -1,8 +1,9 @@
 import { GlassView } from 'expo-glass-effect'
 import type { ReactNode } from 'react'
-import { Animated, StyleSheet } from 'react-native'
+import { Animated, StyleSheet, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReducedMotion } from '../loading/reducedMotion'
+import { COLUMN } from '../ui/column'
 import { useSpring } from '../ui/motion/useSpring'
 import { useGlass } from './useGlass'
 
@@ -22,7 +23,8 @@ type Props = {
 const FORMS = 0.25
 
 /** Glass at the bottom of the parent. The glass forms and goes by its own effect, since it breaks under an opacity; only what is on it fades. */
-export function Bar({ alignSelf, children, dark, shown }: Props) {
+export function Bar({ alignSelf: side, children, dark, shown }: Props) {
+  const alignSelf = useSide(side)
   const glass = useGlass(dark)
   const { left, right } = useSafeAreaInsets()
   const opacity = useSpring(Number(shown))
@@ -47,6 +49,12 @@ export function Bar({ alignSelf, children, dark, shown }: Props) {
       </GlassView>
     </Animated.View>
   )
+}
+
+/** Stretched over a wide window, the steps and the action would stand far apart. */
+function useSide(side: Props['alignSelf']) {
+  const { width } = useWindowDimensions()
+  return side === 'stretch' && width > COLUMN.maxWidth ? 'flex-start' : side
 }
 
 const styles = StyleSheet.create({

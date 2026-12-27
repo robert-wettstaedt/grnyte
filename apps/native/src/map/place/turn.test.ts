@@ -78,3 +78,12 @@ test('nothing waits for a form on Android, or for one that a link opened over a 
   const linked = settle(stand(standing(), { ...FORM, up: true }))
   expect(stand(linked, PLACE).leaving).toBe(false)
 })
+
+test("a page waits for the place's sheet too, and is not asked for again on the way back", () => {
+  const page = { ...EXPLORE, path: '/explore/routes/12' }
+  const asked = { ...standing(), aside: '/explore/routes/12' } as const
+  expect(next(asked)).toBeUndefined()
+  const left = settle(closing(asked))
+  expect(next(left)).toBe('/explore/routes/12')
+  expect(next(stand(stand(left, page), EXPLORE))).toBeUndefined()
+})

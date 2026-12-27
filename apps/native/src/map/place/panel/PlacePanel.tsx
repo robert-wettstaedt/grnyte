@@ -54,8 +54,9 @@ export function PlacePanel({ bottom, top }: { bottom: number; top: number }) {
         styles.frame,
         frame,
         clear && styles.floats,
-        // The search list over it is glass too, and it would show through.
-        { opacity: typing ? 0 : 1, transform: [{ translateX }, { translateY }], width },
+        { transform: [{ translateX }, { translateY }], width },
+        // The search list over it is glass too, and it would show through. Glass can stay away after an opacity of 0.
+        typing && { left: -width },
       ]}
       testID="placePanel"
     >

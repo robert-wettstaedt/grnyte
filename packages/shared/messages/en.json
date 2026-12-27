@@ -2336,6 +2336,7 @@
   "regions_memberNotFound": "Member not found",
   "regions_memberRemoved": "{name} removed",
   "regions_members": "Members",
+  "regions_named": "Region {name}",
   "regions_new": "New region",
   "regions_notFound": "Region not found",
   "regions_notMember": "You are not a member of this region. Ask someone in it for an invitation.",

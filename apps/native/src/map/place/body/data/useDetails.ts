@@ -1,7 +1,7 @@
-import { useStatus } from '@powersync/react'
 import { useState } from 'react'
 import { m } from '../../../../paraglide/messages'
 import { useRead } from '../../../../sync/read/useRead'
+import { useSynced } from '../../../../sync/read/useSynced'
 import { decided } from './decided'
 import { detailsOf, detailsQuery, type Details, type DetailsRow } from './details'
 
@@ -10,7 +10,7 @@ import { detailsOf, detailsQuery, type Details, type DetailsRow } from './detail
 export function useDetails(key: string): Details | null | undefined {
   const { parameters, sql } = detailsQuery(key)
   // Before the first sync a place that is missing may still come.
-  const synced = useStatus().forStream({ name: 'map', parameters: null })?.subscription.hasSynced === true
+  const synced = useSynced('map')
   const read = useRead<DetailsRow>(sql, parameters, synced)
   const [last, setLast] = useState<{ key: string; value: DetailsRow }>()
   if (read.answered && read.data[0] != null && read.data[0] !== last?.value) setLast({ key, value: read.data[0] })

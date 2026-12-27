@@ -5,9 +5,8 @@ import { SafeAreaView, useSafeAreaFrame, useSafeAreaInsets } from 'react-native-
 import { LoadingText } from '../../loading/LoadingText'
 import { RowPlaceholders } from '../../loading/row/RowPlaceholders'
 import { LoadingScreen } from '../../loading/screen/LoadingScreen'
-import { useTheme } from '../../theme/useTheme'
 import { COLUMN } from '../../ui/column'
-import { GROUP, groupRow, useGroupColors } from '../../ui/group'
+import { GROUP, GROUP_HEADING, groupRow, useGroupColors } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import { ContentNotice } from '../../ui/notice/ContentNotice'
 import type { ContentNoticeProps } from '../../ui/notice/props'
@@ -45,8 +44,7 @@ export function AscentList({
   renderRow,
   scrollTo,
 }: Props) {
-  const { muted, tint } = useTheme()
-  const { group, page } = useGroupColors()
+  const { group, heading, page } = useGroupColors()
   const bars = useSafeAreaInsets()
   const { height } = useSafeAreaFrame()
   const { fadeIn, fadeOut, spring } = useLayoutMotion()
@@ -77,7 +75,7 @@ export function AscentList({
             loading ? (
               <>
                 <View style={styles.heading}>
-                  <LoadingText style={styles.headingText} value={undefined} width={120} />
+                  <LoadingText style={GROUP_HEADING} value={undefined} width={120} />
                 </View>
                 <View style={[groupRow(true, true), styles.loading, { backgroundColor: group }]}>
                   <RowPlaceholders lead="avatar" />
@@ -93,10 +91,7 @@ export function AscentList({
           renderItem={({ item }) =>
             'heading' in item ? (
               <Animated.View entering={fadeIn} exiting={fadeOut} style={styles.heading}>
-                <Text
-                  accessibilityRole="header"
-                  style={[styles.headingText, { color: Platform.OS === 'ios' ? muted : tint }]}
-                >
+                <Text accessibilityRole="header" style={[GROUP_HEADING, { color: heading }]}>
                   {item.heading}
                 </Text>
               </Animated.View>
@@ -117,10 +112,6 @@ export function AscentList({
 
 const styles = StyleSheet.create({
   heading: { paddingBottom: 8, paddingHorizontal: GROUP.margin + GROUP.padding, paddingTop: 24 },
-  headingText: Platform.select({
-    android: { fontSize: 14, fontWeight: '500', lineHeight: 20 },
-    default: { fontSize: 17, fontWeight: '600', lineHeight: 22 },
-  }),
   loading: { paddingHorizontal: GROUP.padding, paddingVertical: 4 },
   page: { flex: 1 },
 })

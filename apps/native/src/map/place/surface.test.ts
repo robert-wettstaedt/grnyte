@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { atMap, coveredBy, lowest, mapInFront, mapInView, sheetUp, surfaceOf } from './surface'
+import { atMap, coveredBy, locating, lowest, mapInFront, mapInView, sheetUp, surfaceOf } from './surface'
 
 test.each([
   [599, 800, 'sheet'],
@@ -112,4 +112,13 @@ test.each([
 
 test('the card keeps its gap from an edge without a cutout', () => {
   expect(coveredBy({ header: 90, rest: 1, surface: 'card', window: { ...phone, left: 0 } }, 'ios').left).toBe(348)
+})
+
+test('the position is read for the map and for the page of a route, not for what lies over them', () => {
+  expect(['/explore', '/explore/place', '/map-layers', '/feed/routes/3', '/explore/routes/-2'].map(locating)).toEqual(
+    Array(5).fill(true),
+  )
+  expect(['/feed', '/routes/3/ascents/add', '/explore/routes/3/ascents', '/blocks/1/topos/2'].map(locating)).toEqual(
+    Array(4).fill(false),
+  )
 })

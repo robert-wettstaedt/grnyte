@@ -12,14 +12,16 @@ interface Props {
   /** Reads out that nothing was found. The list below the field leaves it to `useSpokenAnswer`, which waits for the typing. */
   announce?: boolean
   heading?: boolean
+  /** A page is about to open over the list. */
+  onLeave?: () => void
   /** Puts a recent search into the field. Left out, the recent searches do not show. */
   onPick?: (text: string) => void
 }
 
 /** What the map's search found, from the device, or the recent searches while the field is empty. */
-export function SearchList({ announce, heading, onPick }: Props) {
+export function SearchList({ announce, heading, onLeave, onPick }: Props) {
   const { found, search } = useExplore()
-  const { open } = usePlacesOpen()
+  const { goTo, open } = usePlacesOpen()
   const db = usePowerSync()
   const gradeOf = useGradeOf()
   const recents = useQuery<{ id: string; text: string }>(RECENTS_SQL)
@@ -41,10 +43,13 @@ export function SearchList({ announce, heading, onPick }: Props) {
       gradeOf={gradeOf}
       heading={heading}
       onOpen={(result) => {
-        const key = placeKey(result)
-        if (key == null) return
         void remember(db, search)
-        open(key)
+        if (result.kind === 'route') {
+          onLeave?.()
+          return goTo(`/explore/routes/${result.id}`)
+        }
+        const key = placeKey(result)
+        if (key != null) open(key)
       }}
       pending={found.pending}
       query={found.search ?? ''}

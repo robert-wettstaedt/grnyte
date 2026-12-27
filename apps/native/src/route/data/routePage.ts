@@ -21,6 +21,8 @@ export interface RoutePage {
   originalGradeFk: number | undefined
   pending: boolean
   rating: number
+  /** Only for a reader of several, as on the web: to everybody else it says nothing. */
+  region: string | undefined
   regionFk: number
   /** Every route of its block, itself too. */
   siblings: { id: number; name: string }[]
@@ -41,6 +43,7 @@ export interface RoutePageRow {
   name: null | string
   nid: number
   pending: null | number
+  region: null | string
   region_fk: number
   siblings: string
   /** JSON. */
@@ -54,15 +57,16 @@ export interface RoutePageRow {
 export const ROUTE_PAGE_SQL = `select r.*, (select json_group_array(json_object('id', s.nid, 'name', coalesce(s.name, '')) order by s.nid)
     from routes s where s.block_fk = r.block_fk and s.deleted_at is null) as siblings,
     (select json_object('lat', g.lat, 'long', g.long) from blocks b join geolocations g on g.nid = b.geolocation_fk
-      where b.nid = r.block_fk) as spot
+      where b.nid = r.block_fk) as spot,
+    (select g.name from regions g where g.nid = r.region_fk and (select count(*) from regions) > 1) as region
   from (${ROUTES_BY_ID_SQL}) r`
 
 /**
- * Previous and next on the block, in the order its topos draw the routes, so none before the topos are read. The paths
- * are the web's: the page opens them with `onTab` at the tap, when the tab that shows is known.
+ * Previous and next on the block, in the order its topos draw the routes, so none before the topos are read. `href` is the
+ * route's id: a step stays on the page, which then shows another route.
  */
 export const siblingsOf = (route: RoutePage | undefined, topos: undefined | { lines: OrderedLine[] }[]) =>
-  toSheetNav(route && topos && orderRoutesByTopo(route.siblings, topos), route?.id, (id) => `/routes/${id}`)
+  toSheetNav(route && topos && orderRoutesByTopo(route.siblings, topos), route?.id, String)
 
 /** `word` names a block without a name, with its place among its area's: "Block 3", as the map does. */
 // fallow-ignore-next-line complexity -- one default per column that may be empty
@@ -84,6 +88,7 @@ export function toRoutePage(row: null | RoutePageRow | undefined, word: string):
     originalGradeFk: row.grade_fk ?? undefined,
     pending: row.pending === 1,
     rating: row.user_rating ?? 0,
+    region: row.region || undefined,
     regionFk: row.region_fk,
     siblings: json<RoutePage['siblings']>(row.siblings) ?? [],
     spot: json<NonNullable<RoutePage['spot']>>(row.spot) ?? undefined,
