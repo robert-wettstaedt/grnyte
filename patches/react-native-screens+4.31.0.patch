@@ -1,18 +1,19 @@
 diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt
 --- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt
 +++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/Screen.kt
-@@ -95,6 +95,10 @@
+@@ -95,6 +95,11 @@
      var sheetExpandsWhenScrolledToEdge: Boolean = true
  
      var sheetDetents: SheetDetents = SheetDetents(listOf(1.0))
 +        set(value) {
 +            field = value
-+            fragment?.asScreenStackFragment()?.sheetDelegate?.onDetentsChanged()
++            // A tab's screen is in no stack, and gets its detents again when React sends all of its properties.
++            (fragment as? ScreenStackFragment)?.sheetDelegate?.onDetentsChanged()
 +        }
      var sheetLargestUndimmedDetentIndex: Int = -1
      var sheetInitialDetentIndex: Int = 0
      var sheetClosesOnTouchOutside = true
-@@ -243,6 +247,8 @@
+@@ -243,6 +248,8 @@
          }
      }
  
@@ -21,7 +22,7 @@ diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansi
      internal fun onBottomSheetBehaviorDidLayout(coordinatorLayoutDidChange: Boolean) {
          if (!usesFormSheetPresentation() || !isNativeStackScreen) {
              return
-@@ -254,7 +260,9 @@
+@@ -254,7 +261,9 @@
              requestLayout()
          }
  
