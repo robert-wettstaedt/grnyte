@@ -46,16 +46,17 @@ const paintOf = (color: string, opacity = 1) => {
   return paint
 }
 
+/** A block's marker with this text on it. */
+export function blockImage(text: string, theme: MapTheme, ring?: string): MarkerImage {
+  const count = blockCount(text, theme.blockText)
+  return plate(theme, plateOf('block', theme), (canvas) => drawCount(canvas, count), ring)
+}
+
 /** A place's marker, count included: as map text a covered count would show through its neighbour. */
 export function markerImage(place: Place, theme: MapTheme, ring?: string): MarkerImage {
   if (place.kind === 'parking') return parking(theme, ring)
-  if (place.kind === 'block') return block(place.text ?? '', theme, ring)
+  if (place.kind === 'block') return blockImage(place.text ?? '', theme, ring)
   return donut(place, theme, ring)
-}
-
-function block(text: string, theme: MapTheme, ring?: string): MarkerImage {
-  const count = blockCount(text, theme.blockText)
-  return plate(theme, plateOf('block', theme), (canvas) => drawCount(canvas, count), ring)
 }
 
 function donut({ count, grades, kind }: Place, theme: MapTheme, ring?: string): MarkerImage {

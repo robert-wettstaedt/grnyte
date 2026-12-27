@@ -7,7 +7,7 @@ import { regionSources, regionStyleLayers, type SwitchedLayer } from './layers/r
 export const POSITION = { dot: '#3b82f6', edge: '#ffffff', stale: '#9ca3af' }
 
 /** What shows where no tile has arrived: OSM's land colour, and in dark a surface a step above black. */
-const EMPTY = { dark: '#1e293b', light: '#f2efe9' }
+export const EMPTY = { dark: '#1e293b', light: '#f2efe9' }
 
 // The web's `invert(1) hue-rotate(180deg) saturate(0.4) brightness(0.9) contrast(0.95)` as raster paint.
 const DARK_PAINT = {
@@ -32,8 +32,8 @@ export const switchedLayers = (dark: boolean, regionLayers: MapLayer[]): Switche
   ...regionStyleLayers(regionLayers),
 ]
 
-/** The base map every grnyte map draws on, with the region layers over it. Credits are drawn by `BaseMap` and the
- *  credits sheet, never from a source. */
+/** The base map every grnyte map draws on, with the region layers over it. Credits are drawn by what
+ *  shows the map (`CreditText`) and the credits sheet, never from a source. */
 export function baseStyle(dark: boolean, { glyphs, hidden, regionLayers = [] }: StyleParts = {}): StyleSpecification {
   return {
     ...(glyphs != null && { glyphs }),

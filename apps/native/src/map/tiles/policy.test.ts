@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { nameApp, sizeCache, userAgent } from './tilePolicy'
+import { nameApp, sizeCache, userAgent } from './policy'
 
 describe('userAgent', () => {
   it('names grnyte and the app version, and no browser', () => {
@@ -41,6 +41,19 @@ describe('sizeCache', () => {
     retry()
     await turn()
     expect(setMaximumAmbientCacheSize.mock.calls).toEqual([[200 * 1024 * 1024], [200 * 1024 * 1024]])
+  })
+
+  it('is done with the retry only once that has answered', async () => {
+    let answer = () => {}
+    const setMaximumAmbientCacheSize = vi.fn(() => new Promise<void>((resolve) => (answer = resolve)))
+    setMaximumAmbientCacheSize.mockRejectedValueOnce(new Error('not started'))
+    const done = vi.fn()
+    void sizeCache({ setMaximumAmbientCacheSize })().then(done)
+    await turn()
+    expect(done).not.toHaveBeenCalled()
+    answer()
+    await turn()
+    expect(done).toHaveBeenCalledOnce()
   })
 
   it('keeps the map working when the cache size cannot be set', async () => {

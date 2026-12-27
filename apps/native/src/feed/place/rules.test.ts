@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { cardOf } from '../entry/stories.fixture'
 import type { FeedEntity } from '../rows/entity'
-import { spokenPlace, whereOf } from './rules'
+import { mapOf, spokenPlace, whereOf } from './rules'
 
 const route = (name: string, more: Partial<FeedEntity> = {}) => ({
   entity: { gradeFk: 16, name, places: ['Paese', 'Nordblock'], rating: 2, ...more },
@@ -45,4 +45,28 @@ test('a screen reader hears what it is, where, and how it is rated', () => {
   expect(said(cardOf<FeedEntity>(route('', { gradeFk: undefined, rating: 0 })))).toBe('Unnamed, Route')
   const area = { entity: { name: 'Paese', places: [], sector: true }, objectId: 1, objectType: 'area', verb: 'create' }
   expect(said(cardOf<FeedEntity>(area as Parameters<typeof cardOf<FeedEntity>>[0]))).toBe('Paese, Sector')
+})
+
+test('only the one new block of an entry has a map', () => {
+  const block = (objectId: number, verb: 'create' | 'update', geolocation?: FeedEntity['geolocation']) => ({
+    entity: { geolocation, name: `Block ${objectId}`, places: ['Paese'] },
+    objectId,
+    objectType: 'block' as const,
+    parent: { id: 1, type: 'area' as const },
+    parentEntity: { name: 'Paese' },
+    verb,
+  })
+  const [here, there] = [
+    { estimated: false, lat: 48.1, long: 7.8 },
+    { estimated: false, lat: 48.2, long: 7.9 },
+  ]
+  const maps = (...events: Parameters<typeof cardOf<FeedEntity>>) => {
+    const view = cardOf<FeedEntity>(...events)
+    return Object.fromEntries(view.rows.map((row) => [row.ref.id, mapOf(row, view)]))
+  }
+  expect(maps(block(1, 'create', here))).toEqual({ 1: here })
+  expect(maps(block(1, 'create'))).toEqual({ 1: undefined })
+  expect(maps(block(1, 'update', here))).toEqual({ 1: undefined })
+  expect(maps(block(1, 'create', here), block(2, 'update', there))).toEqual({ 1: here, 2: undefined })
+  expect(maps(block(1, 'create', here), block(2, 'create', there))).toEqual({ 1: undefined, 2: undefined })
 })

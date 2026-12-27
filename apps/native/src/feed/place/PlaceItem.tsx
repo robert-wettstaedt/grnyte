@@ -7,13 +7,16 @@ import { BADGE, GROUP, groupRow, PICTURE_GAP, SEPARATOR, TEXT_START } from '../.
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import type { RowPlace } from '../entry/RowsEntry'
 import { ReactionBar } from '../reaction/ReactionBar'
-import type { EntryRow } from '../rows/entity'
+import type { EntryRow, FeedEntity } from '../rows/entity'
 import { NameLine } from '../rows/NameLine'
 import { showsAdd } from '../rows/rules'
 import { useNameLine } from '../rows/useNameLine'
+import { BlockMap } from './map/BlockMap'
 import { placeKind, spokenPlace } from './rules'
 
 interface Props extends RowPlace {
+  /** Where a new block stands. */
+  at?: FeedEntity['geolocation']
   gradeOf: (id: number) => string | undefined
   onOpen: () => void
   onReact: (eventId: number, emoji: string | undefined) => void
@@ -24,7 +27,7 @@ interface Props extends RowPlace {
 
 /** One area, block or route of an entry. It opens the place; the reactions below it are apart from that. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function PlaceItem({ first, gradeOf, last, onOpen, onReact, row, single, where }: Props) {
+export function PlaceItem({ at, first, gradeOf, last, onOpen, onReact, row, single, where }: Props) {
   const { border, muted, selected, surface } = useTheme()
   const { spring } = useLayoutMotion()
   const line = useNameLine(row.entity, gradeOf)
@@ -44,17 +47,23 @@ export function PlaceItem({ first, gradeOf, last, onOpen, onReact, row, single, 
         onPress={onOpen}
         onPressIn={() => setPressed(true)}
         onPressOut={() => setPressed(false)}
-        style={styles.row}
         testID={`place-${row.ref.type}-${row.ref.id}`}
       >
-        <View style={[styles.icon, { height }]}>
-          <Icon color={muted} name={placeKind(row).icon} size={20} />
-        </View>
-        <View style={styles.body}>
-          <NameLine detail={where} entity={entity} gradeOf={gradeOf} />
-        </View>
-        <View style={[styles.arrow, { height }]}>
-          <Icon color={muted} name="chevron-right" size={16} />
+        {at != null && (
+          <View style={styles.map}>
+            <BlockMap at={at} />
+          </View>
+        )}
+        <View style={styles.row}>
+          <View style={[styles.icon, { height }]}>
+            <Icon color={muted} name={placeKind(row).icon} size={20} />
+          </View>
+          <View style={styles.body}>
+            <NameLine detail={where} entity={entity} gradeOf={gradeOf} />
+          </View>
+          <View style={[styles.arrow, { height }]}>
+            <Icon color={muted} name="chevron-right" size={16} />
+          </View>
         </View>
       </Pressable>
       {/* Those of the only place stand below its box. */}
@@ -78,6 +87,13 @@ const styles = StyleSheet.create({
   arrow: { justifyContent: 'center', marginLeft: 8 - PICTURE_GAP },
   body: { flex: 1 },
   icon: { alignItems: 'center', justifyContent: 'center', width: BADGE },
+  map: {
+    borderRadius: 8,
+    marginLeft: TEXT_START,
+    marginRight: GROUP.padding,
+    marginTop: 12,
+    overflow: 'hidden',
+  },
   // The link above ends 12 below its text already.
   reactions: { marginTop: 0, paddingBottom: 12, paddingLeft: TEXT_START, paddingRight: GROUP.padding },
   row: { flexDirection: 'row', gap: PICTURE_GAP, paddingHorizontal: GROUP.padding, paddingVertical: 12 },

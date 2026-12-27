@@ -14,7 +14,7 @@ export function nameApp(
 }
 
 /** Call before the first map mounts: from its first stored tile MapLibre evicts down to its own 50 MB. */
-// Returns a retry for a map's load event: Android rejects a call made before MapLibre has started.
+// Returns a retry, done once that has answered: Android rejects a call made before MapLibre has started.
 export function sizeCache(cache: { setMaximumAmbientCacheSize: (bytes: number) => Promise<unknown> }) {
   // A cache that stays at its default size still shows the map.
   const attempt = () =>
@@ -23,7 +23,5 @@ export function sizeCache(cache: { setMaximumAmbientCacheSize: (bytes: number) =
       () => false,
     )
   let done = attempt()
-  return () => {
-    done = done.then((ok) => ok || attempt())
-  }
+  return () => (done = done.then((ok) => ok || attempt()))
 }

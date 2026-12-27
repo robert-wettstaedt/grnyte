@@ -14,6 +14,8 @@ const GRADES: Record<number, string> = { 10: '5C', 13: '6B', 16: '7A', 17: '7A+'
 type Event = Partial<EventListItem<FeedEntity>>
 const NORDBLOCK = { parent: { id: 5, type: 'block' }, parentEntity: { name: 'Nordblock' } } as const
 
+const SQUARE = { estimated: false, lat: 47.9959, long: 7.8522 }
+
 let id = 0
 const route = (name: string, entity: Partial<FeedEntity> = {}, more: Event = {}): Event => ({
   entity: { gradeFk: 13, name, places: ['Paese', 'Nordblock'], rating: 2, ...entity },
@@ -91,6 +93,15 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Route: Story = {}
+/** With a small map. The place is a city's square. */
+export const BlockOnMap: Story = {
+  args: { view: cardOf<FeedEntity>(place('block', 'Nordblock', { geolocation: SQUARE })) },
+}
+export const BlockOnMapWithReactions: Story = {
+  args: {
+    view: cardOf<FeedEntity>({ ...place('block', 'Nordblock', { geolocation: SQUARE }), reactions: REACTIONS }),
+  },
+}
 export const Block: Story = { args: { view: cardOf<FeedEntity>(place('block', 'Nordblock')) } }
 export const Area: Story = { args: { view: cardOf<FeedEntity>(place('area', 'Chironico', { places: [] })) } }
 export const Sector: Story = { args: { view: cardOf<FeedEntity>(place('area', 'Paese', { sector: true })) } }

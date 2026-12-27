@@ -1,8 +1,8 @@
-import { Animated, Pressable, Text } from 'react-native'
+import { Animated, Pressable } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { m } from '../../../paraglide/messages'
 import { useSpring } from '../../../ui/motion/useSpring'
-import { useMapTheme } from '../../useMapTheme'
+import { CreditText } from './CreditText'
 
 const EDGE = 8
 const HEIGHT = 48
@@ -22,7 +22,6 @@ interface Props {
 /** The base map's credit, always on the map. Leads to everybody's credits. */
 export function CreditCorner({ bottom, onPress, right = 0 }: Props) {
   const insets = useSafeAreaInsets()
-  const theme = useMapTheme()
   const translateY = useSpring(-(bottom ?? insets.bottom))
   return (
     <Animated.View
@@ -39,18 +38,7 @@ export function CreditCorner({ bottom, onPress, right = 0 }: Props) {
         }}
         testID="osmCredit"
       >
-        {/* b3: 70 % of the halo colour, so the credit reads over any tile. */}
-        <Text
-          style={{
-            backgroundColor: `${theme.halo}b3`,
-            borderRadius: 4,
-            color: theme.label,
-            fontSize: 11,
-            paddingHorizontal: 4,
-          }}
-        >
-          © OpenStreetMap
-        </Text>
+        <CreditText />
       </Pressable>
     </Animated.View>
   )
