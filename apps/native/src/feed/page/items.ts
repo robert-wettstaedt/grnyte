@@ -1,8 +1,8 @@
 import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
 import { dayAgo } from '../../i18n/ago'
-import type { FeedEntity } from '../ascent/entity'
 import type { FeedState } from '../data/feed'
+import type { FeedEntity } from '../rows/entity'
 
 export type Item =
   | { day: number; key: string }

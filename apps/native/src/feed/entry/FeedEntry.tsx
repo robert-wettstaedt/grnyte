@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Avatar, ROW_AVATAR } from '../../profile/Avatar'
 import { useTheme } from '../../theme/useTheme'
-import { GROUP, SEPARATOR } from '../../ui/group'
+import { GROUP, SEPARATOR, useFirstLineInset } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
-import { Sentence, SENTENCE_LINE } from './Sentence'
+import { Sentence } from './Sentence'
 import { detailOf, sentenceOf, spokenEntry, type EntryView } from './words'
 
 interface Props {
@@ -26,7 +26,7 @@ interface Props {
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function FeedEntry({ children, last = false, now, onOpen, onPerson, view }: Props) {
   const { border, muted } = useTheme()
-  const { fontScale } = useWindowDimensions()
+  const marginTop = useFirstLineInset(ROW_AVATAR)
   const { actor } = view
   const { spring } = useLayoutMotion()
   const parts = sentenceOf(view)
@@ -52,10 +52,7 @@ export function FeedEntry({ children, last = false, now, onOpen, onPerson, view 
           importantForAccessibility={linked ? 'yes' : 'no-hide-descendants'}
           onPress={onPerson}
           // Beside large text it stands in the middle of the first line.
-          style={({ pressed }) => [
-            { marginTop: Math.max(0, (SENTENCE_LINE * fontScale - ROW_AVATAR) / 2) },
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [{ marginTop }, pressed && styles.pressed]}
         >
           <Avatar name={actor.name || undefined} />
         </Pressable>

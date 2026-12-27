@@ -1,6 +1,6 @@
 import type { EventCardView, EventReactionBar } from '@grnyte/shared/entities/feed/event/card/card'
 import { expect, test } from 'vitest'
-import type { FeedEntity } from '../../ascent/entity'
+import type { FeedEntity } from '../../rows/entity'
 import { cardOf, READER } from '../stories.fixture'
 import { barsOf } from './bars'
 

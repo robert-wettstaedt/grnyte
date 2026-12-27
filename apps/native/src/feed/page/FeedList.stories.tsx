@@ -5,16 +5,17 @@ import { Button } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { renderNote } from '../../ascents/stories.fixture'
 import { nothing } from '../../auth/story.harness'
+import { aFile, withMedia } from '../../media/stories.fixture'
 import { m } from '../../paraglide/messages'
 import { readNotice } from '../../ui/notice/readNotice'
-import type { FeedEntity } from '../ascent/entity'
 import { FeedCard } from '../card/FeedCard'
 import { cardOf, FEED_NOW } from '../entry/stories.fixture'
+import type { FeedEntity } from '../rows/entity'
 import { FeedList } from './FeedList'
 import { useTop } from './useTop'
 
 const block = (id: number, createdAt: number, name = `Block ${id}`) =>
-  ({ createdAt, entity: { name }, id, objectId: id, objectType: 'block', verb: 'create' }) as const
+  ({ createdAt, entity: { name, places: ['Paese'] }, id, objectId: id, objectType: 'block', verb: 'create' }) as const
 const VIEWS = Array.from({ length: 30 }, (_, index) =>
   cardOf<FeedEntity>(block(30 - index, FEED_NOW - 3_600_000 - Math.floor(index / 6) * DAY_MS - (index % 6) * 60_000)),
 )
@@ -45,6 +46,27 @@ const CLIMBS = [
   climb(92, 'Dach'),
 ]
 const SESSION = cardOf<FeedEntity>(...CLIMBS)
+const HOUR_AGO = FEED_NOW - 3_600_000
+const route = (id: number, name: string) =>
+  ({
+    createdAt: HOUR_AGO,
+    entity: { gradeFk: 16, name, places: ['Paese', 'Nordblock'], rating: 2 },
+    id,
+    objectId: id,
+    objectType: 'route',
+    parent: { id: 20, type: 'block' },
+    parentEntity: { name: 'Nordblock' },
+    verb: 'create',
+  }) as const
+const photo = (objectId: string, id: number) => ({
+  createdAt: HOUR_AGO,
+  entity: { files: [{ ...aFile({ id: objectId }), bunnyStreamFk: undefined }], name: 'Riss', places: [] },
+  id,
+  objectId,
+  objectType: 'file' as const,
+  parent: { id: 1, type: 'route' as const },
+  verb: 'add' as const,
+})
 
 interface Props extends Omit<ComponentProps<typeof FeedList>, 'list' | 'renderEntry'> {
   /** What the first entry becomes, in place of a new one above it. */
@@ -91,6 +113,7 @@ const meta = {
   args: { end: undefined, now: FEED_NOW, onOlder: nothing, onRetry: nothing, views: VIEWS },
   component: Page,
   decorators: [
+    withMedia,
     (Story) => (
       <SafeAreaProvider>
         <Story />
@@ -105,6 +128,18 @@ export const Days: Story = {}
 export const Ascents: Story = { args: { views: [VIEWS[0], SESSION, ...VIEWS.slice(6, 9)] } }
 export const FirstGrows: Story = {
   args: { grown: cardOf<FeedEntity>(climb(93, 'Kante'), ...CLIMBS), views: [SESSION, ...VIEWS.slice(6, 9)] },
+}
+/** What the community added to the guidebook, beside a climb. */
+export const Guidebook: Story = {
+  args: {
+    views: [
+      cardOf<FeedEntity>(route(71, 'Kante direkt')),
+      cardOf<FeedEntity>(route(72, 'Riss'), route(73, 'Dach'), route(74, 'Platte')),
+      cardOf<FeedEntity>(photo('a', 81), photo('b', 82), photo('c', 83)),
+      VIEWS[0],
+      SESSION,
+    ],
+  },
 }
 export const Empty: Story = {
   args: { views: [] },

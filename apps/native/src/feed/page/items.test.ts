@@ -1,8 +1,8 @@
 import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { afterEach, expect, test } from 'vitest'
 import { setLocale } from '../../paraglide/runtime'
-import type { FeedEntity } from '../ascent/entity'
 import { cardOf, FEED_NOW } from '../entry/stories.fixture'
+import type { FeedEntity } from '../rows/entity'
 import { endOf, headingOf, listItems } from './items'
 
 const DAY = 86_400_000

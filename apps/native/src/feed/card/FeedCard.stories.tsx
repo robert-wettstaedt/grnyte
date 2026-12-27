@@ -3,8 +3,8 @@ import { ScrollView } from 'react-native'
 import { renderNote } from '../../ascents/stories.fixture'
 import { nothing } from '../../auth/story.harness'
 import { useTheme } from '../../theme/useTheme'
-import type { FeedEntity } from '../ascent/entity'
 import { cardOf, FEED_NOW } from '../entry/stories.fixture'
+import type { FeedEntity } from '../rows/entity'
 import { FeedCard } from './FeedCard'
 
 const entity: FeedEntity = { ascentType: 'redpoint', climberFk: 1, gradeFk: 16, name: 'Riss', rating: 3 }
@@ -39,7 +39,16 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Ascent: Story = {}
-/** It leads to the block. */
+export const Place: Story = {
+  args: {
+    view: cardOf<FeedEntity>({
+      createdAt,
+      entity: { name: 'Nordblock', places: ['Paese'] },
+      objectType: 'block',
+      verb: 'create',
+    }),
+  },
+}
 export const Plain: Story = {
-  args: { view: cardOf<FeedEntity>({ createdAt, entity: { name: 'Nordblock' }, objectType: 'block', verb: 'create' }) },
+  args: { view: cardOf<FeedEntity>({ createdAt, entity: { name: 'Mira' }, objectType: 'user', verb: 'accept' }) },
 }

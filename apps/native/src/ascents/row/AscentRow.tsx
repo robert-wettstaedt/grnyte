@@ -8,7 +8,7 @@ import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
 import { LARGE_TEXT } from '../../ui/a11y/textScale'
-import { useGroupColors } from '../../ui/group'
+import { useFirstLineInset, useGroupColors } from '../../ui/group'
 import type { Ascent } from '../ascent'
 import type { AscentAction } from './actions'
 import { OpeningRow } from './opening/OpeningRow'
@@ -66,6 +66,7 @@ export function AscentRow({
   const name = climberName(ascent)
   const facts = [conditionsOf(ascent, imperial), waitingOf(ascent)].filter(Boolean).join(' · ')
   const { group } = useGroupColors()
+  const marginTop = useFirstLineInset(ROW_AVATAR)
   // Beside the date, a name would keep only a letter or two.
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   const hasNote = ascent.notes !== ''
@@ -129,7 +130,13 @@ export function AscentRow({
       last={last}
       leading={
         // The name beside it leads to the same place.
-        <Pressable {...UNSPOKEN} disabled={ascent.climber == null} focusable={false} onPress={onClimber}>
+        <Pressable
+          {...UNSPOKEN}
+          disabled={ascent.climber == null}
+          focusable={false}
+          onPress={onClimber}
+          style={{ marginTop }}
+        >
           <Avatar name={name} />
         </Pressable>
       }

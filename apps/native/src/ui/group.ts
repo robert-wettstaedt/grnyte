@@ -5,9 +5,13 @@ const IOS = Platform.OS === 'ios'
 
 /** The width of the picture at the start of a row, a badge or an icon. */
 export const BADGE = 24
+/** Between that picture and the text. */
+export const PICTURE_GAP = 12
 
 /** The room beside a group, and between its edge and its content: iOS 26 lists, Material's list items. */
 export const GROUP = { margin: 16, padding: IOS ? 20 : 16 }
+/** Where the text of a row starts, beside its badge. */
+export const TEXT_START = GROUP.padding + BADGE + PICTURE_GAP
 
 const OUTER = IOS ? 26 : 16
 const INNER = IOS ? 0 : 4
@@ -15,6 +19,9 @@ const GAP = IOS ? 0 : 2
 
 /** How high a row's first line is, 22 high text or the badge beside it. What stands beside the line shares its middle. */
 export const useFirstLine = () => Math.max(BADGE, 22 * useWindowDimensions().fontScale)
+
+/** How far down a picture of this height starts to share that middle once large text is higher than it. */
+export const useFirstLineInset = (height: number) => Math.max(0, (useFirstLine() - height) / 2)
 
 /** The corners of a row in a group. Android's rows stand apart by a gap, iOS draws a line (`SEPARATOR`). */
 export function groupRow(first: boolean, last: boolean) {

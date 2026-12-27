@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { ScrollView } from 'react-native'
 import { nothing } from '../../auth/story.harness'
-import { aFile } from '../../media/stories.fixture'
+import { aFile, withMedia } from '../../media/stories.fixture'
 import { useTheme } from '../../theme/useTheme'
-import type { FeedEntity } from '../ascent/entity'
+import type { FeedEntity } from '../rows/entity'
 import { PlainEntry } from './PlainEntry'
 import { cardOf, FEED_NOW } from './stories.fixture'
 
@@ -11,12 +11,20 @@ const reactions = [
   { emoji: '🔥', userFk: 2, userName: 'Mira' },
   { emoji: '🔥', userFk: 3, userName: 'Tom' },
 ]
+const photo = (id: string, more: Parameters<typeof aFile>[0] = {}) => ({
+  entity: { files: [{ ...aFile({ id, ...more }), bunnyStreamFk: more.guid }], name: 'Riss', places: [] },
+  objectId: id,
+  objectType: 'file' as const,
+  parent: { id: 1, type: 'route' as const },
+  verb: 'add' as const,
+})
 const block = { entity: { name: 'Nordblock' }, objectType: 'block' } as const
 
 const meta = {
   args: {
     last: true,
     now: FEED_NOW,
+    onMedia: nothing,
     onOpen: nothing,
     onPerson: nothing,
     onReact: nothing,
@@ -24,6 +32,7 @@ const meta = {
   },
   component: PlainEntry,
   decorators: [
+    withMedia,
     (Story) => {
       const { background } = useTheme()
       return (
@@ -39,18 +48,12 @@ type Story = StoryObj<typeof meta>
 
 export const Added: Story = {}
 export const QuietEdit: Story = { args: { view: { ...cardOf<FeedEntity>(block), tier: 'compact' } } }
-export const PhotoWithReactions: Story = {
-  args: {
-    view: cardOf<FeedEntity>({
-      entity: { files: [{ ...aFile(), bunnyStreamFk: undefined }], name: 'Riss' },
-      objectId: 'photo',
-      objectType: 'file',
-      parent: { id: 1, type: 'route' },
-      reactions,
-      verb: 'add',
-    }),
-  },
+export const Photo: Story = { args: { view: cardOf<FeedEntity>(photo('a')) } }
+export const Photos: Story = {
+  args: { view: cardOf<FeedEntity>(photo('a', { aspect: 9 / 16 }), photo('b'), photo('c')) },
 }
+export const Video: Story = { args: { view: cardOf<FeedEntity>(photo('v', { aspect: undefined, guid: 'v' })) } }
+export const PhotoWithReactions: Story = { args: { view: cardOf<FeedEntity>({ ...photo('a'), reactions }) } }
 export const Deleted: Story = {
   args: {
     onOpen: undefined,

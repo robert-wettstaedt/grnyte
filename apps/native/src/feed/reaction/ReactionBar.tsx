@@ -1,7 +1,7 @@
 import type { EventReactionBar } from '@grnyte/shared/entities/feed/event/card/card'
 import type { ReactionChip as Reaction } from '@grnyte/shared/entities/feed/reaction/chips'
 import { useState } from 'react'
-import { StyleSheet } from 'react-native'
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { switchedOn } from '../../feedback/haptics'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
@@ -17,11 +17,13 @@ interface Props {
   bar: EventReactionBar
   /** What the reader holds from now on, or nothing. */
   onReact: (emoji: string | undefined) => void
+  /** The room around it, only while it shows. */
+  style?: StyleProp<ViewStyle>
 }
 
 /** The reactions to one event. Nothing while it has neither a reaction nor the button. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function ReactionBar({ adds, bar: { chips, readonly }, onReact }: Props) {
+export function ReactionBar({ adds, bar: { chips, readonly }, onReact, style }: Props) {
   const motion = useLayoutMotion()
   // The button's own bubble took the last reaction back: it still has to close, and the reader can choose again.
   const [emptied, setEmptied] = useState(false)
@@ -38,7 +40,12 @@ export function ReactionBar({ adds, bar: { chips, readonly }, onReact }: Props) 
   return (
     <LayoutAnimationConfig skipEntering>
       {(button || chips.length > 0) && (
-        <Animated.View entering={motion.fadeIn} exiting={motion.fadeOut} layout={motion.spring} style={styles.bar}>
+        <Animated.View
+          entering={motion.fadeIn}
+          exiting={motion.fadeOut}
+          layout={motion.spring}
+          style={[styles.bar, style]}
+        >
           {chips.map((chip) => (
             <ReactionChip
               chip={chip}

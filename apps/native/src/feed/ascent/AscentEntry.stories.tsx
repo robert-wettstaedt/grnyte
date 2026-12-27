@@ -6,9 +6,9 @@ import { nothing } from '../../auth/story.harness'
 import { aFile, withMedia } from '../../media/stories.fixture'
 import { useTheme } from '../../theme/useTheme'
 import { cardOf, FEED_NOW, READER } from '../entry/stories.fixture'
+import { Reacting } from '../reaction/Reacting.fixture'
+import type { FeedEntity } from '../rows/entity'
 import { AscentEntry } from './AscentEntry'
-import type { FeedEntity } from './entity'
-import { Reacting } from './Reacting.fixture'
 
 const LONG =
   'Finally. Left heel high, then no hesitation at the lip. The last move is easier than it looks once you trust the foot, and the crimp stays dry even after rain.'
@@ -165,7 +165,7 @@ export const Deleted: Story = {
 /** The second climb has reactions, the others show the button once they are open. What is tapped stays. */
 export const Reactions: Story = {
   args: { view: cardOf<FeedEntity>(full(), { ...kante(), reactions: REACTIONS }, platte()) },
-  render: (args) => <Reacting {...args} />,
+  render: (args) => <Reacting view={args.view}>{(entry) => <AscentEntry {...args} {...entry} />}</Reacting>,
 }
 /** The fifth climb has reactions, and so has a photo of the first one that was logged on its own. */
 export const ReactionsBehind: Story = {
@@ -186,11 +186,11 @@ export const ReactionsBehind: Story = {
       },
     ),
   },
-  render: (args) => <Reacting {...args} />,
+  render: (args) => <Reacting view={args.view}>{(entry) => <AscentEntry {...args} {...entry} />}</Reacting>,
 }
 export const ReactionsOnOne: Story = {
   args: { view: cardOf<FeedEntity>({ ...full(), reactions: REACTIONS }) },
-  render: (args) => <Reacting {...args} />,
+  render: (args) => <Reacting view={args.view}>{(entry) => <AscentEntry {...args} {...entry} />}</Reacting>,
 }
 /** The reader's own: a tap or a hold shows who it was. */
 export const ReactionsOnOwn: Story = {

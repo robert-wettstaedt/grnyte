@@ -19,6 +19,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Named: Story = {}
+export const Detail: Story = { args: { detail: 'Nordblock, Chironico' } }
 export const Ungraded: Story = { args: { entity: { name: 'Riss', rating: 2 } } }
 export const Unrated: Story = { args: { entity: { gradeFk: 16, name: 'Riss' } } }
 export const Link: Story = { args: { onPress: nothing } }
