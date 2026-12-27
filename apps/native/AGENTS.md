@@ -76,7 +76,7 @@ By concern, no barrels:
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
   (`list/`), the page that reads for it (`screen/`) and the form that logs one (`form/`). `src/route/` holds the grade tag
-  and the stars that rows share, and the line that names a form's route.
+  and the stars that rows share, the line that names a form's route, and what the route's page reads (`data/`).
 - `src/account/`: the signed-in person as a screen's rules read them (`useReader()`: id, units, what they may do per
   region). Their grade scale is in `src/settings/`.
 - `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows.

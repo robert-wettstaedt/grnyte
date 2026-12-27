@@ -20,7 +20,7 @@
   import BulkMove from '$lib/entities/guidebook/merge/move/BulkMove.svelte'
   import { Selection } from '$lib/entities/guidebook/merge/picker/selection.svelte'
   import SelectToggle from '$lib/entities/guidebook/merge/picker/SelectToggle.svelte'
-  import { selectTopoForRoute } from '$lib/entities/guidebook/topo/model/mapper'
+  import { bestTopo } from '@grnyte/shared/topo/best'
   import { blockTopoList } from '$lib/entities/guidebook/topo/model/resources.svelte'
   import Topo from '$lib/entities/guidebook/topo/view/Topo.svelte'
   import { userAscentStatus } from '$lib/entities/logbook/ascent/model/resources.svelte'
@@ -79,7 +79,7 @@
   // is given, and a route carries at most one topo line.
   const routesWithTopos = $derived(
     orderedRoutes.map((route) => {
-      const topo = selectTopoForRoute(topos.data, route.id)
+      const topo = bestTopo(topos.data, route.id)
       return { ...route, topoImagePath: topo?.view.imagePath, topoPoints: topo?.line.points }
     }),
   )

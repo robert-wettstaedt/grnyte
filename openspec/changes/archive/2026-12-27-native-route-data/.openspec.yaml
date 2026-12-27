@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1333
+x-paths:
+  - apps/native/src/route/data/**
+  - apps/native/AGENTS.md
+  - packages/shared/src/topo/best*
+  - apps/web/src/lib/entities/guidebook/topo/model/mapper*
+  - apps/web/src/routes/(app)/**
