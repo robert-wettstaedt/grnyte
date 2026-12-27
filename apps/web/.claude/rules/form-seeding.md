@@ -28,7 +28,7 @@ paths:
   (`routes/[id]/edit`, `e2e/form-seeding.spec.ts`). Outside a gate use `seedOnKeyChange`
   (`$lib/components/forms/seed/seed.svelte.ts`).
 - A write that sends more than one field, or one entry of a list, sends `was` (the values it
-  replaces, `wasOf`) and the server writes only what `was` names, refusing a field changed since
+  replaces, `wasOf` in `@grnyte/shared/forms/was`) and the server writes only what `was` names, refusing a field changed since
   before its first write (`fieldEdit`, `$lib/components/forms/seed/was.ts`). A whole value that cannot be split (an
   order) sends its fingerprint as `was` (`$lib/components/forms/seed/fingerprint.ts`, never a count). Capture `was`
   where the loaded value stops being observable: the seed for a form, the FIRST EDIT for the topo

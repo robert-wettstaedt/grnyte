@@ -1,0 +1,21 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1647
+x-paths:
+  - CONTEXT.md
+  - packages/shared/src/entities/guidebook/area/**
+  - packages/shared/src/entities/feed/event/**
+  - packages/shared/src/forms/**
+  - packages/shared/src/queue/queueable.ts
+  - apps/web/src/lib/entities/guidebook/area/**
+  - apps/web/src/lib/entities/guidebook/route/form/editSeed.ts
+  - apps/web/src/lib/entities/logbook/ascent/form/editSeed.ts
+  - apps/web/src/lib/entities/feed/event/**
+  - apps/web/src/lib/infra/db/scripts/guidebook/guidebookPlan.ts
+  - apps/web/src/lib/components/forms/seed/**
+  - apps/web/src/lib/sync/powersync/queue/**
+  - apps/web/src/routes/(app)/areas/*/edit/+page.svelte
+  - apps/web/src/routes/(app)/blocks/*/BlockEditor.svelte
+  - apps/web/src/routes/(app)/regions/*/name/+page.svelte
+  - apps/web/.claude/rules/form-seeding.md
+skip_specs: true

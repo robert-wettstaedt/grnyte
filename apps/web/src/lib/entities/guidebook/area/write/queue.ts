@@ -2,21 +2,9 @@ import * as z from '$lib/components/forms/validation/zod'
 import { mergeAreasOnDevice } from '$lib/entities/device/deviceMerges'
 import { moveAreasOnDevice } from '$lib/entities/device/deviceMoves'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '@grnyte/shared/queue/deviceRemoval'
-import { callerUser, deviceNid, editedWords, rowWhere, writeEdit, type QueueEntry } from '@grnyte/shared/queue/queue'
-import { createEntry, editEntry, mergeEntry, moveEntry } from '@grnyte/shared/queue/subject'
-import { createAreaSchema, mergeAreasSchema, moveAreasSchema, updateAreaSchema } from '../model/dto'
-
-type Args = z.input<typeof updateAreaSchema>
-
-/** Editing an area joins the device queue: the fields it changed show at once, the area marked until uploaded. */
-export const areaQueue: QueueEntry<Args> = {
-  apply: async (tx, args) => {
-    const { description, id, name, was } = z.parse(updateAreaSchema, args)
-    await writeEdit(tx, 'areas', id!, { description: ['description', description || null], name: ['name', name] }, was)
-  },
-  ...editEntry('areas'),
-  text: editedWords,
-}
+import { callerUser, deviceNid, rowWhere, type QueueEntry } from '@grnyte/shared/queue/queue'
+import { createEntry, mergeEntry, moveEntry } from '@grnyte/shared/queue/subject'
+import { createAreaSchema, mergeAreasSchema, moveAreasSchema } from '../model/dto'
 
 type Create = z.input<typeof createAreaSchema>
 

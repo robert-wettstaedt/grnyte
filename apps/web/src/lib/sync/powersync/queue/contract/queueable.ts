@@ -3,7 +3,6 @@ import {
   areaDeleteQueue,
   areaMergeQueue,
   areaMoveQueue,
-  areaQueue,
   areaRestoreQueue,
 } from '$lib/entities/guidebook/area/write/queue'
 import {
@@ -28,7 +27,7 @@ import { topoDeleteQueue, topoLinesQueue, topoReorderQueue } from '$lib/entities
 import type { QueueEntry } from '@grnyte/shared/queue/queue'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 
-/** Every mutator the web app queues: the library's, and the guidebook ones, which no native screen writes yet. Each
+/** Every mutator the web app queues: the library's, and the guidebook ones that no native screen writes yet. Each
  *  deduplicates on a key in its args, as there. */
 export const queueable: Record<string, QueueEntry<never>> = {
   ...sharedQueueable,
@@ -37,7 +36,6 @@ export const queueable: Record<string, QueueEntry<never>> = {
   'areas.merge': areaMergeQueue as QueueEntry<never>,
   'areas.move': areaMoveQueue as QueueEntry<never>,
   'areas.restore': areaRestoreQueue as QueueEntry<never>,
-  'areas.update': areaQueue as QueueEntry<never>,
   'blocks.create': blockCreateQueue as QueueEntry<never>,
   'blocks.delete': blockDeleteQueue as QueueEntry<never>,
   'blocks.merge': blockMergeQueue as QueueEntry<never>,

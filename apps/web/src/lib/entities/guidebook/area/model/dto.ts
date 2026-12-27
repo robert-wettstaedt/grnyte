@@ -1,9 +1,10 @@
-import { boundedDegrees, coordinate, deviceUuid, formError, rowId } from '$lib/components/forms/validation/schemas'
+import { boundedDegrees, coordinate, deviceUuid, rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Area } from '$lib/infra/db/schema/schema'
-import { intFromString, rowIdFromString, stringToIntOptional } from '@grnyte/shared/forms/fields'
+import { areaActionSchema, updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
+import { rowIdFromString, stringToIntOptional } from '@grnyte/shared/forms/fields'
 
 export interface AreaDetail extends AreaListItem {
   createdAt: Date | undefined
@@ -22,6 +23,9 @@ export interface AreaDetail extends AreaListItem {
   uuid: string
 }
 
+/** Field shape the shared area form (`AreaFormFields`) binds to: same for create and edit. */
+export type AreaFormInput = z.input<typeof areaActionSchema>
+
 export interface AreaListItem {
   areas: AreaListItem[]
   id: number
@@ -30,39 +34,10 @@ export interface AreaListItem {
   type: 'area' | 'sector' | null
 }
 
-export const areaActionSchema = z.object({
-  description: z._default(z.optional(z.string()), ''),
-  // An area made offline is named by its device id.
-  id: z.optional(rowIdFromString),
-  name: z
-    .string({ error: formError('form_required') })
-    .check(z.trim(), z.minLength(3, { error: formError('form_charsMin', { count: 3 }) })),
-  // For `parentFk`, `stringToIntOptional` and not `z.optional(stringToInt)`. The latter admits
-  // `undefined` and nothing else, while a top-level area's hidden `parentFk` submits an EMPTY
-  // STRING. That was refused with `form_numInvalid` on a field the edit form does not render, so
-  // Save did nothing and said nothing. "No parent" and "field absent" are the same thing here, and
-  // both spell '' in a form. `id` above is the other case and is fine as it stands: the form omits
-  // it entirely on a create rather than submitting it blank.
-  parentFk: stringToIntOptional,
-  // Not `stringToInt`: this renders as a `<select>`, and its generic "enter a valid number" was
-  // being shown to somebody whose only available action is to pick one.
-  regionFk: intFromString(formError('areas_regionRequired')),
-})
-
-/** Field shape the shared area form (`AreaFormFields`) binds to: same for create and edit. */
-export type AreaFormInput = z.input<typeof areaActionSchema>
-
-const wasText = z.optional(z.nullable(z.string()))
-
 /** `areas.create`: the parent may be a row made offline, named by its uuid. */
 export const createAreaSchema = z.extend(areaActionSchema, {
   parentFk: z.union([stringToIntOptional, z.uuid()]),
   uuid: deviceUuid,
-})
-
-/** `areas.update`: `was` holds the seeded values of the fields it changed, only the editable ones (design D1). */
-export const updateAreaSchema = z.extend(areaActionSchema, {
-  was: z.strictObject({ description: wasText, name: wasText }),
 })
 
 export const restoreAreaSchema = z.discriminatedUnion('mode', [
@@ -113,7 +88,7 @@ export const mergeAreasSchema = z.object({
     name: z.optional(z.string().check(z.trim(), z.minLength(1))),
   }),
   /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
-  was: z.strictObject({ description: wasText, name: wasText }),
+  was: updateAreaSchema.shape.was,
 })
 
 /** `areas.move`. `parentId` null moves the areas to the top level of their region. */
