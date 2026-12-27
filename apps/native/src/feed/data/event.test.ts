@@ -7,7 +7,7 @@ import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { m } from '../../paraglide/messages'
 import { deviceDatabase } from '../../sync/deviceDatabase.harness'
-import { sentenceOf } from '../entry/words'
+import { sentenceOf } from '../entry/sentence/words'
 import { toEvent } from './event'
 
 let db: PowerSyncDatabase
@@ -24,10 +24,11 @@ const events = async (membersSynced = true) =>
   )
 const views = async (membersSynced?: boolean) =>
   groupEvents(await events(membersSynced)).map((group) => eventCard(group, 1))
-const said = (view: Awaited<ReturnType<typeof views>>[number]) =>
-  sentenceOf(view)
-    ?.map(({ text }) => text)
-    .join('')
+/** The sentence, or nothing while it waits for a name. */
+const said = (view: Awaited<ReturnType<typeof views>>[number]) => {
+  const parts = sentenceOf(view)
+  return parts.some(({ kind }) => kind === 'waiting') ? undefined : parts.map(({ text }) => text).join('')
+}
 /** The entry of the event with these columns, by its place in the fixture. */
 const at = (columns: object) =>
   KINDS.findIndex(({ event }) => Object.entries(columns).every(([key, value]) => event[key] === value))

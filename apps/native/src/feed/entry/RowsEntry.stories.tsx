@@ -30,7 +30,6 @@ const FIVE = [route(1, 'Riss'), route(2, 'Dach'), route(3, 'Platte'), route(4, '
 
 const meta = {
   args: {
-    last: true,
     now: FEED_NOW,
     onMedia: nothing,
     onReact: nothing,

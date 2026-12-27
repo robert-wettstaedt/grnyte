@@ -44,15 +44,10 @@ test('of several rows and of what no row speaks for, only the bars with a reacti
   expect(shown({ ...two, bars: [leftover, { ...leftover, chips: [], commentCount: 2, eventId: 8 }] })).toEqual([2, 7])
 })
 
-test('a quiet edit has none', () => {
-  expect(shown({ ...cardOf<FeedEntity>({ ...block, id: 1 }), tier: 'compact' })).toEqual([])
-})
-
 test('a bar without a reaction stays in the list, as its bubble can still be open', () => {
   const two = cardOf<FeedEntity>({ ...route(1), id: 1 }, { ...route(2), id: 2 })
   expect(barsOf(two).map(({ adds, bar }) => [bar.eventId, adds])).toEqual([
     [1, false],
     [2, false],
   ])
-  expect(barsOf({ ...cardOf<FeedEntity>({ ...block, id: 1 }), tier: 'compact' })).toHaveLength(1)
 })

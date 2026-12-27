@@ -1,9 +1,9 @@
 import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { splitSentence } from '@grnyte/shared/i18n/message/sentence'
 import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
-import { dayDate, timeAgo, timeOfDay } from '../../i18n/ago'
-import { messageByKey } from '../../i18n/byKey'
-import { m } from '../../paraglide/messages'
+import { dayDate, timeAgo, timeOfDay } from '../../../i18n/ago'
+import { messageByKey } from '../../../i18n/byKey'
+import { m } from '../../../paraglide/messages'
 
 /** What the frame of an entry reads off its card. */
 export type EntryView = Pick<
@@ -12,7 +12,7 @@ export type EntryView = Pick<
 >
 
 export interface SentencePart {
-  kind: 'name' | 'text' | 'unnamed'
+  kind: 'name' | 'text' | 'unnamed' | 'waiting'
   text: string
 }
 
@@ -26,33 +26,36 @@ export function detailOf(
   { climbedAt, createdAt, summary }: Pick<EntryView, 'climbedAt' | 'createdAt' | 'summary'>,
   now: number,
 ) {
-  return [
-    ...(summary ?? []).map((part) => (part.key == null ? part.text : messageByKey(part.key, part.params))),
+  const said = [
+    // A count stays with its word.
+    ...(summary ?? []).map((part) =>
+      part.key == null ? part.text : messageByKey(part.key, part.params).replace(/(\d) /g, '$1\u00a0'),
+    ),
     ...(climbedAt == null ? [] : [m.events_summaryClimbedOn({ date: dayDate(climbedAt, now) })]),
     // The list has a heading for each day, so an older entry says only when on that day.
     calendarDay(createdAt) >= calendarDay(now) ? timeAgo(createdAt, now) : timeOfDay(createdAt),
-  ].join(' · ')
+  ]
+  // The dot stays with what it follows.
+  return said.join('\u00a0· ')
 }
 
-/** The sentence with its names apart, or nothing while the name of a person in it is on its way. */
-export function sentenceOf(
-  view: Pick<EntryView, 'actor' | 'climberName' | 'entityName' | 'headline'>,
-): SentencePart[] | undefined {
+/** The sentence with its names apart. The name of a person can be on its way, and then stands as "Someone". */
+export function sentenceOf(view: Pick<EntryView, 'actor' | 'climberName' | 'entityName' | 'headline'>): SentencePart[] {
   const names: Record<(typeof PLACES)[number], string | undefined> = {
     actor: view.actor.name,
     climber: view.climberName,
     name: view.entityName,
   }
   const parts = splitSentence((marks) => messageByKey(view.headline.key, { ...view.headline.params, ...marks }), PLACES)
-  const aboutAMember = ABOUT_A_MEMBER.includes(view.headline.key)
-  if (parts.some(({ part }) => part != null && (part !== 'name' || aboutAMember) && !names[part])) return undefined
   return parts.map(({ part, text }) => {
     if (part == null) return { kind: 'text', text }
     const name = names[part]
-    return name ? { kind: 'name', text: name } : { kind: 'unnamed', text: m.common_unnamed() }
+    if (name) return { kind: 'name', text: name }
+    const person = part !== 'name' || ABOUT_A_MEMBER.includes(view.headline.key)
+    return person ? { kind: 'waiting', text: m.profile_unknown() } : { kind: 'unnamed', text: m.common_unnamed() }
   })
 }
 
-/** The entry as a screen reader says it: only the line below while the sentence waits. */
-export const spokenEntry = (parts: SentencePart[] | undefined, detail: string) =>
-  parts == null ? detail : `${parts.map((part) => part.text).join('')}, ${detail}`
+/** The entry as a screen reader says it. It cannot say that a name is on its way. */
+export const spokenEntry = (parts: SentencePart[], detail: string) =>
+  `${parts.map(({ text }) => text).join('')}, ${detail}`
