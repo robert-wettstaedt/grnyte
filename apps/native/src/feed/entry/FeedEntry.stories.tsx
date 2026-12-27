@@ -37,6 +37,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Added: Story = {}
+export const LeadsSomewhere: Story = { args: { onOpen: nothing } }
 export const Session: Story = { args: { view: cardOf(...session) } }
 export const Joined: Story = { args: { view: cardOf({ objectType: 'user', verb: 'accept' }) } }
 export const Left: Story = { args: { view: cardOf({ objectType: 'user', verb: 'leave' }) } }

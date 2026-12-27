@@ -7,8 +7,7 @@ import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
 import { TINT_WASH } from '../../theme/roles'
 import { useTheme } from '../../theme/useTheme'
-import { GROUP, groupRow } from '../../ui/group'
-import { BADGE } from './Climb'
+import { BADGE, GROUP, groupRow } from '../../ui/group'
 
 /** The one thing an entry may boast about, at the head of its climbs. */
 export function ClaimStrip({ claim }: { claim: CardAccolade }) {

@@ -1,30 +1,17 @@
-import { Link, Stack } from 'expo-router'
-import { FlatList } from 'react-native'
+import { Stack } from 'expo-router'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { FeedScreen } from '../../../feed/page/FeedScreen'
 import { m } from '../../../paraglide/messages'
-import { useBarInset } from '../../../shell/barInset'
-import { useTheme } from '../../../theme/useTheme'
 
-const ROWS = Array.from({ length: 60 }, (_, index) => String(index + 1))
-
-/** Temporary rows, to check that content scrolls clear of the bar. */
 export default function Feed() {
-  const barInset = useBarInset()
-  const { tint } = useTheme()
   return (
     <>
       {/* iOS only. An iPad's tab bar sits where a small title would be. */}
       <Stack.Screen options={{ headerLargeTitleEnabled: true, title: m.tab_feed() }} />
-      <FlatList
-        contentContainerStyle={{ paddingBottom: barInset }}
-        contentInsetAdjustmentBehavior="automatic"
-        data={ROWS}
-        keyExtractor={(row) => row}
-        renderItem={({ item }) => (
-          <Link href={`/feed/${item}`} style={{ color: tint, fontSize: 16, padding: 16 }} testID={`event${item}`}>
-            Event {item}
-          </Link>
-        )}
-      />
+      {/* Measured here, the insets include the bars of this page. */}
+      <SafeAreaProvider>
+        <FeedScreen />
+      </SafeAreaProvider>
     </>
   )
 }

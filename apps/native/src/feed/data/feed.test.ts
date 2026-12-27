@@ -2,7 +2,17 @@ import type { WindowRow } from '@grnyte/shared/entities/feed/event/read/window'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, describe, expect, it } from 'vitest'
 import { deviceDatabase } from '../../sync/deviceDatabase.harness'
-import { arrivalsParameters, arrived, FEED_SQL, feedState, isFirstLook, newestOf, pageOf, pageParameters } from './feed'
+import {
+  arrivalsParameters,
+  arrived,
+  FEED_SQL,
+  feedState,
+  isFirstLook,
+  isOutrun,
+  newestOf,
+  pageOf,
+  pageParameters,
+} from './feed'
 
 const ANSWERED = { answered: true, failed: false }
 const WAITING = { answered: false, failed: false }
@@ -64,7 +74,7 @@ describe('arrived', () => {
 })
 
 describe('isFirstLook', () => {
-  const look = { answer: 'answered', inFront: true, page: { ...ANSWERED, data: rows(1) } } as const
+  const look = { answer: 'answered', away: false, inFront: true, page: { ...ANSWERED, data: rows(1) } } as const
 
   it('is once the confirmed page is in front and holds something', () => {
     expect(isFirstLook(look)).toBe(true)
@@ -76,6 +86,14 @@ describe('isFirstLook', () => {
 
   it('waits for the read after the last stream synced, not the one before', () => {
     expect(isFirstLook({ ...look, page: { ...WAITING, data: rows(1) } })).toBe(false)
+  })
+
+  it('is as well once the reader scrolls down in what is stored, whatever is still on its way', () => {
+    const away = { ...look, answer: 'arriving', away: true } as const
+    expect(isFirstLook(away)).toBe(true)
+    expect(isFirstLook({ ...away, page: { ...WAITING, data: rows(1) } })).toBe(true)
+    expect(isFirstLook({ ...away, inFront: false })).toBe(false)
+    expect(isFirstLook({ ...away, page: { ...ANSWERED, data: [NOTHING] } })).toBe(false)
   })
 })
 
@@ -152,5 +170,22 @@ describe('on a device', () => {
     expect(ids(page)).toHaveLength(100)
     expect(ids(page)).not.toContain(500)
     expect(pageOf(page, 150, undefined)).toEqual({ cut: true, hasMore: false })
+  })
+  it('is outrun once so much newer arrived that nothing up to the mark can show any more', async () => {
+    await seed(events(1, 1, 20, '2026-12-01T10:00:00Z'))
+    const mark = newestOf([], (await read(pageParameters(50, undefined))).data, undefined)
+    const both = async () => ({
+      arrivals: await read(arrivalsParameters(mark)),
+      page: await read(pageParameters(50, mark)),
+    })
+    expect(isOutrun({ ...(await both()), inFront: true, mark })).toBe(false)
+
+    await db.execute(events(1, 100, 100, '2026-12-05T10:00:00Z'))
+    const after = await both()
+    expect(ids(after.page)).toEqual([])
+    expect(isOutrun({ ...after, inFront: true, mark })).toBe(true)
+    // Unseen it stays new: the mark is saved, and the server sends no word about what it covers.
+    expect(isOutrun({ ...after, inFront: false, mark })).toBe(false)
+    expect(isOutrun({ ...after, inFront: true, mark, page: { ...after.page, answered: false } })).toBe(false)
   })
 })

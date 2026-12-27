@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { GAP, OpeningRow } from '../../ascents/row/opening/OpeningRow'
 import { UNSPOKEN } from '../../ascents/row/opening/ToggleRow'
 import { conditionsOf } from '../../ascents/row/spoken'
@@ -10,8 +10,10 @@ import { m } from '../../paraglide/messages'
 import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
-import { LARGE_TEXT } from '../../ui/a11y/textScale'
+import { BADGE } from '../../ui/group'
 import { ReactionBar } from '../reaction/ReactionBar'
+import { NameLine } from '../rows/NameLine'
+import { useNameLine } from '../rows/useNameLine'
 import type { ClimbRow } from './entity'
 import { photosOf, showsAdd, spokenClimb } from './rules'
 
@@ -33,34 +35,33 @@ interface Props extends ClimbReader {
   first: boolean
   last: boolean
   row: ClimbRow
-  /** The only climb of its entry: its photos stand outside of its row. */
+  /** The only climb of its entry: its photos and reactions stand outside of its row. */
   single: boolean
 }
 
-export const BADGE = 24
 /** Where a climb's text starts, beside its badge. */
 export const INDENT = BADGE + GAP
 
 /** One climb of an entry: how it went, the route, its stars and grade, and the note. A tap adds the climber's own take. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRoute, renderNote, row, single }: Props) {
-  const { muted, surface, text } = useTheme()
-  const large = useWindowDimensions().fontScale > LARGE_TEXT
+  const { muted, surface } = useTheme()
   const [expanded, setExpanded] = useState(false)
   const { ascent, bar, entity, note } = row
-  const tag = (id: number | undefined) => {
-    const label = id == null ? undefined : gradeOf(id)
-    return id != null && label != null && <GradeTag gradeId={id} label={label} />
-  }
-  const stars = (rating: number | undefined) => !!rating && <Stars rating={rating} />
+  const { height, large } = useNameLine(entity, gradeOf)
   const conditions = ascent && conditionsOf(ascent, imperial)
-  const ownGrade = tag(ascent?.gradeFk)
-  const ownStars = stars(ascent?.rating)
+  const gradeFk = ascent?.gradeFk
+  const label = gradeFk == null ? undefined : gradeOf(gradeFk)
+  const ownGrade = gradeFk != null && label != null && <GradeTag gradeId={gradeFk} label={label} />
+  const ownStars = !!ascent?.rating && <Stars rating={ascent.rating} />
   const routeId = entity?.routeId
-  const adds = showsAdd(row, { expanded, single })
+  const inside = single ? undefined : bar
+  const adds = showsAdd(row, expanded)
   return (
     <OpeningRow
-      end={bar && <ReactionBar adds={adds} bar={bar} onReact={(emoji) => onReact(bar.eventId, emoji)} />}
+      alone={single}
+      centered={!large}
+      end={inside && <ReactionBar adds={adds} bar={inside} onReact={(emoji) => onReact(inside.eventId, emoji)} />}
       expanded={expanded}
       files={photosOf(row, single)}
       first={first}
@@ -80,29 +81,12 @@ export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRout
       }
       ground={surface}
       head={
-        <View style={[styles.line, large && styles.wrapped]}>
-          <Pressable
-            {...(routeId == null ? UNSPOKEN : { accessibilityRole: 'link' })}
-            disabled={routeId == null}
-            focusable={routeId != null}
-            hitSlop={{ bottom: 13, left: 8, right: 8, top: 13 }}
-            onPress={() => routeId != null && onRoute(routeId)}
-            style={({ pressed }) => [styles.link, large && styles.wide, { opacity: pressed ? 0.6 : 1 }]}
-          >
-            <Text numberOfLines={large ? 2 : 1} style={[styles.name, { color: entity?.name ? text : muted }]}>
-              {entity == null ? m.common_ascent() : entity.name || m.common_unnamed()}
-            </Text>
-          </Pressable>
-          <View {...UNSPOKEN} style={styles.marks}>
-            {stars(entity?.rating)}
-            {tag(entity?.gradeFk)}
-          </View>
-        </View>
+        <NameLine entity={entity} gradeOf={gradeOf} onPress={routeId == null ? undefined : () => onRoute(routeId)} />
       }
       label={spokenClimb(row, gradeOf, imperial)}
       last={last}
       leading={
-        <View {...UNSPOKEN} style={styles.badge}>
+        <View {...UNSPOKEN} style={[styles.badge, { height }]}>
           {entity?.ascentType == null ? (
             <Icon color={muted} name="trash" size={18} />
           ) : (
@@ -111,7 +95,7 @@ export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRout
         </View>
       }
       leadingWidth={BADGE}
-      more={!adds && showsAdd(row, { expanded: true, single })}
+      more={!single && !adds && showsAdd(row, true)}
       note={note}
       onMedia={onMedia}
       onToggle={() => setExpanded((open) => !open)}
@@ -122,14 +106,10 @@ export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRout
 }
 
 const styles = StyleSheet.create({
-  badge: { alignItems: 'center', height: BADGE, justifyContent: 'center', width: BADGE },
+  badge: { alignItems: 'center', justifyContent: 'center', width: BADGE },
   fact: { fontSize: 13, lineHeight: 18 },
   line: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: BADGE },
-  link: { flexShrink: 1 },
-  marks: { alignItems: 'center', flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'flex-end' },
-  name: { fontSize: 16, fontWeight: '600', lineHeight: 22 },
   own: { columnGap: 16 },
-  wide: { width: '100%' },
   // One line stays in the middle of its height.
   wrapped: { alignContent: 'center', flexWrap: 'wrap' },
 })

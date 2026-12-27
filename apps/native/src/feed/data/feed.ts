@@ -26,13 +26,15 @@ export const pageParameters = (limit: number, mark: Mark | undefined) => windowP
 export const arrivalsParameters = (mark: Mark | undefined) =>
   windowParameters({ after: mark, limit: mark == null ? 0 : PAGE_SIZE })
 
+export type FeedState = 'empty' | 'shown' | Exclude<ReturnType<typeof missing>, 'gone'>
+
 export interface Page {
   /** The list ends where the device's events do. There may be older ones on the server. */
   cut: boolean
   hasMore: boolean
 }
 
-export function feedState(page: Rows, answer: ReadAnswer) {
+export function feedState(page: Rows, answer: ReadAnswer): FeedState {
   if (cardsOf(page.data).length > 0) return 'shown'
   const why = missing({ ...page, offline: answer === 'unanswered', synced: answer === 'answered' })
   return why === 'gone' ? 'empty' : why
@@ -64,7 +66,29 @@ export function newestOf(
   return newer ? { createdAt, id } : mark
 }
 
-/** Whether the reader now sees the feed as it stands, so that what is newer counts as new. Not before everything has
- *  arrived and been read, or the events of that sync would. */
-export const isFirstLook = ({ answer, inFront, page }: { answer: ReadAnswer; inFront: boolean; page: Rows }) =>
-  inFront && answer === 'answered' && page.answered && cardsOf(page.data).length > 0
+/** Whether what is newer counts as new from now on. Once everything has arrived and been read, or the events of that sync
+ *  would, but at the latest when the reader is `away` from the top, where nothing may come in above. */
+export const isFirstLook = ({
+  answer,
+  away,
+  inFront,
+  page,
+}: {
+  answer: ReadAnswer
+  away: boolean
+  inFront: boolean
+  page: Rows
+}) => inFront && cardsOf(page.data).length > 0 && (away || (answer === 'answered' && page.answered))
+
+/** Whether a long sync brought so much that nothing up to the mark shows any more: the list would be empty beside its news. */
+export const isOutrun = ({
+  arrivals,
+  inFront,
+  mark,
+  page,
+}: {
+  arrivals: Rows
+  inFront: boolean
+  mark: Mark | undefined
+  page: Rows
+}) => inFront && page.answered && cardsOf(page.data).length === 0 && arrived(arrivals, mark).length > 0

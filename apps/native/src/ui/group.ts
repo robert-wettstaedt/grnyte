@@ -1,7 +1,10 @@
-import { Platform, StyleSheet, useColorScheme } from 'react-native'
+import { Platform, StyleSheet, useColorScheme, useWindowDimensions } from 'react-native'
 import { useTheme } from '../theme/useTheme'
 
 const IOS = Platform.OS === 'ios'
+
+/** The width of the picture at the start of a row, a badge or an icon. */
+export const BADGE = 24
 
 /** The room beside a group, and between its edge and its content: iOS 26 lists, Material's list items. */
 export const GROUP = { margin: 16, padding: IOS ? 20 : 16 }
@@ -9,6 +12,9 @@ export const GROUP = { margin: 16, padding: IOS ? 20 : 16 }
 const OUTER = IOS ? 26 : 16
 const INNER = IOS ? 0 : 4
 const GAP = IOS ? 0 : 2
+
+/** How high a row's first line is, 22 high text or the badge beside it. What stands beside the line shares its middle. */
+export const useFirstLine = () => Math.max(BADGE, 22 * useWindowDimensions().fontScale)
 
 /** The corners of a row in a group. Android's rows stand apart by a gap, iOS draws a line (`SEPARATOR`). */
 export function groupRow(first: boolean, last: boolean) {

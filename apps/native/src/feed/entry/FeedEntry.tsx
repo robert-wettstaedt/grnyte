@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { Avatar } from '../../profile/Avatar'
+import { Avatar, ROW_AVATAR } from '../../profile/Avatar'
 import { useTheme } from '../../theme/useTheme'
 import { GROUP, SEPARATOR } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
-import { Sentence } from './Sentence'
+import { Sentence, SENTENCE_LINE } from './Sentence'
 import { detailOf, sentenceOf, spokenEntry, type EntryView } from './words'
 
 interface Props {
@@ -15,6 +15,8 @@ interface Props {
   last?: boolean
   /** The time the list read once (`useNow`). */
   now: number
+  /** Opens what the entry is about. With it the sentence and the line below are a link. */
+  onOpen?: () => void
   /** Opens the page of the person who acted. Without it, or without a person to open, the avatar is no link. */
   onPerson?: () => void
   view: EntryView
@@ -22,13 +24,20 @@ interface Props {
 
 /** One entry of the feed: who did what and when, open on the page. A name on its way holds the sentence back. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function FeedEntry({ children, last = false, now, onPerson, view }: Props) {
+export function FeedEntry({ children, last = false, now, onOpen, onPerson, view }: Props) {
   const { border, muted } = useTheme()
+  const { fontScale } = useWindowDimensions()
   const { actor } = view
   const { spring } = useLayoutMotion()
   const parts = sentenceOf(view)
   const detail = detailOf(view, now)
   const linked = onPerson != null && actor.id != null && actor.name !== ''
+  const words = (
+    <>
+      <Sentence parts={parts} />
+      <Text style={[styles.detail, { color: muted }]}>{detail}</Text>
+    </>
+  )
   return (
     // Its height moves with what opens inside it, and so do the line at its end and the entries below.
     <Animated.View layout={spring} style={styles.entry}>
@@ -42,14 +51,29 @@ export function FeedEntry({ children, last = false, now, onPerson, view }: Props
           hitSlop={4}
           importantForAccessibility={linked ? 'yes' : 'no-hide-descendants'}
           onPress={onPerson}
-          style={({ pressed }) => pressed && styles.pressed}
+          // Beside large text it stands in the middle of the first line.
+          style={({ pressed }) => [
+            { marginTop: Math.max(0, (SENTENCE_LINE * fontScale - ROW_AVATAR) / 2) },
+            pressed && styles.pressed,
+          ]}
         >
           <Avatar name={actor.name || undefined} />
         </Pressable>
-        <View accessibilityLabel={spokenEntry(parts, detail)} accessible style={styles.text}>
-          <Sentence parts={parts} />
-          <Text style={[styles.detail, { color: muted }]}>{detail}</Text>
-        </View>
+        {onOpen == null ? (
+          <View accessibilityLabel={spokenEntry(parts, detail)} accessible style={styles.text}>
+            {words}
+          </View>
+        ) : (
+          <Pressable
+            accessibilityLabel={spokenEntry(parts, detail)}
+            accessibilityRole="link"
+            onPress={onOpen}
+            style={({ pressed }) => [styles.text, pressed && styles.pressed]}
+            testID="entryLink"
+          >
+            {words}
+          </Pressable>
+        )}
       </View>
       {children}
       {SEPARATOR && !last && (

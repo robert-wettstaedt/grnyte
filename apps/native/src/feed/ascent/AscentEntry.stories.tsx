@@ -151,23 +151,6 @@ export const ReactionsOnOwn: Story = {
     view: cardOf<FeedEntity>({ ...full(), actorFk: READER, reactions: REACTIONS }, { ...platte(), actorFk: READER }),
   },
 }
-/** The fifth climb has reactions, the sixth only a comment. */
-export const ReactionsOnLeftOut: Story = {
-  args: {
-    view: cardOf<FeedEntity>(
-      full(),
-      kante(),
-      dach(),
-      platte(),
-      { ...ascent({ name: 'Bauch' }), reactions: REACTIONS },
-      {
-        ...kante(),
-        commentCount: 2,
-      },
-    ),
-  },
-  render: (args) => <Reacting {...args} />,
-}
 /** Opening a climb moves the entry below. */
 export const Two: Story = {
   args: { last: false },

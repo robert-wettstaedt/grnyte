@@ -6,6 +6,7 @@ import { expect, test } from 'vitest'
 const NO_LOOK = [
   join('ascents', 'screen', 'AscentLink.tsx'),
   join('ascents', 'screen', 'AscentsScreen.tsx'),
+  join('feed', 'page', 'FeedScreen.tsx'),
   join('map', 'explore', 'results', 'SearchCover.tsx'),
   join('map', 'explore', 'results', 'SearchList.tsx'),
   join('map', 'explore', 'search', 'ClimberSearch.tsx'),

@@ -1509,6 +1509,7 @@
   "feed_filterTitle": "Filter activity",
   "feed_justMe": "Only me",
   "feed_loadOlder": "Load older",
+  "feed_mostRecentOnly": "Only the most recent entries are stored on this device.",
   "feed_newActivity": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

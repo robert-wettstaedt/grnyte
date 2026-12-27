@@ -1,4 +1,3 @@
-// fallow-ignore-file unused-file -- useFeed.ts, which imports it, has no page before #1578, which removes this line
 import { usePowerSync } from '@powersync/react'
 import { useState } from 'react'
 import { useSignedIn } from '../../sync/collections'

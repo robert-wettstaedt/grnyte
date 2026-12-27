@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import { Platform, StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { SafeAreaView, useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LoadingText } from '../../loading/LoadingText'
 import { RowPlaceholders } from '../../loading/row/RowPlaceholders'
 import { LoadingScreen } from '../../loading/screen/LoadingScreen'
@@ -10,6 +10,7 @@ import { GROUP, GROUP_HEADING, groupRow, useGroupColors } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import { ContentNotice } from '../../ui/notice/ContentNotice'
 import type { ContentNoticeProps } from '../../ui/notice/props'
+import { useNoticeRoom } from '../../ui/notice/useNoticeRoom'
 import type { Ascent } from '../ascent'
 import { listItems, type Item } from './items'
 import { useBringIntoView } from './useBringIntoView'
@@ -45,8 +46,8 @@ export function AscentList({
   scrollTo,
 }: Props) {
   const { group, heading, page } = useGroupColors()
+  const room = useNoticeRoom()
   const bars = useSafeAreaInsets()
-  const { height } = useSafeAreaFrame()
   const { fadeIn, fadeOut, spring } = useLayoutMotion()
   const items = loading || notice ? [] : listItems(mine, community)
   const bringIntoView = useBringIntoView<Item>(
@@ -59,12 +60,7 @@ export function AscentList({
       {/* Measures itself: beside Android's rail nothing is left to keep clear of. */}
       <SafeAreaView edges={['left', 'right']} style={[styles.page, { backgroundColor: page }]}>
         <Animated.FlatList
-          contentContainerStyle={[
-            COLUMN,
-            { paddingBottom: bottom },
-            // As high as what shows of it, so the notice stands in the middle. On iOS `flexGrow` would count the bars in.
-            notice && (Platform.OS === 'ios' ? { minHeight: height - bars.top - bars.bottom } : { flexGrow: 1 }),
-          ]}
+          contentContainerStyle={[COLUMN, { paddingBottom: bottom }, notice && room]}
           contentInsetAdjustmentBehavior="automatic"
           data={items}
           itemLayoutAnimation={spring}
