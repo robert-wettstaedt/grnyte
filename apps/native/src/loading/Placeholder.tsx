@@ -5,6 +5,8 @@ import { useReducedMotion } from './reducedMotion'
 import { ShownContext } from './screen/LoadingScreen'
 
 type Props = {
+  /** Shows without the hold, where the box itself is there from the start. */
+  atOnce?: boolean
   style?: StyleProp<ViewStyle>
   /** False once the content has arrived: a placeholder still in its hold then never shows. */
   waiting?: boolean
@@ -26,11 +28,11 @@ const beat = Animated.loop(
 let pulsing = 0
 
 /** A box in place of content that is loading. It takes its space at once and shows after the hold. Size it with `style`. */
-export function Placeholder({ style, waiting = true }: Props) {
+export function Placeholder({ atOnce = false, style, waiting = true }: Props) {
   const backgroundColor = useTheme().fill
   const still = useReducedMotion()
   const shown = use(ShownContext)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(atOnce)
 
   useEffect(() => {
     if (!waiting) return

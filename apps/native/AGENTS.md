@@ -145,6 +145,7 @@ By concern, no barrels:
   turns the shared path model into what `TopoDrawing` paints with `react-native-svg`, and `drawing/hit.ts` finds the
   line a tap means by distance: the drawing takes no touch, since the zoom's gestures sit on the same view.
   `viewer/view.ts` holds what the page shows and marks; the components only draw it.
+  `picture/TopoPicture.tsx` is the still topo on a page, which leads to the viewer.
 - The worklets plugin turns a `function` with `'worklet'` into a `const`, which is not hoisted, and the lint's
   sorting moves a private helper below the exported function that calls it. The app then stops when the module
   loads, and no Node test sees it. A module's worklets do not call each other, or they are `const` arrows in order
