@@ -10,6 +10,7 @@ import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser }
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { queries } from '$lib/sync/zero/query/queries'
 import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
+import { windowAnswer, windowParameters, type WindowRow } from '@grnyte/shared/entities/feed/event/read/window'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import * as statements from '@grnyte/shared/powersync/sql'
 import { PowerSyncDatabase } from '@powersync/node'
@@ -18,7 +19,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { loadDevice } from '../evaluate.server'
-import { toEventRow, windowAnswer, windowParameters, type WindowRow } from '../shape/eventRows'
+import { toEventRow } from '../shape/eventRows'
 import { ascentEvents, dropSeededRegions, seedFeedRegion, settle, type SeededRegion } from '../syncFlags.fixture'
 
 type Args = Parameters<typeof queries.listEvents>[0]

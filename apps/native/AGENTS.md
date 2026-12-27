@@ -84,6 +84,8 @@ By concern, no barrels:
   open on the page. The sentence comes from the shared `eventCard`; what the entry is about goes in as children.
   `ascent/AscentEntry.tsx` fills it with the climbs, their claim and the photos. A climb is an
   `OpeningRow` (`ascents/row/opening/`): the arrow, the note, the photos and the motion of a row that opens in place.
+  `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next page and the saves.
+  Its rules are plain functions beside it.
 - `src/push/`: this phone's push registration as plain `.ts` rules, and the ask card.
 - `src/media/`: photos and videos. `sources.ts` is the one place that builds an image request: the account's token
   for the app's own images, the `Referer` for the video host, and the account in the cache key. `AccountMedia`

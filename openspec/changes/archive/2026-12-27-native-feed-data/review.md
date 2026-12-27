@@ -1,0 +1,31 @@
+# Review
+
+Status: clean (2026-12-27)
+
+Round 1 at d6c5a9dc4: no comprehension gap. Two contradicted claims, six majors, seven apply notes. All fixed in the plan.
+
+Round 2 at 8ebc3a90e: every fix confirmed. One major on a fix of round 1, corrected in decision 6 and task 4.2, and five apply notes. The review converged.
+
+| #    | raised by         | place                        | severity   | claim                                                                                             | status     | reason                                                                 |
+| ---- | ----------------- | ---------------------------- | ---------- | ------------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------- |
+| #P1  | reader, grounding | design, decision 3           | major      | Nothing says what the hook answers while a read holds rows of its older parameters                | fixed      | Decision 3 lists it, task 4.2 tests it                                 |
+| #P2  | reader            | design, decision 6           | major      | Two quick taps on a reaction are lost or turned around                                            | fixed      | The wanted emoji is kept per event, saves run one after another        |
+| #P3  | reader, grounding | design, decision 1           | major      | The shared event folder would hold more than 7 modules                                            | fixed      | A folder `read/`                                                       |
+| #P4  | reader, grounding | tasks 4.3                    | major      | `lint:unused` fails on a hook without importer                                                    | fixed      | An ignore with its reason, which #1578 removes                         |
+| #P5  | reader            | tasks 2.2, 4.2, 5.2          | major      | Nothing proves the same sentences as the web; kinds are missing; the hook is never driven         | fixed      | A fixture both apps read, all kinds, and a temporary page on the phone |
+| #P6  | reader            | design, decision 2           | apply-note | A revoked invitation would name the person who invited                                            | fixed      | The web's rule is named                                                |
+| #P7  | reader            | tasks 5.3                    | apply-note | The follow-up needs `issues:followup`                                                             | fixed      | Task 5.3                                                               |
+| #P8  | reader            | design, decision 2           | apply-note | The card's file is not the `FileRow` that `toMediaFile` takes                                     | fixed      | Decision 2 says who converts it                                        |
+| #P9  | reader            | design, decision 7           | apply-note | Nobody handles a save that fails on the device; `react` has no signature                          | fixed      | Decisions 6 and 7                                                      |
+| #P10 | reader            | tasks 1.1                    | apply-note | "Horizon" is not defined                                                                          | fixed      | Context                                                                |
+| #P11 | grounding         | design, Context              | blocker    | A card also needs the stream `map`                                                                | fixed      | Six streams, all confirmed before the first mark                       |
+| #P12 | grounding         | design, decision 7; proposal | blocker    | `cut` does not mean that the device holds no older events, nor that the server does               | fixed      | `cut` is the horizon; task 4.2 seeds two regions                       |
+| #P13 | grounding         | tasks 5                      | major      | The web is never driven though its imports change, and the sweep is not last                      | fixed      | Tasks 5.2 and 5.4                                                      |
+| #P14 | grounding         | design, decision 6           | apply-note | A refused reaction also leaves a notice                                                           | fixed      | Decision 6 says so                                                     |
+| #P15 | grounding         | design, Risks                | apply-note | Any write to a followed table gives new rows                                                      | fixed      | Measured in task 5.1                                                   |
+| #P16 | reader            | design, decision 6           | major      | The wish ends by the wrong rule: an older failure drops a newer tap, and the read may never agree | apply-note | Decision 6 has the rule now, task 4.2 the tests                        |
+| #P17 | reader            | design, decision 3           | apply-note | `hasMore` is not defined while the same page is read again                                        | apply-note | Decision 3                                                             |
+| #P18 | reader            | design, Risks                | apply-note | `changedRows` does not fit `useQuery`                                                             | apply-note | Risks                                                                  |
+| #P19 | reader            | tasks 4.2                    | apply-note | Mixed events give no horizon                                                                      | apply-note | Task 4.2                                                               |
+| #P20 | reader            | tasks 2.2                    | apply-note | The fixture needs a place, and events that do not fold together                                   | apply-note | Task 2.2                                                               |
+| #P21 | grounding         | tasks 2.2, 2.3               | apply-note | A missing person reads differently on the web                                                     | apply-note | Tasks 2.2 and 2.4                                                      |

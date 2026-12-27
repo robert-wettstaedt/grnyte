@@ -26,6 +26,8 @@ const NODE_ENVIRONMENT_TESTS = [
 /** Server tests that count rows across a whole table or lock one: they run alone, after everything else. */
 const SERIAL_TESTS = [
   'src/lib/auth/session/gotrue/events.server.test.ts',
+  // Compares and clears the whole inbox of the seeded user, whom other tests notify.
+  'src/lib/sync/powersync/streams/feeds/inbox.server.test.ts',
   'src/lib/sync/powersync/streams/syncFlags.server.test.ts',
   'src/lib/sync/read/readSlots.remote.test.ts',
   'src/lib/sync/write/syncMutate.server.test.ts',
