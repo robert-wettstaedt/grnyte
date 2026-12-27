@@ -10,11 +10,15 @@ export type FormButtonProps = {
   label: string
   /** A muted line before a quiet action, as in "New here? Create account". */
   lead?: string
+  /** Outlined, on a ground of its own such as a marked row, where the tint (iOS) or the outline (Android) is too weak. */
+  neutral?: boolean
   onPress: () => void
   /** A second action beside the filled one. */
   outlined?: boolean
   /** A text link. */
   quiet?: boolean
+  /** The size for a list's row: the system's regular one on iOS, Material's extra small one on Android. */
+  small?: boolean
   testID: string
 }
 

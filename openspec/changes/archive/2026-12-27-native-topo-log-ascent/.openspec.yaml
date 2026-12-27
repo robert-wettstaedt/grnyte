@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1636
+x-paths:
+  - apps/native/src/topo/viewer/**
+  - apps/native/src/app/blocks/**
+  - apps/native/src/forms/actions/**
+  - apps/native/src/auth/ui/ActionButton*
+  - openspec/specs/topo/native-viewer/**

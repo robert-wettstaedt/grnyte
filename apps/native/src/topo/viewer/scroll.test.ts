@@ -9,3 +9,9 @@ test('a marked row is scrolled to only when it is not whole in view', () => {
   // Before the list is measured.
   expect(scrollFor(row, 0, 0)).toBe(480)
 })
+
+test('a row taller than the list is scrolled to its top, never past it', () => {
+  const row = { height: 400, y: 480 }
+  expect(scrollFor(row, 0, 300)).toBe(480)
+  expect(scrollFor(row, 480, 300)).toBeUndefined()
+})

@@ -1,7 +1,7 @@
 /** Where a list at `offset` scrolls to show `row` whole in its `viewport`, or nothing for a row already in view. */
 export function scrollFor(row: { height: number; y: number }, offset: number, viewport: number): number | undefined {
-  // Not measured yet: to its top.
-  if (viewport <= 0 || row.y < offset) return row.y
-  const end = row.y + row.height - viewport
-  return end > offset ? end : undefined
+  if (row.y < offset) return row.y
+  // A row taller than the list shows its top. So does one in a list that is not measured yet.
+  const target = Math.min(row.y, row.y + row.height - viewport)
+  return target > offset ? target : undefined
 }

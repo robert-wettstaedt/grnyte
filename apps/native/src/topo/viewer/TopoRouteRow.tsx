@@ -1,7 +1,12 @@
 import { getGradeBand, getGradeColor, GRADE_TEXT_COLORS, UNGRADED_TEXT_COLOR } from '@grnyte/shared/theme/colors'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
+import { ActionButton } from '../../auth/ui/ActionButton'
+import { m } from '../../paraglide/messages'
 import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
+import { LARGE_TEXT } from '../../ui/a11y/textScale'
+import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import { GradePill } from '../../ui/pill/GradePill'
 
 type Props = {
@@ -12,78 +17,149 @@ type Props = {
   name: string
   /** The number at the foot of its line. */
   number: number
+  /** Opens the route's page. */
+  onDetails: () => void
   onLayout?: (row: { height: number; y: number }) => void
+  /** Shows its block on the map. */
+  onMap: () => void
   onPress: () => void
   /** A line above it, from where the names start: every row but the first. */
   separated: boolean
 }
 
-/** A route drawn on the photo: its number as on its line, its name and its grade. A press marks the line. */
-export function TopoRouteRow({ grade, gradeFk, marked, name, number, onLayout, onPress, separated }: Props) {
+/** Where the names start. */
+const INDENT = 56
+/** A button at the usual text size. Its own height comes a frame late, and the row would open in two steps. */
+const BUTTON = process.env.EXPO_OS === 'android' ? 48 : 34
+/** Android's button has 8 of its touch area below it. */
+const BELOW = process.env.EXPO_OS === 'android' ? 4 : 12
+
+/**
+ * A route drawn on the photo: its number as on its line, its name and its grade. A press marks the line, and the row
+ * opens for its buttons.
+ */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
+export function TopoRouteRow({
+  grade,
+  gradeFk,
+  marked,
+  name,
+  number,
+  onDetails,
+  onLayout,
+  onMap,
+  onPress,
+  separated,
+}: Props) {
   const { fill, muted, selected } = useTheme()
+  const motion = useLayoutMotion()
+  const large = useWindowDimensions().fontScale > LARGE_TEXT
   const band = getGradeBand(gradeFk)
   return (
-    <Pressable
-      accessibilityLabel={`${number}. ${name}, ${grade}`}
-      accessibilityRole="button"
-      accessibilityState={{ selected: marked }}
-      android_ripple={{ color: fill }}
+    // Its height moves with the rows below.
+    <Animated.View
+      layout={motion.spring}
       onLayout={({ nativeEvent }) => onLayout?.(nativeEvent.layout)}
-      onPress={onPress}
-      style={({ pressed }) => [
-        {
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: 12,
-          minHeight: 48,
-          paddingHorizontal: 16,
-          paddingVertical: 8,
-        },
-        marked && { backgroundColor: selected },
-        // Android answers a press with its ripple.
-        pressed && process.env.EXPO_OS !== 'android' && { backgroundColor: fill },
-      ]}
-      testID={`topoRoute-${number}`}
+      style={[{ overflow: 'hidden' }, marked && { backgroundColor: selected }]}
     >
-      {separated && (
-        // The sheet's ground is darker than a surface: the border colour is lost on it.
+      <Pressable
+        accessibilityLabel={`${number}. ${name}, ${grade}`}
+        accessibilityRole="button"
+        accessibilityState={{ selected: marked }}
+        android_ripple={{ color: fill }}
+        onPress={onPress}
+        style={({ pressed }) => [
+          {
+            alignItems: 'center',
+            flexDirection: 'row',
+            gap: 12,
+            minHeight: 48,
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+          },
+          // Android answers a press with its ripple.
+          pressed && process.env.EXPO_OS !== 'android' && { backgroundColor: fill },
+        ]}
+        testID={`topoRoute-${number}`}
+      >
+        {separated && (
+          // The sheet's ground is darker than a surface: the border colour is lost on it.
+          <View
+            style={{
+              backgroundColor: muted,
+              height: StyleSheet.hairlineWidth,
+              left: INDENT,
+              opacity: 0.5,
+              position: 'absolute',
+              right: 0,
+              top: 0,
+            }}
+          />
+        )}
         <View
           style={{
-            backgroundColor: muted,
-            height: StyleSheet.hairlineWidth,
-            left: 56,
-            opacity: 0.5,
-            position: 'absolute',
-            right: 0,
-            top: 0,
-          }}
-        />
-      )}
-      <View
-        style={{
-          alignItems: 'center',
-          backgroundColor: getGradeColor(gradeFk),
-          borderRadius: 14,
-          height: 28,
-          justifyContent: 'center',
-          minWidth: 28,
-          // Two digits fit the disc, so every name starts at one line.
-          paddingHorizontal: 4,
-        }}
-      >
-        <Text
-          maxFontSizeMultiplier={1.3}
-          style={{
-            color: band == null ? UNGRADED_TEXT_COLOR : GRADE_TEXT_COLORS[band - 1],
-            fontSize: 15,
-            fontWeight: '700',
+            alignItems: 'center',
+            backgroundColor: getGradeColor(gradeFk),
+            borderRadius: 14,
+            height: 28,
+            justifyContent: 'center',
+            minWidth: 28,
+            // Two digits fit the disc, so every name starts at one line.
+            paddingHorizontal: 4,
           }}
         >
-          {number}
-        </Text>
-      </View>
-      <ThemedText style={{ flex: 1, fontSize: 17, lineHeight: 22 }}>{name}</ThemedText>
-      <GradePill gradeId={gradeFk} grows={1.5} label={grade} />
-    </Pressable>
+          <Text
+            maxFontSizeMultiplier={1.3}
+            style={{
+              color: band == null ? UNGRADED_TEXT_COLOR : GRADE_TEXT_COLORS[band - 1],
+              fontSize: 15,
+              fontWeight: '700',
+            }}
+          >
+            {number}
+          </Text>
+        </View>
+        <ThemedText style={{ flex: 1, fontSize: 17, lineHeight: 22 }}>{name}</ThemedText>
+        <GradePill gradeId={gradeFk} grows={1.5} label={grade} />
+      </Pressable>
+      {/* A row that is marked on arrival is open from the start. */}
+      <LayoutAnimationConfig skipEntering>
+        {marked && (
+          <Animated.View
+            entering={motion.fadeIn}
+            exiting={motion.fadeOut}
+            style={{
+              flexDirection: large ? 'column' : 'row',
+              flexWrap: large ? 'nowrap' : 'wrap',
+              gap: 8,
+              minHeight: BUTTON + BELOW,
+              paddingBottom: BELOW,
+              paddingHorizontal: 16,
+              paddingLeft: INDENT,
+            }}
+          >
+            {/* Across the row its label wraps, where a very large one would leave the screen. The key: a `Host` reads it once. */}
+            <ActionButton
+              inline={!large}
+              key={`map-${large}`}
+              label={m.map_showOnMap()}
+              neutral
+              onPress={onMap}
+              outlined
+              small
+              testID={`topoRoute-${number}-map`}
+            />
+            <ActionButton
+              inline={!large}
+              key={`details-${large}`}
+              label={m.routes_showDetails()}
+              onPress={onDetails}
+              small
+              testID={`topoRoute-${number}-details`}
+            />
+          </Animated.View>
+        )}
+      </LayoutAnimationConfig>
+    </Animated.View>
   )
 }
