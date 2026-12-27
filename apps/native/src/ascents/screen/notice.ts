@@ -1,3 +1,4 @@
+import { missingNotice } from '../../pages/missingNotice'
 import { m } from '../../paraglide/messages'
 import type { ContentNoticeProps } from '../../ui/notice/props'
 import type { ListState, TypeFilter } from '../list/filter'
@@ -9,7 +10,6 @@ const NONE = {
   redpoint: m.ascents_none_redpoint,
   repeat: m.ascents_none_repeat,
 }
-const GONE = { ascent: m.ascents_notFound, route: m.routes_notFound }
 
 /** What stands in for the rows, and nothing while there are some or may be. */
 export function noticeOf(page: {
@@ -20,7 +20,7 @@ export function noticeOf(page: {
   others: boolean
   state: ListState
   /** What the page is about. */
-  what: keyof typeof GONE
+  what: Parameters<typeof missingNotice>[0]['what']
 }): ContentNoticeProps | undefined {
   switch (page.state) {
     case 'empty':
@@ -32,22 +32,9 @@ export function noticeOf(page: {
             title: NONE[page.filter](),
           }
         : { description: m.ascents_none_body(), icon: 'mountain', title: m.ascents_none_title() }
-    case 'failed':
-      return {
-        action: { label: m.common_retry(), onPress: page.onRetry },
-        description: m.error_generic_body(),
-        icon: 'alert-triangle',
-        title: m.error_generic_title(),
-      }
-    case 'notDownloaded':
-      return {
-        description: m.error_notDownloaded_body(),
-        icon: 'no-signal',
-        title: m.error_notDownloaded_title(),
-      }
-    case 'notFound':
-      return { description: m.error_gone_body(), icon: 'map-pin-x', title: GONE[page.what]() }
-    default:
+    case 'rows':
       return undefined
+    default:
+      return missingNotice({ onRetry: page.onRetry, state: page.state, what: page.what })
   }
 }

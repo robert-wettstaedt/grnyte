@@ -4,7 +4,6 @@ import { m } from '../../../paraglide/messages'
 import { ThemedText } from '../../../theme/ThemedText'
 import { useTheme } from '../../../theme/useTheme'
 import { SearchNotice } from '../../../ui/notice/SearchNotice'
-import { notYet } from '../../../ui/notYet'
 import type { Result, stateOf } from './find'
 import { ResultRow } from './ResultRow'
 
@@ -15,7 +14,6 @@ interface Props {
   gradeOf: (gradeFk: number) => string | undefined
   /** Left out where a title above already says what this is. */
   heading?: boolean
-  /** Never called for a route: its page is not built. */
   onOpen: (result: Result) => void
   /** The answer is not for the text in the field yet. */
   pending?: boolean
@@ -74,7 +72,7 @@ export function ResultList({
           grade={result.gradeFk == null ? undefined : gradeOf(result.gradeFk)}
           key={`${result.kind}-${result.id}`}
           last={index === shown.length - 1}
-          onPress={() => (result.kind === 'route' ? notYet('route-page') : onOpen(result))}
+          onPress={() => onOpen(result)}
           result={result}
         />
       ))}

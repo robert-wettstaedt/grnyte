@@ -79,11 +79,12 @@ By concern, no barrels:
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
   (`list/`), the page that reads for it (`screen/`) and the form that logs one (`form/`). `src/route/` holds the grade tag
-  and the stars that rows share, the line that names a form's route, what the route's page reads (`data/`) and `votes/`,
-  the chart of the grades climbers gave a route.
+  and the stars that rows share, the line that names a form's route, the route's page (`page/`) with what it reads
+  (`data/`), and `votes/`, the chart of the grades climbers gave a route.
 - `src/account/`: the signed-in person as a screen's rules read them (`useReader()`: id, units, what they may do per
   region, and `ready` once that is read). Their grade scale is in `src/settings/`.
-- `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows.
+- `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows, and `missingNotice` says why a page
+  has nothing to show. A new page with a link of its own goes into `src/app/+native-intent.ts` too.
 - `src/feed/`: the feed's entries. `entry/FeedEntry.tsx` is the frame each one has: avatar, sentence, counts and time,
   open on the page. The sentence comes from the shared `eventCard`; what the entry is about goes in as children.
   `ascent/AscentEntry.tsx` fills it with the climbs, their claim and the photos. A climb is an

@@ -30,9 +30,15 @@ export const SEPARATOR = IOS
   ? ({ bottom: 0, height: StyleSheet.hairlineWidth, position: 'absolute', right: GROUP.padding } as const)
   : null
 
-/** The grounds of a grouped page. In light mode iOS puts white groups on grey, the other way round from its cards. */
+/** The words above a group, in the `heading` colour below. */
+export const GROUP_HEADING = IOS
+  ? ({ fontSize: 17, fontWeight: '600', lineHeight: 22 } as const)
+  : ({ fontSize: 14, fontWeight: '500', lineHeight: 20 } as const)
+
+/** The colours of a grouped page. In light mode iOS puts white groups on grey, the other way round from its cards. */
 export function useGroupColors() {
-  const { background, surface } = useTheme()
+  const { background, muted, surface, tint } = useTheme()
+  const heading = IOS ? muted : tint
   const swapped = useColorScheme() !== 'dark' && IOS
-  return swapped ? { group: background, page: surface } : { group: surface, page: background }
+  return swapped ? { group: background, heading, page: surface } : { group: surface, heading, page: background }
 }

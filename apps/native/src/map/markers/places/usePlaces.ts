@@ -1,7 +1,8 @@
 import { AREA_MAP_SQL, MAP_SQL } from '@grnyte/shared/powersync/sql'
-import { usePowerSync, useQuery, useStatus } from '@powersync/react'
+import { usePowerSync, useQuery } from '@powersync/react'
 import { useEffect, useMemo, useState } from 'react'
 import { m } from '../../../paraglide/messages'
+import { useSynced } from '../../../sync/read/useSynced'
 import type { Matches } from '../../explore/match/useMatches'
 import { entityOf } from '../../explore/open/open'
 import { comparing } from '../../rows'
@@ -40,7 +41,7 @@ export function usePlaces(
  *  older, empty answer then, and a map shown on that answer can lose the move to the blocks that follow. */
 function useEmptyGuidebook(none: boolean): boolean {
   const database = usePowerSync()
-  const synced = useStatus().forStream({ name: 'map', parameters: null })?.subscription.hasSynced === true
+  const synced = useSynced('map')
   const [empty, setEmpty] = useState(false)
   useEffect(() => {
     if (!synced || !none) return

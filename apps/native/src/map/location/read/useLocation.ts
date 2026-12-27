@@ -32,7 +32,7 @@ export interface MapLocation {
   last?: LastPosition
   /** The location button's press. Answers whether a position will come. */
   locate: () => Promise<boolean>
-  /** The map is in view and the app in front: a position can come. */
+  /** Something in view shows it and the app is in front: a position can come. */
   looking: boolean
   position?: Position
   /** The reader allowed it, the map is in view and the position still comes. */
@@ -53,14 +53,14 @@ const accessOf = ({ accuracy, granted, status }: LocationPermissionResponse): Ac
   granted,
 })
 
-/** Reads where the phone is and where it points while `active`, once the reader has allowed it. It never asks by
+/** Reads where the phone is while `active`, and where it points while also `turning`, once the reader has allowed it. It never asks by
  *  itself: only `locate` does. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests
-export function useLocation(active: boolean): MapLocation {
+export function useLocation(active: boolean, turning: boolean): MapLocation {
   const { access, failed, front, setAccess, setFailed } = useAccess()
   const { approximate, granted } = access ?? { approximate: false, granted: false }
   const shown = active && granted && !failed
-  const reading = useReading(shown && front, approximate, () => setFailed(true))
+  const reading = useReading(shown && front, turning && !approximate, approximate, () => setFailed(true))
 
   async function locate() {
     const allowed = await press(setAccess)
@@ -156,12 +156,14 @@ function useCompass(on: boolean) {
   return heading
 }
 
-/** Only an exact position has a cone to turn. */
-const hasCone = (fix: Fix | undefined, approximate: boolean) => fix != null && !approximate
-
-/** The position and the compass heading while `on`, with the heading turned to the screen. */
+/** The position while `on`, and with a `cone` the compass heading, turned to the screen. Only an exact position has one. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests
-function useReading(on: boolean, approximate: boolean, onLost: () => void): Pick<MapLocation, 'last' | 'position'> {
+function useReading(
+  on: boolean,
+  cone: boolean,
+  approximate: boolean,
+  onLost: () => void,
+): Pick<MapLocation, 'last' | 'position'> {
   const [fix, setFix] = useState<Fix>()
   /** The clock. On iOS it stands still from the start of the watch: a phone at rest gets no new position there, and its
    *  last one is not old. */
@@ -192,7 +194,7 @@ function useReading(on: boolean, approximate: boolean, onLost: () => void): Pick
 
   // After the first position: without a last known one, Android's compass asks for a position of its own.
   const seen = on ? fix : undefined
-  const heading = useCompass(hasCone(seen, approximate))
+  const heading = useCompass(cone && seen != null)
   return {
     last: fix && { at: fix.at, old: isOld(fix.taken, now) },
     position: seen && {

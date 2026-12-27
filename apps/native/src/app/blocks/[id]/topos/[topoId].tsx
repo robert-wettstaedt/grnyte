@@ -1,8 +1,7 @@
 import { useQuery } from '@powersync/react'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useHeaderHeight } from 'expo-router/react-navigation'
-import { usePlacesOpen } from '../../../../map/place/places'
-import { HALF } from '../../../../map/place/surface'
+import { useShowOnMap } from '../../../../map/place/places'
 import { BarTitle } from '../../../../media/viewer/bar/BarTitle'
 import { m } from '../../../../paraglide/messages'
 import { useGradeOf } from '../../../../settings/useGradeOf'
@@ -21,19 +20,14 @@ export default function Topo() {
   // The system's header lies over the page.
   const top = useHeaderHeight()
   const router = useRouter()
-  const places = usePlacesOpen()
+  const showOnMap = useShowOnMap()
   return (
     <TopoViewer
       bar={(title) => <Stack.Screen options={{ headerTitle: title && (() => <BarTitle {...title} />) }} />}
       found={foundOf(data[0], Number(topoId), settled && !isLoading)}
       grade={(gradeFk) => gradeOf(gradeFk) ?? '—'}
       onDetails={() => notYet('route-page')}
-      onMap={() => {
-        places.open(`block-${Number(id)}`)
-        // The sheet of the last place, dragged to full height, would hide the map.
-        places.setRest(HALF)
-        router.dismissTo('/explore')
-      }}
+      onMap={() => showOnMap(`block-${Number(id)}`)}
       // On the same screen: a new one would read the block again, and lay out before it knows the photo's shape.
       onTopo={(topo) => router.setParams({ route: undefined, topoId: String(topo) })}
       // No number for no route, which marks nothing.

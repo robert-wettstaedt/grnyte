@@ -1,14 +1,15 @@
 import { usePathname } from 'expo-router'
 import { createContext, use, type ReactNode } from 'react'
-import { mapInView } from '../../place/surface'
+import { locating, mapInView } from '../../place/surface'
 import { useLocation, type MapLocation } from './useLocation'
 
 const LocationContext = createContext<MapLocation | null>(null)
 
-/** The one reader of the phone's location, for the map and for what shows over it. */
+/** The one reader of the phone's location, for the map and for the pages that say how far away they are. */
 export function LocationProvider({ children }: { children: ReactNode }) {
-  // Only while the map is in view, an open place over it included: the position is read for nothing else.
-  const location = useLocation(mapInView(usePathname()))
+  const path = usePathname()
+  // A route's page needs no compass, whose every step would draw the map below it again.
+  const location = useLocation(locating(path), mapInView(path))
   return <LocationContext value={location}>{children}</LocationContext>
 }
 

@@ -7,6 +7,7 @@ import { useBarInset } from '../../shell/barInset'
 import { missing } from '../../sync/read/missing'
 import { isOffline } from '../../sync/read/offline'
 import { useRead } from '../../sync/read/useRead'
+import { useSynced } from '../../sync/read/useSynced'
 import { ASCENT_ROUTE_SQL } from '../ascent'
 import { AscentList } from '../list/AscentList'
 import { noticeOf } from './notice'
@@ -20,7 +21,7 @@ export function AscentLink() {
   const inset = useBarInset()
   const focused = useIsFocused()
   const status = useStatus()
-  const synced = status.forStream({ name: 'region_activity', parameters: null })?.subscription.hasSynced === true
+  const synced = useSynced('region_activity')
   const found = useRead<{ route_fk: number }>(ASCENT_ROUTE_SQL, [Number(id)], synced)
   const route = found.data[0]?.route_fk
   if (route != null) return <Redirect href={`${onTab(`/routes/${route}/ascents`)}?ascent=${Number(id)}` as Href} />

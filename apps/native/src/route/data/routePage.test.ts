@@ -9,6 +9,7 @@ let remove: () => Promise<void>
 beforeEach(async () => {
   ;({ db, remove } = await deviceDatabase())
   const rows = [
+    `insert into regions (id, nid, name) values (uuid(), 1, 'Nordwald')`,
     `insert into blocks (id, nid, name, "order", geolocation_fk, region_fk) values
       (uuid(), 1, 'Roof', 0, 5, 1), (uuid(), 2, '', 1, null, 1)`,
     `insert into geolocations (id, nid, lat, long, region_fk) values (uuid(), 5, 50.1, 11.2, 1)`,
@@ -47,6 +48,7 @@ test('a route with what its page shows', async () => {
     originalGradeFk: 6,
     pending: false,
     rating: 2,
+    region: undefined,
     regionFk: 1,
     siblings: [
       { id: 1, name: 'Arc' },
@@ -73,6 +75,11 @@ test('a route that says nothing, on a block without a name', async () => {
   })
 })
 
+test('the region has a name only for a reader of several', async () => {
+  await db.execute(`insert into regions (id, nid, name) values (uuid(), 2, 'Südwald')`)
+  expect((await read(1))?.region).toBe('Nordwald')
+})
+
 test('a route that is not on the device', async () => {
   expect(await read(9)).toBeUndefined()
 })
@@ -94,7 +101,7 @@ test('the siblings stand as the topos draw them, from left to right', async () =
     },
   ]
   expect(siblingsOf(await read(1), topos)).toMatchObject({
-    next: { href: '/routes/3', label: 'Left' },
+    next: { href: '3', label: 'Left' },
     position: 2,
     prev: { label: 'Left' },
     total: 2,

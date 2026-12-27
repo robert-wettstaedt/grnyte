@@ -3,6 +3,7 @@ import { m } from '../paraglide/messages'
 import { ThemedText } from '../theme/ThemedText'
 import { LARGE_TEXT } from '../ui/a11y/textScale'
 import { GradeTag } from './GradeTag'
+import { ratingWords } from './ratingWords'
 import { Stars } from './Stars'
 
 interface Props {
@@ -19,7 +20,7 @@ export function RouteLine({ grade, gradeFk, name: given, rating }: Props) {
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   const name = given || m.common_unnamed()
   const stars = rating ?? 0
-  const spoken = [name, gradeFk != null && grade, stars > 0 ? m.search_rating({ count: stars }) : m.search_unrated()]
+  const spoken = [name, gradeFk != null && grade, ratingWords(stars)]
   return (
     <View accessibilityLabel={spoken.filter(Boolean).join(', ')} accessible style={large ? styles.column : styles.row}>
       <ThemedText style={large ? styles.name : [styles.name, styles.beside]}>{name}</ThemedText>

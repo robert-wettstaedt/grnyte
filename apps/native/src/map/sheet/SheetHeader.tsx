@@ -1,11 +1,11 @@
-import { Platform, Text, useWindowDimensions, View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { RoundButton } from '../../button/RoundButton'
-import { Icon } from '../../icons/Icon'
 import { LoadingText } from '../../loading/LoadingText'
 import { m } from '../../paraglide/messages'
 import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
-import type { Kind } from './kind'
+import type { Kind } from '../../ui/kind/kind'
+import { KindLine } from '../../ui/kind/KindLine'
 import { TITLE } from './sheetTitle'
 
 interface Props {
@@ -26,8 +26,7 @@ const BELOW_GRABBER = Platform.OS === 'ios' ? 20 : 4
 /** What a sheet over the map shows, one line of facts and the way out. All a place's sheet shows at its lowest. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function SheetHeader({ facts, kind, onClose, onHeight, title, top = BELOW_GRABBER }: Props) {
-  const { muted, text } = useTheme()
-  const scale = Math.min(useWindowDimensions().fontScale, LARGEST)
+  const { muted } = useTheme()
   const line = { color: muted, fontSize: 15, lineHeight: 20 }
   return (
     <View
@@ -51,14 +50,7 @@ export function SheetHeader({ facts, kind, onClose, onHeight, title, top = BELOW
           </ThemedText>
         )}
         {facts != null && kind != null ? (
-          <View style={{ alignItems: 'center', flexDirection: 'row', gap: 5 }}>
-            <Icon color={text} name={kind.icon} size={16 * scale} />
-            {/* One text, so that it shortens as a line. */}
-            <Text maxFontSizeMultiplier={LARGEST} numberOfLines={1} style={[line, { flex: 1 }]}>
-              <Text style={{ color: text, fontWeight: '600' }}>{kind.word}</Text>
-              {facts === '' ? '' : ` · ${facts}`}
-            </Text>
-          </View>
+          <KindLine facts={facts} fontSize={15} grows={LARGEST} kind={kind} />
         ) : (
           facts !== '' && <LoadingText maxFontSizeMultiplier={LARGEST} style={line} value={facts} width="40%" />
         )}

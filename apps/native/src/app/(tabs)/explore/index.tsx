@@ -1,7 +1,7 @@
 import { isParsedFilterActive } from '@grnyte/shared/map/explore/filter'
-import { useNavigation } from 'expo-router'
+import { useNavigation, usePathname } from 'expo-router'
 import { StackActions } from 'expo-router/react-navigation'
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Platform, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMatches } from '../../../map/explore/match/useMatches'
@@ -19,7 +19,7 @@ import { MarkerMap } from '../../../map/markers/MarkerMap'
 import { RESULTS } from '../../../map/place/history'
 import { PlacePanel } from '../../../map/place/panel/PlacePanel'
 import { usePlacesOpen } from '../../../map/place/places'
-import { coveredBy } from '../../../map/place/surface'
+import { coveredBy, mapInView } from '../../../map/place/surface'
 import { useBarInset } from '../../../shell/barInset'
 import type { PillOffer } from '../../../ui/pill/pill'
 import { usePillOffer } from '../../../ui/pill/usePillOffer'
@@ -58,6 +58,11 @@ export default function Explore() {
   /** What covers the top while a place is open. */
   const above = insets.top + (narrowed ? ROW : 0)
   const ready = places != null && regionLayers != null
+  // Below a page a link opened: iOS puts a map that comes into view for the first time back to its start, off any place
+  // opened before that.
+  const inView = mapInView(usePathname())
+  const [seen, setSeen] = useState(false)
+  if (ready && inView && !seen) setSeen(true)
   usePillOffer(ready && synced ? undefined : LOADING)
 
   const navigation = useNavigation()
@@ -91,7 +96,7 @@ export default function Explore() {
         shown={rowShown({ filtered, focused: focused || typing, placeOpen: arrived, search, withTabs })}
       />
       {/* The map waits for its places, to start on them, and for the region layers: one added later loads the style again. */}
-      {ready && (
+      {ready && seen && (
         <View
           accessibilityElementsHidden={covered}
           // Kept as a view of its own: one that comes and goes takes the map out of the window, and it loads again.
@@ -131,7 +136,16 @@ export default function Explore() {
         </View>
       )}
       {surface !== 'sheet' && <PlacePanel bottom={bottom} top={above} />}
-      {typing && <SearchCover bottom={bottom} onEnd={end} onPick={pick} top={insets.top + ROW} />}
+      {typing && (
+        <SearchCover
+          bottom={bottom}
+          onEnd={end}
+          // iOS gives a field that has the focus it back later, which would start the search again over an open place.
+          onLeave={() => row.current?.blur()}
+          onPick={pick}
+          top={insets.top + ROW}
+        />
+      )}
     </View>
   )
 }

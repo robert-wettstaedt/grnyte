@@ -1,5 +1,7 @@
 import { isForm } from './surface'
 
+/** What comes once the place's sheet has left: a page pushed over that one would be a modal. */
+export type Aside = `/explore/${string}` | FormPath | MapSheet
 /** A form that the place's sheet makes way for. */
 export type FormPath = `/${string}/edit`
 export type MapSheet = '/map-credits' | '/map-filter' | '/map-layers'
@@ -9,8 +11,8 @@ export type MapSheet = '/map-credits' | '/map-filter' | '/map-layers'
 export interface Turn {
   /** Whether the last sheet has finished coming up. */
   arrived: boolean
-  /** The map's own sheet, or the form, that is to come up. */
-  aside?: FormPath | MapSheet
+  /** The map's own sheet, the form or the page that is to come up. */
+  aside?: Aside
   /** Whether the form that stands has gone already: a finger took it away. */
   ended?: boolean
   /** Whether one that the app closed still slides away. */
