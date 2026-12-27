@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { RowsEntry } from '../entry/RowsEntry'
 import type { EntryRow } from '../rows/entity'
 import { PlaceItem } from './PlaceItem'
-import { whereOf } from './rules'
+import { mapOf, whereOf } from './rules'
 
 interface Props extends Omit<ComponentProps<typeof RowsEntry>, 'inRows' | 'renderRow'> {
   /** A grade as it reads in the reader's scale, once the grades have arrived. */
@@ -19,6 +19,7 @@ export function PlaceEntry({ gradeOf, onOpen, ...entry }: Props) {
       renderRow={(row, place) => (
         <PlaceItem
           {...place}
+          at={mapOf(row, view)}
           gradeOf={gradeOf}
           onOpen={() => onOpen(row)}
           onReact={onReact}

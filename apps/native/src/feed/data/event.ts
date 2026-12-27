@@ -39,6 +39,7 @@ interface AscentRow {
 interface BlockRow {
   area?: AreaRow | null
   area_fk: Fk
+  geolocation?: null | { estimated: Fk; lat: null | number; long: null | number }
   name: string
   order: number
 }
@@ -165,9 +166,19 @@ function entityOf(row: CardRow, name: Name): FeedEntity | undefined {
 
 function placeOf({ area, ascent, block, route }: Objects, name: Name): FeedEntity | undefined {
   if (area != null) return { name: area.name.trim(), places: around(area.parent), sector: area.type === 'sector' }
-  if (block != null) return { name: displayName(block.name, block.order), places: around(block.area) }
+  if (block != null)
+    return {
+      geolocation: spotOf(block.geolocation),
+      name: displayName(block.name, block.order),
+      places: around(block.area),
+    }
   return routeEntity(route) ?? (ascent == null ? undefined : ascentEntity(ascent, name))
 }
+
+const spotOf = (spot: BlockRow['geolocation']): FeedEntity['geolocation'] =>
+  spot?.lat == null || spot.long == null
+    ? undefined
+    : { estimated: spot.estimated === 1, lat: spot.lat, long: spot.long }
 
 const around = (...places: Parameters<typeof named>[0][]) => places.flatMap((place) => named(place)?.name || [])
 

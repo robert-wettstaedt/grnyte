@@ -20,6 +20,10 @@ export function spokenPlace(row: EntryRow, where: string, gradeOf: (id: number) 
     .join(', ')
 }
 
+/** Where the row's block stands, if it is the one new thing of the entry. The shared card decides that. */
+export const mapOf = ({ entity }: EntryRow, { geolocation }: Pick<EventCardView<FeedEntity>, 'geolocation'>) =>
+  entity?.geolocation === geolocation ? geolocation : undefined
+
 /** The one sentence about several places that does not name what they lie in. */
 const NAMELESS = 'events_groupFilesRemoved'
 

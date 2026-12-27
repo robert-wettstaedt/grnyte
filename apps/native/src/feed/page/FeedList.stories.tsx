@@ -58,6 +58,11 @@ const route = (id: number, name: string) =>
     parentEntity: { name: 'Nordblock' },
     verb: 'create',
   }) as const
+/** On a city's square. */
+const NEW_BLOCK = {
+  ...block(84, HOUR_AGO, 'Nordblock'),
+  entity: { geolocation: { estimated: false, lat: 47.9959, long: 7.8522 }, name: 'Nordblock', places: ['Paese'] },
+}
 const photo = (objectId: string, id: number) => ({
   createdAt: HOUR_AGO,
   entity: { files: [{ ...aFile({ id: objectId }), bunnyStreamFk: undefined }], name: 'Riss', places: [] },
@@ -136,6 +141,7 @@ export const Guidebook: Story = {
       cardOf<FeedEntity>(route(71, 'Kante direkt')),
       cardOf<FeedEntity>(route(72, 'Riss'), route(73, 'Dach'), route(74, 'Platte')),
       cardOf<FeedEntity>(photo('a', 81), photo('b', 82), photo('c', 83)),
+      cardOf<FeedEntity>(NEW_BLOCK),
       VIEWS[0],
       SESSION,
     ],

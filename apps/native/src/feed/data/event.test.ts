@@ -133,3 +133,17 @@ it('says where a place lies, the nearest last, and nothing about one that is gon
   await db.execute('delete from routes')
   expect((await of({ file_fk: 'video' }))?.places).toBeUndefined()
 })
+
+it('says where a block stands, and whether that is a guess', async () => {
+  const of = async () => (await events())[at({ block_fk: 21 })].entity?.geolocation
+  expect(await of()).toBeUndefined()
+  await db.execute(
+    `insert into geolocations (id, nid, block_fk, region_fk, lat, long, estimated) values ('g', 7, 21, 1, 48.1, 7.8, 0)`,
+  )
+  await db.execute('update blocks set geolocation_fk = 7 where nid = 21')
+  expect(await of()).toEqual({ estimated: false, lat: 48.1, long: 7.8 })
+  await db.execute('update geolocations set estimated = 1')
+  expect(await of()).toEqual({ estimated: true, lat: 48.1, long: 7.8 })
+  await db.execute('update geolocations set lat = null')
+  expect(await of()).toBeUndefined()
+})

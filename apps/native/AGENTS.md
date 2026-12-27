@@ -72,8 +72,9 @@ By concern, no barrels:
   Android the system's back arrow has no ground, unlike every other bar button.
 - `src/i18n/`: the app's language (`locale.ts`), a moment as "3 hours ago" (`ago.ts`), the `Intl` APIs Hermes lacks
   (`intl.ts`) and a story with every shared format.
-- `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, the tile policy and, in `src/handoff/`, the
-  directions handoff as plain `.ts` rules. Later map layers go into `BaseMap` as children.
+- `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, in `tiles/` the tile policy
+  and its setup, which whatever asks for tiles imports, and, in `src/handoff/`, the directions handoff as plain `.ts`
+  rules. Later map layers go into `BaseMap` as children.
 - `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for two lines
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
@@ -94,8 +95,10 @@ By concern, no barrels:
   open on the page. The sentence comes from the shared `eventCard`; what the entry is about goes in as children.
   `ascent/AscentEntry.tsx` fills it with the climbs, their claim and the photos. A climb is an
   `OpeningRow` (`ascents/row/opening/`): the arrow, the note, the photos and the motion of a row that opens in place.
-  `place/PlaceEntry.tsx` fills it with new or changed areas, blocks and routes, each a row that opens it. Both put their
-  rows into `entry/RowsEntry.tsx`, which places the claim, the photos and the reactions. Everything else is an
+  `place/PlaceEntry.tsx` fills it with new or changed areas, blocks and routes, each a row that opens it.
+  Both put their rows into `entry/RowsEntry.tsx`, which places the claim, the photos and the reactions. `place/map/` draws
+  the still map of a new block: only finished pictures are kept, since a snapshot dies with its first tile that fails.
+  Everything else is an
   `entry/PlainEntry.tsx`: the sentence and added photos. `entry/edit/EditEntry.tsx` stands around each of them: an edit
   nobody reacted to is one small line that opens, and it draws the line between entries. `rows/` holds what the rows of
   every kind of entry share. `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next

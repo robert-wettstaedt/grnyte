@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1625
+x-paths:
+  - apps/native/src/feed/**
+  - apps/native/src/map/BaseMap.tsx
+  - apps/native/src/map/style.ts
+  - apps/native/src/map/tilePolicy*
+  - apps/native/src/map/tiles/**
+  - apps/native/src/map/layers/credits/**
+  - apps/native/src/map/markers/images/**
+  - apps/native/AGENTS.md
+skip_specs: true

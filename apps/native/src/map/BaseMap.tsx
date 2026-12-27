@@ -1,24 +1,12 @@
 import type { MapLayer } from '@grnyte/shared/map/layers/stored'
-import {
-  Layer,
-  Map,
-  OfflineManager,
-  TransformRequestManager,
-  type MapProps,
-  type MapRef,
-} from '@maplibre/maplibre-react-native'
-import Constants from 'expo-constants'
+import { Layer, Map, type MapProps, type MapRef } from '@maplibre/maplibre-react-native'
 import { Fragment, useState, type ReactNode, type Ref } from 'react'
 import { StyleSheet, useWindowDimensions, View, type ViewProps } from 'react-native'
 import { glyphsUrl } from './glyphs'
 import { CreditCorner } from './layers/credits/CreditCorner'
 import { baseStyle, switchedLayers } from './style'
-import { nameApp, sizeCache } from './tilePolicy'
+import { retryCacheSize } from './tiles/setup'
 import { useScheme } from './useMapTheme'
-
-// Once, when the first screen with a map loads: before any tile is asked for.
-nameApp(TransformRequestManager, Constants.expoConfig?.version ?? '0.0.0')
-const retryCacheSize = sizeCache(OfflineManager)
 
 interface Props extends Pick<MapProps, 'onPress' | 'onRegionDidChange' | 'onRegionIsChanging' | 'onRegionWillChange'> {
   /** Points at the bottom that something else covers. */
