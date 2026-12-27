@@ -87,15 +87,15 @@ One PR, one commit per task, stacked on 5.3.
 
 ## Discovered
 
-- [later] `apps/web/src/lib/sync/zql-schema.gen.ts` is stale on `develop`: `npm run generate:zql` moves `areas.uuid` (and two more `uuid` columns) before `walkingPaths`, with a new signature. Same output from the pre-move tree, so not caused by the move; regenerate in its own PR.
-- [later] `npm run lint` fails on `develop` before the move: prettier flags 58 files under `openspec/` (archived and active changes, specs). CI runs only the `lint:*` scripts, so nothing catches it; format them in their own PR.
-- [later] `syncFlags.server.test.ts` "none over 0.8 s" is timing-bound and failed once at 807 ms under load, then passed on rerun.
-- [later] `scroll-restoration.spec.ts` "going back restores where the reader was" failed once on a cold dev server (the route screen had not grown past the viewport yet), then passed on rerun.
-- [later] Deleting an ascent from the route's ascents list logs Svelte's `derived_inert` warning five times ("Reading a derived belonging to a now-destroyed effect"). Seen on the 1.11 drive; no component changed in this group.
+- [x] `apps/web/src/lib/sync/zql-schema.gen.ts` is stale on `develop`: `npm run generate:zql` moves `areas.uuid` (and two more `uuid` columns) before `walkingPaths`, with a new signature. Same output from the pre-move tree, so not caused by the move; regenerate in its own PR. Current again since #1399: regenerating changes nothing.
+- [later] #1638 `npm run lint` fails on `develop` before the move: prettier flags 58 files under `openspec/` (archived and active changes, specs). CI runs only the `lint:*` scripts, so nothing catches it; format them in their own PR.
+- [later] #1590 `syncFlags.server.test.ts` "none over 0.8 s" is timing-bound and failed once at 807 ms under load, then passed on rerun.
+- [later] #1639 `scroll-restoration.spec.ts` "going back restores where the reader was" failed once on a cold dev server (the route screen had not grown past the viewport yet), then passed on rerun.
+- [later] #1640 Deleting an ascent from the route's ascents list logs Svelte's `derived_inert` warning five times ("Reading a derived belonging to a now-destroyed effect"). Seen on the 1.11 drive; no component changed in this group.
 - [x] `reports.remote.test.ts`, `report.server.test.ts`, `retention.server.test.ts`, `removal.server.test.ts`, `delete.server.test.ts` and the serial `readSlots.remote.test.ts` time out on the shared dev stack (pooler sessions in `ClientRead`). On a throwaway Postgres with the CI recipe they pass, at 5.3 twice and at 4.9: the shared stack's pooler, not the moves.
-- [later] `merge.remote.ts`'s `mergePreview` ("kept one release" for tabs from before the device-side merge sheet) has no importer outside its tests, so no build registers it and it answers nobody. Delete it with its test.
+- [later] #1641 `merge.remote.ts`'s `mergePreview` ("kept one release" for tabs from before the device-side merge sheet) has no importer outside its tests, so no build registers it and it answers nobody. Delete it with its test.
 - [x] `feed.server.test.ts` fails 2 of 5 on the shared dev DB (its device fixture collides with rows already there). On a throwaway Postgres it passes 5 of 5 at 5.3 and at 4.9.
-- [later] `rows.ts`'s `ms` cuts microsecond fractions for engines that refuse them, but Node parses them, so no Node test sees the cut; a Stryker survivor until a browser-engine test covers it.
+- [later] #1642 `rows.ts`'s `ms` cuts microsecond fractions for engines that refuse them, but Node parses them, so no Node test sees the cut; a Stryker survivor until a browser-engine test covers it.
 
 ## Workflow follow-up
 
