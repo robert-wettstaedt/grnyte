@@ -23,6 +23,8 @@ const meta = {
     bar: (title) => <View style={{ alignItems: 'center' }}>{title && <BarTitle {...title} />}</View>,
     found: { block: 'Roof block', topos: [topo(1), topo(2, { height: 4000, width: 3000 }), topo(3, { lines: [] })] },
     grade: (gradeFk) => (gradeFk == null ? '—' : `6${'ABC'[gradeFk % 3]}`),
+    onDetails: () => undefined,
+    onMap: () => undefined,
     onTopo: () => {},
     topoId: 1,
   },

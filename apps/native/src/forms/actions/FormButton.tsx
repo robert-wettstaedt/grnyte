@@ -38,8 +38,8 @@ export function FormButton(props: FormButtonProps) {
       <Button
         modifiers={[
           buttonStyle(quiet ? 'borderless' : outlined ? 'bordered' : 'borderedProminent'),
-          controlSize(quiet ? 'regular' : 'large'),
-          ...(props.destructive ? [tint(colors.error)] : []),
+          controlSize(quiet || props.small ? 'regular' : 'large'),
+          ...(props.destructive ? [tint(colors.error)] : props.neutral ? [tint(colors.text)] : []),
           disabled(busy || off),
           // A working button shows no text.
           accessibilityLabel(label),
@@ -51,7 +51,12 @@ export function FormButton(props: FormButtonProps) {
           // The large size would make the button taller than its label does.
           <ProgressView modifiers={[...width, controlSize('regular')]} />
         ) : (
-          <Text modifiers={[...width, font({ textStyle: quiet ? 'subheadline' : 'body', weight: 'semibold' })]}>
+          <Text
+            modifiers={[
+              ...width,
+              font({ textStyle: quiet || props.small ? 'subheadline' : 'body', weight: 'semibold' }),
+            ]}
+          >
             {label}
           </Text>
         )}

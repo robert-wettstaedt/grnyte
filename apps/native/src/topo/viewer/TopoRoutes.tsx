@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentRef } from 'react'
+import { useEffect, useRef, type ComponentRef, type RefObject } from 'react'
 import { ScrollView, Text } from 'react-native'
 import { useReducedMotion } from '../../loading/reducedMotion'
 import { RowPlaceholders } from '../../loading/row/RowPlaceholders'
@@ -16,6 +16,10 @@ type Props = {
   loading: boolean
   /** The route whose line is marked. */
   marked: number | undefined
+  /** Opens a route's page. */
+  onDetails: (routeId: number) => void
+  /** Shows the block on the map. */
+  onMap: () => void
   onPress: (routeId: number) => void
   /** How much of the list lies below the window's edge. */
   padding: number
@@ -26,21 +30,21 @@ type Row = { height: number; y: number }
 
 /** The routes drawn on a topo. A marked one that is out of view is scrolled into it. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rule is view.test.ts, drawn by its stories
-export function TopoRoutes({ empty, grade, loading, marked, onPress, padding, routes }: Props) {
+export function TopoRoutes({ empty, grade, loading, marked, onDetails, onMap, onPress, padding, routes }: Props) {
   const { muted } = useTheme()
   const still = useReducedMotion()
   const list = useRef<ComponentRef<typeof ScrollView>>(null)
   const rows = useRef(new Map<number, Row>())
   const offset = useRef(0)
   const viewport = useRef(0)
-  const show = (row: Row | undefined) => reveal(list.current, row, offset.current, viewport.current - padding, !still)
-  const last = useRef({ marked, padding })
-  // Also when the sheet takes room away, which can cover the marked row. One that gives room covers nothing.
+  const show = (row: Row | undefined) => reveal(list, row, offset.current, viewport.current - padding, !still)
+  const last = useRef(padding)
+  // The sheet takes room away, which can cover the marked row. One that gives room covers nothing.
   useEffect(() => {
     const before = last.current
-    last.current = { marked, padding }
-    if (marked === before.marked && padding <= before.padding) return
-    reveal(list.current, rows.current.get(marked ?? NaN), offset.current, viewport.current - padding, !still)
+    last.current = padding
+    if (padding <= before) return
+    reveal(list, rows.current.get(marked ?? NaN), offset.current, viewport.current - padding, !still)
   }, [marked, padding, still])
 
   return (
@@ -61,11 +65,13 @@ export function TopoRoutes({ empty, grade, loading, marked, onPress, padding, ro
           marked={route.id === marked}
           name={route.name === '' ? m.common_unnamed() : route.name}
           number={route.number}
+          onDetails={() => onDetails(route.id)}
           onLayout={(row) => {
             rows.current.set(route.id, row)
-            // Marked on arrival, before it had a place.
+            // A mark opens the row, so its layout always follows: only then its whole height is known.
             if (route.id === marked) show(row)
           }}
+          onMap={onMap}
           onPress={() => onPress(route.id)}
           separated={index > 0}
         />
@@ -75,12 +81,13 @@ export function TopoRoutes({ empty, grade, loading, marked, onPress, padding, ro
 }
 
 function reveal(
-  list: ComponentRef<typeof ScrollView> | null,
+  list: RefObject<ComponentRef<typeof ScrollView> | null>,
   row: Row | undefined,
   offset: number,
   viewport: number,
   animated: boolean,
 ) {
   const y = row && scrollFor(row, offset, viewport)
-  if (y != null) list?.scrollTo({ animated, y })
+  // A frame later: at once and unanimated, Android stops at the end the list had before the row opened.
+  if (y != null) requestAnimationFrame(() => list.current?.scrollTo({ animated, y }))
 }

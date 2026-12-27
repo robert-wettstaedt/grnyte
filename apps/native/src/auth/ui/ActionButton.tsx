@@ -5,7 +5,7 @@ import { useTheme } from '../../theme/useTheme'
 
 export type ActionButtonProps = Pick<
   FormButtonProps,
-  'busy' | 'disabled' | 'inline' | 'label' | 'onPress' | 'outlined' | 'testID'
+  'busy' | 'disabled' | 'inline' | 'label' | 'neutral' | 'onPress' | 'outlined' | 'small' | 'testID'
 >
 
 /** A form's button on a page drawn in React Native: the welcome page and the push card. */

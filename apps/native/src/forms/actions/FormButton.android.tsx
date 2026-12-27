@@ -9,7 +9,15 @@ import {
   TextButton,
   useMaterialColors,
 } from '@expo/ui/jetpack-compose'
-import { align, alpha, fillMaxWidth, semantics, size, testID as tag } from '@expo/ui/jetpack-compose/modifiers'
+import {
+  align,
+  alpha,
+  defaultMinSize,
+  fillMaxWidth,
+  semantics,
+  size,
+  testID as tag,
+} from '@expo/ui/jetpack-compose/modifiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { useTheme } from '../../theme/useTheme'
 import { flags, type FormButtonProps } from './button'
@@ -26,12 +34,19 @@ export function FormButton(props: FormButtonProps) {
     <Kind
       colors={
         quiet || outlined
-          ? { contentColor: ink }
+          ? { containerColor: props.neutral ? colors.background : undefined, contentColor: ink }
           : { containerColor: props.destructive ? colors.error : colors.tint, contentColor: ink }
       }
+      contentPadding={props.small ? { bottom: 6, end: 12, start: 12, top: 6 } : undefined}
       enabled={!busy && !off}
       // A working button shows no text.
-      modifiers={[tag(testID), semantics({ contentDescription: label }), ...(wide ? [fillMaxWidth()] : [])]}
+      modifiers={[
+        tag(testID),
+        semantics({ contentDescription: label }),
+        ...(wide ? [fillMaxWidth()] : []),
+        // Material keeps the touch area at 48 around it.
+        ...(props.small ? [defaultMinSize({ minHeight: 32 })] : []),
+      ]}
       onClick={onPress}
     >
       <Box contentAlignment="center">

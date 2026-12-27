@@ -18,6 +18,8 @@ const meta = {
     grade: (gradeFk) => (gradeFk == null ? '—' : `6${'ABC'[gradeFk % 3]}`),
     loading: false,
     marked: undefined,
+    onDetails: () => undefined,
+    onMap: () => undefined,
     onPress: () => undefined,
     padding: 0,
     routes: [route(1), route(2, ''), route(3)],

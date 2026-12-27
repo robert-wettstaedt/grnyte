@@ -2,7 +2,7 @@ import { toSheetNav } from '@grnyte/shared/navigation/siblings'
 import { useState, type ReactNode } from 'react'
 import { StatusBar } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
-import Animated, { FadeIn } from 'react-native-reanimated'
+import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { LoadingScreen } from '../../loading/screen/LoadingScreen'
 import { m } from '../../paraglide/messages'
@@ -21,6 +21,10 @@ type Props = {
   /** `undefined` while it is read, `null` for a block that is not there. */
   found: BlockTopos | null | undefined
   grade: (gradeFk: number | undefined) => string
+  /** Opens a route's page. */
+  onDetails: (routeId: number) => void
+  /** Shows the block on the map. */
+  onMap: () => void
   /** Shows another topo of the block. */
   onTopo: (topoId: number) => void
   /** The route whose line is marked on arrival. */
@@ -32,7 +36,7 @@ type Props = {
 
 /** A topo: its photo with the route lines, and the routes in a sheet that makes room for it. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules are view.test.ts, drawn by its stories
-export function TopoViewer({ bar, found, grade, onTopo, route, top, topoId }: Props) {
+export function TopoViewer({ bar, found, grade, onDetails, onMap, onTopo, route, top, topoId }: Props) {
   const { aspect, empty, facts, lines, listed, position, routes, topo, topos } = viewOf(found, topoId)
   const nav = toSheetNav(
     topos.map(({ id }) => ({ id, name: '' })),
@@ -100,17 +104,22 @@ export function TopoViewer({ bar, found, grade, onTopo, route, top, topoId }: Pr
             top={top}
           >
             {(padding) => (
-              <Animated.View entering={arriving} key={topoId} style={{ flex: 1 }}>
-                <TopoRoutes
-                  empty={empty}
-                  grade={grade}
-                  loading={found === undefined}
-                  marked={routeOf(lines, marked)}
-                  onPress={(routeId) => setMarked(pressed(lines, routeId, marked))}
-                  padding={padding}
-                  routes={routes}
-                />
-              </Animated.View>
+              // The list of the last topo goes at once, an open row included.
+              <LayoutAnimationConfig key={topoId} skipExiting>
+                <Animated.View entering={arriving} style={{ flex: 1 }}>
+                  <TopoRoutes
+                    empty={empty}
+                    grade={grade}
+                    loading={found === undefined}
+                    marked={routeOf(lines, marked)}
+                    onDetails={onDetails}
+                    onMap={onMap}
+                    onPress={(routeId) => setMarked(pressed(lines, routeId, marked))}
+                    padding={padding}
+                    routes={routes}
+                  />
+                </Animated.View>
+              </LayoutAnimationConfig>
             )}
           </DetailsSheet>
         )}

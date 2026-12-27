@@ -8,6 +8,8 @@ const meta = {
     marked: false,
     name: 'Arc of the roof',
     number: 2,
+    onDetails: () => undefined,
+    onMap: () => undefined,
     onPress: () => undefined,
     separated: true,
   },

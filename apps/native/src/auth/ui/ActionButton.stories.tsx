@@ -13,5 +13,9 @@ type Story = StoryObj<typeof meta>
 export const Primary: Story = {}
 export const Busy: Story = { args: { busy: true } }
 export const Outlined: Story = { args: { outlined: true } }
+/** Beside a filled one on a grey ground. */
+export const Neutral: Story = { args: { neutral: true, outlined: true } }
+/** In a list's row. */
+export const Small: Story = { args: { inline: true, small: true } }
 /** As wide as its label, for a row of buttons. */
 export const Inline: Story = { args: { inline: true } }
