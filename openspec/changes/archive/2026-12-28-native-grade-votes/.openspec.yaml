@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-27
+x-issue: 1333
+x-paths:
+  - apps/native/src/route/votes/**
+  - apps/native/src/ui/pill/GradePill.tsx
+  - apps/native/AGENTS.md

@@ -17,13 +17,14 @@ export function GradePill({ gradeId, grows, label }: Props) {
       style={{ backgroundColor: getGradeColor(gradeId), borderRadius: 8 * fontScale, paddingHorizontal: 8 * fontScale }}
     >
       <Text
-        maxFontSizeMultiplier={grows}
+        // Scaled here: `maxFontSizeMultiplier` leaves out the line height on Android.
+        allowFontScaling={false}
         numberOfLines={1}
         style={{
           color: band == null ? UNGRADED_TEXT_COLOR : GRADE_TEXT_COLORS[band - 1],
-          fontSize: 12,
+          fontSize: 12 * fontScale,
           fontWeight: '600',
-          lineHeight: 20,
+          lineHeight: 20 * fontScale,
         }}
       >
         {label}
