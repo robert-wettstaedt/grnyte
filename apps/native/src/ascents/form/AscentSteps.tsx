@@ -4,16 +4,17 @@ import { randomUUID } from 'expo-crypto'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { useQueuedSave } from '../../forms/actions/useQueuedSave'
+import { useFormRow } from '../../forms/row/useFormRow'
 import { useSignedIn } from '../../sync/collections'
 import { AscentContext } from './AscentContext'
+import { readAscentRoute } from './device/ascentRoute'
 import { logAscent, type AscentValues } from './device/logAscent'
-import { useAscentRoute } from './device/useAscentRoute'
 
 /** The form that logs a new ascent. It holds the values and the save for all its pages. */
 export function AscentSteps() {
   const db = usePowerSync()
   const { account } = useSignedIn()
-  const route = useAscentRoute(useLocalSearchParams<{ id: string }>().id)
+  const route = useFormRow(readAscentRoute, useLocalSearchParams<{ id: string }>().id, 'guidebook')
   const [today] = useState(() => localIsoDay(new Date()))
   const [first] = useState<AscentValues>({ date: today, notes: '' })
   const [values, setValues] = useState(first)

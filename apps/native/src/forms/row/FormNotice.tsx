@@ -2,13 +2,25 @@ import { useHeaderHeight } from 'expo-router/react-navigation'
 import { useState } from 'react'
 import { Platform, PlatformColor, ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { FormBar } from '../../forms/actions/FormBar'
-import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 import { ContentNotice } from '../../ui/notice/ContentNotice'
+import type { ContentNoticeProps } from '../../ui/notice/props'
+import { FormBar } from '../actions/FormBar'
 
-/** In place of the form when its route is gone. */
-export function RouteNotFound({ onCancel }: { onCancel: () => void }) {
+/** In place of a form that cannot be shown: its row is gone, or the reader may not change it. */
+export function FormNotice({
+  description,
+  heading,
+  icon,
+  onCancel,
+  title,
+}: Pick<ContentNoticeProps, 'description' | 'icon'> & {
+  /** What the notice says first. */
+  heading: string
+  onCancel: () => void
+  /** The form's own, in its bar. */
+  title: string
+}) {
   const { background } = useTheme()
   const { bottom } = useSafeAreaInsets()
   const header = useHeaderHeight()
@@ -29,9 +41,9 @@ export function RouteNotFound({ onCancel }: { onCancel: () => void }) {
           flex: 1,
         }}
       >
-        <ContentNotice announce description={m.error_gone_body()} icon="map-pin-x" title={m.routes_notFound()} />
+        <ContentNotice announce description={description} icon={icon} title={heading} />
       </ScrollView>
-      <FormBar onCancel={onCancel} title={m.ascents_form_newTitle()} />
+      <FormBar onCancel={onCancel} title={title} />
     </>
   )
 }
