@@ -614,6 +614,10 @@ describe('fetching again', () => {
 describe('reads in flight', () => {
   const limits = () => asked.map(({ args }) => args.limit)
 
+  // Fixed above 0: with no jitter a retry falls due in the same millisecond as the cooldown's end.
+  beforeEach(() => void vi.spyOn(Math, 'random').mockReturnValue(0.5))
+  afterEach(() => void vi.restoreAllMocks())
+
   it('are at most four, and the newest waiting read goes next', async () => {
     answers = [pending]
     for (const limit of [1, 2, 3, 4, 5, 6]) shown(() => ({ limit }))
