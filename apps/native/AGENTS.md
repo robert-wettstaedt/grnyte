@@ -75,6 +75,10 @@ By concern, no barrels:
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, in `tiles/` the tile policy
   and its setup, which whatever asks for tiles imports, and, in `src/handoff/`, the directions handoff as plain `.ts`
   rules. Later map layers go into `BaseMap` as children.
+- `src/map/picker/`: `LocationPicker`, a map to pick a spot on. It moves under a fixed pin, and `ref.view().center` is the
+  spot as `[lat, long]`. `start` is read once, so show it only when the saved location is known. `onMoved` says that the reader
+  chose: until then save the location as it was loaded, not the camera's. Its page has to be in `locating`
+  (`map/place/surface.ts`), or no position arrives there.
 - `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for two lines
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
