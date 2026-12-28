@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1735
+x-paths:
+  - .agents/skills/grnyte-verify-native/SKILL.md
+  - .agents/skills/review-loop/SKILL.md
+  - scripts/nativeCleanup.test.ts
+  - AGENTS.md
+skip_specs: true

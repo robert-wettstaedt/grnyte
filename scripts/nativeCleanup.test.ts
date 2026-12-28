@@ -367,6 +367,15 @@ describe('cleanup.sh', () => {
     expect(deletions()).toEqual([`xcrun simctl delete UDID-grnyte-${NAME}`])
   })
 
+  it('never deletes a simulator that all sessions share', () => {
+    simulators('grnyte-shared-iphone-1', 'grnyte-shared-ipad-2', `grnyte-${ISSUE}`)
+
+    const statuses = [NAME, '1', '2'].map((name) => run('all', name).status)
+
+    expect(statuses).toEqual([0, 0, 0])
+    expect(deletions()).toEqual([`xcrun simctl delete UDID-grnyte-${ISSUE}`])
+  })
+
   it('reads a dot in a worktree name as a dot', () => {
     const [dot, dash] = [worktree(`${ISSUE}-v1.2`), worktree(`${ISSUE}-v1-2`)]
     fake('ps', `*) echo "1 node ${dot}/node_modules/.bin/expo"; echo "2 node ${dash}/node_modules/.bin/expo" ;;`)

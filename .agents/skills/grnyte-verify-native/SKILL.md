@@ -103,7 +103,7 @@ check. Report it as "tree checked, speech not heard", and do not hand the rest t
 ## Ground rules
 
 - Simulator or emulator first. Ask for a real phone only for what they cannot show.
-- Simulators and phones are shared between agent sessions. Say when you are done with them.
+- Simulators and phones are shared between agent sessions. Ask before you use one, and say when you are done with it.
 - Build as `apps/native/AGENTS.md` describes. A running app may be older than the source, so rebuild or reload before judging it.
 - In a worktree the env comes from the shell, not a copied `.env`: start Metro and builds with `EXPO_NO_DOTENV=1`.
 - Logins live in memory (`dev-test-login`), not here.
@@ -115,7 +115,7 @@ check. Report it as "tree checked, speech not heard", and do not hand the rest t
 - One native build runs at a time across agent sessions (Gradle, Xcode, `expo run`, `pod install`). Ask before you start one and say when it ends. Metro, bundling, lint and tests run in parallel.
 - Run `./gradlew app:assembleDebug …`, `adb install …`, `adb reverse …` and `phone.sh …` each as its own command, typed that way. A sandbox exception applies only when it covers every command in the call, and a permission rule matches the text as typed, so with `cd <dir> &&`, a pipe, a redirect or an env prefix the call stays sandboxed or stops on a prompt. Change folder in a call of its own, in a worktree shell with `builtin cd -q <absolute path>`.
 - Android: in `apps/native/android`, `./gradlew app:assembleDebug -PreactNativeArchitectures=arm64-v8a --offline --no-daemon`. A reused Gradle daemon does not find `node`, and `--offline` works once the dependencies are cached. The APK lands in `app/build/outputs/apk/debug/`.
-- iOS: `npx expo run:ios --device <UDID> --no-bundler`, on a simulator of your own ("Cleaning up" has its name), as a bare call too: sandboxed, devicectl and the Swift package manager fail. An env prefix such as `CI=1` was fine for this one. Run it as a background task, which keeps the output a redirect would. The simulator tool's `build` action always refuses with "strict sandbox": expected, not a reason to stop.
+- iOS: `npx expo run:ios --device <UDID> --no-bundler`, on the simulator you were given ("The shared simulators"), as a bare call too: sandboxed, devicectl and the Swift package manager fail. An env prefix such as `CI=1` was fine for this one. Run it as a background task, which keeps the output a redirect would. The simulator tool's `build` action always refuses with "strict sandbox": expected, not a reason to stop.
 - A debug build loads its JavaScript from Metro, and its env with it, so a JavaScript-only change needs Metro restarted and the app relaunched, not a build, and only Metro needs `EXPO_NO_DOTENV=1`. Android asks the phone's port 8081: `adb reverse tcp:8081 tcp:<your port>`. iOS: `xcrun simctl launch --terminate-running-process <UDID> rocks.grnyte.dev -RCT_jsLocation localhost:<your port>`, which can hang while the Mac is busy. To keep the port across launches: `xcrun simctl spawn <UDID> defaults write rocks.grnyte.dev RCT_jsLocation localhost:<your port>`, then relaunch, and `defaults delete` it afterwards.
 
 ## The shared phone
@@ -134,14 +134,30 @@ One real Android phone serves every session, and every checkout builds the same 
 - Cleanup after a merge never touches the phone: another session may hold it, and the next `take` replaces the app.
 - After a sign-in form is submitted, the password manager's sheet takes the focus and `uiautomator dump` comes back empty. Close the sheet first.
 
+## The shared simulators
+
+Four simulators serve every session: `grnyte-shared-iphone-1`, `grnyte-shared-iphone-2`, `grnyte-shared-ipad-1` and `grnyte-shared-ipad-2`. The owner allowed them for good in the desktop app's simulator panel, and every new simulator asks them again, so do not create your own. One session uses a simulator at a time, and nothing stops a second one, so ask whoever hands out the shared phone and builds (a project's coordinator, else the owner) and touch only the one you were given. A booted one may be in use: never shut it down or wipe it on your own judgement.
+
+```sh
+xcrun simctl list devices | grep grnyte-shared       # the UDIDs, and which are booted
+xcrun simctl shutdown <UDID>                         # only the one you were given; an error when it is off: fine
+xcrun simctl erase <UDID>                            # the last session's app, login, language and text size
+```
+
+Wipe it when you take it, not when you return it: a session can stop without tidying up. The permission survives the wipe. Then `attach` boots it. Install your own build and set your own Metro port ("Build and run"), because every checkout builds the same app id and an app without a port loads whatever serves 8081. A build you already have goes on a further simulator without a new one: `xcrun simctl install <UDID> <path>`, with the path from `find apps/native/ios/build/DerivedData -name '*.app' -path '*-iphonesimulator/*' -prune`.
+
+When you are done, or while you plan or wait for the owner or a review that does not drive the app: `detach`, `xcrun simctl shutdown <UDID>`, and say it is free. Never delete one: the permission goes with it. `cleanup.sh` leaves them alone. For a review that drives the app, keep the simulator and give the reviewer its UDID and your Metro port. The reviewer uses it as it is, without a wipe or a shutdown, and it stays yours until the loop ends.
+
+A device they do not cover, such as the foldable or the smallest phone, is a simulator of your issue ("Cleaning up" has its name). It asks the owner for permission.
+
 ## Cleaning up
 
-Name what you create after the issue, or nobody can tell later whose it is: `grnyte-<issue>`, or `grnyte-<issue>-<role>` when there are several. That covers simulators (`xcrun simctl create grnyte-<issue> "<device type>"`), Docker containers, networks, volumes and image tags, and files in the temp folder. While an issue has two worktrees, use the worktree's name in place of the number.
+Name what you create after the issue, or nobody can tell later whose it is: `grnyte-<issue>`, or `grnyte-<issue>-<role>` when there are several. That covers simulators for a special device (`xcrun simctl create grnyte-<issue>-<role> "<device type>"`), Docker containers, networks, volumes and image tags, and files in the temp folder. While an issue has two worktrees, use the worktree's name in place of the number.
 
 ```sh
 .agents/skills/grnyte-verify-native/cleanup.sh list <issue>     # what is there, with sizes; deletes nothing
 .agents/skills/grnyte-verify-native/cleanup.sh builds <issue>   # native builds only
-.agents/skills/grnyte-verify-native/cleanup.sh all <issue>      # those, bundlers, simulator, Docker, temp files; the branch once its worktree is gone
+.agents/skills/grnyte-verify-native/cleanup.sh all <issue>      # those, bundlers, its own simulators, Docker, temp files; the branch once its worktree is gone
 ```
 
 - **While the owner is around, builds stay until the merge.** A rebuild costs more than the space.
