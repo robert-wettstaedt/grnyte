@@ -14,7 +14,7 @@
   import { beforeNavigate } from '$app/navigation'
   import { untrack } from 'svelte'
   import { MediaQuery } from 'svelte/reactivity'
-  import { getEnclosingModal, setEnclosingModal } from './layout/depth'
+  import { announceSheet, getEnclosingModal, setEnclosingModal } from './layout/depth'
   import { type Props } from './types'
 
   let { children, open = $bindable(), panel = false, trigger, ...props }: Props = $props()
@@ -41,7 +41,7 @@
   // and cannot know which one it is in.
   const depth = getEnclosingModal()?.depth ?? 0
   let holds = $state(0)
-  setEnclosingModal({
+  const own = {
     depth: depth + 1,
     hold: () => {
       // Taken in an effect, which would otherwise depend on the count it changes.
@@ -49,6 +49,12 @@
       // The press or key that closes the dialog reaches the sheet's own listener after this, so let go behind it.
       return () => setTimeout(() => holds--)
     },
+  }
+  setEnclosingModal(own)
+
+  // Phones only: a desktop panel is not raised above the page, so nothing has to clear it.
+  $effect(() => {
+    if (open && !desktop.current) return announceSheet(own)
   })
 </script>
 

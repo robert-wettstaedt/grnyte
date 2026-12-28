@@ -1,0 +1,169 @@
+import '$lib/components/overlay/Modal/sheetTestEnv'
+import { page } from '$app/state'
+import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import MediaLightboxFixture from './MediaLightbox.fixture.svelte'
+
+vi.mock('$app/state', async () => {
+  const { SvelteURL } = await import('svelte/reactivity')
+  return { page: { url: new SvelteURL('http://localhost/users/1') } }
+})
+vi.mock('$lib/ui/navigation/navigation.svelte', () => ({
+  closeMedia: () => page.url.searchParams.delete('media'),
+  pageMedia: () => {},
+}))
+vi.mock('$lib/ui/context/global.svelte', () => ({
+  getGlobalState: () => ({ user: { id: 1 }, userRegions: [{ permissions: ['region.read'], regionFk: 1 }] }),
+}))
+vi.mock('$lib/entities/guidebook/file/write/writes', () => ({ deleteFile: vi.fn() }))
+vi.mock('$lib/entities/moderation/report/model/resources.svelte', () => ({
+  myOpenReport: () => ({ data: undefined, phase: { empty: true, kind: 'answered' } }),
+}))
+vi.mock('./MediaStage.svelte', () => ({ default: () => {} }))
+vi.mock('../tools/ShareSheet.svelte', () => ({ default: () => {} }))
+
+// The sheet's branch is a lazy chunk: loaded up front, a slow machine cannot outlast the wait for it to open.
+beforeAll(() => import('$lib/components/overlay/Modal/Modal.mobile.svelte'))
+
+beforeEach(() => page.url.searchParams.delete('media'))
+
+// On the reader's own ascent, so the viewer offers its delete step.
+const file = (id: string) =>
+  ({ ascentCreatedBy: 1, createdAt: 0, id, path: 'a.jpg', regionFk: 1, uploader: { id: 1 } }) as unknown as MediaFile
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+const sheet = () => document.querySelector<HTMLElement>('.bottom-sheet')
+
+const viewer = () => document.querySelector<HTMLElement>('[role="dialog"].text-white')
+
+const level = (element: HTMLElement) => Number(element.style.zIndex)
+
+const photo = (id: string) => screen.getByRole('button', { hidden: true, name: `Photo ${id}` })
+
+const show = (id: string) => page.url.searchParams.set('media', id)
+
+// The libraries start listening for keys and presses on timers of their own.
+async function open(from: 'page' | 'sheet') {
+  const view = render(MediaLightboxFixture, {
+    items: [file('a'), file('b')],
+    open: show,
+  })
+  if (from === 'sheet') {
+    await fireEvent.click(screen.getByRole('button', { name: 'Open sheet' }))
+    await waitFor(() => expect(sheet()).not.toBeNull())
+    await wait(150)
+  }
+  photo('a').focus()
+  await fireEvent.click(photo('a'))
+  await waitFor(() => expect(viewer()?.contains(document.activeElement)).toBe(true))
+  await wait(100)
+  return view
+}
+
+let restore = () => {}
+afterEach(() => restore())
+
+const positioner = () => viewer()!.parentElement!
+
+const escape = () => fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+
+async function closeViewer() {
+  await escape()
+  await waitFor(() => expect(viewer()).toBeNull())
+  await wait(50)
+}
+
+describe('the viewer opened from a sheet', () => {
+  it('is above the sheet, and its delete step above it', async () => {
+    await open('sheet')
+    expect(level(positioner())).toBeGreaterThan(level(sheet()!))
+
+    await fireEvent.click(screen.getByLabelText('Delete'))
+    const step = await screen.findByRole('dialog', { hidden: true, name: 'Delete media' })
+
+    expect(level(step.parentElement!)).toBeGreaterThan(level(positioner()))
+  })
+
+  it('closes alone on Escape, and lets the sheet close on the next one', async () => {
+    await open('sheet')
+
+    await closeViewer()
+    expect(sheet()).not.toBeNull()
+
+    await escape()
+    await waitFor(() => expect(sheet()).toBeNull())
+  })
+})
+
+it('has no level of its own when opened from the page', async () => {
+  await open('page')
+
+  expect(positioner().style.zIndex).toBe('')
+})
+
+// What opens from the viewer there (Share, tooltips) has a fixed level just above its usual one.
+it('has no level of its own when opened from a desktop panel', async () => {
+  const mobile = window.matchMedia
+  restore = () => (window.matchMedia = mobile)
+  window.matchMedia = ((query: string) => ({ ...mobile(query), matches: query.includes('min-width') })) as never
+  render(MediaLightboxFixture, { items: [file('a')], open: show })
+  await fireEvent.click(screen.getByRole('button', { name: 'Open sheet' }))
+  await screen.findByRole('dialog', { name: 'Sheet' })
+  await fireEvent.click(photo('a'))
+  await waitFor(() => expect(viewer()).not.toBeNull())
+
+  expect(sheet()).toBeNull()
+  expect(positioner().style.zIndex).toBe('')
+})
+
+it('gives focus back to the photo on a page that was opened on an unknown one', async () => {
+  show('gone')
+  await open('page')
+
+  await closeViewer()
+
+  expect(document.activeElement).toBe(photo('a'))
+})
+
+describe.each(['page', 'sheet'] as const)('closing the viewer opened from the %s', (from) => {
+  it('gives focus back to the photo', async () => {
+    await open(from)
+
+    await closeViewer()
+
+    expect(document.activeElement).toBe(photo('a'))
+  })
+
+  // A delete syncs the file out, and only then does the viewer go back in history, which drops focus.
+  it('gives focus to what is around a photo that is gone', async () => {
+    const { rerender } = await open(from)
+    const around = photo('a').parentElement
+
+    await rerender({ items: [file('b')] })
+    await wait(50)
+    ;(document.activeElement as HTMLElement).blur()
+    page.url.searchParams.delete('media')
+    await wait(50)
+
+    expect(document.activeElement).toBe(around)
+  })
+})
+
+// Deleted on another device: the viewer goes, `?media` stays.
+it('gives focus back when the photo goes, and to the next photo opened after it', async () => {
+  const { rerender } = await open('page')
+  const around = photo('a').parentElement
+
+  await rerender({ items: [file('b')] })
+  await wait(50)
+  expect(document.activeElement).toBe(around)
+
+  photo('b').focus()
+  await fireEvent.click(photo('b'))
+  await waitFor(() => expect(viewer()?.contains(document.activeElement)).toBe(true))
+  await wait(100)
+  await closeViewer()
+  expect(document.activeElement).toBe(photo('b'))
+})

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state'
+  import { returnFocus } from '$lib/components/overlay/returnFocus'
   import MediaViewer from '$lib/entities/guidebook/file/media/viewer/MediaViewer.svelte'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
   import { closeMedia, pageMedia } from '$lib/ui/navigation/navigation.svelte'
@@ -16,7 +17,21 @@
 
   const { items, shareText = '' }: Props = $props()
 
-  const openFile = $derived(items.find((file) => file.id === page.url.searchParams.get('media')))
+  const openId = $derived(page.url.searchParams.get('media'))
+  const openFile = $derived(items.find((file) => file.id === openId))
+
+  const showing = $derived(openFile != null)
+
+  // Not the viewer's to do: deleting its file unmounts it before `?media` goes, and that navigation drops focus again.
+  let giveBack: (() => void) | undefined
+  $effect(() => {
+    if (showing) {
+      giveBack = returnFocus(document.activeElement, null)
+      return
+    }
+    void openId
+    giveBack?.()
+  })
 </script>
 
 {#if openFile != null}

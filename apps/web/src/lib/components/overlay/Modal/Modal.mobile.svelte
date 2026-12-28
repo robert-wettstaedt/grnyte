@@ -46,7 +46,7 @@
   // This sheet's own pill: what it renders holds it, drawn above its own backdrop.
   const pill = createPillSurface()
 
-  // Only sheets with a scrim are raised; without one there is nothing to cover and the library's own z-index is right.
+  // Without a scrim, a sheet on the page has nothing to cover, and the library's own z-index is right.
   const scrim = $derived(scrimLevel(depth))
 
   /** Whether the press that is about to become a click went down on the scrim itself. */
@@ -164,7 +164,7 @@
 {#snippet content()}
   <BottomSheet.Sheet
     class="preset-filled-surface-50-950! keyboard-aware modal-sheet"
-    style={backdrop ? `z-index: ${scrim + 1}` : ''}
+    style={backdrop || depth > 0 ? `z-index: ${scrim + 1}` : ''}
   >
     <div
       class="preset-filled-surface-50-950 border-surface-100-900 flex shrink-0 items-center justify-between border-b-2 px-4 py-2"

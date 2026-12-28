@@ -5,6 +5,7 @@
   // A confirm step out on the page, one there that is not modal, one in a sheet, and one in a sheet opened from that sheet.
   let sheet = $state(false)
   let nested = $state(false)
+  let plain = $state(false)
 </script>
 
 {#snippet step(name: string, modal?: boolean)}
@@ -35,5 +36,12 @@
     {/snippet}
 
     {@render step('nested')}
+  </Modal>
+
+  <!-- Without a scrim, as the media viewer's playback speed. -->
+  <Modal bind:open={plain} title="Plain">
+    {#snippet trigger(props)}
+      <button {...props} onclick={() => (plain = true)} type="button">Open plain</button>
+    {/snippet}
   </Modal>
 </Modal>
