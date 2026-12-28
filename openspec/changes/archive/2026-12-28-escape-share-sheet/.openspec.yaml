@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1745
+x-paths:
+  - apps/web/src/lib/entities/guidebook/file/media/viewer/**
+  - apps/web/src/lib/components/overlay/Modal/sheetTestEnv.ts
+  - apps/web/src/lib/components/overlay/Modal/Modal.svelte.test.ts

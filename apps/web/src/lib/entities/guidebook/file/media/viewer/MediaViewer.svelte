@@ -60,6 +60,12 @@
   const stacking = sheet && `z-index: ${scrimLevel(sheet.depth) - 1}`
   $effect(() => sheet?.hold())
 
+  // A phone sheet above the viewer answers Escape itself, but the dialog hears the key first and does not know the sheet.
+  const onEscapeKeyDown = (event: KeyboardEvent) => {
+    const top = getTopSheet()
+    if (top && top !== sheet) event.preventDefault()
+  }
+
   // Which sibling is centred. Owned locally so the carousel is instant; the `?media=`
   // sync (onNavigate) trails it, and an external change to `file` (back/deep-link) folds
   // back in here. The effect reads `file.id`/`siblings` only (not currentIndex) so a
@@ -352,6 +358,7 @@
   closeOnInteractOutside={false}
   trapFocus={false}
   initialFocusEl={() => deck ?? null}
+  {onEscapeKeyDown}
 >
   <Portal>
     <Dialog.Positioner class="fixed inset-0 z-50" style={stacking}>

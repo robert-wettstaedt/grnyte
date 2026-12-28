@@ -16,5 +16,9 @@ globalThis.ResizeObserver = class {
   unobserve() {}
 } as never
 
+export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export const sheets = () => [...document.querySelectorAll<HTMLElement>('.bottom-sheet')]
+
 // An opened sheet schedules an uncancellable 100ms focus timer that reads `document`; let it fire before jsdom goes.
-afterAll(() => new Promise((resolve) => setTimeout(resolve, 150)))
+afterAll(() => wait(150))
