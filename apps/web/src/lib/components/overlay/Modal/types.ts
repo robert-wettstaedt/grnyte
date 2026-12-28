@@ -5,6 +5,8 @@ import type { SvelteHTMLElements } from 'svelte/elements'
 export interface MobileProps extends Props {
   /** Stack level, resolved by `Modal.svelte` from the sheets around it. Never a caller's to pass. */
   depth?: number
+  /** A dialog is open above this sheet, which then ignores outside presses and Escape. From `Modal.svelte` too. */
+  held?: boolean
 }
 
 export interface Props {
