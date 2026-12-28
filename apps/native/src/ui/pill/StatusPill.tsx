@@ -8,8 +8,15 @@ import type { PillOffer } from './pill'
 /** Material's pressed state: the content's colour at 10 %. */
 const RIPPLE_ALPHA = 0.1
 
-/** The pill itself: an action is one button, a dismissible state a label with a button that ends it, a status only text. */
-export function StatusPill({ offer }: { offer: PillOffer }) {
+/** Lies on a screen by itself, never among the offers of a pill that comes and goes. */
+interface Hint {
+  kind: 'hint'
+  label: string
+}
+
+/** The pill itself: an action is one button, a dismissible state a label with a button that ends it, a status
+ *  text with a spinner, a hint only text. */
+export function StatusPill({ offer }: { offer: Hint | PillOffer }) {
   const { muted, onTint, surface, text, tint } = useTheme()
 
   if (offer.kind === 'action') {
@@ -71,8 +78,12 @@ export function StatusPill({ offer }: { offer: PillOffer }) {
       style={[styles.pill, { backgroundColor: surface }]}
       testID="pillStatus"
     >
-      <ActivityIndicator color={muted} size="small" />
-      <Text maxFontSizeMultiplier={MAX_TEXT_SCALE} numberOfLines={2} style={[styles.label, { color: text }]}>
+      {offer.kind !== 'hint' && <ActivityIndicator color={muted} size="small" />}
+      <Text
+        maxFontSizeMultiplier={MAX_TEXT_SCALE}
+        numberOfLines={2}
+        style={[styles.label, offer.kind === 'hint' && styles.centred, { color: text }]}
+      >
         {statusLabel(offer)}
       </Text>
     </View>
@@ -83,10 +94,11 @@ export function StatusPill({ offer }: { offer: PillOffer }) {
 export const announcementOf = (offer: PillOffer) =>
   offer.kind === 'dismiss' ? offer.announcement : offer.kind === 'action' ? offer.label : statusLabel(offer)
 
-const statusLabel = (offer: Extract<PillOffer, { kind: 'status' | 'syncing' }>) =>
+const statusLabel = (offer: Extract<PillOffer, { kind: 'status' | 'syncing' }> | Hint) =>
   offer.kind === 'syncing' ? m.common_syncing() : offer.label
 
 const styles = StyleSheet.create({
+  centred: { textAlign: 'center' },
   // Keeps the ripple inside the corners. On iOS it would cut off the shadow.
   clip: Platform.select({ android: { overflow: 'hidden' }, default: {} }),
   close: { alignItems: 'center', height: 48, justifyContent: 'center', width: 48 },

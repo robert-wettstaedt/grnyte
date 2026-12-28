@@ -4,12 +4,11 @@ import { CRAG, CRAG_CENTRE, WIDE } from './fixture'
 import { MarkerMap } from './MarkerMap'
 import type { Place } from './places/places'
 
-/** Zoom as the shared rules count it; MapLibre's is one less. */
 function Crag({ at, open, places = CRAG, zoom }: { at?: string; open?: string; places?: Place[]; zoom: number }) {
+  const [long, lat] = places.find(({ key }) => key === at)?.at ?? CRAG_CENTRE
   const [selected, setSelected] = useState<Place | undefined>(places.find(({ key }) => key === open))
   return (
     <MarkerMap
-      at={{ center: places.find(({ key }) => key === at)?.at ?? CRAG_CENTRE, zoom: zoom - 1 }}
       // A sheet over the lower third.
       bottom={280}
       covered={[60, 0, 280, 0]}
@@ -24,6 +23,7 @@ function Crag({ at, open, places = CRAG, zoom }: { at?: string; open?: string; p
       onSelect={setSelected}
       places={places}
       selected={selected}
+      start={{ center: [lat, long], zoom }}
     />
   )
 }

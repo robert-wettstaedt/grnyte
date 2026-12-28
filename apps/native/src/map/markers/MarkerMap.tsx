@@ -14,7 +14,7 @@ import {
   type ViewStateChangeEvent,
 } from '@maplibre/maplibre-react-native'
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react'
-import { Animated, StyleSheet, View, type NativeSyntheticEvent } from 'react-native'
+import { Animated, StyleSheet, useWindowDimensions, View, type NativeSyntheticEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ROUND_BUTTON, RoundButton } from '../../button/RoundButton'
 import { switchedOn } from '../../feedback/haptics'
@@ -22,7 +22,9 @@ import { m } from '../../paraglide/messages'
 import { useWindowSize } from '../../shell/useWindowSize'
 import { useSpring } from '../../ui/motion/useSpring'
 import { BaseMap } from '../BaseMap'
+import { aimAt, picksSpot } from '../camera/aim'
 import { focusOf } from '../camera/focus'
+import { createRest } from '../camera/rest'
 import { createView, type MapHandle, type MapView, type Padding } from '../camera/view'
 import { CREDIT_LINE, CREDIT_SPACE } from '../layers/credits/CreditCorner'
 import { MARKERS, type LayerView } from '../layers/entries'
@@ -46,12 +48,19 @@ const MAX_ZOOM = 23
 /** Kept free around a place opened from outside the map: its name hangs below it. */
 const FOCUS_MARGIN = 40
 
+interface Aim {
+  /** The map moved because the reader wanted it to: by hand, to a tapped spot or to where they stand. */
+  onMoved: () => void
+  /** The map starts to move under a hand or after a tap, and comes to rest. */
+  onMoving: (moving: boolean) => void
+}
+
 interface Props {
+  /** The reader picks the point in the map's middle: a tap brings its spot there, and nothing opens. */
+  aim?: Aim
   /** `selected` was opened from outside the map, or "Show on map" was pressed: the camera frames it, or goes to `view`.
    *  Asking again counts `request` up. */
   asked?: { key: string; request: number; view?: MapView }
-  /** Where the map starts instead of on its content, in MapLibre's zoom. */
-  at?: { center: [long: number, lat: number]; zoom: number }
   /** Points at the bottom that the tab bar or an open place covers: the credit and the buttons stand above. The safe area
    *  unless given. */
   bottom?: number
@@ -64,10 +73,10 @@ interface Props {
   /** Points of each edge kept free around the content the map starts on. */
   margins?: Padding
   onCredits: () => void
-  /** The layers button, with what the map shows. */
-  onLayers: (view: LayerView) => void
+  /** The layers button, with what the map shows. No button without it. */
+  onLayers?: (view: LayerView) => void
   /** A tap on a place, or on nothing. */
-  onSelect: (place: Place | undefined) => void
+  onSelect?: (place: Place | undefined) => void
   places: Place[]
   /** Says where the map looks now. */
   ref?: Ref<MapHandle>
@@ -76,12 +85,14 @@ interface Props {
    *  `request`, only if none shows, and not after the reader has moved the map since. */
   searched?: { at?: readonly LonLat[]; request: number }
   selected?: Place
+  /** Where the map starts instead of on its content. */
+  start?: MapFocus
 }
 
 /** A base map with the guidebook's markers, its camera moved by the shared rules only (`map/camera-ownership`). */
 export function MarkerMap({
+  aim,
   asked,
-  at,
   bottom: barred,
   covered = [0, 0, 0, 0],
   hidden,
@@ -95,6 +106,7 @@ export function MarkerMap({
   regionLayers,
   searched,
   selected,
+  start: first,
 }: Props) {
   const insets = useSafeAreaInsets()
   const bottom = barred ?? insets.bottom
@@ -105,7 +117,10 @@ export function MarkerMap({
   const [{ attach, camera, view }] = useState(() => createRig(setFollowing))
   const [size, setSize] = useState<[number, number]>([0, 0])
   /** Set once the map's size is known and something had the chance to frame it, so its first frame is in place. */
-  const [start, setStart] = useState<{ view?: InitialViewState }>()
+  const [start, setStart] = useState<{ scale: number; view?: InitialViewState }>()
+  // A new display density makes a new map (`BaseMap`): it starts where the one before looked.
+  const { scale } = useWindowDimensions()
+  if (start != null && start.scale !== scale) setStart({ scale, view: view.first() })
   const [zoom, setZoom] = useState(0)
   const marked = !hidden?.has(MARKERS)
   /** No height for the buttons above the credit: they stand beside it. */
@@ -141,11 +156,7 @@ export function MarkerMap({
       const focus = searchedFocus(searched.at, searched.request)
       return focus == null ? {} : { claim: { key: `search:${searched.request}`, kind: 'entity' }, focus }
     }
-    if (at == null || start != null) return {}
-    return {
-      claim: { key: 'start', kind: 'reader' },
-      focus: { center: [at.center[1], at.center[0]], zoom: toShared(at.zoom) },
-    }
+    return first == null || start != null ? {} : { claim: { key: 'start', kind: 'reader' }, focus: first }
   }
 
   /** Decided once per search: what changes the drawn places later must not move the map again. */
@@ -209,6 +220,22 @@ export function MarkerMap({
   })
   useEffect(() => onSize(), [size])
 
+  const onRest = useEffectEvent(async ({ isMoving }: ReturnType<typeof createRest>) => {
+    const now = await map.current?.getViewState()
+    // It moves again: the answer is old.
+    if (now == null || isMoving()) return
+    // As by hand: it ends the move that the view still counts on.
+    view.seen({ byHand: true, center: now.center, zoom: now.zoom })
+    aim?.onMoving(false)
+  })
+  const rest = useRef<ReturnType<typeof createRest>>(undefined)
+  useEffect(() => {
+    const next = createRest(() => void onRest(next))
+    rest.current = next
+    return next.ended
+    // With a new density the map it would ask is another one.
+  }, [scale])
+
   function onMoving({ nativeEvent }: NativeSyntheticEvent<ViewStateChangeEvent>) {
     const { center, userInteraction, zoom: at } = nativeEvent
     if (userInteraction) {
@@ -216,19 +243,34 @@ export function MarkerMap({
       movedIn.current = searched?.request
     }
     view.seen({ byHand: userInteraction, center, zoom: at })
+    rest.current?.moved()
+    // Positions keep arriving: the pin would hop with each.
+    if (!camera.isFollowingLocation) aim?.onMoving(true)
+  }
+
+  /** Not at the start of a move: a finger that only rests starts one too. */
+  function onMovedOn(event: NativeSyntheticEvent<ViewStateChangeEvent>) {
+    onMoving(event)
+    const { userInteraction: byHand } = event.nativeEvent
+    if (picksSpot({ byHand, following: camera.isFollowingLocation, position: location.position })) aim?.onMoved()
   }
 
   async function onPress({ nativeEvent: { lngLat, point } }: NativeSyntheticEvent<PressEvent>) {
     if (map.current == null) return
+    if (aim != null) {
+      aimAt(camera, view, lngLat)
+      rest.current?.moved()
+      return aim.onMoved()
+    }
     // Nothing to hit, but a tap still lowers the sheet of the open place.
-    if (!marked) return onSelect(undefined)
+    if (!marked) return onSelect?.(undefined)
     const [named, nativeZoom] = await Promise.all([
       map.current.queryRenderedFeatures(point, { layers: nameLayerIds(layerPlan(places), selected?.key) }),
       map.current.getZoom(),
     ])
     const names = named.map(({ properties }) => String(properties?.key))
     const place = tappedPlace(places, { finger: lngLat, names, selected: selected?.key, zoom: toShared(nativeZoom) })
-    onSelect(place)
+    onSelect?.(place)
     if (place != null) reveal(place)
   }
 
@@ -238,7 +280,7 @@ export function MarkerMap({
   }
 
   async function openLayers() {
-    if (map.current == null) return
+    if (map.current == null || onLayers == null) return
     const [bounds, nativeZoom] = await Promise.all([map.current.getBounds(), map.current.getZoom()])
     onLayers({ bounds, zoom: toShared(nativeZoom) })
   }
@@ -251,13 +293,18 @@ export function MarkerMap({
         setSize(next)
         if (start != null) return view.resize(next, margins)
         frame(next)
-        const first = view.first()
-        setZoom(Math.floor(toShared(first?.zoom ?? 0)))
-        setStart({ view: first })
+        const framed = view.first()
+        setZoom(Math.floor(toShared(framed?.zoom ?? 0)))
+        setStart({ scale, view: framed })
       }}
       style={StyleSheet.absoluteFill}
     >
-      <ZoomActions bottom={bottom} onZoom={(levels) => camera.zoomBy(view, levels)} top={margins[0]} />
+      <ZoomActions
+        bottom={bottom}
+        onPick={aim?.onMoved}
+        onZoom={(levels) => camera.zoomBy(view, levels)}
+        top={margins[0]}
+      />
       {start != null && (
         <BaseMap
           bottom={bottom}
@@ -282,11 +329,13 @@ export function MarkerMap({
           onCredits={onCredits}
           onPress={(event) => void onPress(event)}
           onRegionDidChange={(event) => {
-            onMoving(event)
+            onMovedOn(event)
+            rest.current?.ended()
+            aim?.onMoving(false)
             // Whole levels: the zoom only orders which images are drawn next.
             setZoom(Math.floor(toShared(event.nativeEvent.zoom)))
           }}
-          onRegionIsChanging={onMoving}
+          onRegionIsChanging={onMovedOn}
           onRegionWillChange={onMoving}
           ref={map}
           regionLayers={regionLayers}
@@ -305,7 +354,9 @@ export function MarkerMap({
           transform: [{ translateY }],
         }}
       >
-        <RoundButton icon="layers" label={m.map_toggleLayers()} onPress={() => void openLayers()} testID="layers" />
+        {onLayers != null && (
+          <RoundButton icon="layers" label={m.map_toggleLayers()} onPress={() => void openLayers()} testID="layers" />
+        )}
         <RoundButton
           active={following}
           icon="locate"

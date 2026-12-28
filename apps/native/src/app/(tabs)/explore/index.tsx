@@ -1,3 +1,4 @@
+import type { MapFocus } from '@grnyte/shared/map/camera'
 import { isParsedFilterActive } from '@grnyte/shared/map/explore/filter'
 import { useNavigation, usePathname } from 'expo-router'
 import { StackActions } from 'expo-router/react-navigation'
@@ -15,6 +16,7 @@ import { useExplore } from '../../../map/explore/state'
 import { useRegionLayers } from '../../../map/layers/region/useRegionLayers'
 import { useMapLayers } from '../../../map/layers/state'
 import { useMapLocation } from '../../../map/location/read/LocationProvider'
+import { toShared } from '../../../map/markers/layout/bands'
 import { MarkerMap } from '../../../map/markers/MarkerMap'
 import { RESULTS } from '../../../map/place/history'
 import { PlacePanel } from '../../../map/place/panel/PlacePanel'
@@ -30,7 +32,7 @@ const LOADING: PillOffer = { kind: 'syncing' }
 
 // Metro started with `EXPO_PUBLIC_MAP_AT=<long>,<lat>,<zoom>` starts there: one region is measured that way.
 const [long, lat, zoom] = (process.env.EXPO_PUBLIC_MAP_AT ?? '').split(',').map(Number)
-const AT = Number.isFinite(zoom) ? { center: [long, lat] as [number, number], zoom } : undefined
+const START: MapFocus | undefined = Number.isFinite(zoom) ? { center: [lat, long], zoom: toShared(zoom) } : undefined
 
 /** The reader's regions on the map. */
 // fallow-ignore-next-line complexity -- lays out what lies over the map; checked on devices, its rules have tests
@@ -111,7 +113,6 @@ export default function Explore() {
                 ? undefined
                 : { ...history.move, key: front }
             }
-            at={AT}
             bottom={arrived ? covers : bottom}
             covered={[above, 0, covers, cover.left]}
             hidden={hidden}
@@ -132,6 +133,7 @@ export default function Explore() {
             regionLayers={regionLayers}
             searched={searched}
             selected={place}
+            start={START}
           />
         </View>
       )}

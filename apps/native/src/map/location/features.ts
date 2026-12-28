@@ -24,6 +24,9 @@ const OLD = 600_000
 
 export const isOld = (taken: number, now: number) => now - taken > OLD
 
+/** Whether the map shows a position as old. Not an approximate one: Android hands those out once in ten minutes. */
+export const looksStale = ({ approximate, stale }: Position) => stale === true && !approximate
+
 const EARTH_RADIUS = 6378137
 const STEPS = 64
 
@@ -32,8 +35,7 @@ const STEPS = 64
 export function positionFeatures(position: Position | undefined): GeoJSON.FeatureCollection {
   if (position == null) return { features: [], type: 'FeatureCollection' }
   const { accuracy = 0, approximate, at, heading } = position
-  // Not an approximate one: Android hands those out once in ten minutes.
-  const stale = position.stale === true && !approximate
+  const stale = looksStale(position)
   const circle: GeoJSON.Feature[] =
     accuracy > 0
       ? [

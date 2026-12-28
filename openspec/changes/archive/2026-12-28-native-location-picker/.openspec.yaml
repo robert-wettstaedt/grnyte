@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-28
+skip_specs: true
+x-issue: 1655
+x-paths:
+  - apps/native/src/map/picker/**
+  - apps/native/src/map/markers/MarkerMap*
+  - apps/native/src/map/camera/**
+  - apps/native/src/map/ZoomActions.tsx
+  - apps/native/src/map/location/features.ts
+  - apps/native/src/app/(tabs)/explore/index.tsx
+  - apps/native/src/ui/pill/StatusPill*
+  - apps/native/AGENTS.md

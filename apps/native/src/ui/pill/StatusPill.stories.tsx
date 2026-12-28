@@ -19,6 +19,7 @@ type Story = StoryObj<typeof meta>
 
 export const Syncing: Story = {}
 export const Status: Story = { args: { offer: { kind: 'status', label: 'Uploading 2 of 12 changes' } } }
+export const Hint: Story = { args: { offer: { kind: 'hint', label: 'Move the map to set the location' } } }
 export const Action: Story = {
   args: { offer: { icon: 'arrow-up-down', kind: 'action', label: '3 new', onPress: () => {} } },
 }

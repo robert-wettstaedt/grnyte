@@ -141,6 +141,8 @@ describe('before the map has a view', () => {
     expect(view.first()!.center[1]).toBeCloseTo(57)
     vi.advanceTimersByTime(300)
     expect(camera.isFraming).toBe(false)
+    // The blocks can arrive after it: a map one picks on would lose its spot.
+    expect(camera.fitContent(view, [[50, 10]])).toBe(false)
   })
 
   it('ends a move it cannot make', () => {
