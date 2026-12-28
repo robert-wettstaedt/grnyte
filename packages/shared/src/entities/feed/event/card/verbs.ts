@@ -36,7 +36,7 @@ export const REFINABLE: ReadonlySet<EventVerb> = new Set<EventVerb>(['add', 'cre
  * The label, icon and change-line shape for one changed column.
  *
  * The shape is declared here rather than mapped somewhere else, so a column states how it
- * renders where it states what it is called. The web's `change.ts` reads this and needs no table of its
+ * renders where it states what it is called. `changeViews` reads this and needs no table of its
  * own; a shape it does not handle is a compile error rather than a silently plain-text row.
  */
 export interface VerbField {

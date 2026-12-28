@@ -50,6 +50,7 @@
     "@powersync/common": "2.5.0",
     "@tanstack/db": "0.15.1",
     "@tanstack/powersync-db-collection": "0.2.12",
+    "diff": "^9.0.0",
     "emoji-regex": "^11.0.0",
     "mdast-util-find-and-replace": "^3.0.2",
     "remark-gfm": "^4.0.1",

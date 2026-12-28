@@ -11,8 +11,8 @@
  */
 import { ascentTypeEnum } from '$lib/infra/db/schema/schema'
 import { VERBS, WRITTEN_ROWS, type VerbEntry } from '@grnyte/shared/entities/feed/event/card/verbs'
+import { changeViews } from '@grnyte/shared/entities/feed/event/change/change'
 import { describe, expect, it } from 'vitest'
-import { changeViews } from '../../change/change'
 
 // The catalogue is `as const`, so its element type is a union in which only some members declare
 // `columnName` or `value`. Reads of those two go through `WRITTEN_ROWS`, the same entries widened
