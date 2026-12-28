@@ -60,6 +60,10 @@
   const stacking = sheet && `z-index: ${scrimLevel(sheet.depth) - 1}`
   $effect(() => sheet?.hold())
 
+  // A modal desktop panel's trap keeps the focus until another takes over. Asked before the viewer renders. Phone
+  // sheets are aria-modal too, but have no data-state.
+  const overPanel = document.querySelector('[aria-modal="true"][data-state="open"]') != null
+
   // A phone sheet above the viewer answers Escape itself, but the dialog hears the key first and does not know the sheet.
   const onEscapeKeyDown = (event: KeyboardEvent) => {
     const top = getTopSheet()
@@ -102,6 +106,8 @@
     () => currentFile.id,
   )
   const reportedClaim = $derived(reportClaim(reported.data != null, reported.phase))
+  // Out of the Tab order by hand: the focus trap counts a link that is only invisible as a stop.
+  const reportHeld = $derived(reportedClaim == null ? { style: 'visibility: hidden', tabindex: -1 } : {})
   // Only route videos carry a source (ascent clips are your own footage, and their picker
   // never asks for one). An unset `ascentCreatedBy` is what says "not ascent media".
   const canEditSource = $derived(canEdit && currentFile.bunnyStreamFk != null && currentFile.ascentCreatedBy == null)
@@ -226,6 +232,8 @@
   // Opening focuses the deck, not the first control: a focused control would hold the chrome up
   // on a deep link or keyboard open, and take Space away from playback.
   let deck = $state<HTMLElement>()
+  // False once the deck is gone: a delete step unmounting with the viewer hands the focus back, and the library would throw.
+  const initialFocusEl = () => (deck?.isConnected ? deck : false) as never
 
   const chrome = createMediaChrome()
   onDestroy(() => chrome.destroy())
@@ -342,11 +350,10 @@
      Escape or a vertical drag, never an outside tap. Left on, a tap on the portaled Share
      sheet (a body-level sibling, so "outside" to zag) would close the whole viewer.
 
-     trapFocus is off for the same reason, and it is the other half of the same fix as the
-     pointer-events rule in Modal.mobile: the sheets this viewer opens (share, source) are
-     portaled to the body, so the trap reads their fields as "outside" and yanks focus back
-     to the toolbar the instant one is tapped, making the source input impossible to type in.
-     The prop is read once when the dialog opens, so this cannot be toggled per sheet.
+     trapFocus is on only over a desktop panel, whose own trap would keep the focus. A trap follows
+     the desktop popovers, but reads a phone sheet's fields as outside and takes the focus from
+     them (the other half is the pointer-events rule in Modal.mobile). It is read once, when the
+     dialog opens, and a turned phone swaps popovers for sheets: so not on every desktop page.
      Screen readers still don't see those sheets (zag aria-hides everything outside a modal
      dialog's content, with no way to exempt a portal); that predates the source editor. -->
 <Dialog
@@ -356,8 +363,8 @@
     if (!event.open) onClose()
   }}
   closeOnInteractOutside={false}
-  trapFocus={false}
-  initialFocusEl={() => deck ?? null}
+  trapFocus={overPanel}
+  {initialFocusEl}
   {onEscapeKeyDown}
 >
   <Portal>
@@ -438,7 +445,7 @@
               <!-- Held in place, unsaid, until the caller's reports answer: "Report…" would claim none. -->
               <MediaToolTip label={reportedClaim === 'reported' ? m.reports_reported() : m.reports_entry()}>
                 <a
-                  style:visibility={reportedClaim == null ? 'hidden' : undefined}
+                  {...reportHeld}
                   aria-label={reportedClaim === 'reported' ? m.reports_reported() : m.reports_entry()}
                   class={MEDIA_TOOL}
                   href={resolve('/(app)/report/[kind=removable]/[id]', { id: currentFile.id, kind: 'file' })}

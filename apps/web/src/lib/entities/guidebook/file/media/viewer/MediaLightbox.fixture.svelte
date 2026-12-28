@@ -4,7 +4,14 @@
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
   import MediaLightbox from './MediaLightbox.svelte'
 
-  const { items, open }: { items: MediaFile[]; open: (id: string) => void } = $props()
+  interface Props {
+    /** The viewer is rendered in the sheet's body, as a block's log does, instead of beside the sheet. */
+    inside?: boolean
+    items: MediaFile[]
+    open: (id: string) => void
+  }
+
+  const { inside = false, items, open }: Props = $props()
 
   let sheet = $state(false)
 </script>
@@ -28,7 +35,13 @@
     {#snippet trigger()}{/snippet}
 
     {@render photos()}
+
+    {#if inside}
+      <MediaLightbox {items} />
+    {/if}
   </Modal>
 
-  <MediaLightbox {items} />
+  {#if !inside}
+    <MediaLightbox {items} />
+  {/if}
 </main>

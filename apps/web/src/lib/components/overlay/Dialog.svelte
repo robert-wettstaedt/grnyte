@@ -11,8 +11,11 @@
 
   type Action = () => Promise<unknown> | void
 
-  // Decided here, so a caller cannot pass the library's own: where focus goes back to, and a press beside the card.
-  interface Props extends Omit<DialogRootProps, 'closeOnInteractOutside' | 'finalFocusEl' | 'restoreFocus'> {
+  // Decided here, so a caller cannot pass the library's own: where focus stays and goes back to, and a press beside it.
+  interface Props extends Omit<
+    DialogRootProps,
+    'closeOnInteractOutside' | 'finalFocusEl' | 'restoreFocus' | 'trapFocus'
+  > {
     content?: Snippet
     /** The main action deletes, removes or leaves, so it renders in the error colour. */
     destructive?: boolean
@@ -92,9 +95,17 @@
   </button>
 {/snippet}
 
-<!-- In a sheet, the backdrop closes it on the finished tap: the library closes on the press, and its click would then
+<!-- trapFocus also for a step that is not modal: the media viewer's, whose own trap would not let Tab back into it.
+     In a sheet, the backdrop closes it on the finished tap: the library closes on the press, and its click would then
      reach the sheet, which takes pointer events again while the page under a dialog has none. -->
-<Dialog {...props} {...sheet && { closeOnInteractOutside: false }} {open} onOpenChange={setOpen} restoreFocus={false}>
+<Dialog
+  {...props}
+  {...sheet && { closeOnInteractOutside: false }}
+  {open}
+  onOpenChange={setOpen}
+  restoreFocus={false}
+  trapFocus
+>
   {#if trigger != null}
     <Dialog.Trigger element={trigger} onclick={(event) => (pressed = event.currentTarget)} />
   {/if}

@@ -1,8 +1,8 @@
 import { page } from '$app/state'
 import { sheets, wait } from '$lib/components/overlay/Modal/sheetTestEnv'
 import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import MediaLightboxFixture from './MediaLightbox.fixture.svelte'
 
 vi.mock('$app/state', async () => {
@@ -18,14 +18,22 @@ vi.mock('$lib/ui/context/global.svelte', () => ({
 }))
 vi.mock('$lib/entities/guidebook/file/write/writes', () => ({ deleteFile: vi.fn(), setFileVisibility: vi.fn() }))
 vi.mock('$lib/entities/moderation/report/model/resources.svelte', () => ({
-  myOpenReport: () => ({ data: undefined, phase: { empty: true, kind: 'answered' } }),
+  myOpenReport: () => ({
+    data: undefined,
+    get phase() {
+      return { empty: true, kind: page.url.searchParams.has('syncing') ? 'loading' : 'answered' }
+    },
+  }),
 }))
 vi.mock('./MediaStage.svelte', () => ({ default: () => {} }))
 
 // The sheet's branch is a lazy chunk: loaded up front, a slow machine cannot outlast the wait for it to open.
 beforeAll(() => import('$lib/components/overlay/Modal/Modal.mobile.svelte'))
 
-beforeEach(() => page.url.searchParams.delete('media'))
+beforeEach(() => {
+  page.url.searchParams.delete('media')
+  page.url.searchParams.delete('syncing')
+})
 
 // On the reader's own ascent, so the viewer offers its delete step.
 const file = (id: string) =>
@@ -59,9 +67,6 @@ async function open(from: 'page' | 'sheet') {
   return view
 }
 
-let restore = () => {}
-afterEach(() => restore())
-
 const positioner = () => viewer()!.parentElement!
 
 const escape = () => fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
@@ -73,7 +78,7 @@ async function closeViewer() {
 }
 
 describe.each(['page', 'sheet'] as const)('Escape in the Share sheet of a viewer opened from the %s', (from) => {
-  it('closes one layer per press', async () => {
+  it('closes one layer per press, and its field can have the focus', async () => {
     await open(from)
     const below = sheets().length
     const share = screen.getByLabelText(/^Share\./)
@@ -81,6 +86,11 @@ describe.each(['page', 'sheet'] as const)('Escape in the Share sheet of a viewer
     await fireEvent.click(share)
     await waitFor(() => expect(sheets()).toHaveLength(below + 1))
     await wait(150)
+
+    // A focus trap on the viewer would take this away.
+    const field = sheets().at(-1)!.querySelector('input')!
+    field.focus()
+    expect(document.activeElement).toBe(field)
 
     await escape()
     await waitFor(() => expect(sheets()).toHaveLength(below))
@@ -126,19 +136,139 @@ it('has no level of its own when opened from the page', async () => {
   expect(positioner().style.zIndex).toBe('')
 })
 
-// What opens from the viewer there (Share, tooltips) has a fixed level just above its usual one.
-it('has no level of its own when opened from a desktop panel', async () => {
-  const mobile = window.matchMedia
-  restore = () => (window.matchMedia = mobile)
-  window.matchMedia = ((query: string) => ({ ...mobile(query), matches: query.includes('min-width') })) as never
-  render(MediaLightboxFixture, { items: [file('a')], open: show })
-  await fireEvent.click(screen.getByRole('button', { name: 'Open sheet' }))
-  await screen.findByRole('dialog', { name: 'Sheet' })
-  await fireEvent.click(photo('a'))
-  await waitFor(() => expect(viewer()).not.toBeNull())
+describe('the viewer opened from a desktop panel', () => {
+  let narrow: () => void
 
-  expect(sheet()).toBeNull()
-  expect(positioner().style.zIndex).toBe('')
+  beforeEach(() => {
+    const mobile = window.matchMedia
+    const listeners = new Set<(event: Event) => void>()
+    let wide = true
+    narrow = () => {
+      wide = false
+      listeners.forEach((listener) => listener(new Event('change')))
+    }
+    window.matchMedia = ((query: string) => ({
+      addEventListener: (_: string, listener: (event: Event) => void) => listeners.add(listener),
+      get matches() {
+        return wide && query.includes('min-width')
+      },
+      removeEventListener: (_: string, listener: (event: Event) => void) => listeners.delete(listener),
+    })) as never
+    // jsdom lays nothing out, and Tab skips what has no size.
+    const sized = vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}] as never)
+
+    return () => {
+      window.matchMedia = mobile
+      sized.mockRestore()
+    }
+  })
+
+  async function openFromPanel({ inside = false, item = file('a') } = {}) {
+    const view = render(MediaLightboxFixture, { inside, items: [item], open: show })
+    await fireEvent.click(screen.getByRole('button', { name: 'Open sheet' }))
+    await screen.findByRole('dialog', { name: 'Sheet' })
+    await wait(50)
+    photo('a').focus()
+    await fireEvent.click(photo('a'))
+    await waitFor(() => expect(viewer()).not.toBeNull())
+    await wait(100)
+    return view
+  }
+
+  const openStep = async () => {
+    await fireEvent.click(screen.getByLabelText('Delete'))
+    const step = await screen.findByRole('dialog', { hidden: true, name: 'Delete media' })
+    await wait(100)
+    return step
+  }
+
+  async function expectTabToWrap(dialog: HTMLElement) {
+    const buttons = within(dialog).getAllByRole('button', { hidden: true })
+    buttons.at(-1)!.focus()
+    await fireEvent.keyDown(document.activeElement!, { key: 'Tab' })
+    expect(document.activeElement).toBe(buttons[0])
+  }
+
+  // What opens from the viewer there (Share, tooltips) has a fixed level just above its usual one.
+  it('has no level of its own', async () => {
+    await openFromPanel()
+
+    expect(sheet()).toBeNull()
+    expect(positioner().style.zIndex).toBe('')
+  })
+
+  it('has the focus, and keeps Tab inside', async () => {
+    await openFromPanel()
+    expect(viewer()!.contains(document.activeElement)).toBe(true)
+
+    await expectTabToWrap(viewer()!)
+  })
+
+  it('passes Tab over the Report link until the own reports have answered', async () => {
+    page.url.searchParams.set('syncing', '')
+    await openFromPanel({ item: { ...file('a'), ascentCreatedBy: null, uploader: { id: 2 } } as unknown as MediaFile })
+    const report = viewer()!.querySelector<HTMLElement>('a[href*="/report/"]')!
+
+    await expectTabToWrap(viewer()!)
+
+    page.url.searchParams.delete('syncing')
+    await waitFor(() => expect(report.style.visibility).toBe(''))
+    expect(report.tabIndex).toBe(0)
+  })
+
+  it('leaves Share open when its switch is pressed', async () => {
+    await openFromPanel()
+    await fireEvent.click(screen.getByLabelText(/^Share\./))
+    const share = screen.getByText('Share photo').closest<HTMLElement>('[role="dialog"]')!
+    await waitFor(() => expect(share.dataset.state).toBe('open'))
+    await wait(50)
+
+    const toggle = within(share).getByRole('checkbox', { hidden: true })
+    toggle.focus()
+    await fireEvent.click(toggle)
+    await wait(50)
+
+    expect(share.dataset.state).toBe('open')
+    expect(share.contains(document.activeElement)).toBe(true)
+  })
+
+  it('keeps Tab in its delete step', async () => {
+    await openFromPanel()
+    await expectTabToWrap(await openStep())
+  })
+
+  it('gives focus back to the photo', async () => {
+    await openFromPanel()
+
+    await closeViewer()
+
+    expect(document.activeElement).toBe(photo('a'))
+  })
+
+  // The file syncs out before the step has closed, so both go at once.
+  it('leaves the panel usable when its file is deleted', async () => {
+    const { rerender } = await openFromPanel()
+    await openStep()
+
+    await rerender({ items: [file('b')] })
+    page.url.searchParams.delete('media')
+    await wait(100)
+
+    expect(viewer()).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Sheet' }).contains(document.activeElement)).toBe(true)
+  })
+
+  // The panel goes with the desktop layout, and a viewer rendered in it goes at the same moment.
+  it('leaves nothing hidden when it is rendered in the panel and the window gets narrow', async () => {
+    await openFromPanel({ inside: true })
+
+    narrow()
+    await waitFor(() => expect(sheet()).not.toBeNull())
+    await wait(100)
+    await closeViewer()
+
+    expect(document.querySelectorAll('[data-aria-hidden]')).toHaveLength(0)
+  })
 })
 
 it('gives focus back to the photo on a page that was opened on an unknown one', async () => {
