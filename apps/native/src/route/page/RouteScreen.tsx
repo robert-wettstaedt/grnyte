@@ -21,9 +21,9 @@ import { Stepped } from '../../ui/motion/step/Stepped'
 import { useStep } from '../../ui/motion/step/useStep'
 import { ContentNotice } from '../../ui/notice/ContentNotice'
 import { useRoutePage } from '../data/useRoutePage'
-import { RouteClimbers } from './climbers/RouteClimbers'
 import { DrawRow } from './DrawRow'
 import { RouteHeader } from './header/RouteHeader'
+import { RouteLists } from './media/RouteLists'
 import { RouteActions } from './RouteActions'
 import { RouteBar } from './RouteBar'
 import { RouteBody } from './RouteBody'
@@ -80,42 +80,50 @@ export function RouteScreen() {
               scrollToOverflowEnabled
               style={{ backgroundColor: page }}
             >
-              {/* Inside: around it, the header's blur would end at these edges too. */}
-              <SafeAreaView edges={['left', 'right']}>
-                {ready ? (
-                  <Stepped id={ready.id} motion={motion} style={COLUMN}>
-                    <RouteBody
-                      actions={
-                        <RouteActions entries={routeMenu(access, userId, row)} onShowOnMap={showBlock} route={ready} />
-                      }
-                      description={ready.description ? <Markdown markdown={ready.description} /> : undefined}
-                      distance={ready.spot && <PlaceDistance front={focused} spot={ready.spot} />}
-                      onBlock={showBlock}
-                      route={ready}
-                      topo={
-                        best ? (
-                          <TopoPicture
-                            lines={best.view.lines}
-                            marked={best.line.id}
-                            onOpen={() =>
-                              router.push(`/blocks/${ready.block.id}/topos/${best.view.id}?route=${ready.id}` as Href)
-                            }
-                            topo={best.view}
+              {ready ? (
+                <Stepped id={ready.id} motion={motion}>
+                  {/* Inside: around the page, the header's blur would end at these edges too. */}
+                  <SafeAreaView edges={['left', 'right']}>
+                    <View style={COLUMN}>
+                      <RouteBody
+                        actions={
+                          <RouteActions
+                            entries={routeMenu(access, userId, row)}
+                            onShowOnMap={showBlock}
+                            route={ready}
                           />
-                        ) : draws ? (
-                          <DrawRow />
-                        ) : undefined
-                      }
-                    />
-                    <RouteClimbers originalGradeFk={ready.originalGradeFk} routeId={ready.id} />
-                  </Stepped>
-                ) : (
-                  // On its own, so that the name does not start its placeholders again when it arrives.
+                        }
+                        description={ready.description ? <Markdown markdown={ready.description} /> : undefined}
+                        distance={ready.spot && <PlaceDistance front={focused} spot={ready.spot} />}
+                        onBlock={showBlock}
+                        route={ready}
+                        topo={
+                          best ? (
+                            <TopoPicture
+                              lines={best.view.lines}
+                              marked={best.line.id}
+                              onOpen={() =>
+                                router.push(`/blocks/${ready.block.id}/topos/${best.view.id}?route=${ready.id}` as Href)
+                              }
+                              topo={best.view}
+                            />
+                          ) : draws ? (
+                            <DrawRow />
+                          ) : undefined
+                        }
+                      />
+                    </View>
+                  </SafeAreaView>
+                  <RouteLists originalGradeFk={ready.originalGradeFk} routeId={ready.id} />
+                </Stepped>
+              ) : (
+                // On its own, so that the name does not start its placeholders again when it arrives.
+                <SafeAreaView edges={['left', 'right']}>
                   <View style={COLUMN}>
                     <RouteBody onBlock={showBlock} parent={route} route={undefined} />
                   </View>
-                )}
-              </SafeAreaView>
+                </SafeAreaView>
+              )}
             </ScrollView>
           )}
           {route != null && (

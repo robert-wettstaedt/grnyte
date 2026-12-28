@@ -7,6 +7,7 @@ import type { MediaFile } from '../files'
 import { MediaImage } from '../image/MediaImage'
 import { VideoPoster } from '../image/VideoPoster'
 import { useVideoState } from '../useVideoState'
+import { STRIP } from './measures'
 import { TileNotice } from './TileNotice'
 import { UploaderBadge } from './UploaderBadge'
 
@@ -81,5 +82,5 @@ export function MediaTile({ compact = false, file, height, minWidth, onPress, un
 }
 
 const styles = StyleSheet.create({
-  tile: { borderRadius: 8, overflow: 'hidden' },
+  tile: { borderRadius: STRIP.radius, overflow: 'hidden' },
 })
