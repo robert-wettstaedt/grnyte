@@ -58,3 +58,6 @@ export const optionalCoordinate = (limit: number) => z.pipe(stringToNumberOption
 
 /** A text field's seeded value in an edit's `was`, absent when the edit did not change it. */
 export const wasText = z.optional(z.nullable(z.string()))
+
+/** `wasText` for a field that holds a text or a number. */
+export const wasScalar = z.optional(z.nullable(z.union([z.string(), z.number()])))

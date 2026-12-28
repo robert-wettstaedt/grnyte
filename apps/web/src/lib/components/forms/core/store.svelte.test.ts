@@ -1,4 +1,4 @@
-import { routeActionSchema } from '$lib/entities/guidebook/route/model/dto'
+import { routeActionSchema } from '@grnyte/shared/entities/guidebook/route/schema'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { formError } from '../validation/schemas'

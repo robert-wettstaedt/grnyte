@@ -1,10 +1,11 @@
 import '$lib/components/forms/core/screen.fixture'
 import { createFormStore } from '$lib/components/forms/core/store.svelte'
+import { routeActionSchema } from '@grnyte/shared/entities/guidebook/route/schema'
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { BlockDetail } from '../../block/model/dto'
-import { routeActionSchema, type RouteDetail } from '../model/dto'
+import { type RouteDetail } from '../model/dto'
 import RouteFormFields from './RouteFormFields.svelte'
 
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each component test declares its own

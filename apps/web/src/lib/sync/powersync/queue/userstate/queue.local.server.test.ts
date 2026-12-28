@@ -1,7 +1,7 @@
-import { routeQueue } from '$lib/entities/guidebook/route/write/queue'
 import { reachable, seedRegion, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { sessionToken } from '$lib/infra/remote/harness/testHarness'
 import { handleSyncMutate } from '$lib/sync/write/syncMutate.server'
+import { routeQueue } from '@grnyte/shared/entities/guidebook/route/queue'
 /**
  * The queue against a running sync service: an ascent queued with no connection is replaced in place by the
  * server's copy, and one the server refuses leaves the device at the next checkpoint.

@@ -6,6 +6,7 @@ import { whileDeleting } from '$lib/sync/resource/deleting.svelte'
 import { write } from '$lib/sync/write/write'
 import { undoOfQueued } from '$lib/sync/write/writeResult'
 import { mutators } from '$lib/sync/zero/mutators'
+import type { updateRouteSchema } from '@grnyte/shared/entities/guidebook/route/schema'
 import { nidOf } from '@grnyte/shared/queue/queue'
 import type {
   DeleteRouteSnapshot,
@@ -13,7 +14,6 @@ import type {
   moveRoutesSchema,
   restoreRouteSchema,
   RouteFormInput,
-  updateRouteSchema,
 } from '../model/dto'
 
 /** Queued under its device id, so it lands on the new route's page offline too, and a queued one answers with its
