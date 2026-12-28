@@ -2,6 +2,7 @@
 import { env } from '$env/dynamic/private'
 import type * as z from '@grnyte/shared/forms/zod'
 import { cragFixture, dailyFixture, hourlyFixture, noCragFixture } from './fixtures'
+import { refusalOf } from './refusal'
 import { CONDICASTER_API, dailyAnswer, hourlyAnswer, lookupAnswer, type ForecastDay, type ForecastHour } from './schema'
 
 export type Answer<T> = { ok: false; retryAt: Date | null } | { ok: true; value: T }
@@ -47,21 +48,21 @@ export const lookup = (centre: { lat: number; long: number }) =>
 async function ask<T>(answer: z.ZodMiniType<T>, path: string, fixture: () => unknown): Promise<Answer<T>> {
   if (fixtureMode()) return { ok: true, value: answer.parse(fixture()) }
 
-  const key = env.CONDICASTER_API_KEY
-  if (!key) return { ok: false, retryAt: null }
-
   // The path stays out of the log: a lookup's holds the cell centre.
   const failed = (reason: unknown, retryAt: Date | null = null) => {
     console.error('[forecast] CondiCaster call failed:', reason)
     return { ok: false, retryAt } as const
   }
 
+  const key = env.CONDICASTER_API_KEY
+  if (!key) return failed('CONDICASTER_API_KEY is not set')
+
   try {
     const response = await fetch(`${CONDICASTER_API}${path}`, {
       headers: { authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
-    if (!response.ok) return failed(response.status, response.status === 429 ? retryAtOf(response) : null)
+    if (!response.ok) return failed(refusalOf(response), response.status === 429 ? retryAtOf(response) : null)
     const parsed = answer.safeParse(await response.json())
     return parsed.success
       ? { ok: true, value: parsed.data }
