@@ -12,6 +12,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import { getTopSheet, scrimLevel, setEnclosingModal } from '$lib/components/overlay/Modal/layout/depth'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
   import { deleteFile } from '$lib/entities/guidebook/file/write/writes'
   import { reportClaim } from '$lib/entities/moderation/report/model/dto'
@@ -52,6 +53,12 @@
   const { file, onClose, onNavigate, shareText = '', siblings }: Props = $props()
 
   const global = getGlobalState()
+
+  // Opened from a phone sheet: above it, one under what opens from here, and holding it open.
+  const sheet = getTopSheet()
+  if (sheet) setEnclosingModal(sheet)
+  const stacking = sheet && `z-index: ${scrimLevel(sheet.depth) - 1}`
+  $effect(() => sheet?.hold())
 
   // Which sibling is centred. Owned locally so the carousel is instant; the `?media=`
   // sync (onNavigate) trails it, and an external change to `file` (back/deep-link) folds
@@ -347,7 +354,7 @@
   initialFocusEl={() => deck ?? null}
 >
   <Portal>
-    <Dialog.Positioner class="fixed inset-0 z-50">
+    <Dialog.Positioner class="fixed inset-0 z-50" style={stacking}>
       <Dialog.Content class="relative h-full w-full overflow-hidden text-white">
         <div
           bind:this={deck}

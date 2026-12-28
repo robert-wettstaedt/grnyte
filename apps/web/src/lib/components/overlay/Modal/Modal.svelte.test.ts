@@ -13,7 +13,7 @@ const sheets = () => [...document.querySelectorAll<HTMLElement>('.bottom-sheet')
 const button = (name: string) => screen.getByRole('button', { hidden: true, name })
 
 // The library only starts listening for outside clicks 100ms after it opens.
-async function openSheet(name: 'nested' | 'sheet') {
+async function openSheet(name: 'nested' | 'plain' | 'sheet') {
   const before = sheets().length
   await fireEvent.click(button(`Open ${name}`))
   await waitFor(() => expect(sheets()).toHaveLength(before + 1))
@@ -152,4 +152,14 @@ describe('where a confirm step stacks', () => {
 
     expect(card.parentElement!.style.zIndex).toBe('')
   })
+})
+
+it('puts a sheet without a scrim above the sheet it is in', async () => {
+  render(ModalFixture)
+  await openSheet('sheet')
+  await openSheet('plain')
+
+  const [below, above] = sheets().map((sheet) => Number(sheet.style.zIndex))
+
+  expect(above).toBeGreaterThan(below)
 })

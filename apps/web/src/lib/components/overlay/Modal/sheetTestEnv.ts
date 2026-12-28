@@ -13,6 +13,7 @@ Element.prototype.animate = (() => {
 globalThis.ResizeObserver = class {
   disconnect() {}
   observe() {}
+  unobserve() {}
 } as never
 
 // An opened sheet schedules an uncancellable 100ms focus timer that reads `document`; let it fire before jsdom goes.

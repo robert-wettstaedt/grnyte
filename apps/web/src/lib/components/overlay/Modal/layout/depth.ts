@@ -17,5 +17,17 @@ export const setEnclosingModal = (enclosing: Enclosing): void => {
   setContext(ENCLOSING, enclosing)
 }
 
+/** The phone sheets that are open, the one opened last at the end. */
+const openSheets: Enclosing[] = []
+
+/** Counts a phone sheet as open until the returned function is called. */
+export function announceSheet(sheet: Enclosing): () => void {
+  openSheets.push(sheet)
+  return () => openSheets.splice(openSheets.indexOf(sheet), 1)
+}
+
+/** The top phone sheet, for what a page renders outside its sheets and opens from inside one. */
+export const getTopSheet = (): Enclosing | undefined => openSheets.at(-1)
+
 /** The scrim's z-index at a depth, its sheet one above. Computed, as sheets nest without a limit; clears z-50. */
 export const scrimLevel = (depth: number): number => 60 + depth * 10
