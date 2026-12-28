@@ -89,6 +89,18 @@ test('the block has not arrived yet', async () => {
   expect((await read(1))?.block).toEqual({ id: 1, name: undefined })
 })
 
+test('the block has its first topo with a photo', async () => {
+  expect((await read(1))?.block.topo).toBeUndefined()
+  await db.execute(
+    `insert into files (id, path, width, height, region_fk) values ('a', '/a.jpg', 40, 30, 1), ('b', '/b.jpg', 40, 30, 1)`,
+  )
+  await db.execute(
+    `insert into topos (id, nid, block_fk, file_fk, "order", region_fk) values
+      (uuid(), 10, 1, 'b', 1, 1), (uuid(), 11, 1, 'a', 0, 1), (uuid(), 12, 2, 'b', 0, 1)`,
+  )
+  expect((await read(1))?.block.topo).toEqual({ view: { height: 30, path: '/a.jpg', width: 40 } })
+})
+
 const start = (x: number) => ({ id: `${x}`, type: 'start' as const, x, y: 0 })
 
 test('the siblings stand as the topos draw them, from left to right', async () => {

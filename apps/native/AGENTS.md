@@ -182,7 +182,8 @@ By concern, no barrels:
   moves and scales what stands above it, or a panel beside it where the window is wide or low (`layout.ts`). It has no header: the page's holds the title. The
   system's sheets report no position while dragged, on iOS only their height, so it is a view; its rules are `heights.ts`. Nearly solid, so an enlarged
   photo shows through, and not glass: over a black page glass turns grey under dark text.
-- `src/topo/`: a topo's photo with its route lines. `data/topoQuery.ts` reads a block's topos, `drawing/draw.ts`
+- `src/topo/`: a topo's photo with its route lines. `data/topoQuery.ts` reads a block's topos and the one that
+  stands for a block or a route in its row (`RowTopo`), `drawing/draw.ts`
   turns the shared path model into what `TopoDrawing` paints with `react-native-svg`, and `drawing/hit.ts` finds the
   line a tap means by distance: the drawing takes no touch, since the zoom's gestures sit on the same view.
   `viewer/view.ts` holds what the page shows and marks; the components only draw it.
