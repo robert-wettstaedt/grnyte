@@ -14,7 +14,7 @@ const held = () =>
 beforeEach(async () => {
   ;({ db, remove } = await deviceDatabase([
     `insert into users (id, nid, auth_user_fk) values ('1', 1, 'account'), ('2', 2, 'other')`,
-    `insert into events (id, nid, region_fk) values ('100', 100, 1)`,
+    `insert into events (id, nid, region_fk) values ('100', 100, 1), ('101', 101, 1)`,
     // Somebody else's, and the reader's own emoji on a comment: neither is the reader's on the event.
     `insert into reactions (id, nid, event_fk, parent_fk, region_fk, user_fk, type, body) values
       ('8', 8, 100, null, 1, 2, 'emoji', '👍'), ('9', 9, 100, 7, 1, 1, 'emoji', '🤔')`,
@@ -45,6 +45,18 @@ describe('saveReaction', () => {
     await saveReaction(db, 'account', 100, undefined)
     expect(await held()).toEqual([comment, other])
     expect((await queued())[1].args).toEqual({ emoji: '🔥', eventId: 100, on: false })
+  })
+
+  it('moves the one on another event of the row to the first, and takes back both', async () => {
+    const own = () =>
+      db.getAll(`select body, event_fk from reactions
+        where user_fk = 1 and parent_fk is null and deleted_at is null order by event_fk`)
+    await saveReaction(db, 'account', 101, '👍')
+    await saveReaction(db, 'account', 100, '🔥', [101])
+    expect(await own()).toEqual([{ body: '🔥', event_fk: 100 }])
+    await saveReaction(db, 'account', 101, '👍')
+    await saveReaction(db, 'account', 100, undefined, [101])
+    expect(await own()).toEqual([])
   })
 
   it('does nothing when there is none to take back', async () => {

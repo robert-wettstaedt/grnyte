@@ -46,6 +46,10 @@ const REACTIONS = [
   { emoji: '🔥', userFk: 2, userName: 'Mira' },
   { emoji: '💪', userFk: 3, userName: 'Tom' },
 ]
+const LATER = [
+  { emoji: '🔥', userFk: 4, userName: 'Lena' },
+  { emoji: '👍', userFk: READER, userName: 'Ada' },
+]
 const RISS = route('Riss')
 const GROWING = [RISS, ...several().slice(1)]
 
@@ -122,14 +126,14 @@ export const ReactionsOnOneOfSeveral: Story = {
   args: { view: cardOf<FeedEntity>(...several({ reactions: REACTIONS })) },
   render: (args) => <Reacting view={args.view}>{(entry) => <PlaceEntry {...args} {...entry} />}</Reacting>,
 }
-/** The fifth route was edited twice, and both edits have reactions. */
+/** The fifth route was edited twice, and both edits have reactions, the later one also the reader's: they show as one set. */
 export const ReactionsBehind: Story = {
   args: {
     view: cardOf<FeedEntity>(
       ...several(),
       route('Kante'),
       route('Quergang', {}, { objectId: 900, reactions: REACTIONS }),
-      route('Quergang', {}, { objectId: 900, reactions: REACTIONS.slice(0, 1), verb: 'update' }),
+      route('Quergang', {}, { objectId: 900, reactions: LATER, verb: 'update' }),
     ),
   },
   render: (args) => <Reacting view={args.view}>{(entry) => <PlaceEntry {...args} {...entry} />}</Reacting>,

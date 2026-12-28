@@ -6,9 +6,9 @@ import { useTheme } from '../../theme/useTheme'
 import { BADGE, GROUP, groupRow, PICTURE_GAP, SEPARATOR, TEXT_START } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import type { RowPlace } from '../entry/RowsEntry'
+import { ReactionBar } from '../reaction/ReactionBar'
 import type { EntryRow } from '../rows/entity'
 import { NameLine } from '../rows/NameLine'
-import { RowBars } from '../rows/RowBars'
 import { showsAdd } from '../rows/rules'
 import { useNameLine } from '../rows/useNameLine'
 import { placeKind, spokenPlace } from './rules'
@@ -24,7 +24,7 @@ interface Props extends RowPlace {
 
 /** One area, block or route of an entry. It opens the place; the reactions below it are apart from that. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function PlaceItem({ first, gradeOf, last, onOpen, onReact, others, row, single, where }: Props) {
+export function PlaceItem({ first, gradeOf, last, onOpen, onReact, row, single, where }: Props) {
   const { border, muted, selected, surface } = useTheme()
   const { spring } = useLayoutMotion()
   const line = useNameLine(row.entity, gradeOf)
@@ -58,8 +58,13 @@ export function PlaceItem({ first, gradeOf, last, onOpen, onReact, others, row, 
         </View>
       </Pressable>
       {/* Those of the only place stand below its box. */}
-      {!single && (
-        <RowBars adds={showsAdd(row, false)} bar={bar} onReact={onReact} others={others} style={styles.reactions} />
+      {!single && bar && (
+        <ReactionBar
+          adds={showsAdd(row, false)}
+          bar={bar}
+          onReact={(emoji) => onReact(bar.eventId, emoji)}
+          style={styles.reactions}
+        />
       )}
       {SEPARATOR && !last && (
         <Animated.View layout={spring} style={[SEPARATOR, { backgroundColor: border, left: TEXT_START }]} />

@@ -16,6 +16,14 @@ describe('viewOf', () => {
     expect(climbs.overflowCount).toBe(0)
   })
 
+  it('gives a route that was added and edited one set of reactions', () => {
+    const route = { entity: { name: 'Riss' }, objectId: 1, objectType: 'route' } as const
+    const by = (userFk: number) => [{ emoji: '🔥', userFk, userName: '' }]
+    const { bars, rows } = view({ ...route, reactions: by(2), verb: 'create' }, { ...route, reactions: by(3) })
+    expect(bars).toEqual([])
+    expect(rows.map(({ bar }) => bar?.chips.map(({ count }) => count))).toEqual([[2]])
+  })
+
   it('gives an edit the small size', () => {
     expect(view({ objectId: 1, objectType: 'route', verb: 'update' }).tier).toBe('compact')
   })

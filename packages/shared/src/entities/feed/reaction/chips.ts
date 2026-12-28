@@ -1,7 +1,7 @@
 /**
  * One emoji chip on an event: the emoji, how many people sent it, and whether you are one of them.
  *
- * Counted over one event's reactions and nothing else.
+ * Counted over one event's reactions, or over those of all events a row is about (`joinBars`).
  */
 export interface ReactionChip {
   count: number
@@ -33,10 +33,10 @@ export interface ReactionListItem {
 export const QUICK_REACTIONS = ['👍', '👎', '💪', '🔥', '🤔'] as const
 
 /**
- * One event's reactions, folded into its chips.
+ * Reactions folded into chips.
  *
- * No dedupe by person needed: `reactions_one_emoji_idx` is one emoji per person per event, so a
- * second row for the same pair cannot exist.
+ * No dedupe by person: `reactions_one_emoji_idx` is one emoji per person per event. A caller with
+ * the reactions of several events counts a person once itself, as `joinBars` does.
  *
  * Chips keep first-seen order rather than being sorted, so a new emoji appends instead of
  * shuffling the ones already under the reader's thumb.

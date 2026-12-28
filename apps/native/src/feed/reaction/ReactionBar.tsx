@@ -21,7 +21,7 @@ interface Props {
   style?: StyleProp<ViewStyle>
 }
 
-/** The reactions to one event. Nothing while it has neither a reaction nor the button. */
+/** The reactions to one event, or to all a row is about. Nothing while it has neither a reaction nor the button. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function ReactionBar({ adds, bar: { chips, readonly }, onReact, style }: Props) {
   const motion = useLayoutMotion()

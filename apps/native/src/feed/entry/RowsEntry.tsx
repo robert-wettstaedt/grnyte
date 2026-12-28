@@ -1,4 +1,4 @@
-import type { EventCardView, EventReactionBar } from '@grnyte/shared/entities/feed/event/card/card'
+import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { eventEntityKey } from '@grnyte/shared/entities/feed/event/entity'
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
@@ -18,8 +18,6 @@ import { FeedEntry } from './FeedEntry'
 export interface RowPlace {
   first: boolean
   last: boolean
-  /** Reactions to other events about this row, such as a second edit or a photo of its own. */
-  others: EventReactionBar[]
   /** The only row of its entry: its photos and reactions stand outside of it. */
   single: boolean
 }
@@ -40,7 +38,7 @@ interface Props extends Omit<ComponentProps<typeof FeedEntry>, 'children' | 'onO
 export function RowsEntry({ inRows = false, onMedia, onReact, renderRow, view, ...entry }: Props) {
   const { fadeInLate, hold, spring } = useLayoutMotion()
   const [expanded, setExpanded] = useState(false)
-  const { accolade: claim, bars = [], files, rows } = view
+  const { accolade: claim, files, rows } = view
   const single = isSingle(rows)
   const { rest, shown } = cutRows(rows, claim?.ref)
   const photos = (single || !inRows) && <PhotoStrip files={files} onOpen={onMedia} />
@@ -53,7 +51,6 @@ export function RowsEntry({ inRows = false, onMedia, onReact, renderRow, view, .
           {renderRow(row, {
             first: claim == null && index === 0,
             last: rest.length === 0 && index === rows.length - 1,
-            others: bars.filter((bar) => bar.row === key),
             single,
           })}
         </Animated.View>

@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1695
+x-paths:
+  - apps/native/src/feed/**
+  - packages/shared/src/entities/feed/**
+skip_specs: true

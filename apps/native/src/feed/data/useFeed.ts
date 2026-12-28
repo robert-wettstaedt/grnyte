@@ -98,7 +98,11 @@ export function useFeed({ away, inFront }: { away: boolean; inFront: boolean }) 
     },
     /** How many events arrived since the reader caught up, up to a page of them. */
     newCount: news.length,
-    react,
+    /** Holds `emoji` from now on for what the event's row is about, or none. */
+    react: (eventId: number, emoji: string | undefined) => {
+      const row = views.flatMap(({ rows }) => rows).find(({ bar }) => bar?.eventId === eventId)
+      return react(eventId, emoji, row?.bar?.alsoOn)
+    },
     retry: () => {
       readAgain()
       readArrivalsAgain()
