@@ -142,6 +142,8 @@ By concern, no barrels:
   its target: when it lands (`land` in `welcome/timeline.ts`) and when it returns from a pull (`returned` in
   `welcome/rock/pull.ts`), which also moves with reduced motion, but then without passing it. The press under
   the finger springs back past its size too, by less than one can see.
+  `step/`: content that slides and fades to a sibling's (`useStep` and `Stepped`), with the bars outside of it.
+  With reduced motion it still fades, without travel.
 - `src/ui/sheet/`: `DetailsSheet`, details that never cover what they belong to: a sheet with four heights that
   moves and scales what stands above it, or a panel beside it where the window is wide or low (`layout.ts`). It has no header: the page's holds the title. The
   system's sheets report no position while dragged, so it is a view; its rules are `heights.ts`. Nearly solid, so an enlarged

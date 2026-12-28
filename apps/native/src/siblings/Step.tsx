@@ -3,6 +3,7 @@ import { Pressable } from 'react-native'
 import { Icon } from '../icons/Icon'
 import { m } from '../paraglide/messages'
 import { useTheme } from '../theme/useTheme'
+import type { Direction } from '../ui/motion/step/travel'
 import { styles } from './styles'
 
 const STEPS = {
@@ -10,7 +11,12 @@ const STEPS = {
   previous: { icon: 'chevron-up', label: m.common_previousEntry, testID: 'siblingPrevious' },
 } as const
 
-type Props = { dark?: boolean; direction: keyof typeof STEPS; onStep: (href: string) => void; to: SheetNav['next'] }
+type Props = {
+  dark?: boolean
+  direction: Direction
+  onStep: (href: string, direction: Direction) => void
+  to: SheetNav['next']
+}
 
 /** One step to a sibling. */
 export function Step({ dark, direction, onStep, to }: Props) {
@@ -21,7 +27,7 @@ export function Step({ dark, direction, onStep, to }: Props) {
       accessibilityLabel={label()}
       accessibilityRole="button"
       accessibilityValue={{ text: to.label }}
-      onPress={() => onStep(to.href)}
+      onPress={() => onStep(to.href, direction)}
       style={({ pressed }) => [
         { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
         pressed && styles.pressed,

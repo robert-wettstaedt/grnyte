@@ -1,7 +1,7 @@
 import { canEditTopo } from '@grnyte/shared/entities/guidebook/topo/permissions'
 import { useIsFocused, useLocalSearchParams, useRouter, type Href } from 'expo-router'
-import { useLayoutEffect, useRef } from 'react'
-import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native'
+import { Platform, ScrollView, type ScrollViewInstance } from 'react-native'
+import { useAnimatedRef } from 'react-native-reanimated'
 import { SafeAreaProvider, SafeAreaView, type Edge } from 'react-native-safe-area-context'
 import { useReader } from '../../account/useReader'
 import { routeMenu } from '../../actions/rules/entries'
@@ -16,6 +16,8 @@ import { useBarInset } from '../../shell/barInset'
 import { TopoPicture } from '../../topo/picture/TopoPicture'
 import { COLUMN } from '../../ui/column'
 import { useGroupColors } from '../../ui/group'
+import { Stepped } from '../../ui/motion/step/Stepped'
+import { useStep } from '../../ui/motion/step/useStep'
 import { ContentNotice } from '../../ui/notice/ContentNotice'
 import { useRoutePage } from '../data/useRoutePage'
 import { DrawRow } from './DrawRow'
@@ -40,15 +42,9 @@ export function RouteScreen() {
   const gradeOf = useGradeOf()
   const inset = useBarInset()
   const { page } = useGroupColors()
-  const list = useRef<ScrollViewInstance>(null)
-  const step = useRef<{ id: string; top: number }>(undefined)
+  const list = useAnimatedRef<ScrollViewInstance>()
+  const { motion, take } = useStep(list)
   const { best, nav, retry, route, state } = useRoutePage(Number(id))
-  // To the top together with the new content: at the tap, the old route would jump there first.
-  useLayoutEffect(() => {
-    if (route == null || step.current?.id !== String(route.id)) return
-    list.current?.scrollTo({ animated: false, y: step.current.top })
-    step.current = undefined
-  }, [route])
   const notice = state === 'ready' ? undefined : missingNotice({ onRetry: retry, state, what: 'route' })
   // With what the reader may do, not before it: else a row would come late and push the rest down.
   const ready = state === 'ready' && known ? route : undefined
@@ -75,13 +71,14 @@ export function RouteScreen() {
               contentContainerStyle={{ paddingBottom: inset + BAR, paddingTop: 12 }}
               contentInsetAdjustmentBehavior="automatic"
               ref={list}
+              scrollEventThrottle={16}
               // iOS scrolls below zero, to under the header, only with this.
               scrollToOverflowEnabled
               style={{ backgroundColor: page }}
             >
               {/* Inside: around it, the header's blur would end at these edges too. */}
               <SafeAreaView edges={['left', 'right']}>
-                <View style={COLUMN}>
+                <Stepped id={route?.id} motion={motion} style={COLUMN}>
                   <RouteBody
                     actions={
                       ready && (
@@ -107,7 +104,7 @@ export function RouteScreen() {
                       ) : undefined
                     }
                   />
-                </View>
+                </Stepped>
               </SafeAreaView>
             </ScrollView>
           )}
@@ -115,9 +112,9 @@ export function RouteScreen() {
             <RouteBar
               action={{ label: m.routes_log(), onPress: () => router.push(`/routes/${route.id}/ascents/add` as Href) }}
               nav={nav}
-              // The same page: back leads to where the reader came from, and only what differs changes.
-              onStep={(sibling, top) => {
-                step.current = { id: sibling, top }
+              // The same page: back leads to where the reader came from, and the content moves on under the bars.
+              onStep={(sibling, direction, top) => {
+                take(direction, top)
                 router.setParams({ id: sibling })
               }}
             />
