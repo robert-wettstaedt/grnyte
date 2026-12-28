@@ -81,3 +81,30 @@ it('numbers a block without a name, and says so of a route', async () => {
     { id: 5, kind: 'route', name: 'Unnamed', within: 'Block 3' },
   ])
 })
+
+it("has the topo of a block and of a route, with that route's line alone", async () => {
+  await area(2, 'Forest', '!routes:42!')
+  await block(1, 'Roof', '!routes:42!')
+  await route(5, 'Arc', '!routes:42!')
+  await route(6, 'Not drawn', '!routes:42!')
+  await route(7, 'Neighbour', null)
+  await db.execute(
+    `insert into files (id, path, width, height) values ('a', '/a.jpg', 40, 30), ('b', '/b.jpg', 40, 30)`,
+  )
+  await db.execute(
+    `insert into topos (id, nid, block_fk, file_fk, "order") values (uuid(), 10, 1, 'b', 1), (uuid(), 11, 1, 'a', 0)`,
+  )
+  await db.execute(
+    `insert into topo_routes (id, nid, topo_fk, route_fk, path, top_type) values
+      (uuid(), 100, 10, 5, 'M0.1,0.9 L0.1,0.2 Z', 'top'), (uuid(), 101, 10, 7, 'M0.5,0.9 L0.5,0.5 L0.5,0.2 Z', 'top')`,
+  )
+  expect((await read()).map(({ name, topo }) => [name, topo?.view.path, topo?.line?.id])).toEqual([
+    ['Forest', undefined, undefined],
+    ['Roof', '/a.jpg', undefined],
+    ['Arc', '/b.jpg', 100],
+    ['Not drawn', undefined, undefined],
+  ])
+  // On the raw row: what picks the topo would hide a line too many.
+  const rows = await db.getAll<ReferenceRow>(REFERENCES_SQL, referencesParameters(42))
+  expect(rows.find(({ name }) => name === 'Arc')?.topos).not.toContain('Neighbour')
+})

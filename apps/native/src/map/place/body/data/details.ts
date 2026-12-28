@@ -1,4 +1,7 @@
+import { json } from '@grnyte/shared/powersync/rows'
+import { bestTopo } from '@grnyte/shared/topo/best'
 import { regionOf } from '../../../../route/data/regionOf'
+import { blockTopoOf, topoIn, toposIn, toposOf, type RowTopo, type StoredPhoto } from '../../../../topo/data/topoQuery'
 import type { KindName } from '../../../../ui/kind/kind'
 import { summaryOf } from '../../../markers/places/places'
 
@@ -35,6 +38,8 @@ export interface DetailsRow {
   region_fk?: number
   routes?: string
   spot?: null | string
+  /** Of a block, with every line. */
+  topos?: null | string
   type?: null | string
 }
 
@@ -43,6 +48,8 @@ export interface PlaceLink {
   key: string
   kind: Exclude<KindName, 'route'>
   name: string
+  /** Only a block's: one block's photo does not stand for an area. */
+  topo?: RowTopo
 }
 
 /** A route has no place on the map: it opens its page. */
@@ -53,6 +60,8 @@ export interface RouteLink {
   kind: 'route'
   name: string
   rating: number
+  /** The one its page shows. None for a route that is not drawn. */
+  topo?: RowTopo
 }
 
 interface Named {
@@ -61,11 +70,12 @@ interface Named {
   name: null | string
   order?: number
   rating?: null | number
+  topo?: null | StoredPhoto
   type?: null | string
 }
 
 // Subqueries for the reason `MAP_SQL` gives: through PowerSync's views a join would scan.
-const BLOCK_LIST = `(select json_group_array(json_object('id', b.nid, 'name', b.name, 'order', b."order") order by b."order", b.nid)
+const BLOCK_LIST = `(select json_group_array(json_object('id', b.nid, 'name', b.name, 'order', b."order", 'topo', json(${topoIn('b.nid')})) order by b."order", b.nid)
   from blocks b where b.area_fk = a.nid)`
 const PARENT = (column: string) =>
   `(select json_object('id', p.nid, 'name', p.name, 'type', p.type) from areas p where p.nid = ${column})`
@@ -85,6 +95,7 @@ const SQL = {
   block: `select b.name, b."order", b.region_fk, b.created_by, ${regionOf('b')}, ${PARENT('b.area_fk')} as parent, json_array(b.grade_counts) as counts,
       (select json_group_array(json_object('id', r.nid, 'name', r.name, 'grade', r.user_grade_fk, 'rating', r.user_rating)
         order by r.name collate nocase, r.nid) from routes r where r.block_fk = b.nid) as routes,
+      ${toposIn('b.nid')} as topos,
       (select json_object('lat', g.lat, 'long', g.long) from geolocations g where g.nid = b.geolocation_fk) as spot,
       b.geolocation_fk is not null as located
     from blocks b where b.nid = ?1`,
@@ -112,32 +123,27 @@ export function detailsOf(
     kind: type === 'sector' ? 'sector' : 'area',
     name: name || words.unnamed,
   })
-  const parent = parse<Named>(row.parent)
+  const parent = json<Named>(row.parent)
   return {
-    areas: (parse<Named[]>(row.areas) ?? []).map(areaLink),
-    blocks: (parse<Named[]>(row.blocks) ?? []).map((block) => ({
+    areas: (json<Named[]>(row.areas) ?? []).map(areaLink),
+    blocks: (json<Named[]>(row.blocks) ?? []).map((block) => ({
       key: `block-${block.id}`,
       kind: 'block',
       name: blockName(block),
+      topo: blockTopoOf(block.topo),
     })),
     kind: kind === 'area' && row.type === 'sector' ? 'sector' : kind,
     located: row.located === 1,
     name: kind === 'block' ? blockName(row) : kind === 'parking' ? words.parking : row.name || words.unnamed,
     owner: row.region_fk == null ? undefined : { createdBy: row.created_by ?? null, regionFk: row.region_fk },
-    parent: parent && areaLink(parent),
+    parent: parent ? areaLink(parent) : undefined,
     region: row.region || undefined,
-    routeCount: (parse<(null | string)[]>(row.counts) ?? []).reduce(
+    routeCount: (json<(null | string)[]>(row.counts) ?? []).reduce(
       (sum, grade_counts) => sum + summaryOf({ grade_counts, nid: 0 }).routeCount,
       0,
     ),
-    routes: (parse<Named[]>(row.routes) ?? []).map(({ grade, id, name, rating }) => ({
-      gradeFk: grade ?? undefined,
-      id,
-      kind: 'route',
-      name: name || words.unnamed,
-      rating: rating ?? 0,
-    })),
-    spot: parse(row.spot),
+    routes: routesOf(row, words.unnamed),
+    spot: json<NonNullable<Details['spot']>>(row.spot) ?? undefined,
   }
 }
 
@@ -147,5 +153,14 @@ export function detailsQuery(key: string): { parameters: number[]; sql: string }
   return { parameters: [idOf(key)], sql }
 }
 
-const parse = <T>(text: null | string | undefined): T | undefined =>
-  text == null ? undefined : ((JSON.parse(text) as null | T) ?? undefined)
+function routesOf(row: DetailsRow, unnamed: string): RouteLink[] {
+  const topos = toposOf(row.topos)
+  return (json<Named[]>(row.routes) ?? []).map(({ grade, id, name, rating }) => ({
+    gradeFk: grade ?? undefined,
+    id,
+    kind: 'route',
+    name: name || unnamed,
+    rating: rating ?? 0,
+    topo: bestTopo(topos, id),
+  }))
+}

@@ -2,12 +2,13 @@ import { toSheetNav } from '@grnyte/shared/navigation/siblings'
 import { json } from '@grnyte/shared/powersync/rows'
 import { ROUTES_BY_ID_SQL } from '@grnyte/shared/powersync/sql'
 import { orderRoutesByTopo, type OrderedLine } from '@grnyte/shared/topo/order'
+import { blockTopoOf, topoIn, type RowTopo, type StoredPhoto } from '../../topo/data/topoQuery'
 import { regionOf } from './regionOf'
 
 /** A route as its page shows it. */
 export interface RoutePage {
   /** The name is `undefined` until the block has arrived. */
-  block: { id: number; name: string | undefined }
+  block: { id: number; name: string | undefined; topo?: RowTopo }
   createdBy: number | undefined
   /** Markdown. */
   description: string
@@ -36,6 +37,8 @@ export interface RoutePageRow {
   /** JSON, as the three lists. */
   block: null | string
   block_fk: number
+  /** JSON. */
+  block_topo: null | string
   created_by: null | number
   description: null | string
   first_ascent_year: null | number
@@ -59,6 +62,7 @@ export const ROUTE_PAGE_SQL = `select r.*, (select json_group_array(json_object(
     from routes s where s.block_fk = r.block_fk and s.deleted_at is null) as siblings,
     (select json_object('lat', g.lat, 'long', g.long) from blocks b join geolocations g on g.nid = b.geolocation_fk
       where b.nid = r.block_fk) as spot,
+    ${topoIn('r.block_fk')} as block_topo,
     ${regionOf('r')}
   from (${ROUTES_BY_ID_SQL}) r`
 
@@ -76,7 +80,11 @@ export function toRoutePage(row: null | RoutePageRow | undefined, word: string):
   const block = json<{ name: null | string; order: null | number }>(row.block)
   const climbers = json<{ firstAscensionist: null | { name: string; userFk: null | number } }[]>(row.first_ascents)
   return {
-    block: { id: row.block_fk, name: block ? block.name || `${word} ${(block.order ?? 0) + 1}` : undefined },
+    block: {
+      id: row.block_fk,
+      name: block ? block.name || `${word} ${(block.order ?? 0) + 1}` : undefined,
+      topo: blockTopoOf(json<StoredPhoto>(row.block_topo)),
+    },
     createdBy: row.created_by ?? undefined,
     description: row.description?.trim() ?? '',
     firstAscents: (climbers ?? []).flatMap(({ firstAscensionist: climber }) =>

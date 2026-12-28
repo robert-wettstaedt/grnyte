@@ -138,3 +138,81 @@ test('a place that is gone, or never was one, is nothing', async () => {
   // A block's own spot is no parking.
   expect(await details('parking-1')).toBeUndefined()
 })
+
+/** Topos of the blocks 1 and 2, stored out of order. The first two of block 2 have no photo. */
+async function addTopos() {
+  await db.execute(
+    `insert into files (id, path, width, height, region_fk) values
+      ('a', '/a.jpg', 4000, 3000, 1), ('b', '/b.jpg', null, null, 1), ('c', '/c.jpg', 30, 40, 1), ('empty', null, null, null, 1)`,
+  )
+  await db.execute(
+    `insert into topos (id, nid, block_fk, file_fk, "order", region_fk) values
+      (uuid(), 10, 2, 'c', 3, 1), (uuid(), 11, 2, 'a', 2, 1), (uuid(), 12, 2, 'empty', 1, 1), (uuid(), 13, 2, null, 0, 1),
+      (uuid(), 14, 1, 'b', 0, 1)`,
+  )
+}
+const line = (id: number, topo: number, route: number, path: string) =>
+  db.execute(
+    `insert into topo_routes (id, nid, topo_fk, route_fk, path, top_type, region_fk) values (uuid(), ?, ?, ?, ?, 'topout', 1)`,
+    [id, topo, route, path],
+  )
+const A = { height: 3000, path: '/a.jpg', width: 4000 }
+const C = { height: 40, path: '/c.jpg', width: 30 }
+const SHORT = 'M0.1,0.9 L0.1,0.2 Z'
+const LONG = 'M0.1,0.9 L0.2,0.5 L0.1,0.2 Z'
+
+test("a block's row has its first topo with a photo, an area's has none", async () => {
+  await addTopos()
+  expect((await details('area-2'))?.blocks).toEqual([
+    { key: 'block-2', kind: 'block', name: 'Roof', topo: { view: A } },
+    {
+      key: 'block-1',
+      kind: 'block',
+      name: 'Block 2',
+      topo: { view: { height: undefined, path: '/b.jpg', width: undefined } },
+    },
+  ])
+  const forest = await details('area-1')
+  expect(forest?.areas.filter((area) => area.topo != null)).toEqual([])
+  expect((await details('block-2'))?.parent?.topo).toBeUndefined()
+})
+
+const topoOf = async (routeId: number) => (await details('block-2'))?.routes.find(({ id }) => id === routeId)?.topo
+
+test("a route's row has the topo with its longest line, and that line", async () => {
+  await addTopos()
+  await line(100, 11, 1, SHORT)
+  await line(101, 10, 1, LONG)
+  // Longer still, but another route's.
+  await line(102, 11, 2, `${LONG} M0.4,0.9`)
+  const topo = await topoOf(1)
+  expect(topo).toMatchObject({ line: { gradeFk: 21, id: 101, topType: 'topout' }, view: C })
+  expect(topo?.line?.points.map(({ type, x, y }) => [type, x, y])).toEqual([
+    ['start', 0.1, 0.9],
+    ['middle', 0.2, 0.5],
+    ['top', 0.1, 0.2],
+  ])
+})
+
+test('of lines as long as each other the first topo counts', async () => {
+  await addTopos()
+  await line(100, 10, 1, SHORT)
+  await line(101, 11, 1, SHORT)
+  expect(await topoOf(1)).toMatchObject({ line: { id: 101 }, view: A })
+})
+
+test('a route without a line that can be read has no topo, though its block has', async () => {
+  await addTopos()
+  expect(await topoOf(1)).toBeUndefined()
+  await line(100, 11, 1, 'Q1,2 L0.5,0.5 L0.6,0.6 L0.7,0.7')
+  expect(await topoOf(1)).toBeUndefined()
+  await line(101, 10, 1, SHORT)
+  expect(await topoOf(1)).toMatchObject({ line: { id: 101 }, view: C })
+})
+
+test("a deleted route's line is left out", async () => {
+  await addTopos()
+  await line(100, 11, 1, SHORT)
+  await db.execute(`update routes set deleted_at = '2026-01-01' where nid = 1`)
+  expect(await topoOf(1)).toBeUndefined()
+})

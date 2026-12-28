@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1762
+x-paths:
+  - apps/native/src/topo/data/**
+  - apps/native/src/map/place/body/data/**
+  - apps/native/src/route/page/foot/references.ts
+  - apps/native/src/route/page/foot/references.test.ts
+  - apps/native/src/route/data/routePage.ts
+  - apps/native/src/route/data/routePage.test.ts
+  - apps/native/AGENTS.md
