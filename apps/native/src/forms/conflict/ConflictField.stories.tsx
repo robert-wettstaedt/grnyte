@@ -5,7 +5,8 @@ import { m } from '../../paraglide/messages'
 import { FieldGroup } from '../fields/group/FieldGroup'
 import { TextField } from '../fields/text/TextField'
 import { FormBody } from '../FormBody'
-import { ConflictField, type Side } from './ConflictField'
+import type { Side } from './choices'
+import { ConflictField } from './ConflictField'
 
 const HOUR_AGO = Date.now() - 60 * 60_000
 

@@ -1,10 +1,13 @@
 import { createContext, use } from 'react'
 import type { useQueuedSave } from '../../forms/actions/useQueuedSave'
+import type { FieldConflicts } from '../../forms/conflict/choices'
 import type { AreaValues } from './device/saveArea'
 
 type AreaForm = ReturnType<typeof useQueuedSave> & {
+  conflicts: FieldConflicts<AreaValues>
   onChange: (change: Partial<AreaValues>) => void
   state: 'denied' | 'missing' | 'ready' | 'waiting'
+  subtitle: string | undefined
   values: AreaValues
 }
 export const AreaContext = createContext<AreaForm | null>(null)

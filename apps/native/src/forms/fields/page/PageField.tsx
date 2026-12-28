@@ -1,13 +1,18 @@
-import { Button, Image, Text } from '@expo/ui/swift-ui'
+import { Button, Image, Text, ZStack } from '@expo/ui/swift-ui'
 import {
   accessibilityHint,
   accessibilityIdentifier,
   accessibilityLabel,
   accessibilityValue,
+  animation,
+  Animation,
+  contentTransition,
   font,
   foregroundStyle,
   frame,
+  hidden,
   lineLimit,
+  opacity,
 } from '@expo/ui/swift-ui/modifiers'
 import { nativeIcon } from '../../../icons/nativeIcon'
 import { useTheme } from '../../../theme/useTheme'
@@ -19,7 +24,7 @@ import { usePageField } from './usePageField'
 export function PageField(props: PageFieldProps) {
   const { label, name, onOpen } = props
   const colors = useTheme()
-  const { failed, note, text } = usePageField(props)
+  const { duration, failed, hidden: away, note, room, text } = usePageField(props)
   return (
     <Button
       modifiers={[
@@ -32,17 +37,24 @@ export function PageField(props: PageFieldProps) {
       ]}
       onPress={onOpen}
     >
-      <FieldRow below={text !== ''} failed={failed} label={label} name={name} note={note}>
-        {text !== '' && (
-          <Text
-            modifiers={[
-              foregroundStyle(colors.muted),
-              lineLimit(PREVIEW_LINES),
-              frame({ alignment: 'leading', maxWidth: Infinity }),
-            ]}
-          >
-            {text}
-          </Text>
+      <FieldRow below={Boolean(text || room)} failed={failed} label={label} name={name} note={note}>
+        {(text || room) && (
+          <ZStack alignment="topLeading">
+            {room && <Text modifiers={[lineLimit(PREVIEW_LINES), hidden()]}>{room}</Text>}
+            <Text
+              modifiers={[
+                foregroundStyle(colors.muted),
+                lineLimit(PREVIEW_LINES),
+                frame({ alignment: 'leading', maxWidth: Infinity }),
+                // Else the last text comes back for a moment, under the new one.
+                contentTransition('identity'),
+                opacity(away ? 0 : 1),
+                animation(Animation.easeOut({ duration: duration / 1000 }), away),
+              ]}
+            >
+              {text}
+            </Text>
+          </ZStack>
         )}
         <Image
           modifiers={[

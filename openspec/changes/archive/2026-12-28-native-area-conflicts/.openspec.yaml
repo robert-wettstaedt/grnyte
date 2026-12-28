@@ -1,0 +1,16 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1652
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/areas/form/**
+  - apps/native/src/forms/actions/**
+  - apps/native/src/forms/conflict/**
+  - apps/native/src/forms/fields/group/**
+  - apps/native/src/forms/fields/page/**
+  - apps/native/src/forms/fields/fade/**
+  - apps/native/src/forms/fields/text/typing/**
+  - apps/native/src/forms/FormBody*
+  - apps/web/src/routes/**/routes/*/edit/page.svelte.test.ts
+  - packages/shared/messages/*.json
+skip_specs: true

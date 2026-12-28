@@ -2110,6 +2110,16 @@
   "queryState_empty": "Nothing here yet.",
   "queryState_error": "Something went wrong while loading this.",
   "queued_afterUpload": "Available once it’s uploaded",
+  "queued_conflictAgainEditing": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} field changed again while you were saving. Choose which version to keep.",
+        "countPlural=other": "{count} fields changed again while you were saving. Choose which version to keep for each."
+      }
+    }
+  ],
   "queued_conflictByEditing": "{name} changed this while you were editing",
   "queued_conflictByOffline": "{name} changed this while you were offline",
   "queued_conflictCountEditing": [
@@ -2117,7 +2127,7 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} field changed while you were editing. Choose which version to keep for each.",
+        "countPlural=one": "{count} field changed while you were editing. Choose which version to keep.",
         "countPlural=other": "{count} fields changed while you were editing. Choose which version to keep for each."
       }
     }
@@ -2127,7 +2137,7 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} field changed while you were offline. Choose which version to keep for each.",
+        "countPlural=one": "{count} field changed while you were offline. Choose which version to keep.",
         "countPlural=other": "{count} fields changed while you were offline. Choose which version to keep for each."
       }
     }

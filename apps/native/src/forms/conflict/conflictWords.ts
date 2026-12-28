@@ -11,6 +11,17 @@ export interface Other {
   you: boolean
 }
 
+export interface Person {
+  nid: number
+  username: null | string
+}
+
+/** The name of person `by`, as `Other` wants it. `synced`: every person the device may hold has arrived. */
+export function authorOf(by: null | number, people: readonly Person[], synced: boolean) {
+  const person = people.find(({ nid }) => nid === by)
+  return person?.username ?? (by == null || synced ? null : undefined)
+}
+
 /** Who and when, and what their version is called. What happened stands once above the form's fields. */
 export function conflictWords({ at, author, you }: Other, now: number) {
   const time = at == null ? undefined : timeAgo(at, now)

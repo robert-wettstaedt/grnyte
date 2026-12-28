@@ -2119,6 +2119,16 @@
   "queryState_empty": "Hier gibt es noch nichts.",
   "queryState_error": "Beim Laden ist etwas schiefgegangen.",
   "queued_afterUpload": "Verfügbar, sobald es hochgeladen ist",
+  "queued_conflictAgainEditing": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Feld wurde erneut geändert, während du gespeichert hast. Wähle, welche Version bleibt.",
+        "countPlural=other": "{count} Felder wurden erneut geändert, während du gespeichert hast. Wähle bei jedem, welche Version bleibt."
+      }
+    }
+  ],
   "queued_conflictByEditing": "{name} hat das geändert, während du es bearbeitet hast",
   "queued_conflictByOffline": "{name} hat das geändert, während du offline warst",
   "queued_conflictCountEditing": [
@@ -2126,7 +2136,7 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} Feld wurde geändert, während du es bearbeitet hast. Wähle bei jedem, welche Version bleibt.",
+        "countPlural=one": "{count} Feld wurde geändert, während du es bearbeitet hast. Wähle, welche Version bleibt.",
         "countPlural=other": "{count} Felder wurden geändert, während du sie bearbeitet hast. Wähle bei jedem, welche Version bleibt."
       }
     }
@@ -2136,7 +2146,7 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} Feld wurde geändert, während du offline warst. Wähle bei jedem, welche Version bleibt.",
+        "countPlural=one": "{count} Feld wurde geändert, während du offline warst. Wähle, welche Version bleibt.",
         "countPlural=other": "{count} Felder wurden geändert, während du offline warst. Wähle bei jedem, welche Version bleibt."
       }
     }

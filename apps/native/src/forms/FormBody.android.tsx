@@ -1,8 +1,10 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation'
 import { use, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../theme/useTheme'
+import { useLayoutMotion } from '../ui/motion/useLayoutMotion'
 import type { Body } from './actions/bar'
 import { useFieldLook } from './fields/text/fieldLook.android'
 import { useKeyboard } from './useKeyboard'
@@ -11,6 +13,7 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
   const { box } = useFieldLook(false)
   const colors = useTheme()
   const insets = useSafeAreaInsets()
+  const { fadeIn } = useLayoutMotion()
   // Not `useHeaderHeight`, which throws outside a navigator: the profile step stands outside any.
   const header = use(HeaderHeightContext)
   const [height, setHeight] = useState(0)
@@ -41,28 +44,32 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
           pointerEvents={busy ? 'none' : 'auto'}
           style={{ alignSelf: 'center', gap: 20, maxWidth: 640, width: '100%' }}
         >
-          {(title ?? subtitle) != null && (
-            <View style={{ gap: 6 }}>
-              {title != null && (
-                <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 24 }}>
-                  {title}
-                </Text>
-              )}
-              {typeof subtitle === 'string' ? (
-                <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>
-              ) : (
-                subtitle && (
-                  <View
-                    style={[box, { marginTop: title == null ? 0 : 10, paddingHorizontal: 16, paddingVertical: 12 }]}
-                  >
-                    {subtitle}
-                  </View>
-                )
-              )}
-            </View>
-          )}
-          {children}
-          {footer}
+          <LayoutAnimationConfig skipEntering>
+            {(title ?? subtitle) != null && (
+              <View style={{ gap: 6 }}>
+                {title != null && (
+                  <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 24 }}>
+                    {title}
+                  </Text>
+                )}
+                {subtitle != null && (
+                  <Animated.View entering={fadeIn} key={typeof subtitle === 'string' ? subtitle : undefined}>
+                    {typeof subtitle === 'string' ? (
+                      <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>
+                    ) : (
+                      <View
+                        style={[box, { marginTop: title == null ? 0 : 10, paddingHorizontal: 16, paddingVertical: 12 }]}
+                      >
+                        {subtitle}
+                      </View>
+                    )}
+                  </Animated.View>
+                )}
+              </View>
+            )}
+            {children}
+            {footer}
+          </LayoutAnimationConfig>
         </View>
       </ScrollView>
       {pinned != null && (

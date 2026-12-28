@@ -2,7 +2,7 @@ import { queuedIntents } from '@grnyte/shared/queue/queue'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
-import { saveArea, type AreaValues } from './saveArea'
+import { replaced, saveArea, type AreaValues } from './saveArea'
 
 const NORTH = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
 const SEED = { description: 'Park at the barrier', name: 'North' }
@@ -26,10 +26,10 @@ afterEach(async () => {
   await remove()
 })
 
-const save = (change: Partial<AreaValues>, id = '7') =>
+const save = (change: Partial<AreaValues>, id = '7', was = replaced(SEED, { ...SEED, ...change })) =>
   saveArea(
     db,
-    { account: 'account', id, seed: SEED, values: { ...SEED, ...change } },
+    { account: 'account', id, values: { ...SEED, ...change }, was },
     { isOpen: () => true, onStored: () => {} },
   )
 const area = () => db.get('select name, description, pending from areas')
@@ -72,6 +72,11 @@ it('writes nothing when nothing changed', async () => {
   expect(await save({})).toEqual({ waiting: false })
   expect(await area()).toMatchObject({ pending: null })
   expect(await queued()).toEqual([])
+})
+
+it('sends a field that reads as before when the server has to be asked about it', async () => {
+  expect(await save({}, '7', { name: 'North' })).toEqual({ waiting: true })
+  expect(await queued()).toMatchObject([{ args: { name: 'North', was: { name: 'North' } } }])
 })
 
 it('names an area by its uuid until it is uploaded', async () => {

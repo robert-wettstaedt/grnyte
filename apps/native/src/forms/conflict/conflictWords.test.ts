@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { conflictWords } from './conflictWords'
+import { authorOf, conflictWords } from './conflictWords'
 
 const NOW = Date.parse('2026-05-01T12:00:00Z')
 const at = NOW - 2 * 60 * 60 * 1000
@@ -29,4 +29,12 @@ it('leaves the time out when it is not known', () => {
     said: 'Anna',
     theirs: 'Anna',
   })
+})
+
+it('waits for a name only while it can still arrive', () => {
+  const people = [{ nid: 2, username: 'Anna' }]
+  expect(authorOf(2, people, false)).toBe('Anna')
+  expect(authorOf(3, people, false)).toBeUndefined()
+  expect(authorOf(3, people, true)).toBeNull()
+  expect(authorOf(null, people, false)).toBeNull()
 })

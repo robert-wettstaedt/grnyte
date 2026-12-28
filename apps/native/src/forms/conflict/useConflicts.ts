@@ -1,0 +1,76 @@
+import type { Conflict } from '@grnyte/shared/queue/queue'
+import { useQuery } from '@powersync/react'
+import { useState } from 'react'
+import { AccessibilityInfo } from 'react-native'
+import { useReader } from '../../account/useReader'
+import { useSynced } from '../../sync/read/useSynced'
+import {
+  arrived,
+  asked,
+  lineOf,
+  picked,
+  refused,
+  seedPast,
+  shown,
+  typed,
+  type Choice,
+  type FieldConflicts,
+  type Side,
+} from './choices'
+import { authorOf, type Person } from './conflictWords'
+
+interface EditForm<Values> {
+  onChange: (change: Partial<Values>) => void
+  /** What the form opened with. */
+  seed: Values
+  /** The row as it is on the device now. `undefined` while the server's copy is on its way. */
+  stored: undefined | Values
+  values: Values
+}
+
+/** An edit form's fields that someone else changed meanwhile, with the choice at each. */
+export function useConflicts<Values extends Record<string, unknown>>({
+  onChange,
+  seed,
+  stored,
+  values,
+}: EditForm<Values>) {
+  const [held, setHeld] = useState<readonly Choice[]>([])
+  const known = arrived(held, stored)
+  if (known.some((choice, index) => choice !== held[index])) setHeld(known)
+  const { id } = useReader()
+  const people = useQuery<Person>('select nid, username from users where nid in (select value from json_each(?))', [
+    JSON.stringify(held.map(({ by }) => by)),
+  ])
+  const membersSynced = useSynced('members')
+  const sent = seedPast(held, seed)
+  const pick = (field: string, side: Side) => {
+    const { held: next, value } = picked(held, field, side)
+    setHeld(next)
+    onChange({ [field]: value } as Partial<Values>)
+  }
+  const fields = held.map((choice) => {
+    const { by, field } = choice
+    const who = { author: authorOf(by, people.data, membersSynced), you: by != null && by === id }
+    return [field, shown(choice, values[field], who, (side) => pick(field, side))]
+  })
+  return {
+    /** Takes a refused save's conflicts, and reads out the line above the fields. */
+    add: (conflicts: readonly Conflict[]) => {
+      const next = refused(held, conflicts, sent, values)
+      setHeld(next)
+      AccessibilityInfo.announceForAccessibility(lineOf(next) ?? '')
+    },
+    /** What the next save names as replaced although it may read as unchanged. */
+    asked: asked(held) as Partial<Values>,
+    fields: Object.fromEntries(fields) as FieldConflicts<Values>,
+    onChange: (change: Partial<Values>) => {
+      setHeld((current) => typed(current, change))
+      onChange(change)
+    },
+    /** What the next save replaces. */
+    seed: sent,
+    /** The line above the form's fields. */
+    subtitle: lineOf(held),
+  }
+}
