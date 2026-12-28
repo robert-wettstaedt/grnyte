@@ -13,7 +13,6 @@ export const GAPS = [
   'edit-line',
   'reorder-blocks',
   'move',
-  'move-on-map',
   'merge',
   'delete',
   'select-move',

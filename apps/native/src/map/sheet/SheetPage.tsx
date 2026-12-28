@@ -9,12 +9,14 @@ import { SheetHeader } from './SheetHeader'
 
 interface Props {
   children: ReactNode
+  /** In a stack of its own, which cannot tell the app when a sheet has gone. */
+  onClose?: () => void
   title: string
 }
 
-/** One of the map's own sheets under the header a place has. */
+/** A sheet over a map under the header a place has. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; checked on devices
-export function SheetPage({ children, title }: Props) {
+export function SheetPage({ children, onClose, title }: Props) {
   const { closeSheet } = usePlacesOpen()
   const insets = useSafeAreaInsets()
   const surface = surfaceOf(useWindowDimensions())
@@ -26,7 +28,7 @@ export function SheetPage({ children, title }: Props) {
     <View collapsable={false} style={{ backgroundColor, flex: 1 }}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={{ paddingLeft: insets.left, paddingRight: insets.right }}>
-        <SheetHeader facts="" onClose={closeSheet} title={title} />
+        <SheetHeader facts="" onClose={onClose ?? closeSheet} title={title} />
       </View>
       {children}
     </View>

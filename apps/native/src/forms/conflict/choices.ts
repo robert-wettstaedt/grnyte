@@ -62,10 +62,11 @@ export function lineOf(held: readonly Choice[]) {
   return held.length > 0 ? m.queued_conflictCountEditing({ count: held.length }) : undefined
 }
 
-/** Takes the other versions from the row on the device. The row from before the save can still stand there for a moment. */
+/** Takes the other versions from the row on the device. The row from before the save can still stand there for a moment.
+ *  A field that is `undefined` is not known yet. */
 export const arrived = (held: readonly Choice[], stored: undefined | Values): Choice[] =>
   held.map((choice) =>
-    'theirs' in choice || stored == null || isTheirs(stored[choice.field], choice.was)
+    'theirs' in choice || stored?.[choice.field] === undefined || isTheirs(stored[choice.field], choice.was)
       ? choice
       : { ...choice, theirs: stored[choice.field] },
   )

@@ -87,3 +87,11 @@ test("a page waits for the place's sheet too, and is not asked for again on the 
   expect(next(left)).toBe('/explore/routes/12')
   expect(next(stand(stand(left, page), EXPLORE))).toBeUndefined()
 })
+
+test('the map that moves a block takes its turn as a form does', () => {
+  const left = settle(closing({ ...standing(), aside: '/blocks/7/location' }))
+  expect(next(left)).toBe('/blocks/7/location')
+  const shown = settle(stand(left, { ...EXPLORE, path: '/blocks/7/location' }))
+  expect(shown).toMatchObject({ aside: undefined, sheet: 'form' })
+  expect(stand(shown, EXPLORE).leaving).toBe(true)
+})

@@ -1,5 +1,16 @@
 import { expect, test } from 'vitest'
-import { atMap, coveredBy, locating, lowest, mapInFront, mapInView, sheetUp, surfaceOf, turnsSolid } from './surface'
+import {
+  atMap,
+  coveredBy,
+  locating,
+  lowest,
+  mapInFront,
+  mapInView,
+  sheetUp,
+  spotMap,
+  surfaceOf,
+  turnsSolid,
+} from './surface'
 
 test.each([
   [599, 800, 'sheet'],
@@ -37,6 +48,8 @@ test.each(['ios', 'android'])(
       '/areas/7/edit/description',
       '/routes/3/ascents/add',
       '/blocks/2/edit',
+      '/blocks/2/location',
+      '/blocks/2/location/layers',
       '/areas/add',
     ]) {
       expect(sheetUp({ os, path, surface: 'sheet', up: true })).toBe(true)
@@ -131,4 +144,24 @@ test('the position is read for the map and for the page of a route, not for what
   expect(['/feed', '/routes/3/ascents/add', '/explore/routes/3/ascents', '/blocks/1/topos/2'].map(locating)).toEqual(
     Array(4).fill(false),
   )
+})
+
+const SPOT_MAPS = [
+  '/blocks/2/edit/location',
+  '/blocks/2/edit/layers',
+  '/blocks/2/edit/credits',
+  '/blocks/2/location',
+  '/blocks/2/location/layers',
+  '/blocks/2/location/credits',
+]
+
+test('the maps to pick a spot on read the position, below their own sheets too', () => {
+  expect(SPOT_MAPS.map(locating)).toEqual(Array(6).fill(true))
+  expect(SPOT_MAPS.map(spotMap)).toEqual(Array(6).fill(true))
+  expect(['/blocks/2/edit', '/blocks/2/edit/description', '/areas/2/edit'].map(locating)).toEqual(Array(3).fill(false))
+})
+
+test('the map of Explore stays unloaded below the maps to pick a spot on', () => {
+  expect(SPOT_MAPS.map(mapInView)).toEqual(Array(6).fill(false))
+  expect(['/explore', '/map-layers', '/blocks/2/edit'].map(spotMap)).toEqual(Array(3).fill(false))
 })

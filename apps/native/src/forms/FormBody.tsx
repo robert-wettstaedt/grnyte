@@ -21,8 +21,10 @@ import { useMargin } from './fields/group/useMargin'
 // On a tablet a form as wide as the window is hard to read: Android's stops at the same width.
 const WIDE = { alignSelf: 'center', maxWidth: 672, width: '100%' } as const
 
+const SPRING = Animation.spring({ dampingFraction: 1, response: 0.4 })
+
 /** The system's grouped form. It scrolls, and keeps the focused field clear of the keyboard, by itself. */
-export function FormBody({ busy, children, footer, pinned, subtitle, title }: Body) {
+export function FormBody({ busy, children, footer, moves = 0, pinned, subtitle, title }: Body) {
   const colors = useTheme()
   const line = typeof subtitle === 'string' ? subtitle : undefined
   const insets = useSafeAreaInsets()
@@ -45,7 +47,7 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
             // From iOS 26 the fields fade under the bar's buttons. The system's own choice shows no effect here.
             scrollEdgeEffectStyle('soft', 'top'),
             // A line that appears takes the fields below it along, and what comes with it.
-            ...(still ? [] : [animation(Animation.spring({ dampingFraction: 1, response: 0.4 }), line?.length ?? 0)]),
+            ...(still ? [] : [animation(SPRING, line?.length ?? 0), animation(SPRING, moves)]),
           ]}
         >
           {(title ?? line) != null && (

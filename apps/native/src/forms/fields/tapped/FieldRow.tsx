@@ -2,6 +2,7 @@ import { HStack, Text, VStack, ZStack } from '@expo/ui/swift-ui'
 import {
   accessibilityHidden,
   accessibilityIdentifier,
+  fixedSize,
   font,
   foregroundStyle,
   frame,
@@ -76,6 +77,8 @@ export function FieldRow({ below, children, failed, label, name, note, onLabelPr
               accessibilityIdentifier(`${name}-note`),
               // The control says it as its hint.
               accessibilityHidden(),
+              // Large text loses its last line otherwise.
+              fixedSize({ horizontal: false, vertical: true }),
               font({ textStyle: 'footnote' }),
               foregroundStyle(failed ? colors.error : colors.muted),
             ]}

@@ -32,7 +32,7 @@ afterEach(async () => {
   await remove()
 })
 
-const save = (change: Partial<Edited>, { id = '7', seed = SEED } = {}) => {
+const save = (change: Partial<Edited>, { id = '7', seed = SEED }: { id?: string; seed?: Edited } = {}) => {
   const values = { ...seed, ...change }
   return saveBlock(
     db,
@@ -89,4 +89,43 @@ it('says that the block is gone, and queues nothing', async () => {
 
   expect(await save({ name: 'Arch' })).toEqual({ refusal: { code: 'blocks_notFound' } })
   expect(await queued()).toEqual([])
+})
+
+const HERE = { estimated: true, lat: 50.5, long: 8.25 }
+const located = { seed: { ...SEED, pin: HERE } }
+const spots = () => db.getAll('select estimated, lat, long from geolocations')
+
+it.each([
+  ['moved', { estimated: true, lat: 50.6, long: 8.3 }, { estimated: 'true', lat: '50.6', long: '8.3' }],
+  ['no longer a rough guess', { ...HERE, estimated: false }, { lat: '50.5', long: '8.25' }],
+])('writes a location that is %s, on the device at once', async (_, pin, args) => {
+  expect(await save({ pin }, located)).toEqual({ waiting: true })
+
+  expect(await spots()).toEqual([{ ...pin, estimated: Number(pin.estimated) }])
+  expect((await queued())[0].args).toEqual({ ...SEED, ...args, areaId: '3', id: '7', was: { pin: HERE } })
+})
+
+it('sets a first location', async () => {
+  await db.execute('update blocks set geolocation_fk = null')
+  await db.execute('delete from geolocations')
+  await save({ pin: { ...HERE, estimated: false } }, { seed: { ...SEED, pin: null } })
+
+  expect(await spots()).toEqual([{ estimated: 0, lat: 50.5, long: 8.25 }])
+  expect((await queued())[0].args.was).toEqual({ pin: null })
+})
+
+it('removes the location by naming no coordinates', async () => {
+  await save({ pin: null }, located)
+
+  expect(await spots()).toEqual([])
+  expect(await block()).toMatchObject({ geolocation_fk: null })
+  expect((await queued())[0].args).toEqual({ ...SEED, areaId: '3', id: '7', was: { pin: HERE } })
+})
+
+it('sends no location beside a new name when it did not change, or is not known', async () => {
+  await save({ name: 'Arch' }, located)
+  await save({ name: 'Bow' }, { seed: { ...SEED, name: 'Arch', pin: undefined } })
+
+  expect(await spots()).toEqual([LOCATION])
+  for (const { args } of await queued()) expect(Object.keys(args)).not.toContain('lat')
 })

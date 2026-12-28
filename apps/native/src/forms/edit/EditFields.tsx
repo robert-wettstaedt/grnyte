@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { m } from '../../paraglide/messages'
 import type { FieldConflicts } from '../conflict/choices'
 import { ConflictField } from '../conflict/ConflictField'
@@ -12,6 +13,8 @@ export type NameField = Pick<TextFieldProps, 'check' | 'hint' | 'label' | 'optio
 
 interface Props {
   conflicts?: FieldConflicts<Edited>
+  /** Draws the location, in a group of its own below the texts. */
+  location?: (moves: boolean) => ReactNode
   name: NameField
   onChange: (change: Partial<Edited>) => void
   onOpenDescription: () => void
@@ -19,7 +22,7 @@ interface Props {
 }
 
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
-export function EditFields({ conflicts = {}, name, onChange, onOpenDescription, values }: Props) {
+export function EditFields({ conflicts = {}, location, name, onChange, onOpenDescription, values }: Props) {
   // Each choice belongs to one field, so the fields come apart. The name stays where it is, with its focus.
   const apart = conflicts.name != null || conflicts.description != null
   const description = (
@@ -62,6 +65,7 @@ export function EditFields({ conflicts = {}, name, onChange, onOpenDescription, 
           )}
         </FieldGroup>
       )}
+      {location?.(apart)}
     </>
   )
 }

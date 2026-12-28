@@ -1,5 +1,5 @@
 import { Toggle } from '@expo/ui/swift-ui'
-import { accessibilityHint, accessibilityIdentifier, tint } from '@expo/ui/swift-ui/modifiers'
+import { accessibilityHint, accessibilityIdentifier, fixedSize, tint } from '@expo/ui/swift-ui/modifiers'
 import { useTheme } from '../../../theme/useTheme'
 import type { FieldProps } from '../check/fieldProps'
 import { useCheck } from '../check/useCheck'
@@ -15,7 +15,13 @@ export function ToggleField(props: FieldProps<boolean>) {
       <Toggle
         isOn={value}
         label={label}
-        modifiers={[tint(colors.tint), accessibilityHint(note ?? ''), accessibilityIdentifier(name)]}
+        modifiers={[
+          // A label of two lines is cut off otherwise.
+          fixedSize({ horizontal: false, vertical: true }),
+          tint(colors.tint),
+          accessibilityHint(note ?? ''),
+          accessibilityIdentifier(name),
+        ]}
         onIsOnChange={onChange}
       />
     </FieldRow>

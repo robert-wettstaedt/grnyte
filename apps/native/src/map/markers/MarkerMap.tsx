@@ -307,6 +307,8 @@ export function MarkerMap({
       />
       {start != null && (
         <BaseMap
+          // The picker is a page to go back from: a surface leaves its hole in the window, a black strip on the form.
+          androidView={aim == null ? 'surface' : 'texture'}
           bottom={bottom}
           creditRight={low ? buttonsWidth : 0}
           drawn={

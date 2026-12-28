@@ -4,8 +4,8 @@ import { onTab } from '../pages/onTab'
 /** A route or its ascents, from the web's address or the app's own scheme. */
 const ROUTE = /^(?:[\w.+-]+:)?\/*(?:[^/?#.:]*[.:][^/?#]*\/)?(routes\/[^/?#]+(?:\/ascents)?)\/?(?=[?#]|$)/
 
-/** A page that a form opens itself, after the form's own path. */
-const LATER_PAGE = /(\/(?:add|edit))\/[^?#]*/
+/** A page that a form or the map of a block opens itself, after its own path. */
+const LATER_PAGE = /(\/(?:add|edit|location))\/[^?#]*/
 
 /** From a link, a sign-in page or a later page of a form would stand there with no way back. */
 export const redirectSystemPath: NonNullable<NativeIntent['redirectSystemPath']> = ({ initial, path }) => {

@@ -82,7 +82,8 @@ By concern, no barrels:
 - `src/map/picker/`: `LocationPicker`, a map to pick a spot on. It moves under a fixed pin, and `ref.view().center` is the
   spot as `[lat, long]`. `start` is read once, so show it only when the saved location is known. `onMoved` says that the reader
   chose: until then save the location as it was loaded, not the camera's. Its page has to be in `locating`
-  (`map/place/surface.ts`), or no position arrives there.
+  (`map/place/surface.ts`), or no position arrives there. On Android it draws into a texture: the default surface leaves a
+  black strip on the page it goes back to.
 - `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for two lines
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. `names/WithReferences` reads the names for any other text. The parsing and
@@ -92,7 +93,9 @@ By concern, no barrels:
   climber's letter on a disc, in rows too; `null` is someone who can no longer be named.
 - `src/areas/form/`, `src/blocks/form/`: the forms that edit an area or a sector and a block, opened from the place's more
   menu (`PlaceMenu`). Each brings its read, its save, who may edit and its texts to `src/forms/edit/`, the form for a name and a
-  description.
+  description. A block's location is one more value of it, `pin` (`src/blocks/form/location/`: its rows in `section/`, the page
+  with the map in `LocationMap`, which "Move on the map" shows too). A page over a form brings its own layers and credits
+  routes (`LayersPage`, `CreditsPage`, `useMapSheet`): Explore's take the open place's sheet away.
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
   (`list/`), the read of a route's ascents with their page (`screen/`) and the form that logs one (`form/`).

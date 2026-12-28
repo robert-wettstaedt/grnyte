@@ -8,8 +8,10 @@ import type { Action } from './actions/bar'
 import { createClaim, type Check } from './fields/check/CheckContext'
 import { showRefusal } from './showRefusal'
 
+const NONE: Action = { label: '', onPress: () => undefined }
+
 /** A form's check: what its fields are told, and the press that asks them before it acts. */
-export function useFormCheck(action: Action, refusal: Refusal | undefined) {
+export function useFormCheck(action: Action = NONE, refusal: Refusal | undefined) {
   // A native control takes new props some renders late: a press must not act on older input, or twice.
   const latest = useRef(action)
   useLayoutEffect(() => {

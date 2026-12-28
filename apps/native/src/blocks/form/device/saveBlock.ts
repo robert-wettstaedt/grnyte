@@ -5,15 +5,17 @@ import type { EditSave } from '../../../forms/edit/edited'
 import { rowRef } from '../../../forms/row/rowRef'
 import { blockRow } from './editedBlock'
 
-/** Saves the fields of a block that `was` names, offline too. It never names the location, which therefore stays. */
+/** Saves the fields of a block that `was` names, offline too. The location goes whole: without coordinates it is removed. */
 export async function saveBlock(
   db: AbstractPowerSyncDatabase,
-  { account, id, values, was }: EditSave,
+  { account, id, values: { description, name, pin }, was }: EditSave,
   form: SavingForm,
 ): Promise<Saved> {
   if (Object.keys(was).length === 0) return { waiting: false }
   const row = await blockRow(db, id)
   if (row == null) return { refusal: { code: 'blocks_notFound' } }
-  const args = { ...values, areaId: String(row.areaFk), id: rowRef(row), was }
+  const spot = 'pin' in was &&
+    pin != null && { estimated: pin.estimated ? 'true' : undefined, lat: String(pin.lat), long: String(pin.long) }
+  const args = { ...spot, areaId: String(row.areaFk), description, id: rowRef(row), name, was }
   return saveQueued(db, { account, args, entry: blockQueue, name: 'blocks.update' }, form)
 }

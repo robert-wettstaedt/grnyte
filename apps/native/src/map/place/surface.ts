@@ -36,12 +36,12 @@ export const floats = (surface: Surface, os: string) => surface === 'panel' || (
 // A topo's page is pushed over everything, the map included.
 const ELSEWHERE = [...TABS.map(({ href }) => href).filter((href) => href !== '/explore'), '/blocks']
 
-/** Whether `path` is a form's, such as `/areas/7/edit`, or a later page of one. */
+/** Whether `path` is a form's, such as `/areas/7/edit` or `/blocks/7/location`, or a later page of one. */
 export const isForm = (path: string) =>
   path
     .split('/')
     .slice(2)
-    .some((part) => part === 'add' || part === 'edit')
+    .some((part) => part === 'add' || part === 'edit' || part === 'location')
 
 /** Whether `path` is the map, or something over it. */
 export function atMap(path: string): boolean {
@@ -56,8 +56,12 @@ export const mapInFront = (path: string) => path === '/explore' || path === '/ex
 /** Whether the map itself shows at `path`: the tab, an open place and the map's own sheets. Not a full page over it. */
 export const mapInView = (path: string) => mapInFront(path) || path.startsWith('/map-')
 
-/** Whether the reader's position is read at `path`: the map shows it, a route's page the distance. */
-export const locating = (path: string) => mapInView(path) || /^\/\w+\/routes\/[^/]+$/.test(path)
+/** Whether a map to pick a block's spot on shows at `path`, below its own sheets too. */
+export const spotMap = (path: string) =>
+  /^\/blocks\/[^/]+\/(edit\/(location|layers|credits)|location(\/(layers|credits))?)$/.test(path)
+
+/** Whether the reader's position is read at `path`: a map shows it, a route's page the distance. */
+export const locating = (path: string) => mapInView(path) || spotMap(path) || /^\/\w+\/routes\/[^/]+$/.test(path)
 
 /** Whether the sheet of an open place may stand at `path`. iOS draws it over every tab and page, so there it has to go.
  *  Android hides one that is `up` by itself, but brings none up there. One sheet at a time: the map's own take its place. */

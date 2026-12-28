@@ -67,12 +67,20 @@ describe('nextPictures', () => {
     expect(nextPictures(wanted, drawn, 2)).toEqual([])
   })
 
-  it('hands out everything an earlier map drew at once, before a group to draw', () => {
+  it('hands a second map what shows now first, although an earlier map drew everything', () => {
+    const wanted = picturesFor(PLACES, 'light', 12)
+    const ready = new Set(wanted.map(({ name }) => name))
+    const first = nextPictures(wanted, new Set(), 1, ready)
+    expect(first.map(({ place }) => place.key)).toEqual(['area-2'])
+    const sent = new Set(first.map(({ name }) => name))
+    expect(nextPictures(wanted, sent, 1, ready).map(({ place }) => place.key)).toEqual(['block-1', 'area-3'])
+  })
+
+  it('draws what shows now before it hands out what is ready and does not show', () => {
     const wanted = picturesFor(PLACES, 'light', 12)
     const ready = new Set([wanted[1].name, wanted[2].name])
-    const first = nextPictures(wanted, new Set(), 1, ready)
-    expect(first.map(({ name }) => name)).toEqual([...ready])
-    expect(nextPictures(wanted, ready, 1, ready).map(({ name }) => name)).toEqual([wanted[0].name])
+    expect(nextPictures(wanted, new Set(), 1, ready).map(({ name }) => name)).toEqual([wanted[0].name])
+    expect(nextPictures(wanted, new Set([wanted[0].name]), 1, ready).map(({ name }) => name)).toEqual([...ready])
   })
 
   it('asks for one image when a summary changes', () => {
