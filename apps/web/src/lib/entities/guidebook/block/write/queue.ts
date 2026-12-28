@@ -1,45 +1,28 @@
 import * as z from '$lib/components/forms/validation/zod'
 import { mergeBlocksOnDevice } from '$lib/entities/device/deviceMerges'
 import { moveBlocksOnDevice, renumber } from '$lib/entities/device/deviceMoves'
+import { writePin } from '@grnyte/shared/entities/guidebook/block/pin'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '@grnyte/shared/queue/deviceRemoval'
 import { placeKey } from '@grnyte/shared/queue/keys'
 import {
   callerUser,
   deviceNid,
   deviceRefs,
-  editedWords,
   markPending,
   nidOf,
   parentlessHref,
   rowWhere,
-  writeEdit,
   type QueueEntry,
 } from '@grnyte/shared/queue/queue'
 import { createEntry, describeRow, editEntry, mergeEntry, moveEntry, onDevice } from '@grnyte/shared/queue/subject'
-import type { Transaction } from '@powersync/web'
 import {
   createBlockSchema,
   mergeBlocksSchema,
   moveBlocksSchema,
   reorderBlocksSchema,
   setBlockGeolocationSchema,
-  updateBlockSchema,
 } from '../model/dto'
 import { reorderedSlots } from '../order/order'
-
-/** Editing a block joins the device queue: its changes and pin show at once, the block marked until uploaded. */
-export const blockQueue: QueueEntry<z.input<typeof updateBlockSchema>> = {
-  apply: async (tx, args) => {
-    const { description, estimated, id, lat, long, name, was } = z.parse(updateBlockSchema, args)
-    await writeEdit(tx, 'blocks', id!, { description: ['description', description || null], name: ['name', name] }, was)
-    // The pin is one value, written whole when the form changed it.
-    if ('pin' in was) {
-      await writePin(tx, await nidOf(tx, 'blocks', id!), lat == null || long == null ? null : { estimated, lat, long })
-    }
-  },
-  ...editEntry('blocks'),
-  text: editedWords,
-}
 
 /** The pin picker's move: the block's pin at once, a moved one keeping its estimate as the server does. */
 export const blockGeolocationQueue: QueueEntry<z.input<typeof setBlockGeolocationSchema>> = {
@@ -90,37 +73,6 @@ export const blockCreateQueue: QueueEntry<z.input<typeof createBlockSchema>> = {
     if (field === 'areaId') return parentlessHref(db, '/blocks/add', { id: areaId, table: 'areas' }, pin)
     return `/areas/${areaId}/blocks/add${pin == null ? '' : `?${new URLSearchParams(pin)}`}`
   },
-}
-
-/** As the server's `attachGeolocation` / `moveGeolocation` / `removeGeolocation`: a first pin gets a device row the block points at. */
-async function writePin(
-  tx: Transaction,
-  blockId: number,
-  pin: null | { estimated?: boolean; lat: number; long: number },
-) {
-  const block = await tx.get<{ geolocation_fk: null | number; region_fk: number }>(
-    'select geolocation_fk, region_fk from blocks where nid = ?',
-    [blockId],
-  )
-  if (pin == null) {
-    if (block.geolocation_fk == null) return
-    await tx.execute('update blocks set geolocation_fk = null where nid = ?', [blockId])
-    await tx.execute('delete from geolocations where nid = ?', [block.geolocation_fk])
-  } else if (block.geolocation_fk == null) {
-    const nid = deviceNid()
-    await tx.execute(
-      'insert into geolocations (id, nid, block_fk, estimated, lat, long, region_fk) values (?, ?, ?, ?, ?, ?, ?)',
-      [crypto.randomUUID(), nid, blockId, pin.estimated ? 1 : 0, pin.lat, pin.long, block.region_fk],
-    )
-    await tx.execute('update blocks set geolocation_fk = ? where nid = ?', [nid, blockId])
-  } else {
-    await tx.execute('update geolocations set lat = ?, long = ?, estimated = coalesce(?, estimated) where nid = ?', [
-      pin.lat,
-      pin.long,
-      pin.estimated == null ? null : Number(pin.estimated),
-      block.geolocation_fk,
-    ])
-  }
 }
 
 export const blockDeleteQueue = deleteEntry('blocks')

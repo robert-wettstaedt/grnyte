@@ -11,7 +11,6 @@ import {
   blockGeolocationQueue,
   blockMergeQueue,
   blockMoveQueue,
-  blockQueue,
   blockReorderQueue,
   blockRestoreQueue,
 } from '$lib/entities/guidebook/block/write/queue'
@@ -43,7 +42,6 @@ export const queueable: Record<string, QueueEntry<never>> = {
   'blocks.reorder': blockReorderQueue as QueueEntry<never>,
   'blocks.restore': blockRestoreQueue as QueueEntry<never>,
   'blocks.setGeolocation': blockGeolocationQueue as QueueEntry<never>,
-  'blocks.update': blockQueue as QueueEntry<never>,
   'routes.create': routeCreateQueue as QueueEntry<never>,
   'routes.delete': routeDeleteQueue as QueueEntry<never>,
   'routes.merge': routeMergeQueue as QueueEntry<never>,

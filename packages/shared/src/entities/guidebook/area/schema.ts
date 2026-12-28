@@ -1,4 +1,4 @@
-import { intFromString, rowIdFromString, stringToIntOptional } from '#forms/fields'
+import { intFromString, rowIdFromString, stringToIntOptional, wasText } from '#forms/fields'
 import { formError } from '#forms/formError'
 import * as z from '#forms/zod'
 
@@ -21,8 +21,6 @@ export const areaActionSchema = z.object({
   // being shown to somebody whose only available action is to pick one.
   regionFk: intFromString(formError('areas_regionRequired')),
 })
-
-const wasText = z.optional(z.nullable(z.string()))
 
 /** `areas.update`: `was` holds the seeded values of the fields it changed, only the editable ones (design D1). */
 export const updateAreaSchema = z.extend(areaActionSchema, {

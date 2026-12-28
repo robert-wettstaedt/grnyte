@@ -1,4 +1,5 @@
 import * as z from '$lib/components/forms/validation/zod'
+import { boundedDegrees } from '@grnyte/shared/forms/fields'
 import { formError as sharedFormError } from '@grnyte/shared/forms/formError'
 import type { AuthError } from '@supabase/supabase-js'
 
@@ -77,29 +78,6 @@ const stringToNumber = z.codec(
   },
 )
 
-export const stringToNumberOptional = z.codec(
-  z.optional(
-    z.union([
-      z.literal(''),
-      z.string({ error: formError('form_required') }).check(z.regex(z.regexes.number, formError('form_numInvalid'))),
-    ]),
-  ),
-  z.optional(z.number()),
-  {
-    decode: (str) => (str == null || str === '' ? undefined : Number.parseFloat(str)),
-    encode: (num) => (num == null ? '' : num.toString()),
-  },
-)
-
-/**
- * Decimal degrees bounded to ±`limit` (90 for latitude, 180 for longitude).
- *
- * Exported rather than private because the undo snapshots need the bound WITHOUT the string codec
- * `coordinate` wraps it in: they carry real numbers, having been JSON round-tripped instead of
- * submitted as form fields. `geolocations` has no CHECK constraint, so this is the only thing
- * between a hand-built snapshot and a pin at lat 999 dragging every map that fits its markers.
- * One definition, so a new coordinate path is a missing import rather than a silent gap.
- */
 /**
  * A user-authored text field as it should be STORED: the text, or NULL when there is nothing
  * in it.
@@ -112,16 +90,5 @@ export const stringToNumberOptional = z.codec(
  */
 export const blank = (value: string): null | string => (value.trim().length === 0 ? null : value)
 
-export const boundedDegrees = (limit: number) =>
-  z
-    .number()
-    .check(
-      z.gte(-limit, { error: formError('form_numInvalid') }),
-      z.lte(limit, { error: formError('form_numInvalid') }),
-    )
-
 /** A required decimal-degree coordinate field. */
 export const coordinate = (limit: number) => z.pipe(stringToNumber, boundedDegrees(limit))
-
-/** Like `coordinate`, but the field may be omitted (empty string → undefined). */
-export const optionalCoordinate = (limit: number) => z.pipe(stringToNumberOptional, z.optional(boundedDegrees(limit)))

@@ -1,6 +1,7 @@
 import { markFeedSeenQueue, markReadQueue } from '#entities/feed/notification/queue'
 import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '#entities/feed/reaction/queue'
 import { areaQueue } from '#entities/guidebook/area/queue'
+import { blockQueue } from '#entities/guidebook/block/queue'
 import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '#entities/logbook/ascent/queue'
 import { favoriteQueue } from '#entities/logbook/favorite/queue'
 import { settingsQueue } from '#entities/membership/user/queue'
@@ -13,6 +14,7 @@ export const sharedQueueable: Record<string, QueueEntry<never>> = {
   'ascents.create': ascentQueue as QueueEntry<never>,
   'ascents.delete': ascentDeleteQueue as QueueEntry<never>,
   'ascents.update': ascentEditQueue as QueueEntry<never>,
+  'blocks.update': blockQueue as QueueEntry<never>,
   'favorites.set': favoriteQueue as QueueEntry<never>,
   'notifications.markFeedSeen': markFeedSeenQueue as QueueEntry<never>,
   'notifications.markRead': markReadQueue as QueueEntry<never>,

@@ -9,13 +9,14 @@
   import { rowNid } from '$lib/entities/device/deviceId.svelte'
   import { areaDetail } from '$lib/entities/guidebook/area/model/resources.svelte'
   import BlockForm from '$lib/entities/guidebook/block/form/BlockForm.svelte'
-  import { blockActionSchema, type BlockFormInput } from '$lib/entities/guidebook/block/model/dto'
+  import type { BlockFormInput } from '$lib/entities/guidebook/block/model/dto'
   import { createBlock } from '$lib/entities/guidebook/block/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { coordsFromParams } from '$lib/map/base/map'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { canAddBlock } from '@grnyte/shared/entities/guidebook/area/permissions'
+  import { blockActionSchema } from '@grnyte/shared/entities/guidebook/block/schema'
   import { checkRegionPermission, REGION_PERMISSION_EDIT } from '@grnyte/shared/entities/membership/region/permissions'
 
   const store = createFormStore(blockActionSchema)

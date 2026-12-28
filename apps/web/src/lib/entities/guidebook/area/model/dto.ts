@@ -1,10 +1,10 @@
-import { boundedDegrees, coordinate, deviceUuid, rowId } from '$lib/components/forms/validation/schemas'
+import { coordinate, deviceUuid, rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Area } from '$lib/infra/db/schema/schema'
 import { areaActionSchema, updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
-import { rowIdFromString, stringToIntOptional } from '@grnyte/shared/forms/fields'
+import { boundedDegrees, rowIdFromString, stringToIntOptional } from '@grnyte/shared/forms/fields'
 
 export interface AreaDetail extends AreaListItem {
   createdAt: Date | undefined

@@ -1,10 +1,11 @@
-import { boundedDegrees, deviceUuid, optionalCoordinate, rowId } from '$lib/components/forms/validation/schemas'
+import { deviceUuid, rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Block } from '$lib/infra/db/schema/schema'
-import { rowIdFromString } from '@grnyte/shared/forms/fields'
+import { blockActionSchema } from '@grnyte/shared/entities/guidebook/block/schema'
+import { boundedDegrees, wasText } from '@grnyte/shared/forms/fields'
 
 export type BlockDetail = BlockListItem & {
   /** The stored parent, which a delete leaves for: never read off the `areas` trail, which may lag. */
@@ -40,22 +41,6 @@ export type BlockListItem = {
   regionFk: number
 }
 
-export const blockActionSchema = z.object({
-  // A sector made offline is named by its device id.
-  areaId: rowIdFromString,
-  description: z._default(z.optional(z.string()), ''),
-  // Checkbox-style hidden input: "true" when the pin is a rough guess, absent otherwise.
-  estimated: z.pipe(
-    z.optional(z.string()),
-    z.transform((value) => value === 'true'),
-  ),
-  // A block made offline is named by its device id.
-  id: z.optional(rowIdFromString),
-  lat: optionalCoordinate(90),
-  long: optionalCoordinate(180),
-  name: z._default(z.optional(z.string().check(z.trim())), ''),
-})
-
 export const createBlockSchema = z.extend(blockActionSchema, { uuid: deviceUuid })
 
 /** Field shape the shared add/edit-block form binds to: `id` is set only when editing. */
@@ -63,17 +48,6 @@ export type BlockFormInput = z.input<typeof blockActionSchema>
 
 /** Coordinates aimed at one live block, the shape both pin-only commands take. */
 export const blockGeolocationSchema = z.object({ id: rowId, lat: boundedDegrees(90), long: boundedDegrees(180) })
-
-const wasText = z.optional(z.nullable(z.string()))
-
-/** `blocks.update`: `was` holds the seeded values of the fields it changed; `pin` null is "no pin" (design D1, D2). */
-export const updateBlockSchema = z.extend(blockActionSchema, {
-  was: z.strictObject({
-    description: wasText,
-    name: wasText,
-    pin: z.optional(z.nullable(z.strictObject({ estimated: z.boolean(), lat: z.number(), long: z.number() }))),
-  }),
-})
 
 /** `blocks.setGeolocation`: `was` is the seeded pin's coordinates, null when it had none. */
 export const setBlockGeolocationSchema = z.extend(blockGeolocationSchema, {

@@ -1,9 +1,9 @@
 import '$lib/components/forms/core/screen.fixture'
 import { createFormStore } from '$lib/components/forms/core/store.svelte'
 import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
+import { blockActionSchema } from '@grnyte/shared/entities/guidebook/block/schema'
 import { fireEvent, render, screen } from '@testing-library/svelte'
 import { expect, it, vi } from 'vitest'
-import { blockActionSchema } from '../model/dto'
 import BlockForm from './BlockForm.svelte'
 
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
