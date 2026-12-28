@@ -30,10 +30,7 @@ export function detailOf(
     ...(summary ?? []).map((part) => (part.key == null ? part.text : messageByKey(part.key, part.params))),
     ...(climbedAt == null ? [] : [m.events_summaryClimbedOn({ date: dayDate(climbedAt, now) })]),
     // The list has a heading for each day, so an older entry says only when on that day.
-    // The number stays with its unit. The whole time in one piece would break inside a word at the largest text.
-    calendarDay(createdAt) >= calendarDay(now)
-      ? timeAgo(createdAt, now).replace(/(\d) /, '$1\u00a0')
-      : timeOfDay(createdAt),
+    calendarDay(createdAt) >= calendarDay(now) ? timeAgo(createdAt, now) : timeOfDay(createdAt),
   ].join(' · ')
 }
 

@@ -2185,6 +2185,7 @@
   "queued_mine": "Meins",
   "queued_notUploaded": "Noch nicht hochgeladen",
   "queued_open": "Öffnen",
+  "queued_otherDevice": "Dein anderes Gerät",
   "queued_refusedTitle": "Eine Änderung von diesem Gerät wurde nicht gespeichert",
   "queued_reminderBody": "Von diesem Gerät noch nicht hochgeladen: {count}. Öffne grnyte mit einer Verbindung zum Hochladen.",
   "queued_reminderTitle": "Änderungen noch nicht hochgeladen",

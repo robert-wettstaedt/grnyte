@@ -41,7 +41,9 @@ By concern, no barrels:
   and plus where a `step` is given; `DateField` an ISO day; `GradeField` a grade; `RatingField` one to three stars;
   `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
   `AscentTypeField` how an ascent went, as the web's tiles; `PageField` a long text, typed on a page of its own whose
-  body is `TextPage`.
+  body is `TextPage`. Where someone else changed a field meanwhile, `ConflictField` (`src/forms/conflict/`) stands right
+  below it: who and when, and the choice between both versions. The form says once, in its `subtitle`, what happened, and
+  gives its `TextField` a `version`, so that the text fades over when the choice changes.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which
@@ -74,7 +76,7 @@ By concern, no barrels:
   `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
 - `src/profile/`: the signed-in person's page: `ProfileHeader` and its numbers. `useNumbers()` answers each as a value,
   on its way or unavailable, because a 0 may only show once ascents and routes have synced. `Avatar` is every
-  climber's letter on a disc, in rows too.
+  climber's letter on a disc, in rows too; `null` is someone who can no longer be named.
 - `src/areas/form/`: the form that edits an area or a sector, opened from the place's more menu (`PlaceMenu`).
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
@@ -220,7 +222,7 @@ Storybook on the simulator and on devices.
     error icon. Two exceptions: a grade has its chip and minus and plus, an optional date its cross. A field without a mark is required.
   - A field keeps its place and its width whatever its value: a grade's chip is as wide as the empty one, a rating keeps
     room for its longest hint. In large text, where there is no room to spare, both give way.
-  - Every field stands in a `FieldGroup`, up to three related ones joined and one alone in its own. An error keeps the group's shape and only makes its field taller.
+  - Every field stands in a `FieldGroup`, up to three related ones joined and one alone in its own. A field with a conflict stands alone with its `ConflictField`. An error keeps the group's shape and only makes its field taller.
   - A failure no field is to blame for is a small dialog. What a field can fix shows at the field, all at once, and the
     first failing field takes the focus. iOS cannot reach a field scrolled far away, so a dialog names it there.
     On an iPhone in landscape the error stands beside the label, clear of the keyboard.

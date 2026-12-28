@@ -24,3 +24,4 @@ type Story = StoryObj<typeof meta>
 
 export const First: Story = {}
 export const Second: Story = { args: { value: 'V' } }
+export const Off: Story = { args: { disabled: true } }
