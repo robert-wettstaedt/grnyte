@@ -1,3 +1,3 @@
-import { AreaDescription } from '../../../../../areas/form/AreaDescription'
+import { EditDescription } from '../../../../../forms/edit/EditDescription'
 
-export default AreaDescription
+export default EditDescription

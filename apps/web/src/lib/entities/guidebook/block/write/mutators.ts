@@ -15,6 +15,7 @@ import {
 // and a reorder or a pin is answered by the server's rows rather than drawn first.
 const waitForServer = async () => {}
 
+// Native app, first build 0.1.0, calls `update`.
 export const blocksMutatorDefs = {
   blocks: {
     create: defineMutator(createBlockSchema, waitForServer),

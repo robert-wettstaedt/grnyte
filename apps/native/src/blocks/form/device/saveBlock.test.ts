@@ -1,0 +1,92 @@
+import { queuedIntents } from '@grnyte/shared/queue/queue'
+import type { PowerSyncDatabase } from '@powersync/node'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { replaced, type Edited } from '../../../forms/edit/edited'
+import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
+import { saveBlock } from './saveBlock'
+
+const ARCH = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d75'
+const SEED = { description: 'Bad landing', name: 'The Arch' }
+const LOCATION = { estimated: 1, lat: 50.5, long: 8.25 }
+
+let db: PowerSyncDatabase
+let remove: () => Promise<void>
+
+beforeEach(async () => {
+  ;({ db, remove } = await deviceDatabase())
+  await db.execute(
+    `insert into blocks (id, nid, name, description, area_fk, region_fk, "order", geolocation_fk)
+      values (?, 7, 'The Arch', 'Bad landing', 3, 1, 0, 4)`,
+    [ARCH],
+  )
+  await db.execute(
+    'insert into geolocations (id, nid, lat, long, estimated, block_fk, region_fk) values (uuid(), 4, ?, ?, ?, 7, 1)',
+    [LOCATION.lat, LOCATION.long, LOCATION.estimated],
+  )
+  // fallow-ignore-next-line code-duplication -- as the area's: offline, so a save does not wait for the server
+  vi.spyOn(db.currentStatus, 'downloadError', 'get').mockReturnValue(new Error('offline'))
+})
+
+afterEach(async () => {
+  vi.restoreAllMocks()
+  await remove()
+})
+
+const save = (change: Partial<Edited>, { id = '7', seed = SEED } = {}) => {
+  const values = { ...seed, ...change }
+  return saveBlock(
+    db,
+    { account: 'account', id, values, was: replaced(seed, values) },
+    { isOpen: () => true, onStored: () => {} },
+  )
+}
+const block = () => db.get('select name, description, geolocation_fk, pending from blocks')
+const queued = async () => (await queuedIntents(db)).map(({ args, name }) => ({ args: JSON.parse(args), name }))
+
+it('shows the new name at once and queues only that field, without the location', async () => {
+  expect(await save({ name: 'Arch' })).toEqual({ waiting: true })
+
+  expect(await block()).toEqual({ description: 'Bad landing', geolocation_fk: 4, name: 'Arch', pending: 1 })
+  expect(await db.getAll('select estimated, lat, long from geolocations')).toEqual([LOCATION])
+  expect(await queued()).toEqual([
+    {
+      args: { areaId: '3', description: 'Bad landing', id: '7', name: 'Arch', was: { name: 'The Arch' } },
+      name: 'blocks.update',
+    },
+  ])
+})
+
+it('leaves a block without a name when only its description changes', async () => {
+  await db.execute('update blocks set name = null, description = null')
+  await save({ description: 'Pads!' }, { seed: { description: '', name: '' } })
+
+  expect(await block()).toMatchObject({ description: 'Pads!', name: null })
+  expect((await queued())[0].args.was).toEqual({ description: '' })
+})
+
+it('takes the name and the description away', async () => {
+  await save({ description: '', name: '' })
+
+  expect(await block()).toMatchObject({ description: null, name: '' })
+  expect(await queued()).toMatchObject([{ args: { description: '', name: '', was: SEED } }])
+})
+
+it('writes nothing when nothing changed', async () => {
+  expect(await save({})).toEqual({ waiting: false })
+  expect(await block()).toMatchObject({ pending: null })
+  expect(await queued()).toEqual([])
+})
+
+it('names a block by its uuid until it is uploaded', async () => {
+  await db.execute('update blocks set nid = -3')
+  await save({ name: 'Arch' }, { id: ARCH })
+
+  expect((await queued())[0].args).toMatchObject({ id: ARCH })
+})
+
+it('says that the block is gone, and queues nothing', async () => {
+  await db.execute('delete from blocks')
+
+  expect(await save({ name: 'Arch' })).toEqual({ refusal: { code: 'blocks_notFound' } })
+  expect(await queued()).toEqual([])
+})

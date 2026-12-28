@@ -1,10 +1,10 @@
-import { TextStep } from '../../forms/fields/page/TextStep'
 import { m } from '../../paraglide/messages'
-import { useAreaForm } from './AreaContext'
+import { TextStep } from '../fields/page/TextStep'
+import { useEdit } from './EditContext'
 
 /** The page of the form that the description is typed on. */
-export function AreaDescription() {
-  const { onChange, values } = useAreaForm()
+export function EditDescription() {
+  const { onChange, values } = useEdit()
   return (
     <TextStep
       label={m.editor_descriptionLabel()}

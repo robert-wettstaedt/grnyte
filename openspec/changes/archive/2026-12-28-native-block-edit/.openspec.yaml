@@ -1,0 +1,14 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1713
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/app/(modals)/areas/**
+  - apps/native/src/app/(modals)/blocks/**
+  - apps/native/src/areas/form/**
+  - apps/native/src/blocks/**
+  - apps/native/src/forms/edit/**
+  - apps/native/src/map/place/body/**
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/web/src/lib/entities/guidebook/block/write/mutators.ts

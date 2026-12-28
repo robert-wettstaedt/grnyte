@@ -29,8 +29,8 @@ beforeEach(async () => {
   ]
   for (const row of blocks) {
     await db.execute(
-      `insert into blocks (id, nid, name, area_fk, "order", geolocation_fk, grade_counts, region_fk)
-       values (uuid(), ?, ?, ?, ?, ?, ?, 1)`,
+      `insert into blocks (id, nid, name, area_fk, "order", geolocation_fk, grade_counts, region_fk, created_by)
+       values (uuid(), ?, ?, ?, ?, ?, ?, 1, 5)`,
       row,
     )
   }
@@ -79,10 +79,11 @@ test('a sector holds its blocks in their order, one without a name by its place 
   ])
 })
 
-test('a block has its spot and its routes', async () => {
+test('a block has its spot, its routes and what the menu asks', async () => {
   expect(await details('block-2')).toMatchObject({
     kind: 'block',
     located: true,
+    owner: { createdBy: 5, regionFk: 1 },
     parent: { key: 'area-2', name: 'North' },
     routeCount: 3,
     routes: ['Arc', 'Zed'],

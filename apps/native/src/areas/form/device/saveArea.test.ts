@@ -1,8 +1,9 @@
 import { queuedIntents } from '@grnyte/shared/queue/queue'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { replaced, type Edited } from '../../../forms/edit/edited'
 import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
-import { replaced, saveArea, type AreaValues } from './saveArea'
+import { saveArea } from './saveArea'
 
 const NORTH = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
 const SEED = { description: 'Park at the barrier', name: 'North' }
@@ -26,7 +27,7 @@ afterEach(async () => {
   await remove()
 })
 
-const save = (change: Partial<AreaValues>, id = '7', was = replaced(SEED, { ...SEED, ...change })) =>
+const save = (change: Partial<Edited>, id = '7', was = replaced(SEED, { ...SEED, ...change })) =>
   saveArea(
     db,
     { account: 'account', id, values: { ...SEED, ...change }, was },

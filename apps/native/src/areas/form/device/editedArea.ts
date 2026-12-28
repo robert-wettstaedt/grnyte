@@ -1,15 +1,11 @@
 import { rowWhere } from '@grnyte/shared/queue/queue'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
+import type { Edited } from '../../../forms/edit/edited'
 import { awaitsServer } from '../../../forms/row/serverCopy'
 
-export type AreaRow = EditedArea & { id: string; nid: number; parentFk: null | number; pending: null | number }
+type AreaRow = EditedArea & { id: string; nid: number; parentFk: null | number; pending: null | number }
 
-export interface EditedArea {
-  description: string
-  name: string
-  regionFk: number
-  type: 'area' | 'sector' | null
-}
+type EditedArea = Edited & { regionFk: number; type: 'area' | 'sector' | null }
 
 export function areaQuery(key: string): [sql: string, parameters: unknown[]] {
   const [where, value] = rowWhere(key)
