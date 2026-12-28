@@ -208,6 +208,51 @@ describe('prose', () => {
     expect(edit('', 'Sit start on the flake.').segments).toBeUndefined()
   })
 
+  it('gives up on a very large edit, and keeps both sides', () => {
+    const words = (word: string) => Array.from({ length: 600 }, (_, index) => `${word}${index}`).join(' ')
+    const view = edit(words('old'), words('new'))
+    expect(view.segments).toBeUndefined()
+    expect(view).toMatchObject({ after: words('new'), before: words('old') })
+    expect(edit(words('old'), words('old').replace('old300', 'left')).segments).toHaveLength(4)
+  })
+
+  it('marks a very long part that only came or went, wherever it stands', () => {
+    const long = Array.from({ length: 600 }, (_, index) => `word${index}.`).join(' ')
+    const added = { kind: 'added', value: `${long} ` }
+    const [start, end] = [
+      { kind: 'same', value: 'Nice crack. ' },
+      { kind: 'same', value: 'Bring pads.' },
+    ]
+    expect(edit('Nice crack. Bring pads.', `Nice crack. ${long} Bring pads.`).segments).toEqual([start, added, end])
+    expect(edit(`Nice crack. ${long} Bring pads.`, 'Nice crack. Bring pads.').segments).toEqual([
+      start,
+      { ...added, kind: 'removed' },
+      end,
+    ])
+    expect(edit('Nice crack.', `Nice crack. ${long}`).segments).toEqual([
+      { kind: 'same', value: 'Nice crack.' },
+      { kind: 'added', value: ` ${long}` },
+    ])
+  })
+
+  it('finds that part behind new punctuation and other gaps', () => {
+    const long = Array.from({ length: 600 }, (_, index) => `word${index}.`).join(' ')
+    expect(edit('Nice crack', `Nice crack, ${long}`).segments).toEqual([
+      { kind: 'same', value: 'Nice crack' },
+      { kind: 'added', value: `, ${long}` },
+    ])
+    expect(edit('Nice crack. Bring pads.\n', `Nice crack.\n\n${long}\n\nBring pads.`).segments).toEqual([
+      { kind: 'same', value: 'Nice crack.\n\n' },
+      { kind: 'added', value: `${long}\n\n` },
+      { kind: 'same', value: 'Bring pads.' },
+    ])
+    expect(edit(`Nice crack.\n\n${long}\n\nBring pads.`, 'Nice crack. Bring pads.').segments).toEqual([
+      { kind: 'same', value: 'Nice crack. ' },
+      { kind: 'removed', value: `${long}\n\n` },
+      { kind: 'same', value: 'Bring pads.' },
+    ])
+  })
+
   it('keeps both raw sides, which is what a one-sided edit renders', () => {
     expect(edit('Stand start.', undefined)).toMatchObject({ after: undefined, before: 'Stand start.', kind: 'prose' })
   })

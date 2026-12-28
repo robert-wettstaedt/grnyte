@@ -11,6 +11,7 @@ import { ratingWords } from '../../route/ratingWords'
 import { displayName } from '../../sync/refusal'
 import type { ListedChange } from './changed'
 import { roleLabel } from './role'
+import type { TextChange } from './text/runs'
 
 export interface ChangeReader {
   /** A grade as it reads in the reader's scale, once the grades have arrived. */
@@ -30,6 +31,9 @@ export type Part = (
   | { kind: 'unset' }
 ) & { text: string }
 
+/** A change whose sides fit beside the label. */
+export type ShortChange = Exclude<ListedChange, TextChange>
+
 export interface Values {
   /** None for a grade that has not arrived. */
   after?: Part
@@ -45,7 +49,7 @@ export function spokenChange(field: string, { after, before }: Values): string {
 }
 
 /** What a change was and is, in the reader's language, units and scale. */
-export function valuesOf(change: ListedChange, reader: ChangeReader): Values {
+export function valuesOf(change: ShortChange, reader: ChangeReader): Values {
   switch (change.kind) {
     case 'ascentType':
       return { after: ascentType(change.after), before: ascentType(change.before) }

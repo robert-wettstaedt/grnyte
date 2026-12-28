@@ -23,6 +23,9 @@ import { diffWords } from 'diff'
  * scale.
  */
 
+/** About 250 replaced words. The comparison's time grows with the square of the edit: seconds for two long texts. */
+const MAX_PROSE_EDITS = 500
+
 /** What the change lines need beyond the rows themselves. */
 export interface ChangeContext {
   /** Hydration, for the approach paths a location thumbnail draws. */
@@ -325,12 +328,38 @@ function locationPoints(
   ]
 }
 
+/** One run of words that came or went, however long: found in one pass, where `diffWords` gives up on its size. */
+function onePart(before: string, after: string): ProseSegment[] | undefined {
+  const [old, now] = [before, after].map((text) =>
+    text
+      .trim()
+      .split(/(\s+|[^\p{L}\p{N}\s])/u)
+      .filter(Boolean),
+  )
+  const grew = now.length > old.length
+  const [short, long] = grew ? [old, now] : [now, old]
+  // As in `diffWords`, two gaps are alike whatever their size.
+  const alike = (a: string, b: string) => a === b || (a.trim() === '' && b.trim() === '')
+  let start = 0
+  while (start < short.length && alike(short[start], long[start])) start++
+  const rest = short.length - start
+  if (!short.slice(start).every((word, index) => alike(word, long[long.length - rest + index]))) {
+    return undefined
+  }
+  const segments: ProseSegment[] = [
+    { kind: 'same', value: now.slice(0, start).join('') },
+    { kind: grew ? 'added' : 'removed', value: long.slice(start, long.length - rest).join('') },
+    { kind: 'same', value: now.slice(now.length - rest).join('') },
+  ]
+  return segments.filter(({ value }) => value !== '')
+}
+
 /**
  * A description edit as one text: what stayed, what went, what arrived.
  *
  * Word granularity, because that is where an edit to prose happens. `undefined` when
  * either side is empty: "Not set" against the text says more than a whole description marked
- * as one long insertion.
+ * as one long insertion. Also when the edit is too large to compare, unless words only came or only went.
  *
  * ponytail: a `!route:501!` reference shows raw rather than as the route's name. Upgrade =
  * resolve references to their names before diffing, which needs the hydration the card already
@@ -341,7 +370,11 @@ function proseDiff(before: string | undefined, after: string | undefined): Prose
     return undefined
   }
 
-  return diffWords(before, after).map((part) => ({
+  const parts = diffWords(before, after, { maxEditLength: MAX_PROSE_EDITS })
+  if (parts == null) {
+    return onePart(before, after)
+  }
+  return parts.map((part) => ({
     kind: part.added === true ? 'added' : part.removed === true ? 'removed' : 'same',
     value: part.value,
   }))

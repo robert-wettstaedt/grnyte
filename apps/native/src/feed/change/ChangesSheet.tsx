@@ -27,18 +27,18 @@ export function ChangesSheet({ changed, onClose, open, reader }: Props) {
         contentContainerStyle={{ gap: 24, paddingBottom: 16 + (Platform.OS === 'ios' ? bottom : 0), paddingTop: 8 }}
         nestedScrollEnabled
       >
-        {changed.map(({ changes, key, name }) => (
+        {changed.map(({ key, lines, name }) => (
           <View key={key}>
             <ThemedText accessibilityRole="header" style={[GROUP_HEADING, styles.heading, { color: heading }]}>
               {name ?? m.common_unnamed()}
             </ThemedText>
-            {changes.map((change, index) => (
+            {lines.map((edited, index) => (
               <ChangeRow
-                change={change}
+                edited={edited}
                 first={index === 0}
                 ground={group}
-                key={change.id}
-                last={index === changes.length - 1}
+                key={`${edited.id}:${edited.columnName}`}
+                last={index === lines.length - 1}
                 line={line}
                 reader={reader}
               />

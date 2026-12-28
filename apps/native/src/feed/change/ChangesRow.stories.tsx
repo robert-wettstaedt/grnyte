@@ -99,6 +99,23 @@ export const SeveralPlaces: Story = {
     changed: changedOf(...['Riss', 'Dach', 'Platte', 'Kante', 'Pfeiler'].map((name) => edit(name, [NAME, GRADE]))),
   },
 }
+/** A text goes below its label, among values that stand beside theirs. */
+export const Texts: Story = {
+  args: {
+    changed: changedOf(
+      edit('Neue Kante', [
+        NAME,
+        change(
+          'description',
+          'Sit start on the left edge, then up the arete to the good hold.',
+          'Sit start on the low right edge, then up the arete to the good hold. The landing is uneven, bring two pads.',
+        ),
+        GRADE,
+      ]),
+      edit('Riss', [change('description', undefined, 'A long crack with a mossy top.')]),
+    ),
+  },
+}
 /** The grades have not arrived, and the route is gone. */
 export const Unknown: Story = {
   args: { changed: changedOf(edit(undefined, [change('gradeFk', '1', '16')])) },

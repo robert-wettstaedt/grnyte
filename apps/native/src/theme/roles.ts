@@ -21,6 +21,9 @@ export type Roles = {
 /** How strong `tint` lies over the ground of a part that stands out. */
 export const TINT_WASH = 0.15
 
+/** That wash as one color, for what has no layer of its own. Android's colors end in their alpha. */
+export const tintWash = (tint: string) => `${tint.slice(0, 7)}${Math.round(TINT_WASH * 255).toString(16)}`
+
 /** Apple's system colours written out, with grnyte's violet as the tint. They do not follow "Increase Contrast". */
 export const IOS_ROLES: { dark: Roles; light: Roles } = {
   dark: {

@@ -10,16 +10,17 @@ import { m } from '../../paraglide/messages'
 
 /** What edits changed on one area, block, route, ascent or member, the newest first. */
 export interface Changed {
-  changes: ListedChange[]
   key: string
+  /** One per change, for `changeOf`. */
+  lines: CardLine[]
   /** None once it was deleted, unless a rename wrote it down. */
   name: string | undefined
 }
 
 export type ListedChange = Exclude<ChangeView, { kind: Unlisted }>
 
-/** Not drawn yet. Left out before anything compares two long texts. */
-const UNLISTED = ['location', 'prose', 'topo'] as const satisfies ChangeView['kind'][]
+/** Not drawn yet. */
+const UNLISTED = ['location', 'topo'] as const satisfies ChangeView['kind'][]
 type Unlisted = (typeof UNLISTED)[number]
 
 /** The changes an entry can list, by what they were made on. An import stands for too many to list. */
@@ -34,8 +35,8 @@ export function changedIn<E extends CardEntity>(group: EventGroup<E>): Changed[]
     places.set(key, [...(places.get(key) ?? []), line])
   }
   return [...places].map(([key, lines]) => ({
-    changes: changeViews(lines) as ListedChange[],
     key,
+    lines,
     name:
       // A member's change keeps the role where others keep the name.
       placeOf(lines[0]).type === 'user'
@@ -43,6 +44,9 @@ export function changedIn<E extends CardEntity>(group: EventGroup<E>): Changed[]
         : lines.map((line) => headlineEntityName(line, entities.get(key))).find((name) => name != null),
   }))
 }
+
+/** What a line changed. For the open list only: it compares two texts, too much for every entry of the feed. */
+export const changeOf = (line: CardLine) => changeViews([line])[0] as ListedChange
 
 /** A video is not a place: its line belongs to what it hangs on. */
 const placeOf = (line: CardLine) => rowRef(line) ?? lineRef(line)
