@@ -6,10 +6,10 @@ import { m } from '../../paraglide/messages'
 import { ThemedText } from '../../theme/ThemedText'
 import { GROUP, useGroupColors } from '../../ui/group'
 import { kindOf } from '../../ui/kind/kind'
+import { LinkRow } from '../../ui/kind/LinkRow'
 import type { RoutePage } from '../data/routePage'
 import { SectionHeading } from '../section/SectionHeading'
 import { FirstAscent } from './FirstAscent'
-import { ParentRow } from './ParentRow'
 
 interface Props {
   /** The row of buttons. */
@@ -31,10 +31,27 @@ interface Props {
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function RouteBody({ actions, description, distance, onBlock, parent, route, topo }: Props) {
   const { group } = useGroupColors()
+  const { icon, word } = kindOf('block')
+  const of = route ?? parent
+  const blockRow = (
+    <View>
+      {/* Without it the row reads as a link to just any block. */}
+      <SectionHeading title={m.form_belongsTo()} />
+      <LinkRow
+        detail={word}
+        // For a reader of several.
+        facts={of?.region && m.regions_named({ name: of.region })}
+        icon={icon}
+        name={of?.block.name}
+        onPress={onBlock}
+        testID="parent"
+      />
+    </View>
+  )
   if (route == null)
     return (
       <View style={{ gap: 16 }}>
-        <ParentRow kind={kindOf('block')} name={parent?.block.name} onPress={onBlock} region={parent?.region} />
+        {blockRow}
         <Placeholder style={styles.photo} />
         <View style={styles.beside}>
           <LoadingText style={styles.text} value={undefined} width="90%" />
@@ -42,10 +59,10 @@ export function RouteBody({ actions, description, distance, onBlock, parent, rou
         </View>
       </View>
     )
-  const { block, firstAscents, firstAscentYear, region, tags } = route
+  const { firstAscents, firstAscentYear, tags } = route
   return (
     <>
-      <ParentRow kind={kindOf('block')} name={block.name} onPress={onBlock} region={region} />
+      {blockRow}
       {topo != null && <View style={[styles.beside, { paddingTop: 16 }]}>{topo}</View>}
       {distance}
       <View style={[styles.beside, { paddingVertical: 12 }]}>{actions}</View>

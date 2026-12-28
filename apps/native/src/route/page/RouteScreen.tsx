@@ -7,6 +7,7 @@ import { useFloats } from '../../accessory/useFloats'
 import { useReader } from '../../account/useReader'
 import { routeMenu } from '../../actions/rules/entries'
 import { LoadingScreen } from '../../loading/screen/LoadingScreen'
+import { markerKey } from '../../map/markers/places/places'
 import { PlaceDistance } from '../../map/place/body/PlaceDistance'
 import { useShowOnMap } from '../../map/place/places'
 import { Markdown } from '../../markdown/Markdown'
@@ -52,7 +53,7 @@ export function RouteScreen() {
   const notice = state === 'ready' ? undefined : missingNotice({ onRetry: retry, state, what: 'route' })
   // With what the reader may do, not before it: else a row would come late and push the rest down.
   const ready = state === 'ready' && known ? route : undefined
-  const showBlock = () => route && showOnMap(`block-${route.block.id}`)
+  const showBlock = () => route && showOnMap(markerKey('block', route.block.id))
   const row = { createdBy: route?.createdBy ?? null, regionFk: route?.regionFk ?? -1 }
   const draws = ready != null && best === null && canEditTopo(access, row)
   return (
@@ -72,7 +73,7 @@ export function RouteScreen() {
             </SafeAreaView>
           ) : (
             <ScrollView
-              contentContainerStyle={{ paddingBottom: inset + (floats ? BAR : 12), paddingTop: 12 }}
+              contentContainerStyle={{ paddingBottom: inset + (floats ? BAR : 12) }}
               contentInsetAdjustmentBehavior="automatic"
               ref={list}
               scrollEventThrottle={16}

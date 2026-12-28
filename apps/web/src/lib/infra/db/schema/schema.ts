@@ -547,7 +547,8 @@ export const gradesRelations = relations(grades, ({ many }) => ({
 
 export const areaVisibilityEnum: ['public', 'private'] = ['public', 'private']
 export const areaTypeEnum: ['area', 'sector'] = ['area', 'sector']
-// Native app, first build 0.1.0, reads `id`, `created_by`, `description`, `name`, `parent_fk`, `region_fk`, `type`.
+// Native app, first build 0.1.0, reads `id`, `created_by`, `deleted_at`, `description`, `name`, `parent_fk`, `region_fk`,
+// `type`.
 export const areas = table(
   'areas',
   {
@@ -666,7 +667,8 @@ export const blocksRelations = relations(blocks, ({ many, one }) => ({
   topos: many(topos),
 }))
 
-// Native app, first build 0.1.0, reads `id`, `block_fk`, `name`, `region_fk`, `user_grade_fk`.
+// Native app, first build 0.1.0, reads `id`, `block_fk`, `created_at`, `created_by`, `deleted_at`, `description`, `name`,
+// `region_fk`, `user_grade_fk`.
 export const routes = table(
   'routes',
   {

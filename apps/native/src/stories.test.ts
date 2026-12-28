@@ -26,6 +26,7 @@ const NO_LOOK = [
   join('map', 'sheet', 'SheetStack.tsx'),
   join('map', 'ZoomActions.tsx'),
   join('route', 'page', 'ascents', 'RouteAscents.tsx'),
+  join('route', 'page', 'foot', 'RouteFoot.tsx'),
   join('route', 'page', 'media', 'RouteLists.tsx'),
   join('route', 'page', 'media', 'RouteMedia.tsx'),
   join('route', 'page', 'RouteActions.tsx'),
