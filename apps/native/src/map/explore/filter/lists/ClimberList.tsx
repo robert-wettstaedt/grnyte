@@ -5,6 +5,7 @@ import { selectable } from '../../../../forms/fields/tags/selectable'
 import { m } from '../../../../paraglide/messages'
 import { SearchNotice } from '../../../../ui/notice/SearchNotice'
 import { SheetForm } from '../../../sheet/SheetForm'
+import type { ChangeDraft } from '../draft'
 import { isChosen, toggleClimber } from '../edit'
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
   draft: ParsedRouteFilter
   /** The reader's id. */
   me?: number
-  onChange: (draft: ParsedRouteFilter) => void
+  onChange: ChangeDraft
   search: string
 }
 
@@ -28,7 +29,10 @@ export function ClimberList({ climbers, draft, me, onChange, search }: Props) {
   // Every chosen one, however far down: it could not be taken back otherwise.
   const listed = found.filter((climber, at) => at < LIMIT || isChosen(draft, climber))
   const row = (climber: FirstAscensionistGroup, name = climber.name) => (
-    <ListItem key={name} {...selectable(isChosen(draft, climber), () => onChange(toggleClimber(draft, climber)))}>
+    <ListItem
+      key={name}
+      {...selectable(isChosen(draft, climber), () => onChange((latest) => toggleClimber(latest, climber)))}
+    >
       {name}
     </ListItem>
   )

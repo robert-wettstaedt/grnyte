@@ -3,16 +3,18 @@ import { createContext, useContext, useRef, useState, type ReactNode } from 'rea
 import { useExplore } from '../state'
 import { withPart } from './edit'
 
+/** Takes a state's setter: a second tap can come before the first is rendered, and must build on it. */
+export type ChangeDraft = (change: (draft: ParsedRouteFilter) => ParsedRouteFilter) => void
 export type GradeBounds = Pick<RouteFilter, 'maxGrade' | 'minGrade'>
 
 interface Draft {
-  /** The range as last set: `range` only follows when the form has time, and a quick tap on Apply comes before that. */
-  latestRange: () => GradeBounds
+  /** The whole draft as last set: `range` and `rest` only follow with a render, and a quick tap on Apply comes before. */
+  latest: () => ParsedRouteFilter
   range: GradeBounds
   /** The draft without its grade range, the same object while only the range moves: its routes are not read again. */
   rest: ParsedRouteFilter
   setRange: (range: GradeBounds) => void
-  setRest: (rest: ParsedRouteFilter) => void
+  setRest: ChangeDraft
 }
 
 const Context = createContext<Draft | null>(null)
@@ -24,14 +26,19 @@ export function DraftProvider({ children }: { children: ReactNode }) {
     maxGrade: filter.filter.maxGrade,
     minGrade: filter.filter.minGrade,
   })
-  const latest = useRef(range)
-  const latestRange = () => latest.current
+  const [rest, showRest] = useState(() => withPart(filter, { maxGrade: undefined, minGrade: undefined }))
+  const last = useRef({ range, rest })
+  const latest = () => withPart(last.current.rest, last.current.range)
   const setRange = (next: GradeBounds) => {
-    latest.current = next
+    last.current = { ...last.current, range: next }
     showRange(next)
   }
-  const [rest, setRest] = useState(() => withPart(filter, { maxGrade: undefined, minGrade: undefined }))
-  return <Context value={{ latestRange, range, rest, setRange, setRest }}>{children}</Context>
+  const setRest: ChangeDraft = (change) => {
+    const next = change(last.current.rest)
+    last.current = { ...last.current, rest: next }
+    showRest(next)
+  }
+  return <Context value={{ latest, range, rest, setRange, setRest }}>{children}</Context>
 }
 
 export function useDraft(): Draft {

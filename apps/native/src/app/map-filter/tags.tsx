@@ -14,7 +14,7 @@ export default function MapFilterTagsRoute() {
       <SheetForm>
         <TagSection
           chosen={rest.filter.tags ?? []}
-          onToggle={(tag) => setRest(toggleTag(rest, tag))}
+          onToggle={(tag) => setRest((draft) => toggleTag(draft, tag))}
           tags={useFilterOptions().tags}
         />
       </SheetForm>

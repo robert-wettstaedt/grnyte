@@ -3,7 +3,7 @@ import type { AscentStatus, ParsedRouteFilter } from '@grnyte/shared/map/explore
 import { m } from '../../../paraglide/messages'
 import { SheetForm } from '../../sheet/SheetForm'
 import type { Matches } from '../match/useMatches'
-import type { GradeBounds } from './draft'
+import type { ChangeDraft, GradeBounds } from './draft'
 import { chosenCount, withAscents, withMedia, withRating } from './edit'
 import { GradeSection } from './range/GradeSection'
 import { leading } from './rows/leading'
@@ -14,7 +14,7 @@ import type { FilterOptions } from './useFilterOptions'
 interface Props {
   /** The draft without its grade range. */
   draft: ParsedRouteFilter
-  onChange: (draft: ParsedRouteFilter) => void
+  onChange: ChangeDraft
   onClimbers: () => void
   onRange: (range: GradeBounds) => void
   onTags: () => void
@@ -53,13 +53,13 @@ export function FilterForm({ draft, onChange, onClimbers, onRange, onTags, optio
       <FieldGroup.Section>
         {pickerRow({
           label: m.filter_rating(),
-          onChange: (value) => onChange(withRating(draft, value === 'any' ? value : Number(value))),
+          onChange: (value) => onChange((latest) => withRating(latest, value === 'any' ? value : Number(value))),
           options: ratings(),
           value: String(filter.minRating ?? 'any'),
         })}
         {pickerRow({
           label: m.filter_ascent(),
-          onChange: (value) => onChange(withAscents(draft, value)),
+          onChange: (value) => onChange((latest) => withAscents(latest, value)),
           options: ascents(),
           value: ascentStatus ?? 'any',
         })}
@@ -67,17 +67,17 @@ export function FilterForm({ draft, onChange, onClimbers, onRange, onTags, optio
       <FieldGroup.Section>
         {toggleRow({
           label: m.filter_favoritesOnly(),
-          onChange: (on) => onChange({ ...draft, favoritesOnly: on }),
+          onChange: (on) => onChange((latest) => ({ ...latest, favoritesOnly: on })),
           value: favoritesOnly,
         })}
         {toggleRow({
           label: m.filter_hasTopo(),
-          onChange: (on) => onChange(withMedia(draft, 'hasTopo', on)),
+          onChange: (on) => onChange((latest) => withMedia(latest, 'hasTopo', on)),
           value: filter.hasTopo ?? false,
         })}
         {toggleRow({
           label: m.filter_hasBeta(),
-          onChange: (on) => onChange(withMedia(draft, 'hasBeta', on)),
+          onChange: (on) => onChange((latest) => withMedia(latest, 'hasBeta', on)),
           value: filter.hasBeta ?? false,
         })}
       </FieldGroup.Section>
