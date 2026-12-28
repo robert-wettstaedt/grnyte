@@ -20,7 +20,7 @@ const VIEWS = Array.from({ length: 30 }, (_, index) =>
   cardOf<FeedEntity>(block(30 - index, FEED_NOW - 3_600_000 - Math.floor(index / 6) * DAY_MS - (index % 6) * 60_000)),
 )
 
-const climb = (id: number, name: string, note?: string) =>
+const ascent = (id: number, name: string, note?: string) =>
   ({
     createdAt: FEED_NOW - 7_200_000,
     entity: {
@@ -37,15 +37,15 @@ const climb = (id: number, name: string, note?: string) =>
     objectType: 'ascent',
     verb: 'create',
   }) as const
-const CLIMBS = [
-  climb(
+const ASCENTS = [
+  ascent(
     91,
     'Riss',
     'Left heel high, then no hesitation at the lip. The last move is easier than it looks once you trust the foot, and the crimp stays dry even after rain.',
   ),
-  climb(92, 'Dach'),
+  ascent(92, 'Dach'),
 ]
-const SESSION = cardOf<FeedEntity>(...CLIMBS)
+const SESSION = cardOf<FeedEntity>(...ASCENTS)
 const HOUR_AGO = FEED_NOW - 3_600_000
 const route = (id: number, name: string) =>
   ({
@@ -132,9 +132,9 @@ type Story = StoryObj<typeof meta>
 export const Days: Story = {}
 export const Ascents: Story = { args: { views: [VIEWS[0], SESSION, ...VIEWS.slice(6, 9)] } }
 export const FirstGrows: Story = {
-  args: { grown: cardOf<FeedEntity>(climb(93, 'Kante'), ...CLIMBS), views: [SESSION, ...VIEWS.slice(6, 9)] },
+  args: { grown: cardOf<FeedEntity>(ascent(93, 'Kante'), ...ASCENTS), views: [SESSION, ...VIEWS.slice(6, 9)] },
 }
-/** What the community added to the guidebook, beside a climb. */
+/** What the community added to the guidebook, beside an ascent. */
 export const Guidebook: Story = {
   args: {
     views: [
@@ -160,7 +160,7 @@ export const Edits: Story = {
       SESSION,
       edit({ ...route(80, 'Gone'), entity: undefined }),
       edit({
-        ...climb(94, 'Kante'),
+        ...ascent(94, 'Kante'),
         changes: [{ columnName: 'source', newValue: 'b', objectId: undefined, objectType: undefined, oldValue: 'a' }],
         objectId: 'v',
         objectType: 'file',

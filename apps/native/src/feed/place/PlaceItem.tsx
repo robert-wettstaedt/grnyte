@@ -83,7 +83,7 @@ export function PlaceItem({ at, first, gradeOf, last, onOpen, onReact, row, sing
 }
 
 const styles = StyleSheet.create({
-  // As far from the grade as the arrow of a climb.
+  // As far from the grade as the arrow of an ascent.
   arrow: { justifyContent: 'center', marginLeft: 8 - PICTURE_GAP },
   body: { flex: 1 },
   icon: { alignItems: 'center', justifyContent: 'center', width: BADGE },

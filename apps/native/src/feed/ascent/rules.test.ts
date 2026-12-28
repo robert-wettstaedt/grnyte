@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { overwriteGetLocale } from '../../paraglide/runtime'
 import type { EntryRow } from '../rows/entity'
-import { spokenClimb } from './rules'
+import { spokenAscent } from './rules'
 
 const NOTHING = { gradeFk: undefined, humidity: undefined, rating: undefined, temperature: undefined }
-const climb = (row: Partial<EntryRow> = {}): EntryRow => ({
+const ascent = (row: Partial<EntryRow> = {}): EntryRow => ({
   ascent: undefined,
   entity: { ascentType: 'redpoint', name: 'Riss' },
   name: undefined,
@@ -14,12 +14,12 @@ const climb = (row: Partial<EntryRow> = {}): EntryRow => ({
   ...row,
 })
 const gradeOf = (id: number) => ({ 16: '7A', 17: '7A+' })[id]
-const said = (row: EntryRow) => spokenClimb(row, gradeOf, false)
+const said = (row: EntryRow) => spokenAscent(row, gradeOf, false)
 
 afterEach(() => overwriteGetLocale(() => 'en'))
 
-describe('spokenClimb', () => {
-  const full = climb({
+describe('spokenAscent', () => {
+  const full = ascent({
     ascent: { gradeFk: 17, humidity: 45, rating: 3, temperature: 8 },
     entity: { ascentType: 'flash', gradeFk: 16, name: 'Riss', rating: 2 },
   })
@@ -35,10 +35,10 @@ describe('spokenClimb', () => {
 
   it('leaves out what is missing, stars that were taken back included', () => {
     const entity = { ascentType: 'redpoint', name: '', rating: 0 } as const
-    expect(said(climb({ ascent: { ...NOTHING, rating: 0 }, entity }))).toBe('Unnamed, Redpointed')
+    expect(said(ascent({ ascent: { ...NOTHING, rating: 0 }, entity }))).toBe('Unnamed, Redpointed')
   })
 
   it('says only what a deleted ascent was', () => {
-    expect(said(climb({ entity: undefined, state: 'tombstone' }))).toBe('Ascent')
+    expect(said(ascent({ entity: undefined, state: 'tombstone' }))).toBe('Ascent')
   })
 })

@@ -3,8 +3,8 @@ import { ASCENT_TYPES } from '../../ascents/types'
 import { m } from '../../paraglide/messages'
 import type { EntryRow } from '../rows/entity'
 
-/** The climb in one sentence for a screen reader. The note follows on its own. */
-export function spokenClimb(
+/** The ascent in one sentence for a screen reader. The note follows on its own. */
+export function spokenAscent(
   { ascent, entity }: EntryRow,
   gradeOf: (id: number) => string | undefined,
   imperial: boolean,

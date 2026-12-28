@@ -82,13 +82,13 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const One: Story = {}
-/** Nothing to open: the climb is no button. */
+/** Nothing to open: the ascent is no button. */
 export const Bare: Story = { args: { view: cardOf<FeedEntity>(platte()) } }
 export const NoGradeAndStars: Story = {
   args: { view: cardOf<FeedEntity>(ascent({ gradeFk: undefined, rating: undefined })) },
 }
 export const Session: Story = { args: { view: cardOf<FeedEntity>(full(), kante(), dach(), platte()) } }
-/** Logged days after the climb: the line below the sentence says when it was. */
+/** Logged days after the ascent: the line below the sentence says when it was. */
 export const LoggedLater: Story = {
   args: { view: cardOf<FeedEntity>(full({ accolade: PROJECT, climbedAt: DAYS_AGO }), kante({ climbedAt: DAYS_AGO })) },
 }
@@ -99,7 +99,7 @@ export const Notes: Story = {
     view: cardOf<FeedEntity>(dach(), dach({ note: LONG }), dach({ note: 'As in the [topo](https://example.com).' })),
   },
 }
-/** A line opens the climbs after the fourth. */
+/** A line opens the ascents after the fourth. */
 export const LongSession: Story = {
   args: { view: cardOf<FeedEntity>(full(), kante(), dach(), platte(), ascent({ name: 'Bauch' }), kante()) },
 }
@@ -114,7 +114,7 @@ export const VeryLongSession: Story = {
     </>
   ),
 }
-/** The climb of the claim was logged fifth and stands first. */
+/** The ascent of the claim was logged fifth and stands first. */
 export const LateProject: Story = {
   args: {
     view: cardOf<FeedEntity>(
@@ -128,7 +128,7 @@ export const LateProject: Story = {
   },
 }
 export const Photos: Story = { args: { view: cardOf<FeedEntity>(kante({ files: FILES })) } }
-/** Two climbs have photos, and so has one that is left out. */
+/** Two ascents have photos, and so has one that is left out. */
 export const SessionPhotos: Story = {
   args: {
     view: cardOf<FeedEntity>(
@@ -141,7 +141,7 @@ export const SessionPhotos: Story = {
   },
 }
 export const ProjectAlone: Story = { args: { view: cardOf<FeedEntity>(full({ accolade: PROJECT, files: FILES })) } }
-/** The claim's climb was logged third and stands first, its photos in its row. */
+/** The claim's ascent was logged third and stands first, its photos in its row. */
 export const Project: Story = {
   args: { view: cardOf<FeedEntity>(kante(), dach(), full({ accolade: PROJECT, files: FILES }), platte()) },
 }
@@ -160,12 +160,12 @@ export const Unnamed: Story = { args: { view: cardOf<FeedEntity>(ascent({ name: 
 export const Deleted: Story = {
   args: { view: cardOf<FeedEntity>({ objectId: 99, objectType: 'ascent', verb: 'create' }, kante()) },
 }
-/** The second climb has reactions, the others show the button once they are open. What is tapped stays. */
+/** The second ascent has reactions, the others show the button once they are open. What is tapped stays. */
 export const Reactions: Story = {
   args: { view: cardOf<FeedEntity>(full(), { ...kante(), reactions: REACTIONS }, platte()) },
   render: (args) => <Reacting view={args.view}>{(entry) => <AscentEntry {...args} {...entry} />}</Reacting>,
 }
-/** The fifth climb has reactions, and so has a photo of the first one that was logged on its own. */
+/** The fifth ascent has reactions, and so has a photo of the first one that was logged on its own. */
 export const ReactionsBehind: Story = {
   args: {
     view: cardOf<FeedEntity>(
@@ -196,7 +196,7 @@ export const ReactionsOnOwn: Story = {
     view: cardOf<FeedEntity>({ ...full(), actorFk: READER, reactions: REACTIONS }, { ...platte(), actorFk: READER }),
   },
 }
-/** Opening a climb moves the entry below. */
+/** Opening an ascent moves the entry below. */
 export const Two: Story = {
   render: (args) => (
     <>

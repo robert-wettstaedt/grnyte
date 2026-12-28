@@ -3,7 +3,7 @@ import { overwriteGetLocale } from '../../paraglide/runtime'
 import type { EntryRow, FeedEntity } from './entity'
 import { cutRows, isSingle, leftOut, photosOf, showsAdd } from './rules'
 
-const climb = (row: Partial<EntryRow> = {}): EntryRow => ({
+const ascent = (row: Partial<EntryRow> = {}): EntryRow => ({
   ascent: undefined,
   entity: { ascentType: 'redpoint', name: 'Riss' },
   name: undefined,
@@ -38,7 +38,7 @@ const CHIP = { count: 1, emoji: '🔥', mine: false, names: ['Ada'] }
 afterEach(() => overwriteGetLocale(() => 'en'))
 
 describe('cutRows', () => {
-  const rows = ['1', '2', '3', '4', '5', '6'].map((id) => climb({ ref: { id, type: 'ascent' } }))
+  const rows = ['1', '2', '3', '4', '5', '6'].map((id) => ascent({ ref: { id, type: 'ascent' } }))
   const cut = (all: EntryRow[], ref?: EntryRow['ref']) => {
     const { rest, shown } = cutRows(all, ref)
     return [shown, rest].map((part) => part.map((row) => row.ref.id).join(''))
@@ -61,43 +61,43 @@ describe('cutRows', () => {
 })
 
 describe('photosOf', () => {
-  it("is what a climb's row shows, but not for the only climb, whose photos stand large beside it", () => {
-    const pictured = climb({ entity: { files: [photo('a')], name: 'Riss' } })
+  it("is what an ascent's row shows, but not for the only ascent, whose photos stand large beside it", () => {
+    const pictured = ascent({ entity: { files: [photo('a')], name: 'Riss' } })
     expect(photosOf(pictured, false)).toEqual([photo('a')])
     expect(photosOf(pictured, true)).toEqual([])
-    expect(photosOf(climb({ entity: undefined }), false)).toEqual([])
+    expect(photosOf(ascent({ entity: undefined }), false)).toEqual([])
   })
 })
 
 describe('isSingle', () => {
-  it('is one climb that stands for the whole entry', () => {
-    expect(isSingle([climb()])).toBe(true)
-    expect(isSingle([climb(), climb()])).toBe(false)
+  it('is one ascent that stands for the whole entry', () => {
+    expect(isSingle([ascent()])).toBe(true)
+    expect(isSingle([ascent(), ascent()])).toBe(false)
   })
 })
 
 describe('showsAdd', () => {
-  it('shows the button on a climb with a reaction and on an open one', () => {
-    expect(showsAdd(climb({ bar: bar({ chips: [CHIP] }) }), false)).toBe(true)
-    expect(showsAdd(climb({ bar: bar() }), true)).toBe(true)
+  it('shows the button on an ascent with a reaction and on an open one', () => {
+    expect(showsAdd(ascent({ bar: bar({ chips: [CHIP] }) }), false)).toBe(true)
+    expect(showsAdd(ascent({ bar: bar() }), true)).toBe(true)
   })
 
-  it('leaves it out on a closed climb of a session nobody reacted to', () => {
-    expect(showsAdd(climb({ bar: bar() }), false)).toBe(false)
+  it('leaves it out on a closed ascent of a session nobody reacted to', () => {
+    expect(showsAdd(ascent({ bar: bar() }), false)).toBe(false)
   })
 
-  it("never shows it on the reader's own climb or on one without a bar", () => {
-    expect(showsAdd(climb({ bar: bar({ chips: [CHIP], readonly: true }) }), true)).toBe(false)
-    expect(showsAdd(climb(), true)).toBe(false)
+  it("never shows it on the reader's own ascent or on one without a bar", () => {
+    expect(showsAdd(ascent({ bar: bar({ chips: [CHIP], readonly: true }) }), true)).toBe(false)
+    expect(showsAdd(ascent(), true)).toBe(false)
   })
 })
 
 describe('leftOut', () => {
-  const pictured = (...files: ReturnType<typeof photo>[]) => climb({ entity: { files, name: 'Riss' } })
+  const pictured = (...files: ReturnType<typeof photo>[]) => ascent({ entity: { files, name: 'Riss' } })
 
   it('counts the rows behind the line, and the photos they show', () => {
-    expect(leftOut([climb(), climb()], true)).toBe('2 more')
-    expect(leftOut([climb(), pictured(photo('b'))], true)).toBe('2 more · 1 photo')
+    expect(leftOut([ascent(), ascent()], true)).toBe('2 more')
+    expect(leftOut([ascent(), pictured(photo('b'))], true)).toBe('2 more · 1 photo')
     expect(leftOut([pictured(photo('b', 'v')), pictured(photo('c'))], true)).toBe('2 more · 2 files')
   })
 
