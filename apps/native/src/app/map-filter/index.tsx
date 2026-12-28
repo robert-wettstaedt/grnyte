@@ -14,7 +14,7 @@ import { m } from '../../paraglide/messages'
 export default function MapFilterRoute() {
   const { closeSheet } = usePlacesOpen()
   const { filter, setFilter } = useExplore()
-  const { latestRange, range, rest, setRange, setRest } = useDraft()
+  const { latest, range, rest, setRange, setRest } = useDraft()
   const { matches, synced } = useMatches(rest)
   const draft = withPart(rest, range)
   const apply = (next: typeof filter) => {
@@ -31,7 +31,7 @@ export default function MapFilterRoute() {
             label: m.common_reset(),
             onPress: () => apply(NO_FILTER),
           },
-          { label: m.common_apply(), onPress: () => apply(withPart(rest, latestRange())), primary: true },
+          { label: m.common_apply(), onPress: () => apply(latest()), primary: true },
         ]}
         onClose={closeSheet}
         title={m.common_filter()}
