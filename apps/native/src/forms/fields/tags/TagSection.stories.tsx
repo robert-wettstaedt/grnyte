@@ -1,12 +1,18 @@
+import { FieldGroup, Host } from '@expo/ui'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
-import { NO_FILTER } from '../../state'
-import { toggleTag } from '../edit'
-import { TagList } from './TagList'
+import { toggled } from './tags'
+import { TagSection } from './TagSection'
 
 function List({ tags }: { tags: string[] }) {
-  const [draft, setDraft] = useState(() => toggleTag(NO_FILTER, tags[0]))
-  return <TagList draft={draft} onChange={setDraft} tags={tags} />
+  const [chosen, setChosen] = useState([tags[0]])
+  return (
+    <Host style={{ flex: 1 }}>
+      <FieldGroup>
+        <TagSection chosen={chosen} onToggle={(tag) => setChosen(toggled(chosen, tag))} tags={tags} />
+      </FieldGroup>
+    </Host>
+  )
 }
 
 const meta = { component: List } satisfies Meta<typeof List>
