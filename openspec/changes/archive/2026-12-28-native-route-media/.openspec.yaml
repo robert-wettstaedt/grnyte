@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1708
+x-paths:
+  - apps/native/src/route/**
+  - apps/native/src/media/**
+  - apps/native/src/temp/media/**
+  - apps/native/src/ui/column*
+  - apps/native/src/stories.test.ts

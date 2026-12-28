@@ -8,6 +8,8 @@ import { openMedia } from '../../media/open'
 import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 
+const PADDING = { left: 16, right: 16 }
+
 /** Temporary: files of the account's regions, until a guidebook screen shows its own (#1274). */
 export function MediaScreen() {
   const colors = useTheme()
@@ -25,10 +27,10 @@ export function MediaScreen() {
           files={strip}
           key={strip === photos ? 'photos' : 'videos'}
           onOpen={(file) => openMedia(file, strip)}
-          padding={16}
+          padding={PADDING}
         />
       ))}
-      <MediaGrid compact files={photos} onOpen={(file) => openMedia(file, photos)} padding={16} />
+      <MediaGrid compact files={photos} onOpen={(file) => openMedia(file, photos)} padding={PADDING} />
       <Text style={{ color: colors.muted, paddingHorizontal: 16 }}>{`${photos.length} / ${videos.length}`}</Text>
     </ScrollView>
   )

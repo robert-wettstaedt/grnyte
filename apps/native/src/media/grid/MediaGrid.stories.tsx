@@ -3,7 +3,7 @@ import { FILES, withMedia } from '../stories.fixture'
 import { MediaGrid } from './MediaGrid'
 
 const meta = {
-  args: { files: FILES, onOpen: () => {}, padding: 16 },
+  args: { files: FILES, onOpen: () => {}, padding: { left: 16, right: 16 } },
   component: MediaGrid,
   decorators: [withMedia],
 } satisfies Meta<typeof MediaGrid>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useReader } from '../../../account/useReader'
@@ -17,6 +17,8 @@ import { votesOf } from '../../votes/votesOf'
 import { AscentsPreview } from './AscentsPreview'
 
 interface Props {
+  /** Told whether the placeholders stand here, once they are drawn or gone. */
+  onLoading: (loading: boolean) => void
   /** The grade the route was created with. */
   originalGradeFk: number | undefined
   routeId: number
@@ -26,7 +28,7 @@ const NOTHING = { all: [], community: [], mine: [] }
 
 /** Who climbed a route and the grades they give it, live from the device. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
-export function RouteClimbers({ originalGradeFk, routeId }: Props) {
+export function RouteClimbers({ onLoading, originalGradeFk, routeId }: Props) {
   const reader = useReader()
   const { spring } = useLayoutMotion()
   const [open, setOpen] = useState<string>()
@@ -35,6 +37,7 @@ export function RouteClimbers({ originalGradeFk, routeId }: Props) {
   const { grades } = useGrading()
   const scale = useGradeScale()
   const loading = climbersLoading(read.state, scale, grades)
+  useEffect(() => onLoading(loading), [loading, onLoading])
   const note = noticeOf({
     filter: 'all',
     onRetry: read.retry,
