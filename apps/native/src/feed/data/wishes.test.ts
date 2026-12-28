@@ -3,6 +3,7 @@ import { event } from '@grnyte/shared/entities/feed/event/event.harness'
 import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
 import type { ReactionListItem } from '@grnyte/shared/entities/feed/reaction/chips'
 import { expect, it } from 'vitest'
+import { viewOf } from '../card/view'
 import { inTurn, refused, saved, stillWished, wished, withWishes, type Wish, type Wishes } from './wishes'
 
 const NONE: Wishes = new Map()
@@ -33,6 +34,17 @@ it('draws it below an entry that has no row to hold the bar', () => {
   expect(withWishes(views, wished(NONE, 7, { emoji: '🔥' }), 'Ada')[0].bars?.[0].chips).toEqual([
     { count: 1, emoji: '🔥', mine: true, names: ['Ada'] },
   ])
+})
+
+it('keeps what the edit changed', () => {
+  const changes = [
+    { columnName: 'name', newValue: 'Riss', objectId: undefined, objectType: undefined, oldValue: 'Alt' },
+  ]
+  const edit = event({ changes, id: 7, objectId: 1, objectType: 'route', verb: 'update' })
+  const views = groupEvents([edit]).map((group) => viewOf(group, 1))
+  const [drawn] = withWishes(views, wished(NONE, 7, { emoji: '🔥' }), 'Ada')
+  expect(drawn).not.toBe(views[0])
+  expect(drawn).toMatchObject({ changed: [{ changes: [{ after: 'Riss', before: 'Alt' }] }] })
 })
 
 it('leaves the entries of other events as they are', () => {

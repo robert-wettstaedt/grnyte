@@ -108,7 +108,8 @@ By concern, no barrels:
   Everything else is an
   `entry/PlainEntry.tsx`: the sentence and added photos. `entry/edit/EditEntry.tsx` stands around each of them: an edit
   nobody reacted to is one small line that opens, and it draws the line between entries. `rows/` holds what the rows of
-  every kind of entry share. `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next
+  every kind of entry share. `change/` lists what an edit changed: `changed.ts` says per place what there is to show, and
+  `ChangesRow.tsx` is the row at the end of an entry's box that opens it in a sheet. `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next
   page and the saves. Its rules are plain functions beside it.
   `reaction/ReactionBar.tsx` is the row of emoji under each ascent: it reports what the reader holds from now on and saves
   nothing. `card/FeedCard.tsx` gives an entry the look of its kind, and `target.ts` beside it says what that is and where

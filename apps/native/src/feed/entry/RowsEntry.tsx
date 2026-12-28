@@ -1,4 +1,3 @@
-import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { eventEntityKey } from '@grnyte/shared/entities/feed/event/entity'
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
@@ -6,7 +5,9 @@ import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import type { MediaFile } from '../../media/files'
 import { GROUP } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
-import type { EntryRow, FeedEntity } from '../rows/entity'
+import { ChangesRow } from '../change/ChangesRow'
+import type { ChangeReader } from '../change/values'
+import type { EntryRow, FeedView } from '../rows/entity'
 import { MoreRow } from '../rows/MoreRow'
 import { PhotoStrip } from '../rows/PhotoStrip'
 import { cutRows, isSingle, leftOut } from '../rows/rules'
@@ -22,23 +23,25 @@ export interface RowPlace {
   single: boolean
 }
 
-interface Props extends Omit<ComponentProps<typeof FeedEntry>, 'children' | 'onOpen' | 'view'> {
+interface Props
+  extends Omit<ChangeReader, 'now'>, Omit<ComponentProps<typeof FeedEntry>, 'children' | 'onOpen' | 'view'> {
   /** The rows show their own photos, so only those of a single one stand large beside it. */
   inRows?: boolean
   onMedia: (file: MediaFile) => void
   /** What the reader holds for an event from now on, or nothing. */
   onReact: (eventId: number, emoji: string | undefined) => void
   renderRow: (row: EntryRow, place: RowPlace) => ReactNode
-  view: EventCardView<FeedEntity>
+  view: FeedView
 }
 
 /** An entry about one or several things: each in a row of one group, headed by a claim, and their photos. A line at the
  *  group's end opens the rows beyond the first four. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function RowsEntry({ inRows = false, onMedia, onReact, renderRow, view, ...entry }: Props) {
+export function RowsEntry({ gradeOf, imperial, inRows = false, onMedia, onReact, renderRow, view, ...entry }: Props) {
   const { fadeInLate, hold, spring } = useLayoutMotion()
   const [expanded, setExpanded] = useState(false)
-  const { accolade: claim, files, rows } = view
+  const { accolade: claim, changed, files, rows } = view
+  const hasChanges = !!changed?.length
   const single = isSingle(rows)
   const { rest, shown } = cutRows(rows, claim?.ref)
   const photos = (single || !inRows) && <PhotoStrip files={files} onOpen={onMedia} />
@@ -50,7 +53,7 @@ export function RowsEntry({ inRows = false, onMedia, onReact, renderRow, view, .
         <Animated.View entering={fadeInLate} layout={spring}>
           {renderRow(row, {
             first: claim == null && index === 0,
-            last: rest.length === 0 && index === rows.length - 1,
+            last: !hasChanges && rest.length === 0 && index === rows.length - 1,
             single,
           })}
         </Animated.View>
@@ -77,9 +80,15 @@ export function RowsEntry({ inRows = false, onMedia, onReact, renderRow, view, .
                 </Animated.View>
               )}
             </Animated.View>
-            <MoreRow expanded={expanded} onToggle={() => setExpanded((open) => !open)} text={leftOut(rest, inRows)} />
+            <MoreRow
+              expanded={expanded}
+              last={!hasChanges}
+              onToggle={() => setExpanded((open) => !open)}
+              text={leftOut(rest, inRows)}
+            />
           </LayoutAnimationConfig>
         )}
+        <ChangesRow changed={changed} reader={{ gradeOf, imperial, now: entry.now }} />
       </View>
       {claim != null && photos}
       {/* Of several, each row has its own. */}

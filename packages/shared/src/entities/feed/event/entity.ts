@@ -103,21 +103,21 @@ export function eventRefs(rows: readonly CardLine[]): EventRefs {
 
   for (const line of rows) {
     const entry = verbEntry(line)
-    const subject = lineRef(line)
-    const parent = catalogueParentRef(line)
-
     if (entry?.names !== 'stored') {
       add(subjects, subjectRef(line, entry?.key))
     }
 
     if (entry?.row !== 'none' && entry?.names !== 'stored') {
-      // The entries that borrow the parent's name borrow its row for the same reason.
-      add(rowRefs, entry?.names === 'parent' ? parent : subject)
+      add(rowRefs, rowRef(line))
     }
   }
 
   return { place, rows: [...rowRefs.values()], subjects: [...subjects.values()] }
 }
+
+/** The row a line belongs to. The entries that borrow the parent's name borrow its row for the same reason. */
+export const rowRef = (line: CardLine): EventEntityRef | undefined =>
+  verbEntry(line)?.names === 'parent' ? catalogueParentRef(line) : lineRef(line)
 
 /**
  * What a line is ABOUT, as a ref.

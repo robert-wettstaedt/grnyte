@@ -1,0 +1,67 @@
+import { StyleSheet, Text, View } from 'react-native'
+import { Icon } from '../../icons/Icon'
+import { useTheme } from '../../theme/useTheme'
+import { GROUP, groupRow, SEPARATOR } from '../../ui/group'
+import type { ListedChange } from './changed'
+import { ChangeValue } from './ChangeValue'
+import { labelOf, spokenChange, valuesOf, type ChangeReader } from './values'
+
+interface Props {
+  change: ListedChange
+  first: boolean
+  ground: string
+  last: boolean
+  line: string
+  reader: ChangeReader
+}
+
+/** What one edit changed: the label, and at the end the old and the new value. They go below it where they do not fit. */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
+export function ChangeRow({ change, first, ground, last, line, reader }: Props) {
+  const { muted, text } = useTheme()
+  const label = labelOf(change)
+  const values = valuesOf(change, reader)
+  const { after, before } = values
+  const spoken = spokenChange(label, values)
+  // iOS cannot reach a link inside of one element, so there the label says all of it, and the link is one more.
+  const linked = after?.kind === 'link' || before?.kind === 'link'
+  return (
+    <View
+      accessibilityLabel={linked ? undefined : spoken}
+      accessible={!linked}
+      style={[groupRow(first, last), styles.row, { backgroundColor: ground }]}
+    >
+      <Text accessibilityLabel={linked ? spoken : undefined} style={[styles.label, { color: text }]}>
+        {label}
+      </Text>
+      <View style={[styles.values, after?.kind === 'link' && before?.kind === 'link' && styles.links]}>
+        {before && <ChangeValue old part={before} />}
+        <View style={styles.side}>
+          {before && <Icon color={muted} name="arrow-right" size={14} />}
+          {after && <ChangeValue part={after} />}
+        </View>
+      </View>
+      {SEPARATOR && !last && <View style={[SEPARATOR, { backgroundColor: line, left: GROUP.padding }]} />}
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  label: { fontSize: 17, lineHeight: 22 },
+  // One below the other, what takes a touch around each ends where the next begins.
+  links: { rowGap: 22 },
+  row: {
+    alignItems: 'center',
+    columnGap: 16,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    minHeight: 48,
+    paddingHorizontal: GROUP.padding,
+    paddingVertical: 12,
+    rowGap: 4,
+  },
+  // The arrow stays with the new value where both do not fit on one line.
+  side: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 8 },
+  values: { alignItems: 'center', columnGap: 8, flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', rowGap: 4 },
+})
