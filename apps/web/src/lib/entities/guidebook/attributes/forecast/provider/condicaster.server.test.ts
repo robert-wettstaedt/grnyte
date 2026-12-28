@@ -10,6 +10,8 @@ const centre = { lat: 46.55, long: 9.45 }
 const crag = { crag_id: 7, crag_name: 'Testing Slab', timezone: 'Europe/Zurich' }
 const fetchStub = vi.fn<typeof fetch>()
 
+const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+
 const answer = (body: unknown, init?: ResponseInit) => fetchStub.mockResolvedValue(Response.json(body, init))
 
 beforeEach(() => {
@@ -23,6 +25,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
   fetchStub.mockReset()
+  logged.mockClear()
 })
 
 describe('with a key', () => {
@@ -74,6 +77,18 @@ describe('with a key', () => {
     expect(await lookup(centre)).toEqual({ ok: false, retryAt: null })
   })
 
+  it.each([
+    ['the API', 'application/json', '403 from the API, ray abc-FRA'],
+    ['what stands in front of it', 'text/html; charset=UTF-8', '403 not from the API, ray abc-FRA'],
+  ])('logs a refusal by %s as such, without the cell centre', async (_, type, reason) => {
+    fetchStub.mockResolvedValue(
+      new Response('{}', { headers: { 'cf-ray': 'abc-FRA', 'content-type': type }, status: 403 }),
+    )
+
+    expect(await lookup(centre)).toEqual({ ok: false, retryAt: null })
+    expect(logged.mock.calls).toEqual([['[forecast] CondiCaster call failed:', reason]])
+  })
+
   it.each([new DOMException('timed out', 'TimeoutError'), new TypeError('fetch failed')])(
     'is unavailable when the call fails: %s',
     async (cause) => {
@@ -90,10 +105,11 @@ describe('with a key', () => {
   })
 })
 
-it('answers unavailable without a key, and calls nobody', async () => {
+it('answers unavailable without a key, logs that, and calls nobody', async () => {
   env.CONDICASTER_API_KEY = ''
 
   expect(await lookup(centre)).toEqual({ ok: false, retryAt: null })
+  expect(logged.mock.calls).toEqual([['[forecast] CondiCaster call failed:', 'CONDICASTER_API_KEY is not set']])
   expect(await conditions(7, '2026-12-21', 'daily')).toEqual({ ok: false, retryAt: null })
   expect(fetchStub).not.toHaveBeenCalled()
 })
