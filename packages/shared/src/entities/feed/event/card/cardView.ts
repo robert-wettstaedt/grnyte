@@ -38,8 +38,8 @@ export interface CardGroup<E extends CardEntity = CardEntity> {
   rows: CardLine[]
 }
 
-/** A card never lists more than a handful of rows; the rest collapse into a count. */
-const MAX_ROWS = 4
+/** A card never lists more than a handful of rows; the rest collapse into a count, unless a surface asks for them (`maxRows`). */
+export const MAX_ROWS = 4
 
 /**
  * What one ascent was logged with, beyond its type. The route row next to it renders the
@@ -165,6 +165,7 @@ export function cardView<E extends CardEntity>(
   entities: EventEntityMap<E> | undefined,
   currentUserFk: number | undefined,
   omit?: EventEntityRef,
+  maxRows = MAX_ROWS,
 ): CardView<E> {
   if (group.kind === 'batch') {
     return batchView(group, currentUserFk)
@@ -279,7 +280,7 @@ export function cardView<E extends CardEntity>(
   // row, once a card that places two blocks at once is a thing anybody does.
   const lone = created.length === 1 ? created[0] : undefined
 
-  const rows = rowRefs.slice(0, MAX_ROWS).map((ref): CardRow<E> => {
+  const rows = rowRefs.slice(0, maxRows).map((ref): CardRow<E> => {
     const entity = entityOf(ref)
     // The lines that put this row on the card, not the group's newest line: a burst spanning two
     // deleted routes must not label both tombstones with the same name, and a session's five rows
@@ -327,7 +328,7 @@ export function cardView<E extends CardEntity>(
     },
     id: group.id,
     mine,
-    overflowCount: Math.max(0, rowRefs.length - MAX_ROWS),
+    overflowCount: Math.max(0, rowRefs.length - maxRows),
     rows,
     summary: summaryParts(group, placeName, media, spoken, verb),
   }

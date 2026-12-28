@@ -20,15 +20,14 @@ interface Props extends ClimbReader {
 /** An entry about one ascent, its photos large, or a session with each climb's photos in its row. A claim comes before both. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its states have stories
 export function AscentEntry({ last, now, onPerson, view, ...reader }: Props) {
-  const { accolade, files, overflowCount, rows } = view
-  const single = isSingle(rows, overflowCount)
+  const { accolade, bars = [], files, rows } = view
+  const single = isSingle(rows)
   const photos = <PhotoStrip files={single ? files : []} onOpen={reader.onMedia} />
   return (
     <FeedEntry last={last} now={now} onPerson={onPerson} view={view}>
       {accolade == null && photos}
-      <ClimbGroup claim={accolade} files={files} more={overflowCount} rows={rows} {...reader} />
+      <ClimbGroup bars={bars} claim={accolade} rows={rows} {...reader} />
       {accolade != null && photos}
-      {/* In a session each climb has its own. What has no row, as behind "2 more", shows none until #1614. */}
       {single && <EntryBars bars={barsOf(view)} onReact={reader.onReact} />}
     </FeedEntry>
   )

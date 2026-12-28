@@ -100,8 +100,34 @@ export const Notes: Story = {
     view: cardOf<FeedEntity>(dach(), dach({ note: LONG }), dach({ note: 'As in the [topo](https://example.com).' })),
   },
 }
+/** A line opens the climbs after the fourth. */
 export const LongSession: Story = {
   args: { view: cardOf<FeedEntity>(full(), kante(), dach(), platte(), ascent({ name: 'Bauch' }), kante()) },
+}
+const TWELVE = cardOf<FeedEntity>(...[0, 1, 2].flatMap(() => [full(), kante(), dach(), platte()]))
+/** Opening and closing moves the entries below. */
+export const VeryLongSession: Story = {
+  args: { last: false },
+  render: (args) => (
+    <>
+      <AscentEntry {...args} view={TWELVE} />
+      <AscentEntry {...args} view={cardOf<FeedEntity>(kante())} />
+      <AscentEntry {...args} last view={TWELVE} />
+    </>
+  ),
+}
+/** The climb of the claim was logged fifth and stands first. */
+export const LateProject: Story = {
+  args: {
+    view: cardOf<FeedEntity>(
+      kante(),
+      dach(),
+      platte(),
+      kante(),
+      full({ accolade: PROJECT }),
+      ascent({ name: 'Bauch' }),
+    ),
+  },
 }
 export const Photos: Story = { args: { view: cardOf<FeedEntity>(kante({ files: FILES })) } }
 /** Two climbs have photos, and so has one that is left out. */
@@ -139,6 +165,27 @@ export const Deleted: Story = {
 /** The second climb has reactions, the others show the button once they are open. What is tapped stays. */
 export const Reactions: Story = {
   args: { view: cardOf<FeedEntity>(full(), { ...kante(), reactions: REACTIONS }, platte()) },
+  render: (args) => <Reacting {...args} />,
+}
+/** The fifth climb has reactions, and so has a photo of the first one that was logged on its own. */
+export const ReactionsBehind: Story = {
+  args: {
+    view: cardOf<FeedEntity>(
+      { ...kante({ files: [file('g')] }), objectId: 900 },
+      dach(),
+      platte(),
+      ascent({ name: 'Bauch' }),
+      { ...full(), reactions: REACTIONS },
+      {
+        entity: { files: [file('g')], name: 'Kante direkt' },
+        objectId: 'g',
+        objectType: 'file',
+        parent: { id: 900, type: 'ascent' },
+        reactions: REACTIONS.slice(0, 1),
+        verb: 'add',
+      },
+    ),
+  },
   render: (args) => <Reacting {...args} />,
 }
 export const ReactionsOnOne: Story = {
