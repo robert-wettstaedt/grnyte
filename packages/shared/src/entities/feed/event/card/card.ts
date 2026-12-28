@@ -105,6 +105,8 @@ export interface EventReactionBar {
   readonly: boolean
   /** Whose community this happened in, so the thread's composer can scope its `@` picker. */
   regionFk: number
+  /** On a bar no row claimed: the row its event is about, by `eventEntityKey`. */
+  row?: string
 }
 
 /**
@@ -135,8 +137,9 @@ export function eventCard<E extends CardEntity>(
   currentUserFk: number | undefined,
   omit?: EventEntityRef,
   density: CardDensity = 'uniform',
+  maxRows?: number,
 ): EventCardView<E> {
-  const view = cardView(toCardGroup(group), groupEntities(group), currentUserFk, omit)
+  const view = cardView(toCardGroup(group), groupEntities(group), currentUserFk, omit, maxRows)
 
   // Each row claims the event it is about; what is left at the end is what no row speaks for.
   const unclaimed = new Map(group.events.map((event) => [event.id, event]))
@@ -147,7 +150,13 @@ export function eventCard<E extends CardEntity>(
     return { ...row, bar: claimed == null ? undefined : bar(claimed, currentUserFk) }
   })
 
-  const leftover = [...unclaimed.values()].map((event) => bar(event, currentUserFk))
+  const keys = new Set(rows.map((row) => eventKey(row.ref)))
+  const leftover = [...unclaimed.values()].map((event) => ({
+    ...bar(event, currentUserFk),
+    row: [{ id: event.objectId, type: event.objectType }, event.parent]
+      .map((part) => part && eventKey(part))
+      .find((key) => key != null && keys.has(key)),
+  }))
   const accolade = accoladeOf(group)
 
   return {
@@ -159,8 +168,8 @@ export function eventCard<E extends CardEntity>(
     // drops the row that would link back to the page the reader is already on, and without it
     // there would be nothing there to react to or comment under.
     //
-    // ponytail: an event past `MAX_ROWS` (the fifth ascent of a session, behind "1 more") gets no
-    // bar of its own. Upgrade = render the overflow rows rather than counting them.
+    // ponytail: an event past `maxRows` (the fifth ascent of a session, behind "1 more" on the web) gets
+    // no bar of its own. Upgrade = ask for all rows and render them, as the app does.
     bars: leftover.filter(
       (left, index) => left.chips.length > 0 || left.commentCount > 0 || (rows.length === 0 && index === 0),
     ),

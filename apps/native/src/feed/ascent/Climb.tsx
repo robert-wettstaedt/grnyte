@@ -1,3 +1,4 @@
+import type { EventReactionBar } from '@grnyte/shared/entities/feed/event/card/card'
 import { useState, type ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { GAP, OpeningRow } from '../../ascents/row/opening/OpeningRow'
@@ -34,6 +35,8 @@ export interface ClimbReader {
 interface Props extends ClimbReader {
   first: boolean
   last: boolean
+  /** Reactions to other events about this climb, such as a photo of it that was logged on its own. */
+  others: EventReactionBar[]
   row: ClimbRow
   /** The only climb of its entry: its photos and reactions stand outside of its row. */
   single: boolean
@@ -44,7 +47,19 @@ export const INDENT = BADGE + GAP
 
 /** One climb of an entry: how it went, the route, its stars and grade, and the note. A tap adds the climber's own take. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRoute, renderNote, row, single }: Props) {
+export function Climb({
+  first,
+  gradeOf,
+  imperial,
+  last,
+  onMedia,
+  onReact,
+  onRoute,
+  others,
+  renderNote,
+  row,
+  single,
+}: Props) {
   const { muted, surface } = useTheme()
   const [expanded, setExpanded] = useState(false)
   const { ascent, bar, entity, note } = row
@@ -55,13 +70,26 @@ export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRout
   const ownGrade = gradeFk != null && label != null && <GradeTag gradeId={gradeFk} label={label} />
   const ownStars = !!ascent?.rating && <Stars rating={ascent.rating} />
   const routeId = entity?.routeId
-  const inside = single ? undefined : bar
   const adds = showsAdd(row, expanded)
   return (
     <OpeningRow
       alone={single}
       centered={!large}
-      end={inside && <ReactionBar adds={adds} bar={inside} onReact={(emoji) => onReact(inside.eventId, emoji)} />}
+      end={
+        !single && (
+          <>
+            {bar && <ReactionBar adds={adds} bar={bar} onReact={(emoji) => onReact(bar.eventId, emoji)} />}
+            {others.map((other) => (
+              <ReactionBar
+                adds={false}
+                bar={other}
+                key={other.eventId}
+                onReact={(emoji) => onReact(other.eventId, emoji)}
+              />
+            ))}
+          </>
+        )
+      }
       expanded={expanded}
       files={photosOf(row, single)}
       first={first}

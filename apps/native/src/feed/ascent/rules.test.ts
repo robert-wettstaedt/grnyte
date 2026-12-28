@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { overwriteGetLocale } from '../../paraglide/runtime'
 import type { ClimbRow, FeedEntity } from './entity'
-import { climbOrder, isSingle, leftOut, photosOf, showsAdd, spokenClimb } from './rules'
+import { cutRows, isSingle, leftOut, photosOf, showsAdd, spokenClimb } from './rules'
 
 const NOTHING = { gradeFk: undefined, humidity: undefined, rating: undefined, temperature: undefined }
 const climb = (row: Partial<ClimbRow> = {}): ClimbRow => ({
@@ -40,18 +40,26 @@ const said = (row: ClimbRow) => spokenClimb(row, gradeOf, false)
 
 afterEach(() => overwriteGetLocale(() => 'en'))
 
-describe('climbOrder', () => {
-  const rows = ['1', '2', '3'].map((id) => climb({ ref: { id, type: 'ascent' } }))
-  const order = (ref: ClimbRow['ref'] | undefined) => climbOrder(rows, ref).map((row) => row.ref.id)
+describe('cutRows', () => {
+  const rows = ['1', '2', '3', '4', '5', '6'].map((id) => climb({ ref: { id, type: 'ascent' } }))
+  const cut = (all: ClimbRow[], ref?: ClimbRow['ref']) => {
+    const { rest, shown } = cutRows(all, ref)
+    return [shown, rest].map((part) => part.map((row) => row.ref.id).join(''))
+  }
 
-  it('puts the climb of the claim first and keeps the others in order', () => {
-    expect(order({ id: '3', type: 'ascent' })).toEqual(['3', '1', '2'])
+  it('shows four climbs and leaves the others for the line', () => {
+    expect(cut(rows)).toEqual(['1234', '56'])
+    expect(cut(rows.slice(0, 4))).toEqual(['1234', ''])
   })
 
-  it('keeps the order without a claim, or when its climb is not among the rows', () => {
-    expect(order(undefined)).toEqual(['1', '2', '3'])
-    expect(order({ id: '9', type: 'ascent' })).toEqual(['1', '2', '3'])
-    expect(order({ id: '3', type: 'route' })).toEqual(['1', '2', '3'])
+  it('puts the climb of the claim first, also one that was logged late', () => {
+    expect(cut(rows, { id: '5', type: 'ascent' })).toEqual(['5123', '46'])
+    expect(cut(rows.slice(0, 3), { id: '3', type: 'ascent' })).toEqual(['312', ''])
+  })
+
+  it('keeps the order when the climb of the claim is not among the rows', () => {
+    expect(cut(rows, { id: '9', type: 'ascent' })).toEqual(['1234', '56'])
+    expect(cut(rows, { id: '5', type: 'route' })).toEqual(['1234', '56'])
   })
 })
 
@@ -66,9 +74,8 @@ describe('photosOf', () => {
 
 describe('isSingle', () => {
   it('is one climb that stands for the whole entry', () => {
-    expect(isSingle([climb()], 0)).toBe(true)
-    expect(isSingle([climb(), climb()], 0)).toBe(false)
-    expect(isSingle([climb()], 1)).toBe(false)
+    expect(isSingle([climb()])).toBe(true)
+    expect(isSingle([climb(), climb()])).toBe(false)
   })
 })
 
@@ -89,17 +96,17 @@ describe('showsAdd', () => {
 })
 
 describe('leftOut', () => {
-  const rows = [climb({ entity: { files: [photo('a')], name: 'Riss' } }), climb()]
+  const pictured = (...files: ReturnType<typeof photo>[]) => climb({ entity: { files, name: 'Riss' } })
 
-  it('counts the climbs, and the photos no row shows', () => {
-    expect(leftOut(2, [photo('a')], rows)).toBe('2 more')
-    expect(leftOut(2, [photo('a'), photo('b')], rows)).toBe('2 more · 1 photo')
-    expect(leftOut(2, [photo('a'), photo('b', 'v'), photo('c')], rows)).toBe('2 more · 2 files')
+  it('counts the climbs behind the line, and their photos', () => {
+    expect(leftOut([climb(), climb()])).toBe('2 more')
+    expect(leftOut([climb(), pictured(photo('b'))])).toBe('2 more · 1 photo')
+    expect(leftOut([pictured(photo('b', 'v')), pictured(photo('c'))])).toBe('2 more · 2 files')
   })
 
   it('says it in German', () => {
     overwriteGetLocale(() => 'de')
-    expect(leftOut(1, [photo('b', 'v')], rows)).toBe('1 weitere · 1 Video')
+    expect(leftOut([pictured(photo('b', 'v'))])).toBe('1 weitere · 1 Video')
   })
 })
 

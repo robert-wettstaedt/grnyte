@@ -1,53 +1,74 @@
-import type { CardAccolade } from '@grnyte/shared/entities/feed/event/card/card'
+import type { CardAccolade, EventReactionBar } from '@grnyte/shared/entities/feed/event/card/card'
 import { eventEntityKey } from '@grnyte/shared/entities/feed/event/entity'
-import { StyleSheet, Text, View } from 'react-native'
-import Animated from 'react-native-reanimated'
-import { useTheme } from '../../theme/useTheme'
-import { GROUP, groupRow } from '../../ui/group'
+import { useState } from 'react'
+import { StyleSheet, View } from 'react-native'
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
+import { GROUP } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
+import { MoreRow } from '../rows/MoreRow'
 import { ClaimStrip } from './ClaimStrip'
 import { Climb, INDENT, type ClimbReader } from './Climb'
-import type { ClimbRow, FeedEntity } from './entity'
-import { climbOrder, isSingle, leftOut } from './rules'
+import type { ClimbRow } from './entity'
+import { cutRows, isSingle, leftOut } from './rules'
 
 interface Props extends ClimbReader {
+  /** The reactions to events without a climb of their own, such as a photo's: each names its climb. */
+  bars: EventReactionBar[]
   claim: CardAccolade | undefined
-  /** The photos of all climbs, also of those left out. */
-  files: NonNullable<FeedEntity['files']>
-  /** How many climbs the entry leaves out. */
-  more: number
   rows: ClimbRow[]
 }
 
-/** The climbs of an entry in one group, headed by its claim. */
-export function ClimbGroup({ claim, files, more, rows, ...reader }: Props) {
-  const { muted, surface } = useTheme()
-  const { spring } = useLayoutMotion()
+/** The climbs of an entry in one group, headed by its claim. A line at its end opens those beyond the first four. */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
+export function ClimbGroup({ bars, claim, rows, ...reader }: Props) {
+  const { hold, spring } = useLayoutMotion()
+  const [expanded, setExpanded] = useState(false)
+  const { rest, shown } = cutRows(rows, claim?.ref)
+  const climb = (row: ClimbRow, index: number) => {
+    const key = eventEntityKey(row.ref)
+    return (
+      <Climb
+        {...reader}
+        first={claim == null && index === 0}
+        key={key}
+        last={rest.length === 0 && index === rows.length - 1}
+        others={bars.filter((bar) => bar.row === key)}
+        row={row}
+        single={isSingle(rows)}
+      />
+    )
+  }
   return (
     <View style={styles.group}>
       {claim && <ClaimStrip claim={claim} />}
-      {climbOrder(rows, claim?.ref).map((row, index) => (
-        <Climb
-          {...reader}
-          first={claim == null && index === 0}
-          key={eventEntityKey(row.ref)}
-          last={more === 0 && index === rows.length - 1}
-          row={row}
-          single={isSingle(rows, more)}
-        />
-      ))}
-      {more > 0 && (
-        <Animated.View layout={spring} style={[groupRow(false, true), styles.more, { backgroundColor: surface }]}>
-          <Text style={[styles.count, { color: muted }]}>{leftOut(more, files, rows)}</Text>
-        </Animated.View>
+      {shown.map(climb)}
+      {rest.length > 0 && (
+        // Only a press lets the climbs and the line leave slowly: when all of it goes, they would lie over what moves up.
+        <LayoutAnimationConfig skipExiting>
+          {/* Always there: only so it grows from nothing, and uncovers the climbs as the line below moves down. */}
+          <Animated.View layout={spring} style={styles.rest}>
+            {expanded && (
+              <Animated.View exiting={hold}>
+                <LayoutAnimationConfig skipExiting>
+                  {rest.map((row, index) => climb(row, shown.length + index))}
+                </LayoutAnimationConfig>
+              </Animated.View>
+            )}
+          </Animated.View>
+          <MoreRow
+            expanded={expanded}
+            indent={INDENT}
+            onToggle={() => setExpanded((open) => !open)}
+            text={leftOut(rest)}
+          />
+        </LayoutAnimationConfig>
       )}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  count: { fontSize: 13, lineHeight: 18 },
   // The rows keep the page's margin themselves, and so does the entry around them.
   group: { marginHorizontal: -GROUP.margin },
-  more: { paddingLeft: GROUP.padding + INDENT, paddingRight: GROUP.padding, paddingVertical: 10 },
+  rest: { overflow: 'hidden' },
 })

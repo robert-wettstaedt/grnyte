@@ -1,4 +1,4 @@
-import { eventCard, type EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
+import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
 import { cardsOf, type WindowRow } from '@grnyte/shared/entities/feed/event/read/window'
 import { usePowerSync, useQuery, useStatus } from '@powersync/react'
@@ -10,6 +10,7 @@ import { useSignedIn } from '../../sync/collections'
 import { answerOf } from '../../sync/read/answer'
 import { useRead } from '../../sync/read/useRead'
 import type { FeedEntity } from '../ascent/entity'
+import { viewOf } from '../card/view'
 import { toEvent } from './event'
 import {
   arrivalsParameters,
@@ -78,9 +79,7 @@ export function useFeed({ away, inFront }: { away: boolean; inFront: boolean }) 
   // By hand, as the compiler does not hold them: measured on a phone, each write of a sync drew the whole list again.
   const views = useMemo((): EventCardView<FeedEntity>[] => {
     const context = { membersSynced, regions: new Map(regions.map(({ name, nid }) => [nid, name])) }
-    return groupEvents(cardsOf(read.data).map((card) => toEvent(card, context))).map((group) =>
-      eventCard(group, readerId, undefined, 'mixed'),
-    )
+    return groupEvents(cardsOf(read.data).map((card) => toEvent(card, context))).map((group) => viewOf(group, readerId))
   }, [membersSynced, read.data, readerId, regions])
   const drawn = useMemo(() => withWishes(views, wishes, ownName), [ownName, views, wishes])
 

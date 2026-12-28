@@ -51,6 +51,7 @@ export function ToggleRow({
   const { border, selected } = useTheme()
   const motion = useLayoutMotion()
   const [pressed, setPressed] = useState(false)
+  const hint = expanded ? m.common_showLess() : m.common_showMore()
   return (
     // Its height moves with the rows below, or it would cut its content off at once.
     <Animated.View layout={motion.spring} style={[groupRow(first, last), { backgroundColor: ground }]}>
@@ -80,9 +81,7 @@ export function ToggleRow({
           <View accessibilityLabel={label} accessible style={StyleSheet.absoluteFill} />
         ) : (
           <Pressable
-            accessibilityHint={
-              Platform.OS === 'ios' ? (expanded ? m.common_showLess() : m.common_showMore()) : undefined
-            }
+            accessibilityHint={Platform.OS === 'ios' && hint !== label ? hint : undefined}
             accessibilityLabel={label}
             accessibilityRole="button"
             accessibilityState={{ expanded }}

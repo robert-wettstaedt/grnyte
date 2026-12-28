@@ -1,4 +1,5 @@
 import { eventCard } from '#entities/feed/event/card/card'
+import { eventEntityKey } from '#entities/feed/event/entity'
 import { event } from '#entities/feed/event/event.harness'
 import { groupEvents } from '#entities/feed/event/grouping'
 import type { EventListItem } from '#entities/feed/event/item'
@@ -127,6 +128,59 @@ describe('eventCard', () => {
 
     expect(view.rows[0].bar?.eventId).toBe(20)
     expect(view.bars?.map((bar) => bar.eventId)).toEqual([21])
+    expect(view.bars?.[0].row).toBe(eventEntityKey(view.rows[0].ref))
+  })
+
+  describe('on a session', () => {
+    const noon = new Date(2026, 0, 1, 12).getTime()
+    const hearts = [{ emoji: '🔥', userFk: 3, userName: 'mara' }]
+    const ascent = (id: number, more: Partial<EventListItem> = {}) =>
+      event({
+        actorFk: 2,
+        createdAt: noon - id * 60_000,
+        entity: { name: `Route ${id}` },
+        id,
+        objectId: id,
+        objectType: 'ascent',
+        verb: 'create',
+        ...more,
+      })
+    const all = (events: EventListItem[]) => eventCard(groupEvents(events)[0], 1, undefined, 'mixed', Infinity)
+    const six = [1, 2, 3, 4, 5, 6].map((id) => ascent(id, { reactions: id === 6 ? hearts : [] }))
+
+    it('gives every row to a surface that asks for all, each with its own bar', () => {
+      const view = all(six)
+
+      expect(view.rows.map((row) => row.bar?.eventId)).toEqual([1, 2, 3, 4, 5, 6])
+      expect(view.overflowCount).toBe(0)
+      expect(view.bars).toEqual([])
+    })
+
+    it('stops at four rows for a surface that does not', () => {
+      const view = card(six)
+
+      expect(view.rows).toHaveLength(4)
+      expect(view.overflowCount).toBe(2)
+      expect(view.bars?.map((bar) => bar.eventId)).toEqual([6])
+    })
+
+    it('says which row a bar without one belongs to', () => {
+      const photo = event({
+        actorFk: 2,
+        createdAt: noon - 10 * 60_000,
+        entity: { name: 'Route 2' },
+        id: 20,
+        objectId: 'f1',
+        objectType: 'file',
+        parent: { id: 2, type: 'ascent' },
+        reactions: hearts,
+        verb: 'add',
+      })
+      const view = all([ascent(1), ascent(2, { reactions: hearts }), photo])
+
+      expect(view.rows).toHaveLength(2)
+      expect(view.bars).toMatchObject([{ eventId: 20, row: eventEntityKey(view.rows[1].ref) }])
+    })
   })
 
   it('gives a card with no rows one bar rather than none', () => {
@@ -143,6 +197,7 @@ describe('eventCard', () => {
 
     expect(view.rows).toHaveLength(0)
     expect(view.bars).toHaveLength(1)
+    expect(view.bars?.[0].row).toBeUndefined()
   })
 
   it('names the place off the parent alone, with no event about it on the card', () => {
