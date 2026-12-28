@@ -10,7 +10,13 @@ const BESIDE = 88
 const GROWS = 1.2
 
 /** A route's name with what it is below, for the system's header, whose own title has one line only. */
-export function HeaderTitle({ name }: { name: string }) {
+export function HeaderTitle({
+  name,
+  room = 0,
+}: {
+  name: string
+  /** What stands beside it takes this. */ room?: number
+}) {
   const { width } = useWindowDimensions()
   const { left, right } = useSafeAreaInsets()
   const kind = kindOf('route')
@@ -22,7 +28,7 @@ export function HeaderTitle({ name }: { name: string }) {
       // iOS lets a wide title run under its buttons, Android up to what stands at the end.
       style={Platform.select({
         android: { paddingRight: 12 },
-        default: { alignItems: 'center', maxWidth: width - left - right - 2 * BESIDE },
+        default: { alignItems: 'center', maxWidth: width - left - right - 2 * BESIDE - room },
       })}
     >
       <ThemedText maxFontSizeMultiplier={GROWS} numberOfLines={1} style={styles.name}>
