@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1759
+x-paths:
+  - apps/native/src/app/(tabs)/explore/place.tsx
+  - apps/native/src/map/place/surface*.ts
+  - apps/native/src/map/place/sheet/SolidGround.tsx
+  - apps/native/src/ui/kind/rowGround.ts
+  - apps/native/src/ui/kind/LinkRow.tsx
+  - apps/native/AGENTS.md

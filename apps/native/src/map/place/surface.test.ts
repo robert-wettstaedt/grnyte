@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { atMap, coveredBy, locating, lowest, mapInFront, mapInView, sheetUp, surfaceOf } from './surface'
+import { atMap, coveredBy, locating, lowest, mapInFront, mapInView, sheetUp, surfaceOf, turnsSolid } from './surface'
 
 test.each([
   [599, 800, 'sheet'],
@@ -49,6 +49,16 @@ test('a turned phone puts the sheet away, but on iOS not from under a form, whic
   expect(sheetUp({ os: 'ios', path: '/explore/place', surface: 'card', up: true })).toBe(false)
   expect(sheetUp({ os: 'android', path: '/explore/place', surface: 'card', up: true })).toBe(false)
   expect(sheetUp({ os: 'ios', path: '/areas/7/edit', surface: 'card', up: true })).toBe(true)
+})
+
+// Seen on an iPhone 874 points high.
+test.each([
+  [423, false],
+  [606, false],
+  [615, true],
+  [812, true],
+])('iOS draws a sheet %i points high solid: %s', (sheet, solid) => {
+  expect(turnsSolid(sheet, { height: 874, top: 62 })).toBe(solid)
 })
 
 test('an open place keeps the tab bar away on the map and on what lies over it', () => {

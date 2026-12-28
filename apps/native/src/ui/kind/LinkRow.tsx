@@ -1,7 +1,6 @@
 import type { IconName } from '@grnyte/shared/theme/icons'
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
-import Animated from 'react-native-reanimated'
 import { Icon } from '../../icons/Icon'
 import { LoadingText } from '../../loading/LoadingText'
 import { TINT_WASH } from '../../theme/roles'
@@ -64,7 +63,7 @@ export function LinkRow({
     >
       {({ pressed }) => (
         <>
-          {!bare && <Animated.View style={[StyleSheet.absoluteFill, ground]} />}
+          {!bare && <View style={[StyleSheet.absoluteFill, ground]} />}
           {pressed && <View style={[StyleSheet.absoluteFill, { backgroundColor: selected }]} />}
           <View style={styles.tile}>
             <View style={[StyleSheet.absoluteFill, { backgroundColor: tint, opacity: TINT_WASH }]} />
