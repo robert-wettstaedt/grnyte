@@ -21,6 +21,7 @@ import { Stepped } from '../../ui/motion/step/Stepped'
 import { useStep } from '../../ui/motion/step/useStep'
 import { ContentNotice } from '../../ui/notice/ContentNotice'
 import { useRoutePage } from '../data/useRoutePage'
+import { RouteClimbers } from './climbers/RouteClimbers'
 import { DrawRow } from './DrawRow'
 import { RouteHeader } from './header/RouteHeader'
 import { RouteActions } from './RouteActions'
@@ -106,6 +107,7 @@ export function RouteScreen() {
                         ) : undefined
                       }
                     />
+                    <RouteClimbers originalGradeFk={ready.originalGradeFk} routeId={ready.id} />
                   </Stepped>
                 ) : (
                   // On its own, so that the name does not start its placeholders again when it arrives.

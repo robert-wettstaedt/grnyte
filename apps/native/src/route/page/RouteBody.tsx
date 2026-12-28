@@ -4,9 +4,10 @@ import { LoadingText } from '../../loading/LoadingText'
 import { Placeholder } from '../../loading/Placeholder'
 import { m } from '../../paraglide/messages'
 import { ThemedText } from '../../theme/ThemedText'
-import { GROUP, GROUP_HEADING, useGroupColors } from '../../ui/group'
+import { GROUP, useGroupColors } from '../../ui/group'
 import { kindOf } from '../../ui/kind/kind'
 import type { RoutePage } from '../data/routePage'
+import { SectionHeading } from '../section/SectionHeading'
 import { FirstAscent } from './FirstAscent'
 import { ParentRow } from './ParentRow'
 
@@ -29,12 +30,7 @@ interface Props {
 /** What stands on a route's page, from its block to who climbed it first. A part it does not have is left out. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function RouteBody({ actions, description, distance, onBlock, parent, route, topo }: Props) {
-  const { group, heading: color } = useGroupColors()
-  const heading = (words: string) => (
-    <ThemedText accessibilityRole="header" style={[GROUP_HEADING, styles.heading, { color }]}>
-      {words}
-    </ThemedText>
-  )
+  const { group } = useGroupColors()
   if (route == null)
     return (
       <View style={{ gap: 16 }}>
@@ -64,13 +60,13 @@ export function RouteBody({ actions, description, distance, onBlock, parent, rou
       )}
       {description != null && (
         <>
-          {heading(m.routes_form_descriptionLabel())}
+          <SectionHeading title={m.routes_form_descriptionLabel()} />
           <View style={styles.beside}>{description}</View>
         </>
       )}
       {(firstAscents.length > 0 || firstAscentYear != null) && (
         <>
-          {heading(m.routes_form_faLabel())}
+          <SectionHeading title={m.routes_form_faLabel()} />
           <FirstAscent firstAscents={firstAscents} firstAscentYear={firstAscentYear} />
         </>
       )}
@@ -80,7 +76,6 @@ export function RouteBody({ actions, description, distance, onBlock, parent, rou
 
 const styles = StyleSheet.create({
   beside: { paddingHorizontal: GROUP.margin },
-  heading: { paddingBottom: 8, paddingHorizontal: GROUP.margin, paddingTop: 24 },
   photo: { aspectRatio: 4 / 3, borderRadius: 12, marginHorizontal: GROUP.margin },
   tag: { borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 4 },

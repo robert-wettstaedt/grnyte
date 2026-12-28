@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1333
+x-paths:
+  - apps/native/src/route/**
+  - apps/native/src/ascents/**
+  - apps/native/src/stories.test.ts
+  - apps/native/AGENTS.md

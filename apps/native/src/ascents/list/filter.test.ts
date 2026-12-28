@@ -57,6 +57,16 @@ describe('listState', () => {
     expect(listState({ ...read, ascentsRead: failed, shown: 2 })).toBe('rows')
   })
 
+  it('takes a part of the ascents for all of them only where that does no harm', () => {
+    const own = { ...read, shown: 1, whole: true }
+    expect(listState(own)).toBe('rows')
+    expect(listState({ ...own, activitySynced: false })).toBe('loading')
+    expect(listState({ ...own, activitySynced: false, offline: true })).toBe('notDownloaded')
+    // The activity has just arrived, and the read still holds what was here before.
+    expect(listState({ ...own, ascentsRead: waiting })).toBe('loading')
+    expect(listState({ ...own, ascentsRead: failed })).toBe('failed')
+  })
+
   it('stops waiting offline for what never arrived', () => {
     expect(listState({ ...read, guidebookSynced: false, offline: true, route: undefined })).toBe('notDownloaded')
     expect(listState({ ...read, activitySynced: false, offline: true })).toBe('notDownloaded')

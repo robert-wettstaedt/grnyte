@@ -9,9 +9,9 @@ import { filterAscents, filterChoices, listState, type TypeFilter } from '../lis
 /** The grade its climbers give it, as the search and the web show it. */
 const ROUTE_SQL = 'select name, user_grade_fk from routes where nid = ?'
 
-/** A route's ascents, live from the device: the reader's own and the others', of the chosen type. */
+/** A route's ascents, live from the device: the reader's own and the others', of the chosen type. `whole` waits for all. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
-export function useRouteAscents(routeId: number, userId: number | undefined, filter: TypeFilter) {
+export function useRouteAscents(routeId: number, userId: number | undefined, filter: TypeFilter, whole = false) {
   const status = useStatus()
   const synced = (name: string) => status.forStream({ name, parameters: null })?.subscription.hasSynced === true
   const [guidebookSynced, activitySynced] = [synced('guidebook'), synced('region_activity')]
@@ -29,6 +29,7 @@ export function useRouteAscents(routeId: number, userId: number | undefined, fil
     routeRead: route,
     shown: shown.length,
     userId,
+    whole,
   })
   return {
     ...splitAscents(shown, userId),
