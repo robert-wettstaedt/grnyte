@@ -21,7 +21,7 @@ const PLACES = ['actor', 'climber', 'name'] as const
 /** Here `{name}` is a person, whose name can be on its way, not a thing that may have none. */
 const ABOUT_A_MEMBER = ['events_userDeletedRole', 'events_userUpdatedRole']
 
-/** The line below: the counts, the day of the climb when it was another one, and the time. */
+/** The line below: the counts, the day of the ascent when it was another one, and the time. */
 export function detailOf(
   { climbedAt, createdAt, summary }: Pick<EntryView, 'climbedAt' | 'createdAt' | 'summary'>,
   now: number,

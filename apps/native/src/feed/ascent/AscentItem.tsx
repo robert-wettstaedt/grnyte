@@ -17,10 +17,10 @@ import type { EntryRow } from '../rows/entity'
 import { NameLine } from '../rows/NameLine'
 import { photosOf, showsAdd } from '../rows/rules'
 import { useNameLine } from '../rows/useNameLine'
-import { spokenClimb } from './rules'
+import { spokenAscent } from './rules'
 
-/** How a climb is read and where it leads, the same for every climb of an entry. */
-export interface ClimbReader {
+/** How an ascent is read and where it leads, the same for every ascent of an entry. */
+export interface AscentReader {
   /** A grade as it reads in the reader's scale, once the grades have arrived. */
   gradeOf: (id: number) => string | undefined
   /** The reader's units: °F in place of °C. */
@@ -33,13 +33,24 @@ export interface ClimbReader {
   renderNote: (markdown: string, preview: boolean) => ReactNode
 }
 
-interface Props extends ClimbReader, RowPlace {
+interface Props extends AscentReader, RowPlace {
   row: EntryRow
 }
 
-/** One climb of an entry: how it went, the route, its stars and grade, and the note. A tap adds the climber's own take. */
+/** One ascent of an entry: how it went, the route, its stars and grade, and the note. A tap adds the climber's own take. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRoute, renderNote, row, single }: Props) {
+export function AscentItem({
+  first,
+  gradeOf,
+  imperial,
+  last,
+  onMedia,
+  onReact,
+  onRoute,
+  renderNote,
+  row,
+  single,
+}: Props) {
   const { muted, surface } = useTheme()
   const [expanded, setExpanded] = useState(false)
   const { ascent, bar, entity, note } = row
@@ -77,7 +88,7 @@ export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRout
       head={
         <NameLine entity={entity} gradeOf={gradeOf} onPress={routeId == null ? undefined : () => onRoute(routeId)} />
       }
-      label={spokenClimb(row, gradeOf, imperial)}
+      label={spokenAscent(row, gradeOf, imperial)}
       last={last}
       leading={
         <View {...UNSPOKEN} style={[styles.badge, { height }]}>
@@ -94,7 +105,7 @@ export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRout
       onMedia={onMedia}
       onToggle={() => setExpanded((open) => !open)}
       renderNote={renderNote}
-      testID={`climb-${row.ref.id}`}
+      testID={`feed-ascent-${row.ref.id}`}
     />
   )
 }

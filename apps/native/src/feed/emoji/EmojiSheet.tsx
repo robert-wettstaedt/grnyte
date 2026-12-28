@@ -15,7 +15,7 @@ interface Props extends Pick<SheetProps, 'onClose' | 'open'> {
 /** The newest emoji the oldest system the app runs on can draw. */
 const NEWEST = Platform.OS === 'ios' ? 16 : 14
 
-/** Read once for all sheets: every climb in the feed can have one. */
+/** Read once for all sheets: every ascent in the feed can have one. */
 const read: Partial<Record<Locale, Emoji[]>> = {}
 const allEmoji = async (locale: Locale) => (read[locale] ??= await loadEmoji(locale, NEWEST))
 

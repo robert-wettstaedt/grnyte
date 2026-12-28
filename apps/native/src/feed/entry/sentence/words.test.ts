@@ -85,7 +85,7 @@ describe('detailOf', () => {
     expect(at(FEED_NOW - 9 * HOUR)).toBe('23:00')
   })
 
-  it('puts the counts, each with its word, and the day of the climb first', () => {
+  it('puts the counts, each with its word, and the day of the ascent first', () => {
     const view = {
       climbedAt: Date.UTC(2026, 11, 20),
       createdAt: FEED_NOW - 2 * HOUR,

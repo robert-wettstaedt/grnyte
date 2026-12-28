@@ -94,7 +94,7 @@ By concern, no barrels:
   has nothing to show. A new page with a link of its own goes into `src/app/+native-intent.ts` too.
 - `src/feed/`: the feed's entries. `entry/FeedEntry.tsx` is the frame each one has: avatar, sentence, counts and time,
   open on the page. The sentence comes from the shared `eventCard`; what the entry is about goes in as children.
-  `ascent/AscentEntry.tsx` fills it with the climbs, their claim and the photos. A climb is an
+  `ascent/AscentEntry.tsx` fills it with the ascents, their claim and the photos. An ascent is an
   `OpeningRow` (`ascents/row/opening/`): the arrow, the note, the photos and the motion of a row that opens in place.
   `place/PlaceEntry.tsx` fills it with new or changed areas, blocks and routes, each a row that opens it.
   Both put their rows into `entry/RowsEntry.tsx`, which places the claim, the photos and the reactions. `place/map/` draws
@@ -104,7 +104,7 @@ By concern, no barrels:
   nobody reacted to is one small line that opens, and it draws the line between entries. `rows/` holds what the rows of
   every kind of entry share. `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next
   page and the saves. Its rules are plain functions beside it.
-  `reaction/ReactionBar.tsx` is the row of emoji under each climb: it reports what the reader holds from now on and saves
+  `reaction/ReactionBar.tsx` is the row of emoji under each ascent: it reports what the reader holds from now on and saves
   nothing. `card/FeedCard.tsx` gives an entry the look of its kind, and `target.ts` beside it says what that is and where
   the entry leads. `page/` is the page: `items.ts` turns the entries into rows under a heading per day, and `useTop.ts`
   holds new entries back while one reads further down.

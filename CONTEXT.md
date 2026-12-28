@@ -51,6 +51,12 @@ deliberately in landing copy. Never call the record a boulder.
 **route**
 The entity. Bouldering colloquially says "problem"; grnyte does not. Route everywhere.
 
+**ascent**
+One logged entry of one person on one route, a row in `ascents`. An `attempt` is one too; a **send** is
+only a successful one. German: `Begehung`. "Climb" is not a second word for it in names, comments or
+docs, because it also reads as the route ("A route is one climb on this block") or the day out. Copy
+that people read may still say "climb", and so do the verb and the person: `climbedAt`, **climber**.
+
 **send**
 The umbrella for a successful ascent: `flash`, `redpoint` or `repeat`. Anything that is
 not an `attempt`. This is what `stats.sends` counts and what the profile header means by
@@ -82,7 +88,7 @@ The one claim a send's card may make, at most one, chosen by the system and neve
 customisable: `project` (the send ended a run of failed sessions) or `ceiling` (the hardest
 of its kind in twelve months). For the ceiling there are two pools, not four types: a `flash`
 competes only with flashes, while a `redpoint` and a `repeat` compete with each other,
-because both are climbs that were worked. A repeat given a pool of its own is trivially its
+because both are ascents that were worked. A repeat given a pool of its own is trivially its
 own record, which is what the split exists to prevent. An `attempt` has no pool and is never
 evidence about anybody's ceiling.
 

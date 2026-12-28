@@ -39,7 +39,7 @@ it('says for each kind of event what the web says', async () => {
   expect((await views()).map(said)).toEqual(KINDS.map(({ sentence }) => sentence))
 })
 
-it('carries what a climb shows: the route, both grades and ratings, the note, the day and the photo', async () => {
+it('carries what an ascent shows: the route, both grades and ratings, the note, the day and the photo', async () => {
   expect((await views())[SEND].rows).toMatchObject([
     {
       ascent: { gradeFk: 11, humidity: 45, rating: 2, temperature: 8 },
