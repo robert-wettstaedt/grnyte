@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1640
+x-paths:
+  - apps/web/src/lib/components/overlay/Dialog*
+  - apps/web/src/lib/components/overlay/returnFocus.ts
+  - apps/web/src/lib/components/overlay/MoreMenu*
+  - apps/web/src/lib/components/overlay/Modal/Modal.svelte
+  - apps/web/src/app.css
