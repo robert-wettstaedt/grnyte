@@ -2,6 +2,7 @@ import type { EventChangeItem, EventListItem } from '@grnyte/shared/entities/fee
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { ScrollView } from 'react-native'
 import { withNames } from '../../markdown/names/withNames.fixture'
+import { withMedia } from '../../media/stories.fixture'
 import { useTheme } from '../../theme/useTheme'
 import { cardOf, FEED_NOW } from '../entry/stories.fixture'
 import type { FeedEntity } from '../rows/entity'
@@ -29,6 +30,8 @@ const edit = (
   ...more,
 })
 const changedOf = (...events: Partial<EventListItem<FeedEntity>>[]) => cardOf<FeedEntity>(...events).changed
+const moved = (name: string, from?: string, to?: string, more: EventChangeItem[] = []) =>
+  edit(name, [change('location', from, to), ...more], { objectType: 'block', parent: { id: 1, type: 'area' } })
 const NAME = change('name', 'Alte Kante', 'Neue Kante')
 const GRADE = change('gradeFk', '10', '16')
 const LONG = 'Die lange Verschneidung links neben dem großen Dach'
@@ -116,6 +119,43 @@ export const Texts: Story = {
       edit('Riss', [change('description', undefined, 'A long crack with a mossy top.')]),
     ),
   },
+}
+/** Every sentence there is for a position. The last one was stored without coordinates. */
+export const Positions: Story = {
+  args: {
+    changed: changedOf(
+      moved('Block 4', '47.995900,7.852200', '47.996150,7.852550', [change('name', 'Block 3', 'Block 4')]),
+      moved('Dachblock', '47.995900,7.852200', '~47.996800,7.851000'),
+      moved('Nordblock', undefined, '47.996150,7.852550'),
+      moved('Südblock', '~47.996150,7.852550', '47.996150,7.852550'),
+      moved('Turm', '47.995900,7.852200'),
+      moved('Alter Block'),
+    ),
+  },
+  decorators: [withMedia],
+}
+export const Parking: Story = {
+  args: {
+    changed: changedOf({
+      entity: { name: 'Steinbruch' },
+      metadata: '47.995900,7.852200',
+      objectId: 3,
+      objectType: 'area',
+      verb: 'add',
+    }),
+  },
+  decorators: [withMedia],
+}
+/** So many pictures of the map at once. */
+export const ManyPositions: Story = {
+  args: {
+    changed: changedOf(
+      ...Array.from({ length: 25 }, (_, index) =>
+        moved(`Block ${index + 1}`, `${47.99 + index / 1000},7.852200`, `${47.9903 + index / 1000},7.852900`),
+      ),
+    ),
+  },
+  decorators: [withMedia],
 }
 /** The names come from the device, but for one that is not there. */
 export const Names: Story = {

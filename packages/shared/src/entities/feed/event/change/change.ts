@@ -300,7 +300,7 @@ function locationChange(
     approximate: to?.estimated === true,
     captionKey,
     metres: moved ? haversineMetres(from, to) : undefined,
-    paths: field.cleared === true ? undefined : ctx.entities?.get(eventEntityKey(lineRef(line)))?.paths,
+    paths: field.cleared === true ? undefined : ownPaths(ctx.entities?.get(eventEntityKey(lineRef(line)))?.paths, to),
     // An area has no location of its own, so a pin on one is a parking spot.
     points: locationPoints(from, to, line.objectType === 'area' ? 'parking' : 'block'),
   }
@@ -317,6 +317,12 @@ function locationPoints(
     ...(from == null ? [] : [{ ...from, kind, variant: to == null ? ('gone' as const) : ('from' as const) }]),
     ...(to == null ? [] : [{ ...to, kind, variant: 'pin' as const }]),
   ]
+}
+
+/** An area holds the paths of all its parking spots. A spot's own starts there, within what deleting one allows. */
+function ownPaths(paths: Coords[][] | undefined, spot: Coords | null): Coords[][] | undefined {
+  if (spot == null) return undefined
+  return paths?.filter(([start]) => start != null && haversineMetres(start, spot) < 12)
 }
 
 /**

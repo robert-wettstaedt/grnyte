@@ -68,12 +68,23 @@ describe('changedIn', () => {
     expect(key).toBe('route:1')
   })
 
-  it('lists a changed text, and leaves out topos and positions until they can be drawn', () => {
+  it('lists a changed text and a changed position, and leaves out topos until they can be drawn', () => {
     const text = change('description', 'a', 'b')
     expect(changed(edit(1, 'Riss', text))).toEqual([['Riss', 'events_fieldDescription']])
-    const block = { ...edit(1, 'Block', change('location', undefined, '47.1,8.5')), objectType: 'block' } as const
-    expect(changed({ ...block, parent: { id: 1, type: 'area' } })).toEqual([])
-    expect(changed({ ...block, changes: [change('topo')], parent: { id: 1, type: 'area' } })).toEqual([])
+    const parent = { id: 1, type: 'area' } as const
+    const block = {
+      ...edit(1, 'Block', change('location', undefined, '47.1,8.5')),
+      objectType: 'block',
+      parent,
+    } as const
+    expect(changed(block)).toEqual([['Block', 'events_fieldLocation']])
+    expect(changed({ ...block, changes: [change('topo')] })).toEqual([])
+  })
+
+  it('lists a parking spot that was added or removed, which has no change of its own', () => {
+    const parking = { ...edit(1, 'Sektor'), metadata: '47.1,8.5', objectType: 'area', parent: undefined } as const
+    expect(changed({ ...parking, verb: 'add' })).toEqual([['Sektor', 'events_fieldParkingLocation']])
+    expect(changed({ ...parking, verb: 'remove' })).toEqual([['Sektor', 'events_fieldParkingLocation']])
   })
 
   it('lists nothing for an import or a new route', () => {

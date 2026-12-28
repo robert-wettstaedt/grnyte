@@ -1,7 +1,7 @@
 import type { PairFormat } from '@grnyte/shared/entities/feed/event/card/verbs'
 import type { ChangeView, SourceSide } from '@grnyte/shared/entities/feed/event/change/change'
 import { readStoredName } from '@grnyte/shared/entities/feed/event/change/storedName'
-import { formatCelsius, formatHumidity } from '@grnyte/shared/i18n/units'
+import { formatCelsius, formatHumidity, formatMetres } from '@grnyte/shared/i18n/units'
 import { ASCENT_TYPES, type AscentType } from '../../ascents/types'
 import { dayDate } from '../../i18n/ago'
 import { messageByKey } from '../../i18n/byKey'
@@ -16,7 +16,7 @@ import type { TextChange } from './text/runs'
 export interface ChangeReader {
   /** A grade as it reads in the reader's scale, once the grades have arrived. */
   gradeOf: (id: number) => string | undefined
-  /** The reader's units, for a temperature. */
+  /** The reader's units, for a temperature or a distance. */
   imperial: boolean
   now: number
 }
@@ -62,6 +62,15 @@ export function valuesOf(change: ShortChange, reader: ChangeReader): Values {
       // The old one alone would look like the new one.
       return { after, before: after && grade(change.beforeFk, reader) }
     }
+    case 'location':
+      return {
+        after: list([
+          messageByKey(change.captionKey, {
+            distance: change.metres == null ? '' : formatMetres(change.metres, getLocale(), reader.imperial),
+          }),
+          ...(change.approximate ? [m.events_changeLocationApproximate()] : []),
+        ]),
+      }
     case 'pair': {
       const side = (value: string | undefined) => text(value && FORMATS[change.format](value, reader))
       return { after: side(change.after), before: change.single ? undefined : side(change.before) }

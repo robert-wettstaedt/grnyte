@@ -12,7 +12,7 @@ type Props = Parameters<typeof snapshot>[0] & {
 }
 
 /** The still picture of the map, or nothing until there is one. */
-export function Picture({ dark, height, lat, long, name, width }: Props) {
+export function Picture({ dark, height, lat, long, name, width, zoom }: Props) {
   // A new connection asks again for a picture that did not come.
   const { attempt } = useMedia()
   const [picture, setPicture] = useState<{ fresh: boolean; uri: string }>()
@@ -21,10 +21,10 @@ export function Picture({ dark, height, lat, long, name, width }: Props) {
   useLayoutEffect(() => {
     load(
       name,
-      () => snapshot({ dark, height, lat, long, width }),
+      () => snapshot({ dark, height, lat, long, width, zoom }),
       (uri, fresh) => setPicture({ fresh, uri }),
     )
-  }, [attempt, dark, height, lat, long, name, width])
+  }, [attempt, dark, height, lat, long, name, width, zoom])
 
   if (picture == null) return null
   return (

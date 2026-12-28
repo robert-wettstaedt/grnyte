@@ -112,8 +112,9 @@ By concern, no barrels:
   `ascent/AscentEntry.tsx` fills it with the ascents, their claim and the photos. An ascent is an
   `OpeningRow` (`ascents/row/opening/`): the arrow, the note, the photos and the motion of a row that opens in place.
   `place/PlaceEntry.tsx` fills it with new or changed areas, blocks and routes, each a row that opens it.
-  Both put their rows into `entry/RowsEntry.tsx`, which places the claim, the photos and the reactions. `place/map/` draws
-  the still map of a new block: only finished pictures are kept, since a snapshot dies with its first tile that fails.
+  Both put their rows into `entry/RowsEntry.tsx`, which places the claim, the photos and the reactions. `place/map/StillMap.tsx`
+  is the still map with room for marks on it, used by a new block and by a changed position (`change/location/`): only
+  finished pictures are kept, since a snapshot dies with its first tile that fails.
   Everything else is an
   `entry/PlainEntry.tsx`: the sentence and added photos. `entry/edit/EditEntry.tsx` stands around each of them: an edit
   nobody reacted to is one small line that opens, and it draws the line between entries. `rows/` holds what the rows of

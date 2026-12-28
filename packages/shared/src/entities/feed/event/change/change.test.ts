@@ -366,17 +366,19 @@ describe('location', () => {
     })
   })
 
-  it("draws the area's approach on a parking change, and never on one that removed it", () => {
-    const paths = [
-      [
-        { lat: 47.1, long: 8.5 },
-        { lat: 47.2, long: 8.6 },
-      ],
+  it("draws a parking spot's own approach, and never one to a spot that was removed", () => {
+    const own = [
+      { lat: 47.1, long: 8.5 },
+      { lat: 47.2, long: 8.6 },
+    ]
+    const another = [
+      { lat: 47.3, long: 8.5 },
+      { lat: 47.2, long: 8.6 },
     ]
     const entities = entityMap<ChangeEntity>([
       [
         { id: '301', type: 'area' },
-        { name: 'Westwand', paths },
+        { name: 'Westwand', paths: [another, own] },
       ],
     ])
     const parking = (partial: Partial<CardLine>) =>
@@ -385,7 +387,8 @@ describe('location', () => {
         { entities },
       )
 
-    expect(parking({ newValue: '47.1,8.5' })).toMatchObject({ paths })
+    expect(parking({ newValue: '47.1,8.5' })).toMatchObject({ paths: [own] })
+    expect(parking({ newValue: '47.2,8.6' })).toMatchObject({ paths: [] })
     expect(parking({ newValue: '47.1,8.5' })).toMatchObject({ points: [{ kind: 'parking', variant: 'pin' }] })
     // The pin is gone, so the walk to it is not worth drawing.
     expect(parking({ oldValue: '47.1,8.5', verb: 'remove' })).toMatchObject({ paths: undefined })
