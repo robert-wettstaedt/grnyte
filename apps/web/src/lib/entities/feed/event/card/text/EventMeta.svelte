@@ -13,7 +13,6 @@
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { besideSheet } from '$lib/components/overlay/Modal/layout/placement'
   import Modal from '$lib/components/overlay/Modal/Modal.svelte'
-  import { metaLine } from '$lib/entities/feed/event/card/text/meta'
   import { eventList } from '$lib/entities/feed/event/model/resources.svelte'
   import { usersByIds } from '$lib/entities/membership/user/model/resources.svelte'
   import { toAuthor } from '$lib/entities/ref/displayName'
@@ -23,6 +22,7 @@
   import { timeAgo } from '$lib/ui/i18n/ago.svelte'
   import { resolveMessage } from '$lib/ui/i18n/message'
   import { eventLines } from '@grnyte/shared/entities/feed/event/card/line'
+  import { metaLine } from '@grnyte/shared/entities/feed/event/card/meta'
   import type { EventObjectType } from '@grnyte/shared/entities/feed/event/object'
   import EventLog from '../../feed/EventLog.svelte'
 

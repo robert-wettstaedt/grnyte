@@ -4,7 +4,7 @@ import { kindOf } from './kind'
 import { KindLine } from './KindLine'
 
 const meta = {
-  args: { fontSize: 15, kind: kindOf('block') },
+  args: { fontSize: 15, grows: 2, kind: kindOf('block') },
   component: KindLine,
   decorators: [
     (Story) => (

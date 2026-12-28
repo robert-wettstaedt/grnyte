@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1709
+x-paths:
+  - apps/native/src/route/**
+  - apps/native/src/stories.test.ts
+  - apps/native/src/ui/kind/**
+  - apps/native/src/map/explore/results/find.ts
+  - apps/native/src/map/markers/places/places.ts
+  - apps/web/src/lib/infra/db/schema/schema.ts
+  - packages/shared/src/entities/feed/event/card/meta*
+  - apps/web/src/lib/entities/feed/event/card/text/**

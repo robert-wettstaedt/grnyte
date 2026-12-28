@@ -5,6 +5,11 @@ import { outlineOf, type LonLat } from '@grnyte/shared/map/markers/hull'
 import { roomZooms } from '@grnyte/shared/map/markers/room'
 import { areaShapes, crowdedTops } from '@grnyte/shared/map/markers/shapes'
 import type { TapTarget } from '@grnyte/shared/map/markers/tap'
+import type { KindName } from '../../../ui/kind/kind'
+
+/** The marker of a place, as the map keys it. A route has none of its own. */
+export const markerKey = (kind: Exclude<KindName, 'route'>, id: number) =>
+  `${kind === 'block' ? 'block' : 'area'}-${id}`
 
 /** A row of `AREA_MAP_SQL`, as far as the map reads it. */
 export interface AreaRow {
@@ -158,7 +163,7 @@ export function placesOf(blocks: Located[], areaRows: readonly AreaRow[], parkin
       grades: new Map([...grades].sort(([a], [b]) => a - b)),
       hull,
       id: area.id,
-      key: `area-${area.id}`,
+      key: markerKey(kind, area.id),
       kind,
       lone,
       name: area.name,
@@ -175,7 +180,7 @@ export function placesOf(blocks: Located[], areaRows: readonly AreaRow[], parkin
         estimated: block.estimated,
         grades: NO_GRADES,
         id: block.id,
-        key: `block-${block.id}`,
+        key: markerKey('block', block.id),
         kind: 'block',
         name: block.name,
         room: rooms[i],

@@ -1,5 +1,7 @@
 import { matchScore } from '@grnyte/shared/map/explore/score'
 import { matchesText } from '@grnyte/shared/powersync/text'
+import { KIND_RANK, type KindName } from '../../../ui/kind/kind'
+import { markerKey } from '../../markers/places/places'
 
 // The pattern is ?1 in each. The map's reads follow the route filter, which results must not.
 const FOUND = (row: string) => `(${row}.name like ?1 escape '\\' or ${row}.description like ?1 escape '\\')`
@@ -26,7 +28,7 @@ export interface Result {
   blockFk?: null | number
   gradeFk?: null | number
   id: number
-  kind: 'area' | 'block' | 'route' | 'sector'
+  kind: KindName
   /** As stored for a route, which may have none. A block without one is numbered. */
   name: null | string
   rating?: null | number
@@ -63,16 +65,14 @@ export const likeOf = (search: string): string =>
     .replace(/[\\%_]/g, '\\$&')
     .replace(/[^\0-\x7f]+/g, '%')}%`
 
-/** A sector is an area. */
-const RANK = { area: 0, block: 1, route: 2, sector: 0 }
-const rank = ({ kind }: Result) => RANK[kind]
+const rank = ({ kind }: Result) => KIND_RANK[kind]
 
 const sorted = ({ name, rating }: Result) => ({ name: name ?? '', rating: rating ?? 0 })
 
 /** The marker a result opens, as the map keys it: a route goes by its block. */
 export function placeKey({ blockFk, id, kind }: Result): string | undefined {
-  if (kind === 'route') return blockFk == null ? undefined : `block-${blockFk}`
-  return `${kind === 'block' ? 'block' : 'area'}-${id}`
+  if (kind === 'route') return blockFk == null ? undefined : markerKey('block', blockFk)
+  return markerKey(kind, id)
 }
 
 /** The rows that match, best first: by how well the name matches, then areas, blocks and routes, then the better rated

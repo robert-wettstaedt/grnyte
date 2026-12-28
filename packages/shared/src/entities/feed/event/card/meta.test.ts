@@ -1,4 +1,4 @@
-import { line } from '@grnyte/shared/entities/feed/event/card/line.harness'
+import { line } from '#entities/feed/event/card/line.harness'
 import { describe, expect, it } from 'vitest'
 import { metaLine } from './meta'
 
@@ -84,7 +84,7 @@ describe('metaLine', () => {
     expect(
       metaLine({
         ...imported,
-        latest: { ...line({ actor: { id: null, name: 'Deleted user' }, createdAt: RECENT }), actorFk: null },
+        latest: line({ actor: { id: null, name: 'Deleted user' }, createdAt: RECENT }),
       })?.actor.id,
     ).toBeNull()
   })

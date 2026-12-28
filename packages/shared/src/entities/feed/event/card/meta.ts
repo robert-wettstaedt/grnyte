@@ -1,7 +1,7 @@
-import type { Author } from '$lib/entities/ref/displayName'
-import type { MessageKey } from '$lib/ui/i18n/message'
-import type { CardLine } from '@grnyte/shared/entities/feed/event/card/line'
-import { isDatedMoment } from '@grnyte/shared/i18n/relativeTime'
+import type { CardLine } from '#entities/feed/event/card/line'
+import type { EventActor } from '#entities/feed/event/item'
+import type { MessageKey } from '#i18n/message/key'
+import { isDatedMoment } from '#i18n/relativeTime'
 
 /**
  * The one line a detail page shows above its log: who last touched this record, and when.
@@ -14,7 +14,7 @@ import { isDatedMoment } from '@grnyte/shared/i18n/relativeTime'
 export interface MetaLine {
   /** Whoever the line names. An empty name is an actor not known yet, which picks a key that does
    *  not name one. */
-  actor: Author
+  actor: EventActor
   key: MessageKey
   /** Epoch millis. The caller formats it against its own clock and locale. */
   timestamp: number
@@ -26,9 +26,9 @@ export interface MetaSource {
   createdAt: Date | undefined
   /** The entity's `createdBy`. Only ever read when the log is empty; its name is empty until
    *  `usersByIds` answers. */
-  creator: Author
+  creator: EventActor
   /** The newest row in scope, or `undefined` when nothing has been logged about this entity. */
-  latest: CardLine | undefined
+  latest: Pick<CardLine, 'actor' | 'createdAt' | 'verb'> | undefined
   /**
    * The clock. Injected rather than read here so this stays pure, and because the sentence has
    * to know which form the time will take: `formatUploadedAt` switches to a date after a week,
@@ -70,7 +70,7 @@ export function metaLine({ createdAt, creator, latest, now }: MetaSource): MetaL
   return line(true, creator, createdAt.getTime(), now)
 }
 
-const line = (created: boolean, actor: Author, timestamp: number, now: number): MetaLine => ({
+const line = (created: boolean, actor: EventActor, timestamp: number, now: number): MetaLine => ({
   actor,
   key: KEYS[created ? 'created' : 'updated'][isDatedMoment(timestamp, now) ? 'dated' : 'relative'][
     actor.name === '' ? 'unknown' : 'known'
