@@ -12,12 +12,14 @@ import { ParentRow } from './ParentRow'
 
 interface Props {
   /** The row of buttons. */
-  actions: ReactNode
+  actions?: ReactNode
   /** The text, where the route has one. */
   description?: ReactNode
   /** How far away it is. */
   distance?: ReactNode
   onBlock: () => void
+  /** What it lies in, where that is known before the rest. */
+  parent?: Pick<RoutePage, 'block' | 'region'>
   /** Nothing while it loads. */
   route: RoutePage | undefined
   /** Its best topo, or an editor's way to draw it. */
@@ -26,7 +28,7 @@ interface Props {
 
 /** What stands on a route's page, from its block to who climbed it first. A part it does not have is left out. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
-export function RouteBody({ actions, description, distance, onBlock, route, topo }: Props) {
+export function RouteBody({ actions, description, distance, onBlock, parent, route, topo }: Props) {
   const { group, heading: color } = useGroupColors()
   const heading = (words: string) => (
     <ThemedText accessibilityRole="header" style={[GROUP_HEADING, styles.heading, { color }]}>
@@ -36,7 +38,7 @@ export function RouteBody({ actions, description, distance, onBlock, route, topo
   if (route == null)
     return (
       <View style={{ gap: 16 }}>
-        <ParentRow kind={kindOf('block')} name={undefined} onPress={onBlock} region={undefined} />
+        <ParentRow kind={kindOf('block')} name={parent?.block.name} onPress={onBlock} region={parent?.region} />
         <Placeholder style={styles.photo} />
         <View style={styles.beside}>
           <LoadingText style={styles.text} value={undefined} width="90%" />
