@@ -7,14 +7,14 @@ import {
   type EventCardView as SharedCardView,
 } from '@grnyte/shared/entities/feed/event/card/card'
 import { eventLines } from '@grnyte/shared/entities/feed/event/card/line'
+import { changeViews, type ChangeView } from '@grnyte/shared/entities/feed/event/change/change'
 import type { EventEntityRef } from '@grnyte/shared/entities/feed/event/entity'
 import type { EventGroup } from '@grnyte/shared/entities/feed/event/grouping'
-import { changeViews, type ChangeView } from '../change/change'
 import type { EventEntity } from '../model/entity'
 
 /** The shared card, plus what only the web draws: the changes behind "Show changes", and a resolved name. */
 export interface EventCardView extends SharedCardView<EventEntity> {
-  /** The expanded half: one decided line per changed column. See `change.ts`. */
+  /** The expanded half: one decided line per changed column. See `changeViews`. */
   changes: ChangeView[]
 }
 

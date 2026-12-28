@@ -6,7 +6,7 @@ import { decodeMetadata } from '#entities/feed/event/metadata'
 
 /**
  * The line fixtures the card's unit tests build on. They state a LINE rather than an event: that is what
- * `cardView` and the web's change lines decide from. Not imported by an app.
+ * `cardView` and `changeViews` decide from. Not imported by an app.
  */
 
 let nextId = 1

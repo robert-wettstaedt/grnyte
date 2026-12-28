@@ -418,8 +418,8 @@ it can be asserted against without asserting against a translation.
 
 **change line**
 One changed column as the expanded half of a card renders it: an icon, a label, and what the
-column moved between. Decided by `change.ts` under the same contract as the card view (keys and
-raw values, never resolved copy and never a formatted string), because the unit, the locale and
+column moved between. Decided by the shared `change/change.ts` under the same contract as the card view (keys
+and raw values, never resolved copy and never a formatted string), because the unit, the locale and
 the grading scale belong to whoever is reading.
 
 **change kind**

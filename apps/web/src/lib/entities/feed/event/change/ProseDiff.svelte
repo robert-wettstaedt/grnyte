@@ -14,9 +14,9 @@
 -->
 <script lang="ts">
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
-  import type { ChangeView } from '$lib/entities/feed/event/change/change'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/context/motion.svelte'
+  import type { ChangeView } from '@grnyte/shared/entities/feed/event/change/change'
   import { slide } from 'svelte/transition'
 
   interface Props {

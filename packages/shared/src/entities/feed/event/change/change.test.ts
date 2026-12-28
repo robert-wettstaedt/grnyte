@@ -1,11 +1,15 @@
-import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
-import type { CardLine } from '@grnyte/shared/entities/feed/event/card/line'
-import { entityMap, line } from '@grnyte/shared/entities/feed/event/card/line.harness'
-import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '@grnyte/shared/entities/guidebook/topo/change'
-import { stringifyCoords } from '@grnyte/shared/geo/coords'
+import type { CardLine } from '#entities/feed/event/card/line'
+import { entityMap, line } from '#entities/feed/event/card/line.harness'
+import {
+  changeViews,
+  type ChangeContext,
+  type ChangeEntity,
+  type ChangeTopo,
+  type ChangeView,
+} from '#entities/feed/event/change/change'
+import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '#entities/guidebook/topo/change'
+import { stringifyCoords } from '#geo/coords'
 import { describe, expect, it } from 'vitest'
-import type { EventEntity } from '../model/entity'
-import { changeViews, type ChangeContext, type ChangeView } from './change'
 
 /**
  * What a change line says, asserted against message keys and raw values rather than against
@@ -38,12 +42,10 @@ function changeOf<K extends ChangeView['kind']>(
 }
 
 /** A photo with two lines drawn on it, the way hydration hands one over. */
-function topoView(id = 700): ReadonlyMap<number, TopoView> {
+function topoView(id = 700): ReadonlyMap<number, ChangeTopo> {
   const line = (routeId: number, gradeFk: number) => ({
     gradeFk,
     id: routeId,
-    name: `route ${routeId}`,
-    path: 'M0.3,0.9 L0.35,0.1',
     points: [
       { id: `${routeId}-start`, type: 'start' as const, x: 0.3, y: 0.9 },
       { id: `${routeId}-top`, type: 'top' as const, x: 0.35, y: 0.1 },
@@ -53,7 +55,7 @@ function topoView(id = 700): ReadonlyMap<number, TopoView> {
   })
 
   return new Map([
-    [id, { id, imageHeight: 900, imagePath: 'topo.jpg', imageWidth: 1200, lines: [line(501, 5), line(502, 18)] }],
+    [id, { imageHeight: 900, imagePath: 'topo.jpg', imageWidth: 1200, lines: [line(501, 5), line(502, 18)] }],
   ])
 }
 
@@ -278,10 +280,10 @@ describe('location', () => {
         { lat: 47.2, long: 8.6 },
       ],
     ]
-    const entities = entityMap<EventEntity>([
+    const entities = entityMap<ChangeEntity>([
       [
         { id: '301', type: 'area' },
-        { name: 'Westwand', paths, row: 'area' },
+        { name: 'Westwand', paths },
       ],
     ])
     const parking = (partial: Partial<CardLine>) =>
@@ -339,7 +341,7 @@ describe('file', () => {
 })
 
 describe('topo', () => {
-  const topo = (partial: Partial<CardLine>, topos?: ReadonlyMap<number, TopoView>) =>
+  const topo = (partial: Partial<CardLine>, topos?: ReadonlyMap<number, ChangeTopo>) =>
     changeOf('topo', { columnName: 'topo', objectType: 'block', ...partial }, { topos })
 
   const metadata = (action: TopoAction, topoId?: number) => stringifyTopoChange({ action, topoId })

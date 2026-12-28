@@ -1,18 +1,16 @@
-import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
-import { type Coords } from '$lib/map/base/map'
-import type { CardLine } from '@grnyte/shared/entities/feed/event/card/line'
-import { verbEntry, type PairFormat, type VerbField } from '@grnyte/shared/entities/feed/event/card/verbs'
-import { eventEntityKey, lineRef, type EventEntityMap } from '@grnyte/shared/entities/feed/event/entity'
-import { diffTopoLines, type TopoLineDiff, type TopoLineState } from '@grnyte/shared/entities/guidebook/topo/change'
-import { parseCoords, type StoredCoords } from '@grnyte/shared/geo/coords'
-import { haversineMetres } from '@grnyte/shared/geo/distance'
-import type { MessageKey } from '@grnyte/shared/i18n/message/key'
-import { sourceHost } from '@grnyte/shared/media/videos'
-import { storedMedia, type MediaWord } from '@grnyte/shared/media/word'
-import { getGradeBand, type GradeBand } from '@grnyte/shared/theme/colors'
-import { convertPathToPoints, type TopoPoint } from '@grnyte/shared/topo/path'
+import type { CardLine } from '#entities/feed/event/card/line'
+import { verbEntry, type PairFormat, type VerbField } from '#entities/feed/event/card/verbs'
+import { eventEntityKey, lineRef, type EventEntityMap } from '#entities/feed/event/entity'
+import type { CardEntity } from '#entities/feed/event/item'
+import { diffTopoLines, type TopoLineDiff, type TopoLineState } from '#entities/guidebook/topo/change'
+import { parseCoords, type Coords, type StoredCoords } from '#geo/coords'
+import { haversineMetres } from '#geo/distance'
+import type { MessageKey } from '#i18n/message/key'
+import { sourceHost } from '#media/videos'
+import { storedMedia, type MediaWord } from '#media/word'
+import { getGradeBand, type GradeBand } from '#theme/colors'
+import { convertPathToPoints, type TopoPoint } from '#topo/path'
 import { diffWords } from 'diff'
-import type { EventEntity } from '../model/entity'
 
 /**
  * What one changed column says, decided before any markup touches it.
@@ -28,13 +26,17 @@ import type { EventEntity } from '../model/entity'
 /** What the change lines need beyond the rows themselves. */
 export interface ChangeContext {
   /** Hydration, for the approach paths a location thumbnail draws. */
-  entities?: EventEntityMap<EventEntity>
+  entities?: EventEntityMap<ChangeEntity>
   /** The topo photos those rows changed, keyed by `topos.id`. */
-  topos?: ReadonlyMap<number, TopoView>
+  topos?: ReadonlyMap<number, ChangeTopo>
 }
 
-/** A pin on a change line's map thumbnail. Structurally a `StaticMapPoint`, declared here so
- *  a pure module does not import from a component; the markup's props check the two agree. */
+/** What a change line reads off an entity: a card's, plus the approach paths only an area has. */
+export interface ChangeEntity extends CardEntity {
+  paths?: Coords[][]
+}
+
+/** A pin on a change line's map thumbnail. It fits the web's `StaticMapPoint`. */
 export interface ChangeMapPoint extends Coords {
   /** A rough pin, drawn dashed the way the real map draws one. */
   estimated?: boolean
@@ -43,8 +45,16 @@ export interface ChangeMapPoint extends Coords {
   variant?: 'from' | 'gone' | 'pin'
 }
 
-/** One line to draw on a topo change's photo. Structurally a `Topo` line input; see
- *  {@link ChangeMapPoint} for why it is declared rather than imported. */
+/** A topo photo as it stands today, with the lines on it. */
+export interface ChangeTopo {
+  imageHeight?: number
+  /** `files.path` of the photo. */
+  imagePath: string
+  imageWidth?: number
+  lines: { gradeFk: number | undefined; id: number; points: TopoPoint[]; routeId: number; topType: 'top' | 'topout' }[]
+}
+
+/** One line to draw on a topo change's photo. */
 export interface ChangeTopoLine {
   band: GradeBand | undefined
   /** Where the line used to be: drawn dashed under the state the edit left behind. */
@@ -126,9 +136,8 @@ interface ChangeBase {
   /** The label, icon and shape its catalogue entry assigns it. */
   field: VerbField
   /**
-   * The `{#each}` key: the row's id AND its column, not the id alone. One event now expands to
-   * one line per column it moved, and all of those lines carry the same id, so keying on that
-   * alone hands Svelte duplicate keys and takes the page down to the error boundary.
+   * The list key: the row's id AND its column. One event expands to one line per column it moved, and all of
+   * those lines carry the same id.
    */
   id: string
   /**
@@ -229,7 +238,7 @@ function changeView(line: CardLine, field: VerbField, ctx: ChangeContext): Chang
 
 /** The photo's lines as they stand, for the four actions that changed the photo rather than
  *  the drawing on it. */
-function currentLines(view: TopoView): ChangeTopoLine[] {
+function currentLines(view: ChangeTopo): ChangeTopoLine[] {
   return view.lines.map((line) => ({
     band: getGradeBand(line.gradeFk),
     ghost: false,
@@ -346,7 +355,7 @@ function proseDiff(before: string | undefined, after: string | undefined): Prose
  * right on top of them. A line whose stored path does not decode is dropped rather than drawn
  * with no points.
  */
-function redrawLines(diff: TopoLineDiff, view: TopoView): ChangeTopoLine[] {
+function redrawLines(diff: TopoLineDiff, view: ChangeTopo): ChangeTopoLine[] {
   const draw = (states: TopoLineState[], ghost: boolean): ChangeTopoLine[] =>
     states.flatMap((line) => {
       const points = convertPathToPoints(line.path)

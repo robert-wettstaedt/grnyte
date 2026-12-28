@@ -61,7 +61,6 @@
     "altcha": "^3.2.3",
     "altcha-lib": "^2.5.0",
     "d3": "^7.9.0",
-    "diff": "^9.0.0",
     "drizzle-zero": "^0.20.0",
     "emoji-picker-element": "^1.29.1",
     "exifr": "~7.1.3",

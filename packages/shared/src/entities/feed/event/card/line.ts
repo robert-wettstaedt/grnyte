@@ -27,7 +27,7 @@ export interface CardLine {
   createdAt: number
   /** `metadata` decoded; the raw string stays for grouping, `oldValue` and the invitee address. */
   decoded: EventMetadata
-  /** The event's id. Several lines of one event share it; the web's `change.ts` keys on it plus the column. */
+  /** The event's id. Several lines of one event share it; `changeViews` keys on it plus the column. */
   id: number
   metadata: string | undefined
   newValue: string | undefined

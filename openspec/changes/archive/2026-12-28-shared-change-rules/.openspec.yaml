@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1714
+x-paths:
+  - packages/shared/**
+  - apps/web/package.json
+  - apps/web/src/lib/entities/feed/event/**
+  - package-lock.json
+  - CONTEXT.md
+  - .fallow-health-baseline.json
+skip_specs: true
