@@ -63,7 +63,7 @@ export type DigestEvent = Pick<
   /**
    * When the ascent was climbed (`ascents.date_time`), which is not when it was logged.
    *
-   * Here for grouping alone: a session is one climb day, so without this the digest folds two days
+   * Here for grouping alone: a session is one day of ascents, so without this the digest folds two days
    * at the crag into one card where the feed shows two, and the "and N more" it reports is a count
    * of a card the reader will not find. Nothing in a push sentence renders it.
    */
@@ -268,7 +268,7 @@ function toEventItem(event: DigestEvent): EventListItem {
     commentCount: 0,
     createdAt: event.createdAt.getTime(),
     // What the catalogue reads off an entity (the ascent type) plus what the GROUPING reads off it
-    // (the climb day, which decides where one session card ends). Everything else it needs is
+    // (the day of the ascent, which decides where one session card ends). Everything else it needs is
     // resolved by name, further up.
     entity:
       event.ascentType == null

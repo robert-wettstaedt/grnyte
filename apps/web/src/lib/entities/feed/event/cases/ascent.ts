@@ -116,7 +116,7 @@ export const ASCENT_CASES: EventCase[] = [
       }),
     ],
     expected:
-      'Still one sentence, "You flashed Kante direkt", with what the ascent was logged with under its own row: your grade and stars behind the Opinion label (the row itself carries the community numbers, which is what the label tells them apart from), then the conditions pill outside that label, since a temperature is a reading rather than a take on the climb, then the note. None of it is a change line, because a create writes no change rows; the card reads it off the ascent.',
+      'Still one sentence, "You flashed Kante direkt", with what the ascent was logged with under its own row: your grade and stars behind the Opinion label (the row itself carries the community numbers, which is what the label tells them apart from), then the conditions pill outside that label, since a temperature is a reading rather than a take on the ascent, then the note. None of it is a change line, because a create writes no change rows; the card reads it off the ascent.',
     id: 'ASCENT-01f',
     writer: 'save.server.ts:54',
   },
@@ -134,7 +134,7 @@ export const ASCENT_CASES: EventCase[] = [
       }),
     ],
     expected:
-      'Single card, "You redpointed Dach", dated by when it was LOGGED, with the climb date called out separately because the two fall on different calendar days. Compared as calendar days rather than as elapsed time, so a genuine one-day backdate still shows and an evening log does not.',
+      'Single card, "You redpointed Dach", dated by when it was LOGGED, with the day of the ascent called out separately because the two fall on different calendar days. Compared as calendar days rather than as elapsed time, so a genuine one-day backdate still shows and an evening log does not.',
     id: 'ASCENT-01g',
     writer: 'save.server.ts:54',
   },

@@ -26,7 +26,7 @@ describe('claimMessage', () => {
     expect(project(days)).toEqual({ key: 'events_accoladeProjectYears', params: { name: 'Riss', sessions: 5, years } })
   })
 
-  it('names the route of the hardest climb', () => {
+  it('names the route of the hardest ascent', () => {
     expect(claimMessage({ kind: 'ceiling' }, 'Kante')).toEqual({
       key: 'events_accoladeCeiling',
       params: { name: 'Kante' },

@@ -5,7 +5,7 @@
  * and is stricter than it looks: a card that lists every achievement makes the rare one
  * illegible, so the rest belongs on the ascent's own screen.
  *
- * Both claims are facts the climber logged rather than judgements of what the climb meant to them.
+ * Both claims are facts the climber logged rather than judgements of what the ascent meant to them.
  * That is deliberate: nothing here knows about the year somebody had, so nothing here says so.
  */
 export type Accolade =

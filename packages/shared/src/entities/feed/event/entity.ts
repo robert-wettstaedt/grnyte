@@ -79,7 +79,7 @@ export function eventRefs(rows: readonly CardLine[]): EventRefs {
   // An upload whose parent is itself on the card names no place of its own: a clip hangs off an
   // ascent that is one of the card's own subjects, so it agrees with the others about where this
   // happened rather than disagreeing. Without this a session on one route lost its name from the
-  // sub line the moment somebody hung a video on one of the climbs.
+  // sub line the moment somebody hung a video on one of the ascents.
   //
   // Only the entries that borrow their parent's row, and only when that parent is here. A
   // line ABOUT the place keeps its vote, or a burst holding an edit to the block its routes sit

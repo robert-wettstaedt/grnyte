@@ -205,7 +205,7 @@ export const GROUPING_CASES: EventCase[] = [
       }),
     ],
     expected:
-      "One KIND `session` card of 3 ascents, and each row carries what THAT climb was logged with: an Opinion strip under Kante direkt holding your own grade and three stars, with your note quoted below it, one under Riss holding your grade and one star, and one under Dach with no Opinion label at all, since an attempt logged with conditions alone said nothing about grade or stars. All three were logged at the same temperature, and the conditions pill sits outside the label on each of them, because a reading is not a take on the climb. The grades are stored as ids here and render through the reader's own scale, the same as the temperature renders through their units, so what the chips say depends on who is looking. The community numbers stay on the rows themselves, which is what the label is there to tell apart. A card-level strip could only ever have shown the first of the three, and did.",
+      "One KIND `session` card of 3 ascents, and each row carries what THAT ascent was logged with: an Opinion strip under Kante direkt holding your own grade and three stars, with your note quoted below it, one under Riss holding your grade and one star, and one under Dach with no Opinion label at all, since an attempt logged with conditions alone said nothing about grade or stars. All three were logged at the same temperature, and the conditions pill sits outside the label on each of them, because a reading is not a take on the ascent. The grades are stored as ids here and render through the reader's own scale, the same as the temperature renders through their units, so what the chips say depends on who is looking. The community numbers stay on the rows themselves, which is what the label is there to tell apart. A card-level strip could only ever have shown the first of the three, and did.",
     id: 'GROUP-01e',
     writer: 'save.server.ts:54',
   },
@@ -230,7 +230,7 @@ export const GROUPING_CASES: EventCase[] = [
       }),
     ],
     expected:
-      'ONE card that still says "You flashed Rampe", with the flash glyph, one row, and "1 edit" as the sub line. Two events (20 minutes is past the 15 minute server fold) about one climb: that is not a session, and the card used to say "You logged a session" over "1 ascent", contradicting itself about how much happened. A card holding one create that every line is about speaks that create\'s sentence, and what it counts is then EDITS, since the log itself is not one. The row keeps its Opinion strip: it is named by an update AND by a create, and the strip comes off the create wherever it sits rather than off whichever line is newest, or an evening correction would take the morning\'s grade and stars off the card that logged them. The Rating line sits behind the changes toggle, and the strip shows where the rating ended up, since it reads the ascent as it stands now.',
+      'ONE card that still says "You flashed Rampe", with the flash glyph, one row, and "1 edit" as the sub line. Two events (20 minutes is past the 15 minute server fold) about one ascent: that is not a session, and the card used to say "You logged a session" over "1 ascent", contradicting itself about how much happened. A card holding one create that every line is about speaks that create\'s sentence, and what it counts is then EDITS, since the log itself is not one. The row keeps its Opinion strip: it is named by an update AND by a create, and the strip comes off the create wherever it sits rather than off whichever line is newest, or an evening correction would take the morning\'s grade and stars off the card that logged them. The Rating line sits behind the changes toggle, and the strip shows where the rating ended up, since it reads the ascent as it stands now.',
     id: 'GROUP-01f',
     writer: 'save.server.ts:108',
   },
@@ -542,7 +542,7 @@ export const GROUPING_CASES: EventCase[] = [
       }),
     ],
     expected:
-      'ONE KIND `session` card, "You logged a session", sub line "3 ascents · 1 video", the clip in the thumbnail strip and all three climbs as rows. A session takes several creates as a merge target where an edit burst does not: the clip belongs to the sitting the card reports, and leaving it on a card of its own put "You added a video to your ascent of Riss" between the reader and the session it came from. Nothing moves to the front, unlike a lone create: the card speaks for the afternoon rather than for any one climb, so the headline stays the session\'s and the count stays 3 ascents rather than becoming 1 video.',
+      'ONE KIND `session` card, "You logged a session", sub line "3 ascents · 1 video", the clip in the thumbnail strip and all three ascents as rows. A session takes several creates as a merge target where an edit burst does not: the clip belongs to the sitting the card reports, and leaving it on a card of its own put "You added a video to your ascent of Riss" between the reader and the session it came from. Nothing moves to the front, unlike a lone create: the card speaks for the afternoon rather than for any one ascent, so the headline stays the session\'s and the count stays 3 ascents rather than becoming 1 video.',
     id: 'GROUP-03e',
     writer: 'finalize.server.ts:54',
   },
@@ -584,7 +584,7 @@ export const GROUPING_CASES: EventCase[] = [
       }),
     ],
     expected:
-      'Still ONE KIND `session` card, "2 ascents · 2 videos": two upload groups, each keyed on the ascent it landed on, both folding into the same session. Two rows, not four, because an upload names the thing it landed on rather than the file, and both clips in one thumbnail strip. The card counts the climbs off the rows rather than off its subjects, since a file is a subject too and counting those read "4 ascents".',
+      'Still ONE KIND `session` card, "2 ascents · 2 videos": two upload groups, each keyed on the ascent it landed on, both folding into the same session. Two rows, not four, because an upload names the thing it landed on rather than the file, and both clips in one thumbnail strip. The card counts the ascents off the rows rather than off its subjects, since a file is a subject too and counting those read "4 ascents".',
     id: 'GROUP-03f',
     writer: 'finalize.server.ts:54',
   },
@@ -619,7 +619,7 @@ export const GROUPING_CASES: EventCase[] = [
       }),
     ],
     expected:
-      'One KIND `session` card, "You logged a session", sub line "2 ascents · 1 video". The card holds a CREATE at the front, since a file finalizes after the entity it hangs on and the next climb was logged after that, but it is not a create that speaks for the card: only a group holding exactly ONE create is that, and this one holds two. Without that guard the card read "You redpointed Riss" over two ascent rows and counted the video instead of the climbs.',
+      'One KIND `session` card, "You logged a session", sub line "2 ascents · 1 video". The card holds a CREATE at the front, since a file finalizes after the entity it hangs on and the next ascent was logged after that, but it is not a create that speaks for the card: only a group holding exactly ONE create is that, and this one holds two. Without that guard the card read "You redpointed Riss" over two ascent rows and counted the video instead of the ascents.',
     id: 'GROUP-03g',
     writer: 'finalize.server.ts:54',
   },

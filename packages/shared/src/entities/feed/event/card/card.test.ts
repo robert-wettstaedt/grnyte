@@ -399,7 +399,7 @@ describe('eventCard accolade', () => {
     expect(view.rows.map((row) => row.ref)).toEqual([view.accolade?.ref])
   })
 
-  it('lets the climb outrank the applause when both would claim the slot', () => {
+  it('lets the ascent outrank the applause when both would claim the slot', () => {
     // The reaction count is already visible in the bar directly below, so a card that has both
     // says the rarer thing.
     const view = eventCard(

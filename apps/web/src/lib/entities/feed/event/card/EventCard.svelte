@@ -58,7 +58,7 @@
   const actor = $derived(view.actor)
   const profile = $derived(authorHref(actor))
 
-  // The climb date joins the sub line rather than the headline or the clock: the clock says
+  // The day of the ascent joins the sub line rather than the headline or the clock: the clock says
   // when it was logged, which is what sorts the feed, and both facts are true at once. Absolute
   // rather than relative, because it only ever appears when it disagrees with the clock beside
   // it, and "3 days ago · 4 days ago" is a puzzle. UTC: the stored value is a calendar date.
@@ -115,7 +115,7 @@
 <!-- What the climber said about the route, which is not what the route says about itself: the
      row above already carries the community grade and rating, so the two numbers that are an
      opinion are labelled as one. The conditions sit outside that label, because a temperature
-     is a reading rather than a take on the climb.
+     is a reading rather than a take on the ascent.
      Rendered under the row it belongs to. An edit card says the same things as change lines;
      a create has no change list to hold them. -->
 {#snippet ascentStrip(ascent: CardAscent)}
