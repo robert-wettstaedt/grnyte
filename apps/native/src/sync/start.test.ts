@@ -733,7 +733,7 @@ describe('signOut', () => {
     expect(aborted).toContain('renew')
     expect(held.size).toBe(0)
     expect(files()).toEqual([])
-  }, 60_000)
+  })
 
   it('gives up on a sign-out that hangs, and that call is over before sign-in shows', async () => {
     store('a')
