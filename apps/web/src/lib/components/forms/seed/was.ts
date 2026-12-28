@@ -1,9 +1,4 @@
 import { changed } from '@grnyte/shared/entities/feed/event/changed'
-import type { Conflict } from '@grnyte/shared/queue/queue'
-
-/** A kept `Conflict[]`, stored as JSON text. */
-export const parseConflicts = (text: null | string | undefined): Conflict[] | undefined =>
-  text == null ? undefined : (JSON.parse(text) as Conflict[])
 
 export type RefusedWrite = Record<string, unknown> & { was?: null | Record<string, unknown> }
 

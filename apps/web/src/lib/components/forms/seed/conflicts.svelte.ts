@@ -2,6 +2,7 @@ import { userById } from '$lib/entities/membership/user/model/resources.svelte'
 import { toActor, type Author } from '$lib/entities/ref/displayName'
 import { m } from '$lib/paraglide/messages'
 import { getGlobalState } from '$lib/ui/context/global.svelte'
+import { conflictBasis, isTheirs, joinConflicts } from '@grnyte/shared/forms/conflicts'
 import type { Conflict } from '@grnyte/shared/queue/queue'
 
 export type Conflicts = ReturnType<typeof createConflicts>
@@ -64,10 +65,7 @@ export function createConflicts(device: () => false | Record<string, unknown>) {
 
   const add = (conflicts: readonly Conflict[], offline: boolean) => {
     const fresh = conflicts.map((conflict) => ({ ...conflict, offline, picked: false, side: 'mine' as ConflictSide }))
-    list = [
-      ...list.filter((kept) => !fresh.some((next) => next.field === kept.field && next.line === kept.line)),
-      ...fresh,
-    ]
+    list = joinConflicts(list, fresh)
   }
 
   return {
@@ -75,9 +73,7 @@ export function createConflicts(device: () => false | Record<string, unknown>) {
     /** The seed with each conflicting field taken from the device: Mine then writes over theirs, Theirs sends nothing. */
     basis<T extends Record<string, unknown>>(seed: T): T {
       const current = device()
-      if (!current) return seed
-      const conflicting = list.filter((conflict) => conflict.line == null && conflict.field in current)
-      return { ...seed, ...Object.fromEntries(conflicting.map(({ field }) => [field, current[field]])) }
+      return current ? conflictBasis(seed, current, list) : seed
     },
     get list() {
       return list
@@ -113,14 +109,13 @@ export function createConflicts(device: () => false | Record<string, unknown>) {
         theirsReady: !!theirs,
         typed: (value) => {
           if (!theirs) return
-          const same = (next: unknown) => JSON.stringify(next ?? '') === JSON.stringify(theirs[key] ?? '')
           if (entry.side === 'theirs') {
-            if (!same(value)) Object.assign(entry, { picked: false, side: 'mine' })
+            if (!isTheirs(value, theirs[key])) Object.assign(entry, { picked: false, side: 'mine' })
             return
           }
           // The field's own value, not the event's: a wrapper also hears inputs nested in it.
           const current = access.value()
-          if (same(current)) Object.assign(entry, { picked: false, side: 'theirs' })
+          if (isTheirs(current, theirs[key])) Object.assign(entry, { picked: false, side: 'theirs' })
           else held.set(key, current)
         },
       }

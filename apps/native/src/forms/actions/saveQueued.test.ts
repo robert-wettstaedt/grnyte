@@ -43,17 +43,23 @@ const offline = () => {
 const outcomes = () => db.getAll<{ status: string }>('select status from write_outcomes')
 
 /** The server's answer to the write, once it is queued. */
-async function answer(status: string, message: null | string = null, field: null | string = null) {
+async function answer(
+  status: string,
+  message: null | string = null,
+  field: null | string = null,
+  conflicts: null | string = null,
+) {
   const id = await vi.waitFor(async () => {
     const [intent] = await queuedIntents(db)
     expect(intent).toBeDefined()
     return intent.id
   })
-  await db.execute('insert into write_outcomes (id, status, message, field) values (?, ?, ?, ?)', [
+  await db.execute('insert into write_outcomes (id, status, message, field, conflicts) values (?, ?, ?, ?, ?)', [
     id,
     status,
     message,
     field,
+    conflicts,
   ])
 }
 
@@ -126,4 +132,13 @@ it('stops waiting when no answer comes', async () => {
   online()
 
   expect(await save(undefined, 20)).toEqual({ waiting: true })
+})
+
+it('says who changed which field, when someone else came first', async () => {
+  online()
+  const conflicts = [{ at: '2026-05-01T10:00:00Z', by: 5, field: 'notes' }]
+  const saving = save()
+  await answer('refused', null, null, JSON.stringify(conflicts))
+
+  expect(await saving).toMatchObject({ conflicts, refusal: { code: 'refused' } })
 })

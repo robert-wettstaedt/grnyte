@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1652
+x-paths:
+  - packages/shared/src/forms/**
+  - packages/shared/src/queue/refusals.ts
+  - apps/web/src/lib/components/forms/seed/**
+  - apps/web/src/lib/sync/write/**
+  - apps/native/src/forms/actions/**
+skip_specs: true
