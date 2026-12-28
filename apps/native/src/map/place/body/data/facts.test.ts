@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import type { Details } from './details'
+import type { Details, PlaceLink } from './details'
 import { coordinates, facts } from './facts'
 
 const place: Details = {
@@ -11,7 +11,7 @@ const place: Details = {
   routeCount: 1,
   routes: [],
 }
-const link = { key: 'x', name: 'x' }
+const link: PlaceLink = { key: 'x', kind: 'area', name: 'x' }
 
 test.each<[string, Partial<Details>]>([
   ['7 routes', { areas: [link, link], kind: 'area', routeCount: 7 }],

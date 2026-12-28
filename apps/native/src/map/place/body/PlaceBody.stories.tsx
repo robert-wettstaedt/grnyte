@@ -1,13 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { ScrollView } from 'react-native'
 import { ActionRow } from '../../../actions/ActionRow'
+import { GroupPage } from '../../../ui/group.fixture'
 import { DistanceLine } from '../../location/line/DistanceLine'
 import { CoordinatesRow } from './coordinates/CoordinatesRow'
+import type { PlaceLink, RouteLink } from './data/details'
 import { PlaceBody } from './PlaceBody'
 
 const nothing = () => undefined
-const names = (kind: string, count: number) =>
-  Array.from({ length: count }, (_, i) => ({ key: `${kind}-${i + 1}`, name: `${kind} ${i + 1}` }))
+const names = (kind: 'area' | 'block', count: number): PlaceLink[] =>
+  Array.from({ length: count }, (_, i) => ({ key: `${kind}-${i + 1}`, kind, name: `${kind} ${i + 1}` }))
+const route = (id: number, name: string, gradeFk?: number, rating = 0): RouteLink => ({
+  gradeFk,
+  id,
+  kind: 'route',
+  name,
+  rating,
+})
+const north: PlaceLink = { key: 'area-1', kind: 'sector', name: 'North Forest' }
 const place = { areas: [], blocks: [], located: true, name: '', routeCount: 0, routes: [] }
 
 const meta = {
@@ -24,15 +34,22 @@ const meta = {
     details: {
       ...place,
       kind: 'block',
-      parent: { key: 'area-1', name: 'North Forest' },
-      routes: ['Arête', 'Left crack', 'Roof'],
+      parent: north,
+      routes: [
+        route(1, 'Arête', 21, 2),
+        route(2, 'Left crack', 12),
+        route(3, 'The long way around the roof', undefined, 1),
+      ],
     },
+    gradeOf: (gradeFk) => (gradeFk == null ? undefined : gradeFk === 21 ? '8A' : '6B'),
     onOpen: nothing,
   },
   component: PlaceBody,
   render: (args) => (
     <ScrollView>
-      <PlaceBody {...args} />
+      <GroupPage>
+        <PlaceBody {...args} />
+      </GroupPage>
     </ScrollView>
   ),
 } satisfies Meta<typeof PlaceBody>
@@ -48,13 +65,15 @@ export const BlockAsk: Story = {
   args: { distance: <DistanceLine kind="ask" onAsk={nothing} words="Show distance" /> },
 }
 export const Sector: Story = { args: { details: { ...place, blocks: names('block', 12), kind: 'sector' } } }
-export const Area: Story = { args: { details: { ...place, areas: names('area', 3), kind: 'area' } } }
+export const Area: Story = {
+  args: { details: { ...place, areas: [...names('area', 2), { ...north, key: 'area-3' }], kind: 'area' } },
+}
 export const Empty: Story = { args: { details: { ...place, kind: 'block', located: false } } }
 export const Parking: Story = {
   args: {
     actions: <ActionRow onDirections={nothing} onShare={nothing} onShowOnMap={nothing} screen="parking" />,
     coordinates: <CoordinatesRow copied={false} onCopy={nothing} words="50.50000°N, 8.25000°E" />,
-    details: { ...place, kind: 'parking', parent: { key: 'area-1', name: 'North Forest' } },
+    details: { ...place, kind: 'parking', parent: north },
     distance: <DistanceLine kind="distance" onAsk={nothing} words="350 m away" />,
   },
 }
@@ -63,7 +82,8 @@ export const LongParent: Story = {
     details: {
       ...place,
       kind: 'parking',
-      parent: { key: 'area-1', name: 'The boulders above the old quarry on the far side of the river' },
+      parent: { ...north, name: 'The boulders above the old quarry on the far side of the river' },
+      region: 'Nordwald',
     },
   },
 }

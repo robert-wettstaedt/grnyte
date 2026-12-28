@@ -1,18 +1,22 @@
+import { regionOf } from '../../../../route/data/regionOf'
+import type { KindName } from '../../../../ui/kind/kind'
 import { summaryOf } from '../../../markers/places/places'
 
 /** What a place shows until its own page is built: who it belongs to and what it holds. */
 export interface Details {
-  areas: Link[]
-  blocks: Link[]
+  areas: PlaceLink[]
+  blocks: PlaceLink[]
   kind: 'area' | 'block' | 'parking' | 'sector'
   /** Whether the map can show it. */
   located: boolean
   name: string
   /** What the more menu's rules ask, of an area, a sector or a block. */
   owner?: { createdBy: null | number; regionFk: number }
-  parent?: Link
+  parent?: PlaceLink
+  /** Only for a reader of several, as on a route's page. */
+  region?: string
   routeCount: number
-  routes: string[]
+  routes: RouteLink[]
   spot?: { lat: number; long: number }
 }
 
@@ -27,53 +31,72 @@ export interface DetailsRow {
   name: null | string
   order?: number
   parent: null | string
+  region?: null | string
   region_fk?: number
   routes?: string
   spot?: null | string
   type?: null | string
 }
 
-export interface Link {
+export interface PlaceLink {
+  /** Such as `area-7`, as the sheet opens it. */
   key: string
+  kind: Exclude<KindName, 'route'>
   name: string
 }
 
+/** A route has no place on the map: it opens its page. */
+export interface RouteLink {
+  /** The one its climbers give it. */
+  gradeFk?: number
+  id: number
+  kind: 'route'
+  name: string
+  rating: number
+}
+
 interface Named {
+  grade?: null | number
   id: number
   name: null | string
   order?: number
+  rating?: null | number
+  type?: null | string
 }
 
 // Subqueries for the reason `MAP_SQL` gives: through PowerSync's views a join would scan.
 const BLOCK_LIST = `(select json_group_array(json_object('id', b.nid, 'name', b.name, 'order', b."order") order by b."order", b.nid)
   from blocks b where b.area_fk = a.nid)`
 const PARENT = (column: string) =>
-  `(select json_object('id', p.nid, 'name', p.name) from areas p where p.nid = ${column})`
+  `(select json_object('id', p.nid, 'name', p.name, 'type', p.type) from areas p where p.nid = ${column})`
 
 /** The area asked for and every area under it. */
 const BELOW = `with recursive below (nid) as (select ?1 union select c.nid from below join areas c on c.parent_fk = below.nid)`
 
 const SQL = {
-  area: `select a.name, a.type, a.region_fk, a.created_by, ${PARENT('a.parent_fk')} as parent, ${BLOCK_LIST} as blocks,
-      (select json_group_array(json_object('id', c.nid, 'name', c.name) order by c.name collate nocase, c.nid)
+  area: `select a.name, a.type, a.region_fk, a.created_by, ${regionOf('a')}, ${PARENT('a.parent_fk')} as parent, ${BLOCK_LIST} as blocks,
+      (select json_group_array(json_object('id', c.nid, 'name', c.name, 'type', c.type) order by c.name collate nocase, c.nid)
         from areas c where c.parent_fk = a.nid) as areas,
       (${BELOW} select json_group_array(b.grade_counts) from blocks b where b.area_fk in (select nid from below)) as counts,
       exists (
         ${BELOW} select 1 from blocks b where b.area_fk in (select nid from below) and b.geolocation_fk is not null
       ) as located
     from areas a where a.nid = ?1`,
-  block: `select b.name, b."order", b.region_fk, b.created_by, ${PARENT('b.area_fk')} as parent, json_array(b.grade_counts) as counts,
-      (select json_group_array(r.name order by r.name collate nocase, r.nid) from routes r where r.block_fk = b.nid) as routes,
+  block: `select b.name, b."order", b.region_fk, b.created_by, ${regionOf('b')}, ${PARENT('b.area_fk')} as parent, json_array(b.grade_counts) as counts,
+      (select json_group_array(json_object('id', r.nid, 'name', r.name, 'grade', r.user_grade_fk, 'rating', r.user_rating)
+        order by r.name collate nocase, r.nid) from routes r where r.block_fk = b.nid) as routes,
       (select json_object('lat', g.lat, 'long', g.long) from geolocations g where g.nid = b.geolocation_fk) as spot,
       b.geolocation_fk is not null as located
     from blocks b where b.nid = ?1`,
-  parking: `select null as name, ${PARENT('g.area_fk')} as parent, '[]' as counts, 1 as located,
+  parking: `select null as name, ${regionOf('g')}, ${PARENT('g.area_fk')} as parent, '[]' as counts, 1 as located,
       json_object('lat', g.lat, 'long', g.long) as spot
     from geolocations g where g.nid = ?1 and g.area_fk is not null`,
 }
 
 type Kind = keyof typeof SQL
 const kindOf = (key: string) => key.split('-')[0] as Kind
+/** The number in a key. */
+export const idOf = (key: string) => Number(key.split('-')[1])
 
 export function detailsOf(
   key: string,
@@ -84,23 +107,36 @@ export function detailsOf(
   const kind = kindOf(key)
   // As the map names it.
   const blockName = ({ name, order }: Omit<Named, 'id'>) => name || `${words.block} ${(order ?? 0) + 1}`
+  const areaLink = ({ id, name, type }: Named): PlaceLink => ({
+    key: `area-${id}`,
+    kind: type === 'sector' ? 'sector' : 'area',
+    name: name || words.unnamed,
+  })
   const parent = parse<Named>(row.parent)
   return {
-    areas: (parse<Named[]>(row.areas) ?? []).map(({ id, name }) => ({
-      key: `area-${id}`,
-      name: name || words.unnamed,
+    areas: (parse<Named[]>(row.areas) ?? []).map(areaLink),
+    blocks: (parse<Named[]>(row.blocks) ?? []).map((block) => ({
+      key: `block-${block.id}`,
+      kind: 'block',
+      name: blockName(block),
     })),
-    blocks: (parse<Named[]>(row.blocks) ?? []).map((block) => ({ key: `block-${block.id}`, name: blockName(block) })),
     kind: kind === 'area' && row.type === 'sector' ? 'sector' : kind,
     located: row.located === 1,
     name: kind === 'block' ? blockName(row) : kind === 'parking' ? words.parking : row.name || words.unnamed,
     owner: row.region_fk == null ? undefined : { createdBy: row.created_by ?? null, regionFk: row.region_fk },
-    parent: parent && { key: `area-${parent.id}`, name: parent.name || words.unnamed },
+    parent: parent && areaLink(parent),
+    region: row.region || undefined,
     routeCount: (parse<(null | string)[]>(row.counts) ?? []).reduce(
       (sum, grade_counts) => sum + summaryOf({ grade_counts, nid: 0 }).routeCount,
       0,
     ),
-    routes: (parse<(null | string)[]>(row.routes) ?? []).map((name) => name || words.unnamed),
+    routes: (parse<Named[]>(row.routes) ?? []).map(({ grade, id, name, rating }) => ({
+      gradeFk: grade ?? undefined,
+      id,
+      kind: 'route',
+      name: name || words.unnamed,
+      rating: rating ?? 0,
+    })),
     spot: parse(row.spot),
   }
 }
@@ -108,7 +144,7 @@ export function detailsOf(
 /** A key that names no kind of place, such as one from a mistyped link, finds nothing. */
 export function detailsQuery(key: string): { parameters: number[]; sql: string } {
   const sql = Object.hasOwn(SQL, kindOf(key)) ? SQL[kindOf(key)] : `${SQL.block} and false`
-  return { parameters: [Number(key.split('-')[1])], sql }
+  return { parameters: [idOf(key)], sql }
 }
 
 const parse = <T>(text: null | string | undefined): T | undefined =>

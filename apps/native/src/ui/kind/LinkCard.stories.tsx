@@ -1,0 +1,64 @@
+import type { Meta, StoryObj } from '@storybook/react-native'
+import { useState } from 'react'
+import { Button } from 'react-native'
+import { RouteMarks } from '../../route/RouteMarks'
+import { GroupPage } from '../group.fixture'
+import { LinkCard, type CardLink } from './LinkCard'
+
+const onPress = () => undefined
+const links: CardLink[] = [
+  { key: 'area-1', kind: 'area', name: 'North Forest', onPress },
+  { key: 'area-2', kind: 'sector', name: 'Quarry', onPress },
+  { key: 'block-1', kind: 'block', name: 'Moss Wall', onPress, within: 'Quarry' },
+  {
+    end: <RouteMarks grade="8A" gradeFk={21} rating={2} />,
+    key: 'route-1',
+    kind: 'route',
+    name: 'The long way around the roof',
+    onPress,
+    spoken: '8A',
+    within: 'Moss Wall',
+  },
+]
+
+const meta = {
+  args: { links },
+  component: LinkCard,
+  decorators: [
+    (Story) => (
+      <GroupPage>
+        <Story />
+      </GroupPage>
+    ),
+  ],
+} satisfies Meta<typeof LinkCard>
+export default meta
+
+type Story = StoryObj<typeof meta>
+
+export const Mixed: Story = {}
+export const One: Story = { args: { links: links.slice(0, 1) } }
+/** Below a heading such as "Routes". */
+export const Alike: Story = {
+  args: {
+    alike: true,
+    links: ['The long way around the roof', 'Slab'].map((name) => ({
+      ...links[3],
+      key: name,
+      name,
+      within: undefined,
+    })),
+  },
+}
+/** The button takes the second row away and brings it back. */
+export const Changing: Story = {
+  render: function Changing({ links }) {
+    const [all, setAll] = useState(true)
+    return (
+      <>
+        <Button onPress={() => setAll(!all)} title="Second row" />
+        <LinkCard links={all ? links : links.filter((_, index) => index !== 1)} />
+      </>
+    )
+  },
+}

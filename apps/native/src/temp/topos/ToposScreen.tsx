@@ -2,9 +2,9 @@ import { useQuery } from '@powersync/react'
 import { router } from 'expo-router'
 import { Button, ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { PlaceRow } from '../../map/place/body/PlaceRow'
 import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
+import { LinkRow } from '../../ui/kind/LinkRow'
 
 /** Temporary: topos of the account's regions, until a block's page links to its own (#1328). */
 export function ToposScreen() {
@@ -24,10 +24,13 @@ export function ToposScreen() {
     >
       <Button onPress={() => router.back()} testID="back" title={m.common_back()} />
       {data.map(({ block, lines, name, topo, upright }) => (
-        <PlaceRow
+        <LinkRow
+          detail={`${topo} · ${lines}${upright ? ' · upright' : ''}`}
+          icon="block"
           key={topo}
-          name={`${name ?? block} · ${topo} · ${lines}${upright ? ' · upright' : ''}`}
+          name={String(name ?? block)}
           onPress={() => router.navigate(`/blocks/${block}/topos/${topo}`)}
+          testID={`topo-${topo}`}
         />
       ))}
     </ScrollView>

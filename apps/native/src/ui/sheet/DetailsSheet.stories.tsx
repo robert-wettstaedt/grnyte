@@ -2,14 +2,22 @@ import { toSheetNav } from '@grnyte/shared/navigation/siblings'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { ScrollView, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
-import { PlaceRow } from '../../map/place/body/PlaceRow'
 import { SiblingPill } from '../../siblings/SiblingPill'
+import { LinkRow } from '../kind/LinkRow'
 import { DetailsSheet } from './DetailsSheet'
 
+const nothing = () => undefined
 const rows = (count: number) => (padding: number) => (
   <ScrollView contentContainerStyle={{ paddingBottom: padding }}>
     {Array.from({ length: count }, (_, index) => (
-      <PlaceRow key={index} name={`Row ${index + 1}`} />
+      <LinkRow
+        detail="Route"
+        icon="route"
+        key={index}
+        name={`Row ${index + 1}`}
+        onPress={nothing}
+        testID={`row-${index}`}
+      />
     ))}
   </ScrollView>
 )

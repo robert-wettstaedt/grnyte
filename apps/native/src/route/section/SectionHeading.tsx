@@ -13,7 +13,7 @@ interface Props {
 /** Above this the count stands below the title: the longest title and count need more than a narrow phone has. */
 const STACKED = 1.2
 
-/** The words above a part of a route's page. */
+/** The words above a part of a route's or a place's page. */
 export function SectionHeading({ children, title }: Props) {
   const { heading } = useGroupColors()
   // By the text size, never by what fits: the page would jump when a tap makes the count longer.

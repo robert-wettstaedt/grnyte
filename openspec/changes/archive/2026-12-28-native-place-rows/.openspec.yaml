@@ -1,0 +1,18 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1732
+x-paths:
+  - apps/native/src/map/place/**
+  - apps/native/src/map/explore/results/Result*.tsx
+  - apps/native/src/route/GradeTag.tsx
+  - apps/native/src/route/RouteMarks*
+  - apps/native/src/route/data/regionOf.ts
+  - apps/native/src/route/data/routePage.ts
+  - apps/native/src/route/page/RouteBody.tsx
+  - apps/native/src/route/page/foot/ReferencedBy*
+  - apps/native/src/route/section/**
+  - apps/native/src/ui/kind/**
+  - apps/native/src/ui/sheet/DetailsSheet.stories.tsx
+  - apps/native/src/temp/topos/ToposScreen.tsx
+  - apps/native/src/app/(tabs)/explore/place.tsx
+  - apps/native/AGENTS.md

@@ -3,6 +3,7 @@ import { useLater } from '../../../loading/useLater'
 import { m } from '../../../paraglide/messages'
 import { ThemedText } from '../../../theme/ThemedText'
 import { useTheme } from '../../../theme/useTheme'
+import { MAX_TEXT_SCALE } from '../../../ui/a11y/textScale'
 import { SearchNotice } from '../../../ui/notice/SearchNotice'
 import type { Result, stateOf } from './find'
 import { ResultRow } from './ResultRow'
@@ -61,7 +62,7 @@ export function ResultList({
     <>
       {heading && (
         <View style={styles.head}>
-          <ThemedText accessibilityRole="header" style={styles.title}>
+          <ThemedText accessibilityRole="header" maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.title}>
             {m.search_topResults()}
           </ThemedText>
           {busy && <ActivityIndicator color={muted} size="small" />}
