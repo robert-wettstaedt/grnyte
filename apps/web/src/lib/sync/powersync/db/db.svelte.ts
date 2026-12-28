@@ -14,8 +14,8 @@ import {
 import { notifyUndo, provideQueuedUndo } from '$lib/ui/context/toast/toast'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { appSchema } from '@grnyte/shared/powersync/schema'
-import { placedSubject, subjectKey, type SubjectTable } from '@grnyte/shared/queue/keys'
-import { queuedChanges, queuedIntents, queuedWrites, requeueGroup, settle } from '@grnyte/shared/queue/queue'
+import { namesRow, type SubjectTable } from '@grnyte/shared/queue/keys'
+import { queuedChanges, queuedSubjects, queuedWrites, requeueGroup, settle } from '@grnyte/shared/queue/queue'
 import { READ_STATE } from '@grnyte/shared/queue/queueable'
 import { readRefusals } from '@grnyte/shared/queue/refusals'
 import {
@@ -101,7 +101,7 @@ const discarded = new SvelteSet<string>()
 let stopRefusals = () => {}
 let rereadRefusals = () => {}
 /** The subjects (`routes:4`) of the intents still on the device. */
-let queuedSubjects = $state.raw<readonly string[]>([])
+let queuedNames = $state.raw<readonly string[]>([])
 let stopQueued = () => {}
 let rereadQueued = () => {}
 /** The person's queued changes, read marks aside, and the most queued since the queue was last empty. */
@@ -312,7 +312,7 @@ async function closeCurrent(): Promise<void> {
   stopQueued()
   stopQueued = () => {}
   rereadQueued = () => {}
-  queuedSubjects = []
+  queuedNames = []
   changeCount = 0
   drainTotal = 0
   movedWhileHidden.clear()
@@ -456,8 +456,7 @@ const DELETE_QUEUED_MS = 300
 /** Online, a row the device marked `pending` with no intent of its subject left is waiting for the server's copy.
  *  A device row's queued create and edits name its `uuid`, not its negative `nid`. */
 export function awaitsServer(table: SubjectTable, id: number | string | undefined, uuid?: string): boolean {
-  const keys = uuid == null ? [subjectKey(table, id)] : [subjectKey(table, id), subjectKey(table, uuid), uuid]
-  return status?.connected === true && !keys.some((key) => queuedSubjects.includes(key))
+  return status?.connected === true && !namesRow(queuedNames, table, id, uuid)
 }
 
 /** Hides a refused edit at once and deletes it once its toast closes, unless Undo brought it back first. */
@@ -662,18 +661,10 @@ function watchQueued(opened: PowerSyncDatabase): void {
   let latest = 0
   const read = async () => {
     const asked = ++latest
-    const intents = await queuedIntents(opened)
-    // An edit's subject, and the uuid a create names, so its row's form does not wait on it.
-    const subjects = intents
-      .flatMap((intent) => {
-        const entry = queueable[intent.name]
-        const args = JSON.parse(intent.args) as never
-        return [entry?.subject?.(args), entry?.creates?.(args), ...(entry?.places?.(args) ?? []).map(placedSubject)]
-      })
-      .filter((subject) => subject != null)
+    const subjects = await queuedSubjects(opened, queueable)
     // A slower older read must not overwrite a newer one; an equal list keeps every reader still.
-    if (db !== opened || asked !== latest || subjects.join() === queuedSubjects.join()) return
-    queuedSubjects = subjects
+    if (db !== opened || asked !== latest || subjects.join() === queuedNames.join()) return
+    queuedNames = subjects
   }
   rereadQueued = () => void read().catch((error: unknown) => console.error('[powersync] queue unread', error))
   rereadQueued()

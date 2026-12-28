@@ -1,7 +1,7 @@
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/common'
 import { formError } from '#forms/formError'
 import { DAY_MS } from '#i18n/relativeTime'
-import type { SubjectTable } from '#queue/keys'
+import { placedSubject, type SubjectTable } from '#queue/keys'
 import { isEmptiedBy } from '#queue/removedRows'
 
 /** Who last changed a field a refusal names, and when; null where no logged change says. */
@@ -80,6 +80,17 @@ export async function queuedIntents(db: AbstractPowerSyncDatabase): Promise<Inte
     }
     return { args, id: op.id, name }
   })
+}
+
+/** The rows the queued writes name: an edit's subject, the uuid a create names, and what a move places. */
+export async function queuedSubjects(
+  db: AbstractPowerSyncDatabase,
+  entries: Record<string, QueueEntry<never>>,
+): Promise<string[]> {
+  return (await queuedIntents(db))
+    .map((intent) => hooksOf(entries, intent))
+    .flatMap(({ creates, places, subject }) => [subject, creates, ...(places ?? []).map(placedSubject)])
+    .filter((name) => name != null)
 }
 
 const now = () => new Date().toISOString()

@@ -11,3 +11,14 @@ export const placeKey = (table: SubjectTable, id: number | string | undefined) =
 
 /** The subject a place key names, so a row whose move is queued does not wait for the server either. */
 export const placedSubject = (key: string) => key.replace(/:place$/, '')
+
+/** Whether `subjects` (`queuedSubjects`) name this row. A row made on the device goes by its `uuid`, and its create by the uuid alone. */
+export function namesRow(
+  subjects: readonly string[],
+  table: SubjectTable,
+  id: number | string | undefined,
+  uuid?: string,
+): boolean {
+  const keys = uuid == null ? [subjectKey(table, id)] : [subjectKey(table, id), subjectKey(table, uuid), uuid]
+  return keys.some((key) => subjects.includes(key))
+}

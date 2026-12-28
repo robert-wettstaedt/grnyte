@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1682
+x-paths:
+  - packages/shared/src/queue/**
+  - apps/web/src/lib/sync/powersync/db/**
+  - apps/native/src/forms/row/**
+skip_specs: true
