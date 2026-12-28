@@ -1,21 +1,17 @@
-import type { MarkdownReferencesIds } from '@grnyte/shared/markdown/remark-references'
+import type { MarkdownReference, MarkdownReferencesIds } from '@grnyte/shared/markdown/remark-references'
 import { useQuery, useStatus } from '@powersync/react'
-import { useContext } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { SignedInContext } from '../../sync/collections'
-import { MarkdownText } from '../text/MarkdownText'
-import type { Grades } from './grades'
-import { answersOf, nameReferences, NAMES_SQL, namesParameters, TYPES, type Answers, type NameRow } from './references'
+import { answersOf, NAMES_SQL, namesParameters, referencesOf, TYPES, type Answers, type NameRow } from './references'
 
 interface Props {
-  grades: Grades
+  children: (references: MarkdownReference[]) => ReactNode
   ids: MarkdownReferencesIds
-  markdown: string
-  preview?: boolean
 }
 
-/** A text that names areas, blocks, routes or users, with their names from the device. */
+/** Reads the names of the areas, blocks, routes and users a text names from the device. Not for one that names nothing. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules are references.test.ts
-export function NamedMarkdown({ grades, ids, markdown, preview }: Props) {
+export function WithReferences({ children, ids }: Props) {
   const status = useStatus()
   const openedAt = useContext(SignedInContext)?.openedAt ?? Infinity
   const answers = answersOf(status, openedAt)
@@ -24,5 +20,5 @@ export function NamedMarkdown({ grades, ids, markdown, preview }: Props) {
   const reading = isLoading || fetchReason === 'settings-changed'
   const read = reading ? 'arriving' : error == null ? undefined : 'unanswered'
   const shown = read == null ? answers : (Object.fromEntries(TYPES.map((type) => [type, read])) as Answers)
-  return <MarkdownText grades={grades} markdown={nameReferences(markdown, ids, data, shown)} preview={preview} />
+  return children(referencesOf(ids, data, shown))
 }

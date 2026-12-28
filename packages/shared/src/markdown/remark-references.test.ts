@@ -1,4 +1,10 @@
-import { enrichMarkdownWithReferences, getReferences, remarkReferences } from '#markdown/remark-references'
+import {
+  enrichMarkdownWithReferences,
+  getReferences,
+  referencesAsText,
+  remarkReferences,
+  type MarkdownReference,
+} from '#markdown/remark-references'
 import type { Root } from 'mdast'
 import { unified } from 'unified'
 import { describe, expect, it } from 'vitest'
@@ -21,9 +27,33 @@ describe('getReferences', () => {
   })
 })
 
-describe('remarkReferences', () => {
-  const labels = { notFound: (type: string) => `gone ${type}`, unavailable: (type: string) => `away ${type}` }
+const labels = { notFound: (type: string) => `gone ${type}`, unavailable: (type: string) => `away ${type}` }
 
+describe('referencesAsText', () => {
+  const text = (value: string, ...references: MarkdownReference[]) => referencesAsText(value, references, labels)
+
+  it('names each reference and leaves the rest as it was typed', () => {
+    expect(
+      text(
+        '**See** !Routes:4!, says !users:4!.',
+        { id: 4, name: 'Big $& Wall', type: 'routes' },
+        { id: 4, name: 'ada', type: 'users' },
+      ),
+    ).toBe('**See** Big $& Wall, says @ada.')
+  })
+
+  it('says what is known of a target without a name', () => {
+    expect(
+      text(
+        '!routes:1! !users:2! !blocks:3!',
+        { id: 1, missing: true, name: '', type: 'routes' },
+        { id: 2, missing: true, name: '', type: 'users', unavailable: true },
+      ),
+    ).toBe('gone routes away users …')
+  })
+})
+
+describe('remarkReferences', () => {
   const render = (markdown: string) => {
     const tree: Root = {
       children: [{ children: [{ type: 'text', value: markdown }], type: 'paragraph' }],

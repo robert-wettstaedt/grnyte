@@ -1,27 +1,9 @@
 import { markdownProcessor } from '@grnyte/shared/markdown/processor'
 import type { MarkdownGrade } from '@grnyte/shared/markdown/remark-grades'
-import type { ReferenceLabels } from '@grnyte/shared/markdown/remark-references'
 import type { FootnoteDefinition, Parent, PhrasingContent, Root, RootContent } from 'mdast'
 import { visit } from 'unist-util-visit'
-import { m } from '../../paraglide/messages'
 import { getLocale } from '../../paraglide/runtime'
-
-const labels: ReferenceLabels = {
-  notFound: (type) =>
-    ({
-      areas: m.reference_areaNotFound(),
-      blocks: m.reference_blockNotFound(),
-      routes: m.reference_routeNotFound(),
-      users: m.reference_userNotFound(),
-    })[type],
-  unavailable: (type) =>
-    ({
-      areas: m.reference_areaUnavailable(),
-      blocks: m.reference_blockUnavailable(),
-      routes: m.reference_routeUnavailable(),
-      users: m.reference_userUnavailable(),
-    })[type],
-}
+import { referenceLabels } from '../names/labels'
 
 export interface MarkdownTree {
   blocks: RootContent[]
@@ -65,7 +47,7 @@ export function markdownTree(markdown: string, grades: readonly MarkdownGrade[],
 
 /** `preview`: two lines inside a pressable row, so no line breaks, links or images, as the PWA's `short`. */
 function build(markdown: string, grades: readonly MarkdownGrade[], preview: boolean): MarkdownTree {
-  const processor = markdownProcessor({ disableLinks: preview, grades, labels })
+  const processor = markdownProcessor({ disableLinks: preview, grades, labels: referenceLabels })
   const root = processor.runSync(processor.parse(preview ? markdown.replace(/[\r\n]+/g, ' ') : markdown)) as Root
 
   visit(root, (node, index, parent) => {

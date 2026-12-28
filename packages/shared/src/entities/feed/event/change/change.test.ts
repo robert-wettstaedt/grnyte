@@ -253,6 +253,54 @@ describe('prose', () => {
     ])
   })
 
+  it('marks a swapped reference as one piece', () => {
+    expect(edit('See !routes:501! first.', 'See !routes:502! first.').segments).toEqual([
+      { kind: 'same', value: 'See ' },
+      { kind: 'removed', value: '!routes:501!' },
+      { kind: 'added', value: '!routes:502!' },
+      { kind: 'same', value: ' first.' },
+    ])
+    expect(edit('See !routes:501!, then rest.', 'See !blocks:12!, then rest.').segments).toEqual([
+      { kind: 'same', value: 'See ' },
+      { kind: 'removed', value: '!routes:501!' },
+      { kind: 'added', value: '!blocks:12!' },
+      { kind: 'same', value: ', then rest.' },
+    ])
+  })
+
+  it('keeps a reference whole beside one that came or went', () => {
+    expect(edit('!routes:1! !routes:2!', '!routes:2!').segments).toEqual([
+      { kind: 'removed', value: '!routes:1! ' },
+      { kind: 'same', value: '!routes:2!' },
+    ])
+    expect(edit('Nice crack', 'Nice crack!users:7!').segments).toEqual([
+      { kind: 'same', value: 'Nice crack' },
+      { kind: 'added', value: '!users:7!' },
+    ])
+  })
+
+  it('sees no change in a reference written in another case', () => {
+    expect(edit('See !Routes:501!.', 'See !routes:501!.').segments?.map(({ kind }) => kind)).toEqual(['same'])
+  })
+
+  it('does not take a character of the private plane for a reference', () => {
+    expect(edit('See !routes:1! now', 'See \u{F0000} now').segments).toEqual([
+      { kind: 'same', value: 'See ' },
+      { kind: 'removed', value: '!routes:1!' },
+      { kind: 'added', value: '\u{F0000}' },
+      { kind: 'same', value: ' now' },
+    ])
+  })
+
+  it('keeps references whole in a very long part that only came', () => {
+    const long = Array.from({ length: 600 }, (_, index) => `!routes:${index + 10}!`).join(' ')
+    expect(edit('See !routes:1!', `See !routes:2! ${long} !routes:1!`).segments).toEqual([
+      { kind: 'same', value: 'See ' },
+      { kind: 'added', value: `!routes:2! ${long} ` },
+      { kind: 'same', value: '!routes:1!' },
+    ])
+  })
+
   it('keeps both raw sides, which is what a one-sided edit renders', () => {
     expect(edit('Stand start.', undefined)).toMatchObject({ after: undefined, before: 'Stand start.', kind: 'prose' })
   })

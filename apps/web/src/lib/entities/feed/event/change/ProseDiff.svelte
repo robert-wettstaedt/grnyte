@@ -13,10 +13,13 @@
   uses, which puts the reader on one idiom rather than two that behave differently.
 -->
 <script lang="ts">
+  import { referenceLabels } from '$lib/components/display/text/Markdown/referenceLabels'
+  import { markdownReferences } from '$lib/components/display/text/Markdown/references.svelte'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import { m } from '$lib/paraglide/messages'
   import { motion } from '$lib/ui/context/motion.svelte'
   import type { ChangeView } from '@grnyte/shared/entities/feed/event/change/change'
+  import { getReferences, referencesAsText } from '@grnyte/shared/markdown/remark-references'
   import { slide } from 'svelte/transition'
 
   interface Props {
@@ -29,6 +32,12 @@
   const duration = $derived(motion(150))
 
   let open = $state(false)
+
+  const ids = $derived(getReferences(`${change.before ?? ''} ${change.after ?? ''}`))
+  const read = markdownReferences(() => ids)
+  // Built anew on every access, and each segment asks for it.
+  const references = $derived(read.data)
+  const named = (text: string) => referencesAsText(text, references, referenceLabels)
 
   /** The two halves of a prose diff. Named so each element fits on one line: the paragraph
    *  around them preserves whitespace, so a wrapped tag would leak its indentation into the
@@ -57,7 +66,7 @@
   {#if open}
     <!-- One merged text when both sides have one, so the edit points at itself instead of
          leaving the reader to compare two near-identical paragraphs. Source rather than
-         rendered markdown: see `proseDiff`. -->
+         rendered markdown, but with names for references: see `proseDiff`. -->
     <div class="mt-1.5 text-xs" transition:slide={{ duration }}>
       {#if change.segments != null}
         <!-- No whitespace between a tag and its text: the paragraph preserves what it is
@@ -67,10 +76,10 @@
         <p class="text-surface-600-400 whitespace-pre-wrap">
           {#each change.segments as segment, index (index)}
             {#if segment.kind === 'added'}
-              <ins class={ADDED_WORDS}>{segment.value}</ins>
+              <ins class={ADDED_WORDS}>{named(segment.value)}</ins>
             {:else if segment.kind === 'removed'}
-              <del class={REMOVED_WORDS}>{segment.value}</del>
-            {:else}{segment.value}{/if}
+              <del class={REMOVED_WORDS}>{named(segment.value)}</del>
+            {:else}{named(segment.value)}{/if}
           {/each}
         </p>
       {:else}
@@ -79,14 +88,14 @@
         <div class="space-y-1.5">
           <div class="text-surface-600-400 line-through">
             {#if change.before}
-              <p class="whitespace-pre-wrap">{change.before}</p>
+              <p class="whitespace-pre-wrap">{named(change.before)}</p>
             {:else}
               <p>{m.events_valueNotSet()}</p>
             {/if}
           </div>
           <div class="text-surface-950-50">
             {#if change.after}
-              <p class="whitespace-pre-wrap">{change.after}</p>
+              <p class="whitespace-pre-wrap">{named(change.after)}</p>
             {:else}
               <p>{m.events_valueNotSet()}</p>
             {/if}
