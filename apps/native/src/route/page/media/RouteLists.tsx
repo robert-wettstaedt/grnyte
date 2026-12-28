@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { COLUMN } from '../../../ui/column'
-import { RouteClimbers } from '../climbers/RouteClimbers'
+import { RouteAscents } from '../ascents/RouteAscents'
 import { RouteMedia } from './RouteMedia'
 
 interface Props {
@@ -17,7 +17,7 @@ export function RouteLists({ originalGradeFk, routeId }: Props) {
     <View>
       <SafeAreaView edges={['left', 'right']}>
         <View style={COLUMN}>
-          <RouteClimbers onLoading={setLoading} originalGradeFk={originalGradeFk} routeId={routeId} />
+          <RouteAscents onLoading={setLoading} originalGradeFk={originalGradeFk} routeId={routeId} />
         </View>
       </SafeAreaView>
       {/* As wide as the screen. */}
