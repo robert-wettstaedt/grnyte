@@ -14,7 +14,7 @@ const action = { label: 'Log', onPress: () => undefined }
 type Pill = ComponentProps<typeof SiblingPill>
 
 /** The bar over rows, half of them as dark as a photo and taller than the bar together. `turn` changes it on a tap. */
-function Page({ turn, ...pill }: Pill & { turn?: Pill & { title: string } }) {
+function Page({ turn, ...pill }: Pill & { turn?: Partial<Pill> & { title: string } }) {
   const { background } = useTheme()
   const [turned, setTurned] = useState(false)
   const height = Math.min(420, useWindowDimensions().height - 140)
@@ -38,7 +38,7 @@ function Page({ turn, ...pill }: Pill & { turn?: Pill & { title: string } }) {
   )
 }
 
-const meta = { args: { action, nav }, component: Page } satisfies Meta<typeof Page>
+const meta = { args: { action, nav, onStep: () => undefined }, component: Page } satisfies Meta<typeof Page>
 export default meta
 
 type Story = StoryObj<typeof meta>

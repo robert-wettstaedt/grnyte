@@ -2,11 +2,11 @@ import { toSheetNav } from '@grnyte/shared/navigation/siblings'
 import { useState, type ReactNode } from 'react'
 import { StatusBar } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
-import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated'
-import { scheduleOnRN } from 'react-native-worklets'
 import { LoadingScreen } from '../../loading/screen/LoadingScreen'
 import { m } from '../../paraglide/messages'
 import { SiblingPill } from '../../siblings/SiblingPill'
+import { Stepped } from '../../ui/motion/step/Stepped'
+import { useStep } from '../../ui/motion/step/useStep'
 import { DetailsSheet } from '../../ui/sheet/DetailsSheet'
 import type { BlockTopos } from '../data/topoQuery'
 import { TopoRoutes } from './TopoRoutes'
@@ -49,15 +49,7 @@ export function TopoViewer({ bar, found, grade, onDetails, onMap, onTopo, route,
   const loaded = told?.topo === topoId ? told.aspect : undefined
   const marked = markedOf(lines, route, choice)
   const setMarked = (line: number | undefined) => setChoice({ line })
-  // Another topo fades in where the last one was, once: a turned window lays out at once. Not with reduced motion.
-  const [shown, setShown] = useState(topoId)
-  const arriving =
-    shown === topoId
-      ? undefined
-      : FadeIn.duration(200).withCallback(() => {
-          'worklet'
-          scheduleOnRN(setShown, topoId)
-        })
+  const { motion, take } = useStep()
 
   return (
     <GestureHandlerRootView style={{ backgroundColor: '#000', flex: 1 }}>
@@ -69,18 +61,18 @@ export function TopoViewer({ bar, found, grade, onDetails, onMap, onTopo, route,
           <DetailsSheet
             above={(box, seen) =>
               topo != null && (
-                <TopoStage
-                  arriving={arriving}
-                  box={box}
-                  key={topo.id}
-                  lines={lines}
-                  loaded={loaded}
-                  marked={marked}
-                  onLoaded={(told) => setTold({ aspect: told, topo: topoId })}
-                  onMark={setMarked}
-                  seen={seen}
-                  topo={topo}
-                />
+                <Stepped id={topo.id} motion={motion}>
+                  <TopoStage
+                    box={box}
+                    lines={lines}
+                    loaded={loaded}
+                    marked={marked}
+                    onLoaded={(told) => setTold({ aspect: told, topo: topoId })}
+                    onMark={setMarked}
+                    seen={seen}
+                    topo={topo}
+                  />
+                </Stepped>
               )
             }
             aspect={aspect ?? loaded}
@@ -93,7 +85,8 @@ export function TopoViewer({ bar, found, grade, onDetails, onMap, onTopo, route,
                       dark
                       hidden={gone}
                       nav={nav}
-                      onStep={(id) => {
+                      onStep={(id, direction) => {
+                        take(direction)
                         // A line marked here is not marked again on the way back.
                         setChoice(undefined)
                         onTopo(Number(id))
@@ -104,22 +97,19 @@ export function TopoViewer({ bar, found, grade, onDetails, onMap, onTopo, route,
             top={top}
           >
             {(padding) => (
-              // The list of the last topo goes at once, an open row included.
-              <LayoutAnimationConfig key={topoId} skipExiting>
-                <Animated.View entering={arriving} style={{ flex: 1 }}>
-                  <TopoRoutes
-                    empty={empty}
-                    grade={grade}
-                    loading={found === undefined}
-                    marked={routeOf(lines, marked)}
-                    onDetails={onDetails}
-                    onMap={onMap}
-                    onPress={(routeId) => setMarked(pressed(lines, routeId, marked))}
-                    padding={padding}
-                    routes={routes}
-                  />
-                </Animated.View>
-              </LayoutAnimationConfig>
+              <Stepped id={topoId} motion={motion} style={{ flex: 1 }}>
+                <TopoRoutes
+                  empty={empty}
+                  grade={grade}
+                  loading={found === undefined}
+                  marked={routeOf(lines, marked)}
+                  onDetails={onDetails}
+                  onMap={onMap}
+                  onPress={(routeId) => setMarked(pressed(lines, routeId, marked))}
+                  padding={padding}
+                  routes={routes}
+                />
+              </Stepped>
             )}
           </DetailsSheet>
         )}

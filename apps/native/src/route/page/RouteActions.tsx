@@ -39,7 +39,7 @@ export function RouteActions({ entries, onShowOnMap, route: { id, spot } }: Prop
           ? {
               count: everyone ? saves.count : 0,
               onToggle: () => {
-                // Right after a step the answer is still the last route's.
+                // While it is read again, the answer is still the older one.
                 if (answered) void saveFavorite(db, account, { entityId: id, entityType: 'route', saved: !saved })
               },
               saved,

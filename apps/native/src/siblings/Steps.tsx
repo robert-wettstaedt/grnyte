@@ -1,21 +1,18 @@
 import type { SheetNav } from '@grnyte/shared/navigation/siblings'
-import { router } from 'expo-router'
 import { Animated, View } from 'react-native'
 import Reanimated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { m } from '../paraglide/messages'
 import { ThemedText } from '../theme/ThemedText'
+import type { Direction } from '../ui/motion/step/travel'
 import { useRoll } from '../ui/motion/useRoll'
 import { useSpring } from '../ui/motion/useSpring'
 import { Step } from './Step'
 import { MAX_TEXT_SCALE, styles } from './styles'
 
-type Props = { dark?: boolean; nav?: null | SheetNav; onStep?: (href: string) => void }
+type Props = { dark?: boolean; nav?: null | SheetNav; onStep: (href: string, direction: Direction) => void }
 
-/**
- * Stays mounted without siblings, so they fade in only when they arrive late. A step replaces the screen unless told
- * otherwise, so back returns to where the person came from and never walks siblings.
- */
-export function Steps({ dark, nav, onStep = router.replace }: Props) {
+/** Stays mounted without siblings, so they fade in only when they arrive late. */
+export function Steps({ dark, nav, onStep }: Props) {
   const opacity = useSpring(Number(nav != null))
   const rolls = useRoll(nav?.position)
   if (nav == null) return null

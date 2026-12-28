@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Animated, { type FadeIn } from 'react-native-reanimated'
+import { View } from 'react-native'
 import { Photo } from '../../media/viewer/page/Photo'
 import { ZoomView } from '../../media/viewer/page/ZoomView'
 import { m } from '../../paraglide/messages'
@@ -8,8 +8,6 @@ import { tappedAt } from '../drawing/hit'
 import { TopoDrawing } from '../drawing/TopoDrawing'
 
 type Props = {
-  /** How it comes in after another topo. */
-  arriving?: FadeIn
   box: Size
   lines: LineInput[]
   /** The shape the photo told when it loaded. */
@@ -26,19 +24,13 @@ type Props = {
 const DETAIL = 2
 
 /** The photo with its lines in `box`, zoomed by pinch and double tap. A tap marks the line it lands on. */
-export function TopoStage({ arriving, box, lines, loaded, marked, onLoaded, onMark, seen, topo }: Props) {
+export function TopoStage({ box, lines, loaded, marked, onLoaded, onMark, seen, topo }: Props) {
   const [zoomed, setZoomed] = useState(false)
   const [enlarged, setEnlarged] = useState(false)
   const { aspect, drawing, painted, pixels, shrunk } = stageOf(topo, loaded, lines, box, seen)
   return (
     // One image to a screen reader, which marks a line through its row in the list.
-    <Animated.View
-      accessibilityLabel={m.topos_alt()}
-      accessibilityRole="image"
-      accessible
-      entering={arriving}
-      testID="topoStage"
-    >
+    <View accessibilityLabel={m.topos_alt()} accessibilityRole="image" accessible testID="topoStage">
       <ZoomView
         aspect={aspect}
         box={box}
@@ -71,6 +63,6 @@ export function TopoStage({ arriving, box, lines, loaded, marked, onLoaded, onMa
           />
         </TopoDrawing>
       </ZoomView>
-    </Animated.View>
+    </View>
   )
 }
