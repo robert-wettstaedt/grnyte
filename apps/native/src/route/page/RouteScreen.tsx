@@ -1,6 +1,6 @@
 import { canEditTopo } from '@grnyte/shared/entities/guidebook/topo/permissions'
 import { useIsFocused, useLocalSearchParams, useRouter, type Href } from 'expo-router'
-import { Platform, ScrollView, type ScrollViewInstance } from 'react-native'
+import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { useAnimatedRef } from 'react-native-reanimated'
 import { SafeAreaProvider, SafeAreaView, type Edge } from 'react-native-safe-area-context'
 import { useReader } from '../../account/useReader'
@@ -78,33 +78,38 @@ export function RouteScreen() {
             >
               {/* Inside: around it, the header's blur would end at these edges too. */}
               <SafeAreaView edges={['left', 'right']}>
-                <Stepped id={route?.id} motion={motion} style={COLUMN}>
-                  <RouteBody
-                    actions={
-                      ready && (
+                {ready ? (
+                  <Stepped id={ready.id} motion={motion} style={COLUMN}>
+                    <RouteBody
+                      actions={
                         <RouteActions entries={routeMenu(access, userId, row)} onShowOnMap={showBlock} route={ready} />
-                      )
-                    }
-                    description={ready?.description ? <Markdown markdown={ready.description} /> : undefined}
-                    distance={ready?.spot && <PlaceDistance front={focused} spot={ready.spot} />}
-                    onBlock={showBlock}
-                    route={ready}
-                    topo={
-                      best && ready ? (
-                        <TopoPicture
-                          lines={best.view.lines}
-                          marked={best.line.id}
-                          onOpen={() =>
-                            router.push(`/blocks/${ready.block.id}/topos/${best.view.id}?route=${ready.id}` as Href)
-                          }
-                          topo={best.view}
-                        />
-                      ) : draws ? (
-                        <DrawRow />
-                      ) : undefined
-                    }
-                  />
-                </Stepped>
+                      }
+                      description={ready.description ? <Markdown markdown={ready.description} /> : undefined}
+                      distance={ready.spot && <PlaceDistance front={focused} spot={ready.spot} />}
+                      onBlock={showBlock}
+                      route={ready}
+                      topo={
+                        best ? (
+                          <TopoPicture
+                            lines={best.view.lines}
+                            marked={best.line.id}
+                            onOpen={() =>
+                              router.push(`/blocks/${ready.block.id}/topos/${best.view.id}?route=${ready.id}` as Href)
+                            }
+                            topo={best.view}
+                          />
+                        ) : draws ? (
+                          <DrawRow />
+                        ) : undefined
+                      }
+                    />
+                  </Stepped>
+                ) : (
+                  // On its own, so that the name does not start its placeholders again when it arrives.
+                  <View style={COLUMN}>
+                    <RouteBody onBlock={showBlock} parent={route} route={undefined} />
+                  </View>
+                )}
               </SafeAreaView>
             </ScrollView>
           )}
