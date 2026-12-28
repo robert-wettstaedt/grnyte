@@ -10,7 +10,7 @@ import { openPage } from '../../../pages/onTab'
 import { useGradeScale } from '../../../settings/useGradeScale'
 import { useGrading } from '../../../settings/useGrading'
 import { useLayoutMotion } from '../../../ui/motion/useLayoutMotion'
-import { climbersLoading } from '../../data/climbersLoading'
+import { ascentsLoading } from '../../data/ascentsLoading'
 import { previewOf } from '../../data/preview'
 import { GradeVotes } from '../../votes/GradeVotes'
 import { votesOf } from '../../votes/votesOf'
@@ -26,9 +26,9 @@ interface Props {
 
 const NOTHING = { all: [], community: [], mine: [] }
 
-/** Who climbed a route and the grades they give it, live from the device. */
+/** A route's newest ascents and its grade votes, live from the device. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
-export function RouteClimbers({ onLoading, originalGradeFk, routeId }: Props) {
+export function RouteAscents({ onLoading, originalGradeFk, routeId }: Props) {
   const reader = useReader()
   const { spring } = useLayoutMotion()
   const [open, setOpen] = useState<string>()
@@ -36,7 +36,7 @@ export function RouteClimbers({ onLoading, originalGradeFk, routeId }: Props) {
   const rowOf = useAscentRow(reader, read.media)
   const { grades } = useGrading()
   const scale = useGradeScale()
-  const loading = climbersLoading(read.state, scale, grades)
+  const loading = ascentsLoading(read.state, scale, grades)
   useEffect(() => onLoading(loading), [loading, onLoading])
   const note = noticeOf({
     filter: 'all',
