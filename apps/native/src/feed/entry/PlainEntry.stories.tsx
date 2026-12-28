@@ -22,6 +22,8 @@ const block = { entity: { name: 'Nordblock' }, objectType: 'block' } as const
 
 const meta = {
   args: {
+    gradeOf: () => undefined,
+    imperial: false,
     now: FEED_NOW,
     onMedia: nothing,
     onOpen: nothing,
@@ -60,4 +62,24 @@ export const Deleted: Story = {
 }
 export const WithoutARow: Story = {
   args: { onOpen: undefined, view: cardOf<FeedEntity>({ objectType: 'user', verb: 'leave' }) },
+}
+/** It has no box, so the row that lists the change is one of its own. */
+export const Role: Story = {
+  args: {
+    onOpen: undefined,
+    view: cardOf<FeedEntity>({
+      changes: [
+        {
+          columnName: 'role',
+          newValue: 'region_maintainer',
+          objectId: undefined,
+          objectType: undefined,
+          oldValue: 'region_user',
+        },
+      ],
+      entity: { name: 'Mira' },
+      objectType: 'user',
+      verb: 'update',
+    }),
+  },
 }

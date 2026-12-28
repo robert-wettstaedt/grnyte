@@ -55,3 +55,10 @@ export function useGroupColors() {
   const swapped = useColorScheme() !== 'dark' && IOS
   return swapped ? { group: background, heading, page: surface } : { group: surface, heading, page: background }
 }
+
+/** The colours of groups in a `grouped` sheet. It has the colour of a card, so Apple's are lighter still in dark mode. */
+export function useSheetGroupColors() {
+  const { background, border } = useTheme()
+  const dark = useColorScheme() === 'dark'
+  return IOS && dark ? { group: '#2c2c2e', line: '#545458' } : { group: background, line: border }
+}

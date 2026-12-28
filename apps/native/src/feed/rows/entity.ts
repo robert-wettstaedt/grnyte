@@ -2,6 +2,7 @@ import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card
 import type { CardEntity } from '@grnyte/shared/entities/feed/event/item'
 import type { StoredCoords } from '@grnyte/shared/geo/coords'
 import type { MediaFile } from '../../media/files'
+import type { Changed } from '../change/changed'
 
 export type EntryRow = EventCardView<FeedEntity>['rows'][number]
 
@@ -21,4 +22,11 @@ export interface FeedEntity extends CardEntity {
   routeId?: number
   /** An area that is a sector. */
   sector?: boolean
+}
+
+/** An entry of the feed: the shared card, and what "Show changes" lists. */
+export type FeedView = ViewOf<FeedEntity>
+
+export interface ViewOf<E extends CardEntity> extends EventCardView<E> {
+  changed?: Changed[]
 }

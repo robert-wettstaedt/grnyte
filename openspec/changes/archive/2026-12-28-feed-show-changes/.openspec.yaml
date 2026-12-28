@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-28
+skip_specs: true
+x-issue: 1673
+x-paths:
+  - apps/native/src/feed/**
+  - apps/native/src/ui/group.ts
+  - apps/native/src/ui/sheet/Sheet.tsx
+  - apps/native/AGENTS.md
+  - apps/web/src/lib/entities/feed/event/card/text/storedName.ts
+  - packages/shared/src/entities/feed/event/change/**
+  - packages/shared/src/entities/feed/event/entity.ts
+  - packages/shared/messages/*.json

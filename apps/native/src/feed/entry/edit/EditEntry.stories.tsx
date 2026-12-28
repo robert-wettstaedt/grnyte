@@ -13,7 +13,7 @@ import { EditEntry } from './EditEntry'
 
 type Event = Partial<EventListItem<FeedEntity>>
 const route = (id: number, name: string, more: Event = {}): Event => ({
-  changes: [{ columnName: 'name', newValue: 'b', objectId: undefined, objectType: undefined, oldValue: 'a' }],
+  changes: [{ columnName: 'name', newValue: name, objectId: undefined, objectType: undefined, oldValue: 'Alte Linie' }],
   entity: { gradeFk: 13, name, places: ['Paese', 'Nordblock'], rating: 2 },
   id,
   objectId: id,
@@ -48,6 +48,7 @@ const meta = {
               <PlaceEntry
                 closes={closes}
                 gradeOf={() => '6B'}
+                imperial={false}
                 now={FEED_NOW}
                 onMedia={nothing}
                 onOpen={nothing}
@@ -60,7 +61,17 @@ const meta = {
         )}
       </Reacting>
       <EditEntry last now={FEED_NOW} view={SEVERAL}>
-        {(closes) => <PlainEntry closes={closes} now={FEED_NOW} onMedia={nothing} onReact={nothing} view={SEVERAL} />}
+        {(closes) => (
+          <PlainEntry
+            closes={closes}
+            gradeOf={() => '6B'}
+            imperial={false}
+            now={FEED_NOW}
+            onMedia={nothing}
+            onReact={nothing}
+            view={SEVERAL}
+          />
+        )}
       </EditEntry>
     </>
   ),
@@ -104,7 +115,15 @@ export const Video: Story = {
   args: {
     view: cardOf<FeedEntity>(
       route(1, 'Kante direkt', {
-        changes: [{ columnName: 'source', newValue: 'b', objectId: undefined, objectType: undefined, oldValue: 'a' }],
+        changes: [
+          {
+            columnName: 'source',
+            newValue: 'Ada Beispiel',
+            objectId: undefined,
+            objectType: undefined,
+            oldValue: 'Bo Muster',
+          },
+        ],
         entity: {
           files: [{ ...aFile({ guid: 'v', id: 'v' }), bunnyStreamFk: 'v' }],
           gradeFk: 13,

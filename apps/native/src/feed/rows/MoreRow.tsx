@@ -12,13 +12,14 @@ const INDENT = BADGE + PICTURE_GAP
 
 interface Props {
   expanded: boolean
+  last: boolean
   onToggle: () => void
   /** What stands behind it while it is closed. */
   text: string
 }
 
-/** The last row of an entry's group: it opens the rows the entry leaves out, and closes them again. */
-export function MoreRow({ expanded, onToggle, text }: Props) {
+/** Below the rows of an entry's group: it opens those the entry leaves out, and closes them again. */
+export function MoreRow({ expanded, last, onToggle, text }: Props) {
   const { muted, surface } = useTheme()
   const label = expanded ? m.common_showLess() : text
   return (
@@ -28,7 +29,7 @@ export function MoreRow({ expanded, onToggle, text }: Props) {
       ground={surface}
       indent={INDENT}
       label={label}
-      last
+      last={last}
       onToggle={onToggle}
       testID="moreRows"
     >

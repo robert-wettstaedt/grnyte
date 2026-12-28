@@ -30,6 +30,8 @@ const FIVE = [route(1, 'Riss'), route(2, 'Dach'), route(3, 'Platte'), route(4, '
 
 const meta = {
   args: {
+    gradeOf: () => '6B',
+    imperial: false,
     now: FEED_NOW,
     onMedia: nothing,
     onReact: nothing,
@@ -43,4 +45,14 @@ type Story = StoryObj<typeof meta>
 
 export const One: Story = {}
 export const WithClaim: Story = { args: { view: cardOf<FeedEntity>(route(1, 'Riss', true)) } }
+const renamed = (id: number, name: string) => ({
+  ...route(id, name),
+  changes: [{ columnName: 'name', newValue: name, objectId: undefined, objectType: undefined, oldValue: 'Alt' }],
+  verb: 'update' as const,
+})
+/** The last row of the box lists what changed, also below the line that opens more rows. */
+export const Edited: Story = { args: { view: cardOf<FeedEntity>(renamed(1, 'Riss')) } }
+export const EditedWithMore: Story = {
+  args: { view: cardOf<FeedEntity>(...FIVE.slice(1), renamed(1, 'Riss')) },
+}
 export const WithMore: Story = { args: { view: cardOf<FeedEntity>(...FIVE) } }

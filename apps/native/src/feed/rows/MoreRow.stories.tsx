@@ -5,7 +5,7 @@ import { nothing } from '../../auth/story.harness'
 import { MoreRow } from './MoreRow'
 
 const meta = {
-  args: { expanded: false, onToggle: nothing, text: '2 more · 1 photo' },
+  args: { expanded: false, last: true, onToggle: nothing, text: '2 more · 1 photo' },
   component: MoreRow,
   decorators: [
     (Story) => (

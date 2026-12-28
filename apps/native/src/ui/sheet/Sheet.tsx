@@ -10,6 +10,8 @@ import { useTheme } from '../../theme/useTheme'
 
 export interface SheetProps {
   children: ReactNode
+  /** Its content stands in groups (`useSheetGroupColors`), which vanish on iOS's own ground at full height. */
+  grouped?: boolean
   onClose: () => void
   open: boolean
   /** Half the screen and then all of it, for a list that scrolls and pads its end by the safe area. Else as high as
@@ -26,7 +28,7 @@ const TO_THE_EDGE = [ignoreSafeArea({ edges: 'bottom', regions: 'container' })]
 const WIDTH: ViewStyle = Platform.OS === 'android' ? { alignSelf: 'center', maxWidth: 640, width: '100%' } : {}
 
 /** The system's sheet over the page, for a part of it that needs no address of its own. */
-export function Sheet({ children, onClose, open, tall = false, title }: SheetProps) {
+export function Sheet({ children, grouped = false, onClose, open, tall = false, title }: SheetProps) {
   const { surface } = useTheme()
   // Half of a phone on its side has no room for a list, so there it opens at its full height.
   const low = useWindowSize().height === 'compact'
@@ -60,8 +62,8 @@ export function Sheet({ children, onClose, open, tall = false, title }: SheetPro
       // inside the sheet: iOS stops a list from scrolling while a view above it has the touch.
       <View onStartShouldSetResponder={() => true} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
         <BottomSheet
-          // Material's own would be gray beside the app's violet. On iOS the sheet is glass.
-          backgroundStyle={Platform.OS === 'android' ? { backgroundColor: surface } : undefined}
+          // Material's own would be gray beside the app's violet. On iOS the sheet is glass, unless grouped.
+          backgroundStyle={grouped || Platform.OS === 'android' ? { backgroundColor: surface } : undefined}
           enablePanDownToClose
           index={-1}
           // There a list runs on below the system's bar and keeps its own room. Android's sheet keeps clear of the bar and

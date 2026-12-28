@@ -982,6 +982,7 @@
   "events_changeLocationRemoved": "Location removed",
   "events_changeLocationSet": "Location set",
   "events_changeLocationUpdated": "Location updated",
+  "events_changeSpoken": "{field}: from {before} to {after}",
   "events_changeTagAdded": "Added {tag}",
   "events_changeTagRemoved": "Removed {tag}",
   "events_changeTopoLineAdded": "Drew {route}",
@@ -992,6 +993,7 @@
   "events_changeTopoPhotoReplaced": "Photo replaced",
   "events_changeTopoReordered": "Photos reordered",
   "events_changeTopoUpdated": "Topo redrawn",
+  "events_changesTitle": "Changes",
   "events_compareCharacters": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
