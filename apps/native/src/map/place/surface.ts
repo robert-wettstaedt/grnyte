@@ -87,6 +87,10 @@ const room = ({ bottom, height, top }: Window, os: string) =>
 export const lowest = (header: number, window: Window, os: string) =>
   Math.min((header + window.bottom - room(window, os).below) / room(window, os).full, 0.5)
 
+/** Whether iOS draws a sheet this tall solid, not as glass: from about midway between half and full, as measured on iOS 27. */
+export const turnsSolid = (sheet: number, { height, top }: Pick<Window, 'height' | 'top'>) =>
+  sheet > (height - top) * 0.75
+
 /** What an open place covers of the map. A sheet at full height counts as at half: nobody sees the map then. */
 export function coveredBy(
   { header, rest, surface, window }: { header: number; rest: number; surface: Surface; window: Window },

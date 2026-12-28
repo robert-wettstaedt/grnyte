@@ -175,7 +175,7 @@ By concern, no barrels:
   Android. `PillField` alone is also the map's search there.
 - `src/ui/sheet/`: `DetailsSheet`, details that never cover what they belong to: a sheet with four heights that
   moves and scales what stands above it, or a panel beside it where the window is wide or low (`layout.ts`). It has no header: the page's holds the title. The
-  system's sheets report no position while dragged, so it is a view; its rules are `heights.ts`. Nearly solid, so an enlarged
+  system's sheets report no position while dragged, on iOS only their height, so it is a view; its rules are `heights.ts`. Nearly solid, so an enlarged
   photo shows through, and not glass: over a black page glass turns grey under dark text.
 - `src/topo/`: a topo's photo with its route lines. `data/topoQuery.ts` reads a block's topos, `drawing/draw.ts`
   turns the shared path model into what `TopoDrawing` paints with `react-native-svg`, and `drawing/hit.ts` finds the
@@ -413,6 +413,8 @@ Storybook on the simulator and on devices.
   - iOS back buttons show the symbol alone, as Apple's guidelines say: a new `Stack` whose pages go back takes `backBar` or
     `headerBackButtonDisplayMode: 'minimal'`.
   - A half-high sheet is glass on iOS, which the router's own page background covers: `SHEET_LOOK` takes that away.
+    Midway to full height the system turns it solid without a word. `onLayout` of its page tells each height of a pull, and
+    `turnsSolid` from where on it is solid.
   - `@expo/ui`'s shared `Picker` hides its value from VoiceOver: `PickerRow` is SwiftUI's own on iOS, and a row
     with a menu on Android.
   - A screen reader finds what lies on top, touchable or not: a view over the whole map took the place of the row's buttons.
