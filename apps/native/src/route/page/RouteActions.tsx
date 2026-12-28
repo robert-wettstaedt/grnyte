@@ -48,7 +48,14 @@ export function RouteActions({ entries, onShowOnMap, route: { id, spot } }: Prop
       }
       screen="route"
     >
-      <MoreMenu entries={entries} onSelect={notYet} screen="route" />
+      <MoreMenu
+        entries={entries}
+        onSelect={(entry) => {
+          // Only a block's menu has it.
+          if (entry !== 'move-on-map') notYet(entry)
+        }}
+        screen="route"
+      />
     </ActionRow>
   )
 }

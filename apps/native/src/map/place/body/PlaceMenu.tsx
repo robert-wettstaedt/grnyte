@@ -20,7 +20,11 @@ export function PlaceMenu({ details: { blocks, kind, owner }, id }: { details: D
           ? blockMenu(access, userId, owner)
           : areaMenu(access, userId, { ...owner, blockCount: blocks.length, type: kind })
       }
-      onSelect={(entry) => (entry === 'edit' ? openForm(`/${isBlock ? 'blocks' : 'areas'}/${id}/edit`) : notYet(entry))}
+      onSelect={(entry) => {
+        if (entry === 'edit') openForm(`/${isBlock ? 'blocks' : 'areas'}/${id}/edit`)
+        else if (entry === 'move-on-map') openForm(`/blocks/${id}/location`)
+        else notYet(entry)
+      }}
       screen={kind}
     />
   )

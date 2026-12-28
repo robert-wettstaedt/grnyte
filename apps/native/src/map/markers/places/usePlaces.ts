@@ -3,10 +3,18 @@ import { usePowerSync, useQuery } from '@powersync/react'
 import { useEffect, useMemo, useState } from 'react'
 import { m } from '../../../paraglide/messages'
 import { useSynced } from '../../../sync/read/useSynced'
-import type { Matches } from '../../explore/match/useMatches'
 import { entityOf } from '../../explore/open/open'
 import { comparing } from '../../rows'
-import { locate, narrow, placesOf, type AreaRow, type BlockRow, type Located, type Place } from './places'
+import {
+  locate,
+  narrow,
+  placesOf,
+  type AreaRow,
+  type BlockRow,
+  type Located,
+  type Narrowing,
+  type Place,
+} from './places'
 
 const NONE: Located[] = []
 
@@ -14,9 +22,9 @@ const NONE: Located[] = []
  *  both reads have answered: blocks drawn before their areas would show every outer area, then regroup. */
 // fallow-ignore-next-line complexity -- CRAP only: a hook over live reads, its rules are tested beside it
 export function usePlaces(
-  matches: Matches | undefined,
+  matches: Omit<Narrowing, 'open'> | undefined,
   open: string | undefined,
-): undefined | { areas: readonly AreaRow[]; places: Place[] } {
+): undefined | { areas: readonly AreaRow[]; located: readonly Located[]; places: Place[] } {
   const blocks = useQuery<BlockRow>(MAP_SQL, [], { rowComparator: BLOCKS })
   const areas = useQuery<AreaRow>(AREA_MAP_SQL, [], { rowComparator: AREAS })
   // By hand: the compiler holds no value built from an object made here, and a large region takes long to lay out.
@@ -34,7 +42,7 @@ export function usePlaces(
   // The first sync: no rows are not an empty guidebook yet, and blocks can come before their areas.
   const early = blocks.data.length === 0 ? !empty : areas.data.length === 0
   if (matches == null || blocks.isLoading || areas.isLoading || early) return undefined
-  return { areas: areas.data, places }
+  return { areas: areas.data, located, places }
 }
 
 /** Whether the guidebook is known to hold no block, asked while a watched read has none. Read once its stream has synced: a watched read still holds its

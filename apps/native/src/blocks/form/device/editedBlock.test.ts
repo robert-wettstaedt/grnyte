@@ -3,7 +3,7 @@ import { enqueue } from '@grnyte/shared/queue/queue'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
-import { readEditedBlock } from './editedBlock'
+import { pinOf, readEditedBlock, readLocatedBlock } from './editedBlock'
 
 const ARCH = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d75'
 const UNNAMED = '1e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d75'
@@ -54,4 +54,49 @@ it('does not wait while an edit of it is queued', async () => {
   )
 
   expect(await readEditedBlock(db, ARCH, true)).toMatchObject({ name: 'Arch' })
+})
+
+const addSpot = (estimated: number) =>
+  db.execute(
+    'insert into geolocations (id, nid, lat, long, estimated, block_fk, region_fk) values (uuid(), 4, 50.5, 8.25, ?, 7, 1)',
+    [estimated],
+  )
+/** By its number and by its uuid. */
+const pins = async () => {
+  const rows = [await readEditedBlock(db, '7', true), await readEditedBlock(db, ARCH, true)]
+  return rows.map((row) => row && pinOf(row))
+}
+
+it.each([
+  [0, false],
+  [1, true],
+])('reads the location with its mark as a rough guess: %i', async (stored, estimated) => {
+  await addSpot(stored)
+  await db.execute('update blocks set geolocation_fk = 4 where nid = 7')
+
+  expect(await pins()).toEqual(Array(2).fill({ estimated, lat: 50.5, long: 8.25 }))
+})
+
+it('tells a block without a location from one whose location is not on the device', async () => {
+  await addSpot(0)
+  expect(await pins()).toEqual([null, null])
+
+  await db.execute('update blocks set geolocation_fk = 5 where nid = 7')
+  expect(await pins()).toEqual([undefined, undefined])
+})
+
+it('reads a location that was set offline and is not uploaded', async () => {
+  const args = { areaId: '3', estimated: 'true', id: '7', lat: '50.5', long: '8.25', was: { pin: null } }
+  await enqueue(db, 'blocks.update', blockQueue, args, 'account')
+
+  expect(await pins()).toEqual(Array(2).fill({ estimated: true, lat: 50.5, long: 8.25 }))
+})
+
+it('waits, for the map alone, while the location is not on the device', async () => {
+  await db.execute('update blocks set geolocation_fk = 5 where nid = 7')
+  expect(await readLocatedBlock(db, '7', true)).toBeUndefined()
+
+  await db.execute('update blocks set geolocation_fk = null where nid = 7')
+  expect(await readLocatedBlock(db, '7', true)).toMatchObject({ name: 'The Arch' })
+  expect(await readLocatedBlock(db, '8', true)).toBeNull()
 })

@@ -2,10 +2,11 @@ import { settle, type Refusal } from '@grnyte/shared/queue/queue'
 import { nativeQueueable } from '@grnyte/shared/queue/queueable'
 import { readRefusals } from '@grnyte/shared/queue/refusals'
 import { usePowerSync, useStatus } from '@powersync/react'
-import { useSegments } from 'expo-router'
+import { usePathname } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { AccessibilityInfo, AppState, ScrollView, Share, StyleSheet, useWindowDimensions } from 'react-native'
 import { useKeyboard } from '../../forms/useKeyboard'
+import { isForm } from '../../map/place/surface'
 import { m } from '../../paraglide/messages'
 import type { Locale } from '../../paraglide/runtime'
 import { refusalLines } from '../../sync/refusal'
@@ -27,8 +28,8 @@ export function RefusalNotices({ locale }: { locale: Locale }) {
   const undos = useRef<number[]>([])
   const [sharing, setSharing] = useSharing()
   const typing = useKeyboard() != null
-  // It would cover the form's last fields.
-  const filling = useSegments()[0] === '(modals)'
+  // It would cover the form's last fields, or its map's buttons.
+  const filling = isForm(usePathname())
   // Away while the keyboard is up, which leaves no room for both, and under the share sheet, which iOS draws below it.
   const hidden = sharing || typing || filling
   const shown = refusals.filter(({ id }) => !discarded.includes(id))

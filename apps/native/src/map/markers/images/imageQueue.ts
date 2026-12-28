@@ -11,8 +11,8 @@ export interface Picture {
   shown: boolean
 }
 
-/** The next group to hand to the map, of those not `sent` yet: everything `ready` (drawn by an earlier map) at once,
- *  else a small group to draw. Over a hundred new images in one frame froze a pinch on the web. */
+/** The next group for the map, those that show now first: all that are `ready` (drawn by an earlier map), else a few to
+ *  draw. Android takes seconds to read a region's images, and over a hundred new ones in one frame froze a pinch. */
 export function nextPictures(
   wanted: Picture[],
   sent: ReadonlySet<string>,
@@ -20,7 +20,8 @@ export function nextPictures(
   ready: { has: (name: string) => boolean } = NONE,
 ): Picture[] {
   const waiting = wanted.filter(({ name }) => !sent.has(name))
-  const known = waiting.filter(({ name }) => ready.has(name))
+  const showing = waiting.filter(({ shown }) => shown)
+  const known = (showing.length > 0 ? showing : waiting).filter(({ name }) => ready.has(name))
   return known.length > 0 ? known : waiting.slice(0, size)
 }
 

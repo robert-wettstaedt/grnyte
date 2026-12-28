@@ -38,6 +38,18 @@ it('does not take the row from before the save for the other version', () => {
   expect(arrived(refusal(), SEED)[0].theirs).toBeUndefined()
 })
 
+it('waits for a field that is not known yet, and takes the others', () => {
+  const held = refused(
+    [],
+    [conflict(), conflict('pin')],
+    { ...SEED, pin: { lat: 47, long: 8 } },
+    { ...MINE, pin: null },
+  )
+  const [name, pin] = arrived(held, { ...THEIRS, pin: undefined })
+  expect(name.theirs).toBe('North wall')
+  expect(pin).not.toHaveProperty('theirs')
+})
+
 it('changes sides there and back without losing the own text', () => {
   const there = picked(open(), 'name', 'theirs')
   expect(there.value).toBe('North wall')

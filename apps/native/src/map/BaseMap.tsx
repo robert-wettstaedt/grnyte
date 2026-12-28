@@ -8,7 +8,10 @@ import { baseStyle, switchedLayers } from './style'
 import { retryCacheSize } from './tiles/setup'
 import { useScheme } from './useMapTheme'
 
-interface Props extends Pick<MapProps, 'onPress' | 'onRegionDidChange' | 'onRegionIsChanging' | 'onRegionWillChange'> {
+interface Props extends Pick<
+  MapProps,
+  'androidView' | 'onPress' | 'onRegionDidChange' | 'onRegionIsChanging' | 'onRegionWillChange'
+> {
   /** Points at the bottom that something else covers. */
   bottom?: number
   children?: ReactNode

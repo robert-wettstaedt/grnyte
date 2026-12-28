@@ -1,28 +1,15 @@
 import { Stack, useSegments } from 'expo-router'
-import { useEffect, type ComponentProps } from 'react'
-import { Platform, useWindowDimensions, View } from 'react-native'
+import { useEffect } from 'react'
+import { Platform, View } from 'react-native'
 import { usePlacesOpen } from '../map/place/places'
-import { surfaceOf } from '../map/place/surface'
-import { SHEET_LOOK } from '../map/sheet/SheetStack'
+import { useMapSheet } from '../map/sheet/useMapSheet'
 import { BAR_GROUND } from '../media/viewer/bar/BarFade'
 import { showSegments } from '../pages/onTab'
-
-/** Over the map, which stays in view above it. */
-const MAP_SHEET: ComponentProps<typeof Stack.Screen>['options'] = {
-  ...SHEET_LOOK,
-  presentation: 'formSheet',
-  sheetGrabberVisible: true,
-  // The router says no for every Android screen, and our patch of the sheets takes that for one that stays.
-  unstable_nativeProps: { gestureEnabled: true },
-}
 
 /** The app's screens above the tabs, and how each comes up. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; checked on devices
 export function AppStack() {
-  // On a phone held sideways the lower height shows hardly more than the title. iOS fills the screen there by itself.
-  // Two heights there too: with another number of them a sheet that stands while the phone turns stops the app.
-  const short = surfaceOf(useWindowDimensions()) === 'card' && Platform.OS === 'android'
-  const lists = { ...MAP_SHEET, sheetAllowedDetents: short ? [0.9, 0.9] : [0.4, 0.9] }
+  const { filter, lists } = useMapSheet()
   const segments = useSegments()
   // A page opened from here on goes onto the tab that shows.
   useEffect(() => showSegments(segments), [segments])
@@ -70,9 +57,14 @@ export function AppStack() {
         name="(modals)"
         options={{ animation: Platform.select({ android: 'slide_from_bottom' }), presentation: 'modal' }}
       />
+      {/* Not among the forms: a drag on the map would pull their sheet down. */}
+      <Stack.Screen
+        name="blocks/[id]/location"
+        options={{ animation: Platform.select({ android: 'slide_from_bottom' }), presentation: 'fullScreenModal' }}
+      />
       <Stack.Screen name="map-layers" options={lists} />
       <Stack.Screen name="map-credits" options={lists} />
-      <Stack.Screen name="map-filter" options={{ ...MAP_SHEET, sheetAllowedDetents: short ? [1, 1] : [0.5, 1] }} />
+      <Stack.Screen name="map-filter" options={filter} />
       {/* No `redirectTo`: a link to it is ignored, and the page being read stays. */}
       <Stack.Protected guard={false}>
         <Stack.Screen name="signed-out" />

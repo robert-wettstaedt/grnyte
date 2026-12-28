@@ -1,6 +1,6 @@
 import { usePathname } from 'expo-router'
 import { createContext, use, type ReactNode } from 'react'
-import { locating, mapInView } from '../../place/surface'
+import { locating, mapInView, spotMap } from '../../place/surface'
 import { useLocation, type MapLocation } from './useLocation'
 
 const LocationContext = createContext<MapLocation | null>(null)
@@ -9,7 +9,7 @@ const LocationContext = createContext<MapLocation | null>(null)
 export function LocationProvider({ children }: { children: ReactNode }) {
   const path = usePathname()
   // A route's page needs no compass, whose every step would draw the map below it again.
-  const location = useLocation(locating(path), mapInView(path))
+  const location = useLocation(locating(path), mapInView(path) || spotMap(path))
   return <LocationContext value={location}>{children}</LocationContext>
 }
 

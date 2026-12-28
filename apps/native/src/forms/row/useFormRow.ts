@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { isOffline } from '../../sync/read/offline'
 
 /** Reads a form's row by its number or uuid: `null` when the device has none, `undefined` to wait for a better copy. */
-type Read<Row> = (db: AbstractPowerSyncDatabase, key: string, online: boolean) => Promise<null | Row | undefined>
+export type Read<Row> = (db: AbstractPowerSyncDatabase, key: string, online: boolean) => Promise<null | Row | undefined>
 
 // Read, not watched: a watch is late when its stream has synced. `read` is a module's own function, or each render reads.
 /** The row a form is about, which `stream` brings: `undefined` while it may still arrive, `null` once known to be missing. */

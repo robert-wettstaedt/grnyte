@@ -7,12 +7,11 @@ import { CheckContext } from './fields/check/CheckContext'
 import { FormBody } from './FormBody'
 import { useFormCheck } from './useFormCheck'
 
-const NONE: Action = { label: '', onPress: () => undefined }
-
 /** A form in the `(modals)` group, or one step of it: the platform's top bar over a group of fields. */
 export function FormScreen({
   action,
   children,
+  moves,
   onCancel,
   refusal,
   subtitle,
@@ -22,6 +21,8 @@ export function FormScreen({
   action?: Action
   /** Fields from `fields/`. */
   children: ReactNode
+  /** As in `Body`. */
+  moves?: number
   /** Left out on a later step, whose bar carries the system's back button instead. */
   onCancel?: () => void
   /** Shown at the field it names, or in a dialog when no field of the page has that name. */
@@ -30,13 +31,13 @@ export function FormScreen({
   subtitle?: ReactElement | string
   title: string
 }) {
-  const { check, press } = useFormCheck(action ?? NONE, refusal)
+  const { check, press } = useFormCheck(action, refusal)
   const { fontScale, width } = useWindowDimensions()
   // Android's bar would cut the title: 145 for what keeps its size, 180 for a title and an action that grow with the text.
   const titleBelow = Platform.OS === 'android' && width < 145 + 180 * fontScale
   return (
     <>
-      <FormBody busy={action?.busy ?? false} subtitle={subtitle} title={titleBelow ? title : undefined}>
+      <FormBody busy={action?.busy ?? false} moves={moves} subtitle={subtitle} title={titleBelow ? title : undefined}>
         <CheckContext value={check}>{children}</CheckContext>
       </FormBody>
       <FormBar

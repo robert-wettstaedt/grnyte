@@ -20,7 +20,7 @@ const STALE = 20_000
 export const isStale = (seen: number, now: number) => now - seen > STALE
 
 /** Milliseconds after which a position says nothing about where the reader is now. */
-const OLD = 600_000
+export const OLD = 600_000
 
 export const isOld = (taken: number, now: number) => now - taken > OLD
 
