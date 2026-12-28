@@ -68,10 +68,9 @@ const render = (secrets) => [HEADER, ...secrets.map((secret) => `${secret.key}="
 // the VPS's half. deploy-vps.yml sends exactly those to the VPS, so exactly those stay off Vercel. The app reads
 // PUBLIC_POWERSYNC_URL and nothing else of it.
 const isVpsOnly = (key) => key.startsWith('PS_')
-// Also kept off Vercel: what the workflows use on the VPS (SSH access, the backup's database URL), the e2e login,
-// and the retired ZERO_* secrets until the teardown deletes them; the app reads none of these.
-const isOffVercel = (key) =>
-  isVpsOnly(key) || key.startsWith('VPS_') || key.startsWith('E2E_') || key.startsWith('ZERO_')
+// Also kept off Vercel: what the workflows use on the VPS (SSH access, the backup's database URL) and the e2e login;
+// the app reads none of these.
+const isOffVercel = (key) => isVpsOnly(key) || key.startsWith('VPS_') || key.startsWith('E2E_')
 
 /**
  * The project's secrets as `<uuid> > KEY` lines, which is exactly the input format
@@ -211,10 +210,8 @@ async function selftest() {
   // The Vercel/VPS seam, in both directions: what one side keeps, the other drops.
   assert.deepEqual(['PS_ADMIN_TOKEN', 'PUBLIC_POWERSYNC_URL', 'DATABASE_URL'].filter(isVpsOnly), ['PS_ADMIN_TOKEN'])
   assert.deepEqual(
-    ['VPS_SSH_KEY', 'VPS_BACKUP_DB_URL', 'E2E_PASSWORD', 'ZERO_UPSTREAM_DB', 'NEXTCLOUD_URL', 'DATABASE_URL'].filter(
-      isOffVercel,
-    ),
-    ['VPS_SSH_KEY', 'VPS_BACKUP_DB_URL', 'E2E_PASSWORD', 'ZERO_UPSTREAM_DB'],
+    ['VPS_SSH_KEY', 'VPS_BACKUP_DB_URL', 'E2E_PASSWORD', 'NEXTCLOUD_URL', 'DATABASE_URL'].filter(isOffVercel),
+    ['VPS_SSH_KEY', 'VPS_BACKUP_DB_URL', 'E2E_PASSWORD'],
   )
 
   console.error('selftest ok')

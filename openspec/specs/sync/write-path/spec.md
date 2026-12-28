@@ -71,20 +71,6 @@ A request whose write id was recorded for another caller or for another mutator 
 - **WHEN** member B sends a write with an id that a write of member A recorded
 - **THEN** B's request is refused, B learns nothing of A's answer, and nothing is written
 
-### Requirement: The same rules decide a write on either route
-
-A mutator SHALL apply the same permission gate, the same row-level security and the same validation whether its write arrives through zero-cache or through the write route. CI SHALL run every test that writes through a mutator once through each route on every pull request.
-
-#### Scenario: A member without edit rights
-
-- **WHEN** a member who may not edit a route sends `routes.update` through the write route
-- **THEN** it is refused as it is through zero-cache, and the route is unchanged
-
-#### Scenario: A mutator that differs on the write route
-
-- **WHEN** a pull request makes a mutator answer differently through the write route than through zero-cache, and a test covers it
-- **THEN** CI fails on that pull request
-
 ### Requirement: A refusal reaches the client in the application's own words
 
 A refused write SHALL answer with the application's message for the refusal and, where it concerns one field, that field. Text the application did not write, such as a database error, SHALL be replaced by the general failure message.
