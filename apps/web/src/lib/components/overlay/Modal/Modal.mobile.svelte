@@ -16,6 +16,7 @@
   import { createPillSurface } from '$lib/ui/connectivity/pill.svelte'
   import { Portal } from '@skeletonlabs/skeleton-svelte'
   import { BottomSheet } from 'svelte-bottom-sheet'
+  import { scrimLevel } from './layout/depth'
   import type { MobileProps } from './types'
 
   let {
@@ -26,6 +27,7 @@
     footer,
     headerLeft,
     headerRight,
+    held = false,
     open = $bindable(),
     snapPoints = [0.5],
     subtitle,
@@ -44,15 +46,8 @@
   // This sheet's own pill: what it renders holds it, drawn above its own backdrop.
   const pill = createPillSurface()
 
-  /**
-   * The scrim's z-index, its sheet one above, ten per level of `depth`.
-   *
-   * Inline rather than a class per tier, because the depth is not bounded: a sheet opens the
-   * activity log, which opens a comment thread, which opens the list of who reacted. The base
-   * clears the map's persistent area panel (z-50). Only sheets with a scrim are raised; without
-   * one there is nothing to cover and the library's own z-index is right.
-   */
-  const scrim = $derived(60 + depth * 10)
+  // Only sheets with a scrim are raised; without one there is nothing to cover and the library's own z-index is right.
+  const scrim = $derived(scrimLevel(depth))
 
   /** Whether the press that is about to become a click went down on the scrim itself. */
   let pressedOnOverlay = $state(false)
@@ -231,7 +226,8 @@
 {/snippet}
 
 <Portal>
-  <BottomSheet {settings} bind:isSheetOpen={sheetOpen} onclose={settle}>
+  <!-- `held` joins here, not in `settings`: the library appends to `snapPoints`, so deriving that again changes its height. -->
+  <BottomSheet settings={{ ...settings, disableClosing: held }} bind:isSheetOpen={sheetOpen} onclose={settle}>
     {#if backdrop}
       <!-- Scrim behind the sheet; tap to dismiss. stopPropagation keeps the tap from
            reaching the map panel's document-click handler (which would collapse it). -->

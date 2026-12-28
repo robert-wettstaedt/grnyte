@@ -6,12 +6,13 @@
   import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte'
   import { untrack, type Snippet } from 'svelte'
   import type { HTMLButtonAttributes } from 'svelte/elements'
+  import { getEnclosingModal, scrimLevel } from './Modal/layout/depth'
   import { returnFocus } from './returnFocus'
 
   type Action = () => Promise<unknown> | void
 
-  // Where focus goes back to is decided here, so a caller cannot pass the library's own options for it.
-  interface Props extends Omit<DialogRootProps, 'finalFocusEl' | 'restoreFocus'> {
+  // Decided here, so a caller cannot pass the library's own: where focus goes back to, and a press beside the card.
+  interface Props extends Omit<DialogRootProps, 'closeOnInteractOutside' | 'finalFocusEl' | 'restoreFocus'> {
     content?: Snippet
     /** The main action deletes, removes or leaves, so it renders in the error colour. */
     destructive?: boolean
@@ -42,6 +43,13 @@
     ownOpen = details.open
     props.onOpenChange?.(details)
   }
+
+  // In a sheet or panel: above it, and holding it open for as long as this is.
+  const sheet = getEnclosingModal()
+  const stacking = sheet && `z-index: ${scrimLevel(sheet.depth)}`
+  $effect(() => {
+    if (open) return sheet?.hold()
+  })
 
   // Not the library's own return: it reads our props at that point, and the row that owns them may be gone.
   let header: HTMLElement | undefined
@@ -84,15 +92,21 @@
   </button>
 {/snippet}
 
-<Dialog {...props} {open} onOpenChange={setOpen} restoreFocus={false}>
+<!-- In a sheet, the backdrop closes it on the finished tap: the library closes on the press, and its click would then
+     reach the sheet, which takes pointer events again while the page under a dialog has none. -->
+<Dialog {...props} {...sheet && { closeOnInteractOutside: false }} {open} onOpenChange={setOpen} restoreFocus={false}>
   {#if trigger != null}
     <Dialog.Trigger element={trigger} onclick={(event) => (pressed = event.currentTarget)} />
   {/if}
 
   <Portal>
-    <Dialog.Backdrop class="bg-surface-50-950/50 fixed inset-0 z-50 backdrop-blur-sm" />
+    <Dialog.Backdrop
+      class="bg-surface-50-950/50 fixed inset-0 z-50 backdrop-blur-sm {sheet ? 'pointer-events-auto' : ''}"
+      style={stacking}
+      onclick={() => sheet && setOpen({ open: false })}
+    />
 
-    <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4" style={stacking}>
       <Dialog.Content
         class="card bg-surface-100-900 max-h-[90vh] w-full space-y-4 overflow-y-auto p-4 shadow-xl {secondary == null
           ? 'md:w-md'

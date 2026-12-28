@@ -112,6 +112,14 @@
     const day = sheet.day
     return sessions.find((session) => session.day === day) ?? null
   })
+  const closeSheet = () => {
+    if (sheet?.kind === 'day') selectedDay = null
+    sheet = null
+  }
+  // Cleared, not only hidden: an ascent that syncs in for that day later would open the panel again.
+  $effect(() => {
+    if (sheet?.kind === 'day' && daySession == null) closeSheet()
+  })
 
   const sheetTitle = $derived(
     sheet?.kind === 'grade' ? sheet.grade.label : sheet?.kind === 'day' ? dayAgo(sheet.day) : '',
@@ -366,14 +374,12 @@
   {/if}
 
   <!-- Detail sheet: routes behind a tapped histogram bar, or a tapped day's ascents
-       (with their media). Bottom-sheet on mobile, centered dialog on desktop. -->
+       (with their media), closing with the last of them. Bottom-sheet on mobile, centered dialog on desktop. -->
   <Modal
     bind:open={
-      () => sheet !== null,
+      () => sheet != null,
       (value) => {
-        if (value) return
-        if (sheet?.kind === 'day') selectedDay = null
-        sheet = null
+        if (!value) closeSheet()
       }
     }
     backdrop
