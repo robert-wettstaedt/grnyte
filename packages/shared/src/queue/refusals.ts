@@ -1,5 +1,6 @@
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
-import type { Conflict, QueueEntry, Refusal } from '#queue/queue'
+import { parseConflicts } from '#forms/conflicts'
+import type { QueueEntry, Refusal } from '#queue/queue'
 
 type Row = Pick<Refusal, 'args' | 'field' | 'id' | 'message' | 'name'> & {
   cause: null | string
@@ -31,7 +32,7 @@ export async function readRefusals(
       return {
         ...row,
         args: writes?.at(-1) ?? row.args,
-        conflicts: conflicts == null ? undefined : (JSON.parse(conflicts) as Conflict[]),
+        conflicts: parseConflicts(conflicts),
         dependents: entry?.keepsGroup ? group.length - 1 : undefined,
         href: await entry?.reopen(args, db, row.field),
         subject: await entry?.describe?.(args, db),

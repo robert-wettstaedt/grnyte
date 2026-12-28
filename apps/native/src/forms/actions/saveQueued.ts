@@ -1,4 +1,5 @@
-import { answerOf, enqueue, settleShown, type QueueEntry } from '@grnyte/shared/queue/queue'
+import { parseConflicts } from '@grnyte/shared/forms/conflicts'
+import { answerOf, enqueue, settleShown, type Conflict, type QueueEntry } from '@grnyte/shared/queue/queue'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import type { Refusal } from '../../auth/api'
 import { reason } from '../../sync/refusal'
@@ -6,8 +7,8 @@ import { reason } from '../../sync/refusal'
 /** As the PWA's. */
 const ANSWER_WAIT_MS = 10_000
 
-/** `waiting`: stored on this device, without the server's answer yet. */
-export type Saved = { refusal: Refusal } | { waiting: boolean }
+/** `waiting`: stored on this device, without the server's answer yet. `conflicts`: the fields someone else changed first. */
+export type Saved = { conflicts?: Conflict[]; refusal: Refusal } | { waiting: boolean }
 
 /** The form that saves. `onStored`: the write is on this device, so leaving loses nothing from now on. */
 export interface SavingForm {
@@ -36,5 +37,8 @@ export async function saveQueued<Args>(
   if (!refused || form.isOpen())
     void settleShown(db, id, entry, args).catch((cause: unknown) => console.error('[form] answer kept', cause))
   if (!refused) return { waiting: false }
-  return { refusal: { code: 'refused', field: answer.field ?? undefined, message: reason(answer.message ?? null) } }
+  return {
+    conflicts: parseConflicts(answer.conflicts),
+    refusal: { code: 'refused', field: answer.field ?? undefined, message: reason(answer.message ?? null) },
+  }
 }
