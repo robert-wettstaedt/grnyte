@@ -3,27 +3,22 @@ import { useEffect, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { useReader } from '../../account/useReader'
-import { useNow } from '../../i18n/ago'
 import { useReducedMotion } from '../../loading/reducedMotion'
-import { Markdown } from '../../markdown/Markdown'
-import { openMedia } from '../../media/open'
 import { m } from '../../paraglide/messages'
 import { GradeTag } from '../../route/GradeTag'
 import { useGradeOf } from '../../settings/useGradeOf'
 import { useBarInset } from '../../shell/barInset'
 import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
-import { notYet } from '../../ui/notYet'
 import { AscentList } from '../list/AscentList'
 import type { TypeFilter as Filter } from '../list/filter'
 import { TypeFilter } from '../list/TypeFilter'
-import { ascentActions } from '../row/actions'
 import { AscentRow } from '../row/AscentRow'
+import { useAscentRow } from '../row/useAscentRow'
 import { ASCENT_TYPES } from '../types'
 import { noticeOf } from './notice'
 import { useRouteAscents } from './useRouteAscents'
 
-const GAP = { delete: 'ascent-delete', edit: 'ascent-edit', report: 'report' } as const
 /** The linked row stays marked this long. */
 const MARKED_MS = 2000
 
@@ -35,10 +30,10 @@ export function AscentsScreen() {
   const inset = useBarInset()
   const still = useReducedMotion()
   const reader = useReader()
-  const now = useNow()
   const [filter, setFilter] = useState<Filter>('all')
   const read = useRouteAscents(Number(params.id), reader.id, filter)
   const gradeOf = useGradeOf()
+  const rowOf = useAscentRow(reader, read.media)
   const linked = read.all.find(({ id }) => String(id) === params.ascent)?.uuid
   // Until the reader opens a row, the linked one is open. Another link on the same page starts anew.
   const [open, setOpen] = useState<{ link: string | undefined; uuid: string | undefined }>()
@@ -94,20 +89,12 @@ export function AscentsScreen() {
           notice={notice && { ...notice, announce: focused }}
           renderRow={(ascent, { first, last }) => (
             <AscentRow
-              actions={ascentActions(reader.access, reader.id, ascent)}
-              ascent={ascent}
+              {...rowOf(ascent)}
               expanded={ascent.uuid === expanded}
               first={first}
-              gradeOf={gradeOf}
               highlight={ascent.uuid === linked && linked !== faded}
-              imperial={reader.imperial}
               last={last}
-              now={now}
-              onAction={(action) => notYet(GAP[action])}
-              onClimber={() => notYet('user-page')}
-              onMedia={(file) => openMedia(file, read.media)}
               onToggle={() => toggle(ascent.uuid)}
-              renderNote={(markdown, preview) => <Markdown markdown={markdown} preview={preview} />}
             />
           )}
           scrollTo={linked}

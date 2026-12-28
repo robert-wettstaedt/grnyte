@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { View } from 'react-native'
 import { COUNTS, GRADES } from '../../map/explore/filter/fixture'
+import { GroupPage } from '../../ui/group.fixture'
 import { GradeVotes } from './GradeVotes'
 
 const [FIVE_PLUS, SIX_A, SIX_A_PLUS, SIX_B, , SIX_C] = GRADES.slice(1).map(({ id }) => id)
@@ -21,9 +21,9 @@ const meta = {
   component: GradeVotes,
   decorators: [
     (Story) => (
-      <View style={{ paddingVertical: 16 }}>
+      <GroupPage>
         <Story />
-      </View>
+      </GroupPage>
     ),
   ],
 } satisfies Meta<typeof GradeVotes>
@@ -46,3 +46,6 @@ export const FewGrades: Story = {
 }
 export const OneVote: Story = { args: { countByGrade: new Map([[SIX_A, 1]]) } }
 export const NoOriginal: Story = { args: { original: undefined } }
+export const NoVotes: Story = { args: { countByGrade: new Map() } }
+export const NotKnown: Story = { args: { countByGrade: new Map(), note: { title: 'Not downloaded' } } }
+export const Loading: Story = { args: { countByGrade: new Map(), loading: true } }

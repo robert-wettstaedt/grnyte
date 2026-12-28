@@ -32,6 +32,8 @@ export function listState(read: {
   /** How many the filter leaves. */
   shown: number
   userId: number | undefined
+  /** Only all of them count: a part, as the reader's own that wait to upload, does not say who climbed the route. */
+  whole?: boolean
 }): ListState {
   const { offline } = read
   if (read.route == null) {
@@ -39,7 +41,8 @@ export function listState(read: {
     return why === 'gone' ? 'notFound' : why
   }
   // Before it is known who reads, their own ascents would show among the others.
-  if (read.shown > 0) return read.userId == null ? 'loading' : 'rows'
+  const part = read.whole && !(read.activitySynced && read.ascentsRead.answered)
+  if (read.shown > 0 && !part) return read.userId == null ? 'loading' : 'rows'
   const why = missing({ ...read.ascentsRead, offline, synced: read.activitySynced })
   return why === 'gone' ? 'empty' : why
 }
