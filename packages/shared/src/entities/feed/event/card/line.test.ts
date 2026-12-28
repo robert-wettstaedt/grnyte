@@ -67,6 +67,12 @@ describe('eventLines', () => {
     expect(eventLines(event(partial))[0].columnName).toBe(columnName)
   })
 
+  it('gives an added parking spot its coordinates, and an upload no value', () => {
+    const added = (partial: object) => eventLines(event({ verb: 'add', ...partial }))[0].newValue
+    expect(added({ metadata: '47.1,8.5', objectType: 'area' })).toBe('47.1,8.5')
+    expect(added({ metadata: 'photo', objectType: 'file' })).toBeUndefined()
+  })
+
   it('shows what an invitation or a removal wrote down about itself', () => {
     expect(eventLines(event({ metadata: 'a@b.test', objectType: 'user', verb: 'invite' }))[0].newValue).toBe('a@b.test')
     expect(eventLines(event({ metadata: 'photo', verb: 'remove' }))[0].oldValue).toBe('photo')

@@ -54,9 +54,20 @@ export function blockImage(text: string, theme: MapTheme, ring?: string): Marker
 
 /** A place's marker, count included: as map text a covered count would show through its neighbour. */
 export function markerImage(place: Place, theme: MapTheme, ring?: string): MarkerImage {
-  if (place.kind === 'parking') return parking(theme, ring)
+  if (place.kind === 'parking') return parkingImage(theme, ring)
   if (place.kind === 'block') return blockImage(place.text ?? '', theme, ring)
   return donut(place, theme, ring)
+}
+
+export function parkingImage(theme: MapTheme, ring?: string): MarkerImage {
+  const path = Skia.Path.MakeFromSVGString(PARKING_GLYPH.path)
+  if (path == null) throw new Error('Skia refused the parking glyph')
+  const paint = paintOf(theme.markerText)
+  paint.setStyle(PaintStyle.Stroke)
+  paint.setStrokeWidth(PARKING_GLYPH.strokeWidth)
+  paint.setStrokeCap(StrokeCap.Round)
+  paint.setStrokeJoin(StrokeJoin.Round)
+  return plate(theme, plateOf('parking', theme), (canvas) => canvas.drawPath(path, paint), ring)
 }
 
 function donut({ count, grades, kind }: Place, theme: MapTheme, ring?: string): MarkerImage {
@@ -82,17 +93,6 @@ function drawCount(canvas: SkCanvas, { center, color, fontSize, text }: Count, u
   const box = digits.computeTightBounds()
   canvas.translate(center * unit - box.x - box.width / 2, center * unit - box.y - box.height / 2)
   canvas.drawPath(digits, paintOf(color))
-}
-
-function parking(theme: MapTheme, ring?: string): MarkerImage {
-  const path = Skia.Path.MakeFromSVGString(PARKING_GLYPH.path)
-  if (path == null) throw new Error('Skia refused the parking glyph')
-  const paint = paintOf(theme.markerText)
-  paint.setStyle(PaintStyle.Stroke)
-  paint.setStrokeWidth(PARKING_GLYPH.strokeWidth)
-  paint.setStrokeCap(StrokeCap.Round)
-  paint.setStrokeJoin(StrokeJoin.Round)
-  return plate(theme, plateOf('parking', theme), (canvas) => canvas.drawPath(path, paint), ring)
 }
 
 /** `content` draws in a box of the plate's size; `ring` is the selection's colour. */

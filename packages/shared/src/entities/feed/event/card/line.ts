@@ -99,7 +99,7 @@ function columnFor(event: EventListItem, decoded: EventMetadata): string | undef
 }
 
 function line(event: EventListItem, decoded: EventMetadata, change?: EventChangeItem): CardLine {
-  const newValue = change?.newValue ?? storedValue(event)
+  const newValue = change?.newValue ?? storedValue(event, decoded)
 
   return {
     actor: event.actor,
@@ -139,12 +139,13 @@ function lineParent(event: EventListItem, change?: EventChangeItem): Pick<CardLi
  *
  * An invitation names an address the invitee has no account for, and a claimed first ascent names
  * the identity that was claimed. Both live in `metadata`, and both are rendered from the value
- * rather than from a resolved entity, because there is no entity to resolve.
+ * rather than from a resolved entity, because there is no entity to resolve. An added parking spot
+ * keeps its coordinates there.
  */
-function storedValue(event: EventListItem): string | undefined {
+function storedValue(event: EventListItem, decoded: EventMetadata): string | undefined {
   if (event.verb === 'invite' || event.verb === 'accept') {
     return event.metadata
   }
 
-  return event.verb === 'add' && event.objectType === 'user' ? event.metadata : undefined
+  return event.verb === 'add' && (event.objectType === 'user' || decoded.kind === 'coords') ? event.metadata : undefined
 }

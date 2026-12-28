@@ -379,7 +379,7 @@ exports[`the case catalogue renders what it claims > AREA-04a: /areas/300 -> map
         {
           "after": undefined,
           "before": undefined,
-          "caption": "Location updated",
+          "caption": "Location set",
           "kind": "location",
           "label": "Parking",
         },

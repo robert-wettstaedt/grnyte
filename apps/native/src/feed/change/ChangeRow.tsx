@@ -6,6 +6,7 @@ import { useTheme } from '../../theme/useTheme'
 import { GROUP, groupRow, SEPARATOR } from '../../ui/group'
 import { changeOf } from './changed'
 import { ChangeValue } from './ChangeValue'
+import { ChangedMap } from './location/ChangedMap'
 import { ChangedText } from './text/ChangedText'
 import { spokenText, textOf } from './text/runs'
 import { labelOf, spokenChange, valuesOf, type ChangeReader } from './values'
@@ -21,7 +22,7 @@ interface Props {
 }
 
 /** What one edit changed: the label, and at the end the old and the new value. They go below it where they do not fit,
- *  as a text always does. */
+ *  as a text always does. A position has its map below. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function ChangeRow({ edited, first, ground, last, line, reader, references = [] }: Props) {
   const { muted, text } = useTheme()
@@ -53,6 +54,7 @@ export function ChangeRow({ edited, first, ground, last, line, reader, reference
           </View>
         </View>
       )}
+      {change.kind === 'location' && change.points.length > 0 && <ChangedMap points={change.points} />}
       {SEPARATOR && !last && <View style={[SEPARATOR, { backgroundColor: line, left: GROUP.padding }]} />}
     </View>
   )

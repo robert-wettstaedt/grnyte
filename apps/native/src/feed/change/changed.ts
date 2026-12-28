@@ -20,7 +20,7 @@ export interface Changed {
 export type ListedChange = Exclude<ChangeView, { kind: Unlisted }>
 
 /** Not drawn yet. */
-const UNLISTED = ['location', 'topo'] as const satisfies ChangeView['kind'][]
+const UNLISTED = ['topo'] as const satisfies ChangeView['kind'][]
 type Unlisted = (typeof UNLISTED)[number]
 
 /** The changes an entry can list, by what they were made on. An import stands for too many to list. */

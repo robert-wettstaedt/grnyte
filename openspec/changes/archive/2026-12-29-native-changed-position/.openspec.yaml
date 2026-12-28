@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-28
+skip_specs: true
+x-issue: 1748
+x-paths:
+  - apps/native/src/feed/change/**
+  - apps/native/src/feed/place/map/**
+  - apps/native/src/map/markers/images/images.ts
+  - apps/native/AGENTS.md
+  - packages/shared/src/entities/feed/event/card/line*.ts
+  - packages/shared/src/entities/feed/event/change/change*.ts
+  - apps/web/src/lib/entities/feed/event/cases/**

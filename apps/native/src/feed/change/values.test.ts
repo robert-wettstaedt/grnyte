@@ -17,6 +17,12 @@ const pair = (
   before?: string,
   after?: string,
 ) => change({ after, before, format, kind: 'pair' })
+type Position = Extract<ShortChange, { kind: 'location' }>
+const position = (captionKey: Position['captionKey'], more: Partial<Pick<Position, 'approximate' | 'metres'>> = {}) =>
+  change(
+    { approximate: false, captionKey, kind: 'location', metres: undefined, paths: undefined, points: [], ...more },
+    'events_fieldLocation',
+  )
 /** What stands on each side, the old first. */
 const texts = (view: ShortChange) => {
   const { after, before } = valuesOf(view, reader)
@@ -68,6 +74,20 @@ describe('valuesOf', () => {
     expect(texts(change({ kind: 'file', media: 'photo' }))).toEqual([undefined, 'Photo removed'])
   })
 
+  it('says what happened to a position, in the reader’s units', () => {
+    expect(texts(position('events_changeLocationMoved', { metres: 38.2 }))).toEqual([undefined, 'Moved 38 m'])
+    expect(valuesOf(position('events_changeLocationMoved', { metres: 38.2 }), { ...reader, imperial: true })).toEqual({
+      after: { kind: 'text', text: 'Moved 125 ft' },
+    })
+    expect(texts(position('events_changeLocationSet', { approximate: true }))).toEqual([
+      undefined,
+      'Location set, Approximate',
+    ])
+    expect(texts(position('events_changeLocationConfirmed'))).toEqual([undefined, 'Approximate location confirmed'])
+    expect(texts(position('events_changeLocationRemoved'))).toEqual([undefined, 'Location removed'])
+    expect(texts(position('events_changeLocationUpdated'))).toEqual([undefined, 'Location updated'])
+  })
+
   it('makes a link of a source that leads somewhere', () => {
     // Stored without the slashes: what opens is the address as parsed, the one its host was read from.
     const after = { host: 'example.com', value: 'https:example.com/a' }
@@ -95,6 +115,12 @@ describe('spokenChange', () => {
       'Tags: Added slab, Removed roof',
     )
     expect(spoken(change({ afterFk: 2, beforeFk: 99, kind: 'grade' }, 'events_fieldGrade'))).toBe('Grade: 72')
+  })
+
+  it('says a moved position in one sentence', () => {
+    expect(spoken(position('events_changeLocationMoved', { approximate: true, metres: 38 }))).toBe(
+      'Location: Moved 38 m, Approximate',
+    )
   })
 
   it('says only what was changed while neither side is there', () => {
