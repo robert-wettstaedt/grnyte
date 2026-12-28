@@ -2,6 +2,7 @@ import { markFeedSeenQueue, markReadQueue } from '#entities/feed/notification/qu
 import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '#entities/feed/reaction/queue'
 import { areaQueue } from '#entities/guidebook/area/queue'
 import { blockQueue } from '#entities/guidebook/block/queue'
+import { routeQueue } from '#entities/guidebook/route/queue'
 import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '#entities/logbook/ascent/queue'
 import { favoriteQueue } from '#entities/logbook/favorite/queue'
 import { settingsQueue } from '#entities/membership/user/queue'
@@ -22,6 +23,7 @@ export const sharedQueueable: Record<string, QueueEntry<never>> = {
   'reactions.postComment': postCommentQueue as QueueEntry<never>,
   'reactions.restoreComment': restoreCommentQueue as QueueEntry<never>,
   'reactions.toggle': reactionQueue as QueueEntry<never>,
+  'routes.update': routeQueue as QueueEntry<never>,
 }
 
 /** What the native app queues: a settings choice too, which the web app still sends at once. */

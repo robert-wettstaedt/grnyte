@@ -6,9 +6,8 @@
   import { editSession } from '$lib/components/forms/seed/gate/editSession.svelte'
   import { rowNid } from '$lib/entities/device/deviceId.svelte'
   import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
-  import { routeEditSeed, routeEditWas, routeRestore } from '$lib/entities/guidebook/route/form/editSeed'
+  import { routeEditSeed, routeRestore } from '$lib/entities/guidebook/route/form/editSeed'
   import RouteFormFields from '$lib/entities/guidebook/route/form/RouteFormFields.svelte'
-  import { routeActionSchema } from '$lib/entities/guidebook/route/model/dto'
   import type { RouteDetail, RouteFormInput } from '$lib/entities/guidebook/route/model/dto'
   import { routeDetail } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { updateRoute } from '$lib/entities/guidebook/route/write/writes'
@@ -16,6 +15,8 @@
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { canEditRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
+  import { routeActionSchema } from '@grnyte/shared/entities/guidebook/route/schema'
+  import { routeEditWas } from '@grnyte/shared/entities/guidebook/route/was'
 
   const global = getGlobalState()
   const store = createFormStore(routeActionSchema)

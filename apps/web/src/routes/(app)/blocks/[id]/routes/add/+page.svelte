@@ -10,12 +10,13 @@
   import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { finalizeMediaUploads, type MediaUpload } from '$lib/entities/guidebook/file/upload/upload-manager.svelte'
   import RouteFormFields from '$lib/entities/guidebook/route/form/RouteFormFields.svelte'
-  import { routeActionSchema, type RouteFormInput } from '$lib/entities/guidebook/route/model/dto'
+  import { type RouteFormInput } from '$lib/entities/guidebook/route/model/dto'
   import { createRoute } from '$lib/entities/guidebook/route/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { canAddRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
+  import { routeActionSchema } from '@grnyte/shared/entities/guidebook/route/schema'
 
   const global = getGlobalState()
   const store = createFormStore(routeActionSchema)

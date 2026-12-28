@@ -2,13 +2,8 @@ import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
 import { recordPlanned } from '$lib/entities/moderation/moderation/record/record.server'
 import { refuseWhileRemoved } from '$lib/entities/moderation/moderation/removal/undo.server'
 import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/sync/write/serverMutator.server'
-import {
-  createRouteSchema,
-  mergeRoutesSchema,
-  moveRoutesSchema,
-  restoreRouteSchema,
-  updateRouteSchema,
-} from '../model/dto'
+import { updateRouteSchema } from '@grnyte/shared/entities/guidebook/route/schema'
+import { createRouteSchema, mergeRoutesSchema, moveRoutesSchema, restoreRouteSchema } from '../model/dto'
 import { planRouteMerge, repointRouteMerge } from '../restructure/merge.server'
 import { moveRoutesRow } from '../restructure/move.server'
 import { deleteRouteRow, restoreRouteRow } from './lifecycle.server'

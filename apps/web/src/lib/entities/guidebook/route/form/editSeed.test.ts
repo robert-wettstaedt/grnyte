@@ -1,8 +1,9 @@
-/** What a route form seeds and what its save says it replaces (`was`). */
+/** What a route form seeds. */
+import { routeEditWas } from '@grnyte/shared/entities/guidebook/route/was'
 import { describe, expect, it } from 'vitest'
 import { toDisplayName } from '../../../ref/displayName'
 import type { RouteDetail } from '../model/dto'
-import { routeEditSeed, routeEditWas } from './editSeed'
+import { routeEditSeed } from './editSeed'
 
 function detail(overrides: Partial<RouteDetail> = {}): RouteDetail {
   return {
@@ -57,25 +58,5 @@ describe('routeEditSeed', () => {
 
   it('sends the block and route ids as strings, which is what the form inputs hold', () => {
     expect(routeEditSeed(detail({ blockFk: 3, id: 99 }))).toMatchObject({ blockId: '3', id: '99' })
-  })
-})
-
-describe('routeEditWas', () => {
-  const seed = routeEditSeed(detail())
-
-  it('names only the scalars that changed, with their seeded values', () => {
-    expect(routeEditWas(seed, { ...seed, gradeFk: '12', name: 'Karma ' })).toEqual({ gradeFk: '11' })
-  })
-
-  it('sends a seeded list only when that list changed, in any order', () => {
-    expect(routeEditWas(seed, { ...seed, tags: ['defined', 'benchmark'] })).toEqual({})
-    expect(routeEditWas(seed, { ...seed, tags: ['benchmark'] })).toEqual({ tags: ['benchmark', 'defined'] })
-  })
-
-  it('compares first ascensionists by name, case ignored, as the server matches them', () => {
-    expect(routeEditWas(seed, { ...seed, firstAscensionists: [{ name: 'ada', userFk: '1' }] })).toEqual({})
-    expect(routeEditWas(seed, { ...seed, firstAscensionists: [] })).toEqual({
-      firstAscensionists: [{ name: 'Ada', userFk: '1' }],
-    })
   })
 })

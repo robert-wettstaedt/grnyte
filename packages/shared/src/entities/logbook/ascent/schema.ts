@@ -1,4 +1,4 @@
-import { rowIdFromString, stringToIntOptional } from '#forms/fields'
+import { rowIdFromString, stringToIntOptional, wasScalar } from '#forms/fields'
 import { formError } from '#forms/formError'
 import * as z from '#forms/zod'
 
@@ -25,8 +25,6 @@ export const ascentActionSchema = z.object({
   /** Made on the device; a queued create sent again answers the ascent it already made. */
   uuid: z.optional(z.uuid()),
 })
-
-const wasScalar = z.optional(z.nullable(z.union([z.string(), z.number()])))
 
 /** `ascents.update`: `was` holds the seeded values of the fields it changed (design D1, D10). */
 export const updateAscentSchema = z.extend(ascentActionSchema, {

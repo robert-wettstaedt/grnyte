@@ -19,7 +19,6 @@ import {
   routeDeleteQueue,
   routeMergeQueue,
   routeMoveQueue,
-  routeQueue,
   routeRestoreQueue,
 } from '$lib/entities/guidebook/route/write/queue'
 import { topoDeleteQueue, topoLinesQueue, topoReorderQueue } from '$lib/entities/guidebook/topo/write/queue'
@@ -47,7 +46,6 @@ export const queueable: Record<string, QueueEntry<never>> = {
   'routes.merge': routeMergeQueue as QueueEntry<never>,
   'routes.move': routeMoveQueue as QueueEntry<never>,
   'routes.restore': routeRestoreQueue as QueueEntry<never>,
-  'routes.update': routeQueue as QueueEntry<never>,
   'topos.delete': topoDeleteQueue as QueueEntry<never>,
   'topos.reorder': topoReorderQueue as QueueEntry<never>,
   'topos.saveLines': topoLinesQueue as QueueEntry<never>,
