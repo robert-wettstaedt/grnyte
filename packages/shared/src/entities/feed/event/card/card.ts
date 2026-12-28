@@ -94,6 +94,8 @@ export interface EventCardView<E extends CardEntity = CardEntity> extends CardVi
 
 /** One event's reactions and the way into its thread, plus the handle both post back. */
 export interface EventReactionBar {
+  /** On a bar for several events (`joinBars`): all but the first. */
+  alsoOn?: number[]
   chips: ReactionChip[]
   /** How many comments the button says are under there. The thread itself loads on open. */
   commentCount: number

@@ -16,11 +16,11 @@ export function useWishes({ answered, retry }: { answered: boolean; retry: () =>
   if (wishes !== held) setWishes(wishes)
 
   return {
-    /** Holds `emoji` on an event from now on, or none. Shows at once. */
-    react: (eventId: number, emoji: string | undefined): Promise<void> => {
+    /** Holds `emoji` on an event from now on, or none, and none on those in `alsoOn`. Shows at once. */
+    react: (eventId: number, emoji: string | undefined, alsoOn?: readonly number[]): Promise<void> => {
       const wish: Wish = { emoji }
       setWishes((now) => wished(now, eventId, wish))
-      return saveInTurn(eventId, () => saveReaction(db, account, eventId, emoji)).then(
+      return saveInTurn(eventId, () => saveReaction(db, account, eventId, emoji, alsoOn)).then(
         () => {
           // Together, so that the next answer is one read after the save.
           setWishes((now) => saved(now, eventId, wish))

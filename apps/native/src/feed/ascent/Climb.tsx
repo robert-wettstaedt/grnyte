@@ -12,9 +12,9 @@ import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
 import { BADGE } from '../../ui/group'
 import type { RowPlace } from '../entry/RowsEntry'
+import { ReactionBar } from '../reaction/ReactionBar'
 import type { EntryRow } from '../rows/entity'
 import { NameLine } from '../rows/NameLine'
-import { RowBars } from '../rows/RowBars'
 import { photosOf, showsAdd } from '../rows/rules'
 import { useNameLine } from '../rows/useNameLine'
 import { spokenClimb } from './rules'
@@ -39,19 +39,7 @@ interface Props extends ClimbReader, RowPlace {
 
 /** One climb of an entry: how it went, the route, its stars and grade, and the note. A tap adds the climber's own take. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function Climb({
-  first,
-  gradeOf,
-  imperial,
-  last,
-  onMedia,
-  onReact,
-  onRoute,
-  others,
-  renderNote,
-  row,
-  single,
-}: Props) {
+export function Climb({ first, gradeOf, imperial, last, onMedia, onReact, onRoute, renderNote, row, single }: Props) {
   const { muted, surface } = useTheme()
   const [expanded, setExpanded] = useState(false)
   const { ascent, bar, entity, note } = row
@@ -67,7 +55,7 @@ export function Climb({
     <OpeningRow
       alone={single}
       centered={!large}
-      end={!single && <RowBars adds={adds} bar={bar} onReact={onReact} others={others} />}
+      end={!single && bar && <ReactionBar adds={adds} bar={bar} onReact={(emoji) => onReact(bar.eventId, emoji)} />}
       expanded={expanded}
       files={photosOf(row, single)}
       first={first}

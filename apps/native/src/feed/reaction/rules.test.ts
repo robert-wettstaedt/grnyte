@@ -31,6 +31,13 @@ describe('takesLast', () => {
   it('does not hold when the own one is replaced', () => {
     expect(takesLast([chip('🔥', true)], '👍')).toBe(false)
   })
+
+  it('holds for two own ones, each given to another event of a row', () => {
+    const two = [chip('🔥', true), chip('💪', true)]
+    expect(takesLast(two, '💪')).toBe(true)
+    expect(takesLast(two, '👍')).toBe(false)
+    expect(takesLast([two[0], { ...two[1], count: 2 }], '🔥')).toBe(false)
+  })
 })
 
 it('lists everybody once, each with their emoji, in the order of the chips', () => {
