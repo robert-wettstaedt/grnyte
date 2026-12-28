@@ -1039,7 +1039,7 @@ export const ascents = table(
      * ascents that earn none (which is most of them). See `deriveAccolade`.
      *
      * On the ASCENT rather than on its event, though only a card renders it, for two reasons. It
-     * is a fact about the climb, so the ascent's own screen and the logbook can read the same
+     * is a fact about the ascent, so the ascent's own screen and the logbook can read the same
      * value rather than deriving a second opinion; and `events` has no member UPDATE policy under
      * RLS, so nothing a handler does could revise it, while an owner may always update their own
      * ascent. That second half is what makes the claim correctable at all: attempts are commonly

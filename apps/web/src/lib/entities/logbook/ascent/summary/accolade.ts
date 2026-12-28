@@ -53,7 +53,7 @@ export interface AccoladeHistory {
  *
  * Ranked, and effort wins. "23 sessions over four months" is the harder thing to have done and the
  * one that survives the case grade cannot see: somebody returning after years away sends well
- * below what they once did, and the climb still cost them everything they had.
+ * below what they once did, and the ascent still cost them everything they had.
  *
  * The ceiling claim exists because effort is silent for most people. Logging attempts is
  * voluntary, so a project that was never logged as attempts leaves no trace to count, and grade is
@@ -126,9 +126,9 @@ function ceiling(ascent: AccoladeAscent, history: readonly AccoladeAscent[]): Ac
  * Which sends a ceiling claim competes against.
  *
  * A flash is its own pool: doing it first try is a different achievement, and a climber's ceiling
- * in it moves independently. A redpoint and a repeat share one, because both are climbs that were
+ * in it moves independently. A redpoint and a repeat share one, because both are ascents that were
  * worked, and giving a repeat a pool of its own was the bug: a climber who repeats one 7B a year
- * is trivially the hardest repeater they know, so "hardest of its kind" fired on a climb that
+ * is trivially the hardest repeater they know, so "hardest of its kind" fired on an ascent that
  * broke no new ground. Pooled, a repeat has to beat every redpoint of the year to say anything,
  * and a hard repeat now also blocks a weaker redpoint's claim, which it could not do before.
  *
@@ -144,9 +144,9 @@ function ceilingPool(type: AscentType): 'flash' | 'worked' {
  *
  * `deriveProjects` already owns what a project is (a first send preceded by more than one
  * attempt), and owns it for the profile screen too. Asking it rather than re-deriving here is what
- * stops a feed card and a logbook disagreeing about the same climb.
+ * stops a feed card and a logbook disagreeing about the same ascent.
  *
- * Only the FIRST send counts. A repeat years later is its own climb, and calling it the end of a
+ * Only the FIRST send counts. A repeat years later is its own ascent, and calling it the end of a
  * project would re-award the same work every time somebody went back.
  */
 function project(ascent: AccoladeAscent, history: readonly AccoladeAscent[]): Accolade | undefined {

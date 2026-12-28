@@ -50,7 +50,7 @@ export async function recordAccolades(
 
 /**
  * A stored row as the pure derivation reads it. The date conversion is load-bearing: a pg `date`
- * reaches the client as UTC-midnight millis, and the derivation compares climb days by equality.
+ * reaches the client as UTC-midnight millis, and the derivation compares the days of ascents by equality.
  */
 export function toAccoladeAscent(row: {
   dateTime: null | string

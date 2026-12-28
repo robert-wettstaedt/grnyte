@@ -11,14 +11,14 @@ import type { Accolade } from '#entities/logbook/ascent/accolade'
  * The claim a card makes, and the route it is about, so a session card can name which row.
  *
  * `community` is not an accolade in the same sense: it says the community turned up, which is a
- * fact about the readers rather than about the climb. It fills the banner slot only when nothing
- * about the climb itself has claimed it.
+ * fact about the readers rather than about the ascent. It fills the banner slot only when nothing
+ * about the ascent itself has claimed it.
  */
 export interface CardAccolade {
   accolade: Accolade | { kind: 'community' }
   /** The route's name as stored. Empty when it has none: the app says what an unnamed route is called. */
   name: string
-  /** The climb or place it is about, as the card's rows name theirs. */
+  /** The ascent, route or place it is about, as the card's rows name theirs. */
   ref: EventEntityRef
 }
 
@@ -81,7 +81,7 @@ export interface EventCardView<E extends CardEntity = CardEntity> extends CardVi
   /**
    * How much room this card gets.
    *
-   * `hero` whenever a claim was earned, on every surface: a banner is a fact about the climb, so a
+   * `hero` whenever a claim was earned, on every surface: a banner is a fact about the ascent, so a
    * uniform-density page shows it too. `compact` only where the surface asked for `mixed` density,
    * every event on the card is a field edit, and nobody has reacted or commented yet. `standard`
    * otherwise.
@@ -246,8 +246,8 @@ function accoladeOf(group: EventGroup): CardAccolade | undefined {
     return earned
   }
 
-  // Nothing about the climb claimed the slot, so the community may. Deliberately last: the
-  // accolade is a fact about the climb, and the applause is already visible in the bar directly
+  // Nothing about the ascent claimed the slot, so the community may. Deliberately last: the
+  // accolade is a fact about the ascent, and the applause is already visible in the bar directly
   // below, so a card that has both says the rarer thing.
   //
   // Gated on the event being something SOMEBODY DID rather than something they corrected. Ungated,
@@ -344,7 +344,7 @@ function eventKey(ref: { id: number | string; type: string }): string {
  * - a ROLE change, which arrives as an `update` on a user object and is a permission grant.
  *
  * An ascent correction is out too, by object rather than by verb: a climber fixing the grade they
- * logged is about a climb, and the card says so.
+ * logged is about an ascent, and the card says so.
  */
 function isFieldEdit(event: EventListItem): boolean {
   return event.verb === 'update' && FIELD_EDIT_OBJECT_TYPES.has(event.objectType)

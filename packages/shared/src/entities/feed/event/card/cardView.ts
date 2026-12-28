@@ -309,8 +309,8 @@ export function cardView<E extends CardEntity>(
   // A session logs several ascents at once, so the date is the card's only when they agree on
   // one. Whether it is worth saying is a question about calendar days, not elapsed time: see
   // `calendarDay`.
-  const climbDates = new Set(created.map((entity) => entity?.climbedAt))
-  const climbedAt = climbDates.size === 1 ? [...climbDates][0] : undefined
+  const ascentDates = new Set(created.map((entity) => entity?.climbedAt))
+  const climbedAt = ascentDates.size === 1 ? [...ascentDates][0] : undefined
 
   return {
     actor: newest.actor,
@@ -647,7 +647,7 @@ function spokenLine(group: CardGroup, verb: CardVerb): CardLine | undefined {
     return mergeLine(group) ?? group.rows[0]
   }
 
-  // One climb logged and then corrected is not a session. The correction is a second event once it
+  // One ascent logged and then corrected is not a session. The correction is a second event once it
   // falls outside the 15 minute fold, and the card read "You logged a session" over a sub line
   // saying "1 ascent", which is the card contradicting itself about how much happened. The create
   // has a sentence for exactly this and the changes toggle still holds the correction.
@@ -700,11 +700,11 @@ function summaryParts(
 
   // A session counts ASCENTS, and three edits to one ascent are one ascent, not three. Counted off
   // the rows rather than off the card's subjects, because a session holds the clips hung on those
-  // climbs too and a file is a subject: counting subjects read "5 ascents" for three climbs and
+  // ascents too and a file is a subject: counting subjects read "5 ascents" for three ascents and
   // two videos. Every other kind counts rows, which is what it says it counts: edits, removals.
-  const climbs = new Set(group.rows.flatMap((line) => (line.objectType === 'ascent' ? [String(line.objectId)] : [])))
+  const ascents = new Set(group.rows.flatMap((line) => (line.objectType === 'ascent' ? [String(line.objectId)] : [])))
     .size
-  const count = edits ?? (group.kind === 'session' ? climbs : group.rows.length)
+  const count = edits ?? (group.kind === 'session' ? ascents : group.rows.length)
   const countKey: MessageKey =
     edits != null
       ? 'events_summaryEdits'
@@ -727,7 +727,7 @@ function summaryParts(
     parts.push({ text: placeName })
   }
 
-  // The clips hung on those climbs, which a session card holds since the merge stopped leaving
+  // The clips hung on those ascents, which a session card holds since the merge stopped leaving
   // them on cards of their own. The count says what it counted, the same as an upload card's.
   if (group.kind === 'session' && verb.uploads != null) {
     parts.push({ key: 'events_summaryFiles', params: verb.uploads })

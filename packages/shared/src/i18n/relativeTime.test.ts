@@ -96,7 +96,7 @@ describe('formatDateTime', () => {
 })
 
 describe('formatDayDate', () => {
-  // A climb date beside a relative clock: always a date, so the two never read alike.
+  // The day of the ascent beside a relative clock: always a date, so the two never read alike.
   const noon = new Date(2026, 6, 12, 12, 0).getTime()
   const utcDay = (iso: string) => Date.parse(`${iso}T00:00:00Z`)
 

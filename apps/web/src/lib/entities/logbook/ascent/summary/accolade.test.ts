@@ -178,7 +178,7 @@ describe('deriveAccolade', () => {
 
   it('measures a repeat against redpoints, not only against other repeats', () => {
     // The bug: a climber who repeats one thing a year was trivially their own hardest repeater,
-    // so a climb that broke no new ground wore the banner.
+    // so an ascent that broke no new ground wore the banner.
     const redpoint = ascent({ dateTime: day(1), gradeFk: 20, routeFk: 2 })
     const softRepeat = ascent({ dateTime: day(30), gradeFk: 15, routeFk: 3, type: 'repeat' })
 
@@ -236,7 +236,7 @@ describe('deriveAccolade', () => {
 
   it('claims nothing when the window holds one easier send and one harder', () => {
     // The floor is every graded send in the pool, not any of them. A mixed year is the ordinary
-    // case, and reading it as "beat something" would put the banner on a middling climb.
+    // case, and reading it as "beat something" would put the banner on a middling ascent.
     const easier = ascent({ dateTime: day(20), gradeFk: 8, routeFk: 2 })
     const harder = ascent({ dateTime: day(40), gradeFk: 20, routeFk: 3 })
     const send = ascent({ dateTime: day(100), gradeFk: 14, routeFk: 4 })
@@ -246,7 +246,7 @@ describe('deriveAccolade', () => {
 
   it('counts a send from the same day as evidence, which a pg date cannot order', () => {
     // `date_time` is a pg `date`, so an earlier send on the afternoon of the same day carries the
-    // SAME value. Excluding it would throw away the only evidence this climb beat anything.
+    // SAME value. Excluding it would throw away the only evidence this ascent beat anything.
     const sameDay = ascent({ dateTime: day(100), gradeFk: 8, routeFk: 2 })
     const send = ascent({ dateTime: day(100), gradeFk: 14, routeFk: 4 })
 

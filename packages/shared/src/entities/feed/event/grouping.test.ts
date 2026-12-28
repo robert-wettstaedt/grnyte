@@ -12,7 +12,7 @@ const ascent = (partial: Partial<EventListItem> = {}) =>
 /** Guidebook edits under one block, the locality a burst keys on. */
 const underBlock = { parent: { id: 400, type: 'block' } } as const
 
-/** An ascent's entity, carrying only the climb day a session ends at. */
+/** An ascent's entity, carrying only the day of the ascent, where a session ends. */
 const climbedOn = (at: number) => ({ climbedAt: at, name: '' })
 
 /** An upload: the object is the file, and the parent is what it landed on. */
@@ -136,7 +136,7 @@ describe('groupEvents', () => {
     expect(groups[0].events).toHaveLength(2)
   })
 
-  it('keeps two climb days logged interleaved as two sessions, not three fragments', () => {
+  it('keeps ascents of two days logged interleaved as two sessions, not three fragments', () => {
     // Sunday evening, tapping through a weekend out of order. Only the newest group per key used
     // to stay open, so each Sunday row evicted the Saturday group and the next Saturday row was
     // measured against a group it could never join.
@@ -152,8 +152,8 @@ describe('groupEvents', () => {
     expect(groups.every((group) => group.kind === 'session')).toBe(true)
   })
 
-  it('does not let an ascent deleted since bridge two climb days', () => {
-    // The middle row has no entity, so no climb date. Comparing against the group's TAIL let it
+  it('does not let an ascent deleted since bridge the ascents of two days', () => {
+    // The middle row has no entity, so no day of the ascent. Comparing against the group's TAIL let it
     // become the oldest member and then match anything, folding Sunday and Saturday into one card
     // claiming to be a single afternoon.
     const groups = groupEvents([
@@ -165,7 +165,7 @@ describe('groupEvents', () => {
     expect(groups.map((group) => group.events.map((e) => e.objectId))).toEqual([[10, 11], [12]])
   })
 
-  it('keeps a climb day logged weeks apart out of one session', () => {
+  it('keeps ascents of one day logged weeks apart out of one session', () => {
     // The other half of the same rule. Same day on the rock, but one ascent remembered three
     // weeks later: joining them would drag a three-week-old event to the top of the feed on a
     // card dated today.
@@ -177,11 +177,11 @@ describe('groupEvents', () => {
     expect(groups).toHaveLength(2)
   })
 
-  it('keeps an afternoon together when an ascent deleted since carries no climb date', () => {
+  it('keeps an afternoon together when an ascent deleted since carries no day', () => {
     const groups = groupEvents([
       ascent({ createdAt: day(2, 18), entity: climbedOn(day(2)), objectId: 10 }),
-      // Deleted, so nothing hydrated and there is no climb date to compare. Splitting the session
-      // over a value that is only missing because somebody removed the row is the wrong answer.
+      // Deleted, so nothing hydrated and there is no day of the ascent to compare. Splitting the
+      // session over a value that is only missing because somebody removed the row is the wrong answer.
       ascent({ createdAt: day(2, 17), entity: undefined, objectId: 11 }),
     ])
 
@@ -282,8 +282,8 @@ describe('groupEvents', () => {
     const groups = groupEvents([
       ascent({ createdAt: day(1, 18), objectId: 11 }),
       ascent({ createdAt: day(1, 9), objectId: 10 }),
-      // A minute after the climb it hangs on, and nine hours from the card's own timestamp. The
-      // merge measures against the CREATE, so the clip lands on the session that logged that climb
+      // A minute after the ascent it hangs on, and nine hours from the card's own timestamp. The
+      // merge measures against the CREATE, so the clip lands on the session that logged that ascent
       // instead of sitting above it as a card of its own.
       upload({ createdAt: day(1, 9) + MINUTE, objectId: 'f1', parent: { id: 10, type: 'ascent' } }),
     ])
@@ -292,7 +292,7 @@ describe('groupEvents', () => {
     expect(groups[0].events).toHaveLength(3)
   })
 
-  it('leaves a clip added hours after the climb on a card of its own', () => {
+  it('leaves a clip added hours after the ascent on a card of its own', () => {
     const groups = groupEvents([
       upload({ createdAt: day(1, 21), objectId: 'f1', parent: { id: 10, type: 'ascent' } }),
       ascent({ createdAt: day(1, 8), objectId: 10 }),
@@ -313,7 +313,7 @@ describe('groupEvents', () => {
       event({ createdAt: noon - 2 * MINUTE, objectId: 51, parent: { id: 7, type: 'block' }, verb: 'create' }),
     ])
 
-    // A burst is keyed on the place rather than on one sitting's climbs, so a card that merged
+    // A burst is keyed on the place rather than on one sitting's ascents, so a card that merged
     // the photos in would hide them inside "edited Nordblock". Only a session takes several.
     expect(groups.map((group) => group.kind)).toEqual(['single', 'burst'])
   })

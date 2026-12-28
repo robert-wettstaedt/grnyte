@@ -67,8 +67,8 @@ export function groupEvents<E extends CardEntity>(
   /**
    * The groups a later event could still join, per key. Newest first within a key.
    *
-   * A LIST rather than one group, because a session now asks about the climb day as well as the
-   * clock, and those two disagree: logging Saturday and Sunday interleaved in one sitting would
+   * A LIST rather than one group, because a session now asks about the day of the ascent as well as
+   * the clock, and those two disagree: logging Saturday and Sunday interleaved in one sitting would
    * otherwise let each Sunday row evict the open Saturday group, and the next Saturday row would
    * then be measured against a group it can never join. Two days logged together fragmented into
    * three cards.
@@ -115,8 +115,8 @@ const objectKey = (type: string, id: number | string) => `${type}:${id}`
 
 const createKey = (actorFk: null | number, type: string, id: number | string) => `${actorFk}:${objectKey(type, id)}`
 
-/** The climb day a session has settled on, or nothing while every member of it is unknown. */
-function climbDayOf(group: EventGroup): number | undefined {
+/** The day of the ascents a session has settled on, or nothing while every member of it is unknown. */
+function ascentDayOf(group: EventGroup): number | undefined {
   for (const event of group.events) {
     const climbedAt = event.entity?.climbedAt
 
@@ -191,19 +191,19 @@ function joins(group: EventGroup, event: EventListItem, kind: EventGroupKind): b
     return withinWindow
   }
 
-  // Both halves answer different questions. The climb day makes the card's word true: "logged a
-  // session" over two days at the crag is a sentence about an afternoon that never happened
+  // Both halves answer different questions. The day of the ascent makes the card's word true:
+  // "logged a session" over two days at the crag is a sentence about an afternoon that never happened
   // (theCrag's complaint against the naive rule). The log proximity stays too: dropping it would
-  // let one climb day span any distance in logging time, so an ascent from that day entered three
-  // weeks late would join the card and drag a three-week-old event to the top of the feed. Same
-  // climb day AND logged together is the only pair that means what the card says.
+  // let one day of ascents span any distance in logging time, so an ascent from that day entered three
+  // weeks late would join the card and drag a three-week-old event to the top of the feed. Climbed on
+  // the same day AND logged together is the only pair that means what the card says.
   //
-  // Measured against the group's first KNOWN climb day, not its tail: an ascent deleted since
-  // carries no entity and so no climb date, and comparing to the tail would let one of those
+  // Measured against the group's first KNOWN day of an ascent, not its tail: an ascent deleted
+  // since carries no entity and so no day, and comparing to the tail would let one of those
   // become the group's oldest and match anything, folding Sunday, a deleted row, and Saturday into
   // one card claiming to be an afternoon.
   return (
-    sameClimbDay(climbDayOf(group), event) &&
+    sameAscentDay(ascentDayOf(group), event) &&
     (withinWindow || calendarDay(oldest.createdAt) === calendarDay(event.createdAt))
   )
 }
@@ -212,11 +212,11 @@ function joins(group: EventGroup, event: EventListItem, kind: EventGroupKind): b
  * Whether a group of uploads belongs with the create it landed on.
  *
  * Measured against that CREATE rather than against the group holding it, which is the difference
- * between "these photos came with this climb" and "these photos are near the end of this
- * afternoon". A session runs all day: anchored on the group, the clip of the morning's first climb
+ * between "these photos came with this ascent" and "these photos are near the end of this
+ * afternoon". A session runs all day: anchored on the group, the clip of the morning's first ascent
  * was nine hours from the card's timestamp and stayed a card of its own, while a video added at
  * nine in the evening folded into a card dated eight in the morning, which never moves (see below)
- * and so swallowed it. Anchored on the climb it hangs on, both answer the way a reader expects.
+ * and so swallowed it. Anchored on the ascent it hangs on, both answer the way a reader expects.
  *
  * One window, no calendar-day arm. A file is finalized moments after the row it belongs to, so 30
  * minutes is already generous; anything later is a second visit and gets its own card.
@@ -371,11 +371,11 @@ function oldestId(events: readonly EventListItem[]): number {
  * UTC-midnight millis: two values for one day are already equal, and running them through a
  * local-timezone day helper would shift them apart for every reader west of Greenwich.
  *
- * Unknown counts as same. An ascent deleted since carries no entity to read a climb date off, and
+ * Unknown counts as same. An ascent deleted since carries no entity to read the day off, and
  * splitting a session on a missing value would break up an afternoon over a row that is only
  * missing because somebody removed it.
  */
-function sameClimbDay(day: number | undefined, event: EventListItem): boolean {
+function sameAscentDay(day: number | undefined, event: EventListItem): boolean {
   const right = event.entity?.climbedAt
 
   return day == null || right == null || day === right

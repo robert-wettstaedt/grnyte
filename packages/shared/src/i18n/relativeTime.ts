@@ -28,7 +28,7 @@ const relativeFormat = perLocale((locale) => new Intl.RelativeTimeFormat(locale,
  * One conversion, because getting it wrong is invisible until somebody reads the app from another
  * timezone: a moment formatted in UTC lands on the day before for every reader west of Greenwich,
  * and a date-only value compared as a distance in milliseconds is a day out on both sides of it.
- * The feed's dividers, the inbox's, the contribution calendar and a card's climb line all ask this
+ * The feed's dividers, the inbox's, the contribution calendar and a card's "Climbed on" line all ask this
  * same question.
  */
 export function calendarDay(at: number): number {

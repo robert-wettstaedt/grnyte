@@ -52,12 +52,12 @@ export const migrate = async (db: PostgresJsDatabase<typeof schema>) => {
 
   let written = 0
 
-  for (const climb of byClimber.values()) {
+  for (const climberAscents of byClimber.values()) {
     // The write path's own projection, so the backfill cannot disagree with it about which day an
     // ascent happened on.
-    const history = climb.map((row) => toAccoladeAscent(row))
+    const history = climberAscents.map((row) => toAccoladeAscent(row))
 
-    for (const [index, row] of climb.entries()) {
+    for (const [index, row] of climberAscents.entries()) {
       // Only what this climber had logged by the time of this send, sliced BY DATE rather than by
       // position. `date_time` is day-granular, so an index prefix hides the same-day siblings that
       // `ceiling` counts with `other.dateTime <= sent`: four sends of rising grade on one afternoon

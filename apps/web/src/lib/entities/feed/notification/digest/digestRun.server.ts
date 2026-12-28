@@ -100,7 +100,7 @@ export async function sendDigests(nowMs: number, transports: PushTransports): Pr
           // own group, which inflates the "and 12 more" the digest reports.
           areaParentFk: areas.parentFk,
           // When it was climbed, which is not when it was logged. `groupEvents` ends a session card
-          // at the climb day, so a digest without this counts a card the feed never draws.
+          // at the day of the ascent, so a digest without this counts a card the feed never draws.
           ascentClimbedAt: ascents.dateTime,
           ascentFk: events.ascentFk,
           ascentRouteFk: ascents.routeFk,

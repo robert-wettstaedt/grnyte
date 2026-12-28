@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1726
+x-paths:
+  - packages/shared/src/entities/feed/event/**
+  - packages/shared/src/entities/logbook/ascent/accolade.ts
+  - packages/shared/src/i18n/relativeTime*.ts
+  - apps/web/src/lib/entities/feed/**
+  - apps/web/src/lib/entities/logbook/ascent/summary/**
+  - apps/web/src/lib/infra/db/schema/schema.ts
+  - apps/web/src/lib/infra/db/scripts/migrations/migrate-accolades.ts
+skip_specs: true

@@ -64,7 +64,7 @@
     actorFk: 'Who acted: what groups the card and decides whether it is yours.',
     bars: 'The reaction bars no row spoke for, rendered in the footer beside the changes toggle.',
     changes: 'The rows behind the "Show changes" toggle, one per changed column.',
-    climbedAt: 'A "Climbed on ..." part in the sub line, when the climb date is not the log date.',
+    climbedAt: 'A "Climbed on ..." part in the sub line, when the day of the ascent is not the day it was logged.',
     climberName: "The bold {climber}. Only the messages about somebody else's ascent have that slot.",
     createdAt: 'The relative clock, top right. The view carries the timestamp, the component formats it.',
     entityName: "The bold {name} in the headline. A grouped card borrows its shared parent's name.",
@@ -281,7 +281,7 @@
 <Story name="Refuses compact: role change" args={{ view: feedView(roleGrant) }} />
 
 <!-- REFUSED: an ascent correction. Excluded by OBJECT rather than by verb: a climber fixing the
-     grade they logged is about a climb, and the card says so. -->
+     grade they logged is about an ascent, and the card says so. -->
 <Story
   name="Refuses compact: ascent edit"
   args={{
@@ -355,7 +355,7 @@
 
 <!-- ── BANNERS. At most one per card, chosen by the system, never customisable, and always spelled
      out in words: an icon alone fails for a screen reader and for anybody who has not learned the
-     vocabulary. Effort outranks grade; the climb outranks the applause.
+     vocabulary. Effort outranks grade; the ascent outranks the applause.
 
      Every `name` below is a route the card actually shows. `accoladeOf` reads it off the very
      event the claim came from (`toDisplayName(event.entity?.name)`), so a fixture naming
@@ -364,7 +364,7 @@
 
 <!-- A project sent. The claim names sessions and span, both facts the climber logged, and it is
      blind to grade on purpose: somebody returning after years away sends well below what they
-     once did, and the climb still cost them everything. -->
+     once did, and the ascent still cost them everything. -->
 <Story
   name="Banner: project sent"
   args={{
@@ -396,7 +396,7 @@
 
 <!-- A repeat can wear it too, which is only defensible because of the pooling. On its own a repeat
      pool is trivially won: somebody who repeats one 7B a year is their own hardest repeater, and
-     the banner fired on a climb that broke no new ground. Pooled with redpoints, this card means
+     the banner fired on an ascent that broke no new ground. Pooled with redpoints, this card means
      the climber beat every worked send of their year, which is worth a banner. -->
 <Story
   name="Banner: ceiling on a repeat"
@@ -416,7 +416,7 @@
 />
 
 <!-- What the community can earn a card that claimed nothing itself. It fills the banner slot only
-     when nothing about the climb has, because the applause is already visible in the bar below and
+     when nothing about the ascent has, because the applause is already visible in the bar below and
      the accolade is the rarer thing. -->
 <Story
   name="Banner: community turned up"

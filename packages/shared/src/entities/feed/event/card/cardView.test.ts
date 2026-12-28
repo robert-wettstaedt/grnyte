@@ -824,7 +824,7 @@ describe('create cards', () => {
   })
 })
 
-describe('climb date', () => {
+describe('day of the ascent', () => {
   const DAY = 86_400_000
   const HOUR = 3_600_000
   /** Logged on day 3 at 09:00 UTC, which is what `climbedAt` is compared against. */
@@ -864,22 +864,22 @@ describe('climb date', () => {
   })
 
   it('stays quiet for a same-day log west of UTC, where the log moment is already tomorrow', () => {
-    // 23:00 in Honolulu on the day of the climb is 09:00 UTC the next morning, so the two
+    // 23:00 in Honolulu on the day of the ascent is 09:00 UTC the next morning, so the two
     // sit 33 hours apart while being the same day to the person who climbed it.
     inTimezone('Pacific/Honolulu', () => expect(logged(2 * DAY)).toBeUndefined())
   })
 
   it('shows a one-day back-date east of UTC, where less than a day has passed', () => {
-    // 09:00 in Auckland the morning after is 21 hours past the climb date's UTC midnight,
+    // 09:00 in Auckland the morning after is 21 hours past UTC midnight of the day of the ascent,
     // and a different calendar day to the reader, which is what the line reports.
     inTimezone('Pacific/Auckland', () => expect(logged(2 * DAY, 2 * DAY + 21 * HOUR)).toBe(2 * DAY))
   })
 
-  it('stays quiet when nothing recorded a climb date', () => {
+  it('stays quiet when nothing recorded the day of the ascent', () => {
     expect(logged(undefined)).toBeUndefined()
   })
 
-  it('stays quiet when a session spans two climb dates', () => {
+  it('stays quiet when a session spans ascents of two days', () => {
     const rows = [
       ascentRow({ createdAt: LOGGED, id: 1, objectId: '9001' }),
       ascentRow({ createdAt: LOGGED - 60_000, id: 2, objectId: '9002' }),
