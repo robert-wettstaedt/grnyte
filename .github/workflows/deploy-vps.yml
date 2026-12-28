@@ -222,8 +222,7 @@ jobs:
               exit 1
             fi
 
-            # --remove-orphans also stops the retired zero-cache and CVR containers. Their volumes stay:
-            # remove them with `docker volume rm`, never `down -v` (the old project is this one, `deployment`).
+            # Never `down -v`: it would delete PowerSync's bucket storage.
             docker compose -f docker-compose.vps.yml down --remove-orphans || true
             docker network prune -f || true
             docker rm -f nginx-main || true

@@ -8,17 +8,17 @@ How a client reads data its device does not hold, such as the feed while it is n
 
 ### Requirement: A read the device does not hold is answered by the app server
 
-In a build that runs PowerSync, a read with no synced copy on the device SHALL be answered by the app server, with the rows, in the shape, that the sync engine's query for that read gives the same caller, less any row that row-level security refuses that caller.
+A read with no synced copy on the device SHALL be answered by the app server, with the rows, in the shape, that the sync engine's query for that read gives the same caller, less any row that row-level security refuses that caller.
 
 #### Scenario: The "last edited" line
 
-- **WHEN** a member opens the log behind a route's "last edited" line in a PowerSync build
-- **THEN** the log is read from the app server, and reads as it does in a Zero build
+- **WHEN** a member opens the log behind a route's "last edited" line
+- **THEN** the log is read from the app server, with the same entries the query gives that member
 
 #### Scenario: The feed
 
-- **WHEN** a member loads older feed entries past the held window in a PowerSync build, and in a Zero build over the same data
-- **THEN** both show the same cards
+- **WHEN** a member loads older feed entries past the held window
+- **THEN** the app server answers with the cards the feed's query gives that member, less what row-level security refuses
 
 ### Requirement: The app server answers a read under the caller's own access
 
@@ -112,13 +112,23 @@ A server read on screen SHALL be fetched again after the member's own write succ
 - **WHEN** the events marker moves while the member's app is hidden, and the member shows it again before the time away counts as stale
 - **THEN** nothing is fetched while hidden, and the event reads on screen are fetched once on return
 
-### Requirement: The feed's "N new" pill and seen mark work in either build
+### Requirement: A tab from the previous release still reads from the server
 
-The feed SHALL count events that arrived after the reader's mark in the pill while the feed is open, in a Zero build and in a PowerSync build alike. Taking them in, or the first window the reader is shown, SHALL record the reader's seen mark on the server, so the push digest does not repeat what was read. In a PowerSync build the feed SHALL do both without the Zero client.
+A server read SHALL keep answering a tab that loaded the release before the one that moved it, until that tab reloads, for at least one release.
+
+#### Scenario: A tab open across the deploy
+
+- **GIVEN** a member with a route's "last edited" log open in a tab loaded before the release that removes Zero
+- **WHEN** the tab reads the log again after the deploy and before it reloads
+- **THEN** the log is answered as before
+
+### Requirement: The feed's "N new" pill and seen mark work
+
+The feed SHALL count events that arrived after the reader's mark in the pill while the feed is open. Taking them in, or the first window the reader is shown, SHALL record the reader's seen mark on the server, so the push digest does not repeat what was read.
 
 #### Scenario: Another member logs an ascent
 
-- **WHEN** a member has the feed open in a PowerSync build and another member of the region logs an ascent
+- **WHEN** a member has the feed open and another member of the region logs an ascent
 - **THEN** the pill shows one new entry within a few seconds, and the list on screen does not move
 
 #### Scenario: Taking in the new entries
@@ -131,28 +141,23 @@ The feed SHALL count events that arrived after the reader's mark in the pill whi
 - **WHEN** the reader has the feed narrowed to one region or one person and presses the pill
 - **THEN** the entries join the list and the seen mark on the server does not move
 
-#### Scenario: The feed in a PowerSync build
+### Requirement: The inbox and the unread count follow new notifications
 
-- **WHEN** the app is built with `powersync`
-- **THEN** the feed's module does not import the Zero client, and the build's guard lists no feed module
-
-### Requirement: The inbox and the unread count follow new notifications in either build
-
-A notification aimed at the member SHALL show in the open inbox and in the unread count (the bell on the feed, the dot on the feed tab while another tab is open, and the installed app's badge) within a few seconds, without a reload or a write of their own, in a Zero build and in a PowerSync build alike.
+A notification aimed at the member SHALL show in the open inbox and in the unread count (the bell on the feed, the dot on the feed tab while another tab is open, and the installed app's badge) within a few seconds, without a reload or a write of their own.
 
 #### Scenario: A notification while the feed is open
 
-- **WHEN** a member has the feed open in a PowerSync build and another member's action sends them a notification
+- **WHEN** a member has the feed open and another member's action sends them a notification
 - **THEN** the bell shows one more unread within a few seconds
 
 #### Scenario: A notification while another tab is open
 
-- **WHEN** a member has the explore map open in a PowerSync build and a notification aimed at them arrives
+- **WHEN** a member has the explore map open and a notification aimed at them arrives
 - **THEN** the dot on the feed tab shows one more unread within a few seconds
 
 #### Scenario: A notification while the inbox is open
 
-- **WHEN** a member has the inbox open in a PowerSync build and a notification aimed at them arrives
+- **WHEN** a member has the inbox open and a notification aimed at them arrives
 - **THEN** it joins the top of the inbox, marked unread, within a few seconds
 
 #### Scenario: A notification while hidden
@@ -160,18 +165,18 @@ A notification aimed at the member SHALL show in the open inbox and in the unrea
 - **WHEN** a notification aimed at the member arrives while their app is hidden, and they show it again
 - **THEN** the unread count shows it once the device has synced, without a read from the app server
 
-### Requirement: Opening the inbox shows what was unread and clears the count in either build
+### Requirement: Opening the inbox shows what was unread and clears the count
 
 Opening the inbox SHALL show the notifications that were unread as new on that visit and SHALL mark read on the server those it showed. A visit that showed none SHALL mark nothing. The unread count SHALL no longer count them by the time the member is back on a screen in the app that shows it; one that arrives after the inbox has settled stays unread until the next visit.
 
 #### Scenario: Opening the inbox
 
-- **WHEN** a member with unread notifications opens the inbox in a PowerSync build
+- **WHEN** a member with unread notifications opens the inbox
 - **THEN** those notifications show as new on that visit, and they are read on the server
 
 #### Scenario: Back from the inbox
 
-- **WHEN** a member opens the inbox in a PowerSync build and goes back to the feed
+- **WHEN** a member opens the inbox and goes back to the feed
 - **THEN** the bell shows no unread, and on the explore map neither does the feed tab
 
 #### Scenario: Leaving before the inbox shows

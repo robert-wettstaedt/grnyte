@@ -41,7 +41,7 @@ Which half of a project goes where:
 - `VPS_SSH_KEY`, `VPS_HOST` and `VPS_USER` are the deploy's, and live in grnyte-prod. Point
   `VPS_HOST` at the box's tailnet address, not its public one. `VPS_BACKUP_DB_URL` is
   `backup-db.yml`'s: prod Postgres over the direct connection, for a role that may read every schema
-  the dump lists. It is the former `ZERO_UPSTREAM_DB` entry, renamed, so it kept its uuid.
+  the dump lists.
 - Everything else is the app's. It goes to Vercel. `PUBLIC_POWERSYNC_URL` is the app's, not the
   server's.
 - `CONDICASTER_API_KEY` lives in `grnyte-prod` only. `grnyte-dev` holds `CONDICASTER_FIXTURES=1` instead, so

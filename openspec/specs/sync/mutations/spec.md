@@ -188,11 +188,9 @@ the field it concerns. It SHALL NOT pass on database errors, stored values or st
 
 ### Requirement: Writes need a signed-in session
 
-The write endpoint SHALL reject a request without a valid session token. The client SHALL ask for a
-new token once and send the write again under the same write id; if that is refused too, it SHALL
-report the write as failed, as it reports any refused write, and SHALL NOT apply it later. A write
-kept on the device follows `sync/offline-writes` instead: it stays queued while the token is renewed
-and is sent after, and it is removed with the device's data when the session has ended.
+The write endpoint SHALL reject a request without a valid session token. The client SHALL ask for a new token
+once and send the write again under the same write id; if that is refused too, it SHALL report the
+write as failed, as it reports any refused write, and SHALL NOT apply it later.
 
 #### Scenario: An expired token
 
@@ -202,10 +200,10 @@ and is sent after, and it is removed with the device's data when the session has
 
 #### Scenario: A PowerSync build cannot renew the token
 
-- **WHEN** a person changes a photo's visibility and the write is refused as unauthorized again
-  after a new token was asked for
-- **THEN** the control returns to its previous state, a toast reports the failure, and the write is
-  not applied after the next sign-in
+- **WHEN** a person saves a favorite and the write is refused as unauthorized
+  again after a new token was asked for
+- **THEN** the button returns to unsaved, a toast reports the failure, and the write is not applied
+  after the next sign-in
 
 ### Requirement: Open tabs survive the deploy
 

@@ -48,7 +48,7 @@ jobs:
       # states: this repository is PUBLIC, and sm-action registers an `::add-mask::` for every value
       # it retrieves. A string the runner has never seen is a string it cannot redact, so a pg_dump
       # error printing the DSN would have published it in full. Fetching it here also decouples the
-      # backup from the deploy. The entry was ZERO_UPSTREAM_DB, renamed with its uuid, so the teardown keeps it.
+      # backup from the deploy.
       - name: Load VPS access and the upstream URL from Bitwarden
         uses: bitwarden/sm-action@1238aae8fc64b212641190a9227c8a734ab1a793 # v3.0.1
         with:
