@@ -43,7 +43,9 @@ By concern, no barrels:
   and plus where a `step` is given; `DateField` an ISO day; `GradeField` a grade; `RatingField` one to three stars;
   `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
   `AscentTypeField` how an ascent went, as the web's tiles; `PageField` a long text, typed on a page of its own whose
-  body is `TextPage`. Where someone else changed a field meanwhile, `ConflictField` (`src/forms/conflict/`) stands right
+  body is `TextPage`; `TagsField` a route's tags, chosen on a page whose body is `TagsPage`, where the form still brings the
+  page itself, as `TextStep` is. Rows that are chosen beside others take `selectable` (`tags/`), in the map's filter too.
+  Where someone else changed a field meanwhile, `ConflictField` (`src/forms/conflict/`) stands right
   below it: who and when, and the choice between both versions. An edit form gets all of it from `useConflicts`, as
   `EditSteps` does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
   `TextField` or a `PageField` fade over when the choice changes. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.

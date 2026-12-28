@@ -1,11 +1,11 @@
 import { FieldGroup, ListItem, Text } from '@expo/ui'
 import type { FirstAscensionistGroup } from '@grnyte/shared/entities/guidebook/firstAscensionist/group'
 import type { ParsedRouteFilter } from '@grnyte/shared/map/explore/filter'
+import { selectable } from '../../../../forms/fields/tags/selectable'
 import { m } from '../../../../paraglide/messages'
 import { SearchNotice } from '../../../../ui/notice/SearchNotice'
 import { SheetForm } from '../../../sheet/SheetForm'
 import { isChosen, toggleClimber } from '../edit'
-import { selectable } from '../rows/selectable'
 
 interface Props {
   climbers: FirstAscensionistGroup[]

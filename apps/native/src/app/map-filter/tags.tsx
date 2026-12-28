@@ -1,7 +1,9 @@
 import { Stack } from 'expo-router'
+import { TagSection } from '../../forms/fields/tags/TagSection'
 import { useDraft } from '../../map/explore/filter/draft'
-import { TagList } from '../../map/explore/filter/lists/TagList'
+import { toggleTag } from '../../map/explore/filter/edit'
 import { useFilterOptions } from '../../map/explore/filter/useFilterOptions'
+import { SheetForm } from '../../map/sheet/SheetForm'
 import { m } from '../../paraglide/messages'
 
 export default function MapFilterTagsRoute() {
@@ -9,7 +11,13 @@ export default function MapFilterTagsRoute() {
   return (
     <>
       <Stack.Screen options={{ title: m.filter_tags() }} />
-      <TagList draft={rest} onChange={setRest} tags={useFilterOptions().tags} />
+      <SheetForm>
+        <TagSection
+          chosen={rest.filter.tags ?? []}
+          onToggle={(tag) => setRest(toggleTag(rest, tag))}
+          tags={useFilterOptions().tags}
+        />
+      </SheetForm>
     </>
   )
 }

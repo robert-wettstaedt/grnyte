@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-28
+skip_specs: true
+x-issue: 1649
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/forms/fields/tags/**
+  - apps/native/src/map/explore/filter/lists/**
+  - apps/native/src/map/explore/filter/rows/selectable*
+  - apps/native/src/app/map-filter/tags.tsx
