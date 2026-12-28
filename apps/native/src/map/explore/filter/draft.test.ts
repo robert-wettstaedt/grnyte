@@ -50,7 +50,6 @@ vi.mock('./range/GradeSection', () => ({
   },
 }))
 vi.mock('../../../ui/notice/SearchNotice', () => ({ SearchNotice: () => null }))
-vi.mock('../search/ClimberSearch', () => ({ ClimberSearch: () => null }))
 vi.mock('../match/useMatches', () => ({ useMatches: reads }))
 vi.mock('../../place/places', () => ({ usePlacesOpen: () => ({ closeSheet: vi.fn() }) }))
 vi.mock('../state', () => {
