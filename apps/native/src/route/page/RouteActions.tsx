@@ -1,4 +1,5 @@
 import { usePowerSync } from '@powersync/react'
+import { useRouter } from 'expo-router'
 import { ActionRow } from '../../actions/ActionRow'
 import type { MenuEntry } from '../../actions/rules/entries'
 import { MoreMenu } from '../../actions/tile/MoreMenu'
@@ -24,6 +25,7 @@ interface Props {
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
 export function RouteActions({ entries, onShowOnMap, route: { id, spot } }: Props) {
   const db = usePowerSync()
+  const router = useRouter()
   const { account } = useSignedIn()
   const everyone = useSynced('region_activity')
   const { answered, data } = useRead<{ count: number; mine: number }>(SAVES_SQL, [account, id], everyone)
@@ -51,8 +53,10 @@ export function RouteActions({ entries, onShowOnMap, route: { id, spot } }: Prop
       <MoreMenu
         entries={entries}
         onSelect={(entry) => {
+          // `navigate`: two quick taps open one form.
+          if (entry === 'edit') router.navigate(`/routes/${id}/edit`)
           // Only a block's menu has it.
-          if (entry !== 'move-on-map') notYet(entry)
+          else if (entry !== 'move-on-map') notYet(entry)
         }}
         screen="route"
       />

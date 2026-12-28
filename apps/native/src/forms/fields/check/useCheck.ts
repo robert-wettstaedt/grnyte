@@ -33,6 +33,11 @@ export function useCheck<Value>(
     setMissed((count) => count + 1)
     showRefusal(note ?? '', field.label)
   })
+  // iOS does not report that a row scrolled away lost the focus to the closed keyboard: no dialog would come,
+  // and SwiftUI hangs on the focus it still owes once the row is back.
+  useEffect(() => {
+    if (check.shut?.()) focused.current = false
+  }, [check])
   useEffect(() => {
     if (!fails() || !check.claim(check)) return
     // Android's bar swaps its spinner for the action in the same moment, and the focus would be lost to that.

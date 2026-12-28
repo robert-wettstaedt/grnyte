@@ -64,6 +64,7 @@ test.each([true, false])('opens a link to a route in the tab that shows (cold: %
   for (const path of ['/routes/7', 'https://grnyte.example/routes/7/', 'app.dev:///routes/7', 'app.dev://routes/7'])
     expect(open(path)).toBe('/explore/routes/7')
   expect(open('/routes/7/ascents?ascent=3')).toBe('/explore/routes/7/ascents?ascent=3')
-  // No page of the app yet.
+  // A form stands over the tabs, not on one.
   expect(open('/routes/7/edit')).toBe('/routes/7/edit')
+  expect(open('/routes/7/edit/tags')).toBe('/routes/7/edit')
 })

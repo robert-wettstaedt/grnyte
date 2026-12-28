@@ -1,9 +1,9 @@
 import type { Conflict } from '@grnyte/shared/queue/queue'
 import { useQuery } from '@powersync/react'
 import { useState } from 'react'
-import { AccessibilityInfo } from 'react-native'
 import { useReader } from '../../account/useReader'
 import { useSynced } from '../../sync/read/useSynced'
+import { toaster } from '../../ui/toast/toaster'
 import {
   arrived,
   asked,
@@ -55,11 +55,12 @@ export function useConflicts<Values extends Record<string, unknown>>({
     return [field, shown(choice, values[field], who, (side) => pick(field, side))]
   })
   return {
-    /** Takes a refused save's conflicts, and reads out the line above the fields. */
+    /** Takes a refused save's conflicts, and says so wherever the form is scrolled to: the line may be out of view. */
     add: (conflicts: readonly Conflict[]) => {
       const next = refused(held, conflicts, sent, values)
       setHeld(next)
-      AccessibilityInfo.announceForAccessibility(lineOf(next) ?? '')
+      // Not an error: that would stay in front of the "Saved" of the next save.
+      toaster.create({ title: lineOf(next) ?? '', type: 'info' })
     },
     /** What the next save names as replaced although it may read as unchanged. */
     asked: asked(held) as Partial<Values>,

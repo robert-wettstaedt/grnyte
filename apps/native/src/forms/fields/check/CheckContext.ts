@@ -8,6 +8,8 @@ export type Check = {
   /** True for the first to call it with this check: only the first failing field takes the focus. */
   claim: (check: Check) => boolean
   refusal?: Refusal
+  /** Whether the refused action closed the keyboard, and so took the focus from its field. */
+  shut?: () => boolean
 }
 
 /** A `claim` of its own for each form. */

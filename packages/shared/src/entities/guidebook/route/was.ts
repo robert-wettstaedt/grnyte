@@ -11,17 +11,24 @@ type Seed = Required<Omit<Was, 'firstAscensionists' | 'tags'>> & {
 
 type Was = z.input<typeof updateRouteSchema>['was']
 
-const sameSet = (a: string[], b: string[]) => [...a].sort().join('\n') === [...b].sort().join('\n')
-const climberKeys = (climbers: { name: string }[] = []) => climbers.map(climberKey)
+/** Whether two lists hold the same tags, in any order. */
+export const sameTags = (a: readonly string[], b: readonly string[]) =>
+  [...a].sort().join('\n') === [...b].sort().join('\n')
+
+type Climbers = readonly { name: string }[]
+
+/** Whether two lists name the same people, in any order. */
+export const sameFirstAscensionists = (a: Climbers = [], b: Climbers = []) =>
+  sameTags(a.map(climberKey), b.map(climberKey))
 
 /** The seeded value of every field this save changed; a list goes whole, so the server applies its diff (design D1). */
-export function routeEditWas(seed: Seed, values: z.input<typeof routeActionSchema>): Was {
+export function routeEditWas(seed: Seed, values: Omit<z.input<typeof routeActionSchema>, 'blockId'>): Was {
   return {
     ...wasOf(seed, values, ['description', 'firstAscentYear', 'gradeFk', 'name', 'rating']),
     // Not `wasOf`: it compares tags in their order, and any two lists of one climber read as equal.
-    ...(sameSet(climberKeys(seed.firstAscensionists), climberKeys(values.firstAscensionists))
+    ...(sameFirstAscensionists(seed.firstAscensionists, values.firstAscensionists)
       ? {}
       : { firstAscensionists: seed.firstAscensionists }),
-    ...(sameSet(seed.tags, values.tags ?? []) ? {} : { tags: seed.tags }),
+    ...(sameTags(seed.tags, values.tags ?? []) ? {} : { tags: seed.tags }),
   }
 }

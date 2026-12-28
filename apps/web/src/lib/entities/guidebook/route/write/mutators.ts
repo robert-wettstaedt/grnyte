@@ -7,6 +7,7 @@ import { createRouteSchema, mergeRoutesSchema, moveRoutesSchema, restoreRouteSch
 // serial, so a local row would show something the server then replaces.
 const waitForServer = async () => {}
 
+// Native app, first build 0.1.0, calls `update`.
 export const routesMutatorDefs = {
   routes: {
     create: defineMutator(createRouteSchema, waitForServer),

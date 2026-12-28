@@ -1,4 +1,4 @@
-import { routeEditWas } from '#entities/guidebook/route/was'
+import { routeEditWas, sameFirstAscensionists, sameTags } from '#entities/guidebook/route/was'
 import { describe, expect, it } from 'vitest'
 
 const seed = {
@@ -35,4 +35,14 @@ describe('routeEditWas', () => {
       firstAscensionists: [{ name: 'Ada', userFk: '1' }],
     })
   })
+})
+
+it('compares tags in any order', () => {
+  expect(sameTags(['benchmark', 'defined'], ['defined', 'benchmark'])).toBe(true)
+  expect(sameTags(['benchmark'], ['benchmark', 'defined'])).toBe(false)
+})
+
+it('compares first ascensionists by name alone, in any order', () => {
+  expect(sameFirstAscensionists([{ name: 'Ada' }, { name: 'Bea' }], [{ name: 'bea' }, { name: 'ada' }])).toBe(true)
+  expect(sameFirstAscensionists([{ name: 'Ada' }], [{ name: 'Bea' }])).toBe(false)
 })

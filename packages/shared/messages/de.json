@@ -2499,6 +2499,7 @@
   "routes_form_faPlaceholderMore": "Weitere hinzufügen…",
   "routes_form_faYearHint": "Ungefähr reicht.",
   "routes_form_faYearLabel": "Jahr",
+  "routes_form_faYearRange": "Gib ein Jahr von {min} bis {max} ein.",
   "routes_form_gradeEasier": "Ein Grad leichter",
   "routes_form_gradeHarder": "Ein Grad schwerer",
   "routes_form_gradeHint": "Ein Vorschlag für den Anfang. Alle, die eine Begehung eintragen, geben ihre Meinung ab, und der Grad pendelt sich beim Durchschnitt ein.",
