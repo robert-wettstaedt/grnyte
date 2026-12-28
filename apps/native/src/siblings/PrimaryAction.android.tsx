@@ -3,8 +3,8 @@ import { height, testID, width } from '@expo/ui/jetpack-compose/modifiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { View } from 'react-native'
 import { nativeIcon } from '../icons/nativeIcon'
+import { styles, useComposeText } from './look/styles'
 import type { Action } from './PrimaryAction'
-import { styles, useComposeText } from './styles'
 
 /** The screen's one primary action, beside the toolbar. A long label is cut off where the row ends. */
 export function PrimaryAction({ label, onPress }: Action) {

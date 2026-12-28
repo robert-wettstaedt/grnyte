@@ -1,8 +1,9 @@
 import { canEditTopo } from '@grnyte/shared/entities/guidebook/topo/permissions'
-import { useIsFocused, useLocalSearchParams, useRouter, type Href } from 'expo-router'
+import { useIsFocused, useLocalSearchParams, useRoute, useRouter, type Href } from 'expo-router'
 import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native'
 import { useAnimatedRef } from 'react-native-reanimated'
 import { SafeAreaProvider, SafeAreaView, type Edge } from 'react-native-safe-area-context'
+import { useFloats } from '../../accessory/useFloats'
 import { useReader } from '../../account/useReader'
 import { routeMenu } from '../../actions/rules/entries'
 import { LoadingScreen } from '../../loading/screen/LoadingScreen'
@@ -26,7 +27,7 @@ import { RouteActions } from './RouteActions'
 import { RouteBar } from './RouteBar'
 import { RouteBody } from './RouteBody'
 
-/** The sibling bar with the room around it. */
+/** The sibling bar with the room around it, where it floats over the page. */
 const BAR = 88
 /** The notice stands in the middle between the bars, which on iOS lie over the page. */
 const NOTICE_EDGES: Edge[] = Platform.OS === 'ios' ? ['bottom', 'left', 'right', 'top'] : ['left', 'right']
@@ -41,6 +42,8 @@ export function RouteScreen() {
   const { access, id: userId, ready: known } = useReader()
   const gradeOf = useGradeOf()
   const inset = useBarInset()
+  const floats = useFloats()
+  const { key } = useRoute()
   const { page } = useGroupColors()
   const list = useAnimatedRef<ScrollViewInstance>()
   const { motion, take } = useStep(list)
@@ -68,7 +71,7 @@ export function RouteScreen() {
             </SafeAreaView>
           ) : (
             <ScrollView
-              contentContainerStyle={{ paddingBottom: inset + BAR, paddingTop: 12 }}
+              contentContainerStyle={{ paddingBottom: inset + (floats ? BAR : 12), paddingTop: 12 }}
               contentInsetAdjustmentBehavior="automatic"
               ref={list}
               scrollEventThrottle={16}
@@ -116,12 +119,14 @@ export function RouteScreen() {
           {route != null && (
             <RouteBar
               action={{ label: m.routes_log(), onPress: () => router.push(`/routes/${route.id}/ascents/add` as Href) }}
+              floats={floats}
               nav={nav}
               // The same page: back leads to where the reader came from, and the content moves on under the bars.
               onStep={(sibling, direction, top) => {
                 take(direction, top)
                 router.setParams({ id: sibling })
               }}
+              page={key}
             />
           )}
         </LoadingScreen>

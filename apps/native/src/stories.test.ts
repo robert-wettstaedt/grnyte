@@ -28,6 +28,7 @@ const NO_LOOK = [
   join('route', 'page', 'RouteActions.tsx'),
   join('route', 'page', 'RouteBar.tsx'),
   join('route', 'page', 'RouteScreen.tsx'),
+  join('siblings', 'TabAccessory.tsx'),
   join('start', 'SignedIn.tsx'),
   join('start', 'splash', 'SplashExit.tsx'),
   join('ui', 'pill', 'screen', 'AppOffers.tsx'),

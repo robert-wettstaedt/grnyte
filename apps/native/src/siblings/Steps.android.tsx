@@ -8,8 +8,8 @@ import { m } from '../paraglide/messages'
 import type { Direction } from '../ui/motion/step/travel'
 import { useBefore } from '../ui/motion/useBefore'
 import { useSpring } from '../ui/motion/useSpring'
+import { styles, useComposeText } from './look/styles'
 import { Step } from './Step'
-import { styles, useComposeText } from './styles'
 
 /** Stays mounted without siblings, so they fade in only when they arrive late. */
 export function Steps({

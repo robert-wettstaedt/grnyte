@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1338
+x-paths:
+  - apps/native/src/accessory/**
+  - apps/native/src/siblings/**
+  - apps/native/src/route/page/**
+  - apps/native/src/app/(tabs)/**
+  - apps/native/src/stories.test.ts
+  - apps/native/AGENTS.md
+  - openspec/changes/add-native-app/tasks.md

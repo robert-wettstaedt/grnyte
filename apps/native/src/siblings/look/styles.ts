@@ -1,5 +1,5 @@
 import { StyleSheet, useWindowDimensions } from 'react-native'
-import { FLOATING_SHADOW } from '../theme/shadow'
+import { FLOATING_SHADOW } from '../../theme/shadow'
 
 /** The bar keeps its height, so its text grows only this far. */
 export const MAX_TEXT_SCALE = 1.3

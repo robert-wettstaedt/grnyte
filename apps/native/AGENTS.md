@@ -27,6 +27,8 @@ By concern, no barrels:
   `useWindowSize()`, never a width of its own, the device or the orientation.
 - `src/siblings/`: the bar that steps through siblings and holds a screen's primary action. A screen passes it
   `toSheetNav` over `summaryOf` its siblings, and the map sheet passes `hidden`. Its parts are Expo UI on Android.
+  A page in the tabs gives it to the tab bar with `useHold` (`src/accessory/`): on iOS it is the tab bar's
+  accessory, unless `useFloats()` says that the window is wide, with the tabs at the top, and on Android it takes the tab bar's place.
 - `src/app/(modals)/`: every form, presented as a modal over the tabs. A form with steps is a folder with its own
   stack. The page is `src/forms/FormScreen.tsx`; the question before input is discarded is `useLeaveGuard(dirty)`,
   called where the form's values live: the page itself, or the steps' `_layout.tsx`, so it covers every step.
