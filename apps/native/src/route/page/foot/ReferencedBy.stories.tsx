@@ -1,6 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { useState } from 'react'
-import { Button } from 'react-native'
 import { GroupPage } from '../../../ui/group.fixture'
 import { ReferencedBy } from './ReferencedBy'
 import type { Reference } from './references'
@@ -40,17 +38,5 @@ export const LongNames: Story = {
       },
       PLACES[1],
     ],
-  },
-}
-/** The second one goes and comes back. */
-export const Changing: Story = {
-  render: function Changing({ references, ...args }) {
-    const [gone, setGone] = useState(false)
-    return (
-      <>
-        <ReferencedBy {...args} references={gone ? references.filter((_, index) => index !== 1) : references} />
-        <Button onPress={() => setGone(!gone)} testID="change" title={gone ? 'Add' : 'Remove'} />
-      </>
-    )
   },
 }

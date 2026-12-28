@@ -2,6 +2,7 @@ import { toSheetNav } from '@grnyte/shared/navigation/siblings'
 import { json } from '@grnyte/shared/powersync/rows'
 import { ROUTES_BY_ID_SQL } from '@grnyte/shared/powersync/sql'
 import { orderRoutesByTopo, type OrderedLine } from '@grnyte/shared/topo/order'
+import { regionOf } from './regionOf'
 
 /** A route as its page shows it. */
 export interface RoutePage {
@@ -58,7 +59,7 @@ export const ROUTE_PAGE_SQL = `select r.*, (select json_group_array(json_object(
     from routes s where s.block_fk = r.block_fk and s.deleted_at is null) as siblings,
     (select json_object('lat', g.lat, 'long', g.long) from blocks b join geolocations g on g.nid = b.geolocation_fk
       where b.nid = r.block_fk) as spot,
-    (select g.name from regions g where g.nid = r.region_fk and (select count(*) from regions) > 1) as region
+    ${regionOf('r')}
   from (${ROUTES_BY_ID_SQL}) r`
 
 /**

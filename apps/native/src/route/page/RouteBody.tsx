@@ -5,9 +5,8 @@ import { Placeholder } from '../../loading/Placeholder'
 import { m } from '../../paraglide/messages'
 import { ThemedText } from '../../theme/ThemedText'
 import { GROUP, useGroupColors } from '../../ui/group'
-import { kindOf } from '../../ui/kind/kind'
-import { LinkRow } from '../../ui/kind/LinkRow'
 import type { RoutePage } from '../data/routePage'
+import { BelongsTo } from '../section/BelongsTo'
 import { SectionHeading } from '../section/SectionHeading'
 import { FirstAscent } from './FirstAscent'
 
@@ -31,23 +30,8 @@ interface Props {
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function RouteBody({ actions, description, distance, onBlock, parent, route, topo }: Props) {
   const { group } = useGroupColors()
-  const { icon, word } = kindOf('block')
   const of = route ?? parent
-  const blockRow = (
-    <View>
-      {/* Without it the row reads as a link to just any block. */}
-      <SectionHeading title={m.form_belongsTo()} />
-      <LinkRow
-        detail={word}
-        // For a reader of several.
-        facts={of?.region && m.regions_named({ name: of.region })}
-        icon={icon}
-        name={of?.block.name}
-        onPress={onBlock}
-        testID="parent"
-      />
-    </View>
-  )
+  const blockRow = <BelongsTo kind="block" name={of?.block.name} onPress={onBlock} region={of?.region} />
   if (route == null)
     return (
       <View style={{ gap: 16 }}>

@@ -40,6 +40,8 @@ interface Places {
   openForm: (form: FormPath) => void
   /** The height the sheet rests at, by index. */
   rest: number
+  /** How far down each visit's list was left. */
+  scrolls: RefObject<Map<number, number>>
   /** The Search key: the results become the first step, and the map may move to them. */
   search: () => void
   setHeader: (height: number) => void
@@ -81,6 +83,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const [typing, setTyping] = useState(false)
   const [up, setUp] = useState(false)
   const map = useRef<MapHandle | null>(null)
+  const scrolls = useRef(new Map<number, number>())
   const sheet = useRef<null | SheetCommands>(null)
   const path = usePathname()
   const surface = surfaceOf(useWindowDimensions())
@@ -153,6 +156,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
         openForm: (form) =>
           Platform.OS === 'ios' && up ? setTurn((now) => ({ ...now, aside: form })) : router.navigate(form),
         rest,
+        scrolls,
         search: () => {
           setTyping(false)
           setHistory((now) => showResults(now, true))

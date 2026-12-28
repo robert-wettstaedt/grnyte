@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
+import { RouteMarks } from '../../route/RouteMarks'
 import { GroupPage } from '../group.fixture'
 import { LinkRow } from './LinkRow'
 
@@ -21,6 +22,9 @@ type Story = StoryObj<typeof meta>
 
 export const Alone: Story = {}
 export const WithMore: Story = { args: { facts: 'Region Nordwald' } }
+export const WithEnd: Story = {
+  args: { detail: 'Route', end: <RouteMarks grade="8A" gradeFk={21} rating={2} />, icon: 'route', spoken: '8A' },
+}
 export const Loading: Story = { args: { name: undefined } }
 export const Two: Story = {
   render: (args) => (

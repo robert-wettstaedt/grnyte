@@ -6,7 +6,6 @@ import { springTo } from '../../ui/motion/useSpring'
 import { PlacePage } from './body/PlacePage'
 import { usePlacesOpen } from './places'
 import type { PlaceStackProps } from './PlaceStack'
-import { useKeptScroll } from './useKeptScroll'
 
 /** How far a place comes in from the side. */
 const SHIFT = 48
@@ -30,7 +29,6 @@ export function PlaceStack({ background, onBack, visits }: PlaceStackProps) {
   }, [listens])
 
   const { id, key } = visits[visits.length - 1] ?? { id: 0, key: '' }
-  const list = useKeptScroll(id)
   const still = useReducedMotion()
   /** From -1, before the place, or 1, behind it, to 0. */
   const side = useAnimatedValue(0)
@@ -51,7 +49,7 @@ export function PlaceStack({ background, onBack, visits }: PlaceStackProps) {
         transform: [{ translateX: Animated.multiply(side, SHIFT) }],
       }}
     >
-      {key !== '' && <PlacePage current list={list} place={key} />}
+      {key !== '' && <PlacePage current id={id} place={key} />}
     </Animated.View>
   )
 }

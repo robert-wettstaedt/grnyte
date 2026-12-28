@@ -1,12 +1,16 @@
+import { isLiquidGlassAvailable } from 'expo-glass-effect'
 import { useLocalSearchParams, useNavigation } from 'expo-router'
 import { StackActions } from 'expo-router/react-navigation'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { Platform, View } from 'react-native'
+import { RESULTS } from '../../../map/place/history'
 import { usePlacesOpen } from '../../../map/place/places'
 import { PlaceStack } from '../../../map/place/PlaceStack'
 import { SheetHandle } from '../../../map/place/sheet/SheetHandle'
+import { SolidGround } from '../../../map/place/sheet/SolidGround'
 import { FULL } from '../../../map/place/surface'
 import { useGround } from '../../../map/place/useGround'
+import { OnGlass } from '../../../ui/kind/rowGround'
 
 /** The sheet of the open place. `/explore/place?open=block-12` opens that one. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; checked on devices
@@ -41,13 +45,16 @@ export default function PlaceSheet() {
     if (leaving) leave()
   }, [leaving])
 
+  const full = rest === FULL
   return (
     <View style={{ backgroundColor: ground, flex: 1 }}>
+      {/* The results are rows without a card. */}
+      <SolidGround shown={full && visits.at(-1)?.key !== RESULTS} />
       {/* iOS draws its own. */}
-      {Platform.OS === 'android' && (
-        <SheetHandle lowered={rest === 0} onPress={() => moveTo(rest === FULL ? 0 : rest + 1)} />
-      )}
-      <PlaceStack background={ground} onBack={back} visits={visits} />
+      {Platform.OS === 'android' && <SheetHandle lowered={rest === 0} onPress={() => moveTo(full ? 0 : rest + 1)} />}
+      <OnGlass value={isLiquidGlassAvailable() && !full}>
+        <PlaceStack background={ground} onBack={back} visits={visits} />
+      </OnGlass>
     </View>
   )
 }

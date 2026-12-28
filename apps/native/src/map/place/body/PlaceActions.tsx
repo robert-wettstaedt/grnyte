@@ -3,7 +3,7 @@ import { ActionRow } from '../../../actions/ActionRow'
 import { openDirections, shareLink } from '../../../handoff/open'
 import { saveFavorite } from '../../../handoff/save'
 import { useSignedIn } from '../../../sync/collections'
-import type { Details } from './data/details'
+import { idOf, type Details } from './data/details'
 import { PlaceMenu } from './PlaceMenu'
 
 interface Props {
@@ -18,7 +18,7 @@ export function PlaceActions({ details, onShowOnMap, place }: Props) {
   const { kind, spot } = details
   const db = usePowerSync()
   const { account } = useSignedIn()
-  const id = Number(place.split('-')[1])
+  const id = idOf(place)
   const entityType = kind === 'block' ? 'block' : 'area'
   const { data, isLoading } = useQuery(`select nid from favorites where auth_user_fk = ? and ${entityType}_fk = ?`, [
     account,

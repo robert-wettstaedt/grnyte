@@ -26,7 +26,7 @@ export function PlaceStack({ background, onBack, visits }: PlaceStackProps) {
           screenId={String(id)}
           style={StyleSheet.absoluteFill}
         >
-          <PlacePage current={index === visits.length - 1} place={key} />
+          <PlacePage current={index === visits.length - 1} id={id} place={key} />
         </ScreenStackItem>
       ))}
     </ScreenStack>

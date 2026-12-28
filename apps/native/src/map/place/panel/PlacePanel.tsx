@@ -1,7 +1,8 @@
-import { GlassView } from 'expo-glass-effect'
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect'
 import { useState } from 'react'
 import { Animated, Platform, StyleSheet, useColorScheme, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { OnGlass } from '../../../ui/kind/rowGround'
 import { useSpring } from '../../../ui/motion/useSpring'
 import { usePlacesOpen } from '../places'
 import { PlaceStack } from '../PlaceStack'
@@ -67,7 +68,9 @@ export function PlacePanel({ bottom, top }: { bottom: number; top: number }) {
         >
           {card && <SheetHandle lowered={rest === 0} onPress={() => moveTo(rest === 0 ? HALF : 0)} />}
           {/* A new one each time it opens, or the place it left with slides out as it comes in. */}
-          <PlaceStack background={ground} key={visits[0]?.id} onBack={back} visits={visits} />
+          <OnGlass value={isLiquidGlassAvailable()}>
+            <PlaceStack background={ground} key={visits[0]?.id} onBack={back} visits={visits} />
+          </OnGlass>
         </GlassView>
       </Animated.View>
     </Animated.View>

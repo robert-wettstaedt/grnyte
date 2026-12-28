@@ -1,8 +1,9 @@
 import { useIsFocused } from 'expo-router'
-import { useEffect, useEffectEvent, useState, type ComponentProps } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { Platform, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { m } from '../../../paraglide/messages'
+import { useGradeOf } from '../../../settings/useGradeOf'
 import { kindOf } from '../../../ui/kind/kind'
 import { ContentNotice } from '../../../ui/notice/ContentNotice'
 import { SearchList } from '../../explore/results/SearchList'
@@ -11,6 +12,7 @@ import { SheetHeader } from '../../sheet/SheetHeader'
 import { RESULTS } from '../history'
 import { usePlacesOpen } from '../places'
 import { floats } from '../surface'
+import { useKeptScroll } from '../useKeptScroll'
 import { PlaceCoordinates } from './coordinates/PlaceCoordinates'
 import { facts } from './data/facts'
 import { useDetails } from './data/useDetails'
@@ -21,22 +23,24 @@ import { PlaceDistance } from './PlaceDistance'
 interface Props {
   /** The one in front. */
   current: boolean
-  /** For the list, where the page stays for the next place. */
-  list?: Pick<ComponentProps<typeof ScrollView>, 'onContentSizeChange' | 'onScroll' | 'onScrollBeginDrag' | 'ref'>
+  /** The visit's. */
+  id: number
   place: string
 }
 
 /** One place of the sheet or the panel. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its data is details.test.ts; checked on devices
-export function PlacePage({ current, list, place }: Props) {
-  const { back, close, history, lowered, open, setHeader, showAgain, surface, typing } = usePlacesOpen()
+export function PlacePage({ current, id, place }: Props) {
+  const { back, close, goTo, history, lowered, open, setHeader, showAgain, surface, typing } = usePlacesOpen()
   const details = useDetails(place)
+  const list = useKeptScroll(id)
   const results = place === RESULTS
   // A closed panel keeps its last places, and the search covers an open one.
   const front = current && !typing && history.visits.length > 0
   // The panel stays beside the tabs: another one may be in front.
   const heard = useIsFocused() && front
   const { found } = useExplore()
+  const gradeOf = useGradeOf()
   const insets = useSafeAreaInsets()
   const [viewport, setViewport] = useState(0)
   const [height, setHeight] = useState<number>()
@@ -91,8 +95,9 @@ export function PlacePage({ current, list, place }: Props) {
             coordinates={details.kind === 'parking' && details.spot && <PlaceCoordinates spot={details.spot} />}
             details={details}
             distance={details.spot && <PlaceDistance front={front} spot={details.spot} />}
+            gradeOf={gradeOf}
             key={place}
-            onOpen={open}
+            onOpen={(link) => (link.kind === 'route' ? goTo(`/explore/routes/${link.id}`) : open(link.key))}
           />
         )}
       </ScrollView>

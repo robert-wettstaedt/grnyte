@@ -35,7 +35,8 @@ beforeEach(async () => {
     )
   }
   await db.execute(
-    `insert into routes (id, nid, name, block_fk, region_fk) values (uuid(), 1, 'Zed', 2, 1), (uuid(), 2, 'Arc', 2, 1)`,
+    `insert into routes (id, nid, name, block_fk, region_fk, user_grade_fk, user_rating) values
+      (uuid(), 1, 'Zed', 2, 1, 21, 2), (uuid(), 2, 'Arc', 2, 1, null, null)`,
   )
 })
 
@@ -53,8 +54,8 @@ async function details(key: string) {
 test('an area names its parent, what it holds and whether the map can show it', async () => {
   expect(await details('area-1')).toEqual({
     areas: [
-      { key: 'area-3', name: 'Empty' },
-      { key: 'area-2', name: 'North' },
+      { key: 'area-3', kind: 'sector', name: 'Empty' },
+      { key: 'area-2', kind: 'sector', name: 'North' },
     ],
     blocks: [],
     kind: 'area',
@@ -62,6 +63,7 @@ test('an area names its parent, what it holds and whether the map can show it', 
     name: 'Forest',
     owner: { createdBy: 4, regionFk: 1 },
     parent: undefined,
+    region: undefined,
     // Of all that lies below it.
     routeCount: 3,
     routes: [],
@@ -72,10 +74,14 @@ test('an area names its parent, what it holds and whether the map can show it', 
 
 test('a sector holds its blocks in their order, one without a name by its place in it', async () => {
   const sector = await details('area-2')
-  expect(sector).toMatchObject({ kind: 'sector', parent: { key: 'area-1', name: 'Forest' }, routeCount: 3 })
+  expect(sector).toMatchObject({
+    kind: 'sector',
+    parent: { key: 'area-1', kind: 'area', name: 'Forest' },
+    routeCount: 3,
+  })
   expect(sector?.blocks).toEqual([
-    { key: 'block-2', name: 'Roof' },
-    { key: 'block-1', name: 'Block 2' },
+    { key: 'block-2', kind: 'block', name: 'Roof' },
+    { key: 'block-1', kind: 'block', name: 'Block 2' },
   ])
 })
 
@@ -84,9 +90,12 @@ test('a block has its spot, its routes and what the menu asks', async () => {
     kind: 'block',
     located: true,
     owner: { createdBy: 5, regionFk: 1 },
-    parent: { key: 'area-2', name: 'North' },
+    parent: { key: 'area-2', kind: 'sector', name: 'North' },
     routeCount: 3,
-    routes: ['Arc', 'Zed'],
+    routes: [
+      { gradeFk: undefined, id: 2, kind: 'route', name: 'Arc', rating: 0 },
+      { gradeFk: 21, id: 1, kind: 'route', name: 'Zed', rating: 2 },
+    ],
     spot: { lat: 50.5, long: 8.25 },
   })
 })
@@ -96,7 +105,17 @@ test('what has no name says so', async () => {
   await db.execute(`update routes set name = '' where nid = 1`)
   expect(await details('area-2')).toMatchObject({ name: 'Unnamed' })
   expect((await details('area-1'))?.areas[0].name).toBe('Unnamed')
-  expect(await details('block-2')).toMatchObject({ parent: { name: 'Unnamed' }, routes: ['Unnamed', 'Arc'] })
+  expect(await details('block-2')).toMatchObject({
+    parent: { name: 'Unnamed' },
+    routes: [{ name: 'Unnamed' }, { name: 'Arc' }],
+  })
+})
+
+test('a place names its region only to a reader of several', async () => {
+  await db.execute(`insert into regions (id, nid, name) values (uuid(), 1, 'Nordwald')`)
+  expect((await details('block-2'))?.region).toBeUndefined()
+  await db.execute(`insert into regions (id, nid, name) values (uuid(), 2, 'Südwald')`)
+  for (const key of ['area-2', 'block-2', 'parking-2']) expect((await details(key))?.region).toBe('Nordwald')
 })
 
 test('a block without a location cannot be shown on the map', async () => {
@@ -108,7 +127,7 @@ test('parking belongs to its sector', async () => {
     kind: 'parking',
     located: true,
     name: 'Parking',
-    parent: { key: 'area-2', name: 'North' },
+    parent: { key: 'area-2', kind: 'sector', name: 'North' },
     spot: { lat: 50.6, long: 8.5 },
   })
 })
