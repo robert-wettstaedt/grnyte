@@ -8,7 +8,7 @@ export interface Details {
   /** Whether the map can show it. */
   located: boolean
   name: string
-  /** What the more menu's rules ask, of an area or a sector. */
+  /** What the more menu's rules ask, of an area, a sector or a block. */
   owner?: { createdBy: null | number; regionFk: number }
   parent?: Link
   routeCount: number
@@ -62,7 +62,7 @@ const SQL = {
         ${BELOW} select 1 from blocks b where b.area_fk in (select nid from below) and b.geolocation_fk is not null
       ) as located
     from areas a where a.nid = ?1`,
-  block: `select b.name, b."order", ${PARENT('b.area_fk')} as parent, json_array(b.grade_counts) as counts,
+  block: `select b.name, b."order", b.region_fk, b.created_by, ${PARENT('b.area_fk')} as parent, json_array(b.grade_counts) as counts,
       (select json_group_array(r.name order by r.name collate nocase, r.nid) from routes r where r.block_fk = b.nid) as routes,
       (select json_object('lat', g.lat, 'long', g.long) from geolocations g where g.nid = b.geolocation_fk) as spot,
       b.geolocation_fk is not null as located

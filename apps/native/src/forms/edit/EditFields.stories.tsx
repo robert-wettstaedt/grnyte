@@ -1,24 +1,46 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
 import { Button } from 'react-native'
-import { lineOf, picked, shown, typed, type Choice, type FieldConflicts, type Side } from '../../forms/conflict/choices'
-import { CheckContext, createClaim } from '../../forms/fields/check/CheckContext'
-import { FormBody } from '../../forms/FormBody'
-import { AreaFields } from './AreaFields'
+import { checkName } from '../../areas/form/device/saveArea'
+import { m } from '../../paraglide/messages'
+import { lineOf, picked, shown, typed, type Choice, type FieldConflicts, type Side } from '../conflict/choices'
+import { CheckContext, createClaim } from '../fields/check/CheckContext'
+import { FormBody } from '../FormBody'
+import { EditFields, type NameField } from './EditFields'
 
 const FILLED = {
   description: 'Park at the barrier, not in front of it.\nClosed from February to June for the eagle owl.',
   name: 'North face',
 }
 
+// Getters: read while it draws, in the language of the moment.
+const AREA: NameField = {
+  check: checkName,
+  get hint() {
+    return m.areas_nameHint()
+  },
+  get label() {
+    return m.areas_namePlaceholder()
+  },
+}
+const BLOCK: NameField = {
+  get hint() {
+    return m.blocks_add_nameHint()
+  },
+  get label() {
+    return m.blocks_add_nameLabel()
+  },
+  optional: true,
+}
+
 const meta = {
-  args: { onChange: () => undefined, onOpenDescription: () => undefined, values: FILLED },
-  component: AreaFields,
+  args: { name: AREA, onChange: () => undefined, onOpenDescription: () => undefined, values: FILLED },
+  component: EditFields,
   render: function Fields({ values: initial, ...args }) {
     const [values, setValues] = useState(initial)
     return (
       <FormBody busy={false}>
-        <AreaFields
+        <EditFields
           {...args}
           onChange={(change) => setValues((current) => ({ ...current, ...change }))}
           values={values}
@@ -26,13 +48,15 @@ const meta = {
       </FormBody>
     )
   },
-} satisfies Meta<typeof AreaFields>
+} satisfies Meta<typeof EditFields>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const Filled: Story = {}
 export const WithoutDescription: Story = { args: { values: { description: '', name: 'North face' } } }
+export const OptionalName: Story = { args: { name: BLOCK } }
+export const Empty: Story = { args: { name: BLOCK, values: { description: '', name: '' } } }
 export const NameTaken: Story = {
   decorators: [
     (Story) => {
@@ -54,7 +78,7 @@ const THEIRS = { description: 'Park at the mill and walk up from there.', name: 
 
 /** The form as it is after a refused save: each press on the button at the end brings the next conflict. */
 const conflicting = (start: (keyof typeof THEIRS)[]): Story => ({
-  render: function Conflicting({ onOpenDescription, values: initial }) {
+  render: function Conflicting({ name, onOpenDescription, values: initial }) {
     const [values, setValues] = useState(initial)
     const choiceOf = (field: keyof typeof THEIRS): Choice => ({
       again: false,
@@ -85,8 +109,9 @@ const conflicting = (start: (keyof typeof THEIRS)[]): Story => ({
         footer={missing && <Button onPress={() => setHeld([...held, choiceOf(missing)])} title="Conflict" />}
         subtitle={lineOf(held)}
       >
-        <AreaFields
+        <EditFields
           conflicts={conflicts}
+          name={name}
           onChange={(change) => {
             setHeld((current) => typed(current, change))
             setValues((current) => ({ ...current, ...change }))
@@ -101,3 +126,7 @@ const conflicting = (start: (keyof typeof THEIRS)[]): Story => ({
 export const Conflicts = conflicting(['name', 'description'])
 export const OneConflict = conflicting(['description'])
 export const ConflictArrives = conflicting([])
+export const ConflictWithoutName: Story = {
+  ...conflicting(['name']),
+  args: { name: BLOCK, values: { ...FILLED, name: '' } },
+}

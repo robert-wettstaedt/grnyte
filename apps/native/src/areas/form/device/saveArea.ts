@@ -1,26 +1,18 @@
 import { areaQueue } from '@grnyte/shared/entities/guidebook/area/queue'
 import { areaActionSchema } from '@grnyte/shared/entities/guidebook/area/schema'
-import { wasOf } from '@grnyte/shared/forms/was'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import { rule } from '../../../auth/ui/rule'
 import { saveQueued, type Saved, type SavingForm } from '../../../forms/actions/saveQueued'
+import type { EditSave } from '../../../forms/edit/edited'
 import { rowRef } from '../../../forms/row/rowRef'
 import { areaRow } from './editedArea'
 
-export type AreaValues = {
-  description: string
-  name: string
-}
-
 export const checkName = rule(areaActionSchema.shape.name, 'name')
-
-/** What the form replaces: the fields it changed, with the values it opened with. */
-export const replaced = (seed: AreaValues, values: AreaValues) => wasOf(seed, values, ['description', 'name'])
 
 /** Saves the fields of an area that `was` names, offline too. */
 export async function saveArea(
   db: AbstractPowerSyncDatabase,
-  { account, id, values, was }: { account: string; id: string; values: AreaValues; was: Partial<AreaValues> },
+  { account, id, values, was }: EditSave,
   form: SavingForm,
 ): Promise<Saved> {
   if (Object.keys(was).length === 0) return { waiting: false }

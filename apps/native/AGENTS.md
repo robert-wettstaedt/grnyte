@@ -44,8 +44,8 @@ By concern, no barrels:
   `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
   `AscentTypeField` how an ascent went, as the web's tiles; `PageField` a long text, typed on a page of its own whose
   body is `TextPage`. Where someone else changed a field meanwhile, `ConflictField` (`src/forms/conflict/`) stands right
-  below it: who and when, and the choice between both versions. An edit form gets all of it from `useConflicts`, as the
-  area's does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
+  below it: who and when, and the choice between both versions. An edit form gets all of it from `useConflicts`, as
+  `EditSteps` does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
   `TextField` or a `PageField` fade over when the choice changes. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
@@ -80,7 +80,9 @@ By concern, no barrels:
 - `src/profile/`: the signed-in person's page: `ProfileHeader` and its numbers. `useNumbers()` answers each as a value,
   on its way or unavailable, because a 0 may only show once ascents and routes have synced. `Avatar` is every
   climber's letter on a disc, in rows too; `null` is someone who can no longer be named.
-- `src/areas/form/`: the form that edits an area or a sector, opened from the place's more menu (`PlaceMenu`).
+- `src/areas/form/`, `src/blocks/form/`: the forms that edit an area or a sector and a block, opened from the place's more
+  menu (`PlaceMenu`). Each brings its read, its save, who may edit and its texts to `src/forms/edit/`, the form for a name and a
+  description.
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
   (`list/`), the read of a route's ascents with their page (`screen/`) and the form that logs one (`form/`).

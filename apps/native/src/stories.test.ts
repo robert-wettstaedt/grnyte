@@ -39,16 +39,19 @@ const NO_LOOK = [
 
 // They draw with Expo Router's stack, which needs a route file: the app shows their states instead.
 const ROUTE_ONLY = [
-  join('areas', 'form', 'AreaDescription.tsx'),
-  join('areas', 'form', 'AreaForm.tsx'),
   join('areas', 'form', 'AreaScreen.tsx'),
   join('areas', 'form', 'AreaSteps.tsx'),
   join('ascents', 'form', 'AscentForm.tsx'),
   join('ascents', 'form', 'AscentNotes.tsx'),
   join('ascents', 'form', 'AscentScreen.tsx'),
   join('ascents', 'form', 'AscentSteps.tsx'),
+  join('blocks', 'form', 'BlockScreen.tsx'),
+  join('blocks', 'form', 'BlockSteps.tsx'),
   join('forms', 'actions', 'FormBar.android.tsx'),
   join('forms', 'actions', 'FormBar.tsx'),
+  join('forms', 'edit', 'EditDescription.tsx'),
+  join('forms', 'edit', 'EditScreen.tsx'),
+  join('forms', 'edit', 'EditSteps.tsx'),
   join('forms', 'fields', 'page', 'TextStep.tsx'),
   join('forms', 'FormScreen.tsx'),
   join('forms', 'row', 'FormNotice.tsx'),

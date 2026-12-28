@@ -1,20 +1,25 @@
-import type { FieldConflicts } from '../../forms/conflict/choices'
-import { ConflictField } from '../../forms/conflict/ConflictField'
-import { FieldGroup } from '../../forms/fields/group/FieldGroup'
-import { PageField } from '../../forms/fields/page/PageField'
-import { TextField } from '../../forms/fields/text/TextField'
 import { m } from '../../paraglide/messages'
-import { checkName, type AreaValues } from './device/saveArea'
+import type { FieldConflicts } from '../conflict/choices'
+import { ConflictField } from '../conflict/ConflictField'
+import { FieldGroup } from '../fields/group/FieldGroup'
+import { PageField } from '../fields/page/PageField'
+import type { TextFieldProps } from '../fields/text/field'
+import { TextField } from '../fields/text/TextField'
+import type { Edited } from './edited'
+
+/** What differs in the name's field from one kind of row to the next. */
+export type NameField = Pick<TextFieldProps, 'check' | 'hint' | 'label' | 'optional'>
 
 interface Props {
-  conflicts?: FieldConflicts<AreaValues>
-  onChange: (change: Partial<AreaValues>) => void
+  conflicts?: FieldConflicts<Edited>
+  name: NameField
+  onChange: (change: Partial<Edited>) => void
   onOpenDescription: () => void
-  values: AreaValues
+  values: Edited
 }
 
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
-export function AreaFields({ conflicts = {}, onChange, onOpenDescription, values }: Props) {
+export function EditFields({ conflicts = {}, name, onChange, onOpenDescription, values }: Props) {
   // Each choice belongs to one field, so the fields come apart. The name stays where it is, with its focus.
   const apart = conflicts.name != null || conflicts.description != null
   const description = (
@@ -34,19 +39,15 @@ export function AreaFields({ conflicts = {}, onChange, onOpenDescription, values
     <>
       <FieldGroup moves={apart}>
         <TextField
-          check={checkName}
-          hint={m.areas_nameHint()}
+          {...name}
           key="name"
           kind="name"
-          label={m.areas_namePlaceholder()}
           name="name"
-          onChangeText={(name) => onChange({ name })}
+          onChangeText={(text) => onChange({ name: text })}
           value={values.name}
           version={conflicts.name?.version}
         />
-        {conflicts.name && (
-          <ConflictField key="name-conflict" label={m.areas_namePlaceholder()} {...conflicts.name.choice} />
-        )}
+        {conflicts.name && <ConflictField key="name-conflict" label={name.label} {...conflicts.name.choice} />}
         {!apart && description}
       </FieldGroup>
       {apart && (
