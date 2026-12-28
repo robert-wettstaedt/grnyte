@@ -27,7 +27,8 @@ export function FormBar({ action, onCancel, title }: Bar) {
                 accessibilityRole="button"
                 accessibilityState={{ busy: true, disabled: true }}
                 accessible
-                style={{ alignItems: 'center', height: 44, justifyContent: 'center', width: 44 }}
+                // iOS adds 4 points on each side. A wider view turns the checkmark's circle into an oval.
+                style={{ alignItems: 'center', height: 36, justifyContent: 'center', width: 36 }}
               >
                 <ActivityIndicator color={colors.tint} />
               </View>
