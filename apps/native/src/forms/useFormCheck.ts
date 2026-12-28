@@ -19,8 +19,10 @@ export function useFormCheck(action: Action = NONE, refusal: Refusal | undefined
   })
   const [asked, setAsked] = useState(0)
   const [claim] = useState(createClaim)
+  // Not for a refusal without a press, such as of a code sent again: its field still has the focus.
+  const shut = useRef(false)
   // Its identity is the check: a new object on any other render would take the focus again.
-  const check = useMemo<Check>(() => ({ asked, claim, refusal }), [asked, claim, refusal])
+  const check = useMemo<Check>(() => ({ asked, claim, refusal, shut: () => shut.current }), [asked, claim, refusal])
   // Runs after the fields' own effects, so a field that shows the refusal has claimed it by then.
   const tell = useEffectEvent((refused: Refusal) => {
     if (claim(check)) showRefusal(message(refused))
@@ -29,13 +31,19 @@ export function useFormCheck(action: Action = NONE, refusal: Refusal | undefined
     if (refusal == null) return
     saveFailed()
     tell(refusal)
+    shut.current = false
   }, [refusal])
+  // A press that found an empty field ends here, without a refusal.
+  useEffect(() => {
+    shut.current = false
+  }, [asked])
   const waiting = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(waiting.current), [])
   const press = () => {
     if (latest.current.busy || waiting.current != null) return
     // With the fields shut while busy: what is typed during a save would be lost.
     Keyboard.dismiss()
+    shut.current = true
     // iOS applies a pending autocorrection only now, and the save has to hold it.
     // shortcut: a fixed wait for that change to render, until a field can say it is done.
     waiting.current = setTimeout(() => {

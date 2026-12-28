@@ -8,6 +8,8 @@ export type PlainNumberProps = Shared & {
   /** What applies while the field is empty. */
   placeholder?: string
   step?: undefined
+  /** As `TextField`'s: another version writes its `value` into the field. */
+  version?: string
 }
 
 /** Minus and plus at the end of a row, over a whole-number range. */

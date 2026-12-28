@@ -326,7 +326,7 @@ export const pushSubscriptionsRelations = relations(pushSubscriptions, ({ one })
   user: one(users, { fields: [pushSubscriptions.userFk], references: [users.id] }),
 }))
 
-// Native app, first build 0.1.0, reads the synced rows, no column by name.
+// Native app, first build 0.1.0, reads the synced rows, by name `name` and `settings`.
 export const regions = table(
   'regions',
   {
@@ -667,8 +667,8 @@ export const blocksRelations = relations(blocks, ({ many, one }) => ({
   topos: many(topos),
 }))
 
-// Native app, first build 0.1.0, reads `id`, `block_fk`, `created_at`, `created_by`, `deleted_at`, `description`, `name`,
-// `region_fk`, `user_grade_fk`.
+// Native app, first build 0.1.0, reads `id`, `block_fk`, `created_at`, `created_by`, `deleted_at`, `description`,
+// `first_ascent_year`, `grade_fk`, `name`, `rating`, `region_fk`, `user_grade_fk`.
 export const routes = table(
   'routes',
   {
@@ -955,6 +955,7 @@ export const routeExternalResourceTheCragRelations = relations(routeExternalReso
   region: one(regions, { fields: [routeExternalResourceTheCrag.regionFk], references: [regions.id] }),
 }))
 
+// Native app, first build 0.1.0, reads `id`, `name`, `region_fk`, `user_fk`.
 export const firstAscensionists = table(
   'first_ascensionists',
   {
@@ -986,6 +987,7 @@ export const firstAscensionistsRelations = relations(firstAscensionists, ({ many
   user: one(users, { fields: [firstAscensionists.userFk], references: [users.id] }),
 }))
 
+// Native app, first build 0.1.0, reads `id`, `first_ascensionist_fk`, `region_fk`, `route_fk`.
 export const routesToFirstAscensionists = table(
   'routes_to_first_ascensionists',
   {
@@ -1409,6 +1411,7 @@ export const topoRoutesRelations = relations(topoRoutes, ({ one }) => ({
   topo: one(topos, { fields: [topoRoutes.topoFk], references: [topos.id] }),
 }))
 
+// Native app, first build 0.1.0, reads `region_fk`, `route_fk`, `tag_fk`.
 export const routesToTags = table(
   'routes_to_tags',
   {

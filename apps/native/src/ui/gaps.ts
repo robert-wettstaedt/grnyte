@@ -8,7 +8,6 @@ export const GAPS = [
   'add-block',
   'add-route',
   'add-parking',
-  'edit',
   'edit-topos',
   'edit-line',
   'reorder-blocks',

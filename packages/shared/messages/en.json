@@ -2490,6 +2490,7 @@
   "routes_form_faPlaceholderMore": "Add another…",
   "routes_form_faYearHint": "Roughly is fine.",
   "routes_form_faYearLabel": "Year",
+  "routes_form_faYearRange": "Enter a year from {min} to {max}.",
   "routes_form_gradeEasier": "One grade easier",
   "routes_form_gradeHarder": "One grade harder",
   "routes_form_gradeHint": "A suggestion to get it started. Everyone who logs an ascent gives their opinion, and the grade settles on the average.",

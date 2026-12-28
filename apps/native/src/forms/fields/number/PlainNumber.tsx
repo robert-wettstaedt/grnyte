@@ -6,8 +6,13 @@ import { leftWith, numberOf, numberText } from './numberText'
 
 /** A text field on the number keyboard. The form always holds a number it may save, and leaving the field shows that one. */
 export function PlainNumber(props: PlainNumberProps) {
-  const { decimals, min, onChange, value } = props
+  const { decimals, min, onChange, value, version } = props
   const [text, setText] = useState(() => numberText(value, getLocale()))
+  const [shown, setShown] = useState(version)
+  if (shown !== version) {
+    setShown(version)
+    setText(numberText(value, getLocale()))
+  }
   return (
     <TextField
       {...props}

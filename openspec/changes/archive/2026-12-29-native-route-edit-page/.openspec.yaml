@@ -1,0 +1,25 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1734
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/app/(modals)/routes/**
+  - apps/native/src/forms/conflict/useConflicts.ts
+  - apps/native/src/forms/edit/**
+  - apps/native/src/forms/fields/check/CheckContext.ts
+  - apps/native/src/forms/fields/check/useCheck.ts
+  - apps/native/src/forms/fields/number/**
+  - apps/native/src/forms/fields/page/**
+  - apps/native/src/forms/fields/text/TextField.tsx
+  - apps/native/src/forms/row/**
+  - apps/native/src/forms/useFormCheck.ts
+  - apps/native/src/route/form/**
+  - apps/native/src/route/page/RouteActions.tsx
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/start/routes.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/src/ui/gaps.ts
+  - apps/web/src/lib/entities/guidebook/route/write/mutators.ts
+  - apps/web/src/lib/infra/db/schema/schema.ts
+  - packages/shared/messages/**
+  - packages/shared/src/entities/guidebook/route/**

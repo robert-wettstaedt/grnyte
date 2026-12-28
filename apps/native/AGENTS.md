@@ -33,8 +33,8 @@ By concern, no barrels:
   stack. The page is `src/forms/FormScreen.tsx`; the question before input is discarded is `useLeaveGuard(dirty)`,
   called where the form's values live: the page itself, or the steps' `_layout.tsx`, so it covers every step.
   A page that edits one value of the form keeps it to itself until Done and asks with a guard of its own. It is left by
-  an X on iOS and the back arrow on Android, as in the systems' calendars: `TextStep` is
-  that page for a long text, opened with `useOpenStep`. A form about a row of the device reads it with `useFormRow`, and shows
+  an X on iOS and the back arrow on Android, as in the systems' calendars: `StepBar` is its
+  bar with the guard, `TextStep` the whole page for a long text, and `useOpenStep` opens it. A form about a row of the device reads it with `useFormRow`, and shows
   `FormWaiting` until it is there and `FormNotice` when there is no form to show (`src/forms/row/`).
   Links open a form's first step only: a later step has no Cancel. It saves through `useQueuedSave`
   and `saveQueued` (`src/forms/actions/`): store the write, wait a moment for the server, keep a refusal on the form.
@@ -48,7 +48,7 @@ By concern, no barrels:
   `FirstAscensionistsPage`: there the form brings the page, the region's people and the search's state. Rows that are chosen
   beside others take `selectable` (`tags/`), in the map's filter too.
   Where someone else changed a field meanwhile, `ConflictField` (`src/forms/conflict/`) stands right
-  below it: who and when, and the choice between both versions. An edit form gets all of it from `useConflicts`, as
+  below it: who and when, and the choice between both versions. An edit form gets all of it from `useEditForm`, as
   `EditSteps` does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
   `TextField` or a `PageField` fade over when the choice changes. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
@@ -96,6 +96,7 @@ By concern, no barrels:
   description. A block's location is one more value of it, `pin` (`src/blocks/form/location/`: its rows in `section/`, the page
   with the map in `LocationMap`, which "Move on the map" shows too). A page over a form brings its own layers and credits
   routes (`LayersPage`, `CreditsPage`, `useMapSheet`): Explore's take the open place's sheet away.
+  `src/route/form/` edits a route, from the more menu of its page, and is built from `src/forms/` itself.
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
   (`list/`), the read of a route's ascents with their page (`screen/`) and the form that logs one (`form/`).

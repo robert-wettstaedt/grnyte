@@ -67,9 +67,10 @@ export function TextField(props: TextFieldProps) {
     setFocused(now)
     field.onFocusChange(now)
   }
-  // On a phone in landscape the keyboard starts right below the text, so an error stands beside the label.
+  // The keyboard can start right below the text, on a phone in landscape and at a form's last field, such as a year:
+  // there an error stands beside the label.
   const { fontScale, height } = useWindowDimensions()
-  const beside = height < 500 && failed
+  const beside = failed && (height < 500 || kind === 'number')
   const Field = secret && !shown ? SecureField : SwiftField
   return (
     <VStack

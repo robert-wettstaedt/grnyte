@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
+import { useState } from 'react'
+import { Button } from 'react-native'
 import { nothing } from '../../../auth/story.harness'
 import { inForm, pressed } from '../check/story.harness'
 import { NumberField } from './NumberField'
@@ -30,3 +32,23 @@ export const Required: Story = { decorators: [pressed] }
 const plain = { decimals: 2, label: 'Opacity', max: 1, min: 0, name: 'opacity', placeholder: '1', step: undefined }
 export const Plain: Story = { args: plain }
 export const PlainFilled: Story = { args: { ...plain, optional: true, value: 0.5 } }
+/** Another version of the value: the press puts it into the field, also over what was typed. */
+export const PlainReplaced: Story = {
+  args: { ...plain, value: 0.5 },
+  render: function Replaced(args) {
+    const [value, setValue] = useState(args.value)
+    const [version, setVersion] = useState(0)
+    return (
+      <>
+        <NumberField {...args} {...plain} onChange={setValue} value={value} version={String(version)} />
+        <Button
+          onPress={() => {
+            setValue(version % 2 === 0 ? 0.8 : 0.5)
+            setVersion(version + 1)
+          }}
+          title="Other version"
+        />
+      </>
+    )
+  },
+}
