@@ -1,8 +1,8 @@
 import { fingerprint } from '$lib/components/forms/seed/fingerprint'
-import { formError, nameSchema, stringToNumberOptional } from '$lib/components/forms/validation/schemas'
+import { formError, nameSchema } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import { readTags } from '@grnyte/shared/entities/membership/region/tags'
-import { stringToIntOptional } from '@grnyte/shared/forms/fields'
+import { stringToIntOptional, stringToNumberOptional } from '@grnyte/shared/forms/fields'
 import {
   isValidBounds,
   mapLayerKey,

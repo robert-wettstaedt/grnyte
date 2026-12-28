@@ -9,7 +9,7 @@
   import { rowArg, rowNid, rowRef } from '$lib/entities/device/deviceId.svelte'
   import { areaDetail } from '$lib/entities/guidebook/area/model/resources.svelte'
   import BlockForm from '$lib/entities/guidebook/block/form/BlockForm.svelte'
-  import { blockActionSchema, type BlockDetail, type BlockFormInput } from '$lib/entities/guidebook/block/model/dto'
+  import type { BlockDetail, BlockFormInput } from '$lib/entities/guidebook/block/model/dto'
   import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { setBlockGeolocation, updateBlock } from '$lib/entities/guidebook/block/write/writes'
   import { entityHref } from '$lib/entities/ref/href'
@@ -19,6 +19,7 @@
   import { notifyError, toaster } from '$lib/ui/context/toast/toast'
   import { exit } from '$lib/ui/navigation/navigation.svelte'
   import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
+  import { blockActionSchema } from '@grnyte/shared/entities/guidebook/block/schema'
   import { wasOf } from '@grnyte/shared/forms/was'
 
   // Shared body for the two block-editor routes: /edit opens on the form, /move jumps

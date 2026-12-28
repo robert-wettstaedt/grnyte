@@ -1,4 +1,5 @@
 import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
+import { updateBlockSchema } from '@grnyte/shared/entities/guidebook/block/schema'
 import { defineMutator } from '@rocicorp/zero'
 import {
   blockGeolocationSchema,
@@ -8,7 +9,6 @@ import {
   reorderBlocksSchema,
   restoreBlockSchema,
   setBlockGeolocationSchema,
-  updateBlockSchema,
 } from '../model/dto'
 
 // Each validates and writes nothing: forms, creates and deletes wait for the server (ids are serial),

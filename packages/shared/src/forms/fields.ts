@@ -28,3 +28,33 @@ export const stringToIntOptional = z.codec(
     encode: (num) => (num == null ? '' : num.toString()),
   },
 )
+
+export const stringToNumberOptional = z.codec(
+  z.optional(
+    z.union([
+      z.literal(''),
+      z.string({ error: formError('form_required') }).check(z.regex(z.regexes.number, formError('form_numInvalid'))),
+    ]),
+  ),
+  z.optional(z.number()),
+  {
+    decode: (str) => (str == null || str === '' ? undefined : Number.parseFloat(str)),
+    encode: (num) => (num == null ? '' : num.toString()),
+  },
+)
+
+/** Decimal degrees bounded to ±`limit` (90 for latitude, 180 for longitude), as a number: `geolocations` has no CHECK
+ *  constraint, so every coordinate path needs this one. */
+export const boundedDegrees = (limit: number) =>
+  z
+    .number()
+    .check(
+      z.gte(-limit, { error: formError('form_numInvalid') }),
+      z.lte(limit, { error: formError('form_numInvalid') }),
+    )
+
+/** A decimal-degree form field that may be omitted (empty string → undefined). */
+export const optionalCoordinate = (limit: number) => z.pipe(stringToNumberOptional, z.optional(boundedDegrees(limit)))
+
+/** A text field's seeded value in an edit's `was`, absent when the edit did not change it. */
+export const wasText = z.optional(z.nullable(z.string()))
