@@ -39,18 +39,16 @@ export const namesParameters = (ids: MarkdownReferencesIds, answers: Answers): s
 export const answersOf = (status: Parameters<typeof answerOf>[0], openedAt: number) =>
   Object.fromEntries(TYPES.map((type) => [type, answerOf(status, [STREAMS[type]], openedAt)])) as Answers
 
-/** The text with each reference named, or marked missing. One still on its way is marked for a placeholder. */
-export function nameReferences(
-  markdown: string,
+/** Most texts name nothing: no query needs to run for them. */
+export const namesNothing = (ids: MarkdownReferencesIds) => TYPES.every((type) => ids[type].length === 0)
+
+/** The name of each target, or that it is missing. None for one still on its way. */
+export function referencesOf(
   ids: MarkdownReferencesIds,
   rows: readonly NameRow[],
   answers: Answers,
-): string {
-  const found: MarkdownReference[] = rows.map((row) => ({
-    id: row.id,
-    name: displayName(row.name, row.position),
-    type: row.type,
-  }))
+): MarkdownReference[] {
+  const found = rows.map((row) => ({ id: row.id, name: displayName(row.name, row.position), type: row.type }))
   const missing = TYPES.flatMap((type) =>
     unresolvedReferences(
       type,
@@ -59,8 +57,12 @@ export function nameReferences(
       answers[type],
     ),
   )
-  return enrichMarkdownWithReferences(markdown, [...found, ...missing]).replace(
+  return [...found, ...missing]
+}
+
+/** Markdown with each reference named, or marked missing. One still on its way is marked for a placeholder. */
+export const nameReferences = (markdown: string, references: readonly MarkdownReference[]): string =>
+  enrichMarkdownWithReferences(markdown, references).replace(
     new RegExp(referenceRegex, 'gi'),
     (token) => `${token.slice(0, -1)}:${encodeReferencePayload(REFERENCE_ARRIVING)}!`,
   )
-}

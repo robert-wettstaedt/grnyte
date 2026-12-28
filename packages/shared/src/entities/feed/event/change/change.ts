@@ -1,5 +1,6 @@
 import type { CardLine } from '#entities/feed/event/card/line'
 import { verbEntry, type PairFormat, type VerbField } from '#entities/feed/event/card/verbs'
+import { proseDiff, type ProseSegment } from '#entities/feed/event/change/prose'
 import { eventEntityKey, lineRef, type EventEntityMap } from '#entities/feed/event/entity'
 import type { CardEntity } from '#entities/feed/event/item'
 import { diffTopoLines, type TopoLineDiff, type TopoLineState } from '#entities/guidebook/topo/change'
@@ -10,7 +11,6 @@ import { sourceHost } from '#media/videos'
 import { storedMedia, type MediaWord } from '#media/word'
 import { getGradeBand, type GradeBand } from '#theme/colors'
 import { convertPathToPoints, type TopoPoint } from '#topo/path'
-import { diffWords } from 'diff'
 
 /**
  * What one changed column says, decided before any markup touches it.
@@ -22,9 +22,6 @@ import { diffWords } from 'diff'
  * half that legitimately needs the reader: their locale, their unit preference, their grading
  * scale.
  */
-
-/** About 250 replaced words. The comparison's time grows with the square of the edit: seconds for two long texts. */
-const MAX_PROSE_EDITS = 500
 
 /** What the change lines need beyond the rows themselves. */
 export interface ChangeContext {
@@ -106,12 +103,6 @@ export type ChangeView = ChangeBase &
       }
     | { kind: 'file'; media: MediaWord }
   )
-
-/** One run of a prose diff: text that survived the edit, text it added, text it took out. */
-export interface ProseSegment {
-  kind: 'added' | 'removed' | 'same'
-  value: string
-}
 
 /** One side of a source change: the host worth crediting, and the URL behind it. */
 export interface SourceSide {
@@ -326,58 +317,6 @@ function locationPoints(
     ...(from == null ? [] : [{ ...from, kind, variant: to == null ? ('gone' as const) : ('from' as const) }]),
     ...(to == null ? [] : [{ ...to, kind, variant: 'pin' as const }]),
   ]
-}
-
-/** One run of words that came or went, however long: found in one pass, where `diffWords` gives up on its size. */
-function onePart(before: string, after: string): ProseSegment[] | undefined {
-  const [old, now] = [before, after].map((text) =>
-    text
-      .trim()
-      .split(/(\s+|[^\p{L}\p{N}\s])/u)
-      .filter(Boolean),
-  )
-  const grew = now.length > old.length
-  const [short, long] = grew ? [old, now] : [now, old]
-  // As in `diffWords`, two gaps are alike whatever their size.
-  const alike = (a: string, b: string) => a === b || (a.trim() === '' && b.trim() === '')
-  let start = 0
-  while (start < short.length && alike(short[start], long[start])) start++
-  const rest = short.length - start
-  if (!short.slice(start).every((word, index) => alike(word, long[long.length - rest + index]))) {
-    return undefined
-  }
-  const segments: ProseSegment[] = [
-    { kind: 'same', value: now.slice(0, start).join('') },
-    { kind: grew ? 'added' : 'removed', value: long.slice(start, long.length - rest).join('') },
-    { kind: 'same', value: now.slice(now.length - rest).join('') },
-  ]
-  return segments.filter(({ value }) => value !== '')
-}
-
-/**
- * A description edit as one text: what stayed, what went, what arrived.
- *
- * Word granularity, because that is where an edit to prose happens. `undefined` when
- * either side is empty: "Not set" against the text says more than a whole description marked
- * as one long insertion. Also when the edit is too large to compare, unless words only came or only went.
- *
- * ponytail: a `!route:501!` reference shows raw rather than as the route's name. Upgrade =
- * resolve references to their names before diffing, which needs the hydration the card already
- * does for its rows.
- */
-function proseDiff(before: string | undefined, after: string | undefined): ProseSegment[] | undefined {
-  if (before == null || before.length === 0 || after == null || after.length === 0) {
-    return undefined
-  }
-
-  const parts = diffWords(before, after, { maxEditLength: MAX_PROSE_EDITS })
-  if (parts == null) {
-    return onePart(before, after)
-  }
-  return parts.map((part) => ({
-    kind: part.added === true ? 'added' : part.removed === true ? 'removed' : 'same',
-    value: part.value,
-  }))
 }
 
 /**

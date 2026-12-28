@@ -1,5 +1,8 @@
+import { getReferences, type MarkdownReference } from '@grnyte/shared/markdown/remark-references'
 import { Platform, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { namesNothing } from '../../markdown/names/references'
+import { WithReferences } from '../../markdown/names/WithReferences'
 import { m } from '../../paraglide/messages'
 import { ThemedText } from '../../theme/ThemedText'
 import { GROUP, GROUP_HEADING, useGroupColors, useSheetGroupColors } from '../../ui/group'
@@ -32,17 +35,28 @@ export function ChangesSheet({ changed, onClose, open, reader }: Props) {
             <ThemedText accessibilityRole="header" style={[GROUP_HEADING, styles.heading, { color: heading }]}>
               {name ?? m.common_unnamed()}
             </ThemedText>
-            {lines.map((edited, index) => (
-              <ChangeRow
-                edited={edited}
-                first={index === 0}
-                ground={group}
-                key={`${edited.id}:${edited.columnName}`}
-                last={index === lines.length - 1}
-                line={line}
-                reader={reader}
-              />
-            ))}
+            {lines.map((edited, index) => {
+              const lineKey = `${edited.id}:${edited.columnName}`
+              const ids = getReferences(`${edited.oldValue ?? ''} ${edited.newValue ?? ''}`)
+              const row = (references?: MarkdownReference[]) => (
+                <ChangeRow
+                  edited={edited}
+                  first={index === 0}
+                  ground={group}
+                  key={lineKey}
+                  last={index === lines.length - 1}
+                  line={line}
+                  reader={reader}
+                  references={references}
+                />
+              )
+              if (namesNothing(ids)) return row()
+              return (
+                <WithReferences ids={ids} key={lineKey}>
+                  {row}
+                </WithReferences>
+              )
+            })}
           </View>
         ))}
       </ScrollView>

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { markdownTree } from '../text/tree'
-import { answersOf, nameReferences, NAMES_SQL, namesParameters, type NameRow } from './references'
+import { answersOf, nameReferences, NAMES_SQL, namesParameters, referencesOf, type NameRow } from './references'
 
 let dir: string
 let db: PowerSyncDatabase
@@ -33,7 +33,7 @@ async function shown(markdown: string, answer: 'answered' | 'arriving' | 'unansw
   const ids = getReferences(markdown)
   const answers = { areas: answer, blocks: answer, routes: answer, users: answer }
   const rows = await db.getAll<NameRow>(NAMES_SQL, namesParameters(ids, answers))
-  return JSON.stringify(markdownTree(nameReferences(markdown, ids, rows, answers), [], false).blocks)
+  return JSON.stringify(markdownTree(nameReferences(markdown, referencesOf(ids, rows, answers)), [], false).blocks)
 }
 
 describe('references', () => {
@@ -65,7 +65,8 @@ describe('references', () => {
   it('answers each kind on its own', () => {
     const answers = { areas: 'arriving', blocks: 'answered', routes: 'unanswered', users: 'answered' } as const
     const text = '!areas:9! !BLOCKS:9! !routes:9!'
-    const out = JSON.stringify(markdownTree(nameReferences(text, getReferences(text), [], answers), [], false).blocks)
+    const references = referencesOf(getReferences(text), [], answers)
+    const out = JSON.stringify(markdownTree(nameReferences(text, references), [], false).blocks)
     expect(out).toMatch(/"arriving":true.*Block not found.*Route unavailable offline/)
   })
 

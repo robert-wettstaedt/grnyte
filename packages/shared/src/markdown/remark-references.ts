@@ -81,7 +81,7 @@ export interface MarkdownReference {
   unavailable?: boolean
 }
 
-export const enrichMarkdownWithReferences = (markdown: string, refs: MarkdownReference[]): string => {
+export const enrichMarkdownWithReferences = (markdown: string, refs: readonly MarkdownReference[]): string => {
   let enrichedMarkdown = markdown
 
   refs.forEach(({ id, missing, name, type, unavailable }) => {
@@ -100,6 +100,25 @@ export interface ReferenceLabels {
   unavailable: (type: ReferenceType) => string
 }
 
+const ARRIVING_TEXT = '…'
+
+/** Plain text with a name for each reference, "…" for one that `references` does not hold: it is on its way. */
+export const referencesAsText = (
+  text: string,
+  references: readonly MarkdownReference[],
+  labels: ReferenceLabels,
+): string =>
+  text.replace(new RegExp(referenceRegex, 'gi'), (token) => {
+    const [type, id] = token.slice(1, -1).toLowerCase().split(':') as [ReferenceType, string]
+    const reference = references.find((ref) => ref.type === type && ref.id === Number(id))
+    if (reference == null) return ARRIVING_TEXT
+    if (reference.unavailable) return labels.unavailable(type)
+    if (reference.missing) return labels.notFound(type)
+    return shownName(type, reference.name)
+  })
+
+const shownName = (type: ReferenceType, name: string) => (type === 'users' ? `@${name}` : name)
+
 interface RemarkReferencesOptions {
   encloseReferences?: EncloseOptions
   labels: ReferenceLabels
@@ -115,7 +134,7 @@ function placeholderFor(
   labels: ReferenceLabels,
 ): PhrasingContent | undefined {
   if (decoded === REFERENCE_ARRIVING) {
-    return { children: [{ type: 'text', value: '…' }], data: { arriving: true }, type: 'strong' }
+    return { children: [{ type: 'text', value: ARRIVING_TEXT }], data: { arriving: true }, type: 'strong' }
   }
   if (decoded !== REFERENCE_TOMBSTONE && decoded !== REFERENCE_UNAVAILABLE) return undefined
   return {
@@ -146,11 +165,8 @@ export const remarkReferences: Plugin<[RemarkReferencesOptions], Root> = ({ encl
 
     const name = decoded ?? `${type}:${id}`
 
-    // Users render as an `@username` mention; the resolved `name` is the username for this type.
-    const isUser = type === 'users'
-
     const strong: PhrasingContent = {
-      children: [{ type: 'text', value: isUser ? `@${name}` : name }],
+      children: [{ type: 'text', value: shownName(type, name) }],
       type: 'strong',
     }
 

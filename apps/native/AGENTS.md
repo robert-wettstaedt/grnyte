@@ -85,7 +85,8 @@ By concern, no barrels:
   (`map/place/surface.ts`), or no position arrives there.
 - `src/markdown/`: somebody's Markdown in native text and views. A screen draws `Markdown` (`preview` for two lines
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
-  `MarkdownText` is the renderer below them. The parsing and safety rules are the PWA's, from `@grnyte/shared`.
+  `MarkdownText` is the renderer below them. `names/WithReferences` reads the names for any other text. The parsing and
+  safety rules are the PWA's, from `@grnyte/shared`.
 - `src/profile/`: the signed-in person's page: `ProfileHeader` and its numbers. `useNumbers()` answers each as a value,
   on its way or unavailable, because a 0 may only show once ascents and routes have synced. `Avatar` is every
   climber's letter on a disc, in rows too; `null` is someone who can no longer be named.
@@ -116,7 +117,8 @@ By concern, no barrels:
   every kind of entry share. `change/` lists what an edit changed: `changed.ts` says per place what there is to show, and
   `ChangesRow.tsx` is the row at the end of an entry's box that opens it in a sheet. A changed text (`change/text/`) shows
   only its edited places; two texts are compared in the open sheet (`changeOf`), never for the list, since that takes
-  time. `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next page and the saves.
+  time. A reference in it is compared by its token and named last (`textOf`).
+  `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next page and the saves.
   Its rules are plain functions beside it.
   `reaction/ReactionBar.tsx` is the row of emoji under each ascent: it reports what the reader holds from now on and saves
   nothing. `card/FeedCard.tsx` gives an entry the look of its kind, and `target.ts` beside it says what that is and where

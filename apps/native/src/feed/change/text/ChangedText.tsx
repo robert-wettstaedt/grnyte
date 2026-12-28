@@ -1,26 +1,25 @@
-import type { ProseSegment } from '@grnyte/shared/entities/feed/event/change/change'
+import type { ProseSegment } from '@grnyte/shared/entities/feed/event/change/prose'
 import { StyleSheet, Text, View } from 'react-native'
 import { UNSPOKEN } from '../../../ascents/row/opening/ToggleRow'
 import { Icon } from '../../../icons/Icon'
 import { m } from '../../../paraglide/messages'
 import { tintWash } from '../../../theme/roles'
 import { useTheme } from '../../../theme/useTheme'
-import { runsOf, type TextChange } from './runs'
+import type { ShownText } from './runs'
 
 /** A changed text, as wide as its row: what went struck through, what came on a ground. The row says it. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function ChangedText({ change }: { change: TextChange }) {
+export function ChangedText({ shown }: { shown: ShownText }) {
   const { muted, text, tint } = useTheme()
-  const { after, before } = change
+  const { after, before, runs } = shown
   const look = {
     added: { backgroundColor: tintWash(tint) },
     removed: { color: muted, textDecorationLine: 'line-through' },
     same: undefined,
   } as const
-  const runs = runsOf(change)
-  const paragraph = (shown: ProseSegment[]) => (
+  const paragraph = (parts: ProseSegment[]) => (
     <Text style={[styles.text, { color: text }]}>
-      {shown.map(({ kind, value }, index) => (
+      {parts.map(({ kind, value }, index) => (
         <Text key={index} style={look[kind]}>
           {value}
         </Text>

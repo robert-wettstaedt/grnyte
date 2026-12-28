@@ -1,6 +1,7 @@
 import type { EventChangeItem, EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { ScrollView } from 'react-native'
+import { withNames } from '../../markdown/names/withNames.fixture'
 import { useTheme } from '../../theme/useTheme'
 import { cardOf, FEED_NOW } from '../entry/stories.fixture'
 import type { FeedEntity } from '../rows/entity'
@@ -115,6 +116,22 @@ export const Texts: Story = {
       edit('Riss', [change('description', undefined, 'A long crack with a mossy top.')]),
     ),
   },
+}
+/** The names come from the device, but for one that is not there. */
+export const Names: Story = {
+  args: {
+    changed: changedOf(
+      edit('Neue Kante', [
+        GRADE,
+        change(
+          'description',
+          'The same start as !routes:12!, then left. Better than !routes:99!.',
+          'The same start as !blocks:3!, then left. Better than !routes:99!. Thanks to !users:7!.',
+        ),
+      ]),
+    ),
+  },
+  decorators: [withNames],
 }
 /** The grades have not arrived, and the route is gone. */
 export const Unknown: Story = {
