@@ -1,5 +1,5 @@
-import '$lib/components/overlay/Modal/sheetTestEnv'
 import { page } from '$app/state'
+import { sheets, wait } from '$lib/components/overlay/Modal/sheetTestEnv'
 import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -16,12 +16,11 @@ vi.mock('$lib/ui/navigation/navigation.svelte', () => ({
 vi.mock('$lib/ui/context/global.svelte', () => ({
   getGlobalState: () => ({ user: { id: 1 }, userRegions: [{ permissions: ['region.read'], regionFk: 1 }] }),
 }))
-vi.mock('$lib/entities/guidebook/file/write/writes', () => ({ deleteFile: vi.fn() }))
+vi.mock('$lib/entities/guidebook/file/write/writes', () => ({ deleteFile: vi.fn(), setFileVisibility: vi.fn() }))
 vi.mock('$lib/entities/moderation/report/model/resources.svelte', () => ({
   myOpenReport: () => ({ data: undefined, phase: { empty: true, kind: 'answered' } }),
 }))
 vi.mock('./MediaStage.svelte', () => ({ default: () => {} }))
-vi.mock('../tools/ShareSheet.svelte', () => ({ default: () => {} }))
 
 // The sheet's branch is a lazy chunk: loaded up front, a slow machine cannot outlast the wait for it to open.
 beforeAll(() => import('$lib/components/overlay/Modal/Modal.mobile.svelte'))
@@ -31,8 +30,6 @@ beforeEach(() => page.url.searchParams.delete('media'))
 // On the reader's own ascent, so the viewer offers its delete step.
 const file = (id: string) =>
   ({ ascentCreatedBy: 1, createdAt: 0, id, path: 'a.jpg', regionFk: 1, uploader: { id: 1 } }) as unknown as MediaFile
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const sheet = () => document.querySelector<HTMLElement>('.bottom-sheet')
 
@@ -74,6 +71,32 @@ async function closeViewer() {
   await waitFor(() => expect(viewer()).toBeNull())
   await wait(50)
 }
+
+describe.each(['page', 'sheet'] as const)('Escape in the Share sheet of a viewer opened from the %s', (from) => {
+  it('closes one layer per press', async () => {
+    await open(from)
+    const below = sheets().length
+    const share = screen.getByLabelText(/^Share\./)
+    share.focus()
+    await fireEvent.click(share)
+    await waitFor(() => expect(sheets()).toHaveLength(below + 1))
+    await wait(150)
+
+    await escape()
+    await waitFor(() => expect(sheets()).toHaveLength(below))
+    await wait(50)
+    expect(viewer()).not.toBeNull()
+    expect(document.activeElement).toBe(share)
+
+    await closeViewer()
+    expect(sheets()).toHaveLength(below)
+
+    if (from === 'sheet') {
+      await escape()
+      await waitFor(() => expect(sheets()).toHaveLength(0))
+    }
+  })
+})
 
 describe('the viewer opened from a sheet', () => {
   it('is above the sheet, and its delete step above it', async () => {

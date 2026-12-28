@@ -1,14 +1,10 @@
-import './sheetTestEnv'
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { beforeAll, describe, expect, it } from 'vitest'
 import ModalFixture from './Modal.fixture.svelte'
+import { sheets, wait } from './sheetTestEnv'
 
 // The sheet's branch is a lazy chunk: loaded up front, a slow machine cannot outlast the wait for it to open.
 beforeAll(() => import('./Modal.mobile.svelte'))
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
-const sheets = () => [...document.querySelectorAll<HTMLElement>('.bottom-sheet')]
 
 const button = (name: string) => screen.getByRole('button', { hidden: true, name })
 
