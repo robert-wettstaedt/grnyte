@@ -8,6 +8,7 @@ import { m } from '../../paraglide/messages'
 import { drawingOf, spaceOf, type LineInput, type Size } from '../drawing/draw'
 import { TopoDrawing } from '../drawing/TopoDrawing'
 import { PhotoGround } from './PhotoGround'
+import { usePhotoLoad } from './usePhotoLoad'
 
 type Props = {
   lines: LineInput[]
@@ -28,7 +29,7 @@ const SEEN = new Map<string, number>()
 /** A topo on a page: its photo with one line marked. A press leads to the viewer. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function TopoPicture({ lines, marked, onOpen, topo }: Props) {
-  const { attempt, online, photo } = useMedia()
+  const { online, photo } = useMedia()
   const still = useReducedMotion()
   const [seen] = useState(() => {
     const aspect = SEEN.get(topo.path)
@@ -36,14 +37,8 @@ export function TopoPicture({ lines, marked, onOpen, topo }: Props) {
   })
   const fade = still || seen?.path === topo.path ? 0 : 300
   const [box, setBox] = useState<Size>()
-  /** The shape the photo told when it loaded: another photo's says nothing about this one. */
-  const [loaded, setLoaded] = useState(seen)
-  /** The try that failed: with a new session or connection `MediaImage` tries again. */
-  const [failed, setFailed] = useState<string>()
-  const tried = `${attempt} ${topo.path}`
-  const arrived = loaded?.path === topo.path
-  const missing = failed === tried
-  const space = spaceOf(topo, arrived ? loaded.aspect : undefined)
+  const { arrived, aspect: told, missing, onFailed, onLoaded } = usePhotoLoad(topo.path, seen?.aspect)
+  const space = spaceOf(topo, told)
   const aspect = space == null ? 4 / 3 : space.width / space.height
   return (
     <Pressable
@@ -66,11 +61,10 @@ export function TopoPicture({ lines, marked, onOpen, topo }: Props) {
             fit="cover"
             // Another topo's photo would stay under these lines until its own arrives.
             key={topo.path}
-            onFailed={() => setFailed(tried)}
-            onLoaded={(told) => {
-              SEEN.set(topo.path, told)
-              setLoaded({ aspect: told, path: topo.path })
-              setFailed(undefined)
+            onFailed={onFailed}
+            onLoaded={(shape) => {
+              SEEN.set(topo.path, shape)
+              onLoaded(shape)
             }}
             source={photo(topo.path, 1024)}
             style={StyleSheet.absoluteFill}
