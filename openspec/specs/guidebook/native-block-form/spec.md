@@ -150,6 +150,11 @@ SHALL reach the block only with the form's save.
 - **WHEN** a member asks for the current location, and the device shares only an approximate one
 - **THEN** the form takes it and marks it as a rough guess
 
+#### Scenario: The position is poor
+
+- **WHEN** a member asks for the current location, and the device says that its position may be off by more than 50 metres
+- **THEN** the form takes it and marks it as a rough guess, and the member can take the mark away
+
 #### Scenario: No position comes
 
 - **WHEN** a member asks for the current location, and the device has none or only an old one
