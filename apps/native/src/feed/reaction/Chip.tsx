@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Platform, Pressable, StyleSheet, useWindowDimensions, type PressableProps } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useReducedMotion } from '../../loading/reducedMotion'
-import { TINT_WASH } from '../../theme/roles'
+import { tintWash } from '../../theme/roles'
 import { useTheme } from '../../theme/useTheme'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 
@@ -24,7 +24,6 @@ const SLOP = { bottom: ROW_GAP / 2, top: ROW_GAP / 2 }
 const INNER_SLOP = { bottom: ROW_GAP / 2 + BORDER, left: BORDER, right: BORDER, top: ROW_GAP / 2 + BORDER }
 /** The line of an emoji, which grows with the text. The button to react is as high, whose icon is smaller. */
 export const LINE = 22
-const WASH = Math.round(TINT_WASH * 255).toString(16)
 
 /** The shape every part of a reaction bar has: a capsule on iOS, Material's chip on Android. */
 export function Chip({ children, look, onLayout, ...press }: Props) {
@@ -39,7 +38,7 @@ export function Chip({ children, look, onLayout, ...press }: Props) {
         plain: { backgroundColor: `${selected.slice(0, 7)}00`, borderColor: border },
       }
     : {
-        own: { backgroundColor: `${tint}${WASH}`, borderColor: tint },
+        own: { backgroundColor: tintWash(tint), borderColor: tint },
         plain: { backgroundColor: fill, borderColor: `${tint}00` },
       }
   return (

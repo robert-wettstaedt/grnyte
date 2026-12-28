@@ -1,13 +1,16 @@
+import type { CardLine } from '@grnyte/shared/entities/feed/event/card/line'
 import { StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { useTheme } from '../../theme/useTheme'
 import { GROUP, groupRow, SEPARATOR } from '../../ui/group'
-import type { ListedChange } from './changed'
+import { changeOf } from './changed'
 import { ChangeValue } from './ChangeValue'
+import { ChangedText } from './text/ChangedText'
+import { spokenText } from './text/runs'
 import { labelOf, spokenChange, valuesOf, type ChangeReader } from './values'
 
 interface Props {
-  change: ListedChange
+  edited: CardLine
   first: boolean
   ground: string
   last: boolean
@@ -15,14 +18,16 @@ interface Props {
   reader: ChangeReader
 }
 
-/** What one edit changed: the label, and at the end the old and the new value. They go below it where they do not fit. */
+/** What one edit changed: the label, and at the end the old and the new value. They go below it where they do not fit,
+ *  as a text always does. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function ChangeRow({ change, first, ground, last, line, reader }: Props) {
+export function ChangeRow({ edited, first, ground, last, line, reader }: Props) {
   const { muted, text } = useTheme()
+  const change = changeOf(edited)
   const label = labelOf(change)
-  const values = valuesOf(change, reader)
+  const values = change.kind === 'prose' ? {} : valuesOf(change, reader)
   const { after, before } = values
-  const spoken = spokenChange(label, values)
+  const spoken = change.kind === 'prose' ? spokenText(label, change) : spokenChange(label, values)
   // iOS cannot reach a link inside of one element, so there the label says all of it, and the link is one more.
   const linked = after?.kind === 'link' || before?.kind === 'link'
   return (
@@ -34,13 +39,17 @@ export function ChangeRow({ change, first, ground, last, line, reader }: Props) 
       <Text accessibilityLabel={linked ? spoken : undefined} style={[styles.label, { color: text }]}>
         {label}
       </Text>
-      <View style={[styles.values, after?.kind === 'link' && before?.kind === 'link' && styles.links]}>
-        {before && <ChangeValue old part={before} />}
-        <View style={styles.side}>
-          {before && <Icon color={muted} name="arrow-right" size={14} />}
-          {after && <ChangeValue part={after} />}
+      {change.kind === 'prose' ? (
+        <ChangedText change={change} />
+      ) : (
+        <View style={[styles.values, after?.kind === 'link' && before?.kind === 'link' && styles.links]}>
+          {before && <ChangeValue old part={before} />}
+          <View style={styles.side}>
+            {before && <Icon color={muted} name="arrow-right" size={14} />}
+            {after && <ChangeValue part={after} />}
+          </View>
         </View>
-      </View>
+      )}
       {SEPARATOR && !last && <View style={[SEPARATOR, { backgroundColor: line, left: GROUP.padding }]} />}
     </View>
   )

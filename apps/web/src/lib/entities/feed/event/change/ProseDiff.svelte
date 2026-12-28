@@ -20,7 +20,7 @@
   import { slide } from 'svelte/transition'
 
   interface Props {
-    /** The prose arm of a change view: the two texts, and the word diff when both exist. */
+    /** The prose arm of a change view: the two texts, and the word diff when both exist and are alike enough. */
     change: Extract<ChangeView, { kind: 'prose' }>
   }
 
@@ -74,8 +74,8 @@
           {/each}
         </p>
       {:else}
-        <!-- Filled from nothing, or cleared. "Not set" against the text is the whole story,
-             and a diff of it would be one long stripe of a single colour. -->
+        <!-- Filled from nothing, or cleared: "Not set" against the text is the whole story,
+             and a diff of it would be one long stripe of a single colour. Or too large an edit to compare. -->
         <div class="space-y-1.5">
           <div class="text-surface-600-400 line-through">
             {#if change.before}

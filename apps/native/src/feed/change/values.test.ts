@@ -1,7 +1,6 @@
 import type { ChangeView } from '@grnyte/shared/entities/feed/event/change/change'
 import { describe, expect, it } from 'vitest'
-import type { ListedChange } from './changed'
-import { labelOf, spokenChange, valuesOf } from './values'
+import { labelOf, spokenChange, valuesOf, type ShortChange } from './values'
 
 const reader = {
   gradeOf: (id: number) => (id === 99 ? undefined : `7${id}`),
@@ -11,15 +10,15 @@ const reader = {
 const base = { id: '1:x', labelParams: { media: 'photo' } } as const
 const field = (labelKey: string) => ({ field: { icon: 'edit', kind: 'pair', labelKey } }) as Pick<ChangeView, 'field'>
 type Shape<T> = T extends unknown ? Omit<T, 'field' | keyof typeof base> : never
-const change = (shape: Shape<ListedChange>, labelKey = 'events_fieldName') =>
-  ({ ...base, ...field(labelKey), ...shape }) as ListedChange
+const change = (shape: Shape<ShortChange>, labelKey = 'events_fieldName') =>
+  ({ ...base, ...field(labelKey), ...shape }) as ShortChange
 const pair = (
   format: 'date' | 'humidity' | 'name' | 'role' | 'temperature' | 'text',
   before?: string,
   after?: string,
 ) => change({ after, before, format, kind: 'pair' })
 /** What stands on each side, the old first. */
-const texts = (view: ListedChange) => {
+const texts = (view: ShortChange) => {
   const { after, before } = valuesOf(view, reader)
   return [before, after].map((side) => side?.text)
 }
@@ -82,7 +81,7 @@ describe('valuesOf', () => {
 })
 
 describe('spokenChange', () => {
-  const spoken = (view: ListedChange) => spokenChange(labelOf(view), valuesOf(view, reader))
+  const spoken = (view: ShortChange) => spokenChange(labelOf(view), valuesOf(view, reader))
 
   it('says both sides', () => {
     expect(spoken(pair('text', 'Riss', 'Kante'))).toBe('Name: from Riss to Kante')

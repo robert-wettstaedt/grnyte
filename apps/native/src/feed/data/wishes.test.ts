@@ -44,7 +44,7 @@ it('keeps what the edit changed', () => {
   const views = groupEvents([edit]).map((group) => viewOf(group, 1))
   const [drawn] = withWishes(views, wished(NONE, 7, { emoji: '🔥' }), 'Ada')
   expect(drawn).not.toBe(views[0])
-  expect(drawn).toMatchObject({ changed: [{ changes: [{ after: 'Riss', before: 'Alt' }] }] })
+  expect(drawn).toMatchObject({ changed: [{ lines: [{ newValue: 'Riss', oldValue: 'Alt' }] }] })
 })
 
 it('leaves the entries of other events as they are', () => {

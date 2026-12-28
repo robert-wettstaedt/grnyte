@@ -2,7 +2,7 @@ import { event } from '@grnyte/shared/entities/feed/event/event.harness'
 import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
 import type { EventChangeItem, EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import { describe, expect, it } from 'vitest'
-import { changedIn } from './changed'
+import { changedIn, changeOf } from './changed'
 
 const change = (columnName: string, oldValue?: string, newValue?: string): EventChangeItem => ({
   columnName,
@@ -24,7 +24,7 @@ const entry = (...events: Partial<EventListItem>[]) =>
   groupEvents(events.map((each, id) => event({ actorFk: 1, createdAt: id * 60_000, id, ...each })))[0]
 /** Each place with the columns it lists. */
 const changed = (...events: Partial<EventListItem>[]) =>
-  changedIn(entry(...events)).map(({ changes, name }) => [name, ...changes.map(({ field }) => field.labelKey)])
+  changedIn(entry(...events)).map(({ lines, name }) => [name, ...lines.map((line) => changeOf(line).field.labelKey)])
 
 const grade = change('gradeFk', '10', '12')
 
@@ -68,8 +68,12 @@ describe('changedIn', () => {
     expect(key).toBe('route:1')
   })
 
-  it('leaves out texts, topos and positions until they can be drawn', () => {
-    expect(changed(edit(1, 'Riss', change('description', 'a', 'b')))).toEqual([])
+  it('lists a changed text, and leaves out topos and positions until they can be drawn', () => {
+    const text = change('description', 'a', 'b')
+    expect(changed(edit(1, 'Riss', text))).toEqual([['Riss', 'events_fieldDescription']])
+    const block = { ...edit(1, 'Block', change('location', undefined, '47.1,8.5')), objectType: 'block' } as const
+    expect(changed({ ...block, parent: { id: 1, type: 'area' } })).toEqual([])
+    expect(changed({ ...block, changes: [change('topo')], parent: { id: 1, type: 'area' } })).toEqual([])
   })
 
   it('lists nothing for an import or a new route', () => {
