@@ -23,6 +23,10 @@
     trigger,
   }: Props = $props()
 
+  let header = $state<HTMLElement>()
+  // False once the panel is gone: a dialog unmounting with it hands the focus back here, and the library would throw.
+  const initialFocusEl = () => (header?.isConnected ? undefined : false) as never
+
   // This sheet's own pill: what it renders holds it, drawn above its own backdrop.
   const pill = createPillSurface()
 
@@ -53,6 +57,7 @@
     modal={isModal}
     closeOnInteractOutside={isModal}
     {finalFocusEl}
+    {initialFocusEl}
   >
     <Portal>
       {#if isModal}
@@ -63,7 +68,7 @@
         <Dialog.Content
           class={['card bg-surface-50-950 border-surface-100-900 flex flex-col overflow-hidden border-2', contentClass]}
         >
-          <header class="flex shrink-0 items-center justify-between gap-2 px-4 py-2 shadow">
+          <header bind:this={header} class="flex shrink-0 items-center justify-between gap-2 px-4 py-2 shadow">
             {#if headerLeft}
               {@render headerLeft()}
             {/if}
