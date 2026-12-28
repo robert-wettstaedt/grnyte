@@ -1,12 +1,11 @@
 import { useNow } from '../../i18n/ago'
 import { m } from '../../paraglide/messages'
 import { ChoiceField } from '../fields/choice/ChoiceField'
+import type { Side } from './choices'
 import { ConflictAuthor } from './ConflictAuthor'
 import { conflictWords, type Other } from './conflictWords'
 
-export type Side = 'mine' | 'theirs'
-
-interface Props extends Other {
+export interface ConflictFieldProps extends Other {
   /** The label of the field that both changed. */
   label: string
   /** The field's name in the app API. */
@@ -18,7 +17,7 @@ interface Props extends Other {
 }
 
 /** Right below a field that someone else changed meanwhile, in a `FieldGroup` of their own: who, when, and which version to keep. */
-export function ConflictField({ label, name, onPick, ready, side, ...other }: Props) {
+export function ConflictField({ label, name, onPick, ready, side, ...other }: ConflictFieldProps) {
   const { said, theirs } = conflictWords(other, useNow())
   return (
     <ChoiceField

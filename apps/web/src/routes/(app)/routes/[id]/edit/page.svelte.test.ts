@@ -111,9 +111,7 @@ it('keeps the typed name over a conflict, and the second save replaces the other
   )
   await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
-  expect(
-    await screen.findByText('1 field changed while you were editing. Choose which version to keep for each.'),
-  ).toBeTruthy()
+  expect(await screen.findByText('1 field changed while you were editing. Choose which version to keep.')).toBeTruthy()
   expect(screen.queryByText(/Someone else changed it before you/)).toBeNull()
   expect(name.value).toBe('Karma direct')
 

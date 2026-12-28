@@ -9,7 +9,7 @@ import { AreaFields } from './AreaFields'
 export function AreaForm() {
   // As the page was opened: with the area's other id the description would open in a second form.
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { busy, cancel, onChange, refusal, submit, values } = useAreaForm()
+  const { busy, cancel, conflicts, onChange, refusal, submit, subtitle, values } = useAreaForm()
   const { open, opening } = useOpenStep()
   return (
     <FormScreen
@@ -24,9 +24,15 @@ export function AreaForm() {
       }}
       onCancel={cancel}
       refusal={refusal}
+      subtitle={subtitle}
       title={m.areas_editArea()}
     >
-      <AreaFields onChange={onChange} onOpenDescription={() => open(`/areas/${id}/edit/description`)} values={values} />
+      <AreaFields
+        conflicts={conflicts}
+        onChange={onChange}
+        onOpenDescription={() => open(`/areas/${id}/edit/description`)}
+        values={values}
+      />
     </FormScreen>
   )
 }

@@ -1,5 +1,7 @@
 import { Form, Host, RNHostView, Section, Text, VStack } from '@expo/ui/swift-ui'
 import {
+  animation,
+  Animation,
   disabled,
   font,
   foregroundStyle,
@@ -11,6 +13,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers'
 import { KeyboardAvoidingView, PlatformColor, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useReducedMotion } from '../loading/reducedMotion'
 import { useTheme } from '../theme/useTheme'
 import type { Body } from './actions/bar'
 import { useMargin } from './fields/group/useMargin'
@@ -24,6 +27,7 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
   const line = typeof subtitle === 'string' ? subtitle : undefined
   const insets = useSafeAreaInsets()
   const margin = useMargin()
+  const still = useReducedMotion()
   return (
     <KeyboardAvoidingView
       behavior="padding"
@@ -40,6 +44,8 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
             scrollDismissesKeyboard('interactively'),
             // From iOS 26 the fields fade under the bar's buttons. The system's own choice shows no effect here.
             scrollEdgeEffectStyle('soft', 'top'),
+            // A line that appears takes the fields below it along, and what comes with it.
+            ...(still ? [] : [animation(Animation.spring({ dampingFraction: 1, response: 0.4 }), line?.length ?? 0)]),
           ]}
         >
           {(title ?? line) != null && (

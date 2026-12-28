@@ -1,10 +1,7 @@
 import type { ObservableState } from '@expo/ui'
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets'
-
-/** Milliseconds in which a field's text goes, and comes back as another version. With reduced motion too: nothing moves. */
-const OUT = 150
-const IN = 200
+import { IN, OUT } from '../../fade/durations'
 
 interface Swap {
   /** The native field holds the version's text now, and maybe keys typed since. */

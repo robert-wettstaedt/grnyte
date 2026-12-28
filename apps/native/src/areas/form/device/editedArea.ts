@@ -2,6 +2,8 @@ import { rowWhere } from '@grnyte/shared/queue/queue'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import { awaitsServer } from '../../../forms/row/serverCopy'
 
+export type AreaRow = EditedArea & { id: string; nid: number; parentFk: null | number; pending: null | number }
+
 export interface EditedArea {
   description: string
   name: string
@@ -9,16 +11,16 @@ export interface EditedArea {
   type: 'area' | 'sector' | null
 }
 
-type Row = EditedArea & { id: string; nid: number; parentFk: null | number; pending: null | number }
-
-/** The area as it is on the device now, whether or not a newer copy is on its way. */
-export function areaRow(db: AbstractPowerSyncDatabase, key: string): Promise<null | Row> {
+export function areaQuery(key: string): [sql: string, parameters: unknown[]] {
   const [where, value] = rowWhere(key)
-  return db.getOptional<Row>(
-    `select id, nid, pending, coalesce(name, '') as name, coalesce(description, '') as description,
-      parent_fk as parentFk, region_fk as regionFk, type from areas where ${where}`,
-    [value],
-  )
+  const sql = `select id, nid, pending, coalesce(name, '') as name, coalesce(description, '') as description,
+    parent_fk as parentFk, region_fk as regionFk, type from areas where ${where}`
+  return [sql, [value]]
+}
+
+export const areaRow = (db: AbstractPowerSyncDatabase, key: string) => {
+  const [sql, parameters] = areaQuery(key)
+  return db.getOptional<AreaRow>(sql, parameters)
 }
 
 /** The area from the device, by its number or uuid. `undefined`: a better copy is on its way. */

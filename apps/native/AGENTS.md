@@ -44,8 +44,9 @@ By concern, no barrels:
   `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
   `AscentTypeField` how an ascent went, as the web's tiles; `PageField` a long text, typed on a page of its own whose
   body is `TextPage`. Where someone else changed a field meanwhile, `ConflictField` (`src/forms/conflict/`) stands right
-  below it: who and when, and the choice between both versions. The form says once, in its `subtitle`, what happened, and
-  gives its `TextField` a `version`, so that the text fades over when the choice changes.
+  below it: who and when, and the choice between both versions. An edit form gets all of it from `useConflicts`, as the
+  area's does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
+  `TextField` or a `PageField` fade over when the choice changes. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which

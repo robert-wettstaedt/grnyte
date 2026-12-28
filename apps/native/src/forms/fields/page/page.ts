@@ -4,6 +4,10 @@ import type { FieldProps } from '../check/fieldProps'
 export type PageFieldProps = Omit<FieldProps<string>, 'onChange'> & {
   /** Opens the page, whose text area is `TextPage`. */
   onOpen: () => void
+  /** The other version, where two can be chosen from. Its height is kept free, so that the choice stays under the finger. */
+  other?: string
+  /** Which version `value` is: a change of it fades. */
+  version?: string
 }
 
 export type TextPageProps = {
