@@ -44,7 +44,9 @@ By concern, no barrels:
   `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
   `AscentTypeField` how an ascent went, as the web's tiles; `PageField` a long text, typed on a page of its own whose
   body is `TextPage`; `TagsField` a route's tags, chosen on a page whose body is `TagsPage`, where the form still brings the
-  page itself, as `TextStep` is. Rows that are chosen beside others take `selectable` (`tags/`), in the map's filter too.
+  page itself, as `TextStep` is. `FirstAscensionistsField` who climbed a route first, chosen or added on a page whose body is
+  `FirstAscensionistsPage`: there the form brings the page, the region's people and the search's state. Rows that are chosen
+  beside others take `selectable` (`tags/`), in the map's filter too.
   Where someone else changed a field meanwhile, `ConflictField` (`src/forms/conflict/`) stands right
   below it: who and when, and the choice between both versions. An edit form gets all of it from `useConflicts`, as
   `EditSteps` does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
@@ -167,6 +169,8 @@ By concern, no barrels:
   the finger springs back past its size too, by less than one can see.
   `step/`: content that slides and fades to a sibling's (`useStep` and `Stepped`), with the bars outside of it.
   With reduced motion it still fades, without travel.
+- `src/ui/search/`: `NameSearch`, the search of a page of people: Apple's in the title bar, `PillField` above the list on
+  Android. `PillField` alone is also the map's search there.
 - `src/ui/sheet/`: `DetailsSheet`, details that never cover what they belong to: a sheet with four heights that
   moves and scales what stands above it, or a panel beside it where the window is wide or low (`layout.ts`). It has no header: the page's holds the title. The
   system's sheets report no position while dragged, so it is a view; its rules are `heights.ts`. Nearly solid, so an enlarged

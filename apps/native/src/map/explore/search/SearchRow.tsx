@@ -4,6 +4,7 @@ import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import type { SearchBarCommands } from 'react-native-screens'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
+import type { SearchFieldRef } from '../../../ui/search/SearchFieldRef'
 import { filterLabel } from './filterLabel'
 
 export interface SearchRowProps {
@@ -15,19 +16,11 @@ export interface SearchRowProps {
   onSearch: (text: string) => void
   /** The keyboard's Search key, with the field's text: pressed right after a letter, it comes before `search` has it. */
   onSubmit: (text: string) => void
-  ref?: Ref<SearchRowRef>
+  ref?: Ref<SearchFieldRef>
   search: string
   shown: boolean
   /** A search is being typed: Android's field shows its way out. */
   typing: boolean
-}
-
-export interface SearchRowRef {
-  blur: () => void
-  /** Leaves the search: the field loses its text and the focus. */
-  end: () => void
-  /** Puts a text into the field, or none, and searches for it. */
-  setText: (text: string) => void
 }
 
 /** Search and filter over the map: Apple's search field and a button, both in the header of the stack. */

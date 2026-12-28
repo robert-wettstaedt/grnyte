@@ -9,7 +9,7 @@ import { useMatches } from '../../../map/explore/match/useMatches'
 import { useOpenPlace } from '../../../map/explore/open/useOpenPlace'
 import { SearchCover } from '../../../map/explore/results/SearchCover'
 import { rowShown } from '../../../map/explore/search/rowShown'
-import { SearchRow, type SearchRowRef } from '../../../map/explore/search/SearchRow'
+import { SearchRow } from '../../../map/explore/search/SearchRow'
 import { useMapSearch } from '../../../map/explore/search/useMapSearch'
 import { useSpokenAnswer } from '../../../map/explore/spoken/useSpokenAnswer'
 import { useExplore } from '../../../map/explore/state'
@@ -25,6 +25,7 @@ import { coveredBy, mapInView } from '../../../map/place/surface'
 import { useBarInset } from '../../../shell/barInset'
 import type { PillOffer } from '../../../ui/pill/pill'
 import { usePillOffer } from '../../../ui/pill/usePillOffer'
+import type { SearchFieldRef } from '../../../ui/search/SearchFieldRef'
 
 /** What the search row covers, below the status bar. */
 const ROW = 60
@@ -42,7 +43,7 @@ export default function Explore() {
   const bottom = Math.max(useBarInset(), insets.bottom)
   const { hidden, setView } = useMapLayers()
   const { filter, search } = useExplore()
-  const row = useRef<SearchRowRef>(null)
+  const row = useRef<SearchFieldRef>(null)
   const { matches, synced } = useMatches(filter, search)
   const { aim, arrived, goTo, header, history, map, moveTo, surface, tap, typing, up, wanted } = usePlacesOpen()
   const front = history.visits.at(-1)?.key

@@ -9,7 +9,6 @@ const NO_LOOK = [
   join('feed', 'page', 'FeedScreen.tsx'),
   join('map', 'explore', 'results', 'SearchCover.tsx'),
   join('map', 'explore', 'results', 'SearchList.tsx'),
-  join('map', 'explore', 'search', 'ClimberSearch.tsx'),
   join('map', 'explore', 'search', 'SearchRow.tsx'),
   join('map', 'location', 'read', 'LocationProvider.tsx'),
   join('map', 'place', 'body', 'coordinates', 'PlaceCoordinates.tsx'),
@@ -38,6 +37,7 @@ const NO_LOOK = [
   join('ui', 'pill', 'screen', 'AppOffers.tsx'),
   join('ui', 'pill', 'screen', 'FocusedScreen.tsx'),
   join('ui', 'pill', 'upload', 'UploadProgress.tsx'),
+  join('ui', 'search', 'NameSearch.tsx'),
 ]
 
 // They draw with Expo Router's stack, which needs a route file: the app shows their states instead.

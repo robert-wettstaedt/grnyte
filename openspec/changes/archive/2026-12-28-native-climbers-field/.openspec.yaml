@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-28
+skip_specs: true
+x-issue: 1650
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/app/(tabs)/explore/index.tsx
+  - apps/native/src/app/map-filter/climbers.tsx
+  - apps/native/src/forms/fields/firstAscensionists/**
+  - apps/native/src/map/explore/search/**
+  - apps/native/src/stories.test.ts
+  - apps/native/src/ui/search/**
+  - packages/shared/messages/**
