@@ -4,16 +4,19 @@ import { nativeIcon } from '../../icons/nativeIcon'
 import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 import type { Bar } from './bar'
+import { usePress } from './usePress'
 
 /** Icons as in the system's own forms. An action that destroys is a plain word, never the prominent one. */
 export function FormBar({ action, onCancel, title }: Bar) {
   const colors = useTheme()
+  const cancel = usePress(onCancel)
+  const press = usePress(action?.onPress)
   return (
     <>
       <Stack.Screen options={{ title }} />
       {onCancel != null && (
         <Stack.Toolbar placement="left">
-          <Stack.Toolbar.Button icon={nativeIcon('close')} onPress={onCancel}>
+          <Stack.Toolbar.Button icon={nativeIcon('close')} onPress={cancel}>
             {m.common_cancel()}
           </Stack.Toolbar.Button>
         </Stack.Toolbar>
@@ -37,7 +40,7 @@ export function FormBar({ action, onCancel, title }: Bar) {
             <Stack.Toolbar.Button
               disabled={action.incomplete}
               icon={action.saves ? nativeIcon('check') : undefined}
-              onPress={action.onPress}
+              onPress={press}
               tintColor={action.destructive ? colors.error : colors.tint}
               variant={action.destructive ? undefined : 'prominent'}
             >

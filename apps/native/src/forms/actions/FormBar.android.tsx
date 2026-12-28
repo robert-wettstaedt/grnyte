@@ -5,9 +5,12 @@ import { RoundButton } from '../../button/RoundButton'
 import { m } from '../../paraglide/messages'
 import type { Bar } from './bar'
 import { FormButton } from './FormButton'
+import { usePress } from './usePress'
 
 /** The way out or back, and the action as Material's filled button, which is never greyed out: a press says what is missing. */
 export function FormBar({ action, onCancel, title, titleBelow = false }: Bar) {
+  const cancel = usePress(onCancel)
+  const press = usePress(action?.onPress)
   return (
     <Stack.Screen
       options={{
@@ -18,7 +21,7 @@ export function FormBar({ action, onCancel, title, titleBelow = false }: Bar) {
             {onCancel == null ? (
               <BackButton />
             ) : (
-              <RoundButton flat icon="close" label={m.common_close()} onPress={onCancel} testID="formCancel" />
+              <RoundButton flat icon="close" label={m.common_close()} onPress={cancel} testID="formCancel" />
             )}
           </View>
         ),
@@ -30,7 +33,7 @@ export function FormBar({ action, onCancel, title, titleBelow = false }: Bar) {
               destructive={action.destructive}
               inline
               label={action.label}
-              onPress={action.onPress}
+              onPress={press}
               testID="formAction"
             />
           )),
