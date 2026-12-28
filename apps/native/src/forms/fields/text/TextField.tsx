@@ -13,6 +13,8 @@ import {
   accessibilityHint,
   accessibilityIdentifier,
   accessibilityLabel,
+  animation,
+  Animation,
   buttonStyle,
   contentShape,
   fixedSize,
@@ -23,6 +25,7 @@ import {
   listRowInsets,
   onSubmit,
   onTapGesture,
+  opacity,
   padding,
   shapes,
   submitLabel,
@@ -35,7 +38,7 @@ import { useTheme } from '../../../theme/useTheme'
 import { ROW_INSET } from '../group/useMargin'
 import { isSecret, type TextFieldProps } from './field'
 import { KINDS } from './kinds'
-import { useField } from './useField'
+import { useField } from './typing/useField'
 import { useReveal } from './useReveal'
 
 const NO_INSETS = { bottom: 0, leading: 0, top: 0, trailing: 0 }
@@ -46,7 +49,7 @@ export function TextField(props: TextFieldProps) {
   const colors = useTheme()
   const text = useNativeState(value)
   const field = useField<SecureFieldRef>(props, text)
-  const { failed, focus, missed, note, onChangeText, ref, submit } = field
+  const { duration, failed, focus, hidden, missed, note, onChangeText, ref, submit } = field
   const secret = isSecret(kind)
   const [shown, setShown] = useReveal()
   // The eye gives the focus from one native field to the other. That is not leaving the field.
@@ -103,6 +106,8 @@ export function TextField(props: TextFieldProps) {
             accessibilityHint(beside ? '' : (note ?? '')),
             submitLabel(props.next != null ? 'next' : props.onSubmit != null ? 'go' : 'return'),
             onSubmit(() => submit()),
+            opacity(hidden ? 0 : 1),
+            animation(Animation.easeOut({ duration: duration / 1000 }), hidden),
             ...KINDS[kind],
           ]}
           onFocusChange={onFocusChange}

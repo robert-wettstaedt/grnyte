@@ -7,9 +7,10 @@ import { getLocale } from '../paraglide/runtime'
 /** A moment as "3 hours ago" in the app's language, a date after a week. Redrawn every minute. */
 export const useTimeAgo = (timestamp: number): string => timeAgo(timestamp, useNow())
 
-/** The same, counted from `now` (`useNow`), for the rows of a list. */
+/** The same, counted from `now` (`useNow`), for the rows of a list. The number stays with its unit on one line. */
 export const timeAgo = (timestamp: number, now: number) =>
-  formatUploadedAt(timestamp, now, getLocale(), m.time_justNow())
+  // Not every space: the whole time in one piece would break inside a word at the largest text.
+  formatUploadedAt(timestamp, now, getLocale(), m.time_justNow()).replace(/(\d) /, '$1\u00a0')
 
 /** The time, redrawn every minute: a list reads it once and hands it to its rows. */
 export function useNow(): number {

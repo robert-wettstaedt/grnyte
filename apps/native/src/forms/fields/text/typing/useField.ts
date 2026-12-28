@@ -1,12 +1,13 @@
 import type { ObservableState } from '@expo/ui'
 import { useImperativeHandle, useRef, useState } from 'react'
-import { useCheck } from '../check/useCheck'
-import type { TextFieldProps } from './field'
+import { useCheck } from '../../check/useCheck'
+import type { TextFieldProps } from '../field'
+import { useVersion } from './useVersion'
 
 /** A text field's note, focus and typing. */
 export function useField<Field extends { focus: () => Promise<void> }>(
   props: TextFieldProps,
-  text: Pick<ObservableState<string>, 'get' | 'set'>,
+  text: Pick<ObservableState<string>, 'get' | 'set' | 'value'>,
 ) {
   const ref = useRef<Field>(null)
   // State may not hold the last keys yet when the field is left or submitted.
@@ -16,21 +17,36 @@ export function useField<Field extends { focus: () => Promise<void> }>(
   const check = useCheck({ ...props, empty: tidied.trim() === '', left }, ref)
   const focus = () => void ref.current?.focus()
   useImperativeHandle(props.ref, () => ({ focus }))
-  const onChangeText = (now: string) => {
+  const { isLate, ...fade } = useVersion({
+    onLanded: () => tell(text.get()),
+    onWrite: () => {
+      typed.current = props.value
+      setLeft((was) => was && props.value)
+    },
+    text,
+    value: props.value,
+    version: props.version,
+  })
+  const tell = (now: string) => {
     if (now === typed.current) return
     typed.current = now
     props.onChangeText(now)
   }
+  const onChangeText = (now: string) => {
+    // A key from right before the write can arrive after it: the field no longer holds what it says.
+    if (isLate() || (props.version != null && now !== text.get())) return
+    tell(now)
+  }
   const onFocusChange = (now: boolean) => {
     if (!check.onFocusChange(now)) return
-    if (props.tidy) {
+    if (props.tidy && !isLate()) {
       // `text` takes it over later, on the UI thread.
       const tidy = props.tidy(text.get())
       text.set(tidy)
-      onChangeText(tidy)
+      tell(tidy)
     }
     setLeft(typed.current)
   }
   const submit = () => (props.next == null ? props.onSubmit?.() : props.next.current?.focus())
-  return { ...check, focus, onChangeText, onFocusChange, ref, submit }
+  return { ...check, ...fade, focus, onChangeText, onFocusChange, ref, submit }
 }

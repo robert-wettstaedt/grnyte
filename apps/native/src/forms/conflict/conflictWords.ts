@@ -1,0 +1,22 @@
+import { timeAgo } from '../../i18n/ago'
+import { m } from '../../paraglide/messages'
+
+/** Who else changed the field, and when. */
+export interface Other {
+  /** In milliseconds. */
+  at: null | number
+  /** Their name: `null` when they can no longer be named, `undefined` while it is not on the device. */
+  author: null | string | undefined
+  /** The same person, from another device. */
+  you: boolean
+}
+
+/** Who and when, and what their version is called. What happened stands once above the form's fields. */
+export function conflictWords({ at, author, you }: Other, now: number) {
+  const time = at == null ? undefined : timeAgo(at, now)
+  const who = you ? m.queued_otherDevice() : author || m.queued_someoneElse()
+  return {
+    said: time == null ? who : `${who}, ${time}`,
+    theirs: (!you && author) || m.queued_theirs(),
+  }
+}

@@ -2176,6 +2176,7 @@
   "queued_mine": "Mine",
   "queued_notUploaded": "Not uploaded yet",
   "queued_open": "Open",
+  "queued_otherDevice": "Your other device",
   "queued_refusedTitle": "A change from this device wasn’t saved",
   "queued_reminderBody": "Not uploaded from this device yet: {count}. Open grnyte with a connection to upload.",
   "queued_reminderTitle": "Changes not uploaded yet",

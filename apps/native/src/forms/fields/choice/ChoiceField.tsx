@@ -2,6 +2,7 @@ import { Picker, Text, VStack } from '@expo/ui/swift-ui'
 import {
   accessibilityIdentifier,
   accessibilityLabel,
+  disabled as disabledWhen,
   font,
   foregroundStyle,
   frame,
@@ -16,6 +17,9 @@ import { menuOptions } from './menuOptions'
 
 /** A row of the form's group: the small label, the system's segmented control and its hint. */
 export function ChoiceField<Value extends string>({
+  above,
+  // SwiftUI's modifier takes `undefined` for `true`.
+  disabled = false,
   hint,
   label,
   name,
@@ -36,9 +40,14 @@ export function ChoiceField<Value extends string>({
       ]}
       spacing={8}
     >
-      <Text modifiers={small}>{label}</Text>
+      {above ?? <Text modifiers={small}>{label}</Text>}
       <Picker
-        modifiers={[pickerStyle('segmented'), accessibilityLabel(label), accessibilityIdentifier(name)]}
+        modifiers={[
+          pickerStyle('segmented'),
+          accessibilityLabel(label),
+          accessibilityIdentifier(name),
+          disabledWhen(disabled),
+        ]}
         onSelectionChange={onChange}
         selection={value}
       >

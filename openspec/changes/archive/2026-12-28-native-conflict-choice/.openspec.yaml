@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-28
+x-issue: 1652
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/feed/entry/words.ts
+  - apps/native/src/i18n/ago.ts
+  - apps/native/src/forms/conflict/**
+  - apps/native/src/forms/fields/choice/**
+  - apps/native/src/forms/fields/text/**
+  - packages/shared/messages/**
+  - apps/native/src/profile/Avatar*
+skip_specs: true
