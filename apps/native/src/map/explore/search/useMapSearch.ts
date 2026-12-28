@@ -2,6 +2,7 @@ import type { LonLat } from '@grnyte/shared/map/markers/hull'
 import { usePowerSync } from '@powersync/react'
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react'
 import { Platform } from 'react-native'
+import type { SearchFieldRef } from '../../../ui/search/SearchFieldRef'
 import type { Place } from '../../markers/places/places'
 import { RESULTS } from '../../place/history'
 import { usePlacesOpen } from '../../place/places'
@@ -9,7 +10,7 @@ import type { Matches } from '../match/useMatches'
 import { placeKey } from '../results/find'
 import { remember } from '../results/recent/recents'
 import { useExplore } from '../state'
-import type { SearchRowProps, SearchRowRef } from './SearchRow'
+import type { SearchRowProps } from './SearchRow'
 
 interface MapSearch {
   /** Leaves the search: its results go, the field is emptied. */
@@ -32,7 +33,7 @@ const PICK_MS = 1000
 /** A search of the map from the field's focus to its end: what the row reports, and what the map is to frame. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules are history's and searchFocus's tests
 export function useMapSearch(
-  row: RefObject<null | SearchRowRef>,
+  row: RefObject<null | SearchFieldRef>,
   matches: Matches | undefined,
   places: Place[] | undefined,
 ): MapSearch {

@@ -1,17 +1,17 @@
 import { Stack } from 'expo-router'
-import { m } from '../../../paraglide/messages'
+import { m } from '../../paraglide/messages'
 
-export interface ClimberSearchProps {
+export interface NameSearchProps {
   onSearch: (text: string) => void
 }
 
-/** The search of the climbers' page: Apple's, in the sheet's title bar. */
-export function ClimberSearch({ onSearch }: ClimberSearchProps) {
+/** The search of a page of people: Apple's, in its title bar. */
+export function NameSearch({ onSearch }: NameSearchProps) {
   return (
     <Stack.Screen
       options={{
         headerSearchBarOptions: {
-          autoCapitalize: 'none',
+          autoCapitalize: 'words',
           hideNavigationBar: false,
           hideWhenScrolling: false,
           obscureBackground: false,

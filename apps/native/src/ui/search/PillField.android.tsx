@@ -21,15 +21,17 @@ import {
 } from '@expo/ui/jetpack-compose/modifiers'
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Keyboard } from 'react-native'
-import { nativeIcon } from '../../../icons/nativeIcon'
-import { m } from '../../../paraglide/messages'
-import type { SearchRowRef } from './SearchRow'
+import { nativeIcon } from '../../icons/nativeIcon'
+import { m } from '../../paraglide/messages'
+import type { SearchFieldRef } from './SearchFieldRef'
 
 /** Height, text and margin are Google Maps': Material's own field is taller, with smaller text. */
 const SIZE = 20
 
 interface Props {
   label: string
+  /** People are searched: each word starts with a capital. */
+  names?: boolean
   /** Stands in the magnifier's place while it is given: the way out of a search being typed. */
   onBack?: () => void
   onFocus?: (focused: boolean) => void
@@ -37,7 +39,7 @@ interface Props {
   /** The keyboard's Search key. */
   onSubmit?: (text: string) => void
   placeholder: string
-  ref?: Ref<SearchRowRef>
+  ref?: Ref<SearchFieldRef>
   /** What is searched when the field appears: after that it keeps its own text. */
   start?: string
   /** A button at the end. */
@@ -47,6 +49,7 @@ interface Props {
 /** A field that looks like Material's search bar, which itself has no place for a button. Goes inside a `Host`. */
 export function PillField({
   label,
+  names = false,
   onBack,
   onFocus,
   onSearch,
@@ -91,7 +94,7 @@ export function PillField({
     <BasicTextField
       cursorColor={primary}
       keyboardActions={{ onSearch: onSubmit }}
-      keyboardOptions={{ autoCorrectEnabled: false, imeAction: 'search' }}
+      keyboardOptions={{ autoCorrectEnabled: false, capitalization: names ? 'words' : 'none', imeAction: 'search' }}
       modifiers={[fillMaxWidth(), semantics({ contentDescription: label })]}
       onFocusChanged={onFocus}
       onValueChange={change}
