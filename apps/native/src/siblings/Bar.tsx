@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReducedMotion } from '../loading/reducedMotion'
 import { COLUMN } from '../ui/column'
 import { useSpring } from '../ui/motion/useSpring'
-import { useGlass } from './useGlass'
+import { useGlass } from './look/useGlass'
 
 const HEIGHT = 48
 const GAP = 24

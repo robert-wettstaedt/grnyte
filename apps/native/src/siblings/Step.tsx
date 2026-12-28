@@ -4,7 +4,7 @@ import { Icon } from '../icons/Icon'
 import { m } from '../paraglide/messages'
 import { useTheme } from '../theme/useTheme'
 import type { Direction } from '../ui/motion/step/travel'
-import { styles } from './styles'
+import { styles } from './look/styles'
 
 const STEPS = {
   next: { icon: 'chevron-down', label: m.common_nextEntry, testID: 'siblingNext' },

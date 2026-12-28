@@ -1,6 +1,8 @@
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui'
 import { Animated, StyleSheet, useWindowDimensions, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context'
+import { useIsHeld } from '../../accessory/held'
+import { useAway } from '../../accessory/useAway'
 import { Icon } from '../../icons/Icon'
 import { useBarHidden } from '../../map/place/places'
 import { m } from '../../paraglide/messages'
@@ -11,7 +13,6 @@ import { TabItem } from '../../shell/TabItem'
 import { barRoom, barShape, PILL_GAP, PILL_HEIGHT, TABS } from '../../shell/tabs'
 import { useWindowSize } from '../../shell/useWindowSize'
 import { useTheme } from '../../theme/useTheme'
-import { useSpring } from '../../ui/motion/useSpring'
 
 const RAIL_WIDTH = 96
 
@@ -28,9 +29,10 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets()
   const shape = barShape(useWindowSize())
   const bar = BARS[shape]
-  // An open place takes its room: it leaves over the bottom edge, and comes back the same way.
-  const hidden = useBarHidden()
-  const translateY = useSpring(hidden ? PILL_HEIGHT + 2 * PILL_GAP + insets.bottom : 0)
+  const held = useIsHeld()
+  // An open place or a page's toolbar takes its room: it leaves over the bottom edge, and comes back the same way.
+  const hidden = useBarHidden() || (held && shape === 'pill')
+  const away = useAway(hidden, PILL_HEIGHT + 2 * PILL_GAP + insets.bottom)
   const name = useOwnName()
 
   return (
@@ -42,7 +44,7 @@ export default function TabsLayout() {
         <Animated.View
           importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
           pointerEvents={hidden ? 'none' : 'auto'}
-          style={{ ...bar.style({ fill, insets, width }), transform: [{ translateY }] }}
+          style={{ ...bar.style({ fill, insets, width }), ...away }}
         >
           {TABS.map((tab) => (
             <TabTrigger asChild href={tab.href} key={tab.name} name={tab.name}>

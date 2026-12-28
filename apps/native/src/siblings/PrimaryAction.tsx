@@ -1,13 +1,14 @@
 import { Pressable, Text } from 'react-native'
 import { Icon } from '../icons/Icon'
 import { useTheme } from '../theme/useTheme'
-import { MAX_TEXT_SCALE, styles } from './styles'
+import { MAX_TEXT_SCALE, styles } from './look/styles'
 
 export type Action = { label: string; onPress: () => void }
 
 /** The screen's one primary action, at the end of the bar. */
-export function PrimaryAction({ label, onPress }: Action) {
-  const { tint } = useTheme()
+export function PrimaryAction({ label, onPress, plain }: Action & { /** In the text's color. */ plain?: boolean }) {
+  const { text, tint } = useTheme()
+  const color = plain ? text : tint
   return (
     <Pressable
       accessibilityLabel={label}
@@ -27,13 +28,13 @@ export function PrimaryAction({ label, onPress }: Action) {
       ]}
       testID="siblingAction"
     >
-      <Icon color={tint} name="plus" size={16} />
+      <Icon color={color} name="plus" size={16} />
       <Text
         adjustsFontSizeToFit
         maxFontSizeMultiplier={MAX_TEXT_SCALE}
         minimumFontScale={0.6}
         numberOfLines={1}
-        style={[styles.text, { color: tint, flexShrink: 1 }]}
+        style={[styles.text, { color, flexShrink: 1 }]}
       >
         {label}
       </Text>
