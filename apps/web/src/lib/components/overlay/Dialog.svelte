@@ -6,10 +6,12 @@
   import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte'
   import { untrack, type Snippet } from 'svelte'
   import type { HTMLButtonAttributes } from 'svelte/elements'
+  import { returnFocus } from './returnFocus'
 
   type Action = () => Promise<unknown> | void
 
-  interface Props extends DialogRootProps {
+  // Where focus goes back to is decided here, so a caller cannot pass the library's own options for it.
+  interface Props extends Omit<DialogRootProps, 'finalFocusEl' | 'restoreFocus'> {
     content?: Snippet
     /** The main action deletes, removes or leaves, so it renders in the error colour. */
     destructive?: boolean
@@ -41,6 +43,19 @@
     props.onOpenChange?.(details)
   }
 
+  // Not the library's own return: it reads our props at that point, and the row that owns them may be gone.
+  let header: HTMLElement | undefined
+  // Safari does not focus a tapped button, so the trigger is noted from its click.
+  let pressed: Element | null = null
+  $effect(() => {
+    if (!open) return
+    const giveBack = returnFocus(pressed ?? document.activeElement, header?.parentElement)
+    return () => {
+      pressed = null
+      giveBack()
+    }
+  })
+
   let running = $state<'main' | 'secondary'>()
   const run = async (which: 'main' | 'secondary', action: Action) => {
     if (running != null) return
@@ -69,9 +84,9 @@
   </button>
 {/snippet}
 
-<Dialog {...props} {open} onOpenChange={setOpen}>
+<Dialog {...props} {open} onOpenChange={setOpen} restoreFocus={false}>
   {#if trigger != null}
-    <Dialog.Trigger element={trigger} />
+    <Dialog.Trigger element={trigger} onclick={(event) => (pressed = event.currentTarget)} />
   {/if}
 
   <Portal>
@@ -83,7 +98,7 @@
           ? 'md:w-md'
           : 'md:w-lg'}"
       >
-        <header class="flex items-center justify-between">
+        <header bind:this={header} class="flex items-center justify-between">
           <Dialog.Title class="text-lg font-bold">{title}</Dialog.Title>
 
           <Dialog.CloseTrigger

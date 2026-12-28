@@ -16,7 +16,11 @@
   import { getModalDepth, setModalDepth } from './layout/depth'
   import { type Props } from './types'
 
-  let { open = $bindable(), panel = false, trigger, ...props }: Props = $props()
+  let { children, open = $bindable(), panel = false, trigger, ...props }: Props = $props()
+
+  // Names the body for its trigger, which is how a dialog opened from in here finds the way back (`returnFocus`).
+  const id = $props.id()
+  const triggerProps = $derived({ 'aria-controls': id, 'aria-expanded': open ?? false })
 
   const desktop = new MediaQuery(DESKTOP_QUERY)
 
@@ -38,22 +42,26 @@
   setModalDepth(depth + 1)
 </script>
 
+{#snippet body()}
+  <div {id} class="contents">{@render children?.()}</div>
+{/snippet}
+
 {#if browser}
   <!-- The trigger renders here rather than inside the branch, so the control the user taps exists
        the moment the page hydrates and never waits on a chunk. The popover is the one shape that
        cannot be hoisted (Zag owns its button's props, see the module block above); it renders its
        own trigger and is what the eager preload up there is for. -->
   {#if panel || !desktop.current}
-    {@render trigger?.({})}
+    {@render trigger?.(triggerProps)}
   {/if}
 
   {#if desktop.current}
     {#await loadDesktop() then { default: Desktop }}
-      <Desktop bind:open {panel} {trigger} {...props} />
+      <Desktop bind:open {panel} {trigger} {...props} children={body} />
     {/await}
   {:else}
     {#await loadMobile() then { default: Mobile }}
-      <Mobile bind:open {depth} {...props} />
+      <Mobile bind:open {depth} {...props} children={body} />
     {/await}
   {/if}
 {/if}

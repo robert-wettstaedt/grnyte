@@ -79,12 +79,17 @@ body {
    also filled with the primary: a single violet ring around a violet button merges into it and
    reads as the button growing. The inner 2px in the surface colour keeps a gap, so the ring stays a
    ring on a primary button and on a plain one alike. */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]:not([data-focus-rest])):focus-visible {
   box-shadow:
     0 0 0 2px var(--color-surface-50-950),
     0 0 0 4px var(--focus-ring);
   outline: 2px solid transparent;
   outline-offset: 2px;
+}
+
+/* A container that only holds focus after a dialog closed (`returnFocus.ts`) is a place, not a control. */
+[data-focus-rest] {
+  outline: none;
 }
 
 /* SVG hit targets (topo lines, holds, badges): a tap focuses them and the UA rings the whole path
