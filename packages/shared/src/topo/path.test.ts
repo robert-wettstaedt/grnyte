@@ -17,6 +17,20 @@ describe('convertPathToPoints', () => {
     expect(convertPathToPoints(path)).toEqual([])
   })
 
+  it.each([
+    ['a number no float holds', `M0.4,0.9 L${'9'.repeat(39)},0.5`],
+    ['a negative one', `M0.4,0.9 L0.5,-${'9'.repeat(39)}`],
+    ['one that is read as Infinity', `M0.4,0.9 L${'9'.repeat(400)},0.5`],
+    ['x just over the limit', 'M100001,0.9 L0.4,0.1'],
+    ['y just over the limit', 'M0.4,100001 L0.4,0.1'],
+  ])('returns [] for a line with %s', (_, path) => {
+    expect(convertPathToPoints(path)).toEqual([])
+  })
+
+  it('reads a line at the limit', () => {
+    expect(convertPathToPoints('M100000,-100000')).toMatchObject([{ x: 100000, y: -100000 }])
+  })
+
   describe('without the crypto global, which React Native lacks', () => {
     afterEach(() => vi.unstubAllGlobals())
 
