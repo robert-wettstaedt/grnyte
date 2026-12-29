@@ -1,8 +1,11 @@
+import { dayCounts, groupByDay } from '@grnyte/shared/entities/logbook/ascent/days'
+import { gradeCounts } from '@grnyte/shared/entities/logbook/ascent/summary/grades'
+import { deriveProjects } from '@grnyte/shared/entities/logbook/ascent/summary/projects'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { m } from '../../paraglide/messages'
 import { deviceDatabase } from '../../sync/deviceDatabase.harness'
-import { LOGBOOK_SQL, logbookState, toLogbook, type LogbookRecord } from './logbook'
+import { countedOf, LOGBOOK_SQL, toLogbook, type LogbookRecord } from './logbook'
 
 const SEED = [
   `insert into users (id, nid, auth_user_fk, username) values ('u7', 7, 'reader', 'anna'), ('u8', 8, 'other', 'ben')`,
@@ -78,32 +81,23 @@ describe('the person’s own ascents', () => {
   })
 })
 
-describe('what the list shows', () => {
-  const answered = { answered: true, failed: false }
-  const waiting = { answered: false, failed: false }
-  const failed = { answered: false, failed: true }
-  const state = (read: Partial<Parameters<typeof logbookState>[0]>) =>
-    logbookState({ ascents: answered, offline: false, shown: 0, synced: true, ...read })
-
-  it('is empty only once ascents and routes have synced and were read since', () => {
-    expect(state({})).toBe('empty')
-    expect(state({ ascents: waiting })).toBe('loading')
-    expect(state({ synced: false })).toBe('loading')
+it('can be counted by the shared rules', async () => {
+  await db.execute(
+    `insert into ascents (id, uuid, nid, created_by, date_time, region_fk, route_fk, type) values
+      ('s6', 's6', 10, 7, '2026-12-20', 1, 6, 'attempt'), ('s7', 's7', 11, 7, '2026-12-24', 1, 5, 'repeat')`,
+  )
+  const days = groupByDay([...(await read()).values()])
+  const counted = countedOf(days)
+  // Karma was flashed and repeated, Alone repeated.
+  expect(gradeCounts(counted, false)).toEqual(
+    new Map([
+      [4, 1],
+      [12, 1],
+    ]),
+  )
+  expect(deriveProjects(counted)).toEqual({
+    completed: [],
+    open: [{ lastSession: Date.UTC(2026, 11, 24), routeFk: 6, sessions: 2 }],
   })
-
-  it('is not downloaded while offline before the first sync', () => {
-    expect(state({ offline: true, synced: false })).toBe('notDownloaded')
-    expect(state({ offline: true })).toBe('empty')
-  })
-
-  it('has failed when the ascents cannot be read', () => {
-    expect(state({ ascents: failed })).toBe('failed')
-  })
-
-  it('keeps the rows that are there while more arrive, offline and while they are read again', () => {
-    expect(state({ shown: 1, synced: false })).toBe('rows')
-    expect(state({ offline: true, shown: 1, synced: false })).toBe('rows')
-    expect(state({ ascents: waiting, shown: 1 })).toBe('rows')
-    expect(state({ ascents: failed, shown: 1 })).toBe('rows')
-  })
+  expect(dayCounts(days).get(Date.UTC(2026, 11, 24))).toBe(2)
 })

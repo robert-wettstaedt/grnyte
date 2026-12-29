@@ -1,6 +1,6 @@
 import type { SyncStatus } from '@powersync/common'
-import { SENT_ROUTES_SQL } from '../map/explore/match/matches'
-import { isOffline } from '../sync/read/offline'
+import { SENT_ROUTES_SQL } from '../../map/explore/match/matches'
+import { isOffline } from '../../sync/read/offline'
 
 /** `arriving`: it may still come. `unavailable`: offline and it never came, or it cannot be read. */
 export type NumberState = 'arriving' | 'known' | 'unavailable'

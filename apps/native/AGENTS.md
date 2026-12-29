@@ -93,9 +93,12 @@ By concern, no barrels:
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. `names/WithReferences` reads the names for any other text. The parsing and
   safety rules are the PWA's, from `@grnyte/shared`.
-- `src/profile/`: the signed-in person's page: `ProfileHeader`, the header of their list of ascents, and its numbers. `useNumbers()` answers each as a value,
+- `src/profile/`: the signed-in person's page: `ProfileHeader`, the header of their list of ascents, and its numbers (`numbers/`). `useNumbers()` answers each as a value,
   on its way or unavailable, because a 0 may only show once ascents and routes have synced. `Avatar` is every
   climber's letter on a disc, in rows too; `null` is someone who can no longer be named.
+  `routes/useRouteRows.ts` reads the routes a section lists, by their ids and with their photo: pass the ones that show.
+  What a section counts comes from the shared `entities/logbook/ascent/summary/`, which takes `countedOf` the logbook's days.
+  The calendar's counts are `dayCounts` in `days.ts` beside it, which takes the days themselves.
 - `src/areas/form/`, `src/blocks/form/`: the forms that edit an area or a sector and a block, opened from the place's more
   menu (`usePlaceMenu`). Each brings its read, its save, who may edit and its texts to `src/forms/edit/`, the form for a name and a
   description. A block's location is one more value of it, `pin` (`src/blocks/form/location/`: its rows in `section/`, the page

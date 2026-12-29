@@ -2,6 +2,9 @@ import type * as z from '$lib/components/forms/validation/zod'
 import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { ascentActionSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
+import type { AscentType } from '@grnyte/shared/entities/logbook/ascent/summary/status'
+
+export type { AscentType }
 
 /** Full ascent shape for the edit form. */
 export interface AscentDetail extends Omit<RouteAscent, 'authorName' | 'createdAt'> {
@@ -12,8 +15,6 @@ export interface AscentDetail extends Omit<RouteAscent, 'authorName' | 'createdA
 export type AscentFormInput = z.input<typeof ascentActionSchema>
 
 export type AscentFormValue = z.output<typeof ascentActionSchema>
-
-export type AscentType = 'attempt' | 'flash' | 'redpoint' | 'repeat'
 
 /** One ascent of a route: the climber's take on it and any attached media. */
 export interface RouteAscent {
@@ -37,12 +38,6 @@ export interface RouteAscent {
   type: AscentType
   /** Made on the device that logged it; stays the same when the server's copy replaces a pending row. */
   uuid: string
-}
-
-/** Minimal ascent shape used to derive a user's ascent status per route. */
-export interface UserAscent {
-  routeFk: number
-  type: AscentType
 }
 
 /** A user's ascent enriched with its route's name and community grade: the

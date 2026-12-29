@@ -1,4 +1,4 @@
-import { groupByDay } from '#entities/logbook/ascent/days'
+import { dayCounts, groupByDay } from '#entities/logbook/ascent/days'
 import { expect, it } from 'vitest'
 
 const day = (date: number) => Date.UTC(2026, 11, date)
@@ -44,4 +44,18 @@ it('keeps an ascent logged late under the day it is dated', () => {
 
 it('leaves out an ascent without a date', () => {
   expect(idsByDay([{ dateTime: undefined, id: 1 }])).toEqual([])
+})
+
+it('counts every ascent on its day', () => {
+  const days = groupByDay([
+    { createdAt: 0, dateTime: day(24), id: 1 },
+    { createdAt: 0, dateTime: day(20), id: 2 },
+    { createdAt: 0, dateTime: day(24), id: 3 },
+  ])
+  expect(dayCounts(days)).toEqual(
+    new Map([
+      [day(20), 1],
+      [day(24), 2],
+    ]),
+  )
 })

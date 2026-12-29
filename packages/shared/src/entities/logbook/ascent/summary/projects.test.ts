@@ -1,10 +1,8 @@
+import { deriveProjects } from '#entities/logbook/ascent/summary/projects'
+import type { AscentType } from '#entities/logbook/ascent/summary/status'
 import { describe, expect, it } from 'vitest'
-import type { AscentType, UserAscentDetail } from '../model/dto'
-import { deriveProjects } from './projects'
 
-// deriveProjects only reads routeFk/type/dateTime; the rest of UserAscentDetail is irrelevant here.
-const ascent = (routeFk: number, type: AscentType, dateTime: number): UserAscentDetail =>
-  ({ dateTime, routeFk, type }) as UserAscentDetail
+const ascent = (routeFk: number, type: AscentType, dateTime: number) => ({ dateTime, routeFk, type })
 
 describe('deriveProjects', () => {
   it('classifies open, completed, and non-projects, sorted by most recent session', () => {

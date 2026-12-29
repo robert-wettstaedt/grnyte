@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AscentType, UserAscentDetail } from '../model/dto'
-import { deriveStats, gradeCounts } from './stats'
+import { deriveStats } from './stats'
 
 // Only routeFk/type/dateTime/routeGradeFk are read; the rest of UserAscentDetail is irrelevant.
 const ascent = (routeFk: number, type: AscentType, dateTime: number, routeGradeFk?: number): UserAscentDetail =>
@@ -17,20 +17,5 @@ const sample: UserAscentDetail[] = [
 describe('deriveStats', () => {
   it('counts distinct sent routes, hardest grade, and days out', () => {
     expect(deriveStats(sample)).toEqual({ daysOut: 3, hardestGradeFk: 8, sends: 3 })
-  })
-})
-
-describe('gradeCounts', () => {
-  it('buckets each sent route once by its community grade', () => {
-    expect(gradeCounts(sample, false)).toEqual(
-      new Map([
-        [5, 1],
-        [8, 1],
-      ]),
-    )
-  })
-
-  it('flashOnly keeps only flashed routes', () => {
-    expect(gradeCounts(sample, true)).toEqual(new Map([[8, 1]]))
   })
 })

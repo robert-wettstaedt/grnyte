@@ -1,7 +1,7 @@
 import type { SyncStatus } from '@powersync/common'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { deviceDatabase } from '../sync/deviceDatabase.harness'
+import { deviceDatabase } from '../../sync/deviceDatabase.harness'
 import { afterAsk, askedOf, numbersParameters, OWN_NUMBERS_SQL, shownOf, stateOf } from './numbers'
 
 let device: { db: PowerSyncDatabase; remove: () => Promise<void> }

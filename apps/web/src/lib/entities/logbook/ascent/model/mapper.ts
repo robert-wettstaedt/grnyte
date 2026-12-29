@@ -3,7 +3,8 @@ import { toMediaFile } from '$lib/entities/guidebook/file/model/mapper'
 import { toDisplayName } from '$lib/entities/ref/displayName'
 import { queries } from '$lib/sync/zero/query/queries'
 import type { QueryRow } from '$lib/sync/zero/types'
-import type { AscentDetail, RouteAscent, UserAscent, UserAscentDetail } from './dto'
+import type { StatusAscent } from '@grnyte/shared/entities/logbook/ascent/summary/status'
+import type { AscentDetail, RouteAscent, UserAscentDetail } from './dto'
 
 export type AscentRow = QueryRow<typeof queries.ascent>
 export type RouteAscentRow = QueryRow<typeof queries.listRouteAscents>
@@ -68,7 +69,7 @@ export function toRouteAscent(row: RouteAscentRow): RouteAscent {
   }
 }
 
-export function toUserAscent(row: UserAscentRow): UserAscent {
+export function toUserAscent(row: UserAscentRow): StatusAscent {
   return {
     routeFk: row.routeFk,
     type: row.type,
