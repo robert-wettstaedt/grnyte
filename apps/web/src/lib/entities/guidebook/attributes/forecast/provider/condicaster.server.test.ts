@@ -37,7 +37,7 @@ describe('with a key', () => {
       value: { id: 7, name: 'Testing Slab', timezone: 'Europe/Zurich' },
     })
     const [url, init] = fetchStub.mock.calls[0]
-    expect(String(url)).toBe('https://condicaster.wtf/api/v1/crags?lat=46.55&limit=1&lon=9.45&radius_km=10')
+    expect(String(url)).toBe('https://condicaster-api.wtf/api/v1/crags?lat=46.55&limit=1&lon=9.45&radius_km=10')
     expect(new Headers(init?.headers).get('authorization')).toBe('Bearer test-key')
     expect(new Headers(init?.headers).get('user-agent')).toBe('grnyte/1.0')
     expect(init?.signal).toBeInstanceOf(AbortSignal)
@@ -48,7 +48,7 @@ describe('with a key', () => {
 
     expect(await conditions(7, '2026-12-21', 'hourly')).toMatchObject({ ok: true, value: [{ score: 3.4 }] })
     expect(String(fetchStub.mock.calls[0][0])).toBe(
-      'https://condicaster.wtf/api/v1/crags/7/conditions?date=2026-12-21&resolution=hourly',
+      'https://condicaster-api.wtf/api/v1/crags/7/conditions?date=2026-12-21&resolution=hourly',
     )
   })
 
