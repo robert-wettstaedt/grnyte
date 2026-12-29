@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1799
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/ascents/**
+skip_specs: true

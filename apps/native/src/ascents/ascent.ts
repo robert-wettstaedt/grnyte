@@ -56,7 +56,7 @@ export const ASCENT_FILES_SQL = `${FILE_SQL}
 export const ASCENT_ROUTE_SQL = 'select route_fk from ascents where nid = ?'
 
 const given = <T>(value: null | T | undefined) => value ?? undefined
-const isType = (type: string): type is AscentType => type in ASCENT_STATUS_COLORS
+export const isType = (type: string): type is AscentType => type in ASCENT_STATUS_COLORS
 
 /** `membersSynced`: every person the device may hold has arrived, so a name that is missing now never comes. */
 export function toAscents(
