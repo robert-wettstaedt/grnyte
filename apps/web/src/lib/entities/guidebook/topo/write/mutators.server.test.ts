@@ -115,12 +115,15 @@ describe.skipIf(!reachable)('topo mutators', () => {
     expect(messageOf(changed)).toBe('queued_fieldChanged')
   })
 
-  it('refuses a line with a number no photo can hold', async () => {
+  it.each([
+    ['with a number no photo can hold', `M0.1,0.9 L${'9'.repeat(40)},0.1`],
+    ['longer than any real one', `M0.1,0.9${' L0.5,0.1'.repeat(300)}`],
+    ['of nothing but spaces', ' '.repeat(3000)],
+  ])('refuses a line %s', async (_, path) => {
     const id = await topo()
-    const line = { path: `M0.1,0.9 L${'9'.repeat(40)},0.1`, topType: 'top' }
 
     const refused = await client.push('topos.saveLines', {
-      changes: [{ line, routeFk: routeId, was: null }],
+      changes: [{ line: { path, topType: 'top' }, routeFk: routeId, was: null }],
       topoId: id,
     })
 
