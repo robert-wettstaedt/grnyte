@@ -7,7 +7,7 @@ import type { Bar } from './bar'
 import { FormButton } from './FormButton'
 import { usePress } from './usePress'
 
-/** The way out or back, and the action as Material's filled button, which is never greyed out: a press says what is missing. */
+/** The way out or back, and the action as Material's filled button, a checkmark where it saves, which is never greyed out: a press says what is missing. */
 export function FormBar({ action, onCancel, title, titleBelow = false }: Bar) {
   const cancel = usePress(onCancel)
   const press = usePress(action?.onPress)
@@ -31,6 +31,7 @@ export function FormBar({ action, onCancel, title, titleBelow = false }: Bar) {
             <FormButton
               busy={action.busy}
               destructive={action.destructive}
+              icon={action.saves ? 'check' : undefined}
               inline
               label={action.label}
               onPress={press}

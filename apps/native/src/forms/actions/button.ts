@@ -1,3 +1,5 @@
+import type { SymbolIconName } from '@grnyte/shared/theme/icons'
+
 /** A button below a form's fields, or on a page of its own. */
 export type FormButtonProps = {
   /** Working: shows it and takes no press. */
@@ -5,6 +7,8 @@ export type FormButtonProps = {
   /** Filled in the error colour. */
   destructive?: boolean
   disabled?: boolean
+  /** Drawn in the label's place, for Android's top bar. iOS's bar has buttons of its own. */
+  icon?: SymbolIconName
   /** As wide as its label, for buttons that share a row. */
   inline?: boolean
   label: string

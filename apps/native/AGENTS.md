@@ -291,9 +291,10 @@ Storybook on the simulator and on devices.
     form scrolls to the first failing field, which takes the focus if it is typed in. On Android a dialog names any
     other field, on iOS a screen reader reads it out.
     On an iPhone in landscape the error stands beside the label, clear of the keyboard.
-  - The title stands in the top bar, and a line about the form above the fields. Android's bar has room for about 13
-    characters beside a short action such as "Log" on a phone 360 dp wide, and fewer beside a longer one. In large text
-    or a narrow window `FormScreen` moves the title above the fields; a longer title or action needs that rule checked on a device again.
+  - The title stands in the top bar, and a line about the form above the fields. An action that saves is
+    a checkmark there on both platforms, and a screen reader reads its word. Android's bar has room for about 20 characters
+    beside it on a phone 360 dp wide, and fewer beside a word. In large text or a narrow window `FormScreen` moves the
+    title above the fields; a longer title or an action with a word needs that rule checked on a device again.
 - **A grade is always its badge** (`GradeTag`, or `GradeChip` in a field), never plain text beside a name. What is read
   out says it in words, and so do a system menu that takes nothing but text and the profile's hardest grade, which has a
   card of its own. The map filter's range (#1592) still has to follow.

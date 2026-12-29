@@ -22,6 +22,9 @@ export const Filled: Story = {}
 export const Busy: Story = { args: { busy: true } }
 export const Destructive: Story = { args: { destructive: true, label: 'Delete' } }
 export const Disabled: Story = { args: { disabled: true } }
+/** On Android the checkmark of a form's bar. iOS shows the word. */
+export const Icon: Story = { args: { icon: 'check', inline: true, label: 'Save' } }
+export const IconBusy: Story = { args: { busy: true, icon: 'check', inline: true, label: 'Save' } }
 export const Inline: Story = { args: { inline: true, label: 'Save' } }
 /** As wide as `Inline`, so that a bar does not move. */
 export const InlineBusy: Story = { args: { busy: true, inline: true, label: 'Save' } }
