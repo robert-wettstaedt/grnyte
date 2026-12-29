@@ -94,8 +94,9 @@ By concern, no barrels:
 - `src/areas/form/`, `src/blocks/form/`: the forms that edit an area or a sector and a block, opened from the place's more
   menu (`usePlaceMenu`). Each brings its read, its save, who may edit and its texts to `src/forms/edit/`, the form for a name and a
   description. A block's location is one more value of it, `pin` (`src/blocks/form/location/`: its rows in `section/`, the page
-  with the map in `LocationMap`, which "Move on the map" shows too). A page over a form brings its own layers and credits
-  routes (`LayersPage`, `CreditsPage`, `useMapSheet`): Explore's take the open place's sheet away.
+  with the map in `LocationMap`, which "Move on the map" shows too). When someone else moved it too, `section/both/` shows
+  both versions on one map, always in the same order, so that a switch moves nothing. A page over a form brings its own
+  layers and credits routes (`LayersPage`, `CreditsPage`, `useMapSheet`): Explore's take the open place's sheet away.
   `src/route/form/` edits a route, from the more menu of its page, and is built from `src/forms/` itself.
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), a route's list with its filter
@@ -114,8 +115,9 @@ By concern, no barrels:
   `OpeningRow` (`ascents/row/opening/`): the arrow, the note, the photos and the motion of a row that opens in place.
   `place/PlaceEntry.tsx` fills it with new or changed areas, blocks and routes, each a row that opens it.
   Both put their rows into `entry/RowsEntry.tsx`, which places the claim, the photos and the reactions. `place/map/StillMap.tsx`
-  is the still map with room for marks on it, used by a new block and by a changed position (`change/location/`): only
-  finished pictures are kept, since a snapshot dies with its first tile that fails.
+  is the still map with room for marks on it, used by a new block, by a changed position (`change/location/`) and by both
+  versions of a block's location in its form, which keeps `edges` of its own free for the names: only finished
+  pictures are kept, since a snapshot dies with its first tile that fails.
   Everything else is an
   `entry/PlainEntry.tsx`: the sentence and added photos. `entry/edit/EditEntry.tsx` stands around each of them: an edit
   nobody reacted to is one small line that opens, and it draws the line between entries. `rows/` holds what the rows of

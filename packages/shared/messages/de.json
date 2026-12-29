@@ -345,6 +345,7 @@
   "blocks_delete": "Block löschen",
   "blocks_deleted": "Block gelöscht",
   "blocks_editBlock": "Block bearbeiten",
+  "blocks_edit_bothLocations": "Standorte: {chosen} (ausgewählt) und {other}, {distance} voneinander entfernt",
   "blocks_edit_confirmTitle": "Ohne Standort speichern?",
   "blocks_edit_saveWithoutLocation": "Ohne Standort speichern",
   "blocks_empty_body": "Eine Route ist ein Kletterweg an diesem Block, mit Namen und Grad.",

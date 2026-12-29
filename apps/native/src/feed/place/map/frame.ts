@@ -1,7 +1,7 @@
 import type { Coords } from '@grnyte/shared/geo/coords'
 import { toMercator } from '@grnyte/shared/geo/mercator'
 import type { LonLat } from '@grnyte/shared/map/markers/hull'
-import { createView } from '../../../map/camera/view'
+import { createView, type Padding } from '../../../map/camera/view'
 
 /** Where a point lies on the picture, from its top left. */
 export interface Spot {
@@ -21,14 +21,14 @@ export function frameOf(
   points: readonly Coords[],
   width: number,
   height: number,
+  edges: Padding = [height * EDGE, height * EDGE, height * EDGE, height * EDGE],
 ): { center: LonLat; spots: Spot[]; zoom: number } {
   const places = points.map(({ lat, long }) => toMercator([long, lat]))
   const xs = places.map(([x]) => x)
   const ys = places.map(([, y]) => y)
   const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
   const view = createView({ maxZoom: box[0] === box[2] && box[1] === box[3] ? CLOSE : CLOSEST, move: () => undefined })
-  const edge = height * EDGE
-  view.resize([width, height], [edge, edge, edge, edge])
+  view.resize([width, height], edges)
   view.fit(box)
   const [x, y] = view.getCenter()!
   const metres = view.getResolution()!

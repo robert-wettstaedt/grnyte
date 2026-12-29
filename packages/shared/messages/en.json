@@ -345,6 +345,7 @@
   "blocks_delete": "Delete block",
   "blocks_deleted": "Block deleted",
   "blocks_editBlock": "Edit block",
+  "blocks_edit_bothLocations": "Locations: {chosen} (chosen) and {other}, {distance} apart",
   "blocks_edit_confirmTitle": "Save without a location?",
   "blocks_edit_saveWithoutLocation": "Save without location",
   "blocks_empty_body": "A route is one climb on this block, with a name and a grade.",
