@@ -16,6 +16,10 @@ export const conditionsOf = (ascent: Pick<Ascent, 'humidity' | 'temperature'>, i
 
 export const waitingOf = ({ pending }: Pick<Ascent, 'pending'>) => (pending ? m.queued_notUploaded() : undefined)
 
+/** What an open row says in words below the note: "8°C · 45% · Not uploaded yet". */
+export const factsOf = (ascent: Pick<Ascent, 'humidity' | 'pending' | 'temperature'>, imperial: boolean) =>
+  [conditionsOf(ascent, imperial), waitingOf(ascent)].filter(Boolean).join(' · ')
+
 /** The row in one sentence for a screen reader, in the order it is drawn. The note and the photos follow on their own. */
 export const spokenRow = (ascent: Ascent, grade: string | undefined, now: number, imperial: boolean) =>
   [

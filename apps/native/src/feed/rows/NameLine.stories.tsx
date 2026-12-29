@@ -23,6 +23,7 @@ export const Detail: Story = { args: { detail: 'Nordblock, Chironico' } }
 export const Ungraded: Story = { args: { entity: { name: 'Riss', rating: 2 } } }
 export const Unrated: Story = { args: { entity: { gradeFk: 16, name: 'Riss' } } }
 export const Link: Story = { args: { onPress: nothing } }
+export const Waiting: Story = { args: { detail: 'Chironico, Nordblock', waiting: true } }
 export const LongName: Story = {
   args: { entity: { gradeFk: 16, name: 'Die sehr lange Kante am nördlichen Ende des Sektors', rating: 2 } },
 }

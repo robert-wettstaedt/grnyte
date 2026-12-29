@@ -1,3 +1,4 @@
+import { opinionOf } from '../../ascents/logbook/spoken'
 import { conditionsOf } from '../../ascents/row/spoken'
 import { ASCENT_TYPES } from '../../ascents/types'
 import { m } from '../../paraglide/messages'
@@ -10,16 +11,13 @@ export function spokenAscent(
   imperial: boolean,
 ) {
   if (entity == null) return m.common_ascent()
-  // A rating that was taken back is stored as 0.
-  const stars = (rating: number | undefined) => (rating ? m.search_rating({ count: rating }) : undefined)
-  const grade = (id: number | undefined) => (id == null ? undefined : gradeOf(id))
-  const own = [grade(ascent?.gradeFk), stars(ascent?.rating)].filter(Boolean).join(', ')
   return [
     entity.name || m.common_unnamed(),
     entity.ascentType && ASCENT_TYPES[entity.ascentType].went(),
-    stars(entity.rating),
-    grade(entity.gradeFk),
-    own && `${m.events_ascentOpinion()} ${own}`,
+    // A rating that was taken back is stored as 0.
+    !!entity.rating && m.search_rating({ count: entity.rating }),
+    entity.gradeFk != null && gradeOf(entity.gradeFk),
+    ascent && opinionOf(ascent, gradeOf),
     ascent && conditionsOf(ascent, imperial),
   ]
     .filter(Boolean)

@@ -14,7 +14,7 @@ import type { AscentAction } from './actions'
 import { OpeningRow } from './opening/OpeningRow'
 import { UNSPOKEN } from './opening/ToggleRow'
 import { RowActions } from './RowActions'
-import { climberName, conditionsOf, dayOf, spokenRow, waitingOf } from './spoken'
+import { climberName, dayOf, factsOf, spokenRow } from './spoken'
 import { TypeBadge } from './TypeBadge'
 
 interface Props {
@@ -64,7 +64,7 @@ export function AscentRow({
   const { muted, text } = useTheme()
   const grade = ascent.gradeFk == null ? undefined : gradeOf(ascent.gradeFk)
   const name = climberName(ascent)
-  const facts = [conditionsOf(ascent, imperial), waitingOf(ascent)].filter(Boolean).join(' · ')
+  const facts = factsOf(ascent, imperial)
   const { group } = useGroupColors()
   const marginTop = useFirstLineInset(ROW_AVATAR)
   // Beside the date, a name would keep only a letter or two.
