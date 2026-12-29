@@ -1,6 +1,6 @@
 import type { Grade } from '@grnyte/shared/entities/guidebook/grade/label'
 import { describe, expect, it } from 'vitest'
-import { badged, columnsOf } from './columns'
+import { columnsOf } from './columns'
 
 // V3 covers 6A and 6A+, V4 covers 6B and 6B+.
 const grades = ['5+ V2', '6A V3', '6A+ V3', '6B V4', '6B+ V4', '6C V5', '6C+ V5'].map((names, i): Grade => {
@@ -17,12 +17,12 @@ describe('the columns of the votes', () => {
       [9, 2],
     ])
     expect(columnsOf(grades, 'FB', votes)).toEqual([
-      { count: 6, id: 4, label: '5+' },
-      { count: 0, id: 5, label: '6A' },
-      { count: 0, id: 6, label: '6A+' },
-      { count: 0, id: 7, label: '6B' },
-      { count: 0, id: 8, label: '6B+' },
-      { count: 2, id: 9, label: '6C' },
+      { count: 6, grades: [4], id: 4, label: '5+' },
+      { count: 0, grades: [5], id: 5, label: '6A' },
+      { count: 0, grades: [6], id: 6, label: '6A+' },
+      { count: 0, grades: [7], id: 7, label: '6B' },
+      { count: 0, grades: [8], id: 8, label: '6B+' },
+      { count: 2, grades: [9], id: 9, label: '6C' },
     ])
   })
 
@@ -41,40 +41,21 @@ describe('the columns of the votes', () => {
     expect(labels([[10, 1]])).toEqual(['6A+', '6B', '6B+', '6C', '6C+'])
   })
 
-  it('count grades with one name together', () => {
+  it('count grades with one name together, and name them all', () => {
     const votes = new Map([
       [5, 6],
       [6, 1],
       [8, 2],
     ])
-    expect(columnsOf(grades, 'V', votes).map(({ count, label }) => [label, count])).toEqual([
-      ['V2', 0],
-      ['V3', 7],
-      ['V4', 2],
-      ['V5', 0],
+    expect(columnsOf(grades, 'V', votes).map(({ count, grades, label }) => [label, count, grades])).toEqual([
+      ['V2', 0, [4]],
+      ['V3', 7, [5, 6]],
+      ['V4', 2, [7, 8]],
+      ['V5', 0, [9, 10]],
     ])
   })
 
   it('are none without a vote', () => {
     expect(columnsOf(grades, 'FB', new Map())).toEqual([])
-  })
-})
-
-describe('the badges below the columns', () => {
-  const below = (count: number, room: number, from = 0) =>
-    Array.from({ length: count }, (_, i) => i).filter(badged(count, room, from))
-
-  it('stand below every column while there is room', () => {
-    expect(below(4, 4)).toEqual([0, 1, 2, 3])
-  })
-
-  it('keep one distance when room is short, so no two touch', () => {
-    expect(below(12, 7)).toEqual([0, 2, 4, 6, 8, 10])
-    expect(below(12, 4)).toEqual([0, 3, 6, 9])
-  })
-
-  it('always stand below the column they are counted from', () => {
-    expect(below(12, 4, 5)).toEqual([2, 5, 8, 11])
-    expect(below(9, 0, 4)).toEqual([4])
   })
 })

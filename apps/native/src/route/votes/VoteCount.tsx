@@ -6,7 +6,7 @@ import { useTheme } from '../../theme/useTheme'
 import { MAX_TEXT_SCALE } from '../../ui/a11y/textScale'
 import { useRoll } from '../../ui/motion/useRoll'
 import { GradePill } from '../../ui/pill/GradePill'
-import type { Column } from './columns'
+import type { Column } from '../chart/columns'
 
 /** All votes, or those of the selected grade behind its badge. Rolls up or down as the number does. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by the GradeVotes stories

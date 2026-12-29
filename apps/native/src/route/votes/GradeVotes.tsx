@@ -9,10 +9,10 @@ import { useTheme } from '../../theme/useTheme'
 import { LARGE_TEXT, MAX_TEXT_SCALE } from '../../ui/a11y/textScale'
 import { GROUP, groupRow, SEPARATOR, useGroupColors } from '../../ui/group'
 import { GradePill } from '../../ui/pill/GradePill'
+import { columnsOf } from '../chart/columns'
+import { GradeBars } from '../chart/GradeBars'
 import { SectionHeading } from '../section/SectionHeading'
 import { SectionNote } from '../section/SectionNote'
-import { columnsOf } from './columns'
-import { VoteBars } from './VoteBars'
 import { VoteCount } from './VoteCount'
 
 interface Props {
@@ -28,6 +28,9 @@ interface Props {
   original?: number
   scale: GradingScale
 }
+
+/** Votes that fill the height: one vote alone stays a low bar. */
+const FULL = 4
 
 /** The grades climbers gave a route: how many votes each one got, and the grade it started with. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by the GradeVotes stories
@@ -70,10 +73,12 @@ export function GradeVotes({ countByGrade, grades, loading = false, note, origin
           <SectionNote {...(note ?? { title: m.routes_noOpinions() })} />
         ) : (
           <View style={{ padding: GROUP.padding }}>
-            <VoteBars
+            <GradeBars
               columns={columns}
-              onPress={(id) => setSelected(id === selected ? undefined : id)}
+              full={FULL}
+              onSelect={(column) => setSelected(column?.id)}
               selected={shown?.id}
+              words={(count) => m.routes_gradeVotes({ count })}
             />
           </View>
         )}
