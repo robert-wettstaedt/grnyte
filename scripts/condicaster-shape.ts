@@ -4,6 +4,7 @@
  *  Usage: CONDICASTER_API_KEY=... npx tsx scripts/condicaster-shape.ts */
 import {
   CONDICASTER_API,
+  condicasterHeaders,
   cragFields,
   dailyAnswer,
   dayFields,
@@ -20,6 +21,7 @@ if (!key) {
   console.error('condicaster-shape: CONDICASTER_API_KEY is required')
   process.exit(2)
 }
+const headers = condicasterHeaders(key)
 
 type Answer = typeof dailyAnswer | typeof hourlyAnswer | typeof lookupAnswer
 type Row = Record<string, unknown>
@@ -27,7 +29,7 @@ let failed = false
 
 async function ask(path: string): Promise<{ data?: Row[] }> {
   const response = await fetch(`${CONDICASTER_API}${path}`, {
-    headers: { authorization: `Bearer ${key}` },
+    headers,
     signal: AbortSignal.timeout(10_000),
   })
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`)
