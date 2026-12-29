@@ -1,6 +1,7 @@
 import { canEditTopo } from '@grnyte/shared/entities/guidebook/topo/permissions'
 import { useIsFocused, useLocalSearchParams, useRoute, useRouter, type Href } from 'expo-router'
 import { Platform, ScrollView, View, type ScrollViewInstance } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useAnimatedRef } from 'react-native-reanimated'
 import { SafeAreaProvider, SafeAreaView, type Edge } from 'react-native-safe-area-context'
 import { useFloats } from '../../accessory/useFloats'
@@ -72,61 +73,66 @@ export function RouteScreen() {
               </ScrollView>
             </SafeAreaView>
           ) : (
-            <ScrollView
-              contentContainerStyle={{ paddingBottom: inset + (floats ? BAR : 12) }}
-              contentInsetAdjustmentBehavior="automatic"
-              ref={list}
-              scrollEventThrottle={16}
-              // iOS scrolls below zero, to under the header, only with this.
-              scrollToOverflowEnabled
-              style={{ backgroundColor: page }}
-            >
-              {ready ? (
-                <Stepped id={ready.id} motion={motion}>
-                  {/* Inside: around the page, the header's blur would end at these edges too. */}
+            // Android would scroll the page away under a slide over the votes.
+            <GestureHandlerRootView>
+              <ScrollView
+                contentContainerStyle={{ paddingBottom: inset + (floats ? BAR : 12) }}
+                contentInsetAdjustmentBehavior="automatic"
+                ref={list}
+                scrollEventThrottle={16}
+                // iOS scrolls below zero, to under the header, only with this.
+                scrollToOverflowEnabled
+                style={{ backgroundColor: page }}
+              >
+                {ready ? (
+                  <Stepped id={ready.id} motion={motion}>
+                    {/* Inside: around the page, the header's blur would end at these edges too. */}
+                    <SafeAreaView edges={['left', 'right']}>
+                      <View style={COLUMN}>
+                        <RouteBody
+                          actions={
+                            <RouteActions
+                              entries={routeMenu(access, userId, row)}
+                              onShowOnMap={showBlock}
+                              route={ready}
+                            />
+                          }
+                          description={ready.description ? <Markdown markdown={ready.description} /> : undefined}
+                          distance={ready.spot && <PlaceDistance front={focused} spot={ready.spot} />}
+                          onBlock={showBlock}
+                          route={ready}
+                          topo={
+                            best ? (
+                              <TopoPicture
+                                key={best.view.path}
+                                lines={best.view.lines}
+                                marked={best.line.id}
+                                onOpen={() =>
+                                  router.push(
+                                    `/blocks/${ready.block.id}/topos/${best.view.id}?route=${ready.id}` as Href,
+                                  )
+                                }
+                                topo={best.view}
+                              />
+                            ) : draws ? (
+                              <DrawRow />
+                            ) : undefined
+                          }
+                        />
+                      </View>
+                    </SafeAreaView>
+                    <RouteLists originalGradeFk={ready.originalGradeFk} routeId={ready.id} />
+                  </Stepped>
+                ) : (
+                  // On its own, so that the name does not start its placeholders again when it arrives.
                   <SafeAreaView edges={['left', 'right']}>
                     <View style={COLUMN}>
-                      <RouteBody
-                        actions={
-                          <RouteActions
-                            entries={routeMenu(access, userId, row)}
-                            onShowOnMap={showBlock}
-                            route={ready}
-                          />
-                        }
-                        description={ready.description ? <Markdown markdown={ready.description} /> : undefined}
-                        distance={ready.spot && <PlaceDistance front={focused} spot={ready.spot} />}
-                        onBlock={showBlock}
-                        route={ready}
-                        topo={
-                          best ? (
-                            <TopoPicture
-                              key={best.view.path}
-                              lines={best.view.lines}
-                              marked={best.line.id}
-                              onOpen={() =>
-                                router.push(`/blocks/${ready.block.id}/topos/${best.view.id}?route=${ready.id}` as Href)
-                              }
-                              topo={best.view}
-                            />
-                          ) : draws ? (
-                            <DrawRow />
-                          ) : undefined
-                        }
-                      />
+                      <RouteBody onBlock={showBlock} parent={route} route={undefined} />
                     </View>
                   </SafeAreaView>
-                  <RouteLists originalGradeFk={ready.originalGradeFk} routeId={ready.id} />
-                </Stepped>
-              ) : (
-                // On its own, so that the name does not start its placeholders again when it arrives.
-                <SafeAreaView edges={['left', 'right']}>
-                  <View style={COLUMN}>
-                    <RouteBody onBlock={showBlock} parent={route} route={undefined} />
-                  </View>
-                </SafeAreaView>
-              )}
-            </ScrollView>
+                )}
+              </ScrollView>
+            </GestureHandlerRootView>
           )}
           {route != null && (
             <RouteBar

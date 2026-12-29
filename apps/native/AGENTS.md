@@ -119,8 +119,8 @@ By concern, no barrels:
   form's values (`refusedAscent.ts`), and `deleteAscent.ts` deletes one.
   `src/route/` holds the grade tag and the stars that rows share, the line that names a form's route, the route's page
   (`page/`) with what it reads (`data/`), what its parts and the map's place sheets start with, the heading, the note and
-  "Belongs to" (`section/`), a route's grade and stars at the end of a row (`RouteMarks`), and `votes/`, the
-  chart of the grades climbers gave a route.
+  "Belongs to" (`section/`), a route's grade and stars at the end of a row (`RouteMarks`), `chart/`, the bars per grade
+  (`GradeBars`: the page around it needs a `GestureHandlerRootView` for the slide), and `votes/`, the grades climbers gave a route.
 - `src/account/`: the signed-in person as a screen's rules read them (`useReader()`: id, units, what they may do per
   region, and `ready` once that is read). Their grade scale is in `src/settings/`.
 - `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows, and `missingNotice` says why a page
