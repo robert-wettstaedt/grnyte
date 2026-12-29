@@ -36,7 +36,7 @@ export function FormScreen({
 }) {
   const { check, press, target } = useFormCheck(action, refusal)
   const { fontScale, width } = useWindowDimensions()
-  // Android's bar would cut the title: 145 for what keeps its size, 180 for a title and an action that grow with the text.
+  // Android's bar would cut the title: 145 for what keeps its size, 180 for a title that grows with the text.
   const titleBelow = Platform.OS === 'android' && width < 145 + 180 * fontScale
   return (
     <>

@@ -10,7 +10,7 @@ export type Action = {
   /** Names what it does (Save, Log, Delete, Next). Done only hands a step's input to its form, never OK. */
   label: string
   onPress: () => void
-  /** Keeps what was entered: iOS draws it as a checkmark. Any other action stays a word. */
+  /** Keeps what was entered: the bar draws it as a checkmark. Any other action stays a word. */
   saves?: boolean
 }
 

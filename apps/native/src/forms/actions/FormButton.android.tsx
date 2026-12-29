@@ -2,8 +2,10 @@ import {
   Box,
   Button,
   CircularProgressIndicator,
+  FilledIconButton,
   FlowRow,
   Host,
+  Icon,
   OutlinedButton,
   Text,
   TextButton,
@@ -17,18 +19,20 @@ import {
   semantics,
   size,
   testID as tag,
+  width,
 } from '@expo/ui/jetpack-compose/modifiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
+import { nativeIcon } from '../../icons/nativeIcon'
 import { useTheme } from '../../theme/useTheme'
 import { flags, type FormButtonProps } from './button'
 
 /** Material's filled, outlined or text button, in a `Host` of its own. */
 export function FormButton(props: FormButtonProps) {
-  const { label, lead, onPress, testID } = props
+  const { icon, label, lead, onPress, testID } = props
   const { busy, off, outlined, quiet, wide } = flags(props)
   const colors = useTheme()
   const { onError } = useMaterialColors({ seedColor: BRAND_COLORS.light.tint })
-  const Kind = quiet ? TextButton : outlined ? OutlinedButton : Button
+  const Kind = icon ? FilledIconButton : quiet ? TextButton : outlined ? OutlinedButton : Button
   const ink = quiet ? colors.tint : outlined ? colors.text : props.destructive ? onError : colors.onTint
   const button = (
     <Kind
@@ -44,6 +48,8 @@ export function FormButton(props: FormButtonProps) {
         tag(testID),
         semantics({ contentDescription: label }),
         ...(wide ? [fillMaxWidth()] : []),
+        // Material's small, wide icon button: 40 high.
+        ...(icon ? [width(52)] : []),
         // Material keeps the touch area at 48 around it.
         ...(props.small ? [defaultMinSize({ minHeight: 32 })] : []),
       ]}
@@ -51,9 +57,13 @@ export function FormButton(props: FormButtonProps) {
     >
       <Box contentAlignment="center">
         {/* Stays below the spinner, so that the button keeps its size. */}
-        <Text modifiers={busy ? [alpha(0)] : []} style={{ textAlign: 'center', typography: 'labelLarge' }}>
-          {label}
-        </Text>
+        {icon ? (
+          <Icon modifiers={busy ? [alpha(0)] : []} size={24} source={nativeIcon(icon) as number} tint={ink} />
+        ) : (
+          <Text modifiers={busy ? [alpha(0)] : []} style={{ textAlign: 'center', typography: 'labelLarge' }}>
+            {label}
+          </Text>
+        )}
         {busy && (
           <CircularProgressIndicator
             // The button is disabled meanwhile, and its fill grey.
