@@ -95,7 +95,7 @@ it('says a field conflict', () => {
     refusals: [{ ...group, href: '/blocks/7/edit', message }],
   })
 
-  expect(screen.getByText('Someone else changed it before you. Open it to check your change.')).toBeTruthy()
+  expect(screen.getByText('Someone else changed it before you.')).toBeTruthy()
 })
 
 const edit = {

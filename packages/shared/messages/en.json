@@ -2169,6 +2169,7 @@
   "queued_conflictSomeoneOffline": "Someone else changed this while you were offline",
   "queued_conflictYouEditing": "You changed this while you were editing",
   "queued_conflictYouOffline": "You changed this while you were offline",
+  "queued_copied": "Copied",
   "queued_copy": "Copy",
   "queued_dependents": [
     {
@@ -2185,7 +2186,7 @@
   "queued_discarded": "Edit discarded",
   "queued_discardedCreate": "Discarded",
   "queued_dismiss": "Dismiss",
-  "queued_fieldChanged": "Someone else changed it before you. Open it to check your change.",
+  "queued_fieldChanged": "Someone else changed it before you.",
   "queued_mine": "Mine",
   "queued_notUploaded": "Not uploaded yet",
   "queued_open": "Open",

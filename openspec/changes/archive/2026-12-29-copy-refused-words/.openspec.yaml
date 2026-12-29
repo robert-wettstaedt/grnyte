@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1475
+x-paths:
+  - apps/native/src/handoff/useCopy.ts
+  - apps/native/src/ui/refusals/**
+  - apps/native/src/ui/toast/ToastAction*
+  - apps/native/src/ui/toast/ToastHost.stories.tsx
+  - packages/shared/messages/en.json
+  - packages/shared/messages/de.json
+  - apps/web/src/lib/components/feedback/WriteOutcomes/WriteOutcomes.svelte.test.ts

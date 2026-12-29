@@ -4,7 +4,7 @@ import { readRefusals } from '@grnyte/shared/queue/refusals'
 import { usePowerSync, useStatus } from '@powersync/react'
 import { usePathname, useRouter } from 'expo-router'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { AccessibilityInfo, AppState, ScrollView, Share, StyleSheet, useWindowDimensions } from 'react-native'
+import { AccessibilityInfo, ScrollView, StyleSheet, useWindowDimensions } from 'react-native'
 import { discarded } from '../../forms/refused/discarded'
 import { useKeyboard } from '../../forms/useKeyboard'
 import { isForm } from '../../map/place/surface'
@@ -14,7 +14,7 @@ import { refusalLines } from '../../sync/refusal'
 import { Slide } from '../motion/Slide'
 import { usePresence } from '../motion/usePresence'
 import { CARD_RADIUS } from '../toast/surface'
-import { notifyUndo, toaster } from '../toast/toaster'
+import { notifyUndo } from '../toast/toaster'
 import { openHref } from './openHref'
 import { RefusalCard } from './RefusalCard'
 
@@ -33,41 +33,28 @@ export function RefusalNotices({ locale }: { locale: Locale }) {
   const refusals = useRefusals()
   const away = useSyncExternalStore(discarded.subscribe, discarded.ids)
   useEffect(() => discarded.clear, [])
-  const undos = useRef<number[]>([])
-  const [sharing, setSharing] = useSharing()
+  // Away while the keyboard is up, which leaves no room for both.
   const typing = useKeyboard() != null
   // It would cover the form's last fields, or its map's buttons.
   const filling = isForm(usePathname())
   const { drop, present } = usePresence(filling ? AWAY : THERE)
-  // Away while the keyboard is up, which leaves no room for both, and under the share sheet, which iOS draws below it.
-  const hidden = sharing || typing
   const shown = refusals.filter(({ id }) => !away.includes(id))
-  useAnnounceNew(shown, hidden || filling)
+  useAnnounceNew(shown, typing || filling)
 
   const dismiss = (id: string) =>
     void settle(db, id).catch((cause: unknown) => console.error('[refusals] not dismissed', cause))
   const discard = ({ dependents, id }: Refusal) => {
     discarded.add(id)
-    const toast = notifyUndo({
+    notifyUndo({
       message: dependents == null ? m.queued_discarded() : m.queued_discardedCreate(),
       onClose: (undone) => {
         if (!undone) dismiss(id)
       },
       onUndo: () => discarded.remove(id),
     })
-    undos.current.push(toast)
-  }
-  const share = (message: string) => {
-    // An Undo left open would lie over the share sheet, on top of its Copy.
-    undos.current.forEach(toaster.dismiss)
-    undos.current = []
-    setSharing(true)
-    void Share.share({ message })
-      .catch((cause: unknown) => console.error('[refusals] not shared', cause))
-      .finally(() => setSharing(false))
   }
 
-  if (shown.length === 0 || hidden) return null
+  if (shown.length === 0 || typing) return null
   return present.map(({ item, leaving }) => (
     <Slide from={most + BELOW} id={item.id} key={item.id} leaving={leaving} onGone={drop}>
       <ScrollView
@@ -85,7 +72,6 @@ export function RefusalNotices({ locale }: { locale: Locale }) {
               onDiscard={() => discard(refusal)}
               onDismiss={() => dismiss(refusal.id)}
               onOpen={form == null ? undefined : () => router.navigate(form)}
-              onShare={share}
               refusal={refusal}
             />
           )
@@ -132,18 +118,6 @@ function useRefusals() {
     }
   }, [db, syncedAt])
   return refusals
-}
-
-/** iOS answers nothing for an activity that was picked and then left, so coming back to the app ends it too. */
-function useSharing() {
-  const [sharing, setSharing] = useState(false)
-  useEffect(() => {
-    const back = AppState.addEventListener('change', (state) => {
-      if (state === 'active') setSharing(false)
-    })
-    return () => back.remove()
-  }, [])
-  return [sharing, setSharing] as const
 }
 
 // A list that fits lets the cards' shadow out; one that scrolls is cut along their corners.
