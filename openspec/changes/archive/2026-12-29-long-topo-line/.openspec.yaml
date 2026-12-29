@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1796
+x-paths:
+  - packages/shared/src/topo/path.ts
+  - packages/shared/src/topo/path.test.ts
+  - apps/web/src/lib/entities/guidebook/topo/model/dto.ts
+  - apps/web/src/lib/entities/guidebook/topo/write/mutators.server.test.ts

@@ -50,7 +50,7 @@ const topoLineSchema = z.object({
   path: z.string().check(
     z.regex(/^[mlz0-9.,\- ]*$/i, 'Unsupported path notation'),
     // The apps' own reader, so that no line is stored that they leave out.
-    z.refine((path) => path.trim() === '' || convertPathToPoints(path).length > 0, 'Unreadable path'),
+    z.refine((path) => path === '' || convertPathToPoints(path).length > 0, 'Unreadable path'),
   ),
   // Not `topoRouteTopTypeEnum`: a value import from the drizzle schema would ship it to the client.
   topType: z.enum(['top', 'topout'] satisfies TopoLine['topType'][]),

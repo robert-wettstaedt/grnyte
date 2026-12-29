@@ -31,6 +31,14 @@ describe('convertPathToPoints', () => {
     expect(convertPathToPoints('M100000,-100000')).toMatchObject([{ x: 100000, y: -100000 }])
   })
 
+  it('returns [] for a line longer than any real one, and reads one at the limit', () => {
+    const longest = `M0,0${' L0,0'.repeat(198)} L0,0.1`
+
+    expect(longest).toHaveLength(1000 + 1)
+    expect(convertPathToPoints(longest)).toEqual([])
+    expect(convertPathToPoints(longest.slice(0, -1))).toHaveLength(200)
+  })
+
   describe('without the crypto global, which React Native lacks', () => {
     afterEach(() => vi.unstubAllGlobals())
 

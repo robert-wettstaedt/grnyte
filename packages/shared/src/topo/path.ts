@@ -9,6 +9,9 @@ export interface TopoPoint {
 /** No photo is this many pixels long. Android's svg library throws on a number no `float` holds, which ends the app. */
 const FURTHEST = 100_000
 
+/** In characters, far above a line drawn by hand. The native app stands still for seconds while it dashes 500 points. */
+const LONGEST = 1000
+
 interface Point {
   type: TopoPoint['type']
   x: number
@@ -27,7 +30,7 @@ interface Point {
  * everyone in the region rather than shown only on the block that owns it.
  */
 export const convertPathToPoints = (path: string): TopoPoint[] => {
-  if (path.trim() === '') {
+  if (path.trim() === '' || path.length > LONGEST) {
     return []
   }
 
