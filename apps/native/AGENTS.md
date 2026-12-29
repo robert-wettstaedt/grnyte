@@ -179,8 +179,13 @@ By concern, no barrels:
   `users.updateSettings`, which only the native app's queue list (`nativeQueueable`) holds.
 - `src/ui/group.ts`: the ground, corners and lines of a rounded group, for a long list that the system's own grouped list
   cannot draw. A short one is an Expo UI list.
+- `src/map/place/list/`: a list that can get long is a FlashList, which builds only the rows in reach. It hands the
+  component of a row to another one, so a row with a photo or a fade is keyed by its item (`PlaceCell`), and what a row
+  shows of its neighbours is part of its item (`cellsOf`). Before its rows change it needs
+  `prepareForLayoutAnimationRender`, or it scrolls to keep the visible ones in place.
 - `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps. Colors may use a
-  Reanimated transition instead, with duration 0 under reduced motion. Only the logo on the welcome page passes
+  Reanimated transition instead, with duration 0 under reduced motion. So does the place of a row in a FlashList
+  (`useSlide`), with the curve of that spring: an animated style would be a frame late. Only the logo on the welcome page passes
   its target: when it lands (`land` in `welcome/timeline.ts`) and when it returns from a pull (`returned` in
   `welcome/rock/pull.ts`), which also moves with reduced motion, but then without passing it. The press under
   the finger springs back past its size too, by less than one can see.

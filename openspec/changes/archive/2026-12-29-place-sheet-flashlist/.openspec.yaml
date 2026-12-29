@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1786
+x-paths:
+  - apps/native/package.json
+  - package-lock.json
+  - apps/native/src/map/place/body/**
+  - apps/native/src/map/place/list/**
+  - apps/native/src/map/place/places.tsx
+  - apps/native/src/map/place/useKeptScroll.ts
+  - apps/native/src/ui/kind/**
+  - apps/native/AGENTS.md

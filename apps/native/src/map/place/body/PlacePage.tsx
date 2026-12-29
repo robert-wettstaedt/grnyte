@@ -1,6 +1,6 @@
 import { useIsFocused } from 'expo-router'
 import { useEffect, useEffectEvent, useState } from 'react'
-import { Platform, ScrollView, View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { m } from '../../../paraglide/messages'
 import { useGradeOf } from '../../../settings/useGradeOf'
@@ -10,10 +10,12 @@ import { SearchList } from '../../explore/results/SearchList'
 import { useExplore } from '../../explore/state'
 import { SheetHeader } from '../../sheet/SheetHeader'
 import { RESULTS } from '../history'
+import { insideOf } from '../list/inside'
+import { PlaceList } from '../list/PlaceList'
 import { usePlacesOpen } from '../places'
 import { floats } from '../surface'
-import { useKeptScroll } from '../useKeptScroll'
 import { PlaceCoordinates } from './coordinates/PlaceCoordinates'
+import type { PlaceLink, RouteLink } from './data/details'
 import { facts } from './data/facts'
 import { useDetails } from './data/useDetails'
 import { PlaceActions } from './PlaceActions'
@@ -31,9 +33,8 @@ interface Props {
 /** One place of the sheet or the panel. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its data is details.test.ts; checked on devices
 export function PlacePage({ current, id, place }: Props) {
-  const { back, close, goTo, history, lowered, open, setHeader, showAgain, surface, typing } = usePlacesOpen()
+  const { back, close, goTo, history, lowered, open, scrolls, setHeader, showAgain, surface, typing } = usePlacesOpen()
   const details = useDetails(place)
-  const list = useKeptScroll(id)
   const results = place === RESULTS
   // A closed panel keeps its last places, and the search covers an open one.
   const front = current && !typing && history.visits.length > 0
@@ -49,6 +50,8 @@ export function PlacePage({ current, id, place }: Props) {
   useEffect(() => {
     if (current && height != null) tell(height)
   }, [current, height])
+  const onOpen = (link: PlaceLink | RouteLink) =>
+    link.kind === 'route' ? goTo(`/explore/routes/${link.id}`) : open(link.key)
   // iOS lets a low sheet with a tall header reach into the bottom safe area, where the list's first row would show cut.
   const covered = lowered || viewport <= insets.bottom
   return (
@@ -64,17 +67,16 @@ export function PlacePage({ current, id, place }: Props) {
         // Below its own handle, not the system's grabber.
         top={surface === 'sheet' ? undefined : surface === 'card' ? 4 : 16}
       />
-      <ScrollView
-        contentContainerStyle={{
-          // Android passes a drag between the list and the sheet only while the list can scroll at all.
-          minHeight: viewport + 1,
-          paddingBottom: 16 + (floats(surface, Platform.OS) ? 0 : insets.bottom),
-        }}
-        {...list}
-        nestedScrollEnabled
+      <PlaceList
+        end={16 + (floats(surface, Platform.OS) ? 0 : insets.bottom)}
+        id={id}
+        inside={details ? insideOf(details, { gradeOf, onOpen }) : undefined}
         onLayout={({ nativeEvent }) => setViewport(nativeEvent.layout.height)}
-        // Or its first row would show below the header, in the space of the system's own bar.
-        style={{ opacity: covered ? 0 : 1 }}
+        scrolls={scrolls}
+        // Or its first row would show below the header, in the space of the system's own bar. And Android's one list would
+        // show the last place's rows as they fade.
+        style={{ opacity: covered || (!results && details === undefined) ? 0 : 1 }}
+        viewport={viewport}
       >
         {results && <SearchList announce={heard} heading={false} />}
         {/* The page of the results has no details either. The view keeps the notice at the top: see `SearchNotice`. */}
@@ -95,12 +97,11 @@ export function PlacePage({ current, id, place }: Props) {
             coordinates={details.kind === 'parking' && details.spot && <PlaceCoordinates spot={details.spot} />}
             details={details}
             distance={details.spot && <PlaceDistance front={front} spot={details.spot} />}
-            gradeOf={gradeOf}
             key={place}
-            onOpen={(link) => (link.kind === 'route' ? goTo(`/explore/routes/${link.id}`) : open(link.key))}
+            onOpen={onOpen}
           />
         )}
-      </ScrollView>
+      </PlaceList>
     </View>
   )
 }
