@@ -28,6 +28,34 @@ export const CreateWithDependents: Story = {
   args: { refusal: { ...refusal, dependents: 2, subject: { ...route, what: 'ascent' }, text: 'Second go' } },
 }
 export const EditOfAGoneSubject: Story = { args: { refusal: { ...refusal, writes: ['{}'] } } }
+const ascent = { ...refusal, message: 'The notes are too long.', name: 'ascents.create' }
+const NEW = '/routes/1/ascents/add'
+export const NewAscent: Story = {
+  args: {
+    onOpen: () => {},
+    refusal: { ...ascent, dependents: 0, href: NEW, subject: { ...route, what: 'ascent' }, text: 'Second go' },
+  },
+}
+export const NewAscentWithDependents: Story = {
+  args: {
+    onOpen: () => {},
+    refusal: { ...ascent, dependents: 1, href: NEW, subject: { ...route, what: 'ascent' }, text: 'Second go' },
+  },
+}
+export const EditOfAnAscent: Story = {
+  args: {
+    onOpen: () => {},
+    refusal: {
+      ...ascent,
+      href: '/ascents/9/edit',
+      name: 'ascents.update',
+      subject: { kind: 'ascent', name: 'Midnight Lightning', page: 'ascents:9', what: 'edit' },
+      text: 'Second go',
+      writes: ['{}'],
+    },
+  },
+}
+export const NewAscentOfAGoneRoute: Story = { args: { refusal: { ...ascent, dependents: 0, text: 'Second go' } } }
 export const LongTexts: Story = {
   args: {
     refusal: {

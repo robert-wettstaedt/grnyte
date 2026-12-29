@@ -50,8 +50,9 @@ By concern, no barrels:
   Where someone else changed a field meanwhile, `ConflictField` (`src/forms/conflict/`) stands right
   below it: who and when, and the choice between both versions. An edit form gets all of it from `useEditForm`, as
   `EditSteps` does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
-  `TextField` or a `PageField` fade over when the choice changes. A form that opens a refused write (`src/forms/refused/`) finds it with
-  `keptRefusal`, takes a refused edit as `useEditForm`'s `refused`, and saves through `saveAgain`, which clears the notice. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.
+  `TextField` or a `PageField` fade over when the choice changes. A form that opens a refused write (`src/forms/refused/`) gets its id as `restore` from the notice's Open button, once
+  `openHref` (`src/ui/refusals/`) names the write. It finds it with `keptRefusal` or `keptEdit`, takes a refused edit as `useEditForm`'s `refused`, says why
+  with `reasonOf` and `useReopened`, and saves through `saveAgain`, which clears the notice. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.
   Related fields that share a card until one of them has a conflict go into `FieldCards`. What a form is about, such as a route, is its `about`, a card above the fields.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. On Android that is a native image where the
@@ -116,7 +117,7 @@ By concern, no barrels:
   profile page's lines (`logbook/page/`), the list both kinds of page show (`list/`, with a route's filter), the read of a
   route's ascents with their page (`screen/`) and the form that logs or edits one (`form/`): one page, whose values and
   save come from `AscentSteps` or `AscentEditSteps`. `form/device/` reads and saves both and turns a refused one into a
-  form's values (`refusedAscent.ts`), and `deleteAscent.ts` deletes one.
+  form's values (`refusedAscent.ts`), which `opened.ts` reads with the row, and `deleteAscent.ts` deletes one.
   `src/route/` holds the grade tag and the stars that rows share, the line that names a form's route, the route's page
   (`page/`) with what it reads (`data/`), what its parts and the map's place sheets start with, the heading, the note and
   "Belongs to" (`section/`), a route's grade and stars at the end of a row (`RouteMarks`), and `votes/`, the

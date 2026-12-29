@@ -2,49 +2,58 @@ import { settle, type Refusal } from '@grnyte/shared/queue/queue'
 import { nativeQueueable } from '@grnyte/shared/queue/queueable'
 import { readRefusals } from '@grnyte/shared/queue/refusals'
 import { usePowerSync, useStatus } from '@powersync/react'
-import { usePathname } from 'expo-router'
-import { useEffect, useRef, useState } from 'react'
+import { usePathname, useRouter } from 'expo-router'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AccessibilityInfo, AppState, ScrollView, Share, StyleSheet, useWindowDimensions } from 'react-native'
+import { discarded } from '../../forms/refused/discarded'
 import { useKeyboard } from '../../forms/useKeyboard'
 import { isForm } from '../../map/place/surface'
 import { m } from '../../paraglide/messages'
 import type { Locale } from '../../paraglide/runtime'
 import { refusalLines } from '../../sync/refusal'
 import { Slide } from '../motion/Slide'
+import { usePresence } from '../motion/usePresence'
 import { CARD_RADIUS } from '../toast/surface'
 import { notifyUndo, toaster } from '../toast/toaster'
+import { openHref } from './openHref'
 import { RefusalCard } from './RefusalCard'
 
-const stays = () => {}
+/** The list as `usePresence` takes it: one thing, there or not. */
+const THERE = [{ id: 0 }]
+const AWAY: typeof THERE = []
+/** The tab bar and a toast below the list, which it slides past too. */
+const BELOW = 150
 
 /** Every queued write the server refused, over whatever is open but a form, until it is dismissed or discarded. */
 export function RefusalNotices({ locale }: { locale: Locale }) {
   const db = usePowerSync()
+  const router = useRouter()
   const most = useWindowDimensions().height / 2
   const [content, setContent] = useState(0)
   const refusals = useRefusals()
-  /** Hidden while their Undo toast is up. */
-  const [discarded, setDiscarded] = useState<readonly string[]>([])
+  const away = useSyncExternalStore(discarded.subscribe, discarded.ids)
+  useEffect(() => discarded.clear, [])
   const undos = useRef<number[]>([])
   const [sharing, setSharing] = useSharing()
   const typing = useKeyboard() != null
   // It would cover the form's last fields, or its map's buttons.
   const filling = isForm(usePathname())
+  const { drop, present } = usePresence(filling ? AWAY : THERE)
   // Away while the keyboard is up, which leaves no room for both, and under the share sheet, which iOS draws below it.
-  const hidden = sharing || typing || filling
-  const shown = refusals.filter(({ id }) => !discarded.includes(id))
-  useAnnounceNew(shown, hidden)
+  const hidden = sharing || typing
+  const shown = refusals.filter(({ id }) => !away.includes(id))
+  useAnnounceNew(shown, hidden || filling)
 
   const dismiss = (id: string) =>
     void settle(db, id).catch((cause: unknown) => console.error('[refusals] not dismissed', cause))
   const discard = ({ dependents, id }: Refusal) => {
-    setDiscarded((ids) => [...ids, id])
+    discarded.add(id)
     const toast = notifyUndo({
       message: dependents == null ? m.queued_discarded() : m.queued_discardedCreate(),
       onClose: (undone) => {
         if (!undone) dismiss(id)
       },
-      onUndo: () => setDiscarded((ids) => ids.filter((other) => other !== id)),
+      onUndo: () => discarded.remove(id),
     })
     undos.current.push(toast)
   }
@@ -59,8 +68,8 @@ export function RefusalNotices({ locale }: { locale: Locale }) {
   }
 
   if (shown.length === 0 || hidden) return null
-  return (
-    <Slide from={400} id={0} leaving={false} onGone={stays}>
+  return present.map(({ item, leaving }) => (
+    <Slide from={most + BELOW} id={item.id} key={item.id} leaving={leaving} onGone={drop}>
       <ScrollView
         alwaysBounceVertical={false}
         contentContainerStyle={styles.cards}
@@ -68,18 +77,22 @@ export function RefusalNotices({ locale }: { locale: Locale }) {
         style={[content > most ? styles.scrolls : styles.fits, { maxHeight: most }]}
         testID="refusals"
       >
-        {shown.map((refusal) => (
-          <RefusalCard
-            key={`${refusal.id} ${locale}`}
-            onDiscard={() => discard(refusal)}
-            onDismiss={() => dismiss(refusal.id)}
-            onShare={share}
-            refusal={refusal}
-          />
-        ))}
+        {shown.map((refusal) => {
+          const form = openHref(refusal)
+          return (
+            <RefusalCard
+              key={`${refusal.id} ${locale}`}
+              onDiscard={() => discard(refusal)}
+              onDismiss={() => dismiss(refusal.id)}
+              onOpen={form == null ? undefined : () => router.navigate(form)}
+              onShare={share}
+              refusal={refusal}
+            />
+          )
+        })}
       </ScrollView>
     </Slide>
-  )
+  ))
 }
 
 /** Reads out the ones that came, once on screen and together: several announcements at once cut each other off. */

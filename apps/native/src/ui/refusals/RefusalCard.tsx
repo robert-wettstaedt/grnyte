@@ -11,11 +11,14 @@ import { ToastAction } from '../toast/ToastAction'
 export function RefusalCard({
   onDiscard,
   onDismiss,
+  onOpen,
   onShare,
   refusal,
 }: {
   onDiscard: () => void
   onDismiss: () => void
+  /** Left out where no form can show it again. */
+  onOpen?: () => void
   onShare: (text: string) => void
   refusal: Refusal
 }) {
@@ -38,8 +41,9 @@ export function RefusalCard({
         </View>
       </View>
       <View style={styles.actions}>
-        {/* shortcut: the words go out through the share sheet, until Open and a Copy button bring them back (#1475). */}
-        {text == null ? null : (
+        {/* shortcut: the words go out through the share sheet, until a build has the clipboard for a Copy button (#1475). */}
+        {/* Open brings its own words back, but not those of the writes that wait with it. */}
+        {text == null || (onOpen != null && dependents == null) ? null : (
           <ToastAction label={m.share_share()} onPress={() => onShare(text)} testID="refusalShare" />
         )}
         {writes == null && dependents == null ? (
@@ -51,6 +55,7 @@ export function RefusalCard({
             testID="refusalDiscard"
           />
         )}
+        {onOpen == null ? null : <ToastAction label={m.queued_open()} onPress={onOpen} testID="refusalOpen" />}
       </View>
     </ToastSurface>
   )

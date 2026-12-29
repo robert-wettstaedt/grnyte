@@ -49,7 +49,7 @@ export function useFormCheck(action: Action = NONE, refusal: Refusal | undefined
   })
   useEffect(() => {
     if (refusal == null) return
-    saveFailed()
+    if (!refusal.known) saveFailed()
     tell(refusal)
     shut.current = false
   }, [refusal])

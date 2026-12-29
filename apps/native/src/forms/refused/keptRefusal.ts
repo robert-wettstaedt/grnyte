@@ -3,6 +3,25 @@ import { nativeQueueable } from '@grnyte/shared/queue/queueable'
 import { readRefusals } from '@grnyte/shared/queue/refusals'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import type { Saved, SavingForm } from '../actions/saveQueued'
+import { discarded } from './discarded'
+
+/** The refused edit of `row` that its form opens: the one with `id`, else the first. By the write's own args: what it was about can be off the device. */
+export async function keptEdit(
+  db: AbstractPowerSyncDatabase,
+  name: string,
+  row: { id: string; nid: number },
+  id: string | undefined,
+): Promise<Refusal | undefined> {
+  // An edit of a row made offline names its uuid.
+  const refs = [row.id, String(row.nid)]
+  const edits = (await readRefusals(db, nativeQueueable)).filter(
+    (refusal) =>
+      refusal.name === name &&
+      refs.includes(String((JSON.parse(refusal.args) as { id?: number | string }).id)) &&
+      !discarded.ids().includes(refusal.id),
+  )
+  return edits.find((edit) => edit.id === id) ?? edits[0]
+}
 
 /** The refusal of a `name` write that a form opens, while it is kept. */
 export async function keptRefusal(
@@ -10,19 +29,19 @@ export async function keptRefusal(
   id: string,
   name: string,
 ): Promise<Refusal | undefined> {
+  if (discarded.ids().includes(id)) return undefined
   return (await readRefusals(db, nativeQueueable)).find((refusal) => refusal.id === id && refusal.name === name)
 }
 
-/** Saves the form that `refusal` was opened in. Its notice then goes, unless the form shows a new refusal and can still be left. */
+/** Saves the form that `refusal` was opened in. Its notice then goes, unless the form shows a new refusal and can still be left. Without a refusal it only saves. */
 export async function saveAgain(
   db: AbstractPowerSyncDatabase,
-  {
-    account,
-    refusal: { dependents, id, writes },
-  }: { account: string; refusal: Pick<Refusal, 'dependents' | 'id' | 'writes'> },
+  { account, refusal }: { account: string; refusal: Pick<Refusal, 'dependents' | 'id' | 'writes'> | undefined },
   save: (form: SavingForm) => Promise<Saved>,
   form: SavingForm,
 ): Promise<Saved> {
+  if (refusal == null) return save(form)
+  const { dependents, id, writes } = refusal
   let next: string | undefined
   // As the save found it: asked again, a form closed in between would lose both refusals.
   let open = true

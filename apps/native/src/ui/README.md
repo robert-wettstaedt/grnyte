@@ -24,7 +24,7 @@ Pairs to copy: `confirm/ConfirmDialog.tsx`, `toast/surface.tsx` and `toast/useBo
   only where the server stops accepting the Undo. After an `await` on the network, check that the same
   account is still signed in before you make one.
 - **Refusal notice**: `refusals/refusals.tsx` stands above the toasts and shows every queued write the server refused
-  until someone answers it. It waits while a form is open. A screen does nothing for it.
+  until someone answers it. It waits while a form is open. Open shows the write in its form again, for the writes that `openHref` names. A screen does nothing for it.
 - **Content notice**: `<ContentNotice icon title description action />` from `notice/ContentNotice.tsx` stands in for
   content a page does not have: an empty list, a filter or search without a match, an entry that is gone, a read that
   failed. One sentence that helps, and a button only where there is a way on. Leave the title out where the header says it.

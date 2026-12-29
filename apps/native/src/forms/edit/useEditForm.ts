@@ -18,13 +18,15 @@ interface EditForm<Values> {
 }
 
 /** What a form changes of a row, its conflicts and its save, for all its pages. */
+// fallow-ignore-next-line complexity -- CRAP only: no hook runner; its rules have tests, checked on devices
 export function useEditForm<Values extends Record<string, unknown>>({
   live,
-  seed,
-  refused: opened = { choices: [], seed, values: seed },
+  refused,
   replaced,
   save,
+  seed,
 }: EditForm<Values>) {
+  const opened = refused ?? { choices: [], seed, values: seed }
   const [changes, setChanges] = useState<Partial<Values>>({})
   const values = { ...opened.values, ...changes }
   const conflicts = useConflicts<Values>({
@@ -36,7 +38,9 @@ export function useEditForm<Values extends Record<string, unknown>>({
     values,
   })
   const was = { ...replaced(conflicts.seed, values), ...conflicts.asked }
-  const queued = useQueuedSave(Object.keys(was).length > 0, (form) => save({ values, was }, form), conflicts.add)
+  // A refused edit is kept: leaving loses only what was changed since.
+  const changed = refused == null ? was : replaced(refused.values, values)
+  const queued = useQueuedSave(Object.keys(changed).length > 0, (form) => save({ values, was }, form), conflicts.add)
   return {
     ...queued,
     conflicts: conflicts.fields,
