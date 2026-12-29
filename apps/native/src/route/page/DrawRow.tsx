@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native'
+import { Pressable, StyleSheet, useWindowDimensions } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
 import { ThemedText } from '../../theme/ThemedText'
@@ -10,10 +10,13 @@ import { notYet } from '../../ui/notYet'
 export function DrawRow() {
   const { muted, selected } = useTheme()
   const { group } = useGroupColors()
+  const { scale } = useWindowDimensions()
   return (
     <Pressable
       accessibilityLabel={m.routes_drawOnTopo()}
       accessibilityRole="button"
+      // Android turns a mounted dashed border solid at a new display density.
+      key={scale}
       onPress={() => notYet('draw-route')}
       style={({ pressed }) => [styles.row, { backgroundColor: pressed ? selected : group, borderColor: muted }]}
       testID="drawRoute"

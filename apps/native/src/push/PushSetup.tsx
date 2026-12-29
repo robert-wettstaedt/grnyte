@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native'
+import { Text, useWindowDimensions, View } from 'react-native'
 import { m } from '../paraglide/messages'
 import { useTheme } from '../theme/useTheme'
 import { cardFor, type PushView } from './push'
@@ -26,11 +26,14 @@ const TEXTS = {
  */
 export function PushSetup({ dismissible = false, onDismiss, onEnable, onOpenSettings, view }: Props) {
   const colors = useTheme()
+  const { scale } = useWindowDimensions()
   const state = cardFor(view, dismissible)
   if (state == null) return null
   const { body, title } = TEXTS[state]
   return (
     <View
+      // Android turns a mounted dashed border solid at a new display density.
+      key={scale}
       // Dashed: an offer above lists of solid cards, as in the web app.
       style={{
         backgroundColor: colors.background,

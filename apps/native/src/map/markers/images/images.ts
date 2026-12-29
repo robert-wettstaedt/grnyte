@@ -25,6 +25,13 @@ export interface MarkerImage {
   source: { height: number; scale: number; uri: string; width: number }
 }
 
+interface Look {
+  /** For a picture that stays on screen: the current display density, which React Compiler then sees change. */
+  density?: number
+  /** The selection's colour. */
+  ring?: string
+}
+
 const FAMILY = Platform.select({ default: 'sans-serif', ios: 'Helvetica' })
 
 const fonts = new Map<string, SkFont>()
@@ -47,19 +54,19 @@ const paintOf = (color: string, opacity = 1) => {
 }
 
 /** A block's marker with this text on it. */
-export function blockImage(text: string, theme: MapTheme, ring?: string): MarkerImage {
+export function blockImage(text: string, theme: MapTheme, look?: Look): MarkerImage {
   const count = blockCount(text, theme.blockText)
-  return plate(theme, plateOf('block', theme), (canvas) => drawCount(canvas, count), ring)
+  return plate(theme, plateOf('block', theme), (canvas) => drawCount(canvas, count), look)
 }
 
 /** A place's marker, count included: as map text a covered count would show through its neighbour. */
 export function markerImage(place: Place, theme: MapTheme, ring?: string): MarkerImage {
-  if (place.kind === 'parking') return parkingImage(theme, ring)
-  if (place.kind === 'block') return blockImage(place.text ?? '', theme, ring)
+  if (place.kind === 'parking') return parkingImage(theme, { ring })
+  if (place.kind === 'block') return blockImage(place.text ?? '', theme, { ring })
   return donut(place, theme, ring)
 }
 
-export function parkingImage(theme: MapTheme, ring?: string): MarkerImage {
+export function parkingImage(theme: MapTheme, look?: Look): MarkerImage {
   const path = Skia.Path.MakeFromSVGString(PARKING_GLYPH.path)
   if (path == null) throw new Error('Skia refused the parking glyph')
   const paint = paintOf(theme.markerText)
@@ -67,7 +74,7 @@ export function parkingImage(theme: MapTheme, ring?: string): MarkerImage {
   paint.setStrokeWidth(PARKING_GLYPH.strokeWidth)
   paint.setStrokeCap(StrokeCap.Round)
   paint.setStrokeJoin(StrokeJoin.Round)
-  return plate(theme, plateOf('parking', theme), (canvas) => canvas.drawPath(path, paint), ring)
+  return plate(theme, plateOf('parking', theme), (canvas) => canvas.drawPath(path, paint), look)
 }
 
 function donut({ count, grades, kind }: Place, theme: MapTheme, ring?: string): MarkerImage {
@@ -81,7 +88,7 @@ function donut({ count, grades, kind }: Place, theme: MapTheme, ring?: string): 
       canvas.drawSvg(svg, size, size)
       drawCount(canvas, donutCount(count), size / (2 * DONUT_CENTER))
     },
-    ring,
+    { ring },
   )
 }
 
@@ -95,10 +102,14 @@ function drawCount(canvas: SkCanvas, { center, color, fontSize, text }: Count, u
   canvas.drawPath(digits, paintOf(color))
 }
 
-/** `content` draws in a box of the plate's size; `ring` is the selection's colour. */
-function plate(theme: MapTheme, shape: Plate, content?: (canvas: SkCanvas) => void, ring?: string): MarkerImage {
+/** `content` draws in a box of the plate's size. */
+function plate(
+  theme: MapTheme,
+  shape: Plate,
+  content?: (canvas: SkCanvas) => void,
+  { density = PixelRatio.get(), ring }: Look = {},
+): MarkerImage {
   const { inset, layers, scale, total } = plateLayers(theme, shape, ring)
-  const density = PixelRatio.get()
   const surface = Skia.Surface.Make(Math.ceil(total * density), Math.ceil(total * density))
   if (surface == null) throw new Error('no Skia surface')
   const canvas = surface.getCanvas()
