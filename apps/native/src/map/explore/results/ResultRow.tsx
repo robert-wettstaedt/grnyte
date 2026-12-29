@@ -2,7 +2,7 @@ import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from
 import { Icon } from '../../../icons/Icon'
 import { m } from '../../../paraglide/messages'
 import { ratingWords } from '../../../route/ratingWords'
-import { RouteMarks } from '../../../route/RouteMarks'
+import { RouteMarks } from '../../../route/row/RouteMarks'
 import { ThemedText } from '../../../theme/ThemedText'
 import { useTheme } from '../../../theme/useTheme'
 import { LARGE_TEXT, MAX_TEXT_SCALE } from '../../../ui/a11y/textScale'

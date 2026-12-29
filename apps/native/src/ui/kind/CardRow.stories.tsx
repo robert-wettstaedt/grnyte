@@ -28,3 +28,8 @@ export const Alone: Story = {}
 /** The heading above says what all of them are. */
 export const Alike: Story = { args: { alike: true } }
 export const Within: Story = { args: { link: { ...meta.args.link, within: 'Quarry' } } }
+/** The list says something of its own below the name. */
+export const Detail: Story = { args: { link: { ...meta.args.link, detail: '3 sessions' } } }
+/** Its photo may still come. */
+export const PhotoComing: Story = { args: { link: { ...meta.args.link, photoComing: true, topo: undefined } } }
+export const Loading: Story = { args: { link: { ...meta.args.link, detail: null, name: undefined, topo: undefined } } }

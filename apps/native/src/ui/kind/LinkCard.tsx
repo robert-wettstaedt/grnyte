@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { groupRow, SEPARATOR } from '../group'
@@ -12,11 +12,13 @@ const MANY = 20
 interface Props {
   /** The heading above says what all of them are: the rows say it only to a screen reader. */
   alike?: boolean
+  /** The last row, where the card shows only some: it leads to all of them. */
+  foot?: ReactNode
   links: readonly CardLink[]
 }
 
 /** Areas, blocks and routes as the rows of one card. One that comes or goes fades, and the others make room. */
-export function LinkCard({ alike, links }: Props) {
+export function LinkCard({ alike, foot, links }: Props) {
   const ground = useRowGround()
   const { fadeInLate, fadeOutFast, spring } = useLayoutMotion()
   useEffect(() => {
@@ -35,9 +37,14 @@ export function LinkCard({ alike, links }: Props) {
         <LayoutAnimationConfig skipEntering>
           {links.map((link, index) => (
             <Animated.View entering={fadeInLate} exiting={fadeOutFast} key={link.key} layout={spring}>
-              <CardRow alike={alike} first={index === 0} last={index === links.length - 1} link={link} />
+              <CardRow alike={alike} first={index === 0} last={!foot && index === links.length - 1} link={link} />
             </Animated.View>
           ))}
+          {foot && (
+            <Animated.View entering={fadeInLate} exiting={fadeOutFast} key="foot" layout={spring}>
+              {foot}
+            </Animated.View>
+          )}
         </LayoutAnimationConfig>
       </View>
     </LayoutAnimationConfig>

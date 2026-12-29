@@ -14,8 +14,8 @@ import { RowPicture } from './RowPicture'
 interface Props {
   /** The card draws the ground, not the row. */
   bare?: boolean
-  /** What it is, and where: "Route in Moss Wall". Left out, the page above says it. */
-  detail?: string
+  /** What it is, and where: "Route in Moss Wall". Left out, the page above says it. `null` while it loads. */
+  detail?: null | string
   /** What stands before the arrow, in large text below the words. */
   end?: ReactNode
   /** What else there is to say, after it. */
@@ -28,6 +28,8 @@ interface Props {
   /** Nothing while it loads. */
   name: string | undefined
   onPress: () => void
+  /** Nobody knows yet whether there is a photo. */
+  photoComing?: boolean
   /** What only a screen reader says, such as `end` in words. */
   spoken?: string
   testID: string
@@ -52,6 +54,7 @@ export function LinkRow({
   last = true,
   name,
   onPress,
+  photoComing = false,
   spoken,
   testID,
   topo,
@@ -73,7 +76,7 @@ export function LinkRow({
           {!bare && <View style={[StyleSheet.absoluteFill, ground]} />}
           {pressed && <View style={[StyleSheet.absoluteFill, { backgroundColor: selected }]} />}
           <View style={styles.picture}>
-            <RowPicture icon={icon} loading={name == null} size={PICTURE} topo={topo} />
+            <RowPicture icon={icon} loading={name == null || photoComing} size={PICTURE} topo={topo} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             {name == null ? (
@@ -83,8 +86,11 @@ export function LinkRow({
                 {name}
               </ThemedText>
             )}
+            {detail === null && (
+              <LoadingText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.detail} value={undefined} width="40%" />
+            )}
             {(detail || facts) && (
-              <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={{ color: muted, fontSize: 13, lineHeight: 18 }}>
+              <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[styles.detail, { color: muted }]}>
                 {[detail, facts].filter(Boolean).join(' · ')}
               </ThemedText>
             )}
@@ -100,6 +106,7 @@ export function LinkRow({
 }
 
 const styles = StyleSheet.create({
+  detail: { fontSize: 13, lineHeight: 18 },
   name: { fontSize: 17, lineHeight: 22 },
   picture: { height: PICTURE, marginVertical: (PICTURE_ROOM - PICTURE) / 2, width: PICTURE },
   row: {

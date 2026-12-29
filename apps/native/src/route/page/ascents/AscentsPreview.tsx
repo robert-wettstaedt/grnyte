@@ -11,7 +11,7 @@ import { GROUP, groupRow, useGroupColors } from '../../../ui/group'
 import { useLayoutMotion } from '../../../ui/motion/useLayoutMotion'
 import { SectionHeading } from '../../section/SectionHeading'
 import { SectionNote } from '../../section/SectionNote'
-import { SeeAllRow } from './SeeAllRow'
+import { SeeAllRow } from '../../section/SeeAllRow'
 import { useGround } from './useGround'
 
 /** The corners between two rows of a group, which the ground behind them stays clear of. */
@@ -86,7 +86,7 @@ export function AscentsPreview({ community, count, mine, note, onSeeAll, renderR
               />
             </Animated.View>
             <Animated.View layout={spring}>
-              <SeeAllRow count={count} onPress={onSeeAll} />
+              <SeeAllRow label={m.ascents_seeAll({ count })} onPress={onSeeAll} testID="seeAllAscents" />
             </Animated.View>
           </>
         ) : (

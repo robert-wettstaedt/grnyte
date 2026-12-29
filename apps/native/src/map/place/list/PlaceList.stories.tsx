@@ -41,7 +41,7 @@ const inside = (
 ) =>
   insideOf(
     { areas: [], blocks: [], kind, located: true, name: '', routeCount: 0, routes: [], ...rows },
-    { gradeOf: (gradeFk) => (gradeFk == null ? undefined : gradeFk === 21 ? '8A' : '6B'), onOpen: nothing },
+    { gradeOf: (gradeFk) => (gradeFk === 21 ? '8A' : '6B'), onOpen: nothing },
   )
 
 /** The list with the height it has in the sheet. */
