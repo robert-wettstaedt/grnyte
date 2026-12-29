@@ -6,12 +6,17 @@ import { kindOf, type KindName } from './kind'
 import { LinkRow } from './LinkRow'
 
 export interface CardLink {
+  /** The line below the name, in place of the kind and `within`. `null` while it loads. */
+  detail?: null | string
   /** What stands before the arrow, and the same in words. */
   end?: ReactNode
   key: string
   kind: KindName
-  name: string
+  /** Nothing while it loads. */
+  name: string | undefined
   onPress: () => void
+  /** Nobody knows yet whether there is a photo. */
+  photoComing?: boolean
   spoken?: string
   topo?: RowTopo
   /** What it lies in, where the page does not say so. */
@@ -28,20 +33,22 @@ interface Props {
 
 /** One link of a card. On iOS the card brings the ground. */
 export function CardRow({ alike = false, first, last, link }: Props) {
-  const { end, key, kind, name, onPress, spoken, topo, within } = link
+  const { detail: own, end, key, kind, name, onPress, photoComing, spoken, topo, within } = link
   const { icon, word } = kindOf(kind)
-  const detail = within ? `${word} ${m.areas_inArea({ name: within })}` : word
+  const what = within ? `${word} ${m.areas_inArea({ name: within })}` : word
+  const detail = own === undefined && !alike ? what : own
   return (
     <LinkRow
       bare={SEPARATOR != null}
-      detail={alike ? undefined : detail}
+      detail={detail}
       end={end}
       first={first}
       icon={icon}
       last={last}
       name={name}
       onPress={onPress}
-      spoken={alike ? [detail, spoken].filter(Boolean).join(', ') : spoken}
+      photoComing={photoComing}
+      spoken={detail === undefined ? [what, spoken].filter(Boolean).join(', ') : spoken}
       testID={`link-${key}`}
       topo={topo}
     />

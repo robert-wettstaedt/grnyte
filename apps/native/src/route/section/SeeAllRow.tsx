@@ -1,13 +1,19 @@
 import { Pressable, StyleSheet } from 'react-native'
-import { Icon } from '../../../icons/Icon'
-import { m } from '../../../paraglide/messages'
-import { ThemedText } from '../../../theme/ThemedText'
-import { useTheme } from '../../../theme/useTheme'
-import { MAX_TEXT_SCALE } from '../../../ui/a11y/textScale'
-import { GROUP, groupRow, useGroupColors } from '../../../ui/group'
+import { Icon } from '../../icons/Icon'
+import { ThemedText } from '../../theme/ThemedText'
+import { useTheme } from '../../theme/useTheme'
+import { MAX_TEXT_SCALE } from '../../ui/a11y/textScale'
+import { GROUP, groupRow, useGroupColors } from '../../ui/group'
 
-/** The last row of a group that shows only some of the ascents. */
-export function SeeAllRow({ count, onPress }: { count: number; onPress: () => void }) {
+interface Props {
+  /** With how many there are: "See all 7 ascents". */
+  label: string
+  onPress: () => void
+  testID: string
+}
+
+/** The last row of a group that shows only some of what a page of its own lists. */
+export function SeeAllRow({ label, onPress, testID }: Props) {
   const { muted, selected, tint } = useTheme()
   const { group } = useGroupColors()
   return (
@@ -15,10 +21,10 @@ export function SeeAllRow({ count, onPress }: { count: number; onPress: () => vo
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [groupRow(false, true), styles.row, { backgroundColor: pressed ? selected : group }]}
-      testID="seeAllAscents"
+      testID={testID}
     >
       <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[styles.words, { color: tint }]}>
-        {m.ascents_seeAll({ count })}
+        {label}
       </ThemedText>
       <Icon color={muted} name="chevron-right" size={16} />
     </Pressable>

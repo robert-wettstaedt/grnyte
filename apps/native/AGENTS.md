@@ -99,6 +99,8 @@ By concern, no barrels:
   climber's letter on a disc, in rows too; `null` is someone who can no longer be named.
   `routes/useRouteRows.ts` reads the routes a section lists, by their ids and with their photo: pass the ones that show.
   `routes/useFirstAscents.ts` gives the ids and years of the person's first ascents.
+  `routes/RouteCard` shows the first six with a last row that leads to all of them, below a `ProfileSection` title that
+  takes a control as its child.
   What a section counts comes from the shared `entities/logbook/ascent/summary/`, which takes `countedOf` the logbook's days.
   The calendar's counts are `dayCounts` in `days.ts` beside it, which takes the days themselves.
 - `src/favorites/`: `useFavorites()`, the signed-in person's favorites, newest first: areas and blocks as rows, routes as ids for
@@ -120,8 +122,9 @@ By concern, no barrels:
   form's values (`refusedAscent.ts`), which `opened.ts` reads with the row, and `deleteAscent.ts` deletes one.
   `src/route/` holds the grade tag and the stars that rows share, the line that names a form's route, the route's page
   (`page/`) with what it reads (`data/`), what its parts and the map's place sheets start with, the heading, the note and
-  "Belongs to" (`section/`), a route's grade and stars at the end of a row (`RouteMarks`), `chart/`, the bars per grade
-  (`GradeBars`: the page around it needs a `GestureHandlerRootView` for the slide), and `votes/`, the grades climbers gave a route.
+  "Belongs to" (`section/`), the last row of a group that shows only some (`section/SeeAllRow`), a route as a row of a
+  `LinkCard` with its grade, stars and type at the end (`row/`, `routeLink`), `chart/`, the bars per grade (`GradeBars`:
+  the page around it needs a `GestureHandlerRootView` for the slide), and `votes/`, the grades climbers gave a route.
 - `src/account/`: the signed-in person as a screen's rules read them (`useReader()`: id, units, what they may do per
   region, and `ready` once that is read). Their grade scale is in `src/settings/`.
 - `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows, and `missingNotice` says why a page

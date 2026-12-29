@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
 import { Button } from 'react-native'
 import { withMedia } from '../../media/stories.fixture'
-import { RouteMarks } from '../../route/RouteMarks'
+import { RouteMarks } from '../../route/row/RouteMarks'
+import { SeeAllRow } from '../../route/section/SeeAllRow'
 import { ROW_TOPO } from '../../topo/drawing/stories.fixture'
 import { GroupPage } from '../group.fixture'
 import type { CardLink } from './CardRow'
@@ -43,6 +44,10 @@ type Story = StoryObj<typeof meta>
 
 export const Mixed: Story = {}
 export const One: Story = { args: { links: links.slice(0, 1) } }
+/** Only some of them, with a way to all. */
+export const Foot: Story = {
+  args: { foot: <SeeAllRow label="Show all 24" onPress={onPress} testID="all" /> },
+}
 /** Below a heading such as "Routes". */
 export const Alike: Story = {
   args: {
