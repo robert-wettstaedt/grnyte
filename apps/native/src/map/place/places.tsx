@@ -4,6 +4,7 @@ import { Platform, useWindowDimensions } from 'react-native'
 import type { ScreenProps } from 'react-native-screens'
 import type { MapHandle } from '../camera/view'
 import { ask, back, close, CLOSED, endSearch, showAgain, showResults, tap, type History } from './history'
+import type { Kept } from './list/scroll/kept'
 import { atMap, HALF, HANDLE, sheetUp, surfaceOf, type Surface } from './surface'
 import { IDLE, leave, next, settle, stand, type Aside, type FormPath } from './turn'
 
@@ -41,7 +42,7 @@ interface Places {
   /** The height the sheet rests at, by index. */
   rest: number
   /** How far down each visit's list was left. */
-  scrolls: RefObject<Map<number, number>>
+  scrolls: RefObject<Map<number, Kept>>
   /** The Search key: the results become the first step, and the map may move to them. */
   search: () => void
   setHeader: (height: number) => void
@@ -83,7 +84,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const [typing, setTyping] = useState(false)
   const [up, setUp] = useState(false)
   const map = useRef<MapHandle | null>(null)
-  const scrolls = useRef(new Map<number, number>())
+  const scrolls = useRef(new Map<number, Kept>())
   const sheet = useRef<null | SheetCommands>(null)
   const path = usePathname()
   const surface = surfaceOf(useWindowDimensions())

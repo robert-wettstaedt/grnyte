@@ -5,7 +5,8 @@ import { withMedia } from '../../media/stories.fixture'
 import { RouteMarks } from '../../route/RouteMarks'
 import { ROW_TOPO } from '../../topo/drawing/stories.fixture'
 import { GroupPage } from '../group.fixture'
-import { LinkCard, type CardLink } from './LinkCard'
+import type { CardLink } from './CardRow'
+import { LinkCard } from './LinkCard'
 
 const onPress = () => undefined
 const links: CardLink[] = [
