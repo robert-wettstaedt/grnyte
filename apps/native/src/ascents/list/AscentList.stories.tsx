@@ -4,6 +4,7 @@ import { AscentRow } from '../row/AscentRow'
 import { noticeOf } from '../screen/notice'
 import { anAscent, NOW, photos, renderNote } from '../stories.fixture'
 import { AscentList } from './AscentList'
+import { routeItems } from './items'
 
 const nothing = () => undefined
 const MINE = [anAscent({ climber: 'grace hopper', createdBy: 1, id: 9, type: 'redpoint', uuid: 'm1' })]
@@ -22,8 +23,8 @@ const COMMUNITY = [
 
 const meta = {
   args: {
-    community: COMMUNITY,
-    mine: MINE,
+    items: routeItems(MINE, COMMUNITY),
+    lead: 'avatar',
     renderRow: (ascent, { first, last }) => (
       <AscentRow
         actions={ascent.createdBy === 1 ? ['edit', 'delete'] : ['report']}
@@ -49,13 +50,12 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Both: Story = {}
-export const OnlyOwn: Story = { args: { community: [] } }
-export const OnlyOthers: Story = { args: { mine: [] } }
-export const Loading: Story = { args: { community: [], loading: true, mine: [] } }
+export const OnlyOwn: Story = { args: { items: routeItems(MINE, []) } }
+export const OnlyOthers: Story = { args: { items: routeItems([], COMMUNITY) } }
+export const Loading: Story = { args: { items: [], loading: true } }
 const without = (page: Partial<Parameters<typeof noticeOf>[0]>): Story => ({
   args: {
-    community: [],
-    mine: [],
+    items: [],
     notice: noticeOf({
       filter: 'all',
       onRetry: nothing,
@@ -75,13 +75,16 @@ export const RouteNotFound: Story = without({ state: 'notFound' })
 /** A link to a row far down the list: it shows without a touch. */
 export const LinkedFarDown: Story = {
   args: {
-    community: Array.from({ length: 40 }, (_, index) =>
-      anAscent({
-        climber: `climber ${index + 1}`,
-        id: index + 10,
-        notes: index % 3 === 0 ? 'Great line.' : '',
-        uuid: `f${index + 1}`,
-      }),
+    items: routeItems(
+      MINE,
+      Array.from({ length: 40 }, (_, index) =>
+        anAscent({
+          climber: `climber ${index + 1}`,
+          id: index + 10,
+          notes: index % 3 === 0 ? 'Great line.' : '',
+          uuid: `f${index + 1}`,
+        }),
+      ),
     ),
     scrollTo: 'f36',
   },

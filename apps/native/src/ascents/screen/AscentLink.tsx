@@ -41,9 +41,9 @@ export function AscentLink() {
       <SafeAreaProvider>
         <AscentList
           bottom={inset}
-          community={[]}
+          items={[]}
+          lead="avatar"
           loading={why === 'loading'}
-          mine={[]}
           notice={notice && { ...notice, announce: focused }}
           renderRow={nothing}
         />

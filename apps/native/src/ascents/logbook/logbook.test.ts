@@ -1,9 +1,8 @@
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { FileRow } from '../../media/files'
 import { m } from '../../paraglide/messages'
 import { deviceDatabase } from '../../sync/deviceDatabase.harness'
-import { LOGBOOK_FILES_SQL, LOGBOOK_SQL, logbookState, toLogbook, type LogbookRecord } from './logbook'
+import { LOGBOOK_SQL, logbookState, toLogbook, type LogbookRecord } from './logbook'
 
 const SEED = [
   `insert into users (id, nid, auth_user_fk, username) values ('u7', 7, 'reader', 'anna'), ('u8', 8, 'other', 'ben')`,
@@ -30,9 +29,8 @@ beforeEach(async () => {
 })
 afterEach(() => remove())
 
-const filesRead = () => db.getAll<FileRow>(LOGBOOK_FILES_SQL, ['reader'])
 const read = async () => {
-  const logbook = toLogbook(await db.getAll<LogbookRecord>(LOGBOOK_SQL, ['reader']), await filesRead())
+  const logbook = toLogbook(await db.getAll<LogbookRecord>(LOGBOOK_SQL, ['reader']))
   return new Map(logbook.map((ascent) => [ascent.id, ascent]))
 }
 
@@ -69,13 +67,14 @@ describe('the person’s own ascents', () => {
     expect((await read()).get(-9)).toMatchObject({ pending: true, uuid: 's3' })
   })
 
-  it('gives each ascent its own photos, and the viewer those of every ascent that shows, newest first', async () => {
-    const own = (await read()).get(1)?.files
-    expect(own?.map(({ id, uploader }) => [id, uploader])).toEqual([
+  it('gives each ascent its own photos, newest first, and nobody else’s', async () => {
+    const logbook = await read()
+    expect(logbook.get(1)?.files.map(({ id, uploader }) => [id, uploader])).toEqual([
       ['f2', 'anna'],
       ['f1', 'anna'],
     ])
-    expect((await filesRead()).map(({ id }) => id)).toEqual(['f4', 'f2', 'f1'])
+    expect(logbook.get(4)?.files.map(({ id }) => id)).toEqual(['f4'])
+    expect(logbook.get(-9)?.files).toEqual([])
   })
 })
 
@@ -84,7 +83,7 @@ describe('what the list shows', () => {
   const waiting = { answered: false, failed: false }
   const failed = { answered: false, failed: true }
   const state = (read: Partial<Parameters<typeof logbookState>[0]>) =>
-    logbookState({ ascents: answered, files: answered, offline: false, shown: 0, synced: true, ...read })
+    logbookState({ ascents: answered, offline: false, shown: 0, synced: true, ...read })
 
   it('is empty only once ascents and routes have synced and were read since', () => {
     expect(state({})).toBe('empty')
@@ -106,10 +105,5 @@ describe('what the list shows', () => {
     expect(state({ offline: true, shown: 1, synced: false })).toBe('rows')
     expect(state({ ascents: waiting, shown: 1 })).toBe('rows')
     expect(state({ ascents: failed, shown: 1 })).toBe('rows')
-  })
-
-  it('holds the rows back until their photos are read, and shows them without when that fails', () => {
-    expect(state({ files: waiting, shown: 1 })).toBe('loading')
-    expect(state({ files: failed, shown: 1 })).toBe('rows')
   })
 })

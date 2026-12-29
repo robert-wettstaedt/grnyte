@@ -1,7 +1,7 @@
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { deviceDatabase } from '../sync/deviceDatabase.harness'
-import { ASCENT_ROUTE_SQL, ASCENTS_SQL, toAscents, type RouteAscentRecord } from './ascent'
+import { ASCENT_ROUTE_SQL, ASCENTS_SQL, toAscents, type AscentRecord } from './ascent'
 
 let db: PowerSyncDatabase
 let remove: () => Promise<void>
@@ -25,7 +25,7 @@ beforeEach(async () => {
 afterEach(() => remove())
 
 const read = async (route: number, membersSynced = false) =>
-  toAscents(await db.getAll<RouteAscentRecord>(ASCENTS_SQL, [route]), membersSynced)
+  toAscents(await db.getAll<AscentRecord>(ASCENTS_SQL, [route]), membersSynced)
 
 it('reads the ascents of one route only, each with its climber and its own files, newest file first', async () => {
   const ascents = await read(5)

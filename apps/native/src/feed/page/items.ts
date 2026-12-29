@@ -20,8 +20,10 @@ export function listItems(views: readonly EventCardView<FeedEntity>[]): Item[] {
 }
 
 /** Never later than today: `now` is up to a minute old. */
-export const headingOf = (day: number, now: number) =>
-  dayAgo(Math.min(day, calendarDay(now)), now).replace(/^./, (first) => first.toUpperCase())
+export const headingOf = (day: number, now: number) => dayName(Math.min(day, calendarDay(now)), now)
+
+/** A day in words, as a heading starts. */
+export const dayName = (day: number, now: number) => dayAgo(day, now).replace(/^./, (first) => first.toUpperCase())
 
 /** What stands below the last entry: a way to more, or why there is none. */
 export function endOf({

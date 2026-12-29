@@ -12,6 +12,7 @@ import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
 import { AscentList } from '../list/AscentList'
 import type { TypeFilter as Filter } from '../list/filter'
+import { routeItems } from '../list/items'
 import { TypeFilter } from '../list/TypeFilter'
 import { AscentRow } from '../row/AscentRow'
 import { useAscentRow } from '../row/useAscentRow'
@@ -33,7 +34,7 @@ export function AscentsScreen() {
   const [filter, setFilter] = useState<Filter>('all')
   const read = useRouteAscents(Number(params.id), reader.id, filter)
   const gradeOf = useGradeOf()
-  const rowOf = useAscentRow(reader, read.media, read.name)
+  const rowOf = useAscentRow(reader, read.media)
   const linked = read.all.find(({ id }) => String(id) === params.ascent)?.uuid
   // Until the reader opens a row, the linked one is open. Another link on the same page starts anew.
   const [open, setOpen] = useState<{ link: string | undefined; uuid: string | undefined }>()
@@ -70,7 +71,6 @@ export function AscentsScreen() {
       <SafeAreaProvider>
         <AscentList
           bottom={inset}
-          community={read.community}
           header={
             read.routeMissing ? undefined : (
               <View style={styles.head}>
@@ -84,12 +84,13 @@ export function AscentsScreen() {
               </View>
             )
           }
+          items={routeItems(read.mine, read.community)}
+          lead="avatar"
           loading={read.state === 'loading'}
-          mine={read.mine}
           notice={notice && { ...notice, announce: focused }}
           renderRow={(ascent, { first, last }) => (
             <AscentRow
-              {...rowOf(ascent)}
+              {...rowOf(ascent, read.name)}
               expanded={ascent.uuid === expanded}
               first={first}
               highlight={ascent.uuid === linked && linked !== faded}

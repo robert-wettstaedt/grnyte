@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest'
 import type { Ascent } from '../ascent'
-import { listItems } from './items'
+import { routeItems } from './items'
 
 const read = (mine: string[], community: string[]) =>
-  listItems(
+  routeItems(
     mine.map((uuid) => ({ uuid }) as Ascent),
     community.map((uuid) => ({ uuid }) as Ascent),
   ).map((item) =>

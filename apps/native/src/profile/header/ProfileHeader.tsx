@@ -5,6 +5,7 @@ import { m } from '../../paraglide/messages'
 import { useWindowSize } from '../../shell/useWindowSize'
 import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
+import { COLUMN } from '../../ui/column'
 import { GROUP, useGroupColors } from '../../ui/group'
 import { Avatar } from '../Avatar'
 import { ArrivingText } from './ArrivingText'
@@ -20,13 +21,12 @@ type Props = {
 
 const AVATAR = 80
 const GAP = 24
-const MAX_WIDTH = 640
 /** How wide the longest label, "Contributions", is at the default text size. */
 const LABEL = Platform.OS === 'ios' ? 83 : 80
 /** Smaller than a group's, as a tile is. */
 const TILE_RADIUS = Platform.OS === 'ios' ? 20 : 12
 
-/** Who the person is and their three numbers, each on a tile. It stands on a grouped page's ground. */
+/** Who the person is and their three numbers, each on a tile. It stands in the column of a grouped page. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories, its rules are sideBySide.test.ts
 export function ProfileHeader({ contributions, hardest, name, sends }: Props) {
   const theme = useTheme()
@@ -35,7 +35,7 @@ export function ProfileHeader({ contributions, hardest, name, sends }: Props) {
   const insets = useSafeAreaInsets()
   const sides = insets.left + insets.right
   const beside = useWindowSize().height === 'compact'
-  const room = Math.min(width - sides, MAX_WIDTH) - 2 * GROUP.margin - (beside ? AVATAR + GAP : 0)
+  const room = Math.min(width - sides, COLUMN.maxWidth) - 2 * GROUP.margin - (beside ? AVATAR + GAP : 0)
   const row = sideBySide(room, LABEL * fontScale)
   const figures = [
     { label: m.profile_sends(), text: sends },
@@ -43,18 +43,7 @@ export function ProfileHeader({ contributions, hardest, name, sends }: Props) {
     { label: m.profile_contributions(), text: contributions },
   ]
   return (
-    <View
-      style={[
-        styles.header,
-        beside && styles.beside,
-        // A bar or cutout at a side takes none of the content's width.
-        {
-          maxWidth: MAX_WIDTH + sides,
-          paddingLeft: insets.left + GROUP.margin,
-          paddingRight: insets.right + GROUP.margin,
-        },
-      ]}
-    >
+    <View style={[styles.header, beside && styles.beside]}>
       {/* The name says who it is. */}
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Avatar name={name} size={AVATAR} />
@@ -100,10 +89,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   header: {
     alignItems: 'center',
-    alignSelf: 'center',
     gap: GAP,
-    paddingVertical: GROUP.margin,
-    width: '100%',
+    padding: GROUP.margin,
   },
   label: { fontSize: 13, lineHeight: 18 },
   /** For the name's placeholder, which `textAlign` does not move. */
