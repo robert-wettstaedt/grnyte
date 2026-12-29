@@ -179,7 +179,8 @@ By concern, no barrels:
   `src/temp/debug/` (#1150): the transport switch and `reconnect` in `sync/start.ts`, and `marks` in
   `sync/native.ts`, exist only for the debug screen.
 - `src/settings/`: the settings page's rows (`SettingsForm`), the gear that opens it, and what other screens read of the
-  settings: `useGradeOf()` answers a grade in the person's scale, `useGradeScale()` the scale. The screen is its route,
+  settings: `useGradeOf()` answers a grade in the person's scale, `useGradeScale()` the scale. Both are kept per open
+  database (`watchOnce`), so a page has them in its first render. The screen is its route,
   `(tabs)/profile/settings.tsx`: it reads the account's `user_settings` row and queues a choice as
   `users.updateSettings`, which only the native app's queue list (`nativeQueueable`) holds.
 - `src/ui/group.ts`: the ground, corners and lines of a rounded group, for a long list that the system's own grouped list
