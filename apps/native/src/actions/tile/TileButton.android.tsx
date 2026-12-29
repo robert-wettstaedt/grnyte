@@ -2,24 +2,24 @@ import { Box, Button, ToggleButton } from '@expo/ui/jetpack-compose'
 import { alpha, height as exactHeight, padding, semantics, size } from '@expo/ui/jetpack-compose/modifiers'
 import { spokenLabel, type TileProps } from './look/look'
 import { DIMMED, EDGE, PADDING, type TileLook } from './look/useTileLook.android'
+import { TileGround } from './switching/TileGround.android'
 import { TileFace } from './TileFace'
 
 const TARGET = [padding(EDGE, EDGE, EDGE, EDGE)]
 
 /**
- * The Compose button of a tile. One that switches is Material's toggle, which moves its corners itself, but whose
- * padding is fixed and too wide for a round tile: `ActionTile` lays the icon over that one.
+ * The Compose button of a tile. One that switches is Material's toggle, which moves its corners itself but switches its
+ * colors at once: the ground in it blends, and `ActionTile` lays what it shows over it.
  */
 export function TileButton({ fill, ink, ...props }: TileLook & TileProps) {
-  const face = <TileFace {...props} ink={ink} modifiers={props.onPress ? undefined : [alpha(DIMMED)]} />
   const shared = { enabled: !!props.onPress, modifiers: [sized(props), ...named(props)] }
   const colors = { containerColor: fill, contentColor: ink, disabledContainerColor: fill, disabledContentColor: ink }
   return (
-    // The host stretches what is directly in it to its own width.
-    <Box contentAlignment="center" modifiers={TARGET}>
+    // The host stretches what is directly in it to its own width. It widens first: centered, the button would hop.
+    <Box contentAlignment="centerStart" modifiers={TARGET}>
       {props.selected === undefined ? (
         <Button {...shared} colors={colors} contentPadding={padded(props)} onClick={props.onPress}>
-          {face}
+          <TileFace {...props} ink={ink} modifiers={props.onPress ? undefined : [alpha(DIMMED)]} />
         </Button>
       ) : (
         <ToggleButton
@@ -28,7 +28,10 @@ export function TileButton({ fill, ink, ...props }: TileLook & TileProps) {
           colors={{ ...colors, checkedContainerColor: fill, checkedContentColor: ink }}
           onCheckedChange={props.onPress}
         >
-          {props.labelled ? face : null}
+          <TileGround fill={fill} label={props.label}>
+            {/* Not seen: it gives the button its width and TalkBack its words. A changed icon would be gone while it loads. */}
+            {props.labelled && <TileFace {...props} ink="transparent" selected={false} />}
+          </TileGround>
         </ToggleButton>
       )}
     </Box>

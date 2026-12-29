@@ -297,8 +297,10 @@ Storybook on the simulator and on devices.
 
 ## Facts that cost time once
 
-- On Android, Expo UI 58.2 `background` does not animate, whatever its `animationSpec`: the color jumps. `GradeChip.android.tsx`
-  lets a React Native view blend it. A color change counts as animated only once a recording shows it between two colors.
+- On Android, Expo UI 58.2 `background` and `graphicsLayer` do not animate, whatever their `animationSpec`: each value arrives
+  wrapped (`Dynamic`), so `ModifierRegistry.kt` never sees the animation. `GradeChip.android.tsx` and `TileGround.android.tsx`
+  let a React Native view blend the color. Such a view inside a Compose button needs the button's label and `box-none`, or TalkBack's
+  resting finger does not find the button. A color change counts as animated only once a recording shows it between two colors.
 - The default Metro config bundles the shared library, its `#` imports included. `metro.config.js`
   only wraps that default for Storybook; add to it only for a resolution the default cannot do.
 - PowerSync on React Native needs `@azure/core-asynciterator-polyfill` imported first (`src/polyfills.ts`,

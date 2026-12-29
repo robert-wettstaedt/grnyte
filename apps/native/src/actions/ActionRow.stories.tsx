@@ -8,7 +8,7 @@ import type { MenuEntry } from './rules/entries'
 
 const press = () => {}
 const LOCATED = { onDirections: press, onShare: press, onShowOnMap: press }
-const SAVE = { count: 0, onToggle: press, saved: false }
+const SAVE = { onToggle: press, saved: false }
 const menu = { entries: ['edit-topos', 'edit', 'delete', 'report'] as MenuEntry[], onSelect: press }
 
 type RowProps = Exclude<ComponentProps<typeof ActionRow>, { screen: 'parking' }>
@@ -17,7 +17,7 @@ type SavableProps = Omit<RowProps, 'menu'> & { menu?: RowProps['menu']; save: No
 /** Save flips as on a screen, so the pressed state can be driven. */
 function SavableRow({ save, ...props }: SavableProps) {
   const [saved, setSaved] = useState(save.saved)
-  const count = save.count - Number(save.saved) + Number(saved)
+  const count = save.count === undefined ? undefined : save.count - Number(save.saved) + Number(saved)
   return <ActionRow menu={menu} {...props} save={{ ...save, count, onToggle: () => setSaved(!saved), saved }} />
 }
 
@@ -49,7 +49,9 @@ export const ManySavers: StoryObj = {
 export const Loading: StoryObj = {
   render: () => <ActionRow {...LOCATED} menu={menu} save={null} screen="block" />,
 }
-export const NoLocation: StoryObj = { render: () => <SavableRow onShare={press} save={SAVE} screen="route" /> }
+export const NoLocation: StoryObj = {
+  render: () => <SavableRow onShare={press} save={{ ...SAVE, count: 0 }} screen="route" />,
+}
 export const Area: StoryObj = { render: () => <SavableRow {...LOCATED} save={SAVE} screen="area" /> }
 /** The role allows nothing else, so sharing needs no menu. */
 export const OnlyShare: StoryObj = {

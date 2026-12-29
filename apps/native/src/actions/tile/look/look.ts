@@ -1,12 +1,15 @@
 import type { FilledIconName, SymbolIconName } from '@grnyte/shared/theme/icons'
 import { useWindowDimensions } from 'react-native'
 
+/** A tile that switches. */
+export type SwitchingProps = Extract<TileProps, { selected: boolean }>
 export type TileColors = { fill: string; ink: string }
+
 /** The main button, one that is switched on, or any other. */
 export type TileKind = 'main' | 'on' | 'plain'
 
 export type TileProps = {
-  /** Beside the icon, hidden at 0. */
+  /** Beside the icon, hidden at 0. Absent: not known. */
   count?: number
   /** Seen on iOS, and on Android where the tile is `labelled`. Spoken always. */
   label: string
