@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1841
+x-paths:
+  - apps/native/src/map/layers/credits/CreditText.tsx
+  - apps/native/src/feed/place/map/StillMap.tsx
+  - apps/native/src/map/explore/results/recent/RecentList.tsx
+  - apps/native/src/route/page/FirstAscent.tsx

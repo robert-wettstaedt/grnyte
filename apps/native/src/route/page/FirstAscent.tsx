@@ -3,6 +3,7 @@ import { m } from '../../paraglide/messages'
 import { Avatar } from '../../profile/Avatar'
 import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
+import { MAX_TEXT_SCALE } from '../../ui/a11y/textScale'
 import { GROUP, groupRow, SEPARATOR, useGroupColors } from '../../ui/group'
 import type { RoutePage } from '../data/routePage'
 
@@ -20,7 +21,9 @@ export function FirstAscent({ firstAscents, firstAscentYear: year }: Props) {
       {firstAscents.map(({ name }, index) => (
         <View accessibilityLabel={name} accessible key={index} style={look(index)}>
           <Avatar name={name} size={AVATAR} />
-          <ThemedText style={styles.words}>{name}</ThemedText>
+          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.words}>
+            {name}
+          </ThemedText>
           {SEPARATOR && index < last && (
             <View style={[SEPARATOR, { backgroundColor: border, left: GROUP.padding + AVATAR + GAP }]} />
           )}
@@ -28,8 +31,12 @@ export function FirstAscent({ firstAscents, firstAscentYear: year }: Props) {
       ))}
       {year != null && (
         <View accessible style={look(last)}>
-          <ThemedText style={styles.words}>{m.routes_form_faYearLabel()}</ThemedText>
-          <ThemedText style={[styles.year, { color: muted }]}>{year}</ThemedText>
+          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.words}>
+            {m.routes_form_faYearLabel()}
+          </ThemedText>
+          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[styles.year, { color: muted }]}>
+            {year}
+          </ThemedText>
         </View>
       )}
     </View>
