@@ -1,13 +1,5 @@
 import { Box, Column, Host, Row, Text } from '@expo/ui/jetpack-compose'
-import {
-  alpha,
-  clickable,
-  defaultMinSize,
-  fillMaxWidth,
-  padding,
-  testID,
-  weight,
-} from '@expo/ui/jetpack-compose/modifiers'
+import { alpha, defaultMinSize, fillMaxWidth, padding, testID, weight } from '@expo/ui/jetpack-compose/modifiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import type { ComponentProps } from 'react'
 import { useWindowDimensions, View } from 'react-native'
@@ -25,7 +17,6 @@ export function FieldRow({
   modifiers = [],
   name,
   note,
-  onLabelPress,
   room,
 }: FieldRowProps & { modifiers?: ComponentProps<typeof Column>['modifiers'] }) {
   const { box } = useFieldLook(failed)
@@ -35,10 +26,7 @@ export function FieldRow({
   const title = (
     <Text
       color={failed ? colors.error : colors.text}
-      modifiers={[
-        stacked ? padding(0, 12, 0, 0) : weight(1),
-        ...(onLabelPress ? [clickable(onLabelPress, { indication: false })] : []),
-      ]}
+      modifiers={[stacked ? padding(0, 12, 0, 0) : weight(1)]}
       style={{ typography: 'bodyLarge' }}
     >
       {label}

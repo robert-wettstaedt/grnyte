@@ -1,4 +1,5 @@
 import type { FieldProps } from '../check/fieldProps'
+import type { SheetValueProps } from '../tapped/sheet/sheet'
 
 export type NumberFieldProps = PlainNumberProps | StepNumberProps
 
@@ -8,36 +9,20 @@ export type PlainNumberProps = Shared & {
   /** What applies while the field is empty. */
   placeholder?: string
   step?: undefined
+  /** As `TextField`'s: another version writes its `value` into the field. */
+  version?: string
 }
 
-/** Minus and plus at the end of a row, over a whole-number range. */
-export type StepButtonsProps = {
-  /** What minus and plus do, for TalkBack. iOS names them itself. */
-  down?: string
-  label: string
-  max: number
-  min: number
-  name: string
-  onChange: (value: number) => void
-  /** The value as a screen reader says it. */
-  spoken: string
-  step?: number
-  up?: string
-  value: number
-}
+/** Whole numbers only. */
+export type StepNumberProps = Shared &
+  SheetValueProps<number> & {
+    /** How much minus and plus change the number by. */
+    step: number
+    /** Stands right behind the number. */
+    unit?: string
+  }
 
-/** In whole numbers only, as the system's stepper counts. */
-export type StepNumberProps = Shared & {
-  /** How much minus and plus change the number by. */
-  step: number
-  /** Stands right behind the number. */
-  unit?: string
-}
-
-/** `value` is written into the field once, and again with another `version`. */
 type Shared = FieldProps<number | undefined> & {
   max: number
   min: number
-  /** As `TextField`'s: another version writes its `value` into the field. */
-  version?: string
 }

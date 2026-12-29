@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { leftWith, middleOf, numberOf, numberText, stepped } from './numberText'
+import { leftWith, middleOf, numberOf, numberText, stepped, withUnit } from './numberText'
 
 const percent = { max: 100, min: 0 }
 const celsius = { max: 40, min: -10, step: 2 }
@@ -59,4 +59,10 @@ test('a step stops at both ends', () => {
 test('an empty field starts at the middle of its range', () => {
   expect(middleOf(celsius)).toBe(16)
   expect(middleOf({ max: 100, min: 0, step: 5 })).toBe(50)
+})
+
+test('a number is read with its unit, and nothing without a number', () => {
+  expect(withUnit({ unit: '°C', value: -4 })).toBe('-4\u00a0°C')
+  expect(withUnit({ value: 0 })).toBe('0')
+  expect(withUnit({ unit: '%', value: undefined })).toBe('')
 })

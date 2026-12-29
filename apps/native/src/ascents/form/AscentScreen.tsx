@@ -50,6 +50,7 @@ export function AscentScreen() {
         imperial={imperial}
         onChange={form.onChange}
         onOpenNotes={() => open(notesPage)}
+        routeGrade={route?.gradeFk}
         scale={scale}
         today={form.today}
         values={form.values}

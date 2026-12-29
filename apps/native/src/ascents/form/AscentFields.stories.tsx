@@ -7,7 +7,7 @@ import { RouteLine } from '../../route/RouteLine'
 import { AscentFields } from './AscentFields'
 import type { AscentEdit } from './device/editedAscent'
 
-const ROUTE = <RouteLine grade="8A" gradeFk={21} name="Karma" rating={2} />
+const ROUTE = <RouteLine grade="8A" gradeFk={17} name="Karma" rating={2} />
 const FILLED: AscentEdit = {
   dateTime: '2026-04-12',
   gradeFk: 12,
@@ -34,6 +34,7 @@ const meta = {
     imperial: false,
     onChange: () => undefined,
     onOpenNotes: () => undefined,
+    routeGrade: 17,
     scale: 'FB',
     today: '2026-05-01',
     values: { dateTime: '2026-05-01', gradeFk: null, humidity: null, notes: '', rating: null, temperature: null },
@@ -60,10 +61,12 @@ export const Empty: Story = {}
 export const Filled: Story = { args: { values: FILLED } }
 export const Fahrenheit: Story = { args: { imperial: true, values: FILLED } }
 
+const EMPTIED: AscentEdit = { ...THEIRS, gradeFk: null, humidity: null, temperature: null }
+
 /** The form after a refused save. The choices work, and each version keeps what is changed. */
-const conflicting = (fields: (keyof AscentEdit)[]): Story => ({
+const conflicting = (fields: (keyof AscentEdit)[], theirs = THEIRS): Story => ({
   render: function Conflicting(args) {
-    const { subtitle, ...form } = useStoryConflicts(FILLED, fields, THEIRS)
+    const { subtitle, ...form } = useStoryConflicts(FILLED, fields, theirs)
     return (
       <FormBody about={ROUTE} busy={false} subtitle={subtitle}>
         <AscentFields {...args} {...form} />
@@ -74,3 +77,4 @@ const conflicting = (fields: (keyof AscentEdit)[]): Story => ({
 export const Conflicts = conflicting(['type', 'gradeFk', 'rating', 'dateTime', 'temperature', 'humidity', 'notes'])
 export const GradeConflict = conflicting(['gradeFk'])
 export const TemperatureConflict = conflicting(['temperature'])
+export const EmptiedConflicts = conflicting(['gradeFk', 'rating', 'temperature', 'humidity'], EMPTIED)

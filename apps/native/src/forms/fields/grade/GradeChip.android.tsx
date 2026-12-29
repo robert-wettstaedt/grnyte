@@ -29,11 +29,12 @@ import { useChipLook } from './useChipLook'
 
 const NAME = { fontWeight: '500', typography: 'bodyLarge' } as const
 
-type AndroidChipProps = GradeChipProps & { name: string; onPress: () => void; spoken: string }
+/** `opens`: what a tap does. A chip without it only shows its grade. */
+type AndroidChipProps = GradeChipProps & { opens?: { name: string; onPress: () => void; spoken: string } }
 
-/** As `GradeChip.tsx`, and the button that opens the menu. */
-export function GradeChip({ easier, gradeId, label, name, onPress, spoken }: AndroidChipProps) {
-  const { empty, ink, muted, still, widest } = useChipLook(gradeId)
+/** As `GradeChip.tsx`, and in the sheet the button that opens the menu. */
+export function GradeChip({ easier, gradeId, label, opens }: AndroidChipProps) {
+  const { empty, ink, muted, still, widest } = useChipLook(gradeId, opens != null)
   const { scale } = useWindowDimensions()
   return (
     <Box>
@@ -60,11 +61,15 @@ export function GradeChip({ easier, gradeId, label, name, onPress, spoken }: And
         horizontalArrangement={{ spacedBy: 4 }}
         modifiers={[
           clip(Shapes.RoundedCorner(10)),
-          clickable(onPress),
-          defaultMinSize({ minHeight: 40 }),
-          padding(14, 0, 8, 0),
-          semantics({ contentDescription: spoken }),
-          testID(name),
+          defaultMinSize({ minHeight: opens ? 48 : 34 }),
+          ...(opens
+            ? [
+                clickable(opens.onPress),
+                padding(14, 0, 8, 0),
+                semantics({ contentDescription: opens.spoken }),
+                testID(opens.name),
+              ]
+            : [padding(12, 0, 12, 0)]),
         ]}
         verticalAlignment="center"
       >
@@ -74,19 +79,21 @@ export function GradeChip({ easier, gradeId, label, name, onPress, spoken }: And
           </Text>
           <RollingText color={ink} down={easier} style={NAME} text={label} />
         </Box>
-        <Box>
-          {/* A tint cannot blend, so the arrow in the new ink fades over the old one. */}
-          {[...new Set([muted, ...GRADE_TEXT_COLORS])].map((tint) => (
-            <AnimatedVisibility
-              enterTransition={EnterTransition.fadeIn()}
-              exitTransition={ExitTransition.fadeOut()}
-              key={tint}
-              visible={tint === ink}
-            >
-              <Icon size={20} source={nativeIcon('chevron-down') as number} tint={tint} />
-            </AnimatedVisibility>
-          ))}
-        </Box>
+        {opens && (
+          <Box>
+            {/* A tint cannot blend, so the arrow in the new ink fades over the old one. */}
+            {[...new Set([muted, ...GRADE_TEXT_COLORS])].map((tint) => (
+              <AnimatedVisibility
+                enterTransition={EnterTransition.fadeIn()}
+                exitTransition={ExitTransition.fadeOut()}
+                key={tint}
+                visible={tint === ink}
+              >
+                <Icon size={20} source={nativeIcon('chevron-down') as number} tint={tint} />
+              </AnimatedVisibility>
+            ))}
+          </Box>
+        )}
       </Row>
     </Box>
   )

@@ -1,20 +1,19 @@
 import { DatePickerDialog } from '@expo/ui/jetpack-compose'
 import { formatDate } from '@grnyte/shared/i18n/relativeTime'
 import { useState } from 'react'
-import { m } from '../../../paraglide/messages'
-import { getLocale } from '../../../paraglide/runtime'
-import { noonOf, type DateFieldProps } from './day'
-import { OpensField } from './OpensField.android'
+import { m } from '../../../../paraglide/messages'
+import { getLocale } from '../../../../paraglide/runtime'
+import { OpensField } from '../OpensField.android'
+import { noonOf, pickedDay, type DateFieldProps } from './day'
 
-/** As `DateField.tsx`: Material's field that opens the calendar. */
-export function DateField(props: DateFieldProps) {
-  const { max, onChange, optional, value } = props
+/** As `RequiredDate.tsx`: Material's field that opens the calendar. */
+export function RequiredDate(props: DateFieldProps) {
+  const { max, onChange, value } = props
   const [open, setOpen] = useState(false)
   return (
     <OpensField
       {...props}
       icon="calendar"
-      onClear={optional && value != null ? () => onChange(undefined) : undefined}
       onOpenChange={setOpen}
       open={open}
       shown={value == null ? '' : formatDate(Date.parse(value), getLocale())}
@@ -24,9 +23,8 @@ export function DateField(props: DateFieldProps) {
           confirmButtonLabel={m.common_ok()}
           dismissButtonLabel={m.common_cancel()}
           initialDate={value}
-          // The picked day comes in UTC.
           onDateSelected={(date) => {
-            onChange(date.toISOString().slice(0, 10))
+            onChange(pickedDay(date))
             setOpen(false)
           }}
           onDismissRequest={() => setOpen(false)}

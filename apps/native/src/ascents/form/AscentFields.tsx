@@ -7,9 +7,9 @@ import { FieldCards } from '../../forms/fields/group/FieldCards'
 import { FieldGroup } from '../../forms/fields/group/FieldGroup'
 import { NumberField } from '../../forms/fields/number/NumberField'
 import { PageField } from '../../forms/fields/page/PageField'
-import { DateField } from '../../forms/fields/tapped/DateField'
-import type { Stars } from '../../forms/fields/tapped/rating'
-import { RatingField } from '../../forms/fields/tapped/RatingField'
+import { DateField } from '../../forms/fields/tapped/date/DateField'
+import type { Stars } from '../../forms/fields/tapped/rating/rating'
+import { RatingField } from '../../forms/fields/tapped/rating/RatingField'
 import { m } from '../../paraglide/messages'
 import { TemperatureField } from './conditions/TemperatureField'
 import type { AscentEdit } from './device/editedAscent'
@@ -21,13 +21,25 @@ interface Props {
   imperial: boolean
   onChange: (change: Partial<AscentValues>) => void
   onOpenNotes: () => void
+  /** The grade shown for the route, where an empty one starts. */
+  routeGrade?: null | number
   scale: GradingScale
   today: string
   values: AscentValues
 }
 
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories, checked on devices
-export function AscentFields({ conflicts = {}, grades, imperial, onChange, onOpenNotes, scale, today, values }: Props) {
+export function AscentFields({
+  conflicts = {},
+  grades,
+  imperial,
+  onChange,
+  onOpenNotes,
+  routeGrade,
+  scale,
+  today,
+  values,
+}: Props) {
   const moves = Object.keys(conflicts).length > 0
   const choice = (field: keyof AscentEdit, label: string) => {
     const conflict = conflicts[field]
@@ -44,6 +56,7 @@ export function AscentFields({ conflicts = {}, grades, imperial, onChange, onOpe
           ],
           [
             <GradeField
+              conflicting={conflicts.gradeFk != null}
               grades={grades}
               hint={m.ascents_form_gradeHint()}
               key="gradeFk"
@@ -52,12 +65,14 @@ export function AscentFields({ conflicts = {}, grades, imperial, onChange, onOpe
               onChange={(gradeFk) => onChange({ gradeFk: gradeFk ?? null })}
               optional
               scale={scale}
+              start={routeGrade ?? undefined}
               value={values.gradeFk ?? undefined}
             />,
             choice('gradeFk', m.ascents_form_gradeLabel()),
           ],
           [
             <RatingField
+              conflicting={conflicts.rating != null}
               key="rating"
               label={m.ascents_form_ratingLabel()}
               name="rating"
@@ -87,16 +102,17 @@ export function AscentFields({ conflicts = {}, grades, imperial, onChange, onOpe
         fields={[
           [
             <TemperatureField
+              conflicting={conflicts.temperature != null}
               imperial={imperial}
               key="temperature"
               onChange={(temperature) => onChange({ temperature })}
               value={values.temperature}
-              version={conflicts.temperature?.version}
             />,
             choice('temperature', m.ascents_form_temperatureLabel()),
           ],
           [
             <NumberField
+              conflicting={conflicts.humidity != null}
               hint={m.ascents_form_conditionsHint()}
               key="humidity"
               label={m.ascents_form_humidityLabel()}
@@ -108,7 +124,6 @@ export function AscentFields({ conflicts = {}, grades, imperial, onChange, onOpe
               step={5}
               unit="%"
               value={values.humidity ?? undefined}
-              version={conflicts.humidity?.version}
             />,
             choice('humidity', m.ascents_form_humidityLabel()),
           ],

@@ -1,35 +1,23 @@
 // @vitest-environment jsdom
-import { act, createElement } from 'react'
-// @ts-expect-error -- its types are not installed, and only the tests of hooks need it
-import { createRoot } from 'react-dom/client'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { draw } from '../tapped/sheet/hook.harness'
 import { useNumber } from './useNumber'
-
-vi.mock('../check/useCheck', () => ({ useCheck: () => ({ onFocusChange: () => true }) }))
 
 /** A temperature in Fahrenheit, in a form that holds its number. */
 function start(first: number) {
   let native = String(first)
   let value: number | undefined = first
-  let version = 'mine'
   let field!: ReturnType<typeof useNumber>
   const text = { get: () => native, set: (now: string) => void (native = now) }
   const onChange = (now: number | undefined) => void (value = now)
-  function Field() {
+  const render = draw(() => {
     const range = { label: 'Temperature', max: 86, min: 14, name: 'temperature', step: 5 }
-    field = useNumber({ ...range, onChange, value, version }, text)
-    return null
-  }
-  const root = createRoot(document.createElement('div'))
-  const render = () => act(() => root.render(createElement(Field, { key: 'field' })))
-  render()
+    field = useNumber({ ...range, onChange, value }, text)
+  })
   return {
+    enter: () => act(() => field.onFocusChange(true)),
     leave: () => act(() => field.onFocusChange(false)),
-    pick: (now: string, number: number) => {
-      version = now
-      value = number
-      render()
-    },
     text: () => native,
     type: (typed: string) => {
       native = typed
@@ -40,24 +28,23 @@ function start(first: number) {
   }
 }
 
-describe('useNumber with versions', () => {
+describe('useNumber', () => {
   beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true))
   afterEach(() => vi.unstubAllGlobals())
 
-  it('writes the number of another version once, and leaves the typing alone after it', () => {
-    const { pick, text, type, value } = start(54)
-    pick('theirs', 40)
-    expect(text()).toBe('40')
+  it('leaves the typing alone, and corrects it once the field is left', () => {
+    const { enter, leave, text, type, value } = start(54)
+    enter()
     type('5')
     expect(text()).toBe('5')
     expect(value()).toBe(14)
-    type('50')
-    expect(value()).toBe(50)
+    leave()
+    expect(text()).toBe('14')
   })
 
-  it('keeps a number outside the range that another version brings', () => {
-    const { leave, pick, text, value } = start(54)
-    pick('theirs', 113)
+  it('keeps a number outside the range that was there before', () => {
+    const { enter, leave, text, value } = start(113)
+    enter()
     leave()
     expect(text()).toBe('113')
     expect(value()).toBe(113)

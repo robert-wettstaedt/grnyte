@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { nothing } from '../../../auth/story.harness'
-import { inForm, pressed } from '../check/story.harness'
+import { nothing } from '../../../../auth/story.harness'
+import { inForm, pressed } from '../../check/story.harness'
 import { RatingField } from './RatingField'
 
 const meta = {
