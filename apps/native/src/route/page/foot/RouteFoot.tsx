@@ -15,13 +15,11 @@ import { UpdatedLine } from './UpdatedLine'
 
 interface Props {
   routeId: number
-  /** Whether what stands above it has loaded: until then it moves at once. */
-  settled: boolean
 }
 
 /** Which places mention a route and who last changed it, live from the device. Nothing until all of it can be true. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
-export function RouteFoot({ routeId, settled }: Props) {
+export function RouteFoot({ routeId }: Props) {
   const { fadeIn, fadeOut, spring } = useLayoutMotion()
   const showOnMap = useShowOnMap()
   const now = useNow()
@@ -35,19 +33,18 @@ export function RouteFoot({ routeId, settled }: Props) {
   const line = known
     ? updatedOf({ card: latest.data[0]?.card, created: created.data[0], membersSynced, now })
     : undefined
-  const layout = settled ? spring : undefined
   const open = ({ id, kind }: Reference) =>
     kind === 'route' ? openPage(`/routes/${id}`) : showOnMap(markerKey(kind, id))
   return (
     <>
       {references.length > 0 && (
-        <Animated.View entering={fadeIn} exiting={fadeOut} layout={layout}>
+        <Animated.View entering={fadeIn} exiting={fadeOut} layout={spring}>
           <ReferencedBy onOpen={open} references={references} />
         </Animated.View>
       )}
       {line && (
         // Another one for another change: it fades over the one before.
-        <Animated.View entering={fadeIn} exiting={fadeOut} key={`${line.timestamp} ${line.actor.name}`} layout={layout}>
+        <Animated.View entering={fadeIn} exiting={fadeOut} key={`${line.timestamp} ${line.actor.name}`} layout={spring}>
           <UpdatedLine text={updatedText(line, now)} />
         </Animated.View>
       )}
