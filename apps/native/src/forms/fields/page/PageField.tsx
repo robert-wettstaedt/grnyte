@@ -11,6 +11,7 @@ import {
   foregroundStyle,
   frame,
   hidden,
+  id,
   lineLimit,
   opacity,
 } from '@expo/ui/swift-ui/modifiers'
@@ -34,6 +35,8 @@ export function PageField(props: PageFieldProps) {
         accessibilityLabel(label),
         accessibilityValue(text),
         accessibilityHint(note ?? ''),
+        // The one inside, of `FieldRow`, is not found once the row is dropped.
+        id(name),
       ]}
       onPress={onOpen}
     >

@@ -1,11 +1,12 @@
 import type { ObservableState } from '@expo/ui'
 import { useImperativeHandle, useRef, useState } from 'react'
+import type { Focusable } from '../../check/keepFocusing'
 import { useCheck } from '../../check/useCheck'
 import type { TextFieldProps } from '../field'
 import { useVersion } from './useVersion'
 
 /** A text field's note, focus and typing. */
-export function useField<Field extends { focus: () => Promise<void> }>(
+export function useField<Field extends Focusable>(
   props: TextFieldProps,
   text: Pick<ObservableState<string>, 'get' | 'set' | 'value'>,
 ) {

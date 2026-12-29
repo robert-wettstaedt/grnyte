@@ -42,6 +42,7 @@ export function AuthPage({
       footer={terms}
       pinned={pinned ? <ActionButton {...props} /> : undefined}
       subtitle={subtitle}
+      target={form.target}
       title={title}
     >
       <CheckContext value={form.check}>{children}</CheckContext>

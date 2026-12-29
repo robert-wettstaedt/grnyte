@@ -21,6 +21,7 @@ import {
   font,
   foregroundStyle,
   frame,
+  id,
   labelStyle,
   listRowInsets,
   onSubmit,
@@ -49,7 +50,7 @@ export function TextField(props: TextFieldProps) {
   const colors = useTheme()
   const text = useNativeState(value)
   const field = useField<SecureFieldRef>(props, text)
-  const { duration, failed, focus, hidden, missed, note, onChangeText, ref, submit } = field
+  const { duration, failed, focus, hidden, note, onChangeText, ref, submit } = field
   const secret = isSecret(kind)
   const [shown, setShown] = useReveal()
   // The eye gives the focus from one native field to the other. That is not leaving the field.
@@ -82,6 +83,7 @@ export function TextField(props: TextFieldProps) {
         contentShape(shapes.rectangle()),
         onTapGesture(focus),
         listRowInsets(NO_INSETS),
+        id(name),
       ]}
       spacing={2}
     >
@@ -99,7 +101,7 @@ export function TextField(props: TextFieldProps) {
       <HStack modifiers={[frame({ minHeight: Math.ceil(22 * fontScale) })]} spacing={8}>
         <Field
           autoFocus={swapping || (props.autoFocus && !swapped)}
-          key={`${missed}${shown}`}
+          key={String(shown)}
           modifiers={[
             accessibilityIdentifier(name),
             accessibilityLabel(beside ? `${label}, ${note}` : label),

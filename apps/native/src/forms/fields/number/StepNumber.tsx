@@ -22,14 +22,10 @@ export function StepNumber(props: StepNumberProps) {
   const { label, max, min, name, step, unit, value } = props
   const colors = useTheme()
   const text = useNativeState(numberText(value, getLocale()))
-  const { failed, focus, missed, note, onFocusChange, onTextChange, ref, setNumber } = useNumber<TextFieldRef>(
-    props,
-    text,
-  )
+  const { failed, focus, note, onFocusChange, onTextChange, ref, setNumber } = useNumber<TextFieldRef>(props, text)
   return (
     <FieldRow failed={failed} label={label} name={name} note={note} onLabelPress={focus}>
       <TextField
-        key={missed}
         modifiers={[
           multilineTextAlignment('trailing'),
           monospacedDigit(),

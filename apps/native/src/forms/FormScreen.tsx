@@ -31,13 +31,19 @@ export function FormScreen({
   subtitle?: ReactElement | string
   title: string
 }) {
-  const { check, press } = useFormCheck(action, refusal)
+  const { check, press, target } = useFormCheck(action, refusal)
   const { fontScale, width } = useWindowDimensions()
   // Android's bar would cut the title: 145 for what keeps its size, 180 for a title and an action that grow with the text.
   const titleBelow = Platform.OS === 'android' && width < 145 + 180 * fontScale
   return (
     <>
-      <FormBody busy={action?.busy ?? false} moves={moves} subtitle={subtitle} title={titleBelow ? title : undefined}>
+      <FormBody
+        busy={action?.busy ?? false}
+        moves={moves}
+        subtitle={subtitle}
+        target={target}
+        title={titleBelow ? title : undefined}
+      >
         <CheckContext value={check}>{children}</CheckContext>
       </FormBody>
       <FormBar

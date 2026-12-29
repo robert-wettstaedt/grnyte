@@ -7,6 +7,7 @@ import {
   foregroundStyle,
   frame,
   hidden,
+  id,
   layoutPriority,
   onTapGesture,
 } from '@expo/ui/swift-ui/modifiers'
@@ -59,7 +60,7 @@ export function FieldRow({ below, children, failed, label, name, note, onLabelPr
     </Text>
   )
   return (
-    <VStack alignment="leading" modifiers={[frame({ alignment: 'leading', maxWidth: Infinity })]} spacing={4}>
+    <VStack alignment="leading" modifiers={[frame({ alignment: 'leading', maxWidth: Infinity }), id(name)]} spacing={4}>
       {label == null && control}
       {label != null && stacked && title}
       {label != null && stacked && control}

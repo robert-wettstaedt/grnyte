@@ -6,6 +6,7 @@ import { saveFailed } from '../feedback/haptics'
 import { m } from '../paraglide/messages'
 import type { Action } from './actions/bar'
 import { createClaim, type Check } from './fields/check/CheckContext'
+import type { Target } from './fields/check/scrollToRow'
 import { showRefusal } from './showRefusal'
 
 const NONE: Action = { label: '', onPress: () => undefined }
@@ -19,10 +20,29 @@ export function useFormCheck(action: Action = NONE, refusal: Refusal | undefined
   })
   const [asked, setAsked] = useState(0)
   const [claim] = useState(createClaim)
+  const [target, setTarget] = useState<Target>()
+  const taker = useRef<string>(undefined)
   // Not for a refusal without a press, such as of a code sent again: its field still has the focus.
   const shut = useRef(false)
   // Its identity is the check: a new object on any other render would take the focus again.
-  const check = useMemo<Check>(() => ({ asked, claim, refusal, shut: () => shut.current }), [asked, claim, refusal])
+  const check = useMemo<Check>(
+    () => ({
+      asked,
+      claim,
+      refusal,
+      show: (row) => {
+        taker.current = undefined
+        setTarget((last) => ({ ask: (last?.ask ?? 0) + 1, focused: false, row }))
+      },
+      shut: () => shut.current,
+      take: (name) => {
+        taker.current ??= name
+        setTarget((last) => last && { ...last, focused: last.row === name })
+      },
+      taker: () => taker.current,
+    }),
+    [asked, claim, refusal],
+  )
   // Runs after the fields' own effects, so a field that shows the refusal has claimed it by then.
   const tell = useEffectEvent((refused: Refusal) => {
     if (claim(check)) showRefusal(message(refused))
@@ -53,5 +73,5 @@ export function useFormCheck(action: Action = NONE, refusal: Refusal | undefined
       AccessibilityInfo.announceForAccessibility(m.form_required())
     }, 100)
   }
-  return { action, check, press }
+  return { action, check, press, target }
 }

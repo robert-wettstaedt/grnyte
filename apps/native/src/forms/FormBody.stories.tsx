@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { nothing } from '../auth/story.harness'
+import { withMedia } from '../media/stories.fixture'
 import { RouteLine } from '../route/RouteLine'
 import { FieldGroup } from './fields/group/FieldGroup'
 import { TextField } from './fields/text/TextField'
 import { FormBody } from './FormBody'
+import { RefusingForm } from './story.harness'
 
 const meta = {
   args: {
@@ -36,3 +38,5 @@ export const Card: Story = {
   },
 }
 export const LongTitle: Story = { args: { title: 'Zustiegsbeschreibung bearbeiten' } }
+/** Scroll away, then refuse a field by its button: it comes into view with its error. */
+export const Refused: Story = { decorators: [withMedia], render: () => <RefusingForm /> }

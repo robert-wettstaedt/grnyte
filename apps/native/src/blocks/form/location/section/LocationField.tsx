@@ -28,9 +28,16 @@ interface Props {
 /** Where the block is: the ways to say so, or a still map of it with what can be changed. One field of several rows. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its states have stories
 export function LocationField({ at, conflict, imperial, locating, moves, onChange, onLocate, onPick }: Props) {
-  const { note } = useCheck({ label: m.common_location(), name: 'pin', optional: true, value: at != null })
-  // Not from the start: the groups of a form that opens would slide apart (`FieldGroup`).
   const spot = JSON.stringify(at)
+  // As text: two spots of the same place are the same.
+  const { failed, note } = useCheck({
+    empty: at == null,
+    label: m.common_location(),
+    name: 'pin',
+    optional: true,
+    value: spot,
+  })
+  // Not from the start: the groups of a form that opens would slide apart (`FieldGroup`).
   const [first] = useState(spot)
   const [changed, setChanged] = useState(false)
   if (!changed && spot !== first) setChanged(true)
@@ -49,6 +56,8 @@ export function LocationField({ at, conflict, imperial, locating, moves, onChang
       )}
       {at == null && (
         <LocationRow
+          failed={failed}
+          field="pin"
           icon="map-pin"
           key="choose"
           label={m.blocks_add_chooseOnMap()}
@@ -63,7 +72,16 @@ export function LocationField({ at, conflict, imperial, locating, moves, onChang
         </LocationPicture>
       )}
       {at != null && (
-        <LocationRow icon="map-pin" key="adjust" label={m.common_adjust()} name="location-map" onPress={onPick} />
+        <LocationRow
+          failed={failed}
+          field="pin"
+          icon="map-pin"
+          key="adjust"
+          label={m.common_adjust()}
+          name="location-map"
+          note={failed ? note : undefined}
+          onPress={onPick}
+        />
       )}
       {at != null && (
         <ToggleField

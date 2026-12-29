@@ -9,9 +9,18 @@ import type { LocationRowProps } from './row'
 
 /** As `LocationRow.tsx`: Material's list item on the ground of the form's fields. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its states have stories
-export function LocationRow({ busy = false, destructive, icon, label, name, note, onPress }: LocationRowProps) {
+export function LocationRow({
+  busy = false,
+  destructive,
+  failed = false,
+  icon,
+  label,
+  name,
+  note,
+  onPress,
+}: LocationRowProps) {
   const colors = useTheme()
-  const { box } = useFieldLook(false)
+  const { box } = useFieldLook(failed)
   const ink = destructive ? colors.error : colors.text
   return (
     // Clipped for the ripple.
@@ -35,7 +44,7 @@ export function LocationRow({ busy = false, destructive, icon, label, name, note
           </ListItem.HeadlineContent>
           {note != null && (
             <ListItem.SupportingContent>
-              <Text color={colors.muted} style={{ typography: 'bodySmall' }}>
+              <Text color={failed ? colors.error : colors.muted} style={{ typography: 'bodySmall' }}>
                 {note}
               </Text>
             </ListItem.SupportingContent>
