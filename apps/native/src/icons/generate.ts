@@ -33,21 +33,20 @@ export async function generate(): Promise<Record<string, string>> {
   const lucide = sorted(entries.map(([, entry]) => entry.lucide))
   const md = sorted(entries.flatMap(([, entry]) => entry.md ?? []))
   const filled = sorted(entries.flatMap(([, entry]) => (entry.filled ? entry.md : [])))
-  const drawables = sorted(entries.flatMap(([, entry]) => (entry.sf && entry.md ? entry.md : [])))
 
   const files = {
     'drawables.ts':
       HEADER +
       // The order the import lint asks for: own files last, `close_fullscreen.xml` before `close.xml`.
-      [...drawables.map((name) => [`_${name}`, name]), ...filled.map((name) => [`_${name}_fill`, `${name}_fill`])]
+      [...md.map((name) => [`_${name}`, name]), ...filled.map((name) => [`_${name}_fill`, `${name}_fill`])]
         .map(
           ([as, name]) =>
             `import ${as} from '${isOwn(name) ? '../../assets/icons' : '@expo/material-symbols'}/${name}.xml'\n`,
         )
         .sort((a, b) => Number(b.includes('@expo')) - Number(a.includes('@expo')) || fileOf(a).localeCompare(fileOf(b)))
         .join('') +
-      `\n/** Vector drawables for native controls, by Material Symbol name. */\n` +
-      `export const MD_DRAWABLES: Record<string, number> = ${record(drawables.map((name) => `${key(name)}: _${name}`))}\n` +
+      `\n/** Vector drawables by Material Symbol name. */\n` +
+      `export const MD_DRAWABLES: Record<string, number> = ${record(md.map((name) => `${key(name)}: _${name}`))}\n` +
       `\nexport const MD_FILLED_DRAWABLES: Record<string, number> = ${record(filled.map((name) => `${key(name)}: _${name}_fill`))}\n`,
     'generated.ts':
       HEADER +

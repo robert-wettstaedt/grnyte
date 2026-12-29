@@ -1,4 +1,5 @@
 // Written by `npm run icons -w @grnyte/native` from the shared icon list. Do not edit.
+import _add_reaction from '@expo/material-symbols/add_reaction.xml'
 import _add from '@expo/material-symbols/add.xml'
 import _alternate_email from '@expo/material-symbols/alternate_email.xml'
 import _arrow_back from '@expo/material-symbols/arrow_back.xml'
@@ -6,6 +7,7 @@ import _arrow_forward from '@expo/material-symbols/arrow_forward.xml'
 import _bolt from '@expo/material-symbols/bolt.xml'
 import _bookmark from '@expo/material-symbols/bookmark.xml'
 import _calendar_today from '@expo/material-symbols/calendar_today.xml'
+import _camping from '@expo/material-symbols/camping.xml'
 import _chat_bubble from '@expo/material-symbols/chat_bubble.xml'
 import _check from '@expo/material-symbols/check.xml'
 import _chevron_left from '@expo/material-symbols/chevron_left.xml'
@@ -19,7 +21,9 @@ import _content_copy from '@expo/material-symbols/content_copy.xml'
 import _crown from '@expo/material-symbols/crown.xml'
 import _delete from '@expo/material-symbols/delete.xml'
 import _description from '@expo/material-symbols/description.xml'
+import _devices from '@expo/material-symbols/devices.xml'
 import _directions_car from '@expo/material-symbols/directions_car.xml'
+import _drag_indicator from '@expo/material-symbols/drag_indicator.xml'
 import _drive_file_move from '@expo/material-symbols/drive_file_move.xml'
 import _dynamic_feed from '@expo/material-symbols/dynamic_feed.xml'
 import _edit_square from '@expo/material-symbols/edit_square.xml'
@@ -32,6 +36,7 @@ import _format_bold from '@expo/material-symbols/format_bold.xml'
 import _format_italic from '@expo/material-symbols/format_italic.xml'
 import _group from '@expo/material-symbols/group.xml'
 import _groups from '@expo/material-symbols/groups.xml'
+import _hide_image from '@expo/material-symbols/hide_image.xml'
 import _history from '@expo/material-symbols/history.xml'
 import _hourglass_empty from '@expo/material-symbols/hourglass_empty.xml'
 import _how_to_reg from '@expo/material-symbols/how_to_reg.xml'
@@ -43,6 +48,7 @@ import _keyboard_arrow_up from '@expo/material-symbols/keyboard_arrow_up.xml'
 import _landscape from '@expo/material-symbols/landscape.xml'
 import _layers from '@expo/material-symbols/layers.xml'
 import _lightbulb from '@expo/material-symbols/lightbulb.xml'
+import _link_off from '@expo/material-symbols/link_off.xml'
 import _link from '@expo/material-symbols/link.xml'
 import _list from '@expo/material-symbols/list.xml'
 import _local_parking from '@expo/material-symbols/local_parking.xml'
@@ -99,15 +105,17 @@ import _my_location_fill from '../../assets/icons/my_location_fill.xml'
 import _play_arrow_fill from '../../assets/icons/play_arrow_fill.xml'
 import _star_fill from '../../assets/icons/star_fill.xml'
 
-/** Vector drawables for native controls, by Material Symbol name. */
+/** Vector drawables by Material Symbol name. */
 export const MD_DRAWABLES: Record<string, number> = {
   add: _add,
+  add_reaction: _add_reaction,
   alternate_email: _alternate_email,
   arrow_back: _arrow_back,
   arrow_forward: _arrow_forward,
   bolt: _bolt,
   bookmark: _bookmark,
   calendar_today: _calendar_today,
+  camping: _camping,
   chat_bubble: _chat_bubble,
   check: _check,
   chevron_left: _chevron_left,
@@ -122,7 +130,9 @@ export const MD_DRAWABLES: Record<string, number> = {
   crown: _crown,
   delete: _delete,
   description: _description,
+  devices: _devices,
   directions_car: _directions_car,
+  drag_indicator: _drag_indicator,
   drive_file_move: _drive_file_move,
   dynamic_feed: _dynamic_feed,
   edit_square: _edit_square,
@@ -135,6 +145,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   format_italic: _format_italic,
   group: _group,
   groups: _groups,
+  hide_image: _hide_image,
   history: _history,
   hourglass_empty: _hourglass_empty,
   how_to_reg: _how_to_reg,
@@ -147,6 +158,7 @@ export const MD_DRAWABLES: Record<string, number> = {
   layers: _layers,
   lightbulb: _lightbulb,
   link: _link,
+  link_off: _link_off,
   list: _list,
   local_parking: _local_parking,
   location_off: _location_off,
