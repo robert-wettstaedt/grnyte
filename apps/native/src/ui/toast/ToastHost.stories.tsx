@@ -32,7 +32,6 @@ export const BelowARefusal: StoryObj<typeof meta> = {
       <RefusalCard
         onDiscard={() => {}}
         onDismiss={() => {}}
-        onShare={() => {}}
         refusal={{ args: '{}', id: 'w1', message: '{"message":"error_server_title"}', name: 'favorites.set' }}
       />
     ),

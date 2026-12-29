@@ -11,3 +11,4 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 export const Busy: Story = { args: { busy: true } }
+export const Done: Story = { args: { done: { label: 'Copied', shown: true }, label: 'Copy' } }

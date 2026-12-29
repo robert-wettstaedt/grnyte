@@ -6,20 +6,19 @@ import { refusalLines } from '../../sync/refusal'
 import { MAX_TEXT_SCALE } from '../a11y/textScale'
 import { TEXT_SIZE, ToastSurface, useToastColors } from '../toast/surface'
 import { ToastAction } from '../toast/ToastAction'
+import { CopyAction } from './CopyAction'
 
 /** One refused write: what was not saved and why, with the ways forward. */
 export function RefusalCard({
   onDiscard,
   onDismiss,
   onOpen,
-  onShare,
   refusal,
 }: {
   onDiscard: () => void
   onDismiss: () => void
   /** Left out where no form can show it again. */
   onOpen?: () => void
-  onShare: (text: string) => void
   refusal: Refusal
 }) {
   const { text: color } = useToastColors()
@@ -41,11 +40,8 @@ export function RefusalCard({
         </View>
       </View>
       <View style={styles.actions}>
-        {/* shortcut: the words go out through the share sheet, until a build has the clipboard for a Copy button (#1475). */}
         {/* Open brings its own words back, but not those of the writes that wait with it. */}
-        {text == null || (onOpen != null && dependents == null) ? null : (
-          <ToastAction label={m.share_share()} onPress={() => onShare(text)} testID="refusalShare" />
-        )}
+        {text == null || (onOpen != null && dependents == null) ? null : <CopyAction text={text} />}
         {writes == null && dependents == null ? (
           <ToastAction label={m.queued_dismiss()} onPress={onDismiss} testID="refusalDismiss" />
         ) : (

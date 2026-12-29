@@ -6,7 +6,7 @@ const refusal = { args: '{}', id: 'w1', message: '{"message":"error_server_title
 const route = { kind: 'route', name: 'Midnight Lightning', page: 'routes:1' } as const
 
 const meta = {
-  args: { onDiscard: () => {}, onDismiss: () => {}, onShare: () => {}, refusal },
+  args: { onDiscard: () => {}, onDismiss: () => {}, refusal },
   component: RefusalCard,
   decorators: [
     (Story) => (

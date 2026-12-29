@@ -210,7 +210,7 @@ The notice of a refused new ascent SHALL offer "Open" while its route is on the 
 #### Scenario: Route is gone
 
 - **WHEN** the route of the refused ascent was deleted meanwhile
-- **THEN** the notice has no "Open", and the notes can still be shared
+- **THEN** the notice has no "Open", and the notes can still be copied
 
 #### Scenario: Normal new ascent
 
