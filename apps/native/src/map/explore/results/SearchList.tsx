@@ -16,10 +16,12 @@ interface Props {
   onLeave?: () => void
   /** Puts a recent search into the field. Left out, the recent searches do not show. */
   onPick?: (text: string) => void
+  /** Whether the reader had scrolled this list, which goes back there. */
+  scrolled?: () => boolean
 }
 
 /** What the map's search found, from the device, or the recent searches while the field is empty. */
-export function SearchList({ announce, heading, onLeave, onPick }: Props) {
+export function SearchList({ announce, heading, onLeave, onPick, scrolled }: Props) {
   const { found, search } = useExplore()
   const { goTo, open } = usePlacesOpen()
   const db = usePowerSync()
@@ -54,6 +56,7 @@ export function SearchList({ announce, heading, onLeave, onPick }: Props) {
       pending={found.pending}
       query={found.search ?? ''}
       results={found.results}
+      scrolled={scrolled}
       state={found.state}
     />
   )

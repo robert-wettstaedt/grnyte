@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
+import { ScrollView } from 'react-native'
 import type { Result } from './find'
 import { ResultList } from './ResultList'
 
@@ -22,6 +23,13 @@ const meta = {
     state: 'results',
   },
   component: ResultList,
+  decorators: [
+    (Story) => (
+      <ScrollView>
+        <Story />
+      </ScrollView>
+    ),
+  ],
 } satisfies Meta<typeof ResultList>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -36,3 +44,5 @@ export const MoreThanShown: Story = {
     results: Array.from({ length: 63 }, (_, id) => ({ ...RESULTS[3], id, name: `Egg Dyno ${id + 1}` })),
   },
 }
+/** The next answer is awaited: the rows that fill the window, and no more until it is there. */
+export const MoreThanShownTypingOn: Story = { args: { ...MoreThanShown.args, pending: true } }

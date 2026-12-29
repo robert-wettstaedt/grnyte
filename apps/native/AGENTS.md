@@ -185,8 +185,10 @@ By concern, no barrels:
 - `src/map/place/list/`: a list that can get long is a FlashList, which builds only the rows in reach. It hands the
   component of a row to another one, so a row with a photo or a fade is keyed by its item (`PlaceCell`), and what a row
   shows of its neighbours is part of its item (`cellsOf`). Before its rows change it needs
-  `prepareForLayoutAnimationRender`, or it scrolls to keep the visible ones in place. ESLint refuses a new `FlatList` or
-  `SectionList`, and a `LinkCard` of more than 20 rows warns in development. Nothing catches a `.map()` of your own.
+  `prepareForLayoutAnimationRender`, or it scrolls to keep the visible ones in place. A list with a small limit, like the
+  50 results of the search, is no FlashList: it builds its rows a few at a time with `useBuildSteps`. ESLint refuses a
+  new `FlatList` or `SectionList`, and a `LinkCard` of more than 20 rows warns in development. Nothing catches a `.map()`
+  of your own.
 - `src/ui/motion/`: the spring that new motion uses, without bounce. With reduced motion it jumps. Colors may use a
   Reanimated transition instead, with duration 0 under reduced motion. So does the place of a row in a FlashList
   (`useSlide`), with the curve of that spring: an animated style would be a frame late. Only the logo on the welcome page passes

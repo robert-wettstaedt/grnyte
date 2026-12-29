@@ -78,7 +78,7 @@ export function PlacePage({ current, id, place }: Props) {
         style={{ opacity: covered || (!results && details === undefined) ? 0 : 1 }}
         viewport={viewport}
       >
-        {results && <SearchList announce={heard} heading={false} />}
+        {results && <SearchList announce={heard} heading={false} scrolled={() => scrolls.current.has(id)} />}
         {/* The page of the results has no details either. The view keeps the notice at the top: see `SearchNotice`. */}
         {!results && details === null && (
           <View>

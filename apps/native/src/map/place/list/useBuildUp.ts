@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
 import { Platform } from 'react-native'
+import { useBuildSteps } from '../../../loading/useBuildSteps'
 
 /** About what a sheet at half height shows. Android's list is as high as the full one, and would build all of that. */
 const FIRST = 4
@@ -14,17 +14,10 @@ const BACK = 250
  *  last one is there. In the end about forty rows are ready on either side, so that scrolling builds none. */
 // fallow-ignore-next-line complexity -- CRAP only: no hook runner; measured on a phone
 export function useBuildUp(id: number, filled: boolean, { back, free }: { back: boolean; free: boolean }) {
-  const [now, setNow] = useState({ id, step: 0 })
-  if (now.id !== id) setNow({ id, step: 0 })
-  useEffect(() => {
-    if (!filled || now.step === STEPS) return
-    // A task of its own, so that what is built shows and touches are heard in between.
-    const wait = setTimeout(() => setNow({ id: now.id, step: now.step + 1 }), 32)
-    return () => clearTimeout(wait)
-  }, [filled, now])
+  const step = useBuildSteps(id, filled, STEPS)
   return {
-    drawDistance: (back ? BACK : 0) + now.step * DISTANCE,
+    drawDistance: (back ? BACK : 0) + step * DISTANCE,
     // One that comes back needs all of them to get there, and one that is scrolled would end too early.
-    rows: Platform.OS === 'ios' || back || free || now.step === STEPS ? undefined : FIRST + now.step * STEP,
+    rows: Platform.OS === 'ios' || back || free || step === STEPS ? undefined : FIRST + step * STEP,
   }
 }
