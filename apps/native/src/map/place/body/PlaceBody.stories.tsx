@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { ScrollView } from 'react-native'
 import { ActionRow } from '../../../actions/ActionRow'
+import { withMedia } from '../../../media/stories.fixture'
+import { ROW_TOPO, ROW_TOPO_GONE } from '../../../topo/drawing/stories.fixture'
 import { GroupPage } from '../../../ui/group.fixture'
 import { DistanceLine } from '../../location/line/DistanceLine'
 import { CoordinatesRow } from './coordinates/CoordinatesRow'
@@ -9,7 +11,13 @@ import { PlaceBody } from './PlaceBody'
 
 const nothing = () => undefined
 const names = (kind: 'area' | 'block', count: number): PlaceLink[] =>
-  Array.from({ length: count }, (_, i) => ({ key: `${kind}-${i + 1}`, kind, name: `${kind} ${i + 1}` }))
+  Array.from({ length: count }, (_, i) => ({
+    key: `${kind}-${i + 1}`,
+    kind,
+    name: `${kind} ${i + 1}`,
+    // The last block has no photo.
+    topo: kind === 'block' && i + 1 < count ? { view: ROW_TOPO.view } : undefined,
+  }))
 const route = (id: number, name: string, gradeFk?: number, rating = 0): RouteLink => ({
   gradeFk,
   id,
@@ -37,8 +45,8 @@ const meta = {
       kind: 'block',
       parent: north,
       routes: [
-        route(1, 'Arête', 21, 2),
-        route(2, 'Left crack', 12),
+        { ...route(1, 'Arête', 21, 2), topo: ROW_TOPO },
+        { ...route(2, 'Left crack', 12), topo: ROW_TOPO_GONE },
         route(3, 'The long way around the roof', undefined, 1),
       ],
     },
@@ -46,6 +54,7 @@ const meta = {
     onOpen: nothing,
   },
   component: PlaceBody,
+  decorators: [withMedia],
   render: (args) => (
     <ScrollView>
       <GroupPage>

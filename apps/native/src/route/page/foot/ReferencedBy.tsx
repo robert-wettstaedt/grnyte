@@ -15,8 +15,8 @@ export function ReferencedBy({ onOpen, references }: Props) {
       <SectionHeading title={m.reference_referencedBy()} />
       <LinkCard
         links={references.map((reference) => {
-          const { id, kind, name, within } = reference
-          return { key: `${kind}-${id}`, kind, name, onPress: () => onOpen(reference), within }
+          const { id, kind, name, topo, within } = reference
+          return { key: `${kind}-${id}`, kind, name, onPress: () => onOpen(reference), topo, within }
         })}
       />
     </>

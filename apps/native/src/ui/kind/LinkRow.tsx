@@ -3,12 +3,13 @@ import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { LoadingText } from '../../loading/LoadingText'
-import { TINT_WASH } from '../../theme/roles'
 import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
+import type { RowTopo } from '../../topo/data/topoQuery'
 import { LARGE_TEXT, MAX_TEXT_SCALE } from '../a11y/textScale'
 import { GROUP, groupRow, PICTURE_GAP, SEPARATOR } from '../group'
 import { useRowGround } from './rowGround'
+import { RowPicture } from './RowPicture'
 
 interface Props {
   /** The card draws the ground, not the row. */
@@ -21,7 +22,7 @@ interface Props {
   facts?: string
   /** Its place in its card. Left out, it is the only row. */
   first?: boolean
-  /** What it is, as a picture (`kindOf`). */
+  /** What it is, as a picture (`kindOf`), where there is no photo. */
   icon: IconName
   last?: boolean
   /** Nothing while it loads. */
@@ -30,11 +31,16 @@ interface Props {
   /** What only a screen reader says, such as `end` in words. */
   spoken?: string
   testID: string
+  /** Its photo. */
+  topo?: RowTopo
 }
 
-const TILE = 36
+/** The photo or the icon's tile. */
+const PICTURE = 42
+/** How much of it counts for the height of the row. */
+const PICTURE_ROOM = 36
 
-/** An area, a block or a route as a row of a card that opens it: its icon on a tile, its name and what it is. */
+/** An area, a block or a route as a row of a card that opens it: its photo or its icon, its name and what it is. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function LinkRow({
   bare = false,
@@ -48,8 +54,9 @@ export function LinkRow({
   onPress,
   spoken,
   testID,
+  topo,
 }: Props) {
-  const { border, muted, selected, tint } = useTheme()
+  const { border, muted, selected } = useTheme()
   const ground = useRowGround()
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   return (
@@ -65,9 +72,8 @@ export function LinkRow({
         <>
           {!bare && <View style={[StyleSheet.absoluteFill, ground]} />}
           {pressed && <View style={[StyleSheet.absoluteFill, { backgroundColor: selected }]} />}
-          <View style={styles.tile}>
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: tint, opacity: TINT_WASH }]} />
-            <Icon color={tint} name={icon} size={18} />
+          <View style={styles.picture}>
+            <RowPicture icon={icon} loading={name == null} size={PICTURE} topo={topo} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             {name == null ? (
@@ -95,6 +101,7 @@ export function LinkRow({
 
 const styles = StyleSheet.create({
   name: { fontSize: 17, lineHeight: 22 },
+  picture: { height: PICTURE, marginVertical: (PICTURE_ROOM - PICTURE) / 2, width: PICTURE },
   row: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -103,13 +110,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: GROUP.padding,
     paddingVertical: 11,
   },
-  separator: { left: GROUP.padding + TILE + PICTURE_GAP },
-  tile: {
-    alignItems: 'center',
-    borderRadius: 10,
-    height: TILE,
-    justifyContent: 'center',
-    overflow: 'hidden',
-    width: TILE,
-  },
+  separator: { left: GROUP.padding + PICTURE + PICTURE_GAP },
 })

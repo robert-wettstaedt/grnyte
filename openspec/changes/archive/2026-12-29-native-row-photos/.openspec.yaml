@@ -1,0 +1,17 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1763
+x-paths:
+  - apps/native/src/ui/kind/**
+  - apps/native/src/topo/picture/**
+  - apps/native/src/topo/drawing/stories.fixture.ts
+  - apps/native/src/map/place/body/PlaceBody.tsx
+  - apps/native/src/map/place/body/PlaceBody.stories.tsx
+  - apps/native/src/route/section/BelongsTo.tsx
+  - apps/native/src/route/section/BelongsTo.stories.tsx
+  - apps/native/src/route/page/RouteBody.tsx
+  - apps/native/src/route/page/RouteScreen.tsx
+  - apps/native/src/route/page/RouteBody.stories.tsx
+  - apps/native/src/route/page/foot/ReferencedBy.tsx
+  - apps/native/src/route/page/foot/ReferencedBy.stories.tsx
+  - apps/native/AGENTS.md

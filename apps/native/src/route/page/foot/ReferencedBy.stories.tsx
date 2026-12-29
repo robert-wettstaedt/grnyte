@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
+import { withMedia } from '../../../media/stories.fixture'
+import { ROW_TOPO } from '../../../topo/drawing/stories.fixture'
 import { GroupPage } from '../../../ui/group.fixture'
 import { ReferencedBy } from './ReferencedBy'
 import type { Reference } from './references'
@@ -6,8 +8,8 @@ import type { Reference } from './references'
 const nothing = () => undefined
 const PLACES: Reference[] = [
   { id: 1, kind: 'sector', name: 'Quarry', within: undefined },
-  { id: 2, kind: 'block', name: 'Moss Wall', within: 'Quarry' },
-  { id: 3, kind: 'route', name: 'Arc of the roof', within: 'Moss Wall' },
+  { id: 2, kind: 'block', name: 'Moss Wall', topo: { view: ROW_TOPO.view }, within: 'Quarry' },
+  { id: 3, kind: 'route', name: 'Arc of the roof', topo: ROW_TOPO, within: 'Moss Wall' },
 ]
 
 const meta = {
@@ -19,6 +21,7 @@ const meta = {
         <Story />
       </GroupPage>
     ),
+    withMedia,
   ],
 } satisfies Meta<typeof ReferencedBy>
 export default meta

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { ShownContext } from '../../../loading/screen/LoadingScreen'
-import { useMedia } from '../../../media/access'
 import { MediaImage } from '../../../media/image/MediaImage'
 import { SWAP } from '../../../ui/motion/useLayoutMotion'
 import { drawingOf, spaceOf, type LineInput } from '../../drawing/draw'
@@ -22,15 +21,15 @@ type Props = {
 }
 
 const FADE = 200
+const PIXELS = 256
 /** Of a stroke's width in the viewer, which would cover the rock at this size. */
 const THIN = 0.6
 const quiet = () => undefined
 
-/** A topo as the small picture at the start of a row. A screen reader does not hear it: the row says what it is. */
+/** A topo as the small picture at the start of a row. A screen reader does not hear it: the row says what it is. Keyed by the photo's path. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function TopoThumbnail({ line, missing, size, topo }: Props) {
-  const { photo } = useMedia()
-  const { arrived, aspect, missing: gone, onFailed, onLoaded } = usePhotoLoad(topo.path)
+  const { arrived, aspect, missing: gone, onFailed, onLoaded, source } = usePhotoLoad(topo.path, PIXELS)
   const space = spaceOf(topo, aspect)
   // An old line in pixels has its place only on a photo of a stored size that fits it.
   const drawn = line != null && canEditPoints(line.points, topo.width, topo.height) ? line : undefined
@@ -53,13 +52,11 @@ export function TopoThumbnail({ line, missing, size, topo }: Props) {
       >
         {/* The row's words are there: nobody has to hear that its picture loads. */}
         <ShownContext value={quiet}>
-          <PhotoGround arrived={arrived || gone} fade={FADE} key={topo.path} missing={false} />
+          <PhotoGround arrived={arrived || gone} fade={FADE} missing={false} />
         </ShownContext>
       </Animated.View>
       {gone && <Animated.View entering={SWAP.entering}>{missing}</Animated.View>}
       <Animated.View
-        // Another topo's photo starts unseen again, at once.
-        key={topo.path}
         style={{
           left,
           opacity: arrived ? 1 : 0,
@@ -74,7 +71,7 @@ export function TopoThumbnail({ line, missing, size, topo }: Props) {
             fit="cover"
             onFailed={onFailed}
             onLoaded={onLoaded}
-            source={photo(topo.path, 256)}
+            source={source}
             style={StyleSheet.absoluteFill}
           />
         </TopoDrawing>

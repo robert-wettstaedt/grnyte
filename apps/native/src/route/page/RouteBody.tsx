@@ -31,7 +31,9 @@ interface Props {
 export function RouteBody({ actions, description, distance, onBlock, parent, route, topo }: Props) {
   const { group } = useGroupColors()
   const of = route ?? parent
-  const blockRow = <BelongsTo kind="block" name={of?.block.name} onPress={onBlock} region={of?.region} />
+  const blockRow = (
+    <BelongsTo kind="block" name={of?.block.name} onPress={onBlock} region={of?.region} topo={of?.block.topo} />
+  )
   if (route == null)
     return (
       <View style={{ gap: 16 }}>

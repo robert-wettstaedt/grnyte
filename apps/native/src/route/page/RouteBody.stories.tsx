@@ -4,7 +4,7 @@ import { ActionRow } from '../../actions/ActionRow'
 import { DistanceLine } from '../../map/location/line/DistanceLine'
 import { MarkdownText } from '../../markdown/text/MarkdownText'
 import { withMedia } from '../../media/stories.fixture'
-import { LINES } from '../../topo/drawing/stories.fixture'
+import { LINES, ROW_TOPO } from '../../topo/drawing/stories.fixture'
 import { TopoPicture } from '../../topo/picture/TopoPicture'
 import { GroupPage } from '../../ui/group.fixture'
 import type { RoutePage } from '../data/routePage'
@@ -13,7 +13,7 @@ import { RouteBody } from './RouteBody'
 
 const nothing = () => undefined
 const route: RoutePage = {
-  block: { id: 1, name: 'Moss Wall' },
+  block: { id: 1, name: 'Moss Wall', topo: { view: ROW_TOPO.view } },
   createdBy: 1,
   description: '',
   firstAscents: [{ name: 'Mira', userId: 1 }],

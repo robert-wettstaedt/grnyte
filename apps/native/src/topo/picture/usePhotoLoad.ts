@@ -7,21 +7,30 @@ interface Load {
   aspect?: number
   /** The attempt that failed: with a new session or connection `MediaImage` tries again. */
   failed?: string
-  path: string
 }
 
-/** Whether a topo's photo is there, on its way or missing, from what its `MediaImage` reports. `seen`: its shape from an earlier visit. */
-// fallow-ignore-next-line complexity -- CRAP only: no component runner; the stories of both pictures draw it
-export function usePhotoLoad(path: string, seen?: number) {
-  const { attempt } = useMedia()
-  const [last, setLast] = useState<Load | undefined>(seen == null ? undefined : { arrived: true, aspect: seen, path })
-  // Another photo's says nothing about this one.
-  const load = last?.path === path ? last : undefined
+/** The shape of each photo that was here, per size: it is there at once when a page or a row draws it again. */
+const SEEN = new Map<string, number>()
+
+/**
+ * A topo's photo in a size: its source, and whether it is there, on its way or missing, from what its `MediaImage` reports.
+ * Whoever calls it is keyed by the path: another photo starts anew.
+ */
+export function usePhotoLoad(path: string, pixels: 256 | 1024) {
+  const { attempt, photo } = useMedia()
+  const name = `${pixels} ${path}`
+  const [seen] = useState(() => SEEN.get(name))
+  const [load, setLoad] = useState<Load>({ arrived: seen != null, aspect: seen })
   return {
-    arrived: load?.arrived ?? false,
-    aspect: load?.aspect,
-    missing: load?.failed === attempt,
-    onFailed: () => setLast({ arrived: false, aspect: load?.aspect, failed: attempt, path }),
-    onLoaded: (aspect: number) => setLast({ arrived: true, aspect, path }),
+    ...load,
+    missing: load.failed === attempt,
+    onFailed: () => setLoad({ arrived: false, aspect: load.aspect, failed: attempt }),
+    onLoaded: (aspect: number) => {
+      SEEN.set(name, aspect)
+      setLoad({ arrived: true, aspect })
+    },
+    /** It was there before this was drawn. */
+    seen: seen != null,
+    source: photo(path, pixels),
   }
 }

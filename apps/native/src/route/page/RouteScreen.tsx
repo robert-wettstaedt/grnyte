@@ -101,6 +101,7 @@ export function RouteScreen() {
                         topo={
                           best ? (
                             <TopoPicture
+                              key={best.view.path}
                               lines={best.view.lines}
                               marked={best.line.id}
                               onOpen={() =>
