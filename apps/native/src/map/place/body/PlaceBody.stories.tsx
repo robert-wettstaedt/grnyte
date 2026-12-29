@@ -24,6 +24,7 @@ const meta = {
   args: {
     actions: (
       <ActionRow
+        menu={{ entries: ['report'], onSelect: nothing }}
         onDirections={nothing}
         onShare={nothing}
         onShowOnMap={nothing}

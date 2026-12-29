@@ -9,7 +9,7 @@ start and temporary screens only.
 By concern, no barrels:
 
 - `src/actions/`: the action row and more menu of every place and route screen. `rules/` says who sees what and what an
-  entry is called; `tile/` draws both as native buttons, one look for all.
+  entry is called; `tile/` draws both as native buttons: tiles with the word under the icon on iOS, Material's buttons on Android.
 - `src/app/`: expo-router routes. `_layout.tsx` wraps everything in the theme (`src/theme/AppTheme.tsx`), runs the
   start guard and puts the screens into `src/start/SignedIn.tsx`, the one provider of the database and the collections.
   The root, the tabs and each tab's stack name an `anchor` in `unstable_settings`, or a page opened by a link from a
@@ -92,7 +92,7 @@ By concern, no barrels:
   on its way or unavailable, because a 0 may only show once ascents and routes have synced. `Avatar` is every
   climber's letter on a disc, in rows too; `null` is someone who can no longer be named.
 - `src/areas/form/`, `src/blocks/form/`: the forms that edit an area or a sector and a block, opened from the place's more
-  menu (`PlaceMenu`). Each brings its read, its save, who may edit and its texts to `src/forms/edit/`, the form for a name and a
+  menu (`usePlaceMenu`). Each brings its read, its save, who may edit and its texts to `src/forms/edit/`, the form for a name and a
   description. A block's location is one more value of it, `pin` (`src/blocks/form/location/`: its rows in `section/`, the page
   with the map in `LocationMap`, which "Move on the map" shows too). A page over a form brings its own layers and credits
   routes (`LayersPage`, `CreditsPage`, `useMapSheet`): Explore's take the open place's sheet away.

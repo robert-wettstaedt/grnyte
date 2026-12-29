@@ -1,22 +1,32 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { StyleSheet, useWindowDimensions, View } from 'react-native'
+import type { ComponentProps } from 'react'
 import { switchedOn } from '../feedback/haptics'
 import { m } from '../paraglide/messages'
-import { rowActions, type ActionScreen, type RowAction } from './rules/entries'
+import { rowActions, type ActionScreen, type MenuEntry, type PossibleAction } from './rules/entries'
 import { ActionTile } from './tile/ActionTile'
-import { EDGE } from './tile/look'
+import { MoreMenu } from './tile/MoreMenu'
+import { TileRow } from './TileRow'
+
+/** What the person's role allows beside sharing, which the row adds. */
+export type RowMenu = {
+  /** `undefined` while the role is not known. */
+  entries: MenuEntry[] | undefined
+  onSelect: (entry: MenuEntry) => void
+}
 
 type Props = {
-  /** The more menu, always last. */
-  children?: ReactNode
   /** Absent: there is no spot to drive to. */
   onDirections?: () => void
   onShare: () => void
   /** Absent: the map cannot frame it. */
   onShowOnMap?: () => void
 } & (
-  | { /** `null` while the favorites load. */ save: null | SaveState; screen: Exclude<ActionScreen, 'parking'> }
-  | { save?: undefined; screen: 'parking' }
+  | {
+      menu: RowMenu
+      /** `null` while the favorites load. */
+      save: null | SaveState
+      screen: Exclude<ActionScreen, 'parking'>
+    }
+  | { menu?: undefined; save?: undefined; screen: 'parking' }
 )
 
 /** Read from the device's own row: a queued save changes it at once, and a refused one takes it back. */
@@ -29,23 +39,33 @@ type SaveState = {
 
 type Tile = ComponentProps<typeof ActionTile>
 
-/** The actions under a place's or route's header, the same for every role: Directions stands out, or else Favorite. */
-export function ActionRow({ children, onDirections, onShare, onShowOnMap, save, screen }: Props) {
-  const tiles: Partial<Record<RowAction, Tile>> = {
+/** The actions under a place's or route's header: Directions stands out, and what a role allows is in the menu. */
+export function ActionRow({ menu, onDirections, onShare, onShowOnMap, save, screen }: Props) {
+  const tiles: Partial<Record<PossibleAction, Tile>> = {
     ...(onDirections && { directions: { icon: 'navigation', label: m.common_directions(), onPress: onDirections } }),
-    ...(onShowOnMap && { 'show-on-map': { icon: 'map-pin', label: m.map_showOnMap(), onPress: onShowOnMap } }),
+    ...(onShowOnMap && {
+      'show-on-map': { icon: 'map-pin', label: m.map_label(), labelled: true, onPress: onShowOnMap },
+    }),
     save: saveTile(save),
     share: { icon: 'share', label: m.share_share(), onPress: onShare },
   }
-  const actions = rowActions(screen, Object.keys(tiles) as RowAction[])
-  const gap = (useWindowDimensions().width < NARROW ? 5 : GAP) - 2 * EDGE
+  const entries = menu ? menu.entries : []
+  const actions = rowActions(screen, Object.keys(tiles) as PossibleAction[], entries)
   return (
-    <View style={[styles.row, { gap: Math.max(0, gap) }]}>
-      {actions.map((action, index) => (
-        <ActionTile key={action} {...(tiles[action] as Tile)} labelled={index === 0} />
-      ))}
-      {children}
-    </View>
+    <TileRow>
+      {actions.map((action, index) =>
+        action === 'more' ? (
+          <MoreMenu
+            entries={['share', ...(entries ?? [])]}
+            key={action}
+            onSelect={(entry) => (entry === 'share' ? onShare() : menu?.onSelect(entry))}
+            screen={screen}
+          />
+        ) : (
+          <ActionTile key={action} {...(tiles[action] as Tile)} {...(index === 0 && { labelled: true, main: true })} />
+        ),
+      )}
+    </TileRow>
   )
 }
 
@@ -63,9 +83,3 @@ function saveTile(save: null | SaveState | undefined): Tile {
     selected: saved,
   }
 }
-
-const GAP = 8
-// Narrower than this, five buttons fit side by side only with less space between them.
-const NARROW = 390
-
-const styles = StyleSheet.create({ row: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -EDGE } })

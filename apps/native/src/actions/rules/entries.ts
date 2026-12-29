@@ -24,13 +24,15 @@ export type MenuEntry =
   | 'reorder-blocks'
   | 'report'
 
-export type RowAction = 'directions' | 'save' | 'share' | 'show-on-map'
+/** What a screen can offer in its row, before the menu takes share in. */
+export type PossibleAction = 'directions' | 'save' | 'share' | 'show-on-map'
+export type RowAction = 'more' | PossibleAction
 
 type Access = readonly RegionAccess[]
 type Row = { createdBy: null | number; regionFk: number }
 
-const PLACE_ROW: RowAction[] = ['directions', 'show-on-map', 'save', 'share']
-const ROW_ACTIONS: Record<ActionScreen, RowAction[]> = {
+const PLACE_ROW: PossibleAction[] = ['directions', 'show-on-map', 'save', 'share']
+const ROW_ACTIONS: Record<ActionScreen, PossibleAction[]> = {
   area: ['save', 'show-on-map', 'share'],
   block: PLACE_ROW,
   parking: ['directions', 'show-on-map', 'share'],
@@ -63,11 +65,17 @@ export function blockMenu(access: Access, userId: number | undefined, block: Row
   ])
 }
 
-/** The action row, the same for every role. The first is the main button: Directions, or else Favorite. */
-export function rowActions(screen: ActionScreen, possible: RowAction[]): RowAction[] {
+/** The action row. The first is the main button: Directions, or else Favorite. Share is in the menu, or in its place
+ *  where the role allows no entry. While the role is not known (`undefined`) there is a menu, as for nearly everyone. */
+export function rowActions(
+  screen: ActionScreen,
+  possible: PossibleAction[],
+  entries: MenuEntry[] | undefined,
+): RowAction[] {
   const row = ROW_ACTIONS[screen].filter((action) => possible.includes(action))
   const main = row.includes('directions') ? 'directions' : 'save'
-  return [...row.filter((action) => action === main), ...row.filter((action) => action !== main)]
+  const ordered = [...row.filter((action) => action === main), ...row.filter((action) => action !== main)]
+  return ordered.map((action) => (action === 'share' && entries?.length !== 0 ? 'more' : action))
 }
 
 export const parkingMenu = (access: Access, parking: { regionFk: number }): MenuEntry[] =>

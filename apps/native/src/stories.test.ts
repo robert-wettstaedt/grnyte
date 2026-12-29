@@ -16,7 +16,6 @@ const NO_LOOK = [
   join('map', 'place', 'body', 'coordinates', 'PlaceCoordinates.tsx'),
   join('map', 'place', 'body', 'PlaceActions.tsx'),
   join('map', 'place', 'body', 'PlaceDistance.tsx'),
-  join('map', 'place', 'body', 'PlaceMenu.tsx'),
   join('map', 'place', 'body', 'PlacePage.tsx'),
   join('map', 'place', 'panel', 'PlacePanel.tsx'),
   join('map', 'place', 'PlaceStack.tsx'),

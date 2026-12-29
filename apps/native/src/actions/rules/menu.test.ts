@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import type { ActionScreen, MenuEntry } from './entries'
-import { menuGroups, menuItem } from './menu'
+import type { ActionScreen } from './entries'
+import { menuGroups, menuItem, type MenuAction } from './menu'
 
 test.each<[ActionScreen, string]>([
   ['area', 'Delete area'],
@@ -12,7 +12,7 @@ test.each<[ActionScreen, string]>([
   expect(menuItem('delete', screen)).toEqual({ destructive: true, icon: 'trash', label })
 })
 
-test.each<[MenuEntry, string]>([
+test.each<[MenuAction, string]>([
   ['add-parking', 'Add parking'],
   ['edit', 'Edit'],
   ['edit-line', 'Edit line'],
@@ -22,13 +22,14 @@ test.each<[MenuEntry, string]>([
   ['move-on-map', 'Move on the map'],
   ['reorder-blocks', 'Reorder blocks'],
   ['report', 'Report…'],
+  ['share', 'Share'],
 ])('%s reads "%s" and is not red', (entry, label) => {
   const item = menuItem(entry, 'block')
   expect(item.label).toBe(label)
   expect(item.destructive).toBeUndefined()
 })
 
-test.each<[MenuEntry[], MenuEntry[][]]>([
+test.each<[MenuAction[], MenuAction[][]]>([
   [
     ['edit', 'merge', 'delete', 'report'],
     [
@@ -37,8 +38,13 @@ test.each<[MenuEntry[], MenuEntry[][]]>([
     ],
   ],
   [['edit'], [['edit']]],
+  [
+    ['share', 'edit', 'report'],
+    [['share'], ['edit'], ['report']],
+  ],
+  [['share'], [['share']]],
   [['report'], [['report']]],
   [[], []],
-])('%j sets deleting and reporting apart', (entries, groups) => {
+])('%j sets sharing, deleting and reporting apart', (entries, groups) => {
   expect(menuGroups(entries)).toEqual(groups)
 })

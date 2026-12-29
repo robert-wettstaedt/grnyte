@@ -33,7 +33,7 @@ When the map's route filter is active, rows it excludes SHALL be dimmed and list
 
 ### Requirement: Save, share, directions and show on map work on every screen that has them
 
-Save SHALL store the place or route for the person and show its state; while the device is offline it SHALL be unavailable. Share SHALL open the system share sheet with the item's grnyte link. Directions SHALL open Apple Maps on iOS and let any installed map app answer on Android. Show on map SHALL move the map to the item under the map's camera rules. A parking spot SHALL offer directions as its main action, and show on map and share beside it, without save.
+Save SHALL store the place or route for the person and show its state; while the device is offline it SHALL be unavailable. Share SHALL open the system share sheet with the item's grnyte link; it is the first entry of the more menu, or a button of the row where there is no menu. Directions SHALL open Apple Maps on iOS and let any installed map app answer on Android. Show on map SHALL move the map to the item under the map's camera rules. A parking spot SHALL offer directions as its main action, and show on map and share beside it, without save.
 
 #### Scenario: Directions on Android
 

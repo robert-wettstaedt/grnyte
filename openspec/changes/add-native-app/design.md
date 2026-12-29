@@ -1246,19 +1246,20 @@ when the sheet settles.
 
 Four places, the same on every screen:
 
-1. **Action row** in the body, under the header: Show on map, Directions (labelled "Maps"), Save,
-   Share. The same for every role. Directions appears where the PWA's `DirectionsButton` does (a
-   place with parking or a location). The row maps the PWA's `ActionBar` with `EntityTools`.
-2. **More menu**, the last item of the action row: the screen's role-dependent entries (edit, move,
-   merge, delete, report). It is hidden when the person's role has no entry. iOS: a pull-down
+1. **Action row** in the body, under the header: Directions, Map (show on map), Favorite, More.
+   Directions appears where the PWA's `DirectionsButton` does (a place with parking or a location).
+   On iOS each is a tile of equal width with its icon over its word; on Android the first
+   action and Map are buttons with a word, the others icon buttons. The capability `interface/native-actions` holds
+   the details.
+2. **More menu**, the last item of the action row: Share, then the screen's role-dependent entries
+   (edit, move, merge, delete, report). Where the role has no entry, Share is a button in its place. iOS: a pull-down
    `Menu`; Android: `DropdownMenu`. This replaces the "`MoreMenu` as `Stack.Toolbar.Menu`" row of
    decision 16 for place and route screens: the header holds title, facts and close only.
 3. **Pill**: previous, position, next, and the primary action (decision 26).
 4. **Inline**, in the section it acts on: Select on a list, the pin warning, the media tile, an
    ascent row's menu.
 
-**Parking** has no pill and no Save; Directions is the wide button, Show on map and Share are small
-beside it.
+**Parking** has no pill, no Save and no menu: Directions, Map and Share.
 
 **Who sees what.** The roles are the PWA's (`region_user`: read; `region_maintainer`: read and edit;
 `region_admin`: read, edit, delete, admin; the region's owner is an admin). The rules come from the
@@ -1271,13 +1272,13 @@ screens.
 Creator: maintainer on a row they created; Admin: `region_admin` or owner; "later" names the change
 that builds the screen):
 
-| Screen  | Action row                            | More menu                                                                                                                 | Pill                                                        | Inline                                                                                                                                                                                 |
-| ------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Area    | Show on map, Save, Share (all)        | Edit, Move to (Maint., Creator, Admin); Merge, Delete (Creator, Admin); Report (User, Maint.); later: editors, moderation | siblings; Add area (Maint., Creator, Admin; later: editors) | Select sub-areas (editors); edit history (moderation)                                                                                                                                  |
-| Sector  | Show on map, Maps, Save, Share        | Add parking, Edit, Reorder blocks, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.)         | siblings; Add block                                         | Routes or Topos view (all); pin warning, Select blocks (editors); edit history                                                                                                         |
-| Block   | Show on map, Maps, Save, Share        | Edit topos, Edit, Move on the map, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.)         | siblings; Add route                                         | topo viewer link (all); pin warning, add topos, Select routes (editors); edit history                                                                                                  |
-| Parking | Directions (wide), Show on map, Share | Delete (Admin)                                                                                                            | none                                                        | copy coordinates (all)                                                                                                                                                                 |
-| Route   | Show on map, Maps, Save, Share        | Edit, Edit line, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.)                           | siblings; Log ascent (all; later: logbook)                  | topo viewer link, see all ascents (all); draw route, pin warning, add media (editors); ascent row edit or delete (own; Admin any; logbook), report (others'; moderation); edit history |
+| Screen  | Action row                          | More menu                                                                                                                 | Pill                                                        | Inline                                                                                                                                                                                 |
+| ------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Area    | Save, Show on map, More (all)       | Edit, Move to (Maint., Creator, Admin); Merge, Delete (Creator, Admin); Report (User, Maint.); later: editors, moderation | siblings; Add area (Maint., Creator, Admin; later: editors) | Select sub-areas (editors); edit history (moderation)                                                                                                                                  |
+| Sector  | Directions, Show on map, Save, More | Add parking, Edit, Reorder blocks, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.)         | siblings; Add block                                         | Routes or Topos view (all); pin warning, Select blocks (editors); edit history                                                                                                         |
+| Block   | Directions, Show on map, Save, More | Edit topos, Edit, Move on the map, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.)         | siblings; Add route                                         | topo viewer link (all); pin warning, add topos, Select routes (editors); edit history                                                                                                  |
+| Parking | Directions, Show on map, Share      | none yet; later: Delete (Admin)                                                                                           | none                                                        | copy coordinates (all)                                                                                                                                                                 |
+| Route   | Directions, Show on map, Save, More | Edit, Edit line, Move to (Maint. and up); Merge, Delete (Creator, Admin); Report (User, Maint.)                           | siblings; Log ascent (all; later: logbook)                  | topo viewer link, see all ascents (all); draw route, pin warning, add media (editors); ascent row edit or delete (own; Admin any; logbook), report (others'; moderation); edit history |
 
 Report never shows to a row's author or to an admin (`canReport`); the creator of a block therefore
 sees no report entry.

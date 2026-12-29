@@ -3,22 +3,21 @@ import { accessibilityLabel, buttonStyle } from '@expo/ui/swift-ui/modifiers'
 import type { SFSymbol } from 'expo-symbols'
 import { nativeIcon } from '../../icons/nativeIcon'
 import { m } from '../../paraglide/messages'
-import type { ActionScreen, MenuEntry } from '../rules/entries'
-import { menuGroups, menuItem } from '../rules/menu'
-import { useTileLook } from './look'
-import { tileShape } from './shape'
+import type { ActionScreen } from '../rules/entries'
+import { menuGroups, menuItem, type MenuAction } from '../rules/menu'
+import { useTileColors } from './look/colors'
+import { tileShape } from './look/shape'
 import { TileFace } from './TileFace'
 
-type Props = { entries: MenuEntry[]; onSelect: (entry: MenuEntry) => void; screen: ActionScreen }
+type Props = { entries: MenuAction[]; onSelect: (entry: MenuAction) => void; screen: ActionScreen }
 
-/** The row's last tile: a pull-down menu with what the person's role allows, or nothing. Android has its own file. */
+/** The row's last tile: a pull-down menu with sharing and what the person's role allows. Android has its own file. */
 export function MoreMenu({ entries, onSelect, screen }: Props) {
-  const { host, look } = useTileLook({})
-  if (entries.length === 0) return null
+  const { fill, ink } = useTileColors().plain
   return (
-    <Host ignoreSafeArea="all" matchContents={{ vertical: true }} style={host}>
+    <Host ignoreSafeArea="all" matchContents={{ vertical: true }}>
       <Menu
-        label={<TileFace icon="more" ink={look.ink} label={m.common_more()} modifiers={tileShape(look)} />}
+        label={<TileFace icon="more" ink={ink} label={m.common_more()} modifiers={tileShape(fill)} />}
         modifiers={[buttonStyle('plain'), accessibilityLabel(m.common_more())]}
       >
         {menuGroups(entries).map((group) => (

@@ -8,6 +8,7 @@ import {
   rowActions,
   type ActionScreen,
   type MenuEntry,
+  type PossibleAction,
   type RowAction,
 } from './entries'
 
@@ -88,17 +89,28 @@ describe('the more menu', () => {
 })
 
 describe('the action row', () => {
-  const EVERY: RowAction[] = ['directions', 'save', 'share', 'show-on-map']
-  test.each<[ActionScreen, RowAction[], RowAction[]]>([
-    ['area', EVERY, ['save', 'show-on-map', 'share']],
-    ['sector', EVERY, ['directions', 'show-on-map', 'save', 'share']],
-    ['block', EVERY, ['directions', 'show-on-map', 'save', 'share']],
-    ['route', EVERY, ['directions', 'show-on-map', 'save', 'share']],
-    ['parking', EVERY, ['directions', 'show-on-map', 'share']],
-    ['block', ['save', 'share'], ['save', 'share']],
-    ['parking', ['save', 'share'], ['share']],
-    ['sector', ['save', 'share', 'show-on-map'], ['save', 'show-on-map', 'share']],
+  const EVERY: PossibleAction[] = ['directions', 'save', 'share', 'show-on-map']
+  test.each<[ActionScreen, PossibleAction[], RowAction[]]>([
+    ['area', EVERY, ['save', 'show-on-map', 'more']],
+    ['sector', EVERY, ['directions', 'show-on-map', 'save', 'more']],
+    ['block', EVERY, ['directions', 'show-on-map', 'save', 'more']],
+    ['route', EVERY, ['directions', 'show-on-map', 'save', 'more']],
+    ['block', ['save', 'share'], ['save', 'more']],
+    ['sector', ['save', 'share', 'show-on-map'], ['save', 'show-on-map', 'more']],
   ])('of %s with %j, the main button first', (screen, possible, actions) => {
-    expect(rowActions(screen, possible)).toEqual(actions)
+    expect(rowActions(screen, possible, ['report'])).toEqual(actions)
+  })
+
+  test('has share in the place of an empty menu', () => {
+    expect(rowActions('block', EVERY, [])).toEqual(['directions', 'show-on-map', 'save', 'share'])
+  })
+
+  test('has the menu while the role is not known', () => {
+    expect(rowActions('block', EVERY, undefined)).toEqual(['directions', 'show-on-map', 'save', 'more'])
+  })
+
+  test('of parking ends with share and has no save', () => {
+    expect(rowActions('parking', EVERY, [])).toEqual(['directions', 'show-on-map', 'share'])
+    expect(rowActions('parking', ['save', 'share'], [])).toEqual(['share'])
   })
 })

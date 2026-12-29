@@ -30,11 +30,21 @@ const route: RoutePage = {
   spot: undefined,
   tags: ['slab', 'highball', 'morning shade'],
 }
+const menu = { entries: ['report' as const], onSelect: nothing }
 const save = { count: 4, onToggle: nothing, saved: false }
 
 const meta = {
   args: {
-    actions: <ActionRow onDirections={nothing} onShare={nothing} onShowOnMap={nothing} save={save} screen="route" />,
+    actions: (
+      <ActionRow
+        menu={menu}
+        onDirections={nothing}
+        onShare={nothing}
+        onShowOnMap={nothing}
+        save={save}
+        screen="route"
+      />
+    ),
     description: (
       <MarkdownText
         grades={[]}
@@ -73,7 +83,7 @@ export const OneRegion: Story = { args: { route: { ...route, region: undefined }
 /** Nothing but its name is known. */
 export const Bare: Story = {
   args: {
-    actions: <ActionRow onShare={nothing} save={{ ...save, count: 0 }} screen="route" />,
+    actions: <ActionRow menu={menu} onShare={nothing} save={{ ...save, count: 0 }} screen="route" />,
     description: undefined,
     distance: undefined,
     route: { ...route, firstAscents: [], firstAscentYear: undefined, region: undefined, tags: [] },

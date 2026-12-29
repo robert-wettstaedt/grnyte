@@ -2,9 +2,11 @@ import type { SymbolIconName } from '@grnyte/shared/theme/icons'
 import { m } from '../../paraglide/messages'
 import type { ActionScreen, MenuEntry } from './entries'
 
+/** What the menu holds: what a role allows, and sharing, which everyone may. */
+export type MenuAction = 'share' | MenuEntry
 type MenuItem = { destructive?: true; icon: SymbolIconName; label: string }
 
-const ITEMS: Record<Exclude<MenuEntry, 'delete'>, { icon: SymbolIconName; label: () => string }> = {
+const ITEMS: Record<Exclude<MenuAction, 'delete'>, { icon: SymbolIconName; label: () => string }> = {
   'add-parking': { icon: 'parking', label: m.areas_addParkingLocation },
   edit: { icon: 'edit', label: m.common_edit },
   'edit-line': { icon: 'route', label: m.topos_editLine },
@@ -14,6 +16,7 @@ const ITEMS: Record<Exclude<MenuEntry, 'delete'>, { icon: SymbolIconName; label:
   'move-on-map': { icon: 'map-pin', label: m.blocks_move },
   'reorder-blocks': { icon: 'arrow-up-down', label: m.blocks_order_title },
   report: { icon: 'flag', label: m.reports_entry },
+  share: { icon: 'share', label: m.share_share },
 }
 
 const DELETE_LABELS: Record<ActionScreen, () => string> = {
@@ -25,13 +28,12 @@ const DELETE_LABELS: Record<ActionScreen, () => string> = {
 }
 
 /** How the more menu draws an entry. */
-export const menuItem = (entry: MenuEntry, screen: ActionScreen): MenuItem =>
+export const menuItem = (entry: MenuAction, screen: ActionScreen): MenuItem =>
   entry === 'delete'
     ? { destructive: true, icon: 'trash', label: DELETE_LABELS[screen]() }
     : { icon: ITEMS[entry].icon, label: ITEMS[entry].label() }
 
-const isLast = (entry: MenuEntry) => entry === 'delete' || entry === 'report'
+const groupOf = (entry: MenuAction) => (entry === 'share' ? 0 : entry === 'delete' || entry === 'report' ? 2 : 1)
 
-/** The entries in the groups the menu shows: deleting and reporting stand apart. No group is empty. */
-export const menuGroups = (entries: MenuEntry[]) =>
-  [entries.filter((entry) => !isLast(entry)), entries.filter(isLast)].filter((group) => group.length > 0)
+export const menuGroups = (entries: MenuAction[]) =>
+  [0, 1, 2].map((group) => entries.filter((entry) => groupOf(entry) === group)).filter((group) => group.length > 0)
