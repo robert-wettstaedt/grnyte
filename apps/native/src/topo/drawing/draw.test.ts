@@ -44,6 +44,21 @@ test('a start hold two lines share is drawn once, in the colour of the later one
   ])
 })
 
+test('a line from before is marked as one and leaves the start holds to the lines of today', () => {
+  const { holds, lines } = draw([
+    line(-1, 'M0.5,0.8 L0.3,0.2 Z', { ghost: true }),
+    line(-2, 'M0.1,0.8 L0.1,0.2 Z', { ghost: true }),
+    line(1, 'M0.5,0.8 L0.5,0.2 Z', { gradeFk: 3 }),
+  ])
+  expect(lines.map(({ color, ghost }) => [color, ghost ?? false])).toEqual([
+    [UNGRADED_COLOR, true],
+    [UNGRADED_COLOR, true],
+    [GRADE_COLORS[0], false],
+  ])
+  expect(holds).toMatchObject([{ color: GRADE_COLORS[0], ids: [1], x: 1000, y: 800 }])
+  expect(holds).toHaveLength(1)
+})
+
 test('the number hangs under the start and stays inside the frame', () => {
   const [high, low, none] = draw([
     line(1, 'M0.5,0.5 L0.5,0.2 Z', { number: 1 }),

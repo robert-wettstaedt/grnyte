@@ -1,4 +1,5 @@
 import type { CardLine } from '@grnyte/shared/entities/feed/event/card/line'
+import type { ChangeTopo } from '@grnyte/shared/entities/feed/event/change/change'
 import type { MarkdownReference } from '@grnyte/shared/markdown/remark-references'
 import { StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
@@ -9,6 +10,7 @@ import { ChangeValue } from './ChangeValue'
 import { ChangedMap } from './location/ChangedMap'
 import { ChangedText } from './text/ChangedText'
 import { spokenText, textOf } from './text/runs'
+import { ChangedTopo } from './topo/ChangedTopo'
 import { labelOf, spokenChange, valuesOf, type ChangeReader } from './values'
 
 interface Props {
@@ -19,14 +21,15 @@ interface Props {
   line: string
   reader: ChangeReader
   references?: readonly MarkdownReference[]
+  topos?: ReadonlyMap<number, ChangeTopo>
 }
 
 /** What one edit changed: the label, and at the end the old and the new value. They go below it where they do not fit,
- *  as a text always does. A position has its map below. */
+ *  as a text always does. A position has its map below, a topo its photo. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function ChangeRow({ edited, first, ground, last, line, reader, references = [] }: Props) {
+export function ChangeRow({ edited, first, ground, last, line, reader, references = [], topos }: Props) {
   const { muted, text } = useTheme()
-  const change = changeOf(edited)
+  const change = changeOf(edited, topos)
   const label = labelOf(change)
   const shown = change.kind === 'prose' ? textOf(change, references) : undefined
   const values = change.kind === 'prose' ? {} : valuesOf(change, reader)
@@ -55,6 +58,7 @@ export function ChangeRow({ edited, first, ground, last, line, reader, reference
         </View>
       )}
       {change.kind === 'location' && change.points.length > 0 && <ChangedMap points={change.points} />}
+      {change.kind === 'topo' && change.image && <ChangedTopo lines={change.lines} photo={change.image} />}
       {SEPARATOR && !last && <View style={[SEPARATOR, { backgroundColor: line, left: GROUP.padding }]} />}
     </View>
   )

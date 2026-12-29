@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { MediaImage } from '../../media/image/MediaImage'
 import { LOADED, withMedia } from '../../media/stories.fixture'
 import { drawingOf } from './draw'
-import { LINES } from './stories.fixture'
+import { EDITED, LINES } from './stories.fixture'
 import { TopoDrawing } from './TopoDrawing'
 
 const BOX = { height: 300, width: 360 }
@@ -33,6 +33,8 @@ export const Marked: Story = { args: { drawing: drawingOf(LINES, SPACE, BOX), ma
 /** Shared with line 1: the hold stays with it. */
 export const MarkedSharedHold: Story = { args: { drawing: drawingOf(LINES, SPACE, BOX), marked: 1 } }
 export const OneLine: Story = { args: { drawing: drawingOf(LINES.slice(4), SPACE, BOX) } }
+/** Dashed where a line was before an edit. */
+export const Edited: Story = { args: { drawing: drawingOf(EDITED, SPACE, BOX) } }
 export const Small: Story = {
   args: {
     box: { height: 90, width: 120 },

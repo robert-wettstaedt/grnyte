@@ -13,13 +13,16 @@ import { usePhotoLoad } from './usePhotoLoad'
 type Props = {
   lines: LineInput[]
   /** The line of the route whose page this is. */
-  marked: number | undefined
-  onOpen: () => void
+  marked?: number
+  /** Without it the picture stands still in a row of a list, which says what it shows. */
+  onOpen?: () => void
   topo: { height: number | undefined; path: string; width: number | undefined }
 }
 
 /** An upright photo stays this high, so that it does not fill the page. As on the web. */
 const MAX_HEIGHT = 352
+/** In a row. A 4:3 photo then fills the row on most phones, and most of it shows in a sheet at half height. */
+const ROW_HEIGHT = 264
 /** The words on the photo grow no further, or they would cover it and each other. */
 const GROWS = 1.5
 const PIXELS = 1024
@@ -35,16 +38,21 @@ export function TopoPicture({ lines, marked, onOpen, topo }: Props) {
   const fade = still || seen ? 0 : 300
   const space = spaceOf(topo, told)
   const aspect = space == null ? 4 / 3 : space.width / space.height
+  const highest = onOpen ? MAX_HEIGHT : ROW_HEIGHT
   return (
     <Pressable
       accessibilityLabel={missing ? `${m.routes_openTopo()}, ${missingWords(online)}` : m.routes_openTopo()}
       accessibilityRole="button"
+      accessible={onOpen != null}
       android_ripple={{ color: '#ffffff40', foreground: true }}
+      disabled={onOpen == null}
+      focusable={onOpen != null}
       onLayout={({ nativeEvent: { layout } }) => setBox({ height: layout.height, width: layout.width })}
       onPress={onOpen}
       style={({ pressed }) => [
         styles.picture,
-        { aspectRatio: aspect, maxHeight: MAX_HEIGHT, maxWidth: MAX_HEIGHT * aspect },
+        { aspectRatio: aspect, maxHeight: highest, maxWidth: highest * aspect },
+        !onOpen && styles.row,
         pressed && process.env.EXPO_OS === 'ios' && { opacity: 0.7 },
       ]}
       testID="topoPicture"
@@ -70,9 +78,11 @@ export function TopoPicture({ lines, marked, onOpen, topo }: Props) {
           </Text>
         </View>
       )}
-      <View style={[styles.label, styles.open]}>
-        <Icon color="#fff" name="maximize" size={16} />
-      </View>
+      {onOpen && (
+        <View style={[styles.label, styles.open]}>
+          <Icon color="#fff" name="maximize" size={16} />
+        </View>
+      )}
     </Pressable>
   )
 }
@@ -102,5 +112,6 @@ const styles = StyleSheet.create({
     width: 32,
   },
   picture: { alignSelf: 'center', borderRadius: 12, overflow: 'hidden', width: '100%' },
+  row: { alignSelf: 'flex-start', borderRadius: 8 },
   words: { color: '#fff', flexShrink: 1, fontSize: 13, fontWeight: '600', lineHeight: 18 },
 })

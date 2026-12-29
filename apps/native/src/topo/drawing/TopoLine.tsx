@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { Circle, G, Path, Text } from 'react-native-svg'
 import type { DrawnLine } from './draw'
 
@@ -7,17 +6,18 @@ export const CASING = '#0000008c'
 
 /** One route's bracket, line, end marker and number. `dp` is a screen dp in the drawing's units. */
 export function TopoLine({ dp, line, unit }: { dp: number; line: DrawnLine; unit: number }) {
-  const { badge, bracket, color, d, marker } = line
+  const { badge, bracket, color, d, ghost, marker } = line
   const stroke = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
   return (
     <G>
       {[bracket, d, marker].map(
         (path, index) =>
           path !== '' && (
-            <Fragment key={index}>
+            // The end marker is too small for dashes: an arrow would lose a leg.
+            <G key={index} strokeDasharray={ghost && path !== marker ? [9 * dp, 7 * dp] : undefined}>
               <Path {...stroke} d={path} stroke={CASING} strokeWidth={6 * dp} />
               <Path {...stroke} d={path} stroke={color} strokeWidth={3 * dp} />
-            </Fragment>
+            </G>
           ),
       )}
       {badge != null && (

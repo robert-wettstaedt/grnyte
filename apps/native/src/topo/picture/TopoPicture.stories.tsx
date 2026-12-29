@@ -32,3 +32,12 @@ export const AnotherLine: Story = { args: { marked: 5 } }
 export const NoStoredSize: Story = { args: { topo: { ...PHOTO, height: undefined, width: undefined } } }
 export const PhotoMissing: Story = { args: { topo: { ...PHOTO, path: '/fail.jpg' } } }
 export const Offline: Story = { args: { topo: { ...PHOTO, path: '/fail.jpg' } }, decorators: [withMediaOffline] }
+/** It stands still in a row of a list. */
+export const InARow: Story = { args: { marked: undefined, onOpen: undefined } }
+export const InARowUpright: Story = {
+  args: { marked: undefined, onOpen: undefined, topo: { ...PHOTO, height: 4000, width: 3000 } },
+}
+export const InARowOffline: Story = {
+  args: { marked: undefined, onOpen: undefined, topo: { ...PHOTO, path: '/fail.jpg' } },
+  decorators: [withMediaOffline],
+}

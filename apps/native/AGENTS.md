@@ -125,6 +125,8 @@ By concern, no barrels:
   `ChangesRow.tsx` is the row at the end of an entry's box that opens it in a sheet. A changed text (`change/text/`) shows
   only its edited places; two texts are compared in the open sheet (`changeOf`), never for the list, since that takes
   time. A reference in it is compared by its token and named last (`textOf`).
+  A changed topo (`change/topo/`) shows its photo with the lines the edit left and the earlier ones dashed. The open sheet reads
+  all its topos at once and waits for that answer, so no row moves (`WithTopos`).
   `data/useFeed.ts` is what the page needs of the device: the entries, what is new, the next page and the saves.
   Its rules are plain functions beside it.
   `reaction/ReactionBar.tsx` is the row of emoji under each ascent: it reports what the reader holds from now on and saves
@@ -191,7 +193,8 @@ By concern, no barrels:
   turns the shared path model into what `TopoDrawing` paints with `react-native-svg`, and `drawing/hit.ts` finds the
   line a tap means by distance: the drawing takes no touch, since the zoom's gestures sit on the same view.
   `viewer/view.ts` holds what the page shows and marks; the components only draw it.
-  `picture/TopoPicture.tsx` is the still topo on a page, which leads to the viewer.
+  `picture/TopoPicture.tsx` is the still topo on a page, which leads to the viewer; without `onOpen` it is a plain
+  picture for a row.
   `picture/thumbnail/TopoThumbnail.tsx` is the one at the start of a `LinkRow`: the same drawing, larger than its tile and moved so that
   the route's line shows (`cut.ts`).
   `picture/usePhotoLoad.ts` remembers for both which photos were there, so that one drawn again does not fade in again.
