@@ -1,4 +1,6 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
+import { useState } from 'react'
+import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { useBuildSteps } from '../../../loading/useBuildSteps'
 import { useLater } from '../../../loading/useLater'
 import { m } from '../../../paraglide/messages'
 import { ThemedText } from '../../../theme/ThemedText'
@@ -7,6 +9,7 @@ import { MAX_TEXT_SCALE } from '../../../ui/a11y/textScale'
 import { SearchNotice } from '../../../ui/notice/SearchNotice'
 import type { Result, stateOf } from './find'
 import { ResultRow } from './ResultRow'
+import { LAST_STEP, rowsAt, SHOWN } from './shown'
 
 interface Props {
   /** Reads out that nothing was found. */
@@ -21,11 +24,11 @@ interface Props {
   /** The text that `results` answer. */
   query: string
   results: readonly Result[]
+  /** Whether the reader had scrolled this list: it goes back there, and needs all its rows for it. */
+  scrolled?: () => boolean
   state: Exclude<ReturnType<typeof stateOf>, 'recents'>
 }
 
-/** More than this is not a list anyone reads: the text gets longer instead. */
-const SHOWN = 50
 /** An answer that comes sooner than this shows no waiting. */
 const BLINK_MS = 300
 
@@ -38,11 +41,15 @@ export function ResultList({
   pending = false,
   query,
   results,
+  scrolled,
   state,
 }: Props) {
   const { muted } = useTheme()
   const busy = useLater(pending ? 'busy' : '', BLINK_MS) !== '' && pending
-  const shown = results.slice(0, SHOWN)
+  const { height } = useWindowDimensions()
+  const [start] = useState(() => (scrolled?.() ? LAST_STEP : 0))
+  // Not while the next answer is awaited: rows out of view would hold up the typing.
+  const rows = rowsAt(useBuildSteps(query, state === 'results' && !pending, LAST_STEP, start), height)
   // Spoken where it stands for the whole answer: the count beside the rows is announced.
   const note = (words: string, live = true) => (
     <Text accessibilityLiveRegion={live ? 'polite' : 'none'} style={[styles.note, { color: muted }]}>
@@ -68,16 +75,18 @@ export function ResultList({
           {busy && <ActivityIndicator color={muted} size="small" />}
         </View>
       )}
-      {shown.map((result, index) => (
+      {results.slice(0, rows).map((result, index) => (
         <ResultRow
           grade={result.gradeFk == null ? undefined : gradeOf(result.gradeFk)}
           key={`${result.kind}-${result.id}`}
-          last={index === shown.length - 1}
+          last={index === Math.min(results.length, SHOWN) - 1}
           onPress={() => onOpen(result)}
           result={result}
         />
       ))}
-      {results.length > SHOWN && note(m.filter_firstAscensionistsMore({ count: results.length - SHOWN }), false)}
+      {rows === SHOWN &&
+        results.length > SHOWN &&
+        note(m.filter_firstAscensionistsMore({ count: results.length - SHOWN }), false)}
     </>
   )
 }
