@@ -1,4 +1,5 @@
 import { convertPathToPoints } from '@grnyte/shared/topo/path'
+import type { RowTopo } from '../data/topoQuery'
 import type { LineInput } from './draw'
 
 const line = (id: number, path: string, more: Partial<LineInput> = {}): LineInput => ({
@@ -18,3 +19,11 @@ export const LINES = [
   line(4, 'L0.75,0.97 L0.8,0.5 L0.72,0.2 Z'),
   line(5, 'M0.9,0.8 L0.92,0.3 Z', { gradeFk: 20 }),
 ]
+
+/** A route's in its row; without the line, a block's. */
+export const ROW_TOPO: RowTopo = {
+  line: { ...LINES[2], name: 'Arête', routeId: 3 },
+  view: { height: 3000, path: '/topo.jpg', width: 4000 },
+}
+/** Its photo does not load. */
+export const ROW_TOPO_GONE: RowTopo = { view: { ...ROW_TOPO.view, path: '/fail.jpg' } }

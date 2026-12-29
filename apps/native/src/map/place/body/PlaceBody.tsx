@@ -26,7 +26,7 @@ interface Props {
 export function PlaceBody({ actions, coordinates, details, distance, gradeOf, onOpen }: Props) {
   const { areas, blocks, kind, parent, region, routes } = details
   const routeRow = (link: RouteLink) => {
-    const { gradeFk, id, kind, name, rating } = link
+    const { gradeFk, id, kind, name, rating, topo } = link
     const grade = gradeOf(gradeFk)
     return {
       end: <RouteMarks grade={grade} gradeFk={gradeFk} rating={rating} />,
@@ -35,6 +35,7 @@ export function PlaceBody({ actions, coordinates, details, distance, gradeOf, on
       name,
       onPress: () => onOpen(link),
       spoken: [gradeFk != null && grade, ratingWords(rating)].filter(Boolean).join(', '),
+      topo,
     }
   }
   const placeRow = (link: PlaceLink) => ({ ...link, onPress: () => onOpen(link) })

@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
 import { Button } from 'react-native'
+import { withMedia } from '../../media/stories.fixture'
 import { RouteMarks } from '../../route/RouteMarks'
+import { ROW_TOPO } from '../../topo/drawing/stories.fixture'
 import { GroupPage } from '../group.fixture'
 import { LinkCard, type CardLink } from './LinkCard'
 
@@ -9,7 +11,7 @@ const onPress = () => undefined
 const links: CardLink[] = [
   { key: 'area-1', kind: 'area', name: 'North Forest', onPress },
   { key: 'area-2', kind: 'sector', name: 'Quarry', onPress },
-  { key: 'block-1', kind: 'block', name: 'Moss Wall', onPress, within: 'Quarry' },
+  { key: 'block-1', kind: 'block', name: 'Moss Wall', onPress, topo: { view: ROW_TOPO.view }, within: 'Quarry' },
   {
     end: <RouteMarks grade="8A" gradeFk={21} rating={2} />,
     key: 'route-1',
@@ -17,6 +19,7 @@ const links: CardLink[] = [
     name: 'The long way around the roof',
     onPress,
     spoken: '8A',
+    topo: ROW_TOPO,
     within: 'Moss Wall',
   },
 ]
@@ -30,6 +33,7 @@ const meta = {
         <Story />
       </GroupPage>
     ),
+    withMedia,
   ],
 } satisfies Meta<typeof LinkCard>
 export default meta
@@ -46,6 +50,7 @@ export const Alike: Story = {
       ...links[3],
       key: name,
       name,
+      topo: name === 'Slab' ? undefined : ROW_TOPO,
       within: undefined,
     })),
   },

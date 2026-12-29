@@ -1,5 +1,6 @@
 import { View } from 'react-native'
 import { m } from '../../paraglide/messages'
+import type { RowTopo } from '../../topo/data/topoQuery'
 import { kindOf, type KindName } from '../../ui/kind/kind'
 import { LinkRow } from '../../ui/kind/LinkRow'
 import { SectionHeading } from './SectionHeading'
@@ -11,10 +12,12 @@ interface Props {
   onPress: () => void
   /** For a reader of several. */
   region?: null | string
+  /** Of a block. */
+  topo?: RowTopo
 }
 
 /** What a route or a place lies in. Without the heading the row reads as a link to just any area or block. */
-export function BelongsTo({ kind, name, onPress, region }: Props) {
+export function BelongsTo({ kind, name, onPress, region, topo }: Props) {
   const { icon, word } = kindOf(kind)
   return (
     <View>
@@ -26,6 +29,7 @@ export function BelongsTo({ kind, name, onPress, region }: Props) {
         name={name}
         onPress={onPress}
         testID="parent"
+        topo={topo}
       />
     </View>
   )

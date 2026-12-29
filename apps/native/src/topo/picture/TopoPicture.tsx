@@ -22,22 +22,17 @@ type Props = {
 const MAX_HEIGHT = 352
 /** The words on the photo grow no further, or they would cover it and each other. */
 const GROWS = 1.5
+const PIXELS = 1024
 
-/** The shape of each photo that was here: the next route is often on the same one, and it stays as it is then. */
-const SEEN = new Map<string, number>()
-
-/** A topo on a page: its photo with one line marked. A press leads to the viewer. */
+/** A topo on a page: its photo with one line marked. A press leads to the viewer. Keyed by the photo's path. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function TopoPicture({ lines, marked, onOpen, topo }: Props) {
-  const { online, photo } = useMedia()
+  const { online } = useMedia()
   const still = useReducedMotion()
-  const [seen] = useState(() => {
-    const aspect = SEEN.get(topo.path)
-    return aspect == null ? undefined : { aspect, path: topo.path }
-  })
-  const fade = still || seen?.path === topo.path ? 0 : 300
   const [box, setBox] = useState<Size>()
-  const { arrived, aspect: told, missing, onFailed, onLoaded } = usePhotoLoad(topo.path, seen?.aspect)
+  const { arrived, aspect: told, missing, onFailed, onLoaded, seen, source } = usePhotoLoad(topo.path, PIXELS)
+  // The next route is often on the same photo, and it stays as it is then.
+  const fade = still || seen ? 0 : 300
   const space = spaceOf(topo, told)
   const aspect = space == null ? 4 / 3 : space.width / space.height
   return (
@@ -54,19 +49,14 @@ export function TopoPicture({ lines, marked, onOpen, topo }: Props) {
       ]}
       testID="topoPicture"
     >
-      <PhotoGround arrived={arrived} fade={fade} key={topo.path} missing={missing} />
+      <PhotoGround arrived={arrived} fade={fade} missing={missing} />
       {box != null && (
         <TopoDrawing box={box} drawing={space && drawingOf(lines, space, box)} marked={marked}>
           <MediaImage
             fit="cover"
-            // Another topo's photo would stay under these lines until its own arrives.
-            key={topo.path}
             onFailed={onFailed}
-            onLoaded={(shape) => {
-              SEEN.set(topo.path, shape)
-              onLoaded(shape)
-            }}
-            source={photo(topo.path, 1024)}
+            onLoaded={onLoaded}
+            source={source}
             style={StyleSheet.absoluteFill}
             transition={fade}
           />
