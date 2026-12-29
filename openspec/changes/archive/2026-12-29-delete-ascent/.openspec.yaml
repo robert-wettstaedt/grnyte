@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1801
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/app/media/**
+  - apps/native/src/ascents/**
+  - apps/native/src/media/viewer/**
+  - apps/native/src/route/page/ascents/**
+  - apps/native/src/ui/gaps.ts
+  - apps/native/src/ui/motion/useLayoutMotion.ts
+  - openspec/changes/add-native-app/specs/**

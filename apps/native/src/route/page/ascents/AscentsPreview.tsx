@@ -12,6 +12,10 @@ import { useLayoutMotion } from '../../../ui/motion/useLayoutMotion'
 import { SectionHeading } from '../../section/SectionHeading'
 import { SectionNote } from '../../section/SectionNote'
 import { SeeAllRow } from './SeeAllRow'
+import { useGround } from './useGround'
+
+/** The corners between two rows of a group, which the ground behind them stays clear of. */
+const INNER = groupRow(false, false).borderBottomLeftRadius
 
 interface Props {
   /** Those the page shows, newest first. Neither while they load. */
@@ -30,7 +34,7 @@ interface Props {
 export function AscentsPreview({ community, count, mine, note, onSeeAll, renderRow }: Props) {
   const { muted } = useTheme()
   const { group } = useGroupColors()
-  const { fadeIn, fadeOut, spring } = useLayoutMotion()
+  const { closeUp, fadeIn, fadeInLate, fadeOut, spring } = useLayoutMotion()
   const groups = [mine, community].filter(({ length }) => length > 0)
   const rows = groups.flatMap((ascents, at) =>
     ascents.map((ascent, index) => ({
@@ -41,6 +45,10 @@ export function AscentsPreview({ community, count, mine, note, onSeeAll, renderR
       second: at > 0 && index === 0,
     })),
   )
+  // Nothing closes over the only one: the notice stands there at once.
+  const leaving = count === 1 ? fadeOut : closeUp
+  const end = rows.at(-1)
+  const ground = useGround(end?.ascent.uuid ?? '', !!end?.first)
   return (
     <>
       <SectionHeading title={m.ascents_title()}>
@@ -56,15 +64,27 @@ export function AscentsPreview({ community, count, mine, note, onSeeAll, renderR
           <>
             {rows.map(({ ascent, second, ...place }) => (
               <Animated.View
-                entering={fadeIn}
-                exiting={fadeOut}
+                // The next one takes a place that another row may still slide over.
+                entering={place.first ? fadeIn : fadeInLate}
+                exiting={place.last ? fadeOut : leaving}
                 key={ascent.uuid}
                 layout={spring}
-                style={second && styles.second}
+                style={[styles.row, second && styles.second]}
+                {...ground.rowProps(ascent.uuid)}
               >
                 {renderRow(ascent, place)}
               </Animated.View>
             ))}
+            {/* Behind the last row. It shows while that is in its new place and "See all" still on its way. */}
+            <Animated.View layout={spring} style={styles.foot}>
+              <View
+                style={[
+                  groupRow(!!end?.first, false),
+                  styles.ground,
+                  { backgroundColor: group, height: Math.max(0, ground.height - 2 * INNER) },
+                ]}
+              />
+            </Animated.View>
             <Animated.View layout={spring}>
               <SeeAllRow count={count} onPress={onSeeAll} />
             </Animated.View>
@@ -87,6 +107,15 @@ export function AscentsPreview({ community, count, mine, note, onSeeAll, renderR
 
 const styles = StyleSheet.create({
   count: { fontSize: 15, fontVariant: ['tabular-nums'], lineHeight: 20 },
+  foot: { zIndex: -1 },
+  ground: {
+    bottom: '100%',
+    left: 0,
+    marginBottom: INNER,
+    position: 'absolute',
+    right: 0,
+  },
   loading: { paddingHorizontal: GROUP.padding, paddingVertical: 4 },
+  row: { overflow: 'hidden' },
   second: { marginTop: 12 },
 })

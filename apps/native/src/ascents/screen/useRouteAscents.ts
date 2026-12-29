@@ -1,9 +1,8 @@
 import { splitAscents } from '@grnyte/shared/entities/logbook/ascent/list'
 import { useStatus } from '@powersync/react'
-import { toMediaFile, type FileRow } from '../../media/files'
 import { isOffline } from '../../sync/read/offline'
 import { useRead } from '../../sync/read/useRead'
-import { ASCENT_FILES_SQL, ASCENTS_SQL, toAscents, type AscentRecord } from '../ascent'
+import { ASCENTS_SQL, toAscents, type RouteAscentRecord } from '../ascent'
 import { filterAscents, filterChoices, listState, type TypeFilter } from '../list/filter'
 
 /** The grade its climbers give it, as the search and the web show it. */
@@ -16,9 +15,8 @@ export function useRouteAscents(routeId: number, userId: number | undefined, fil
   const synced = (name: string) => status.forStream({ name, parameters: null })?.subscription.hasSynced === true
   const [guidebookSynced, activitySynced] = [synced('guidebook'), synced('region_activity')]
   const route = useRead<{ name: null | string; user_grade_fk: null | number }>(ROUTE_SQL, [routeId], guidebookSynced)
-  const records = useRead<AscentRecord>(ASCENTS_SQL, [routeId], activitySynced)
-  const files = useRead<FileRow>(ASCENT_FILES_SQL, [routeId], activitySynced)
-  const all = toAscents(records.data, files.data, synced('members'))
+  const records = useRead<RouteAscentRecord>(ASCENTS_SQL, [routeId], activitySynced)
+  const all = toAscents(records.data, synced('members'))
   const shown = filterAscents(all, filter)
   const state = listState({
     activitySynced,
@@ -37,12 +35,11 @@ export function useRouteAscents(routeId: number, userId: number | undefined, fil
     choices: filterChoices(all),
     gradeFk: route.data[0]?.user_grade_fk ?? undefined,
     /** Every photo and video, whatever the filter shows, in the order the viewer pages in. */
-    media: files.data.map(toMediaFile),
+    media: all.flatMap(({ files }) => files).sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? -1 : 1)),
     name: route.data[0]?.name ?? undefined,
     retry: () => {
       route.retry()
       records.retry()
-      files.retry()
     },
     /** There is no route to name, and none is on its way. */
     routeMissing: route.data[0] == null && state !== 'loading',

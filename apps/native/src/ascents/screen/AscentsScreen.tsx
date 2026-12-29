@@ -33,7 +33,7 @@ export function AscentsScreen() {
   const [filter, setFilter] = useState<Filter>('all')
   const read = useRouteAscents(Number(params.id), reader.id, filter)
   const gradeOf = useGradeOf()
-  const rowOf = useAscentRow(reader, read.media)
+  const rowOf = useAscentRow(reader, read.media, read.name)
   const linked = read.all.find(({ id }) => String(id) === params.ascent)?.uuid
   // Until the reader opens a row, the linked one is open. Another link on the same page starts anew.
   const [open, setOpen] = useState<{ link: string | undefined; uuid: string | undefined }>()

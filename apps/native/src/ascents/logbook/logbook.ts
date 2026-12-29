@@ -53,7 +53,7 @@ export function logbookState(read: {
 export function toLogbook(records: readonly LogbookRecord[], files: readonly FileRow[]): LogbookAscent[] {
   const byAscent = filesByAscent(files)
   return records.map((record) => ({
-    ...toAscent(record, byAscent, true),
+    ...toAscent(record, byAscent.get(record.nid) ?? [], true),
     route: {
       gradeFk: record.route_grade_fk ?? undefined,
       id: record.route_nid,
