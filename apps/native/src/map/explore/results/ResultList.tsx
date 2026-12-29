@@ -52,7 +52,11 @@ export function ResultList({
   const rows = rowsAt(useBuildSteps(query, state === 'results' && !pending, LAST_STEP, start), height)
   // Spoken where it stands for the whole answer: the count beside the rows is announced.
   const note = (words: string, live = true) => (
-    <Text accessibilityLiveRegion={live ? 'polite' : 'none'} style={[styles.note, { color: muted }]}>
+    <Text
+      accessibilityLiveRegion={live ? 'polite' : 'none'}
+      maxFontSizeMultiplier={MAX_TEXT_SCALE}
+      style={[styles.note, { color: muted }]}
+    >
       {words}
     </Text>
   )
