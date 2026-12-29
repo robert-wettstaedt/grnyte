@@ -97,8 +97,11 @@ By concern, no barrels:
   on its way or unavailable, because a 0 may only show once ascents and routes have synced. `Avatar` is every
   climber's letter on a disc, in rows too; `null` is someone who can no longer be named.
   `routes/useRouteRows.ts` reads the routes a section lists, by their ids and with their photo: pass the ones that show.
+  `routes/useFirstAscents.ts` gives the ids and years of the person's first ascents.
   What a section counts comes from the shared `entities/logbook/ascent/summary/`, which takes `countedOf` the logbook's days.
   The calendar's counts are `dayCounts` in `days.ts` beside it, which takes the days themselves.
+- `src/favorites/`: `useFavorites()`, the signed-in person's favorites, newest first: areas and blocks as rows, routes as ids for
+  `useRouteRows`. `all` also names those whose object is gone, and is `undefined` until everything has synced.
 - `src/areas/form/`, `src/blocks/form/`: the forms that edit an area or a sector and a block, opened from the place's more
   menu (`usePlaceMenu`). Each brings its read, its save, who may edit and its texts to `src/forms/edit/`, the form for a name and a
   description. A block's location is one more value of it, `pin` (`src/blocks/form/location/`: its rows in `section/`, the page
