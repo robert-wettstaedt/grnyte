@@ -1,8 +1,7 @@
 import { json } from '@grnyte/shared/powersync/rows'
-import { FILE_SQL, type FileRow } from '../../media/files'
 import { missing, type Read } from '../../sync/read/missing'
 import { displayName } from '../../sync/refusal'
-import { ASCENT_COLUMNS, filesByAscent, toAscent, type AscentRecord } from '../ascent'
+import { ASCENT_COLUMNS, toAscent, type AscentRecord } from '../ascent'
 import type { LogbookAscent } from './ascent'
 
 export interface LogbookRecord extends AscentRecord {
@@ -24,36 +23,28 @@ export const LOGBOOK_SQL = `select ${ASCENT_COLUMNS}, r.nid as route_nid, r.name
   from ascents a join users u on u.nid = a.created_by join routes r on r.nid = a.route_fk
   where u.auth_user_fk = ?1`
 
-/** The photos and videos of the same ascents, newest first, which is the order the viewer pages in. */
-export const LOGBOOK_FILES_SQL = `${FILE_SQL}
-  where f.ascent_fk in (select a.nid from ascents a join users u on u.nid = a.created_by
-    join routes r on r.nid = a.route_fk where u.auth_user_fk = ?1)
-  order by f.created_at desc, f.id`
-
 export type LogbookState = 'empty' | 'failed' | 'loading' | 'notDownloaded' | 'rows'
 
 type Block = { area: null | string; name: null | string; order: number }
 
-/** Rows that are there show whatever else is missing, but not before their photos, which would make them grow. */
+/** Rows that are there show whatever else is missing. */
 export function logbookState(read: {
   ascents: Read
-  files: Read
   offline: boolean
   /** How many rows there are. */
   shown: number
   /** Whether both ascents and routes have arrived on the device. */
   synced: boolean
 }): LogbookState {
-  const { ascents, files, offline, shown, synced } = read
-  if (shown > 0) return files.answered || files.failed ? 'rows' : 'loading'
+  const { ascents, offline, shown, synced } = read
+  if (shown > 0) return 'rows'
   const why = missing({ ...ascents, offline, synced })
   return why === 'gone' ? 'empty' : why
 }
 
-export function toLogbook(records: readonly LogbookRecord[], files: readonly FileRow[]): LogbookAscent[] {
-  const byAscent = filesByAscent(files)
-  return records.map((record) => ({
-    ...toAscent(record, byAscent.get(record.nid) ?? [], true),
+export const toLogbook = (records: readonly LogbookRecord[]): LogbookAscent[] =>
+  records.map((record) => ({
+    ...toAscent(record, true),
     route: {
       gradeFk: record.route_grade_fk ?? undefined,
       id: record.route_nid,
@@ -62,7 +53,6 @@ export function toLogbook(records: readonly LogbookRecord[], files: readonly Fil
       rating: record.route_rating ?? undefined,
     },
   }))
-}
 
 function placesOf(text: null | string): string[] {
   const block = json<Block>(text)

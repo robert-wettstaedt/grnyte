@@ -92,7 +92,7 @@ By concern, no barrels:
   in a pressable row) or `CollapsibleMarkdown`; both take the stored text and read names and grades from the device.
   `MarkdownText` is the renderer below them. `names/WithReferences` reads the names for any other text. The parsing and
   safety rules are the PWA's, from `@grnyte/shared`.
-- `src/profile/`: the signed-in person's page: `ProfileHeader` and its numbers. `useNumbers()` answers each as a value,
+- `src/profile/`: the signed-in person's page: `ProfileHeader`, the header of their list of ascents, and its numbers. `useNumbers()` answers each as a value,
   on its way or unavailable, because a 0 may only show once ascents and routes have synced. `Avatar` is every
   climber's letter on a disc, in rows too; `null` is someone who can no longer be named.
 - `src/areas/form/`, `src/blocks/form/`: the forms that edit an area or a sector and a block, opened from the place's more
@@ -105,11 +105,11 @@ By concern, no barrels:
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`) and asks before a delete
   (`row/askDelete.ts`), the same row for a list of one climber's own, which leads with the route
-  (`logbook/LogbookRow.tsx`), the signed-in person's ascents by day with their routes (`logbook/useLogbook.ts`), a
-  route's list with its filter (`list/`), the read of a route's ascents with their page (`screen/`) and the form that
-  logs or edits one (`form/`): one page, whose values and save come from `AscentSteps` or `AscentEditSteps`.
-  `form/device/` reads and saves both and turns a refused one into a form's values (`refusedAscent.ts`), and
-  `deleteAscent.ts` deletes one.
+  (`logbook/LogbookRow.tsx`), the signed-in person's ascents by day with their routes (`logbook/useLogbook.ts`) and as the
+  profile page's lines (`logbook/page/`), the list both kinds of page show (`list/`, with a route's filter), the read of a
+  route's ascents with their page (`screen/`) and the form that logs or edits one (`form/`): one page, whose values and
+  save come from `AscentSteps` or `AscentEditSteps`. `form/device/` reads and saves both and turns a refused one into a
+  form's values (`refusedAscent.ts`), and `deleteAscent.ts` deletes one.
   `src/route/` holds the grade tag and the stars that rows share, the line that names a form's route, the route's page
   (`page/`) with what it reads (`data/`), what its parts and the map's place sheets start with, the heading, the note and
   "Belongs to" (`section/`), a route's grade and stars at the end of a row (`RouteMarks`), and `votes/`, the
@@ -184,7 +184,8 @@ By concern, no barrels:
   `users.updateSettings`, which only the native app's queue list (`nativeQueueable`) holds.
 - `src/ui/group.ts`: the ground, corners and lines of a rounded group, for a long list that the system's own grouped list
   cannot draw. A short one is an Expo UI list.
-- `src/map/place/list/`: a list that can get long is a FlashList, which builds only the rows in reach. It hands the
+- `src/map/place/list/`: a list that can get long is a FlashList, which builds only the rows in reach. `AscentList` is still
+  a FlatList: the profile's grows only with "Show more", and its rows move without code of their own. A FlashList hands the
   component of a row to another one, so a row with a photo or a fade is keyed by its item (`PlaceCell`), and what a row
   shows of its neighbours is part of its item (`cellsOf`). Before its rows change it needs
   `prepareForLayoutAnimationRender`, or it scrolls to keep the visible ones in place. A list with a small limit, like the

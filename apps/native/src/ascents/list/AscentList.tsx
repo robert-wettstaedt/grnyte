@@ -3,6 +3,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LoadingText } from '../../loading/LoadingText'
+import type { RowLead } from '../../loading/row/Row'
 import { RowPlaceholders } from '../../loading/row/RowPlaceholders'
 import { LoadingScreen } from '../../loading/screen/LoadingScreen'
 import { COLUMN } from '../../ui/column'
@@ -12,20 +13,24 @@ import { ContentNotice } from '../../ui/notice/ContentNotice'
 import type { ContentNoticeProps } from '../../ui/notice/props'
 import { useNoticeRoom } from '../../ui/notice/useNoticeRoom'
 import type { Ascent } from '../ascent'
-import { listItems, type Item } from './items'
+import type { AscentItem } from './items'
 import { useBringIntoView } from './useBringIntoView'
 
-interface Props {
+interface Props<A extends Ascent> {
   /** The room the content leaves free at its end, for the bar. */
   bottom?: number
-  community: readonly Ascent[]
+  /** Below the rows, and moving with them. Another `key` is another one, which fades in at its place. */
+  footer?: ReactElement
   /** Above the rows and scrolling with them. */
   header?: ReactElement
+  /** The headings and rows. */
+  items: readonly AscentItem<A>[]
+  /** What the placeholders of the rows start with. */
+  lead?: RowLead
   loading?: boolean
-  mine: readonly Ascent[]
   /** Why there are no rows, in their place. */
   notice?: ContentNoticeProps
-  renderRow: (ascent: Ascent, place: { first: boolean; last: boolean }) => ReactNode
+  renderRow: (ascent: A, place: { first: boolean; last: boolean }) => ReactNode
   /** The `uuid` of the row to bring into view once, without motion: the one a link led to. */
   scrollTo?: string
 }
@@ -33,24 +38,25 @@ interface Props {
 /** Android's content starts below its bar, and its end is padded. */
 const NO_BARS = { bottom: 0, top: 0 }
 
-/** A route's ascents, the reader's own first under "Your logbook", or why there are none. */
+/** Ascents under headings, or why there are none. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
-export function AscentList({
+export function AscentList<A extends Ascent>({
   bottom = 0,
-  community,
+  footer,
   header,
+  items: lines,
+  lead,
   loading = false,
-  mine,
   notice,
   renderRow,
   scrollTo,
-}: Props) {
+}: Props<A>) {
   const { group, heading, page } = useGroupColors()
   const room = useNoticeRoom()
   const bars = useSafeAreaInsets()
   const { closeUp, fadeIn, fadeOut, spring } = useLayoutMotion()
-  const items = loading || notice ? [] : listItems(mine, community)
-  const bringIntoView = useBringIntoView<Item>(
+  const items = loading || notice ? [] : lines
+  const bringIntoView = useBringIntoView<AscentItem<A>>(
     scrollTo,
     items.findIndex(({ key }) => key === scrollTo),
     Platform.OS === 'ios' ? bars : NO_BARS,
@@ -74,12 +80,20 @@ export function AscentList({
                   <LoadingText style={GROUP_HEADING} value={undefined} width={120} />
                 </View>
                 <View style={[groupRow(true, true), styles.loading, { backgroundColor: group }]}>
-                  <RowPlaceholders lead="avatar" />
+                  <RowPlaceholders lead={lead} />
                 </View>
               </>
             ) : (
               notice && <ContentNotice {...notice} />
             )
+          }
+          ListFooterComponent={
+            // No cell, so `itemLayoutAnimation` leaves it out: it would jump over the rows that still move.
+            footer && !loading && !notice ? (
+              <Animated.View entering={fadeIn} key={footer.key} layout={spring}>
+                {footer}
+              </Animated.View>
+            ) : undefined
           }
           ListHeaderComponent={header}
           // Android would cut off rows below the new, shorter end at once, before they have moved up or faded.

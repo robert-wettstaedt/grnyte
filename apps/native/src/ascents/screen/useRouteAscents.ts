@@ -2,7 +2,7 @@ import { splitAscents } from '@grnyte/shared/entities/logbook/ascent/list'
 import { useStatus } from '@powersync/react'
 import { isOffline } from '../../sync/read/offline'
 import { useRead } from '../../sync/read/useRead'
-import { ASCENTS_SQL, toAscents, type RouteAscentRecord } from '../ascent'
+import { ASCENTS_SQL, toAscents, type AscentRecord } from '../ascent'
 import { filterAscents, filterChoices, listState, type TypeFilter } from '../list/filter'
 
 /** The grade its climbers give it, as the search and the web show it. */
@@ -15,7 +15,7 @@ export function useRouteAscents(routeId: number, userId: number | undefined, fil
   const synced = (name: string) => status.forStream({ name, parameters: null })?.subscription.hasSynced === true
   const [guidebookSynced, activitySynced] = [synced('guidebook'), synced('region_activity')]
   const route = useRead<{ name: null | string; user_grade_fk: null | number }>(ROUTE_SQL, [routeId], guidebookSynced)
-  const records = useRead<RouteAscentRecord>(ASCENTS_SQL, [routeId], activitySynced)
+  const records = useRead<AscentRecord>(ASCENTS_SQL, [routeId], activitySynced)
   const all = toAscents(records.data, synced('members'))
   const shown = filterAscents(all, filter)
   const state = listState({

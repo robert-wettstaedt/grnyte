@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1812
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/app/(tabs)/profile/index.tsx
+  - apps/native/src/app/media/*
+  - apps/native/src/ascents/**
+  - apps/native/src/feed/page/items.ts
+  - apps/native/src/media/open.ts
+  - apps/native/src/media/viewer/**
+  - apps/native/src/profile/**
+  - apps/native/src/route/page/ascents/RouteAscents.tsx

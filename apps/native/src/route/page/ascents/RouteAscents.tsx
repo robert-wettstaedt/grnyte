@@ -33,7 +33,7 @@ export function RouteAscents({ onLoading, originalGradeFk, routeId }: Props) {
   const { spring } = useLayoutMotion()
   const [open, setOpen] = useState<string>()
   const read = useRouteAscents(routeId, reader.id, 'all', true)
-  const rowOf = useAscentRow(reader, read.media, read.name)
+  const rowOf = useAscentRow(reader, read.media)
   const { grades } = useGrading()
   const scale = useGradeScale()
   const loading = ascentsLoading(read.state, scale, grades)
@@ -58,7 +58,7 @@ export function RouteAscents({ onLoading, originalGradeFk, routeId }: Props) {
         onSeeAll={() => openPage(`/routes/${routeId}/ascents`)}
         renderRow={(ascent, { first, last }) => (
           <AscentRow
-            {...rowOf(ascent)}
+            {...rowOf(ascent, read.name)}
             expanded={ascent.uuid === open}
             first={first}
             last={last}
