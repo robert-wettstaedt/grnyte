@@ -2,10 +2,13 @@ import { useState } from 'react'
 import type { Saved, SavingForm } from '../actions/saveQueued'
 import { useQueuedSave } from '../actions/useQueuedSave'
 import { useConflicts } from '../conflict/useConflicts'
+import type { Restored } from '../refused/restored'
 
 interface EditForm<Values> {
   /** The row as it is on the device now. */
   live: undefined | { pending: null | number; values: Values }
+  /** A refused edit that the form opens with; its `seed` goes before the form's. Read before the fields show. */
+  refused?: Restored<Values>
   /** The fields that differ, with the values of `seed`. */
   replaced: (seed: Values, values: Values) => Partial<Values>
   /** `was`: the fields it writes, with the values they replace. */
@@ -15,12 +18,19 @@ interface EditForm<Values> {
 }
 
 /** What a form changes of a row, its conflicts and its save, for all its pages. */
-export function useEditForm<Values extends Record<string, unknown>>({ live, replaced, save, seed }: EditForm<Values>) {
+export function useEditForm<Values extends Record<string, unknown>>({
+  live,
+  seed,
+  refused: opened = { choices: [], seed, values: seed },
+  replaced,
+  save,
+}: EditForm<Values>) {
   const [changes, setChanges] = useState<Partial<Values>>({})
-  const values = { ...seed, ...changes }
+  const values = { ...opened.values, ...changes }
   const conflicts = useConflicts<Values>({
     onChange: (change) => setChanges((current) => ({ ...current, ...change })),
-    seed,
+    opened: opened.choices,
+    seed: opened.seed,
     // A write of this device stands there until the server's copy replaces it.
     stored: live == null || live.pending === 1 ? undefined : live.values,
     values,

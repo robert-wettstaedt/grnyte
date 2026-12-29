@@ -1,0 +1,20 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1802
+x-paths:
+  - packages/shared/src/forms/**
+  - packages/shared/src/queue/queue.ts
+  - packages/shared/src/queue/queue.refused.server.test.ts
+  - apps/web/src/lib/components/forms/seed/**
+  - apps/web/src/lib/entities/logbook/ascent/form/editSeed.ts
+  - apps/web/src/lib/entities/guidebook/route/form/editSeed.ts
+  - apps/web/src/routes/(app)/areas/*/edit/+page.svelte
+  - apps/web/src/routes/(app)/blocks/*/BlockEditor.svelte
+  - apps/native/AGENTS.md
+  - apps/native/src/ascents/form/device/**
+  - apps/native/src/forms/actions/saveQueued.ts
+  - apps/native/src/forms/actions/saveQueued.test.ts
+  - apps/native/src/forms/conflict/**
+  - apps/native/src/forms/edit/**
+  - apps/native/src/forms/refused/**
+skip_specs: true

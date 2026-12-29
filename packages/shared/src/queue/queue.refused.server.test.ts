@@ -1,4 +1,4 @@
-import { createUploader, settle } from '#queue/queue'
+import { createUploader, replaceRefusal, settle } from '#queue/queue'
 import {
   closing,
   db,
@@ -181,4 +181,27 @@ describe('a refusal the app closed on', () => {
     expect(sent).toEqual([])
     expect(await stored()).toEqual([{ cause: null, id, message: 'nope' }])
   })
+})
+
+it('puts what waited on a refusal under the one that replaces it, or under what that one is under', async () => {
+  const waiting = async () =>
+    Object.fromEntries(
+      (await db.getAll<{ cause: null | string; id: string }>('select id, cause from write_outcomes')).map((row) => [
+        row.id,
+        row.cause,
+      ]),
+    )
+  const store = (id: string, cause: null | string) =>
+    db.execute(`insert into write_outcomes (id, cause, status) values (?, ?, 'refused')`, [id, cause])
+  await store('old', 'old')
+  await store('edit', 'old')
+  await store('next', null)
+  await store('route', null)
+  await store('last', 'route')
+
+  await replaceRefusal(db, 'old', 'next')
+  expect(await waiting()).toEqual({ edit: 'next', last: 'route', next: null, route: null })
+
+  await replaceRefusal(db, 'next', 'last')
+  expect(await waiting()).toEqual({ edit: 'route', last: 'route', route: null })
 })

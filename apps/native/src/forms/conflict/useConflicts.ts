@@ -21,6 +21,8 @@ import { authorOf, type Person } from './conflictWords'
 
 interface EditForm<Values> {
   onChange: (change: Partial<Values>) => void
+  /** The conflicts of a refused edit that the form opened with. They may arrive after the first render. */
+  opened: readonly Choice[]
   /** What the form opened with. */
   seed: Values
   /** The row as it is on the device now. `undefined` while the server's copy is on its way. */
@@ -31,11 +33,13 @@ interface EditForm<Values> {
 /** An edit form's fields that someone else changed meanwhile, with the choice at each. */
 export function useConflicts<Values extends Record<string, unknown>>({
   onChange,
+  opened,
   seed,
   stored,
   values,
 }: EditForm<Values>) {
-  const [held, setHeld] = useState<readonly Choice[]>([])
+  const [own, setHeld] = useState<readonly Choice[]>()
+  const held = own ?? opened
   const known = arrived(held, stored)
   if (known.some((choice, index) => choice !== held[index])) setHeld(known)
   const { id } = useReader()
@@ -66,7 +70,7 @@ export function useConflicts<Values extends Record<string, unknown>>({
     asked: asked(held) as Partial<Values>,
     fields: Object.fromEntries(fields) as FieldConflicts<Values>,
     onChange: (change: Partial<Values>) => {
-      setHeld((current) => typed(current, change))
+      setHeld((current) => typed(current ?? opened, change))
       onChange(change)
     },
     /** What the next save replaces. */

@@ -544,6 +544,19 @@ export async function queuedWrites(db: AbstractPowerSyncDatabase): Promise<numbe
   return row.n
 }
 
+/** Forgets refusal `id` of a create that was sent again and refused as write `next`. What waited on it waits on that
+ *  one now, or on the refusal that one is under. */
+export async function replaceRefusal(db: AbstractPowerSyncDatabase, id: string, next: string): Promise<void> {
+  await db.writeTransaction(async (tx) => {
+    await tx.execute(
+      `update write_outcomes set cause = (select coalesce(n.cause, n.id) from write_outcomes n where n.id = ?)
+       where cause = ? and id <> ?`,
+      [next, id, id],
+    )
+    await tx.execute('delete from write_outcomes where id = ?', [id])
+  })
+}
+
 /** Queues again, as they were stored, the writes refused with create `id`, once that create is queued again, and
  *  clears its notice. Parents first: refusals stored in one millisecond keep no order. */
 export async function requeueGroup(
@@ -565,9 +578,14 @@ export async function requeueGroup(
 }
 
 /** Forgets the answer to write `id` and the writes refused with it: read by the form that waited for it, or
- *  dismissed from the notice. */
-export async function settle(db: AbstractPowerSyncDatabase, id: string): Promise<void> {
-  await db.execute('delete from write_outcomes where id = ? or cause = ?', [id, id])
+ *  dismissed from the notice. With `writes`, the args a form showed, any other stays and gets a notice of its own. */
+export async function settle(db: AbstractPowerSyncDatabase, id: string, writes?: readonly string[]): Promise<void> {
+  const shown = writes == null ? '' : ' and args in (select value from json_each(?))'
+  await db.execute(`delete from write_outcomes where id = ? or cause = ?${shown}`, [
+    id,
+    id,
+    ...(writes == null ? [] : [JSON.stringify(writes)]),
+  ])
 }
 
 /** Forgets the answer a form showed, unless it refused an Undo whose row was dropped with writes of its own: they are

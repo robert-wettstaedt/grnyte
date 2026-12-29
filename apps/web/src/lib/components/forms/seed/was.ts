@@ -1,6 +1,5 @@
 import { changed } from '@grnyte/shared/entities/feed/event/changed'
-
-export type RefusedWrite = Record<string, unknown> & { was?: null | Record<string, unknown> }
+import type { RefusedWrite } from '@grnyte/shared/forms/was'
 
 /** A save's scalar fields (design D1). Per field named in `was`: stored equals `was` writes, stored equals
  *  the new value is already done, else a conflict. A `was` equal to `stored` writes every field it names. */
@@ -25,20 +24,7 @@ export function fieldEdit<K extends string>(
   }
 }
 
-/** A refused edit group laid on the device's row: each field a write changed takes its value, newest last. */
-export function restoreFields<T extends Record<string, unknown>>(
-  device: T,
-  writes: RefusedWrite[],
-  keys: readonly (keyof T & string)[],
-): T {
-  const restored = { ...device }
-  for (const write of writes) {
-    for (const key of keys) if (key in (write.was ?? {})) restored[key] = write[key] as T[typeof key]
-  }
-  return restored
-}
-
-/** As {@link restoreFields} for a list: each write's own adds and removes, applied to the device's list. */
+/** As `restoreFields` for a list: each write's own adds and removes, applied to the device's list. */
 export function restoreList<V>(
   device: V[],
   writes: RefusedWrite[],

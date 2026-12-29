@@ -1,5 +1,6 @@
 import type { Conflict } from '@grnyte/shared/queue/queue'
 import { expect, it, vi } from 'vitest'
+import { m } from '../../paraglide/messages'
 import {
   arrived,
   asked,
@@ -117,6 +118,12 @@ it('says when a field was refused again, and only of the latest refusal', () => 
   expect(both).toContain('2')
   // One again and one new: both wait for a choice.
   expect(lineOf(refused(open(), [conflict(), conflict('description')], SEED, MINE))).toBe(both)
+})
+
+it('says of a refused edit that the change came while offline, until it is refused again', () => {
+  const opened = open().map((choice) => ({ ...choice, offline: true }))
+  expect(lineOf(opened)).toBe(m.queued_conflictCountOffline({ count: 1 }))
+  expect(lineOf(refused(opened, [conflict()], SEED, MINE))).toBe(m.queued_conflictAgainEditing({ count: 1 }))
 })
 
 it('keeps the choice of a field when only another one is refused', () => {
