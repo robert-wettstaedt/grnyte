@@ -1,10 +1,11 @@
-import type { FilledIconName, IconName } from '@grnyte/shared/theme/icons'
+import type { FilledIconName, IconName, SymbolIconName } from '@grnyte/shared/theme/icons'
 import { SymbolView } from 'expo-symbols'
-import { Platform } from 'react-native'
+import { Image, Platform } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { LUCIDE, MD_FILLED_PATHS, MD_PATHS } from './generated'
+import { nativeIcon } from './nativeIcon'
 import { splitAlpha } from './splitAlpha'
-import { symbolOf } from './symbol'
+import { compiled, symbolOf } from './symbol'
 
 type Props = { color: string; size?: number } & (
   { filled: boolean; name: FilledIconName } | { filled?: false; name: IconName }
@@ -23,7 +24,19 @@ export function Icon({ color, filled = false, name, size = 24 }: Props) {
     return <Lucide {...HIDDEN} color={solid} opacity={alpha} size={size} />
   }
   if ('sf' in symbol) return <SymbolView {...HIDDEN} name={symbol.sf} size={size} tintColor={color} />
-  // As a path: a Compose host at a leaf swallows the touches of the row around it.
+  // Android has a drawable for every `md`. Not in Expo UI's `Icon`: a Compose host at a leaf swallows the touches of the row around it.
+  const drawable = Image.resolveAssetSource(nativeIcon(name as SymbolIconName, filled) as number)
+  if (drawable && compiled(drawable.uri))
+    return (
+      <Image
+        {...HIDDEN}
+        // `source` loads in the background and leaves a symbol empty at first. `defaultSource` loads at once.
+        defaultSource={drawable}
+        source={drawable}
+        style={{ height: size, width: size }}
+        tintColor={color}
+      />
+    )
   return (
     <Svg {...HIDDEN} height={size} viewBox="0 0 960 960" width={size}>
       <Path d={(filled ? MD_FILLED_PATHS : MD_PATHS)[symbol.md]} fill={color} />

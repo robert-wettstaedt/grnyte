@@ -52,7 +52,9 @@ By concern, no barrels:
   `EditSteps` does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
   `TextField` or a `PageField` fade over when the choice changes. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
-  symbol where the list gives one, else as Lucide; `filled` marks an active state. A native control (toolbar
+  symbol where the list gives one, else as Lucide; `filled` marks an active state. On Android that is a native image where the
+  build holds the drawing, which takes about half the time of the path in JavaScript that Metro and an icon new in an
+  over-the-air update get: judge its speed in a Release build. An update must not rename or move a drawing, the package that ships it included, without a new build: it would stay empty. A native control (toolbar
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which
   writes `generated.ts` and `drawables.ts`, the only importers of lucide and of the Material Symbols. The package
   ships outlines only: `npx add-material-symbols --fill -o assets/icons <name>` fetches the filled drawing a new

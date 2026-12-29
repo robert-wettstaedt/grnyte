@@ -11,3 +11,6 @@ export function symbolOf(name: IconName, filled: boolean, os: string): undefined
   }
   if (os === 'android' && 'md' in entry) return { md: entry.md }
 }
+
+/** Whether a drawable's address names one that the build compiled in. Metro and an over-the-air update give plain XML, which `Image` leaves empty. */
+export const compiled = (uri: string) => /^\w+$/.test(uri)
