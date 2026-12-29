@@ -5,6 +5,12 @@ import { isTimezone } from '@grnyte/shared/i18n/relativeTime'
 
 export const CONDICASTER_API = 'https://condicaster.wtf/api/v1'
 
+/** Their Cloudflare blocks the default user agent when a server sends it. */
+export const condicasterHeaders = (key: string) => ({
+  authorization: `Bearer ${key}`,
+  'user-agent': 'grnyte/1.0',
+})
+
 export interface CondicasterCrag {
   id: number
   name: string

@@ -3,7 +3,15 @@ import { env } from '$env/dynamic/private'
 import type * as z from '@grnyte/shared/forms/zod'
 import { cragFixture, dailyFixture, hourlyFixture, noCragFixture } from './fixtures'
 import { refusalOf } from './refusal'
-import { CONDICASTER_API, dailyAnswer, hourlyAnswer, lookupAnswer, type ForecastDay, type ForecastHour } from './schema'
+import {
+  CONDICASTER_API,
+  condicasterHeaders,
+  dailyAnswer,
+  hourlyAnswer,
+  lookupAnswer,
+  type ForecastDay,
+  type ForecastHour,
+} from './schema'
 
 export type Answer<T> = { ok: false; retryAt: Date | null } | { ok: true; value: T }
 
@@ -59,7 +67,7 @@ async function ask<T>(answer: z.ZodMiniType<T>, path: string, fixture: () => unk
 
   try {
     const response = await fetch(`${CONDICASTER_API}${path}`, {
-      headers: { authorization: `Bearer ${key}` },
+      headers: condicasterHeaders(key),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (!response.ok) return failed(refusalOf(response), response.status === 429 ? retryAtOf(response) : null)

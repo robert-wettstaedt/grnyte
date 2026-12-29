@@ -39,6 +39,7 @@ describe('with a key', () => {
     const [url, init] = fetchStub.mock.calls[0]
     expect(String(url)).toBe('https://condicaster.wtf/api/v1/crags?lat=46.55&limit=1&lon=9.45&radius_km=10')
     expect(new Headers(init?.headers).get('authorization')).toBe('Bearer test-key')
+    expect(new Headers(init?.headers).get('user-agent')).toBe('grnyte/1.0')
     expect(init?.signal).toBeInstanceOf(AbortSignal)
   })
 

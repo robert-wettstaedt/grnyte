@@ -12,6 +12,7 @@ it('passes when the usage endpoint accepts the key', async () => {
   const [url, init] = fetchStub.mock.calls[0]
   expect(url).toBe('https://condicaster.wtf/api/v1/developer/usage')
   expect(new Headers(init?.headers).get('authorization')).toBe('Bearer key')
+  expect(new Headers(init?.headers).get('user-agent')).toBe('grnyte/1.0')
 })
 
 it('fails when it does not, and says what came back', async () => {
