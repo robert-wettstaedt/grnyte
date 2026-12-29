@@ -1,11 +1,12 @@
 import { groupByDay } from '@grnyte/shared/entities/logbook/ascent/days'
 import { useStatus } from '@powersync/react'
 import { useMemo } from 'react'
-import { stateOf } from '../../profile/numbers'
+import { stateOf } from '../../profile/numbers/numbers'
 import { useSignedIn } from '../../sync/collections'
+import { rowsState } from '../../sync/read/missing'
 import { isOffline } from '../../sync/read/offline'
 import { useRead } from '../../sync/read/useRead'
-import { LOGBOOK_SQL, logbookState, toLogbook, type LogbookRecord } from './logbook'
+import { LOGBOOK_SQL, toLogbook, type LogbookRecord } from './logbook'
 
 /** A sync writes to these tables many times without changing a row: the same ones draw nothing again. */
 const SAME_ROWS = { compareBy: (row: object) => JSON.stringify(row), keyBy: ({ id }: { id: string }) => id }
@@ -15,8 +16,8 @@ export function useLogbook() {
   const { account } = useSignedIn()
   const status = useStatus()
   const synced = stateOf(status) === 'known'
-  const { data, retry, ...ascents } = useRead<LogbookRecord>(LOGBOOK_SQL, [account], synced, SAME_ROWS)
+  const { data, retry, ...read } = useRead<LogbookRecord>(LOGBOOK_SQL, [account], synced, SAME_ROWS)
   // By hand, as the compiler does not hold it.
   const days = useMemo(() => groupByDay(toLogbook(data)), [data])
-  return { days, retry, state: logbookState({ ascents, offline: isOffline(status), shown: days.length, synced }) }
+  return { days, retry, state: rowsState({ offline: isOffline(status), read, shown: days.length, synced }) }
 }

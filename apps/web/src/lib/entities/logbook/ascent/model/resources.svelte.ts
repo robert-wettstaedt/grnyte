@@ -1,9 +1,9 @@
 import { fileTrees, toFileRow } from '$lib/entities/guidebook/file/model/resources.svelte'
 import { collections } from '$lib/sync/powersync/live/collections'
 import { psResource } from '$lib/sync/powersync/live/resource.svelte'
+import { ascentStatusByRoute } from '@grnyte/shared/entities/logbook/ascent/summary/status'
 import { toZeroRow } from '@grnyte/shared/powersync/rows'
 import { eq, toArray, type InitialQueryBuilder } from '@tanstack/db'
-import { ascentStatusByRoute } from '../type/status'
 import type { AscentType } from './dto'
 import {
   toAscentDetail,

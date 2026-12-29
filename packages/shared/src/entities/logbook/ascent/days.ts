@@ -17,3 +17,7 @@ export function groupByDay<T extends Dated>(ascents: readonly T[]): AscentDay<T>
   }
   return [...days].map(([day, dated]) => ({ ascents: dated, day }))
 }
+
+/** Ascents per day (day → count), for the activity calendar. */
+export const dayCounts = (days: readonly AscentDay<unknown>[]): Map<number, number> =>
+  new Map(days.map(({ ascents, day }) => [day, ascents.length]))

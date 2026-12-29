@@ -1,6 +1,6 @@
 import type { Accolade } from '@grnyte/shared/entities/logbook/ascent/accolade'
+import { deriveProjects, type ProjectAscent } from '@grnyte/shared/entities/logbook/ascent/summary/projects'
 import type { AscentType } from '../model/dto'
-import { deriveProjects, type ProjectAscent } from './projects'
 
 /**
  * The ascent fields a claim is derived from.

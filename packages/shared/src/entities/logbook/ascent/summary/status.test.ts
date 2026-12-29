@@ -1,5 +1,5 @@
+import { ascentStatusByRoute } from '#entities/logbook/ascent/summary/status'
 import { describe, expect, it } from 'vitest'
-import { ascentStatusByRoute } from './status'
 
 describe('ascentStatusByRoute', () => {
   it('picks the highest-priority ascent per route (repeat > flash > redpoint > attempt)', () => {

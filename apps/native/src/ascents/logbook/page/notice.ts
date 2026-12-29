@@ -1,11 +1,11 @@
 import { m } from '../../../paraglide/messages'
+import type { RowsState } from '../../../sync/read/missing'
 import type { ContentNoticeProps } from '../../../ui/notice/props'
 import { readNotice } from '../../../ui/notice/readNotice'
-import type { LogbookState } from '../logbook'
 
 /** What stands in for the person's own ascents, and nothing while there are some or may be. */
 export function noticeOf(
-  state: LogbookState,
+  state: RowsState,
   { onExplore, onRetry }: { onExplore: () => void; onRetry: () => void },
 ): ContentNoticeProps | undefined {
   if (state === 'loading' || state === 'rows') return undefined

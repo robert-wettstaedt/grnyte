@@ -1,8 +1,8 @@
 import { useQuery, useStatus } from '@powersync/react'
 import { useIsFocused } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { useSignedIn } from '../sync/collections'
-import { contributionCount } from '../sync/native'
+import { useSignedIn } from '../../sync/collections'
+import { contributionCount } from '../../sync/native'
 import {
   afterAsk,
   askedOf,
