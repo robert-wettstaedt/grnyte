@@ -3,9 +3,9 @@
 import * as z from '@grnyte/shared/forms/zod'
 import { isTimezone } from '@grnyte/shared/i18n/relativeTime'
 
-export const CONDICASTER_API = 'https://condicaster.wtf/api/v1'
+export const CONDICASTER_API = 'https://condicaster-api.wtf/api/v1'
 
-/** Their Cloudflare blocks the default user agent when a server sends it. */
+/** The user agent tells CondiCaster's operator whose requests these are. */
 export const condicasterHeaders = (key: string) => ({
   authorization: `Bearer ${key}`,
   'user-agent': 'grnyte/1.0',
