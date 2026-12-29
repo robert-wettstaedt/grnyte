@@ -41,7 +41,15 @@ async function refuse(field?: string) {
   seen.add(id)
   return id
 }
-const values: AscentEdit = { dateTime: '2026-05-01', gradeFk: 12, notes: 'Toe', rating: 2, type: 'flash' }
+const values: AscentEdit = {
+  dateTime: '2026-05-01',
+  gradeFk: 12,
+  humidity: 60,
+  notes: 'Toe',
+  rating: 2,
+  temperature: -4,
+  type: 'flash',
+}
 const log = () => logAscent(db, { account, routeId: '7', uuid: UUID, values }, form)
 async function edit(key: string, change: Partial<AscentEdit>) {
   const { values: seed } = (await readEditedAscent(db, key, false))!
@@ -70,6 +78,13 @@ it('opens a refused new ascent with its values, its uuid and why', async () => {
     uuid: UUID,
     values,
   })
+})
+
+it.each(['temperature', 'humidity'])('shows a refused %s at its field', async (field) => {
+  await log()
+  const id = await refuse(field)
+
+  expect((await readNewAscent(id)(db, '7'))?.refused?.reason).toMatchObject({ at: { field, message: 'Nope.' } })
 })
 
 it('opens no refused new ascent that was discarded', async () => {

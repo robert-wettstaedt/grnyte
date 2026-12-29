@@ -10,6 +10,7 @@ import { useFormRow } from '../../forms/row/useFormRow'
 import { m } from '../../paraglide/messages'
 import { useSignedIn } from '../../sync/collections'
 import { AscentContext } from './AscentContext'
+import { EMPTY } from './device/editedAscent'
 import { logAscent, type AscentValues } from './device/logAscent'
 import { readNewAscent } from './device/opened'
 
@@ -24,7 +25,7 @@ export function AscentSteps() {
   const refused = row?.refused
   const [today] = useState(() => localIsoDay(new Date()))
   const [changes, setChanges] = useState<Partial<AscentValues>>({})
-  const opened: AscentValues = refused?.values ?? { dateTime: today, gradeFk: null, notes: '', rating: null }
+  const opened: AscentValues = refused?.values ?? { ...EMPTY, dateTime: today, type: undefined }
   const values = { ...opened, ...changes }
   const changed = Object.entries(changes).some(([name, value]) => value !== opened[name as keyof AscentValues])
   // One per form, so that saving again never makes a second ascent.

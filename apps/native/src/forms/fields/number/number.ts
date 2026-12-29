@@ -8,8 +8,6 @@ export type PlainNumberProps = Shared & {
   /** What applies while the field is empty. */
   placeholder?: string
   step?: undefined
-  /** As `TextField`'s: another version writes its `value` into the field. */
-  version?: string
 }
 
 /** Minus and plus at the end of a row, over a whole-number range. */
@@ -36,8 +34,10 @@ export type StepNumberProps = Shared & {
   unit?: string
 }
 
-/** `value` is written into the field once. A form that fills it in later gives the field a new `key`. */
+/** `value` is written into the field once, and again with another `version`. */
 type Shared = FieldProps<number | undefined> & {
   max: number
   min: number
+  /** As `TextField`'s: another version writes its `value` into the field. */
+  version?: string
 }

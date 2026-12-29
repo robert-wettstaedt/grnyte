@@ -3,11 +3,8 @@ import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import { keptEdit, keptRefusal } from '../../../forms/refused/keptRefusal'
 import { reasonOf } from '../../../forms/refused/reason'
 import { readAscentRoute } from './ascentRoute'
-import { readEditedAscent, type AscentEdit } from './editedAscent'
+import { FIELDS, readEditedAscent } from './editedAscent'
 import { refusedAscent, refusedEdit } from './refusedAscent'
-
-/** The fields of the form, by the server's names. */
-const FIELDS: (keyof AscentEdit)[] = ['dateTime', 'gradeFk', 'notes', 'rating', 'type']
 
 const whyOf = (refusal: Refusal) => ({ reason: reasonOf(refusal, FIELDS), refusal })
 

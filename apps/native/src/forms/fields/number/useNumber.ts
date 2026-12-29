@@ -1,5 +1,5 @@
 import type { ObservableState } from '@expo/ui'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { getLocale } from '../../../paraglide/runtime'
 import type { Focusable } from '../check/keepFocusing'
 import { useCheck } from '../check/useCheck'
@@ -11,10 +11,16 @@ export function useNumber<Field extends Focusable>(
   props: StepNumberProps,
   text: Pick<ObservableState<string>, 'get' | 'set'>,
 ) {
-  const { onChange, value } = props
+  const { onChange, value, version } = props
   const ref = useRef<Field>(null)
   const check = useCheck(props, ref)
   const show = (number: number | undefined) => text.set(numberText(number, getLocale()))
+  const shown = useRef(version)
+  useEffect(() => {
+    if (shown.current === version) return
+    shown.current = version
+    text.set(numberText(value, getLocale()))
+  }, [text, value, version])
   return {
     ...check,
     focus: () => void ref.current?.focus(),

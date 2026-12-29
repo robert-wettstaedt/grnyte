@@ -10,11 +10,9 @@ import { useEditable } from '../../forms/row/useEditable'
 import { m } from '../../paraglide/messages'
 import { useSignedIn } from '../../sync/collections'
 import { AscentContext } from './AscentContext'
-import { ascentQuery, toEditedAscent, type AscentEdit, type EditedAscentRow } from './device/editedAscent'
+import { ascentQuery, EMPTY, toEditedAscent, type AscentEdit, type EditedAscentRow } from './device/editedAscent'
 import { readAscentEdit } from './device/opened'
 import { replaced, saveAscent } from './device/saveAscent'
-
-const NOTHING: AscentEdit = { dateTime: '', gradeFk: null, notes: '', rating: null, type: 'attempt' }
 
 /** The form that edits an ascent. It holds the changes and the save for all its pages. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its read and save have tests, checked on devices
@@ -43,7 +41,7 @@ export function AscentEditSteps() {
         (saving) => saveAscent(db, { account, id, ...edit }, saving),
         form,
       ),
-    seed: row?.values ?? NOTHING,
+    seed: row?.values ?? EMPTY,
   })
   const reopened = useReopened(form, refused?.reason)
   return (

@@ -3,7 +3,7 @@ import { wasOf } from '@grnyte/shared/forms/was'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import { saveQueued, type Saved, type SavingForm } from '../../../forms/actions/saveQueued'
 import { rowRef } from '../../../forms/row/rowRef'
-import { ascentRow, type AscentEdit } from './editedAscent'
+import { ascentRow, FIELDS, type AscentEdit } from './editedAscent'
 
 interface AscentSave {
   account: string
@@ -13,8 +13,7 @@ interface AscentSave {
 }
 
 /** What the form replaces: the fields it changed, with the values it opened with. */
-export const replaced = (seed: AscentEdit, values: AscentEdit): Partial<AscentEdit> =>
-  wasOf(seed, values, ['dateTime', 'gradeFk', 'notes', 'rating', 'type'])
+export const replaced = (seed: AscentEdit, values: AscentEdit): Partial<AscentEdit> => wasOf(seed, values, FIELDS)
 
 /** Saves the fields of an ascent that `was` names, offline too. */
 export async function saveAscent(
@@ -30,10 +29,12 @@ export async function saveAscent(
     // value may be outside of what it takes.
     dateTime: values.dateTime,
     gradeFk: 'gradeFk' in was ? values.gradeFk?.toString() : undefined,
+    humidity: 'humidity' in was ? values.humidity?.toString() : undefined,
     id: rowRef(row),
     notes: 'notes' in was ? values.notes.trim() : undefined,
     rating: 'rating' in was ? values.rating?.toString() : undefined,
     routeId: String(row.routeFk),
+    temperature: 'temperature' in was ? values.temperature?.toString() : undefined,
     type: values.type,
     was,
   }
