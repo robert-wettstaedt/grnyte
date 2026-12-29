@@ -9,11 +9,28 @@ import { readAscentRoute } from './ascentRoute'
 export type AscentEdit = {
   dateTime: string
   gradeFk: null | number
+  humidity: null | number
   notes: string
   /** 0, as older ascents may have it, is none too. */
   rating: null | number
+  /** In whole degrees Celsius. */
+  temperature: null | number
   type: AscentType
 }
+
+/** What the form holds before anything is read or entered. */
+export const EMPTY: AscentEdit = {
+  dateTime: '',
+  gradeFk: null,
+  humidity: null,
+  notes: '',
+  rating: null,
+  temperature: null,
+  type: 'attempt',
+}
+
+/** The fields of the form, by the server's names. */
+export const FIELDS = Object.keys(EMPTY) as (keyof AscentEdit)[]
 
 export interface EditedAscent {
   createdBy: number
@@ -35,7 +52,7 @@ export const ascentRow = (db: AbstractPowerSyncDatabase, key: string) =>
 export function ascentQuery(key: string): [sql: string, parameters: unknown[]] {
   const [where, value] = rowWhere(key)
   const sql = `select id, nid, pending, created_by as createdBy, region_fk as regionFk, route_fk as routeFk,
-    date_time as dateTime, grade_fk as gradeFk, coalesce(notes, '') as notes, rating, type
+    date_time as dateTime, grade_fk as gradeFk, humidity, coalesce(notes, '') as notes, rating, temperature, type
     from ascents where ${where}`
   return [sql, [value]]
 }
@@ -48,7 +65,19 @@ export async function readEditedAscent(db: AbstractPowerSyncDatabase, key: strin
   return { ...toEditedAscent(row), route: await readAscentRoute(db, String(row.routeFk)) }
 }
 
-export function toEditedAscent({ dateTime, gradeFk, notes, rating, type, ...ascent }: EditedAscentRow): EditedAscent {
+export function toEditedAscent({
+  dateTime,
+  gradeFk,
+  humidity,
+  notes,
+  rating,
+  temperature,
+  type,
+  ...ascent
+}: EditedAscentRow): EditedAscent {
   // As in the rows: a type a later version adds reads as a try.
-  return { ...ascent, values: { dateTime, gradeFk, notes, rating, type: isType(type) ? type : 'attempt' } }
+  return {
+    ...ascent,
+    values: { dateTime, gradeFk, humidity, notes, rating, temperature, type: isType(type) ? type : 'attempt' },
+  }
 }

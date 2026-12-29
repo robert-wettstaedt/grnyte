@@ -14,7 +14,7 @@ export async function logAscent(
     account,
     routeId,
     uuid,
-    values: { dateTime, gradeFk, notes, rating, type },
+    values: { dateTime, gradeFk, humidity, notes, rating, temperature, type },
   }: {
     account: string
     routeId: string
@@ -28,9 +28,11 @@ export async function logAscent(
   const args = {
     dateTime,
     gradeFk: gradeFk?.toString(),
+    humidity: humidity?.toString(),
     notes: notes.trim() || undefined,
     rating: rating?.toString(),
     routeId,
+    temperature: temperature?.toString(),
     type,
     uuid,
   }

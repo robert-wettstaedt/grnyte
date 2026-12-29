@@ -1,3 +1,4 @@
+import { useReader } from '../../account/useReader'
 import { useOpenStep } from '../../forms/fields/page/useOpenStep'
 import { FormScreen } from '../../forms/FormScreen'
 import { EditNotice } from '../../forms/row/EditNotice'
@@ -12,6 +13,7 @@ import { AscentFields } from './AscentFields'
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; each state is seen on devices
 export function AscentScreen() {
   const { grades, scale } = useGrading()
+  const { imperial } = useReader()
   const gradeOf = useGradeOf()
   const { action, cancel, missing, notesPage, route, state, title, ...form } = useAscentForm()
   const { open, opening } = useOpenStep()
@@ -45,6 +47,7 @@ export function AscentScreen() {
       <AscentFields
         conflicts={form.conflicts}
         grades={grades}
+        imperial={imperial}
         onChange={form.onChange}
         onOpenNotes={() => open(notesPage)}
         scale={scale}

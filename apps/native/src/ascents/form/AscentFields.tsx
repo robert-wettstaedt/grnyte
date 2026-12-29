@@ -5,17 +5,20 @@ import { AscentTypeField } from '../../forms/fields/choice/AscentTypeField'
 import { GradeField } from '../../forms/fields/grade/GradeField'
 import { FieldCards } from '../../forms/fields/group/FieldCards'
 import { FieldGroup } from '../../forms/fields/group/FieldGroup'
+import { NumberField } from '../../forms/fields/number/NumberField'
 import { PageField } from '../../forms/fields/page/PageField'
 import { DateField } from '../../forms/fields/tapped/DateField'
 import type { Stars } from '../../forms/fields/tapped/rating'
 import { RatingField } from '../../forms/fields/tapped/RatingField'
 import { m } from '../../paraglide/messages'
+import { TemperatureField } from './conditions/TemperatureField'
 import type { AscentEdit } from './device/editedAscent'
 import type { AscentValues } from './device/logAscent'
 
 interface Props {
   conflicts?: FieldConflicts<AscentEdit>
   grades: Grade[]
+  imperial: boolean
   onChange: (change: Partial<AscentValues>) => void
   onOpenNotes: () => void
   scale: GradingScale
@@ -24,7 +27,7 @@ interface Props {
 }
 
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories, checked on devices
-export function AscentFields({ conflicts = {}, grades, onChange, onOpenNotes, scale, today, values }: Props) {
+export function AscentFields({ conflicts = {}, grades, imperial, onChange, onOpenNotes, scale, today, values }: Props) {
   const moves = Object.keys(conflicts).length > 0
   const choice = (field: keyof AscentEdit, label: string) => {
     const conflict = conflicts[field]
@@ -79,6 +82,39 @@ export function AscentFields({ conflicts = {}, grades, onChange, onOpenNotes, sc
         />
         {choice('dateTime', m.ascents_form_dateLabel())}
       </FieldGroup>
+      <FieldCards
+        apart={conflicts.temperature != null || conflicts.humidity != null}
+        fields={[
+          [
+            <TemperatureField
+              imperial={imperial}
+              key="temperature"
+              onChange={(temperature) => onChange({ temperature })}
+              value={values.temperature}
+              version={conflicts.temperature?.version}
+            />,
+            choice('temperature', m.ascents_form_temperatureLabel()),
+          ],
+          [
+            <NumberField
+              hint={m.ascents_form_conditionsHint()}
+              key="humidity"
+              label={m.ascents_form_humidityLabel()}
+              max={100}
+              min={0}
+              name="humidity"
+              onChange={(humidity) => onChange({ humidity: humidity ?? null })}
+              optional
+              step={5}
+              unit="%"
+              value={values.humidity ?? undefined}
+              version={conflicts.humidity?.version}
+            />,
+            choice('humidity', m.ascents_form_humidityLabel()),
+          ],
+        ]}
+        moves={moves}
+      />
       <FieldGroup moves={moves}>
         <PageField
           key="notes"

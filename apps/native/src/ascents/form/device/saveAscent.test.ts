@@ -38,8 +38,10 @@ it('shows a change at once and queues only that field as changed', async () => {
   expect(await read()).toEqual({
     dateTime: '2026-04-12',
     gradeFk: 12,
+    humidity: 60,
     notes: 'Left heel',
     rating: 3,
+    temperature: 14,
     type: 'redpoint',
   })
   expect(await queued()).toEqual([
@@ -51,28 +53,46 @@ it('shows a change at once and queues only that field as changed', async () => {
 })
 
 it('changes every field', async () => {
-  const values = { dateTime: '2026-04-11', gradeFk: 10, notes: 'Toe', rating: 1, type: 'repeat' } as const
+  const values = {
+    dateTime: '2026-04-11',
+    gradeFk: 10,
+    humidity: 0,
+    notes: 'Toe',
+    rating: 1,
+    temperature: -4,
+    type: 'repeat',
+  } as const
   await save(values)
 
   expect(await read()).toEqual(values)
   expect((await queued())[0].args.was).toEqual({
     dateTime: '2026-04-12',
     gradeFk: 11,
+    humidity: 60,
     notes: 'Left heel',
     rating: 3,
+    temperature: 14,
     type: 'redpoint',
   })
 })
 
 it('takes the optional values away', async () => {
-  await save({ gradeFk: null, notes: ' ', rating: null })
+  await save({ gradeFk: null, humidity: null, notes: ' ', rating: null, temperature: null })
 
-  expect(await db.get('select grade_fk, notes, rating from ascents')).toEqual({
+  expect(await db.get('select grade_fk, humidity, notes, rating, temperature from ascents')).toEqual({
     grade_fk: null,
+    humidity: null,
     notes: null,
     rating: null,
+    temperature: null,
   })
-  expect((await queued())[0].args.was).toEqual({ gradeFk: 11, notes: 'Left heel', rating: 3 })
+  expect((await queued())[0].args.was).toEqual({
+    gradeFk: 11,
+    humidity: 60,
+    notes: 'Left heel',
+    rating: 3,
+    temperature: 14,
+  })
 })
 
 it('names a value that was not there as replaced too', async () => {
@@ -88,16 +108,19 @@ it('sends a field that is named as replaced although it reads the same, as after
   expect((await queued())[0].args).toMatchObject({ gradeFk: '11', was: { gradeFk: 10 } })
 })
 
-it('leaves the conditions, and a stored rating the server would not take, when the notes change', async () => {
-  await db.execute('update ascents set rating = 0')
+it('neither changes nor sends a stored rating and temperature the server would not take when the notes change', async () => {
+  await db.execute('update ascents set rating = 0, temperature = 55')
   await save({ notes: 'Toe' })
 
   expect(await db.get('select humidity, notes, rating, temperature from ascents')).toEqual({
     humidity: 60,
     notes: 'Toe',
     rating: 0,
-    temperature: 14,
+    temperature: 55,
   })
+  const { args } = (await queued())[0]
+  expect(args).not.toHaveProperty('rating')
+  expect(args).not.toHaveProperty('temperature')
 })
 
 it('writes nothing when nothing changed', async () => {

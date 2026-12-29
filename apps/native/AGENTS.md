@@ -120,6 +120,7 @@ By concern, no barrels:
   route's ascents with their page (`screen/`) and the form that logs or edits one (`form/`): one page, whose values and
   save come from `AscentSteps` or `AscentEditSteps`. `form/device/` reads and saves both and turns a refused one into a
   form's values (`refusedAscent.ts`), which `opened.ts` reads with the row, and `deleteAscent.ts` deletes one.
+  `form/conditions/` holds the temperature's field, which stores whole Celsius and shows the reader's unit.
   `src/route/` holds the grade tag and the stars that rows share, the line that names a form's route, the route's page
   (`page/`) with what it reads (`data/`), what its parts and the map's place sheets start with, the heading, the note and
   "Belongs to" (`section/`), the last row of a group that shows only some (`section/SeeAllRow`), a route as a row of a

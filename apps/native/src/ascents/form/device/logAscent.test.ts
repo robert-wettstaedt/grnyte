@@ -6,7 +6,15 @@ import { logAscent } from './logAscent'
 
 const ROUTE = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
 const UUID = '1e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
-const LEAST = { dateTime: '2026-05-01', gradeFk: null, notes: '', rating: null, type: 'flash' } as const
+const LEAST = {
+  dateTime: '2026-05-01',
+  gradeFk: null,
+  humidity: null,
+  notes: '',
+  rating: null,
+  temperature: null,
+  type: 'flash',
+} as const
 
 let db: PowerSyncDatabase
 let remove: () => Promise<void>
@@ -19,24 +27,30 @@ beforeEach(async () => {
 
 afterEach(() => remove())
 
+const queued = async () => (await queuedIntents(db)).map(({ args, name }) => ({ args: JSON.parse(args), name }))
+const ascents = () =>
+  db.getAll(
+    'select id, date_time, grade_fk, humidity, notes, rating, route_fk, temperature, type, created_by from ascents',
+  )
 const log = (values: Parameters<typeof logAscent>[1]['values']) =>
   logAscent(db, { account: 'account', routeId: ROUTE, uuid: UUID, values }, { isOpen: () => true, onStored: () => {} })
-const ascents = () =>
-  db.getAll('select id, date_time, grade_fk, notes, rating, route_fk, type, created_by from ascents')
-const queued = async () => (await queuedIntents(db)).map(({ args, name }) => ({ args: JSON.parse(args), name }))
 
 it('shows the ascent at once and queues it for the server', async () => {
-  expect(await log({ ...LEAST, gradeFk: 12, notes: 'Left heel', rating: 3 })).toEqual({ waiting: true })
+  expect(await log({ ...LEAST, gradeFk: 12, humidity: 45, notes: 'Left heel', rating: 3, temperature: 0 })).toEqual({
+    waiting: true,
+  })
 
   expect(await ascents()).toEqual([
     {
       created_by: 4,
       date_time: '2026-05-01',
       grade_fk: 12,
+      humidity: 45,
       id: UUID,
       notes: 'Left heel',
       rating: 3,
       route_fk: -3,
+      temperature: 0,
       type: 'flash',
     },
   ])
@@ -45,9 +59,11 @@ it('shows the ascent at once and queues it for the server', async () => {
       args: {
         dateTime: '2026-05-01',
         gradeFk: '12',
+        humidity: '45',
         notes: 'Left heel',
         rating: '3',
         routeId: ROUTE,
+        temperature: '0',
         type: 'flash',
         uuid: UUID,
       },
@@ -59,7 +75,9 @@ it('shows the ascent at once and queues it for the server', async () => {
 it('leaves out what is empty', async () => {
   await log(LEAST)
 
-  expect(await ascents()).toMatchObject([{ grade_fk: null, notes: null, rating: null }])
+  expect(await ascents()).toMatchObject([
+    { grade_fk: null, humidity: null, notes: null, rating: null, temperature: null },
+  ])
   expect((await queued())[0].args).toEqual({ dateTime: '2026-05-01', routeId: ROUTE, type: 'flash', uuid: UUID })
 })
 

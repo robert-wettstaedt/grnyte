@@ -8,19 +8,23 @@ import type { AscentEdit, EditedAscent } from './editedAscent'
 interface Args {
   dateTime: string
   gradeFk?: string
+  humidity?: string
   notes?: string
   rating?: string
+  temperature?: string
   type: AscentType
   was?: RefusedWrite['was']
 }
 
 const number = (text: string | undefined) => (text ? Number(text) : null)
 
-const valuesOf = ({ dateTime, gradeFk, notes, rating, type }: Args): AscentEdit => ({
+const valuesOf = ({ dateTime, gradeFk, humidity, notes, rating, temperature, type }: Args): AscentEdit => ({
   dateTime,
   gradeFk: number(gradeFk),
+  humidity: number(humidity),
   notes: notes ?? '',
   rating: number(rating),
+  temperature: number(temperature),
   type,
 })
 

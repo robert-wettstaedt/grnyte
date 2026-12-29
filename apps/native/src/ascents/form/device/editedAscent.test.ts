@@ -24,7 +24,15 @@ it('finds an ascent by its number and by its uuid', async () => {
     regionFk: 1,
     route: { gradeFk: null, name: 'Karma', rating: null },
     routeFk: 7,
-    values: { dateTime: '2026-04-12', gradeFk: 11, notes: 'Left heel', rating: 3, type: 'redpoint' },
+    values: {
+      dateTime: '2026-04-12',
+      gradeFk: 11,
+      humidity: 60,
+      notes: 'Left heel',
+      rating: 3,
+      temperature: 14,
+      type: 'redpoint',
+    },
   }
 
   expect(await readEditedAscent(db, '9', true)).toMatchObject(ascent)
@@ -41,13 +49,17 @@ it('names a route that is not uploaded yet, and answers null for one that is not
 })
 
 it('reads what an ascent does not have as nothing, never as undefined', async () => {
-  await db.execute('update ascents set grade_fk = null, notes = null, rating = null')
+  await db.execute(
+    'update ascents set grade_fk = null, humidity = null, notes = null, rating = null, temperature = null',
+  )
 
   expect((await readEditedAscent(db, '9', true))?.values).toStrictEqual({
     dateTime: '2026-04-12',
     gradeFk: null,
+    humidity: null,
     notes: '',
     rating: null,
+    temperature: null,
     type: 'redpoint',
   })
 })

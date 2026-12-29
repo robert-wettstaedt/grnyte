@@ -13,6 +13,15 @@ import { replaced, saveAscent } from './saveAscent'
 
 const UUID = '1e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
 const account = 'account'
+const NEW: AscentEdit = {
+  dateTime: '2026-05-01',
+  gradeFk: 12,
+  humidity: 45,
+  notes: 'Toe',
+  rating: 2,
+  temperature: 0,
+  type: 'flash',
+}
 const OPEN: SavingForm = { isOpen: () => true, onStored: () => {} }
 const CLOSED: SavingForm = { ...OPEN, isOpen: () => false }
 
@@ -75,7 +84,7 @@ async function refusedWhileSaving<T>(save: Promise<T>) {
 }
 /** A refused new ascent with an edit that waits on it. */
 async function refuseNew() {
-  await log({ dateTime: '2026-05-01', gradeFk: 12, notes: 'Toe', rating: 2, type: 'flash' }, OPEN)
+  await log(NEW, OPEN)
   const args = { dateTime: '2026-05-01', id: UUID, notes: 'Heel', routeId: '7', type: 'flash', was: { notes: 'Toe' } }
   await enqueue(db, 'ascents.update', nativeQueueable['ascents.update'], args as never, account)
   await upload(false)
@@ -93,7 +102,7 @@ it('makes one ascent of a refused one that is saved again, and queues the edit t
   expect(refusal.dependents).toBe(1)
   expect(refusedAscent(refusal)).toEqual({
     uuid: UUID,
-    values: { dateTime: '2026-05-01', gradeFk: 12, notes: 'Toe', rating: 2, type: 'flash' },
+    values: NEW,
   })
 
   expect(await saveNewAgain(OPEN)).toEqual({ waiting: true })
@@ -111,8 +120,10 @@ it('reads what was left empty as empty', () => {
   expect(refusedAscent({ args }).values).toStrictEqual({
     dateTime: '2026-05-01',
     gradeFk: null,
+    humidity: null,
     notes: '',
     rating: null,
+    temperature: null,
     type: 'flash',
   })
 })
@@ -156,21 +167,23 @@ it('finds no refusal of another kind of write, nor one that is gone', async () =
 })
 
 it('opens several refused edits as one, and sends only what differs from the ascent on the device', async () => {
-  await edit({ gradeFk: 12, rating: null })
+  await edit({ gradeFk: 12, humidity: null, rating: null, temperature: -4 })
   await edit({ gradeFk: 13, notes: 'Toe' })
   const conflict = { at: null, by: 5, field: 'gradeFk' }
   await upload(false, [conflict])
   // Meanwhile the other person changed the grade, and the notes to the same words.
-  await sync(`, grade_fk = 10, notes = 'Toe', rating = 3`)
+  await sync(`, grade_fk = 10, humidity = 60, notes = 'Toe', rating = 3, temperature = 14`)
 
   const refusal = await refusalOf('ascents.update')
   const opened = refusedEdit((await readEditedAscent(db, ASCENT, false))!, refusal)
-  expect(opened.values).toMatchObject({ gradeFk: 13, notes: 'Toe', rating: null })
+  expect(opened.values).toMatchObject({ gradeFk: 13, humidity: null, notes: 'Toe', rating: null, temperature: -4 })
   expect(opened.choices).toMatchObject([{ field: 'gradeFk', mine: 13, theirs: 10 }])
 
   await saveEditAgain()
 
-  expect((await queued()).map(({ args }) => args.was)).toEqual([{ gradeFk: 10, rating: 3 }])
+  expect((await queued()).map(({ args }) => args.was)).toEqual([
+    { gradeFk: 10, humidity: 60, rating: 3, temperature: 14 },
+  ])
   expect(await kept()).toEqual([])
 })
 
