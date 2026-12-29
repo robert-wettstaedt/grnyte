@@ -14,7 +14,8 @@ interface Places {
   /** Whether the open place is on its way in, or there, until it starts to leave. What makes room for it moves with it:
    *  started before, it would freeze halfway while the phone builds the sheet. */
   arrived: boolean
-  back: () => void
+  /** Leaves the open place, or the visit with this `id`. */
+  back: (id?: number) => void
   /** Whether the open place takes the tab bar's room. */
   barHidden: boolean
   close: () => void
@@ -135,7 +136,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
       value={{
         aim,
         arrived,
-        back: () => setHistory(back),
+        back: (id) => setHistory((now) => back(now, id)),
         barHidden: (arrived || typing) && surface !== 'panel' && atMap(path),
         close: () => setHistory(close),
         closeSheet: () => {
