@@ -3,6 +3,7 @@ import { Icon } from '../../../../icons/Icon'
 import { m } from '../../../../paraglide/messages'
 import { ThemedText } from '../../../../theme/ThemedText'
 import { useTheme } from '../../../../theme/useTheme'
+import { MAX_TEXT_SCALE } from '../../../../ui/a11y/textScale'
 import { ContentNotice } from '../../../../ui/notice/ContentNotice'
 
 interface Props {
@@ -26,7 +27,7 @@ export function RecentList({ onClear, onPick, onRemove, recents }: Props) {
   return (
     <>
       <View style={styles.head}>
-        <ThemedText accessibilityRole="header" style={styles.title}>
+        <ThemedText accessibilityRole="header" maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.title}>
           {m.search_recent()}
         </ThemedText>
         <Pressable
@@ -36,7 +37,9 @@ export function RecentList({ onClear, onPick, onRemove, recents }: Props) {
           onPress={onClear}
           style={({ pressed }) => pressed && Platform.OS === 'ios' && styles.pressed}
         >
-          <ThemedText style={{ color: tint, fontSize: 15 }}>{m.search_clearRecent()}</ThemedText>
+          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={{ color: tint, fontSize: 15 }}>
+            {m.search_clearRecent()}
+          </ThemedText>
         </Pressable>
       </View>
       {recents.map(({ id, text }, index) => (
@@ -51,7 +54,7 @@ export function RecentList({ onClear, onPick, onRemove, recents }: Props) {
             style={({ pressed }) => [styles.pick, pressed && Platform.OS === 'ios' && { backgroundColor: selected }]}
           >
             <Icon color={muted} name="history" size={22} />
-            <ThemedText numberOfLines={1} style={styles.text}>
+            <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} numberOfLines={1} style={styles.text}>
               {text}
             </ThemedText>
           </Pressable>

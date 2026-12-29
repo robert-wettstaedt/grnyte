@@ -6,7 +6,7 @@ import { CreditText } from '../../../map/layers/credits/CreditText'
 import { EMPTY } from '../../../map/style'
 import { useScheme } from '../../../map/useMapTheme'
 import { frameOf, type Spot } from './frame'
-import { GROWS, growthOf } from './growth'
+import { growthOf } from './growth'
 import { Picture } from './Picture'
 
 interface Props {
@@ -48,8 +48,7 @@ export function StillMap({ children, edges, height: base = 120, points }: Props)
       <Fragment key={scale}>
         {children(frame?.spots ?? [])}
         <View style={styles.credit}>
-          {/* No larger than the map, or its lines would cover the marker. */}
-          <CreditText grows={GROWS} />
+          <CreditText />
         </View>
       </Fragment>
     </View>
