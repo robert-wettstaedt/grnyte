@@ -82,6 +82,7 @@ it('tells the form once the write is stored, before the answer', async () => {
   const saving = save()
   expect(onStored).not.toHaveBeenCalled()
   await vi.waitFor(() => expect(onStored).toHaveBeenCalledOnce())
+  expect(onStored).toHaveBeenCalledWith((await queuedIntents(db))[0].id)
   expect(await outcomes()).toEqual([])
   await answer('applied')
   await saving

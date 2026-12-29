@@ -9,6 +9,8 @@ export interface Choice extends Conflict {
   /** The latest save was refused for this field, and one before it too, and for no new field. */
   again: boolean
   mine: unknown
+  /** Found while the edit waited on the device, not while the form was open. */
+  offline?: boolean
   /** How often a side was pressed. */
   picks: number
   /** The version the person is shown, kept as it first arrived: a save names it as the one it replaces. */
@@ -59,7 +61,11 @@ export const refused = (
 export function lineOf(held: readonly Choice[]) {
   const again = held.filter((choice) => choice.again).length
   if (again > 0) return m.queued_conflictAgainEditing({ count: again })
-  return held.length > 0 ? m.queued_conflictCountEditing({ count: held.length }) : undefined
+  const count = held.length
+  if (count === 0) return undefined
+  return held.some(({ offline }) => offline)
+    ? m.queued_conflictCountOffline({ count })
+    : m.queued_conflictCountEditing({ count })
 }
 
 /** Takes the other versions from the row on the device. The row from before the save can still stand there for a moment.

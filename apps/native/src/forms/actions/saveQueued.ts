@@ -10,10 +10,10 @@ const ANSWER_WAIT_MS = 10_000
 /** `waiting`: stored on this device, without the server's answer yet. `conflicts`: the fields someone else changed first. */
 export type Saved = { conflicts?: Conflict[]; refusal: Refusal } | { waiting: boolean }
 
-/** The form that saves. `onStored`: the write is on this device, so leaving loses nothing from now on. */
+/** The form that saves. `onStored`: write `id` is on this device, so leaving loses nothing from now on. */
 export interface SavingForm {
   isOpen: () => boolean
-  onStored: () => void
+  onStored: (id: string) => void
 }
 
 /**
@@ -27,7 +27,7 @@ export async function saveQueued<Args>(
   wait = ANSWER_WAIT_MS,
 ): Promise<Saved> {
   const id = await enqueue(db, name, entry, args, account)
-  form.onStored()
+  form.onStored(id)
   // Offline is a failed attempt, not a missing connection: after a return to the app the sync connects anew.
   const online = db.connected || db.currentStatus.downloadError == null
   const answer = online ? await answerOf(db, id, wait) : undefined
