@@ -1,4 +1,7 @@
+import type { Ref } from 'react'
 import type { FieldProps } from '../check/fieldProps'
+
+export type Clearing = { clear: () => void }
 
 /** A long text, typed on a page of its own. */
 export type PageFieldProps = Omit<FieldProps<string>, 'onChange'> & {
@@ -11,10 +14,14 @@ export type PageFieldProps = Omit<FieldProps<string>, 'onChange'> & {
 }
 
 export type TextPageProps = {
+  /** Empties the text, which only the first `value` is written to. */
+  clearing?: Ref<Clearing>
   label: string
   name: string
   onChangeText: (text: string) => void
   placeholder: string
+  /** Shown above the text, where the bar has no room for it. */
+  title?: string
   /** Only the first one is written to it: text written back by a slow JS thread drops keys. */
   value: string
 }

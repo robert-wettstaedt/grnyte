@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
-import { Platform, useWindowDimensions } from 'react-native'
 import type { Refusal } from '../auth/api'
-import type { Action } from './actions/bar'
+import { useTitleBelow, type Action } from './actions/bar'
 import { FormBar } from './actions/FormBar'
 import { CheckContext } from './fields/check/CheckContext'
 import { FormBody } from './FormBody'
@@ -35,9 +34,7 @@ export function FormScreen({
   title: string
 }) {
   const { check, press, target } = useFormCheck(action, refusal)
-  const { fontScale, width } = useWindowDimensions()
-  // Android's bar would cut the title: 145 for what keeps its size, 180 for a title that grows with the text.
-  const titleBelow = Platform.OS === 'android' && width < 145 + 180 * fontScale
+  const below = useTitleBelow(title)
   return (
     <>
       <FormBody
@@ -46,7 +43,7 @@ export function FormScreen({
         moves={moves}
         subtitle={subtitle}
         target={target}
-        title={titleBelow ? title : undefined}
+        title={below}
       >
         <CheckContext value={check}>{children}</CheckContext>
       </FormBody>
@@ -54,7 +51,7 @@ export function FormScreen({
         action={action && { ...action, onPress: press }}
         onCancel={onCancel}
         title={title}
-        titleBelow={titleBelow}
+        titleBelow={below != null}
       />
     </>
   )

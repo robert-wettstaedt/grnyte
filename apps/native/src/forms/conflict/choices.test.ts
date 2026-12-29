@@ -81,6 +81,28 @@ it('keeps what is typed before the other version arrives', () => {
   expect(picked(held, 'name', 'mine').value).toBe('North edge')
 })
 
+it.each([
+  { empty: '', field: 'name', side: 'mine' },
+  { empty: '', field: 'name', side: 'theirs' },
+  { empty: null, field: 'year', side: 'mine' },
+  { empty: null, field: 'year', side: 'theirs' },
+] as const)('makes a cleared $field the own version, from $side', ({ empty, field, side }) => {
+  const seed = { name: 'North', year: 1995 }
+  const refusedBoth = refused([], [conflict('name'), conflict('year')], seed, { name: 'North face', year: 1998 })
+  const held = picked(arrived(refusedBoth, { name: 'North wall', year: 1999 }), field, side).held
+  const cleared = typed(held, { [field]: empty })
+  const choice = cleared.find((one) => one.field === field)!
+  expect(sideOf(choice, empty)).toBe('mine')
+  expect(picked(cleared, field, 'mine').value).toBe(empty)
+  expect(picked(cleared, field, 'theirs').value).toBe(field === 'name' ? 'North wall' : 1999)
+})
+
+it('takes the empty other version for the chosen one after clearing, and keeps the last own text', () => {
+  const cleared = typed(arrived(refusal(), { ...THEIRS, name: '' }), { name: '' })
+  expect(sideOf(cleared[0], '')).toBe('theirs')
+  expect(picked(cleared, 'name', 'mine').value).toBe('North face')
+})
+
 it('leaves the other fields alone', () => {
   expect(typed(open(), { description: 'By the river' })).toEqual(open())
   expect(seedPast(open(), SEED)).toEqual({ description: '', name: 'North wall' })

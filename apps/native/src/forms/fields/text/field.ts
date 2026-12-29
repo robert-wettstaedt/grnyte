@@ -1,12 +1,19 @@
 import type { Ref, RefObject } from 'react'
 import type { Refusal } from '../../../auth/api'
-import type { FieldProps } from '../check/fieldProps'
+import { emptyVersionOf, type FieldProps } from '../check/fieldProps'
 
 /** What each kind tells the keyboard and the system's autofill. A password kind also hides its text. */
 export type FieldKind =
   'code' | 'decimal' | 'email' | 'name' | 'newPassword' | 'number' | 'password' | 'signed' | 'text' | 'username'
 
 export const isSecret = (kind: FieldKind) => kind === 'newPassword' || kind === 'password'
+
+/** Who gets a cross: an optional text that is neither hidden nor set in large digits. */
+export const isClearable = ({ kind = 'text', optional = false }: TextFieldProps) =>
+  optional && kind !== 'code' && !isSecret(kind)
+
+/** What the empty field reads. */
+export const promptOf = (props: TextFieldProps) => emptyVersionOf(props) ?? props.placeholder
 
 /** What takes the focus from the return key. */
 export type FieldRef = { focus: () => void }

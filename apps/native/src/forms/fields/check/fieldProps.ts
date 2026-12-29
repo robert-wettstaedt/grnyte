@@ -1,3 +1,5 @@
+import { m } from '../../../paraglide/messages'
+
 /** What every field of a form takes. */
 export type FieldProps<Value> = {
   hint?: string
@@ -9,3 +11,7 @@ export type FieldProps<Value> = {
   optional?: boolean
   value: Value
 }
+
+/** An optional field in a conflict: empty is then one of two versions, and says so. */
+export const emptyVersionOf = ({ optional, version }: { optional?: boolean; version?: string }) =>
+  optional && version != null ? m.form_none() : undefined

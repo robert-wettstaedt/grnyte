@@ -1,5 +1,6 @@
 import type { ObservableState } from '@expo/ui'
 import { useImperativeHandle, useRef, useState } from 'react'
+import { sayCleared } from '../../../../ui/a11y/sayCleared'
 import type { Focusable } from '../../check/keepFocusing'
 import { useCheck } from '../../check/useCheck'
 import type { TextFieldProps } from '../field'
@@ -18,7 +19,7 @@ export function useField<Field extends Focusable>(
   const check = useCheck({ ...props, empty: tidied.trim() === '', left }, ref)
   const focus = () => void ref.current?.focus()
   useImperativeHandle(props.ref, () => ({ focus }))
-  const { isLate, ...fade } = useVersion({
+  const { empty, isLate, ...fade } = useVersion({
     onLanded: () => tell(text.get()),
     onWrite: () => {
       typed.current = props.value
@@ -35,7 +36,7 @@ export function useField<Field extends Focusable>(
   }
   const onChangeText = (now: string) => {
     // A key from right before the write can arrive after it: the field no longer holds what it says.
-    if (isLate() || (props.version != null && now !== text.get())) return
+    if (isLate() || now !== text.get()) return
     tell(now)
   }
   const onFocusChange = (now: boolean) => {
@@ -48,6 +49,12 @@ export function useField<Field extends Focusable>(
     }
     setLeft(typed.current)
   }
+  const clear = () => {
+    if (isLate()) return
+    tell('')
+    empty()
+    sayCleared(props.label)
+  }
   const submit = () => (props.next == null ? props.onSubmit?.() : props.next.current?.focus())
-  return { ...check, ...fade, focus, onChangeText, onFocusChange, ref, submit }
+  return { ...check, ...fade, clear, focus, onChangeText, onFocusChange, ref, submit }
 }

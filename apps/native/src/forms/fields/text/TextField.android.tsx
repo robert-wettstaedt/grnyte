@@ -1,4 +1,7 @@
 import {
+  AnimatedVisibility,
+  EnterTransition,
+  ExitTransition,
   Host,
   Icon,
   IconButton,
@@ -7,7 +10,7 @@ import {
   useNativeState,
   type TextFieldRef,
 } from '@expo/ui/jetpack-compose'
-import { fillMaxWidth, semantics, testID } from '@expo/ui/jetpack-compose/modifiers'
+import { fillMaxWidth, semantics, testID, tween } from '@expo/ui/jetpack-compose/modifiers'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { useEffect, useState } from 'react'
 import { useWindowDimensions, View } from 'react-native'
@@ -15,7 +18,8 @@ import Animated from 'react-native-reanimated'
 import { nativeIcon } from '../../../icons/nativeIcon'
 import { m } from '../../../paraglide/messages'
 import { useBefore } from '../../../ui/motion/useBefore'
-import { isSecret, type TextFieldProps } from './field'
+import { IN, OUT } from '../fade/durations'
+import { isClearable, isSecret, promptOf, type TextFieldProps } from './field'
 import { useFieldLook } from './fieldLook.android'
 import { FieldNote } from './FieldNote.android'
 import { KINDS } from './kinds.android'
@@ -25,9 +29,10 @@ import { useReveal } from './useReveal'
 // `@expo/ui` text takes no size from the field around it, so each one names Material's.
 /** Material's filled field, with the label and its note inside. */
 export function TextField(props: TextFieldProps) {
-  const { kind = 'text', label, name, placeholder, value } = props
+  const { kind = 'text', label, name, value } = props
+  const placeholder = promptOf(props)
   const text = useNativeState(value)
-  const { duration, failed, hidden, note, onChangeText, onFocusChange, ref, submit } = useField<TextFieldRef>(
+  const { clear, duration, failed, hidden, note, onChangeText, onFocusChange, ref, submit } = useField<TextFieldRef>(
     props,
     text,
   )
@@ -43,6 +48,8 @@ export function TextField(props: TextFieldProps) {
   const [shown, setShown] = useReveal()
   const { autofill, keyboard, style } = KINDS[kind]
   const { autoFocus } = props
+  const clearable = isClearable(props)
+  const crossed = focused && value !== ''
   useEffect(() => {
     if (!autoFocus) return
     // Compose takes a focus only once the field is on screen.
@@ -76,7 +83,8 @@ export function TextField(props: TextFieldProps) {
           <MaterialField.Label>
             <Text style={{ typography: focused || held !== '' ? 'bodySmall' : 'bodyLarge' }}>{label}</Text>
           </MaterialField.Label>
-          {placeholder != null && (
+          {/* An optional one stays: a conflict gives it its words later, and a slot that comes later never shows. */}
+          {(props.optional || placeholder != null) && (
             <MaterialField.Placeholder>
               {/* Large example digits in the usual tone read as a code that is already there. */}
               <Text
@@ -88,7 +96,7 @@ export function TextField(props: TextFieldProps) {
               </Text>
             </MaterialField.Placeholder>
           )}
-          {/* The right edge holds one thing: the eye stays, and colour and text mark a failure. */}
+          {/* The right edge holds one thing: the eye stays, so does the cross while the field is typed in, and colour and text mark a failure. */}
           {secret ? (
             <MaterialField.TrailingIcon>
               <IconButton modifiers={[testID(`${name}-show`)]} onClick={() => setShown(!shown)}>
@@ -97,6 +105,23 @@ export function TextField(props: TextFieldProps) {
                   source={nativeIcon(shown ? 'eye-off' : 'eye') as number}
                 />
               </IconButton>
+            </MaterialField.TrailingIcon>
+          ) : clearable ? (
+            // The slot stays: one that comes later never shows.
+            <MaterialField.TrailingIcon>
+              {failed && !crossed ? (
+                <Icon source={nativeIcon('circle-alert') as number} />
+              ) : (
+                <AnimatedVisibility
+                  enterTransition={EnterTransition.fadeIn({ animationSpec: tween({ durationMillis: IN }) })}
+                  exitTransition={ExitTransition.fadeOut({ animationSpec: tween({ durationMillis: OUT }) })}
+                  visible={crossed}
+                >
+                  <IconButton modifiers={[testID(`${name}-clear`)]} onClick={clear}>
+                    <Icon contentDescription={`${m.form_clear()}, ${label}`} source={nativeIcon('close') as number} />
+                  </IconButton>
+                </AnimatedVisibility>
+              )}
             </MaterialField.TrailingIcon>
           ) : (
             // Beside centred text it would push the text aside.
@@ -119,7 +144,7 @@ export function TextField(props: TextFieldProps) {
             left: 16,
             opacity: hidden ? 1 : 0,
             position: 'absolute',
-            right: failed ? 48 : 16,
+            right: failed || clearable ? 48 : 16,
             // The text's line, below Material's inset and the small label.
             ...(bare ? { height: 8 + 40 * fontScale, top: 8 } : { height: 24 * fontScale, top: 8 + 16 * fontScale }),
             transitionDuration: duration,

@@ -295,7 +295,10 @@ Storybook on the simulator and on devices.
     and each empty field says it is required.
   - Optional fields say "Optional", in every form of both apps: small and muted as the field's last line, below its
     text or its label. An error takes its place. The right edge is for one thing only, the field's own control or the
-    error icon. Two exceptions: a grade has its chip and minus and plus, an optional date its cross. A field without a mark is required.
+    error icon. An optional line of text has a cross there while it is typed in, in place of the error icon. Two exceptions: a grade has its chip and minus and plus, an optional date its cross. A field without a mark is required.
+  - What is optional can be emptied in one press. A page of a form has "Clear" as a word right before the checkmark
+    (`StepBar`'s `onClear`, `null` while there is nothing to clear), only while it holds something, and asks nothing: leaving without the checkmark brings the
+    value back. An empty version in a conflict reads "None".
   - A field keeps its place and its width whatever its value: a grade's chip is as wide as the empty one, a rating keeps
     room for its longest hint. In large text, where there is no room to spare, both give way.
   - Every field stands in a `FieldGroup`, up to three related ones joined and one alone in its own. A field with a conflict stands alone with its `ConflictField`. An error keeps the group's shape and only makes its field taller.
@@ -305,8 +308,8 @@ Storybook on the simulator and on devices.
     On an iPhone in landscape the error stands beside the label, clear of the keyboard.
   - The title stands in the top bar, and a line about the form above the fields. An action that saves is
     a checkmark there on both platforms, and a screen reader reads its word. Android's bar has room for about 20 characters
-    beside it on a phone 360 dp wide, and fewer beside a word. In large text or a narrow window `FormScreen` moves the
-    title above the fields; a longer title or an action with a word needs that rule checked on a device again.
+    beside it on a phone 360 dp wide, and fewer beside a word. In large text or a narrow window the
+    title moves above the fields (`useTitleBelow` in `forms/actions/bar.ts`, on a page with "Clear" earlier); a longer title or an action with a word needs that rule checked on a device again.
 - **A grade is always its badge** (`GradeTag`, or `GradeChip` in a field), never plain text beside a name. What is read
   out says it in words, and so do a system menu that takes nothing but text and the profile's hardest grade, which has a
   card of its own. The map filter's range (#1592) still has to follow.

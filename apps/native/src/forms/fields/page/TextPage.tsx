@@ -1,9 +1,10 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation'
-import { use, useEffect, useRef, useState } from 'react'
+import { use, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import {
   Keyboard,
   Platform,
   PlatformColor,
+  Text,
   TextInput,
   useWindowDimensions,
   View,
@@ -20,7 +21,7 @@ const IOS = Platform.OS === 'ios'
  * The text area of a page with one long text: it fills the page above the keyboard and starts with it. The system's text
  * view scrolls and follows the caret by itself.
  */
-export function TextPage({ label, name, onChangeText, placeholder, value }: TextPageProps) {
+export function TextPage({ clearing, label, name, onChangeText, placeholder, title, value }: TextPageProps) {
   const colors = useTheme()
   const insets = useSafeAreaInsets()
   // On iOS the page starts under its clear bar. The text view makes room for that only once its text is long enough to
@@ -29,6 +30,12 @@ export function TextPage({ label, name, onChangeText, placeholder, value }: Text
   const [width, setWidth] = useState(0)
   const input = useRef<TextInputInstance>(null)
   const caret = useRef({ end: value.length, start: value.length })
+  useImperativeHandle(clearing, () => ({
+    clear: () => {
+      caret.current = { end: 0, start: 0 }
+      input.current?.clear()
+    },
+  }))
   const keyboard = useKeyboard()
   const { fontScale, height } = useWindowDimensions()
   // A new text color or size writes `defaultValue` into the field again, so it is then the current text. Android does
@@ -43,6 +50,7 @@ export function TextPage({ label, name, onChangeText, placeholder, value }: Text
   const covered = overlap > 0 ? overlap + 8 : 0
   // A tablet or a phone on its side keeps a readable width, and scrolls from the page's edges too.
   const side = (width - 640) / 2
+  const gutters = { paddingLeft: Math.max(side, insets.left + 16), paddingRight: Math.max(side, insets.right + 16) }
 
   // iOS does not follow the caret when the page gets shorter. Setting the selection scrolls to it, but not right after
   // the change, so it waits until the keyboard has arrived.
@@ -66,6 +74,19 @@ export function TextPage({ label, name, onChangeText, placeholder, value }: Text
         paddingTop: bar,
       }}
     >
+      {title != null && (
+        <Text
+          accessibilityRole="header"
+          style={{
+            color: colors.text,
+            fontSize: 24,
+            paddingTop: 24,
+            ...gutters,
+          }}
+        >
+          {title}
+        </Text>
+      )}
       <TextInput
         accessibilityLabel={label}
         autoFocus
@@ -85,10 +106,9 @@ export function TextPage({ label, name, onChangeText, placeholder, value }: Text
           flex: 1,
           fontSize: 17,
           paddingBottom: IOS || covered > 0 ? 16 : insets.bottom + 16,
-          paddingLeft: Math.max(side, insets.left + 16),
-          paddingRight: Math.max(side, insets.right + 16),
           paddingTop: 16,
           textAlignVertical: 'top',
+          ...gutters,
         }}
         testID={name}
       />
