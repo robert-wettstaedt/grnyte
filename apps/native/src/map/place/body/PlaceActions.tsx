@@ -4,7 +4,7 @@ import { openDirections, shareLink } from '../../../handoff/open'
 import { saveFavorite } from '../../../handoff/save'
 import { useSignedIn } from '../../../sync/collections'
 import { idOf, type Details } from './data/details'
-import { PlaceMenu } from './PlaceMenu'
+import { usePlaceMenu } from './usePlaceMenu'
 
 interface Props {
   details: Details
@@ -19,6 +19,7 @@ export function PlaceActions({ details, onShowOnMap, place }: Props) {
   const db = usePowerSync()
   const { account } = useSignedIn()
   const id = idOf(place)
+  const menu = usePlaceMenu(details, id)
   const entityType = kind === 'block' ? 'block' : 'area'
   const { data, isLoading } = useQuery(`select nid from favorites where auth_user_fk = ? and ${entityType}_fk = ?`, [
     account,
@@ -37,9 +38,5 @@ export function PlaceActions({ details, onShowOnMap, place }: Props) {
     onToggle: () => void saveFavorite(db, account, { entityId: id, entityType, saved: !saved }),
     saved,
   }
-  return (
-    <ActionRow {...shared} save={isLoading ? null : save} screen={kind}>
-      <PlaceMenu details={details} id={id} />
-    </ActionRow>
-  )
+  return <ActionRow {...shared} menu={menu} save={isLoading ? null : save} screen={kind} />
 }

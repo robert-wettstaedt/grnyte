@@ -1,6 +1,7 @@
 import { Box, Button, ToggleButton } from '@expo/ui/jetpack-compose'
 import { alpha, height as exactHeight, padding, semantics, size } from '@expo/ui/jetpack-compose/modifiers'
-import { DIMMED, EDGE, PADDING, spokenLabel, type TileLook, type TileProps } from './look'
+import { spokenLabel, type TileProps } from './look/look'
+import { DIMMED, EDGE, PADDING, type TileLook } from './look/useTileLook.android'
 import { TileFace } from './TileFace'
 
 const TARGET = [padding(EDGE, EDGE, EDGE, EDGE)]

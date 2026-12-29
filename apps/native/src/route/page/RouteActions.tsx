@@ -2,7 +2,6 @@ import { usePowerSync } from '@powersync/react'
 import { useRouter } from 'expo-router'
 import { ActionRow } from '../../actions/ActionRow'
 import type { MenuEntry } from '../../actions/rules/entries'
-import { MoreMenu } from '../../actions/tile/MoreMenu'
 import { openDirections, shareLink } from '../../handoff/open'
 import { saveFavorite } from '../../handoff/save'
 import { useSignedIn } from '../../sync/collections'
@@ -33,6 +32,15 @@ export function RouteActions({ entries, onShowOnMap, route: { id, spot } }: Prop
   const saved = (saves?.mine ?? 0) > 0
   return (
     <ActionRow
+      menu={{
+        entries,
+        onSelect: (entry) => {
+          // `navigate`: two quick taps open one form.
+          if (entry === 'edit') router.navigate(`/routes/${id}/edit`)
+          // Only a block's menu has it.
+          else if (entry !== 'move-on-map') notYet(entry)
+        },
+      }}
       onDirections={spot && (() => openDirections(spot))}
       onShare={() => shareLink(`/routes/${id}`)}
       onShowOnMap={spot && onShowOnMap}
@@ -49,17 +57,6 @@ export function RouteActions({ entries, onShowOnMap, route: { id, spot } }: Prop
           : null
       }
       screen="route"
-    >
-      <MoreMenu
-        entries={entries}
-        onSelect={(entry) => {
-          // `navigate`: two quick taps open one form.
-          if (entry === 'edit') router.navigate(`/routes/${id}/edit`)
-          // Only a block's menu has it.
-          else if (entry !== 'move-on-map') notYet(entry)
-        }}
-        screen="route"
-      />
-    </ActionRow>
+    />
   )
 }

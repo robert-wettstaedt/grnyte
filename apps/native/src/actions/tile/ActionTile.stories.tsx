@@ -7,7 +7,8 @@ const press = () => {}
 const meta: Meta = {
   decorators: [
     (Story) => (
-      <View style={{ flexDirection: 'row', margin: 16, maxWidth: 160 }}>
+      // The widest a tile gets on iOS.
+      <View style={{ margin: 16, width: 120 }}>
         <Story />
       </View>
     ),
@@ -25,6 +26,9 @@ export const On: StoryObj = {
 export const ManySavers: StoryObj = {
   render: () => <ActionTile count={120} icon="bookmark" label="Favorite" onPress={press} selected={false} />,
 }
+export const Main: StoryObj = {
+  render: () => <ActionTile icon="navigation" label="Directions" labelled main onPress={press} />,
+}
 export const Labelled: StoryObj = {
-  render: () => <ActionTile icon="navigation" label="Directions" labelled onPress={press} />,
+  render: () => <ActionTile icon="map-pin" label="Map" labelled onPress={press} />,
 }

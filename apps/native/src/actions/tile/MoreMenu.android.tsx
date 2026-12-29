@@ -14,9 +14,9 @@ import { Fragment, useState } from 'react'
 import { nativeIcon } from '../../icons/nativeIcon'
 import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
-import type { ActionScreen, MenuEntry } from '../rules/entries'
-import { menuGroups, menuItem } from '../rules/menu'
-import { useTileLook } from './look'
+import type { ActionScreen } from '../rules/entries'
+import { menuGroups, menuItem, type MenuAction } from '../rules/menu'
+import { useTileLook } from './look/useTileLook.android'
 import { TileButton } from './TileButton'
 
 // Material's space between two groups.
@@ -25,19 +25,14 @@ const GAP = [height(2)]
 // A scrolling column cuts off what is drawn past its top and bottom, the groups' shadow too.
 const SCROLLING = [verticalScroll(), padding(0, 8, 0, 8)]
 
-type Props = { entries: MenuEntry[]; onSelect: (entry: MenuEntry) => void; screen: ActionScreen }
+type Props = { entries: MenuAction[]; onSelect: (entry: MenuAction) => void; screen: ActionScreen }
 
-/** The row's last tile: a dropdown menu with what the person's role allows, or nothing. */
+/** The row's last tile: a dropdown menu with sharing and what the person's role allows. */
 export function MoreMenu({ entries, onSelect, screen }: Props) {
   const [open, setOpen] = useState(false)
   const { error } = useTheme()
   const show = () => setOpen(true)
   const { host, look } = useTileLook({})
-  if (entries.length === 0) {
-    // Or it opens by itself when the entries come back.
-    if (open) setOpen(false)
-    return null
-  }
   const groups = menuGroups(entries)
   return (
     <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint} style={host}>

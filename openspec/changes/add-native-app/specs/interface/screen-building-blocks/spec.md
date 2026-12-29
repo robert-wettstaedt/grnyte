@@ -58,17 +58,17 @@ A place or route that has siblings SHALL show a floating pill at the bottom with
 
 ### Requirement: Actions sit in four fixed places
 
-A place or route screen SHALL show its actions in four places: an action row in the body (show on map, directions where the place has a destination, save, share) that is the same for every role; a more menu as the last item of that row, holding the entries the person's role allows, hidden when there are none; the floating pill's primary action; and inline actions in the section they act on. An entry SHALL appear only when the person's permissions allow it, by the same rules as the PWA.
+A place or route screen SHALL show its actions in four places: an action row in the body (directions where the place has a destination, show on map, save); a more menu as the last item of that row, holding share and the entries the person's role allows; where the role allows none, and on parking, share SHALL stand in the menu's place; the floating pill's primary action; and inline actions in the section they act on. An entry SHALL appear only when the person's permissions allow it, by the same rules as the PWA.
 
 #### Scenario: A member without edit rights
 
 - **WHEN** a region user opens a block they did not create
-- **THEN** the action row shows show on map, directions, save and share, the more menu holds only report, and the pill has no add action
+- **THEN** the action row shows directions, show on map, save and more, the more menu holds share and report, and the pill has no add action
 
 #### Scenario: A maintainer on their own block
 
 - **WHEN** a maintainer opens a block they created
-- **THEN** the more menu holds edit, move, merge and delete but not report, and the pill offers adding a route
+- **THEN** the more menu holds share, edit, move, merge and delete but not report, and the pill offers adding a route
 
 ### Requirement: Long lists stay smooth
 

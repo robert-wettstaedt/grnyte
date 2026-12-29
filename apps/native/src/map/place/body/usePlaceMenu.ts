@@ -1,0 +1,29 @@
+import { useReader } from '../../../account/useReader'
+import type { RowMenu } from '../../../actions/ActionRow'
+import { areaMenu, blockMenu } from '../../../actions/rules/entries'
+import { notYet } from '../../../ui/notYet'
+import { usePlacesOpen } from '../places'
+import type { Details } from './data/details'
+
+/** What the reader may do with an open area, sector or block, for the more menu. Parking has none yet. */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules are entries.test.ts; checked on devices
+export function usePlaceMenu({ blocks, kind, owner }: Details, id: number): RowMenu {
+  const { access, id: userId, ready } = useReader()
+  const { openForm } = usePlacesOpen()
+  const isBlock = kind === 'block'
+  let entries: RowMenu['entries']
+  if (kind === 'parking') entries = []
+  else if (ready && owner != null) {
+    entries = isBlock
+      ? blockMenu(access, userId, owner)
+      : areaMenu(access, userId, { ...owner, blockCount: blocks.length, type: kind })
+  }
+  return {
+    entries,
+    onSelect: (entry) => {
+      if (entry === 'edit') openForm(`/${isBlock ? 'blocks' : 'areas'}/${id}/edit`)
+      else if (entry === 'move-on-map') openForm(`/blocks/${id}/location`)
+      else notYet(entry)
+    },
+  }
+}
