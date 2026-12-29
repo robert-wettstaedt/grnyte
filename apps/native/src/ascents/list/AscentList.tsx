@@ -48,7 +48,7 @@ export function AscentList({
   const { group, heading, page } = useGroupColors()
   const room = useNoticeRoom()
   const bars = useSafeAreaInsets()
-  const { fadeIn, fadeOut, spring } = useLayoutMotion()
+  const { closeUp, fadeIn, fadeOut, spring } = useLayoutMotion()
   const items = loading || notice ? [] : listItems(mine, community)
   const bringIntoView = useBringIntoView<Item>(
     scrollTo,
@@ -92,7 +92,13 @@ export function AscentList({
                 </Text>
               </Animated.View>
             ) : (
-              <Animated.View entering={fadeIn} exiting={fadeOut}>
+              // Its height moves with the row inside, or a closing row would be cut off at once.
+              <Animated.View
+                entering={fadeIn}
+                exiting={item.last ? fadeOut : closeUp}
+                layout={spring}
+                style={styles.row}
+              >
                 {/* A view of its own: an animated one keeps its first ref when another row is linked. */}
                 <View ref={item.key === scrollTo ? bringIntoView.row : undefined}>{renderRow(item.ascent, item)}</View>
               </Animated.View>
@@ -110,4 +116,5 @@ const styles = StyleSheet.create({
   heading: { paddingBottom: 8, paddingHorizontal: GROUP.margin + GROUP.padding, paddingTop: 24 },
   loading: { paddingHorizontal: GROUP.padding, paddingVertical: 4 },
   page: { flex: 1 },
+  row: { overflow: 'hidden' },
 })

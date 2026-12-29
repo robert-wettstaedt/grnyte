@@ -32,7 +32,7 @@ A region admin SHALL be able to remove a comment written by another member of th
 
 ### Requirement: Removing someone else's content is either tidying up or a rule-breaking removal
 
-When a region admin deletes an area, block, route, topo, ascent, media file or comment created by another member, they SHALL choose tidying up or breaks the rules. A comment SHALL always be a rule-breaking removal. Deleting one's own content SHALL offer no choice.
+When a region admin deletes an area, block, route, topo, ascent, media file or comment created by another member, they SHALL choose tidying up or breaks the rules. A comment SHALL always be a rule-breaking removal. Deleting one's own content SHALL offer no choice. Until the native app has the removal form, deleting another member's ascent there SHALL offer no choice either and SHALL be tidying up.
 
 #### Scenario: Tidying up
 
@@ -63,6 +63,11 @@ When a region admin deletes an area, block, route, topo, ascent, media file or c
 
 - **WHEN** an admin deletes another member's ascent as tidying up
 - **THEN** the climber gets the existing notice that their ascent was deleted, and no moderation decision is recorded
+
+#### Scenario: A member's ascent in the native app
+
+- **WHEN** a region admin deletes a member's ascent in the native app and confirms
+- **THEN** no choice was offered, the climber gets the existing notice that their ascent was deleted, and no moderation decision is recorded
 
 ### Requirement: The admin sees who will be told
 

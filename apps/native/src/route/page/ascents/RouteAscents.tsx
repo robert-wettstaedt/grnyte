@@ -33,7 +33,7 @@ export function RouteAscents({ onLoading, originalGradeFk, routeId }: Props) {
   const { spring } = useLayoutMotion()
   const [open, setOpen] = useState<string>()
   const read = useRouteAscents(routeId, reader.id, 'all', true)
-  const rowOf = useAscentRow(reader, read.media)
+  const rowOf = useAscentRow(reader, read.media, read.name)
   const { grades } = useGrading()
   const scale = useGradeScale()
   const loading = ascentsLoading(read.state, scale, grades)

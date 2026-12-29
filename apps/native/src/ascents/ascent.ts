@@ -44,18 +44,23 @@ export interface AscentRecord {
   username: null | string
 }
 
+/** An {@link AscentRecord} with its files, `FileRow`s as JSON, newest first. */
+export interface RouteAscentRecord extends AscentRecord {
+  files: string
+}
+
 /** An {@link AscentRecord} of the ascent `a` and its climber `u`. */
 export const ASCENT_COLUMNS = `a.id, a.nid, a.created_at, a.created_by, a.date_time, a.grade_fk, a.humidity, a.notes, a.pending,
   a.rating, a.region_fk, a.temperature, a.type, u.username`
 
-/** Every ascent of route ?1 with its climber's name. */
-export const ASCENTS_SQL = `select ${ASCENT_COLUMNS}
+/** Every ascent of route ?1 with its climber's name and its files: read apart, a deleted one's photos could go before it. */
+export const ASCENTS_SQL = `select ${ASCENT_COLUMNS},
+  (select json_group_array(json_object('id', f.id, 'path', f.path, 'width', f.width, 'height', f.height,
+      'created_at', f.created_at, 'created_by', f.created_by, 'ascent_fk', f.ascent_fk,
+      'bunny_stream_fk', f.bunny_stream_fk, 'readiness', f.readiness, 'source', f.source, 'username', f.username))
+    from (${FILE_SQL} where f.ascent_fk = a.nid order by f.created_at desc, f.id) f) as files
   from ascents a left join users u on u.nid = a.created_by
   where a.route_fk = ?`
-
-/** The photos and videos of route ?1's ascents, newest first, which is the order the viewer pages in. */
-export const ASCENT_FILES_SQL = `${FILE_SQL}
-  where f.ascent_fk in (select nid from ascents where route_fk = ?) order by f.created_at desc, f.id`
 
 /** The route an ascent belongs to. */
 export const ASCENT_ROUTE_SQL = 'select route_fk from ascents where nid = ?'
@@ -75,16 +80,12 @@ export function filesByAscent(files: readonly FileRow[]): Map<null | number, Med
 }
 
 /** `membersSynced`: every person the device may hold has arrived, so a name that is missing now never comes. */
-export const toAscent = (
-  record: AscentRecord,
-  files: ReturnType<typeof filesByAscent>,
-  membersSynced: boolean,
-): Ascent => ({
+export const toAscent = (record: AscentRecord, files: MediaFile[], membersSynced: boolean): Ascent => ({
   climber: record.username ?? (membersSynced ? null : undefined),
   createdAt: given(ms(record.created_at)),
   createdBy: record.created_by,
   dateTime: given(ms(record.date_time)),
-  files: files.get(record.nid) ?? [],
+  files,
   gradeFk: given(record.grade_fk),
   humidity: given(record.humidity),
   id: record.nid,
@@ -98,11 +99,5 @@ export const toAscent = (
   uuid: record.id,
 })
 
-export function toAscents(
-  records: readonly AscentRecord[],
-  files: readonly FileRow[],
-  membersSynced: boolean,
-): Ascent[] {
-  const byAscent = filesByAscent(files)
-  return records.map((record) => toAscent(record, byAscent, membersSynced))
-}
+export const toAscents = (records: readonly RouteAscentRecord[], membersSynced: boolean): Ascent[] =>
+  records.map((record) => toAscent(record, (JSON.parse(record.files) as FileRow[]).map(toMediaFile), membersSynced))
