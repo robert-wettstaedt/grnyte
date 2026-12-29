@@ -1,14 +1,13 @@
 import { useState, type ReactNode } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
+import { Opinion } from '../../ascents/logbook/Opinion'
+import { opinionOf } from '../../ascents/logbook/spoken'
 import { OpeningRow } from '../../ascents/row/opening/OpeningRow'
 import { UNSPOKEN } from '../../ascents/row/opening/ToggleRow'
 import { conditionsOf } from '../../ascents/row/spoken'
 import { TypeBadge } from '../../ascents/row/TypeBadge'
 import { Icon } from '../../icons/Icon'
 import type { MediaFile } from '../../media/files'
-import { m } from '../../paraglide/messages'
-import { GradeTag } from '../../route/GradeTag'
-import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
 import { BADGE } from '../../ui/group'
 import type { RowPlace } from '../entry/RowsEntry'
@@ -56,10 +55,6 @@ export function AscentItem({
   const { ascent, bar, entity, note } = row
   const { height, large } = useNameLine(entity, gradeOf)
   const conditions = ascent && conditionsOf(ascent, imperial)
-  const gradeFk = ascent?.gradeFk
-  const label = gradeFk == null ? undefined : gradeOf(gradeFk)
-  const ownGrade = gradeFk != null && label != null && <GradeTag gradeId={gradeFk} label={label} />
-  const ownStars = !!ascent?.rating && <Stars rating={ascent.rating} />
   const routeId = entity?.routeId
   const adds = showsAdd(row, expanded)
   return (
@@ -71,18 +66,8 @@ export function AscentItem({
       files={photosOf(row, single)}
       first={first}
       foot={
-        (ownGrade || ownStars || conditions) && (
-          <View {...UNSPOKEN} style={[styles.line, styles.wrapped, styles.own]}>
-            {(ownGrade || ownStars) && (
-              <View style={[styles.line, styles.wrapped]}>
-                <Text style={[styles.fact, { color: muted }]}>{m.events_ascentOpinion()}</Text>
-                {ownGrade}
-                {ownStars}
-              </View>
-            )}
-            {conditions && <Text style={[styles.fact, { color: muted }]}>{conditions}</Text>}
-          </View>
-        )
+        ascent &&
+        (opinionOf(ascent, gradeOf) || conditions) && <Opinion ascent={ascent} facts={conditions} gradeOf={gradeOf} />
       }
       ground={surface}
       head={
@@ -112,9 +97,4 @@ export function AscentItem({
 
 const styles = StyleSheet.create({
   badge: { alignItems: 'center', justifyContent: 'center', width: BADGE },
-  fact: { fontSize: 13, lineHeight: 18 },
-  line: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: BADGE },
-  own: { columnGap: 16 },
-  // One line stays in the middle of its height.
-  wrapped: { alignContent: 'center', flexWrap: 'wrap' },
 })

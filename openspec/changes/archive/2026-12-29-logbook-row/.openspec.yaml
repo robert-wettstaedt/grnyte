@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1810
+x-paths:
+  - apps/native/src/ascents/**
+  - apps/native/src/feed/ascent/**
+  - apps/native/src/feed/rows/**
+  - apps/native/AGENTS.md
