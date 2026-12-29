@@ -123,6 +123,29 @@ const noMessageAtLoad = [
   },
 ]
 
+const OLD_LIST_MESSAGE =
+  'Use FlashList, which builds only the rows in reach. See apps/native/src/map/place/list/ for an example.'
+/** The native app's lists from before FlashList. A type import builds no list and stays allowed. */
+const noOldList = [
+  {
+    message: OLD_LIST_MESSAGE,
+    selector:
+      "ImportDeclaration[importKind!='type'] > ImportSpecifier[importKind!='type'][imported.name=/^(Flat|Section)List$/]",
+  },
+  {
+    message: OLD_LIST_MESSAGE,
+    selector: ':matches(JSXMemberExpression, MemberExpression)[property.name=/^(Flat|Section)List$/]',
+  },
+]
+const OLD_LISTS = [
+  'apps/native/src/ascents/list/AscentList.tsx',
+  'apps/native/src/feed/emoji/grid/EmojiList.tsx',
+  'apps/native/src/feed/page/FeedList.tsx',
+  'apps/native/src/feed/reaction/Reactors.tsx',
+  'apps/native/src/media/grid/MediaGrid.tsx',
+  'apps/native/src/media/viewer/PageList.tsx',
+]
+
 /** The global import restrictions minus the secret key, so the files allowed that key keep the rest. */
 const restrictedImports = {
   paths: [
@@ -179,6 +202,8 @@ const noDynamicPrivateEnv = [
     selector: "ImportExpression[source.value='$env/static/private']",
   },
 ]
+/** What every block of the native app keeps, because a later block replaces the options of an earlier one. */
+const nativeSyntax = [...noDrizzleMassAssignment, ...noDynamicPrivateEnv, ...noMessageAtLoad]
 const SECRET_KEY_READERS = [
   'apps/web/src/lib/auth/session/authServer.server.ts',
   'apps/web/src/lib/infra/db/connection/supabaseAdmin.server.ts',
@@ -351,21 +376,22 @@ export default defineConfig(
     // The preset carries the React Compiler's rules (purity, refs, set-state-in-effect).
     rules: {
       ...reactHooks.configs.recommended.rules,
-      'no-restricted-syntax': ['error', ...noDrizzleMassAssignment, ...noDynamicPrivateEnv, ...noMessageAtLoad],
+      'no-restricted-syntax': ['error', ...nativeSyntax, ...noOldList],
       'react-hooks/exhaustive-deps': 'error',
+    },
+  },
+  {
+    // The block above without `noOldList`.
+    files: OLD_LISTS,
+    rules: {
+      'no-restricted-syntax': ['error', ...nativeSyntax],
     },
   },
   {
     // Again for the native app, whose block above replaced the barrel rule's options.
     files: ['apps/native/**/index.ts'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        ...noDrizzleMassAssignment,
-        ...noDynamicPrivateEnv,
-        ...noMessageAtLoad,
-        ...noBarrel,
-      ],
+      'no-restricted-syntax': ['error', ...nativeSyntax, ...noOldList, ...noBarrel],
     },
   },
   // eslint-plugin-storybook came with the Storybook install and was never registered, so none of

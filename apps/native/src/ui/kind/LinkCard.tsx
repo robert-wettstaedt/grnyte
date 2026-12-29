@@ -1,9 +1,13 @@
+import { useEffect } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { groupRow, SEPARATOR } from '../group'
 import { useLayoutMotion } from '../motion/useLayoutMotion'
 import { CardRow, type CardLink } from './CardRow'
 import { useRowGround } from './rowGround'
+
+/** Above this the wait before the first row shows on a slow phone. */
+const MANY = 20
 
 interface Props {
   /** The heading above says what all of them are: the rows say it only to a screen reader. */
@@ -15,6 +19,12 @@ interface Props {
 export function LinkCard({ alike, links }: Props) {
   const ground = useRowGround()
   const { fadeInLate, fadeOutFast, spring } = useLayoutMotion()
+  useEffect(() => {
+    if (__DEV__ && links.length > MANY)
+      console.warn(
+        `[LinkCard] draws all ${links.length} rows at once: use a FlashList, see src/map/place/list/ for an example`,
+      )
+  }, [links.length])
   return (
     // The rows of a card that goes as a whole go with it at once.
     <LayoutAnimationConfig skipExiting>
