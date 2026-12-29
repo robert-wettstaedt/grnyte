@@ -36,7 +36,7 @@ const meta = {
         onDirections={nothing}
         onShare={nothing}
         onShowOnMap={nothing}
-        save={{ count: 0, onToggle: nothing, saved: false }}
+        save={{ onToggle: nothing, saved: false }}
         screen="block"
       />
     ),

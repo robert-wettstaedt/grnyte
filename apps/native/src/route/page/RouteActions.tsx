@@ -47,7 +47,7 @@ export function RouteActions({ entries, onShowOnMap, route: { id, spot } }: Prop
       save={
         saves
           ? {
-              count: everyone ? saves.count : 0,
+              count: everyone ? saves.count : undefined,
               onToggle: () => {
                 // While it is read again, the answer is still the older one.
                 if (answered) void saveFavorite(db, account, { entityId: id, entityType: 'route', saved: !saved })

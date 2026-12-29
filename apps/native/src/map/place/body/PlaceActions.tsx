@@ -32,9 +32,8 @@ export function PlaceActions({ details, onShowOnMap, place }: Props) {
   }
   if (kind === 'parking') return <ActionRow {...shared} screen="parking" />
   const saved = data.length > 0
-  // 0, not the number of people: theirs come with the place's own page.
+  // No count: the other people's come with the place's own page.
   const save = {
-    count: 0,
     onToggle: () => void saveFavorite(db, account, { entityId: id, entityType, saved: !saved }),
     saved,
   }

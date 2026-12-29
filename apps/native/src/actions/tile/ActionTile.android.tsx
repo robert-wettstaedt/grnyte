@@ -1,16 +1,14 @@
 import { Host } from '@expo/ui'
-import { Box } from '@expo/ui/jetpack-compose'
-import { fillMaxSize } from '@expo/ui/jetpack-compose/modifiers'
 import { StyleSheet, View } from 'react-native'
 import type { TileProps } from './look/look'
-import { DIMMED, useTileLook } from './look/useTileLook.android'
+import { useTileLook } from './look/useTileLook.android'
+import { SwitchingFace } from './switching/SwitchingFace.android'
 import { TileButton } from './TileButton'
-import { TileFace } from './TileFace'
 
 /** One action of the row, as Material's own button. */
 export function ActionTile(props: TileProps) {
   const { host, look } = useTileLook(props)
-  const { labelled, onPress, selected } = props
+  const { labelled } = props
   return (
     // A taller tile in the line would stretch it, and the icon would leave the button's middle.
     <View style={styles.tile}>
@@ -22,20 +20,7 @@ export function ActionTile(props: TileProps) {
       >
         <TileButton {...props} {...look} />
       </Host>
-      {selected !== undefined && !labelled && (
-        // Only seen: the button below takes the press and says the name.
-        <View
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { opacity: onPress ? 1 : DIMMED }]}
-        >
-          <Host style={StyleSheet.absoluteFill}>
-            <Box contentAlignment="center" modifiers={[fillMaxSize()]}>
-              <TileFace {...props} ink={look.ink} />
-            </Box>
-          </Host>
-        </View>
-      )}
+      {props.selected !== undefined && <SwitchingFace {...props} />}
     </View>
   )
 }

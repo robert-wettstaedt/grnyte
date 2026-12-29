@@ -31,8 +31,8 @@ type Props = {
 
 /** Read from the device's own row: a queued save changes it at once, and a refused one takes it back. */
 type SaveState = {
-  /** Everyone who saved it, the signed-in person included. 0 until that is whole, or your own row alone reads as 1. */
-  count: number
+  /** Everyone who saved it, the signed-in person included. Absent until that is whole, or your own row alone reads as 1. */
+  count?: number
   onToggle: () => void
   saved: boolean
 }

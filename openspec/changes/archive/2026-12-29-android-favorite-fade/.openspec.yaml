@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1788
+x-paths:
+  - apps/native/src/actions/tile/**
+  - apps/native/src/actions/ActionRow.tsx
+  - apps/native/src/actions/ActionRow.stories.tsx
+  - apps/native/src/map/place/body/PlaceActions.tsx
+  - apps/native/src/map/place/body/PlaceBody.stories.tsx
+  - apps/native/src/route/page/RouteActions.tsx
+  - apps/native/AGENTS.md
