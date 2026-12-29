@@ -2,7 +2,7 @@ import { splitAscents } from '#entities/logbook/ascent/list'
 import { describe, expect, it } from 'vitest'
 
 const DAY = Date.UTC(2026, 11, 20)
-const ascent = (id: number, dateTime = DAY, createdBy = 7) => ({ createdBy, dateTime, id })
+const ascent = (id: number, dateTime = DAY, createdBy = 7) => ({ createdAt: 0, createdBy, dateTime, id })
 
 describe('splitAscents', () => {
   it('puts the later of two same-day ascents first: one waiting to upload, then the higher id', () => {

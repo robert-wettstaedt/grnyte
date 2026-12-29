@@ -76,7 +76,7 @@ expects and what a climber logs, because the row already means "I went, and this
 ended". Nobody records three rows on one route in one afternoon to mean "it took me three
 goes", so a count of rows is a count of visits, not of tries. Rows that do share a route and
 a day are a mistake, and anything counting sessions folds them into one rather than inflating
-the total (`countSessions` in `projects.ts`, `groupSessions` in `sessions.ts`). This is also
+the total (`countSessions` in `projects.ts`). This is also
 why a route worked and sent inside one day is not a project: projecting means going back.
 
 **logbook**

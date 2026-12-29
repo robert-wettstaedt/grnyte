@@ -20,7 +20,7 @@ export interface ProjectRoute {
    * the initial run up to and including the first send for completed ones (later
    * repeat cycles don't count).
    *
-   * A session is a DAY, counted the way `sessions.ts` counts one. One ascent row
+   * A session is a DAY. One ascent row
    * per route per day is what the app expects and what a climber logs: nobody
    * records three rows on one route in one afternoon to mean "it took me three
    * goes", because the row already means "I went, and this is how it ended". Rows

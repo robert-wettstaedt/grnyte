@@ -6,6 +6,7 @@ export const NOW = Date.UTC(2026, 5, 16, 12)
 
 export const anAscent = (ascent: Partial<Ascent> = {}): Ascent => ({
   climber: 'ada lovelace',
+  createdAt: Date.UTC(2026, 5, 14, 18),
   createdBy: 2,
   dateTime: Date.UTC(2026, 5, 14),
   files: [],

@@ -1,0 +1,12 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1811
+x-paths:
+  - CONTEXT.md
+  - apps/native/AGENTS.md
+  - apps/native/src/ascents/**
+  - apps/native/src/media/**
+  - apps/web/src/lib/entities/logbook/ascent/model/**
+  - apps/web/src/lib/entities/logbook/ascent/summary/**
+  - apps/web/src/lib/entities/membership/user/profile/ProfileView.svelte
+  - packages/shared/src/entities/logbook/ascent/**

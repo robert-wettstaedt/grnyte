@@ -13,7 +13,7 @@
   import { userAscentDetailList } from '$lib/entities/logbook/ascent/model/resources.svelte'
   import AscentRow from '$lib/entities/logbook/ascent/summary/AscentRow.svelte'
   import { deriveProjects, type ProjectRoute } from '$lib/entities/logbook/ascent/summary/projects'
-  import { dayCounts, groupSessions } from '$lib/entities/logbook/ascent/summary/sessions'
+  import { dayCounts } from '$lib/entities/logbook/ascent/summary/sessions'
   import { deriveStats, gradeCounts } from '$lib/entities/logbook/ascent/summary/stats'
   import { ascentStatusByRoute } from '$lib/entities/logbook/ascent/type/status'
   import ContributionCalendar from '$lib/entities/membership/user/profile/ContributionCalendar.svelte'
@@ -24,6 +24,7 @@
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { dayAgo } from '$lib/ui/i18n/ago.svelte'
   import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
+  import { groupByDay } from '@grnyte/shared/entities/logbook/ascent/days'
   import { formatList } from '@grnyte/shared/i18n/list'
   import { expectingMore, summaryOf } from '@grnyte/shared/sync/phase'
   import { locationCrumb } from './crumbs'
@@ -49,7 +50,7 @@
   // rather than syncing the whole audit log only for a headline number.
   const contributions = $derived(userContributionCount(userId))
 
-  const sessions = $derived(groupSessions(ascents.data))
+  const sessions = $derived(groupByDay(ascents.data))
   const calendarCounts = $derived(dayCounts(sessions))
   // Every ascent's media, newest upload first, so the fullscreen viewer can page
   // next/prev across the whole logbook from any thumbnail (recent sessions or a day sheet).

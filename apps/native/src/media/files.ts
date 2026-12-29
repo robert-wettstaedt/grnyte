@@ -33,12 +33,12 @@ export interface MediaFile {
   uploader: string | undefined
 }
 
-/** Every file with its video and uploader; the caller adds the `where` and the order. */
+/** Every file with its video and uploader; the caller adds the `where` and the order. The uploader is no `left join`:
+ *  SQLite uses no index of a synced table behind one, except for its `id`. */
 export const FILE_SQL = `select f.id, f.path, f.width, f.height, f.created_at, f.created_by, f.ascent_fk,
-  f.bunny_stream_fk, s.readiness, s.source, u.username
+  f.bunny_stream_fk, s.readiness, s.source, (select u.username from users u where u.nid = f.created_by) as username
   from files f
-  left join bunny_streams s on s.id = f.bunny_stream_fk
-  left join users u on u.nid = f.created_by`
+  left join bunny_streams s on s.id = f.bunny_stream_fk`
 
 export const toMediaFile = (row: FileRow): MediaFile => ({
   aspect: row.width && row.height ? row.width / row.height : undefined,

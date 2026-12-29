@@ -7,6 +7,7 @@ import type { AscentType } from './types'
 export interface Ascent {
   /** `undefined`: their name has not arrived yet. `null`: it never will, they left the region. */
   climber: null | string | undefined
+  createdAt: number | undefined
   // fallow-ignore-next-line code-duplication -- the PWA's row type has its own media type and name rule
   createdBy: number
   /** The day, as UTC midnight. */
@@ -27,6 +28,7 @@ export interface Ascent {
 }
 
 export interface AscentRecord {
+  created_at: null | string
   created_by: number
   date_time: null | string
   grade_fk: null | number
@@ -42,9 +44,12 @@ export interface AscentRecord {
   username: null | string
 }
 
+/** An {@link AscentRecord} of the ascent `a` and its climber `u`. */
+export const ASCENT_COLUMNS = `a.id, a.nid, a.created_at, a.created_by, a.date_time, a.grade_fk, a.humidity, a.notes, a.pending,
+  a.rating, a.region_fk, a.temperature, a.type, u.username`
+
 /** Every ascent of route ?1 with its climber's name. */
-export const ASCENTS_SQL = `select a.id, a.nid, a.created_by, a.date_time, a.grade_fk, a.humidity, a.notes, a.pending,
-  a.rating, a.region_fk, a.temperature, a.type, u.username
+export const ASCENTS_SQL = `select ${ASCENT_COLUMNS}
   from ascents a left join users u on u.nid = a.created_by
   where a.route_fk = ?`
 
@@ -58,27 +63,46 @@ export const ASCENT_ROUTE_SQL = 'select route_fk from ascents where nid = ?'
 const given = <T>(value: null | T | undefined) => value ?? undefined
 export const isType = (type: string): type is AscentType => type in ASCENT_STATUS_COLORS
 
+/** The files of each ascent, by its number and in the order given. */
+export function filesByAscent(files: readonly FileRow[]): Map<null | number, MediaFile[]> {
+  const byAscent = new Map<null | number, MediaFile[]>()
+  for (const file of files) {
+    const held = byAscent.get(file.ascent_fk)
+    if (held == null) byAscent.set(file.ascent_fk, [toMediaFile(file)])
+    else held.push(toMediaFile(file))
+  }
+  return byAscent
+}
+
 /** `membersSynced`: every person the device may hold has arrived, so a name that is missing now never comes. */
+export const toAscent = (
+  record: AscentRecord,
+  files: ReturnType<typeof filesByAscent>,
+  membersSynced: boolean,
+): Ascent => ({
+  climber: record.username ?? (membersSynced ? null : undefined),
+  createdAt: given(ms(record.created_at)),
+  createdBy: record.created_by,
+  dateTime: given(ms(record.date_time)),
+  files: files.get(record.nid) ?? [],
+  gradeFk: given(record.grade_fk),
+  humidity: given(record.humidity),
+  id: record.nid,
+  notes: record.notes?.trim() ?? '',
+  pending: record.pending === 1,
+  rating: given(record.rating),
+  regionFk: record.region_fk,
+  temperature: given(record.temperature),
+  // A type a later version adds reads as a try, so that the row still shows.
+  type: isType(record.type) ? record.type : 'attempt',
+  uuid: record.id,
+})
+
 export function toAscents(
   records: readonly AscentRecord[],
   files: readonly FileRow[],
   membersSynced: boolean,
 ): Ascent[] {
-  return records.map((record) => ({
-    climber: record.username ?? (membersSynced ? null : undefined),
-    createdBy: record.created_by,
-    dateTime: given(ms(record.date_time)),
-    files: files.filter((file) => file.ascent_fk === record.nid).map(toMediaFile),
-    gradeFk: given(record.grade_fk),
-    humidity: given(record.humidity),
-    id: record.nid,
-    notes: record.notes?.trim() ?? '',
-    pending: record.pending === 1,
-    rating: given(record.rating),
-    regionFk: record.region_fk,
-    temperature: given(record.temperature),
-    // A type a later version adds reads as a try, so that the row still shows.
-    type: isType(record.type) ? record.type : 'attempt',
-    uuid: record.id,
-  }))
+  const byAscent = filesByAscent(files)
+  return records.map((record) => toAscent(record, byAscent, membersSynced))
 }
