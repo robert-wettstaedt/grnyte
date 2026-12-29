@@ -75,7 +75,7 @@ async function refusedWhileSaving<T>(save: Promise<T>) {
 }
 /** A refused new ascent with an edit that waits on it. */
 async function refuseNew() {
-  await log({ date: '2026-05-01', gradeFk: 12, notes: 'Toe', rating: 2, type: 'flash' }, OPEN)
+  await log({ dateTime: '2026-05-01', gradeFk: 12, notes: 'Toe', rating: 2, type: 'flash' }, OPEN)
   const args = { dateTime: '2026-05-01', id: UUID, notes: 'Heel', routeId: '7', type: 'flash', was: { notes: 'Toe' } }
   await enqueue(db, 'ascents.update', nativeQueueable['ascents.update'], args as never, account)
   await upload(false)
@@ -84,8 +84,7 @@ async function refuseNew() {
 async function saveNewAgain(form: SavingForm) {
   const refusal = await refusalOf('ascents.create')
   const { uuid, values } = refusedAscent(refusal)
-  const { date, type } = values
-  const again = { account, routeId: '7', uuid, values: { ...values, date: date!, type: type! } }
+  const again = { account, routeId: '7', uuid, values }
   return saveAgain(db, { account, refusal }, (saving) => logAscent(db, again, saving), form)
 }
 
@@ -94,7 +93,7 @@ it('makes one ascent of a refused one that is saved again, and queues the edit t
   expect(refusal.dependents).toBe(1)
   expect(refusedAscent(refusal)).toEqual({
     uuid: UUID,
-    values: { date: '2026-05-01', gradeFk: 12, notes: 'Toe', rating: 2, type: 'flash' },
+    values: { dateTime: '2026-05-01', gradeFk: 12, notes: 'Toe', rating: 2, type: 'flash' },
   })
 
   expect(await saveNewAgain(OPEN)).toEqual({ waiting: true })
@@ -109,7 +108,13 @@ it('makes one ascent of a refused one that is saved again, and queues the edit t
 
 it('reads what was left empty as empty', () => {
   const args = JSON.stringify({ dateTime: '2026-05-01', routeId: '7', type: 'flash', uuid: UUID })
-  expect(refusedAscent({ args }).values).toEqual({ date: '2026-05-01', notes: '', type: 'flash' })
+  expect(refusedAscent({ args }).values).toStrictEqual({
+    dateTime: '2026-05-01',
+    gradeFk: null,
+    notes: '',
+    rating: null,
+    type: 'flash',
+  })
 })
 
 it('keeps the notice and what waits on it while the open form shows a new refusal', async () => {

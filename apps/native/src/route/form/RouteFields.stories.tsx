@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
-import { lineOf, picked, shown, typed, type Choice, type FieldConflicts, type Side } from '../../forms/conflict/choices'
+import { useStoryConflicts } from '../../forms/conflict/story.harness'
 import { FONT_LADDER } from '../../forms/fields/grade/fixture'
 import { FormBody } from '../../forms/FormBody'
 import type { RouteValues } from './device/values'
@@ -78,41 +78,10 @@ export const WithoutTags: Story = { args: { hasTags: false, values: EMPTY } }
 /** The form after a refused save. The choices work, and each version keeps what is changed. */
 const conflicting = (fields: Field[]): Story => ({
   render: function Conflicting({ values: initial, ...args }) {
-    const [values, setValues] = useState(initial)
-    const [held, setHeld] = useState(() =>
-      fields.map((field): Choice => ({
-        again: false,
-        at: new Date(Date.now() - 120_000).toISOString(),
-        by: 2,
-        field,
-        mine: initial[field],
-        picks: 0,
-        theirs: THEIRS[field],
-        was: null,
-      })),
-    )
-    const pick = (field: string, side: Side) => {
-      const next = picked(held, field, side)
-      setHeld(next.held)
-      setValues((current) => ({ ...current, [field]: next.value }))
-    }
-    const conflicts = Object.fromEntries(
-      held.map((choice) => {
-        const field = choice.field as Field
-        return [field, shown(choice, values[field], { author: 'Anna', you: false }, (side) => pick(field, side))]
-      }),
-    ) as FieldConflicts<RouteValues>
+    const { subtitle, ...form } = useStoryConflicts(initial, fields, THEIRS)
     return (
-      <FormBody busy={false} subtitle={lineOf(held)}>
-        <RouteFields
-          {...args}
-          conflicts={conflicts}
-          onChange={(change) => {
-            setHeld((current) => typed(current, change))
-            setValues((current) => ({ ...current, ...change }))
-          }}
-          values={values}
-        />
+      <FormBody busy={false} subtitle={subtitle}>
+        <RouteFields {...args} {...form} />
       </FormBody>
     )
   },

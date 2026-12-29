@@ -47,7 +47,7 @@ const NO_LOOK = [
 const ROUTE_ONLY = [
   join('areas', 'form', 'AreaScreen.tsx'),
   join('areas', 'form', 'AreaSteps.tsx'),
-  join('ascents', 'form', 'AscentForm.tsx'),
+  join('ascents', 'form', 'AscentEditSteps.tsx'),
   join('ascents', 'form', 'AscentNotes.tsx'),
   join('ascents', 'form', 'AscentScreen.tsx'),
   join('ascents', 'form', 'AscentSteps.tsx'),

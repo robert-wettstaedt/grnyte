@@ -1,22 +1,56 @@
-import { FormNotice } from '../../forms/row/FormNotice'
-import { FormWaiting } from '../../forms/row/FormWaiting'
+import { useOpenStep } from '../../forms/fields/page/useOpenStep'
+import { FormScreen } from '../../forms/FormScreen'
+import { EditNotice } from '../../forms/row/EditNotice'
 import { m } from '../../paraglide/messages'
+import { RouteLine } from '../../route/RouteLine'
+import { useGradeOf } from '../../settings/useGradeOf'
+import { useGrading } from '../../settings/useGrading'
 import { useAscentForm } from './AscentContext'
-import { AscentForm } from './AscentForm'
+import { AscentFields } from './AscentFields'
 
-/** The first page of the form, once its route is known. */
+/** The first page of the form: everything but the notes' text, and the action. Or why there is no form. */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; each state is seen on devices
 export function AscentScreen() {
-  const { cancel, route } = useAscentForm()
-  const title = m.ascents_form_newTitle()
-  if (route === undefined) return <FormWaiting onCancel={cancel} title={title} />
-  if (route != null) return <AscentForm route={route} />
+  const { grades, scale } = useGrading()
+  const gradeOf = useGradeOf()
+  const { action, cancel, missing, notesPage, route, state, title, ...form } = useAscentForm()
+  const { open, opening } = useOpenStep()
+  const bar = { onCancel: cancel, title }
+  if (state !== 'ready') return <EditNotice {...bar} denied={m.ascents_notYours()} missing={missing} state={state} />
   return (
-    <FormNotice
-      description={m.error_gone_body()}
-      heading={m.routes_notFound()}
-      icon="map-pin-x"
-      onCancel={cancel}
-      title={title}
-    />
+    <FormScreen
+      {...bar}
+      about={
+        route == null ? undefined : (
+          <RouteLine
+            grade={route.gradeFk == null ? undefined : gradeOf(route.gradeFk)}
+            gradeFk={route.gradeFk}
+            name={route.name}
+            rating={route.rating}
+          />
+        )
+      }
+      action={{
+        busy: form.busy,
+        incomplete: form.values.type == null,
+        label: action,
+        onPress: () => {
+          if (!opening()) void form.submit()
+        },
+        saves: true,
+      }}
+      refusal={form.refusal}
+      subtitle={form.subtitle}
+    >
+      <AscentFields
+        conflicts={form.conflicts}
+        grades={grades}
+        onChange={form.onChange}
+        onOpenNotes={() => open(notesPage)}
+        scale={scale}
+        today={form.today}
+        values={form.values}
+      />
+    </FormScreen>
   )
 }

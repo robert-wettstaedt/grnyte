@@ -6,7 +6,7 @@ import { logAscent } from './logAscent'
 
 const ROUTE = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
 const UUID = '1e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
-const LEAST = { date: '2026-05-01', notes: '', type: 'flash' } as const
+const LEAST = { dateTime: '2026-05-01', gradeFk: null, notes: '', rating: null, type: 'flash' } as const
 
 let db: PowerSyncDatabase
 let remove: () => Promise<void>

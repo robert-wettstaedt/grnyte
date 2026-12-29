@@ -9,6 +9,7 @@ import { useFormCheck } from './useFormCheck'
 
 /** A form in the `(modals)` group, or one step of it: the platform's top bar over a group of fields. */
 export function FormScreen({
+  about,
   action,
   children,
   moves,
@@ -17,6 +18,8 @@ export function FormScreen({
   subtitle,
   title,
 }: {
+  /** As in `Body`. */
+  about?: ReactElement
   /** Left out on a page that only says something. */
   action?: Action
   /** Fields from `fields/`. */
@@ -27,8 +30,8 @@ export function FormScreen({
   onCancel?: () => void
   /** Shown at the field it names, or in a dialog when no field of the page has that name. */
   refusal?: Refusal
-  /** A line above the fields, such as what the form is about. */
-  subtitle?: ReactElement | string
+  /** A line above the fields. */
+  subtitle?: string
   title: string
 }) {
   const { check, press, target } = useFormCheck(action, refusal)
@@ -38,6 +41,7 @@ export function FormScreen({
   return (
     <>
       <FormBody
+        about={about}
         busy={action?.busy ?? false}
         moves={moves}
         subtitle={subtitle}

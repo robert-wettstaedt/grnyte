@@ -25,9 +25,8 @@ const WIDE = { alignSelf: 'center', maxWidth: 672, width: '100%' } as const
 const SPRING = Animation.spring({ dampingFraction: 1, response: 0.4 })
 
 /** The system's grouped form. It scrolls, and keeps the focused field clear of the keyboard, by itself. */
-export function FormBody({ busy, children, footer, moves = 0, pinned, subtitle, target, title }: Body) {
+export function FormBody({ about, busy, children, footer, moves = 0, pinned, subtitle, target, title }: Body) {
   const colors = useTheme()
-  const line = typeof subtitle === 'string' ? subtitle : undefined
   const insets = useSafeAreaInsets()
   const margin = useMargin()
   const still = useReducedMotion()
@@ -50,10 +49,10 @@ export function FormBody({ busy, children, footer, moves = 0, pinned, subtitle, 
             // From iOS 26 the fields fade under the bar's buttons. The system's own choice shows no effect here.
             scrollEdgeEffectStyle('soft', 'top'),
             // A line that appears takes the fields below it along, and what comes with it.
-            ...(still ? [] : [animation(SPRING, line?.length ?? 0), animation(SPRING, moves)]),
+            ...(still ? [] : [animation(SPRING, subtitle?.length ?? 0), animation(SPRING, moves)]),
           ]}
         >
-          {(title ?? line) != null && (
+          {(title ?? subtitle) != null && (
             <Section
               header={
                 <VStack alignment="leading" spacing={6}>
@@ -62,8 +61,10 @@ export function FormBody({ busy, children, footer, moves = 0, pinned, subtitle, 
                       {title}
                     </Text>
                   )}
-                  {line != null && (
-                    <Text modifiers={[font({ textStyle: 'subheadline' }), foregroundStyle(colors.muted)]}>{line}</Text>
+                  {subtitle != null && (
+                    <Text modifiers={[font({ textStyle: 'subheadline' }), foregroundStyle(colors.muted)]}>
+                      {subtitle}
+                    </Text>
                   )}
                 </VStack>
               }
@@ -73,12 +74,12 @@ export function FormBody({ busy, children, footer, moves = 0, pinned, subtitle, 
               {null}
             </Section>
           )}
-          {typeof subtitle === 'object' && (
+          {about != null && (
             <Section>
               <RNHostView matchContents={{ vertical: true }}>
                 <View style={{ flexDirection: 'row' }}>
                   {/* Starts narrow and grows: SwiftUI never makes the row narrower than its content starts, so long text would run out of it. */}
-                  <View style={{ flexGrow: 1, width: 200 }}>{subtitle}</View>
+                  <View style={{ flexGrow: 1, width: 200 }}>{about}</View>
                 </View>
               </RNHostView>
             </Section>

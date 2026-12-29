@@ -11,13 +11,13 @@ export type EditState = 'denied' | 'missing' | 'ready' | 'waiting'
 export function useEditable<Row>(
   read: Read<Row>,
   id: string,
-  canEdit: (access: readonly RegionAccess[], row: Row) => boolean,
+  canEdit: (access: readonly RegionAccess[], row: Row, reader: number | undefined) => boolean,
   stream = 'map',
 ): { row: null | Row | undefined; state: EditState } {
-  const { access, ready } = useReader()
+  const { access, id: reader, ready } = useReader()
   const row = useFormRow(read, id, stream)
   // Once open it stays: the server checks every save, and what is typed would be lost.
   const [opened, setOpened] = useState(false)
-  if (!opened && row != null && ready && canEdit(access, row)) setOpened(true)
+  if (!opened && row != null && ready && canEdit(access, row, reader)) setOpened(true)
   return { row, state: opened ? 'ready' : row === null ? 'missing' : row == null || !ready ? 'waiting' : 'denied' }
 }

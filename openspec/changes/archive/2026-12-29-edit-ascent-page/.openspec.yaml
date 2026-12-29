@@ -1,0 +1,26 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1800
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/app/(modals)/ascents/**
+  - apps/native/src/ascents/form/**
+  - apps/native/src/ascents/row/useAscentRow.tsx
+  - apps/native/src/forms/FormBody.android.tsx
+  - apps/native/src/forms/FormBody.stories.tsx
+  - apps/native/src/forms/FormBody.tsx
+  - apps/native/src/forms/FormScreen.tsx
+  - apps/native/src/forms/actions/bar.ts
+  - apps/native/src/forms/conflict/story.harness.ts
+  - apps/native/src/forms/fields/group/**
+  - apps/native/src/forms/row/EditNotice.tsx
+  - apps/native/src/forms/row/useEditable.ts
+  - apps/native/src/route/form/FieldPair.tsx
+  - apps/native/src/route/form/RouteFields.stories.tsx
+  - apps/native/src/route/form/RouteFields.tsx
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/start/routes.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/src/ui/gaps.ts
+  - apps/web/src/lib/entities/logbook/ascent/write/mutators.ts
+  - packages/shared/messages/de.json

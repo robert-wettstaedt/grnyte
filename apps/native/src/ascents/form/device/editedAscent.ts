@@ -3,6 +3,7 @@ import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import { awaitsServer } from '../../../forms/row/serverCopy'
 import { isType } from '../../ascent'
 import type { AscentType } from '../../types'
+import { readAscentRoute } from './ascentRoute'
 
 /** What the form edits, by the server's names, which a conflict uses. `null` for nothing. A type, as `useConflicts` needs. */
 export type AscentEdit = {
@@ -25,27 +26,29 @@ export interface EditedAscent {
   values: AscentEdit
 }
 
-type EditedAscentRow = Omit<AscentEdit, 'type'> & Omit<EditedAscent, 'values'> & { type: string }
+export type EditedAscentRow = Omit<AscentEdit, 'type'> & Omit<EditedAscent, 'values'> & { type: string }
 
 /** The ascent's row on the device, by its number or uuid. */
-export function ascentRow(db: AbstractPowerSyncDatabase, key: string) {
+export const ascentRow = (db: AbstractPowerSyncDatabase, key: string) =>
+  db.getOptional<EditedAscentRow>(...ascentQuery(key))
+
+export function ascentQuery(key: string): [sql: string, parameters: unknown[]] {
   const [where, value] = rowWhere(key)
-  return db.getOptional<EditedAscentRow>(
-    `select id, nid, pending, created_by as createdBy, region_fk as regionFk, route_fk as routeFk,
-      date_time as dateTime, grade_fk as gradeFk, coalesce(notes, '') as notes, rating, type
-      from ascents where ${where}`,
-    [value],
-  )
+  const sql = `select id, nid, pending, created_by as createdBy, region_fk as regionFk, route_fk as routeFk,
+    date_time as dateTime, grade_fk as gradeFk, coalesce(notes, '') as notes, rating, type
+    from ascents where ${where}`
+  return [sql, [value]]
 }
 
-/** The ascent from the device, by its number or uuid. `undefined`: a better copy is on its way. */
+/** The ascent from the device with its route, by its number or uuid. `undefined`: a better copy is on its way. */
 export async function readEditedAscent(db: AbstractPowerSyncDatabase, key: string, online: boolean) {
   const row = await ascentRow(db, key)
   if (row == null) return null
-  return (await awaitsServer(db, 'ascents', row, online)) ? undefined : toEditedAscent(row)
+  if (await awaitsServer(db, 'ascents', row, online)) return undefined
+  return { ...toEditedAscent(row), route: await readAscentRoute(db, String(row.routeFk)) }
 }
 
-function toEditedAscent({ dateTime, gradeFk, notes, rating, type, ...ascent }: EditedAscentRow): EditedAscent {
+export function toEditedAscent({ dateTime, gradeFk, notes, rating, type, ...ascent }: EditedAscentRow): EditedAscent {
   // As in the rows: a type a later version adds reads as a try.
   return { ...ascent, values: { dateTime, gradeFk, notes, rating, type: isType(type) ? type : 'attempt' } }
 }

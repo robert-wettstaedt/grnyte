@@ -25,6 +25,8 @@ export type Bar = {
 
 /** What a page of fields shows below the bar. */
 export type Body = {
+  /** What the fields are about, such as a route: React Native content in a card above them. */
+  about?: ReactElement
   busy: boolean
   children: ReactNode
   /** React Native content below everything else, such as a line of text with links. */
@@ -33,8 +35,8 @@ export type Body = {
   moves?: number
   /** Stays at the bottom of the page, on top of the keyboard: the page's one action. */
   pinned?: ReactElement
-  /** A line above the fields, under the title where there is one: a text, or React Native content in a card. */
-  subtitle?: ReactElement | string
+  /** A line above the fields, under the title where there is one. */
+  subtitle?: string
   /** The field that failed, which comes into view. Only iOS needs to be told: Android follows the focus. */
   target?: Target
   /** Only where no bar shows it. */

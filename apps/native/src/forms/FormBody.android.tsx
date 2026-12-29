@@ -9,11 +9,11 @@ import type { Body } from './actions/bar'
 import { useFieldLook } from './fields/text/fieldLook.android'
 import { useKeyboard } from './useKeyboard'
 
-export function FormBody({ busy, children, footer, pinned, subtitle, title }: Body) {
+export function FormBody({ about, busy, children, footer, pinned, subtitle, title }: Body) {
   const { box } = useFieldLook(false)
   const colors = useTheme()
   const insets = useSafeAreaInsets()
-  const { fadeIn } = useLayoutMotion()
+  const { fadeIn, spring } = useLayoutMotion()
   // Not `useHeaderHeight`, which throws outside a navigator: the profile step stands outside any.
   const header = use(HeaderHeightContext)
   const [height, setHeight] = useState(0)
@@ -53,19 +53,20 @@ export function FormBody({ busy, children, footer, pinned, subtitle, title }: Bo
                   </Text>
                 )}
                 {subtitle != null && (
-                  <Animated.View entering={fadeIn} key={typeof subtitle === 'string' ? subtitle : undefined}>
-                    {typeof subtitle === 'string' ? (
-                      <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>
-                    ) : (
-                      <View
-                        style={[box, { marginTop: title == null ? 0 : 10, paddingHorizontal: 16, paddingVertical: 12 }]}
-                      >
-                        {subtitle}
-                      </View>
-                    )}
+                  <Animated.View entering={fadeIn} key={subtitle}>
+                    <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{subtitle}</Text>
                   </Animated.View>
                 )}
               </View>
+            )}
+            {about != null && (
+              // Slides down when the line arrives above it, as the fields do. Not in a form that opens (`FieldGroup`).
+              <Animated.View
+                layout={subtitle == null ? undefined : spring}
+                style={[box, { paddingHorizontal: 16, paddingVertical: 12 }]}
+              >
+                {about}
+              </Animated.View>
             )}
             {children}
             {footer}
