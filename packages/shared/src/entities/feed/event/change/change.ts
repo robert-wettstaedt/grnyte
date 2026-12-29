@@ -59,6 +59,8 @@ export interface ChangeTopoLine {
   band: GradeBand | undefined
   /** Where the line used to be: drawn dashed under the state the edit left behind. */
   ghost: boolean
+  /** Of the route as it is today. `band` in the finer unit the app's drawing takes. */
+  gradeFk: number | undefined
   id: number
   points: TopoPoint[]
   topType: 'top' | 'topout'
@@ -236,6 +238,7 @@ function currentLines(view: ChangeTopo): ChangeTopoLine[] {
   return view.lines.map((line) => ({
     band: getGradeBand(line.gradeFk),
     ghost: false,
+    gradeFk: line.gradeFk,
     id: line.id,
     points: line.points,
     topType: line.topType === 'topout' ? 'topout' : 'top',
@@ -337,14 +340,16 @@ function redrawLines(diff: TopoLineDiff, view: ChangeTopo): ChangeTopoLine[] {
   const draw = (states: TopoLineState[], ghost: boolean): ChangeTopoLine[] =>
     states.flatMap((line) => {
       const points = convertPathToPoints(line.path)
+      // Off the photo as it stands, which is the only place a grade lives. An erased
+      // line falls back to the neutral band, and it is a ghost anyway.
+      const gradeFk = ghost ? undefined : view.lines.find((l) => l.routeId === line.routeFk)?.gradeFk
       return points.length === 0
         ? []
         : [
             {
-              // Off the photo as it stands, which is the only place a grade lives. An erased
-              // line falls back to the neutral band, and it is a ghost anyway.
-              band: ghost ? undefined : getGradeBand(view.lines.find((l) => l.routeId === line.routeFk)?.gradeFk),
+              band: getGradeBand(gradeFk),
               ghost,
+              gradeFk,
               id: ghost ? -line.routeFk : line.routeFk,
               points,
               topType: line.topType === 'topout' ? ('topout' as const) : ('top' as const),

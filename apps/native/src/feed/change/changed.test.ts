@@ -1,6 +1,7 @@
 import { event } from '@grnyte/shared/entities/feed/event/event.harness'
 import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
 import type { EventChangeItem, EventListItem } from '@grnyte/shared/entities/feed/event/item'
+import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '@grnyte/shared/entities/guidebook/topo/change'
 import { describe, expect, it } from 'vitest'
 import { changedIn, changeOf } from './changed'
 
@@ -68,7 +69,7 @@ describe('changedIn', () => {
     expect(key).toBe('route:1')
   })
 
-  it('lists a changed text and a changed position, and leaves out topos until they can be drawn', () => {
+  it('lists a changed text and a changed position', () => {
     const text = change('description', 'a', 'b')
     expect(changed(edit(1, 'Riss', text))).toEqual([['Riss', 'events_fieldDescription']])
     const parent = { id: 1, type: 'area' } as const
@@ -78,7 +79,40 @@ describe('changedIn', () => {
       parent,
     } as const
     expect(changed(block)).toEqual([['Block', 'events_fieldLocation']])
-    expect(changed({ ...block, changes: [change('topo')] })).toEqual([])
+  })
+
+  const topo = (action: TopoAction, ...changes: EventChangeItem[]) =>
+    ({
+      ...edit(4, 'Block', ...changes),
+      metadata: stringifyTopoChange({ action, topoId: action === 'reordered' ? undefined : 70 }),
+      objectType: 'block',
+      parent: { id: 1, type: 'area' },
+    }) as const
+  const drawn = (x: number) =>
+    stringifyTopoLines([{ name: 'Riss', path: `M${x},0.9 L${x},0.2 Z`, routeFk: 1, topType: 'top' }])
+  const redrawn = topo('lines', change('topo', drawn(0.2), drawn(0.4)))
+
+  it('lists each change of a topo, of which most have no change of their own', () => {
+    const listed = [['Block', 'events_fieldTopo']]
+    expect(changed(redrawn)).toEqual(listed)
+    expect(changed(topo('photoAdded'))).toEqual(listed)
+    expect(changed({ ...topo('photoRemoved'), verb: 'remove' })).toEqual(listed)
+    expect(changed(topo('reordered'))).toEqual(listed)
+  })
+
+  it('has the photo of a changed topo once its topos are read, and the words without them', () => {
+    const [{ lines }] = changedIn(entry(redrawn))
+    const words = { kind: 'topo', redrawn: [{ name: 'Riss', routeFk: 1 }] }
+    expect(changeOf(lines[0])).toMatchObject({ ...words, image: undefined, lines: [] })
+    const topos = new Map([[70, { imagePath: '/a.jpg', lines: [] }]])
+    expect(changeOf(lines[0], topos)).toMatchObject({
+      ...words,
+      image: { path: '/a.jpg' },
+      lines: [
+        { ghost: true, id: -1 },
+        { ghost: false, id: 1 },
+      ],
+    })
   })
 
   it('lists a parking spot that was added or removed, which has no change of its own', () => {

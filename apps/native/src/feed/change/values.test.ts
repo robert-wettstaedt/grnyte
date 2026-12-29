@@ -23,6 +23,12 @@ const position = (captionKey: Position['captionKey'], more: Partial<Pick<Positio
     { approximate: false, captionKey, kind: 'location', metres: undefined, paths: undefined, points: [], ...more },
     'events_fieldLocation',
   )
+type Topo = Extract<ShortChange, { kind: 'topo' }>
+const topo = (more: Partial<Pick<Topo, 'added' | 'captionKey' | 'redrawn' | 'removed'>>) =>
+  change(
+    { added: [], captionKey: undefined, image: undefined, kind: 'topo', lines: [], redrawn: [], removed: [], ...more },
+    'events_fieldTopo',
+  )
 /** What stands on each side, the old first. */
 const texts = (view: ShortChange) => {
   const { after, before } = valuesOf(view, reader)
@@ -88,6 +94,45 @@ describe('valuesOf', () => {
     expect(texts(position('events_changeLocationUpdated'))).toEqual([undefined, 'Location updated'])
   })
 
+  it('says what happened to a topo', () => {
+    const said = {
+      events_changeFileRemoved: 'Photo removed',
+      events_changeTopoLinesUpdated: 'Lines updated',
+      events_changeTopoPhotoAdded: 'Photo added',
+      events_changeTopoPhotoReplaced: 'Photo replaced',
+      events_changeTopoReordered: 'Photos reordered',
+      events_changeTopoUpdated: 'Topo redrawn',
+    } as const
+    for (const [captionKey, words] of Object.entries(said))
+      expect(texts(topo({ captionKey: captionKey as keyof typeof said }))).toEqual([undefined, words])
+  })
+
+  it('names the lines that were drawn, redrawn and erased', () => {
+    const lines = {
+      added: [{ name: 'Platte', routeFk: 1 }],
+      redrawn: [
+        { name: 'Rampe', routeFk: 2 },
+        { name: '', routeFk: 3 },
+      ],
+      removed: [{ name: 'Kante', routeFk: 4 }],
+    }
+    const labels = [
+      { look: 'added', text: 'Drew Platte' },
+      { look: 'redrawn', text: 'Redrew Rampe' },
+      { look: 'redrawn', text: 'Redrew Unnamed' },
+      { look: 'removed', text: 'Erased Kante' },
+    ]
+    expect(valuesOf(topo(lines), reader)).toEqual({
+      after: { kind: 'labels', labels, text: 'Drew Platte, Redrew Rampe, Redrew Unnamed, Erased Kante' },
+    })
+    // What happened to the photo stands before them and is no line.
+    expect(valuesOf(topo({ ...lines, captionKey: 'events_changeTopoPhotoReplaced' }), reader).after).toEqual({
+      kind: 'labels',
+      labels: [{ text: 'Photo replaced' }, ...labels],
+      text: 'Photo replaced, Drew Platte, Redrew Rampe, Redrew Unnamed, Erased Kante',
+    })
+  })
+
   it('makes a link of a source that leads somewhere', () => {
     // Stored without the slashes: what opens is the address as parsed, the one its host was read from.
     const after = { host: 'example.com', value: 'https:example.com/a' }
@@ -120,6 +165,12 @@ describe('spokenChange', () => {
   it('says a moved position in one sentence', () => {
     expect(spoken(position('events_changeLocationMoved', { approximate: true, metres: 38 }))).toBe(
       'Location: Moved 38 m, Approximate',
+    )
+  })
+
+  it('says a changed topo in one sentence', () => {
+    expect(spoken(topo({ added: [{ name: 'Platte', routeFk: 1 }], redrawn: [{ name: 'Rampe', routeFk: 2 }] }))).toBe(
+      'Topo: Drew Platte, Redrew Rampe',
     )
   })
 

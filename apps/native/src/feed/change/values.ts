@@ -1,5 +1,5 @@
 import type { PairFormat } from '@grnyte/shared/entities/feed/event/card/verbs'
-import type { ChangeView, SourceSide } from '@grnyte/shared/entities/feed/event/change/change'
+import type { ChangeView, SourceSide, TopoLineChip } from '@grnyte/shared/entities/feed/event/change/change'
 import { readStoredName } from '@grnyte/shared/entities/feed/event/change/storedName'
 import { formatCelsius, formatHumidity, formatMetres } from '@grnyte/shared/i18n/units'
 import { ASCENT_TYPES, type AscentType } from '../../ascents/types'
@@ -9,9 +9,9 @@ import { m } from '../../paraglide/messages'
 import { getLocale } from '../../paraglide/runtime'
 import { ratingWords } from '../../route/ratingWords'
 import { displayName } from '../../sync/refusal'
-import type { ListedChange } from './changed'
 import { roleLabel } from './role'
 import type { TextChange } from './text/runs'
+import type { LineLabel } from './topo/LineLabels'
 
 export interface ChangeReader {
   /** A grade as it reads in the reader's scale, once the grades have arrived. */
@@ -24,6 +24,7 @@ export interface ChangeReader {
 /** What a side of a change shows. `text` is what a screen reader says of it. */
 export type Part = (
   | { gradeId: number; kind: 'grade' }
+  | { kind: 'labels'; labels: readonly LineLabel[] }
   | { kind: 'link'; url: string }
   | { kind: 'stars'; rating: number }
   | { kind: 'text' }
@@ -32,7 +33,7 @@ export type Part = (
 ) & { text: string }
 
 /** A change whose sides fit beside the label. */
-export type ShortChange = Exclude<ListedChange, TextChange>
+export type ShortChange = Exclude<ChangeView, TextChange>
 
 export interface Values {
   /** None for a grade that has not arrived. */
@@ -86,6 +87,20 @@ export function valuesOf(change: ShortChange, reader: ChangeReader): Values {
           ...change.removed.map((tag) => m.events_changeTagRemoved({ tag })),
         ]),
       }
+    case 'topo': {
+      const labels: LineLabel[] = [
+        ...(change.captionKey ? [{ text: messageByKey(change.captionKey, { media: 'photo' }) }] : []),
+        ...change.added.map((line) => ({ look: 'added', text: m.events_changeTopoLineAdded(routeOf(line)) }) as const),
+        ...change.redrawn.map(
+          (line) => ({ look: 'redrawn', text: m.events_changeTopoLineRedrawn(routeOf(line)) }) as const,
+        ),
+        ...change.removed.map(
+          (line) => ({ look: 'removed', text: m.events_changeTopoLineRemoved(routeOf(line)) }) as const,
+        ),
+      ]
+      const said = list(labels.map((label) => label.text))
+      return { after: labels.some(({ look }) => look) ? { kind: 'labels', labels, text: said.text } : said }
+    }
   }
 }
 
@@ -107,6 +122,8 @@ const text = (value: string | undefined): Part =>
   value ? { kind: 'text', text: value } : { kind: 'unset', text: m.events_valueNotSet() }
 
 const list = (values: string[]) => text(values.join(', '))
+
+const routeOf = ({ name }: TopoLineChip) => ({ route: displayName(name) })
 
 const ascentType = (value: string | undefined): Part =>
   value != null && Object.hasOwn(ASCENT_TYPES, value)

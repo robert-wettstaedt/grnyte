@@ -27,3 +27,11 @@ export const ROW_TOPO: RowTopo = {
 }
 /** Its photo does not load. */
 export const ROW_TOPO_GONE: RowTopo = { view: { ...ROW_TOPO.view, path: '/fail.jpg' } }
+
+/** After an edit that moved line 2 and the top of line 3, erased a line on the right and left line 5 alone. */
+export const EDITED = [
+  line(-2, 'M0.2,0.85 L0.4,0.6 L0.42,0.3 Z', { ghost: true, number: undefined }),
+  line(-3, 'M0.5,0.85 L0.62,0.5 L0.66,0.2 Z M0.6,0.8', { ghost: true, number: undefined, topType: 'topout' }),
+  line(-6, 'M0.75,0.9 L0.8,0.5 L0.72,0.2 Z', { ghost: true, number: undefined }),
+  ...[LINES[1], LINES[2], LINES[4]].map((each) => ({ ...each, number: undefined })),
+]

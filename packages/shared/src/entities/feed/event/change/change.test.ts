@@ -503,15 +503,16 @@ describe('topo', () => {
 
     // Route 502 is graded 18 on the photo, which is the hard band; the ghost is a ghost anyway.
     expect(redraw.lines.map((line) => line.band)).toEqual([undefined, 4])
+    expect(redraw.lines.map((line) => line.gradeFk)).toEqual([undefined, 18])
   })
 
   it('draws the photo as it stands for an action that changed the photo', () => {
     const added = topo({ metadata: metadata('photoAdded', 700) }, topoView())
 
     expect(added.image).toEqual({ height: 900, path: 'topo.jpg', width: 1200 })
-    expect(added.lines.map((line) => [line.id, line.band])).toEqual([
-      [501, 2],
-      [502, 4],
+    expect(added.lines.map((line) => [line.id, line.band, line.gradeFk])).toEqual([
+      [501, 2, 5],
+      [502, 4, 18],
     ])
   })
 

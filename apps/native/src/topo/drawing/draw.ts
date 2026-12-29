@@ -22,6 +22,8 @@ export interface DrawnLine {
   bracket: string
   color: string
   d: string
+  /** Where a line was before an edit: dashed. */
+  ghost?: boolean
   id: number
   /** The end marker, or empty where the photo does not show the top. */
   marker: string
@@ -37,6 +39,8 @@ export interface Hold {
 }
 
 export interface LineInput {
+  /** Where a line was before an edit. It comes before the lines of today, which lie on top. */
+  ghost?: boolean
   gradeFk: number | undefined
   id: number
   /** The guidebook number at the foot of the line. */
@@ -71,12 +75,14 @@ export function drawingOf(lines: LineInput[], space: Size, box: Size): Drawing {
             y: Math.min(anchor.y + unit * 3, space.height - unit * 1.6),
           }
     const marker = top == null ? '' : topMarkerD(top, line.topType, unit)
-    return { drawn: { badge, bracket, color, d, id: line.id, marker }, starts }
+    return { drawn: { badge, bracket, color, d, ghost: line.ghost, id: line.id, marker }, starts }
   })
 
   // A shared hold is drawn once, in the colour of the last line through it: the one on top there.
   const holds = new Map<string, Hold>()
   for (const { drawn: line, starts } of built) {
+    // Nothing starts there today.
+    if (line.ghost) continue
     for (const start of starts) {
       const key = `${Math.round(start.x)},${Math.round(start.y)}`
       const hold = holds.get(key) ?? { color: line.color, ids: [], key, x: start.x, y: start.y }

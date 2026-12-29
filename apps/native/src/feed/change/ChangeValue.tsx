@@ -4,6 +4,7 @@ import { TypeBadge } from '../../ascents/row/TypeBadge'
 import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
+import { LineLabels } from './topo/LineLabels'
 import type { Part } from './values'
 
 interface Props {
@@ -33,7 +34,8 @@ export function ChangeValue({ old = false, part }: Props) {
       {part.kind === 'grade' && <GradeTag gradeId={part.gradeId} label={part.text} />}
       {part.kind === 'stars' && <Stars rating={part.rating} />}
       {part.kind === 'type' && <TypeBadge type={part.type} />}
-      {part.kind !== 'grade' && part.kind !== 'stars' && (
+      {part.kind === 'labels' && <LineLabels labels={part.labels} />}
+      {part.kind !== 'grade' && part.kind !== 'labels' && part.kind !== 'stars' && (
         <Text style={[styles.text, { color: old || part.kind === 'unset' ? muted : text }]}>{part.text}</Text>
       )}
     </View>
