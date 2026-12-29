@@ -114,7 +114,7 @@
   ],
   "ascents_deleteOf": "Begehung von {climber}: {name}",
   "ascents_deleted": "Begehung gelöscht",
-  "ascents_editAscent": "Begehung bearbeiten",
+  "ascents_editAscent": "Begehung ändern",
   "ascents_empty": "Noch keine Begehungen.",
   "ascents_filterAll": "Alle",
   "ascents_filteredCount": [

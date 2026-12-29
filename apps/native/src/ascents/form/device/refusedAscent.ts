@@ -1,10 +1,8 @@
 import type { RefusedWrite } from '@grnyte/shared/forms/was'
 import type { Refusal } from '@grnyte/shared/queue/queue'
-import type { Stars } from '../../../forms/fields/tapped/rating'
 import { restored, type Restored } from '../../../forms/refused/restored'
 import type { AscentType } from '../../types'
 import type { AscentEdit, EditedAscent } from './editedAscent'
-import type { AscentValues } from './logAscent'
 
 /** The args as `logAscent` and `saveAscent` queue them: numbers as text, and nothing for what is empty. */
 interface Args {
@@ -16,21 +14,20 @@ interface Args {
   was?: RefusedWrite['was']
 }
 
-const number = (text: string | undefined) => (text ? Number(text) : undefined)
+const number = (text: string | undefined) => (text ? Number(text) : null)
+
+const valuesOf = ({ dateTime, gradeFk, notes, rating, type }: Args): AscentEdit => ({
+  dateTime,
+  gradeFk: number(gradeFk),
+  notes: notes ?? '',
+  rating: number(rating),
+  type,
+})
 
 /** A refused new ascent as its form holds it. Saved under the same `uuid` it stays one ascent. */
-export function refusedAscent({ args }: Pick<Refusal, 'args'>): { uuid: string; values: AscentValues } {
-  const { dateTime, gradeFk, notes, rating, type, uuid } = JSON.parse(args) as Args & { uuid: string }
-  return {
-    uuid,
-    values: {
-      date: dateTime,
-      gradeFk: number(gradeFk),
-      notes: notes ?? '',
-      rating: number(rating) as Stars | undefined,
-      type,
-    },
-  }
+export function refusedAscent({ args }: Pick<Refusal, 'args'>): { uuid: string; values: AscentEdit } {
+  const queued = JSON.parse(args) as Args & { uuid: string }
+  return { uuid: queued.uuid, values: valuesOf(queued) }
 }
 
 /** The refused edits of an ascent, as one, on the ascent as it is on the device. */
@@ -40,15 +37,9 @@ export const refusedEdit = (
 ): Restored<AscentEdit> =>
   restored(
     ascent,
-    writes.map((write) => edited(JSON.parse(write) as Args)),
+    writes.map((write) => {
+      const queued = JSON.parse(write) as Args
+      return { ...valuesOf(queued), was: queued.was }
+    }),
     conflicts,
   )
-
-const edited = ({ dateTime, gradeFk, notes, rating, type, was }: Args): AscentEdit & RefusedWrite => ({
-  dateTime,
-  gradeFk: number(gradeFk) ?? null,
-  notes: notes ?? '',
-  rating: number(rating) ?? null,
-  type,
-  was,
-})

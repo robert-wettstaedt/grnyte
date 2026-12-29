@@ -52,6 +52,7 @@ By concern, no barrels:
   `EditSteps` does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
   `TextField` or a `PageField` fade over when the choice changes. A form that opens a refused write (`src/forms/refused/`) finds it with
   `keptRefusal`, takes a refused edit as `useEditForm`'s `refused`, and saves through `saveAgain`, which clears the notice. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.
+  Related fields that share a card until one of them has a conflict go into `FieldCards`. What a form is about, such as a route, is its `about`, a card above the fields.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. On Android that is a native image where the
   build holds the drawing, which takes about half the time of the path in JavaScript that Metro and an icon new in an
@@ -106,8 +107,9 @@ By concern, no barrels:
   (`row/askDelete.ts`), the same row for a list of one climber's own, which leads with the route
   (`logbook/LogbookRow.tsx`), the signed-in person's ascents by day with their routes (`logbook/useLogbook.ts`), a
   route's list with its filter (`list/`), the read of a route's ascents with their page (`screen/`) and the form that
-  logs one (`form/`). `form/device/` also reads and saves an ascent that is edited (`editedAscent.ts`, `saveAscent.ts`)
-  and turns a refused one into a form's values (`refusedAscent.ts`), and `deleteAscent.ts` deletes one.
+  logs or edits one (`form/`): one page, whose values and save come from `AscentSteps` or `AscentEditSteps`.
+  `form/device/` reads and saves both and turns a refused one into a form's values (`refusedAscent.ts`), and
+  `deleteAscent.ts` deletes one.
   `src/route/` holds the grade tag and the stars that rows share, the line that names a form's route, the route's page
   (`page/`) with what it reads (`data/`), what its parts and the map's place sheets start with, the heading, the note and
   "Belongs to" (`section/`), a route's grade and stars at the end of a row (`RouteMarks`), and `votes/`, the

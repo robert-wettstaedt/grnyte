@@ -44,8 +44,9 @@ chosen at a time. On Android the choice is a row of filter chips, on iOS a menu 
 
 ### Requirement: The rows lead on
 
-A tap on a photo SHALL open the viewer on it, paging through the photos and videos of all the route's ascents. Edit,
-Report and a tap on a climber's name SHALL say that they are not built yet, until those screens exist.
+A tap on a photo SHALL open the viewer on it, paging through the photos and videos of all the route's ascents. Edit SHALL open
+the form for that ascent. Report and a tap on a climber's name SHALL say that they are not built yet, until those screens
+exist.
 
 #### Scenario: A photo while the list is filtered
 

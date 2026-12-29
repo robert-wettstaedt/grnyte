@@ -21,7 +21,6 @@ export const GAPS = [
   'add-media',
   // Logbook (#1315)
   'log-ascent',
-  'ascent-edit',
   // Profile pages
   'user-page',
   // Route page (#1333)

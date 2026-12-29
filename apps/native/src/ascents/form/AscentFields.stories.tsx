@@ -1,9 +1,28 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
+import { useStoryConflicts } from '../../forms/conflict/story.harness'
 import { FONT_LADDER } from '../../forms/fields/grade/fixture'
 import { FormBody } from '../../forms/FormBody'
 import { RouteLine } from '../../route/RouteLine'
 import { AscentFields } from './AscentFields'
+import type { AscentEdit } from './device/editedAscent'
+
+const ROUTE = <RouteLine grade="8A" gradeFk={21} name="Karma" rating={2} />
+const FILLED: AscentEdit = {
+  dateTime: '2026-04-12',
+  gradeFk: 12,
+  notes: 'Left heel high, then go for the sloper.\nCold and dry, the last move finally stuck.',
+  rating: 3,
+  type: 'redpoint',
+}
+/** The day after `today`, as from a time zone further ahead. */
+const THEIRS: AscentEdit = {
+  dateTime: '2026-05-02',
+  gradeFk: 14,
+  notes: 'Toe hook on the arete.',
+  rating: null,
+  type: 'repeat',
+}
 
 const meta = {
   args: {
@@ -12,13 +31,13 @@ const meta = {
     onOpenNotes: () => undefined,
     scale: 'FB',
     today: '2026-05-01',
-    values: { date: '2026-05-01', notes: '' },
+    values: { dateTime: '2026-05-01', gradeFk: null, notes: '', rating: null },
   },
   component: AscentFields,
   render: function Fields({ values: initial, ...args }) {
     const [values, setValues] = useState(initial)
     return (
-      <FormBody busy={false} subtitle={<RouteLine grade="8A" gradeFk={21} name="Karma" rating={2} />}>
+      <FormBody about={ROUTE} busy={false}>
         <AscentFields
           {...args}
           onChange={(change) => setValues((current) => ({ ...current, ...change }))}
@@ -33,14 +52,18 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Empty: Story = {}
-export const Filled: Story = {
-  args: {
-    values: {
-      date: '2026-04-12',
-      gradeFk: 12,
-      notes: 'Left heel high, then go for the sloper.\nCold and dry, the last move finally stuck.',
-      rating: 3,
-      type: 'redpoint',
-    },
+export const Filled: Story = { args: { values: FILLED } }
+
+/** The form after a refused save. The choices work, and each version keeps what is changed. */
+const conflicting = (fields: (keyof AscentEdit)[]): Story => ({
+  render: function Conflicting(args) {
+    const { subtitle, ...form } = useStoryConflicts(FILLED, fields, THEIRS)
+    return (
+      <FormBody about={ROUTE} busy={false} subtitle={subtitle}>
+        <AscentFields {...args} {...form} />
+      </FormBody>
+    )
   },
-}
+})
+export const Conflicts = conflicting(['type', 'gradeFk', 'rating', 'dateTime', 'notes'])
+export const GradeConflict = conflicting(['gradeFk'])
