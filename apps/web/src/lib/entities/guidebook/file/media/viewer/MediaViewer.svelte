@@ -12,6 +12,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
+  import { DESKTOP_QUERY } from '$lib/components/overlay/Modal/layout/branch'
   import { getTopSheet, scrimLevel, setEnclosingModal } from '$lib/components/overlay/Modal/layout/depth'
   import type { MediaFile } from '$lib/entities/guidebook/file/model/dto'
   import { deleteFile } from '$lib/entities/guidebook/file/write/writes'
@@ -361,6 +362,11 @@
   onOpenChange={(event) => {
     // Stays open until the navigation unmounts it: closed but mounted would be an invisible, playing video.
     if (!event.open) onClose()
+  }}
+  onRequestDismiss={(event) => {
+    // A link closes the panel under the viewer, and the library this with it: going back then would cancel the link.
+    // In a window that got narrow the panel comes back as a sheet, which would cover the viewer.
+    if (window.matchMedia(DESKTOP_QUERY).matches) event.preventDefault()
   }}
   closeOnInteractOutside={false}
   trapFocus={overPanel}

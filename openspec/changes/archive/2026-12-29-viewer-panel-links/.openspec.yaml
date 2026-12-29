@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1774
+x-paths:
+  - apps/web/src/lib/components/overlay/Modal/**
+  - apps/web/src/lib/entities/guidebook/file/media/viewer/**

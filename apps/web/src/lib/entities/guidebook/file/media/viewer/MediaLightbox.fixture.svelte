@@ -25,7 +25,7 @@
 {/snippet}
 
 <main>
-  <button onclick={() => (sheet = true)}>Open sheet</button>
+  <button onclick={() => (sheet = !sheet)}>Open sheet</button>
 
   {#if !sheet}
     {@render photos()}

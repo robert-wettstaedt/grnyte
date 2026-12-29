@@ -10,7 +10,8 @@ vi.mock('$app/state', async () => {
   return { page: { url: new SvelteURL('http://localhost/users/1') } }
 })
 vi.mock('$lib/ui/navigation/navigation.svelte', () => ({
-  closeMedia: () => page.url.searchParams.delete('media'),
+  // Going back lands later, never inside the update that closed the viewer.
+  closeMedia: () => setTimeout(() => page.url.searchParams.delete('media')),
   pageMedia: () => {},
 }))
 vi.mock('$lib/ui/context/global.svelte', () => ({
@@ -175,6 +176,21 @@ describe('the viewer opened from a desktop panel', () => {
     return view
   }
 
+  // As a link in the viewer does, before the new page is there.
+  async function closePanel() {
+    await fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Open sheet' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { hidden: true, name: 'Sheet' })).toBeNull())
+    await wait(50)
+  }
+
+  const openShare = async () => {
+    await fireEvent.click(screen.getByLabelText(/^Share\./))
+    const share = screen.getByText('Share photo').closest<HTMLElement>('[role="dialog"]')!
+    await waitFor(() => expect(share.dataset.state).toBe('open'))
+    await wait(50)
+    return share
+  }
+
   const openStep = async () => {
     await fireEvent.click(screen.getByLabelText('Delete'))
     const step = await screen.findByRole('dialog', { hidden: true, name: 'Delete media' })
@@ -218,10 +234,7 @@ describe('the viewer opened from a desktop panel', () => {
 
   it('leaves Share open when its switch is pressed', async () => {
     await openFromPanel()
-    await fireEvent.click(screen.getByLabelText(/^Share\./))
-    const share = screen.getByText('Share photo').closest<HTMLElement>('[role="dialog"]')!
-    await waitFor(() => expect(share.dataset.state).toBe('open'))
-    await wait(50)
+    const share = await openShare()
 
     const toggle = within(share).getByRole('checkbox', { hidden: true })
     toggle.focus()
@@ -256,6 +269,38 @@ describe('the viewer opened from a desktop panel', () => {
 
     expect(viewer()).toBeNull()
     expect(screen.getByRole('dialog', { name: 'Sheet' }).contains(document.activeElement)).toBe(true)
+  })
+
+  // The library would close the viewer with the panel, and its going back cancels the link.
+  it('stays when a link closes the panel under it, and can still be closed', async () => {
+    await openFromPanel()
+
+    await closePanel()
+    expect(viewer()).not.toBeNull()
+
+    await closeViewer()
+    expect(document.querySelectorAll('[data-aria-hidden]')).toHaveLength(0)
+  })
+
+  // The library's own way to close it there makes Svelte throw.
+  it('loses its popover when a link closes the panel under it', async () => {
+    await openFromPanel()
+    const share = await openShare()
+
+    await closePanel()
+
+    expect(share.dataset.state).not.toBe('open')
+    expect(viewer()).not.toBeNull()
+  })
+
+  // The panel comes back as a phone sheet, which would cover the viewer.
+  it('goes with the panel when the window gets narrow', async () => {
+    await openFromPanel()
+
+    narrow()
+    await waitFor(() => expect(sheet()).not.toBeNull())
+    await waitFor(() => expect(viewer()).toBeNull())
+    expect(page.url.searchParams.has('media')).toBe(false)
   })
 
   // The panel goes with the desktop layout, and a viewer rendered in it goes at the same moment.

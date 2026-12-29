@@ -110,7 +110,16 @@
     </Portal>
   </Dialog>
 {:else}
-  <Popover {...popoverProps} {open} onOpenChange={(event) => (open = event.open)}>
+  <!-- When a panel under it closes, the library would close this one with a flush inside that update, which throws. -->
+  <Popover
+    {...popoverProps}
+    {open}
+    onOpenChange={(event) => (open = event.open)}
+    onRequestDismiss={(event) => {
+      event.preventDefault()
+      open = false
+    }}
+  >
     <Popover.Trigger element={trigger}></Popover.Trigger>
 
     <Portal>
