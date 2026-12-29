@@ -39,8 +39,8 @@ By concern, no barrels:
   Links open a form's first step only: a later step has no Cancel. It saves through `useQueuedSave`
   and `saveQueued` (`src/forms/actions/`): store the write, wait a moment for the server, keep a refusal on the form.
   Its fields come from `src/forms/fields/`: rows of
-  a SwiftUI form on iOS, Material filled fields on Android. `TextField` takes text; `NumberField` a number, with minus
-  and plus where a `step` is given; `DateField` an ISO day; `GradeField` a grade; `RatingField` one to three stars;
+  a SwiftUI form on iOS, Material filled fields on Android. `TextField` takes text; `NumberField` a number, set in a
+  sheet where a `step` is given; `DateField` an ISO day; `GradeField` a grade; `RatingField` one to three stars;
   `ToggleField` on or off; `ChoiceField` two or three short options side by side, `MenuField` every other choice;
   `AscentTypeField` how an ascent went, as the web's tiles; `PageField` a long text, typed on a page of its own whose
   body is `TextPage`; `TagsField` a route's tags, chosen on a page whose body is `TagsPage`, where the form still brings the
@@ -294,13 +294,17 @@ Storybook on the simulator and on devices.
   - The action follows each system: iOS greys it out until the required fields are filled, Android never disables it
     and each empty field says it is required.
   - Optional fields say "Optional", in every form of both apps: small and muted as the field's last line, below its
-    text or its label. An error takes its place. The right edge is for one thing only, the field's own control or the
-    error icon. An optional line of text has a cross there while it is typed in, in place of the error icon. Two exceptions: a grade has its chip and minus and plus, an optional date its cross. A field without a mark is required.
+    text or its label. An error takes its place. The right edge is for one thing only, the field's own control, its
+    value or the error icon. An optional line of text has a cross there while it is typed in, in place of the error
+    icon. A field without a mark is required.
   - What is optional can be emptied in one press. A page of a form has "Clear" as a word right before the checkmark
     (`StepBar`'s `onClear`, `null` while there is nothing to clear), only while it holds something, and asks nothing: leaving without the checkmark brings the
     value back. An empty version in a conflict reads "None".
-  - A field keeps its place and its width whatever its value: a grade's chip is as wide as the empty one, a rating keeps
-    room for its longest hint. In large text, where there is no room to spare, both give way.
+  - A grade, a rating, a number with a `step` and an optional date show only their value, or "Add" while empty, and are
+    set in the sheet of `SheetField` (`fields/tapped/sheet/`), which has their "Clear" while an optional one has a value.
+    A grade and a number stand between minus and plus (`StepValue`).
+  - A field keeps its place and its height whatever its value: in the sheet a grade's chip is as wide as the empty one, a
+    rating keeps room for its longest hint. In large text, where there is no room to spare, both give way.
   - Every field stands in a `FieldGroup`, up to three related ones joined and one alone in its own. A field with a conflict stands alone with its `ConflictField`. An error keeps the group's shape and only makes its field taller.
   - A failure no field is to blame for is a small dialog. What a field can fix shows at the field, all at once, and the
     form scrolls to the first failing field, which takes the focus if it is typed in. On Android a dialog names any

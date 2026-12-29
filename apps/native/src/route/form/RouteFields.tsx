@@ -8,8 +8,8 @@ import { FieldGroup } from '../../forms/fields/group/FieldGroup'
 import { NumberField } from '../../forms/fields/number/NumberField'
 import { PageField } from '../../forms/fields/page/PageField'
 import { TagsField } from '../../forms/fields/tags/TagsField'
-import type { Stars } from '../../forms/fields/tapped/rating'
-import { RatingField } from '../../forms/fields/tapped/RatingField'
+import type { Stars } from '../../forms/fields/tapped/rating/rating'
+import { RatingField } from '../../forms/fields/tapped/rating/RatingField'
 import { TextField } from '../../forms/fields/text/TextField'
 import { m } from '../../paraglide/messages'
 import type { RouteValues } from './device/values'
@@ -81,6 +81,7 @@ export function RouteFields({ conflicts = {}, grades, hasTags, onChange, onGuide
         fields={[
           [
             <GradeField
+              conflicting={conflicts.gradeFk != null}
               grades={grades}
               hint={m.routes_form_gradeHint()}
               key="gradeFk"
@@ -95,6 +96,7 @@ export function RouteFields({ conflicts = {}, grades, hasTags, onChange, onGuide
           ],
           [
             <RatingField
+              conflicting={conflicts.rating != null}
               key="rating"
               label={m.routes_form_ratingLabel()}
               name="rating"

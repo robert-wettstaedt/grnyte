@@ -6,19 +6,19 @@ import { getLocale } from '../../../paraglide/runtime'
 import { draftOr, storedFrom } from './temperature'
 
 interface Props {
+  conflicting?: boolean
   imperial: boolean
   onChange: (celsius: null | number) => void
   /** In whole degrees Celsius. */
   value: null | number
-  /** As `TextField`'s: another version writes its `value` into the field. */
-  version?: string
 }
 
-export function TemperatureField({ imperial, onChange, value, version }: Props) {
+export function TemperatureField({ conflicting, imperial, onChange, value }: Props) {
   const field = temperatureField(getLocale(), imperial)
   const [typed, setTyped] = useState<number>()
   return (
     <NumberField
+      conflicting={conflicting}
       label={m.ascents_form_temperatureLabel()}
       max={field.max}
       min={field.min}
@@ -31,8 +31,6 @@ export function TemperatureField({ imperial, onChange, value, version }: Props) 
       step={field.step}
       unit={field.unit}
       value={draftOr(field, value, typed)}
-      // The reader's unit can arrive after the form has opened.
-      version={`${field.unit} ${version ?? ''}`}
     />
   )
 }

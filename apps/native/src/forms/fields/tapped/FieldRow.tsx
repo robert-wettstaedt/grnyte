@@ -9,7 +9,6 @@ import {
   hidden,
   id,
   layoutPriority,
-  onTapGesture,
 } from '@expo/ui/swift-ui/modifiers'
 import type { ReactNode } from 'react'
 import { useWindowDimensions } from 'react-native'
@@ -25,13 +24,12 @@ export type FieldRowProps = {
   label?: string
   name: string
   note?: string
-  onLabelPress?: () => void
   /** The longest note there can be. Its height is kept free, but not in large text, where that would be a hole. */
   room?: string
 }
 
 /** A row of the form's group on iPhone: label, control, and the field's last line below them over the full width. */
-export function FieldRow({ below, children, failed, label, name, note, onLabelPress, room }: FieldRowProps) {
+export function FieldRow({ below, children, failed, label, name, note, room }: FieldRowProps) {
   const colors = useTheme()
   const { fontScale, height } = useWindowDimensions()
   const large = fontScale > LARGE_TEXT
@@ -48,13 +46,7 @@ export function FieldRow({ below, children, failed, label, name, note, onLabelPr
     </HStack>
   )
   const title = (
-    <Text
-      modifiers={[
-        layoutPriority(1),
-        ...(failed ? [foregroundStyle(colors.error)] : []),
-        ...(onLabelPress ? [onTapGesture(onLabelPress)] : []),
-      ]}
-    >
+    <Text modifiers={[layoutPriority(1), ...(failed ? [foregroundStyle(colors.error)] : [])]}>
       {label ?? ''}
       {beside && `\u2002${note}`}
     </Text>

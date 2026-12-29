@@ -35,22 +35,22 @@ const plain = { decimals: 2, label: 'Opacity', max: 1, min: 0, name: 'opacity', 
 export const Plain: Story = { args: plain }
 export const PlainFilled: Story = { args: { ...plain, optional: true, value: 0.5 } }
 /** Another version of the value: the press puts it into the field, also over what was typed. */
-const replaced = (other: number): Story['render'] =>
-  function Replaced(args) {
+export const PlainReplaced: Story = {
+  args: { ...plain, value: 0.5 },
+  render: function Replaced(args) {
     const [value, setValue] = useState(args.value)
     const [version, setVersion] = useState(0)
     return (
       <>
-        <NumberField {...args} onChange={setValue} value={value} version={String(version)} />
+        <NumberField {...args} {...plain} onChange={setValue} value={value} version={String(version)} />
         <Button
           onPress={() => {
-            setValue(version % 2 === 0 ? other : args.value)
+            setValue(version % 2 === 0 ? 0.8 : 0.5)
             setVersion(version + 1)
           }}
           title="Other version"
         />
       </>
     )
-  }
-export const PlainReplaced: Story = { args: { ...plain, value: 0.5 }, render: replaced(0.8) }
-export const Replaced: Story = { args: { value: 12 }, render: replaced(4) }
+  },
+}

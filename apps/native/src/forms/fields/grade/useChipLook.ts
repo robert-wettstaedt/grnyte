@@ -6,7 +6,7 @@ import { useTheme } from '../../../theme/useTheme'
 import { LARGE_TEXT } from '../../../ui/a11y/textScale'
 
 /** What the grade's chip has in common on both systems. */
-export function useChipLook(gradeId: number | undefined) {
+export function useChipLook(gradeId: number | undefined, opens = false) {
   const { muted } = useTheme()
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   const still = useReducedMotion()
@@ -16,7 +16,7 @@ export function useChipLook(gradeId: number | undefined) {
     ink: band == null ? muted : GRADE_TEXT_COLORS[band - 1],
     muted,
     still,
-    /** Its width is every chip's, so that nothing moves with the grade. In large text "Choose" leaves no room for the stepper. */
-    widest: large ? '8C+' : m.form_choose(),
+    /** Its width is every chip's, so that nothing moves with the grade. In large text "Choose" leaves no room for minus and plus. */
+    widest: large || !opens ? '8C+' : m.form_choose(),
   }
 }

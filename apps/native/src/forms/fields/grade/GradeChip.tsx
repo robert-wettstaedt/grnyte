@@ -3,6 +3,7 @@ import {
   animation,
   Animation,
   background,
+  contentShape,
   contentTransition,
   font,
   foregroundStyle,
@@ -19,16 +20,19 @@ import { useChipLook } from './useChipLook'
 
 const NAME = font({ textStyle: 'body', weight: 'semibold' })
 
-/** A grade in the colour of its band, or a dashed outline while there is none. The arrow shows that it opens a menu. */
-export function GradeChip({ easier, gradeId, label }: GradeChipProps) {
-  const { empty, ink, muted, still, widest } = useChipLook(gradeId)
+/** A grade in the colour of its band, or a dashed outline while there is none. The arrow shows that it `opens` a menu. */
+export function GradeChip({ easier, gradeId, label, opens }: GradeChipProps & { opens?: boolean }) {
+  const { empty, ink, muted, still, widest } = useChipLook(gradeId, opens)
   return (
     // Another chip than the empty one: its outline and its word would blend into the first grade.
     <HStack
       key={empty ? 'empty' : 'grade'}
       modifiers={[
         padding({ horizontal: 12, vertical: 6 }),
-        frame({ minHeight: 34 }),
+        // In the sheet as high as minus and plus beside it.
+        frame({ minHeight: opens ? 46 : 34 }),
+        // An empty one has no ground to touch.
+        contentShape(shapes.rectangle()),
         foregroundStyle(ink),
         background(empty ? 'transparent' : getGradeColor(gradeId), shapes.roundedRectangle({ cornerRadius: 10 })),
         strokeBorder({
@@ -53,10 +57,12 @@ export function GradeChip({ easier, gradeId, label }: GradeChipProps) {
           {label}
         </Text>
       </ZStack>
-      <Image
-        modifiers={[font({ textStyle: 'caption', weight: 'semibold' })]}
-        systemName={nativeIcon('chevron-down') as 'chevron.down'}
-      />
+      {opens && (
+        <Image
+          modifiers={[font({ textStyle: 'caption', weight: 'semibold' })]}
+          systemName={nativeIcon('chevron-down') as 'chevron.down'}
+        />
+      )}
     </HStack>
   )
 }
