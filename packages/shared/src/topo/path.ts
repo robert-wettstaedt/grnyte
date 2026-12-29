@@ -6,6 +6,9 @@ export interface TopoPoint {
   y: number
 }
 
+/** No photo is this many pixels long. Android's svg library throws on a number no `float` holds, which ends the app. */
+const FURTHEST = 100_000
+
 interface Point {
   type: TopoPoint['type']
   x: number
@@ -58,7 +61,8 @@ export const convertPathToPoints = (path: string): TopoPoint[] => {
         const x = Number(xRaw)
         const y = Number(yRaw)
 
-        if (Number.isNaN(x) || Number.isNaN(y)) {
+        // `NaN` fails this too.
+        if (!(Math.abs(x) <= FURTHEST && Math.abs(y) <= FURTHEST)) {
           throw new Error(`Invalid point: ${point}`)
         }
 

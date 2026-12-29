@@ -1,7 +1,7 @@
 import { rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import { fileIdSchema } from '$lib/entities/guidebook/file/model/dto'
-import type { TopoPoint } from '@grnyte/shared/topo/path'
+import { convertPathToPoints, type TopoPoint } from '@grnyte/shared/topo/path'
 
 export interface TopoLine {
   gradeFk: number | undefined
@@ -47,7 +47,11 @@ const topoLineSchema = z.object({
   // `M x,y L x,y … Z`, and nothing else. The feed encodes a set of these into one string
   // and slices it back apart on the separators, so a path holding one would re-slice the
   // entry it sits in; `convertPathToPoints` reads no other notation either.
-  path: z.string().check(z.regex(/^[mlz0-9.,\- ]*$/i, 'Unsupported path notation')),
+  path: z.string().check(
+    z.regex(/^[mlz0-9.,\- ]*$/i, 'Unsupported path notation'),
+    // The apps' own reader, so that no line is stored that they leave out.
+    z.refine((path) => path.trim() === '' || convertPathToPoints(path).length > 0, 'Unreadable path'),
+  ),
   // Not `topoRouteTopTypeEnum`: a value import from the drizzle schema would ship it to the client.
   topType: z.enum(['top', 'topout'] satisfies TopoLine['topType'][]),
 })

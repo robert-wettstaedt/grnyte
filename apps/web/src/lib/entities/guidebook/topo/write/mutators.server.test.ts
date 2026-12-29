@@ -114,4 +114,17 @@ describe.skipIf(!reachable)('topo mutators', () => {
     const changed = await client.push('topos.saveLines', draw('M0.9,0.9 L0.8,0.1', 'M0.2,0.9 L0.3,0.1'))
     expect(messageOf(changed)).toBe('queued_fieldChanged')
   })
+
+  it('refuses a line with a number no photo can hold', async () => {
+    const id = await topo()
+    const line = { path: `M0.1,0.9 L${'9'.repeat(40)},0.1`, topType: 'top' }
+
+    const refused = await client.push('topos.saveLines', {
+      changes: [{ line, routeFk: routeId, was: null }],
+      topoId: id,
+    })
+
+    expect(refused).toMatchObject({ error: 'app' })
+    expect(await sql`select 1 from public.topo_routes where topo_fk = ${id}`).toHaveLength(0)
+  })
 })
