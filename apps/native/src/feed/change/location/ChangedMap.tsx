@@ -1,5 +1,5 @@
 import type { ChangeMapPoint } from '@grnyte/shared/entities/feed/event/change/change'
-import { Image, StyleSheet, View } from 'react-native'
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { UNSPOKEN } from '../../../ascents/row/opening/ToggleRow'
 import { blockImage, parkingImage } from '../../../map/markers/images/images'
 import { useMapTheme } from '../../../map/useMapTheme'
@@ -11,10 +11,12 @@ import { OldPlace } from './OldPlace'
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function ChangedMap({ points }: { points: readonly ChangeMapPoint[] }) {
   const theme = useMapTheme()
+  const look = { density: useWindowDimensions().scale }
   const now = points.findIndex(({ variant }) => variant === 'pin')
   const old = points.findIndex(({ variant }) => variant !== 'pin')
   const pin = points.find(({ variant }) => variant === 'pin')
-  const marker = pin && (pin.kind === 'parking' ? parkingImage(theme) : blockImage(pin.estimated ? '?' : '', theme))
+  const marker =
+    pin && (pin.kind === 'parking' ? parkingImage(theme, look) : blockImage(pin.estimated ? '?' : '', theme, look))
   return (
     <View {...UNSPOKEN} style={styles.map}>
       <StillMap points={points}>

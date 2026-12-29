@@ -20,6 +20,7 @@ import {
   testID,
 } from '@expo/ui/jetpack-compose/modifiers'
 import { getGradeColor, GRADE_TEXT_COLORS } from '@grnyte/shared/theme/colors'
+import { useWindowDimensions } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { nativeIcon } from '../../../icons/nativeIcon'
 import type { GradeChipProps } from './grade'
@@ -33,11 +34,12 @@ type AndroidChipProps = GradeChipProps & { name: string; onPress: () => void; sp
 /** As `GradeChip.tsx`, and the button that opens the menu. */
 export function GradeChip({ easier, gradeId, label, name, onPress, spoken }: AndroidChipProps) {
   const { empty, ink, muted, still, widest } = useChipLook(gradeId)
+  const { scale } = useWindowDimensions()
   return (
     <Box>
-      {/* React Native draws it: Expo UI has no dashes on Android and never blends a background, whatever its
-          `animationSpec`. Another chip than the empty one: transparent would blend into the first grade as a dark shade. */}
-      <RNHostView key={empty ? 'empty' : 'grade'} modifiers={[matchParentSize()]}>
+      {/* React Native draws it: Expo UI has no dashes on Android and never blends a background. The key: transparent
+          would blend into the first grade as a dark shade, and dashes turn solid at a new display density. */}
+      <RNHostView key={empty ? `empty ${scale}` : 'grade'} modifiers={[matchParentSize()]}>
         <Animated.View
           pointerEvents="none"
           style={[

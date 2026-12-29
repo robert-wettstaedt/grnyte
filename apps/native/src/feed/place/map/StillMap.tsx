@@ -35,7 +35,8 @@ export function StillMap({ children, edges, height: base = 120, points }: Props)
     width,
     zoom: frame.zoom,
   }
-  const name = JSON.stringify(options)
+  // A picture has the pixels of the density it was taken at.
+  const name = JSON.stringify({ ...options, scale })
 
   return (
     <View

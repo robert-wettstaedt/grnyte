@@ -27,8 +27,9 @@ export function NamedSpot({ above, at, chosen, estimated, name, under }: Props) 
   const colors = useTheme()
   const theme = useMapTheme()
   const still = useReducedMotion()
-  const height = LINE * growthOf(useWindowDimensions().fontScale)
-  const marker = blockImage(estimated ? '?' : '', theme).source
+  const { fontScale, scale } = useWindowDimensions()
+  const height = LINE * growthOf(fontScale)
+  const marker = blockImage(estimated ? '?' : '', theme, { density: scale }).source
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: chosen ? 1 : 0 }]}>
       {/* It stays below the marker, which fades over it: two that swap would both be half gone midway. */}

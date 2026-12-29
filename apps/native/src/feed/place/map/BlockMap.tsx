@@ -1,4 +1,4 @@
-import { Image, StyleSheet } from 'react-native'
+import { Image, StyleSheet, useWindowDimensions } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { blockImage } from '../../../map/markers/images/images'
 import { useMapTheme } from '../../../map/useMapTheme'
@@ -8,7 +8,8 @@ import { StillMap } from './StillMap'
 
 /** Where a block stands: its marker in the middle of a still map. */
 export function BlockMap({ at }: { at: NonNullable<FeedEntity['geolocation']> }) {
-  const marker = blockImage(at.estimated ? '?' : '', useMapTheme()).source
+  const { scale } = useWindowDimensions()
+  const marker = blockImage(at.estimated ? '?' : '', useMapTheme(), { density: scale }).source
   return (
     <StillMap points={[at]}>
       {() => (

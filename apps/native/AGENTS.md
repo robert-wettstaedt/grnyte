@@ -385,6 +385,9 @@ Storybook on the simulator and on devices.
   keeps the folder out of backups: each open marks it again.
 - Android restarts the activity, and React with it, for a change its manifest does not list. `app.config.ts` adds
   display density and text size to Expo's list; prebuild again after touching it.
+- So views outlive a new display density, and some keep the pixels of the old one. Texts, header bars and pages below the open
+  one stay wrong until a restart: only library patches would fix them, and the change is too rare for that (#1808). A
+  dashed border with round corners turns solid and needs the density as `key` (`DrawRow`).
 - MapLibre takes the app's User-Agent as a plain header (`TransformRequestManager.addHeader`): on iOS it
   replaces the system's whole string, so no config plugin is needed.
 - The tile server answers with an `Expires` in the past beside a valid `Cache-Control: max-age`, and MapLibre on

@@ -1,5 +1,6 @@
 import { MAP_THEMES } from '@grnyte/shared/map/markers/look'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { PixelRatio } from 'react-native'
 import type { Scheme } from '../layout/features'
 import type { Place } from '../places/places'
 import { isDue, nextPictures, picturesFor, type Picture } from './imageQueue'
@@ -11,8 +12,8 @@ const GROUP = 16
 /** Images handed to the map at once: every hand-over lays all its tiles out again. */
 const BATCH = 256
 
-// Drawn once per session, whichever map asks.
-const drawn = new Map<string, MarkerImage>()
+// Drawn once per session and display density, whichever map asks.
+let cache = { density: 0, images: new Map<string, MarkerImage>() }
 
 /** The images of `places`, drawn a group per frame in the order their tiers show from `zoom`, and handed over in
  *  batches: first those that show now. `onReady` hears of `places` once those are on the map: a marker laid out before
@@ -32,6 +33,7 @@ export function useMarkerImages(
 
   useEffect(() => {
     const theme = MAP_THEMES[scheme]
+    const drawn = drawnImages()
     const dot: Picture[] = places.length > 0 ? [{ name: `dot-${scheme}`, place: places[0], shown: true }] : []
     const wanted = [...dot, ...picturesFor(places, scheme, zoom)]
     // Drawn here and not handed over yet: a later run finds them in `drawn`.
@@ -68,4 +70,10 @@ export function useMarkerImages(
     }
   }, [places, scheme, zoom])
   return groups
+}
+
+function drawnImages() {
+  const density = PixelRatio.get()
+  if (cache.density !== density) cache = { density, images: new Map() }
+  return cache.images
 }
