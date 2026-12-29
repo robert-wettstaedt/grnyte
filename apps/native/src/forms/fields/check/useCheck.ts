@@ -28,7 +28,8 @@ export function useCheck<Value>(
   const taken = useEffectEvent(() => focused.current || check.taker?.() != null)
   const tell = useEffectEvent(() => {
     // Whoever had the field, even for a moment, has seen its error.
-    if (failed && !focused.current && check.taker?.() !== field.name) tellRefusal(note ?? '', field.label)
+    if (failed && !focused.current && check.taker?.() !== field.name)
+      tellRefusal(note ?? '', field.label, refusal?.known && asked === 0)
   })
   // iOS does not report that a row scrolled away lost the focus to the closed keyboard, and it would not be asked again.
   useEffect(() => {

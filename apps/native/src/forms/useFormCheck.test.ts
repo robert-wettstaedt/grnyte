@@ -9,12 +9,12 @@ import { CheckContext } from './fields/check/CheckContext'
 import { useCheck } from './fields/check/useCheck'
 import { useFormCheck } from './useFormCheck'
 
-const said = vi.hoisted(() => ({ aloud: [] as string[], dialogs: [] as unknown[] }))
+const said = vi.hoisted(() => ({ aloud: [] as string[], dialogs: [] as unknown[], vibrations: 0 }))
 vi.mock('react-native', () => ({
   AccessibilityInfo: { announceForAccessibility: (text: string) => void said.aloud.push(text) },
   Keyboard: { dismiss: () => undefined },
 }))
-vi.mock('../feedback/haptics', () => ({ saveFailed: () => undefined }))
+vi.mock('../feedback/haptics', () => ({ saveFailed: () => void said.vibrations++ }))
 vi.mock('../ui/confirm/confirm', () => ({ notify: (notice: unknown) => void said.dialogs.push(notice) }))
 
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
@@ -80,6 +80,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   said.aloud = []
   said.dialogs = []
+  said.vibrations = 0
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -107,19 +108,19 @@ it('goes to the first of two empty fields', () => {
 it('says nothing more about a field that took the focus', () => {
   start().refuse(refused('name'))
   wait(1000)
-  expect(said).toEqual({ aloud: [], dialogs: [] })
+  expect(said).toMatchObject({ aloud: [], dialogs: [] })
 })
 
 it('gives the focus to a field whose row comes back late', async () => {
   start({ back: 500 }).refuse(refused('name'))
   await act(() => vi.advanceTimersByTimeAsync(1000))
-  expect(said).toEqual({ aloud: [], dialogs: [] })
+  expect(said).toMatchObject({ aloud: [], dialogs: [] })
 })
 
 it('says nothing about a field that gets the focus with the last try', async () => {
   start({ back: 1000 }).refuse(refused('name'))
   await act(() => vi.advanceTimersByTimeAsync(2000))
-  expect(said).toEqual({ aloud: [], dialogs: [] })
+  expect(said).toMatchObject({ aloud: [], dialogs: [] })
 })
 
 it('reads out a field that never gets the focus', async () => {
@@ -178,6 +179,16 @@ it('reads out a field that takes no focus, without a dialog', () => {
   wait(1)
   expect(said.aloud).toEqual([expect.stringMatching(/^Grade, .+/)])
   expect(said.dialogs).toEqual([])
+})
+
+it('goes to a refusal that was read before and reads it out, without the vibration of a failure', () => {
+  const form = start()
+  form.refuse({ ...refused('gradeFk'), known: true })
+  wait(1000)
+  expect(form.target()?.row).toBe('gradeFk')
+  expect(said).toMatchObject({ aloud: [expect.stringMatching(/^Grade, .+/)], dialogs: [], vibrations: 0 })
+  form.refuse(refused('gradeFk'))
+  expect(said.vibrations).toBe(1)
 })
 
 it('tells a refusal of no field of the page in a dialog, and goes nowhere', () => {

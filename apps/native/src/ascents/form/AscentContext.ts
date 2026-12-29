@@ -20,7 +20,7 @@ type AscentForm = ReturnType<typeof useQueuedSave> & {
   /** Missing until it is read, and where it is not on the device. */
   route: AscentRoute | null | undefined
   state: EditState
-  /** The line above the fields, on conflicts. */
+  /** The line above the fields: on conflicts, or why the write was refused. */
   subtitle?: string
   title: string
   /** The day the form opened, `YYYY-MM-DD`. */

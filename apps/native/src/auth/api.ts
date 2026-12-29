@@ -7,6 +7,8 @@ export type Api = <T>(path: string, options?: { body?: unknown; token?: string }
 export interface Refusal {
   code: string
   field?: string
+  /** The person has read it before, on the notice that opened the form. */
+  known?: boolean
   /** The server's own text, on `refused_for_security`, or of a queued write it refused. */
   message?: string
   minVersion?: string
