@@ -278,7 +278,8 @@ Storybook on the simulator and on devices.
     room for its longest hint. In large text, where there is no room to spare, both give way.
   - Every field stands in a `FieldGroup`, up to three related ones joined and one alone in its own. A field with a conflict stands alone with its `ConflictField`. An error keeps the group's shape and only makes its field taller.
   - A failure no field is to blame for is a small dialog. What a field can fix shows at the field, all at once, and the
-    first failing field takes the focus. iOS cannot reach a field scrolled far away, so a dialog names it there.
+    form scrolls to the first failing field, which takes the focus if it is typed in. On Android a dialog names any
+    other field, on iOS a screen reader reads it out.
     On an iPhone in landscape the error stands beside the label, clear of the keyboard.
   - The title stands in the top bar, and a line about the form above the fields. Android's bar has room for about 13
     characters beside a short action such as "Log" on a phone 360 dp wide, and fewer beside a longer one. In large text
@@ -361,8 +362,9 @@ Storybook on the simulator and on devices.
 - React Native draws edge to edge on Android, so the window does not shrink for the keyboard: `FormBody` pads itself by
   the keyboard's height there. `KeyboardAvoidingView` misses a keyboard that is already open when the page appears. On
   iOS the SwiftUI form keeps the focused field visible itself, and the view only lifts what a page pins to the bottom.
-- A SwiftUI `Form` cannot be scrolled from JavaScript (`scrollPosition` does nothing on it), so what must be seen after
-  an action sits above the form or in a dialog. A modifier that comes and goes on a SwiftUI field makes it a new
+- Expo UI cannot scroll a SwiftUI `Form` (`scrollPosition` does nothing on it), and SwiftUI drops rows far out of view,
+  which then take no focus. `modules/scroll-to-row` adds `ScrollViewReader` as a modifier for it. A new kind of row
+  needs `id(name)` on its outermost view, on the button where it is one. A modifier that comes and goes on a SwiftUI field makes it a new
   field, which closes the keyboard: keep it in the list and change its value.
 - A scroll view under a native iOS bar needs `scrollToOverflowEnabled`: React Native clamps the scroll to a focused
   field without counting the bar, and the field's label ends up behind it.

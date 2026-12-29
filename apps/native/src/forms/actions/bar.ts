@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react'
+import type { Target } from '../fields/check/scrollToRow'
 
 export type Action = {
   /** Working: shows it and takes no press. */
@@ -34,6 +35,8 @@ export type Body = {
   pinned?: ReactElement
   /** A line above the fields, under the title where there is one: a text, or React Native content in a card. */
   subtitle?: ReactElement | string
+  /** The field that failed, which comes into view. Only iOS needs to be told: Android follows the focus. */
+  target?: Target
   /** Only where no bar shows it. */
   title?: string
 }

@@ -1,12 +1,13 @@
 import type { ObservableState } from '@expo/ui'
 import { useRef } from 'react'
 import { getLocale } from '../../../paraglide/runtime'
+import type { Focusable } from '../check/keepFocusing'
 import { useCheck } from '../check/useCheck'
 import type { StepNumberProps } from './number'
 import { leftWith, numberOf, numberText } from './numberText'
 
 /** What both platforms' number fields do: the form always holds a number it may save, and `text` what is typed. */
-export function useNumber<Field extends { focus: () => Promise<void> }>(
+export function useNumber<Field extends Focusable>(
   props: StepNumberProps,
   text: Pick<ObservableState<string>, 'get' | 'set'>,
 ) {

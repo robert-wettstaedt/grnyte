@@ -77,7 +77,7 @@ A save SHALL write only the changed fields. A name, description, grade, rating o
 #### Scenario: Refused while scrolled away
 
 - **WHEN** a save is refused for a field that is scrolled out of view
-- **THEN** a message says so where the member is, and the form keeps what was entered
+- **THEN** the form scrolls to the field, or for a conflict a message says so where the member is, and the form keeps what was entered
 
 #### Scenario: Someone else had no value before
 

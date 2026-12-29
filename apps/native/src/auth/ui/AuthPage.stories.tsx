@@ -12,6 +12,7 @@ const form = (action: { busy?: boolean; incomplete?: boolean }) => ({
   action: { ...action, label: 'Sign in', onPress: nothing },
   check: { asked: 0, claim: createClaim() },
   press: nothing,
+  target: undefined,
 })
 
 const meta = {

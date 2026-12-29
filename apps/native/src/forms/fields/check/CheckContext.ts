@@ -8,8 +8,14 @@ export type Check = {
   /** True for the first to call it with this check: only the first failing field takes the focus. */
   claim: (check: Check) => boolean
   refusal?: Refusal
+  /** Brings the field with this name into view. */
+  show?: (name: string) => void
   /** Whether the refused action closed the keyboard, and so took the focus from its field. */
   shut?: () => boolean
+  /** Told by each field that gets the focus. */
+  take?: (name: string) => void
+  /** The first field that got the focus since the refusal: the refused one, or another that was tapped. */
+  taker?: () => string | undefined
 }
 
 /** A `claim` of its own for each form. */

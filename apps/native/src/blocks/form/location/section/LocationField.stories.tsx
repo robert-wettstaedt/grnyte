@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native'
 import { useEffect, useState } from 'react'
 import type { Side } from '../../../../forms/conflict/choices'
 import type { Spot } from '../../../../forms/edit/edited'
+import { CheckContext } from '../../../../forms/fields/check/CheckContext'
 import { FormBody } from '../../../../forms/FormBody'
 import { withMedia } from '../../../../media/stories.fixture'
 import { LocationField } from './LocationField'
@@ -38,6 +39,15 @@ export const Set: Story = {}
 export const RoughGuess: Story = { args: { at: { ...SPOT, estimated: true } } }
 export const None: Story = { args: { at: null } }
 export const Locating: Story = { args: { at: null, locating: true } }
+export const Refused: Story = {
+  decorators: [
+    (Story) => (
+      <CheckContext value={{ asked: 0, claim: () => false, refusal: { code: 'refused', field: 'pin' } }}>
+        <Story />
+      </CheckContext>
+    ),
+  ],
+}
 const OTHER: Spot = { estimated: false, lat: 47.99615, long: 7.85355 }
 const AT = Date.now() - 120_000
 const conflictOf = (side: Side, other: null | Spot | undefined, onPick: (side: Side) => void = nothing) => ({

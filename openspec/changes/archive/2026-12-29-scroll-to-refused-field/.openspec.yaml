@@ -1,0 +1,23 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1784
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/modules/scroll-to-row/**
+  - apps/native/src/auth/ui/AuthPage.stories.tsx
+  - apps/native/src/auth/ui/AuthPage.tsx
+  - apps/native/src/blocks/form/location/section/**
+  - apps/native/src/forms/FormBody.stories.tsx
+  - apps/native/src/forms/FormBody.tsx
+  - apps/native/src/forms/FormScreen.tsx
+  - apps/native/src/forms/actions/bar.ts
+  - apps/native/src/forms/fields/check/**
+  - apps/native/src/forms/fields/number/StepNumber.tsx
+  - apps/native/src/forms/fields/number/useNumber.ts
+  - apps/native/src/forms/fields/page/PageField.tsx
+  - apps/native/src/forms/fields/tapped/FieldRow.tsx
+  - apps/native/src/forms/fields/text/TextField.tsx
+  - apps/native/src/forms/fields/text/typing/useField.ts
+  - apps/native/src/forms/story.harness.tsx
+  - apps/native/src/forms/useFormCheck.test.ts
+  - apps/native/src/forms/useFormCheck.ts
