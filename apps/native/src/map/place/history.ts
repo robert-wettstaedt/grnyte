@@ -31,7 +31,11 @@ export const showAgain = ({ count, visits }: History): History => ({
   visits,
 })
 
-export function back({ count, visits }: History): History {
+/** Without the visit that went, else without the open one. One that the system swiped away can lie below a place opened
+ *  since, which stays. */
+export function back(history: History, id = history.visits.at(-1)?.id): History {
+  const { count, visits } = history
+  if (id !== visits.at(-1)?.id) return { ...history, visits: visits.filter((visit) => visit.id !== id) }
   const left = visits.slice(0, -1)
   const view = left.at(-1)?.view
   return { count: count + 1, move: view && { request: count + 1, view }, visits: left }

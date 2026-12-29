@@ -39,6 +39,16 @@ test('back shows the place before, with the camera it was left with', () => {
   expect(twice.move!.request).toBeGreaterThan(once.move!.request)
 })
 
+test('a swiped place below the open one goes alone', () => {
+  const opened = ask(tap(tap(CLOSED, 'block-1'), 'block-2', A), 'block-3', B)
+  const [first, swiped, open] = opened.visits
+  const left = back(opened, swiped.id)
+  expect(left.visits).toEqual([first, open])
+  expect(left.move).toEqual(opened.move)
+  expect(back(opened, open.id)).toEqual(back(opened))
+  expect(back(left, swiped.id)).toEqual(left)
+})
+
 test('back from the first place closes, and leaves the camera', () => {
   const closed = back(ask(CLOSED, 'area-1'))
   expect(closed.visits).toEqual([])

@@ -5,7 +5,7 @@ import type { Visit } from './history'
 
 export interface PlaceStackProps {
   background: string | undefined
-  onBack: () => void
+  onBack: (id?: number) => void
   visits: readonly Visit[]
 }
 
@@ -22,7 +22,7 @@ export function PlaceStack({ background, onBack, visits }: PlaceStackProps) {
           gestureEnabled={index > 0}
           headerConfig={{ hidden: true }}
           key={id}
-          onDismissed={onBack}
+          onDismissed={() => onBack(id)}
           screenId={String(id)}
           style={StyleSheet.absoluteFill}
         >

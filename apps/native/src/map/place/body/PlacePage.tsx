@@ -56,7 +56,7 @@ export function PlacePage({ current, id, place }: Props) {
   const covered = lowered || viewport <= insets.bottom
   return (
     // A view of its own: the sheet on iOS stretches a list it finds straight inside itself over the header.
-    <View collapsable={false} onAccessibilityEscape={back} style={{ flex: 1 }}>
+    <View collapsable={false} onAccessibilityEscape={() => back()} style={{ flex: 1 }}>
       <SheetHeader
         facts={results ? '' : facts(place, details)}
         // Parking says what it is by its name.
