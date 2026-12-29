@@ -5,6 +5,7 @@ import { spokenLogbook } from './spoken'
 
 const FULL: LogbookAscent = {
   climber: 'anna',
+  createdAt: undefined,
   createdBy: 7,
   dateTime: Date.UTC(2026, 11, 22),
   files: [],

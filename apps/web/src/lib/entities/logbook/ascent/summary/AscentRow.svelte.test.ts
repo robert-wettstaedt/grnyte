@@ -17,6 +17,7 @@ vi.mock('$lib/ui/connectivity/engine', () => ({ discardRefusal: vi.fn(), refusal
 
 const ascent: RouteAscent = {
   authorName: 'chalky',
+  createdAt: undefined,
   createdBy: 1,
   dateTime: Date.UTC(2026, 9, 1),
   files: [],

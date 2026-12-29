@@ -4,7 +4,7 @@ import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { ascentActionSchema } from '@grnyte/shared/entities/logbook/ascent/schema'
 
 /** Full ascent shape for the edit form. */
-export interface AscentDetail extends Omit<RouteAscent, 'authorName'> {
+export interface AscentDetail extends Omit<RouteAscent, 'authorName' | 'createdAt'> {
   routeFk: number
 }
 
@@ -19,6 +19,7 @@ export type AscentType = 'attempt' | 'flash' | 'redpoint' | 'repeat'
 export interface RouteAscent {
   /** The climber's username; empty while the author row hasn't synced. */
   authorName: string
+  createdAt: number | undefined
   createdBy: number
   /** Epoch millis (Zero maps the pg `date` column to a number). */
   dateTime: number | undefined

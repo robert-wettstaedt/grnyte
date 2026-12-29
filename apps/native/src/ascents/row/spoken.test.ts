@@ -6,6 +6,7 @@ import { climberName, conditionsOf, dayOf, spokenRow } from './spoken'
 const NOW = Date.UTC(2026, 11, 24, 15)
 const ASCENT: Ascent = {
   climber: 'anna',
+  createdAt: undefined,
   createdBy: 7,
   dateTime: Date.UTC(2026, 11, 22),
   files: [],

@@ -102,7 +102,8 @@ By concern, no barrels:
   `src/route/form/` edits a route, from the more menu of its page, and is built from `src/forms/` itself.
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
   (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`), the same row for a list of one
-  climber's own, which leads with the route (`logbook/LogbookRow.tsx`), a route's list with its filter (`list/`), the read
+  climber's own, which leads with the route (`logbook/LogbookRow.tsx`), the signed-in person's ascents by day with their
+  routes (`logbook/useLogbook.ts`), a route's list with its filter (`list/`), the read
   of a route's ascents with their page (`screen/`) and the form that logs one (`form/`). `form/device/` also reads and
   saves an ascent that is edited (`editedAscent.ts`, `saveAscent.ts`), and `deleteAscent.ts` deletes one.
   `src/route/` holds the grade tag and the stars that rows share, the line that names a form's route, the route's page

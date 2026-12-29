@@ -37,6 +37,7 @@
 
   const ascent: RouteAscent = {
     authorName: 'chalky',
+    createdAt: undefined,
     createdBy: 1,
     dateTime: now - 2 * DAY,
     files: [],

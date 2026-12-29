@@ -33,6 +33,7 @@ export function toAscentDetail(row: AscentRow): AscentDetail {
 export function toRouteAscent(row: RouteAscentRow): RouteAscent {
   return {
     authorName: row.author?.username ?? '',
+    createdAt: row.createdAt ?? undefined,
     createdBy: row.createdBy,
     dateTime: row.dateTime ?? undefined,
     // The ascent's creator owns its media; stamped onto each file so the client can
