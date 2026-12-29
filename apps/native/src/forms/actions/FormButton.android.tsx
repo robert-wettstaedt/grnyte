@@ -46,7 +46,7 @@ export function FormButton(props: FormButtonProps) {
       // A working button shows no text.
       modifiers={[
         tag(testID),
-        semantics({ contentDescription: label }),
+        semantics({ contentDescription: props.said ?? label }),
         ...(wide ? [fillMaxWidth()] : []),
         // Material's small, wide icon button: 40 high.
         ...(icon ? [width(52)] : []),

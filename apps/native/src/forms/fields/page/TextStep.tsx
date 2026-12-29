@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { m } from '../../../paraglide/messages'
+import { useTitleBelow } from '../../actions/bar'
+import type { Clearing } from './page'
 import { StepBar } from './StepBar'
 import { TextPage } from './TextPage'
 
@@ -16,10 +18,29 @@ export function TextStep({
   value: string
 }) {
   const [text, setText] = useState(value)
+  const below = useTitleBelow(label, true)
+  const page = useRef<Clearing>(null)
+  const clear = () => {
+    page.current?.clear()
+    setText('')
+  }
   return (
     <>
-      <StepBar changed={text !== value} onDone={() => onDone(text)} title={label} />
-      <TextPage label={label} name={name} onChangeText={setText} placeholder={m.editor_placeholder()} value={text} />
+      <StepBar
+        changed={text !== value}
+        onClear={text === '' ? null : clear}
+        onDone={() => onDone(text)}
+        title={label}
+      />
+      <TextPage
+        clearing={page}
+        label={label}
+        name={name}
+        onChangeText={setText}
+        placeholder={m.editor_placeholder()}
+        title={below}
+        value={text}
+      />
     </>
   )
 }

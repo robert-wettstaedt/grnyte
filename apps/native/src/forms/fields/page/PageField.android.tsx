@@ -13,8 +13,7 @@ export function PageField(props: PageFieldProps) {
   const { label, name, onOpen } = props
   const colors = useTheme()
   // Compose drops its fades with the system's animations, which would leave a gap between the two texts.
-  const version = useReducedMotion() ? undefined : props.version
-  const { failed, hidden, note, room, text } = usePageField({ ...props, version })
+  const { failed, hidden, note, room, text } = usePageField(props, !useReducedMotion())
   return (
     <FieldRow
       below={Boolean(text || room)}

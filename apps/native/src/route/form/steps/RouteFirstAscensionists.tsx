@@ -1,5 +1,6 @@
 import { sameFirstAscensionists } from '@grnyte/shared/entities/guidebook/route/was'
 import { useState } from 'react'
+import { useTitleBelow } from '../../../forms/actions/bar'
 import { FirstAscensionistsPage } from '../../../forms/fields/firstAscensionists/FirstAscensionistsPage'
 import type { FirstAscensionist } from '../../../forms/fields/firstAscensionists/rows'
 import { StepBar } from '../../../forms/fields/page/StepBar'
@@ -13,17 +14,22 @@ export function RouteFirstAscensionists() {
   const { onChange, row, values } = useRouteForm()
   const [people, setPeople] = useState<readonly FirstAscensionist[]>(values.firstAscensionists)
   const [search, setSearch] = useState('')
+  const title = m.routes_form_faLabel()
+  const below = useTitleBelow(title, true)
   return (
     <>
       <StepBar
         changed={!sameFirstAscensionists(people, values.firstAscensionists)}
+        // The title is the first ascent's, which has a year too.
+        cleared={m.routes_form_faClimbersLabel()}
+        onClear={people.length === 0 ? null : () => setPeople([])}
         onDone={() =>
           onChange({ firstAscensionists: people.map(({ name, userFk }) => ({ name, userFk: userFk ?? null })) })
         }
-        title={m.routes_form_faLabel()}
+        title={title}
       />
       {/* Not during a search: what is found then starts at the top. */}
-      <FormBody busy={false} subtitle={search === '' ? m.routes_form_faHint() : undefined}>
+      <FormBody busy={false} subtitle={search === '' ? m.routes_form_faHint() : undefined} title={below}>
         <FirstAscensionistsPage
           {...usePeople(row?.regionFk)}
           onChange={setPeople}

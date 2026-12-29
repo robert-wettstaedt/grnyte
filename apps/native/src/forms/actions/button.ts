@@ -21,6 +21,8 @@ export type FormButtonProps = {
   outlined?: boolean
   /** A text link. */
   quiet?: boolean
+  /** What a screen reader says, where that is more than the label. */
+  said?: string
   /** The size for a list's row: the system's regular one on iOS, Material's extra small one on Android. */
   small?: boolean
   testID: string

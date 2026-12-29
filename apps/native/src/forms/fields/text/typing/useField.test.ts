@@ -7,10 +7,12 @@ import { useField } from './useField'
 
 /** What the UI thread and then JS still have to do, in order. */
 const queued = vi.hoisted(() => ({ rn: [] as (() => void)[], ui: [] as (() => void)[] }))
+const said = vi.hoisted(() => ({ cleared: vi.fn() }))
 vi.mock('react-native-worklets', () => ({
   scheduleOnRN: (run: () => void) => void queued.rn.push(run),
   scheduleOnUI: (run: (...args: unknown[]) => void, ...args: unknown[]) => void queued.ui.push(() => run(...args)),
 }))
+vi.mock('../../../../ui/a11y/sayCleared', () => ({ sayCleared: said.cleared }))
 vi.mock('../../check/useCheck', () => ({ useCheck: () => ({ onFocusChange: () => true }) }))
 
 const flush = (queue: (() => void)[]) => act(() => queue.splice(0).forEach((run) => run()))
@@ -19,7 +21,7 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 type Side = 'mine' | 'theirs' | undefined
 
 /** A field in a form that keeps a text for each side. */
-function start(first?: Side) {
+function start(first?: Side, tidy?: (text: string) => string) {
   const form = { mine: 'North face', theirs: 'Northern face' }
   let native = form.mine
   const text = {
@@ -38,7 +40,7 @@ function start(first?: Side) {
   function Field({ version }: { version: Side }) {
     const chosen = version ?? 'mine'
     const onChangeText = (now: string) => void (form[chosen] = now)
-    field = useField({ label: 'Name', name: 'name', onChangeText, value: form[chosen], version }, text)
+    field = useField({ label: 'Name', name: 'name', onChangeText, tidy, value: form[chosen], version }, text)
     useLayoutEffect(() => {
       atCommit?.()
       atCommit = undefined
@@ -64,6 +66,97 @@ function start(first?: Side) {
   pick(first)
   return { field: () => field, form, key, pick, text, unmount: () => act(() => root.unmount()) }
 }
+
+describe('clearing a field', () => {
+  beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+    vi.useFakeTimers()
+    said.cleared.mockClear()
+    queued.rn = []
+    queued.ui = []
+  })
+  const land = () => {
+    flush(queued.ui)
+    flush(queued.rn)
+  }
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('empties the native text and the form, says so, and takes the next key', () => {
+    const { field, form, key, pick, text } = start()
+    act(() => field().clear())
+    expect(form.mine).toBe('')
+    pick(undefined)
+    land()
+    expect(text.get()).toBe('')
+    expect(said.cleared).toHaveBeenCalledWith('Name')
+    key('a')()
+    expect(form.mine).toBe('a')
+  })
+
+  it.each([undefined, 'mine'] as const)('keeps no key that the emptied text took with it, version %s', (side) => {
+    const { field, form, key, pick, text } = start(side)
+    act(() => field().clear())
+    pick(side)
+    key('a')()
+    land()
+    expect(text.get()).toBe('')
+    expect(form.mine).toBe('')
+  })
+
+  it('stores no key of the old text that is told of after the text went', () => {
+    const { field, form, key, pick } = start()
+    act(() => field().clear())
+    pick(undefined)
+    const late = key('a')
+    land()
+    late()
+    expect(form.mine).toBe('')
+  })
+
+  it('leaves a version alone that is chosen before the text went', () => {
+    const { field, form, key, pick, text } = start('mine')
+    act(() => field().clear())
+    pick('theirs')
+    land()
+    key('a')()
+    expect(form).toEqual({ mine: '', theirs: 'Northern face' })
+    wait(150)
+    land()
+    expect(text.get()).toBe('Northern face')
+    expect(form).toEqual({ mine: '', theirs: 'Northern face' })
+  })
+
+  it('catches up with a key typed right after the text went', () => {
+    const { field, form, key, pick } = start()
+    act(() => field().clear())
+    pick(undefined)
+    flush(queued.ui)
+    key('a')()
+    flush(queued.rn)
+    expect(form.mine).toBe('a')
+  })
+
+  it('stays empty when the field is left before the text went', () => {
+    const { field, form, pick } = start(undefined, (text) => text.trim())
+    act(() => field().clear())
+    pick(undefined)
+    act(() => field().onFocusChange(false))
+    expect(form.mine).toBe('')
+    land()
+    expect(form.mine).toBe('')
+  })
+
+  it('leaves both versions alone while another one is on its way', () => {
+    const { field, form, pick } = start('mine')
+    pick('theirs')
+    act(() => field().clear())
+    expect(form).toEqual({ mine: 'North face', theirs: 'Northern face' })
+    expect(said.cleared).not.toHaveBeenCalled()
+  })
+})
 
 describe('useField with versions', () => {
   beforeEach(() => {

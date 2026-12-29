@@ -42,7 +42,7 @@ export function FormButton(props: FormButtonProps) {
           ...(props.destructive ? [tint(colors.error)] : props.neutral ? [tint(colors.text)] : []),
           disabled(busy || off),
           // A working button shows no text.
-          accessibilityLabel(label),
+          accessibilityLabel(props.said ?? label),
           accessibilityIdentifier(testID),
         ]}
         onPress={onPress}

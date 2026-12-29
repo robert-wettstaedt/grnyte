@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react'
+import { Platform, useWindowDimensions } from 'react-native'
 import type { Target } from '../fields/check/scrollToRow'
 
 export type Action = {
@@ -17,7 +18,11 @@ export type Action = {
 export type Bar = {
   /** Left out on a page that only says something, such as that there is nothing to edit. */
   action?: Action
+  /** The name of what "Clear" empties, where the title says more. */
+  cleared?: string
   onCancel?: () => void
+  /** Empties what the page holds, in one press. `null` while there is nothing to clear, left out where there never is. */
+  onClear?: (() => void) | null
   title: string
   /** The bar has no room for the title, so the page shows it above the fields. */
   titleBelow?: boolean
@@ -41,4 +46,15 @@ export type Body = {
   target?: Target
   /** Only where no bar shows it. */
   title?: string
+}
+
+/** Whether Android's bar would cut the title: a part for what keeps its size, and one that grows with the text. `clears`
+ *  is a page with "Clear", whose title stays where it is while that comes and goes. */
+export const isTitleBelow = ({ fontScale, width }: { fontScale: number; width: number }, clears = false) =>
+  width < (clears ? 175 + 185 * fontScale : 145 + 180 * fontScale)
+
+/** The title, where the page has to show it below the bar. */
+export function useTitleBelow(title: string, clears?: boolean) {
+  const window = useWindowDimensions()
+  return Platform.OS === 'android' && isTitleBelow(window, clears) ? title : undefined
 }

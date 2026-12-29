@@ -18,4 +18,6 @@ export const Empty: Story = {}
 export const OneLine: Story = { args: { value: 'Top was still wet.' } }
 export const Long: Story = { args: { value: Array(6).fill(LINES).join('\n\n') } }
 export const Hint: Story = { args: { hint: 'Beta, conditions, who you climbed with', value: LINES } }
+/** The chosen one of two versions is empty. */
+export const EmptyVersion: Story = { args: { other: LINES, version: '0' } }
 export const Missing: Story = { args: { optional: false }, decorators: [pressed] }

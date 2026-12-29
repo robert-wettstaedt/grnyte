@@ -1,6 +1,7 @@
 import {
   Button,
   HStack,
+  Image,
   SecureField,
   TextField as SwiftField,
   Text,
@@ -17,6 +18,7 @@ import {
   Animation,
   buttonStyle,
   contentShape,
+  disabled,
   fixedSize,
   font,
   foregroundStyle,
@@ -32,25 +34,30 @@ import {
   submitLabel,
 } from '@expo/ui/swift-ui/modifiers'
 import { useEffect, useEffectEvent, useState } from 'react'
-import { useWindowDimensions } from 'react-native'
+import { PlatformColor, useWindowDimensions } from 'react-native'
 import { nativeIcon } from '../../../icons/nativeIcon'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
+import { IN, OUT } from '../fade/durations'
 import { ROW_INSET } from '../group/useMargin'
-import { isSecret, type TextFieldProps } from './field'
+import { isClearable, isSecret, promptOf, type TextFieldProps } from './field'
 import { KINDS } from './kinds'
 import { useField } from './typing/useField'
 import { useReveal } from './useReveal'
+
+/** `muted`, as the system's own color: SwiftUI keeps a prompt's old color when only the theme changes. */
+const NONE_COLOR = PlatformColor('secondaryLabel')
 
 const NO_INSETS = { bottom: 0, leading: 0, top: 0, trailing: 0 }
 
 /** A row of the form's group: the small label, the text below it and its note. A tap anywhere on it starts typing. */
 export function TextField(props: TextFieldProps) {
-  const { kind = 'text', label, name, placeholder, value } = props
+  const { kind = 'text', label, name, value } = props
+  const placeholder = promptOf(props)
   const colors = useTheme()
   const text = useNativeState(value)
   const field = useField<SecureFieldRef>(props, text)
-  const { duration, failed, focus, hidden, note, onChangeText, ref, submit } = field
+  const { clear, duration, failed, focus, hidden, note, onChangeText, ref, submit } = field
   const secret = isSecret(kind)
   const [shown, setShown] = useReveal()
   // The eye gives the focus from one native field to the other. That is not leaving the field.
@@ -72,6 +79,7 @@ export function TextField(props: TextFieldProps) {
   // there an error stands beside the label.
   const { fontScale, height } = useWindowDimensions()
   const beside = failed && (height < 500 || kind === 'number')
+  const crossed = focused && value !== ''
   const Field = secret && !shown ? SecureField : SwiftField
   return (
     <VStack
@@ -120,13 +128,45 @@ export function TextField(props: TextFieldProps) {
           ref={(native: null | SecureFieldRef) => void (ref.current = native)}
           text={text}
         >
-          {/* Large example digits in a placeholder's usual tone read as a code that is already there. */}
-          {kind === 'code' && (
+          {/* Large example digits in a placeholder's usual tone read as a code that is already there. A version's "None" is no
+              example, and has the tone of a page's row. */}
+          {(kind === 'code' || props.version != null) && (
             <SwiftField.Placeholder>
-              <Text modifiers={[foregroundStyle({ style: 'secondary', type: 'hierarchical' })]}>{placeholder}</Text>
+              <Text
+                modifiers={[
+                  foregroundStyle(kind === 'code' ? { style: 'secondary', type: 'hierarchical' } : NONE_COLOR),
+                ]}
+              >
+                {placeholder}
+              </Text>
             </SwiftField.Placeholder>
           )}
         </Field>
+        {/* Its place stays, so that the text keeps its width. */}
+        {isClearable(props) && (
+          <Button
+            modifiers={[
+              buttonStyle('plain'),
+              padding({ all: -11 }),
+              accessibilityLabel(`${m.form_clear()}, ${label}`),
+              accessibilityIdentifier(`${name}-clear`),
+              accessibilityHidden(!crossed),
+              disabled(!crossed),
+              opacity(crossed ? 1 : 0),
+              animation(Animation.easeOut({ duration: (crossed ? IN : OUT) / 1000 }), crossed),
+            ]}
+            onPress={clear}
+          >
+            <Image
+              modifiers={[
+                frame({ height: 44, width: 44 }),
+                contentShape(shapes.rectangle()),
+                foregroundStyle({ style: 'tertiary', type: 'hierarchical' }),
+              ]}
+              systemName="xmark.circle.fill"
+            />
+          </Button>
+        )}
         {secret && (
           <Button
             label={shown ? m.auth_passwordHideLabel() : m.auth_passwordShowLabel()}
