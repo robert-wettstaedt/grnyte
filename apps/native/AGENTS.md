@@ -77,7 +77,8 @@ By concern, no barrels:
 - `src/handoff/`: what a guidebook screen writes or hands to another app: save a favorite, share a link, open
   directions, copy a text. `open.ts` and `useCopy.ts` touch the device; the rest are plain `.ts` rules with Node tests.
 - `src/button/`: the round buttons of the app. A new stack with title bars takes `backBar` in its `screenOptions`: on
-  Android the system's back arrow has no ground, unlike every other bar button.
+  Android the system's back arrow has no ground, unlike the app's own. The round ground behind Android's close
+  and back buttons is a decision and stays, though Material allows one filled button per bar (`interface/native-headers`).
 - `src/i18n/`: the app's language (`locale.ts`), a moment as "3 hours ago" (`ago.ts`), the `Intl` APIs Hermes lacks
   (`intl.ts`) and a story with every shared format.
 - `src/map/`: the base map every map draws on (`BaseMap.tsx`), its style, in `tiles/` the tile policy
@@ -453,8 +454,8 @@ Storybook on the simulator and on devices.
     `ScrollView`, and what is dragged inside an `RNHostView` is `focusable`, or it gets no touch.
   - A Compose list does not scroll in Android's sheet: a sheet's page is a `SheetForm`.
   - A slot of a Compose field (`TrailingIcon`) that is added later never shows: keep it, and change what is inside.
-  - iOS back buttons show the symbol alone, as Apple's guidelines say: a new `Stack` whose pages go back takes `backBar` or
-    `headerBackButtonDisplayMode: 'minimal'`.
+  - iOS back buttons show the symbol alone, as Apple's guidelines say: a new `Stack` whose pages go back takes `backBar`, or
+    `headerBackButtonDisplayMode: 'minimal'` if each of them has a `FormBar`, which brings Android's button.
   - A half-high sheet is glass on iOS, which the router's own page background covers: `SHEET_LOOK` takes that away.
     Midway to full height the system turns it solid without a word. `onLayout` of its page tells each height of a pull, and
     `turnsSolid` from where on it is solid.
