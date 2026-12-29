@@ -22,12 +22,15 @@ export function authorOf(by: null | number, people: readonly Person[], synced: b
   return person?.username ?? (by == null || synced ? null : undefined)
 }
 
+/** What the other version is called, on its switch and on a map. */
+export const theirsOf = ({ author, you }: Pick<Other, 'author' | 'you'>) => (!you && author) || m.queued_theirs()
+
 /** Who and when, and what their version is called. What happened stands once above the form's fields. */
 export function conflictWords({ at, author, you }: Other, now: number) {
   const time = at == null ? undefined : timeAgo(at, now)
   const who = you ? m.queued_otherDevice() : author || m.queued_someoneElse()
   return {
     said: time == null ? who : `${who}, ${time}`,
-    theirs: (!you && author) || m.queued_theirs(),
+    theirs: theirsOf({ author, you }),
   }
 }

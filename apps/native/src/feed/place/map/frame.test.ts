@@ -60,3 +60,19 @@ test('two too far apart for the map lie where its smallest zoom has them', () =>
   expect(zoom).toBe(0)
   expect(spots[0].y - spots[1].y).toBeCloseTo(toMercator([AT.long, AT.lat])[1] / resolutionAt(1))
 })
+
+test('the order of the points does not move the picture', () => {
+  const other = beside(170, -90)
+  const { center, zoom } = frameOf([AT, other], 300, 120)
+  expect(frameOf([other, AT], 300, 120)).toMatchObject({ center, zoom })
+})
+
+test('edges of their own stay free', () => {
+  const [below, above] = frameOf([AT, beside(0, 200)], 300, 144, [38, 75, 56, 75]).spots
+  expect(above.y).toBeCloseTo(38)
+  expect(below.y).toBeCloseTo(88)
+  const [left, right] = frameOf([AT, beside(200, 0)], 300, 144, [38, 75, 56, 75]).spots
+  expect(left.x).toBeCloseTo(75)
+  expect(right.x).toBeCloseTo(225)
+  expect(left.y).toBeCloseTo(63)
+})

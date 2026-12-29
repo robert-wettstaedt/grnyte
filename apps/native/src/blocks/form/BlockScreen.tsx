@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router'
+import { useReader } from '../../account/useReader'
 import { useEdit } from '../../forms/edit/EditContext'
 import { EditScreen } from '../../forms/edit/EditScreen'
 import { m } from '../../paraglide/messages'
@@ -11,6 +12,7 @@ export function BlockScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { conflicts, onChange, seed, values } = useEdit()
   const { find, locating, pending, stop } = useCurrentSpot((pin) => onChange({ pin }))
+  const { imperial } = useReader()
   const { pin } = values
   const conflict = conflicts.pin
   return (
@@ -49,6 +51,7 @@ export function BlockScreen() {
                     },
                   }
                 }
+                imperial={imperial}
                 locating={locating}
                 moves={moves}
                 onChange={(at) => onChange({ pin: at })}

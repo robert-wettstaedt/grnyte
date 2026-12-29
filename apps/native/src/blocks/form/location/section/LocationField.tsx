@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BlockMap } from '../../../../feed/place/map/BlockMap'
 import type { FieldConflicts } from '../../../../forms/conflict/choices'
 import { ConflictField } from '../../../../forms/conflict/ConflictField'
 import type { Edited, Spot } from '../../../../forms/edit/edited'
@@ -6,12 +7,16 @@ import { useCheck } from '../../../../forms/fields/check/useCheck'
 import { FieldGroup } from '../../../../forms/fields/group/FieldGroup'
 import { ToggleField } from '../../../../forms/fields/tapped/ToggleField'
 import { m } from '../../../../paraglide/messages'
+import { bothOf, saidOf } from './both/both'
+import { BothMap } from './both/BothMap'
 import { LocationPicture } from './LocationPicture'
 import { LocationRow } from './LocationRow'
 
 interface Props {
   at: null | Spot
   conflict?: FieldConflicts<Edited>['pin']
+  /** The reader's units, for a distance. */
+  imperial: boolean
   locating: boolean
   /** The groups above it move. */
   moves?: boolean
@@ -22,13 +27,14 @@ interface Props {
 
 /** Where the block is: the ways to say so, or a still map of it with what can be changed. One field of several rows. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its states have stories
-export function LocationField({ at, conflict, locating, moves, onChange, onLocate, onPick }: Props) {
+export function LocationField({ at, conflict, imperial, locating, moves, onChange, onLocate, onPick }: Props) {
   const { note } = useCheck({ label: m.common_location(), name: 'pin', optional: true, value: at != null })
   // Not from the start: the groups of a form that opens would slide apart (`FieldGroup`).
   const spot = JSON.stringify(at)
   const [first] = useState(spot)
   const [changed, setChanged] = useState(false)
   if (!changed && spot !== first) setChanged(true)
+  const both = at && conflict?.other && bothOf(at, conflict.other, conflict.choice)
   return (
     <FieldGroup moves={moves || conflict != null || changed}>
       {at == null && (
@@ -51,7 +57,11 @@ export function LocationField({ at, conflict, locating, moves, onChange, onLocat
           onPress={onPick}
         />
       )}
-      {at != null && <LocationPicture at={at} key="picture" />}
+      {at != null && (
+        <LocationPicture key="picture" label={both ? saidOf(both, imperial) : m.blocks_add_locationSet()}>
+          {both ? <BothMap {...both} /> : <BlockMap at={at} />}
+        </LocationPicture>
+      )}
       {at != null && (
         <LocationRow icon="map-pin" key="adjust" label={m.common_adjust()} name="location-map" onPress={onPick} />
       )}

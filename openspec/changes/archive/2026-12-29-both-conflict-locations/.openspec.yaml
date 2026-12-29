@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1771
+x-paths:
+  - apps/native/src/blocks/form/location/section/**
+  - apps/native/src/feed/place/map/**
+  - apps/native/src/feed/change/location/OldPlace*.tsx
+  - apps/native/src/blocks/form/BlockScreen.tsx
+  - apps/native/src/forms/conflict/conflictWords*.ts
+  - apps/native/AGENTS.md
+  - packages/shared/messages/*.json
