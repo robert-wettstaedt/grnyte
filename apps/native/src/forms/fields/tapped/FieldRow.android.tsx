@@ -5,6 +5,7 @@ import type { ComponentProps } from 'react'
 import { useWindowDimensions, View } from 'react-native'
 import { useTheme } from '../../../theme/useTheme'
 import { LARGE_TEXT } from '../../../ui/a11y/textScale'
+import { useRow } from '../check/rows.android'
 import { useFieldLook } from '../text/fieldLook.android'
 import type { FieldRowProps } from './FieldRow'
 
@@ -21,6 +22,7 @@ export function FieldRow({
 }: FieldRowProps & { modifiers?: ComponentProps<typeof Column>['modifiers'] }) {
   const { box } = useFieldLook(failed)
   const colors = useTheme()
+  const row = useRow(name)
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   const stacked = below ?? large
   const title = (
@@ -34,7 +36,7 @@ export function FieldRow({
   )
   return (
     // Clipped for the ripple of a row that is one control.
-    <View style={[box, { overflow: 'hidden' }]}>
+    <View ref={row} style={[box, { overflow: 'hidden' }]}>
       <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint} style={{ width: '100%' }}>
         <Column modifiers={[fillMaxWidth(), ...modifiers, padding(16, 0, 8, 0)]}>
           {stacked && title}

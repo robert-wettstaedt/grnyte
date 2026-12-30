@@ -3,13 +3,15 @@ import { use, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useReducedMotion } from '../loading/reducedMotion'
 import { useTheme } from '../theme/useTheme'
 import { useLayoutMotion } from '../ui/motion/useLayoutMotion'
 import type { Body } from './actions/bar'
+import { RowsContext, useScrollToRow } from './fields/check/rows.android'
 import { useFieldLook } from './fields/text/fieldLook.android'
 import { useKeyboard } from './useKeyboard'
 
-export function FormBody({ about, busy, children, footer, pinned, subtitle, title }: Body) {
+export function FormBody({ about, busy, children, footer, pinned, subtitle, target, title }: Body) {
   const { box } = useFieldLook(false)
   const colors = useTheme()
   const insets = useSafeAreaInsets()
@@ -18,6 +20,12 @@ export function FormBody({ about, busy, children, footer, pinned, subtitle, titl
   const header = use(HeaderHeightContext)
   const [height, setHeight] = useState(0)
   const keyboardTop = useKeyboard()?.screenY
+  const still = useReducedMotion()
+  const padding = {
+    bottom: (pinned == null ? insets.bottom : 0) + 24,
+    top: (header == null ? insets.top : 0) + 24,
+  }
+  const { rows, scroll } = useScrollToRow(target, !still, padding)
   return (
     // The app draws edge to edge, so the window does not shrink for the keyboard.
     <View
@@ -30,12 +38,13 @@ export function FormBody({ about, busy, children, footer, pinned, subtitle, titl
     >
       <ScrollView
         contentContainerStyle={{
-          paddingBottom: (pinned == null ? insets.bottom : 0) + 24,
+          paddingBottom: padding.bottom,
           paddingLeft: insets.left + 16,
           paddingRight: insets.right + 16,
-          paddingTop: (header == null ? insets.top : 0) + 24,
+          paddingTop: padding.top,
         }}
         keyboardShouldPersistTaps="handled"
+        ref={scroll}
       >
         {/* The web's form column: a tablet or a landscape phone keeps a readable width. */}
         <View
@@ -68,7 +77,7 @@ export function FormBody({ about, busy, children, footer, pinned, subtitle, titl
                 {about}
               </Animated.View>
             )}
-            {children}
+            <RowsContext value={rows}>{children}</RowsContext>
             {footer}
           </LayoutAnimationConfig>
         </View>

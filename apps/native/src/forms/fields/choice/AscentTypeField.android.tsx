@@ -6,6 +6,7 @@ import { useReducedMotion } from '../../../loading/reducedMotion'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
 import { PressableButton } from '../../../ui/press/PressableButton'
+import { useRow } from '../check/rows.android'
 import { useCheck } from '../check/useCheck'
 import { useFieldLook } from '../text/fieldLook.android'
 import { tileRows, type AscentTypeFieldProps } from './ascentTypes'
@@ -15,12 +16,13 @@ export function AscentTypeField(props: AscentTypeFieldProps) {
   const { name, onChange, optional, value } = props
   const label = m.ascents_form_typeLabel()
   const colors = useTheme()
+  const row = useRow(name)
   const { failed, note } = useCheck({ ...props, label })
   const { box, faint } = useFieldLook(failed)
   const still = useReducedMotion()
   const rows = tileRows(useWindowDimensions().fontScale)
   return (
-    <View accessibilityLabel={label} accessibilityRole="radiogroup" style={[box, styles.field]}>
+    <View accessibilityLabel={label} accessibilityRole="radiogroup" ref={row} style={[box, styles.field]}>
       {/* The group already says it. */}
       <Text importantForAccessibility="no" style={[styles.label, { color: failed ? colors.error : colors.text }]}>
         {label}

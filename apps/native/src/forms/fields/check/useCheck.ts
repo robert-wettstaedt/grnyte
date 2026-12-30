@@ -1,12 +1,12 @@
 import { use, useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react'
+import { AccessibilityInfo } from 'react-native'
 import { CheckContext } from './CheckContext'
 import { fieldNote, type Checked } from './fieldNote'
 import { keepFocusing, type Focusable } from './keepFocusing'
-import { tellRefusal } from './tellRefusal'
 
 /**
  * A field's note, and the wiring that brings it into view and gives it the focus when it is the first to fail.
- * A field without a `ref` takes no focus, and `tellRefusal` names it.
+ * A field without a `ref` takes no focus, so a screen reader is told what is wrong with it.
  */
 export function useCheck<Value>(
   field: Omit<Checked<Value>, 'empty'> & { empty?: boolean; label: string },
@@ -29,7 +29,7 @@ export function useCheck<Value>(
   const tell = useEffectEvent(() => {
     // Whoever had the field, even for a moment, has seen its error.
     if (failed && !focused.current && check.taker?.() !== field.name)
-      tellRefusal(note ?? '', field.label, refusal?.known && asked === 0)
+      AccessibilityInfo.announceForAccessibility(`${field.label}, ${note}`)
   })
   // iOS does not report that a row scrolled away lost the focus to the closed keyboard, and it would not be asked again.
   useEffect(() => {

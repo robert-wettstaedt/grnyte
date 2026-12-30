@@ -6,6 +6,7 @@ import { LocationField } from '../blocks/form/location/section/LocationField'
 import { useTheme } from '../theme/useTheme'
 import { ConfirmHost } from '../ui/confirm/ConfirmHost'
 import { CheckContext } from './fields/check/CheckContext'
+import { AscentTypeField } from './fields/choice/AscentTypeField'
 import { MenuField } from './fields/choice/MenuField'
 import { FONT_LADDER } from './fields/grade/fixture'
 import { GradeField } from './fields/grade/GradeField'
@@ -19,7 +20,21 @@ import { TextField } from './fields/text/TextField'
 import { FormBody } from './FormBody'
 import { useFormCheck } from './useFormCheck'
 
-const FIELDS = ['name', 'notes', 'grade', 'rating', 'type', 'degrees', 'middle', 'date', 'rough', 'pin', 'year', 'last']
+const FIELDS = [
+  'name',
+  'notes',
+  'grade',
+  'rating',
+  'type',
+  'ascent',
+  'degrees',
+  'middle',
+  'date',
+  'rough',
+  'pin',
+  'year',
+  'last',
+]
 const SPOT = { estimated: false, lat: 47.9959, long: 7.8522 }
 
 /** A long form with a field of each kind. A button per field refuses it, as a server does. */
@@ -75,6 +90,9 @@ export function RefusingForm() {
               value="flash"
             />
             <NumberField label="Degrees" max={40} min={-10} name="degrees" onChange={nothing} step={2} value={8} />
+          </FieldGroup>
+          <FieldGroup>
+            <AscentTypeField name="ascent" onChange={nothing} value="flash" />
           </FieldGroup>
           {['Path', 'Middle', 'Start'].map((label) => (
             <FieldGroup key={label}>

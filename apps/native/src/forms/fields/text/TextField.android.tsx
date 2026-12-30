@@ -18,6 +18,7 @@ import Animated from 'react-native-reanimated'
 import { nativeIcon } from '../../../icons/nativeIcon'
 import { m } from '../../../paraglide/messages'
 import { useBefore } from '../../../ui/motion/useBefore'
+import { useRow } from '../check/rows.android'
 import { IN, OUT } from '../fade/durations'
 import { isClearable, isSecret, promptOf, type TextFieldProps } from './field'
 import { useFieldLook } from './fieldLook.android'
@@ -31,6 +32,7 @@ import { useReveal } from './useReveal'
 export function TextField(props: TextFieldProps) {
   const { kind = 'text', label, name, value } = props
   const placeholder = promptOf(props)
+  const row = useRow(name)
   const text = useNativeState(value)
   const { clear, duration, failed, hidden, note, onChangeText, onFocusChange, ref, submit } = useField<TextFieldRef>(
     props,
@@ -58,7 +60,7 @@ export function TextField(props: TextFieldProps) {
   }, [autoFocus, ref])
   return (
     // Android enlarges a large text less than `fontScale` says, so the cover below can reach past the field.
-    <View style={[box, props.version != null && { overflow: 'hidden' }]}>
+    <View ref={row} style={[box, props.version != null && { overflow: 'hidden' }]}>
       <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint} style={{ width: '100%' }}>
         <MaterialField
           colors={colors}

@@ -14,5 +14,4 @@ export const notices = createConfirmer()
 export const confirm = (request: Omit<ConfirmRequest, 'alone'>) => questions.ask(request)
 
 /** Says something that only needs an OK, also over an open question. */
-export const notify = (notice: Pick<ConfirmRequest, 'action' | 'message' | 'title'>) =>
-  notices.ask({ ...notice, alone: true })
+export const notify = (notice: Pick<ConfirmRequest, 'action' | 'title'>) => notices.ask({ ...notice, alone: true })
