@@ -1,9 +1,9 @@
 import { createUploader, type Sender } from '@grnyte/shared/queue/queue'
 import { nativeQueueable } from '@grnyte/shared/queue/queueable'
 import type { PowerSyncDatabase } from '@powersync/node'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { beforeEach, expect, it } from 'vitest'
 import { discarded } from '../../../forms/refused/discarded'
-import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
+import { offlineDevice } from '../../../forms/refused/refused.harness'
 import { deleteAscent } from '../../deleteAscent'
 import { addAscent, ASCENT } from './ascent.harness'
 import { readEditedAscent, type AscentEdit } from './editedAscent'
@@ -15,21 +15,11 @@ const UUID = '1e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
 const account = 'account'
 const form = { isOpen: () => true, onStored: () => {} }
 
-let db: PowerSyncDatabase
-let remove: () => Promise<void>
 const seen = new Set<string>()
-
-beforeEach(async () => {
-  ;({ db, remove } = await deviceDatabase())
-  await addAscent(db)
-  vi.spyOn(db, 'connected', 'get').mockReturnValue(false)
-  vi.spyOn(db.currentStatus, 'downloadError', 'get').mockReturnValue(new Error('offline'))
-})
-
-afterEach(async () => {
-  vi.restoreAllMocks()
-  discarded.clear()
-  await remove()
+const { device } = offlineDevice(addAscent)
+let db: PowerSyncDatabase
+beforeEach(() => {
+  ;({ db } = device)
 })
 
 /** Has the server refuse what is queued, and answers the refusal's id. */

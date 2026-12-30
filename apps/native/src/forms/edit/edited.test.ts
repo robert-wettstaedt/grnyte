@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { replaced, spotAt, type Edited } from './edited'
+import { replaced, spotAt, writeOf, type Edited } from './edited'
 
 const SPOT = { estimated: false, lat: 50.5, long: 8.25 }
 const seed: Edited = { description: 'Bad landing', name: 'The Arch', pin: SPOT }
@@ -24,4 +24,16 @@ it('leaves the location out when it reads the same, also from another object', (
 it('never names a location that is not known, nor one of an area', () => {
   expect(replaced({ ...seed, pin: undefined }, { ...seed, pin: SPOT })).toEqual({})
   expect(replaced({ description: '', name: 'North' }, { description: '', name: 'South' })).toEqual({ name: 'North' })
+})
+
+it('reads a queued edit as the form holds it', () => {
+  const texts = { description: '', name: 'Arch' }
+  const was = { pin: SPOT }
+  expect(writeOf({ ...texts, estimated: 'true', lat: '50.6', long: '8.25', was })).toEqual({
+    ...texts,
+    pin: spotAt(50.6, 8.25, true),
+    was,
+  })
+  expect(writeOf({ ...texts, lat: '50.6', long: '8.25', was }).pin).toEqual(spotAt(50.6, 8.25, false))
+  expect(writeOf({ ...texts, was }).pin).toBeNull()
 })

@@ -1,10 +1,12 @@
 import { canEditRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
 import { usePowerSync, useQuery } from '@powersync/react'
 import { Stack, useLocalSearchParams } from 'expo-router'
+import { useState } from 'react'
 import { useEditForm } from '../../forms/edit/useEditForm'
 import { useEditable } from '../../forms/row/useEditable'
 import { useSignedIn } from '../../sync/collections'
-import { readEditedRoute, routeQuery, toEditedRoute, type EditedRouteRow } from './device/editedRoute'
+import { routeQuery, toEditedRoute, type EditedRouteRow } from './device/editedRoute'
+import { readRouteEdit } from './device/openedRoute'
 import { saveRoute } from './device/saveRoute'
 import { replaced, type RouteValues } from './device/values'
 import { RouteContext } from './RouteContext'
@@ -24,11 +26,13 @@ const NOTHING: RouteValues = {
 export function RouteSteps() {
   const db = usePowerSync()
   const { account } = useSignedIn()
-  const { id } = useLocalSearchParams<{ id: string }>()
-  const { row, state } = useEditable(readEditedRoute, id, canEditRoute, 'guidebook')
+  const { id, restore } = useLocalSearchParams<{ id: string; restore?: string }>()
+  const [read] = useState(() => readRouteEdit(restore))
+  const { row, state } = useEditable(read, id, canEditRoute, 'guidebook')
   const live = useQuery<EditedRouteRow>(...routeQuery(id)).data[0]
   const form = useEditForm<RouteValues>({
     live: live && toEditedRoute(live),
+    refused: row?.refused,
     replaced,
     save: (edit, saving) => saveRoute(db, { account, id, ...edit }, saving),
     seed: row?.values ?? NOTHING,

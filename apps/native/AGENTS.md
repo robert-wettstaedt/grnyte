@@ -58,8 +58,9 @@ By concern, no barrels:
   below it: who and when, and the choice between both versions. An edit form gets all of it from `useEditForm`, as
   `EditSteps` does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
   `TextField` or a `PageField` fade over when the choice changes. A form that opens a refused write (`src/forms/refused/`) gets its id as `restore` from the notice's Open button, once
-  `openHref` (`src/ui/refusals/`) names the write. It finds it with `keptRefusal` or `keptEdit`, takes a refused edit as `useEditForm`'s `refused`, says why
-  with `reasonOf` and `useReopened`, and saves through `saveAgain`, which clears the notice. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.
+  `openHref` (`src/ui/refusals/`) names the write. An edit form wraps its read in `withRefused` and
+  hands the `refused` it answers to `useEditForm`, which shows the values and the reason, and whose save clears the notice. A form for something new does
+  that itself with `keptRefusal`, `reasonOf`, `useReopened` and `saveAgain`. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.
   Related fields that share a card until one of them has a conflict go into `FieldCards`. What a form is about, such as a route, is its `about`, a card above the fields.
 - `src/icons/`: `<Icon name>` draws a name of the shared list (`@grnyte/shared/theme/icons`) as the platform's
   symbol where the list gives one, else as Lucide; `filled` marks an active state. On Android that is a native image where the

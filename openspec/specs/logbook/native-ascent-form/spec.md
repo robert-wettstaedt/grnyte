@@ -200,7 +200,7 @@ The form SHALL open for the climber who logged the ascent and for an admin of it
 
 ### Requirement: A refused ascent opens from its notice
 
-The notice of a refused new ascent SHALL offer "Open" while its route is on the device, and the notice of a refused edit while its ascent is. Open SHALL show the ascent's form over the current page, filled with the refused values. The notice SHALL be away while the form is open. A notice whose route or ascent is gone, and one of another kind of write, SHALL NOT offer Open.
+The notice of a refused new ascent SHALL offer "Open" while its route is on the device, and the notice of a refused edit while its ascent is. Open SHALL show the ascent's form over the current page, filled with the refused values. The notice SHALL be away while the form is open. A notice whose route or ascent is gone, and one of an edit that was refused because the climber may not make it, SHALL NOT offer Open.
 
 #### Scenario: New ascent refused
 

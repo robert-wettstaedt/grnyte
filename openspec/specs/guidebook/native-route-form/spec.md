@@ -9,7 +9,7 @@ overwriting what someone else changed meanwhile.
 
 ### Requirement: A route's fields are edited on the device
 
-The native app SHALL offer a form at `/routes/<id>/edit` with the route's name, description, grade, rating, tags, first ascensionists and first ascent year, filled with what the device holds. Every field SHALL be optional and marked so. Grade and rating SHALL be the route's own, not the averages of its climbers. A route without a name SHALL show an empty name field.
+The native app SHALL offer a form at `/routes/<id>/edit` with the route's name, description, grade, rating, tags, first ascensionists and first ascent year, filled with what the device holds, and with the refused values where a refused edit of it is kept. Every field SHALL be optional and marked so. Grade and rating SHALL be the route's own, not the averages of its climbers. A route without a name SHALL show an empty name field.
 
 #### Scenario: Saved without a connection
 

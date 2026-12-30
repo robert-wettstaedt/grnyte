@@ -4,8 +4,6 @@ import { usePowerSync, useQuery } from '@powersync/react'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { useEditForm } from '../../forms/edit/useEditForm'
-import { saveAgain } from '../../forms/refused/keptRefusal'
-import { useReopened } from '../../forms/refused/useReopened'
 import { useEditable } from '../../forms/row/useEditable'
 import { m } from '../../paraglide/messages'
 import { useSignedIn } from '../../sync/collections'
@@ -27,34 +25,24 @@ export function AscentEditSteps() {
     (access, ascent, reader) => canEditAscent(access, reader, ascent),
     'region_activity',
   )
-  const refused = row?.refused
   const live = useQuery<EditedAscentRow>(...ascentQuery(id)).data[0]
   const [today] = useState(() => localIsoDay(new Date()))
   const form = useEditForm<AscentEdit>({
     live: live && toEditedAscent(live),
-    refused: refused?.form,
+    refused: row?.refused,
     replaced,
-    save: (edit, form) =>
-      saveAgain(
-        db,
-        { account, refusal: refused?.refusal },
-        (saving) => saveAscent(db, { account, id, ...edit }, saving),
-        form,
-      ),
+    save: (edit, saving) => saveAscent(db, { account, id, ...edit }, saving),
     seed: row?.values ?? EMPTY,
   })
-  const reopened = useReopened(form, refused?.reason)
   return (
     <AscentContext
       value={{
         ...form,
-        ...reopened,
         action: m.common_save(),
         missing: m.ascents_notFound(),
         notesPage: `/ascents/${id}/edit/notes`,
         route: row?.route,
         state,
-        subtitle: form.subtitle ?? reopened.subtitle,
         title: m.ascents_editAscent(),
         today,
       }}
