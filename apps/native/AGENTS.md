@@ -24,6 +24,9 @@ By concern, no barrels:
   the app and the profile step (`Screens.tsx`), and the retry page. A component taken out of a route goes to a folder like this one, because every file in `src/app/` is a route.
 - `src/ui/`: the toast, the notice of a refused write, the view for missing content (`ContentNotice`), the sheet (`Sheet`), the confirm step, the status pill and the bubble, and `README.md`: where a platform difference lives and
   how to write one.
+- `src/ui/press/`: how a row answers a press. Every row, and every link on a line of its own, takes `PressableRow`; one with
+  links or buttons inside takes `usePressEffect` with `PressGround`, as `ToggleRow` does. On Android that is a ripple in the
+  row's round corners, on iOS a ground that comes at once and fades after the finger has gone, also with reduced motion.
 - `src/shell/`: what the navigator is built from, with stories. A layout that changes with the window reads
   `useWindowSize()`, never a width of its own, the device or the orientation.
 - `src/siblings/`: the bar that steps through siblings and holds a screen's primary action. A screen passes it

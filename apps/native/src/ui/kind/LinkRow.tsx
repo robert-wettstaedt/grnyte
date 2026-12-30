@@ -1,6 +1,6 @@
 import type { IconName } from '@grnyte/shared/theme/icons'
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { LoadingText } from '../../loading/LoadingText'
 import { ThemedText } from '../../theme/ThemedText'
@@ -8,6 +8,7 @@ import { useTheme } from '../../theme/useTheme'
 import type { RowTopo } from '../../topo/data/topoQuery'
 import { LARGE_TEXT, MAX_TEXT_SCALE } from '../a11y/textScale'
 import { GROUP, groupRow, PICTURE_GAP, SEPARATOR } from '../group'
+import { PressableRow } from '../press/PressableRow'
 import { useRowGround } from './rowGround'
 import { RowPicture } from './RowPicture'
 
@@ -59,49 +60,43 @@ export function LinkRow({
   testID,
   topo,
 }: Props) {
-  const { border, muted, selected } = useTheme()
+  const { border, muted } = useTheme()
   const ground = useRowGround()
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   return (
-    <Pressable
+    <PressableRow
       accessibilityLabel={[name, detail, facts, spoken].filter(Boolean).join(', ')}
       accessibilityRole="button"
       disabled={name == null}
       onPress={onPress}
-      style={[groupRow(first, last), styles.row]}
+      style={[groupRow(first, last), styles.row, !bare && ground]}
       testID={testID}
     >
-      {({ pressed }) => (
-        <>
-          {!bare && <View style={[StyleSheet.absoluteFill, ground]} />}
-          {pressed && <View style={[StyleSheet.absoluteFill, { backgroundColor: selected }]} />}
-          <View style={styles.picture}>
-            <RowPicture icon={icon} loading={name == null || photoComing} size={PICTURE} topo={topo} />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            {name == null ? (
-              <LoadingText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.name} value={undefined} />
-            ) : (
-              <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.name}>
-                {name}
-              </ThemedText>
-            )}
-            {detail === null && (
-              <LoadingText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.detail} value={undefined} width="40%" />
-            )}
-            {(detail || facts) && (
-              <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[styles.detail, { color: muted }]}>
-                {[detail, facts].filter(Boolean).join(' · ')}
-              </ThemedText>
-            )}
-            {large && end}
-          </View>
-          {!large && end}
-          <Icon color={muted} name="chevron-right" size={16} />
-          {SEPARATOR && !last && <View style={[SEPARATOR, styles.separator, { backgroundColor: border }]} />}
-        </>
-      )}
-    </Pressable>
+      <View style={styles.picture}>
+        <RowPicture icon={icon} loading={name == null || photoComing} size={PICTURE} topo={topo} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        {name == null ? (
+          <LoadingText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.name} value={undefined} />
+        ) : (
+          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.name}>
+            {name}
+          </ThemedText>
+        )}
+        {detail === null && (
+          <LoadingText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.detail} value={undefined} width="40%" />
+        )}
+        {(detail || facts) && (
+          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[styles.detail, { color: muted }]}>
+            {[detail, facts].filter(Boolean).join(' · ')}
+          </ThemedText>
+        )}
+        {large && end}
+      </View>
+      {!large && end}
+      <Icon color={muted} name="chevron-right" size={16} />
+      {SEPARATOR && !last && <View style={[SEPARATOR, styles.separator, { backgroundColor: border }]} />}
+    </PressableRow>
   )
 }
 

@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Pressable, Text, useWindowDimensions, View, type ViewStyle } from 'react-native'
+import { Text, useWindowDimensions, View, type ViewStyle } from 'react-native'
 import { m } from '../paraglide/messages'
 import { useTheme } from '../theme/useTheme'
+import { PressableRow } from '../ui/press/PressableRow'
 import { Markdown } from './Markdown'
 
 /** As the PWA's, at the normal text size. */
@@ -38,16 +39,22 @@ export function CollapsibleMarkdown({ markdown }: { markdown: string }) {
         {long && !expanded ? <View style={fade(colors.background)} /> : null}
       </View>
       {long ? (
-        <Pressable
+        <PressableRow
           accessibilityRole="button"
           accessibilityState={{ expanded }}
           onPress={() => setOpened(expanded ? undefined : markdown)}
-          style={{ alignSelf: 'center', justifyContent: 'center', minHeight: 48, paddingHorizontal: 16 }}
+          style={{
+            alignSelf: 'center',
+            borderRadius: 24,
+            justifyContent: 'center',
+            minHeight: 48,
+            paddingHorizontal: 16,
+          }}
         >
           <Text style={{ color: colors.tint, fontSize: 14, fontWeight: '500' }}>
             {expanded ? m.common_showLess() : m.common_showMore()}
           </Text>
-        </Pressable>
+        </PressableRow>
       ) : null}
     </View>
   )

@@ -1,4 +1,4 @@
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { Icon } from '../../../icons/Icon'
 import { m } from '../../../paraglide/messages'
 import { ratingWords } from '../../../route/ratingWords'
@@ -7,6 +7,7 @@ import { ThemedText } from '../../../theme/ThemedText'
 import { useTheme } from '../../../theme/useTheme'
 import { LARGE_TEXT, MAX_TEXT_SCALE } from '../../../ui/a11y/textScale'
 import { kindOf } from '../../../ui/kind/kind'
+import { PressableRow } from '../../../ui/press/PressableRow'
 import type { Result } from './find'
 
 interface Props {
@@ -20,7 +21,7 @@ interface Props {
 
 /** One search result: what kind of thing it is, its name and where it lies. A route also shows its grade and rating. */
 export function ResultRow({ grade, last = false, onPress, result }: Props) {
-  const { border, muted, selected } = useTheme()
+  const { border, muted } = useTheme()
   const { icon, word } = kindOf(result.kind)
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   const name = result.name || m.common_unnamed()
@@ -28,17 +29,11 @@ export function ResultRow({ grade, last = false, onPress, result }: Props) {
   const spoken = [name, word, result.where, ...(result.kind === 'route' ? [grade, ratingWords(rating)] : [])]
   const marks = result.kind === 'route' && <RouteMarks grade={grade} gradeFk={result.gradeFk} rating={rating} />
   return (
-    <Pressable
+    <PressableRow
       accessibilityLabel={spoken.filter(Boolean).join(', ')}
       accessibilityRole="button"
-      android_ripple={{ color: selected }}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.row,
-        { borderColor: border },
-        last && { borderBottomWidth: 0 },
-        pressed && Platform.OS === 'ios' && { backgroundColor: selected },
-      ]}
+      style={[styles.row, { borderColor: border }, last && { borderBottomWidth: 0 }]}
     >
       <Icon color={muted} name={icon} size={22} />
       <View style={styles.text}>
@@ -55,7 +50,7 @@ export function ResultRow({ grade, last = false, onPress, result }: Props) {
         {large && marks}
       </View>
       {!large && marks}
-    </Pressable>
+    </PressableRow>
   )
 }
 

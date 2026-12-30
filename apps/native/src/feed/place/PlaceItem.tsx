@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { Platform, Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Icon } from '../../icons/Icon'
 import { useTheme } from '../../theme/useTheme'
 import { BADGE, GROUP, groupRow, PICTURE_GAP, SEPARATOR, TEXT_START } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
+import { PressableRow } from '../../ui/press/PressableRow'
 import type { RowPlace } from '../entry/RowsEntry'
 import { ReactionBar } from '../reaction/ReactionBar'
 import type { EntryRow, FeedEntity } from '../rows/entity'
@@ -28,25 +28,18 @@ interface Props extends RowPlace {
 /** One area, block or route of an entry. It opens the place; the reactions below it are apart from that. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function PlaceItem({ at, first, gradeOf, last, onOpen, onReact, row, single, where }: Props) {
-  const { border, muted, selected, surface } = useTheme()
+  const { border, muted, surface } = useTheme()
   const { spring } = useLayoutMotion()
   const line = useNameLine(row.entity, gradeOf)
   // Beside the name: without a line below it, that one stands in the middle of the grade and the stars.
   const height = where ? line.first : line.height
-  const [pressed, setPressed] = useState(false)
   const { bar, entity } = row
   return (
-    <Animated.View
-      layout={spring}
-      style={[groupRow(first, last), { backgroundColor: pressed && Platform.OS === 'ios' ? selected : surface }]}
-    >
-      <Pressable
+    <Animated.View layout={spring} style={[groupRow(first, last), { backgroundColor: surface }]}>
+      <PressableRow
         accessibilityLabel={spokenPlace(row, where, gradeOf)}
         accessibilityRole="link"
-        android_ripple={{ color: selected }}
         onPress={onOpen}
-        onPressIn={() => setPressed(true)}
-        onPressOut={() => setPressed(false)}
         testID={`place-${row.ref.type}-${row.ref.id}`}
       >
         {at != null && (
@@ -65,7 +58,7 @@ export function PlaceItem({ at, first, gradeOf, last, onOpen, onReact, row, sing
             <Icon color={muted} name="chevron-right" size={16} />
           </View>
         </View>
-      </Pressable>
+      </PressableRow>
       {/* Those of the only place stand below its box. */}
       {!single && bar && (
         <ReactionBar

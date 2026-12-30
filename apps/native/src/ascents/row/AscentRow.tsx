@@ -9,6 +9,8 @@ import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
 import { LARGE_TEXT } from '../../ui/a11y/textScale'
 import { useFirstLineInset, useGroupColors } from '../../ui/group'
+import { LINK_ROOM, linkSlop } from '../../ui/press/linkRoom'
+import { PressableRow } from '../../ui/press/PressableRow'
 import type { Ascent } from '../ascent'
 import type { AscentAction } from './actions'
 import { OpeningRow } from './opening/OpeningRow'
@@ -92,13 +94,13 @@ export function AscentRow({
         <View style={styles.text}>
           <View style={[styles.line, large && styles.wrapped]}>
             <View style={[styles.name, name == null && styles.nameless, large && styles.wide]}>
-              <Pressable
+              <PressableRow
                 {...(ascent.climber == null ? UNSPOKEN : { accessibilityRole: 'link' })}
                 disabled={ascent.climber == null}
                 focusable={ascent.climber != null}
-                hitSlop={{ bottom: 13, left: 8, right: 8, top: 13 }}
+                hitSlop={linkSlop(13, 8)}
                 onPress={onClimber}
-                style={({ pressed }) => [styles.link, { opacity: pressed ? 0.6 : 1 }]}
+                style={[styles.link, LINK_ROOM]}
               >
                 {name == null ? (
                   <LoadingText style={styles.nameText} value={undefined} width={96} />
@@ -107,7 +109,7 @@ export function AscentRow({
                     {name}
                   </Text>
                 )}
-              </Pressable>
+              </PressableRow>
             </View>
             <View {...UNSPOKEN} style={styles.marks}>
               <TypeBadge type={ascent.type} />

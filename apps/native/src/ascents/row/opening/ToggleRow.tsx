@@ -1,10 +1,12 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
 import { GROUP, groupRow, SEPARATOR } from '../../../ui/group'
 import { useLayoutMotion } from '../../../ui/motion/useLayoutMotion'
+import { PressGround } from '../../../ui/press/PressGround'
+import { usePressEffect } from '../../../ui/press/usePressEffect'
 
 interface Props {
   children: ReactNode
@@ -25,8 +27,6 @@ interface Props {
   onToggle?: () => void
   testID?: string
 }
-
-const Ground = Animated.createAnimatedComponent(Pressable)
 
 /** For what `label` says already, so that it is not read out a second time. */
 export const UNSPOKEN = {
@@ -50,7 +50,7 @@ export function ToggleRow({
 }: Props) {
   const { border, selected } = useTheme()
   const motion = useLayoutMotion()
-  const [pressed, setPressed] = useState(false)
+  const { light, press } = usePressEffect()
   const hint = expanded ? m.common_showLess() : m.common_showMore()
   return (
     // Its height moves with the rows below, or it would cut its content off at once.
@@ -59,28 +59,27 @@ export function ToggleRow({
         <Animated.View exiting={motion.fadeAway} style={[StyleSheet.absoluteFill, { backgroundColor: selected }]} />
       )}
       {/* Around everything, so a tap on a note or beside a photo counts too. Links and buttons inside keep their own. */}
-      <Ground
+      {/* Without the motion: Android builds the ripple of a view anew for each step of its layout animation, so none shows. */}
+      <Pressable
+        {...press}
         accessible={false}
-        android_ripple={{ color: selected }}
         disabled={onToggle == null}
         focusable={false}
         // TalkBack would stop here first and read the note. What is inside stays reachable.
         importantForAccessibility="no"
-        // Or a closing row would be shaded only as far as it will reach.
-        layout={motion.spring}
         // Holding a note to copy from it is no tap: without this, letting go would close the row.
         onLongPress={() => undefined}
         onPress={onToggle}
-        onPressIn={() => setPressed(true)}
-        onPressOut={() => setPressed(false)}
-        style={[styles.content, pressed && Platform.OS === 'ios' && { backgroundColor: selected }]}
+        style={styles.content}
         testID={testID}
       >
-        {/* The row as a screen reader and a keyboard know it. It lies behind, so no finger reaches it. */}
+        <PressGround layout={motion.spring} light={light} />
+        {/* The row as a screen reader and a keyboard know it. It lies behind, so a finger reaches it only beside the content. */}
         {onToggle == null ? (
           <View accessibilityLabel={label} accessible style={StyleSheet.absoluteFill} />
         ) : (
           <Pressable
+            {...press}
             accessibilityHint={Platform.OS === 'ios' && hint !== label ? hint : undefined}
             accessibilityLabel={label}
             accessibilityRole="button"
@@ -91,7 +90,7 @@ export function ToggleRow({
           />
         )}
         {children}
-      </Ground>
+      </Pressable>
       {/* Moves with the row's end, or it would cross the photos while the row closes. */}
       {SEPARATOR && !last && (
         <Animated.View

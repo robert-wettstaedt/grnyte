@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig } from 'react-native-reanimated'
 import { Icon } from '../../../icons/Icon'
 import { ThemedText } from '../../../theme/ThemedText'
 import { useTheme } from '../../../theme/useTheme'
+import { PressableRow } from '../../../ui/press/PressableRow'
 
 interface Props {
   kind: 'ask' | 'distance' | 'none' | 'waiting'
@@ -56,14 +57,14 @@ export function DistanceLine({ kind, onAsk, words }: Props) {
         {kind !== 'none' && (
           <Animated.View entering={arriving} exiting={leaving} key={kind}>
             {asking ? (
-              <Pressable
+              <PressableRow
                 accessibilityRole="button"
                 onPress={onAsk}
-                style={({ pressed }) => [styles.line, pressed && { opacity: 0.5 }]}
+                style={[styles.line, styles.offer]}
                 testID="showDistance"
               >
                 {line}
-              </Pressable>
+              </PressableRow>
             ) : (
               <View accessible style={styles.line} testID="distance">
                 {line}
@@ -85,5 +86,7 @@ const styles = StyleSheet.create({
     minHeight: HEIGHT,
     paddingHorizontal: 16,
   },
+  // Its words stand where those of the distance do.
+  offer: { borderRadius: HEIGHT / 2, marginHorizontal: 4, paddingHorizontal: 12 },
   text: { flexShrink: 1, fontSize: 15, fontVariant: ['tabular-nums'], lineHeight: 20 },
 })

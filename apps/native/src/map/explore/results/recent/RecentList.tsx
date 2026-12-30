@@ -5,6 +5,7 @@ import { ThemedText } from '../../../../theme/ThemedText'
 import { useTheme } from '../../../../theme/useTheme'
 import { MAX_TEXT_SCALE } from '../../../../ui/a11y/textScale'
 import { ContentNotice } from '../../../../ui/notice/ContentNotice'
+import { PressableRow } from '../../../../ui/press/PressableRow'
 
 interface Props {
   onClear: () => void
@@ -47,17 +48,12 @@ export function RecentList({ onClear, onPick, onRemove, recents }: Props) {
           key={id}
           style={[styles.row, { borderColor: border }, index === recents.length - 1 && { borderBottomWidth: 0 }]}
         >
-          <Pressable
-            accessibilityRole="button"
-            android_ripple={{ color: selected }}
-            onPress={() => onPick(text)}
-            style={({ pressed }) => [styles.pick, pressed && Platform.OS === 'ios' && { backgroundColor: selected }]}
-          >
+          <PressableRow accessibilityRole="button" onPress={() => onPick(text)} style={styles.pick}>
             <Icon color={muted} name="history" size={22} />
             <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} numberOfLines={1} style={styles.text}>
               {text}
             </ThemedText>
-          </Pressable>
+          </PressableRow>
           <Pressable
             accessibilityLabel={`${m.search_removeRecent()}, ${text}`}
             accessibilityRole="button"
