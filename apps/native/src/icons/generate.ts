@@ -8,7 +8,7 @@ const HEADER = '// Written by `npm run icons -w @grnyte/native` from the shared 
 const OUTLINED = dirname(createRequire(import.meta.url).resolve('@expo/material-symbols/check.xml'))
 /**
  * The package ships outlines only: `npx add-material-symbols --fill -o assets/icons <name>` fetches a filled one.
- * `bolt_fill` and `circle_dashed`, which Material lacks, are drawn after the web's ascent glyphs.
+ * Material lacks `bolt_fill`, `circle_dashed` and a real `dynamic_feed_fill`: those are our own drawings.
  */
 const OWN = join(import.meta.dirname, '../../assets/icons')
 

@@ -50,12 +50,8 @@ export default function TabsLayout() {
             <TabTrigger asChild href={tab.href} key={tab.name} name={tab.name}>
               {/* A new display density leaves some text at its old size; a new item is measured afresh. */}
               <TabItem
-                icon={(color) =>
-                  tab.name === 'profile' ? (
-                    <ProfileIcon color={color} name={name} />
-                  ) : (
-                    <Icon color={color} name={tab.icon} />
-                  )
+                icon={(look) =>
+                  tab.name === 'profile' ? <ProfileIcon {...look} name={name} /> : <Icon {...look} name={tab.icon} />
                 }
                 key={scale}
                 label={m[tab.label]()}

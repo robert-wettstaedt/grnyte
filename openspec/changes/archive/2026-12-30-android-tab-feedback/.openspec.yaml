@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1888
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/assets/icons/**
+  - apps/native/src/app/(tabs)/_layout*.tsx
+  - apps/native/src/icons/**
+  - apps/native/src/shell/**
+  - apps/native/src/ui/useRipple.ts
+  - packages/shared/src/theme/icons.ts

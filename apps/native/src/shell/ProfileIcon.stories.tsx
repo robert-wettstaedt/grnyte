@@ -11,7 +11,7 @@ function InTab({ name, selected }: Props) {
   return (
     <View style={{ backgroundColor: useTheme().surface, height: 64, margin: 16, width: 120 }}>
       <TabItem
-        icon={(color) => <ProfileIcon color={color} name={name} />}
+        icon={(look) => <ProfileIcon {...look} name={name} />}
         isFocused={selected}
         label="Profile"
         shape="pill"
@@ -30,3 +30,4 @@ type Story = StoryObj<typeof meta>
 export const Letter: Story = { args: { name: 'ada' } }
 export const Selected: Story = { args: { name: 'ada', selected: true } }
 export const NameNotSynced: Story = {}
+export const NameNotSyncedSelected: Story = { args: { selected: true } }
