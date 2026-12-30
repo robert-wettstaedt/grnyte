@@ -9,9 +9,9 @@ import { useRouteForm } from '../RouteContext'
 
 /** The page of the form that the tags are chosen on. */
 export function RouteTags() {
-  const { onChange, row, values } = useRouteForm()
+  const { onChange, row, seed, values } = useRouteForm()
   // With those it opened with: one that the region no longer offers can be put back.
-  const offered = row == null ? [] : [...row.regionTags, ...row.values.tags]
+  const offered = row == null ? [] : [...row.regionTags, ...seed.tags]
   const [tags, setTags] = useState<readonly string[]>(values.tags)
   const title = m.routes_form_tagsLabel()
   const below = useTitleBelow(title, true)

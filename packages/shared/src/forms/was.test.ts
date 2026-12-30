@@ -1,4 +1,4 @@
-import { beforeWrites, restoreFields, wasOf } from '#forms/was'
+import { beforeWrites, restoreFields, restoreList, undone, wasOf } from '#forms/was'
 import { expect, it } from 'vitest'
 
 const seed = { description: 'Shady.', name: 'Wolfsschlucht' }
@@ -38,4 +38,42 @@ it('takes nothing back where the row shows another value by now', () => {
     notes: 'Heel',
     rating: 3,
   })
+})
+
+it('takes a value that is not known on the device from the oldest write', () => {
+  const unknown = { gradeFk: undefined, notes: undefined, rating: undefined }
+  expect(beforeWrites(unknown, writes, FIELDS)).toEqual({ gradeFk: 10, notes: 'Heel', rating: undefined })
+})
+
+it('tells one location from another', () => {
+  const [first, refused, synced] = [1, 2, 3].map((lat) => ({ estimated: false, lat, long: 8 }))
+  const moved = [{ pin: refused, was: { pin: first } }]
+  expect(beforeWrites({ pin: synced }, moved, ['pin'])).toEqual({ pin: synced })
+  expect(beforeWrites({ pin: { ...refused } }, moved, ['pin'])).toEqual({ pin: first })
+  expect(beforeWrites({ pin: null }, [{ pin: null, was: { pin: first } }], ['pin'])).toEqual({ pin: first })
+})
+
+const tagged = [
+  { tags: ['high', 'crimpy'], was: { tags: ['high', 'SD'] } },
+  { name: 'Karma', was: { name: 'Karm' } },
+]
+
+it('applies only the own additions and removals to a list', () => {
+  expect(restoreList(['high', 'SD', 'theirs'], tagged, 'tags')).toEqual(['high', 'theirs', 'crimpy'])
+  expect(restoreList(['high', 'crimpy'], tagged, 'tags')).toEqual(['high', 'crimpy'])
+})
+
+it('follows an entry that one write added and a later one took off', () => {
+  const back = { tags: ['high', 'SD'], was: { tags: ['high', 'crimpy'] } }
+  expect(restoreList(['high', 'SD'], [...tagged, back], 'tags')).toEqual(['high', 'SD'])
+})
+
+it('names the entries of a list by the function it gets', () => {
+  const added = [{ people: [{ name: 'ada' }, { name: 'Bea' }], was: { people: [{ name: 'Ada' }] } }]
+  const key = ({ name }: { name: string }) => name.toLowerCase()
+  expect(restoreList([{ name: 'Ada' }], added, 'people', key)).toEqual([{ name: 'Ada' }, { name: 'Bea' }])
+})
+
+it('takes the own changes of a list back, and keeps what else it holds', () => {
+  expect(restoreList(['high', 'theirs', 'crimpy'], undone(tagged), 'tags')).toEqual(['high', 'theirs', 'SD'])
 })

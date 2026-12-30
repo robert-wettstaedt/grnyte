@@ -35,10 +35,12 @@ export const subjectLine = ({ kind, name, order, what }: Subject) =>
 /** The server's reason in words: a message key, alone or as `formError` wraps it. Anything else shows as sent. */
 export function reason(sent: null | string): string {
   if (sent == null) return m.error_generic_title()
-  const error = unwrap(sent)
-  const code = error?.message ?? sent
-  return isMessage(code) ? message({ code, params: error?.params }) : code
+  const code = codeOf(sent)
+  return isMessage(code) ? message({ code, params: unwrap(sent)?.params }) : code
 }
+
+/** The message key the server sent, alone or as `formError` wraps it, or its plain sentence. */
+export const codeOf = (sent: string) => unwrap(sent)?.message ?? sent
 
 /** What the notice of a refused write says, a line each: the change, the reason, and what else the person must know. */
 export function refusalLines({ dependents, href, message: sent, subject, writes }: Refusal): string[] {

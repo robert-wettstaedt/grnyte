@@ -1,4 +1,6 @@
 import { routeEditWas } from '@grnyte/shared/entities/guidebook/route/was'
+import type { RefusedWrite } from '@grnyte/shared/forms/was'
+import { queuedNumber } from '../../../forms/fields/number/numberText'
 
 /** What the form edits, `null` for nothing: JSON drops `undefined` from what a save replaces. A type, as `useConflicts` needs. */
 export type RouteValues = {
@@ -26,6 +28,22 @@ export const texts = (values: RouteValues) => ({
 /** Of `values` the fields that `was` names. */
 export const only = <Values extends object>(values: Values, was: object) =>
   Object.fromEntries(Object.entries(values).filter(([field]) => field in was)) as Partial<Values>
+
+type Texts = Partial<ReturnType<typeof texts>>
+
+const valuesOf = ({ firstAscensionists = [], firstAscentYear, gradeFk, rating, ...same }: Texts) => ({
+  ...same,
+  firstAscensionists: firstAscensionists.map(({ name, userFk }) => ({ name, userFk: queuedNumber(userFk) })),
+  firstAscentYear: queuedNumber(firstAscentYear),
+  gradeFk: queuedNumber(gradeFk),
+  rating: queuedNumber(rating),
+})
+
+/** A queued edit, which holds texts and only the fields that `was` names, as the form holds it. */
+export const writeOf = ({ was, ...args }: Texts & { was: Texts }): RefusedWrite => ({
+  ...valuesOf(args),
+  was: only(valuesOf(was), was),
+})
 
 /** What the form replaces: the fields it changed, with the values it opened with. */
 export const replaced = (seed: RouteValues, values: RouteValues): Partial<RouteValues> =>

@@ -8,7 +8,8 @@ import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
 import { addAscent, ASCENT } from './ascent.harness'
 import { readEditedAscent, type AscentEdit } from './editedAscent'
 import { logAscent } from './logAscent'
-import { refusedAscent, refusedEdit } from './refusedAscent'
+import { readAscentEdit } from './opened'
+import { refusedAscent } from './refusedAscent'
 import { replaced, saveAscent } from './saveAscent'
 
 const UUID = '1e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
@@ -60,12 +61,12 @@ const edit = async (change: Partial<AscentEdit>) => {
   const values = { ...seed, ...change }
   await saveAscent(db, { account, id: ASCENT, values, was: replaced(seed, values) }, OPEN)
 }
+const opened = async () => (await readAscentEdit(undefined)(db, ASCENT, false))!.refused!
 /** Opens the refused edit and saves it as the form does. */
 async function saveEditAgain(change: Partial<AscentEdit> = {}, form = OPEN) {
-  const refusal = await refusalOf('ascents.update')
-  const { seed, values: opened } = refusedEdit((await readEditedAscent(db, ASCENT, false))!, refusal)
-  const values = { ...opened, ...change }
-  const was = replaced(seed, values)
+  const { form: restored, refusal } = await opened()
+  const values = { ...restored.values, ...change }
+  const was = replaced(restored.seed, values)
   return saveAgain(
     db,
     { account, refusal },
@@ -174,10 +175,9 @@ it('opens several refused edits as one, and sends only what differs from the asc
   // Meanwhile the other person changed the grade, and the notes to the same words.
   await sync(`, grade_fk = 10, humidity = 60, notes = 'Toe', rating = 3, temperature = 14`)
 
-  const refusal = await refusalOf('ascents.update')
-  const opened = refusedEdit((await readEditedAscent(db, ASCENT, false))!, refusal)
-  expect(opened.values).toMatchObject({ gradeFk: 13, humidity: null, notes: 'Toe', rating: null, temperature: -4 })
-  expect(opened.choices).toMatchObject([{ field: 'gradeFk', mine: 13, theirs: 10 }])
+  const { form } = await opened()
+  expect(form.values).toMatchObject({ gradeFk: 13, humidity: null, notes: 'Toe', rating: null, temperature: -4 })
+  expect(form.choices).toMatchObject([{ field: 'gradeFk', mine: 13, theirs: 10 }])
 
   await saveEditAgain()
 
@@ -233,13 +233,13 @@ it('keeps the notice when the form closes right after it was shown the new refus
 it('leaves an edit that was refused under the same notice while the form was open', async () => {
   await edit({ gradeFk: 12 })
   await upload(false)
-  const opened = await refusalOf('ascents.update')
+  const refusal = await refusalOf('ascents.update')
   await db.execute(
     `insert into write_outcomes (id, name, args, status, cause, created_at) values ('late', ?, ?, 'refused', ?, 'z')`,
-    [opened.name, JSON.stringify({ id: '9', notes: 'Toe', was: { notes: 'Left heel' } }), opened.id],
+    [refusal.name, JSON.stringify({ id: '9', notes: 'Toe', was: { notes: 'Left heel' } }), refusal.id],
   )
 
-  await saveAgain(db, { account, refusal: opened }, async () => ({ waiting: true }), OPEN)
+  await saveAgain(db, { account, refusal }, async () => ({ waiting: true }), OPEN)
 
   expect(await keptRefusal(db, 'late', 'ascents.update')).toMatchObject({ id: 'late' })
   expect(await kept()).toHaveLength(1)

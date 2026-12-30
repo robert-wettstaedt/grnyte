@@ -1,5 +1,4 @@
 import { changed } from '@grnyte/shared/entities/feed/event/changed'
-import type { RefusedWrite } from '@grnyte/shared/forms/was'
 
 /** A save's scalar fields (design D1). Per field named in `was`: stored equals `was` writes, stored equals
  *  the new value is already done, else a conflict. A `was` equal to `stored` writes every field it names. */
@@ -22,26 +21,4 @@ export function fieldEdit<K extends string>(
     writes,
     wrote: (key: K) => writes.includes(key),
   }
-}
-
-/** As `restoreFields` for a list: each write's own adds and removes, applied to the device's list. */
-export function restoreList<V>(
-  device: V[],
-  writes: RefusedWrite[],
-  key: string,
-  id: (value: V) => string = String,
-): V[] {
-  let restored = [...device]
-  for (const write of writes) {
-    const next = (write[key] ?? []) as V[]
-    const was = write.was?.[key] as undefined | V[]
-    if (was == null) continue
-    const wasIds = was.map(id)
-    const nextIds = next.map(id)
-    restored = [
-      ...restored.filter((value) => !wasIds.includes(id(value)) || nextIds.includes(id(value))),
-      ...next.filter((value) => !wasIds.includes(id(value)) && !restored.some((kept) => id(kept) === id(value))),
-    ]
-  }
-  return restored
 }

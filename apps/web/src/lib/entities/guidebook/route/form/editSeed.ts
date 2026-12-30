@@ -1,7 +1,6 @@
-import { restoreList } from '$lib/components/forms/seed/was'
 import { rowRef } from '$lib/entities/device/deviceId.svelte'
 import { climberKey } from '@grnyte/shared/entities/guidebook/route/climbers'
-import { restoreFields, type RefusedWrite } from '@grnyte/shared/forms/was'
+import { restoreFields, restoreList, type RefusedWrite } from '@grnyte/shared/forms/was'
 import type { RouteDetail, RouteFormInput } from '../model/dto'
 
 /** What a route edit form loads, in the shape its inputs hold. Also the basis of its `was`. */

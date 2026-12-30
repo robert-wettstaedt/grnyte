@@ -9,7 +9,7 @@ connection, without overwriting what someone else changed meanwhile.
 
 ### Requirement: An area's name and description are edited on the device
 
-The native app SHALL offer a form at `/areas/<id>/edit` with the area's name and description, filled with what the device holds. The name SHALL be required and have at least 3 characters without the spaces around it. The description SHALL be optional.
+The native app SHALL offer a form at `/areas/<id>/edit` with the area's name and description, filled with what the device holds, and with the refused values where a refused edit of it is kept. The name SHALL be required and have at least 3 characters without the spaces around it. The description SHALL be optional.
 
 #### Scenario: Saved without a connection
 
@@ -58,7 +58,7 @@ A save SHALL write only the changed fields, and only while the server still hold
 #### Scenario: Opened again right after a refusal
 
 - **WHEN** the member opens the form again while the device still shows the refused value and the server's is on its way
-- **THEN** the form waits for the server's value and starts from it
+- **THEN** the form waits for the server's value and starts from it, with the refused values on it while the refused edit is kept
 
 ### Requirement: The description is typed on a page of its own
 

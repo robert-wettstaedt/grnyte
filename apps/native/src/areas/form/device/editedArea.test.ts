@@ -26,14 +26,28 @@ const queueEdit = (id: string) =>
   enqueue(db, 'areas.update', areaQueue, { id, name: 'Norths', regionFk: '1', was: { name: 'North' } }, 'account')
 
 it('finds an area by its number and by its uuid', async () => {
-  const north = { description: 'Park at the barrier', name: 'North', regionFk: 1, type: 'sector' }
+  const north = {
+    description: 'Park at the barrier',
+    id: NORTH,
+    name: 'North',
+    nid: 7,
+    parentFk: 3,
+    pending: null,
+    regionFk: 1,
+    type: 'sector',
+  }
 
   expect(await readEditedArea(db, '7', true)).toEqual(north)
   expect(await readEditedArea(db, NORTH, true)).toEqual(north)
 })
 
 it('finds an area made on the device, without a description', async () => {
-  expect(await readEditedArea(db, OFFLINE, true)).toEqual({ description: '', name: 'New', regionFk: 2, type: 'area' })
+  expect(await readEditedArea(db, OFFLINE, true)).toMatchObject({
+    description: '',
+    name: 'New',
+    regionFk: 2,
+    type: 'area',
+  })
 })
 
 it('answers null for an area that is not on the device', async () => {

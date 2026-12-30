@@ -1,5 +1,5 @@
 import { isTheirs } from '@grnyte/shared/forms/conflicts'
-import { wasOf } from '@grnyte/shared/forms/was'
+import { wasOf, type RefusedWrite } from '@grnyte/shared/forms/was'
 import type { StoredCoords } from '@grnyte/shared/geo/coords'
 
 /** Where a block is, and whether that is a rough guess. */
@@ -23,6 +23,25 @@ export interface EditSave {
   values: Edited
   was: Partial<Edited>
 }
+
+/** The args as `saveArea` and `saveBlock` queue them. */
+interface Args {
+  description: string
+  /** Missing for "no". */
+  estimated?: 'true'
+  lat?: string
+  long?: string
+  name: string
+  was: Partial<Edited>
+}
+
+/** A queued edit as the form holds it. Without coordinates it removed the location, if `was` names one. */
+export const writeOf = ({ description, estimated, lat, long, name, was }: Args): RefusedWrite => ({
+  description,
+  name,
+  pin: lat == null || long == null ? null : spotAt(Number(lat), Number(long), estimated === 'true'),
+  was,
+})
 
 /** What the form replaces: the fields it changed, with the values it opened with. */
 export function replaced(seed: Edited, values: Edited): Partial<Edited> {

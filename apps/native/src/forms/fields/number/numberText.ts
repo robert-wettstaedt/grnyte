@@ -17,6 +17,9 @@ export function numberOf(text: string, { decimals = 0, ...range }: Range & { dec
 export const numberText = (value: number | undefined, locale: string) =>
   value == null ? '' : new Intl.NumberFormat(locale, { maximumFractionDigits: 6, useGrouping: false }).format(value)
 
+/** A number of a queued write, which holds texts. */
+export const queuedNumber = (text: string | undefined) => (text ? Number(text) : null)
+
 /** The number of a field that is left: only typing changes it, so one from elsewhere may lie outside the range. */
 export const leftWith = (
   text: string,

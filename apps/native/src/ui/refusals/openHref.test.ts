@@ -1,3 +1,4 @@
+import { formError } from '@grnyte/shared/forms/formError'
 import { expect, it } from 'vitest'
 import { openHref } from './openHref'
 
@@ -5,7 +6,17 @@ it.each([
   ['a new ascent', 'ascents.create', '/routes/7/ascents/add', '/routes/7/ascents/add?restore=w1'],
   ['an edit of one', 'ascents.update', '/ascents/9/edit', '/ascents/9/edit?restore=w1'],
   ['an ascent whose route is gone', 'ascents.create', undefined, undefined],
+  ['an edit of an area', 'areas.update', '/areas/7/edit', '/areas/7/edit?restore=w1'],
+  ['an edit of a block', 'blocks.update', '/blocks/7/edit', '/blocks/7/edit?restore=w1'],
+  ['an edit of a route', 'routes.update', '/routes/7/edit', '/routes/7/edit?restore=w1'],
+  ['an edit of a block that is gone', 'blocks.update', undefined, undefined],
   ['a comment, whose form takes no refusal yet', 'comments.create', '/routes/7/comments', undefined],
 ])('%s', (_what, name, href, opened) => {
-  expect(openHref({ href, id: 'w1', name })).toBe(opened)
+  expect(openHref({ href, id: 'w1', message: 'Nope.', name })).toBe(opened)
+})
+
+it.each(['form_noPermission', formError('form_noPermission')])('opens no edit that is not allowed: %s', (message) => {
+  expect(openHref({ href: '/routes/7/edit', id: 'w1', message, name: 'routes.update' })).toBeUndefined()
+  // The form of a new ascent asks for no right.
+  expect(openHref({ href: '/routes/7/ascents/add', id: 'w1', message, name: 'ascents.create' })).toBeDefined()
 })

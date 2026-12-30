@@ -9,7 +9,7 @@ connection and without overwriting what someone else changed meanwhile.
 
 ### Requirement: A block's name and description are edited on the device
 
-The native app SHALL offer a form at `/blocks/<id>/edit` with the block's name and description, filled with what the device holds. Both SHALL be optional and marked so. A block without a name SHALL show an empty name field, not the number the app shows elsewhere.
+The native app SHALL offer a form at `/blocks/<id>/edit` with the block's name and description, filled with what the device holds, and with the refused values where a refused edit of it is kept. Both SHALL be optional and marked so. A block without a name SHALL show an empty name field, not the number the app shows elsewhere.
 
 #### Scenario: Saved without a connection
 
@@ -75,7 +75,7 @@ was entered and offer the choice between both versions of that field.
 #### Scenario: Opened again right after a refusal
 
 - **WHEN** the member opens the form again while the device still shows the refused value and the server's is on its way
-- **THEN** the form waits for the server's value and starts from it
+- **THEN** the form waits for the server's value and starts from it, with the refused values on it while the refused edit is kept
 
 ### Requirement: A block's description is typed on a page of its own
 
@@ -182,7 +182,7 @@ SHALL reach the block only with the form's save.
 
 #### Scenario: Location not on the device
 
-- **WHEN** the block is said to have a location that has not arrived on the device
+- **WHEN** the block is said to have a location that has not arrived on the device, and no refused edit of its location is kept
 - **THEN** the form does not offer to change it, and a save leaves it as it is
 
 ### Requirement: The spot is picked on a full-screen map over the form

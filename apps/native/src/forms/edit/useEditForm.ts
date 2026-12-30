@@ -1,14 +1,18 @@
+import { usePowerSync } from '@powersync/react'
 import { useState } from 'react'
+import { useSignedIn } from '../../sync/collections'
 import type { Saved, SavingForm } from '../actions/saveQueued'
 import { useQueuedSave } from '../actions/useQueuedSave'
 import { useConflicts } from '../conflict/useConflicts'
-import type { Restored } from '../refused/restored'
+import { saveAgain } from '../refused/keptRefusal'
+import { useReopened } from '../refused/useReopened'
+import type { Refused } from '../refused/withRefused'
 
 interface EditForm<Values> {
   /** The row as it is on the device now. */
   live: undefined | { pending: null | number; values: Values }
-  /** A refused edit that the form opens with; its `seed` goes before the form's. Read before the fields show. */
-  refused?: Restored<Values>
+  /** The row's refused edit, from `withRefused`: the form opens with it, says why, and clears its notice with the save. */
+  refused: Refused<Values> | undefined
   /** The fields that differ, with the values of `seed`. */
   replaced: (seed: Values, values: Values) => Partial<Values>
   /** `was`: the fields it writes, with the values they replace. */
@@ -26,7 +30,9 @@ export function useEditForm<Values extends Record<string, unknown>>({
   save,
   seed,
 }: EditForm<Values>) {
-  const opened = refused ?? { choices: [], seed, values: seed }
+  const db = usePowerSync()
+  const { account } = useSignedIn()
+  const opened = refused?.form ?? { choices: [], seed, values: seed }
   const [changes, setChanges] = useState<Partial<Values>>({})
   const values = { ...opened.values, ...changes }
   const conflicts = useConflicts<Values>({
@@ -39,15 +45,22 @@ export function useEditForm<Values extends Record<string, unknown>>({
   })
   const was = { ...replaced(conflicts.seed, values), ...conflicts.asked }
   // A refused edit is kept: leaving loses only what was changed since.
-  const changed = refused == null ? was : replaced(refused.values, values)
-  const queued = useQueuedSave(Object.keys(changed).length > 0, (form) => save({ values, was }, form), conflicts.add)
+  const changed = refused == null ? was : replaced(refused.form.values, values)
+  const queued = useQueuedSave(
+    Object.keys(changed).length > 0,
+    (form) => saveAgain(db, { account, refusal: refused?.refusal }, (saving) => save({ values, was }, saving), form),
+    conflicts.add,
+  )
+  const reopened = useReopened(queued, refused?.reason)
   return {
     ...queued,
+    ...reopened,
     conflicts: conflicts.fields,
     onChange: conflicts.onChange,
     /** The values that the next save replaces. */
     seed: conflicts.seed,
-    subtitle: conflicts.subtitle,
+    // Both: a field can have changed since an edit that was refused for another reason.
+    subtitle: [reopened.subtitle, conflicts.subtitle].filter((line) => line != null).join('\n') || undefined,
     values,
   }
 }

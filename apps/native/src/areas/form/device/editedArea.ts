@@ -3,9 +3,14 @@ import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import type { Edited } from '../../../forms/edit/edited'
 import { awaitsServer } from '../../../forms/row/serverCopy'
 
-type AreaRow = EditedArea & { id: string; nid: number; parentFk: null | number; pending: null | number }
-
-type EditedArea = Edited & { regionFk: number; type: 'area' | 'sector' | null }
+type AreaRow = Pick<Edited, 'description' | 'name'> & {
+  id: string
+  nid: number
+  parentFk: null | number
+  pending: null | number
+  regionFk: number
+  type: 'area' | 'sector' | null
+}
 
 export function areaQuery(key: string): [sql: string, parameters: unknown[]] {
   const [where, value] = rowWhere(key)
@@ -20,14 +25,7 @@ export const areaRow = (db: AbstractPowerSyncDatabase, key: string) => {
 }
 
 /** The area from the device, by its number or uuid. `undefined`: a better copy is on its way. */
-export async function readEditedArea(
-  db: AbstractPowerSyncDatabase,
-  key: string,
-  online: boolean,
-): Promise<EditedArea | null | undefined> {
+export async function readEditedArea(db: AbstractPowerSyncDatabase, key: string, online: boolean) {
   const row = await areaRow(db, key)
-  if (row == null) return null
-  if (await awaitsServer(db, 'areas', row, online)) return undefined
-  const { description, name, regionFk, type } = row
-  return { description, name, regionFk, type }
+  return row != null && (await awaitsServer(db, 'areas', row, online)) ? undefined : row
 }

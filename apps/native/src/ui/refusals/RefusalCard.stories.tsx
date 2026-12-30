@@ -55,6 +55,20 @@ export const EditOfAnAscent: Story = {
     },
   },
 }
+export const EditOfARoute: Story = {
+  args: {
+    onOpen: () => {},
+    refusal: {
+      ...refusal,
+      href: '/routes/1/edit',
+      message: 'A route with this name exists already.',
+      name: 'routes.update',
+      subject: { ...route, what: 'edit' },
+      text: 'Midnight Lightning',
+      writes: ['{}'],
+    },
+  },
+}
 export const NewAscentOfAGoneRoute: Story = { args: { refusal: { ...ascent, dependents: 0, text: 'Second go' } } }
 export const LongTexts: Story = {
   args: {

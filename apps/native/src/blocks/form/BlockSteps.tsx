@@ -9,7 +9,14 @@ import { MAP_PAGE } from './location/page'
 export function BlockSteps() {
   const { lists } = useMapSheet()
   return (
-    <EditSteps canEdit={canEditBlock} query={blockQuery} read={readEditedBlock} save={saveBlock} valuesOf={valuesOf}>
+    <EditSteps
+      canEdit={canEditBlock}
+      name="blocks.update"
+      query={blockQuery}
+      read={readEditedBlock}
+      save={saveBlock}
+      valuesOf={valuesOf}
+    >
       <Stack.Screen name="location" options={{ ...MAP_PAGE, presentation: 'fullScreenModal' }} />
       <Stack.Screen name="layers" options={{ ...lists, headerShown: false }} />
       <Stack.Screen name="credits" options={{ ...lists, headerShown: false }} />
