@@ -1,6 +1,6 @@
 import { MAP_THEMES } from '@grnyte/shared/map/markers/look'
 import { GeoJSONSource, Images, Layer } from '@maplibre/maplibre-react-native'
-import { memo, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import { NO_CHANGES } from './fading/changes'
 import { isWaiting } from './fading/stages'
 import { useFading } from './fading/useFading'
@@ -33,6 +33,8 @@ const NO_FADE = { ...NO_CHANGES, turn: 0 as const }
 const EMPTY: GeoJSON.FeatureCollection = { features: [], type: 'FeatureCollection' }
 
 interface Props {
+  /** Hears of `places` once the map has them, a state's setter. */
+  onDrawn?: (places: Place[]) => void
   places: Place[]
   primary: string
   scheme: Scheme
@@ -47,6 +49,7 @@ interface Props {
  *  for another scheme: every image and layer of the old one goes with its style. Memoised: the map around it draws
  *  again with every position and compass reading. */
 export const MarkerLayers = memo(function MarkerLayers({
+  onDrawn,
   places: wanted,
   primary,
   scheme,
@@ -59,6 +62,9 @@ export const MarkerLayers = memo(function MarkerLayers({
   const { fading, show } = useFading(scheme, zoomNow)
   const groups = useMarkerImages(wanted, scheme, zoom, show)
   const places = fading?.places ?? NOWHERE
+  useEffect(() => {
+    if (fading?.places != null) onDrawn?.(fading.places)
+  }, [fading?.places, onDrawn])
   // Its plain marker stays under the ring, so the ring goes where that one is drawn.
   const selected = opened && asDrawn(places, opened)
   const { look, names, plan: needed } = useMemo(() => layout(places, scheme), [places, scheme])

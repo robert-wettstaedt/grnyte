@@ -21,7 +21,11 @@ export type PillOffer =
     }
   | { icon: IconName; kind: 'action'; label: string; onPress: () => void }
   | { kind: 'status'; label: string }
-  | { kind: 'syncing' }
+  | {
+      kind: 'syncing'
+      /** Shows without the delay: what follows keeps JavaScript busy, and the timer would end after it. */
+      now?: true
+    }
 
 export function createPill() {
   const offers = new Map<string, PillOffer>()
@@ -36,6 +40,8 @@ export function createPill() {
     const offered = [...offers.values()]
     return RANK.map((kind) => offered.find((offer) => offer.kind === kind)).find((offer) => offer != null)
   }
+
+  const hurried = () => [...offers.values()].some((offer) => offer.kind === 'syncing' && offer.now)
 
   const show = (next: PillOffer | undefined) => {
     wait(undefined)
@@ -62,7 +68,7 @@ export function createPill() {
 
       const wanted = strongest()
       if (wanted != null) {
-        if (shown != null || wanted.kind === 'action' || wanted.kind === 'dismiss') show(wanted)
+        if (shown != null || wanted.kind === 'action' || wanted.kind === 'dismiss' || hurried()) show(wanted)
         else wait('show')
       } else if (shown == null) {
         wait(undefined)

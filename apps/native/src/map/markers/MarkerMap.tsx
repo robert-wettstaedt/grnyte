@@ -73,6 +73,8 @@ interface Props {
   /** Points of each edge kept free around the content the map starts on. */
   margins?: Padding
   onCredits: () => void
+  /** Hears of `places` once their markers are on the map. A state's setter: another function would draw them again. */
+  onDrawn?: (places: Place[]) => void
   /** The layers button, with what the map shows. No button without it. */
   onLayers?: (view: LayerView) => void
   /** A tap on a place, or on nothing. */
@@ -99,6 +101,7 @@ export function MarkerMap({
   location,
   margins = [40, 40, 80, 40],
   onCredits,
+  onDrawn,
   onLayers,
   onSelect,
   places,
@@ -317,6 +320,7 @@ export function MarkerMap({
               <LocationLayers position={location.position} />
               {marked && (
                 <MarkerLayers
+                  onDrawn={onDrawn}
                   places={places}
                   primary={BRAND_COLORS[scheme].tint}
                   scheme={scheme}

@@ -2,9 +2,10 @@ import type { MapFocus } from '@grnyte/shared/map/camera'
 import { isParsedFilterActive } from '@grnyte/shared/map/explore/filter'
 import { useNavigation, usePathname } from 'expo-router'
 import { StackActions } from 'expo-router/react-navigation'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Platform, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { loadingOffer } from '../../../map/explore/match/loadingOffer'
 import { useMatches } from '../../../map/explore/match/useMatches'
 import { useOpenPlace } from '../../../map/explore/open/useOpenPlace'
 import { SearchCover } from '../../../map/explore/results/SearchCover'
@@ -13,23 +14,23 @@ import { SearchRow } from '../../../map/explore/search/SearchRow'
 import { useMapSearch } from '../../../map/explore/search/useMapSearch'
 import { useSpokenAnswer } from '../../../map/explore/spoken/useSpokenAnswer'
 import { useExplore } from '../../../map/explore/state'
+import { MARKERS } from '../../../map/layers/entries'
 import { useRegionLayers } from '../../../map/layers/region/useRegionLayers'
 import { useMapLayers } from '../../../map/layers/state'
 import { useMapLocation } from '../../../map/location/read/LocationProvider'
 import { toShared } from '../../../map/markers/layout/bands'
 import { MarkerMap } from '../../../map/markers/MarkerMap'
+import type { Place } from '../../../map/markers/places/places'
 import { RESULTS } from '../../../map/place/history'
 import { PlacePanel } from '../../../map/place/panel/PlacePanel'
 import { usePlacesOpen } from '../../../map/place/places'
 import { coveredBy, mapInView } from '../../../map/place/surface'
 import { useBarInset } from '../../../shell/barInset'
-import type { PillOffer } from '../../../ui/pill/pill'
 import { usePillOffer } from '../../../ui/pill/usePillOffer'
 import type { SearchFieldRef } from '../../../ui/search/SearchFieldRef'
 
 /** What the search row covers, below the status bar. */
 const ROW = 60
-const LOADING: PillOffer = { kind: 'syncing' }
 
 // Metro started with `EXPO_PUBLIC_MAP_AT=<long>,<lat>,<zoom>` starts there: one region is measured that way.
 const [long, lat, zoom] = (process.env.EXPO_PUBLIC_MAP_AT ?? '').split(',').map(Number)
@@ -44,7 +45,9 @@ export default function Explore() {
   const { hidden, setView } = useMapLayers()
   const { filter, search } = useExplore()
   const row = useRef<SearchFieldRef>(null)
-  const { matches, synced } = useMatches(filter, search)
+  // The map's own copy: a large region takes seconds to draw, and the filter button must not wait for it.
+  const narrowedBy = useDeferredValue(filter)
+  const { answered, matches, synced } = useMatches(narrowedBy, search)
   const { aim, arrived, goTo, header, history, map, moveTo, surface, tap, typing, up, wanted } = usePlacesOpen()
   const front = history.visits.at(-1)?.key
   const open = front === RESULTS ? undefined : front
@@ -66,7 +69,18 @@ export default function Explore() {
   const inView = mapInView(usePathname())
   const [seen, setSeen] = useState(false)
   if (ready && inView && !seen) setSeen(true)
-  usePillOffer(ready && synced ? undefined : LOADING)
+  /** Only the map behind the list on a phone: beside the panel it stays in use. */
+  const covered = typing && surface !== 'panel'
+  const [drawn, setDrawn] = useState<Place[]>()
+  usePillOffer(
+    loadingOffer({
+      answered,
+      covered,
+      drawn: drawn == null || drawn === places || hidden.has(MARKERS),
+      pressed: filter !== narrowedBy,
+      ready: ready && synced,
+    }),
+  )
 
   const navigation = useNavigation()
   const bringUp = useEffectEvent(() => {
@@ -82,8 +96,6 @@ export default function Explore() {
 
   const { end, focused, pick, row: searching, searched } = useMapSearch(row, matches, places)
   useSpokenAnswer()
-  /** Only the map behind the list on a phone: beside the panel it stays in use. */
-  const covered = typing && surface !== 'panel'
 
   return (
     <View style={{ flex: 1 }}>
@@ -120,6 +132,7 @@ export default function Explore() {
             location={location}
             margins={[insets.top + ROW, 40, bottom + 40, 40]}
             onCredits={() => goTo('/map-credits')}
+            onDrawn={setDrawn}
             onLayers={(view) => {
               setView(view)
               goTo('/map-layers')
