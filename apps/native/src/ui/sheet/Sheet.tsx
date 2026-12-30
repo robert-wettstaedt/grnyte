@@ -1,7 +1,7 @@
 import { BottomSheet, type BottomSheetMethods } from '@expo/ui/community/bottom-sheet'
 import { frame, ignoreSafeArea } from '@expo/ui/swift-ui/modifiers'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Platform, StyleSheet, View, type ViewStyle } from 'react-native'
+import { Keyboard, Platform, StyleSheet, View, type ViewStyle } from 'react-native'
 import { RoundButton } from '../../button/RoundButton'
 import { m } from '../../paraglide/messages'
 import { useWindowSize } from '../../shell/useWindowSize'
@@ -44,6 +44,8 @@ export function Sheet({ children, grouped = false, onClose, open, tall = false, 
   useEffect(() => {
     if (open && phase.current === 'closed') {
       phase.current = 'open'
+      // A field that keeps the focus behind it scrolls its page to itself: on Android at once, on iOS on closing.
+      Keyboard.dismiss()
       sheet.current?.snapToIndex(first)
     } else if (!open && phase.current === 'open') {
       phase.current = 'closing'

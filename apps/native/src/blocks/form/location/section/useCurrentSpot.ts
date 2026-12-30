@@ -1,5 +1,6 @@
 import { Location, LocationAccuracy, LocationProfile } from 'expo-location/next'
 import { useEffect, useRef, useState } from 'react'
+import { Keyboard } from 'react-native'
 import type { Spot } from '../../../../forms/edit/edited'
 import { useEntering } from '../../../../forms/edit/state/entering'
 import { useMapLocation } from '../../../../map/location/read/LocationProvider'
@@ -30,6 +31,8 @@ export function useCurrentSpot(onSpot: (spot: Spot) => void) {
     const press = {}
     pressed.current = press
     setStep('asking')
+    // As in `Sheet`, for the system's windows.
+    Keyboard.dismiss()
     // Asks for access, or says why there is none.
     const allowed = await locate().catch(() => false)
     if (pressed.current !== press) return

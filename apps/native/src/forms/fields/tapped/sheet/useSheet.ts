@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Keyboard } from 'react-native'
 import { useEntering } from '../../../edit/state/entering'
 import { useCheck } from '../../check/useCheck'
 import { emptyWord, type SheetFieldProps } from './sheet'
@@ -28,6 +29,8 @@ export function useSheet<Value>(props: SheetFieldProps<Value>) {
     openings,
     setOpen,
     show: () => {
+      // As in `Sheet`.
+      Keyboard.dismiss()
       setCleared(false)
       setOpenings(openings + 1)
       onOpen?.()
