@@ -415,6 +415,9 @@ Storybook on the simulator and on devices.
   needs `id(name)` on its outermost view, on the button where it is one, and on Android `useRow(name)` as the ref of its
   outermost view (`forms/fields/check/rows.android.ts`). A modifier that comes and goes on a SwiftUI field makes it a new
   field, which closes the keyboard: keep it in the list and change its value.
+- A field that keeps the focus behind a sheet or a dialog pulls its form back to itself, on Android while it opens, on
+  iOS when it closes, there behind a page of the form too. `Keyboard.dismiss()` before opening takes the focus, also from Expo UI's fields.
+  `useSheet`, `Sheet`, `confirm` and `useOpenStep` do it; a sheet that is a route does not.
 - A scroll view under a native iOS bar needs `scrollToOverflowEnabled`: React Native clamps the scroll to a focused
   field without counting the bar, and the field's label ends up behind it.
 - TalkBack reads a filled text field's text in place of its `accessibilityLabel`. Tie the visible label to the

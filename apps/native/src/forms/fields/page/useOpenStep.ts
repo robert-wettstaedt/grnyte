@@ -1,5 +1,6 @@
 import { useRouter, type Href } from 'expo-router'
 import { useRef } from 'react'
+import { Keyboard } from 'react-native'
 
 /** Opens a later page of a form, such as a `TextStep`. */
 export function useOpenStep() {
@@ -8,6 +9,8 @@ export function useOpenStep() {
   return {
     open: (page: Href) => {
       openedAt.current = performance.now()
+      // As in `Sheet`.
+      Keyboard.dismiss()
       // `navigate`: two quick taps open one page.
       router.navigate(page)
     },
