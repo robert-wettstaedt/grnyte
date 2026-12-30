@@ -14,7 +14,7 @@ export function cutRows(rows: EntryRow[], claimed: EventEntityRef | undefined) {
 /** Whether an entry is about one thing. */
 export const isSingle = (rows: EntryRow[]) => rows.length <= 1
 
-/** The photos a row shows itself. Those of the `single` row of an entry stand large above or below it. */
+/** The photos a row shows itself. Those of the `single` row of an entry stand large above it. */
 export const photosOf = ({ entity }: EntryRow, single: boolean) => (single ? [] : (entity?.files ?? []))
 
 /** What stands behind the line of an entry: so many rows, and with `inRows` the photos they show themselves. */

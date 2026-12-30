@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   line: {
     flexDirection: 'row',
     gap: 12,
-    paddingHorizontal: GROUP.margin,
+    paddingHorizontal: GROUP.padding,
     paddingVertical: ENTRY_SPACE,
   },
   pen: { alignItems: 'center', justifyContent: 'center', width: ROW_AVATAR },

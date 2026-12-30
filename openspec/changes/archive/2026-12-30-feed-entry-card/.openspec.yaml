@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1918
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/ascents/row/opening/**
+  - apps/native/src/feed/**
+  - apps/native/src/theme/roles*
+  - apps/native/src/ui/group.ts

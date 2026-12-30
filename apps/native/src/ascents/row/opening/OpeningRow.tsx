@@ -20,11 +20,11 @@ interface Props {
   expanded: boolean
   files: MediaFile[]
   /** The first of its group: round corners above. */
-  first: boolean
+  first?: boolean
   /** What only the open row shows, below everything else. Text that `label` says too takes `UNSPOKEN`. */
   foot?: ReactNode
-  /** The row's own color, by the page it stands on. */
-  ground: string
+  /** The row's own color, by the page it stands on. Without it the row stands in a card. */
+  ground?: string
   /** The first line, beside the arrow. */
   head: ReactNode
   /** The ground of the row a link led to. It fades when this turns off. */
@@ -32,7 +32,7 @@ interface Props {
   /** The whole row for a screen reader. What is drawn of it takes `UNSPOKEN`. */
   label: string
   /** The last of its group: round corners and no line below. */
-  last: boolean
+  last?: boolean
   /** The picture at the start, `leadingWidth` wide. */
   leading: ReactNode
   leadingWidth: number

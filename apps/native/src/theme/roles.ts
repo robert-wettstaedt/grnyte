@@ -4,6 +4,8 @@ import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 export type Roles = {
   background: string
   border: string
+  /** A thin line between parts of one card. */
+  divider: string
   error: string
   /** The ground of a placeholder, a picture that loads or code: it shows on `background` and on `surface`. */
   fill: string
@@ -29,6 +31,7 @@ export const IOS_ROLES: { dark: Roles; light: Roles } = {
   dark: {
     background: '#000000',
     border: '#38383a',
+    divider: '#38383a',
     error: '#ff4245',
     fill: '#7878805c',
     muted: '#ebebf599',
@@ -43,6 +46,7 @@ export const IOS_ROLES: { dark: Roles; light: Roles } = {
   light: {
     background: '#ffffff',
     border: '#c6c6c8',
+    divider: '#c6c6c8',
     error: '#ff383c',
     fill: '#78788033',
     muted: '#3c3c4399',
@@ -64,6 +68,7 @@ type Material = Record<
   | 'onSurface'
   | 'onSurfaceVariant'
   | 'outline'
+  | 'outlineVariant'
   | 'primary'
   | 'secondaryContainer'
   | 'surface'
@@ -76,6 +81,7 @@ type Material = Record<
 export const fromMaterial = (material: Material): Roles => ({
   background: material.surface,
   border: material.outline,
+  divider: material.outlineVariant,
   error: material.error,
   fill: material.surfaceContainerHighest,
   muted: material.onSurfaceVariant,

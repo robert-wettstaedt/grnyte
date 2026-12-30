@@ -1,11 +1,10 @@
 import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { ScrollView } from 'react-native'
 import { renderNote } from '../../ascents/stories.fixture'
 import { nothing } from '../../auth/story.harness'
 import { aFile, withMedia } from '../../media/stories.fixture'
 import { gradesOf } from '../../route/gradesOf.fixture'
-import { useTheme } from '../../theme/useTheme'
+import { withCard, withPage } from '../card/withCard.fixture'
 import { cardOf, FEED_NOW, READER } from '../entry/stories.fixture'
 import { Reacting } from '../reaction/Reacting.fixture'
 import type { FeedEntity } from '../rows/entity'
@@ -67,17 +66,7 @@ const meta = {
     view: cardOf<FeedEntity>(full()),
   },
   component: AscentEntry,
-  decorators: [
-    withMedia,
-    (Story) => {
-      const { background } = useTheme()
-      return (
-        <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: background }}>
-          <Story />
-        </ScrollView>
-      )
-    },
-  ],
+  decorators: [withMedia, withCard, withPage],
 } satisfies Meta<typeof AscentEntry>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -103,17 +92,6 @@ export const Notes: Story = {
 /** A line opens the ascents after the fourth. */
 export const LongSession: Story = {
   args: { view: cardOf<FeedEntity>(full(), kante(), dach(), platte(), ascent({ name: 'Bauch' }), kante()) },
-}
-const TWELVE = cardOf<FeedEntity>(...[0, 1, 2].flatMap(() => [full(), kante(), dach(), platte()]))
-/** Opening and closing moves the entries below. */
-export const VeryLongSession: Story = {
-  render: (args) => (
-    <>
-      <AscentEntry {...args} view={TWELVE} />
-      <AscentEntry {...args} view={cardOf<FeedEntity>(kante())} />
-      <AscentEntry {...args} view={TWELVE} />
-    </>
-  ),
 }
 /** The ascent of the claim was logged fifth and stands first. */
 export const LateProject: Story = {
@@ -196,13 +174,4 @@ export const ReactionsOnOwn: Story = {
   args: {
     view: cardOf<FeedEntity>({ ...full(), actorFk: READER, reactions: REACTIONS }, { ...platte(), actorFk: READER }),
   },
-}
-/** Opening an ascent moves the entry below. */
-export const Two: Story = {
-  render: (args) => (
-    <>
-      <AscentEntry {...args} view={cardOf<FeedEntity>(full({ accolade: PROJECT, files: FILES }), dach())} />
-      <AscentEntry {...args} view={cardOf<FeedEntity>(kante({ files: FILES }))} />
-    </>
-  ),
 }

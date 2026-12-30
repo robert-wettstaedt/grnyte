@@ -12,9 +12,9 @@ interface Props {
   children: ReactNode
   expanded: boolean
   /** The first of its group: round corners above. */
-  first: boolean
-  /** The row's own color, by the page it stands on. */
-  ground: string
+  first?: boolean
+  /** The row's own color, by the page it stands on. Without it the row stands in a card, which has all of its look. */
+  ground?: string
   /** The ground of the row a link led to. It fades when this turns off. */
   highlight?: boolean
   /** Where the row's text starts, and with it the line below. */
@@ -22,7 +22,7 @@ interface Props {
   /** The whole row for a screen reader. What is drawn of it takes `UNSPOKEN`. */
   label: string
   /** The last of its group: round corners and no line below. */
-  last: boolean
+  last?: boolean
   /** Without it there is nothing to open, and the row only reads. */
   onToggle?: () => void
   testID?: string
@@ -39,12 +39,12 @@ export const UNSPOKEN = {
 export function ToggleRow({
   children,
   expanded,
-  first,
+  first = false,
   ground,
   highlight = false,
   indent,
   label,
-  last,
+  last = false,
   onToggle,
   testID,
 }: Props) {
@@ -54,7 +54,10 @@ export function ToggleRow({
   const hint = expanded ? m.common_showLess() : m.common_showMore()
   return (
     // Its height moves with the rows below, or it would cut its content off at once.
-    <Animated.View layout={motion.spring} style={[groupRow(first, last), { backgroundColor: ground }]}>
+    <Animated.View
+      layout={motion.spring}
+      style={ground == null ? styles.inCard : [groupRow(first, last), { backgroundColor: ground }]}
+    >
       {highlight && (
         <Animated.View exiting={motion.fadeAway} style={[StyleSheet.absoluteFill, { backgroundColor: selected }]} />
       )}
@@ -92,7 +95,7 @@ export function ToggleRow({
         {children}
       </Pressable>
       {/* Moves with the row's end, or it would cross the photos while the row closes. */}
-      {SEPARATOR && !last && (
+      {SEPARATOR && ground != null && !last && (
         <Animated.View
           layout={motion.spring}
           style={[SEPARATOR, { backgroundColor: border, left: GROUP.padding + indent }]}
@@ -104,4 +107,5 @@ export function ToggleRow({
 
 const styles = StyleSheet.create({
   content: { gap: 8, paddingHorizontal: GROUP.padding, paddingVertical: 12 },
+  inCard: { overflow: 'hidden' },
 })

@@ -12,16 +12,16 @@ const on = (id: number, daysAgo: number): EventCardView<FeedEntity> =>
 
 afterEach(() => setLocale('en', { reload: false }))
 
-test('each day has a heading, and its last entry is marked', () => {
+test('each day has a heading', () => {
   const views = [on(4, 0), on(3, 0), on(2, 1), on(1, 9)]
   expect(listItems(views)).toEqual([
     { day: TODAY, key: String(TODAY) },
-    { key: views[0].id, last: false, view: views[0] },
-    { key: views[1].id, last: true, view: views[1] },
+    { key: views[0].id, view: views[0] },
+    { key: views[1].id, view: views[1] },
     { day: TODAY - DAY, key: String(TODAY - DAY) },
-    { key: views[2].id, last: true, view: views[2] },
+    { key: views[2].id, view: views[2] },
     { day: TODAY - 9 * DAY, key: String(TODAY - 9 * DAY) },
-    { key: views[3].id, last: true, view: views[3] },
+    { key: views[3].id, view: views[3] },
   ])
   expect(listItems([])).toEqual([])
 })

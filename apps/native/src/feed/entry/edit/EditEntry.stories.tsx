@@ -1,9 +1,8 @@
 import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { ScrollView } from 'react-native'
 import { nothing } from '../../../auth/story.harness'
 import { aFile, withMedia } from '../../../media/stories.fixture'
-import { useTheme } from '../../../theme/useTheme'
+import { withPage } from '../../card/withCard.fixture'
 import { PlaceEntry } from '../../place/PlaceEntry'
 import { Reacting } from '../../reaction/Reacting.fixture'
 import type { FeedEntity } from '../../rows/entity'
@@ -28,17 +27,7 @@ const SEVERAL = cardOf<FeedEntity>(route(1, 'Riss'), route(2, 'Dach'), route(3, 
 const meta = {
   args: { children: () => null, now: FEED_NOW, view: ONE },
   component: EditEntry,
-  decorators: [
-    withMedia,
-    (Story) => {
-      const { background } = useTheme()
-      return (
-        <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: background }}>
-          <Story />
-        </ScrollView>
-      )
-    },
-  ],
+  decorators: [withMedia, withPage],
   render: ({ view: first }) => (
     <>
       <Reacting view={first}>
@@ -60,7 +49,7 @@ const meta = {
           </EditEntry>
         )}
       </Reacting>
-      <EditEntry last now={FEED_NOW} view={SEVERAL}>
+      <EditEntry now={FEED_NOW} view={SEVERAL}>
         {(closes) => (
           <PlainEntry
             closes={closes}

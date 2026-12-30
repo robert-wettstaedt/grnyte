@@ -72,11 +72,10 @@ export function FeedScreen() {
       now={now}
       onOlder={loadOlder}
       onRetry={retry}
-      renderEntry={(view, last) => (
+      renderEntry={(view) => (
         <FeedCard
           gradeOf={gradeOf}
           imperial={reader.imperial}
-          last={last}
           now={now}
           onFollow={follow}
           onMedia={(file) =>

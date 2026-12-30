@@ -1,11 +1,11 @@
 import type { EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState, type ComponentProps } from 'react'
-import { Button, ScrollView } from 'react-native'
+import { Button } from 'react-native'
 import { nothing } from '../../auth/story.harness'
 import { aFile, withMedia } from '../../media/stories.fixture'
 import { gradesOf } from '../../route/gradesOf.fixture'
-import { useTheme } from '../../theme/useTheme'
+import { withCard, withPage } from '../card/withCard.fixture'
 import { cardOf, FEED_NOW, READER } from '../entry/stories.fixture'
 import { Reacting } from '../reaction/Reacting.fixture'
 import type { FeedEntity } from '../rows/entity'
@@ -79,17 +79,7 @@ const meta = {
     view: cardOf<FeedEntity>(route('Kante direkt')),
   },
   component: PlaceEntry,
-  decorators: [
-    withMedia,
-    (Story) => {
-      const { background } = useTheme()
-      return (
-        <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: background }}>
-          <Story />
-        </ScrollView>
-      )
-    },
-  ],
+  decorators: [withMedia, withCard, withPage],
 } satisfies Meta<typeof PlaceEntry>
 export default meta
 type Story = StoryObj<typeof meta>

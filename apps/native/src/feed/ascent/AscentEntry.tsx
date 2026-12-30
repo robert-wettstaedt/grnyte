@@ -8,5 +8,7 @@ type Props = AscentReader & Omit<ComponentProps<typeof RowsEntry>, 'inRows' | 'r
 export function AscentEntry({ onRoute, renderNote, ...entry }: Props) {
   const { gradeOf, imperial, onMedia, onReact } = entry
   const reader = { gradeOf, imperial, onMedia, onReact, onRoute, renderNote }
-  return <RowsEntry {...entry} inRows renderRow={(row, place) => <AscentItem {...reader} {...place} row={row} />} />
+  return (
+    <RowsEntry {...entry} inRows renderRow={(row, single) => <AscentItem {...reader} row={row} single={single} />} />
+  )
 }

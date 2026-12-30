@@ -4,17 +4,14 @@ import { dayAgo } from '../../i18n/ago'
 import type { FeedState } from '../data/feed'
 import type { FeedEntity } from '../rows/entity'
 
-export type Item =
-  | { day: number; key: string }
-  /** `last` of its day: a heading or the end follows. */
-  | { key: string; last: boolean; view: EventCardView<FeedEntity> }
+export type Item = { day: number; key: string } | { key: string; view: EventCardView<FeedEntity> }
 
 /** The list's lines: a heading above the first entry of each day. */
 export function listItems(views: readonly EventCardView<FeedEntity>[]): Item[] {
   const days = views.map(({ createdAt }) => calendarDay(createdAt))
   return views.flatMap((view, index): Item[] => {
     const day = days[index]
-    const entry = { key: view.id, last: days[index + 1] !== day, view }
+    const entry = { key: view.id, view }
     return days[index - 1] === day ? [entry] : [{ day, key: String(day) }, entry]
   })
 }

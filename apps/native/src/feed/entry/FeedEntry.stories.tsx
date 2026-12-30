@@ -1,8 +1,8 @@
 import { stringifyDeletionScale } from '@grnyte/shared/entities/feed/event/metadata'
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { ScrollView, View } from 'react-native'
+import { View } from 'react-native'
 import { nothing } from '../../auth/story.harness'
-import { useTheme } from '../../theme/useTheme'
+import { withCard, withPage } from '../card/withCard.fixture'
 import { FeedEntry } from './FeedEntry'
 import { cardOf, FEED_NOW, READER } from './stories.fixture'
 
@@ -22,16 +22,7 @@ const edited = (climberName: string | undefined) =>
 const meta = {
   args: { now: FEED_NOW, onPerson: nothing, view: cardOf({ entity: kante, verb: 'create' }) },
   component: FeedEntry,
-  decorators: [
-    (Story) => {
-      const { background } = useTheme()
-      return (
-        <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: background }}>
-          <Story />
-        </ScrollView>
-      )
-    },
-  ],
+  decorators: [withCard, withPage],
 } satisfies Meta<typeof FeedEntry>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -94,15 +85,4 @@ export const LongNames: Story = {
 }
 export const WithContent: Story = {
   args: { children: <View style={{ backgroundColor: '#8886', borderRadius: 16, height: 120 }} /> },
-}
-export const BelowEachOther: Story = {
-  render: () => (
-    <>
-      <FeedEntry now={FEED_NOW} onPerson={nothing} view={cardOf(...session)}>
-        <View style={{ backgroundColor: '#8886', borderRadius: 16, height: 120 }} />
-      </FeedEntry>
-      <FeedEntry now={FEED_NOW} onPerson={nothing} view={cardOf({ objectType: 'user', verb: 'accept' })} />
-      <FeedEntry now={FEED_NOW} onPerson={nothing} view={cardOf({ entity: kante, verb: 'create' })} />
-    </>
-  ),
 }

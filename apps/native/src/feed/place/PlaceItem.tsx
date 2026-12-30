@@ -3,10 +3,9 @@ import Animated from 'react-native-reanimated'
 import { Icon } from '../../icons/Icon'
 import type { GradeOf } from '../../settings/useGradeOf'
 import { useTheme } from '../../theme/useTheme'
-import { BADGE, GROUP, groupRow, PICTURE_GAP, SEPARATOR, TEXT_START } from '../../ui/group'
+import { BADGE, GROUP, PICTURE_GAP, TEXT_START } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import { PressableRow } from '../../ui/press/PressableRow'
-import type { RowPlace } from '../entry/RowsEntry'
 import { ReactionBar } from '../reaction/ReactionBar'
 import type { EntryRow, FeedEntity } from '../rows/entity'
 import { NameLine } from '../rows/NameLine'
@@ -15,28 +14,29 @@ import { useNameLine } from '../rows/useNameLine'
 import { BlockMap } from './map/BlockMap'
 import { placeKind, spokenPlace } from './rules'
 
-interface Props extends RowPlace {
+interface Props {
   /** Where a new block stands. */
   at?: FeedEntity['geolocation']
   gradeOf: GradeOf
   onOpen: () => void
   onReact: (eventId: number, emoji: string | undefined) => void
   row: EntryRow
+  single: boolean
   /** Where it lies, or empty. */
   where: string
 }
 
 /** One area, block or route of an entry. It opens the place; the reactions below it are apart from that. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function PlaceItem({ at, first, gradeOf, last, onOpen, onReact, row, single, where }: Props) {
-  const { border, muted, surface } = useTheme()
+export function PlaceItem({ at, gradeOf, onOpen, onReact, row, single, where }: Props) {
+  const { muted } = useTheme()
   const { spring } = useLayoutMotion()
   const line = useNameLine(row.entity, gradeOf)
   // Beside the name: without a line below it, that one stands in the middle of the grade and the stars.
   const height = where ? line.first : line.height
   const { bar, entity } = row
   return (
-    <Animated.View layout={spring} style={[groupRow(first, last), { backgroundColor: surface }]}>
+    <Animated.View layout={spring} style={styles.place}>
       <PressableRow
         accessibilityLabel={spokenPlace(row, where, gradeOf)}
         accessibilityRole="link"
@@ -60,7 +60,7 @@ export function PlaceItem({ at, first, gradeOf, last, onOpen, onReact, row, sing
           </View>
         </View>
       </PressableRow>
-      {/* Those of the only place stand below its box. */}
+      {/* Those of the only place stand at the end of the card. */}
       {!single && bar && (
         <ReactionBar
           adds={showsAdd(row, false)}
@@ -68,9 +68,6 @@ export function PlaceItem({ at, first, gradeOf, last, onOpen, onReact, row, sing
           onReact={(emoji) => onReact(bar.eventId, emoji)}
           style={styles.reactions}
         />
-      )}
-      {SEPARATOR && !last && (
-        <Animated.View layout={spring} style={[SEPARATOR, { backgroundColor: border, left: TEXT_START }]} />
       )}
     </Animated.View>
   )
@@ -88,6 +85,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     overflow: 'hidden',
   },
+  place: { overflow: 'hidden' },
   // The link above ends 12 below its text already.
   reactions: { marginTop: 0, paddingBottom: 12, paddingLeft: TEXT_START, paddingRight: GROUP.padding },
   row: { flexDirection: 'row', gap: PICTURE_GAP, paddingHorizontal: GROUP.padding, paddingVertical: 12 },

@@ -12,27 +12,17 @@ const INDENT = BADGE + PICTURE_GAP
 
 interface Props {
   expanded: boolean
-  last: boolean
   onToggle: () => void
   /** What stands behind it while it is closed. */
   text: string
 }
 
-/** Below the rows of an entry's group: it opens those the entry leaves out, and closes them again. */
-export function MoreRow({ expanded, last, onToggle, text }: Props) {
-  const { muted, surface } = useTheme()
+/** Below the rows of an entry: it opens those the entry leaves out, and closes them again. */
+export function MoreRow({ expanded, onToggle, text }: Props) {
+  const { muted } = useTheme()
   const label = expanded ? m.common_showLess() : text
   return (
-    <ToggleRow
-      expanded={expanded}
-      first={false}
-      ground={surface}
-      indent={INDENT}
-      label={label}
-      last={last}
-      onToggle={onToggle}
-      testID="moreRows"
-    >
+    <ToggleRow expanded={expanded} indent={INDENT} label={label} onToggle={onToggle} testID="moreRows">
       <View {...UNSPOKEN} style={styles.line}>
         <LayoutAnimationConfig skipEntering>
           <Animated.Text {...SWAP} key={String(expanded)} style={[styles.text, { color: muted }]}>
