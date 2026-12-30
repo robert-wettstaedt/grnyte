@@ -139,8 +139,10 @@ By concern, no barrels:
   region, and `ready` once that is read). Their grade scale is in `src/settings/`.
 - `src/pages/`: `onTab(path)` turns a web path into the app's on the tab that shows, and `missingNotice` says why a page
   has nothing to show. A new page with a link of its own goes into `src/app/+native-intent.ts` too.
-- `src/feed/`: the feed's entries. `entry/FeedEntry.tsx` is the frame each one has: avatar, sentence, counts and time,
-  open on the page. The sentence comes from the shared `eventCard`; what the entry is about goes in as children.
+- `src/feed/`: the feed's entries. `entry/FeedEntry.tsx` is the frame each one has: avatar, sentence, counts and time.
+  `card/EntryCard.tsx` is the card around the whole of it, so nothing inside has a ground, corners or a margin of its own:
+  a row is parted by `rows/RowLine.tsx`, and an `OpeningRow` without a `ground` stands in a card.
+  The sentence comes from the shared `eventCard`; what the entry is about goes in as children.
   `ascent/AscentEntry.tsx` fills it with the ascents, their claim and the photos. An ascent is an
   `OpeningRow` (`ascents/row/opening/`): the arrow, the note, the photos and the motion of a row that opens in place.
   `place/PlaceEntry.tsx` fills it with new or changed areas, blocks and routes, each a row that opens it.
@@ -150,9 +152,9 @@ By concern, no barrels:
   pictures are kept, since a snapshot dies with its first tile that fails.
   Everything else is an
   `entry/PlainEntry.tsx`: the sentence and added photos. `entry/edit/EditEntry.tsx` stands around each of them: an edit
-  nobody reacted to is one small line that opens, and it draws the line between entries. `rows/` holds what the rows of
+  nobody reacted to is one small line on the page that opens into a card. `rows/` holds what the rows of
   every kind of entry share. `change/` lists what an edit changed: `changed.ts` says per place what there is to show, and
-  `ChangesRow.tsx` is the row at the end of an entry's box that opens it in a sheet. A changed text (`change/text/`) shows
+  `ChangesRow.tsx` is the row at the end of an entry's rows that opens it in a sheet. A changed text (`change/text/`) shows
   only its edited places; two texts are compared in the open sheet (`changeOf`), never for the list, since that takes
   time. A reference in it is compared by its token and named last (`textOf`).
   A changed topo (`change/topo/`) shows its photo with the lines the edit left and the earlier ones dashed. The open sheet reads

@@ -5,12 +5,12 @@ import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { Arrow } from '../../../ascents/row/opening/Arrow'
 import { UNSPOKEN } from '../../../ascents/row/opening/ToggleRow'
 import { m } from '../../../paraglide/messages'
-import { useTheme } from '../../../theme/useTheme'
-import { GROUP, SEPARATOR, useFirstLine } from '../../../ui/group'
+import { GROUP, useFirstLine } from '../../../ui/group'
 import { SWAP, useLayoutMotion } from '../../../ui/motion/useLayoutMotion'
 import { PressGround } from '../../../ui/press/PressGround'
 import { useButtonPress } from '../../../ui/press/useButtonPress'
 import { ROUND, usePressEffect } from '../../../ui/press/usePressEffect'
+import { EntryCard } from '../../card/EntryCard'
 import type { FeedEntity } from '../../rows/entity'
 import { ENTRY_SPACE } from '../FeedEntry'
 import { detailOf, sentenceOf, spokenEntry } from '../sentence/words'
@@ -20,19 +20,16 @@ import { isQuiet } from './rules'
 interface Props {
   /** Draws the whole entry. `closes`: it leaves room for the arrow. */
   children: (closes: boolean) => ReactNode
-  /** The last of its list: no line below it. */
-  last?: boolean
   now: number
   view: EventCardView<FeedEntity>
 }
 
 /**
- * What stands around every entry of the feed. An edit nobody reacted to is one line that opens into the entry.
+ * What stands around every entry of the feed. A card, or for an edit nobody reacted to one line that opens into it.
  * Around every one, because a reaction must not draw the entry anew while its bubble is open.
  */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rule has a test, its states have stories
-export function EditEntry({ children, last = false, now, view }: Props) {
-  const { border } = useTheme()
+export function EditEntry({ children, now, view }: Props) {
   const { spring } = useLayoutMotion()
   const height = useFirstLine() + 2 * ENTRY_SPACE
   const { light, press } = usePressEffect()
@@ -55,7 +52,7 @@ export function EditEntry({ children, last = false, now, view }: Props) {
     // A whole entry that goes, goes at once, or its parts would lie over what moves up. Around one view only: with
     // several, the library skips the fade of each that goes.
     <LayoutAnimationConfig skipExiting>
-      <Animated.View layout={spring} style={styles.entry}>
+      <EntryCard quiet={!opened}>
         {quiet && <PressGround layout={spring} light={light} />}
         <LayoutAnimationConfig skipEntering>
           {/* What a screen reader and a keyboard know of it, for both. Its size puts it before what it opened:
@@ -101,19 +98,13 @@ export function EditEntry({ children, last = false, now, view }: Props) {
             </Animated.View>
           )}
         </LayoutAnimationConfig>
-        {SEPARATOR && !last && (
-          <Animated.View layout={spring} style={[SEPARATOR, styles.separator, { backgroundColor: border }]} />
-        )}
-      </Animated.View>
+      </EntryCard>
     </LayoutAnimationConfig>
   )
 }
 
 const styles = StyleSheet.create({
-  arrow: { position: 'absolute', right: GROUP.margin, top: ENTRY_SPACE },
+  arrow: { position: 'absolute', right: GROUP.padding, top: ENTRY_SPACE },
   corner: { position: 'absolute', right: 0, top: 0, width: 48 },
-  // Or an entry that opens would lie over the next ones until they have moved.
-  entry: { overflow: 'hidden' },
   head: { left: 0, position: 'absolute', right: 0, top: 0 },
-  separator: { left: 0, right: 0 },
 })

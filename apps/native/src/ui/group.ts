@@ -13,7 +13,8 @@ export const GROUP = { margin: 16, padding: IOS ? 20 : 16 }
 /** Where the text of a row starts, beside its badge. */
 export const TEXT_START = GROUP.padding + BADGE + PICTURE_GAP
 
-const OUTER = IOS ? 26 : 16
+/** The corners of a group, and of a card that holds one. */
+export const OUTER = IOS ? 26 : 16
 const INNER = IOS ? 0 : 4
 const GAP = IOS ? 0 : 2
 
@@ -48,7 +49,13 @@ export const GROUP_HEADING = IOS
   ? ({ fontSize: 17, fontWeight: '600', lineHeight: 22 } as const)
   : ({ fontSize: 14, fontWeight: '500', lineHeight: 20 } as const)
 
-/** The colours of a grouped page. In light mode iOS puts white groups on grey, the other way round from its cards. */
+/** The colours of cards on a page of their own shade: the card is the lighter one of the two, on both systems. */
+export function useCardColors() {
+  const { background, surface } = useTheme()
+  return useColorScheme() === 'dark' ? { card: surface, page: background } : { card: background, page: surface }
+}
+
+/** The colours of a grouped page. In light mode iOS puts white groups on grey. */
 export function useGroupColors() {
   const { background, muted, surface, tint } = useTheme()
   const heading = IOS ? muted : tint

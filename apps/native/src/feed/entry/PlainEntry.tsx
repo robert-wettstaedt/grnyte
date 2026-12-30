@@ -1,5 +1,4 @@
 import type { ComponentProps } from 'react'
-import { StyleSheet } from 'react-native'
 import type { MediaFile } from '../../media/files'
 import { ChangesRow } from '../change/ChangesRow'
 import type { ChangeReader } from '../change/values'
@@ -21,13 +20,8 @@ export function PlainEntry({ gradeOf, imperial, onMedia, onReact, view, ...entry
   return (
     <FeedEntry {...entry} view={view}>
       <PhotoStrip files={view.files} onOpen={onMedia} />
-      <ChangesRow changed={view.changed} first reader={{ gradeOf, imperial, now: entry.now }} style={styles.changes} />
-      <EntryBars bars={barsOf(view)} onReact={onReact} />
+      <ChangesRow changed={view.changed} reader={{ gradeOf, imperial, now: entry.now }} />
+      <EntryBars bars={barsOf(view)} lined={!!view.changed?.length} onReact={onReact} />
     </FeedEntry>
   )
 }
-
-const styles = StyleSheet.create({
-  // The entry keeps the page's margin already.
-  changes: { marginHorizontal: 0 },
-})

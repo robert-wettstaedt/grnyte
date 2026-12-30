@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Platform, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { ARROW } from '../../ascents/row/opening/Arrow'
 import { Avatar, ROW_AVATAR } from '../../profile/Avatar'
@@ -13,8 +13,10 @@ import { Sentence } from './sentence/Sentence'
 import { detailOf, sentenceOf, spokenEntry, type EntryView } from './sentence/words'
 
 interface Props {
-  /** What the entry is about, below the sentence and as wide as the entry. */
+  /** What the entry is about, below the sentence and as wide as the card. Each part ends with its own room. */
   children?: ReactNode
+  /** What the entry boasts about, above the sentence. */
+  claim?: ReactNode
   /** Leaves room at the end of its first line for the arrow that closes it (`EditEntry`). */
   closes?: boolean
   /** The time the list read once (`useNow`). */
@@ -26,9 +28,9 @@ interface Props {
   view: EntryView
 }
 
-/** One entry of the feed: who did what and when, open on the page. A name on its way holds the sentence back. */
+/** One entry of the feed: who did what and when, in a card (`EntryCard`). A name on its way holds the sentence back. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function FeedEntry({ children, closes = false, now, onOpen, onPerson, view }: Props) {
+export function FeedEntry({ children, claim, closes = false, now, onOpen, onPerson, view }: Props) {
   const { muted } = useTheme()
   const marginTop = useFirstLineInset(ROW_AVATAR)
   const { actor } = view
@@ -44,7 +46,8 @@ export function FeedEntry({ children, closes = false, now, onOpen, onPerson, vie
   )
   return (
     // Its height moves with what opens inside it, and so do the entries below.
-    <Animated.View layout={spring} style={styles.entry}>
+    <Animated.View layout={spring}>
+      {claim}
       <View style={[styles.head, closes && styles.room]}>
         <PressableButton
           accessibilityElementsHidden={!linked}
@@ -81,8 +84,8 @@ export function FeedEntry({ children, closes = false, now, onOpen, onPerson, vie
   )
 }
 
-/** Above and below each entry. Android has no line between them, only the space of both. */
-export const ENTRY_SPACE = Platform.OS === 'ios' ? 14 : 12
+/** Above and below the words of an entry. */
+export const ENTRY_SPACE = 12
 /** The arrow and the gap before it. */
 export const CLOSE_ROOM = ARROW + 12
 
@@ -90,8 +93,7 @@ const styles = StyleSheet.create({
   // Not as high as the words, or its ripple would be.
   avatar: { alignSelf: 'flex-start', borderRadius: ROW_AVATAR / 2 },
   detail: { fontSize: 13, lineHeight: 18 },
-  entry: { gap: 12, paddingHorizontal: GROUP.margin, paddingVertical: ENTRY_SPACE },
-  head: { flexDirection: 'row', gap: 12 },
-  room: { paddingRight: CLOSE_ROOM },
+  head: { flexDirection: 'row', gap: 12, paddingHorizontal: GROUP.padding, paddingVertical: ENTRY_SPACE },
+  room: { paddingRight: GROUP.padding + CLOSE_ROOM },
   text: { flex: 1, gap: 2 },
 })

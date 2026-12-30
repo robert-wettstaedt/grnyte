@@ -2,7 +2,7 @@ import type { EventCardView, EventReactionBar } from '@grnyte/shared/entities/fe
 import { expect, test } from 'vitest'
 import type { FeedEntity } from '../../rows/entity'
 import { cardOf, READER } from '../stories.fixture'
-import { barsOf } from './bars'
+import { barsOf, firstShown } from './bars'
 
 const reactions = [{ emoji: '🔥', userFk: 2, userName: 'Mara' }]
 const block = { entity: { name: 'Nordblock' }, objectType: 'block', verb: 'create' } as const
@@ -50,4 +50,17 @@ test('a bar without a reaction stays in the list, as its bubble can still be ope
     [1, false],
     [2, false],
   ])
+})
+
+test('the line stands above the first bar that shows', () => {
+  const bar: EventReactionBar = { chips: [], commentCount: 0, eventId: 1, readonly: true, regionFk: 1 }
+  const [chip] = cardOf<FeedEntity>({ ...route(1), id: 1, reactions }).rows[0].bar?.chips ?? []
+  expect(firstShown([{ adds: true, bar: { ...bar, readonly: false } }])).toBe(0)
+  expect(
+    firstShown([
+      { adds: true, bar },
+      { adds: false, bar },
+      { adds: true, bar: { ...bar, chips: [chip] } },
+    ]),
+  ).toBe(2)
 })

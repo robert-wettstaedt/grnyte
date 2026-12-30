@@ -6,15 +6,15 @@ import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
 import { TINT_WASH } from '../../theme/roles'
 import { useTheme } from '../../theme/useTheme'
-import { BADGE, GROUP, groupRow, PICTURE_GAP } from '../../ui/group'
+import { BADGE, GROUP, PICTURE_GAP } from '../../ui/group'
 
-/** The one thing an entry may boast about, at the head of its rows. */
+/** The one thing an entry may boast about, along the top of its card. */
 export function ClaimStrip({ claim }: { claim: CardAccolade }) {
-  const { onTintWash, surface, tint } = useTheme()
+  const { onTintWash, tint } = useTheme()
   const height = 18 * useWindowDimensions().fontScale
   const { key, params } = claimMessage(claim.accolade, claim.name || m.common_unnamed())
   return (
-    <View style={[groupRow(true, false), styles.strip, { backgroundColor: surface }]}>
+    <View style={styles.strip}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: tint, opacity: TINT_WASH }]} />
       <View style={[styles.medal, { height }]}>
         <Icon color={onTintWash} name="award" size={16} />

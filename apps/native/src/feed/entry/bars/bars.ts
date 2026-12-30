@@ -14,3 +14,7 @@ export function barsOf(view: Barred) {
   const own = view.rows.length > 1 ? undefined : all[0]
   return all.map((bar) => ({ adds: bar === own || bar.chips.length > 0, bar }))
 }
+
+/** Which bar shows first. `ReactionBar` also keeps one whose bubble took its last reaction back, which only it knows. */
+export const firstShown = (bars: ReturnType<typeof barsOf>) =>
+  bars.findIndex(({ adds, bar }) => bar.chips.length > 0 || (adds && !bar.readonly))

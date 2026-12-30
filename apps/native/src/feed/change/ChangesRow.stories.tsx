@@ -1,11 +1,10 @@
 import type { EventChangeItem, EventListItem } from '@grnyte/shared/entities/feed/event/item'
 import { stringifyTopoChange, stringifyTopoLines, type TopoAction } from '@grnyte/shared/entities/guidebook/topo/change'
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { ScrollView } from 'react-native'
 import { withNames } from '../../markdown/names/withNames.fixture'
 import { withMedia } from '../../media/stories.fixture'
 import { gradesOf } from '../../route/gradesOf.fixture'
-import { useTheme } from '../../theme/useTheme'
+import { withCard, withPage } from '../card/withCard.fixture'
 import { cardOf, FEED_NOW } from '../entry/stories.fixture'
 import type { FeedEntity } from '../rows/entity'
 import { ChangesRow } from './ChangesRow'
@@ -78,20 +77,10 @@ const meta = {
         change('parent', 'Nordblock', '\u00012'),
       ]),
     ),
-    first: true,
     reader: { gradeOf: gradesOf(GRADES), imperial: false, now: FEED_NOW },
   },
   component: ChangesRow,
-  decorators: [
-    (Story) => {
-      const { background } = useTheme()
-      return (
-        <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: background }}>
-          <Story />
-        </ScrollView>
-      )
-    },
-  ],
+  decorators: [withCard, withPage],
 } satisfies Meta<typeof ChangesRow>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -232,4 +221,3 @@ export const Names: Story = {
 export const Unknown: Story = {
   args: { changed: changedOf(edit(undefined, [change('gradeFk', '1', '16')])) },
 }
-export const LastOfABox: Story = { args: { first: false } }

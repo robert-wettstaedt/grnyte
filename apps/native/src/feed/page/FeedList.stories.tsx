@@ -47,6 +47,9 @@ const ASCENTS = [
   ascent(92, 'Dach'),
 ]
 const SESSION = cardOf<FeedEntity>(...ASCENTS)
+const LONG_SESSION = cardOf<FeedEntity>(
+  ...Array.from({ length: 12 }, (_, index) => ascent(120 + index, `Riss ${index + 1}`)),
+)
 const HOUR_AGO = FEED_NOW - 3_600_000
 const route = (id: number, name: string) =>
   ({
@@ -93,11 +96,10 @@ function Page({ grown, views: first, ...props }: Props) {
       <FeedList
         {...props}
         list={list}
-        renderEntry={(view, last) => (
+        renderEntry={(view) => (
           <FeedCard
             gradeOf={() => '7A'}
             imperial={false}
-            last={last}
             now={FEED_NOW}
             onFollow={nothing}
             onMedia={nothing}
@@ -132,6 +134,8 @@ type Story = StoryObj<typeof meta>
 
 export const Days: Story = {}
 export const Ascents: Story = { args: { views: [VIEWS[0], SESSION, ...VIEWS.slice(6, 9)] } }
+/** Opening and closing the rest moves the entries below. */
+export const LongSession: Story = { args: { views: [LONG_SESSION, ...VIEWS.slice(6, 9)] } }
 export const FirstGrows: Story = {
   args: { grown: cardOf<FeedEntity>(ascent(93, 'Kante'), ...ASCENTS), views: [SESSION, ...VIEWS.slice(6, 9)] },
 }
@@ -168,6 +172,32 @@ export const Edits: Story = {
         parent: { id: 94, type: 'ascent' },
       }),
       edit(block(79, HOUR_AGO - DAY_MS, 'Westblock')),
+    ],
+  },
+}
+const REACTIONS = [
+  { emoji: '🔥', userFk: 2, userName: 'Mira' },
+  { emoji: '💪', userFk: 3, userName: 'Tom' },
+]
+const PROJECT = { days: 41, kind: 'project', sessions: 5 } as const
+/** One of each, for the look of the whole page. */
+export const EveryKind: Story = {
+  args: {
+    views: [
+      cardOf<FeedEntity>(
+        {
+          ...ASCENTS[0],
+          entity: { ...ASCENTS[0].entity, accolade: PROJECT, files: photo('p', 95).entity.files },
+          reactions: REACTIONS,
+        },
+        ASCENTS[1],
+      ),
+      edit(route(75, 'Kante')),
+      cardOf<FeedEntity>({ ...photo('a', 81), reactions: REACTIONS }, photo('b', 82)),
+      cardOf<FeedEntity>({ createdAt: HOUR_AGO, id: 96, objectType: 'user', verb: 'accept' }),
+      cardOf<FeedEntity>(NEW_BLOCK),
+      edit(route(76, 'Dach'), route(77, 'Platte')),
+      cardOf<FeedEntity>({ ...route(97, 'Alte Linie'), entity: { name: 'Alte Linie', places: [] }, verb: 'delete' }),
     ],
   },
 }

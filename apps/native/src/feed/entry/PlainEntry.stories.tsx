@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { ScrollView } from 'react-native'
 import { nothing } from '../../auth/story.harness'
 import { aFile, withMedia } from '../../media/stories.fixture'
-import { useTheme } from '../../theme/useTheme'
+import { withCard, withPage } from '../card/withCard.fixture'
 import type { FeedEntity } from '../rows/entity'
 import { PlainEntry } from './PlainEntry'
 import { cardOf, FEED_NOW } from './stories.fixture'
@@ -32,17 +31,7 @@ const meta = {
     view: cardOf<FeedEntity>({ ...block, verb: 'create' }),
   },
   component: PlainEntry,
-  decorators: [
-    withMedia,
-    (Story) => {
-      const { background } = useTheme()
-      return (
-        <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: background }}>
-          <Story />
-        </ScrollView>
-      )
-    },
-  ],
+  decorators: [withMedia, withCard, withPage],
 } satisfies Meta<typeof PlainEntry>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -63,7 +52,6 @@ export const Deleted: Story = {
 export const WithoutARow: Story = {
   args: { onOpen: undefined, view: cardOf<FeedEntity>({ objectType: 'user', verb: 'leave' }) },
 }
-/** It has no box, so the row that lists the change is one of its own. */
 export const Role: Story = {
   args: {
     onOpen: undefined,

@@ -11,7 +11,6 @@ import type { MediaFile } from '../../media/files'
 import type { GradeOf } from '../../settings/useGradeOf'
 import { useTheme } from '../../theme/useTheme'
 import { BADGE } from '../../ui/group'
-import type { RowPlace } from '../entry/RowsEntry'
 import { ReactionBar } from '../reaction/ReactionBar'
 import type { EntryRow } from '../rows/entity'
 import { NameLine } from '../rows/NameLine'
@@ -32,25 +31,15 @@ export interface AscentReader {
   renderNote: (markdown: string, preview: boolean) => ReactNode
 }
 
-interface Props extends AscentReader, RowPlace {
+interface Props extends AscentReader {
   row: EntryRow
+  single: boolean
 }
 
 /** One ascent of an entry: how it went, the route, its stars and grade, and the note. A tap adds the climber's own take. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function AscentItem({
-  first,
-  gradeOf,
-  imperial,
-  last,
-  onMedia,
-  onReact,
-  onRoute,
-  renderNote,
-  row,
-  single,
-}: Props) {
-  const { muted, surface } = useTheme()
+export function AscentItem({ gradeOf, imperial, onMedia, onReact, onRoute, renderNote, row, single }: Props) {
+  const { muted } = useTheme()
   const [expanded, setExpanded] = useState(false)
   const { ascent, bar, entity, note } = row
   const { height, large } = useNameLine(entity, gradeOf)
@@ -64,17 +53,14 @@ export function AscentItem({
       end={!single && bar && <ReactionBar adds={adds} bar={bar} onReact={(emoji) => onReact(bar.eventId, emoji)} />}
       expanded={expanded}
       files={photosOf(row, single)}
-      first={first}
       foot={
         ascent &&
         (opinionOf(ascent, gradeOf) || conditions) && <Opinion ascent={ascent} facts={conditions} gradeOf={gradeOf} />
       }
-      ground={surface}
       head={
         <NameLine entity={entity} gradeOf={gradeOf} onPress={routeId == null ? undefined : () => onRoute(routeId)} />
       }
       label={spokenAscent(row, gradeOf, imperial)}
-      last={last}
       leading={
         <View {...UNSPOKEN} style={[styles.badge, { height }]}>
           {entity?.ascentType == null ? (

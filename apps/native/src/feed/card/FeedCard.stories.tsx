@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
-import { ScrollView } from 'react-native'
 import { renderNote } from '../../ascents/stories.fixture'
 import { nothing } from '../../auth/story.harness'
-import { useTheme } from '../../theme/useTheme'
 import { cardOf, FEED_NOW } from '../entry/stories.fixture'
 import type { FeedEntity } from '../rows/entity'
 import { FeedCard } from './FeedCard'
+import { withPage } from './withCard.fixture'
 
 const entity: FeedEntity = { ascentType: 'redpoint', climberFk: 1, gradeFk: 16, name: 'Riss', rating: 3, routeId: 1 }
 const createdAt = FEED_NOW - 7_200_000
@@ -24,16 +23,7 @@ const meta = {
     view: cardOf<FeedEntity>({ createdAt, entity, objectType: 'ascent', verb: 'create' }),
   },
   component: FeedCard,
-  decorators: [
-    (Story) => {
-      const { background } = useTheme()
-      return (
-        <ScrollView contentInsetAdjustmentBehavior="automatic" style={{ backgroundColor: background }}>
-          <Story />
-        </ScrollView>
-      )
-    },
-  ],
+  decorators: [withPage],
 } satisfies Meta<typeof FeedCard>
 export default meta
 type Story = StoryObj<typeof meta>

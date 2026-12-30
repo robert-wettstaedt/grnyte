@@ -7,7 +7,7 @@ import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 
 const HEIGHT = 150
 
-/** An entry's photos and videos side by side, from the left edge of its box to the edge of the page. */
+/** An entry's photos and videos side by side to the edge of the card. */
 export function PhotoStrip({ files, onOpen }: { files: MediaFile[]; onOpen: (file: MediaFile) => void }) {
   const { spring } = useLayoutMotion()
   if (files.length === 0) return null
@@ -23,6 +23,6 @@ export function PhotoStrip({ files, onOpen }: { files: MediaFile[]; onOpen: (fil
 }
 
 const styles = StyleSheet.create({
-  content: { gap: 8, paddingHorizontal: GROUP.margin },
-  strip: { marginHorizontal: -GROUP.margin },
+  content: { gap: 8, paddingHorizontal: GROUP.padding },
+  strip: { paddingBottom: 12 },
 })

@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { Platform, StyleSheet, View, type ViewStyle } from 'react-native'
+import { Platform, StyleSheet, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
 import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
-import { BADGE, GROUP, groupRow, PICTURE_GAP, useFirstLine } from '../../ui/group'
+import { BADGE, GROUP, PICTURE_GAP, useFirstLine } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import { PressableRow } from '../../ui/press/PressableRow'
+import { RowLine } from '../rows/RowLine'
 import type { Changed } from './changed'
 import { ChangesSheet } from './ChangesSheet'
 import type { ChangeReader } from './values'
@@ -16,16 +17,13 @@ const IOS = Platform.OS === 'ios'
 
 interface Props {
   changed: readonly Changed[] | undefined
-  /** Nothing stands above it in its box. */
-  first?: boolean
   reader: ChangeReader
-  style?: ViewStyle
 }
 
 /** The last row of an entry about an edit: it opens the list of what changed. Nothing where nothing can be listed. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its states have stories
-export function ChangesRow({ changed = [], first = false, reader, style }: Props) {
-  const { muted, surface, text, tint } = useTheme()
+export function ChangesRow({ changed = [], reader }: Props) {
+  const { muted, text, tint } = useTheme()
   const { fadeInLate, spring } = useLayoutMotion()
   const height = useFirstLine()
   const [open, setOpen] = useState(false)
@@ -33,11 +31,8 @@ export function ChangesRow({ changed = [], first = false, reader, style }: Props
     // Always there, so that only a sync lets the row come in.
     <LayoutAnimationConfig skipEntering>
       {changed.length > 0 && (
-        <Animated.View
-          entering={fadeInLate}
-          layout={spring}
-          style={[groupRow(first, true), { backgroundColor: surface }, style]}
-        >
+        <Animated.View entering={fadeInLate} layout={spring}>
+          <RowLine />
           <PressableRow
             accessibilityLabel={m.events_showChanges()}
             accessibilityRole="button"

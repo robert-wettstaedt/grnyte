@@ -14,14 +14,14 @@ export function PlaceEntry({ onOpen, ...entry }: Props) {
   return (
     <RowsEntry
       {...entry}
-      renderRow={(row, place) => (
+      renderRow={(row, single) => (
         <PlaceItem
-          {...place}
           at={mapOf(row, view)}
           gradeOf={gradeOf}
           onOpen={() => onOpen(row)}
           onReact={onReact}
           row={row}
+          single={single}
           where={whereOf(row, view)}
         />
       )}
