@@ -1,3 +1,4 @@
+import { DASH } from '@grnyte/shared/entities/guidebook/grade/label'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { TopoRoutes } from './TopoRoutes'
 import type { ListedRoute } from './view'
@@ -15,7 +16,7 @@ const route = (number: number, name = `Route ${number}`): ListedRoute => ({
 const meta = {
   args: {
     empty: false,
-    grade: (gradeFk) => (gradeFk == null ? '—' : `6${'ABC'[gradeFk % 3]}`),
+    gradeOf: (gradeFk) => (gradeFk == null ? DASH : `6${'ABC'[gradeFk % 3]}`),
     loading: false,
     marked: undefined,
     onDetails: () => undefined,

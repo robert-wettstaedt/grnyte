@@ -1,3 +1,4 @@
+import { DASH } from '@grnyte/shared/entities/guidebook/grade/label'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { TopoRouteRow } from './TopoRouteRow'
 
@@ -21,6 +22,6 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 export const Marked: Story = { args: { marked: true } }
-export const Ungraded: Story = { args: { grade: '—', gradeFk: undefined } }
+export const Ungraded: Story = { args: { grade: DASH, gradeFk: undefined } }
 export const Hard: Story = { args: { grade: '8A', gradeFk: 20, number: 12 } }
 export const LongName: Story = { args: { name: 'A name that is long enough to need a second line on a phone' } }

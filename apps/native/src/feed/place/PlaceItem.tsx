@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { Icon } from '../../icons/Icon'
+import type { GradeOf } from '../../settings/useGradeOf'
 import { useTheme } from '../../theme/useTheme'
 import { BADGE, GROUP, groupRow, PICTURE_GAP, SEPARATOR, TEXT_START } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
@@ -17,7 +18,7 @@ import { placeKind, spokenPlace } from './rules'
 interface Props extends RowPlace {
   /** Where a new block stands. */
   at?: FeedEntity['geolocation']
-  gradeOf: (id: number) => string | undefined
+  gradeOf: GradeOf
   onOpen: () => void
   onReact: (eventId: number, emoji: string | undefined) => void
   row: EntryRow

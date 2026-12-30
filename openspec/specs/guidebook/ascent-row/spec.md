@@ -71,7 +71,7 @@ neither the climber nor the day.
 #### Scenario: The route has no grade
 
 - **WHEN** a route has neither a grade nor stars
-- **THEN** its row SHALL show the name and the place, and nothing in their stead
+- **THEN** its row SHALL show the name, the place and a grey badge with a dash, and nothing in place of the stars
 
 ### Requirement: An open logbook row shows the climber's opinion
 

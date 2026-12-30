@@ -8,14 +8,14 @@ import { messageByKey } from '../../i18n/byKey'
 import { m } from '../../paraglide/messages'
 import { getLocale } from '../../paraglide/runtime'
 import { ratingWords } from '../../route/ratingWords'
+import type { GradeOf } from '../../settings/useGradeOf'
 import { displayName } from '../../sync/refusal'
 import { roleLabel } from './role'
 import type { TextChange } from './text/runs'
 import type { LineLabel } from './topo/LineLabels'
 
 export interface ChangeReader {
-  /** A grade as it reads in the reader's scale, once the grades have arrived. */
-  gradeOf: (id: number) => string | undefined
+  gradeOf: GradeOf
   /** The reader's units, for a temperature or a distance. */
   imperial: boolean
   now: number

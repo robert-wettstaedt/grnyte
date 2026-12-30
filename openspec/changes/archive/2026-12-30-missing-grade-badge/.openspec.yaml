@@ -1,0 +1,15 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1889
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/app/blocks/**
+  - apps/native/src/ascents/**
+  - apps/native/src/feed/**
+  - apps/native/src/map/explore/results/**
+  - apps/native/src/map/place/list/**
+  - apps/native/src/profile/routes/**
+  - apps/native/src/route/**
+  - apps/native/src/settings/useGradeOf.ts
+  - apps/native/src/topo/viewer/**
+  - apps/native/src/ui/pill/**

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Button, ScrollView } from 'react-native'
 import { ActionButton } from '../../auth/ui/ActionButton'
 import { withMedia } from '../../media/stories.fixture'
+import { gradesOf } from '../../route/gradesOf.fixture'
 import { ROW_TOPO } from '../../topo/drawing/stories.fixture'
 import { GroupPage } from '../../ui/group.fixture'
 import { ProfileSection } from '../ProfileSection'
@@ -30,7 +31,7 @@ const sessions = ({ id }: RouteRow) => `${3 + (id % 5)} sessions`
 const meta = {
   args: {
     count: ROUTES.length,
-    gradeOf: (id) => ({ 16: '6C+', 19: '7A', 21: '8A' })[id],
+    gradeOf: gradesOf({ 16: '6C+', 19: '7A', 21: '8A' }),
     loading: false,
     onAll: () => undefined,
     onOpen: () => undefined,

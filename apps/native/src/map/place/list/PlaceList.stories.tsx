@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-native'
 import { useRef, useState, type ComponentProps } from 'react'
 import { Button, useWindowDimensions, View } from 'react-native'
 import { withMedia } from '../../../media/stories.fixture'
+import { gradesOf } from '../../../route/gradesOf.fixture'
 import { ROW_TOPO, ROW_TOPO_GONE } from '../../../topo/drawing/stories.fixture'
 import { GroupPage } from '../../../ui/group.fixture'
 import type { PlaceLink, RouteLink } from '../body/data/details'
@@ -41,7 +42,7 @@ const inside = (
 ) =>
   insideOf(
     { areas: [], blocks: [], kind, located: true, name: '', routeCount: 0, routes: [], ...rows },
-    { gradeOf: (gradeFk) => (gradeFk === 21 ? '8A' : '6B'), onOpen: nothing },
+    { gradeOf: gradesOf({ 12: '6B', 21: '8A' }), onOpen: nothing },
   )
 
 /** The list with the height it has in the sheet. */

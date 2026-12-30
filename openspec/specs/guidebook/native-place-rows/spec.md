@@ -51,7 +51,7 @@ the route's page, and leaving that page SHALL bring the block back.
 #### Scenario: A route without a grade
 
 - **WHEN** a route has no grade
-- **THEN** its row has no badge
+- **THEN** its row has a grey badge with a dash
 
 #### Scenario: Large text
 
@@ -175,3 +175,24 @@ A screen reader SHALL reach every row of a place in its order, also those that a
 
 - **WHEN** a TalkBack user moves on from the last visible row
 - **THEN** the list scrolls and the next row is read
+
+### Requirement: A route without a grade shows a dash
+
+Wherever the app shows a route's grade as a badge, a route without one SHALL show the badge in the grey of no grade, with a
+dash. A screen reader SHALL say "No grade" for it. While the grades are still on their way there SHALL be neither a dash
+nor these words.
+
+#### Scenario: A route without a grade in the feed
+
+- **WHEN** an entry of the feed names a route without a grade
+- **THEN** a grey badge with a dash stands at the end of its row
+
+#### Scenario: An area in the feed
+
+- **WHEN** an entry of the feed names an area or a block
+- **THEN** its row has no badge
+
+#### Scenario: Cold start
+
+- **WHEN** the app opens on a list of routes and the grades have not been read yet
+- **THEN** no dash shows, and the badges appear together once they are read

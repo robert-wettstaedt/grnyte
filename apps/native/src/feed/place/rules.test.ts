@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest'
+import { gradesOf } from '../../route/gradesOf.fixture'
 import { cardOf } from '../entry/stories.fixture'
 import type { FeedEntity } from '../rows/entity'
 import { mapOf, spokenPlace, whereOf } from './rules'
 
 const route = (name: string, more: Partial<FeedEntity> = {}) => ({
-  entity: { gradeFk: 16, name, places: ['Paese', 'Nordblock'], rating: 2, ...more },
+  entity: { gradeFk: 16, name, places: ['Paese', 'Nordblock'], rating: 2, routeId: 1, ...more },
   objectId: name.length,
   objectType: 'route' as const,
   parent: { id: 5, type: 'block' as const },
@@ -37,12 +38,12 @@ test('several say where they lie when their sentence names no place', () => {
 })
 
 test('a screen reader hears what it is, where, and how it is rated', () => {
-  const gradeOf = (id: number) => (id === 16 ? '7A' : undefined)
+  const gradeOf = gradesOf({ 16: '7A' })
   const said = (view: ReturnType<typeof cardOf<FeedEntity>>, place = '') => spokenPlace(view.rows[0], place, gradeOf)
   expect(said(cardOf<FeedEntity>(route('Riss')), 'Paese, Nordblock')).toBe(
     'Riss, Route, Paese, Nordblock, 2 of 3 stars, 7A',
   )
-  expect(said(cardOf<FeedEntity>(route('', { gradeFk: undefined, rating: 0 })))).toBe('Unnamed, Route')
+  expect(said(cardOf<FeedEntity>(route('', { gradeFk: undefined, rating: 0 })))).toBe('Unnamed, Route, No grade')
   const area = { entity: { name: 'Paese', places: [], sector: true }, objectId: 1, objectType: 'area', verb: 'create' }
   expect(said(cardOf<FeedEntity>(area as Parameters<typeof cardOf<FeedEntity>>[0]))).toBe('Paese, Sector')
 })

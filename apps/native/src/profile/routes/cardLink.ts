@@ -1,13 +1,13 @@
 import type { AscentType } from '../../ascents/types'
 import { routeLink } from '../../route/row/routeLink'
+import type { GradeOf } from '../../settings/useGradeOf'
 import type { CardLink } from '../../ui/kind/CardRow'
 import type { RouteRow } from './routes'
 
 export interface CardOptions {
   /** The line below the name. Left out, where the route lies. */
   detailOf?: (route: RouteRow) => string
-  /** A grade as it reads in the reader's scale, once the grades have arrived. */
-  gradeOf: (gradeFk: number) => string | undefined
+  gradeOf: GradeOf
   onOpen: (id: number) => void
   /** How the climber did on each, by the route's id. */
   types?: ReadonlyMap<number, AscentType>

@@ -4,6 +4,7 @@ import { useState, type ComponentProps } from 'react'
 import { Button, ScrollView } from 'react-native'
 import { nothing } from '../../auth/story.harness'
 import { aFile, withMedia } from '../../media/stories.fixture'
+import { gradesOf } from '../../route/gradesOf.fixture'
 import { useTheme } from '../../theme/useTheme'
 import { cardOf, FEED_NOW, READER } from '../entry/stories.fixture'
 import { Reacting } from '../reaction/Reacting.fixture'
@@ -18,7 +19,7 @@ const SQUARE = { estimated: false, lat: 47.9959, long: 7.8522 }
 
 let id = 0
 const route = (name: string, entity: Partial<FeedEntity> = {}, more: Event = {}): Event => ({
-  entity: { gradeFk: 13, name, places: ['Paese', 'Nordblock'], rating: 2, ...entity },
+  entity: { gradeFk: 13, name, places: ['Paese', 'Nordblock'], rating: 2, routeId: 1, ...entity },
   objectId: ++id,
   objectType: 'route',
   verb: 'create',
@@ -68,7 +69,7 @@ function Growing(props: ComponentProps<typeof PlaceEntry>) {
 
 const meta = {
   args: {
-    gradeOf: (grade) => GRADES[grade],
+    gradeOf: gradesOf(GRADES),
     imperial: false,
     now: FEED_NOW,
     onMedia: nothing,

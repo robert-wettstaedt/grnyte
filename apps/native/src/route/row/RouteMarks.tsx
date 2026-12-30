@@ -6,9 +6,8 @@ import { GradeTag } from '../GradeTag'
 import { Stars } from '../Stars'
 
 interface Props {
-  /** The grade as it reads, once the grades have arrived. */
+  /** The grade as it reads, a dash without one. Left out until the grades have arrived. */
   grade: string | undefined
-  /** Left out, the route has none. */
   gradeFk: null | number | undefined
   rating: number
   /** How the climber the list is about did on it. */
@@ -20,13 +19,12 @@ interface Props {
 export function RouteMarks({ grade, gradeFk, rating, type }: Props) {
   // Large text puts them below the row's words, which start at the left.
   const large = useWindowDimensions().fontScale > LARGE_TEXT
-  const graded = grade != null && gradeFk != null
   return (
     <View style={{ alignItems: large ? 'flex-start' : 'flex-end', gap: 4 }}>
-      {(type || graded) && (
+      {(type || grade != null) && (
         <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
           {type && <TypeBadge type={type} />}
-          {graded && <GradeTag gradeId={gradeFk} label={grade} />}
+          {grade != null && <GradeTag gradeId={gradeFk} label={grade} />}
         </View>
       )}
       <Stars rating={rating} />

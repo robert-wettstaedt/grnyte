@@ -4,6 +4,7 @@ import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
 import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
+import type { GradeOf } from '../../settings/useGradeOf'
 import { useTheme } from '../../theme/useTheme'
 import { LINK_ABOVE, LINK_ROOM, linkSlop } from '../../ui/press/linkRoom'
 import { PressableRow } from '../../ui/press/PressableRow'
@@ -14,8 +15,7 @@ interface Props {
   detail?: string
   /** Without it, an ascent that is gone. */
   entity: Named | undefined
-  /** A grade as it reads in the reader's scale, once the grades have arrived. */
-  gradeOf: (id: number) => string | undefined
+  gradeOf: GradeOf
   /** Makes the name a link of its own. */
   onPress?: () => void
   /** Marks what waits to upload: after the name, in large text after the stars. */
@@ -70,7 +70,7 @@ export function NameLine({ detail, entity, gradeOf, onPress, waiting = false }: 
       </View>
       {(!!rating || grade != null || (large && waiting)) && (
         <View {...UNSPOKEN} style={large ? styles.below : [styles.marks, { minHeight: first }]}>
-          {gradeFk != null && grade != null && (
+          {grade != null && (
             <View style={[styles.grade, { height: first }]}>
               <GradeTag gradeId={gradeFk} label={grade} />
             </View>

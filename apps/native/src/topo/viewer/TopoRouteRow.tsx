@@ -3,6 +3,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { ActionButton } from '../../auth/ui/ActionButton'
 import { m } from '../../paraglide/messages'
+import { gradeWords } from '../../route/gradeWords'
 import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
 import { LARGE_TEXT } from '../../ui/a11y/textScale'
@@ -11,7 +12,8 @@ import { GradePill } from '../../ui/pill/GradePill'
 import { PressableRow } from '../../ui/press/PressableRow'
 
 type Props = {
-  grade: string
+  /** As it reads, a dash without one. Left out until the grades have arrived. */
+  grade: string | undefined
   gradeFk: number | undefined
   /** Its line is the marked one. */
   marked: boolean
@@ -64,7 +66,7 @@ export function TopoRouteRow({
       style={[{ overflow: 'hidden' }, marked && { backgroundColor: selected }]}
     >
       <PressableRow
-        accessibilityLabel={`${number}. ${name}, ${grade}`}
+        accessibilityLabel={[`${number}. ${name}`, gradeWords(grade)].filter(Boolean).join(', ')}
         accessibilityRole="button"
         accessibilityState={{ selected: marked }}
         onPress={onPress}
@@ -116,7 +118,7 @@ export function TopoRouteRow({
           </Text>
         </View>
         <ThemedText style={{ flex: 1, fontSize: 17, lineHeight: 22 }}>{name}</ThemedText>
-        <GradePill gradeId={gradeFk} grows={1.5} label={grade} />
+        {grade != null && <GradePill gradeId={gradeFk} grows={1.5} label={grade} />}
       </PressableRow>
       {/* A row that is marked on arrival is open from the start. */}
       <LayoutAnimationConfig skipEntering>

@@ -26,7 +26,7 @@ The second line SHALL be where the route lies, unless the list says something el
 #### Scenario: Neither grade nor stars
 
 - **WHEN** a route has no grade and no stars
-- **THEN** its row has no badge and three empty stars
+- **THEN** its row has a grey badge with a dash and three empty stars
 
 #### Scenario: Large text
 

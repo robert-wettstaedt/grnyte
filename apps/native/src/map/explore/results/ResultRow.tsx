@@ -1,6 +1,7 @@
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { Icon } from '../../../icons/Icon'
 import { m } from '../../../paraglide/messages'
+import { gradeWords } from '../../../route/gradeWords'
 import { ratingWords } from '../../../route/ratingWords'
 import { RouteMarks } from '../../../route/row/RouteMarks'
 import { ThemedText } from '../../../theme/ThemedText'
@@ -11,7 +12,7 @@ import { PressableRow } from '../../../ui/press/PressableRow'
 import type { Result } from './find'
 
 interface Props {
-  /** A route's grade as it reads. Left out, the route has none. */
+  /** A route's grade as it reads, a dash without one. Left out until the grades have arrived. */
   grade?: string
   /** The last of its list: no line below. */
   last?: boolean
@@ -26,7 +27,12 @@ export function ResultRow({ grade, last = false, onPress, result }: Props) {
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   const name = result.name || m.common_unnamed()
   const rating = result.rating ?? 0
-  const spoken = [name, word, result.where, ...(result.kind === 'route' ? [grade, ratingWords(rating)] : [])]
+  const spoken = [
+    name,
+    word,
+    result.where,
+    ...(result.kind === 'route' ? [gradeWords(grade), ratingWords(rating)] : []),
+  ]
   const marks = result.kind === 'route' && <RouteMarks grade={grade} gradeFk={result.gradeFk} rating={rating} />
   return (
     <PressableRow

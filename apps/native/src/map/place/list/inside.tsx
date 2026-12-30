@@ -1,5 +1,6 @@
 import { m } from '../../../paraglide/messages'
 import { routeLink } from '../../../route/row/routeLink'
+import type { GradeOf } from '../../../settings/useGradeOf'
 import type { CardLink } from '../../../ui/kind/CardRow'
 import type { Details, PlaceLink, RouteLink } from '../body/data/details'
 
@@ -12,8 +13,7 @@ export interface Inside {
 }
 
 interface Options {
-  /** A grade as it reads in the reader's scale, once the grades have arrived. */
-  gradeOf: (gradeFk: number) => string | undefined
+  gradeOf: GradeOf
   onOpen: (link: PlaceLink | RouteLink) => void
 }
 

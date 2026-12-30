@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { NameLine } from '../../feed/rows/NameLine'
 import { useNameLine } from '../../feed/rows/useNameLine'
 import type { MediaFile } from '../../media/files'
+import type { GradeOf } from '../../settings/useGradeOf'
 import { BADGE, useGroupColors } from '../../ui/group'
 import type { AscentAction } from '../row/actions'
 import { OpeningRow } from '../row/opening/OpeningRow'
@@ -22,8 +23,7 @@ interface Props {
   expanded: boolean
   /** The first of its group: round corners above. */
   first?: boolean
-  /** A grade as it reads in the reader's scale, once the grades have arrived. */
-  gradeOf: (id: number) => string | undefined
+  gradeOf: GradeOf
   /** The reader's units: °F in place of °C. */
   imperial: boolean
   /** The last of its group: round corners and no line below. */
@@ -54,7 +54,8 @@ export function LogbookRow({
 }: Props) {
   const { group } = useGroupColors()
   const { route } = ascent
-  const line = useNameLine(route, gradeOf)
+  const named = { ...route, routeId: route.id }
+  const line = useNameLine(named, gradeOf)
   const place = route.places.join(', ')
   const facts = factsOf(ascent, imperial)
   const says = opinionOf(ascent, gradeOf) != null || facts !== ''
@@ -73,7 +74,7 @@ export function LogbookRow({
         )
       }
       ground={group}
-      head={<NameLine detail={place} entity={route} gradeOf={gradeOf} onPress={onRoute} waiting={ascent.pending} />}
+      head={<NameLine detail={place} entity={named} gradeOf={gradeOf} onPress={onRoute} waiting={ascent.pending} />}
       label={spokenLogbook(ascent, gradeOf, imperial)}
       last={last}
       leading={

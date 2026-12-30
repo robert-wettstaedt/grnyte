@@ -14,7 +14,7 @@ import { EditEntry } from './EditEntry'
 type Event = Partial<EventListItem<FeedEntity>>
 const route = (id: number, name: string, more: Event = {}): Event => ({
   changes: [{ columnName: 'name', newValue: name, objectId: undefined, objectType: undefined, oldValue: 'Alte Linie' }],
-  entity: { gradeFk: 13, name, places: ['Paese', 'Nordblock'], rating: 2 },
+  entity: { gradeFk: 13, name, places: ['Paese', 'Nordblock'], rating: 2, routeId: 1 },
   id,
   objectId: id,
   objectType: 'route',
@@ -129,6 +129,7 @@ export const Video: Story = {
           gradeFk: 13,
           name: 'Kante direkt',
           places: ['Paese'],
+          routeId: 1,
         },
         objectId: 'v',
         objectType: 'file',

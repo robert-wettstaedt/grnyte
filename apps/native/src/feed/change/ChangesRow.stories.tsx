@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-native'
 import { ScrollView } from 'react-native'
 import { withNames } from '../../markdown/names/withNames.fixture'
 import { withMedia } from '../../media/stories.fixture'
+import { gradesOf } from '../../route/gradesOf.fixture'
 import { useTheme } from '../../theme/useTheme'
 import { cardOf, FEED_NOW } from '../entry/stories.fixture'
 import type { FeedEntity } from '../rows/entity'
@@ -78,7 +79,7 @@ const meta = {
       ]),
     ),
     first: true,
-    reader: { gradeOf: (id: number) => GRADES[id], imperial: false, now: FEED_NOW },
+    reader: { gradeOf: gradesOf(GRADES), imperial: false, now: FEED_NOW },
   },
   component: ChangesRow,
   decorators: [

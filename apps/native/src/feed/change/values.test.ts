@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { labelOf, spokenChange, valuesOf, type ShortChange } from './values'
 
 const reader = {
-  gradeOf: (id: number) => (id === 99 ? undefined : `7${id}`),
+  gradeOf: (id: null | number | undefined) => (id === 99 ? undefined : `7${id}`),
   imperial: false,
   now: Date.UTC(2026, 11, 28),
 }

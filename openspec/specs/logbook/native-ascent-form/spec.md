@@ -110,7 +110,7 @@ Above its fields the form SHALL show the route's name, its grade as the badge an
 #### Scenario: Nothing known about the route
 
 - **WHEN** the route has no name, no grade and no rating
-- **THEN** the form says that it is unnamed, shows no badge and three empty stars, and a screen reader says that it is not rated yet
+- **THEN** the form says that it is unnamed, shows a grey badge with a dash and three empty stars, and a screen reader says that it has no grade and is not rated yet
 
 #### Scenario: Long name in large text
 

@@ -7,7 +7,7 @@ import { cardOf, FEED_NOW } from '../entry/stories.fixture'
 import type { FeedEntity } from '../rows/entity'
 import { FeedCard } from './FeedCard'
 
-const entity: FeedEntity = { ascentType: 'redpoint', climberFk: 1, gradeFk: 16, name: 'Riss', rating: 3 }
+const entity: FeedEntity = { ascentType: 'redpoint', climberFk: 1, gradeFk: 16, name: 'Riss', rating: 3, routeId: 1 }
 const createdAt = FEED_NOW - 7_200_000
 
 const meta = {
