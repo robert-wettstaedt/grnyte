@@ -202,8 +202,14 @@ const noDynamicPrivateEnv = [
     selector: "ImportExpression[source.value='$env/static/private']",
   },
 ]
+/** A phone's region says nothing about the units a person chose: `useReader()` knows both. */
+const noPhoneUnits = {
+  message: 'Take `imperial` from `useReader()`, which follows the units setting.',
+  selector:
+    ":matches(ImportSpecifier[imported.name='isImperialRegion'], MemberExpression[property.name='isImperialRegion'])",
+}
 /** What every block of the native app keeps, because a later block replaces the options of an earlier one. */
-const nativeSyntax = [...noDrizzleMassAssignment, ...noDynamicPrivateEnv, ...noMessageAtLoad]
+const nativeSyntax = [...noDrizzleMassAssignment, ...noDynamicPrivateEnv, ...noMessageAtLoad, noPhoneUnits]
 const SECRET_KEY_READERS = [
   'apps/web/src/lib/auth/session/authServer.server.ts',
   'apps/web/src/lib/infra/db/connection/supabaseAdmin.server.ts',
@@ -385,6 +391,13 @@ export default defineConfig(
     files: OLD_LISTS,
     rules: {
       'no-restricted-syntax': ['error', ...nativeSyntax],
+    },
+  },
+  {
+    // The one file allowed to ask for the region's units: it is what `noPhoneUnits` points everybody else at.
+    files: ['apps/native/src/account/reader.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', ...nativeSyntax.filter((rule) => rule !== noPhoneUnits), ...noOldList],
     },
   },
   {

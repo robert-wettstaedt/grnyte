@@ -16,7 +16,7 @@ interface SampleProps {
 const meta = {
   render: ({ line, waiting = false }) => (
     <View>
-      <DistanceLine {...wordsOf(line, waiting)} onAsk={nothing} />
+      <DistanceLine {...wordsOf(line, waiting, false)} onAsk={nothing} />
       <ThemedText style={{ padding: 16 }}>What stands below the line</ThemedText>
     </View>
   ),
@@ -46,7 +46,7 @@ function Steps() {
   const { line, waiting } = STEPS[step % STEPS.length]
   return (
     <View>
-      <DistanceLine {...wordsOf(line, waiting)} onAsk={nothing} />
+      <DistanceLine {...wordsOf(line, waiting, false)} onAsk={nothing} />
       <Button onPress={() => setStep(step + 1)} title="Next state" />
     </View>
   )
