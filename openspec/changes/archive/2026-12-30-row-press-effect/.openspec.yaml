@@ -1,0 +1,21 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1886
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/ui/press/**
+  - apps/native/src/ui/kind/LinkRow.tsx
+  - apps/native/src/route/section/SeeAllRow.tsx
+  - apps/native/src/route/page/DrawRow.tsx
+  - apps/native/src/map/place/body/coordinates/CoordinatesRow.tsx
+  - apps/native/src/map/location/line/DistanceLine.tsx
+  - apps/native/src/map/explore/results/**
+  - apps/native/src/map/layers/credits/CreditsSheet.tsx
+  - apps/native/src/markdown/CollapsibleMarkdown.tsx
+  - apps/native/src/ascents/row/AscentRow.tsx
+  - apps/native/src/ascents/row/opening/ToggleRow.tsx
+  - apps/native/src/topo/viewer/TopoRouteRow.tsx
+  - apps/native/src/feed/change/**
+  - apps/native/src/feed/entry/**
+  - apps/native/src/feed/place/PlaceItem.tsx
+  - apps/native/src/feed/rows/NameLine.tsx

@@ -1,9 +1,11 @@
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Linking, StyleSheet, Text, View } from 'react-native'
 import { UNSPOKEN } from '../../ascents/row/opening/ToggleRow'
 import { TypeBadge } from '../../ascents/row/TypeBadge'
 import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
+import { LINK_ROOM, linkSlop } from '../../ui/press/linkRoom'
+import { PressableRow } from '../../ui/press/PressableRow'
 import { LineLabels } from './topo/LineLabels'
 import type { Part } from './values'
 
@@ -20,14 +22,14 @@ export function ChangeValue({ old = false, part }: Props) {
   if (part.kind === 'link')
     return (
       // Not on the text: Android tells TalkBack of no link that is the whole text.
-      <Pressable
+      <PressableRow
         accessibilityRole="link"
-        hitSlop={11}
+        hitSlop={linkSlop(11, 11)}
         onPress={() => void Linking.openURL(part.url).catch(() => undefined)}
-        style={styles.side}
+        style={[styles.side, LINK_ROOM]}
       >
-        {({ pressed }) => <Text style={[styles.text, { color: tint }, pressed && styles.pressed]}>{part.text}</Text>}
-      </Pressable>
+        <Text style={[styles.text, { color: tint }]}>{part.text}</Text>
+      </PressableRow>
     )
   return (
     <View {...UNSPOKEN} style={styles.side}>
@@ -43,7 +45,6 @@ export function ChangeValue({ old = false, part }: Props) {
 }
 
 const styles = StyleSheet.create({
-  pressed: { opacity: 0.5 },
   side: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 8 },
   text: { flexShrink: 1, fontSize: 16, lineHeight: 22 },
 })

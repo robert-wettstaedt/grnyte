@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Platform, Pressable, StyleSheet, View, type ViewStyle } from 'react-native'
+import { Platform, StyleSheet, View, type ViewStyle } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
@@ -7,6 +7,7 @@ import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
 import { BADGE, GROUP, groupRow, PICTURE_GAP, useFirstLine } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
+import { PressableRow } from '../../ui/press/PressableRow'
 import type { Changed } from './changed'
 import { ChangesSheet } from './ChangesSheet'
 import type { ChangeReader } from './values'
@@ -24,11 +25,10 @@ interface Props {
 /** The last row of an entry about an edit: it opens the list of what changed. Nothing where nothing can be listed. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its states have stories
 export function ChangesRow({ changed = [], first = false, reader, style }: Props) {
-  const { muted, selected, surface, text, tint } = useTheme()
+  const { muted, surface, text, tint } = useTheme()
   const { fadeInLate, spring } = useLayoutMotion()
   const height = useFirstLine()
   const [open, setOpen] = useState(false)
-  const [pressed, setPressed] = useState(false)
   return (
     // Always there, so that only a sync lets the row come in.
     <LayoutAnimationConfig skipEntering>
@@ -36,15 +36,12 @@ export function ChangesRow({ changed = [], first = false, reader, style }: Props
         <Animated.View
           entering={fadeInLate}
           layout={spring}
-          style={[groupRow(first, true), { backgroundColor: pressed && IOS ? selected : surface }, style]}
+          style={[groupRow(first, true), { backgroundColor: surface }, style]}
         >
-          <Pressable
+          <PressableRow
             accessibilityLabel={m.events_showChanges()}
             accessibilityRole="button"
-            android_ripple={{ color: selected }}
             onPress={() => setOpen(true)}
-            onPressIn={() => setPressed(true)}
-            onPressOut={() => setPressed(false)}
             style={styles.row}
             testID="showChanges"
           >
@@ -55,7 +52,7 @@ export function ChangesRow({ changed = [], first = false, reader, style }: Props
             <View style={[styles.words, { minHeight: height }]}>
               <ThemedText style={[styles.text, { color: IOS ? tint : text }]}>{m.events_showChanges()}</ThemedText>
             </View>
-          </Pressable>
+          </PressableRow>
         </Animated.View>
       )}
       {/* Apart from the row: it closes when a sync takes the row away, and stays closed when the row comes back. */}

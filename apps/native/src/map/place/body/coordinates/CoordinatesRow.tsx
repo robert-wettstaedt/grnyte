@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import Animated, { FadeIn, FadeOut, LayoutAnimationConfig } from 'react-native-reanimated'
 import { Icon } from '../../../../icons/Icon'
 import { m } from '../../../../paraglide/messages'
 import { ThemedText } from '../../../../theme/ThemedText'
 import { useTheme } from '../../../../theme/useTheme'
+import { PressableRow } from '../../../../ui/press/PressableRow'
 
 interface Props {
   /** For a moment after a tap. */
@@ -20,13 +21,13 @@ const ICON = 20
 
 /** Coordinates that a tap copies. The icon says so and then that it happened. */
 export function CoordinatesRow({ copied, onCopy, words }: Props) {
-  const { border, muted, selected, text } = useTheme()
+  const { border, muted, text } = useTheme()
   return (
-    <Pressable
+    <PressableRow
       accessibilityLabel={`${m.parking_copyCoordinates()}, ${words}`}
       accessibilityRole="button"
       onPress={onCopy}
-      style={({ pressed }) => [styles.row, { borderColor: border }, pressed && { backgroundColor: selected }]}
+      style={[styles.row, { borderColor: border }]}
       testID="coordinates"
     >
       {/* Larger, a half of it is wider than the row, and its comma stands on a line of its own. */}
@@ -41,7 +42,7 @@ export function CoordinatesRow({ copied, onCopy, words }: Props) {
           </Animated.View>
         </LayoutAnimationConfig>
       </View>
-    </Pressable>
+    </PressableRow>
   )
 }
 

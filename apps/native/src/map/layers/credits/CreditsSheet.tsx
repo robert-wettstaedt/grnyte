@@ -1,6 +1,8 @@
-import { Linking, Pressable, ScrollView, Text } from 'react-native'
+import { Linking, ScrollView, Text } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ThemedText } from '../../../theme/ThemedText'
+import { LINK_ROOM } from '../../../ui/press/linkRoom'
+import { PressableRow } from '../../../ui/press/PressableRow'
 import { parseCredit } from './credit'
 
 const OSM_CREDIT = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -50,9 +52,9 @@ export function CreditsSheet({ credits }: Props) {
         return whole == null ? (
           text
         ) : (
-          <Pressable key={credit} {...linkTo(whole)}>
+          <PressableRow key={credit} {...linkTo(whole)} style={LINK_ROOM}>
             {text}
-          </Pressable>
+          </PressableRow>
         )
       })}
     </ScrollView>

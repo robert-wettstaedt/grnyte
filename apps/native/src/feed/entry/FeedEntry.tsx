@@ -6,6 +6,8 @@ import { Avatar, ROW_AVATAR } from '../../profile/Avatar'
 import { useTheme } from '../../theme/useTheme'
 import { GROUP, useFirstLineInset } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
+import { LINK_ROOM } from '../../ui/press/linkRoom'
+import { PressableRow } from '../../ui/press/PressableRow'
 import { Sentence } from './sentence/Sentence'
 import { detailOf, sentenceOf, spokenEntry, type EntryView } from './sentence/words'
 
@@ -62,15 +64,15 @@ export function FeedEntry({ children, closes = false, now, onOpen, onPerson, vie
             {words}
           </View>
         ) : (
-          <Pressable
+          <PressableRow
             accessibilityLabel={spokenEntry(parts, detail)}
             accessibilityRole="link"
             onPress={onOpen}
-            style={({ pressed }) => [styles.text, pressed && styles.pressed]}
+            style={[styles.text, LINK_ROOM]}
             testID="entryLink"
           >
             {words}
-          </Pressable>
+          </PressableRow>
         )}
       </View>
       {children}

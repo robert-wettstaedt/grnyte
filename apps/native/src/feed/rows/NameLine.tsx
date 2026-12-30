@@ -1,10 +1,12 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { UNSPOKEN } from '../../ascents/row/opening/ToggleRow'
 import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
 import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
 import { useTheme } from '../../theme/useTheme'
+import { LINK_ABOVE, LINK_ROOM, linkSlop } from '../../ui/press/linkRoom'
+import { PressableRow } from '../../ui/press/PressableRow'
 import { useNameLine, type Named } from './useNameLine'
 
 interface Props {
@@ -31,7 +33,6 @@ export function NameLine({ detail, entity, gradeOf, onPress, waiting = false }: 
       {entity == null ? m.common_ascent() : name || m.common_unnamed()}
     </Text>
   )
-  const box = [styles.name, { minHeight: first }]
   const cloud = waiting && (
     <View {...UNSPOKEN}>
       <Icon color={muted} name="cloud-off" size={16} />
@@ -46,18 +47,18 @@ export function NameLine({ detail, entity, gradeOf, onPress, waiting = false }: 
       <View style={large ? undefined : styles.words}>
         <View style={styles.first}>
           {onPress == null ? (
-            <View {...UNSPOKEN} style={box}>
+            <View {...UNSPOKEN} style={[styles.name, { minHeight: first }]}>
               {words}
             </View>
           ) : (
-            <Pressable
+            <PressableRow
               accessibilityRole="link"
-              hitSlop={{ bottom: 13, left: 8, right: 8, top: 13 }}
+              hitSlop={linkSlop(13, 8)}
               onPress={onPress}
-              style={({ pressed }) => [box, pressed && styles.pressed]}
+              style={[styles.name, LINK_ROOM, { minHeight: first + 2 * LINK_ABOVE }]}
             >
               {words}
-            </Pressable>
+            </PressableRow>
           )}
           {!large && cloud}
         </View>
@@ -92,7 +93,6 @@ const styles = StyleSheet.create({
   line: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   marks: { alignItems: 'flex-end', gap: 2, justifyContent: 'center' },
   name: { flexShrink: 1, justifyContent: 'center' },
-  pressed: { opacity: 0.6 },
   text: { fontSize: 16, fontWeight: '600', lineHeight: 22 },
   top: { alignItems: 'flex-start' },
   words: { flex: 1, gap: 2 },

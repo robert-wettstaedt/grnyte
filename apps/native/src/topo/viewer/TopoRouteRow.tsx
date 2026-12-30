@@ -1,5 +1,5 @@
 import { getGradeBand, getGradeColor, GRADE_TEXT_COLORS, UNGRADED_TEXT_COLOR } from '@grnyte/shared/theme/colors'
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { ActionButton } from '../../auth/ui/ActionButton'
 import { m } from '../../paraglide/messages'
@@ -8,6 +8,7 @@ import { useTheme } from '../../theme/useTheme'
 import { LARGE_TEXT } from '../../ui/a11y/textScale'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import { GradePill } from '../../ui/pill/GradePill'
+import { PressableRow } from '../../ui/press/PressableRow'
 
 type Props = {
   grade: string
@@ -51,7 +52,7 @@ export function TopoRouteRow({
   onPress,
   separated,
 }: Props) {
-  const { fill, muted, selected } = useTheme()
+  const { muted, selected } = useTheme()
   const motion = useLayoutMotion()
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   const band = getGradeBand(gradeFk)
@@ -62,24 +63,19 @@ export function TopoRouteRow({
       onLayout={({ nativeEvent }) => onLayout?.(nativeEvent.layout)}
       style={[{ overflow: 'hidden' }, marked && { backgroundColor: selected }]}
     >
-      <Pressable
+      <PressableRow
         accessibilityLabel={`${number}. ${name}, ${grade}`}
         accessibilityRole="button"
         accessibilityState={{ selected: marked }}
-        android_ripple={{ color: fill }}
         onPress={onPress}
-        style={({ pressed }) => [
-          {
-            alignItems: 'center',
-            flexDirection: 'row',
-            gap: 12,
-            minHeight: 48,
-            paddingHorizontal: 16,
-            paddingVertical: 8,
-          },
-          // Android answers a press with its ripple.
-          pressed && process.env.EXPO_OS !== 'android' && { backgroundColor: fill },
-        ]}
+        style={{
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: 12,
+          minHeight: 48,
+          paddingHorizontal: 16,
+          paddingVertical: 8,
+        }}
         testID={`topoRoute-${number}`}
       >
         {separated && (
@@ -121,7 +117,7 @@ export function TopoRouteRow({
         </View>
         <ThemedText style={{ flex: 1, fontSize: 17, lineHeight: 22 }}>{name}</ThemedText>
         <GradePill gradeId={gradeFk} grows={1.5} label={grade} />
-      </Pressable>
+      </PressableRow>
       {/* A row that is marked on arrival is open from the start. */}
       <LayoutAnimationConfig skipEntering>
         {marked && (
