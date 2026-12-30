@@ -1,7 +1,7 @@
 import { rowWhere } from '@grnyte/shared/queue/queue'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import { awaitsServer } from '../../../forms/row/serverCopy'
-import { isType } from '../../ascent'
+import { typeOf } from '../../ascent'
 import type { AscentType } from '../../types'
 import { readAscentRoute } from './ascentRoute'
 
@@ -78,6 +78,6 @@ export function toEditedAscent({
   // As in the rows: a type a later version adds reads as a try.
   return {
     ...ascent,
-    values: { dateTime, gradeFk, humidity, notes, rating, temperature, type: isType(type) ? type : 'attempt' },
+    values: { dateTime, gradeFk, humidity, notes, rating, temperature, type: typeOf(type) },
   }
 }

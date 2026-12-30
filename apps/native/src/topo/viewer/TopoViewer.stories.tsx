@@ -28,6 +28,10 @@ const meta = {
     onMap: () => undefined,
     onTopo: () => {},
     topoId: 1,
+    types: new Map([
+      [101, 'flash'],
+      [103, 'attempt'],
+    ]),
   },
   component: TopoViewer,
   decorators: [withMedia],

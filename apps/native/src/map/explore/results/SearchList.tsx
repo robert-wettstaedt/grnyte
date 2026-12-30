@@ -1,4 +1,5 @@
 import { usePowerSync, useQuery } from '@powersync/react'
+import { useOwnTypes } from '../../../ascents/own/useOwnTypes'
 import { useGradeOf } from '../../../settings/useGradeOf'
 import { readOf } from '../../../sync/read/readOf'
 import { usePlacesOpen } from '../../place/places'
@@ -26,6 +27,7 @@ export function SearchList({ announce, heading, onLeave, onPick, scrolled }: Pro
   const { goTo, open } = usePlacesOpen()
   const db = usePowerSync()
   const gradeOf = useGradeOf()
+  const types = useOwnTypes()
   const recents = useQuery<{ id: string; text: string }>(RECENTS_SQL)
   if (found.state === 'recents') {
     // Until they are read, nobody knows that there are none.
@@ -58,6 +60,7 @@ export function SearchList({ announce, heading, onLeave, onPick, scrolled }: Pro
       results={found.results}
       scrolled={scrolled}
       state={found.state}
+      types={types}
     />
   )
 }

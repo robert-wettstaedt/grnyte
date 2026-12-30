@@ -24,6 +24,7 @@ const meta = {
     onPress: () => undefined,
     padding: 0,
     routes: [route(1), route(2, ''), route(3)],
+    types: new Map([[2, 'redpoint']]),
   },
   component: TopoRoutes,
 } satisfies Meta<typeof TopoRoutes>

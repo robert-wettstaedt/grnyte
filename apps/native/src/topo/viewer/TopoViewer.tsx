@@ -2,6 +2,7 @@ import { toSheetNav } from '@grnyte/shared/navigation/siblings'
 import { useState, type ReactNode } from 'react'
 import { StatusBar } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import type { AscentType } from '../../ascents/types'
 import { LoadingScreen } from '../../loading/screen/LoadingScreen'
 import { m } from '../../paraglide/messages'
 import type { GradeOf } from '../../settings/useGradeOf'
@@ -33,11 +34,13 @@ type Props = {
   /** The height of a header that lies over the page. Without one, the top inset. */
   top?: number
   topoId: number
+  /** How the reader did on each route, by its id. */
+  types: ReadonlyMap<number, AscentType>
 }
 
 /** A topo: its photo with the route lines, and the routes in a sheet that makes room for it. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules are view.test.ts, drawn by its stories
-export function TopoViewer({ bar, found, gradeOf, onDetails, onMap, onTopo, route, top, topoId }: Props) {
+export function TopoViewer({ bar, found, gradeOf, onDetails, onMap, onTopo, route, top, topoId, types }: Props) {
   const { aspect, empty, facts, lines, listed, position, routes, topo, topos } = viewOf(found, topoId)
   const nav = toSheetNav(
     topos.map(({ id }) => ({ id, name: '' })),
@@ -109,6 +112,7 @@ export function TopoViewer({ bar, found, gradeOf, onDetails, onMap, onTopo, rout
                   onPress={(routeId) => setMarked(pressed(lines, routeId, marked))}
                   padding={padding}
                   routes={routes}
+                  types={types}
                 />
               </Stepped>
             )}

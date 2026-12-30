@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ComponentRef, type RefObject } from 'react'
 import { ScrollView, Text } from 'react-native'
+import type { AscentType } from '../../ascents/types'
 import { useReducedMotion } from '../../loading/reducedMotion'
 import { RowPlaceholders } from '../../loading/row/RowPlaceholders'
 import { m } from '../../paraglide/messages'
@@ -25,13 +26,26 @@ type Props = {
   /** How much of the list lies below the window's edge. */
   padding: number
   routes: ListedRoute[]
+  /** How the reader did on each route, by its id. */
+  types: ReadonlyMap<number, AscentType>
 }
 
 type Row = { height: number; y: number }
 
 /** The routes drawn on a topo. A marked one that is out of view is scrolled into it. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rule is view.test.ts, drawn by its stories
-export function TopoRoutes({ empty, gradeOf, loading, marked, onDetails, onMap, onPress, padding, routes }: Props) {
+export function TopoRoutes({
+  empty,
+  gradeOf,
+  loading,
+  marked,
+  onDetails,
+  onMap,
+  onPress,
+  padding,
+  routes,
+  types,
+}: Props) {
   const { muted } = useTheme()
   const still = useReducedMotion()
   const list = useRef<ComponentRef<typeof ScrollView>>(null)
@@ -75,6 +89,7 @@ export function TopoRoutes({ empty, gradeOf, loading, marked, onDetails, onMap, 
           onMap={onMap}
           onPress={() => onPress(route.id)}
           separated={index > 0}
+          type={types.get(route.id)}
         />
       ))}
     </ScrollView>

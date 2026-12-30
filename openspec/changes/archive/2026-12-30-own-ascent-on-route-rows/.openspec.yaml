@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1927
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/app/blocks/**
+  - apps/native/src/ascents/**
+  - apps/native/src/map/explore/**
+  - apps/native/src/map/place/**
+  - apps/native/src/markdown/names/watchOnce*
+  - apps/native/src/route/row/**
+  - apps/native/src/topo/viewer/**
+  - apps/native/src/ui/pill/GradePill.tsx

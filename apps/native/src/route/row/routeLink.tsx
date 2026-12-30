@@ -9,7 +9,7 @@ import { RouteMarks } from './RouteMarks'
 interface Options extends Pick<CardLink, 'detail' | 'photoComing'> {
   gradeOf: GradeOf
   onPress: () => void
-  /** How the climber the list is about did on it. */
+  /** How the reader, or the climber the list is about, did on it. */
   type?: AscentType
 }
 

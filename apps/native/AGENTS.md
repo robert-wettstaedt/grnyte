@@ -120,7 +120,8 @@ By concern, no barrels:
   layers and credits routes (`LayersPage`, `CreditsPage`, `useMapSheet`): Explore's take the open place's sheet away.
   `src/route/form/` edits a route, from the more menu of its page, and is built from `src/forms/` itself.
 - `src/ascents/`: an ascent as every screen reads and draws it: the read (`ascent.ts`), how a type looks and reads
-  (`types.ts`, the form's tiles too), the row that opens in place (`row/AscentRow.tsx`) and asks before a delete
+  (`types.ts`, the form's tiles too), how the reader did on each route (`useOwnTypes()`, which every list of routes in the
+  guidebook hands its rows as `type`), the row that opens in place (`row/AscentRow.tsx`) and asks before a delete
   (`row/askDelete.ts`), the same row for a list of one climber's own, which leads with the route
   (`logbook/LogbookRow.tsx`), the signed-in person's ascents by day with their routes (`logbook/useLogbook.ts`) and as the
   profile page's lines (`logbook/page/`), the list both kinds of page show (`list/`, with a route's filter), the read of a

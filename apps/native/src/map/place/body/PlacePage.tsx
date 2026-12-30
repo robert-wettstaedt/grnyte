@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReader } from '../../../account/useReader'
+import { useOwnTypes } from '../../../ascents/own/useOwnTypes'
 import { m } from '../../../paraglide/messages'
 import { useGradeOf } from '../../../settings/useGradeOf'
 import { kindOf } from '../../../ui/kind/kind'
@@ -43,6 +44,7 @@ export function PlacePage({ current, id, place }: Props) {
   const heard = useIsFocused() && front
   const { found } = useExplore()
   const gradeOf = useGradeOf()
+  const types = useOwnTypes()
   const { imperial, ready } = useReader()
   const insets = useSafeAreaInsets()
   const [viewport, setViewport] = useState(0)
@@ -72,7 +74,7 @@ export function PlacePage({ current, id, place }: Props) {
       <PlaceList
         end={16 + (floats(surface, Platform.OS) ? 0 : insets.bottom)}
         id={id}
-        inside={details ? insideOf(details, { gradeOf, onOpen }) : undefined}
+        inside={details ? insideOf(details, { gradeOf, onOpen, types }) : undefined}
         onLayout={({ nativeEvent }) => setViewport(nativeEvent.layout.height)}
         scrolls={scrolls}
         // Or its first row would show below the header, in the space of the system's own bar. And Android's one list would

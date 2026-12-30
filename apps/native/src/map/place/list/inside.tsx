@@ -1,3 +1,4 @@
+import type { AscentType } from '../../../ascents/types'
 import { m } from '../../../paraglide/messages'
 import { routeLink } from '../../../route/row/routeLink'
 import type { GradeOf } from '../../../settings/useGradeOf'
@@ -15,13 +16,17 @@ export interface Inside {
 interface Options {
   gradeOf: GradeOf
   onOpen: (link: PlaceLink | RouteLink) => void
+  /** How the reader did on each route, by its id. */
+  types: ReadonlyMap<number, AscentType>
 }
 
 /** What a place holds: a block its routes, an area the areas in it or else its blocks. */
-export function insideOf({ areas, blocks, kind, routes }: Details, { gradeOf, onOpen }: Options) {
+export function insideOf({ areas, blocks, kind, routes }: Details, { gradeOf, onOpen, types }: Options) {
   const placeRow = (link: PlaceLink) => ({ ...link, onPress: () => onOpen(link) })
   if (kind === 'block') {
-    const links = routes.map((link) => routeLink(link, { gradeOf, onPress: () => onOpen(link) }))
+    const links = routes.map((link) =>
+      routeLink(link, { gradeOf, onPress: () => onOpen(link), type: types.get(link.id) }),
+    )
     return groupOf(true, links, m.common_routes())
   }
   // Sectors can stand among them, so those rows say which.

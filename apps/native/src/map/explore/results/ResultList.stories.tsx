@@ -22,6 +22,7 @@ const meta = {
     query: 'egg',
     results: RESULTS,
     state: 'results',
+    types: new Map([[2, 'flash']]),
   },
   component: ResultList,
   decorators: [

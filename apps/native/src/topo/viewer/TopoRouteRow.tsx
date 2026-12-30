@@ -1,9 +1,11 @@
 import { getGradeBand, getGradeColor, GRADE_TEXT_COLORS, UNGRADED_TEXT_COLOR } from '@grnyte/shared/theme/colors'
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
+import { ASCENT_TYPES, type AscentType } from '../../ascents/types'
 import { ActionButton } from '../../auth/ui/ActionButton'
 import { m } from '../../paraglide/messages'
 import { gradeWords } from '../../route/gradeWords'
+import { TypeMark } from '../../route/row/TypeMark'
 import { ThemedText } from '../../theme/ThemedText'
 import { useTheme } from '../../theme/useTheme'
 import { LARGE_TEXT } from '../../ui/a11y/textScale'
@@ -28,8 +30,12 @@ type Props = {
   onPress: () => void
   /** A line above it, from where the names start: every row but the first. */
   separated: boolean
+  /** How the reader did on it. */
+  type?: AscentType
 }
 
+/** The most the grade and the icon beside it grow with the system's text size. */
+const GROWS = 1.5
 /** Where the names start. */
 const INDENT = 56
 /** A button at the usual text size. Its own height comes a frame late, and the row would open in two steps. */
@@ -38,7 +44,7 @@ const BUTTON = process.env.EXPO_OS === 'android' ? 48 : 34
 const BELOW = process.env.EXPO_OS === 'android' ? 4 : 12
 
 /**
- * A route drawn on the photo: its number as on its line, its name and its grade. A press marks the line, and the row
+ * A route drawn on the photo: its number as on its line, its name, how the reader did and its grade. A press marks the line, and the row
  * opens for its buttons.
  */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
@@ -53,6 +59,7 @@ export function TopoRouteRow({
   onMap,
   onPress,
   separated,
+  type,
 }: Props) {
   const { muted, selected } = useTheme()
   const motion = useLayoutMotion()
@@ -66,7 +73,9 @@ export function TopoRouteRow({
       style={[{ overflow: 'hidden' }, marked && { backgroundColor: selected }]}
     >
       <PressableRow
-        accessibilityLabel={[`${number}. ${name}`, gradeWords(grade)].filter(Boolean).join(', ')}
+        accessibilityLabel={[`${number}. ${name}`, type && ASCENT_TYPES[type].went(), gradeWords(grade)]
+          .filter(Boolean)
+          .join(', ')}
         accessibilityRole="button"
         accessibilityState={{ selected: marked }}
         onPress={onPress}
@@ -118,7 +127,10 @@ export function TopoRouteRow({
           </Text>
         </View>
         <ThemedText style={{ flex: 1, fontSize: 17, lineHeight: 22 }}>{name}</ThemedText>
-        {grade != null && <GradePill gradeId={gradeFk} grows={1.5} label={grade} />}
+        <View style={{ alignItems: 'center', flexDirection: 'row' }}>
+          <TypeMark grows={GROWS} type={type} />
+          {grade != null && <GradePill gradeId={gradeFk} grows={GROWS} label={grade} />}
+        </View>
       </PressableRow>
       {/* A row that is marked on arrival is open from the start. */}
       <LayoutAnimationConfig skipEntering>

@@ -64,7 +64,9 @@ export const ASCENTS_SQL = `select ${ASCENT_COLUMNS}
 export const ASCENT_ROUTE_SQL = 'select route_fk from ascents where nid = ?'
 
 const given = <T>(value: null | T | undefined) => value ?? undefined
-export const isType = (type: string): type is AscentType => type in ASCENT_STATUS_COLORS
+const isType = (type: string): type is AscentType => type in ASCENT_STATUS_COLORS
+/** A type a later version adds reads as a try, so that the row still shows. */
+export const typeOf = (type: string): AscentType => (isType(type) ? type : 'attempt')
 
 /** `membersSynced`: every person the device may hold has arrived, so a name that is missing now never comes. */
 export const toAscent = (record: AscentRecord, membersSynced: boolean): Ascent => ({
@@ -81,8 +83,7 @@ export const toAscent = (record: AscentRecord, membersSynced: boolean): Ascent =
   rating: given(record.rating),
   regionFk: record.region_fk,
   temperature: given(record.temperature),
-  // A type a later version adds reads as a try, so that the row still shows.
-  type: isType(record.type) ? record.type : 'attempt',
+  type: typeOf(record.type),
   uuid: record.id,
 })
 

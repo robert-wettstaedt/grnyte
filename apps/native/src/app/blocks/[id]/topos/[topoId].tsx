@@ -1,6 +1,7 @@
 import { useQuery } from '@powersync/react'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useHeaderHeight } from 'expo-router/react-navigation'
+import { useOwnTypes } from '../../../../ascents/own/useOwnTypes'
 import { useShowOnMap } from '../../../../map/place/places'
 import { BarTitle } from '../../../../media/viewer/bar/BarTitle'
 import { m } from '../../../../paraglide/messages'
@@ -17,6 +18,7 @@ export default function Topo() {
   const { data, isLoading } = useQuery<BlockToposRow>(sql, parameters)
   const settled = useSettled()
   const gradeOf = useGradeOf()
+  const types = useOwnTypes()
   // The system's header lies over the page.
   const top = useHeaderHeight()
   const router = useRouter()
@@ -34,6 +36,7 @@ export default function Topo() {
       route={Number(route)}
       top={top}
       topoId={Number(topoId)}
+      types={types}
     />
   )
 }

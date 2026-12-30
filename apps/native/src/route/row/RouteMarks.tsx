@@ -1,9 +1,9 @@
 import { useWindowDimensions, View } from 'react-native'
-import { TypeBadge } from '../../ascents/row/TypeBadge'
 import type { AscentType } from '../../ascents/types'
-import { LARGE_TEXT } from '../../ui/a11y/textScale'
-import { GradeTag } from '../GradeTag'
+import { LARGE_TEXT, MAX_TEXT_SCALE } from '../../ui/a11y/textScale'
+import { GradePill } from '../../ui/pill/GradePill'
 import { Stars } from '../Stars'
+import { TypeMark } from './TypeMark'
 
 interface Props {
   /** The grade as it reads, a dash without one. Left out until the grades have arrived. */
@@ -22,9 +22,9 @@ export function RouteMarks({ grade, gradeFk, rating, type }: Props) {
   return (
     <View style={{ alignItems: large ? 'flex-start' : 'flex-end', gap: 4 }}>
       {(type || grade != null) && (
-        <View style={{ alignItems: 'center', flexDirection: 'row', gap: 6 }}>
-          {type && <TypeBadge type={type} />}
-          {grade != null && <GradeTag gradeId={gradeFk} label={grade} />}
+        <View style={{ alignItems: 'center', flexDirection: 'row' }}>
+          <TypeMark grows={MAX_TEXT_SCALE} type={type} />
+          {grade != null && <GradePill gradeId={gradeFk ?? undefined} grows={MAX_TEXT_SCALE} label={grade} />}
         </View>
       )}
       <Stars rating={rating} />
