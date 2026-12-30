@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1885
+x-paths:
+  - apps/native/src/ui/bubble/Bubble.android.tsx
+skip_specs: true
