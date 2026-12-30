@@ -21,7 +21,6 @@ export function offlineDevice(fill: (db: PowerSyncDatabase) => Promise<unknown>)
     device.db = opened.db
     remove = opened.remove
     await fill(opened.db)
-    vi.spyOn(opened.db, 'connected', 'get').mockReturnValue(false)
     vi.spyOn(opened.db.currentStatus, 'downloadError', 'get').mockReturnValue(new Error('offline'))
   })
   afterEach(async () => {

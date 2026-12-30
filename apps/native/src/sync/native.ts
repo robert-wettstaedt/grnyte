@@ -8,6 +8,7 @@ import Constants from 'expo-constants'
 import { getRandomBytes, randomUUID } from 'expo-crypto'
 import { Directory, Paths } from 'expo-file-system'
 import { Image } from 'expo-image'
+import { addNetworkStateListener, getNetworkStateAsync, type NetworkState } from 'expo-network'
 import {
   addPushTokenListener,
   AndroidImportance,
@@ -27,7 +28,7 @@ import { defineTask } from 'expo-task-manager'
 import { AppState, Platform } from 'react-native'
 import { pbkdf2Sync } from 'react-native-quick-crypto'
 import { createApi } from '../auth/api'
-import { createAuth } from '../auth/client'
+import { createAuth, forgetFailedRenewal } from '../auth/client'
 import { createFlows } from '../auth/flows'
 import { guard } from '../auth/guard'
 import { sessionStore } from '../auth/session'
@@ -36,6 +37,7 @@ import { m } from '../paraglide/messages'
 import { getLocale } from '../paraglide/runtime'
 import { createContributions } from '../profile/contributions'
 import { createPush, type PushDeps } from '../push/push'
+import { network } from './read/offline'
 import { refusalNotice } from './refusal'
 import { createStart } from './start'
 
@@ -48,6 +50,9 @@ const DATABASES = decodeURI(folder().uri)
 
 /** Device and iCloud backups on iOS take the documents folder; Android's are off in `app.config.ts`. */
 const backup = Platform.OS === 'ios' ? requireNativeModule<{ exclude: (uri: string) => void }>('Backup') : undefined
+
+/** On Android the HTTP client puts new requests on connections a network change has killed; iOS opens new ones. */
+const connections = Platform.OS === 'android' ? requireNativeModule<{ close: () => void }>('Connections') : undefined
 
 export const VERSION = Constants.expoConfig?.version ?? '0.0.0'
 
@@ -211,9 +216,21 @@ export const app = createStart({
       if (failed != null) throw failed
     },
   },
+  dropConnections: () => connections?.close(),
   endpoint: required('EXPO_PUBLIC_POWERSYNC_URL', process.env.EXPO_PUBLIC_POWERSYNC_URL),
   fetch,
+  forgetFailedRenewal: () => forgetFailedRenewal(auth),
   leaving: () => events.leaving(),
+  network: (listener) => {
+    const tell = ({ isConnected, isInternetReachable, type }: NetworkState) => {
+      // First: the reconnect it may start renders every reader of it.
+      network.reachable = isInternetReachable !== false
+      listener(`${type} ${isConnected} ${isInternetReachable}`, network.reachable)
+    }
+    addNetworkStateListener(tell)
+    // Android can tell the first state before JavaScript listens.
+    void getNetworkStateAsync().then(tell, () => undefined)
+  },
   now: Date.now,
   outdated: (minVersion) => events.outdated(minVersion),
   // Without the notification permission both do nothing.

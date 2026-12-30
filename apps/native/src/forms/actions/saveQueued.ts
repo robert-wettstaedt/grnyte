@@ -2,6 +2,7 @@ import { parseConflicts } from '@grnyte/shared/forms/conflicts'
 import { answerOf, enqueue, settleShown, type Conflict, type QueueEntry } from '@grnyte/shared/queue/queue'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import type { Refusal } from '../../auth/api'
+import { isOffline } from '../../sync/read/offline'
 import { reason } from '../../sync/refusal'
 
 /** As the PWA's. */
@@ -17,8 +18,8 @@ export interface SavingForm {
 }
 
 /**
- * Saves a form through the device's queue. With a connection it waits a moment for the server, so that a refusal
- * shows on the form. Once the form is no longer open, a refusal is left for `RefusalNotices`.
+ * Saves a form through the device's queue. While online it waits a moment for the server, so that a refusal shows on
+ * the form. Once the form is no longer open, a refusal is left for `RefusalNotices`.
  */
 export async function saveQueued<Args>(
   db: AbstractPowerSyncDatabase,
@@ -28,9 +29,12 @@ export async function saveQueued<Args>(
 ): Promise<Saved> {
   const id = await enqueue(db, name, entry, args, account)
   form.onStored(id)
-  // Offline is a failed attempt, not a missing connection: after a return to the app the sync connects anew.
-  const online = db.connected || db.currentStatus.downloadError == null
-  const answer = online ? await answerOf(db, id, wait) : undefined
+  const answered = new AbortController()
+  const answer = await Promise.race([
+    answerOf(db, id, wait),
+    db.waitForStatus(isOffline, answered.signal).then(() => undefined),
+  ])
+  answered.abort()
   if (answer == null) return { waiting: true }
   const refused = answer.status === 'refused'
   // Not awaited: a form that is closed meanwhile would lose the refusal.

@@ -1,0 +1,18 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1924
+x-paths:
+  - apps/native/package.json
+  - package-lock.json
+  - apps/native/AGENTS.md
+  - apps/native/src/sync/**
+  - apps/native/modules/connections/**
+  - apps/native/src/auth/client.ts
+  - apps/native/src/auth/client.test.ts
+  - apps/native/app.config.ts
+  - apps/native/src/forms/actions/saveQueued.ts
+  - apps/native/src/forms/actions/saveQueued.test.ts
+  - apps/native/src/forms/refused/refused.harness.ts
+  - apps/native/src/ascents/form/device/refusedAscent.test.ts
+  - openspec/specs/sync/native-client/spec.md
+  - openspec/specs/sync/offline-writes/spec.md

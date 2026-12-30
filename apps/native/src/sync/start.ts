@@ -16,6 +16,8 @@ import { createSend } from './send'
 export const TRANSPORT = SyncStreamConnectionMethod.HTTP
 /** Away longer than this, the sync stream may be dead without saying so: connect again. */
 const RECONNECT_AFTER_MS = 3000
+/** How long the sync may stay silent after an upload before its stream counts as dead. */
+const CONFIRM_MS = 10_000
 /** How long a sign-out waits for queued writes to go, as the PWA. */
 const DRAIN_MS = 5000
 /** How long a background run waits for the queue: short, so the system never has to cut the run off. */
@@ -33,6 +35,7 @@ export interface StartDeps {
   checkMs?: number
   /** Deletes every cached image. */
   clearImages: () => Promise<void>
+  confirmMs?: number
   /** A test shortens the retry delays here. */
   connection?: SyncOptions
   database: {
@@ -42,11 +45,17 @@ export interface StartDeps {
     remove(): Promise<void>
   }
   drainMs?: number
+  /** Closes the open connections, so that no request waits on one from before a network change. */
+  dropConnections: () => void
   endpoint: string
   fetch: typeof globalThis.fetch
+  /** A renewal of the session that failed on the old network must not hold up the next. */
+  forgetFailedRenewal: () => Promise<void>
   leaveMs?: number
   /** The account's database is about to close: the signed-in screens must go. */
   leaving: () => void
+  /** Tells `listener` the system's network state, repeats included, and whether it reaches the internet. */
+  network: (listener: (state: string, reachable: boolean) => void) => void
   now: () => number
   /** A refused request said this build is too old. */
   outdated: (minVersion: string | undefined) => void
@@ -160,6 +169,16 @@ export function createStart(deps: StartDeps) {
     if (event === 'SIGNED_OUT' && !cleared) void wipe()
   })
 
+  let networkState: string | undefined
+  deps.network((state, reachable) => {
+    if (state === networkState) return
+    const first = networkState == null
+    networkState = state
+    // The state the app started in changed nothing, but with no internet the first attempt can take half a minute to fail.
+    if (first && reachable) return
+    open?.reconnect()
+  })
+
   /** Waits for the queue to empty, then answers the changes still worth a question. */
   const drain = async (db: AbstractPowerSyncDatabase, ms = deps.drainMs ?? DRAIN_MS): Promise<'unknown' | number> => {
     try {
@@ -204,10 +223,16 @@ export function createStart(deps: StartDeps) {
         return stored?.userId === account ? { endpoint: deps.endpoint, token: stored.token } : null
       },
       uploadData: (database) => {
+        // Stands still while a write is queued, so any later value is a sync from after the upload.
+        const before = syncedAt()
         // A failed upload may still have sent the last change worth a reminder.
         const told = upload(database).finally(async () => {
           if ((await queued().catch(() => undefined)) === 0) deps.remind(0)
         })
+        void told.then(
+          () => watch(before),
+          () => undefined,
+        )
         if (open?.db === db) open.uploading = told.catch(() => undefined)
         return told
       },
@@ -217,7 +242,30 @@ export function createStart(deps: StartDeps) {
       db
         .connect(connector, { checkpointMode: 'requests', connectionMethod: transport, ...deps.connection })
         .catch(() => undefined)
-    const reconnect = () => void db.disconnect().then(() => (open?.db === db ? connect() : undefined))
+    let stream = 0
+    const reconnect = () => {
+      stream++
+      // First: the disconnect waits for an upload that runs on them.
+      deps.dropConnections()
+      void db.disconnect().then(async () => {
+        await deps.forgetFailedRenewal()
+        if (open?.db === db) void connect()
+      })
+    }
+
+    const syncedAt = () => db.currentStatus.lastSyncedAt?.getTime()
+    const loaded = () => db.currentStatus.downloadProgress?.downloadedOperations
+    /** Connects again when the sync neither completes nor loads anything: `connected` stays true on a dead stream. */
+    const watch = (before: number | undefined) => {
+      const [watched, loadedBefore] = [stream, loaded()]
+      setTimeout(async () => {
+        // While a write is queued, a sync that completes does not count, so silence says nothing.
+        const left = await queuedWrites(db).catch(() => 1)
+        if (left > 0 || open?.db !== db || stream !== watched || !db.connected || syncedAt() !== before) return
+        if (loaded() === loadedBefore) reconnect()
+        else watch(before)
+      }, deps.confirmMs ?? CONFIRM_MS)
+    }
 
     let leftAt: number | undefined
     const stopListening = deps.appState((active) => {
