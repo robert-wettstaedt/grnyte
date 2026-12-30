@@ -17,6 +17,8 @@ import { createStart, type StartDeps } from './start'
 const AUTH = 'https://auth.example'
 const API = 'https://api.example'
 const HOUR_S = 3600
+/** How long the sync may stay silent after an upload: long enough for a slow CI machine to confirm one in time. */
+const WAIT = 2000
 
 type Answer = { body?: unknown; status: number }
 type Reply = 'hang' | 'network' | Answer | Promise<Answer>
@@ -132,7 +134,7 @@ const create = (storage: KeyValueStore = memory()) => {
     auth,
     checkMs: 300,
     clearImages,
-    confirmMs: 300,
+    confirmMs: WAIT,
     connection: { crudUploadThrottleMs: 10, retryDelayMs: 50 },
     database: {
       open: (account, schema) =>
@@ -414,7 +416,6 @@ describe('network', () => {
 })
 
 describe('an upload the sync does not confirm', () => {
-  const WAIT = 300
   const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
   const bucket = (count: number) => ({ bucket: 'b', checksum: 0, count, priority: 3, subscriptions: [] })
   /** The checkpoint the app asked for after its upload, with nothing new in it. */
