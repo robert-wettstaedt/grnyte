@@ -65,6 +65,12 @@ describe('when the pill shows', () => {
     expect(onScreen()).toMatchObject({ label: '3 new' })
   })
 
+  it('shows a status that cannot wait at once, also while another waits', () => {
+    pill.offer('a', syncing)
+    pill.offer('b', { kind: 'syncing', now: true })
+    expect(onScreen()).toMatchObject({ kind: 'syncing' })
+  })
+
   it('gives the same list to every read until it changes', () => {
     expect(pill.items()).toBe(pill.items())
     pill.offer('a', action('3 new'))

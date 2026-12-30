@@ -465,6 +465,8 @@ Storybook on the simulator and on devices.
     because MapLibre answers through promises, and `setStop` settles when a move starts, not when it ends.
   - `useQuery` cannot be switched off (a read not needed runs a statement without rows) and hands out the rows of the
     query before with `fetchReason: 'settings-changed'`: never join those with a new filter.
+  - The applied filter is set at once, for its button and its sheet, and the map draws a deferred copy of it. A region takes
+    seconds to redraw on Android: `loadingOffer` keeps the pill up until `MarkerMap`'s `onDrawn` names the places asked for.
   - The search row is one `Stack.Screen options`: `Stack.SearchBar` and `Stack.Toolbar` each show the header again,
     whatever `headerShown` says.
   - The search of a sheet's page is in its `Stack.Screen options` from the first render: iOS leaves out one that comes later.

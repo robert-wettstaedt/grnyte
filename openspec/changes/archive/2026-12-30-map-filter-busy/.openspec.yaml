@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1882
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/app/(tabs)/explore/index.tsx
+  - apps/native/src/app/map-filter/index.tsx
+  - apps/native/src/map/explore/**
+  - apps/native/src/map/markers/**
+  - apps/native/src/ui/pill/**

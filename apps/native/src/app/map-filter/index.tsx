@@ -1,6 +1,5 @@
 import { isParsedFilterActive } from '@grnyte/shared/map/explore/filter'
 import { router } from 'expo-router'
-import { startTransition } from 'react'
 import { useDraft } from '../../map/explore/filter/draft'
 import { withPart } from '../../map/explore/filter/edit'
 import { FilterForm } from '../../map/explore/filter/FilterForm'
@@ -19,8 +18,8 @@ export default function MapFilterRoute() {
   const draft = withPart(rest, range)
   const apply = (next: typeof filter) => {
     closeSheet()
-    // After the sheet starts to close: a large region takes a second to draw.
-    startTransition(() => setFilter(next))
+    // Not in a transition: this sheet, opened again, and the filter button must have it before the map does.
+    setFilter(next)
   }
   return (
     <>

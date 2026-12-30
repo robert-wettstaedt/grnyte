@@ -38,9 +38,13 @@ const FAVOURITES = { rowComparator: comparing<Rows['favourites'][number]>('route
 const SENT = { rowComparator: comparing<Rows['sent'][number]>('nid', 'blockFk', 'gradeFk') }
 
 /** What a filter and a search leave, live. `matches` keeps the last whole answer while the next is read. `synced`
- *  is false while routes or ascents the answer needs are still on their way to the device. */
+ *  is false while routes or ascents the answer needs are still on their way to the device, and `answered` while
+ *  `matches` is not for this filter and this text. */
 // fallow-ignore-next-line complexity -- CRAP only: a hook over live reads, its rules are tested beside it
-export function useMatches(filter: ParsedRouteFilter, typed = ''): { matches?: Matches; synced: boolean } {
+export function useMatches(
+  filter: ParsedRouteFilter,
+  typed = '',
+): { answered: boolean; matches?: Matches; synced: boolean } {
   const { account } = useSignedIn()
   const search = useLater(typed.trim(), SEARCH_MS)
   const { ascents, favourites, ready, routes, sent, summaries } = useReads(filter, search, account)
@@ -62,7 +66,7 @@ export function useMatches(filter: ParsedRouteFilter, typed = ''): { matches?: M
   const synced = streamsOf(filter, search).every(
     (name) => status.forStream({ name, parameters: null })?.subscription.hasSynced === true,
   )
-  return { matches: answer ?? last, synced }
+  return { answered: ready && search === typed.trim(), matches: answer ?? last, synced }
 }
 
 /** The rows the answer is built from. `ready` once all of them belong to this filter and this search. */
