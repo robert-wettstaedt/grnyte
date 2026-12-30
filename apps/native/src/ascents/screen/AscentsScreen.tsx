@@ -49,7 +49,7 @@ export function AscentsScreen() {
     const fade = setTimeout(() => setFaded(linked), MARKED_MS)
     return () => clearTimeout(fade)
   }, [linked, still])
-  const routeGrade = read.gradeFk == null ? undefined : gradeOf(read.gradeFk)
+  const routeGrade = read.gradeFk === undefined ? undefined : gradeOf(read.gradeFk)
   const focused = useIsFocused()
   const notice = noticeOf({
     filter,
@@ -78,7 +78,7 @@ export function AscentsScreen() {
                   {read.name}
                 </ThemedText>
                 <View style={styles.line}>
-                  {routeGrade != null && read.gradeFk != null && <GradeTag gradeId={read.gradeFk} label={routeGrade} />}
+                  {routeGrade != null && <GradeTag gradeId={read.gradeFk} label={routeGrade} />}
                   {read.all.length > 0 && <Text style={[styles.count, { color: muted }]}>{count}</Text>}
                 </View>
               </View>

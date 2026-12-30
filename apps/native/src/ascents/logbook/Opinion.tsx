@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import { m } from '../../paraglide/messages'
 import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
+import type { GradeOf } from '../../settings/useGradeOf'
 import { useTheme } from '../../theme/useTheme'
 import { BADGE } from '../../ui/group'
 import type { Ascent } from '../ascent'
@@ -12,8 +13,7 @@ interface Props {
   ascent: Partial<Pick<Ascent, 'gradeFk' | 'rating'>>
   /** The conditions, and whatever else there is to say in words. */
   facts?: string
-  /** A grade as it reads in the reader's scale, once the grades have arrived. */
-  gradeOf: (id: number) => string | undefined
+  gradeOf: GradeOf
 }
 
 /** The grade and stars the climber gave, for a row that shows the route's. The row says them for a screen reader. */

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
 import { withMedia } from '../../media/stories.fixture'
+import { gradesOf } from '../../route/gradesOf.fixture'
 import { GroupPage } from '../../ui/group.fixture'
 import { anAscent, photos, renderNote } from '../stories.fixture'
 import type { LogbookAscent } from './ascent'
@@ -26,7 +27,7 @@ const meta = {
     ascent: logged(),
     expanded: false,
     first: true,
-    gradeOf: (id) => ({ 16: '6C+', 19: '7A' })[id],
+    gradeOf: gradesOf({ 16: '6C+', 19: '7A' }),
     imperial: false,
     last: true,
     onAction: nothing,

@@ -1,3 +1,4 @@
+import { DASH } from '@grnyte/shared/entities/guidebook/grade/label'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { View } from 'react-native'
 import { withMedia, withMediaOffline } from '../../media/stories.fixture'
@@ -22,7 +23,7 @@ const meta = {
     // In the app the system's bar holds it.
     bar: (title) => <View style={{ alignItems: 'center' }}>{title && <BarTitle {...title} />}</View>,
     found: { block: 'Roof block', topos: [topo(1), topo(2, { height: 4000, width: 3000 }), topo(3, { lines: [] })] },
-    grade: (gradeFk) => (gradeFk == null ? '—' : `6${'ABC'[gradeFk % 3]}`),
+    gradeOf: (gradeFk) => (gradeFk == null ? DASH : `6${'ABC'[gradeFk % 3]}`),
     onDetails: () => undefined,
     onMap: () => undefined,
     onTopo: () => {},

@@ -1,3 +1,4 @@
+import { DASH } from '@grnyte/shared/entities/guidebook/grade/label'
 import { expect, it, vi } from 'vitest'
 import { routeLink } from './routeLink'
 
@@ -14,14 +15,19 @@ it('says how it was climbed, its grade and its stars, in this order', () => {
   expect(routeLink(KARMA, { ...options, type: 'flash' }).spoken).toBe('Flashed, 8A, 2 of 3 stars')
 })
 
-it('leaves out what a route does not have, but says that nobody rated it', () => {
+it('says that a route has no grade, and that nobody rated it', () => {
   expect(routeLink(KARMA, options).spoken).toBe('8A, 2 of 3 stars')
-  expect(routeLink({ ...KARMA, gradeFk: undefined }, options).spoken).toBe('2 of 3 stars')
+  expect(routeLink({ ...KARMA, gradeFk: undefined }, { ...options, gradeOf: () => DASH }).spoken).toBe(
+    'No grade, 2 of 3 stars',
+  )
   expect(routeLink({ ...KARMA, rating: 0 }, options).spoken).toBe('8A, Not rated yet')
 })
 
 it('says no grade before the grades have arrived', () => {
   expect(routeLink(KARMA, { ...options, gradeOf: () => undefined }).spoken).toBe('2 of 3 stars')
+  expect(routeLink({ ...KARMA, gradeFk: undefined }, { ...options, gradeOf: () => undefined }).spoken).toBe(
+    '2 of 3 stars',
+  )
 })
 
 it('waits for a photo only when it is told to', () => {

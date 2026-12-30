@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { ScrollView } from 'react-native'
+import { gradesOf } from '../../../route/gradesOf.fixture'
 import type { Result } from './find'
 import { ResultList } from './ResultList'
 
@@ -16,7 +17,7 @@ const GRADES: Record<number, string> = { 9: '5C', 16: '7A', 20: '7C' }
 
 const meta = {
   args: {
-    gradeOf: (gradeFk) => GRADES[gradeFk],
+    gradeOf: gradesOf(GRADES),
     onOpen: () => undefined,
     query: 'egg',
     results: RESULTS,

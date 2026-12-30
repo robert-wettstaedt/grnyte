@@ -25,7 +25,7 @@ export default function Topo() {
     <TopoViewer
       bar={(title) => <Stack.Screen options={{ headerTitle: title && (() => <BarTitle {...title} />) }} />}
       found={foundOf(data[0], Number(topoId), settled && !isLoading)}
-      grade={(gradeFk) => gradeOf(gradeFk) ?? '—'}
+      gradeOf={gradeOf}
       onDetails={() => notYet('route-page')}
       onMap={() => showOnMap(`block-${Number(id)}`)}
       // On the same screen: a new one would read the block again, and lay out before it knows the photo's shape.

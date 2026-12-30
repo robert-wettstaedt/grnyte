@@ -6,6 +6,7 @@ import type { MediaFile } from '../../media/files'
 import { Avatar, ROW_AVATAR } from '../../profile/Avatar'
 import { GradeTag } from '../../route/GradeTag'
 import { Stars } from '../../route/Stars'
+import type { GradeOf } from '../../settings/useGradeOf'
 import { useTheme } from '../../theme/useTheme'
 import { LARGE_TEXT } from '../../ui/a11y/textScale'
 import { useFirstLineInset, useGroupColors } from '../../ui/group'
@@ -28,7 +29,7 @@ interface Props {
   /** The first of its group: round corners above. */
   first?: boolean
   /** A grade as it reads in the reader's scale, once the grades have arrived. */
-  gradeOf: (id: number) => string | undefined
+  gradeOf: GradeOf
   /** The ground of the row a link led to. It fades when this turns off. */
   highlight?: boolean
   /** The reader's units: °F in place of °C. */

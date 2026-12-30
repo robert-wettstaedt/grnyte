@@ -1,3 +1,4 @@
+import { DASH } from '@grnyte/shared/entities/guidebook/grade/label'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { ResultRow } from './ResultRow'
 
@@ -23,7 +24,7 @@ type Story = StoryObj<typeof meta>
 
 export const Route: Story = {}
 export const RouteNotRated: Story = { args: { result: { ...meta.args.result, rating: null } } }
-export const RouteWithoutGrade: Story = { args: { grade: undefined, result: { ...meta.args.result, gradeFk: null } } }
+export const RouteWithoutGrade: Story = { args: { grade: DASH, result: { ...meta.args.result, gradeFk: null } } }
 export const RouteWithoutName: Story = { args: { result: { ...meta.args.result, name: null } } }
 export const Block: Story = { args: { result: { id: 1, kind: 'block', name: 'Egg', score: 100, where: 'Paese' } } }
 export const Sector: Story = {

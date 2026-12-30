@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from '
 import { useBuildSteps } from '../../../loading/useBuildSteps'
 import { useLater } from '../../../loading/useLater'
 import { m } from '../../../paraglide/messages'
+import type { GradeOf } from '../../../settings/useGradeOf'
 import { ThemedText } from '../../../theme/ThemedText'
 import { useTheme } from '../../../theme/useTheme'
 import { MAX_TEXT_SCALE } from '../../../ui/a11y/textScale'
@@ -15,7 +16,7 @@ interface Props {
   /** Reads out that nothing was found. */
   announce?: boolean
   /** A grade as it reads in the reader's scale. */
-  gradeOf: (gradeFk: number) => string | undefined
+  gradeOf: GradeOf
   /** Left out where a title above already says what this is. */
   heading?: boolean
   onOpen: (result: Result) => void
@@ -81,7 +82,7 @@ export function ResultList({
       )}
       {results.slice(0, rows).map((result, index) => (
         <ResultRow
-          grade={result.gradeFk == null ? undefined : gradeOf(result.gradeFk)}
+          grade={gradeOf(result.gradeFk)}
           key={`${result.kind}-${result.id}`}
           last={index === Math.min(results.length, SHOWN) - 1}
           onPress={() => onOpen(result)}

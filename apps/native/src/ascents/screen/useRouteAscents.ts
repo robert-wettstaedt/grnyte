@@ -33,7 +33,8 @@ export function useRouteAscents(routeId: number, userId: number | undefined, fil
     ...splitAscents(shown, userId),
     all,
     choices: filterChoices(all),
-    gradeFk: route.data[0]?.user_grade_fk ?? undefined,
+    /** `null` for a route without one, `undefined` while there is no route. */
+    gradeFk: route.data[0]?.user_grade_fk,
     /** Every photo and video, whatever the filter shows, in the order the viewer pages in. */
     media: all.flatMap(({ files }) => files).sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? -1 : 1)),
     name: route.data[0]?.name ?? undefined,

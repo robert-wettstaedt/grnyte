@@ -4,6 +4,7 @@ import { StatusBar } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { LoadingScreen } from '../../loading/screen/LoadingScreen'
 import { m } from '../../paraglide/messages'
+import type { GradeOf } from '../../settings/useGradeOf'
 import { SiblingPill } from '../../siblings/SiblingPill'
 import { Stepped } from '../../ui/motion/step/Stepped'
 import { useStep } from '../../ui/motion/step/useStep'
@@ -20,7 +21,7 @@ type Props = {
   bar?: (title: BarTitle | undefined) => ReactNode
   /** `undefined` while it is read, `null` for a block that is not there. */
   found: BlockTopos | null | undefined
-  grade: (gradeFk: number | undefined) => string
+  gradeOf: GradeOf
   /** Opens a route's page. */
   onDetails: (routeId: number) => void
   /** Shows the block on the map. */
@@ -36,7 +37,7 @@ type Props = {
 
 /** A topo: its photo with the route lines, and the routes in a sheet that makes room for it. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules are view.test.ts, drawn by its stories
-export function TopoViewer({ bar, found, grade, onDetails, onMap, onTopo, route, top, topoId }: Props) {
+export function TopoViewer({ bar, found, gradeOf, onDetails, onMap, onTopo, route, top, topoId }: Props) {
   const { aspect, empty, facts, lines, listed, position, routes, topo, topos } = viewOf(found, topoId)
   const nav = toSheetNav(
     topos.map(({ id }) => ({ id, name: '' })),
@@ -100,7 +101,7 @@ export function TopoViewer({ bar, found, grade, onDetails, onMap, onTopo, route,
               <Stepped id={topoId} motion={motion} style={{ flex: 1 }}>
                 <TopoRoutes
                   empty={empty}
-                  grade={grade}
+                  gradeOf={gradeOf}
                   loading={found === undefined}
                   marked={routeOf(lines, marked)}
                   onDetails={onDetails}

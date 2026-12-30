@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { withMedia } from '../../../media/stories.fixture'
 import { ProfileHeader } from '../../../profile/header/ProfileHeader'
+import { gradesOf } from '../../../route/gradesOf.fixture'
 import { anAscent, NOW, photos, renderNote } from '../../stories.fixture'
 import type { LogbookAscent } from '../ascent'
 import { LogbookList } from './LogbookList'
@@ -54,7 +55,7 @@ const meta = {
     rowOf: (ascent) => ({
       actions: ['edit', 'delete'],
       ascent,
-      gradeOf: (id) => ({ 16: '6C+', 19: '7A' })[id],
+      gradeOf: gradesOf({ 16: '6C+', 19: '7A' }),
       imperial: false,
       onAction: nothing,
       onMedia: nothing,

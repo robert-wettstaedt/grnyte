@@ -3,6 +3,7 @@ import { ScrollView, Text } from 'react-native'
 import { useReducedMotion } from '../../loading/reducedMotion'
 import { RowPlaceholders } from '../../loading/row/RowPlaceholders'
 import { m } from '../../paraglide/messages'
+import type { GradeOf } from '../../settings/useGradeOf'
 import { useTheme } from '../../theme/useTheme'
 import { scrollFor } from './scroll'
 import { TopoRouteRow } from './TopoRouteRow'
@@ -11,7 +12,7 @@ import type { ListedRoute } from './view'
 type Props = {
   /** Said in place of the rows of a topo that has no lines. */
   empty: boolean
-  grade: (gradeFk: number | undefined) => string
+  gradeOf: GradeOf
   /** Rows in place of a topo that is still read. */
   loading: boolean
   /** The route whose line is marked. */
@@ -30,7 +31,7 @@ type Row = { height: number; y: number }
 
 /** The routes drawn on a topo. A marked one that is out of view is scrolled into it. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rule is view.test.ts, drawn by its stories
-export function TopoRoutes({ empty, grade, loading, marked, onDetails, onMap, onPress, padding, routes }: Props) {
+export function TopoRoutes({ empty, gradeOf, loading, marked, onDetails, onMap, onPress, padding, routes }: Props) {
   const { muted } = useTheme()
   const still = useReducedMotion()
   const list = useRef<ComponentRef<typeof ScrollView>>(null)
@@ -59,7 +60,7 @@ export function TopoRoutes({ empty, grade, loading, marked, onDetails, onMap, on
       {empty && <Text style={{ color: muted, fontSize: 15, padding: 16 }}>{m.topos_noRoutesDrawn()}</Text>}
       {routes.map((route, index) => (
         <TopoRouteRow
-          grade={grade(route.gradeFk)}
+          grade={gradeOf(route.gradeFk)}
           gradeFk={route.gradeFk}
           key={route.id}
           marked={route.id === marked}

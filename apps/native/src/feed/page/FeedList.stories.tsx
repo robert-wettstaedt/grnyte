@@ -31,6 +31,7 @@ const ascent = (id: number, name: string, note?: string) =>
       name,
       note,
       rating: 3,
+      routeId: 1,
     },
     id,
     objectId: id,
@@ -50,7 +51,7 @@ const HOUR_AGO = FEED_NOW - 3_600_000
 const route = (id: number, name: string) =>
   ({
     createdAt: HOUR_AGO,
-    entity: { gradeFk: 16, name, places: ['Paese', 'Nordblock'], rating: 2 },
+    entity: { gradeFk: 16, name, places: ['Paese', 'Nordblock'], rating: 2, routeId: 1 },
     id,
     objectId: id,
     objectType: 'route',

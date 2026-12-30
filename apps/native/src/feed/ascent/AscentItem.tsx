@@ -8,6 +8,7 @@ import { conditionsOf } from '../../ascents/row/spoken'
 import { TypeBadge } from '../../ascents/row/TypeBadge'
 import { Icon } from '../../icons/Icon'
 import type { MediaFile } from '../../media/files'
+import type { GradeOf } from '../../settings/useGradeOf'
 import { useTheme } from '../../theme/useTheme'
 import { BADGE } from '../../ui/group'
 import type { RowPlace } from '../entry/RowsEntry'
@@ -20,8 +21,7 @@ import { spokenAscent } from './rules'
 
 /** How an ascent is read and where it leads, the same for every ascent of an entry. */
 export interface AscentReader {
-  /** A grade as it reads in the reader's scale, once the grades have arrived. */
-  gradeOf: (id: number) => string | undefined
+  gradeOf: GradeOf
   /** The reader's units: °F in place of °C. */
   imperial: boolean
   onMedia: (file: MediaFile) => void

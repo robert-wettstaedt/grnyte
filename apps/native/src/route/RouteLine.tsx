@@ -3,11 +3,12 @@ import { m } from '../paraglide/messages'
 import { ThemedText } from '../theme/ThemedText'
 import { LARGE_TEXT } from '../ui/a11y/textScale'
 import { GradeTag } from './GradeTag'
+import { gradeWords } from './gradeWords'
 import { ratingWords } from './ratingWords'
 import { Stars } from './Stars'
 
 interface Props {
-  /** The grade as it reads, once the grades have arrived. */
+  /** The grade as it reads, a dash without one. Left out until the grades have arrived. */
   grade?: string
   gradeFk: null | number
   name: string
@@ -20,17 +21,15 @@ export function RouteLine({ grade, gradeFk, name: given, rating }: Props) {
   const large = useWindowDimensions().fontScale > LARGE_TEXT
   const name = given || m.common_unnamed()
   const stars = rating ?? 0
-  const spoken = [name, gradeFk != null && grade, ratingWords(stars)]
+  const spoken = [name, gradeWords(grade), ratingWords(stars)]
   return (
     <View accessibilityLabel={spoken.filter(Boolean).join(', ')} accessible style={large ? styles.column : styles.row}>
       <ThemedText style={large ? styles.name : [styles.name, styles.beside]}>{name}</ThemedText>
       <View style={large ? styles.below : styles.end}>
         {/* There unseen until the grades arrive, or the fields would move then. */}
-        {gradeFk != null && (
-          <View style={{ opacity: grade == null ? 0 : 1 }}>
-            <GradeTag gradeId={gradeFk} label={grade ?? '6A+'} />
-          </View>
-        )}
+        <View style={{ opacity: grade == null ? 0 : 1 }}>
+          <GradeTag gradeId={gradeFk} label={grade ?? '6A+'} />
+        </View>
         <Stars rating={stars} />
       </View>
     </View>

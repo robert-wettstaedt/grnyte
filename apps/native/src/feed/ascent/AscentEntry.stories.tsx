@@ -4,6 +4,7 @@ import { ScrollView } from 'react-native'
 import { renderNote } from '../../ascents/stories.fixture'
 import { nothing } from '../../auth/story.harness'
 import { aFile, withMedia } from '../../media/stories.fixture'
+import { gradesOf } from '../../route/gradesOf.fixture'
 import { useTheme } from '../../theme/useTheme'
 import { cardOf, FEED_NOW, READER } from '../entry/stories.fixture'
 import { Reacting } from '../reaction/Reacting.fixture'
@@ -55,7 +56,7 @@ const platte = () => ascent({ ascentType: 'repeat', gradeFk: 10, name: 'Platte',
 
 const meta = {
   args: {
-    gradeOf: (id) => GRADES[id],
+    gradeOf: gradesOf(GRADES),
     imperial: false,
     now: FEED_NOW,
     onMedia: nothing,

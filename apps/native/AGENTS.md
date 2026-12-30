@@ -320,7 +320,9 @@ Storybook on the simulator and on devices.
     title moves above the fields (`useTitleBelow` in `forms/actions/bar.ts`, on a page with "Clear" earlier); a longer title or an action with a word needs that rule checked on a device again.
 - **A grade is always its badge** (`GradeTag`, or `GradeChip` in a field), never plain text beside a name. What is read
   out says it in words, and so do a system menu that takes nothing but text and the profile's hardest grade, which has a
-  card of its own. The map filter's range (#1592) still has to follow.
+  card of its own. The map filter's range (#1592) still has to follow. A route without a grade has the grey badge with a
+  dash, read out as "No grade" (`gradeWords`): ask `useGradeOf()` for every route, it waits until the grades have
+  arrived. A climber's own opinion has no badge without a grade.
 - **Compare with the PWA.** Before building a native screen, and again before hand-over, read its PWA
   counterpart and list every difference in behaviour, texts, states, field order and styling as fixed, on
   purpose or open.

@@ -24,12 +24,7 @@ export function AscentScreen() {
       {...bar}
       about={
         route == null ? undefined : (
-          <RouteLine
-            grade={route.gradeFk == null ? undefined : gradeOf(route.gradeFk)}
-            gradeFk={route.gradeFk}
-            name={route.name}
-            rating={route.rating}
-          />
+          <RouteLine grade={gradeOf(route.gradeFk)} gradeFk={route.gradeFk} name={route.name} rating={route.rating} />
         )
       }
       action={{
