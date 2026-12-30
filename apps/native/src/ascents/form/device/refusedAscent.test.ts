@@ -34,7 +34,7 @@ beforeEach(async () => {
   ;({ db, remove } = await deviceDatabase())
   await addAscent(db)
   connected = false
-  vi.spyOn(db, 'connected', 'get').mockImplementation(() => connected)
+  vi.spyOn(db.currentStatus, 'connected', 'get').mockImplementation(() => connected)
   // fallow-ignore-next-line code-duplication -- as the area's: offline, so a save does not wait for the server
   vi.spyOn(db.currentStatus, 'downloadError', 'get').mockReturnValue(new Error('offline'))
 })

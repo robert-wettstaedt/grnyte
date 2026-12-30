@@ -19,3 +19,13 @@ export function createAuth({
     global: { fetch: authFetch(fetch) },
   }).auth
 }
+
+/**
+ * Lets the next read of an expired session renew it. The client otherwise answers with the last failure for a minute,
+ * and one from before the network came back says nothing about now. It has no public way to do this.
+ */
+export async function forgetFailedRenewal(auth: ReturnType<typeof createAuth>) {
+  // One that still runs would fail afterwards, and count as well.
+  await auth['refreshingDeferred']?.promise.then(undefined, () => undefined)
+  auth['lastRefreshFailure'] = null
+}

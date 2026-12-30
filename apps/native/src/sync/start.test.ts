@@ -33,6 +33,15 @@ let replies: { logout: Reply; mutate: Reply; renew: Reply }
 let held: Map<string, string>
 let now: number
 let appState: (active: boolean) => void
+let network: (state: string, reachable: boolean) => void
+let dropConnections: ReturnType<typeof vi.fn<() => void>>
+let forgetFailedRenewal: ReturnType<typeof vi.fn<() => Promise<void>>>
+/** The checkpoint the app asked for last. */
+let requested: string | undefined
+/** Whether the sync service refuses new streams. */
+let down: boolean
+/** Writes a line to the newest stream, as the service. */
+let line: (value: object) => void
 let signedOut: ReturnType<typeof vi.fn<StartDeps['signedOut']>>
 let outdated: ReturnType<typeof vi.fn<(minVersion: string | undefined) => void>>
 let refused: ReturnType<typeof vi.fn<StartDeps['refused']>>
@@ -123,6 +132,7 @@ const create = (storage: KeyValueStore = memory()) => {
     auth,
     checkMs: 300,
     clearImages,
+    confirmMs: 300,
     connection: { crudUploadThrottleMs: 10, retryDelayMs: 50 },
     database: {
       open: (account, schema) =>
@@ -136,12 +146,15 @@ const create = (storage: KeyValueStore = memory()) => {
       },
     },
     drainMs: 500,
+    dropConnections,
     endpoint: `http://127.0.0.1:${(sync.address() as AddressInfo).port}`,
     fetch: answered,
+    forgetFailedRenewal,
     leaveMs: 500,
     leaving: () => {
       if (!signal.aborted) leave()
     },
+    network: (listener) => void (network = listener),
     now: () => now,
     outdated,
     refused,
@@ -173,19 +186,28 @@ beforeEach(async () => {
   refused = vi.fn<StartDeps['refused']>()
   remind = vi.fn<(queued: number) => void>()
   clearImages = vi.fn(async () => {})
+  dropConnections = vi.fn<() => void>()
+  forgetFailedRenewal = vi.fn(async () => {})
+  requested = undefined
+  down = false
   sync = createServer((request, response) => {
     if (request.url?.includes('/sync/checkpoint-request')) {
       let body = ''
       request.on('data', (chunk) => (body += chunk))
       const asked = () => (JSON.parse(body) as { checkpoint_request_id: string }).checkpoint_request_id
-      const answer = () => response.end(JSON.stringify({ data: { checkpoint_request_id: asked() } }))
+      const answer = () => {
+        requested = asked()
+        response.end(JSON.stringify({ data: { checkpoint_request_id: requested } }))
+      }
       return void request.on('end', () => response.writeHead(200, { 'content-type': 'application/json' }) && answer())
     }
     if (!request.url?.includes('/sync/stream')) return void response.writeHead(404).end()
+    if (down) return void response.writeHead(503).end()
     streams.push(request.headers.authorization ?? '')
     response.writeHead(200, { 'content-type': 'application/x-ndjson' })
     // As the real service: PowerSync tries an upload that failed before the stream was up again at the first line.
     response.write('{"token_expires_in":3600}\n')
+    line = (value) => void response.write(`${JSON.stringify(value)}\n`)
   })
   await new Promise<void>((resolve) => sync.listen(0, '127.0.0.1', resolve))
 })
@@ -317,6 +339,215 @@ describe('return to the foreground', () => {
 
     await expect.poll(() => count('mutate')).toBe(2)
     expect(await queuedWrites(app.database()!)).toBe(1)
+  })
+})
+
+describe('network', () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 200))
+  /** Account `a` connected, in network `first` if the system has named one. */
+  const started = async (first?: string) => {
+    store('a')
+    create()
+    if (first != null) network(first, true)
+    app.start('a')
+    await expect.poll(() => streams.length).toBe(1)
+  }
+
+  it('connects again when the state changes, over new connections, and not when it is told again', async () => {
+    await started('WIFI')
+
+    network('WIFI', true)
+    await settle()
+    expect(streams.length).toBe(1)
+    expect(dropConnections).not.toHaveBeenCalled()
+    expect(forgetFailedRenewal).not.toHaveBeenCalled()
+
+    // Dropped first: the disconnect waits for what still runs on them.
+    dropConnections.mockImplementation(() => expect(app.database()?.connected).toBe(true))
+    // Last: a renewal still running until then fails, and that would count for a minute.
+    forgetFailedRenewal.mockImplementation(async () =>
+      expect([app.database()?.connected, streams.length]).toEqual([false, 1]),
+    )
+    network('CELLULAR', true)
+    await expect.poll(() => streams.length).toBe(2)
+    expect(dropConnections).toHaveBeenCalledOnce()
+    expect(forgetFailedRenewal).toHaveBeenCalledOnce()
+  })
+
+  it('connects only once a failed renewal is forgotten, which waits for one that still runs', async () => {
+    await started()
+    let forgotten!: () => void
+    forgetFailedRenewal.mockReturnValue(new Promise((resolve) => (forgotten = resolve)))
+
+    network('NONE', false)
+    await expect.poll(() => app.database()?.connected).toBe(false)
+    await settle()
+    const early = streams.length
+    forgotten()
+    await expect.poll(() => streams.length).toBe(2)
+    expect(early).toBe(1)
+  })
+
+  it('only remembers the first state, unless there is no internet', async () => {
+    await started()
+    network('WIFI', true)
+    await settle()
+    expect(dropConnections).not.toHaveBeenCalled()
+
+    await app.stop()
+    create()
+    app.start('a')
+    await expect.poll(() => streams.length).toBe(2)
+    network('NONE', false)
+    expect(dropConnections).toHaveBeenCalledOnce()
+  })
+
+  it('leaves a stopped account alone', async () => {
+    await started('WIFI')
+    await app.stop()
+
+    network('NONE', false)
+    await settle()
+    expect(streams.length).toBe(1)
+    expect(dropConnections).not.toHaveBeenCalled()
+  })
+})
+
+describe('an upload the sync does not confirm', () => {
+  const WAIT = 300
+  const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const bucket = (count: number) => ({ bucket: 'b', checksum: 0, count, priority: 3, subscriptions: [] })
+  /** The checkpoint the app asked for after its upload, with nothing new in it. */
+  const confirm = async (after?: string) => {
+    await expect.poll(() => requested).not.toBe(after)
+    const before = app.database()!.currentStatus.lastSyncedAt
+    line({ checkpoint: { buckets: [], last_op_id: '1', streams: [], write_checkpoint: requested } })
+    line({ checkpoint_complete: { last_op_id: '1' } })
+    await expect.poll(() => app.database()!.currentStatus.lastSyncedAt).not.toEqual(before)
+  }
+  const download = (from: number, to: number) =>
+    line({
+      data: {
+        after: String(from),
+        bucket: 'b',
+        data: Array.from({ length: to - from }, (_, i) => ({ checksum: 0, op: 'CLEAR', op_id: String(from + i + 1) })),
+        has_more: true,
+        next_after: String(to),
+      },
+    })
+  const uploaded = async () => {
+    await queue()
+    await expect.poll(() => queuedWrites(app.database()!)).toBe(0)
+  }
+  const connected = async () => {
+    store('a')
+    create()
+    app.start('a')
+    await expect.poll(() => app.database()!.connected).toBe(true)
+  }
+
+  it('connects again once', async () => {
+    await connected()
+    await uploaded()
+
+    await expect.poll(() => streams.length).toBe(2)
+    expect(dropConnections).toHaveBeenCalledOnce()
+    await settle(2 * WAIT)
+    expect(streams.length).toBe(2)
+  })
+
+  it('keeps the stream when a checkpoint comes, one without changes too', async () => {
+    await connected()
+    const asked = requested
+    await uploaded()
+    await confirm(asked)
+
+    await settle(2 * WAIT)
+    expect(streams.length).toBe(1)
+  })
+
+  it('keeps the stream while a download goes on, and connects again when it stalls', async () => {
+    await connected()
+    await uploaded()
+    line({ checkpoint: { buckets: [bucket(100)], last_op_id: '100', streams: [] } })
+    for (let step = 0; step < 8; step++) {
+      download(step * 5, step * 5 + 5)
+      await settle(WAIT / 3)
+    }
+    expect(streams.length).toBe(1)
+
+    await expect.poll(() => streams.length).toBe(2)
+  })
+
+  it('connects again when a checkpoint held back by a queued write is the last thing that came', async () => {
+    let answer = (_: Answer) => {}
+    replies.mutate = new Promise((resolve) => (answer = resolve))
+    await connected()
+    await queue()
+    await expect.poll(() => count('mutate')).toBe(1)
+    line({ checkpoint: { buckets: [bucket(5)], last_op_id: '5', streams: [] } })
+    download(0, 5)
+    line({ checkpoint_complete: { last_op_id: '5' } })
+    await expect.poll(() => app.database()!.currentStatus.dataFlowStatus.downloading).toBe(true)
+    answer({ body: { data: null }, status: 200 })
+
+    await expect.poll(() => streams.length).toBe(2)
+  })
+
+  it('leaves a later write alone that is still on its way', async () => {
+    await connected()
+    await uploaded()
+    replies.mutate = 'hang'
+    await queue()
+
+    await settle(2 * WAIT)
+    expect(await queuedWrites(app.database()!)).toBe(1)
+    expect(dropConnections).not.toHaveBeenCalled()
+  })
+
+  it('connects once when the network changes meanwhile', async () => {
+    await connected()
+    network('WIFI', true)
+    await uploaded()
+    network('CELLULAR', true)
+    await expect.poll(() => streams.length).toBe(2)
+
+    await settle(2 * WAIT)
+    expect(streams.length).toBe(2)
+  })
+
+  it('does nothing without a connection, which is tried again anyway', async () => {
+    await connected()
+    await uploaded()
+    down = true
+    sync.closeAllConnections()
+
+    await settle(2 * WAIT)
+    expect(app.database()!.connected).toBe(false)
+    expect(dropConnections).not.toHaveBeenCalled()
+  })
+
+  it('gives an upload right after a confirmed one its own full wait', async () => {
+    await connected()
+    const asked = requested
+    await uploaded()
+    await confirm(asked)
+    await settle(WAIT / 2)
+    const from = Date.now()
+    await uploaded()
+
+    await expect.poll(() => streams.length).toBe(2)
+    expect(Date.now() - from).toBeGreaterThan(WAIT - 50)
+  })
+
+  it('leaves a stopped account alone', async () => {
+    await connected()
+    await uploaded()
+    await app.stop()
+
+    await settle(2 * WAIT)
+    expect(streams.length).toBe(1)
+    expect(dropConnections).not.toHaveBeenCalled()
   })
 })
 

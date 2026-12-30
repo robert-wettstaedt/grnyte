@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'rocks.grnyte'
+version = '1.0.0'
+
+android {
+  namespace "rocks.grnyte.connections"
+}
+
+dependencies {
+  implementation "com.facebook.react:react-android"
+}

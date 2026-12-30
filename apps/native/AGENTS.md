@@ -76,7 +76,7 @@ By concern, no barrels:
   plain `Text` is black on iOS in dark too. `brandArt.ts` holds the colours of the logo and of the welcome page's
   rings: they are the brand's own, so the same on both platforms.
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
-  module that touches the device (key store, files, app state, native crypto); no Node test loads it. It also defines the
+  module that touches the device (key store, files, app state, network state, native crypto); no Node test loads it. It also defines the
   background task that sends the queue, and raises the refusal notification and the reminder of unsent changes.
 - `src/loading/`: placeholders shaped like the content they stand for. A screen wraps itself in `LoadingScreen`
   (`screen/`), passes text through `LoadingText`, images through `LoadingImage` (`image/`) and list rows through
@@ -376,7 +376,10 @@ Storybook on the simulator and on devices.
   `RCT_SKIP_CACHES=1` and `CP_HOME_DIR` and `CP_CACHE_DIR` pointed at a writable cache folder.
 - iOS writes every answer the app fetches to its web cache file, a sign-in's included, unless the answer says
   `no-store`. `noWebCache` in `app.config.ts` empties that cache at launch and switches it off (a native change).
-  Android's cache keeps only `GET` answers.
+  Android has no web cache at all: the HTTP client of `modules/connections` leaves it out, or photos would outlive a sign-out in it.
+- Android puts new requests on connections from before a network change, where they wait up to half a minute, and the
+  sync's `connected` stays true on them. So every change of the network state closes them (`modules/connections`, loopback
+  left out: Metro over `adb reverse`) and opens a new sync stream. For "is the app offline", ask `isOffline` (`src/sync/read/offline.ts`), never `connected` alone.
 - `pod install` downloads the crypto module's OpenSSL from its GitHub release, checksum pinned in its podspec.
 - A text field is uncontrolled (`defaultValue`), and its return key submits the field's own text: under a slow JS
   thread a controlled field drops typed characters, and state misses the last keys before return. React Native's

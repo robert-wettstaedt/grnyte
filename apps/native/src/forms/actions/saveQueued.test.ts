@@ -1,5 +1,6 @@
 import { ascentQueue } from '@grnyte/shared/entities/logbook/ascent/queue'
 import { queuedIntents } from '@grnyte/shared/queue/queue'
+import type { PowerSyncDBListener } from '@powersync/common'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { m } from '../../paraglide/messages'
@@ -35,7 +36,7 @@ const save = (isOpen = () => true, wait?: number) =>
     wait,
   )
 
-const online = () => vi.spyOn(db, 'connected', 'get').mockReturnValue(true)
+const online = () => vi.spyOn(db.currentStatus, 'connected', 'get').mockReturnValue(true)
 /** Offline is a failed attempt: until the first one ends, the server may still answer. */
 const offline = () => {
   vi.spyOn(db.currentStatus, 'downloadError', 'get').mockReturnValue(new Error('offline'))
@@ -133,6 +134,20 @@ it('stops waiting when no answer comes', async () => {
   online()
 
   expect(await save(undefined, 20)).toEqual({ waiting: true })
+})
+
+it('stops waiting once the network goes', async () => {
+  online()
+  // Longer than the test may take: it passes only when the wait ends early.
+  const saving = save(undefined, 120_000)
+  await vi.waitFor(() => expect(onStored).toHaveBeenCalledOnce())
+  vi.restoreAllMocks()
+  offline()
+  // Not in the public type: it tells what a real change of the status tells.
+  const observed = db as unknown as { iterateListeners: (tell: (listener: PowerSyncDBListener) => void) => void }
+  observed.iterateListeners((listener) => listener.statusChanged?.(db.currentStatus))
+
+  expect(await saving).toEqual({ waiting: true })
 })
 
 it('says who changed which field, when someone else came first', async () => {

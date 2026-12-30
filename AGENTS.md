@@ -73,6 +73,9 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
   has no baseline. The other two baselines only shrink: `npm run lint:baseline` removes stale
   entries, never accepts new ones. A deliberate finding gets
   `// fallow-ignore-next-line <kind> -- <reason>`, as do Svelte template reads fallow misses.
+- Before updating a dependency, Dependabot's pull requests included: `gh issue list --label waiting-for-upstream`, check
+  the issues that name an updated package and write the result in the pull request. An issue that waits for a library, or
+  records a workaround for its fault, gets the label and names the package and the pull request or version it waits for.
 - `*-PLAN.md` files are agent scratch: never commit or reference one (nor a "Decision N" in it).
   Durable decisions go into `schema.ts`, `CONTEXT.md` or here.
 - Prefer the project skills in `.claude/skills/` over generic ones.
