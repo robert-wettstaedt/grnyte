@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { Versions } from '../edit/state/taken'
 import { lineOf, picked, shown, typed, type Choice, type FieldConflicts, type Side } from './choices'
 
 /** The values of a form after a refused save, for a story: someone else changed the `fields` to `theirs`. The choices work. */
@@ -35,5 +36,6 @@ export function useStoryConflicts<Values extends Record<string, unknown>, Field 
     setHeld((current) => typed(current, change))
     setValues((current) => ({ ...current, ...change }))
   }
-  return { conflicts, onChange, subtitle: lineOf(held), values }
+  const versions = Object.fromEntries(held.map(({ field, picks }) => [field, `0-${picks}`])) as Versions<Values>
+  return { conflicts, onChange, subtitle: lineOf(held), values, versions }
 }

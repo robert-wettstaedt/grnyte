@@ -24,7 +24,7 @@ interface Props {
 export function EditScreen({ confirmSave, location, missing, name, path, title }: Props) {
   // As the page was opened: with the row's other id the description would open in a second form.
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { busy, cancel, conflicts, onChange, refusal, state, submit, subtitle, values } = useEdit()
+  const { busy, cancel, conflicts, onChange, refusal, state, submit, subtitle, values, versions } = useEdit()
   const { open, opening } = useOpenStep()
   const bar = { onCancel: cancel, title }
   if (state !== 'ready') return <EditNotice {...bar} missing={missing} state={state} />
@@ -53,6 +53,7 @@ export function EditScreen({ confirmSave, location, missing, name, path, title }
         onChange={onChange}
         onOpenDescription={() => open(`/${path}/${id}/edit/description`)}
         values={values}
+        versions={versions}
       />
     </FormScreen>
   )

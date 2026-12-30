@@ -7,6 +7,7 @@ import { PageField } from '../fields/page/PageField'
 import type { TextFieldProps } from '../fields/text/field'
 import { TextField } from '../fields/text/TextField'
 import type { Edited } from './edited'
+import type { Versions } from './state/taken'
 
 /** What differs in the name's field from one kind of row to the next. */
 export type NameField = Pick<TextFieldProps, 'check' | 'hint' | 'label' | 'optional'>
@@ -19,14 +20,26 @@ interface Props {
   onChange: (change: Partial<Edited>) => void
   onOpenDescription: () => void
   values: Edited
+  versions?: Versions<Edited>
 }
 
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
-export function EditFields({ conflicts = {}, location, name, onChange, onOpenDescription, values }: Props) {
+export function EditFields({
+  conflicts = {},
+  location,
+  name,
+  onChange,
+  onOpenDescription,
+  values,
+  versions = {},
+}: Props) {
+  // What is taken over beside a conflict can be higher or lower than before.
+  const moves = Object.keys(conflicts).length > 0
   // Each choice belongs to one field, so the fields come apart. The name stays where it is, with its focus.
   const apart = conflicts.name != null || conflicts.description != null
   const description = (
     <PageField
+      conflicting={conflicts.description != null}
       hint={m.editor_descriptionHint()}
       key="description"
       label={m.editor_descriptionLabel()}
@@ -35,26 +48,27 @@ export function EditFields({ conflicts = {}, location, name, onChange, onOpenDes
       optional
       other={conflicts.description?.other}
       value={values.description}
-      version={conflicts.description?.version}
+      version={versions.description}
     />
   )
   return (
     <>
-      <FieldGroup moves={apart}>
+      <FieldGroup moves={moves}>
         <TextField
           {...name}
+          conflicting={conflicts.name != null}
           key="name"
           kind="name"
           name="name"
           onChangeText={(text) => onChange({ name: text })}
           value={values.name}
-          version={conflicts.name?.version}
+          version={versions.name}
         />
         {conflicts.name && <ConflictField key="name-conflict" label={name.label} {...conflicts.name.choice} />}
         {!apart && description}
       </FieldGroup>
       {apart && (
-        <FieldGroup moves={apart}>
+        <FieldGroup moves={moves}>
           {description}
           {conflicts.description && (
             <ConflictField
@@ -65,7 +79,7 @@ export function EditFields({ conflicts = {}, location, name, onChange, onOpenDes
           )}
         </FieldGroup>
       )}
-      {location?.(apart)}
+      {location?.(moves)}
     </>
   )
 }

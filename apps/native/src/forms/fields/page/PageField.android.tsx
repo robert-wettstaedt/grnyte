@@ -25,13 +25,6 @@ export function PageField(props: PageFieldProps) {
     >
       {(text || room) && (
         <Box modifiers={[weight(1)]}>
-          {/* The fade takes the text out of the row, so both versions keep their height here. */}
-          {room != null &&
-            [text, room].map((sized, index) => (
-              <Text key={index} maxLines={PREVIEW_LINES} modifiers={[alpha(0)]} style={{ typography: 'bodyLarge' }}>
-                {sized}
-              </Text>
-            ))}
           <AnimatedVisibility
             enterTransition={EnterTransition.fadeIn({ animationSpec: tween({ durationMillis: IN }) })}
             exitTransition={ExitTransition.fadeOut({ animationSpec: tween({ durationMillis: OUT }) })}
@@ -41,6 +34,14 @@ export function PageField(props: PageFieldProps) {
               {text}
             </Text>
           </AnimatedVisibility>
+          {/* The fade takes the text out of the row, so both versions keep their height here. After it: Compose knows a child
+              by its place, and would start the fade anew. */}
+          {room != null &&
+            [text, room].map((sized, index) => (
+              <Text key={index} maxLines={PREVIEW_LINES} modifiers={[alpha(0)]} style={{ typography: 'bodyLarge' }}>
+                {sized}
+              </Text>
+            ))}
         </Box>
       )}
       <Icon source={nativeIcon('chevron-right') as number} tint={colors.muted} />

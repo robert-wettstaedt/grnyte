@@ -2,6 +2,8 @@ import { m } from '../../../paraglide/messages'
 
 /** What every field of a form takes. */
 export type FieldProps<Value> = {
+  /** Someone else changed it too: an empty value is then one of two versions, and not an invitation to add one. */
+  conflicting?: boolean
   hint?: string
   label: string
   /** The field's name in the app API, which a refusal's `field` carries. */
@@ -13,5 +15,5 @@ export type FieldProps<Value> = {
 }
 
 /** An optional field in a conflict: empty is then one of two versions, and says so. */
-export const emptyVersionOf = ({ optional, version }: { optional?: boolean; version?: string }) =>
-  optional && version != null ? m.form_none() : undefined
+export const emptyVersionOf = ({ conflicting, optional }: Pick<FieldProps<unknown>, 'conflicting' | 'optional'>) =>
+  conflicting && optional ? m.form_none() : undefined

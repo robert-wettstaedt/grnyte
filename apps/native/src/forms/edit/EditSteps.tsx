@@ -10,7 +10,8 @@ import { useEditable } from '../row/useEditable'
 import type { Read } from '../row/useFormRow'
 import { EditContext } from './EditContext'
 import { replaced, writeOf, type Edited, type EditSave } from './edited'
-import { useEditForm } from './useEditForm'
+import { EnteringContext } from './state/entering'
+import { useEditForm } from './state/useEditForm'
 
 type Named = Pick<Edited, 'description' | 'name'>
 interface Props<Row extends Stored> {
@@ -60,8 +61,10 @@ export function EditSteps<Row extends Stored>({
   })
   return (
     <EditContext value={{ ...form, state }}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }}>{children}</Stack>
+      <EnteringContext value={form.entering}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }}>{children}</Stack>
+      </EnteringContext>
     </EditContext>
   )
 }

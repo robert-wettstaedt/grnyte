@@ -3,7 +3,8 @@ import { localIsoDay } from '@grnyte/shared/i18n/relativeTime'
 import { usePowerSync, useQuery } from '@powersync/react'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { useEditForm } from '../../forms/edit/useEditForm'
+import { EnteringContext } from '../../forms/edit/state/entering'
+import { useEditForm } from '../../forms/edit/state/useEditForm'
 import { useEditable } from '../../forms/row/useEditable'
 import { m } from '../../paraglide/messages'
 import { useSignedIn } from '../../sync/collections'
@@ -47,8 +48,10 @@ export function AscentEditSteps() {
         today,
       }}
     >
-      <Stack.Screen options={{ headerShown: false }} />
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }} />
+      <EnteringContext value={form.entering}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }} />
+      </EnteringContext>
     </AscentContext>
   )
 }

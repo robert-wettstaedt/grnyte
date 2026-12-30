@@ -1,6 +1,7 @@
 import type { Grade, GradingScale } from '@grnyte/shared/entities/guidebook/grade/label'
 import type { FieldConflicts } from '../../forms/conflict/choices'
 import { ConflictField } from '../../forms/conflict/ConflictField'
+import type { Versions } from '../../forms/edit/state/taken'
 import { FirstAscensionistsField } from '../../forms/fields/firstAscensionists/FirstAscensionistsField'
 import { GradeField } from '../../forms/fields/grade/GradeField'
 import { FieldCards } from '../../forms/fields/group/FieldCards'
@@ -30,11 +31,22 @@ interface Props {
   onOpen: (step: RouteStep) => void
   scale: GradingScale
   values: RouteValues
+  versions?: Versions<RouteValues>
 }
 
 /** What of a route a member can change. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories, checked on devices
-export function RouteFields({ conflicts = {}, grades, hasTags, onChange, onGuide, onOpen, scale, values }: Props) {
+export function RouteFields({
+  conflicts = {},
+  grades,
+  hasTags,
+  onChange,
+  onGuide,
+  onOpen,
+  scale,
+  values,
+  versions = {},
+}: Props) {
   const moves = Object.keys(conflicts).length > 0
   const choice = (field: keyof RouteValues, label: string) => {
     const conflict = conflicts[field]
@@ -47,6 +59,7 @@ export function RouteFields({ conflicts = {}, grades, hasTags, onChange, onGuide
         fields={[
           [
             <TextField
+              conflicting={conflicts.name != null}
               hint={m.routes_form_nameHint()}
               key="name"
               kind="name"
@@ -55,12 +68,13 @@ export function RouteFields({ conflicts = {}, grades, hasTags, onChange, onGuide
               onChangeText={(name) => onChange({ name })}
               optional
               value={values.name}
-              version={conflicts.name?.version}
+              version={versions.name}
             />,
             choice('name', m.routes_form_nameLabel()),
           ],
           [
             <PageField
+              conflicting={conflicts.description != null}
               hint={m.routes_form_descriptionHint()}
               key="description"
               label={m.routes_form_descriptionLabel()}
@@ -69,7 +83,7 @@ export function RouteFields({ conflicts = {}, grades, hasTags, onChange, onGuide
               optional
               other={conflicts.description?.other}
               value={values.description}
-              version={conflicts.description?.version}
+              version={versions.description}
             />,
             choice('description', m.routes_form_descriptionLabel()),
           ],
@@ -112,7 +126,7 @@ export function RouteFields({ conflicts = {}, grades, hasTags, onChange, onGuide
       />
       {hasTags && (
         <FieldGroup moves={moves}>
-          <TagsField key="tags" onOpen={() => onOpen('tags')} value={values.tags} />
+          <TagsField key="tags" onOpen={() => onOpen('tags')} value={values.tags} version={versions.tags} />
         </FieldGroup>
       )}
       <FieldCards
@@ -123,10 +137,12 @@ export function RouteFields({ conflicts = {}, grades, hasTags, onChange, onGuide
               key="firstAscensionists"
               onOpen={() => onOpen('first-ascensionists')}
               value={values.firstAscensionists}
+              version={versions.firstAscensionists}
             />,
           ],
           [
             <NumberField
+              conflicting={conflicts.firstAscentYear != null}
               hint={m.routes_form_faYearHint()}
               key="firstAscentYear"
               label={m.routes_form_faYearLabel()}
@@ -137,7 +153,7 @@ export function RouteFields({ conflicts = {}, grades, hasTags, onChange, onGuide
               onChange={(year) => onChange({ firstAscentYear: year ?? null })}
               optional
               value={values.firstAscentYear ?? undefined}
-              version={conflicts.firstAscentYear?.version}
+              version={versions.firstAscentYear}
             />,
             choice('firstAscentYear', m.routes_form_faYearLabel()),
           ],

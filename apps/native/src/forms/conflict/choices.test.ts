@@ -165,7 +165,6 @@ it('names the version that is not shown', () => {
   expect(show(choice, 'North face')).toMatchObject({
     choice: { author: 'Anna', name: 'name', ready: true, side: 'mine' },
     other: 'North wall',
-    version: '0',
   })
   expect(show(choice, 'North wall')).toMatchObject({ choice: { side: 'theirs' }, other: 'North face' })
   expect(show(refusal()[0], 'North face')).toMatchObject({ choice: { ready: false }, other: undefined })

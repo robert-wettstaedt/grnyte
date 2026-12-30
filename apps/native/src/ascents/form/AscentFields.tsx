@@ -1,6 +1,7 @@
 import type { Grade, GradingScale } from '@grnyte/shared/entities/guidebook/grade/label'
 import type { FieldConflicts } from '../../forms/conflict/choices'
 import { ConflictField } from '../../forms/conflict/ConflictField'
+import type { Versions } from '../../forms/edit/state/taken'
 import { AscentTypeField } from '../../forms/fields/choice/AscentTypeField'
 import { GradeField } from '../../forms/fields/grade/GradeField'
 import { FieldCards } from '../../forms/fields/group/FieldCards'
@@ -26,6 +27,7 @@ interface Props {
   scale: GradingScale
   today: string
   values: AscentValues
+  versions?: Versions<AscentEdit>
 }
 
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories, checked on devices
@@ -39,6 +41,7 @@ export function AscentFields({
   scale,
   today,
   values,
+  versions = {},
 }: Props) {
   const moves = Object.keys(conflicts).length > 0
   const choice = (field: keyof AscentEdit, label: string) => {
@@ -132,6 +135,7 @@ export function AscentFields({
       />
       <FieldGroup moves={moves}>
         <PageField
+          conflicting={conflicts.notes != null}
           key="notes"
           label={m.ascents_form_notesLabel()}
           name="notes"
@@ -139,7 +143,7 @@ export function AscentFields({
           optional
           other={conflicts.notes?.other}
           value={values.notes}
-          version={conflicts.notes?.version}
+          version={versions.notes}
         />
         {choice('notes', m.ascents_form_notesLabel())}
       </FieldGroup>

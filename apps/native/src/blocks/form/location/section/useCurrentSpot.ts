@@ -1,6 +1,7 @@
 import { Location, LocationAccuracy, LocationProfile } from 'expo-location/next'
 import { useEffect, useRef, useState } from 'react'
 import type { Spot } from '../../../../forms/edit/edited'
+import { useEntering } from '../../../../forms/edit/state/entering'
 import { useMapLocation } from '../../../../map/location/read/LocationProvider'
 import { m } from '../../../../paraglide/messages'
 import { toaster } from '../../../../ui/toast/toaster'
@@ -10,11 +11,12 @@ import { ageLimit, spotOf } from './spot'
  *  from the press on, `locating` once access is given. */
 export function useCurrentSpot(onSpot: (spot: Spot) => void) {
   const { locate } = useMapLocation()
-  const [locating, setLocating] = useState(false)
+  const [step, setStep] = useState<'asking' | 'locating'>()
+  useEntering('pin', step != null)
   const pressed = useRef<object>(undefined)
   const stop = () => {
     pressed.current = undefined
-    setLocating(false)
+    setStep(undefined)
   }
   useEffect(
     () => () => {
@@ -27,18 +29,19 @@ export function useCurrentSpot(onSpot: (spot: Spot) => void) {
     if (pressed.current != null) return
     const press = {}
     pressed.current = press
+    setStep('asking')
     // Asks for access, or says why there is none.
     const allowed = await locate().catch(() => false)
     if (pressed.current !== press) return
     if (!allowed) return stop()
-    setLocating(true)
+    setStep('locating')
     const spot = await read()
     if (pressed.current !== press) return
     stop()
     if (spot == null) toaster.create({ title: m.blocks_add_locateError(), type: 'error' })
     else onSpot(spot)
   }
-  return { find, locating, pending: () => pressed.current != null, stop }
+  return { find, locating: step === 'locating', pending: () => pressed.current != null, stop }
 }
 
 async function read() {

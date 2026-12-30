@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useEntering } from '../../../edit/state/entering'
 import { useCheck } from '../../check/useCheck'
 import { emptyWord, type SheetFieldProps } from './sheet'
 
@@ -7,6 +8,7 @@ export function useSheet<Value>(props: SheetFieldProps<Value>) {
   const { conflicting, onChange, onOpen, optional, spoken, value } = props
   const { failed, note } = useCheck(props)
   const [open, setOpen] = useState(false)
+  useEntering(props.name, open)
   // Counted to start the control anew: one opened again while it still closes would show its old text.
   const [openings, setOpenings] = useState(0)
   const [cleared, setCleared] = useState(false)

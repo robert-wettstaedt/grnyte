@@ -16,14 +16,25 @@ function start(first: number) {
     field = useNumber({ ...range, onChange, value }, text)
   })
   return {
+    becomes: (now: number) => {
+      value = now
+      render()
+    },
     enter: () => act(() => field.onFocusChange(true)),
     leave: () => act(() => field.onFocusChange(false)),
+    press: () => {
+      act(() => field.steps.onChange(60))
+      render()
+    },
     text: () => native,
     type: (typed: string) => {
       native = typed
       act(() => field.onTextChange(typed))
       render()
     },
+    typeUnrendered: (typed: string) => act(() => field.onTextChange(typed)),
+    /** iOS can keep the last key to itself. */
+    typeUntold: (typed: string) => void (native = typed),
     value: () => value,
   }
 }
@@ -48,5 +59,52 @@ describe('useNumber', () => {
     leave()
     expect(text()).toBe('113')
     expect(value()).toBe(113)
+  })
+
+  it('tells of a last key that iOS kept to itself', () => {
+    const { enter, leave, typeUntold, value } = start(54)
+    enter()
+    typeUntold('55')
+    leave()
+    expect(value()).toBe(55)
+  })
+
+  it('tells of such a key also when the one before is not rendered yet', () => {
+    const { enter, leave, typeUnrendered, typeUntold, value } = start(54)
+    enter()
+    typeUnrendered('5')
+    typeUntold('55')
+    leave()
+    expect(value()).toBe(55)
+  })
+
+  it.each([
+    ['untouched', () => undefined],
+    [
+      'typed and typed back',
+      ({ type }: ReturnType<typeof start>) => {
+        type('5')
+        type('54')
+      },
+    ],
+    ['changed by minus or plus', ({ press }: ReturnType<typeof start>) => press()],
+    ['with a last key that iOS kept to itself', ({ typeUntold }: ReturnType<typeof start>) => typeUntold('55')],
+  ])('leaves a number that the form took over meanwhile alone, %s', (_, before) => {
+    const form = start(54)
+    form.enter()
+    before(form)
+    form.becomes(70)
+    form.leave()
+    expect(form.value()).toBe(70)
+  })
+
+  it('leaves it alone too when it is one that was typed on the way', () => {
+    const form = start(54)
+    form.enter()
+    form.type('60')
+    form.type('54')
+    form.becomes(60)
+    form.leave()
+    expect(form.value()).toBe(60)
   })
 })

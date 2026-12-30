@@ -38,7 +38,7 @@ export const Refused: Story = {
 export const OptionalRefused: Story = { args: { optional: true, value: 'N' }, decorators: Refused.decorators }
 export const OptionalFilled: Story = { args: { ...Optional.args, value: 'North Forest' } }
 /** The chosen one of two versions is empty. */
-export const EmptyVersion: Story = { args: { ...Optional.args, version: '0' } }
+export const EmptyVersion: Story = { args: { ...Optional.args, conflicting: true } }
 export const Name: Story = { args: { kind: 'name', label: 'Area name', name: 'name', value: 'Nagoldtal' } }
 export const Email: Story = { args: { kind: 'email', label: 'Email', name: 'email', placeholder: 'you@example.com' } }
 export const Password: Story = {

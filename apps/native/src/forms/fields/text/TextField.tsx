@@ -130,7 +130,7 @@ export function TextField(props: TextFieldProps) {
         >
           {/* Large example digits in a placeholder's usual tone read as a code that is already there. A version's "None" is no
               example, and has the tone of a page's row. */}
-          {(kind === 'code' || props.version != null) && (
+          {(kind === 'code' || props.conflicting) && (
             <SwiftField.Placeholder>
               <Text
                 modifiers={[

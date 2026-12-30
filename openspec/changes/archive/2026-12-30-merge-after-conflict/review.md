@@ -1,0 +1,31 @@
+# Plan review
+
+Status: clean (2026-12-30)
+
+Round 1: `db9a0f7a5`, reader and grounding. Both paraphrases match the intent.
+Round 2: `ef6055053`, a fresh reader and the same grounding. #P1 to #P11 confirmed.
+Round 3: `8e32ba1c9`, a fresh reader and the same grounding. #P1 to #P12 and #P14 to #P17 confirmed. Convergence stop: the one major sits on
+a fix of round 2 and is settled in the implementation. Then folded in: the notes, what to remove first, and which test each task writes first.
+
+| #    | raised by         | file:line     | severity   | claim                                                                                                            | status     | reason/evidence                                                          |
+| ---- | ----------------- | ------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------ |
+| #P1  | reader, grounding | design.md:34  | blocker    | `moves` is not on for a conflict in a block's location                                                           | fixed      | table corrected, task 4.3                                                |
+| #P2  | reader, grounding | design.md:91  | blocker    | the old text is not reported when the focus is lost                                                              | fixed      | sentence corrected, decision 4                                           |
+| #P3  | reader, grounding | design.md:68  | major      | `forms/edit/` would hold eight modules                                                                           | fixed      | `forms/edit/state/`, decision 2                                          |
+| #P4  | reader, grounding | design.md:86  | major      | Android's calendar holds a draft                                                                                 | fixed      | `useHold`, decision 3; scenario; check in 5.3                            |
+| #P5  | reader            | design.md:34  | major      | tags and first ascensionists take no `version`                                                                   | fixed      | task 3.2, `x-paths`                                                      |
+| #P6  | reader            | design.md:51  | major      | typing back to the old value lets the text jump under the cursor or in a sheet                                   | fixed      | a field with the focus or an open sheet stays out, decision 3            |
+| #P7  | reader, grounding | tasks.md:19   | major      | `hold` misses the question for access, and its way to the form is not said                                       | fixed      | `useCurrentSpot` holds from the press, through the context               |
+| #P8  | reader            | design.md:51  | apply-note | a space typed at the end is lost                                                                                 | fixed      | decision 1, task 2.1                                                     |
+| #P9  | reader            | design.md:68  | apply-note | the row arrives after the first render                                                                           | fixed      | decision 2, task 4.2                                                     |
+| #P10 | grounding         | tasks.md:16   | apply-note | files not named: `useConflicts.ts`, stories, harness; typecheck red between tasks                                | fixed      | tasks 3.1 and 4.2                                                        |
+| #P11 | grounding         | tasks.md:25   | apply-note | the reproduction stands after the fix                                                                            | fixed      | task 1.1                                                                 |
+| #P12 | reader, grounding | design.md:87  | blocker    | a name does not keep the focus after a save: the press closes the keyboard                                       | fixed      | decision 3, scenario "Name tapped again", task 5.3                       |
+| #P13 | reader, grounding | design.md:92  | major      | iOS may never report that a row scrolled away lost the focus, so its field waits for good                        | fixed      | the press of Save clears the focus, decision 3, tasks 4.2 and 5.3        |
+| #P14 | reader            | spec.md:50    | major      | iPhone's calendar cannot be told to be open                                                                      | fixed      | the requirement names Android's calendar; the risk says what iPhone does |
+| #P15 | grounding         | design.md:99  | major      | a number typed and typed back still tells the old one                                                            | fixed      | compared with the text last told, task 3.5                               |
+| #P16 | grounding         | design.md:87  | apply-note | `useHold` exists in `accessory/held.ts`                                                                          | fixed      | `useEntering`                                                            |
+| #P17 | grounding         | design.md:92  | apply-note | `onFocusChange` returns early                                                                                    | fixed      | decision 3                                                               |
+| #P18 | reader            | design.md:95  | major      | a name tapped after the refusal, scrolled away and its keyboard dragged closed stays held on iOS (#P13 reopened) | apply-note | on iOS a closed keyboard ends the focus, tasks 3.3 and 5.3               |
+| #P19 | reader, grounding | design.md:95  | apply-note | a field that is left can clear the name of the next one                                                          | apply-note | only its own name, task 3.3                                              |
+| #P20 | reader, grounding | design.md:104 | apply-note | a late last key overwrites a number that was taken over; minus and plus tell too                                 | apply-note | `useNumber` compares the form's number with the one it told, task 3.5    |

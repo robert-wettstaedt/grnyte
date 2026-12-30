@@ -1,11 +1,7 @@
+import type { Lists } from '@grnyte/shared/forms/takeOver'
 import { beforeWrites, differs, restoreFields, restoreList, undone, type RefusedWrite } from '@grnyte/shared/forms/was'
 import type { Conflict } from '@grnyte/shared/queue/queue'
 import type { Choice } from '../conflict/choices'
-
-/** The form's fields that are lists, each with what names an entry of it. */
-export type Lists<Values> = {
-  [Field in keyof Values]?: Values[Field] extends (infer Entry)[] ? (entry: Entry) => string : never
-}
 
 /** What an edit form starts with to show a refused edit again. */
 export interface Restored<Values> {

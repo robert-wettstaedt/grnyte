@@ -15,7 +15,8 @@ export function RouteScreen() {
   // As the page was opened: with the route's other id a later page would open in a second form.
   const { id } = useLocalSearchParams<{ id: string }>()
   const { grades, scale } = useGrading()
-  const { busy, cancel, conflicts, onChange, refusal, row, seed, state, submit, subtitle, values } = useRouteForm()
+  const { busy, cancel, conflicts, onChange, refusal, row, seed, state, submit, subtitle, values, versions } =
+    useRouteForm()
   const { open, opening } = useOpenStep()
   const [guide, setGuide] = useState(false)
   const bar = { onCancel: cancel, title: m.routes_editRoute() }
@@ -45,6 +46,7 @@ export function RouteScreen() {
           onOpen={(step) => open(`/routes/${id}/edit/${step}`)}
           scale={scale}
           values={values}
+          versions={versions}
         />
       </FormScreen>
       <RatingGuideSheet onClose={() => setGuide(false)} open={guide} />

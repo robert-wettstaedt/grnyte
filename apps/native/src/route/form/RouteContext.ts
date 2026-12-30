@@ -1,5 +1,5 @@
 import { createContext, use } from 'react'
-import type { useEditForm } from '../../forms/edit/useEditForm'
+import type { useEditForm } from '../../forms/edit/state/useEditForm'
 import type { EditState } from '../../forms/row/useEditable'
 import type { EditedRoute } from './device/editedRoute'
 import type { RouteValues } from './device/values'

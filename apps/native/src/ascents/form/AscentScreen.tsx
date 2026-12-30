@@ -49,6 +49,7 @@ export function AscentScreen() {
         scale={scale}
         today={form.today}
         values={form.values}
+        versions={form.versions}
       />
     </FormScreen>
   )
