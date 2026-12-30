@@ -1,15 +1,14 @@
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { groundOf } from '../../../ascents/types'
 import { Icon } from '../../../icons/Icon'
 import { useReducedMotion } from '../../../loading/reducedMotion'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
+import { PressableButton } from '../../../ui/press/PressableButton'
 import { useCheck } from '../check/useCheck'
 import { useFieldLook } from '../text/fieldLook.android'
 import { tileRows, type AscentTypeFieldProps } from './ascentTypes'
-
-const Tile = Animated.createAnimatedComponent(Pressable)
 
 /** As `AscentTypeField.tsx`. Material's segmented button swaps the icon of the chosen one for a check mark. */
 export function AscentTypeField(props: AscentTypeFieldProps) {
@@ -31,24 +30,27 @@ export function AscentTypeField(props: AscentTypeFieldProps) {
           {row.map(({ color, icon, label: word, type }) => {
             const chosen = type === value
             return (
-              <View key={type} style={styles.clip}>
-                <Tile
+              <Animated.View
+                key={type}
+                // The color here and not on the button, or each step of its transition would build the ripple anew.
+                style={[
+                  styles.clip,
+                  {
+                    // Its own color without any of it: "transparent" would blend through black.
+                    backgroundColor: chosen ? groundOf(color) : `${color}00`,
+                    borderColor: chosen ? color : faint,
+                    transitionDuration: still ? 0 : 250,
+                    transitionProperty: ['backgroundColor', 'borderColor'],
+                  },
+                ]}
+              >
+                <PressableButton
                   accessibilityLabel={word}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: chosen }}
-                  android_ripple={{ color: groundOf(color), foreground: true }}
                   onPress={() => onChange(chosen && optional ? undefined : type)}
-                  style={[
-                    styles.tile,
-                    rows.length === 4 && styles.wide,
-                    {
-                      // Its own color without any of it: "transparent" would blend through black.
-                      backgroundColor: chosen ? groundOf(color) : `${color}00`,
-                      borderColor: chosen ? color : faint,
-                      transitionDuration: still ? 0 : 250,
-                      transitionProperty: ['backgroundColor', 'borderColor'],
-                    },
-                  ]}
+                  ripple={{ color }}
+                  style={[styles.tile, rows.length === 4 && styles.wide]}
                   testID={`${name}-${type}`}
                 >
                   <Icon {...icon} color={color} />
@@ -60,8 +62,8 @@ export function AscentTypeField(props: AscentTypeFieldProps) {
                   >
                     {word}
                   </Text>
-                </Tile>
-              </View>
+                </PressableButton>
+              </Animated.View>
             )
           })}
         </View>
@@ -76,8 +78,7 @@ export function AscentTypeField(props: AscentTypeFieldProps) {
 }
 
 const styles = StyleSheet.create({
-  // Android's ripple keeps to a parent's round corners, never to its own.
-  clip: { borderRadius: 12, flex: 1, overflow: 'hidden' },
+  clip: { borderRadius: 12, borderWidth: 1, flex: 1, overflow: 'hidden' },
   field: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
   label: { fontSize: 16, lineHeight: 24 },
   note: { fontSize: 12, lineHeight: 16 },
@@ -85,12 +86,11 @@ const styles = StyleSheet.create({
   small: { fontSize: 11, fontWeight: '600', textAlign: 'center' },
   tile: {
     alignItems: 'center',
-    borderRadius: 12,
-    borderWidth: 1,
     flexGrow: 1,
     gap: 6,
     justifyContent: 'center',
-    minHeight: 64,
+    // 64 with the border around it.
+    minHeight: 62,
     paddingHorizontal: 2,
     paddingVertical: 10,
   },

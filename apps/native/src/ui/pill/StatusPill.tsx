@@ -1,12 +1,10 @@
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
 import { MAX_TEXT_SCALE } from '../a11y/textScale'
+import { PressableButton } from '../press/PressableButton'
 import type { PillOffer } from './pill'
-
-/** Material's pressed state: the content's colour at 10 %. */
-const RIPPLE_ALPHA = 0.1
 
 /** Lies on a screen by itself, never among the offers of a pill that comes and goes. */
 interface Hint {
@@ -21,18 +19,13 @@ export function StatusPill({ offer }: { offer: Hint | PillOffer }) {
 
   if (offer.kind === 'action') {
     return (
-      <Pressable
+      <PressableButton
         accessibilityLabel={offer.label}
         accessibilityRole="button"
-        android_ripple={{ alpha: RIPPLE_ALPHA, color: onTint }}
+        atOnce
         onPress={offer.onPress}
-        style={({ pressed }) => [
-          styles.pill,
-          styles.pressable,
-          styles.clip,
-          { backgroundColor: tint },
-          pressed && styles.pressed,
-        ]}
+        ripple={{ color: onTint }}
+        style={[styles.pill, styles.pressable, { backgroundColor: tint }]}
         testID="pillAction"
       >
         <Icon color={onTint} name={offer.icon} size={18} />
@@ -43,7 +36,7 @@ export function StatusPill({ offer }: { offer: Hint | PillOffer }) {
         >
           {offer.label}
         </Text>
-      </Pressable>
+      </PressableButton>
     )
   }
   if (offer.kind === 'dismiss') {
@@ -58,16 +51,17 @@ export function StatusPill({ offer }: { offer: Hint | PillOffer }) {
         >
           {offer.label}
         </Text>
-        <Pressable
+        <PressableButton
           accessibilityLabel={offer.dismissLabel}
           accessibilityRole="button"
-          android_ripple={{ alpha: RIPPLE_ALPHA, borderless: true, color: muted, radius: 20 }}
+          atOnce
           onPress={offer.onDismiss}
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+          round
+          style={styles.close}
           testID="pillDismiss"
         >
           <Icon color={muted} name="close" size={18} />
-        </Pressable>
+        </PressableButton>
       </View>
     )
   }
@@ -99,8 +93,6 @@ const statusLabel = (offer: Extract<PillOffer, { kind: 'status' | 'syncing' }> |
 
 const styles = StyleSheet.create({
   centred: { textAlign: 'center' },
-  // Keeps the ripple inside the corners. On iOS it would cut off the shadow.
-  clip: Platform.select({ android: { overflow: 'hidden' }, default: {} }),
   close: { alignItems: 'center', height: 48, justifyContent: 'center', width: 48 },
   dismiss: { paddingRight: 0, paddingVertical: 0 },
   label: { flexShrink: 1, fontSize: 14, fontWeight: '500' },
@@ -120,7 +112,5 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
   },
   pressable: { minHeight: 48 },
-  // Android shows the ripple instead.
-  pressed: { opacity: Platform.select({ android: 1, default: 0.7 }) },
   strong: { fontWeight: '600' },
 })

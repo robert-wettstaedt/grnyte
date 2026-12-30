@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { LoadingText } from '../../loading/LoadingText'
 import type { MediaFile } from '../../media/files'
@@ -11,6 +11,7 @@ import { useTheme } from '../../theme/useTheme'
 import { LARGE_TEXT } from '../../ui/a11y/textScale'
 import { useFirstLineInset, useGroupColors } from '../../ui/group'
 import { LINK_ROOM, linkSlop } from '../../ui/press/linkRoom'
+import { PressableButton } from '../../ui/press/PressableButton'
 import { PressableRow } from '../../ui/press/PressableRow'
 import type { Ascent } from '../ascent'
 import type { AscentAction } from './actions'
@@ -133,15 +134,15 @@ export function AscentRow({
       last={last}
       leading={
         // The name beside it leads to the same place.
-        <Pressable
+        <PressableButton
           {...UNSPOKEN}
           disabled={ascent.climber == null}
           focusable={false}
           onPress={onClimber}
-          style={{ marginTop }}
+          style={[styles.avatar, { marginTop }]}
         >
           <Avatar name={name} />
-        </Pressable>
+        </PressableButton>
       }
       leadingWidth={ROW_AVATAR}
       note={hasNote ? ascent.notes : undefined}
@@ -154,6 +155,7 @@ export function AscentRow({
 }
 
 const styles = StyleSheet.create({
+  avatar: { borderRadius: ROW_AVATAR / 2 },
   day: { fontSize: 13, lineHeight: 18 },
   facts: { flexGrow: 1, flexShrink: 1, fontSize: 13, lineHeight: 18 },
   foot: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4, minHeight: 32 },

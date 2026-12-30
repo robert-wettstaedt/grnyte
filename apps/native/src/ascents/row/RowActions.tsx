@@ -1,8 +1,9 @@
 import type { IconName } from '@grnyte/shared/theme/icons'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
+import { PressableButton } from '../../ui/press/PressableButton'
 import type { AscentAction } from './actions'
 
 const LOOK: Record<AscentAction, { icon: IconName; label: () => string }> = {
@@ -21,19 +22,20 @@ export function RowActions({ actions, onAction }: Props) {
       {actions.map((action) => {
         const color = action === 'delete' ? error : text
         return (
-          <Pressable
+          <PressableButton
             accessibilityLabel={LOOK[action].label()}
             accessibilityRole="button"
             // Android asks for 48: the button draws lower than that.
             hitSlop={{ bottom: 8, left: 4, right: 4, top: 8 }}
             key={action}
             onPress={() => onAction(action)}
-            style={({ pressed }) => [styles.button, { backgroundColor: fill, opacity: pressed ? 0.6 : 1 }]}
+            ripple={{ color }}
+            style={[styles.button, { backgroundColor: fill }]}
             testID={`ascent-${action}`}
           >
             <Icon color={color} name={LOOK[action].icon} size={14} />
             <Text style={[styles.label, { color }]}>{LOOK[action].label()}</Text>
-          </Pressable>
+          </PressableButton>
         )
       })}
     </View>

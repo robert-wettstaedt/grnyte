@@ -1,0 +1,21 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1887
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/src/ui/press/**
+  - apps/native/src/ui/pill/StatusPill.tsx
+  - apps/native/src/ui/toast/**
+  - apps/native/src/ascents/row/**
+  - apps/native/src/button/**
+  - apps/native/src/siblings/**
+  - apps/native/src/media/grid/**
+  - apps/native/src/media/viewer/bar/**
+  - apps/native/src/feed/emoji/**
+  - apps/native/src/feed/reaction/Chip.tsx
+  - apps/native/src/feed/entry/**
+  - apps/native/src/forms/fields/choice/AscentTypeField.android.tsx
+  - apps/native/src/map/explore/results/recent/RecentList.tsx
+  - apps/native/src/map/layers/credits/CreditCorner.tsx
+  - apps/native/src/settings/SettingsButton.android.tsx
+  - apps/native/src/topo/picture/TopoPicture.tsx

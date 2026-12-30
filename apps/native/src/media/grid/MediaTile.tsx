@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet } from 'react-native'
+import { StyleSheet } from 'react-native'
 import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
+import { PressableButton } from '../../ui/press/PressableButton'
+import { ON_PHOTO } from '../../ui/press/usePressEffect'
 import { useMedia } from '../access'
 import type { MediaFile } from '../files'
 import { MediaImage } from '../image/MediaImage'
@@ -39,6 +41,8 @@ export function MediaTile({ compact = false, file, height, minWidth, onPress, un
   const { guid } = file
   const aspect = guid == null ? (file.aspect ?? 1) : (posterAspect ?? 16 / 9)
 
+  const shows = guid == null ? !failed : posterAspect != null
+
   const picture = () => {
     if (guid == null) {
       const icon = online ? 'image-off' : 'cloud-off'
@@ -63,13 +67,15 @@ export function MediaTile({ compact = false, file, height, minWidth, onPress, un
   }
 
   return (
-    <Pressable
+    <PressableButton
       accessibilityLabel={guid != null ? LABEL[state]() : failed ? m.media_photoFailed() : m.media_openImage()}
       accessibilityRole="button"
+      dim={0.7}
       onPress={onPress}
-      style={({ pressed }) => [
+      ripple={shows ? ON_PHOTO : undefined}
+      style={[
         styles.tile,
-        { aspectRatio: aspect, backgroundColor: colors.fill, height, minWidth, opacity: pressed ? 0.7 : 1 },
+        { aspectRatio: aspect, backgroundColor: colors.fill, height, minWidth },
         // Or the shape would make a widened tile taller instead of cutting its picture.
         minWidth != null && { maxHeight: height },
       ]}
@@ -77,7 +83,7 @@ export function MediaTile({ compact = false, file, height, minWidth, onPress, un
     >
       {picture()}
       {!uncredited && file.ofAscent && file.uploader != null && <UploaderBadge name={file.uploader} />}
-    </Pressable>
+    </PressableButton>
   )
 }
 

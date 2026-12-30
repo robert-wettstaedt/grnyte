@@ -1,15 +1,16 @@
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Linking, Platform, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { m } from '../../../paraglide/messages'
+import { PressableButton } from '../../../ui/press/PressableButton'
+import { ON_PHOTO } from '../../../ui/press/usePressEffect'
 import { BarFade } from './BarFade'
 import { Capsule } from './Capsule'
 
 /** Where a video comes from, at the bottom of the viewer. A press opens it. */
 export function SourcePreview({ host, shown, url }: { host: string; shown: boolean; url: string }) {
   const insets = useSafeAreaInsets()
-  // The text and not the glass, which cannot be see-through.
-  const text = (pressed: boolean) => (
-    <Text maxFontSizeMultiplier={1.6} numberOfLines={2} style={[styles.text, pressed && styles.pressed]}>
+  const text = (
+    <Text maxFontSizeMultiplier={1.6} numberOfLines={2} style={styles.text}>
       {`${m.media_source()}: ${host}`}
     </Text>
   )
@@ -25,26 +26,35 @@ export function SourcePreview({ host, shown, url }: { host: string; shown: boole
       ]}
     >
       <BarFade shown={shown} style={[StyleSheet.absoluteFill, styles.shade]} />
-      <Pressable
+      <PressableButton
         accessibilityRole="link"
+        atOnce
+        // The glass answers.
+        dim={1}
         onPress={() => void Linking.openURL(url).catch(() => undefined)}
+        ripple={ON_PHOTO}
         style={styles.link}
         testID="source"
       >
-        {({ pressed }) =>
-          Platform.OS === 'ios' ? (
-            <Capsule shown={shown}>{text(pressed)}</Capsule>
-          ) : (
-            <BarFade shown={shown}>{text(pressed)}</BarFade>
-          )
-        }
-      </Pressable>
+        {Platform.OS === 'ios' ? (
+          <Capsule interactive shown={shown}>
+            {text}
+          </Capsule>
+        ) : (
+          <BarFade shown={shown}>{text}</BarFade>
+        )}
+      </PressableButton>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  link: { justifyContent: 'center', minHeight: 48 },
+  link: {
+    justifyContent: 'center',
+    minHeight: 48,
+    // Room for the ripple around the words, which stay where they are.
+    ...(Platform.OS === 'android' && { borderRadius: 24, marginHorizontal: -16, paddingHorizontal: 16 }),
+  },
   place: {
     alignItems: 'center',
     bottom: 0,
@@ -53,7 +63,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
-  pressed: { opacity: 0.5 },
   // Keeps white text on a bright photo legible.
   shade: { backgroundImage: 'linear-gradient(#00000000, #00000099 35%, #000000b3)' },
   start: { alignItems: 'flex-start' },
