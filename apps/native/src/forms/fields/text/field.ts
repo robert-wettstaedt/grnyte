@@ -37,6 +37,6 @@ export type TextFieldProps = Omit<FieldProps<string>, 'onChange'> & {
   tidy?: (text: string) => string
   /** The text it holds. Only the first one of a `version` is written to it: text written back by a slow JS thread drops keys. */
   value: string
-  /** Another version, such as someone else's, writes its `value` into the field: the text fades over to it. */
+  /** Another version, such as someone else's or one that was taken over, writes its `value` into the field: the text fades over to it. */
   version?: string
 }

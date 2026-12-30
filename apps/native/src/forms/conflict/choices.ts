@@ -24,12 +24,11 @@ export type FieldConflicts<Values> = { [Field in keyof Values]?: FieldConflict<V
 
 export type Side = 'mine' | 'theirs'
 
-/** What a field and the `ConflictField` below it show. `version` and `other` go to the field. */
+/** What a field and the `ConflictField` below it show. `other` goes to the field. */
 interface FieldConflict<Value> {
   choice: Omit<ConflictFieldProps, 'label'>
   /** The version that is not shown. Missing until it is on the device. */
   other?: Value
-  version: string
 }
 
 type Values = Record<string, unknown>
@@ -102,7 +101,6 @@ export function shown(
       side,
     },
     other: side === 'mine' ? choice.theirs : choice.mine,
-    version: String(choice.picks),
   }
 }
 

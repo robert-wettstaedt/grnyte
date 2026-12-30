@@ -1,10 +1,11 @@
+import type { Lists } from '@grnyte/shared/forms/takeOver'
 import type { RefusedWrite } from '@grnyte/shared/forms/was'
 import type { Refusal } from '@grnyte/shared/queue/queue'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import type { Read } from '../row/useFormRow'
 import { keptEdit } from './keptRefusal'
 import { reasonOf, type Reason } from './reason'
-import { restored, type Lists, type Restored } from './restored'
+import { restored, type Restored } from './restored'
 
 /** A refused edit as its form opens it. */
 export interface Refused<Values> {

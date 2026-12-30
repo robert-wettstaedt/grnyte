@@ -102,6 +102,7 @@ const conflicting = (start: (keyof typeof THEIRS)[]): Story => ({
         return [field, shown(choice, values[field], { author: 'Anna', you: false }, pick)]
       }),
     ) as FieldConflicts<typeof THEIRS>
+    const versions = Object.fromEntries(held.map(({ field, picks }) => [field, `0-${picks}`]))
     const missing = (['name', 'description'] as const).find((field) => !held.some((choice) => choice.field === field))
     return (
       <FormBody
@@ -118,6 +119,7 @@ const conflicting = (start: (keyof typeof THEIRS)[]): Story => ({
           }}
           onOpenDescription={onOpenDescription}
           values={values}
+          versions={versions}
         />
       </FormBody>
     )

@@ -56,8 +56,11 @@ By concern, no barrels:
   beside others take `selectable` (`tags/`), in the map's filter too.
   Where someone else changed a field meanwhile, `ConflictField` (`src/forms/conflict/`) stands right
   below it: who and when, and the choice between both versions. An edit form gets all of it from `useEditForm`, as
-  `EditSteps` does: the choices, the `subtitle` that says once what happened, what the next save replaces, and the `version` that lets a
-  `TextField` or a `PageField` fade over when the choice changes. A form that opens a refused write (`src/forms/refused/`) gets its id as `restore` from the notice's Open button, once
+  `EditSteps` does: the choices, the `subtitle` that says once what happened, what the next save replaces, and a `version` for each field,
+  which lets a `TextField` or a `PageField` fade over when its value comes from outside. That a field is in a conflict is its `conflicting`.
+  Once a save was refused for a conflict, the form also takes over what others changed in the fields without a choice, with
+  `takeOver` (`@grnyte/shared/forms/takeOver`): a moment later, when the rows stand still again, and lists entry by entry, for which the form names its `lists`. A page or a sheet of a field that
+  keeps a draft calls `useEntering` (`src/forms/edit/state/`), so that its field waits until the draft is done. A text field does so while it has the focus. A form that opens a refused write (`src/forms/refused/`) gets its id as `restore` from the notice's Open button, once
   `openHref` (`src/ui/refusals/`) names the write. An edit form wraps its read in `withRefused` and
   hands the `refused` it answers to `useEditForm`, which shows the values and the reason, and whose save clears the notice. A form for something new does
   that itself with `keptRefusal`, `reasonOf`, `useReopened` and `saveAgain`. What comes in an open form fades in, and a `FieldGroup` with `moves` slides to its new place.

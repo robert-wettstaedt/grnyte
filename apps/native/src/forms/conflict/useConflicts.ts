@@ -73,6 +73,8 @@ export function useConflicts<Values extends Record<string, unknown>>({
       setHeld((current) => typed(current ?? opened, change))
       onChange(change)
     },
+    /** How often a side of each choice was pressed. */
+    picks: Object.fromEntries(held.map(({ field, picks }) => [field, picks])) as Partial<Record<string, number>>,
     /** What the next save replaces. */
     seed: sent,
     /** The line above the form's fields. */

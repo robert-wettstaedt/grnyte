@@ -1,6 +1,7 @@
 import { sameFirstAscensionists } from '@grnyte/shared/entities/guidebook/route/was'
 import { useState } from 'react'
 import { useTitleBelow } from '../../../forms/actions/bar'
+import { useEntering } from '../../../forms/edit/state/entering'
 import { FirstAscensionistsPage } from '../../../forms/fields/firstAscensionists/FirstAscensionistsPage'
 import type { FirstAscensionist } from '../../../forms/fields/firstAscensionists/rows'
 import { StepBar } from '../../../forms/fields/page/StepBar'
@@ -13,6 +14,7 @@ import { useRouteForm } from '../RouteContext'
 export function RouteFirstAscensionists() {
   const { onChange, row, values } = useRouteForm()
   const [people, setPeople] = useState<readonly FirstAscensionist[]>(values.firstAscensionists)
+  useEntering('firstAscensionists', true)
   const [search, setSearch] = useState('')
   const title = m.routes_form_faLabel()
   const below = useTitleBelow(title, true)

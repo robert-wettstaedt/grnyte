@@ -2,13 +2,14 @@ import { canEditRoute } from '@grnyte/shared/entities/guidebook/route/permission
 import { usePowerSync, useQuery } from '@powersync/react'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { useEditForm } from '../../forms/edit/useEditForm'
+import { EnteringContext } from '../../forms/edit/state/entering'
+import { useEditForm } from '../../forms/edit/state/useEditForm'
 import { useEditable } from '../../forms/row/useEditable'
 import { useSignedIn } from '../../sync/collections'
 import { routeQuery, toEditedRoute, type EditedRouteRow } from './device/editedRoute'
 import { readRouteEdit } from './device/openedRoute'
 import { saveRoute } from './device/saveRoute'
-import { replaced, type RouteValues } from './device/values'
+import { LISTS, replaced, type RouteValues } from './device/values'
 import { RouteContext } from './RouteContext'
 
 const NOTHING: RouteValues = {
@@ -31,6 +32,7 @@ export function RouteSteps() {
   const { row, state } = useEditable(read, id, canEditRoute, 'guidebook')
   const live = useQuery<EditedRouteRow>(...routeQuery(id)).data[0]
   const form = useEditForm<RouteValues>({
+    lists: LISTS,
     live: live && toEditedRoute(live),
     refused: row?.refused,
     replaced,
@@ -39,8 +41,10 @@ export function RouteSteps() {
   })
   return (
     <RouteContext value={{ ...form, row, state }}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }} />
+      <EnteringContext value={form.entering}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }} />
+      </EnteringContext>
     </RouteContext>
   )
 }

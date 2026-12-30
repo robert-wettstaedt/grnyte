@@ -1,10 +1,12 @@
+import { queuedIntents } from '@grnyte/shared/queue/queue'
 import { expect, it } from 'vitest'
+import { take } from '../../../forms/edit/state/taken'
 import { ACCOUNT, offlineDevice, OPEN } from '../../../forms/refused/refused.harness'
 import { readEditedRoute } from './editedRoute'
 import { addKarma } from './karma.harness'
 import { readRouteEdit } from './openedRoute'
 import { saveRoute } from './saveRoute'
-import { replaced, type RouteValues } from './values'
+import { LISTS, replaced, type RouteValues } from './values'
 
 const [ADA, BEA, CEM] = [
   { name: 'Ada', userFk: 5 },
@@ -157,4 +159,32 @@ it.each([
 
   expect((await opened()).form.values.tags.sort()).toEqual(['SD', 'high'])
   expect((await saveAgain())[0].was).toEqual({ name: 'Karma' })
+})
+
+it.each([
+  [
+    'added',
+    { people: [1, 2, 3], tags: ['high', 'SD', 'slab'] },
+    ['high', 'SD', 'crimpy'],
+    ['SD', 'crimpy', 'high', 'slab'],
+  ],
+  ['taken off', { people: [2], tags: ['SD'] }, ['high'], []],
+])('saves what an open form took over after a conflict in the grade: %s by both', async (_, theirs, own, left) => {
+  const { values: seed } = (await readEditedRoute(device.db, '7', false))!
+  const values = { ...seed, gradeFk: 12, tags: own }
+  await sync({ ...theirs, set: ", grade_fk = 14, description = 'Stand start'" })
+  const { values: stored } = (await readEditedRoute(device.db, '7', false))!
+  const stays = (field: string) => field === 'gradeFk'
+  const next = take({ counts: {}, opened: seed, seed }, { lists: LISTS, stays, stored, values })!
+  const now = { ...values, ...next.change }
+  const was = replaced({ ...next.taken.seed, gradeFk: 14 }, now)
+  await saveRoute(device.db, { account: ACCOUNT, id: '7', values: now, was }, OPEN)
+  const [{ args }] = await queuedIntents(device.db)
+  const sent = JSON.parse(args)
+  expect(sent.was).toMatchObject({ gradeFk: '14', tags: stored.tags })
+  // Unchanged, so the server leaves both as the other person made them.
+  expect(Object.keys(sent.was).sort()).toEqual(['gradeFk', 'tags'])
+  expect([...sent.tags].sort()).toEqual(left)
+  expect(now.description).toBe('Stand start')
+  expect(sorted(now.firstAscensionists)).toEqual(sorted(stored.firstAscensionists))
 })

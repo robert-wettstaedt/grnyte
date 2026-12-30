@@ -1,4 +1,6 @@
+import { climberKey } from '@grnyte/shared/entities/guidebook/route/climbers'
 import { routeEditWas } from '@grnyte/shared/entities/guidebook/route/was'
+import type { Lists } from '@grnyte/shared/forms/takeOver'
 import type { RefusedWrite } from '@grnyte/shared/forms/was'
 import { queuedNumber } from '../../../forms/fields/number/numberText'
 
@@ -13,6 +15,9 @@ export type RouteValues = {
   rating: null | number
   tags: string[]
 }
+
+/** The values that are merged entry by entry, never chosen. */
+export const LISTS: Lists<RouteValues> = { firstAscensionists: climberKey, tags: String }
 
 const text = (value: null | number) => (value == null ? '' : String(value))
 

@@ -35,23 +35,23 @@ afterEach(() => {
 })
 
 it('names an empty version, and keeps its room beside the other one', () => {
-  show({ other: '', value: 'Sit start', version: '0' })
+  show({ conflicting: true, other: '', value: 'Sit start', version: '0' })
   expect(shown).toMatchObject({ room: 'None', text: 'Sit start' })
-  show({ other: 'Sit start', version: '1' })
+  show({ conflicting: true, other: 'Sit start', version: '1' })
   act(() => vi.advanceTimersByTime(150))
   expect(shown).toMatchObject({ hidden: false, room: 'Sit start', text: 'None' })
   expect(empty.last).toBe(true)
 })
 
 it('names it at once where nothing fades', () => {
-  show({ other: '', value: 'Sit start', version: '0' }, false)
-  show({ other: 'Sit start', version: '1' }, false)
+  show({ conflicting: true, other: '', value: 'Sit start', version: '0' }, false)
+  show({ conflicting: true, other: 'Sit start', version: '1' }, false)
   expect(shown).toMatchObject({ hidden: false, text: 'None' })
 })
 
-it('says nothing of an empty text that is no version, or that has to be there', () => {
-  show({})
+it('says nothing of an empty text that is not in conflict, or that has to be there', () => {
+  show({ version: '0' })
   expect(shown).toMatchObject({ room: undefined, text: '' })
-  show({ optional: false, version: '0' })
+  show({ conflicting: true, optional: false, version: '0' })
   expect(shown.text).toBe('')
 })

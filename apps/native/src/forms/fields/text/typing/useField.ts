@@ -1,6 +1,7 @@
 import type { ObservableState } from '@expo/ui'
-import { useImperativeHandle, useRef, useState } from 'react'
+import { use, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { sayCleared } from '../../../../ui/a11y/sayCleared'
+import { EnteringContext } from '../../../edit/state/entering'
 import type { Focusable } from '../../check/keepFocusing'
 import { useCheck } from '../../check/useCheck'
 import type { TextFieldProps } from '../field'
@@ -17,6 +18,9 @@ export function useField<Field extends Focusable>(
   const [left, setLeft] = useState<string>()
   const tidied = props.tidy?.(props.value) ?? props.value
   const check = useCheck({ ...props, empty: tidied.trim() === '', left }, ref)
+  const form = use(EnteringContext)
+  const { name } = props
+  useEffect(() => () => form?.focus(name, false), [form, name])
   const focus = () => void ref.current?.focus()
   useImperativeHandle(props.ref, () => ({ focus }))
   const { empty, isLate, ...fade } = useVersion({
@@ -40,6 +44,7 @@ export function useField<Field extends Focusable>(
     tell(now)
   }
   const onFocusChange = (now: boolean) => {
+    form?.focus(name, now)
     if (!check.onFocusChange(now)) return
     if (props.tidy && !isLate()) {
       // `text` takes it over later, on the UI thread.

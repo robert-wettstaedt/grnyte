@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Platform } from 'react-native'
 import { useEdit } from '../../../forms/edit/EditContext'
+import { useEntering } from '../../../forms/edit/state/entering'
 import { useLeaveGuard } from '../../../forms/useLeaveGuard'
 import { LocationMap } from './LocationMap'
 
@@ -8,6 +9,7 @@ import { LocationMap } from './LocationMap'
 export function LocationStep() {
   const { onChange, values } = useEdit()
   const [moved, setMoved] = useState(false)
+  useEntering('pin', true)
   const { cancel, finish } = useLeaveGuard(moved)
   return (
     <LocationMap

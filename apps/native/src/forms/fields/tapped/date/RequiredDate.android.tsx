@@ -3,13 +3,15 @@ import { formatDate } from '@grnyte/shared/i18n/relativeTime'
 import { useState } from 'react'
 import { m } from '../../../../paraglide/messages'
 import { getLocale } from '../../../../paraglide/runtime'
+import { useEntering } from '../../../edit/state/entering'
 import { OpensField } from '../OpensField.android'
 import { noonOf, pickedDay, type DateFieldProps } from './day'
 
 /** As `RequiredDate.tsx`: Material's field that opens the calendar. */
 export function RequiredDate(props: DateFieldProps) {
-  const { max, onChange, value } = props
+  const { max, name, onChange, value } = props
   const [open, setOpen] = useState(false)
+  useEntering(name, open)
   return (
     <OpensField
       {...props}

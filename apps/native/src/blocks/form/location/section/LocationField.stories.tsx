@@ -61,7 +61,6 @@ const conflictOf = (side: Side, other: null | Spot | undefined, onPick: (side: S
     you: false,
   },
   other,
-  version: '0',
 })
 export const Conflict: Story = {
   render: function Render(args) {

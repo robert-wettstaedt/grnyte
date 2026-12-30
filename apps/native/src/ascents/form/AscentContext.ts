@@ -2,6 +2,7 @@ import type { Href } from 'expo-router'
 import { createContext, use } from 'react'
 import type { useQueuedSave } from '../../forms/actions/useQueuedSave'
 import type { FieldConflicts } from '../../forms/conflict/choices'
+import type { Versions } from '../../forms/edit/state/taken'
 import type { EditState } from '../../forms/row/useEditable'
 import type { AscentRoute } from './device/ascentRoute'
 import type { AscentEdit } from './device/editedAscent'
@@ -26,6 +27,7 @@ type AscentForm = ReturnType<typeof useQueuedSave> & {
   /** The day the form opened, `YYYY-MM-DD`. */
   today: string
   values: AscentValues
+  versions?: Versions<AscentEdit>
 }
 export const AscentContext = createContext<AscentForm | null>(null)
 

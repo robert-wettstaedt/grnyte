@@ -1,13 +1,12 @@
-import { climberKey } from '@grnyte/shared/entities/guidebook/route/climbers'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 import { withRefused } from '../../../forms/refused/withRefused'
 import { readEditedRoute, type EditedRoute } from './editedRoute'
-import { writeOf } from './values'
+import { LISTS, writeOf } from './values'
 
 /** Reads a route, and its refused edit that the form opens with: the one named by `restore`, else the first. */
 export function readRouteEdit(restore: string | undefined) {
   const read = withRefused(readEditedRoute, {
-    lists: { firstAscensionists: climberKey, tags: String },
+    lists: LISTS,
     name: 'routes.update',
     restore,
     valuesOf: ({ values }: EditedRoute) => values,

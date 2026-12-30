@@ -32,6 +32,7 @@ const meta = {
       <FormBody busy={false} subtitle={m.queued_conflictCountEditing({ count: 2 })} title="Sample form">
         <FieldGroup key="name">
           <TextField
+            conflicting
             label="Area name"
             name="name"
             onChangeText={(text) => setNames({ ...names, [name]: text })}
@@ -42,6 +43,7 @@ const meta = {
         </FieldGroup>
         <FieldGroup key="description">
           <TextField
+            conflicting
             label="Description"
             name="description"
             onChangeText={(text) => setDescriptions({ ...descriptions, [description]: text })}

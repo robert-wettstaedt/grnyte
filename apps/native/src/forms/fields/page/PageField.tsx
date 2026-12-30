@@ -10,6 +10,7 @@ import {
   font,
   foregroundStyle,
   frame,
+  geometryGroup,
   hidden,
   id,
   lineLimit,
@@ -53,6 +54,8 @@ export function PageField(props: PageFieldProps) {
                 contentTransition('identity'),
                 opacity(away ? 0 : 1),
                 animation(Animation.easeOut({ duration: duration / 1000 }), away),
+                // Only the opacity: in a row that gets lower the text would slide in over the label.
+                geometryGroup(),
               ]}
             >
               {text}

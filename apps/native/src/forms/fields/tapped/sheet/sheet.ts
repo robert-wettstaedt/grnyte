@@ -14,10 +14,7 @@ export type SheetFieldProps<Value> = SheetValueProps<Value> & {
   spoken: string
 }
 
-export type SheetValueProps<Value> = FieldProps<undefined | Value> & {
-  /** Someone else changed it too: an empty value is then one of two versions, and not an invitation to add one. */
-  conflicting?: boolean
-}
+export type SheetValueProps<Value> = FieldProps<undefined | Value>
 
 /** Minus and plus with the value between them, over a whole-number range. */
 export type StepValueProps = {

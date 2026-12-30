@@ -3,6 +3,7 @@ import { act, createElement, useLayoutEffect } from 'react'
 // @ts-expect-error -- its types are not installed, and only this test needs it
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { EnteringContext } from '../../../edit/state/entering'
 import { useField } from './useField'
 
 /** What the UI thread and then JS still have to do, in order. */
@@ -12,8 +13,11 @@ vi.mock('react-native-worklets', () => ({
   scheduleOnRN: (run: () => void) => void queued.rn.push(run),
   scheduleOnUI: (run: (...args: unknown[]) => void, ...args: unknown[]) => void queued.ui.push(() => run(...args)),
 }))
+vi.mock('react-native', () => ({}))
 vi.mock('../../../../ui/a11y/sayCleared', () => ({ sayCleared: said.cleared }))
 vi.mock('../../check/useCheck', () => ({ useCheck: () => ({ onFocusChange: () => true }) }))
+
+const entering = { focus: vi.fn(), hold: vi.fn() }
 
 const flush = (queue: (() => void)[]) => act(() => queue.splice(0).forEach((run) => run()))
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
@@ -52,7 +56,7 @@ function start(first?: Side, tidy?: (text: string) => string) {
   const pick = (version: Side, then?: () => void) => {
     atCommit = then
     side = version
-    act(() => root.render(createElement(Field, { version })))
+    act(() => root.render(createElement(EnteringContext, { value: entering }, createElement(Field, { version }))))
   }
   /** A key changes the native text at once, and tells JS when `arrives` is called. */
   const key = (letter: string) => {
@@ -156,6 +160,19 @@ describe('clearing a field', () => {
     expect(form).toEqual({ mine: 'North face', theirs: 'Northern face' })
     expect(said.cleared).not.toHaveBeenCalled()
   })
+})
+
+it('tells the form that it has the focus, and that it lost it or went', () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const { field, unmount } = start()
+  act(() => field().onFocusChange(true))
+  expect(entering.focus).toHaveBeenLastCalledWith('name', true)
+  act(() => field().onFocusChange(false))
+  expect(entering.focus).toHaveBeenLastCalledWith('name', false)
+  act(() => field().onFocusChange(true))
+  unmount()
+  expect(entering.focus).toHaveBeenLastCalledWith('name', false)
+  vi.unstubAllGlobals()
 })
 
 describe('useField with versions', () => {
