@@ -18,7 +18,7 @@ export function ConfirmDialog({ open }: { open: OpenRequest }) {
         <Text style={{ typography: 'labelLarge' }}>{text}</Text>
       </TextButton>
     ))
-  const text = alone ? [title, message].filter(Boolean).join('\n') : message
+  const text = alone ? title : message
   return (
     <Host matchContents seedColor={BRAND_COLORS.light.tint} style={styles.host}>
       <AlertDialog onDismissRequest={() => open.answer(undefined)}>

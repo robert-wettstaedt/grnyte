@@ -32,11 +32,11 @@ A form that the native app opens as a modal SHALL show its title in its top bar,
 
 ### Requirement: A form brings a refused field into view
 
-When a form is refused for another reason than a conflict, or its action is pressed while a required field is empty, the form SHALL bring the first field that failed into view, together with what is wrong with it. A field that is typed in on the form's own page SHALL take the focus, and the keyboard SHALL NOT cover its error. On the iPhone and the iPad this SHALL hold for every kind of field and from any place in the form. With reduced motion the form SHALL jump there without an animation.
+When a form is refused for another reason than a conflict, or its action is pressed while a required field is empty, the form SHALL bring the first field that failed into view, together with what is wrong with it. This SHALL hold for every kind of field and from any place in the form, on Android as on iOS. A field that is typed in on the form's own page SHALL take the focus, and the keyboard SHALL NOT cover its error. With reduced motion the form SHALL jump there without an animation.
 
 #### Scenario: The first field, from the end of the form
 
-- **WHEN** a person on an iPhone changes the name to one that is taken, scrolls to the last field and saves
+- **WHEN** a person changes the name to one that is taken, scrolls to the last field and saves
 - **THEN** the form scrolls back to the name, its error stands below it, the name has the focus, and no dialog comes
 
 #### Scenario: The last field, from the top
@@ -56,27 +56,37 @@ When a form is refused for another reason than a conflict, or its action is pres
 
 #### Scenario: Another field tapped right away
 
-- **WHEN** a person taps another field right after a refusal on an iPhone
+- **WHEN** a person taps another field right after a refusal
 - **THEN** that field keeps the focus and stays in view
 
 #### Scenario: Android
 
-- **WHEN** a field that is typed in on the form's own page is refused while it is out of view on an Android phone
-- **THEN** the form scrolls back to it, as before
+- **WHEN** a field of any kind is refused while it is out of view on an Android phone
+- **THEN** the form scrolls back to it, and no dialog comes
+
+#### Scenario: Higher than the page
+
+- **WHEN** a refused field is higher than what the page shows at once, such as an ascent's type in the largest text on an Android phone on its side
+- **THEN** the form scrolls to the end of the field, where its error stands
 
 #### Scenario: A number with minus and plus
 
 - **WHEN** a save refuses a number that is set in its sheet
-- **THEN** it takes no focus: the iPhone scrolls to it, and Android names it in the dialog
+- **THEN** the form scrolls to it, and it takes no focus
 
 ### Requirement: A dialog tells only what no field can show
 
-On the iPhone and the iPad no dialog SHALL name a field that is refused or missing. Where such a field takes no focus, a screen reader SHALL read out the field and what is wrong with it. A refusal that belongs to no field of the page SHALL show in a dialog, except the one that a form is opened with, which SHALL show in the line above its fields. A conflict with another person's change is no refusal in this sense and SHALL keep its own message.
+No dialog SHALL name a field that is refused or missing. Where such a field takes no focus, a screen reader SHALL read out the field and what is wrong with it. A refusal that belongs to no field of the page SHALL show in a dialog, except the one that a form is opened with, which SHALL show in the line above its fields. A conflict with another person's change is no refusal in this sense and SHALL keep its own message.
 
 #### Scenario: A field without a keyboard
 
-- **WHEN** a grade, a rating, a date or a location is refused while it is out of view on an iPhone
-- **THEN** the form scrolls to it, and VoiceOver reads out its name and what is wrong with it
+- **WHEN** a grade, a rating, a date or a location is refused while it is out of view
+- **THEN** the form scrolls to it, and the screen reader reads out its name and what is wrong with it
+
+#### Scenario: An empty ascent on Android
+
+- **WHEN** a person opens the form to log an ascent on an Android phone and presses save at once
+- **THEN** the ascent's type is red and says that it is required, no dialog comes, and TalkBack says the field and its error once
 
 #### Scenario: No field to blame
 

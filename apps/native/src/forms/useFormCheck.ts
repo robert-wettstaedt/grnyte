@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { AccessibilityInfo, Keyboard } from 'react-native'
+import { AccessibilityInfo, Keyboard, Platform } from 'react-native'
 import type { Refusal } from '../auth/api'
 import { message } from '../auth/message'
 import { saveFailed } from '../feedback/haptics'
@@ -70,7 +70,8 @@ export function useFormCheck(action: Action = NONE, refusal: Refusal | undefined
       waiting.current = undefined
       if (!latest.current.incomplete) return latest.current.onPress()
       setAsked((count) => count + 1)
-      AccessibilityInfo.announceForAccessibility(m.form_required())
+      // TalkBack would say it twice: it reads out the field with its error as well.
+      if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(m.form_required())
     }, 100)
   }
   return { action, check, press, target }

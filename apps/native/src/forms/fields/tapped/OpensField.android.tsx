@@ -14,6 +14,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { nativeIcon } from '../../../icons/nativeIcon'
 import type { FieldProps } from '../check/fieldProps'
+import { useRow } from '../check/rows.android'
 import { useCheck } from '../check/useCheck'
 import { useFieldLook } from '../text/fieldLook.android'
 import { FieldNote } from '../text/FieldNote.android'
@@ -32,13 +33,14 @@ type OpensFieldProps = Omit<FieldProps<string | undefined>, 'onChange'> & {
 export function OpensField(props: OpensFieldProps) {
   const { children, icon, label, name, onOpenChange, open, shown } = props
   const ref = useRef<TextFieldRef>(null)
+  const row = useRow(name)
   const { failed, note, onFocusChange } = useCheck(props, ref)
   const { box, colors } = useFieldLook(failed)
   const text = useNativeState(shown)
   const [focused, setFocused] = useState(false)
   useEffect(() => text.set(shown), [shown, text])
   return (
-    <View style={box}>
+    <View ref={row} style={box}>
       <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint} style={{ width: '100%' }}>
         <Box modifiers={[fillMaxWidth()]}>
           <ExposedDropdownMenuBox expanded={open} modifiers={[fillMaxWidth()]} onExpandedChange={onOpenChange}>

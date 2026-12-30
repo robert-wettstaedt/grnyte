@@ -4,15 +4,18 @@ import { act, createElement, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Refusal } from '../auth/api'
+import { m } from '../paraglide/messages'
 import type { Action } from './actions/bar'
 import { CheckContext } from './fields/check/CheckContext'
 import { useCheck } from './fields/check/useCheck'
 import { useFormCheck } from './useFormCheck'
 
+const system = vi.hoisted(() => ({ OS: 'ios' }))
 const said = vi.hoisted(() => ({ aloud: [] as string[], dialogs: [] as unknown[], vibrations: 0 }))
 vi.mock('react-native', () => ({
   AccessibilityInfo: { announceForAccessibility: (text: string) => void said.aloud.push(text) },
   Keyboard: { dismiss: () => undefined },
+  Platform: system,
 }))
 vi.mock('../feedback/haptics', () => ({ saveFailed: () => void said.vibrations++ }))
 vi.mock('../ui/confirm/confirm', () => ({ notify: (notice: unknown) => void said.dialogs.push(notice) }))
@@ -78,6 +81,7 @@ function start({ back = 0, name = 'Egg' } = {}) {
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.useFakeTimers()
+  system.OS = 'ios'
   said.aloud = []
   said.dialogs = []
   said.vibrations = 0
@@ -179,6 +183,17 @@ it('reads out a field that takes no focus, without a dialog', () => {
   wait(1)
   expect(said.aloud).toEqual([expect.stringMatching(/^Grade, .+/)])
   expect(said.dialogs).toEqual([])
+})
+
+it('reads out an empty field once on Android, and on iOS also says at the press that one is missing', () => {
+  start().press()
+  wait(1000)
+  expect(said.aloud).toEqual([m.form_required(), `Grade, ${m.form_required()}`])
+  said.aloud = []
+  system.OS = 'android'
+  start().press()
+  wait(1000)
+  expect(said.aloud).toEqual([`Grade, ${m.form_required()}`])
 })
 
 it('goes to a refusal that was read before and reads it out, without the vibration of a failure', () => {
