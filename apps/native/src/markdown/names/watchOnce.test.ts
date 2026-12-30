@@ -32,3 +32,14 @@ it('follows a change', async () => {
   await db.execute(`update user_settings set grading_scale = 'FB' where id = '1'`)
   await expect.poll(() => watch.state.data).toEqual([{ grading_scale: 'FB' }])
 })
+
+it('keeps its rows when a write changes none of them', async () => {
+  const watch = watchOnce<{ grading_scale: string }>(db, SCALE, ['me'])
+  await expect.poll(() => watch.state.data).toEqual([{ grading_scale: 'V' }])
+  const before = watch.state.data
+  const { lastUpdated } = watch.state
+  await db.execute(`update user_settings set grading_scale = 'V' where id = '1'`)
+  await db.execute(`update user_settings set grading_scale = 'V' where id = '2'`)
+  await expect.poll(() => watch.state.lastUpdated).not.toEqual(lastUpdated)
+  expect(watch.state.data).toBe(before)
+})

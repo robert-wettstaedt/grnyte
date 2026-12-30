@@ -4,8 +4,9 @@ import { totalsOf } from '@grnyte/shared/map/explore/summary'
 import { ROUTE_MAP_SQL } from '@grnyte/shared/powersync/sql'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { OWN_ASCENTS_SQL } from '../../../ascents/own/ownTypes'
 import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
-import { FAVOURITES_SQL, matchesOf, OWN_ASCENTS_SQL, readsOf, SENT_ROUTES_SQL, streamsOf, type Rows } from './matches'
+import { FAVOURITES_SQL, matchesOf, readsOf, SENT_ROUTES_SQL, streamsOf, type Rows } from './matches'
 
 let db: PowerSyncDatabase
 let remove: () => Promise<void>

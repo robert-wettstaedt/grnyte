@@ -10,10 +10,6 @@ import {
 } from '@grnyte/shared/map/explore/summary'
 import { matchesText } from '@grnyte/shared/powersync/text'
 
-/** The reader's ascents, by the account's id. */
-export const OWN_ASCENTS_SQL = `select id, route_fk as routeFk, type from ascents
-  where created_by = (select nid from users where auth_user_fk = ?1)`
-
 /** The routes the reader has sent: an ascent names only its route, and the summaries are counted per block. */
 export const SENT_ROUTES_SQL = `select distinct r.nid, r.block_fk as blockFk, r.user_grade_fk as gradeFk
   from ascents a join routes r on r.nid = a.route_fk

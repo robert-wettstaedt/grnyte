@@ -42,7 +42,16 @@ const inside = (
 ) =>
   insideOf(
     { areas: [], blocks: [], kind, located: true, name: '', routeCount: 0, routes: [], ...rows },
-    { gradeOf: gradesOf({ 12: '6B', 21: '8A' }), onOpen: nothing },
+    {
+      gradeOf: gradesOf({ 12: '6B', 21: '8A' }),
+      onOpen: nothing,
+      types: new Map([
+        [2, 'flash'],
+        [3, 'attempt'],
+        [4, 'redpoint'],
+        [6, 'repeat'],
+      ]),
+    },
   )
 
 /** The list with the height it has in the sheet. */

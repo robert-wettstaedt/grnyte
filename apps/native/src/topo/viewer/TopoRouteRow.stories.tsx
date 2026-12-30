@@ -22,6 +22,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 export const Marked: Story = { args: { marked: true } }
+export const Flashed: Story = { args: { type: 'flash' } }
 export const Ungraded: Story = { args: { grade: DASH, gradeFk: undefined } }
 export const Hard: Story = { args: { grade: '8A', gradeFk: 20, number: 12 } }
 export const LongName: Story = { args: { name: 'A name that is long enough to need a second line on a phone' } }

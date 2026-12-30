@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import type { AscentType } from '../../../ascents/types'
 import { useBuildSteps } from '../../../loading/useBuildSteps'
 import { useLater } from '../../../loading/useLater'
 import { m } from '../../../paraglide/messages'
@@ -28,6 +29,8 @@ interface Props {
   /** Whether the reader had scrolled this list: it goes back there, and needs all its rows for it. */
   scrolled?: () => boolean
   state: Exclude<ReturnType<typeof stateOf>, 'recents'>
+  /** How the reader did on each route, by its id. */
+  types: ReadonlyMap<number, AscentType>
 }
 
 /** An answer that comes sooner than this shows no waiting. */
@@ -44,6 +47,7 @@ export function ResultList({
   results,
   scrolled,
   state,
+  types,
 }: Props) {
   const { muted } = useTheme()
   const busy = useLater(pending ? 'busy' : '', BLINK_MS) !== '' && pending
@@ -87,6 +91,7 @@ export function ResultList({
           last={index === Math.min(results.length, SHOWN) - 1}
           onPress={() => onOpen(result)}
           result={result}
+          type={result.kind === 'route' ? types.get(result.id) : undefined}
         />
       ))}
       {rows === SHOWN &&

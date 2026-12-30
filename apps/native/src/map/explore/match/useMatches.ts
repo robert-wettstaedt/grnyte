@@ -4,20 +4,12 @@ import { totalsOf, type Counts } from '@grnyte/shared/map/explore/summary'
 import { ROUTE_MAP_SQL } from '@grnyte/shared/powersync/sql'
 import { useQuery, useStatus } from '@powersync/react'
 import { useMemo, useState } from 'react'
+import { OWN_ASCENTS_SQL } from '../../../ascents/own/ownTypes'
 import { useLater } from '../../../loading/useLater'
 import { useSignedIn } from '../../../sync/collections'
 import { summaryOf, type BlockRow } from '../../markers/places/places'
 import { comparing, NOTHING_SQL } from '../../rows'
-import {
-  FAVOURITES_SQL,
-  matchesOf,
-  OWN_ASCENTS_SQL,
-  readsOf,
-  SENT_ROUTES_SQL,
-  streamsOf,
-  type RouteRow,
-  type Rows,
-} from './matches'
+import { FAVOURITES_SQL, matchesOf, readsOf, SENT_ROUTES_SQL, streamsOf, type RouteRow, type Rows } from './matches'
 
 /** The answer for one filter and one search. */
 export interface Matches {

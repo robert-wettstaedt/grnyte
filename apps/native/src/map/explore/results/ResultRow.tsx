@@ -1,4 +1,5 @@
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { ASCENT_TYPES, type AscentType } from '../../../ascents/types'
 import { Icon } from '../../../icons/Icon'
 import { m } from '../../../paraglide/messages'
 import { gradeWords } from '../../../route/gradeWords'
@@ -18,10 +19,12 @@ interface Props {
   last?: boolean
   onPress: () => void
   result: Result
+  /** How the reader did on a route. */
+  type?: AscentType
 }
 
-/** One search result: what kind of thing it is, its name and where it lies. A route also shows its grade and rating. */
-export function ResultRow({ grade, last = false, onPress, result }: Props) {
+/** One search result: what kind of thing it is, its name and where it lies. A route also shows its grade, its rating and how the reader did on it. */
+export function ResultRow({ grade, last = false, onPress, result, type }: Props) {
   const { border, muted } = useTheme()
   const { icon, word } = kindOf(result.kind)
   const large = useWindowDimensions().fontScale > LARGE_TEXT
@@ -31,9 +34,11 @@ export function ResultRow({ grade, last = false, onPress, result }: Props) {
     name,
     word,
     result.where,
-    ...(result.kind === 'route' ? [gradeWords(grade), ratingWords(rating)] : []),
+    ...(result.kind === 'route' ? [type && ASCENT_TYPES[type].went(), gradeWords(grade), ratingWords(rating)] : []),
   ]
-  const marks = result.kind === 'route' && <RouteMarks grade={grade} gradeFk={result.gradeFk} rating={rating} />
+  const marks = result.kind === 'route' && (
+    <RouteMarks grade={grade} gradeFk={result.gradeFk} rating={rating} type={type} />
+  )
   return (
     <PressableRow
       accessibilityLabel={spoken.filter(Boolean).join(', ')}
