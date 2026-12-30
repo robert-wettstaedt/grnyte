@@ -96,5 +96,3 @@ export const SeveralClimbers: Story = {
 }
 export const YearOnly: Story = { args: { route: { ...route, firstAscents: [] } } }
 export const Loading: Story = { args: { route: undefined } }
-/** The route is there, and its topos are not. */
-export const LoadingTopos: Story = { args: { parent: route, route: undefined } }

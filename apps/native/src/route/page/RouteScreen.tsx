@@ -126,10 +126,10 @@ export function RouteScreen() {
                     <RouteLists originalGradeFk={ready.originalGradeFk} routeId={ready.id} />
                   </Stepped>
                 ) : (
-                  // On its own, so that the name does not start its placeholders again when it arrives.
+                  // On its own, so that the placeholders do not start again when the route arrives before the rest.
                   <SafeAreaView edges={['left', 'right']}>
                     <View style={COLUMN}>
-                      <RouteBody onBlock={showBlock} parent={route} route={undefined} />
+                      <RouteBody onBlock={showBlock} route={undefined} />
                     </View>
                   </SafeAreaView>
                 )}
