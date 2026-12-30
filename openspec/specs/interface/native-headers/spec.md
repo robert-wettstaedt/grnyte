@@ -2,7 +2,7 @@
 
 ## Purpose
 
-How the close and back buttons in the native app's headers look on Android, and where that deviates from Material on purpose.
+How the close and back buttons in the native app's headers look on Android, and where that deviates from Material on purpose. And that a sheet's close button works while its list rolls.
 
 ## Requirements
 
@@ -37,3 +37,13 @@ On Android, the close and back buttons of the full-screen viewers for photos, vi
 
 - **WHEN** a person on Android opens a photo or a topo over the whole screen
 - **THEN** its close button or back arrow is white, without a ground
+
+### Requirement: A sheet's close button works while its list rolls
+
+One press on the close button of a sheet SHALL close it, also while the sheet's list still rolls, and also where the page
+under the sheet is a list.
+
+#### Scenario: Closing right after a fast scroll
+
+- **WHEN** a person flings the list in the feed's sheet with the changes and presses the close button before it stands still
+- **THEN** the sheet closes

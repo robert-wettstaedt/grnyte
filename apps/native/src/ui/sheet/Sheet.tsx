@@ -60,7 +60,13 @@ export function Sheet({ children, grouped = false, onClose, open, tall = false, 
     used && (
       // Takes a tap in the sheet, or it would also press what the sheet is rendered in, such as the row behind it. Not
       // inside the sheet: iOS stops a list from scrolling while a view above it has the touch.
-      <View onStartShouldSetResponder={() => true} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+      <View
+        onStartShouldSetResponder={() => true}
+        // A list the sheet is rendered in would count the touch as its own, and take a press away while the sheet's rolls.
+        onTouchStart={(event) => event.stopPropagation()}
+        pointerEvents="box-none"
+        style={StyleSheet.absoluteFill}
+      >
         <BottomSheet
           // Material's own would be gray beside the app's violet. On iOS the sheet is glass, unless grouped.
           backgroundStyle={grouped || Platform.OS === 'android' ? { backgroundColor: surface } : undefined}
