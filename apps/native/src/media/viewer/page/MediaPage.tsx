@@ -9,7 +9,7 @@ import { CenterIcon } from './CenterIcon'
 import { PageNotice, type Notice } from './PageNotice'
 import { Photo } from './Photo'
 import type { Size } from './zoom'
-import { ZoomView } from './ZoomView'
+import { ZoomView, type Pages } from './ZoomView'
 
 const NOTICE: Record<'preparing' | 'unavailable', () => Notice> = {
   preparing: () => ({ hint: m.media_preparingHint(), icon: 'hourglass', title: m.media_preparing() }),
@@ -24,10 +24,11 @@ type Props = {
   onFocus?: () => void
   onTap: () => void
   onZoomed: (zoomed: boolean) => void
+  pages?: Pages
   zoomed: boolean
 }
 
-export function MediaPage({ box, drag, file, onDismiss, onFocus, onTap, onZoomed, zoomed }: Props) {
+export function MediaPage({ box, drag, file, onDismiss, onFocus, onTap, onZoomed, pages, zoomed }: Props) {
   const state = useVideoState(file)
   const [loadedAspect, setLoadedAspect] = useState<number>()
   const [enlarged, setEnlarged] = useState(false)
@@ -81,6 +82,7 @@ export function MediaPage({ box, drag, file, onDismiss, onFocus, onTap, onZoomed
           if (!next) setEnlarged(false)
           onZoomed(next)
         }}
+        pages={pages}
         zoomable={notice == null}
         zoomed={zoomed}
       >

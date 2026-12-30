@@ -8,6 +8,7 @@ import {
   usePinchGesture,
   useSimultaneousGestures,
   useTapGesture,
+  type NativeGesture,
 } from 'react-native-gesture-handler'
 import Animated, {
   useAnimatedStyle,
@@ -31,6 +32,16 @@ import {
   type Zoom,
 } from './zoom'
 
+/** The list that what is zoomed is a page of. */
+export type Pages = {
+  at: number
+  /** The page the first finger is on. */
+  held: SharedValue<number | undefined>
+  /** `held` while a second finger is on any page: the list then does not scroll, and goes back to it. */
+  pinched: SharedValue<number | undefined>
+  scroll: NativeGesture
+}
+
 type Props = {
   /** Width over height of what is zoomed: its edges are the limit, not the box's. */
   aspect: number | undefined
@@ -48,6 +59,8 @@ type Props = {
   onTap: (point: Point, scale: number) => void
   /** Told when it leaves fit and when it is back. */
   onZoomed: (zoomed: boolean) => void
+  /** Left out where nothing scrolls around it. */
+  pages?: Pages
   /** The scale something outside draws the whole box at, as above a sheet that has come up: a finger's way is in the window's measure. */
   shrunk?: number
   /** Enlarged, the content shows past the box, under what lies over the page. Left out, the box cuts it off. */
@@ -81,6 +94,7 @@ export function ZoomView({
   onEnlarged,
   onTap,
   onZoomed,
+  pages,
   shrunk = 1,
   spills,
   zoomable,
@@ -94,6 +108,9 @@ export function ZoomView({
   const own = useSharedValue(0)
   const drag = given ?? own
   const photo = fitted(box, aspect)
+  const at = pages?.at
+  const held = pages?.held
+  const pinched = pages?.pinched
 
   // A frame of another size, as above a sheet at another height: what is zoomed stays inside the new edges.
   const { height, width } = frame
@@ -118,6 +135,13 @@ export function ZoomView({
     x.set(next.x)
     y.set(next.y)
   }
+  const released = () => {
+    'worklet'
+    // Going back takes the next page from under its finger, which cancels its touch while the first is still down.
+    if (held?.get() !== at) return
+    held?.set(undefined)
+    pinched?.set(undefined)
+  }
   const middle = (point: Point) => {
     'worklet'
     return { x: point.x - box.width / 2, y: point.y - box.height / 2 }
@@ -128,7 +152,6 @@ export function ZoomView({
     onActivate: () => {
       'worklet'
       if (!zoomable) return
-      // At once, so the pages behind the fingers stop scrolling.
       scheduleOnRN(onZoomed, true)
       // Caught on its way back to fit: stopped there, and already larger.
       place(current())
@@ -141,15 +164,32 @@ export function ZoomView({
         scheduleOnRN(onZoomed, false)
       }
     },
+    onTouchesCancel: released,
+    // Not `onActivate`: it waits until the fingers have moved apart, and the list scrolls by then.
+    onTouchesDown: (event) => {
+      'worklet'
+      const first = held?.get()
+      // The second finger may land on the page that the first one pulls in, which counts its own fingers only.
+      // The count is for iOS: two fingers that land together come as one event.
+      if (first != null || event.numberOfTouches > 1) pinched?.set(first ?? at)
+      if (first == null) held?.set(at)
+    },
+    // Not `onFinalize`: iOS tells it only of a pinch that began.
+    onTouchesUp: (event) => {
+      'worklet'
+      if (event.numberOfTouches === 0) released()
+    },
     onUpdate: (event) => {
       'worklet'
       if (!zoomable) return
       const point = middle({ x: event.focalX, y: event.focalY })
-      const held = current()
-      const next = zoomedAbout(held, held.scale * event.scaleChange, point, frame, photo)
-      if (held.scale <= 1 && next.scale > 1) scheduleOnRN(onEnlarged)
+      const zoom = current()
+      const next = zoomedAbout(zoom, zoom.scale * event.scaleChange, point, frame, photo)
+      if (zoom.scale <= 1 && next.scale > 1) scheduleOnRN(onEnlarged)
       place(next)
     },
+    // Else a list that scrolls already ends the pinch before it starts.
+    simultaneousWith: pages?.scroll,
   })
 
   const pan = usePanGesture({
@@ -163,15 +203,15 @@ export function ZoomView({
     },
     onUpdate: (event) => {
       'worklet'
-      const held = current()
+      const zoom = current()
       // Two fingers pinch as well, which keeps the photo inside its edges.
       if (event.numberOfPointers > 1) {
-        place(pinned({ ...held, x: held.x + event.changeX / shrunk, y: held.y + event.changeY / shrunk }, frame, photo))
+        place(pinned({ ...zoom, x: zoom.x + event.changeX / shrunk, y: zoom.y + event.changeY / shrunk }, frame, photo))
         return
       }
-      const limit = reach(held.scale, frame, photo)
-      x.set(resisted(held.x, event.changeX / shrunk, limit.x))
-      y.set(resisted(held.y, event.changeY / shrunk, limit.y))
+      const limit = reach(zoom.scale, frame, photo)
+      x.set(resisted(zoom.x, event.changeX / shrunk, limit.x))
+      y.set(resisted(zoom.y, event.changeY / shrunk, limit.y))
     },
   })
 
@@ -203,6 +243,8 @@ export function ZoomView({
       'worklet'
       drag.set(caught.get() + event.translationY)
     },
+    // A second finger ends the drag and zooms.
+    simultaneousWith: pinch,
   })
 
   const doubleTap = useTapGesture({
