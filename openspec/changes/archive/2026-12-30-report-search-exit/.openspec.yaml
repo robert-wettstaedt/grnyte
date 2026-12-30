@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1880
+x-paths:
+  - patches/react-native-screens*.patch
+  - apps/native/AGENTS.md
