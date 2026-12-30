@@ -115,18 +115,20 @@ index 32efddb..b014b60 100644
  
  @property (nonatomic) BOOL hideWhenScrolling;
 diff --git a/node_modules/react-native-screens/ios/RNSSearchBar.mm b/node_modules/react-native-screens/ios/RNSSearchBar.mm
-index 2345734..6d9253f 100644
+index 2345734..5e3fed8 100644
 --- a/node_modules/react-native-screens/ios/RNSSearchBar.mm
 +++ b/node_modules/react-native-screens/ios/RNSSearchBar.mm
-@@ -17,6 +17,7 @@ namespace react = facebook::react;
+@@ -17,6 +17,9 @@ namespace react = facebook::react;
  @implementation RNSSearchBar {
    UISearchController *_controller;
    UIColor *_textColor;
 +  NSString *_lastKnownText;
++  // From the field's focus until JS is told that the search was left.
++  BOOL _isSearching;
  
    // We use those booleans to log a warning if user attempts to restore
    // default behavior after setting explicit value for the prop.
-@@ -46,6 +47,8 @@ namespace react = facebook::react;
+@@ -46,6 +49,8 @@ namespace react = facebook::react;
  #endif
  
    _controller.searchBar.delegate = self;
@@ -135,7 +137,7 @@ index 2345734..6d9253f 100644
  
    _isObscureBackgroundSet = NO;
    _isHideNavigationBarSet = NO;
-@@ -91,6 +94,7 @@ namespace react = facebook::react;
+@@ -91,6 +96,7 @@ namespace react = facebook::react;
  
  - (void)emitOnChangeTextEventWithText:(NSString *)text
  {
@@ -143,7 +145,7 @@ index 2345734..6d9253f 100644
    if (_eventEmitter != nullptr) {
      std::dynamic_pointer_cast<const react::RNSSearchBarEventEmitter>(_eventEmitter)
          ->onChangeText(react::RNSSearchBarEventEmitter::OnChangeText{.text = RCTStringFromNSString(text)});
-@@ -248,6 +252,18 @@ namespace react = facebook::react;
+@@ -248,6 +254,23 @@ namespace react = facebook::react;
  
  #pragma mark delegate methods
  
@@ -156,13 +158,34 @@ index 2345734..6d9253f 100644
 +    if (![_lastKnownText isEqualToString:text]) {
 +      [self emitOnChangeTextEventWithText:text];
 +    }
++    // The same X, with nothing said about the way out. A dismissal that keeps the text is not one.
++    if (_isSearching && text.length == 0) {
++      _isSearching = NO;
++      [self emitOnCancelButtonPressEvent];
++    }
 +  }
 +}
 +
  - (void)searchBarTextDidBeginEditing:(UISearchBar *)searchBar
  {
  #if !TARGET_OS_TV
-@@ -303,7 +319,7 @@ namespace react = facebook::react;
+@@ -258,6 +281,7 @@ namespace react = facebook::react;
+   }
+ #endif
+ 
++  _isSearching = YES;
+   [self showCancelButton];
+   [self becomeFirstResponder];
+   [self emitOnFocusEvent];
+@@ -282,6 +306,7 @@ namespace react = facebook::react;
+ #if !TARGET_OS_TV
+ - (void)searchBarCancelButtonClicked:(UISearchBar *)searchBar
+ {
++  _isSearching = NO;
+   _controller.searchBar.text = @"";
+   [self resignFirstResponder];
+   [self hideCancelButton];
+@@ -303,7 +328,7 @@ namespace react = facebook::react;
  
  - (void)clearText
  {
@@ -171,7 +194,7 @@ index 2345734..6d9253f 100644
  }
  
  - (void)toggleCancelButton:(BOOL)flag
-@@ -316,6 +332,7 @@ namespace react = facebook::react;
+@@ -316,6 +341,7 @@ namespace react = facebook::react;
  - (void)setText:(NSString *)text
  {
    [_controller.searchBar setText:text];
