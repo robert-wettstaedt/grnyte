@@ -14,20 +14,18 @@ interface Props {
   onOpen: (parent: PlaceLink) => void
 }
 
-/** What stands between a place's header and its rows: its parent and what can be done with it. */
+/** What stands between a place's header and its rows: what can be done with it and its parent. */
 export function PlaceBody({ actions, coordinates, details, distance, onOpen }: Props) {
   const { parent, region } = details
   return (
     <>
-      {parent != null && (
-        // Takes back the gap `SheetHeader` ends with.
-        <View style={{ marginTop: -12 }}>
-          <BelongsTo kind={parent.kind} name={parent.name} onPress={() => onOpen(parent)} region={region} />
-        </View>
-      )}
       {distance}
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>{actions}</View>
+      {/* A heading below brings its own space. */}
+      <View style={{ paddingBottom: coordinates ? 12 : 0, paddingHorizontal: 16, paddingTop: 12 }}>{actions}</View>
       {coordinates}
+      {parent != null && (
+        <BelongsTo kind={parent.kind} name={parent.name} onPress={() => onOpen(parent)} region={region} />
+      )}
     </>
   )
 }

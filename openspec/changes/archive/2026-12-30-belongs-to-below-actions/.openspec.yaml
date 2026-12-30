@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-30
+x-issue: 1900
+x-paths:
+  - apps/native/src/map/place/body/PlaceBody*.tsx
+  - apps/native/src/route/page/RouteBody*.tsx
+  - apps/native/src/route/page/RouteScreen.tsx
