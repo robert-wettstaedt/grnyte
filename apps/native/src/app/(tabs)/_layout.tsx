@@ -36,7 +36,7 @@ export default function TabsLayout() {
           {tab.name === 'profile' && avatar ? (
             <NativeTabs.Trigger.Icon renderingMode="original" src={avatar} />
           ) : (
-            <NativeTabs.Trigger.Icon sf={ICONS[tab.icon].sf} />
+            <NativeTabs.Trigger.Icon sf={{ default: ICONS[tab.icon].sf, selected: `${ICONS[tab.icon].sf}.fill` }} />
           )}
         </NativeTabs.Trigger>
       ))}

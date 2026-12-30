@@ -29,3 +29,10 @@ test('a drawable with two paths is refused, since one fill draws it', () => {
   const path = '<path android:pathData="M0,0Z"/>'
   expect(() => pathOf(`<vector>${path}${path}</vector>`)).toThrow('one path')
 })
+
+test('a filled drawing is another one than its outline: Material offers the same for both of some names', async () => {
+  const [, outlines, filled] = (await generate())['generated.ts']!.split(/MD_PATHS|MD_FILLED_PATHS/)
+  const drawings = filled!.match(/'M[^']+'/g)!
+  expect(drawings).not.toEqual([])
+  expect(drawings.filter((drawing) => outlines!.includes(drawing))).toEqual([])
+})

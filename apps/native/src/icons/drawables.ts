@@ -100,8 +100,11 @@ import _workspace_premium from '@expo/material-symbols/workspace_premium.xml'
 import _bolt_fill from '../../assets/icons/bolt_fill.xml'
 import _bookmark_fill from '../../assets/icons/bookmark_fill.xml'
 import _circle_dashed from '../../assets/icons/circle_dashed.xml'
+import _dynamic_feed_fill from '../../assets/icons/dynamic_feed_fill.xml'
+import _explore_fill from '../../assets/icons/explore_fill.xml'
 import _flag_fill from '../../assets/icons/flag_fill.xml'
 import _my_location_fill from '../../assets/icons/my_location_fill.xml'
+import _person_fill from '../../assets/icons/person_fill.xml'
 import _play_arrow_fill from '../../assets/icons/play_arrow_fill.xml'
 import _star_fill from '../../assets/icons/star_fill.xml'
 
@@ -211,8 +214,11 @@ export const MD_DRAWABLES: Record<string, number> = {
 export const MD_FILLED_DRAWABLES: Record<string, number> = {
   bolt: _bolt_fill,
   bookmark: _bookmark_fill,
+  dynamic_feed: _dynamic_feed_fill,
+  explore: _explore_fill,
   flag: _flag_fill,
   my_location: _my_location_fill,
+  person: _person_fill,
   play_arrow: _play_arrow_fill,
   star: _star_fill,
 }

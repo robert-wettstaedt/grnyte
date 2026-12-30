@@ -11,7 +11,7 @@ function Bar({ children }: { children: ReactNode }) {
 
 const meta = {
   args: {
-    icon: (color) => <Icon color={color} name="explore" />,
+    icon: (look) => <Icon {...look} name="explore" />,
     label: 'Explore',
     shape: 'pill',
   },

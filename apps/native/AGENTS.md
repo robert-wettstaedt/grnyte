@@ -15,7 +15,8 @@ By concern, no barrels:
   The root, the tabs and each tab's stack name an `anchor` in `unstable_settings`, or a page opened by a link from a
   closed app has no way back; `src/start/links.test.ts` holds the pages such a start puts in the stack.
 - `src/app/(tabs)/`: the three tabs, each a stack. `_layout.android.tsx` is the Android navigator: headless tabs
-  as a pill, or a rail from 840 dp wide and 480 dp high. `_layout.tsx` is the iOS one: `NativeTabs`, with the
+  as a pill, or a rail from 840 dp wide and 480 dp high. `TabItem` keeps both looks of a tab and fades between them. Its touch area is larger than its
+  indicator, so the ripple is a child's (`useRipple` in `src/ui/`): `Pressable` draws one only over all of itself. `_layout.tsx` is the iOS one: `NativeTabs`, with the
   username's first character on a tinted disc as the Profile icon (`assets/avatar/`, drawn by
   `scripts/profile-avatars.mjs`). Every scrolling page in a tab pads its content by
   `useBarInset()`, which is 0 on iOS, where the first scroll view of a tab is inset by the system.
@@ -61,7 +62,7 @@ By concern, no barrels:
   button, menu) takes `nativeIcon(name)`. After changing the list run `npm run icons -w @grnyte/native`, which
   writes `generated.ts` and `drawables.ts`, the only importers of lucide and of the Material Symbols. The package
   ships outlines only: `npx add-material-symbols --fill -o assets/icons <name>` fetches the filled drawing a new
-  `filled` name needs. A drawing that Material lacks goes there too, drawn by hand.
+  `filled` name needs. A drawing that Material lacks goes there too, drawn by hand, also where its filled one is the outline again (`dynamic_feed`).
 - `src/theme/`: `useTheme()` answers the colour roles of the appearance that is on, as hex values: the system's
   colours with grnyte's violet on iOS, a Material palette from the violet on Android. Draw no colour literal
   outside it, except the map's own in `map/style.ts` and the photo viewer's, which is black and white in both appearances, and text in the default colour through `ThemedText`:
