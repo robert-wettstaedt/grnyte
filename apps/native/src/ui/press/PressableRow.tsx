@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
+import { onNextFrame } from './onNextFrame'
 import { PressGround } from './PressGround'
 import { usePressEffect } from './usePressEffect'
 
@@ -17,13 +18,7 @@ interface Props extends Omit<
 export function PressableRow({ children, onPress, style, ...props }: Props) {
   const { light, press } = usePressEffect()
   return (
-    <Pressable
-      {...props}
-      {...press}
-      // A frame later, as Android's own views do: a page that opens would hold back the ripple until it is there.
-      onPress={onPress && ((event) => void requestAnimationFrame(() => onPress(event)))}
-      style={[style, styles.clipped]}
-    >
+    <Pressable {...props} {...press} onPress={onNextFrame(onPress)} style={[style, styles.clipped]}>
       <PressGround light={light} />
       {children}
       {/* Takes the touch, or a ripple starts where the finger is in the touched text, not in the row. `box-only`

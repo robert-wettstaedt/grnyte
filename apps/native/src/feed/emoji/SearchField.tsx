@@ -1,9 +1,10 @@
 import { useBottomSheet } from '@expo/ui/community/bottom-sheet'
 import { useRef, type ComponentRef } from 'react'
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { Platform, StyleSheet, TextInput, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
 import { useTheme } from '../../theme/useTheme'
+import { PressableButton } from '../../ui/press/PressableButton'
 
 interface Props {
   /** Whether it holds text. */
@@ -14,7 +15,7 @@ interface Props {
 /** A search field for a sheet, whose page has no bar of the system that could hold one. */
 export function SearchField({ filled, onChange }: Props) {
   const field = useRef<ComponentRef<typeof TextInput>>(null)
-  const { fill, muted, selected, text, tint } = useTheme()
+  const { fill, muted, text, tint } = useTheme()
   const { expand } = useBottomSheet()
   return (
     <View style={[styles.field, { backgroundColor: fill }]}>
@@ -35,19 +36,19 @@ export function SearchField({ filled, onChange }: Props) {
         testID="emoji-search"
       />
       {filled && (
-        <Pressable
+        <PressableButton
           accessibilityLabel={m.map_clearSearch()}
           accessibilityRole="button"
-          android_ripple={{ borderless: true, color: selected, radius: 20 }}
+          atOnce
           hitSlop={14}
           onPress={() => {
             field.current?.clear()
             onChange('')
           }}
-          style={({ pressed }) => pressed && Platform.OS === 'ios' && styles.pressed}
+          round
         >
           <Icon color={muted} name="close" size={20} />
-        </Pressable>
+        </PressableButton>
       )}
     </View>
   )
@@ -65,5 +66,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: Platform.OS === 'ios' ? 12 : 16,
   },
   input: { flex: 1, fontSize: 17, paddingVertical: 8 },
-  pressed: { opacity: 0.4 },
 })

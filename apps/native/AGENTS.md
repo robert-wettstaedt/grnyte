@@ -27,6 +27,9 @@ By concern, no barrels:
 - `src/ui/press/`: how a row answers a press. Every row, and every link on a line of its own, takes `PressableRow`; one with
   links or buttons inside takes `usePressEffect` with `PressGround`, as `ToggleRow` does. On Android that is a ripple in the
   row's round corners, on iOS a ground that comes at once and fades after the finger has gone, also with reduced motion.
+  Every button, photo and avatar drawn by the app takes `PressableButton`: the same ripple in its own shape, on iOS it dims and
+  shrinks a little. One whose ground or touch area is a view of its own takes `useButtonPress`, as `Chip` does.
+  Glass answers by itself, so nothing dims it. Dozens of them on one screen take a plain `Pressable` (`EmojiCells`).
 - `src/shell/`: what the navigator is built from, with stories. A layout that changes with the window reads
   `useWindowSize()`, never a width of its own, the device or the orientation.
 - `src/siblings/`: the bar that steps through siblings and holds a screen's primary action. A screen passes it

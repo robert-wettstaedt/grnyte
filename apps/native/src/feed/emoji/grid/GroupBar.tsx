@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated'
 import { Icon } from '../../../icons/Icon'
 import { useReducedMotion } from '../../../loading/reducedMotion'
 import { useTheme } from '../../../theme/useTheme'
 import { ROW_SPRING } from '../../../ui/motion/useLayoutMotion'
+import { PressableButton } from '../../../ui/press/PressableButton'
 import { CELL } from './EmojiCells'
 import { GROUPS } from './groups'
 
@@ -32,19 +33,21 @@ export function GroupBar({ active, onGo }: Props) {
         </Animated.View>
       )}
       {SHOWN.map(({ icon, index, title }) => (
-        <Pressable
+        <PressableButton
           accessibilityLabel={title()}
           accessibilityLargeContentTitle={title()}
           accessibilityRole="button"
           accessibilityShowsLargeContentViewer
           accessibilityState={{ selected: index === active }}
+          atOnce
           key={index}
           onPress={() => onGo(index)}
-          style={({ pressed }) => [styles.group, { opacity: pressed ? 0.6 : 1 }]}
+          round
+          style={styles.group}
           testID={`emoji-group-${index}`}
         >
           <Icon color={index === active ? text : muted} name={icon} size={22} />
-        </Pressable>
+        </PressableButton>
       ))}
     </View>
   )

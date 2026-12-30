@@ -1,7 +1,9 @@
-import { Platform, Pressable } from 'react-native'
+import { Platform } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { Icon } from '../../../icons/Icon'
 import { m } from '../../../paraglide/messages'
+import { PressableButton } from '../../../ui/press/PressableButton'
+import { ON_PHOTO } from '../../../ui/press/usePressEffect'
 import { BarFade } from './BarFade'
 import { Capsule } from './Capsule'
 
@@ -11,11 +13,15 @@ const SIZE = IOS ? 44 : 48
 /** The cross in the bar. Not the system's own button on iOS, which can only vanish. */
 export function CloseButton({ onPress, shown }: { onPress: () => void; shown: boolean }) {
   const cross = (
-    <Pressable
+    <PressableButton
       accessibilityLabel={m.common_close()}
       accessibilityRole="button"
-      android_ripple={{ borderless: true, color: '#ffffff40' }}
+      atOnce
+      // The glass around it answers.
+      dim={1}
       onPress={onPress}
+      ripple={ON_PHOTO}
+      round
       style={{ alignItems: 'center', height: SIZE, justifyContent: 'center', width: SIZE }}
       testID="closeViewer"
     >
@@ -27,10 +33,10 @@ export function CloseButton({ onPress, shown }: { onPress: () => void; shown: bo
       ) : (
         <Icon color="#fff" name="close" />
       )}
-    </Pressable>
+    </PressableButton>
   )
   return IOS ? (
-    <Capsule round shown={shown}>
+    <Capsule interactive round shown={shown}>
       {cross}
     </Capsule>
   ) : (

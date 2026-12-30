@@ -1,10 +1,11 @@
 import type { IconName } from '@grnyte/shared/theme/icons'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { m } from '../../paraglide/messages'
 import { MAX_TEXT_SCALE } from '../a11y/textScale'
 import { useAnnounce } from '../a11y/useAnnounce'
 import { Slide } from '../motion/Slide'
+import { PressableButton } from '../press/PressableButton'
 import { ToastSurface, useToastColors } from './surface'
 import type { Toast, ToastType } from './toast'
 import { ToastAction } from './ToastAction'
@@ -42,17 +43,19 @@ export function ToastCard({
             {toast.title}
           </Text>
           {toast.action == null ? null : (
-            <ToastAction busy={toast.busy} label={toast.action.label} onPress={onAct} testID="toastAction" />
+            <ToastAction atOnce busy={toast.busy} label={toast.action.label} onPress={onAct} testID="toastAction" />
           )}
-          <Pressable
+          <PressableButton
             accessibilityLabel={m.common_close()}
             accessibilityRole="button"
+            atOnce
             onPress={onClose}
-            style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+            round
+            style={styles.close}
             testID="toastClose"
           >
             <Icon color={colors.text} name="close" size={18} />
-          </Pressable>
+          </PressableButton>
         </View>
       </ToastSurface>
     </Slide>
@@ -61,7 +64,6 @@ export function ToastCard({
 
 const styles = StyleSheet.create({
   close: { alignItems: 'center', height: 48, justifyContent: 'center', width: 48 },
-  pressed: { opacity: 0.6 },
   row: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 52, paddingLeft: 18, paddingRight: 2 },
   title: { flex: 1, fontSize: 15, fontWeight: '500', paddingVertical: 12 },
 })

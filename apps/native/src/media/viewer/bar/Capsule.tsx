@@ -5,13 +5,15 @@ import { BarFade, FADE_MS } from './BarFade'
 
 type Props = {
   children: ReactNode
-  /** A circle for one icon, which answers the touch. */
+  /** Answers the touch, for a button. */
+  interactive?: boolean
+  /** A circle for one icon. */
   round?: boolean
   shown: boolean
 }
 
 /** The system's glass around text or an icon over a photo; a dark ground where the system has none. */
-export function Capsule({ children, round = false, shown }: Props) {
+export function Capsule({ children, interactive = false, round = false, shown }: Props) {
   const shape = [styles.capsule, round ? styles.round : styles.wide]
   if (!isLiquidGlassAvailable())
     return (
@@ -23,7 +25,7 @@ export function Capsule({ children, round = false, shown }: Props) {
     <GlassView
       colorScheme="dark"
       glassEffectStyle={{ animate: true, animationDuration: FADE_MS / 1000, style: shown ? 'regular' : 'none' }}
-      isInteractive={round}
+      isInteractive={interactive}
       pointerEvents={shown ? 'auto' : 'none'}
       style={shape}
     >

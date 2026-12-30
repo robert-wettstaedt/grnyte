@@ -1,6 +1,6 @@
 import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Platform, Pressable, StyleSheet, View } from 'react-native'
+import { Platform, Pressable, StyleSheet } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { Arrow } from '../../../ascents/row/opening/Arrow'
 import { UNSPOKEN } from '../../../ascents/row/opening/ToggleRow'
@@ -9,7 +9,8 @@ import { useTheme } from '../../../theme/useTheme'
 import { GROUP, SEPARATOR, useFirstLine } from '../../../ui/group'
 import { SWAP, useLayoutMotion } from '../../../ui/motion/useLayoutMotion'
 import { PressGround } from '../../../ui/press/PressGround'
-import { usePressEffect } from '../../../ui/press/usePressEffect'
+import { useButtonPress } from '../../../ui/press/useButtonPress'
+import { ROUND, usePressEffect } from '../../../ui/press/usePressEffect'
 import type { FeedEntity } from '../../rows/entity'
 import { ENTRY_SPACE } from '../FeedEntry'
 import { detailOf, sentenceOf, spokenEntry } from '../sentence/words'
@@ -31,27 +32,25 @@ interface Props {
  */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rule has a test, its states have stories
 export function EditEntry({ children, last = false, now, view }: Props) {
-  const { border, muted } = useTheme()
+  const { border } = useTheme()
   const { spring } = useLayoutMotion()
   const height = useFirstLine() + 2 * ENTRY_SPACE
   const { light, press } = usePressEffect()
-  const [pressed, setPressed] = useState(false)
+  const corner = useButtonPress({ ripple: { ...ROUND, radius: 24 } })
   const quiet = isQuiet(view)
   // Nothing shrinks by itself: what was once whole stays so, and what was once quiet keeps the arrow's room.
   const [opened, setOpened] = useState(!quiet)
   const [closes, setCloses] = useState(quiet)
   if (!quiet && !opened) setOpened(true)
   if (quiet && !closes) setCloses(true)
-  // A reaction can take the area away from under the finger, and its `onPressOut` with it.
-  if (!quiet && pressed) setPressed(false)
+  // A reaction can take both areas away from under the finger, and their `onPressOut` with them.
   useEffect(() => {
-    if (!quiet) light.set(0)
-  }, [light, quiet])
-  const toggle = () => {
-    setOpened(!opened)
-    // The arrow's area goes, and its `onPressOut` with it.
-    setPressed(false)
-  }
+    if (quiet) return
+    light.set(0)
+    corner.light.set(0)
+    corner.small.set(0)
+  }, [corner.light, corner.small, light, quiet])
+  const toggle = () => setOpened(!opened)
   return (
     // A whole entry that goes, goes at once, or its parts would lie over what moves up. Around one view only: with
     // several, the library skips the fade of each that goes.
@@ -77,7 +76,7 @@ export function EditEntry({ children, last = false, now, view }: Props) {
           </Animated.View>
           {quiet && (
             <Animated.View {...SWAP} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-              {/* For fingers: as a line all of it, opened only the arrow. The line stays, or its ripple would go at once. */}
+              {/* For fingers: as a line all of it, opened only the arrow. Both stay, or their ripple would go at once. */}
               <Pressable
                 {...UNSPOKEN}
                 {...press}
@@ -87,21 +86,18 @@ export function EditEntry({ children, last = false, now, view }: Props) {
                 style={StyleSheet.absoluteFill}
                 testID={opened ? undefined : 'editToggle'}
               />
-              {opened && (
-                <Pressable
-                  {...UNSPOKEN}
-                  android_ripple={{ alpha: 0.1, borderless: true, color: muted, radius: 24 }}
-                  focusable={false}
-                  onPress={toggle}
-                  onPressIn={() => setPressed(true)}
-                  onPressOut={() => setPressed(false)}
-                  style={[styles.corner, { height }]}
-                  testID="editToggle"
-                />
-              )}
-              <View pointerEvents="none" style={[styles.arrow, pressed && Platform.OS === 'ios' && styles.dimmed]}>
+              <Pressable
+                {...UNSPOKEN}
+                {...corner.press}
+                focusable={false}
+                onPress={toggle}
+                pointerEvents={opened ? 'auto' : 'none'}
+                style={[styles.corner, { height }]}
+                testID={opened ? 'editToggle' : undefined}
+              />
+              <Animated.View pointerEvents="none" style={[styles.arrow, corner.look]}>
                 <Arrow expanded={opened} shown />
-              </View>
+              </Animated.View>
             </Animated.View>
           )}
         </LayoutAnimationConfig>
@@ -116,7 +112,6 @@ export function EditEntry({ children, last = false, now, view }: Props) {
 const styles = StyleSheet.create({
   arrow: { position: 'absolute', right: GROUP.margin, top: ENTRY_SPACE },
   corner: { position: 'absolute', right: 0, top: 0, width: 48 },
-  dimmed: { opacity: 0.6 },
   // Or an entry that opens would lie over the next ones until they have moved.
   entry: { overflow: 'hidden' },
   head: { left: 0, position: 'absolute', right: 0, top: 0 },

@@ -1,10 +1,12 @@
-import { Platform, Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { Icon } from '../../../../icons/Icon'
 import { m } from '../../../../paraglide/messages'
 import { ThemedText } from '../../../../theme/ThemedText'
 import { useTheme } from '../../../../theme/useTheme'
 import { MAX_TEXT_SCALE } from '../../../../ui/a11y/textScale'
 import { ContentNotice } from '../../../../ui/notice/ContentNotice'
+import { LINK_ROOM, linkSlop } from '../../../../ui/press/linkRoom'
+import { PressableButton } from '../../../../ui/press/PressableButton'
 import { PressableRow } from '../../../../ui/press/PressableRow'
 
 interface Props {
@@ -17,7 +19,7 @@ interface Props {
 
 /** The searches run on this device, newest first. Without any, what can be searched. */
 export function RecentList({ onClear, onPick, onRemove, recents }: Props) {
-  const { border, muted, selected, tint } = useTheme()
+  const { border, muted, tint } = useTheme()
   if (recents.length === 0)
     // The view keeps it at the top: in a page that has room it would grow and stand in the middle.
     return (
@@ -31,17 +33,17 @@ export function RecentList({ onClear, onPick, onRemove, recents }: Props) {
         <ThemedText accessibilityRole="header" maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.title}>
           {m.search_recent()}
         </ThemedText>
-        <Pressable
+        <PressableButton
           accessibilityRole="button"
-          android_ripple={{ borderless: true, color: selected }}
-          hitSlop={13}
+          hitSlop={linkSlop(13, 13)}
           onPress={onClear}
-          style={({ pressed }) => pressed && Platform.OS === 'ios' && styles.pressed}
+          ripple={{ color: tint }}
+          style={LINK_ROOM}
         >
           <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={{ color: tint, fontSize: 15 }}>
             {m.search_clearRecent()}
           </ThemedText>
-        </Pressable>
+        </PressableButton>
       </View>
       {recents.map(({ id, text }, index) => (
         <View
@@ -54,16 +56,16 @@ export function RecentList({ onClear, onPick, onRemove, recents }: Props) {
               {text}
             </ThemedText>
           </PressableRow>
-          <Pressable
+          <PressableButton
             accessibilityLabel={`${m.search_removeRecent()}, ${text}`}
             accessibilityRole="button"
-            android_ripple={{ borderless: true, color: selected, radius: 20 }}
             hitSlop={8}
             onPress={() => onRemove(id)}
-            style={({ pressed }) => [styles.remove, pressed && Platform.OS === 'ios' && styles.pressed]}
+            round
+            style={styles.remove}
           >
             <Icon color={muted} name="close" size={16} />
-          </Pressable>
+          </PressableButton>
         </View>
       ))}
     </>
@@ -91,7 +93,6 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingVertical: 10,
   },
-  pressed: { opacity: 0.4 },
   remove: { alignItems: 'center', height: 48, justifyContent: 'center', width: 48 },
   row: { alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row' },
   text: { flex: 1, fontSize: 17, lineHeight: 22 },

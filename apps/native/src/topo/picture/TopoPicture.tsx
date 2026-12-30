@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import { useReducedMotion } from '../../loading/reducedMotion'
 import { useMedia } from '../../media/access'
 import { MediaImage } from '../../media/image/MediaImage'
 import { m } from '../../paraglide/messages'
+import { PressableButton } from '../../ui/press/PressableButton'
+import { ON_PHOTO } from '../../ui/press/usePressEffect'
 import { drawingOf, spaceOf, type LineInput, type Size } from '../drawing/draw'
 import { TopoDrawing } from '../drawing/TopoDrawing'
 import { PhotoGround } from './PhotoGround'
@@ -40,20 +42,20 @@ export function TopoPicture({ lines, marked, onOpen, topo }: Props) {
   const aspect = space == null ? 4 / 3 : space.width / space.height
   const highest = onOpen ? MAX_HEIGHT : ROW_HEIGHT
   return (
-    <Pressable
+    <PressableButton
       accessibilityLabel={missing ? `${m.routes_openTopo()}, ${missingWords(online)}` : m.routes_openTopo()}
       accessibilityRole="button"
       accessible={onOpen != null}
-      android_ripple={{ color: '#ffffff40', foreground: true }}
+      dim={0.7}
       disabled={onOpen == null}
       focusable={onOpen != null}
       onLayout={({ nativeEvent: { layout } }) => setBox({ height: layout.height, width: layout.width })}
       onPress={onOpen}
-      style={({ pressed }) => [
+      ripple={ON_PHOTO}
+      style={[
         styles.picture,
         { aspectRatio: aspect, maxHeight: highest, maxWidth: highest * aspect },
         !onOpen && styles.row,
-        pressed && process.env.EXPO_OS === 'ios' && { opacity: 0.7 },
       ]}
       testID="topoPicture"
     >
@@ -83,7 +85,7 @@ export function TopoPicture({ lines, marked, onOpen, topo }: Props) {
           <Icon color="#fff" name="maximize" size={16} />
         </View>
       )}
-    </Pressable>
+    </PressableButton>
   )
 }
 

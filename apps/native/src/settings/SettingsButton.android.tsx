@@ -1,8 +1,8 @@
 import { Stack } from 'expo-router'
-import { Pressable } from 'react-native'
 import { Icon } from '../icons/Icon'
 import { m } from '../paraglide/messages'
 import { useTheme } from '../theme/useTheme'
+import { PressableButton } from '../ui/press/PressableButton'
 
 /** As `SettingsButton.tsx`: an icon button of Material's top bar. */
 export function SettingsButton({ onPress }: { onPress: () => void }) {
@@ -11,16 +11,17 @@ export function SettingsButton({ onPress }: { onPress: () => void }) {
     <Stack.Screen
       options={{
         headerRight: () => (
-          <Pressable
+          <PressableButton
             accessibilityLabel={m.settings_title()}
             accessibilityRole="button"
-            android_ripple={{ borderless: true, color: colors.border }}
+            atOnce
             onPress={onPress}
+            round
             style={{ alignItems: 'center', height: 48, justifyContent: 'center', width: 48 }}
             testID="settings"
           >
             <Icon color={colors.text} name="settings" />
-          </Pressable>
+          </PressableButton>
         ),
       }}
     />

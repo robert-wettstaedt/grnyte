@@ -1,5 +1,6 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTheme } from '../../../theme/useTheme'
+import { DELAY, ROUND } from '../../../ui/press/usePressEffect'
 import type { EmojiRow } from '../search'
 import { GROUPS } from './groups'
 
@@ -34,14 +35,17 @@ export function EmojiCells({ cells, onChoose, onTitle, opens, own, width }: Prop
       )}
       <View style={styles.row}>
         {cells.map(({ emoji, name }) => (
+          // No `PressableButton`: with 80 of them the sheet opened half a second later.
           <Pressable
             accessibilityLabel={name}
             accessibilityRole="button"
             accessibilityState={{ selected: emoji === own }}
+            android_ripple={{ alpha: 0.1, color: text, foreground: true, ...ROUND }}
             key={emoji}
             onPress={() => onChoose(emoji)}
-            style={({ pressed }) => [styles.cell, { opacity: pressed ? 0.6 : 1, width }]}
+            style={({ pressed }) => [styles.cell, { opacity: pressed && Platform.OS === 'ios' ? 0.4 : 1, width }]}
             testID={`emoji-${emoji}`}
+            unstable_pressDelay={DELAY}
           >
             {emoji === own && <View style={[styles.own, { backgroundColor: selected }]} />}
             {/* A picture, so it keeps its size when the text grows. A few, such as ♀, are drawn in the text's color. */}

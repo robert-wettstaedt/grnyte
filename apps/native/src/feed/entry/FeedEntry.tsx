@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { ARROW } from '../../ascents/row/opening/Arrow'
 import { Avatar, ROW_AVATAR } from '../../profile/Avatar'
@@ -7,6 +7,7 @@ import { useTheme } from '../../theme/useTheme'
 import { GROUP, useFirstLineInset } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 import { LINK_ROOM } from '../../ui/press/linkRoom'
+import { PressableButton } from '../../ui/press/PressableButton'
 import { PressableRow } from '../../ui/press/PressableRow'
 import { Sentence } from './sentence/Sentence'
 import { detailOf, sentenceOf, spokenEntry, type EntryView } from './sentence/words'
@@ -45,7 +46,7 @@ export function FeedEntry({ children, closes = false, now, onOpen, onPerson, vie
     // Its height moves with what opens inside it, and so do the entries below.
     <Animated.View layout={spring} style={styles.entry}>
       <View style={[styles.head, closes && styles.room]}>
-        <Pressable
+        <PressableButton
           accessibilityElementsHidden={!linked}
           accessibilityLabel={actor.name}
           accessibilityRole="link"
@@ -55,10 +56,10 @@ export function FeedEntry({ children, closes = false, now, onOpen, onPerson, vie
           importantForAccessibility={linked ? 'yes' : 'no-hide-descendants'}
           onPress={onPerson}
           // Beside large text it stands in the middle of the first line.
-          style={({ pressed }) => [{ marginTop }, pressed && styles.pressed]}
+          style={[styles.avatar, { marginTop }]}
         >
           <Avatar name={actor.name || undefined} />
-        </Pressable>
+        </PressableButton>
         {onOpen == null ? (
           <View accessibilityLabel={spokenEntry(parts, detail)} accessible style={styles.text}>
             {words}
@@ -86,10 +87,11 @@ export const ENTRY_SPACE = Platform.OS === 'ios' ? 14 : 12
 export const CLOSE_ROOM = ARROW + 12
 
 const styles = StyleSheet.create({
+  // Not as high as the words, or its ripple would be.
+  avatar: { alignSelf: 'flex-start', borderRadius: ROW_AVATAR / 2 },
   detail: { fontSize: 13, lineHeight: 18 },
   entry: { gap: 12, paddingHorizontal: GROUP.margin, paddingVertical: ENTRY_SPACE },
   head: { flexDirection: 'row', gap: 12 },
-  pressed: { opacity: 0.6 },
   room: { paddingRight: CLOSE_ROOM },
   text: { flex: 1, gap: 2 },
 })

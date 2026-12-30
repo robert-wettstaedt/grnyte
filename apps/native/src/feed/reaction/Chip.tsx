@@ -1,12 +1,17 @@
 import type { ReactNode } from 'react'
-import { Platform, Pressable, StyleSheet, useWindowDimensions, type PressableProps } from 'react-native'
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View, type PressableProps } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useReducedMotion } from '../../loading/reducedMotion'
 import { tintWash } from '../../theme/roles'
 import { useTheme } from '../../theme/useTheme'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
+import { onNextFrame } from '../../ui/press/onNextFrame'
+import { useButtonPress } from '../../ui/press/useButtonPress'
 
-interface Props extends Omit<PressableProps, 'android_ripple' | 'children' | 'hitSlop' | 'style'> {
+interface Props extends Omit<
+  PressableProps,
+  'android_ripple' | 'children' | 'hitSlop' | 'onPressIn' | 'onPressOut' | 'style'
+> {
   children: ReactNode
   /** Without a ground it only reads. */
   look: 'own' | 'plain' | 'reads'
@@ -25,14 +30,9 @@ const INNER_SLOP = { bottom: ROW_GAP / 2 + BORDER, left: BORDER, right: BORDER, 
 /** The line of an emoji, which grows with the text. The button to react is as high, whose icon is smaller. */
 export const LINE = 22
 
-/** The shape every part of a reaction bar has: a capsule on iOS, Material's chip on Android. */
-export function Chip({ children, look, onLayout, ...press }: Props) {
-  const { border, fill, selected, tint } = useTheme()
-  const { fontScale } = useWindowDimensions()
-  const motion = useLayoutMotion()
-  const still = useReducedMotion()
-  // Each in its own color without any of it: "transparent" would blend through black. Android's colors end in their alpha.
-  const grounds = ANDROID
+/** Each in its own color without any of it: "transparent" would blend through black. Android's colors end in their alpha. */
+const groundsOf = ({ border, fill, selected, tint }: ReturnType<typeof useTheme>) =>
+  ANDROID
     ? {
         own: { backgroundColor: selected, borderColor: selected },
         plain: { backgroundColor: `${selected.slice(0, 7)}00`, borderColor: border },
@@ -41,32 +41,46 @@ export function Chip({ children, look, onLayout, ...press }: Props) {
         own: { backgroundColor: tintWash(tint), borderColor: tint },
         plain: { backgroundColor: fill, borderColor: `${tint}00` },
       }
+
+/** The shape every part of a reaction bar has: a capsule on iOS, Material's chip on Android. */
+export function Chip({ children, look, onLayout, onPress, ...props }: Props) {
+  const grounds = groundsOf(useTheme())
+  const { fontScale } = useWindowDimensions()
+  const motion = useLayoutMotion()
+  const still = useReducedMotion()
+  const button = useButtonPress()
   return (
     <Animated.View entering={motion.fadeInLate} exiting={motion.fadeOutFast} layout={motion.spring} onLayout={onLayout}>
-      {/* Android's ripple keeps to a parent's round corners, never to its own. */}
-      <Animated.View
-        hitSlop={SLOP}
-        style={[
-          styles.chip,
-          look !== 'reads' && [
-            grounds[look],
-            { transitionDuration: still ? 0 : 150, transitionProperty: ['backgroundColor', 'borderColor'] },
-          ],
-        ]}
-      >
-        <Pressable
-          {...press}
-          accessibilityRole="button"
-          android_ripple={{ color: selected }}
-          hitSlop={INNER_SLOP}
-          style={({ pressed }) => [
-            styles.content,
-            look === 'reads' && styles.reads,
-            { minHeight: Math.max(HEIGHT - 2 * BORDER, LINE * fontScale), opacity: pressed && !ANDROID ? 0.6 : 1 },
+      {/* No `PressableButton`: the ground answers too. It is a view of its own, or each step of its color would build
+        Android's ripple anew. */}
+      <Animated.View hitSlop={SLOP} style={button.look}>
+        <Animated.View
+          hitSlop={SLOP}
+          style={[
+            styles.chip,
+            look !== 'reads' && [
+              grounds[look],
+              { transitionDuration: still ? 0 : 150, transitionProperty: ['backgroundColor', 'borderColor'] },
+            ],
           ]}
         >
-          {children}
-        </Pressable>
+          <Pressable
+            {...props}
+            {...button.press}
+            accessibilityRole="button"
+            hitSlop={INNER_SLOP}
+            onPress={onNextFrame(onPress)}
+            style={[
+              styles.content,
+              look === 'reads' && styles.reads,
+              { minHeight: Math.max(HEIGHT - 2 * BORDER, LINE * fontScale) },
+            ]}
+          >
+            {children}
+            {/* Android starts the ripple where the finger is in the child it touched, so one child covers all. */}
+            <View collapsable={false} style={StyleSheet.absoluteFill} />
+          </Pressable>
+        </Animated.View>
       </Animated.View>
     </Animated.View>
   )

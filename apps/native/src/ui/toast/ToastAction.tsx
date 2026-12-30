@@ -1,18 +1,22 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { fade } from '../../actions/tile/switching/fade'
 import { useReducedMotion } from '../../loading/reducedMotion'
 import { MAX_TEXT_SCALE } from '../a11y/textScale'
+import { PressableButton } from '../press/PressableButton'
 import { ACTION_WEIGHT, TEXT_SIZE, useToastColors } from './surface'
 
 /** A worded button on a toast, or on what is drawn like one. */
 export function ToastAction({
+  atOnce,
   busy = false,
   done,
   label,
   onPress,
   testID,
 }: {
+  /** On the toast itself, which nothing scrolls. */
+  atOnce?: boolean
   busy?: boolean
   /** Takes the label's place while it is `shown`. The button is as wide as the longer of both. */
   done?: { label: string; shown: boolean }
@@ -25,14 +29,15 @@ export function ToastAction({
   // At the end, so that the spare room of the shorter word does not widen the gap to the next button.
   const word = [styles.label, { color: action }, done && styles.end]
   return (
-    <Pressable
+    <PressableButton
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ busy, disabled: busy }}
-      android_ripple={{ alpha: 0.1, color: action }}
+      atOnce={atOnce}
       disabled={busy}
       onPress={onPress}
-      style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+      ripple={{ color: action }}
+      style={styles.action}
       testID={testID}
     >
       {/* The label keeps its room under the spinner, so the toast does not change its width. */}
@@ -58,15 +63,14 @@ export function ToastAction({
         )}
       </View>
       {busy ? <ActivityIndicator color={action} style={StyleSheet.absoluteFill} /> : null}
-    </Pressable>
+    </PressableButton>
   )
 }
 
 const styles = StyleSheet.create({
-  action: { justifyContent: 'center', minHeight: 48, minWidth: 48, paddingHorizontal: 12 },
+  action: { borderRadius: 24, justifyContent: 'center', minHeight: 48, minWidth: 48, paddingHorizontal: 12 },
   end: { textAlign: 'right' },
   label: { fontSize: TEXT_SIZE, fontWeight: ACTION_WEIGHT, textAlign: 'center' },
-  pressed: process.env.EXPO_OS === 'android' ? {} : { opacity: 0.6 },
   // Gives the button the width of the other word, and no height.
   room: { height: 0, overflow: 'hidden' },
 })

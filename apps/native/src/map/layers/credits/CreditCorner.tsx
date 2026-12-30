@@ -1,9 +1,14 @@
-import { Animated, Pressable } from 'react-native'
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native'
+import Reanimated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { m } from '../../../paraglide/messages'
 import { useSpring } from '../../../ui/motion/useSpring'
+import { useButtonPress } from '../../../ui/press/useButtonPress'
+import { useRipple } from '../../../ui/useRipple'
+import { useMapTheme } from '../../useMapTheme'
 import { CreditText } from './CreditText'
 
+const ANDROID = Platform.OS === 'android'
 const EDGE = 8
 const HEIGHT = 48
 /** How far up from the safe area the credit takes taps. */
@@ -22,12 +27,16 @@ interface Props {
 /** The base map's credit, always on the map. Leads to everybody's credits. */
 export function CreditCorner({ bottom, onPress, right = 0 }: Props) {
   const insets = useSafeAreaInsets()
+  const { look, press } = useButtonPress({ atOnce: true })
+  // 1a: Material's 10 %.
+  const words = useRipple(`${useMapTheme().label}1a`)
   const translateY = useSpring(-(bottom ?? insets.bottom))
   return (
     <Animated.View
       style={{ bottom: EDGE, position: 'absolute', right: insets.right + right + EDGE, transform: [{ translateY }] }}
     >
       <Pressable
+        {...(ANDROID ? words.press : press)}
         accessibilityHint={m.map_showAttribution()}
         accessibilityRole="button"
         onPress={onPress}
@@ -38,8 +47,14 @@ export function CreditCorner({ bottom, onPress, right = 0 }: Props) {
         }}
         testID="osmCredit"
       >
-        <CreditText />
+        {/* Only the words answer, not the empty room above them. */}
+        <Reanimated.View onLayout={words.onLayout} pointerEvents="none" style={[styles.words, look]}>
+          <CreditText />
+          {ANDROID && <View {...words.ripple} style={StyleSheet.absoluteFill} />}
+        </Reanimated.View>
       </Pressable>
     </Animated.View>
   )
 }
+
+const styles = StyleSheet.create({ words: { borderRadius: 4, overflow: 'hidden' } })
