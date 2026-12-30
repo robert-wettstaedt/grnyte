@@ -42,7 +42,7 @@ export function RouteScreen() {
   const router = useRouter()
   const showOnMap = useShowOnMap()
   const focused = useIsFocused()
-  const { access, id: userId, ready: known } = useReader()
+  const { access, id: userId, imperial, ready: known } = useReader()
   const gradeOf = useGradeOf()
   const inset = useBarInset()
   const floats = useFloats()
@@ -98,7 +98,9 @@ export function RouteScreen() {
                             />
                           }
                           description={ready.description ? <Markdown markdown={ready.description} /> : undefined}
-                          distance={ready.spot && <PlaceDistance front={focused} spot={ready.spot} />}
+                          distance={
+                            ready.spot && <PlaceDistance front={focused} imperial={imperial} spot={ready.spot} />
+                          }
                           onBlock={showBlock}
                           route={ready}
                           topo={

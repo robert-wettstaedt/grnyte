@@ -2,6 +2,7 @@ import { useIsFocused } from 'expo-router'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useReader } from '../../../account/useReader'
 import { m } from '../../../paraglide/messages'
 import { useGradeOf } from '../../../settings/useGradeOf'
 import { kindOf } from '../../../ui/kind/kind'
@@ -42,6 +43,7 @@ export function PlacePage({ current, id, place }: Props) {
   const heard = useIsFocused() && front
   const { found } = useExplore()
   const gradeOf = useGradeOf()
+  const { imperial, ready } = useReader()
   const insets = useSafeAreaInsets()
   const [viewport, setViewport] = useState(0)
   const [height, setHeight] = useState<number>()
@@ -74,8 +76,8 @@ export function PlacePage({ current, id, place }: Props) {
         onLayout={({ nativeEvent }) => setViewport(nativeEvent.layout.height)}
         scrolls={scrolls}
         // Or its first row would show below the header, in the space of the system's own bar. And Android's one list would
-        // show the last place's rows as they fade.
-        style={{ opacity: covered || (!results && details === undefined) ? 0 : 1 }}
+        // show the last place's rows as they fade. Not before the reader's units are known: they would change in view.
+        style={{ opacity: covered || (!results && (details === undefined || !ready)) ? 0 : 1 }}
         viewport={viewport}
       >
         {results && <SearchList announce={heard} heading={false} scrolled={() => scrolls.current.has(id)} />}
@@ -96,7 +98,7 @@ export function PlacePage({ current, id, place }: Props) {
             }
             coordinates={details.kind === 'parking' && details.spot && <PlaceCoordinates spot={details.spot} />}
             details={details}
-            distance={details.spot && <PlaceDistance front={front} spot={details.spot} />}
+            distance={details.spot && <PlaceDistance front={front} imperial={imperial} spot={details.spot} />}
             key={place}
             onOpen={onOpen}
           />
