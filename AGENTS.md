@@ -5,6 +5,35 @@ npm workspaces. `apps/web` is the SvelteKit PWA: read `apps/web/AGENTS.md` befor
 packages: `deployment/`, `ci/`, `scripts/issue-sync/`, `openspec/`, `brand/` and the lint config.
 `packages/shared` holds what both apps use, the message catalogue included.
 
+## Gates
+
+- **Look first.** New or visibly changed UI gets a Look choice before any build: effort (small/medium/large)
+  and deviation (none/some/large) from the HIG/Material and Expo UI, alternatives, and a recommended one.
+  Only a small fix with no deviation is built right away; anything else waits for the user's pick. For a
+  pending look, the first screenshot for iPhone and Android goes to the user before `/review-loop` runs on
+  code; work on parts that don't depend on the look may continue meanwhile.
+- **Hand back whole.** A thread that has implemented a change hands back only when every `tasks.md` box is
+  ticked, or the open one names an issue (`[later] #n`), `[blocks-PR]`, or `[you]` with what only the user
+  can resolve. The planning hand-back before apply (suggesting `/openspec-apply-change`) is the one
+  exception: its boxes are open by design.
+- **Issues the repo's way.** Every issue an agent creates goes through `npm run issues:followup -- <parent> "<title>"`
+  (sub-issue, roadmap project) and is then filled with `gh issue edit --body-file`. Never `gh issue create`.
+  The `waiting-for-upstream` label goes on an issue that waits for a library (a fix or a version) or records
+  a workaround for its fault, as below; name the package and the issue, pull request or version it waits for.
+- **No desktop permissions.** Drive simulators with the CLI tools below; never ask for Screen Recording or
+  Accessibility.
+
+## Environment
+
+- Xcode 27: Simulator.app is gone; DeviceHub.app is the GUI and has no CLI for posture or rotation.
+- `/opt/homebrew/bin/idb`: `ui describe-all` (accessibility tree), `ui tap`, `ui rotate`, `ui text`; no
+  desktop permission needed.
+- `hinge` (`brew install artemnovichkov/tap/hinge`): iPhone Duo poses (`close`/`half`/`open`, `hinge <deg>`),
+  `rotate`, `orient`, `screenshot`, `posture`, and `hinge <deg>` sends the simulator a HID hinge event
+  through `simctl spawn`; no screen or Accessibility permission needed.
+- `expo start` rewrites `apps/native/tsconfig.json`'s `include`, dropping `.expo/types/**/*.ts` and
+  `expo-env.d.ts`. Restore it before committing; `apps/native/src/tsconfig.test.ts` fails when it is lost.
+
 ## Commands
 
 The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @grnyte/web`, or plain from `apps/web`.
@@ -109,7 +138,8 @@ Several agents share this repo and one local dev stack.
 - **Start roadmap work with `/start-issue <n>`** from the main checkout: it links the change to its
   issue (`x-issue`), whose comment then shows the change's open tasks (`scripts/issue-sync/README.md`).
 - **Record found work before acting on it**: in scope, under `## Discovered` in `tasks.md`, marked
-  `[blocks-PR]`, `[later] #n` or `[you]`; out of scope, `npm run issues:followup`, never `gh issue create`.
+  `[blocks-PR]`, `[later] #n` or `[you]`; out of scope, `npm run issues:followup` (then `gh issue edit --body-file`
+  fills it in), never `gh issue create`.
 - **Stay inside the change's `x-paths`**; widen them in `.openspec.yaml` first. `npm run issues:gate -- <change> --draft`
   decides when a pull request may open, as a draft: tasks may still be open. Without `--draft` it decides when the
   pull request may be marked ready for review: every task is done.

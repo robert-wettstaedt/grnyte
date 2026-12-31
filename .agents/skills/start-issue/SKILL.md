@@ -64,6 +64,12 @@ stopping. A decisions file from an earlier grilling (`docs/decisions/<topic>.md`
 gitignored, so absent from the worktree) is its input: reconcile against it, cite none of `docs/`. With no
 decisions file and an open design, stop and offer `/grill-with-decisions` instead.
 
+If the change alters anything visible, `design.md` gets a **Look** section: the look in a sentence, effort
+(small/medium/large) and deviation (none/some/large) from HIG/Material and Expo UI, two or three
+alternatives, a recommendation, and a mockup or screenshot. Only a small fix with no deviation is built
+straight away; anything else stops here for the user's pick before the plan review runs, and the chosen
+option goes into the Look section so the plan review can see it.
+
 ## 6. Review the plan
 
 Once the proposal has no open questions or blockers, run `/review-loop plan <change>`. A question or
@@ -80,7 +86,17 @@ the change's tasks and design, then mark it clean in `review.md` with the date.
 Unless the user said otherwise, stop and suggest `/openspec-apply-change <change>`. The issue comment
 appears on the sync's next pass once `tasks.md` exists.
 
+A hand-back after implementation (step 10) needs every `tasks.md` box ticked, or the open one marked
+`[later] #n`, `[blocks-PR]` or `[you]` with what only the user can resolve; the planning hand-back above,
+which suggests `/openspec-apply-change`, is expected to carry open boxes. Anything an outside reviewer or
+the user raised that is not built here becomes an issue through `npm run issues:followup` (never
+`gh issue create`), so no work is left only in prose.
+
 ## 9. Review before the pull request
+
+Before the first review round on code, the thread has posted the first screenshot of the changed UI for
+iPhone and Android and the user has answered, or the brief's when-I'm-away rule lets the look proceed.
+Without that, post them and continue only on work that does not depend on the look.
 
 After the implementation, run `/review-loop +thermo +security`. Leave out one of the two flags only if it
 is not applicable to the change. Open the pull request only after a clean round.
