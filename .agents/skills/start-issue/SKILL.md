@@ -7,8 +7,8 @@ description: Start work on a roadmap issue in its own worktree, with an OpenSpec
 
 Creates a worktree and branch for one roadmap issue and an OpenSpec change that names the issue as
 `x-issue`. The issue sync then keeps the change's open tasks on the issue (`scripts/issue-sync/README.md`).
-It then carries the change through proposal, plan review, subtraction and test-first planning, and stops
-before apply. Steps 9 and 10 hold for the implementation that follows, in this session or a later one.
+It then carries the change through proposal, plan review, subtraction and test-first planning, and on into
+the implementation and steps 9 and 10 in the same session.
 
 ## 1. Check where you are
 
@@ -79,18 +79,24 @@ blocker stops the chain: ask it, then resume here.
 
 Once the review is clean, run `/principle-subtract-before-you-add` (removable CODE in what each task group
 touches, never scope) and `/tdd` (which tests each group writes first and sees red). Fold both results into
-the change's tasks and design, then mark it clean in `review.md` with the date.
+the change's tasks and design, then mark it clean in `review.md` with the date. Continue into the
+implementation in this session.
 
-## 8. Hand back
+## 8. Between plan and pull request
 
-Unless the user said otherwise, stop and suggest `/openspec-apply-change <change>`. The issue comment
-appears on the sync's next pass once `tasks.md` exists.
+After a clean plan review the chain does not stop: build the tasks in this session, run the checks and
+verification, and carry on into step 9 without waiting for a go-ahead.
 
-A hand-back after implementation (step 10) needs every `tasks.md` box ticked, or the open one marked
-`[later] #n`, `[blocks-PR]` or `[you]` with what only the user can resolve; the planning hand-back above,
-which suggests `/openspec-apply-change`, is expected to carry open boxes. Anything an outside reviewer or
-the user raised that is not built here becomes an issue through `npm run issues:followup` (never
-`gh issue create`), so no work is left only in prose.
+Never end a turn with a summary of remaining work. Ending the turn is the hand-back, and it is allowed
+only when the work is done (pull request open and green, or merged and cleaned up), or when a named blocker
+or a decision only the user can make stops it, or when the user explicitly asked to stop after planning. A
+finished background reviewer, a clean plan review or a long session is not a stopping point: read the result
+and take the next step.
+
+The final hand-back needs every `tasks.md` box ticked, or the open one marked `[later] #n`, `[blocks-PR]`
+or `[you]` with what only the user can resolve. Anything an outside reviewer or the user raised that is not
+built here becomes an issue through `npm run issues:followup` (never `gh issue create`), so no work is left
+only in prose.
 
 ## 9. Review before the pull request
 
