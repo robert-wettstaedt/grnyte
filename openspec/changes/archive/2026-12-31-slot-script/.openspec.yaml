@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-31
+x-issue: 1954
+x-paths:
+  - scripts/slots/**
+  - .fallowrc.jsonc
+  - AGENTS.md
+  - .agents/skills/grnyte-verify-native/SKILL.md
+  - openspec/specs/development/slots/**

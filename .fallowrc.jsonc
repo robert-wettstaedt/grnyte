@@ -8,6 +8,8 @@
     "apps/web/src/**/*.stories.svelte",
     // Run with tsx from the issues:* npm scripts and the launchd agent.
     "scripts/issue-sync/cli/*.ts",
+    // Run by agent sessions to share the phone, simulators, builds and checks.
+    "scripts/slots/cli.mjs",
     // Run by the CI baseline step.
     "scripts/ci/baseline-moved.mjs",
     // Run by the native release workflow (#1304).
@@ -63,6 +65,8 @@
       // The issue sync's edges call git, the OpenSpec CLI and GitHub; untested by design, checked by its dry run.
       "scripts/issue-sync/edges/**",
       "scripts/issue-sync/cli/sync.ts",
+      // Their tests start the command as a process, which fallow does not count.
+      "scripts/slots/*.mjs",
       // The native app's temporary screens: no component tests by design, checked on devices, deleted with #1150.
       "apps/native/src/temp/**",
       // The native app's components: no component test runner by design, each checked through its story.
