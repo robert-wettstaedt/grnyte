@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2026-12-31
+x-issue: 1960
+x-paths:
+  - apps/native/AGENTS.md
+  - apps/native/.claude/rules/**
+skip_specs: true

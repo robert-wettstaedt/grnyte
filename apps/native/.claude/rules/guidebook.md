@@ -1,0 +1,29 @@
+---
+paths:
+  - 'src/ascents/**'
+  - 'src/route/**'
+  - 'src/areas/**'
+  - 'src/blocks/**'
+  - 'src/profile/**'
+  - 'src/favorites/**'
+  - 'src/feed/**'
+  - 'src/map/place/body/**'
+  - 'src/map/explore/results/**'
+  - 'src/topo/viewer/**'
+---
+
+# Ascents, routes, places, the profile and the feed
+
+- Every list of routes in the guidebook hands its rows `useOwnTypes()`, how the reader did on each, as `type`.
+- A route as a row of a `LinkCard` is `routeLink` (`src/route/row/`), and `useRouteRows` (`src/profile/routes/`) reads
+  the routes a section lists by their ids: pass the ones that show. `SeeAllRow` (`src/route/section/`) is the last row
+  of a group that shows only some.
+- A row that opens in place is an `OpeningRow` (`src/ascents/row/opening/`).
+- The page around `GradeBars` needs a `GestureHandlerRootView` for the slide.
+- A 0 may only show once ascents and routes have synced: `useNumbers()` answers each number as a value, on its way or
+  unavailable.
+- What a section of the profile counts comes from the shared `entities/logbook/ascent/summary/`, which takes
+  `countedOf` the logbook's days; the calendar's `dayCounts` takes the days themselves.
+- `EntryCard` is the card around the whole of a feed entry, so nothing inside has a ground, corners or a margin of its
+  own: a row is parted by `RowLine`, and an `OpeningRow` without a `ground` stands in a card.
+- Two changed texts are compared in the open sheet (`changeOf`), never for the list, since that takes time.
