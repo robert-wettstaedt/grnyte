@@ -42,7 +42,8 @@ By concern, no barrels:
   A page that edits one value of the form keeps it to itself until Done and asks with a guard of its own. It is left by
   an X on iOS and the back arrow on Android, as in the systems' calendars: `StepBar` is its
   bar with the guard, `TextStep` the whole page for a long text, and `useOpenStep` opens it. A form about a row of the device reads it with `useFormRow`, and shows
-  `FormWaiting` until it is there and `FormNotice` when there is no form to show (`src/forms/row/`).
+  `FormWaiting` until it is there and `FormNotice` when there is no form to show (`src/forms/row/`). While waiting
+  the form shows its real fields from the contexts' seed values, disabled and dimmed through `FormScreen`'s `waiting`, and its bar's action is replaced by `WaitingIndicator` after 500 ms (`src/loading/waiting/`).
   Links open a form's first step only: a later step has no Cancel. It saves through `useQueuedSave`
   and `saveQueued` (`src/forms/actions/`): store the write, wait a moment for the server, keep a refusal on the form.
   Its fields come from `src/forms/fields/`: rows of
@@ -81,9 +82,12 @@ By concern, no barrels:
 - `src/auth/`, `src/sync/`, `src/update/`: plain `.ts` rules with Node tests. `src/sync/native.ts` is the one
   module that touches the device (key store, files, app state, network state, native crypto); no Node test loads it. It also defines the
   background task that sends the queue, and raises the refusal notification and the reminder of unsent changes.
-- `src/loading/`: placeholders shaped like the content they stand for. A screen wraps itself in `LoadingScreen`
-  (`screen/`), passes text through `LoadingText`, images through `LoadingImage` (`image/`) and list rows through
-  `Row` (`row/`), so the loading and the loaded state share one tree and one height.
+- `src/loading/`: placeholders shaped like the content they stand for, for content whose shape is not known yet
+  (first ascensionists, search results). A screen wraps itself in `LoadingScreen`, passes text through `LoadingText`,
+  images through `LoadingImage` (`image/`) and list rows through `Row` (`row/`), so the loading and the loaded
+  state share one tree and one height. Fixed forms do not use placeholder rows: they show their real disabled
+  form with one delayed `WaitingIndicator` (`waiting/`: `useDelayedTrue`, `WaitingIndicator`, 500 ms delay,
+  10 s slow note).
 - `src/feedback/`: the vibrations, one function per meaning. Call it in the press itself, never after an
   answer. `saveFailed` is the exception: the answer is what it reports.
 - `src/handoff/`: what a guidebook screen writes or hands to another app: save a favorite, share a link, open

@@ -7,7 +7,7 @@ import type { Bar } from './bar'
 import { usePress } from './usePress'
 
 /** Icons as in the system's own forms. An action that destroys is a plain word, never the prominent one. */
-export function FormBar({ action, cleared, onCancel, onClear, title }: Bar) {
+export function FormBar({ action, cleared, indicator, onCancel, onClear, title, waiting }: Bar) {
   const colors = useTheme()
   const cancel = usePress(onCancel)
   const clear = usePress(onClear ?? undefined)
@@ -22,7 +22,12 @@ export function FormBar({ action, cleared, onCancel, onClear, title }: Bar) {
           </Stack.Toolbar.Button>
         </Stack.Toolbar>
       )}
-      {action != null && (
+      {waiting && indicator != null && (
+        <Stack.Toolbar placement="right">
+          <Stack.Toolbar.View>{indicator}</Stack.Toolbar.View>
+        </Stack.Toolbar>
+      )}
+      {!waiting && action != null && (
         <Stack.Toolbar placement="right">
           {onClear != null && (
             <Stack.Toolbar.Button

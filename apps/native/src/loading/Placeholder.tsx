@@ -13,7 +13,7 @@ type Props = {
 }
 
 /** A placeholder stays unseen this long, so a section that answers sooner never shows one. */
-const HOLD_MS = 250
+export const HOLD_MS = 250
 
 // One pulse for every placeholder, so a screen of them moves together. It runs while one is visible.
 const pulse = new Animated.Value(1)

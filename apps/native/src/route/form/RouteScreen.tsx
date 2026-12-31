@@ -20,7 +20,26 @@ export function RouteScreen() {
   const { open, opening } = useOpenStep()
   const [guide, setGuide] = useState(false)
   const bar = { onCancel: cancel, title: m.routes_editRoute() }
-  if (state !== 'ready') return <EditNotice {...bar} missing={m.routes_notFound()} state={state} />
+  const fields = (
+    <RouteFields
+      conflicts={conflicts}
+      grades={grades}
+      // By the tags it opened with: the last one taken off can be put back.
+      hasTags={row != null && row.regionTags.length + seed.tags.length > 0}
+      onChange={onChange}
+      onGuide={() => setGuide(true)}
+      onOpen={(step) => open(`/routes/${id}/edit/${step}`)}
+      scale={scale}
+      values={values}
+      versions={versions}
+    />
+  )
+  if (state !== 'ready')
+    return (
+      <EditNotice {...bar} missing={m.routes_notFound()} state={state}>
+        {fields}
+      </EditNotice>
+    )
   return (
     <>
       <FormScreen
@@ -36,18 +55,7 @@ export function RouteScreen() {
         refusal={refusal}
         subtitle={subtitle}
       >
-        <RouteFields
-          conflicts={conflicts}
-          grades={grades}
-          // By the tags it opened with: the last one taken off can be put back.
-          hasTags={row != null && row.regionTags.length + seed.tags.length > 0}
-          onChange={onChange}
-          onGuide={() => setGuide(true)}
-          onOpen={(step) => open(`/routes/${id}/edit/${step}`)}
-          scale={scale}
-          values={values}
-          versions={versions}
-        />
+        {fields}
       </FormScreen>
       <RatingGuideSheet onClose={() => setGuide(false)} open={guide} />
     </>

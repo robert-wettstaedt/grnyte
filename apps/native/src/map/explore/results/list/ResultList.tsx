@@ -1,17 +1,20 @@
 import { useState } from 'react'
 import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
-import type { AscentType } from '../../../ascents/types'
-import { useBuildSteps } from '../../../loading/useBuildSteps'
-import { useLater } from '../../../loading/useLater'
-import { m } from '../../../paraglide/messages'
-import type { GradeOf } from '../../../settings/useGradeOf'
-import { ThemedText } from '../../../theme/ThemedText'
-import { useTheme } from '../../../theme/useTheme'
-import { MAX_TEXT_SCALE } from '../../../ui/a11y/textScale'
-import { SearchNotice } from '../../../ui/notice/SearchNotice'
-import type { Result, stateOf } from './find'
+import type { AscentType } from '../../../../ascents/types'
+import { HOLD_MS } from '../../../../loading/Placeholder'
+import { LoadingScreen } from '../../../../loading/screen/LoadingScreen'
+import { useBuildSteps } from '../../../../loading/useBuildSteps'
+import { useLater } from '../../../../loading/useLater'
+import { m } from '../../../../paraglide/messages'
+import type { GradeOf } from '../../../../settings/useGradeOf'
+import { ThemedText } from '../../../../theme/ThemedText'
+import { useTheme } from '../../../../theme/useTheme'
+import { MAX_TEXT_SCALE } from '../../../../ui/a11y/textScale'
+import { SearchNotice } from '../../../../ui/notice/SearchNotice'
+import type { Result, stateOf } from '../find'
+import { LAST_STEP, rowsAt, SHOWN } from '../shown'
+import { ResultWaiting } from '../waiting/ResultWaiting'
 import { ResultRow } from './ResultRow'
-import { LAST_STEP, rowsAt, SHOWN } from './shown'
 
 interface Props {
   /** Reads out that nothing was found. */
@@ -33,9 +36,6 @@ interface Props {
   types: ReadonlyMap<number, AscentType>
 }
 
-/** An answer that comes sooner than this shows no waiting. */
-const BLINK_MS = 300
-
 /** What a search found, best first, or why there is nothing. It scrolls with whatever holds it. */
 export function ResultList({
   announce = false,
@@ -50,7 +50,7 @@ export function ResultList({
   types,
 }: Props) {
   const { muted } = useTheme()
-  const busy = useLater(pending ? 'busy' : '', BLINK_MS) !== '' && pending
+  const busy = useLater(pending ? 'busy' : '', HOLD_MS) !== '' && pending
   const { height } = useWindowDimensions()
   const [start] = useState(() => (scrolled?.() ? LAST_STEP : 0))
   // Not while the next answer is awaited: rows out of view would hold up the typing.
@@ -65,11 +65,16 @@ export function ResultList({
       {words}
     </Text>
   )
-  if (state === 'waiting') return busy ? <ActivityIndicator color={muted} style={styles.waiting} /> : null
-  if (state === 'syncing' || state === 'none')
+  if (state === 'waiting' || state === 'syncing')
+    return (
+      <LoadingScreen>
+        <ResultWaiting />
+      </LoadingScreen>
+    )
+  if (state === 'none')
     return (
       <View>
-        {state === 'none' ? <SearchNotice announce={announce && !pending} query={query} /> : note(m.common_syncing())}
+        <SearchNotice announce={announce && !pending} query={query} />
         {/* Over the words, not above them: they do not move for a slow answer. */}
         {busy && <ActivityIndicator color={muted} size="small" style={styles.over} />}
       </View>
@@ -113,5 +118,4 @@ const styles = StyleSheet.create({
   note: { fontSize: 15, lineHeight: 20, paddingHorizontal: 16, paddingVertical: 16 },
   over: { position: 'absolute', right: 16, top: 12 },
   title: { fontSize: 17, fontWeight: '600' },
-  waiting: { paddingVertical: 24 },
 })

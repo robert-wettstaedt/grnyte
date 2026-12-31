@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { ScrollView } from 'react-native'
-import { gradesOf } from '../../../route/gradesOf.fixture'
-import type { Result } from './find'
+import { gradesOf } from '../../../../route/gradesOf.fixture'
+import type { Result } from '../find'
 import { ResultList } from './ResultList'
 
 const RESULTS: Result[] = [

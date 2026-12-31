@@ -11,7 +11,7 @@ import { RowsContext, useScrollToRow } from './fields/check/rows.android'
 import { useFieldLook } from './fields/text/fieldLook.android'
 import { useKeyboard } from './useKeyboard'
 
-export function FormBody({ about, busy, children, footer, pinned, subtitle, target, title }: Body) {
+export function FormBody({ about, busy, children, footer, pinned, subtitle, target, title, waiting }: Body) {
   const { box } = useFieldLook(false)
   const colors = useTheme()
   const insets = useSafeAreaInsets()
@@ -49,9 +49,9 @@ export function FormBody({ about, busy, children, footer, pinned, subtitle, targ
         {/* The web's form column: a tablet or a landscape phone keeps a readable width. */}
         <View
           // TalkBack opens a field without a touch.
-          importantForAccessibility={busy ? 'no-hide-descendants' : 'auto'}
-          pointerEvents={busy ? 'none' : 'auto'}
-          style={{ alignSelf: 'center', gap: 20, maxWidth: 640, width: '100%' }}
+          importantForAccessibility={busy || waiting ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={busy || waiting ? 'none' : 'auto'}
+          style={{ alignSelf: 'center', gap: 20, maxWidth: 640, opacity: waiting ? 0.55 : 1, width: '100%' }}
         >
           <LayoutAnimationConfig skipEntering>
             {(title ?? subtitle) != null && (

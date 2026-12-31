@@ -11,11 +11,13 @@ export function FormScreen({
   about,
   action,
   children,
+  indicator,
   moves,
   onCancel,
   refusal,
   subtitle,
   title,
+  waiting,
 }: {
   /** As in `Body`. */
   about?: ReactElement
@@ -23,6 +25,8 @@ export function FormScreen({
   action?: Action
   /** Fields from `fields/`. */
   children: ReactNode
+  /** Shown in the bar while waiting in place of the action. */
+  indicator?: ReactElement
   /** As in `Body`. */
   moves?: number
   /** Left out on a later step, whose bar carries the system's back button instead. */
@@ -32,6 +36,8 @@ export function FormScreen({
   /** A line above the fields. */
   subtitle?: string
   title: string
+  /** Waiting for the row: the form stands disabled and dimmed and the bar carries `indicator`. */
+  waiting?: boolean
 }) {
   const { check, press, target } = useFormCheck(action, refusal)
   const below = useTitleBelow(title)
@@ -39,19 +45,22 @@ export function FormScreen({
     <>
       <FormBody
         about={about}
-        busy={action?.busy ?? false}
+        busy={(action?.busy ?? false) || waiting === true}
         moves={moves}
         subtitle={subtitle}
         target={target}
         title={below}
+        waiting={waiting}
       >
         <CheckContext value={check}>{children}</CheckContext>
       </FormBody>
       <FormBar
-        action={action && { ...action, onPress: press }}
+        action={waiting ? undefined : action && { ...action, onPress: press }}
+        indicator={indicator}
         onCancel={onCancel}
         title={title}
         titleBelow={below != null}
+        waiting={waiting}
       />
     </>
   )

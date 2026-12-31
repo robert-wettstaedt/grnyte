@@ -25,7 +25,7 @@ const WIDE = { alignSelf: 'center', maxWidth: 672, width: '100%' } as const
 const SPRING = Animation.spring({ dampingFraction: 1, response: 0.4 })
 
 /** The system's grouped form. It scrolls, and keeps the focused field clear of the keyboard, by itself. */
-export function FormBody({ about, busy, children, footer, moves = 0, pinned, subtitle, target, title }: Body) {
+export function FormBody({ about, busy, children, footer, moves = 0, pinned, subtitle, target, title, waiting }: Body) {
   const colors = useTheme()
   const insets = useSafeAreaInsets()
   const margin = useMargin()
@@ -39,10 +39,10 @@ export function FormBody({ about, busy, children, footer, moves = 0, pinned, sub
       // The form's own background, which no role of the theme names in both appearances.
       style={{ backgroundColor: PlatformColor('systemGroupedBackground'), flex: 1 }}
     >
-      <Host seedColor={colors.tint} style={{ ...WIDE, flex: 1 }}>
+      <Host seedColor={colors.tint} style={{ ...WIDE, flex: 1, opacity: waiting ? 0.55 : 1 }}>
         <Form
           modifiers={[
-            disabled(busy),
+            disabled(busy || waiting),
             scrollDismissesKeyboard('interactively'),
             // Always there, as a modifier that comes and goes makes a new form.
             scrollToRow(target, !still),

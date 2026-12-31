@@ -20,12 +20,16 @@ export type Bar = {
   action?: Action
   /** The name of what "Clear" empties, where the title says more. */
   cleared?: string
+  /** Shown in the action's place while waiting; the action is then not drawn. */
+  indicator?: ReactElement
   onCancel?: () => void
   /** Empties what the page holds, in one press. `null` while there is nothing to clear, left out where there never is. */
   onClear?: (() => void) | null
   title: string
   /** The bar has no room for the title, so the page shows it above the fields. */
   titleBelow?: boolean
+  /** Waiting for the row: the form stands disabled and dimmed, the action is not drawn and `indicator` may be. */
+  waiting?: boolean
 }
 
 /** What a page of fields shows below the bar. */
@@ -46,6 +50,8 @@ export type Body = {
   target?: Target
   /** Only where no bar shows it. */
   title?: string
+  /** Waiting for the row: fields are disabled, hidden from screen readers and dimmed to 0.55. */
+  waiting?: boolean
 }
 
 /** Whether Android's bar would cut the title: a part for what keeps its size, and one that grows with the text. `clears`

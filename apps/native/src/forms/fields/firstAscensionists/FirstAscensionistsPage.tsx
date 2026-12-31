@@ -1,6 +1,7 @@
 import { FieldGroup } from '@expo/ui'
 import { RNHostView } from '@expo/ui/swift-ui'
 import { listRowBackground, listRowInsets } from '@expo/ui/swift-ui/modifiers'
+import { LoadingScreen } from '../../../loading/screen/LoadingScreen'
 import { SearchNotice } from '../../../ui/notice/SearchNotice'
 import { NameSearch } from '../../../ui/search/NameSearch'
 import { RowSections } from './RowSections'
@@ -11,7 +12,7 @@ export function FirstAscensionistsPage(props: FirstAscensionistsPageProps) {
   const { nobody, ...rows } = useRows(props)
   const { onSearch, search } = props
   return (
-    <>
+    <LoadingScreen>
       {onSearch && <NameSearch onSearch={onSearch} />}
       {nobody ? (
         <FieldGroup.Section
@@ -24,6 +25,6 @@ export function FirstAscensionistsPage(props: FirstAscensionistsPageProps) {
       ) : (
         <RowSections {...rows} />
       )}
-    </>
+    </LoadingScreen>
   )
 }

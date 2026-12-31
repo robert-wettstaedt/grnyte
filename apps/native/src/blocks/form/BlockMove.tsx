@@ -2,13 +2,19 @@ import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permission
 import { usePowerSync, useQuery } from '@powersync/react'
 import { useLocalSearchParams } from 'expo-router'
 import { useRef, useState } from 'react'
+import { View } from 'react-native'
+import { FormBar } from '../../forms/actions/FormBar'
 import { useQueuedSave } from '../../forms/actions/useQueuedSave'
 import { spotAt, type Spot } from '../../forms/edit/edited'
 import { EditNotice } from '../../forms/row/EditNotice'
 import { useEditable } from '../../forms/row/useEditable'
 import { useFormCheck } from '../../forms/useFormCheck'
+import { LoadingScreen } from '../../loading/screen/LoadingScreen'
+import { useDelayedTrue } from '../../loading/waiting/useDelayedTrue'
+import { WaitingIndicator } from '../../loading/waiting/WaitingIndicator'
 import { m } from '../../paraglide/messages'
 import { useSignedIn } from '../../sync/collections'
+import { useTheme } from '../../theme/useTheme'
 import { notify } from '../../ui/confirm/confirm'
 import { blockQuery, pinOf, readLocatedBlock, valuesOf, type BlockRow } from './device/editedBlock'
 import { saveBlock } from './device/saveBlock'
@@ -48,6 +54,21 @@ export function BlockMove() {
   )
   // Shows a refusal: no field here has its name.
   useFormCheck(undefined, refusal)
+  const { fill } = useTheme()
+  const indicator = useDelayedTrue(state === 'waiting', 500)
+  const slow = useDelayedTrue(state === 'waiting', 10_000)
+  if (state === 'waiting')
+    return (
+      <LoadingScreen shown={indicator}>
+        <View style={{ backgroundColor: fill, flex: 1 }} />
+        <FormBar
+          indicator={<WaitingIndicator slow={slow} visible={indicator} />}
+          onCancel={cancel}
+          title={m.blocks_add_setLocationTitle()}
+          waiting
+        />
+      </LoadingScreen>
+    )
   if (state !== 'ready')
     return (
       <EditNotice

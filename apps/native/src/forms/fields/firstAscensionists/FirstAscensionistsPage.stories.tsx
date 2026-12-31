@@ -57,5 +57,7 @@ export const NewNameChosen: Story = { args: { value: [{ name: 'Paul Neumann' }, 
 export const NoMatch: Story = { args: { search: 'x' } }
 export const Loading: Story = { args: { answer: 'arriving', me: undefined, region: [] } }
 export const StillLoading: Story = { args: { answer: 'arriving', search: 'Paul' } }
+/** While the region's people arrive, the rows and footer become placeholders. */
+export const ArrivingWithChosen: Story = { args: { answer: 'arriving', value: [{ name: 'Lena Vogel' }] } }
 /** Offline before the first sync: a name can be added, but nobody knows whether it is new. */
 export const NoAnswer: Story = { args: { answer: 'unanswered', region: [], search: 'Paul' } }

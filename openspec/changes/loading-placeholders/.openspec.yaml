@@ -1,0 +1,26 @@
+schema: spec-driven
+created: 2026-12-31
+x-issue: 1926
+x-paths:
+  - apps/native/src/loading/**
+  - apps/native/src/forms/row/**
+  - apps/native/src/forms/edit/**
+  - apps/native/src/forms/fields/**
+  - apps/native/src/forms/actions/**
+  - apps/native/src/forms/FormScreen.tsx
+  - apps/native/src/forms/FormBody.tsx
+  - apps/native/src/forms/FormBody.android.tsx
+  - apps/native/src/theme/**
+  - apps/native/src/route/form/**
+  - apps/native/src/ascents/form/**
+  - apps/native/src/blocks/form/**
+  - apps/native/src/map/explore/results/**
+  - apps/native/src/map/explore/filter/**
+  - apps/native/src/settings/**
+  - apps/native/src/app/(tabs)/profile/settings.tsx
+  - apps/native/src/app/(tabs)/explore/index.tsx
+  - apps/native/src/map/place/body/PlacePage.tsx
+  - apps/native/src/stories.test.ts
+  - packages/shared/messages/en.json
+  - packages/shared/messages/de.json
+  - apps/native/AGENTS.md

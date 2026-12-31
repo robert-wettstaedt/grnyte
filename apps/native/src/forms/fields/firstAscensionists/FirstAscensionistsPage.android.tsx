@@ -1,5 +1,6 @@
 import { Column, Host } from '@expo/ui'
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
+import { LoadingScreen } from '../../../loading/screen/LoadingScreen'
 import { m } from '../../../paraglide/messages'
 import { SearchNotice } from '../../../ui/notice/SearchNotice'
 import { PillField } from '../../../ui/search/PillField.android'
@@ -11,7 +12,7 @@ export function FirstAscensionistsPage(props: FirstAscensionistsPageProps) {
   const { nobody, ...rows } = useRows(props)
   const { onSearch, search } = props
   return (
-    <>
+    <LoadingScreen>
       {onSearch && (
         <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint}>
           <PillField
@@ -32,6 +33,6 @@ export function FirstAscensionistsPage(props: FirstAscensionistsPageProps) {
           </Column>
         </Host>
       )}
-    </>
+    </LoadingScreen>
   )
 }

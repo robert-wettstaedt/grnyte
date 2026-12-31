@@ -1,5 +1,6 @@
 import { FieldGroup, ListItem, Text } from '@expo/ui'
 import type { SettingsArgs } from '@grnyte/shared/entities/membership/user/queue'
+import { View } from 'react-native'
 import { usePickerRow } from '../map/explore/filter/rows/usePickerRow'
 import { SheetForm } from '../map/sheet/SheetForm'
 import { m } from '../paraglide/messages'
@@ -15,7 +16,8 @@ interface Props {
   onChange: (choice: SettingsArgs) => void
   onLanguage: () => void
   onNotifications: () => void
-  settings: Settings
+  /** Left out while the row is not on the device: the rows stand blank, dimmed and non-interactive. */
+  settings?: Settings
 }
 
 // Each language in its own name, as pickers do.
@@ -39,45 +41,53 @@ const units = () =>
 export function SettingsForm({ language, onChange, onLanguage, onNotifications, settings }: Props) {
   const pickerRow = usePickerRow()
   const leaving = useLeaving()
+  const waiting = settings == null
   return (
-    <SheetForm bottom={useBarInset()}>
-      <FieldGroup.Section title={m.settings_language()}>
-        <ListItem
-          testID="appLanguage"
-          {...leaving(onLanguage, LANGUAGES.find(({ value }) => value === language)?.label)}
-        >
-          {m.settings_app()}
-        </ListItem>
-        {pickerRow({
-          detail: m.settings_languageContactDetail(),
-          label: m.settings_languageContact(),
-          onChange: (contactLocale) => onChange({ contactLocale }),
-          options: LANGUAGES,
-          value: settings.contactLocale,
-        })}
-        <FieldGroup.SectionFooter>
-          <Text>{m.settings_languageSystem()}</Text>
-        </FieldGroup.SectionFooter>
-      </FieldGroup.Section>
-      <FieldGroup.Section>
-        {pickerRow({
-          label: m.settings_gradeScale(),
-          onChange: (gradingScale) => onChange({ gradingScale }),
-          options: scales(),
-          value: settings.gradingScale,
-        })}
-        {pickerRow({
-          label: m.settings_units(),
-          onChange: (unit) => onChange({ unitSystem: unit === 'auto' ? null : unit }),
-          options: units(),
-          value: settings.unitSystem ?? 'auto',
-        })}
-      </FieldGroup.Section>
-      <FieldGroup.Section>
-        <ListItem testID="notificationSettings" {...leaving(onNotifications)}>
-          {m.settings_notifications()}
-        </ListItem>
-      </FieldGroup.Section>
-    </SheetForm>
+    <View
+      accessibilityElementsHidden={waiting}
+      importantForAccessibility={waiting ? 'no-hide-descendants' : 'auto'}
+      pointerEvents={waiting ? 'none' : 'auto'}
+      style={{ flex: 1, opacity: waiting ? 0.55 : 1 }}
+    >
+      <SheetForm bottom={useBarInset()}>
+        <FieldGroup.Section title={m.settings_language()}>
+          <ListItem
+            testID="appLanguage"
+            {...leaving(onLanguage, LANGUAGES.find(({ value }) => value === language)?.label)}
+          >
+            {m.settings_app()}
+          </ListItem>
+          {pickerRow({
+            detail: m.settings_languageContactDetail(),
+            label: m.settings_languageContact(),
+            onChange: (contactLocale) => settings && onChange({ contactLocale }),
+            options: LANGUAGES,
+            value: settings?.contactLocale,
+          })}
+          <FieldGroup.SectionFooter>
+            <Text>{m.settings_languageSystem()}</Text>
+          </FieldGroup.SectionFooter>
+        </FieldGroup.Section>
+        <FieldGroup.Section>
+          {pickerRow({
+            label: m.settings_gradeScale(),
+            onChange: (gradingScale) => settings && onChange({ gradingScale }),
+            options: scales(),
+            value: settings?.gradingScale,
+          })}
+          {pickerRow({
+            label: m.settings_units(),
+            onChange: (unit) => settings && onChange({ unitSystem: unit === 'auto' ? null : unit }),
+            options: units(),
+            value: settings == null ? undefined : (settings.unitSystem ?? 'auto'),
+          })}
+        </FieldGroup.Section>
+        <FieldGroup.Section>
+          <ListItem testID="notificationSettings" {...leaving(onNotifications)}>
+            {m.settings_notifications()}
+          </ListItem>
+        </FieldGroup.Section>
+      </SheetForm>
+    </View>
   )
 }

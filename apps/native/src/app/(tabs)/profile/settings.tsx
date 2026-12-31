@@ -2,6 +2,9 @@ import { settingsQueue } from '@grnyte/shared/entities/membership/user/queue'
 import { enqueue } from '@grnyte/shared/queue/queue'
 import { usePowerSync, useQuery } from '@powersync/react'
 import { Stack } from 'expo-router'
+import { LoadingScreen } from '../../../loading/screen/LoadingScreen'
+import { useDelayedTrue } from '../../../loading/waiting/useDelayedTrue'
+import { WaitingIndicator } from '../../../loading/waiting/WaitingIndicator'
 import { m } from '../../../paraglide/messages'
 import { getLocale } from '../../../paraglide/runtime'
 import { SettingsForm, type Settings as Stored } from '../../../settings/SettingsForm'
@@ -18,19 +21,21 @@ export default function Settings() {
      from user_settings where auth_user_fk = ?`,
     [account],
   ).data[0]
+  const waiting = row === undefined
+  const indicator = useDelayedTrue(waiting, 500)
+  const slow = useDelayedTrue(waiting, 10_000)
   return (
-    <>
-      <Stack.Screen options={{ title: m.settings_title() }} />
-      {/* No row yet, while it loads or before the first sync: defaults would pass for the account's choices. */}
-      {row != null && (
-        <SettingsForm
-          language={getLocale()}
-          onChange={(choice) => void enqueue(db, 'users.updateSettings', settingsQueue, choice, account)}
-          onLanguage={openLanguage}
-          onNotifications={openNotifications}
-          settings={row}
-        />
-      )}
-    </>
+    <LoadingScreen shown={indicator}>
+      <Stack.Screen
+        options={{ headerRight: () => <WaitingIndicator slow={slow} visible={indicator} />, title: m.settings_title() }}
+      />
+      <SettingsForm
+        language={getLocale()}
+        onChange={(choice) => void enqueue(db, 'users.updateSettings', settingsQueue, choice, account)}
+        onLanguage={openLanguage}
+        onNotifications={openNotifications}
+        settings={row}
+      />
+    </LoadingScreen>
   )
 }

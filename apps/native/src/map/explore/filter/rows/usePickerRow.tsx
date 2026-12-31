@@ -10,7 +10,8 @@ export interface PickerRowProps<Value extends PickerItemValue> {
   label: string
   onChange: (value: Value) => void
   options: readonly Option<Value>[]
-  value: Value
+  /** Left out while the row's value has not arrived: the picker then shows no selection. */
+  value?: Value
 }
 
 /** Draws a row of a form with a menu to choose from. Not the shared `Picker`: that one shows no name and hides its value from VoiceOver. */

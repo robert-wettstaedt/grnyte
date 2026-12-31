@@ -1,18 +1,31 @@
-import { useEffect, useState } from 'react'
-import { m } from '../../paraglide/messages'
+import type { ReactNode } from 'react'
+import { LoadingScreen } from '../../loading/screen/LoadingScreen'
+import { useDelayedTrue } from '../../loading/waiting/useDelayedTrue'
+import { WaitingIndicator } from '../../loading/waiting/WaitingIndicator'
 import { FormScreen } from '../FormScreen'
 
-/** In place of a form while its row is read. */
-export function FormWaiting({ onCancel, title }: { onCancel: () => void; title: string }) {
-  // A read from the device takes no time worth a word. Not left out: iOS draws a form with nothing in it white.
-  const [note, setNote] = useState('')
-  useEffect(() => {
-    const timer = setTimeout(() => setNote(m.common_syncing()), 500)
-    return () => clearTimeout(timer)
-  }, [])
+/** The real form while its row is read: fields disabled and dimmed, a progress indicator after 500 ms. */
+export function FormWaiting({
+  children,
+  onCancel,
+  title,
+}: {
+  children?: ReactNode
+  onCancel: () => void
+  title: string
+}) {
+  const indicator = useDelayedTrue(true, 500)
+  const slow = useDelayedTrue(true, 10_000)
   return (
-    <FormScreen onCancel={onCancel} subtitle={note} title={title}>
-      {null}
-    </FormScreen>
+    <LoadingScreen shown={indicator}>
+      <FormScreen
+        indicator={<WaitingIndicator slow={slow} visible={indicator} />}
+        onCancel={onCancel}
+        title={title}
+        waiting
+      >
+        {children}
+      </FormScreen>
+    </LoadingScreen>
   )
 }

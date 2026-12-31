@@ -24,6 +24,11 @@ type Story = StoryObj<typeof meta>
 export const Defaults: Story = {
   args: { language: 'en', start: { contactLocale: 'en', gradingScale: 'FB', unitSystem: null } },
 }
+/** The row is not on the device yet: the real rows stand blank, dimmed and non-interactive. */
+export const Waiting: Story = {
+  args: { language: 'en', start: { contactLocale: 'en', gradingScale: 'FB', unitSystem: null } },
+  render: () => <SettingsForm language="en" onChange={() => {}} onLanguage={() => {}} onNotifications={() => {}} />,
+}
 /** Every select off its default. */
 export const Chosen: Story = {
   args: { language: 'de', start: { contactLocale: 'en', gradingScale: 'V', unitSystem: 'imperial' } },

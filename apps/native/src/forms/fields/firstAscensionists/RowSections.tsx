@@ -1,5 +1,6 @@
-import { FieldGroup, ListItem, Text } from '@expo/ui'
+import { FieldGroup, ListItem, RNHostView, Text } from '@expo/ui'
 import { climberKey } from '@grnyte/shared/entities/guidebook/route/climbers'
+import { RowPlaceholders } from '../../../loading/row/RowPlaceholders'
 import { m } from '../../../paraglide/messages'
 import { selectable } from '../tags/selectable'
 import { AddMark } from './AddMark'
@@ -16,7 +17,16 @@ interface Props {
 
 /** The people to choose from. Whole sections: Android gives only a section's own `ListItem`s their shape. */
 export function RowSections({ arriving, groups, left, onToggle }: Props) {
-  const footer = arriving ? m.common_syncing() : left > 0 ? m.filter_firstAscensionistsMore({ count: left }) : undefined
+  if (arriving) {
+    return (
+      <FieldGroup.Section>
+        <RNHostView matchContents={{ vertical: true }}>
+          <RowPlaceholders lead="avatar" lines={2} />
+        </RNHostView>
+      </FieldGroup.Section>
+    )
+  }
+  const footer = left > 0 ? m.filter_firstAscensionistsMore({ count: left }) : undefined
   // While nobody is there yet, one section holds the footer.
   const sections = groups.length > 0 ? groups : [[]]
   return sections.map((rows, at) => (
