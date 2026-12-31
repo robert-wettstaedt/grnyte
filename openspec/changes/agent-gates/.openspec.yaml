@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-12-31
+x-issue: 1948
+x-paths:
+  - AGENTS.md
+  - .agents/skills/start-issue/**
+  - .agents/skills/review-loop/**
+  - .agents/skills/grnyte-verify-native/**
+  - apps/native/src/tsconfig.test.ts

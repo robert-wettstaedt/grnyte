@@ -29,7 +29,7 @@ The app follows the system's language for it, so German is a switch per platform
 
 ### iOS
 
-Prefer the `mcp__Claude_Code_iOS_Simulator__control` tool: `attach` first, then `launch`, `screenshot`, `inspect` (accessibility tree with frames in points), `tap`, `rotate`, `set_appearance` (light or dark), and `set_posture` (closed, half_open, open) with `posture` on an iPhone Duo. `simctl` covers the rest:
+Prefer the `mcp__Claude_Code_iOS_Simulator__control` tool where a session has it: `attach` first, then `launch`, `screenshot`, `inspect` (accessibility tree with frames in points), `tap`, `rotate`, `set_appearance` (light or dark), and `set_posture` (closed, half_open, open) with `posture` on an iPhone Duo. Where it is absent, `idb` (`ui describe-all`, `ui tap`, `ui rotate`) and `hinge` (`close`/`half`/`open`, `rotate`, `orient`, `screenshot`) cover the same ground without desktop permissions; `AGENTS.md`, "Environment". `simctl` covers the rest:
 
 ```sh
 xcrun simctl list devicetypes                        # iPhone SE is the smallest phone; iPad and iPhone Duo are there too

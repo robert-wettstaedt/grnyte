@@ -172,7 +172,9 @@ Reviews an OpenSpec change after `/openspec-propose` and before `/openspec-apply
 Run it when the change has a `design.md`; skip a change without one, or on the user's `-plan`. Rerun
 when its `review.md` says `stale`. Everything above applies, with these differences.
 
-**Setup.** No simplify pass, no hand-back checks. Snapshot the change folder with the recipe above
+**Setup.** No simplify pass, no hand-back checks. If the change alters visible UI and `design.md` has no Look
+section recording the user's pick (or that it was small with no deviation), stop and ask: reviewing a look
+the user has not chosen wastes rounds. Snapshot the change folder with the recipe above
 (paths: `openspec/changes/<change>/`). The findings file is `openspec/changes/<change>/review.md`, so it
 is archived with the change: a `Status: open | clean | stale` line, the snapshot SHA of each round,
 each round's paraphrases verbatim, the claim table, then the findings table above with ids `#P1..`.
