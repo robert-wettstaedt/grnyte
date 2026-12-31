@@ -10,29 +10,29 @@ in after 500 ms while the wait continues (owner decision, design.md, "Look").
 
 ## What Changes
 
-- **Fixed edit forms wait as the real form.** `RouteScreen`, `AscentScreen` and `EditScreen` (area and block),
-  when `state === 'waiting'`, render their real field tree with their context seed values (empty, or today's
-  date for a new ascent) and a no-op `onChange` inside `WaitingContext`: fields are dimmed (55% opacity) and
-  non-interactive, the screen reader skips them while waiting, the top bar's save/check action is not shown
-  while waiting and is replaced by the indicator once it appears, Cancel/Back stays active. Save is never shown
-  in a disabled state (Android never disables Save; AGENTS.md). No bare "Loading…" word, no placeholder field
-  rows.
-- **BlockMove has its own waiting branch** (not through `FormBody`): its bar (`FormBar`) with Cancel and the
-  indicator slot, over a full-bleed static fill in the theme's placeholder colour (no `Placeholder` pulse that
-  would announce at 250 ms).
-- **One delayed top-bar indicator.** New `loading/waiting/` modules: `WaitingContext.ts` (context, no JSX),
-  `useDelayedTrue.ts`, `WaitingIndicator.tsx` + story. The screen or wrapper that owns the wait computes
-  `const indicator = useDelayedTrue(waiting, delay)` and `const slow = useDelayedTrue(waiting, slowAfter)` and
-  passes `visible={indicator}`, `slow={slow}` to `WaitingIndicator` and `shown={indicator}` to `LoadingScreen`.
-  RN `ActivityIndicator` tinted from `useTheme()`; unseen for 500 ms, 180 ms fade-in; after 10 s replaced by one
-  inline note (`common_takingLonger`, new key en + de); no Retry (live device query).
-- **Settings** shows its real sections dimmed and disabled with blank values (no defaults) inside
-  `WaitingContext`, disables picker rows with no selected value (`usePickerRow` value optional), and carries the
-  same indicator in `Stack.Screen`'s `headerRight`; the route owns both `useDelayedTrue` calls and passes
-  `shown` to `LoadingScreen`.
+- **Fixed edit forms wait as the real form.** `RouteScreen`, `AscentScreen` and `EditScreen` (area and block)
+  render the same `FormScreen` they use when ready, with their real field tree from their context seed values
+  (empty, or today's date for a new ascent) and a no-op `onChange`/open/guide handlers, and pass `waiting`:
+  fields are dimmed (55% opacity), non-interactive and hidden from screen readers through `FormBody`'s
+  `waiting` path (`busy` disabling plus `accessibilityHidden` on iOS), the save/check action is not shown while
+  waiting and the bar carries the indicator once it appears, Cancel/Back stays active, and nothing remounts when
+  the row arrives. Save is never shown in a disabled state (Android never disables Save; AGENTS.md). No bare
+  "Loading…" word, no placeholder field rows.
+- **One delayed top-bar indicator.** New `loading/waiting/` modules: `useDelayedTrue.ts` (+ test) and
+  `WaitingIndicator.tsx` (+ story). The screen or `FormScreen` that owns the wait computes
+  `const indicator = useDelayedTrue(waiting, 500)` and `const slow = useDelayedTrue(waiting, 10_000)` and passes
+  `visible={indicator}`, `slow={slow}` to `WaitingIndicator` and `shown={indicator}` to `LoadingScreen`. RN
+  `ActivityIndicator` tinted and labelled from the theme; hidden until visible, 180 ms fade-in (instant under
+  reduced motion); after 10 s replaced by one inline note (`common_takingLonger`, new key en + de); no Retry.
+- **Settings** renders `SettingsForm` in both states: `SettingsRows` stand dimmed and non-interactive with
+  blank values (no defaults; `usePickerRow` value optional), `SettingsForm` dims and blocks its wrapper, and the
+  route computes both `useDelayedTrue` values, puts `WaitingIndicator` in `Stack.Screen`'s `headerRight`, and
+  passes `shown` to `LoadingScreen`.
 - **Unknown-structure content keeps shaped placeholder rows** (already built and unchanged): first ascensionists
   page and map search results.
-- `EditNotice`/`FormWaiting` gain the seam for this: `EditNotice` takes `children` (the field tree), `onCancel`, `title`, `missing`, `state`; `FormWaiting` wraps in `LoadingScreen` (`shown={indicator}`), computes both `useDelayedTrue` values (it mounts exactly when the wait begins), and renders `FormScreen` with `waiting` (disabled, dimmed, no save action) and `indicator` in the bar.
+- `EditNotice` now only shows `FormNotice` for `missing`/`denied`; `FormWaiting` was removed. `FormScreen` and
+  `FormBar` gained `waiting` (and `FormBody` `waiting`), rendering `WaitingIndicator` in the bar's action slot
+  with the action omitted.
 
 **Non-goals**
 
@@ -61,15 +61,15 @@ Affected modules under `apps/native/src/`:
 
 - `loading/waiting/` (new: `useDelayedTrue.ts` + test, `WaitingIndicator.tsx` + story),
   `loading/screen/LoadingScreen.tsx` (optional `shown` prop), `loading/Placeholder.tsx` (`HOLD_MS`).
-- `forms/row/FormWaiting.tsx`, `forms/row/EditNotice.tsx`, `forms/FormScreen.tsx`, `forms/FormBody.tsx`,
-  `forms/FormBody.android.tsx`, `forms/actions/FormBar.tsx`, `forms/actions/FormBar.android.tsx`,
-  `forms/actions/bar.ts`, edit screens: `forms/edit/EditScreen.tsx`, `route/form/RouteScreen.tsx`,
-  `ascents/form/AscentScreen.tsx`, `blocks/form/BlockMove.tsx`.
+- `forms/row/EditNotice.tsx`, `forms/FormScreen.tsx`, `forms/FormBody.tsx`, `forms/FormBody.android.tsx`,
+  `forms/actions/FormBar.tsx`, `forms/actions/FormBar.android.tsx`, `forms/actions/bar.ts`, edit screens:
+  `forms/edit/EditScreen.tsx`, `route/form/RouteScreen.tsx`, `ascents/form/AscentScreen.tsx`,
+  `blocks/form/BlockMove.tsx`; `forms/row/FormWaiting.tsx` removed.
 - `forms/fields/firstAscensionists/RowSections.tsx`, `FirstAscensionistsPage(.android).tsx` (done earlier).
 - `map/explore/results/` split into `list/` and `waiting/` (done earlier).
 - `settings/SettingsForm.tsx`, `app/(tabs)/profile/settings.tsx`, `map/explore/filter/rows/usePickerRow(.android).tsx`.
 - `packages/shared/messages/en.json` and `de.json` (one new key: `common_takingLonger`).
 - `apps/native/AGENTS.md` (`src/loading/` and forms paragraphs); `apps/native/src/stories.test.ts` only if a
-  component without a story is added (`WaitingIndicator` has one; `WaitingContext.ts` is not a component).
+  component without a story is added (`WaitingIndicator` has one).
 
 No route URL, remote export, manifest id or synced table/column changes. No new dependency.

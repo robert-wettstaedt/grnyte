@@ -18,13 +18,15 @@ export function AscentScreen() {
   const { action, cancel, missing, notesPage, route, state, title, ...form } = useAscentForm()
   const { open, opening } = useOpenStep()
   const bar = { onCancel: cancel, title }
+  const quiet = () => {}
+  const waiting = state === 'waiting'
   const fields = (
     <AscentFields
       conflicts={form.conflicts}
       grades={grades}
       imperial={imperial}
-      onChange={form.onChange}
-      onOpenNotes={() => open(notesPage)}
+      onChange={waiting ? quiet : form.onChange}
+      onOpenNotes={waiting ? quiet : () => open(notesPage)}
       routeGrade={route?.gradeFk}
       scale={scale}
       today={form.today}
@@ -32,12 +34,8 @@ export function AscentScreen() {
       versions={form.versions}
     />
   )
-  if (state !== 'ready')
-    return (
-      <EditNotice {...bar} denied={m.ascents_notYours()} missing={missing} state={state}>
-        {fields}
-      </EditNotice>
-    )
+  if (state === 'missing' || state === 'denied')
+    return <EditNotice {...bar} denied={m.ascents_notYours()} missing={missing} state={state} />
   return (
     <FormScreen
       {...bar}
@@ -57,6 +55,7 @@ export function AscentScreen() {
       }}
       refusal={form.refusal}
       subtitle={form.subtitle}
+      waiting={waiting}
     >
       {fields}
     </FormScreen>

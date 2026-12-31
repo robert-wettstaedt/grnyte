@@ -1,5 +1,8 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { Refusal } from '../auth/api'
+import { LoadingScreen } from '../loading/screen/LoadingScreen'
+import { useDelayedTrue } from '../loading/waiting/useDelayedTrue'
+import { WaitingIndicator } from '../loading/waiting/WaitingIndicator'
 import { useTitleBelow, type Action } from './actions/bar'
 import { FormBar } from './actions/FormBar'
 import { CheckContext } from './fields/check/CheckContext'
@@ -11,7 +14,6 @@ export function FormScreen({
   about,
   action,
   children,
-  indicator,
   moves,
   onCancel,
   refusal,
@@ -25,8 +27,6 @@ export function FormScreen({
   action?: Action
   /** Fields from `fields/`. */
   children: ReactNode
-  /** Shown in the bar while waiting in place of the action. */
-  indicator?: ReactElement
   /** As in `Body`. */
   moves?: number
   /** Left out on a later step, whose bar carries the system's back button instead. */
@@ -36,13 +36,15 @@ export function FormScreen({
   /** A line above the fields. */
   subtitle?: string
   title: string
-  /** Waiting for the row: the form stands disabled and dimmed and the bar carries `indicator`. */
+  /** Waiting for the row: the form stands disabled and dimmed, and the bar carries the delayed indicator. */
   waiting?: boolean
 }) {
   const { check, press, target } = useFormCheck(action, refusal)
   const below = useTitleBelow(title)
+  const indicator = useDelayedTrue(waiting === true, 500)
+  const slow = useDelayedTrue(waiting === true, 10_000)
   return (
-    <>
+    <LoadingScreen shown={indicator}>
       <FormBody
         about={about}
         busy={(action?.busy ?? false) || waiting === true}
@@ -56,12 +58,12 @@ export function FormScreen({
       </FormBody>
       <FormBar
         action={waiting ? undefined : action && { ...action, onPress: press }}
-        indicator={indicator}
+        indicator={waiting ? <WaitingIndicator slow={slow} visible={indicator} /> : undefined}
         onCancel={onCancel}
         title={title}
         titleBelow={below != null}
         waiting={waiting}
       />
-    </>
+    </LoadingScreen>
   )
 }

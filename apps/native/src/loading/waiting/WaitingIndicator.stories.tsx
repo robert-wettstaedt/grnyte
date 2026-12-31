@@ -18,4 +18,5 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Visible: Story = {}
+export const Hidden: Story = { args: { visible: false } }
 export const Slow: Story = { args: { slow: true } }

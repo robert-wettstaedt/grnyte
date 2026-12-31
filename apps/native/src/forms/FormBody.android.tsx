@@ -84,7 +84,7 @@ export function FormBody({ about, busy, children, footer, pinned, subtitle, targ
       </ScrollView>
       {pinned != null && (
         <View
-          pointerEvents={busy ? 'none' : 'auto'}
+          pointerEvents={busy || waiting ? 'none' : 'auto'}
           style={{
             alignSelf: 'center',
             // As wide as the fields, whose 640 stand inside the page's padding.

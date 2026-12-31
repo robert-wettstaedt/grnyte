@@ -1,5 +1,6 @@
 import { Form, Host, RNHostView, Section, Text, VStack } from '@expo/ui/swift-ui'
 import {
+  accessibilityHidden,
   animation,
   Animation,
   disabled,
@@ -43,6 +44,7 @@ export function FormBody({ about, busy, children, footer, moves = 0, pinned, sub
         <Form
           modifiers={[
             disabled(busy || waiting),
+            accessibilityHidden(waiting === true),
             scrollDismissesKeyboard('interactively'),
             // Always there, as a modifier that comes and goes makes a new form.
             scrollToRow(target, !still),
@@ -96,9 +98,10 @@ export function FormBody({ about, busy, children, footer, moves = 0, pinned, sub
       </Host>
       {pinned != null && (
         <View
-          pointerEvents={busy ? 'none' : 'auto'}
+          pointerEvents={busy || waiting ? 'none' : 'auto'}
           style={{
             ...WIDE,
+            opacity: waiting ? 0.55 : 1,
             paddingBottom: Math.max(insets.bottom, 12),
             paddingLeft: insets.left + margin,
             paddingRight: insets.right + margin,

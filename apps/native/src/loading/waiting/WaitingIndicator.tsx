@@ -18,13 +18,13 @@ export function WaitingIndicator({ slow, visible }: { slow: boolean; visible: bo
     run.start()
     return () => run.stop()
   }, [fade, still, visible])
+  if (!visible) return null
   if (slow) {
     return <Text style={[styles.note, { color: muted }]}>{m.common_takingLonger()}</Text>
   }
-  if (!visible) return null
   return (
     <Animated.View style={{ opacity: fade }}>
-      <ActivityIndicator color={muted} size="small" testID="waitingIndicator" />
+      <ActivityIndicator accessibilityLabel={m.common_syncing()} color={muted} size="small" testID="waitingIndicator" />
     </Animated.View>
   )
 }

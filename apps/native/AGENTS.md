@@ -42,8 +42,7 @@ By concern, no barrels:
   A page that edits one value of the form keeps it to itself until Done and asks with a guard of its own. It is left by
   an X on iOS and the back arrow on Android, as in the systems' calendars: `StepBar` is its
   bar with the guard, `TextStep` the whole page for a long text, and `useOpenStep` opens it. A form about a row of the device reads it with `useFormRow`, and shows
-  `FormWaiting` until it is there and `FormNotice` when there is no form to show (`src/forms/row/`). While waiting
-  the form shows its real fields from the contexts' seed values, disabled and dimmed through `FormScreen`'s `waiting`, and its bar's action is replaced by `WaitingIndicator` after 500 ms (`src/loading/waiting/`).
+  `FormNotice` when there is no form to show (`src/forms/row/`). While waiting for the row the form shows its real fields from the contexts' seed values, disabled and dimmed through `FormScreen`'s `waiting`, and its bar's action is replaced by `WaitingIndicator` after 500 ms (`src/loading/waiting/`).
   Links open a form's first step only: a later step has no Cancel. It saves through `useQueuedSave`
   and `saveQueued` (`src/forms/actions/`): store the write, wait a moment for the server, keep a refusal on the form.
   Its fields come from `src/forms/fields/`: rows of

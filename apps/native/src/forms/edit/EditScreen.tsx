@@ -27,23 +27,20 @@ export function EditScreen({ confirmSave, location, missing, name, path, title }
   const { busy, cancel, conflicts, onChange, refusal, state, submit, subtitle, values, versions } = useEdit()
   const { open, opening } = useOpenStep()
   const bar = { onCancel: cancel, title }
+  const quiet = () => {}
+  const waiting = state === 'waiting'
   const fields = (
     <EditFields
       conflicts={conflicts}
-      location={location && ((moves) => location({ moves, open }))}
+      location={waiting ? undefined : location && ((moves) => location({ moves, open }))}
       name={name}
-      onChange={onChange}
-      onOpenDescription={() => open(`/${path}/${id}/edit/description`)}
+      onChange={waiting ? quiet : onChange}
+      onOpenDescription={waiting ? quiet : () => open(`/${path}/${id}/edit/description`)}
       values={values}
       versions={versions}
     />
   )
-  if (state !== 'ready')
-    return (
-      <EditNotice {...bar} missing={missing} state={state}>
-        {fields}
-      </EditNotice>
-    )
+  if (state === 'missing' || state === 'denied') return <EditNotice {...bar} missing={missing} state={state} />
   return (
     <FormScreen
       {...bar}
@@ -61,6 +58,7 @@ export function EditScreen({ confirmSave, location, missing, name, path, title }
       moves={values.pin == null ? 0 : 1}
       refusal={refusal}
       subtitle={subtitle}
+      waiting={waiting}
     >
       {fields}
     </FormScreen>

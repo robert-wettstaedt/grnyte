@@ -45,6 +45,14 @@ it('stays false until the time has passed, then turns true', () => {
   expect(delayedNow()).toBe(true)
 })
 
+it('clears its timer when unmounted before the wait ends', () => {
+  const clear = vi.spyOn(globalThis, 'clearTimeout')
+  act(() => root.unmount())
+  expect(clear).toHaveBeenCalled()
+  clear.mockRestore()
+  root = createRoot(host)
+})
+
 it('goes back to false at once when the value turns false, and starts the wait again', () => {
   wait(500)
   expect(delayedNow()).toBe(true)
