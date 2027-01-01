@@ -19,6 +19,8 @@ packages: `deployment/`, `ci/`, `scripts/issue-sync/`, `openspec/`, `brand/` and
 - **Hand back whole.** A thread that has implemented a change hands back only when every `tasks.md` box is
   ticked, or the open one names an issue (`[later] #n`), `[blocks-PR]`, or `[you]` with what only the user
   can resolve. Only a plan that waits for its go-ahead is handed back with unmarked open boxes (suggest `/openspec-apply-change`).
+- **A finding is an example.** Search for the same fault everywhere, fix it at the shared place, and say where
+  else it was.
 - **Issues the repo's way.** Every issue an agent creates goes through `npm run issues:followup -- <parent> "<title>"`
   (sub-issue, roadmap project) and is then filled with `gh issue edit --body-file`. Never `gh issue create`.
   An issue that waits for a library (a fix or a version), or records a workaround for its fault, gets the
