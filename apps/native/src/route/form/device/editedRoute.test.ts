@@ -70,8 +70,9 @@ it('answers null for a route that is not on the device', async () => {
   expect(await readEditedRoute(db, '8', true)).toBeNull()
 })
 
-it("waits for the server's copy while the row holds a value that is no longer queued, but not offline", async () => {
+it("waits for the server's copy while the row holds a refused value, but not offline", async () => {
   await db.execute('update routes set pending = 1 where nid = 7')
+  await db.execute(`insert into refused_rows (id) values ('routes:7')`)
 
   expect(await readEditedRoute(db, '7', true)).toBeUndefined()
   expect(await readEditedRoute(db, '7', false)).toMatchObject({ values: { name: 'Karma' } })
@@ -85,6 +86,7 @@ it('does not wait while an edit of it is queued', async () => {
     { blockId: '4', id: '7', tags: ['SD'], was: { tags: ['SD', 'high'] } },
     'account',
   )
+  await db.execute(`insert into refused_rows (id) values ('routes:7')`)
 
   expect(await readEditedRoute(db, KARMA, true)).toMatchObject({ values: { tags: ['SD'] } })
 })

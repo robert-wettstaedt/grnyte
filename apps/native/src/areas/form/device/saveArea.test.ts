@@ -3,6 +3,7 @@ import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { replaced, type Edited } from '../../../forms/edit/edited'
 import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
+import { readEditedArea } from './editedArea'
 import { saveArea } from './saveArea'
 
 const NORTH = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
@@ -99,4 +100,17 @@ it('says that the area is gone, and queues nothing', async () => {
 
   expect(await save({ name: 'South' })).toEqual({ refusal: { code: 'areas_notFound' } })
   expect(await queued()).toEqual([])
+})
+
+// Each second save has to replace what the server stored after the first one, or it is refused as a conflict.
+it.each<[change: Partial<Edited>, next: Partial<Edited>, was: object]>([
+  [{ name: ' North face ' }, { name: 'South' }, { name: 'North face' }],
+  [{ description: '' }, { description: 'By bike' }, { description: '' }],
+])('replaces what was stored when a field is saved twice: %j', async (change, next, was) => {
+  await save(change)
+  const { description, name } = (await readEditedArea(db, '7', false))!
+  const seed = { description, name }
+  await save(next, '7', replaced(seed, { ...seed, ...next }))
+
+  expect((await queued())[1].args.was).toEqual(was)
 })

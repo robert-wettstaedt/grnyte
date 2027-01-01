@@ -15,7 +15,7 @@ export function AscentScreen() {
   const { grades, scale } = useGrading()
   const { imperial } = useReader()
   const gradeOf = useGradeOf()
-  const { action, cancel, missing, notesPage, route, state, title, ...form } = useAscentForm()
+  const { action, cancel, missing, notesPage, route, state, title, values, ...form } = useAscentForm()
   const { open, opening } = useOpenStep()
   const bar = { onCancel: cancel, title }
   if (state !== 'ready') return <EditNotice {...bar} denied={m.ascents_notYours()} missing={missing} state={state} />
@@ -29,7 +29,7 @@ export function AscentScreen() {
       }
       action={{
         busy: form.busy,
-        incomplete: form.values.type == null,
+        incomplete: values.type == null,
         label: action,
         onPress: () => {
           if (!opening()) void form.submit()
@@ -48,7 +48,7 @@ export function AscentScreen() {
         routeGrade={route?.gradeFk}
         scale={scale}
         today={form.today}
-        values={form.values}
+        values={values}
         versions={form.versions}
       />
     </FormScreen>

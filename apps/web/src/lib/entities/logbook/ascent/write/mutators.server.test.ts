@@ -258,6 +258,43 @@ describe.skipIf(!reachable)('an ascent edit writes only what it changed', () => 
     expect(await ratingOf(id)).toBe(1)
   })
 
+  // A device opens the form again with its own values, before it has this server's copy of the first save.
+  it.each([
+    ['date_time', { dateTime: '2026-10-02' }, { dateTime: '2026-10-03' }, '2026-10-03'],
+    ['type', { type: 'redpoint' }, { type: 'repeat' }, 'repeat'],
+    ['notes', { notes: 'Toe' }, { notes: 'Heel' }, 'Heel'],
+    ['notes', { notes: '' }, { notes: 'Heel' }, 'Heel'],
+    ['rating', { rating: 1 }, { rating: undefined }, null],
+    ['humidity', { humidity: 0 }, { humidity: 5 }, '5'],
+    ['temperature', { temperature: -4 }, { temperature: undefined }, null],
+  ])('accepts a %s saved twice, as the device replaces it: %j', async (column, first, second, end) => {
+    const id = idOf(await log(climberClient, 'Left heel'))!
+    const before = { dateTime: '2026-10-01', notes: 'Left heel', type: 'flash' }
+    const field = Object.keys(first)[0]
+    const texts = (values: object) =>
+      Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value?.toString()]))
+
+    const was = { [field]: before[field as keyof typeof before] ?? null }
+    expect((await edit(climberClient, id, texts(first), was)).error).toBeUndefined()
+    expect((await edit(climberClient, id, texts(second), first)).error).toBeUndefined()
+
+    const [row] = await sql<{ value: null | string }[]>`
+      select ${sql(column)}::text as value from public.ascents where id = ${id}`
+    expect(row.value?.slice(0, 10) ?? null).toBe(end)
+  })
+
+  it('accepts a grade taken away and given again, as the device replaces it', async () => {
+    const id = idOf(await log(climberClient))!
+    const [grade] = await sql<{ id: number }[]>`select id from public.grades order by id limit 1`
+    await sql`update public.ascents set grade_fk = ${grade.id} where id = ${id}`
+
+    expect((await edit(climberClient, id, {}, { gradeFk: grade.id })).error).toBeUndefined()
+    expect((await edit(climberClient, id, { gradeFk: String(grade.id) }, { gradeFk: null })).error).toBeUndefined()
+
+    const [row] = await sql<{ grade_fk: number }[]>`select grade_fk from public.ascents where id = ${id}`
+    expect(row).toEqual({ grade_fk: grade.id })
+  })
+
   it('answers a resend whose result is already stored as applied, recording the change once', async () => {
     const id = idOf(await log(climberClient))!
 

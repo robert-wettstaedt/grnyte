@@ -37,8 +37,9 @@ it('answers null for a block that is not on the device', async () => {
   expect(await readEditedBlock(db, '8', true)).toBeNull()
 })
 
-it("waits for the server's copy while the row holds a value that is no longer queued, but not offline", async () => {
+it("waits for the server's copy while the row holds a refused value, but not offline", async () => {
   await db.execute('update blocks set pending = 1 where nid = 7')
+  await db.execute(`insert into refused_rows (id) values ('blocks:7')`)
 
   expect(await readEditedBlock(db, '7', true)).toBeUndefined()
   expect(await readEditedBlock(db, '7', false)).toMatchObject({ name: 'The Arch' })
@@ -52,6 +53,7 @@ it('does not wait while an edit of it is queued', async () => {
     { areaId: '3', id: '7', name: 'Arch', was: { name: 'The Arch' } },
     'account',
   )
+  await db.execute(`insert into refused_rows (id) values ('blocks:7')`)
 
   expect(await readEditedBlock(db, ARCH, true)).toMatchObject({ name: 'Arch' })
 })

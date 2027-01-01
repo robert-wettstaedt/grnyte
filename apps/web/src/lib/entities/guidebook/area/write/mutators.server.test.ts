@@ -85,6 +85,22 @@ describe.skipIf(!reachable)('an area edit writes only what it changed', () => {
     expect(await areaRow(id)).toEqual({ description: null, name: '__area_conflict_theirs__' })
   })
 
+  // A device opens the form again with its own values, before it has this server's copy of the first save.
+  it.each([
+    [{ name: ' __area_twice_b__ ' }, { name: '__area_twice_c__' }, { name: '__area_twice_b__' }],
+    [{ description: '' }, { description: 'By bike' }, { description: '' }],
+  ])('accepts a field saved twice, as the device replaces it: %j', async (first, second, was) => {
+    const id = idOf(await create('__area_twice__'))!
+    await sql`update public.areas set description = 'Park at the barrier' where id = ${id}`
+    const stored = { description: 'Park at the barrier', name: '__area_twice__' }
+    const field = Object.keys(first)[0] as keyof typeof stored
+
+    expect((await update(id, '__area_twice__', { [field]: stored[field] }, first)).error).toBeUndefined()
+    expect((await update(id, '__area_twice__', was, second)).error).toBeUndefined()
+
+    expect(await areaRow(id)).toMatchObject(second)
+  })
+
   it('refuses an edit without `was` and writes nothing', async () => {
     const id = idOf(await create('__area_nowas_a__'))!
 

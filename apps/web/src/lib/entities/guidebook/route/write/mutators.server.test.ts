@@ -151,6 +151,40 @@ describe.skipIf(!reachable)('a route edit writes only what it changed', () => {
     expect(changes.count).toBe(1)
   })
 
+  // A device opens the form again with its own values, before it has this server's copy of the first save.
+  it.each([
+    ['name', { name: ' __route_twice_b__ ' }, '__route_twice_b__', { name: '__route_twice_c__' }, '__route_twice_c__'],
+    ['description', { description: '' }, '', { description: 'Stand start' }, 'Stand start'],
+    ['rating', { rating: '1' }, '1', { rating: '2' }, '2'],
+    ['first_ascent_year', { firstAscentYear: '2020' }, '2020', { firstAscentYear: '' }, null],
+  ])('accepts a %s saved twice, as the device replaces it: %j', async (column, first, was, second, end) => {
+    const id = idOf(await create('__route_twice__'))!
+    await sql`update public.routes set description = 'Sit start' where id = ${id}`
+    const before = { description: 'Sit start', name: '__route_twice__' }
+    const field = Object.keys(first)[0]
+
+    const replaced = { [field]: before[field as keyof typeof before] ?? '' }
+    expect((await update(id, '__route_twice__', replaced, first)).error).toBeUndefined()
+    expect((await update(id, '__route_twice__', { [field]: was }, second)).error).toBeUndefined()
+
+    const [row] = await sql<{ value: null | string }[]>`
+      select ${sql(column)}::text as value from public.routes where id = ${id}`
+    expect(row.value).toBe(end)
+    await sql`update public.routes set name = ${`__route_twice_${id}__`} where id = ${id}`
+  })
+
+  it('accepts a grade taken away and given again, as the device replaces it', async () => {
+    const id = idOf(await create('__route_grade_twice__'))!
+    const [grade] = await sql<{ id: number }[]>`select id from public.grades order by id limit 1`
+    const gradeFk = String(grade.id)
+    await sql`update public.routes set grade_fk = ${grade.id} where id = ${id}`
+
+    expect((await update(id, '__route_grade_twice__', { gradeFk }, { gradeFk: '' })).error).toBeUndefined()
+    expect((await update(id, '__route_grade_twice__', { gradeFk: '' }, { gradeFk })).error).toBeUndefined()
+
+    expect(await routeRow(id)).toMatchObject({ grade_fk: grade.id })
+  })
+
   it('refuses a `was` naming the block, writing nothing', async () => {
     const id = idOf(await create('__route_forged__'))!
 
@@ -407,6 +441,21 @@ describe.skipIf(!reachable)('a route edit applies its list changes to the stored
 
     expect(result.error).toBeUndefined()
     expect(await faNamesOf(id)).toEqual(['__fa_rob__'])
+  })
+
+  it('removes them under the name it linked, which the device shows after that swap', async () => {
+    const id = idOf(await create('__route_fa_renamed__'))!
+    await linkClimbers(id, ['__fa_kim__'])
+    await sql`update public.first_ascensionists set user_fk = null where user_fk = ${user.userId} and region_fk = ${regionId}`
+    await sql`update public.first_ascensionists set user_fk = ${user.userId} where name = '__fa_kim__' and region_fk = ${regionId}`
+    const userFk = String(user.userId)
+    const value = { firstAscensionists: [{ name: '__fa_kimberly__', userFk }] }
+    await edit(id, '__route_fa_renamed__', value, { firstAscensionists: [{ name: '__fa_kim__' }] })
+
+    const linked = { firstAscensionists: [{ name: '__fa_kim__', userFk }] }
+    expect((await edit(id, '__route_fa_renamed__', { firstAscensionists: [] }, linked)).error).toBeUndefined()
+
+    expect(await faNamesOf(id)).toEqual([])
   })
 
   it('does not bring back a first ascensionist another member removed meanwhile', async () => {

@@ -1,8 +1,9 @@
 import { queuedIntents } from '@grnyte/shared/queue/queue'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { replaced, type Edited } from '../../../forms/edit/edited'
+import { replaced, spotAt, type Edited } from '../../../forms/edit/edited'
 import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
+import { readEditedBlock, valuesOf } from './editedBlock'
 import { saveBlock } from './saveBlock'
 
 const ARCH = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d75'
@@ -128,4 +129,21 @@ it('sends no location beside a new name when it did not change, or is not known'
 
   expect(await spots()).toEqual([LOCATION])
   for (const { args } of await queued()) expect(Object.keys(args)).not.toContain('lat')
+})
+
+// Each second save has to replace what the server stored after the first one, or it is refused as a conflict.
+it.each<[change: Partial<Edited>, next: Partial<Edited>, was: object]>([
+  [{ name: ' Arch ' }, { name: 'Roof' }, { name: 'Arch' }],
+  [{ description: '' }, { description: 'Pads!' }, { description: '' }],
+  [
+    { pin: spotAt(50.123456789, 8.5, false) },
+    { pin: null },
+    { pin: { estimated: false, lat: 50.123456789, long: 8.5 } },
+  ],
+  [{ pin: null }, { pin: spotAt(50, 8, true) }, { pin: null }],
+])('replaces what was stored when a field is saved twice: %j', async (change, next, was) => {
+  await save(change, { seed: { ...SEED, pin: spotAt(50.5, 8.25, true) } })
+  await save(next, { seed: valuesOf((await readEditedBlock(db, '7', false))!) })
+
+  expect((await queued())[1].args.was).toEqual(was)
 })

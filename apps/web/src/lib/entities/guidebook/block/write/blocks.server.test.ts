@@ -395,6 +395,29 @@ describe.skipIf(!reachable)('a block edit writes only what it changed', () => {
         where e.block_fk = ${id} and c.column_name = 'location'`
     )[0]
 
+  const precise = { estimated: false, lat: 50.123456789, long: 8.5 }
+  // A device opens the form again with its own values, before it has this server's copy of the first save.
+  it.each([
+    ['name', { name: ' __block_twice_b__ ' }, '__block_twice_b__', { name: '__block_twice_c__' }],
+    ['description', { description: '' }, '', { description: 'Pads!' }],
+    ['pin', { lat: '50.123456789', long: '8.5' }, precise, { lat: '', long: '' }],
+    ['pin', { lat: '', long: '' }, null, { lat: '49.2' }],
+  ])('accepts a %s saved twice, as the device replaces it: %j', async (field, first, was, second) => {
+    const id = await pinned('__block_twice__')
+    await sql`update public.blocks set description = 'Bad landing' where id = ${id}`
+    const stored: Record<string, unknown> = { description: 'Bad landing', name: '__block_twice__', pin: seeded }
+
+    const replaced = { [field]: stored[field] }
+    expect(pushRefusal(await update(id, '__block_twice__', replaced, first)).message).toBeUndefined()
+    expect(pushRefusal(await update(id, '__block_twice__', { [field]: was }, second)).message).toBeUndefined()
+
+    const end: Record<string, unknown> = { ...second }
+    delete end.long
+    const { description, lat, name } = await blockRow(id)
+    expect({ description, lat: String(lat ?? ''), name }).toMatchObject(end)
+    await sql`update public.blocks set name = ${`__block_twice_${id}__`} where id = ${id}`
+  })
+
   it('removes the pin it cleared and logs where the block was', async () => {
     const id = await pinned('__block_pin_drop__')
 

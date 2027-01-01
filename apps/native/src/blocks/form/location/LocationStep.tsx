@@ -11,6 +11,7 @@ export function LocationStep() {
   const [moved, setMoved] = useState(false)
   useEntering('pin', true)
   const { cancel, finish } = useLeaveGuard(moved)
+  if (values == null) return null
   return (
     <LocationMap
       at={values.pin ?? null}

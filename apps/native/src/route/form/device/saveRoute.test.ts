@@ -170,3 +170,26 @@ it('says that the route is gone, and queues nothing', async () => {
   expect(await save({ gradeFk: 12 }, { seed })).toEqual({ refusal: { code: 'routes_notFound' } })
   expect(await queued()).toEqual([])
 })
+
+// Each second save has to replace what the server stored after the first one, or it is refused as a conflict.
+it.each<[change: Partial<RouteValues>, next: Partial<RouteValues>, was: object]>([
+  [{ name: ' Karma sit ' }, { name: 'Karma stand' }, { name: 'Karma sit' }],
+  [{ name: '' }, { name: 'Karma stand' }, { name: '' }],
+  [{ description: '' }, { description: 'Stand start' }, { description: '' }],
+  [{ gradeFk: null }, { gradeFk: 12 }, { gradeFk: '' }],
+  [{ rating: 1 }, { rating: 2 }, { rating: '1' }],
+  [{ firstAscentYear: 2020 }, { firstAscentYear: null }, { firstAscentYear: '2020' }],
+  [{ tags: ['SD', 'crimpy'] }, { tags: ['SD'] }, { tags: ['SD', 'crimpy'] }],
+  // User 5 is a first ascensionist here under another name.
+  [
+    { firstAscensionists: [{ name: 'Ada L.', userFk: 5 }] },
+    { firstAscensionists: [] },
+    { firstAscensionists: [{ name: 'Ada', userFk: '5' }] },
+  ],
+])('replaces what was stored when a field is saved twice: %j', async (change, next, was) => {
+  await db.execute(`insert into users (id, nid, auth_user_fk) values ('5', 5, 'account')`)
+  await save(change)
+  await save(next)
+
+  expect((await queued())[1].args.was).toEqual(was)
+})

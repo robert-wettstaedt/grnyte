@@ -57,10 +57,11 @@ export function EditSteps<Row extends Stored>({
     refused: row?.refused,
     replaced,
     save: (edit, saving) => save(db, { account, id, ...edit }, saving),
-    seed: row == null ? { description: '', name: '' } : valuesOf(row),
+    seed: row == null ? undefined : valuesOf(row),
+    state,
   })
   return (
-    <EditContext value={{ ...form, state }}>
+    <EditContext value={form}>
       <EnteringContext value={form.entering}>
         <Stack.Screen options={{ headerShown: false }} />
         <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }}>{children}</Stack>

@@ -56,6 +56,8 @@ An exception needs their approval first.
 - A form about a row of the device reads it with `useFormRow`, and shows `FormWaiting` until it is there and
   `FormNotice` when there is no form to show. What it is about, such as a route, is its `about`, a card above the
   fields.
+- An edit form has `values` only once its `state` is `ready`. Before that there are none: never stand in an empty one,
+  which reads as a row that is empty. Its later pages draw nothing without them.
 - It saves through `useQueuedSave` and `saveQueued`.
 - Fields come from `fields/`. `ChoiceField` is for two or three short options side by side, `MenuField` for every
   other choice. Rows that are chosen beside others take `selectable` (`tags/`), in the map's filter too. Related

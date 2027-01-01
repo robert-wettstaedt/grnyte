@@ -13,17 +13,18 @@ export function BlockScreen() {
   const { conflicts, onChange, seed, values } = useEdit()
   const { find, locating, pending, stop } = useCurrentSpot((pin) => onChange({ pin }))
   const { imperial } = useReader()
-  const { pin } = values
+  const pin = values?.pin
   const conflict = conflicts.pin
   return (
     <EditScreen
+      // fallow-ignore-next-line complexity -- CRAP only: no component runner; checked on devices
       confirmSave={async () => {
         if (pending()) {
           // It would arrive in a form that has closed.
           toaster.create({ title: m.blocks_add_locating(), type: 'info' })
           return false
         }
-        if (pin !== null || seed.pin == null) return true
+        if (pin !== null || seed?.pin == null) return true
         const answer = await confirm({
           action: m.blocks_edit_saveWithoutLocation(),
           message: m.blocks_add_confirmBody(),

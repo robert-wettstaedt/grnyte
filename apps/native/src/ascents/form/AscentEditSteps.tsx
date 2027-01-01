@@ -9,7 +9,7 @@ import { useEditable } from '../../forms/row/useEditable'
 import { m } from '../../paraglide/messages'
 import { useSignedIn } from '../../sync/collections'
 import { AscentContext } from './AscentContext'
-import { ascentQuery, EMPTY, toEditedAscent, type AscentEdit, type EditedAscentRow } from './device/editedAscent'
+import { ascentQuery, toEditedAscent, type AscentEdit, type EditedAscentRow } from './device/editedAscent'
 import { readAscentEdit } from './device/opened'
 import { replaced, saveAscent } from './device/saveAscent'
 
@@ -33,7 +33,8 @@ export function AscentEditSteps() {
     refused: row?.refused,
     replaced,
     save: (edit, saving) => saveAscent(db, { account, id, ...edit }, saving),
-    seed: row?.values ?? EMPTY,
+    seed: row?.values,
+    state,
   })
   return (
     <AscentContext
@@ -43,7 +44,6 @@ export function AscentEditSteps() {
         missing: m.ascents_notFound(),
         notesPage: `/ascents/${id}/edit/notes`,
         route: row?.route,
-        state,
         title: m.ascents_editAscent(),
         today,
       }}

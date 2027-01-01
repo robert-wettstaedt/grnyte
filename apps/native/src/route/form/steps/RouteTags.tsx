@@ -9,14 +9,17 @@ import { m } from '../../../paraglide/messages'
 import { useRouteForm } from '../RouteContext'
 
 /** The page of the form that the tags are chosen on. */
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; checked on devices
 export function RouteTags() {
   const { onChange, row, seed, values } = useRouteForm()
-  // With those it opened with: one that the region no longer offers can be put back.
-  const offered = row == null ? [] : [...row.regionTags, ...seed.tags]
-  const [tags, setTags] = useState<readonly string[]>(values.tags)
+  const [picked, setTags] = useState<readonly string[]>()
   useEntering('tags', true)
   const title = m.routes_form_tagsLabel()
   const below = useTitleBelow(title, true)
+  if (row == null || values == null) return null
+  // With those it opened with: one that the region no longer offers can be put back.
+  const offered = [...row.regionTags, ...seed.tags]
+  const tags = picked ?? values.tags
   return (
     <>
       <StepBar
@@ -26,7 +29,11 @@ export function RouteTags() {
         title={title}
       />
       <FormBody busy={false} subtitle={m.routes_form_tagsHint()} title={below}>
-        <TagsPage onChange={setTags} tags={offered} value={tags} />
+        <TagsPage
+          onChange={(change) => setTags((current) => change(current ?? values.tags))}
+          tags={offered}
+          value={tags}
+        />
       </FormBody>
     </>
   )
