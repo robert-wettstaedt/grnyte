@@ -8,8 +8,7 @@ description: Review a finished implementation from the session that wrote it, or
 You are the implementer. You start the reviewers, rule on their findings and fix. You never review your own
 change in their place: a wish to reject a finding is not evidence that it is wrong.
 
-**Touch no tracked file while any reviewer of the current round is still running.** Wait for every one, then act.
-The driving reviewer uses the live dev server, which serves the working tree: an early edit changes what it tests.
+**Touch no tracked file while any reviewer is still running.** Wait for every one, then act.
 
 ## Arguments
 
@@ -18,25 +17,27 @@ The driving reviewer uses the live dev server, which serves the working tree: an
   `apps/web/src/lib/auth/`, `apps/web/src/lib/infra/hooks/`, `*.remote.ts`, `*.server.ts`, `+server.ts`,
   `apps/web/src/lib/infra/db/schema/schema.ts` or `apps/web/drizzle/` (in plan mode: when the plan names any of them).
 - `-drive`: skip the driving reviewer (docs, tests or server-only change with no screen).
-- `-simplify`: skip the `/ce-simplify-code` pass in Setup (a tiny or prose-only change).
+- `-simplify`: skip the `/ce-simplify-code` pass in Setup.
 - `+thermo`: run round 0.
-- `plan <change>`: review `openspec/changes/<change>/` before any code exists. See Plan mode.
+- `plan <change>`: review `openspec/changes/<change>/` before any code exists.
 
 ## Setup
 
 1. For an active OpenSpec change, run the draft gate (`AGENTS.md`, "Stay inside the change's `x-paths`"). Stop and
-   report if it fails, or if an open task it lists could be done before the pull request exists.
-2. List the paths YOU changed. Unless `-simplify`, run
-   `/ce-simplify-code mode:pipeline <your paths> proof-test:<each test proving the change>`, once for the whole loop.
-   Then run the AGENTS.md hand-back checks: reviewers should not find what a tool finds.
+   report if it fails, or if an open task it lists could be done before the pull request exists. An archived
+   change has no gate; its `review.md` is in `openspec/changes/archive/*-<change>/`, also in the preamble.
+2. List the paths YOU changed. Unless `-simplify` or below 100 changed lines of code outside tests, run
+   `/ce-simplify-code mode:pipeline size-cutoff:500 <your paths without the proof tests> proof-test:<each test
+   proving the change>`, once per change: after an earlier run, only on what changed since.
+   Then run the AGENTS.md hand-back checks. Full checks, simplify's too, run with
+   `node scripts/slots/cli.mjs run check -- <command>`.
 3. Create the findings file `<scratchpad>/review-loop/findings.md`, one row per issue, numbered across all rounds:
    `#n | raised by | file:line | severity | claim | status | reason/evidence`. A second reviewer with the same
    failure case is added to `raised by`. Severity is `blocker`, `major` or `nit`, and only a reviewer changes it.
    Status is `open`, `fixed`, `rejected`, `disputed`, `decision` (for the user) or `nit`.
-4. Snapshot, untracked files included, so that every reviewer reads the same bytes.
+4. Snapshot, untracked files included.
 
-   In a worktree, run each line as its own Bash call and copy the printed SHA into the next: the isolation
-   guard refuses `GIT_INDEX_FILE` and `$(...)` around git. Your paths stay staged, which is fine there.
+   In a worktree, run each line as its own Bash call and copy the printed SHA into the next.
 
    ```bash
    git add -- <your paths>
@@ -59,16 +60,17 @@ The driving reviewer uses the live dev server, which serves the working tree: an
 ## Reviewers
 
 Spawn a round in ONE message, each with `run_in_background: true`, `model: opus` (never Fable), no `effort`, the
-preamble below and its brief. `reviewer` and `drive-reviewer` are the repo's agents (`.claude/agents/`); where the
-session does not know them, use `general-purpose`.
+preamble below and its brief. Where the session does not know `reviewer` or `drive-reviewer`, use `general-purpose`.
 
 - **thermo** (`reviewer`, round 0, with `+thermo`): "Read
-  `~/.agents/skills/thermo-nuclear-code-quality-review/SKILL.md` with the Read tool and follow it" (Skill cannot load
-  it). It runs alone and once: apply what holds, snapshot again, then start round 1.
-- **code** (`general-purpose`): Load `/code-review` at `high` on the range; keep the second reader it starts. Then
-  check that functions and types the change adds side by side share shape, parameter types, naming and error
-  behaviour. Then the module rules of the root AGENTS.md: report a module the change adds or grows that holds
-  unrelated concerns, and modules merged to keep a folder under its limit.
+  `~/.agents/skills/thermo-nuclear-code-quality-review/SKILL.md` with the Read tool and follow it". It runs alone and
+  once: apply what holds, snapshot again, then start round 1.
+- **code** (`general-purpose`): Load `/code-review` at `high` on the range; keep the second reader it starts, and
+  report its `important` as `blocker` or `major`. To run code, unpack the snapshot into a new `$TMPDIR` folder (`git
+  archive -o <folder>/s.tar <SHA>`, `tar -xf <folder>/s.tar -C <folder>`). Then check that functions and types the
+  change adds side by side share shape, parameter types, naming and error behaviour. Then the module rules of the root
+  AGENTS.md: report a module the change adds or grows that holds unrelated concerns, and modules merged to keep a
+  folder under its limit.
 - **drive** (`drive-reviewer`): For `apps/native`, load `/grnyte-verify-native` and run its matrix on `<device: slot name,
   UDID or serial, Metro port>`, then report back for the next device (the session takes it first, "Shared slots" there).
   Otherwise load `/grnyte-verify` and drive every affected screen at 375x667 and 1280x800, both themes, en and de.
@@ -96,7 +98,7 @@ server down) did not review. Retry it once, with a new one if it cannot be resum
 ### Preamble (send verbatim, then the brief)
 
 > You are one of several independent reviewers of a change in grnyte. Review snapshot `<SHA>`: read
-> files with `git show <SHA>:<path>`, never the working tree, which other agents edit. Range: `<range>`.
+> files with `git show <SHA>:<path>`, never the working tree. Range: `<range>`.
 > The implementer's paths: `<paths>`. Task and plan: `<one line + openspec path if any>`. If the change
 > has `openspec/changes/<change>/review.md`, plan decisions settled there are out of scope: report only
 > where the code departs from the plan.
@@ -104,10 +106,10 @@ server down) did not review. Retry it once, with a new one if it cannot be resum
 > `fixed`. You may dispute a rejection once, with new evidence.
 > Before looking, write down what you are trying to falsify. Report only concrete findings: `file:line`,
 > the failure case (inputs or state, then the wrong outcome), and severity (`blocker`, `major`, `nit`).
-> Do not pad. If clean, say so in one line. Edit no file except your notes file `<notes file>` (and, for
+> If clean, say so in one line. In the repo, edit only your notes file `<notes file>` (and, for
 > drive, its screenshots folder): append each finding there the moment you can support it.
 
-The notes file is `docs/review-loop/round-N-<reviewer>.md` (gitignored), as an absolute path in your own worktree.
+The notes file is `docs/review-loop/round-N-<reviewer>.md` (gitignored), as an absolute path.
 
 ## Ruling
 
@@ -142,12 +144,13 @@ If a fix changed UI after drive's last screenshots, ask drive for fresh ones fir
 
 Report the rounds, the final SHA, any `not run` reviewer, what was fixed and what was rejected with its reason (one
 line each), and a numbered list of `decision` items. Do not commit in the loop. If the round was clean and no
-`decision` is open, go on with the work that called the loop (`/start-issue` step 9). Otherwise hand back.
+`decision` is open, go on with the work that called the loop (`/start-issue` step 9), otherwise hand back. After a
+clean round on an open pull request, first squash the fixes, push with `--force-with-lease` and correct its description.
 
 ## Plan mode (`plan <change>`)
 
 Reviews an OpenSpec change that has a `design.md`, from the proposing session, before `/openspec-apply-change`. Rerun
-it when `review.md` says `stale`. Everything above applies, with these differences.
+it when `review.md` says `stale`. Everything above applies, except:
 
 **Setup.** Only steps 3 and 4, on `openspec/changes/<change>/`. If the change alters visible UI and `design.md` has no
 Look section with the user's pick (or a small effort and no deviation), stop and ask first. The findings file is
@@ -170,10 +173,10 @@ clean review sets `Status: stale`, except apply notes.
 
 **Reviewers.** Two `reviewer` agents, plus security when triggered, all in every round. They get the change folder,
 CONTEXT.md, `openspec/config.yaml`, the main specs the change modifies, archived changes and the code, all at `<SHA>`.
-They do NOT get the conversation, research or decisions files under `docs/`, or `*-PLAN.md` scratch, and no
-deliberation in the brief: a decision that lives only there is exactly the gap to find.
+They do NOT get the conversation, research or decisions files under `docs/`, `*-PLAN.md` scratch, or deliberation
+in the brief.
 
-- **reader** (spawned fresh every round, since a resumed one has read the old text): Before anything else, write
+- **reader** (spawned fresh every round): Before anything else, write
   **What this proposes** and **How the existing system works, per this plan**, 2 to 5 sentences each, from the
   artifacts alone. A section you cannot paraphrase is a `blocker`. Flag a project-specific term defined neither in the
   plan nor in CONTEXT.md. For every new module, helper or component the design proposes, search the code at `<SHA>`
@@ -188,7 +191,7 @@ deliberation in the brief: a decision that lives only there is exactly the gap t
 Preamble changes: leave out the sentence about `review.md`, and add "The plan is `openspec/changes/<change>/`
 (proposal, design, specs, tasks). No code is written yet. Findings so far: `openspec/changes/<change>/review.md`. You
 have not seen the conversation that produced this plan; if you need it to understand something, that is a finding.
-Memory is not evidence of what the plan says. Cite the artifact's `file:line`; the failure case is what goes wrong
+Memory is no evidence. Cite the artifact's `file:line`; the failure case is what goes wrong
 during apply." Then the Severity paragraph verbatim in place of the preamble's list, and from round 2 the Scope
 paragraph.
 
@@ -204,6 +207,6 @@ paragraph.
 **Stop.** After one clean round, or after round 3 with the question above; the stop for prose does not apply.
 **Convergence stop:** if the only findings
 above `apply-note` are `major`, sit on the previous round's fixes, and can be fixed without changing what Severity
-protects, write them as apply notes (keep the severity, status `apply-note`) and mark the review clean. For these it
+protects, write them as apply notes (keep the severity, status `apply-note`) and mark the review clean. This
 replaces churn. Set the status, report as above, and on the same condition go on (`/start-issue` step 7), or suggest
 `/openspec-apply-change` when nothing called the review.
