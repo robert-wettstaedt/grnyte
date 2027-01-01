@@ -252,10 +252,14 @@ describe.skipIf(!reachable)('POST /api/tasks/notifications, membership mail', ()
     try {
       await run()
       expect(mailedTo).toHaveLength(120)
+      // The fresh row holds the time of the insert; the clock has moved on by however long the run took.
       const [left] = await sql<{ n: number; newest: number }[]>`
         select count(*)::int as n,
-          count(*) filter (where created_at < now() - interval '10 minutes' + interval '120500 milliseconds')::int as newest
-        from public.notifications where region_fk = ${regionId} and pushed_at is null`
+          count(*) filter (where created_at < inserted_at - interval '10 minutes' + interval '120500 milliseconds')::int as newest
+        from (
+          select created_at, max(created_at) over () as inserted_at
+          from public.notifications where region_fk = ${regionId} and pushed_at is null
+        ) as unread`
       expect(left.n).toBe(31)
       // The 120 oldest went; nothing older than the 121st is left behind.
       expect(left.newest).toBe(0)
