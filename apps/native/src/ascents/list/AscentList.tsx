@@ -16,11 +16,18 @@ import type { Ascent } from '../ascent'
 import type { AscentItem } from './items'
 import { useBringIntoView } from './useBringIntoView'
 
+export interface FooterPart {
+  element: ReactElement
+  key: string
+  /** It fades out when it goes. Not what another one replaces at a new place: the two would show at once. */
+  leaves?: boolean
+}
+
 interface Props<A extends Ascent> {
   /** The room the content leaves free at its end, for the bar. */
   bottom?: number
-  /** Below the rows, and moving with them. Another `key` is another one, which fades in at its place. */
-  footer?: ReactElement
+  /** Below the rows, each moving with them by itself. Another `key` is another part, which fades in at its place. */
+  footer?: readonly FooterPart[]
   /** Above the rows and scrolling with them. */
   header?: ReactElement
   /** The headings and rows. */
@@ -98,10 +105,15 @@ export function AscentList<A extends Ascent>({
           }
           ListFooterComponent={
             // No cell, so `itemLayoutAnimation` leaves it out: it would jump over the rows that still move.
-            footer && !loading && !notice ? (
-              <Animated.View entering={fadeIn} key={footer.key} layout={spring}>
-                {footer}
-              </Animated.View>
+            footer?.length && !loading && !notice ? (
+              // No style or name: as a view of its own it would carry its parts along at once, before they slide.
+              <View>
+                {footer.map(({ element, key, leaves }) => (
+                  <Animated.View entering={fadeIn} exiting={leaves ? fadeOut : undefined} key={key} layout={spring}>
+                    {element}
+                  </Animated.View>
+                ))}
+              </View>
             ) : undefined
           }
           ListHeaderComponent={header}

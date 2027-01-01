@@ -1,9 +1,13 @@
 import { groupByDay } from '@grnyte/shared/entities/logbook/ascent/days'
 import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import type { Meta, StoryObj } from '@storybook/react-native'
+import { useState } from 'react'
+import { View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { ActionButton } from '../../../auth/ui/ActionButton'
 import { withMedia } from '../../../media/stories.fixture'
 import { ProfileHeader } from '../../../profile/header/ProfileHeader'
+import { ProfileSection } from '../../../profile/ProfileSection'
 import { gradesOf } from '../../../route/gradesOf.fixture'
 import { anAscent, NOW, photos, renderNote } from '../../stories.fixture'
 import type { LogbookAscent } from '../ascent'
@@ -79,6 +83,37 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Days: Story = {}
+
+const block = (title: string, height: number) => ({
+  element: (
+    <>
+      <ProfileSection title={title} />
+      <View style={{ backgroundColor: '#8884', borderRadius: 12, height, margin: 16 }} />
+    </>
+  ),
+  key: title,
+})
+
+/** Below "Show more". A press slides both down, and only the button is new. The second one can go and come back. */
+function WithSections(args: Story['args']) {
+  const [both, setBoth] = useState(true)
+  const toggle = {
+    element: (
+      <View style={{ alignItems: 'center', paddingTop: 16 }}>
+        <ActionButton inline label="Toggle the first section" onPress={() => setBoth(!both)} small testID="toggle" />
+      </View>
+    ),
+    key: 'toggle',
+  }
+  return (
+    <LogbookList
+      {...meta.args}
+      {...args}
+      sections={[...(both ? [block('Open projects', 180)] : []), block('Completed projects', 120), toggle]}
+    />
+  )
+}
+export const Sections: Story = { render: (args) => <WithSections {...args} /> }
 export const Loading: Story = { args: { days: [], header: header(), state: 'loading' } }
 export const NothingLogged: Story = { args: { ...none, state: 'empty' } }
 export const NotDownloaded: Story = { args: { ...none, state: 'notDownloaded' } }

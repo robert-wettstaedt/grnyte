@@ -1,4 +1,4 @@
-import type { Api } from '../auth/api'
+import type { Api } from '../../auth/api'
 
 type Deps = { api: Api; session: () => Promise<string | undefined> }
 

@@ -12,7 +12,9 @@ export type ActionButtonProps = Pick<
 export function ActionButton(props: ActionButtonProps) {
   const colors = useTheme()
   return (
+    // Without `ignoreSafeArea` the button moves down inside its host while it scrolls under a bar.
     <Host
+      ignoreSafeArea="all"
       matchContents={props.inline ? true : { vertical: true }}
       seedColor={colors.tint}
       style={props.inline ? undefined : { alignSelf: 'stretch' }}

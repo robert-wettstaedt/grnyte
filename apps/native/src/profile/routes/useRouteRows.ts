@@ -23,6 +23,8 @@ export function useRouteRows(ids: readonly number[]) {
     failed: read.failed && rows.length < ids.length,
     retry,
     rows,
+    /** The read for these ids has ended, answered or failed: until then the rows are what is left of the list before. */
+    settled: read.answered || read.failed,
     state: rowsState({ offline: isOffline(status), read, shown: rows.length, synced }),
   }
 }

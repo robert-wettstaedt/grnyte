@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
+import { ActionButton } from '../../auth/ui/ActionButton'
 import { withMedia } from '../../media/stories.fixture'
 import { AscentRow } from '../row/AscentRow'
 import { noticeOf } from '../screen/notice'
@@ -89,3 +90,8 @@ export const LinkedFarDown: Story = {
     scrollTo: 'f36',
   },
 }
+const part = (label: string) => ({
+  element: <ActionButton inline label={label} onPress={nothing} outlined testID={label} />,
+  key: label,
+})
+export const FooterParts: Story = { args: { footer: [part('Show more'), part('Another part')] } }
