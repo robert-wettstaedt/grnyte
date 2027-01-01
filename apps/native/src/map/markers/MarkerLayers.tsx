@@ -1,7 +1,9 @@
 import { MAP_THEMES } from '@grnyte/shared/map/markers/look'
-import { GeoJSONSource, Images, Layer } from '@maplibre/maplibre-react-native'
-import { memo, useEffect, useMemo, useState } from 'react'
+import { GeoJSONSource, Images, Layer, type MapRef } from '@maplibre/maplibre-react-native'
+import { memo, useEffect, useEffectEvent, useMemo, useState, type RefObject } from 'react'
+import type { Sight } from '../camera/view'
 import { NO_CHANGES } from './fading/changes'
+import { isLaidOut, probeLayer, withProbe } from './fading/laidOut'
 import { isWaiting } from './fading/stages'
 import { useFading } from './fading/useFading'
 import { useTrailing } from './fading/useTrailing'
@@ -14,6 +16,7 @@ import { clearLayers, markerLayers, previewLayers } from './layers/pointLayers'
 import { over, POSITION_LAYER, STACK } from './layers/stack'
 import {
   asDrawn,
+  fadingBands,
   hullFeatures,
   imageOf,
   joinPlans,
@@ -29,59 +32,89 @@ import { SelectedMarker } from './SelectedMarker'
 import { SelectedName } from './SelectedName'
 
 const NOWHERE: Place[] = []
-const NO_FADE = { ...NO_CHANGES, turn: 0 as const }
+const NO_FADE = { ...NO_CHANGES, set: 0, turn: 0 as const }
 const EMPTY: GeoJSON.FeatureCollection = { features: [], type: 'FeatureCollection' }
 
 interface Props {
+  /** The map, to ask what it draws. */
+  map: RefObject<MapRef | null>
   /** Hears of `places` once the map has them, a state's setter. */
   onDrawn?: (places: Place[]) => void
   places: Place[]
   primary: string
   scheme: Scheme
   selected?: Place
+  sight: () => Sight
   /** Where the map rests, as the shared rules count it. */
   zoom: number
-  /** Where it is right now. */
-  zoomNow: () => number | undefined
 }
 
 /** Areas, sectors, blocks and parking spots on a `BaseMap`, by the `map/markers` spec. Mount it afresh
  *  for another scheme: every image and layer of the old one goes with its style. Memoised: the map around it draws
  *  again with every position and compass reading. */
 export const MarkerLayers = memo(function MarkerLayers({
+  map,
   onDrawn,
   places: wanted,
   primary,
   scheme,
   selected: opened,
+  sight,
   zoom,
-  zoomNow,
 }: Props) {
   const theme = MAP_THEMES[scheme]
   // By hand: the compiler holds none of these, and a large region takes half a second to lay out.
-  const { fading, show } = useFading(scheme, zoomNow)
-  const groups = useMarkerImages(wanted, scheme, zoom, show)
+  const { fading, show } = useFading(scheme, sight, (now) =>
+    isLaidOut(now, (asked) => map.current?.queryRenderedFeatures(asked)),
+  )
+  const groups = useMarkerImages(wanted, scheme, { sight, zoom }, show)
   const places = fading?.places ?? NOWHERE
   useEffect(() => {
     if (fading?.places != null) onDrawn?.(fading.places)
   }, [fading?.places, onDrawn])
   // Its plain marker stays under the ring, so the ring goes where that one is drawn.
   const selected = opened && asDrawn(places, opened)
-  const { look, names, plan: needed } = useMemo(() => layout(places, scheme), [places, scheme])
-  const { came, fresh, gone, left, turn } = fading ?? NO_FADE
+  const [layouts] = useState(() => new WeakMap<Place[], Layout>())
+  const layoutOf = (all: Place[]) => {
+    const known = layouts.get(all) ?? layout(all, scheme)
+    layouts.set(all, known)
+    return known
+  }
+  const { look, names, plan: needed } = layoutOf(places)
+  // The map now takes a while to read the pictures, and the names can be placed meanwhile.
+  const layAhead = useEffectEvent(() => layoutOf(wanted))
+  useEffect(() => {
+    const timer = setTimeout(layAhead)
+    return () => clearTimeout(timer)
+  }, [groups])
+  const { came, fresh, gone, left, set, turn } = fading ?? NO_FADE
+  const wide = fading?.wide
   const waiting = fading != null && isWaiting(fading)
-  // Back to one layer in a single step: drawn by two at once, a tint would show twice as strong.
+  // After the fade the data marks nothing: a tile then draws each marker and outline in its layer for good.
+  // As text: the source would write it anew on every render, close to a megabyte.
   const hulls = useMemo(
-    () => (waiting ? hullFeatures(places, { came, left, turn }) : hullFeatures(places)),
-    [came, left, places, turn, waiting],
+    () => JSON.stringify(withProbe(hullFeatures(places, waiting ? { came, left, turn } : undefined), 'hulls', set)),
+    [came, left, places, set, turn, waiting],
   )
-  const points = useMemo(() => pointFeatures(places, look, { fresh, gone, turn }), [fresh, gone, look, places, turn])
+  const points = useMemo(
+    () =>
+      JSON.stringify(
+        withProbe(pointFeatures(places, look, waiting ? { fresh, gone, turn } : undefined), 'points', set),
+      ),
+    [fresh, gone, look, places, set, turn, waiting],
+  )
+  const bands = useMemo(() => fadingBands({ came, fresh, left, places, wide }), [came, fresh, left, places, wide])
   const [plan, setPlan] = useState(needed)
   const joined = joinPlans(plan, needed)
   if (JSON.stringify(joined) !== JSON.stringify(plan)) setPlan(joined)
   const sure = useMemo(
     () =>
-      sureFeatures(places, selected == null ? names : new Map([...names, ...makeRoom(names, places, selected, look)])),
+      JSON.stringify(
+        sureFeatures(
+          places,
+          selected == null ? names : new Map([...names, ...makeRoom(names, places, selected, look)]),
+        ),
+      ),
     [look, names, places, selected],
   )
   const settled = useSettled(groups.length)
@@ -97,7 +130,7 @@ export const MarkerLayers = memo(function MarkerLayers({
   const late = useTrailing(selected)
   // Asked once for each selection, where the map really is: a block's name can come in at a half zoom.
   const [chosen, setChosen] = useState({ at: zoom, key: selected?.key })
-  if (chosen.key !== selected?.key) setChosen({ at: zoomNow() ?? zoom, key: selected?.key })
+  if (chosen.key !== selected?.key) setChosen({ at: sight().zoom ?? zoom, key: selected?.key })
   const stays = (place?: Place) =>
     place != null && keepsName(place, chosen.at) && places.some(({ key }) => key === place.key)
   const named = late?.key === selected?.key || !stays(selected) ? open : undefined
@@ -121,17 +154,18 @@ export const MarkerLayers = memo(function MarkerLayers({
             ))}
           </GeoJSONSource>
           <GeoJSONSource data={hulls} id="hulls">
-            {outlineLayers(plan, { fading, open, theme })}
+            {[probeLayer('hulls'), ...outlineLayers(plan, { bands, fading, open, theme })]}
           </GeoJSONSource>
 
           <SelectedOutline place={selected} primary={primary} theme={theme} />
 
           <GeoJSONSource data={points} id="points">
             {[
+              probeLayer('points'),
               ...previewLayers(plan, { theme }),
               ...nameLayers(plan, { gap: look.gap, open: named, theme }),
-              ...markerLayers(plan, { again, fading, scheme }),
-              ...clearLayers(plan, { again, scheme }),
+              ...markerLayers(plan, { again, bands, fading, scheme }),
+              ...clearLayers(plan, { scheme }),
             ]}
           </GeoJSONSource>
 
@@ -163,6 +197,8 @@ export const MarkerLayers = memo(function MarkerLayers({
     </>
   )
 })
+
+type Layout = ReturnType<typeof layout>
 
 /** Everything drawn that depends only on the places and the scheme: a selection costs no new layout. */
 function layout(places: Place[], scheme: Scheme) {

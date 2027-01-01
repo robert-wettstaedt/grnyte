@@ -1,9 +1,10 @@
 import { MAP_THEMES } from '@grnyte/shared/map/markers/look'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { PixelRatio } from 'react-native'
+import type { Sight } from '../../camera/view'
 import type { Scheme } from '../layout/features'
 import type { Place } from '../places/places'
-import { isDue, nextPictures, picturesFor, type Picture } from './imageQueue'
+import { isDue, nextPictures, picturesFor, readyIn, type Picture } from './imageQueue'
 import { dotImage, markerImage, type MarkerImage } from './images'
 import { IMAGE_MS } from './useSettled'
 
@@ -16,59 +17,67 @@ const BATCH = 256
 let cache = { density: 0, images: new Map<string, MarkerImage>() }
 
 /** The images of `places`, drawn a group per frame in the order their tiers show from `zoom`, and handed over in
- *  batches: first those that show now. `onReady` hears of `places` once those are on the map: a marker laid out before
- *  its image is a speck. */
+ *  batches: first those in sight. `onReady` hears of `places` once the map has read those: a marker laid out before its
+ *  image is a speck. */
 export function useMarkerImages(
   places: Place[],
   scheme: Scheme,
-  zoom: number,
+  { sight, zoom }: { sight: () => Sight; zoom: number },
   onReady: (places: Place[]) => void,
 ): Record<string, MarkerImage>[] {
   const [groups, setGroups] = useState<Record<string, MarkerImage>[]>([])
-  /** The names already handed to the map. */
-  const sent = useRef(new Set<string>())
-  /** When the map has read all it was handed. */
-  const readAt = useRef(0)
+  /** The names already handed to the map, and when it has read each. */
+  const readAt = useRef(new Map<string, number>())
   const tell = useEffectEvent(onReady)
 
   useEffect(() => {
     const theme = MAP_THEMES[scheme]
     const drawn = drawnImages()
     const dot: Picture[] = places.length > 0 ? [{ name: `dot-${scheme}`, place: places[0], shown: true }] : []
-    const wanted = [...dot, ...picturesFor(places, scheme, zoom)]
+    const order = () => {
+      const now = sight()
+      return [...dot, ...picturesFor(places, scheme, now.zoom ?? zoom, now.box)]
+    }
+    let wanted = order()
     // Drawn here and not handed over yet: a later run finds them in `drawn`.
-    const taken = new Set(sent.current)
-    let batch: Picture[] = []
+    const taken = new Set(readAt.current.keys())
     let waiting = true
     let timer: ReturnType<typeof setTimeout> | undefined
-    let frame = requestAnimationFrame(function draw() {
-      const next = nextPictures(wanted, taken, GROUP, drawn)
-      for (const { name, place } of next) {
+    let frame: number | undefined = requestAnimationFrame(draw)
+
+    function draw() {
+      for (const { name, place } of nextPictures(wanted, taken, GROUP, drawn)) {
         if (!drawn.has(name)) drawn.set(name, name === dot[0]?.name ? dotImage(theme) : markerImage(place, theme))
         taken.add(name)
       }
-      batch.push(...next)
       const left = wanted.filter(({ name }) => !taken.has(name))
+      const batch = wanted.filter(({ name }) => taken.has(name) && !readAt.current.has(name))
       if (isDue(batch, left, BATCH)) {
         const images = Object.fromEntries(batch.map(({ name }) => [name, drawn.get(name)!]))
-        for (const { name } of batch) sent.current.add(name)
-        batch = []
-        readAt.current = Date.now() + IMAGE_MS
+        for (const { name } of batch) readAt.current.set(name, Date.now() + IMAGE_MS)
         setGroups((before) => [...before, images])
+        // The map can have moved: what shows now comes next.
+        wanted = order()
       }
-      if (waiting && !batch.some(({ shown }) => shown) && !left.some(({ shown }) => shown)) {
-        waiting = false
-        const left = readAt.current - Date.now()
-        if (left <= 0) tell(places)
-        else timer = setTimeout(() => tell(places), left)
-      }
-      if (left.length > 0) frame = requestAnimationFrame(draw)
-    })
+      frame = left.length > 0 ? requestAnimationFrame(draw) : undefined
+      if (waiting && readyIn(wanted, readAt.current, Date.now()) != null) swap()
+    }
+
+    /** Asks again what is in sight: the map can have moved since. */
+    function swap() {
+      wanted = order()
+      const wait = readyIn(wanted, readAt.current, Date.now())
+      waiting = wait == null
+      if (wait === 0) tell(places)
+      else if (wait != null) timer = setTimeout(swap, wait)
+      else frame ??= requestAnimationFrame(draw)
+    }
+
     return () => {
-      cancelAnimationFrame(frame)
+      if (frame != null) cancelAnimationFrame(frame)
       clearTimeout(timer)
     }
-  }, [places, scheme, zoom])
+  }, [places, scheme, sight, zoom])
   return groups
 }
 

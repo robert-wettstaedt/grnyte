@@ -74,4 +74,27 @@ describe('changesOf', () => {
     expect(outlines([sector], [later])).toEqual({ came: ['area-9'], left: [sector] })
     expect(outlines([sector], [{ ...sector, count: 2, hull: [...sector.hull!] }])).toEqual({ came: [], left: [] })
   })
+
+  describe('with a view', () => {
+    const box: [number, number, number, number] = [9, 49, 10.5, 50.5]
+    const away = (place: Place): Place => ({ ...place, at: [20, 50] })
+
+    it('fades nothing out of view', () => {
+      const { fresh, gone } = changesOf(
+        [block(1, 3), away(block(2, 4))],
+        [block(1, 2), away(block(2, 5))],
+        'light',
+        16,
+        box,
+      )
+      expect([[...fresh.keys()], gone.map(({ key }) => key)]).toEqual([['block-1'], ['block-1']])
+    })
+
+    it('fades an outline that reaches into view, and none that lies outside', () => {
+      const far: Place = { ...sector, hull: sector.hull!.map(([long, lat]) => [long + 10, lat]), key: 'area-8' }
+      const { came } = changesOf([], [sector, far], 'light', 12, box)
+      const { left } = changesOf([sector, far], [], 'light', 12, box)
+      expect([[...came], left.map(({ key }) => key)]).toEqual([['area-9'], ['area-9']])
+    })
+  })
 })

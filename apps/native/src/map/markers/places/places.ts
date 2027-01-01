@@ -1,11 +1,12 @@
 import { narrowBlocks, type OpenEntity } from '@grnyte/shared/map/explore/narrow'
 import type { Counts, SummaryBlock } from '@grnyte/shared/map/explore/summary'
 import { PARKING_ZOOMS, sectorBlockZooms } from '@grnyte/shared/map/markers/fade'
-import { outlineOf, type LonLat } from '@grnyte/shared/map/markers/hull'
+import type { LonLat } from '@grnyte/shared/map/markers/hull'
 import { roomZooms } from '@grnyte/shared/map/markers/room'
 import { areaShapes, crowdedTops } from '@grnyte/shared/map/markers/shapes'
 import type { TapTarget } from '@grnyte/shared/map/markers/tap'
 import type { KindName } from '../../../ui/kind/kind'
+import { keptOutline } from './outlines'
 
 /** The marker of a place, as the map keys it. A route has none of its own. */
 export const markerKey = (kind: Exclude<KindName, 'route'>, id: number) =>
@@ -150,7 +151,8 @@ export function placesOf(blocks: Located[], areaRows: readonly AreaRow[], parkin
   const tops = new Map([...regions.values()].flatMap((region) => [...crowdedTops(region, areaById)]))
 
   const shapes = areaShapes(spots, tops).map(({ area, blocks: inside, zooms }): Place => {
-    const { centre, hull, kind, lone } = outlineOf(
+    const { centre, hull, kind, lone } = keptOutline(
+      area.id,
       inside.map(({ at }) => at),
       area.type,
       zooms.holdsAreas,

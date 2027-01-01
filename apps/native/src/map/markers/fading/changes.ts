@@ -1,10 +1,12 @@
+import type { LonLatBounds } from '@grnyte/shared/map/layers/stored'
 import { fade } from '@grnyte/shared/map/markers/fade'
 import { markerZooms } from '@grnyte/shared/map/markers/tap'
 import { dotZooms, hullBand, imageOf, type Scheme } from '../layout/features'
 import type { Place } from '../places/places'
+import { isSeen } from '../places/seen'
 
 export interface Changes {
-  /** The places whose outline is new to the map or has another shape, seen at this zoom or not. */
+  /** The places whose outline is new to the map or has another shape, at this zoom or not. */
   came: ReadonlySet<string>
   /** The markers to fade in, by key: the image each shows. */
   fresh: ReadonlyMap<string, string>
@@ -22,19 +24,22 @@ export interface Gone {
 
 export const NO_CHANGES: Changes = { came: new Set(), fresh: new Map(), gone: [], left: [] }
 
-/** What comes and goes at `zoom` between two sets of places. A marker with another count does both: its old picture
- *  fades under the new one. */
-export function changesOf(before: Place[], after: Place[], scheme: Scheme, zoom: number): Changes {
-  const old = drawnAt(before, scheme, zoom)
-  const now = drawnAt(after, scheme, zoom)
+/** What comes and goes in `box` at `zoom` between two sets of places. A marker with another count does both: its old
+ *  picture fades under the new one. What lies outside changes at once. */
+export function changesOf(before: Place[], after: Place[], scheme: Scheme, zoom: number, box?: LonLatBounds): Changes {
+  const inView = (place: Place) => isSeen(place, box)
+  const old = drawnAt(before.filter(inView), scheme, zoom)
+  const now = drawnAt(after.filter(inView), scheme, zoom)
   const [known, kept] = [before, after].map((places) => new Map(places.map((place) => [place.key, place])))
   return {
-    came: new Set(after.filter((place) => !sameOutline(place, known.get(place.key))).map(({ key }) => key)),
+    came: new Set(
+      after.filter((place) => !sameOutline(place, known.get(place.key)) && inView(place)).map(({ key }) => key),
+    ),
     fresh: new Map(
       [...now].filter(([key, { image }]) => old.get(key)?.image !== image).map(([key, { image }]) => [key, image]),
     ),
     gone: [...old.values()].filter(({ image, key }) => now.get(key)?.image !== image),
-    left: before.filter((place) => !sameOutline(place, kept.get(place.key))),
+    left: before.filter((place) => !sameOutline(place, kept.get(place.key)) && inView(place)),
   }
 }
 
@@ -42,7 +47,9 @@ export function changesOf(before: Place[], after: Place[], scheme: Scheme, zoom:
 const sameOutline = (place: Place, other?: Place) =>
   place.hull == null
     ? other?.hull == null
-    : other != null && hullBand(place) === hullBand(other) && JSON.stringify(place.hull) === JSON.stringify(other.hull)
+    : other != null &&
+      hullBand(place) === hullBand(other) &&
+      (place.hull === other.hull || JSON.stringify(place.hull) === JSON.stringify(other.hull))
 
 function drawnAt(places: Place[], scheme: Scheme, zoom: number): Map<string, Gone> {
   const drawn = new Map<string, Gone>()

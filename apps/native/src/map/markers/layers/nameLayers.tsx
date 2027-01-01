@@ -2,7 +2,6 @@ import { fade } from '@grnyte/shared/map/markers/fade'
 import type { MapTheme } from '@grnyte/shared/map/markers/look'
 import type { Side } from '@grnyte/shared/map/markers/names'
 import { markerRadius } from '@grnyte/shared/map/markers/tap'
-import { Layer } from '@maplibre/maplibre-react-native'
 import { NAME_FONT } from '../../glyphs'
 import { expression, get, onZoom, openAmong, othersIn, solidRange, toNative, without, type Open } from '../layout/bands'
 import { belowFilter, NAME_SIZE, type LayerPlan } from '../layout/features'
@@ -10,6 +9,7 @@ import { HALO_WIDTH, LEAD } from '../layout/nameLook'
 import type { sureNames } from '../layout/names'
 import type { Place } from '../places/places'
 import { over } from './stack'
+import { StillLayer } from './StillLayer'
 
 /** The side of a marker a name sits on, as the corner of the text that MapLibre pins there. */
 const ANCHOR: Record<Side, string> = { above: 'bottom', below: 'top', left: 'right', right: 'left' }
@@ -62,7 +62,7 @@ export const nameLayers = ({ labels }: LayerPlan, { gap, open, theme }: NameLaye
     const others = othersIn('label', band, open)
     if (zooms.handover == null) {
       return [
-        <Layer
+        <StillLayer
           beforeId={over('name', kind)}
           filter={others}
           id={nameId(band)}
@@ -78,7 +78,7 @@ export const nameLayers = ({ labels }: LayerPlan, { gap, open, theme }: NameLaye
       ...(below.length === 0
         ? []
         : [
-            <Layer
+            <StillLayer
               beforeId={over('name', kind)}
               filter={without(openAmong('label', band, open), belowFilter(band, below))}
               id={belowId(band)}
@@ -96,7 +96,7 @@ export const nameLayers = ({ labels }: LayerPlan, { gap, open, theme }: NameLaye
             />,
           ]),
       // Its marker gone, the name takes the middle: below the marker's place can lie outside a small outline.
-      <Layer
+      <StillLayer
         beforeId={over('name', kind)}
         filter={others}
         id={nameId(band)}
@@ -112,7 +112,7 @@ export const nameLayers = ({ labels }: LayerPlan, { gap, open, theme }: NameLaye
 /** The names that always show, whatever they cover. */
 export const sureLayers = ({ sure }: LayerPlan, { open, theme }: Omit<NameLayerLook, 'gap'>) =>
   sure.map((at) => (
-    <Layer
+    <StillLayer
       beforeId={over('sure')}
       filter={without(open?.key, ['==', ['get', 'zoom'], at])}
       id={sureId(at)}
