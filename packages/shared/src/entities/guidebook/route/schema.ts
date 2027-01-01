@@ -1,4 +1,4 @@
-import { deviceUuid, rowIdFromString, stringToIntOptional, wasScalar } from '#forms/fields'
+import { deviceUuid, rowId, rowIdFromString, stringToIntOptional, wasScalar } from '#forms/fields'
 import { formError } from '#forms/formError'
 import * as z from '#forms/zod'
 
@@ -44,3 +44,39 @@ export const updateRouteSchema = z.extend(routeActionSchema, {
 
 /** `routes.create`: the route's device uuid goes along. */
 export const createRouteSchema = z.extend(routeActionSchema, { uuid: deviceUuid })
+
+/** `routes.move`: one block for one or several routes. */
+export const moveRoutesSchema = z.object({
+  blockId: rowId,
+  routeIds: z.array(rowId).check(z.minLength(1)),
+  /** `offBlockLinesFingerprint` of the lines the confirmation showed: refused when they changed since. */
+  topoLines: z.string(),
+  /** The Undo of a queued move it cancels, by write id; the server ignores it. */
+  undoes: z.optional(z.string()),
+  /** Each route's block as the device showed it, keyed as `routeIds` names it: refused when it moved first. */
+  was: z.record(z.string(), rowId),
+})
+
+/** `routes.merge`. `values` carries only the fields the person was asked about, as the values they picked;
+ *  strict, because the server writes them past RLS. */
+export const mergeRoutesSchema = z.object({
+  sourceId: rowId,
+  survivorId: rowId,
+  /** As `moveRoutesSchema.topoLines`. */
+  topoLines: z.string(),
+  values: z.strictObject({
+    description: z.optional(z.string()),
+    firstAscentYear: z.optional(z.int().check(z.gte(1900), z.lte(2100))),
+    gradeFk: z.optional(z.number()),
+    name: z.optional(z.string().check(z.trim(), z.minLength(1))),
+    rating: z.optional(z.int().check(z.gte(1), z.lte(3))),
+  }),
+  /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
+  was: z.strictObject({
+    description: wasScalar,
+    firstAscentYear: wasScalar,
+    gradeFk: wasScalar,
+    name: wasScalar,
+    rating: wasScalar,
+  }),
+})

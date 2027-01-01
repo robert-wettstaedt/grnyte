@@ -2,7 +2,7 @@ import type { AreaDetail } from '$lib/entities/guidebook/area/model/dto'
 import type { BlockDetail } from '$lib/entities/guidebook/block/model/dto'
 import type { RouteDetail } from '$lib/entities/guidebook/route/model/dto'
 import type { MessageKey } from '$lib/ui/i18n/message'
-import { resolved } from './fields'
+import { resolved } from '@grnyte/shared/entities/device/mergeFields'
 
 export type MergeKind = 'areas' | 'blocks' | 'routes'
 

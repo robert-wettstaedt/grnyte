@@ -2,16 +2,17 @@ import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
 import { recordPlanned } from '$lib/entities/moderation/moderation/record/record.server'
 import { refuseWhileRemoved } from '$lib/entities/moderation/moderation/removal/undo.server'
 import { asCaller, asPrivileged, defineServerMutator, refuseWithField } from '$lib/sync/write/serverMutator.server'
-import { createBlockSchema, updateBlockSchema } from '@grnyte/shared/entities/guidebook/block/schema'
-import { estimateBlockGeolocationRow, setBlockGeolocationRow } from '../geolocation/geolocation.server'
 import {
   blockGeolocationSchema,
+  createBlockSchema,
   mergeBlocksSchema,
   moveBlocksSchema,
   reorderBlocksSchema,
-  restoreBlockSchema,
   setBlockGeolocationSchema,
-} from '../model/dto'
+  updateBlockSchema,
+} from '@grnyte/shared/entities/guidebook/block/schema'
+import { estimateBlockGeolocationRow, setBlockGeolocationRow } from '../geolocation/geolocation.server'
+import { restoreBlockSchema } from '../model/dto'
 import { reorderBlocksRow } from '../order/order.server'
 import { planBlockMerge, repointBlockMerge } from '../restructure/merge.server'
 import { moveBlocksRow } from '../restructure/move.server'

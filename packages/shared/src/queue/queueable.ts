@@ -1,8 +1,31 @@
 import { markFeedSeenQueue, markReadQueue } from '#entities/feed/notification/queue'
 import { deleteCommentQueue, postCommentQueue, reactionQueue, restoreCommentQueue } from '#entities/feed/reaction/queue'
-import { areaCreateQueue, areaDeleteQueue, areaQueue, areaRestoreQueue } from '#entities/guidebook/area/queue'
-import { blockCreateQueue, blockDeleteQueue, blockQueue, blockRestoreQueue } from '#entities/guidebook/block/queue'
-import { routeCreateQueue, routeDeleteQueue, routeQueue, routeRestoreQueue } from '#entities/guidebook/route/queue'
+import {
+  areaCreateQueue,
+  areaDeleteQueue,
+  areaMergeQueue,
+  areaMoveQueue,
+  areaQueue,
+  areaRestoreQueue,
+} from '#entities/guidebook/area/queue'
+import {
+  blockCreateQueue,
+  blockDeleteQueue,
+  blockGeolocationQueue,
+  blockMergeQueue,
+  blockMoveQueue,
+  blockQueue,
+  blockReorderQueue,
+  blockRestoreQueue,
+} from '#entities/guidebook/block/queue'
+import {
+  routeCreateQueue,
+  routeDeleteQueue,
+  routeMergeQueue,
+  routeMoveQueue,
+  routeQueue,
+  routeRestoreQueue,
+} from '#entities/guidebook/route/queue'
 import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '#entities/logbook/ascent/queue'
 import { favoriteQueue } from '#entities/logbook/favorite/queue'
 import { settingsQueue } from '#entities/membership/user/queue'
@@ -13,6 +36,8 @@ import type { QueueEntry } from '#queue/queue'
 export const sharedQueueable: Record<string, QueueEntry<never>> = {
   'areas.create': areaCreateQueue as QueueEntry<never>,
   'areas.delete': areaDeleteQueue as QueueEntry<never>,
+  'areas.merge': areaMergeQueue as QueueEntry<never>,
+  'areas.move': areaMoveQueue as QueueEntry<never>,
   'areas.restore': areaRestoreQueue as QueueEntry<never>,
   'areas.update': areaQueue as QueueEntry<never>,
   'ascents.create': ascentQueue as QueueEntry<never>,
@@ -20,7 +45,11 @@ export const sharedQueueable: Record<string, QueueEntry<never>> = {
   'ascents.update': ascentEditQueue as QueueEntry<never>,
   'blocks.create': blockCreateQueue as QueueEntry<never>,
   'blocks.delete': blockDeleteQueue as QueueEntry<never>,
+  'blocks.merge': blockMergeQueue as QueueEntry<never>,
+  'blocks.move': blockMoveQueue as QueueEntry<never>,
+  'blocks.reorder': blockReorderQueue as QueueEntry<never>,
   'blocks.restore': blockRestoreQueue as QueueEntry<never>,
+  'blocks.setGeolocation': blockGeolocationQueue as QueueEntry<never>,
   'blocks.update': blockQueue as QueueEntry<never>,
   'favorites.set': favoriteQueue as QueueEntry<never>,
   'notifications.markFeedSeen': markFeedSeenQueue as QueueEntry<never>,
@@ -31,6 +60,8 @@ export const sharedQueueable: Record<string, QueueEntry<never>> = {
   'reactions.toggle': reactionQueue as QueueEntry<never>,
   'routes.create': routeCreateQueue as QueueEntry<never>,
   'routes.delete': routeDeleteQueue as QueueEntry<never>,
+  'routes.merge': routeMergeQueue as QueueEntry<never>,
+  'routes.move': routeMoveQueue as QueueEntry<never>,
   'routes.restore': routeRestoreQueue as QueueEntry<never>,
   'routes.update': routeQueue as QueueEntry<never>,
 }

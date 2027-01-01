@@ -1,7 +1,6 @@
-import { blockGeolocationQueue } from '$lib/entities/guidebook/block/write/queue'
 import { topoLinesQueue } from '$lib/entities/guidebook/topo/write/queue'
 import { areaCreateQueue, areaQueue } from '@grnyte/shared/entities/guidebook/area/queue'
-import { blockCreateQueue } from '@grnyte/shared/entities/guidebook/block/queue'
+import { blockCreateQueue, blockGeolocationQueue } from '@grnyte/shared/entities/guidebook/block/queue'
 import { routeCreateQueue } from '@grnyte/shared/entities/guidebook/route/queue'
 import { ascentQueue } from '@grnyte/shared/entities/logbook/ascent/queue'
 import { createUploader, enqueue, queuedIntents, requeueGroup, type QueueEntry } from '@grnyte/shared/queue/queue'

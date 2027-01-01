@@ -1,10 +1,10 @@
-import { areaIdsOf, areaToken } from '@grnyte/shared/entities/guidebook/area/areaIds'
-import { areaChain } from '@grnyte/shared/entities/guidebook/area/chain'
-import { refreshDeviceAreaType } from '@grnyte/shared/queue/deviceRemoval'
-import { nidOf, rowWhere } from '@grnyte/shared/queue/queue'
-import { removedUuidSql } from '@grnyte/shared/queue/removedRows'
-import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
-import { destinationOrder } from '../guidebook/block/order/order'
+import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/common'
+import { areaIdsOf, areaToken } from '#entities/guidebook/area/areaIds'
+import { areaChain } from '#entities/guidebook/area/chain'
+import { destinationOrder } from '#entities/guidebook/block/order'
+import { refreshDeviceAreaType } from '#queue/deviceRemoval'
+import { nidOf, rowWhere } from '#queue/queue'
+import { removedUuidSql } from '#queue/removedRows'
 
 // A move's optimistic write, as the server's `moveAreasRow`, `moveBlocksRow` and `moveRoutesRow` write it;
 // `deviceMoves.server.test.ts` holds each to its handler. Ids are args: a serial or a device uuid.

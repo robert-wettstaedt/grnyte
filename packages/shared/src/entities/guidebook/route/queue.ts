@@ -1,7 +1,14 @@
+import { mergeRoutesOnDevice } from '#entities/device/deviceMerges'
+import { moveRoutesOnDevice } from '#entities/device/deviceMoves'
 import { areaIdsOf } from '#entities/guidebook/area/areaIds'
 import { areaChain } from '#entities/guidebook/area/chain'
 import { applyClimbers } from '#entities/guidebook/route/climbers'
-import { createRouteSchema, updateRouteSchema } from '#entities/guidebook/route/schema'
+import {
+  createRouteSchema,
+  mergeRoutesSchema,
+  moveRoutesSchema,
+  updateRouteSchema,
+} from '#entities/guidebook/route/schema'
 import { applyTags } from '#entities/guidebook/route/tags'
 import * as z from '#forms/zod'
 import { deleteEntry, restoreEntry } from '#queue/deviceRemoval'
@@ -15,7 +22,7 @@ import {
   writeEdit,
   type QueueEntry,
 } from '#queue/queue'
-import { createEntry, editEntry } from '#queue/subject'
+import { createEntry, editEntry, mergeEntry, moveEntry } from '#queue/subject'
 
 type Args = z.input<typeof updateRouteSchema>
 
@@ -103,3 +110,16 @@ export const routeCreateQueue: QueueEntry<z.input<typeof createRouteSchema>> = {
 
 export const routeDeleteQueue = deleteEntry('routes')
 export const routeRestoreQueue = restoreEntry('routeId')
+
+/** A route move joins the device queue: the routes show on their new block at once, marked until uploaded. */
+export const routeMoveQueue: QueueEntry<z.input<typeof moveRoutesSchema>> = {
+  apply: (tx, args) => moveRoutesOnDevice(tx, z.parse(moveRoutesSchema, args)),
+  ...moveEntry('routes', 'routeIds', 'blockId'),
+}
+
+/** A merge joins the device queue: the survivor takes the source's rows at once, the source leaves, marked until
+ *  uploaded. */
+export const routeMergeQueue: QueueEntry<z.input<typeof mergeRoutesSchema>> = {
+  apply: (tx, args) => mergeRoutesOnDevice(tx, z.parse(mergeRoutesSchema, args)),
+  ...mergeEntry('routes'),
+}

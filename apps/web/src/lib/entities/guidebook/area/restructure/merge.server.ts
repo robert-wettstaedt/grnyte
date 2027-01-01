@@ -5,15 +5,15 @@ import { createUpdateEvent } from '$lib/entities/feed/event/emit/event.server'
 import { areas, blocks, geolocations, type Area } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid } from '$lib/infra/remote/access/require.server'
+import { before, resolved } from '@grnyte/shared/entities/device/mergeFields'
 import { canDeleteArea, canEditArea } from '@grnyte/shared/entities/guidebook/area/permissions'
+import { mergeAreasSchema } from '@grnyte/shared/entities/guidebook/area/schema'
 import { error } from '@sveltejs/kit'
 import { and, count, eq, isNull, ne } from 'drizzle-orm'
 import { liveIdsIn, renumberArea } from '../../block/order/order.server'
-import { before, resolved } from '../../merge/model/fields'
 import { mergePair, refuseChangedSurvivor, refuseNewConflicts, type MergeRefuse } from '../../merge/model/pair.server'
 import { repoint, repointLevel } from '../../merge/write/repoint.server'
 import { areaAncestry, recomputeAreaChains, refreshAreaType, stampDeletedAt } from '../model/area.server'
-import { mergeAreasSchema } from '../model/dto'
 
 // Every field the person may choose, so a new one cannot be dropped here unnoticed.
 const AREA_MERGE_FIELDS = Object.keys(mergeAreasSchema.shape.values.shape) as (keyof z.output<

@@ -1,14 +1,15 @@
 import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
-import { createBlockSchema, updateBlockSchema } from '@grnyte/shared/entities/guidebook/block/schema'
-import { defineMutator } from '@rocicorp/zero'
 import {
   blockGeolocationSchema,
+  createBlockSchema,
   mergeBlocksSchema,
   moveBlocksSchema,
   reorderBlocksSchema,
-  restoreBlockSchema,
   setBlockGeolocationSchema,
-} from '../model/dto'
+  updateBlockSchema,
+} from '@grnyte/shared/entities/guidebook/block/schema'
+import { defineMutator } from '@rocicorp/zero'
+import { restoreBlockSchema } from '../model/dto'
 
 // Each validates and writes nothing: forms, creates and deletes wait for the server (ids are serial),
 // and a reorder or a pin is answered by the server's rows rather than drawn first.

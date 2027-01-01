@@ -1,8 +1,10 @@
-import { createAreaSchema, updateAreaSchema } from '#entities/guidebook/area/schema'
+import { mergeAreasOnDevice } from '#entities/device/deviceMerges'
+import { moveAreasOnDevice } from '#entities/device/deviceMoves'
+import { createAreaSchema, mergeAreasSchema, moveAreasSchema, updateAreaSchema } from '#entities/guidebook/area/schema'
 import * as z from '#forms/zod'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '#queue/deviceRemoval'
 import { callerUser, deviceNid, editedWords, rowWhere, writeEdit, type QueueEntry } from '#queue/queue'
-import { createEntry, editEntry } from '#queue/subject'
+import { createEntry, editEntry, mergeEntry, moveEntry } from '#queue/subject'
 
 type Args = z.input<typeof updateAreaSchema>
 
@@ -55,3 +57,16 @@ export const areaCreateQueue: QueueEntry<Create> = {
 
 export const areaDeleteQueue = deleteEntry('areas')
 export const areaRestoreQueue = restoreEntry('areaId')
+
+/** An area move joins the device queue: the areas show under their new parent at once, marked until uploaded. */
+export const areaMoveQueue: QueueEntry<z.input<typeof moveAreasSchema>> = {
+  apply: (tx, args) => moveAreasOnDevice(tx, z.parse(moveAreasSchema, args)),
+  ...moveEntry('areas', 'areaIds', 'parentId'),
+}
+
+/** A merge joins the device queue: the survivor takes the source's rows at once, the source leaves, marked until
+ *  uploaded. */
+export const areaMergeQueue: QueueEntry<z.input<typeof mergeAreasSchema>> = {
+  apply: (tx, args) => mergeAreasOnDevice(tx, z.parse(mergeAreasSchema, args)),
+  ...mergeEntry('areas'),
+}

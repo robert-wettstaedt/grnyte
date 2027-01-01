@@ -6,10 +6,10 @@ import { areas, regions } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid, movedFirst, requireRow } from '$lib/infra/remote/access/require.server'
 import { canAddArea, canEditArea } from '@grnyte/shared/entities/guidebook/area/permissions'
+import type { moveAreasSchema } from '@grnyte/shared/entities/guidebook/area/schema'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { areaAncestry, hasDeletedAncestor, recomputeAreaChains, refreshAreaType } from '../model/area.server'
-import type { moveAreasSchema } from '../model/dto'
 
 /** `parentId` null is the top level; each moved area answers its old parent for the Undo. */
 export async function moveAreasRow(

@@ -25,19 +25,14 @@ export function acrossAreasOrder<TQuery extends BlockQuery>(q: TQuery): TQuery {
   return q.orderBy('name', 'asc').orderBy('id', 'asc') as TQuery
 }
 
+// The renumbering rules `destinationOrder` and `reorderedSlots` are in `@grnyte/shared/entities/guidebook/block/order`.
+
 /** A reorder's event metadata: it scopes the fold, so a reorder joins only another reorder. */
 export const BLOCK_ORDER_METADATA = 'blockOrder'
 
 /** The same two orderings as columns of a synced `blocks` row, for the PowerSync reads. */
 export const acrossAreasKeys = ['name', 'nid'] as const
 export const inAreaKeys = ['order', 'nid'] as const
-
-/** An area's block order after a move into it: moved blocks last, or an Undo's `restoreOrder` first, with anything
- *  added since keeping its place after them. The server and the device both renumber by it. */
-export function destinationOrder<Id>(staying: readonly Id[], moved: readonly Id[], restoreOrder?: readonly Id[]): Id[] {
-  const target = restoreOrder == null ? [...staying, ...moved] : [...restoreOrder, ...staying, ...moved]
-  return [...new Set(target)].filter((id) => staying.includes(id) || moved.includes(id))
-}
 
 /**
  * Blocks within one area: their slot, then `id`, which keeps anything else from getting in front.
@@ -54,12 +49,4 @@ export function orderBase<Id>(base: readonly Id[], stored: readonly Id[]): Id[] 
   const next = base.filter((id) => stored.includes(id))
   for (const [slot, id] of stored.entries()) if (!next.includes(id)) next.splice(Math.min(slot, next.length), 0, id)
   return next
-}
-
-/** An area's order after a reorder naming `submitted`, which may be only some of it: those take the slots they held,
- *  in the order given; everything else keeps its own. The server and the device both renumber by it. */
-export function reorderedSlots<Id>(before: readonly Id[], submitted: readonly Id[]): Id[] {
-  const queue = [...new Set(submitted)].filter((id) => before.includes(id))
-  const named = new Set(queue)
-  return before.map((id) => (named.has(id) ? queue.shift()! : id))
 }
