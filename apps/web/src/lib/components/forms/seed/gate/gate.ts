@@ -4,6 +4,8 @@ import type { QueryPhase } from '@grnyte/shared/sync/phase'
 
 /** A row a form screen needs before its fields can render. */
 export interface FormWait<T extends WaitRow = WaitRow> {
+  /** Only frames the form (the block of an edited route): another one, after a move, keeps what was typed. */
+  frames?: boolean
   /** Title of the not-found state when the row does not exist. */
   notFound: string
   resource: { readonly data: null | T | undefined; readonly phase: QueryPhase }
@@ -49,11 +51,12 @@ export function noEditPermission(
   return { description, primaryAction, title: m.form_noPermissionTitle() }
 }
 
-/** Every row and the ids keying its seed, or undefined while any row is missing. */
+/** Every row and the ids keying its seed (framing rows aside), or undefined while any row is missing. */
 export function waitedRows<W extends FormWaits>(waits: W): undefined | { key: string; rows: Waited<W> } {
   const rows = waits.map(({ resource }) => resource.data)
   if (rows.some((data) => data == null)) {
     return undefined
   }
-  return { key: rows.map((data) => seedKeyOf(data!)).join(':'), rows: rows as Waited<W> }
+  const keyed = rows.filter((_, index) => !waits[index].frames)
+  return { key: keyed.map((data) => seedKeyOf(data!)).join(':'), rows: rows as Waited<W> }
 }

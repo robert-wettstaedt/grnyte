@@ -16,12 +16,9 @@
   import BlockGeolocationConfirm from '../geolocation/BlockGeolocationConfirm.svelte'
   import type { BlockFormInput } from '../model/dto'
   import BlockFormFields from './BlockFormFields.svelte'
+  import { pinOf, type Pin } from './editSeed'
 
   type Coords = { lat: number; long: number }
-  type Pin = { estimated: boolean; lat: number; long: number }
-
-  const pinOf = (location: Coords | null, isEstimated: boolean): null | Pin =>
-    location == null ? null : { estimated: isEstimated, lat: location.lat, long: location.long }
 
   // The combined add/edit-block form: switches between the field form and a full-screen picker
   // sub-editor, and gates submit with a confirm when no location is set. Edit reuses this verbatim,
@@ -84,17 +81,13 @@
     () => global.user?.id,
   )
 
-  function shownLocation(): Coords | null {
-    if (restoredPin === undefined) return initialLocation
-    return restoredPin && { lat: restoredPin.lat, long: restoredPin.long }
-  }
+  const shownPin = () => (restoredPin === undefined ? pinOf(initialLocation, initialEstimated) : restoredPin)
 
   // Re-seeded here rather than by a `{#key}` from outside, which would rebuild the form and its map.
   // svelte-ignore state_referenced_locally
   let step = $state<'form' | 'pin'>(initialStep)
-  let committed = $state<Coords | null>(shownLocation())
-  // svelte-ignore state_referenced_locally
-  let estimated = $state(restoredPin?.estimated ?? initialEstimated)
+  let committed = $state<Coords | null>(shownPin())
+  let estimated = $state(shownPin()?.estimated ?? false)
   /** The pin this form loaded, which a pin edit replaces. Not `$derived`: `initialLocation` is live.
    *  Raw: it goes out as mutator args, which Zero freezes. */
   // svelte-ignore state_referenced_locally
@@ -104,8 +97,8 @@
     () => seedKey,
     () => {
       step = initialStep
-      committed = shownLocation()
-      estimated = restoredPin?.estimated ?? initialEstimated
+      committed = shownPin()
+      estimated = shownPin()?.estimated ?? false
       seededPin = pinOf(initialLocation, initialEstimated)
       // Answer the held submit: an unsettled promise leaves `pending` up and Save disabled.
       closeConfirm(false)

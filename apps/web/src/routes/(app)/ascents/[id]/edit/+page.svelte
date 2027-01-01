@@ -39,7 +39,7 @@
     m.ascents_notYours,
   )
 
-  // Opened from a refusal notice: the refused edits laid on the device's ascent, which `was` stays.
+  // Opened from a refusal notice: the refused edits laid on the device's ascent.
   const seed = (ascent: AscentDetail) => {
     const seeded = ascentEditSeed(ascent)
     return ascentRestore(seeded, session.seed(seeded))
@@ -66,8 +66,8 @@
     title={m.ascents_editAscent()}
     waitFor={[
       { notFound: m.ascents_notFound(), resource: ascent, whole: false },
-      { notFound: m.routes_notFound(), resource: route, whole: false },
-      { notFound: m.blocks_notFound(), resource: block, whole: false },
+      { frames: true, notFound: m.routes_notFound(), resource: route, whole: false },
+      { frames: true, notFound: m.blocks_notFound(), resource: block, whole: false },
     ]}
   >
     {#snippet fields([ascent, route, block])}

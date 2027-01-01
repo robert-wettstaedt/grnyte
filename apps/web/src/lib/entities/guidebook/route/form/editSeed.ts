@@ -22,8 +22,11 @@ export function routeEditSeed(route: RouteDetail) {
   } satisfies Partial<RouteFormInput>
 }
 
+/** What names an entry of the form's lists. */
+export const ROUTE_LISTS = { firstAscensionists: climberKey, tags: String }
+
 /** A refused edit group (each write's args) laid on the device's route: the form values, and the route the fields
- *  seed their grade, rating, tags and climbers from. `was` stays the device's, from {@link routeEditSeed}. */
+ *  seed their grade, rating, tags and climbers from. */
 export function routeRestore(route: RouteDetail, parsed: RefusedWrite[]) {
   const device = routeEditSeed(route)
   const values = {

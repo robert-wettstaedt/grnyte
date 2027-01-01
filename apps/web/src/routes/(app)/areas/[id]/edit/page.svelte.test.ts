@@ -8,7 +8,7 @@ const engine = vi.hoisted(() => ({
   dismissRefusal: vi.fn(),
   refusals: vi.fn((): unknown[] => []),
   restore: null as null | string,
-  stored: { name: 'Wolfsschlucht', rawName: 'Wolfsschlucht' as null | string },
+  stored: { name: 'Wolfsschlucht', pending: false, rawName: 'Wolfsschlucht' as null | string },
 }))
 
 vi.mock('$app/state', () => ({
@@ -52,7 +52,7 @@ vi.mock('$lib/ui/context/global.svelte', () => ({
 
 beforeEach(() => {
   updateArea.mockClear()
-  engine.stored = { name: 'Wolfsschlucht', rawName: 'Wolfsschlucht' }
+  engine.stored = { name: 'Wolfsschlucht', pending: false, rawName: 'Wolfsschlucht' }
 })
 
 const save = async () => {
@@ -74,7 +74,7 @@ it('sends the seeded name as `was` when the name changed, and not the untouched 
 })
 
 it('sends the stored name of a nameless area as `was`, not its display name', async () => {
-  engine.stored = { name: 'Unnamed', rawName: '' }
+  engine.stored = { name: 'Unnamed', pending: false, rawName: '' }
   await rename()
 
   expect(await save()).toEqual({ name: '' })
@@ -87,7 +87,11 @@ it('sends an empty `was` for an unchanged form, which writes nothing', async () 
   expect(await save()).toEqual({})
 })
 
-it('restores a refused rename over the device row and dismisses the notice on save', async () => {
+it.each([
+  ['over the device row', 'Wolfsschlucht', false],
+  ['the device still shows', 'Bärenschlucht', true],
+])('restores a refused rename %s and dismisses the notice on save', async (_, shown, pending) => {
+  engine.stored = { name: shown, pending, rawName: shown }
   engine.restore = 'w1'
   const args = {
     description: 'Sunny slabs.',
@@ -108,7 +112,13 @@ it('restores a refused rename over the device row and dismisses the notice on sa
 
 it('saves an area made offline, naming it by its uuid', async () => {
   const uuid = 'a0000000-0000-4000-8000-000000000005'
-  engine.stored = { id: -5, name: 'Wolfsschlucht', rawName: 'Wolfsschlucht', uuid } as typeof engine.stored
+  engine.stored = {
+    id: -5,
+    name: 'Wolfsschlucht',
+    pending: false,
+    rawName: 'Wolfsschlucht',
+    uuid,
+  } as typeof engine.stored
   await rename()
   await save()
 

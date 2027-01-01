@@ -6,7 +6,7 @@
   import { editSession } from '$lib/components/forms/seed/gate/editSession.svelte'
   import { rowNid } from '$lib/entities/device/deviceId.svelte'
   import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
-  import { routeEditSeed, routeRestore } from '$lib/entities/guidebook/route/form/editSeed'
+  import { ROUTE_LISTS, routeEditSeed, routeRestore } from '$lib/entities/guidebook/route/form/editSeed'
   import RouteFormFields from '$lib/entities/guidebook/route/form/RouteFormFields.svelte'
   import type { RouteDetail, RouteFormInput } from '$lib/entities/guidebook/route/model/dto'
   import { routeDetail } from '$lib/entities/guidebook/route/model/resources.svelte'
@@ -31,12 +31,12 @@
     () => ({ href: routeHref, label: m.routes_viewRoute() }),
     routeEditSeed,
   )
-  // Opened from a refusal notice: the refused edits laid on the device's row, which `was` stays.
+  // Opened from a refusal notice: the refused edits laid on the device's row.
   let restoredRoute = $state<RouteDetail>()
 
   const seed = (route: RouteDetail) => {
     const seeded = routeEditSeed(route)
-    const writes = session.seed(seeded)
+    const writes = session.seed(seeded, { lists: ROUTE_LISTS })
     restoredRoute = undefined
     if (writes.length === 0) return seeded
     const restored = routeRestore(route, writes)
@@ -65,7 +65,7 @@
     title={m.routes_editRoute()}
     waitFor={[
       { notFound: m.routes_notFound(), resource: route, whole: true },
-      { notFound: m.blocks_notFound(), resource: block, whole: false },
+      { frames: true, notFound: m.blocks_notFound(), resource: block, whole: false },
     ]}
   >
     {#snippet fields([route, block])}

@@ -1,0 +1,14 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1818
+x-paths:
+  - apps/web/src/lib/components/forms/seed/gate/**
+  - apps/web/src/lib/entities/guidebook/route/form/**
+  - apps/web/src/lib/entities/logbook/ascent/form/**
+  - apps/web/src/lib/entities/guidebook/block/form/**
+  - apps/web/src/lib/entities/guidebook/block/geolocation/*.fixture.svelte
+  - apps/web/src/routes/(app)/areas/[id]/edit/**
+  - apps/web/src/routes/(app)/ascents/[id]/edit/**
+  - apps/web/src/routes/(app)/blocks/[id]/**
+  - apps/web/src/routes/(app)/routes/[id]/edit/**
+  - apps/web/src/routes/(app)/routes/[id]/ascents/add/+page.svelte

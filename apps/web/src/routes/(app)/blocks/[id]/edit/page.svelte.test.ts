@@ -1,4 +1,6 @@
 import '$lib/components/forms/core/screen.fixture'
+import { at } from '$lib/components/forms/core/page.fixture.svelte'
+import { settle } from '$lib/components/forms/core/screen.fixture'
 import { formError } from '$lib/components/forms/validation/schemas'
 import { setBlockGeolocationSchema } from '$lib/entities/guidebook/block/model/dto'
 import { refusal } from '$lib/sync/write/writeResult'
@@ -12,8 +14,10 @@ const updateBlock = vi.hoisted(() => vi.fn(async (..._: unknown[]) => ({})))
 const setBlockGeolocation = vi.hoisted(() => vi.fn(async (..._: unknown[]): Promise<object> => ({})))
 /** The device's copy of the block's pin. */
 const device = vi.hoisted(() => ({
+  areaId: 2,
   geolocation: { estimated: false, lat: 49.1, long: 11.5 } as null | { estimated: boolean; lat: number; long: number },
   id: 3,
+  pending: false,
   uuid: 'b0000000-0000-4000-8000-000000000003',
 }))
 const engine = vi.hoisted(() => ({ dismissRefusal: vi.fn(), refusals: vi.fn((): unknown[] => []) }))
@@ -24,12 +28,14 @@ vi.mock('$app/state', () => ({
 vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
   blockDetail: () => ({
     get data() {
+      // `device` is plain: a new `at.state` has it read again.
+      void at.state
       return {
-        areas: [{ id: 2 }],
+        areas: [{ id: device.areaId }],
         description: '',
         geolocation: device.geolocation,
         id: device.id,
-        pending: false,
+        pending: device.pending,
         rawName: 'Ufo',
         uuid: device.uuid,
       }
@@ -38,7 +44,12 @@ vi.mock('$lib/entities/guidebook/block/model/resources.svelte', () => ({
   }),
 }))
 vi.mock('$lib/entities/guidebook/area/model/resources.svelte', () => ({
-  areaDetail: () => ({ data: { areas: [], id: 2, name: 'Sektor', regionFk: 1 }, phase: { kind: 'answered' } }),
+  areaDetail: (id: () => number) => ({
+    get data() {
+      return { areas: [], id: id(), name: 'Sektor', regionFk: 1 }
+    },
+    phase: { kind: 'answered' },
+  }),
 }))
 // fallow-ignore-next-line code-duplication -- vi.mock is hoisted per file: each form test declares its own
 vi.mock('$lib/entities/guidebook/block/geolocation/BlockGeolocationField.svelte', async () => ({
@@ -101,13 +112,17 @@ it('leaves the pin picker for the block once a move is kept on the device', asyn
   await vi.waitFor(() => expect(exit).toHaveBeenCalledWith('/blocks/3'))
 })
 
-it('sends a move of an uploaded block that its mutator accepts', async () => {
+/** Opens the map picker, presses Done and answers what it sent. */
+async function movedOnMap() {
   setBlockGeolocation.mockClear()
   render(BlockEditor, { initialStep: 'pin', title: 'Move block' })
   await fireEvent.click(await screen.findByRole('button', { name: 'Done' }))
-
   await vi.waitFor(() => expect(setBlockGeolocation).toHaveBeenCalledTimes(1))
-  expect(setBlockGeolocationSchema.safeParse(setBlockGeolocation.mock.calls[0][0]).error).toBeUndefined()
+  return setBlockGeolocation.mock.calls[0][0]
+}
+
+it('sends a move of an uploaded block that its mutator accepts', async () => {
+  expect(setBlockGeolocationSchema.safeParse(await movedOnMap()).error).toBeUndefined()
 })
 
 it('sends one move for two taps on Done while the first waits for its answer', async () => {
@@ -262,4 +277,102 @@ it('names a block made offline by its uuid when saving the form and moving its p
   expect(values).toMatchObject({ id: device.uuid })
   await vi.waitFor(() => expect(setBlockGeolocation).toHaveBeenCalledWith(expect.objectContaining({ id: device.uuid })))
   device.id = 3
+})
+
+const pinAt = (lat: number, estimated = false) => ({ estimated, lat, long: 11.5 })
+const pinEdit = (pin: null | ReturnType<typeof pinAt>, was: null | ReturnType<typeof pinAt>) => ({
+  description: '',
+  estimated: pin?.estimated ? 'true' : '',
+  id: '3',
+  lat: pin == null ? '' : String(pin.lat),
+  long: pin == null ? '' : String(pin.long),
+  name: 'Ufo',
+  was: { pin: was },
+})
+const pinMove = (to: number, from: number) => ({ id: 3, lat: to, long: 11.5, was: { lat: from, long: 11.5 } })
+
+/** The device shows `shown` and waits for the server's copy, with `writes` refused. */
+function refuseWhilePending(shown: null | ReturnType<typeof pinAt>, writes: object[]) {
+  Object.assign(device, { geolocation: shown, pending: true })
+  updateBlock.mockClear()
+  engine.refusals.mockReturnValue([{ args: '{}', id: 'w1', writes: writes.map((write) => JSON.stringify(write)) }])
+}
+const synced = () => Object.assign(device, { geolocation: pinAt(49.1), pending: false })
+
+it.each([
+  ['edit', pinAt(49.2), [pinEdit(pinAt(49.2), pinAt(49.1))], pinAt(49.1)],
+  ['first pin', pinAt(49.2), [pinEdit(pinAt(49.2), null)], null],
+  ['move of a rough guess', pinAt(49.2, true), [pinMove(49.2, 49.1)], pinAt(49.1, true)],
+  [
+    'move and a later rough-guess flag',
+    pinAt(49.2, true),
+    [pinMove(49.2, 49.1), pinEdit(pinAt(49.2, true), pinAt(49.2))],
+    pinAt(49.1),
+  ],
+])('sends a refused %s the device still shows, with the pin it replaced', async (_, shown, writes, replaced) => {
+  refuseWhilePending(shown, writes)
+  render(Page)
+  await screen.findByLabelText(/Block name/)
+  const [values, was] = await saved()
+  synced()
+
+  expect(values).toMatchObject({ estimated: shown.estimated ? 'true' : '', lat: '49.2', long: '11.5' })
+  expect(was).toEqual({ pin: replaced })
+})
+
+it('sends a refused removal of a rough guess the device still shows, and pins anew without the flag', async () => {
+  refuseWhilePending(null, [pinEdit(null, pinAt(49.1, true))])
+  render(Page)
+  await screen.findByLabelText(/Block name/)
+  await fireEvent.click(screen.getByRole('button', { name: 'Pick location' }))
+  await fireEvent.click(await screen.findByRole('button', { name: 'Done' }))
+  const [values, was] = await saved()
+  synced()
+
+  expect(values).toMatchObject({ estimated: '' })
+  expect(was).toEqual({ pin: pinAt(49.1, true) })
+})
+
+it('moves the pin on the map from the one a refused move replaced', async () => {
+  refuseWhilePending(pinAt(49.2), [pinMove(49.2, 49.1)])
+  const move = await movedOnMap()
+  synced()
+
+  expect(move).toMatchObject({ was: { lat: 49.1, long: 11.5 } })
+})
+
+it('takes the pin of the next block when the form stays open across two', async () => {
+  synced()
+  engine.refusals.mockReturnValue([])
+  updateBlock.mockClear()
+  const { uuid } = device
+  render(Page)
+  await screen.findByLabelText(/Block name/)
+  Object.assign(device, { geolocation: pinAt(50.5), id: 4, uuid: 'b0000000-0000-4000-8000-000000000004' })
+  at.state = {}
+  await settle()
+  await fireEvent.click(screen.getByRole('button', { name: 'Toggle estimate' }))
+  const [values, was] = await saved()
+  Object.assign(device, { id: 3, uuid })
+  synced()
+
+  expect(values).toMatchObject({ id: '4', lat: '50.5' })
+  expect(was).toEqual({ pin: pinAt(50.5) })
+})
+
+it('keeps an unsaved name and pin when another member moves the block to another area', async () => {
+  synced()
+  engine.refusals.mockReturnValue([])
+  updateBlock.mockClear()
+  render(Page)
+  await fireEvent.input(await screen.findByLabelText(/Block name/), { target: { value: 'Ufo links' } })
+  await fireEvent.click(screen.getByRole('button', { name: 'Toggle estimate' }))
+  device.areaId = 7
+  at.state = {}
+  await settle()
+  const [values, was] = await saved()
+  device.areaId = 2
+
+  expect(values).toMatchObject({ areaId: '7', estimated: 'true', name: 'Ufo links' })
+  expect(was).toEqual({ name: 'Ufo', pin: pinAt(49.1) })
 })

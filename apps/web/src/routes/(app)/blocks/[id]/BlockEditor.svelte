@@ -4,10 +4,10 @@
   import { createFormStore } from '$lib/components/forms/core/store.svelte'
   import { editSession } from '$lib/components/forms/seed/gate/editSession.svelte'
   import FormGate from '$lib/components/forms/seed/gate/FormGate.svelte'
-  import { seedKeyOf } from '$lib/components/forms/seed/gate/gate'
   import { rowArg, rowNid, rowRef } from '$lib/entities/device/deviceId.svelte'
   import { areaDetail } from '$lib/entities/guidebook/area/model/resources.svelte'
   import BlockForm from '$lib/entities/guidebook/block/form/BlockForm.svelte'
+  import { blockEditSeed, withPins, type Pin } from '$lib/entities/guidebook/block/form/editSeed'
   import type { BlockDetail, BlockFormInput } from '$lib/entities/guidebook/block/model/dto'
   import { blockDetail } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { setBlockGeolocation, updateBlock } from '$lib/entities/guidebook/block/write/writes'
@@ -19,7 +19,7 @@
   import { exit } from '$lib/ui/navigation/navigation.svelte'
   import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
   import { blockActionSchema } from '@grnyte/shared/entities/guidebook/block/schema'
-  import { restoreFields, wasOf, type RefusedWrite } from '@grnyte/shared/forms/was'
+  import { restoreFields, wasOf } from '@grnyte/shared/forms/was'
 
   // Shared body for the two block-editor routes: /edit opens on the form, /move jumps
   // straight to the map picker. Both submit `updateBlock`, so the form must carry the
@@ -37,36 +37,25 @@
   // The block's immediate area (last crumb) is the sector the form frames against.
   const area = areaDetail(() => block.data?.areas.at(-1)?.id ?? -1)
   const blockHref = $derived(entityHref('blocks', page.params.id!))
-  type Pin = { estimated: boolean; lat: number; long: number }
-  const session = editSession<BlockDetail, { description: string; name: string; pin?: null | Pin }>(
+  const session = editSession<BlockDetail, ReturnType<typeof blockEditSeed>>(
     'blocks',
     () => block.data,
     (row) => canEditBlock(global.userRegions, row),
     () => ({ href: blockHref, label: m.blocks_viewBlock() }),
-    ({ description, geolocation: at, rawName }) => ({
-      description,
-      name: rawName,
-      pin: at == null ? null : { estimated: at.estimated, lat: at.lat, long: at.long },
-    }),
+    blockEditSeed,
   )
   let restoredPin = $state<null | Pin>()
+  /** The pin a save replaces. Raw: it goes out as mutator args. */
+  let seededPin = $state.raw<null | Pin>(null)
 
-  /** The refused group in order: an edit carries `name`, a pin move only coordinates. */
-  // fallow-ignore-next-line complexity -- one branch per refused write kind, covered by the block edit page test
-  function restore(detail: BlockDetail, seeded: { description: string; name: string }, writes: RefusedWrite[]) {
-    let pin: null | Pin | undefined = writes.length === 0 ? undefined : (detail.geolocation ?? null)
-    for (const write of writes) {
-      if (!('name' in write))
-        pin = { estimated: pin?.estimated ?? false, lat: Number(write.lat), long: Number(write.long) }
-      else if ('pin' in (write.was ?? {}))
-        pin =
-          write.lat == null || write.long == null || write.lat === ''
-            ? null
-            : { estimated: write.estimated === 'true', lat: Number(write.lat), long: Number(write.long) }
-    }
-    restoredPin = pin
-    const edits = writes.filter((write) => 'name' in write)
-    return restoreFields(seeded, edits, ['description', 'name'])
+  function seed(block: BlockDetail) {
+    const device = blockEditSeed(block)
+    const fields = ['description', 'name', 'pin'] as const
+    const writes = session.seed(device, { read: (stored) => withPins(stored, device.pin) })
+    const { pin, ...values } = restoreFields(device, writes, fields)
+    restoredPin = writes.length === 0 ? undefined : pin
+    seededPin = session.seeded.pin
+    store.fields.set({ ...values, id: rowRef(block) })
   }
 
   const submit = (values: BlockFormInput, pin: object) =>
@@ -88,20 +77,18 @@
     cancelTo={blockHref}
     denied={session.denied}
     fill={initialStep === 'pin'}
-    seed={([block]) => {
-      const seeded = { description: block.description, name: block.rawName }
-      store.fields.set({ ...restore(block, seeded, session.seed(seeded)), id: rowRef(block) })
-    }}
+    seed={([block]) => seed(block)}
     title={initialStep === 'pin' ? m.blocks_add_setLocationTitle() : title}
     waitFor={[
       { notFound: m.blocks_notFound(), resource: block, whole: true },
-      { notFound: m.areas_notFound(), resource: area, whole: false },
+      { frames: true, notFound: m.areas_notFound(), resource: area, whole: false },
     ]}
   >
-    {#snippet children([detail, area])}
-      <!-- `seedKey` and not `{#key}`: BlockForm re-seeds its own pin when the id changes. -->
+    {#snippet children([detail, area], seedKey)}
+      <!-- `seedKey` and not `{#key}`: BlockForm re-seeds its own pin when the id changes. The gate's, which changes only
+           once `seed` has set the pins. -->
       <BlockForm
-        seedKey={seedKeyOf(detail)}
+        {seedKey}
         {area}
         conflicts={session.conflicts}
         editing
@@ -109,10 +96,8 @@
         {submit}
         {restoredPin}
         {initialStep}
-        initialLocation={detail.geolocation == null
-          ? null
-          : { lat: detail.geolocation.lat, long: detail.geolocation.long }}
-        initialEstimated={detail.geolocation?.estimated ?? false}
+        initialLocation={seededPin}
+        initialEstimated={seededPin?.estimated ?? false}
         cancelTo={blockHref}
         onLocationCommit={initialStep === 'pin'
           ? // Not `withUndo`, so the failure has to be reported here.
