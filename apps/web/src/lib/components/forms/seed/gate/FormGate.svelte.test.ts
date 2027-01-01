@@ -3,7 +3,7 @@ import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
 import FormGateFixture from './FormGateFixture.svelte'
-import type { FormWait } from './gate'
+import { waitedRows, type FormWait } from './gate'
 
 vi.mock('$lib/ui/navigation/navigation.svelte', () => ({ back: vi.fn() }))
 vi.mock('$lib/ui/context/motion.svelte', () => ({ motion: () => 0, prefersStill: () => true }))
@@ -83,5 +83,12 @@ describe('FormGate seeding', () => {
     resource.data = { id: 9, uuid: 'u5' }
     flushSync()
     expect(log).toEqual(['seed:-5', 'mount:-5'])
+  })
+
+  it('seeds again for every row it is keyed on, not for one that only frames the form', () => {
+    const wait = (id: number): FormWait => ({ notFound: '', resource: { data: { id }, phase: answered }, whole: false })
+
+    expect(waitedRows([wait(1), wait(2)])?.key).toBe('1:2')
+    expect(waitedRows([wait(1), { ...wait(2), frames: true }])?.key).toBe('1')
   })
 })

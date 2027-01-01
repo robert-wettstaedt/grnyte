@@ -15,6 +15,7 @@ const syncSearchParams = vi.hoisted(() =>
 const updateRoute = vi.hoisted(() => vi.fn((..._: unknown[]): Promise<unknown> => Promise.resolve()))
 const stored = vi.hoisted(() => ({
   blockFk: 3,
+  firstAscents: [] as RouteDetail['firstAscents'],
   gradeFk: null as null | number,
   id: 4,
   name: 'Karma',
@@ -48,7 +49,7 @@ vi.mock('$lib/entities/guidebook/route/model/resources.svelte', () => ({
       return {
         blockFk: stored.blockFk,
         description: '',
-        firstAscents: [],
+        firstAscents: stored.firstAscents,
         firstAscentYear: null,
         id: stored.id,
         pending: stored.pending,
@@ -336,4 +337,52 @@ it('saves a route made offline on a block made offline, naming the route by its 
 
   expect(updateRoute.mock.calls[0][0]).toMatchObject({ id: 'c0000000-0000-4000-8000-000000000004' })
   Object.assign(stored, { blockFk: 3, id: 4 })
+})
+
+/** Opens and saves a refused edit that changed `changed` over `was`, on a row without the server's copy that shows `shown`. */
+async function savedWhilePending(changed: object, was: object, shown: Partial<typeof stored>) {
+  Object.assign(stored, { firstAscents: [], gradeFk: null, name: 'Karma', tags: [], ...shown, pending: true })
+  const refused = JSON.stringify({ blockId: '3', id: '4', ...changed, was })
+  engine.restore = 'w1'
+  engine.refusals.mockReturnValue([{ args: refused, id: 'w1', writes: [refused] }])
+  updateRoute.mockClear()
+  render(Page)
+  await screen.findByLabelText(/Route name/)
+  const sent = await saved()
+  Object.assign(stored, { firstAscents: [], pending: false, tags: [] })
+  engine.restore = null
+  engine.refusals.mockReturnValue([])
+  return sent
+}
+
+it('sends a refused grade the device still shows, and leaves a newer value of another field alone', async () => {
+  const [values, was] = await savedWhilePending(
+    { gradeFk: '12', name: 'Karma' },
+    { gradeFk: '10' },
+    { gradeFk: 12, name: 'Karma Plaisir' },
+  )
+
+  expect(values).toMatchObject({ gradeFk: '12', name: 'Karma Plaisir' })
+  expect(was).toEqual({ gradeFk: '10' })
+})
+
+it('replaces a newer grade the device shows, not the one before the refused edit', async () => {
+  const [, was] = await savedWhilePending({ gradeFk: '12' }, { gradeFk: '10' }, { gradeFk: 14 })
+
+  expect(was).toEqual({ gradeFk: '14' })
+})
+
+it('sends the refused tags and climbers the device still shows, and keeps a tag added since', async () => {
+  const [ada, bea] = [
+    { name: 'Ada', userFk: '' },
+    { name: 'Bea', userFk: '' },
+  ]
+  const [values, was] = await savedWhilePending(
+    { firstAscensionists: [bea], tags: ['crimpy'] },
+    { firstAscensionists: [ada], tags: [] },
+    { firstAscents: [{ name: 'Bea', userFk: undefined }], tags: ['crimpy', 'pumpy'] },
+  )
+
+  expect(values).toMatchObject({ firstAscensionists: [bea], tags: ['crimpy', 'pumpy'] })
+  expect(was).toEqual({ firstAscensionists: [ada], tags: ['pumpy'] })
 })

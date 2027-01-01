@@ -30,6 +30,6 @@ export const ascentEditWas = (
   values: AscentFormInput,
 ): NonNullable<z.input<typeof updateAscentSchema>['was']> => wasOf(seed, values, FIELDS)
 
-/** A refused edit group laid on the seed; `was` stays the device's, from {@link ascentEditSeed}. */
+/** A refused edit group laid on the seed. */
 export const ascentRestore = (seeded: ReturnType<typeof ascentEditSeed>, writes: RefusedWrite[]) =>
   restoreFields(seeded, writes, FIELDS)

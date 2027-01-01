@@ -8,6 +8,7 @@ const updateAscent = vi.hoisted(() => vi.fn((..._: unknown[]): Promise<unknown> 
 const stored = vi.hoisted(() => ({
   gradeFk: 10 as number | undefined,
   id: 5,
+  pending: false,
   rating: 1 as number | undefined,
   uuid: '0b0e4f4e-5c1a-4d8e-9a51-2f7d3c9e1a10',
 }))
@@ -39,7 +40,7 @@ vi.mock('$lib/entities/logbook/ascent/model/resources.svelte', () => ({
         humidity: undefined,
         id: stored.id,
         notes: '',
-        pending: false,
+        pending: stored.pending,
         rating: stored.rating,
         regionFk: 2,
         routeFk: 4,
@@ -101,7 +102,7 @@ vi.mock('$lib/ui/context/global.svelte', () => ({
 }))
 
 beforeEach(() => {
-  Object.assign(stored, { gradeFk: 10, id: 5, rating: 1 })
+  Object.assign(stored, { gradeFk: 10, id: 5, pending: false, rating: 1 })
   route.id = '5'
   grid.waiting = undefined
   permission.edit = true
@@ -228,4 +229,13 @@ it('opens the conditions on a temperature conflict, with its note and switch', a
   const [values, was] = await saved()
   expect(values).toMatchObject({ temperature: '12' })
   expect(was).toEqual({})
+})
+
+it('sends a refused grade the device still shows, with the grade it replaced', async () => {
+  Object.assign(stored, { gradeFk: 12, pending: true })
+  await restore({ gradeFk: '12' }, { gradeFk: '10' }, 'gradeFk')
+
+  const [values, was] = await saved()
+  expect(values).toMatchObject({ gradeFk: '12' })
+  expect(was).toEqual({ gradeFk: '10' })
 })

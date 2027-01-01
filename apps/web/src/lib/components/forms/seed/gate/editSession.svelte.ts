@@ -4,12 +4,19 @@ import { rowNid } from '$lib/entities/device/deviceId.svelte'
 import type { m } from '$lib/paraglide/messages'
 import { dismissRefusal, refusals, refusalsAnswered } from '$lib/ui/connectivity/engine'
 import { syncSearchParams } from '$lib/ui/navigation/navigation.svelte'
+import type { Lists } from '@grnyte/shared/forms/takeOver'
 import type { RefusedWrite } from '@grnyte/shared/forms/was'
 import { subjectKey, type RowTable, type SubjectTable } from '@grnyte/shared/queue/keys'
 import type { Subject } from '@grnyte/shared/queue/queue'
 import { createConflicts } from '../conflicts.svelte'
 import { noEditPermission } from './gate'
 import { serverWait } from './serverWait.svelte'
+import { takenBack } from './takenBack'
+
+interface SeedOptions<S> {
+  lists?: Lists<S>
+  read?: (writes: RefusedWrite[]) => RefusedWrite[]
+}
 
 /** One edit form on `/<table>/<id>/...` (design D1): the refusal notice it was opened from (`?restore`),
  *  the seed a save sends as `was`, and what shows in place of the form (no permission, waiting). */
@@ -60,12 +67,20 @@ export function editSession<R extends { pending: boolean }, S extends Record<str
       dismiss()
       return saved
     },
-    /** Records what the form loaded and answers the refused edits to lay on it, oldest first. */
-    seed(values: S): RefusedWrite[] {
-      seeded = values
+    /** Records what the form loaded and answers the refused edits to lay on it, oldest first. `read` turns them into
+     *  the form's own fields. */
+    seed(values: S, { lists = {}, read = (writes) => writes }: SeedOptions<S> = {}): RefusedWrite[] {
       const refused = refusals().find((refusal) => refusal.id === restoreId)
       conflicts.add(refused?.conflicts ?? [], true)
-      return (refused == null ? [] : (refused.writes ?? [refused.args])).map((args) => JSON.parse(args) as RefusedWrite)
+      const stored = refused == null ? [] : (refused.writes ?? [refused.args])
+      const writes = read(stored.map((args) => JSON.parse(args) as RefusedWrite))
+      // Until the server's copy comes the row can show the refused value itself: a save would find nothing to send.
+      seeded = row()?.pending ? takenBack(values, writes, lists) : values
+      return writes
+    },
+    /** What a save replaces: as loaded, or from before the refused edits while the row is `pending`. */
+    get seeded() {
+      return seeded
     },
   }
 }

@@ -99,7 +99,7 @@
     title={m.routes_logAscent()}
     waitFor={[
       { notFound: m.routes_notFound(), resource: route, whole: false },
-      { notFound: m.blocks_notFound(), resource: block, whole: false },
+      { frames: true, notFound: m.blocks_notFound(), resource: block, whole: false },
       refusalsWait(restoreId),
       readyWait(forecastRead),
     ]}
