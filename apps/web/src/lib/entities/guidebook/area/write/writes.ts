@@ -6,11 +6,10 @@ import { whileDeleting } from '$lib/sync/resource/deleting.svelte'
 import { write } from '$lib/sync/write/write'
 import { undoOfQueued } from '$lib/sync/write/writeResult'
 import { mutators } from '$lib/sync/zero/mutators'
-import type { updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
+import type { createAreaSchema, updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
 import type {
   addParkingSchema,
   AreaFormInput,
-  createAreaSchema,
   DeleteAreaSnapshot,
   mergeAreasSchema,
   moveAreasSchema,

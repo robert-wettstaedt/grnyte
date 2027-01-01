@@ -1,9 +1,8 @@
 import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
-import { updateBlockSchema } from '@grnyte/shared/entities/guidebook/block/schema'
+import { createBlockSchema, updateBlockSchema } from '@grnyte/shared/entities/guidebook/block/schema'
 import { defineMutator } from '@rocicorp/zero'
 import {
   blockGeolocationSchema,
-  createBlockSchema,
   mergeBlocksSchema,
   moveBlocksSchema,
   reorderBlocksSchema,

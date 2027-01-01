@@ -1,4 +1,4 @@
-import { rowIdFromString, stringToIntOptional, wasScalar } from '#forms/fields'
+import { deviceUuid, rowIdFromString, stringToIntOptional, wasScalar } from '#forms/fields'
 import { formError } from '#forms/formError'
 import * as z from '#forms/zod'
 
@@ -41,3 +41,6 @@ export const updateRouteSchema = z.extend(routeActionSchema, {
     tags: z.optional(z.array(z.string())),
   }),
 })
+
+/** `routes.create`: the route's device uuid goes along. */
+export const createRouteSchema = z.extend(routeActionSchema, { uuid: deviceUuid })

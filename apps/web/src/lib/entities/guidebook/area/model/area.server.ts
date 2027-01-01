@@ -1,8 +1,8 @@
 import * as schema from '$lib/infra/db/schema/schema'
 import { areas, blocks, routes } from '$lib/infra/db/schema/schema'
+import { areaIdsOf } from '@grnyte/shared/entities/guidebook/area/areaIds'
 import { and, count, eq, inArray, isNull, type SQL } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import { areaIdsOf } from './areaIds'
 
 /** Wider than `Context['db']`: takes the RLS transaction and the plain handle both. */
 type Db = PostgresJsDatabase<typeof schema>

@@ -1,4 +1,4 @@
-import { deviceUuid, rowId } from '$lib/components/forms/validation/schemas'
+import { rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import type { AreaListItem } from '$lib/entities/guidebook/area/model/dto'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
@@ -32,6 +32,9 @@ export type BlockDetail = BlockListItem & {
   uuid: string
 }
 
+/** Field shape the shared add/edit-block form binds to: `id` is set only when editing. */
+export type BlockFormInput = z.input<typeof blockActionSchema>
+
 export type BlockListItem = {
   areas: AreaListItem[]
   id: number
@@ -40,11 +43,6 @@ export type BlockListItem = {
   order: number
   regionFk: number
 }
-
-export const createBlockSchema = z.extend(blockActionSchema, { uuid: deviceUuid })
-
-/** Field shape the shared add/edit-block form binds to: `id` is set only when editing. */
-export type BlockFormInput = z.input<typeof blockActionSchema>
 
 /** Coordinates aimed at one live block, the shape both pin-only commands take. */
 export const blockGeolocationSchema = z.object({ id: rowId, lat: boundedDegrees(90), long: boundedDegrees(180) })

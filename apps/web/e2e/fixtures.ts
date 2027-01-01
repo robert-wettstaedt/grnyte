@@ -3,8 +3,8 @@
  * logins. Every function takes the caller's pool: Playwright runs the spec files in one worker
  * process, so `testDb`'s is shared and the first `end()` strands the rest.
  */
+import { areaIdsOf } from '@grnyte/shared/entities/guidebook/area/areaIds'
 import type { Sql } from 'postgres'
-import { areaIdsOf } from '../src/lib/entities/guidebook/area/model/areaIds'
 // Type only, so it is erased before this runs: the Playwright process has no vite aliases.
 import type { RegionSettings } from '../src/lib/entities/membership/region/settings/settings'
 import type { SeedUser } from '../src/lib/infra/db/connection/testAccounts'

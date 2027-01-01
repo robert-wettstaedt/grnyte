@@ -1,7 +1,7 @@
+import { areaToken } from '@grnyte/shared/entities/guidebook/area/areaIds'
 import { refreshDeviceAreaType, removeOnDevice } from '@grnyte/shared/queue/deviceRemoval'
 import { rowWhere } from '@grnyte/shared/queue/queue'
 import type { Transaction } from '@powersync/web'
-import { areaToken } from '../guidebook/area/model/areaIds'
 import { resolved } from '../guidebook/merge/model/fields'
 import { liveBlocksIn, rechain, recountGrades, renumber } from './deviceMoves'
 

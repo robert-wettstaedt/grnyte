@@ -1,4 +1,4 @@
-import { optionalCoordinate, rowIdFromString, wasText } from '#forms/fields'
+import { deviceUuid, optionalCoordinate, rowIdFromString, wasText } from '#forms/fields'
 import * as z from '#forms/zod'
 
 /** The add/edit-block form's fields. */
@@ -26,3 +26,6 @@ export const updateBlockSchema = z.extend(blockActionSchema, {
     pin: z.optional(z.nullable(z.strictObject({ estimated: z.boolean(), lat: z.number(), long: z.number() }))),
   }),
 })
+
+/** `blocks.create`: the block's device uuid goes along. */
+export const createBlockSchema = z.extend(blockActionSchema, { uuid: deviceUuid })

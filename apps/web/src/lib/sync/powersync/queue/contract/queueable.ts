@@ -1,51 +1,27 @@
+import { areaMergeQueue, areaMoveQueue } from '$lib/entities/guidebook/area/write/queue'
 import {
-  areaCreateQueue,
-  areaDeleteQueue,
-  areaMergeQueue,
-  areaMoveQueue,
-  areaRestoreQueue,
-} from '$lib/entities/guidebook/area/write/queue'
-import {
-  blockCreateQueue,
-  blockDeleteQueue,
   blockGeolocationQueue,
   blockMergeQueue,
   blockMoveQueue,
   blockReorderQueue,
-  blockRestoreQueue,
 } from '$lib/entities/guidebook/block/write/queue'
-import {
-  routeCreateQueue,
-  routeDeleteQueue,
-  routeMergeQueue,
-  routeMoveQueue,
-  routeRestoreQueue,
-} from '$lib/entities/guidebook/route/write/queue'
+import { routeMergeQueue, routeMoveQueue } from '$lib/entities/guidebook/route/write/queue'
 import { topoDeleteQueue, topoLinesQueue, topoReorderQueue } from '$lib/entities/guidebook/topo/write/queue'
 import type { QueueEntry } from '@grnyte/shared/queue/queue'
 import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 
-/** Every mutator the web app queues: the library's, and the guidebook ones that no native screen writes yet. Each
- *  deduplicates on a key in its args, as there. */
+/** Every mutator the web app queues: the shared list, and the moves, merges, reorders, the pin and the topo writes,
+ *  which have not moved there yet. Each deduplicates on a key in its args, as there. */
 export const queueable: Record<string, QueueEntry<never>> = {
   ...sharedQueueable,
-  'areas.create': areaCreateQueue as QueueEntry<never>,
-  'areas.delete': areaDeleteQueue as QueueEntry<never>,
   'areas.merge': areaMergeQueue as QueueEntry<never>,
   'areas.move': areaMoveQueue as QueueEntry<never>,
-  'areas.restore': areaRestoreQueue as QueueEntry<never>,
-  'blocks.create': blockCreateQueue as QueueEntry<never>,
-  'blocks.delete': blockDeleteQueue as QueueEntry<never>,
   'blocks.merge': blockMergeQueue as QueueEntry<never>,
   'blocks.move': blockMoveQueue as QueueEntry<never>,
   'blocks.reorder': blockReorderQueue as QueueEntry<never>,
-  'blocks.restore': blockRestoreQueue as QueueEntry<never>,
   'blocks.setGeolocation': blockGeolocationQueue as QueueEntry<never>,
-  'routes.create': routeCreateQueue as QueueEntry<never>,
-  'routes.delete': routeDeleteQueue as QueueEntry<never>,
   'routes.merge': routeMergeQueue as QueueEntry<never>,
   'routes.move': routeMoveQueue as QueueEntry<never>,
-  'routes.restore': routeRestoreQueue as QueueEntry<never>,
   'topos.delete': topoDeleteQueue as QueueEntry<never>,
   'topos.reorder': topoReorderQueue as QueueEntry<never>,
   'topos.saveLines': topoLinesQueue as QueueEntry<never>,

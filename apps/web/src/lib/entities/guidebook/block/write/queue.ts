@@ -2,26 +2,10 @@ import * as z from '$lib/components/forms/validation/zod'
 import { mergeBlocksOnDevice } from '$lib/entities/device/deviceMerges'
 import { moveBlocksOnDevice, renumber } from '$lib/entities/device/deviceMoves'
 import { writePin } from '@grnyte/shared/entities/guidebook/block/pin'
-import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '@grnyte/shared/queue/deviceRemoval'
 import { placeKey } from '@grnyte/shared/queue/keys'
-import {
-  callerUser,
-  deviceNid,
-  deviceRefs,
-  markPending,
-  nidOf,
-  parentlessHref,
-  rowWhere,
-  type QueueEntry,
-} from '@grnyte/shared/queue/queue'
-import { createEntry, describeRow, editEntry, mergeEntry, moveEntry, onDevice } from '@grnyte/shared/queue/subject'
-import {
-  createBlockSchema,
-  mergeBlocksSchema,
-  moveBlocksSchema,
-  reorderBlocksSchema,
-  setBlockGeolocationSchema,
-} from '../model/dto'
+import { deviceRefs, markPending, nidOf, type QueueEntry } from '@grnyte/shared/queue/queue'
+import { describeRow, editEntry, mergeEntry, moveEntry, onDevice } from '@grnyte/shared/queue/subject'
+import { mergeBlocksSchema, moveBlocksSchema, reorderBlocksSchema, setBlockGeolocationSchema } from '../model/dto'
 import { reorderedSlots } from '../order/order'
 
 /** The pin picker's move: the block's pin at once, a moved one keeping its estimate as the server does. */
@@ -33,50 +17,6 @@ export const blockGeolocationQueue: QueueEntry<z.input<typeof setBlockGeolocatio
   },
   ...editEntry('blocks'),
 }
-
-/** Adding a block joins the device queue under its device id: last in its sector, pinned, marked. */
-export const blockCreateQueue: QueueEntry<z.input<typeof createBlockSchema>> = {
-  apply: async (tx, args, account) => {
-    const value = z.parse(createBlockSchema, args)
-    const uuid = value.uuid!
-    const user = await callerUser(tx, account)
-    const [where, id] = rowWhere(value.areaId)
-    const area = await tx.get<{ nid: number; region_fk: number }>(`select nid, region_fk from areas where ${where}`, [
-      id,
-    ])
-    // Saving again after a refusal reuses its id; the refused row stays until the next checkpoint.
-    await tx.execute('delete from blocks where id = ? and pending = 1', [uuid])
-    const nid = deviceNid()
-    await tx.execute(
-      `insert into blocks (id, uuid, nid, pending, area_fk, created_at, created_by, description, name, "order", region_fk)
-       values (?, ?, ?, 1, ?, ?, ?, ?, ?, (select count(*) from blocks where area_fk = ? and deleted_at is null), ?)`,
-      [
-        uuid,
-        uuid,
-        nid,
-        area.nid,
-        new Date().toISOString(),
-        user.nid,
-        value.description || null,
-        value.name,
-        area.nid,
-        area.region_fk,
-      ],
-    )
-    if (value.lat != null && value.long != null)
-      await writePin(tx, nid, { estimated: value.estimated, lat: value.lat, long: value.long })
-    await refreshDeviceAreaType(tx, area.nid)
-  },
-  ...createEntry('blocks', 'areaId'),
-  reopen: async ({ areaId, lat, long }, db, field) => {
-    const pin = lat && long ? { lat: String(lat), long: String(long) } : undefined
-    if (field === 'areaId') return parentlessHref(db, '/blocks/add', { id: areaId, table: 'areas' }, pin)
-    return `/areas/${areaId}/blocks/add${pin == null ? '' : `?${new URLSearchParams(pin)}`}`
-  },
-}
-
-export const blockDeleteQueue = deleteEntry('blocks')
-export const blockRestoreQueue = restoreEntry('blockId')
 
 /** A block move joins the device queue: the blocks show last in their new area at once, marked until uploaded. */
 export const blockMoveQueue: QueueEntry<z.input<typeof moveBlocksSchema>> = {

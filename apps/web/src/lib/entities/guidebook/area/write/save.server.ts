@@ -7,12 +7,11 @@ import { areas } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { insertOnce, madeBefore } from '$lib/infra/remote/access/require.server'
 import { canAddArea } from '@grnyte/shared/entities/guidebook/area/permissions'
-import type { updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
+import type { createAreaSchema, updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
 import type { Conflict } from '@grnyte/shared/queue/queue'
 import { and, eq, isNull, not } from 'drizzle-orm'
 import { goneParent, loadParentArea, requireEditableArea } from '../lifecycle/guards.server'
 import { refreshAreaType } from '../model/area.server'
-import type { createAreaSchema } from '../model/dto'
 
 export type Refuse = (
   message: FormMessage,

@@ -7,7 +7,7 @@
   import { createFormStore } from '$lib/components/forms/core/store.svelte'
   import { noEditPermission } from '$lib/components/forms/seed/gate/gate'
   import { rowNid, rowRef } from '$lib/entities/device/deviceId.svelte'
-  import { createAreaSchema, type AreaFormInput } from '$lib/entities/guidebook/area/model/dto'
+  import { type AreaFormInput } from '$lib/entities/guidebook/area/model/dto'
   import { areaDetail } from '$lib/entities/guidebook/area/model/resources.svelte'
   import AreaFormFields from '$lib/entities/guidebook/area/write/AreaFormFields.svelte'
   import { createArea } from '$lib/entities/guidebook/area/write/writes'
@@ -15,6 +15,7 @@
   import { m } from '$lib/paraglide/messages'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { canAddArea } from '@grnyte/shared/entities/guidebook/area/permissions'
+  import { createAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
   import { checkRegionPermission, REGION_PERMISSION_EDIT } from '@grnyte/shared/entities/membership/region/permissions'
 
   const store = createFormStore(createAreaSchema)

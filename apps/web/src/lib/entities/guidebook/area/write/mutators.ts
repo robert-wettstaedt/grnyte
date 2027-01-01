@@ -1,10 +1,9 @@
 import * as z from '$lib/components/forms/validation/zod'
 import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
-import { updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
+import { createAreaSchema, updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
 import { defineMutator } from '@rocicorp/zero'
 import {
   addParkingSchema,
-  createAreaSchema,
   mergeAreasSchema,
   moveAreasSchema,
   restoreAreaSchema,

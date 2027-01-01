@@ -1,29 +1,15 @@
+import { areaIdsOf, areaToken } from '@grnyte/shared/entities/guidebook/area/areaIds'
+import { areaChain } from '@grnyte/shared/entities/guidebook/area/chain'
 import { refreshDeviceAreaType } from '@grnyte/shared/queue/deviceRemoval'
 import { nidOf, rowWhere } from '@grnyte/shared/queue/queue'
 import { removedUuidSql } from '@grnyte/shared/queue/removedRows'
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/web'
-import { areaIdsOf, areaToken } from '../guidebook/area/model/areaIds'
 import { destinationOrder } from '../guidebook/block/order/order'
 
 // A move's optimistic write, as the server's `moveAreasRow`, `moveBlocksRow` and `moveRoutesRow` write it;
 // `deviceMoves.server.test.ts` holds each to its handler. Ids are args: a serial or a device uuid.
 
 type Row = { nid: number; parent: null | number; uuid: string }
-
-/** The area chain from the top down, as the server's `areaAncestry`. */
-export async function areaChain(tx: Pick<Transaction, 'getOptional'>, areaNid: number) {
-  const chain: number[] = []
-  let current: null | number = areaNid
-  while (current != null && !chain.includes(current)) {
-    chain.unshift(current)
-    const area: null | { parent_fk: null | number } = await tx.getOptional(
-      'select parent_fk from areas where nid = ?',
-      [current],
-    )
-    current = area?.parent_fk ?? null
-  }
-  return chain
-}
 
 async function rows(tx: Transaction, table: string, parent: string, ids: readonly (number | string)[]) {
   const found: Row[] = []

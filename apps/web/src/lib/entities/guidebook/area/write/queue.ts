@@ -1,50 +1,9 @@
 import * as z from '$lib/components/forms/validation/zod'
 import { mergeAreasOnDevice } from '$lib/entities/device/deviceMerges'
 import { moveAreasOnDevice } from '$lib/entities/device/deviceMoves'
-import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '@grnyte/shared/queue/deviceRemoval'
-import { callerUser, deviceNid, rowWhere, type QueueEntry } from '@grnyte/shared/queue/queue'
-import { createEntry, mergeEntry, moveEntry } from '@grnyte/shared/queue/subject'
-import { createAreaSchema, mergeAreasSchema, moveAreasSchema } from '../model/dto'
-
-type Create = z.input<typeof createAreaSchema>
-
-/** Adding an area joins the device queue under its device id: it shows at once under its parent, marked. */
-export const areaCreateQueue: QueueEntry<Create> = {
-  apply: async (tx, args, account) => {
-    const value = z.parse(createAreaSchema, args)
-    const user = await callerUser(tx, account)
-    const [where, id] = rowWhere(value.parentFk)
-    const parent =
-      value.parentFk == null
-        ? undefined
-        : await tx.getOptional<{ nid: number }>(`select nid from areas where ${where}`, [id])
-    // Saving again after a refusal reuses its id; the refused row stays until the next checkpoint.
-    await tx.execute('delete from areas where id = ? and pending = 1', [value.uuid!])
-    await tx.execute(
-      `insert into areas (id, uuid, nid, pending, created_at, created_by, description, name, parent_fk, region_fk)
-       values (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)`,
-      [
-        value.uuid!,
-        value.uuid!,
-        deviceNid(),
-        new Date().toISOString(),
-        user.nid,
-        value.description || null,
-        value.name,
-        parent?.nid ?? (typeof value.parentFk === 'number' ? value.parentFk : null),
-        value.regionFk,
-      ],
-    )
-    if (parent != null) await refreshDeviceAreaType(tx, parent.nid)
-  },
-  ...createEntry('areas', 'parentFk'),
-  // Refused, it is saved again from its add form, with what waits on it.
-  reopen: async (args, _db, field) =>
-    args.parentFk && field !== 'parentFk' ? `/areas/${args.parentFk}/add` : `/areas/add?regionFk=${args.regionFk}`,
-}
-
-export const areaDeleteQueue = deleteEntry('areas')
-export const areaRestoreQueue = restoreEntry('areaId')
+import type { QueueEntry } from '@grnyte/shared/queue/queue'
+import { mergeEntry, moveEntry } from '@grnyte/shared/queue/subject'
+import { mergeAreasSchema, moveAreasSchema } from '../model/dto'
 
 /** An area move joins the device queue: the areas show under their new parent at once, marked until uploaded. */
 export const areaMoveQueue: QueueEntry<z.input<typeof moveAreasSchema>> = {

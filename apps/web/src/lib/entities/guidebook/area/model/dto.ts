@@ -1,10 +1,10 @@
-import { coordinate, deviceUuid, rowId } from '$lib/components/forms/validation/schemas'
+import { coordinate, rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Area } from '$lib/infra/db/schema/schema'
 import { areaActionSchema, updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
-import { boundedDegrees, rowIdFromString, stringToIntOptional } from '@grnyte/shared/forms/fields'
+import { boundedDegrees, rowIdFromString } from '@grnyte/shared/forms/fields'
 
 export interface AreaDetail extends AreaListItem {
   createdAt: Date | undefined
@@ -33,12 +33,6 @@ export interface AreaListItem {
   name: DisplayName
   type: 'area' | 'sector' | null
 }
-
-/** `areas.create`: the parent may be a row made offline, named by its uuid. */
-export const createAreaSchema = z.extend(areaActionSchema, {
-  parentFk: z.union([stringToIntOptional, z.uuid()]),
-  uuid: deviceUuid,
-})
 
 export const restoreAreaSchema = z.discriminatedUnion('mode', [
   z.object({
