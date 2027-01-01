@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2027-01-01
+skip_specs: true
+x-issue: 1940
+x-paths:
+  - apps/native/src/ascents/list/AscentList.tsx
