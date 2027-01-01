@@ -123,7 +123,7 @@ node scripts/slots/cli.mjs status           # who holds what
 
 ## The shared phone
 
-One real Android phone serves every session, and every checkout builds the same app id, so each handover replaces the installed app. Its data and login stay: before you return the phone, run `adb shell pm clear rocks.grnyte.dev` if you signed in against a stack of your own. Use it once for the first look at visible UI and once for the full matrix, after the code review is clean. Each time, `take phone` first ("Shared slots") and `release phone` after `phone.sh return`.
+One real Android phone serves every session, and every checkout builds the same app id, so each handover replaces the installed app. Its data and login stay: before you return the phone, run `adb shell pm clear rocks.grnyte.dev` if you signed in against a stack of your own. Use it once for the first look at visible UI and once for the full matrix, after the code review is clean, and besides that only to look at other apps when the user asked for it (`/ux-research`). Each time, `take phone` first ("Shared slots") and `release phone` after `phone.sh return`.
 
 ```sh
 .agents/skills/grnyte-verify-native/phone.sh take <metro port> [build.apk] [port...]

@@ -95,12 +95,10 @@ From the repo root:
 
 ## UI
 
-- **Guidelines first.** Before building or changing UI, open the pages on it in Apple's Human Interface Guidelines and
-  in Material 3 (`m3.material.io`, never Material 1 or 2), pictures included. For a Material component that is its
-  overview, specs and guidelines: the overview says when its look changed, and Compose can still default to the old
-  one. Search summaries do not count. Use a browser: a plain fetch of Material's site returns only the title. The
-  first sketch or plan the user sees has a table of the pages opened, as links, and every point where the design
-  differs from them. No table: the design is not ready to build. This rule stands only here; other docs point to it.
+- **Research first.** Before building, changing or proposing UI, run `/ux-research`: Apple's and Material's guidelines
+  and Nielsen Norman Group, then how well-known apps solve it. The first sketch or plan the user sees has its table of
+  the pages opened and every point where the design differs from them. No table: the design is not ready to build. How
+  to research stands only in the skill.
 - **Native first.** Before building a control, look for it in this order: Expo Router's native navigation
   (stacks, tabs, sheets), `@expo/ui` universal components, `@expo/ui` SwiftUI or Jetpack Compose components,
   React Native core, and only then something custom. The `expo-ui`, `expo-native-ui`, `expo-router`,
