@@ -353,6 +353,8 @@ describe('network', () => {
     if (first != null) network(first, true)
     app.start('a')
     await expect.poll(() => streams.length).toBe(1)
+    // The service sees the stream before the database counts as connected.
+    await expect.poll(() => app.database()?.connected).toBe(true)
   }
 
   it('connects again when the state changes, over new connections, and not when it is told again', async () => {

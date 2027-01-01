@@ -67,5 +67,6 @@ describe('sheet', () => {
         .stats()
       expect(strip.channels[0].max - strip.channels[0].min).toBeGreaterThan(100)
     }
-  })
+    // Drawing the pictures takes over 4 seconds on a CI machine.
+  }, 30_000)
 })

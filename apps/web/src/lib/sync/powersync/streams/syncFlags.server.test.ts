@@ -337,6 +337,8 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
   })
 
   it('spreads more work than one run may do over a few runs, none over 0.8 s', async () => {
+    // Keys that earlier tests left are older and would take the runs counted below.
+    while ((await workerRun()) > 0);
     const seededRegions: SeededRegion[] = []
     for (let i = 0; i < 12; i++) {
       const c = await seeded()
@@ -345,23 +347,37 @@ describe.skipIf(!reachable)('concurrent writers and the worker', () => {
       seededRegions.push(c)
     }
     const regions = seededRegions.map((c) => c.region)
-    const timings: number[] = []
-    for (let run = 0; run < 30; run++) {
-      const started = Date.now()
-      await sql
-        .begin(async (tx) => {
-          await tx`set local statement_timeout = '800ms'`
-          await workerRun(tx as unknown as Db)
-        })
-        .catch(() => {})
-      timings.push(Date.now() - started)
-      const [{ left }] = await sql<{ left: number }[]>`
-        select count(*)::int as left from sync_internal.sync_flag_queue where region_fk = any(${regions})`
-      if (left === 0) break
+    // 0.1 s more per key: on a fast machine too, a worker that takes all twelve in one run is over its time.
+    await sql`
+      create function public.__flags_slow() returns trigger language plpgsql as $$
+      begin perform pg_sleep(0.1); return null; end $$`
+    await sql`
+      create trigger __flags_slow after delete on sync_internal.sync_flag_queue
+      for each statement execute function public.__flags_slow()`
+    // Only the database times the worker's statement: a clock here would also count opening and commit.
+    const stopped: string[] = []
+    try {
+      for (let run = 1; run <= 30; run++) {
+        await sql
+          .begin(async (tx) => {
+            await tx`set local statement_timeout = '800ms'`
+            await workerRun(tx as unknown as Db)
+          })
+          .catch((error: { code?: string }) => {
+            if (error.code !== '57014') throw error
+            stopped.push(`run ${run} was stopped at 800 ms`)
+          })
+        const [{ left }] = await sql<{ left: number }[]>`
+          select count(*)::int as left from sync_internal.sync_flag_queue where region_fk = any(${regions})`
+        if (left === 0) break
+      }
+    } finally {
+      await sql`drop trigger __flags_slow on sync_internal.sync_flag_queue`
+      await sql`drop function public.__flags_slow()`
     }
     const windows = await Promise.all(seededRegions.map((c) => windowOf(c.region, 'ascent')))
 
-    expect(Math.max(...timings)).toBeLessThan(800)
+    expect(stopped).toEqual([])
     expect(windows.map((ids) => ids.length)).toEqual(seededRegions.map(() => 100))
   }, 120_000)
 
