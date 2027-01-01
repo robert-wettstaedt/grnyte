@@ -13,7 +13,7 @@ Read `apps/native/AGENTS.md` first, because it does not load by itself. Its sect
 
 - iOS: simulator first. Ask for a real iPhone only for what it cannot show.
 - Android is checked on a real phone, never on an emulator.
-- Simulators and phones are shared between agent sessions. Say when you are done with them.
+- Simulators, the phone and the build are shared between agent sessions: take and release them as "Shared slots" says.
 - A running app may be older than the source, so rebuild or reload before judging it.
 - Logins live in memory (`dev-test-login`), not here.
 - Use real interactions: taps and gestures through the tools, never injected events.
@@ -93,26 +93,44 @@ adb shell settings put secure accessibility_enabled 1
 - Check that each control says its label, role and state, that nothing decorative is read, and that activating it does what a tap does.
 - Afterwards switch "Display speech output" off by hand and check that it is off. `phone.sh return` switches TalkBack itself off, but not this.
 
+## Shared slots
+
+`node scripts/slots/cli.mjs` gives the phone, each shared simulator, the native build (Gradle, Xcode, `expo run`, `pod install`) and the full check to one session at a time. Metro, bundling and single test files need no slot.
+
+```sh
+node scripts/slots/cli.mjs take <slot>      # in the background, it wakes you once the slot is yours: build, phone, or a kind of simulator such as iphone
+node scripts/slots/cli.mjs keep <slot>      # at least every 10 minutes while you hold it, also during a build or while you wait for another slot
+node scripts/slots/cli.mjs release <slot>   # as soon as you are done
+node scripts/slots/cli.mjs status           # who holds what
+```
+
+- **Order:** `build`, then one simulator, then `phone`. To take an earlier one or another simulator, release what comes later first, or two sessions wait for each other. After every wait, `keep` what you already held before you touch it: it may be gone.
+- **Build:** run `keep build 30` in the background, and `keep` the simulator right before an iOS build starts. Start the build as a call of its own. Release `build` when it is done, before you wait for the phone.
+- **A `keep` that fails** means the slot is no longer yours: stop using the device, and take it again before you go on. Use the name that `take` printed, not the kind.
+- **Simulators:** use a shared one, by the UDID that `take` printed, for `attach` too. Create one of your own (`grnyte-<issue>`, "Cleaning up") only when the owner asks for it, because the script's limit does not count it. Report a kind that the script does not have as not checked.
+- **A shared simulator** may still have the last holder's settings. After the take, boot it and set the baseline, always by UDID, because `booted` can mean another session's: light, default text, portrait, an iPhone Duo open, and your own Metro port. Install your build over the one that is there. Before the release, sign out if you signed in against a stack of your own, put the settings back and run `xcrun simctl shutdown <UDID>`. Never erase or delete it.
+- **Reviewers and other subagents** share your slots. Take the device before you start one and give it the slot's name, the UDID and the Metro port. It repeats `keep` while it drives and never takes or releases a slot. For the next device of the matrix it reports back, you swap the slot and resume it. One subagent at a time uses a device.
+
 ## Build and run
 
-- One native build runs at a time across agent sessions (Gradle, Xcode, `expo run`, `pod install`), and so does one full check. Metro, bundling and single test files run in parallel. Where your instructions name the slot script, `node scripts/slots/cli.mjs take build` in the background wakes you once the build is yours. Keep it with `keep build 30` in the background, start the build as a call of its own, then `release build`. The phone and the simulators work the same way (`take phone`, `take iphone`), but with a single `keep phone` at least every 10 minutes, and `phone.sh return --force` clears up after a phone holder that is gone. Otherwise ask the coordinator before you start and say when you are done.
+- Take the `build` slot first ("Shared slots").
 - Run `./gradlew app:assembleDebug …`, `npx expo run:ios …`, `adb install …`, `adb reverse …` and `phone.sh …` each as its own command, typed that way. A sandbox exception applies only when it covers every command in the call, and a permission rule matches the text as typed, so with `cd <dir> &&`, a pipe, a redirect or an env prefix the call stays sandboxed or stops on a prompt. Before `expo run:ios` an env prefix such as `CI=1` was fine. Change folder in a call of its own, in a worktree shell with `builtin cd -q <absolute path>`.
 - Android: in `apps/native/android`, `./gradlew app:assembleDebug -PreactNativeArchitectures=arm64-v8a --offline --no-daemon`. A reused Gradle daemon does not find `node`, and `--offline` works once the dependencies are cached. The APK lands in `app/build/outputs/apk/debug/`.
-- iOS: `npx expo run:ios --device <UDID> --no-bundler`, on a simulator of your own ("Cleaning up" has its name). Run it as a background task, which keeps the output a redirect would. Sandboxed, devicectl and the Swift package manager fail. The simulator tool's `build` action always refuses with "strict sandbox": expected, not a reason to stop.
+- iOS: `npx expo run:ios --device <UDID> --no-bundler`, on the simulator you hold. Run it as a background task, which keeps the output a redirect would. Sandboxed, devicectl and the Swift package manager fail. The simulator tool's `build` action always refuses with "strict sandbox": expected, not a reason to stop.
 - A debug build loads its JavaScript from Metro, and its env with it, so a JavaScript-only change needs Metro restarted and the app relaunched, not a build, and only Metro needs `EXPO_NO_DOTENV=1`. Point the app at your Metro:
   - Android asks the phone's port 8081: `adb reverse tcp:8081 tcp:<your port>`.
   - iOS: `xcrun simctl launch --terminate-running-process <UDID> rocks.grnyte.dev -RCT_jsLocation localhost:<your port>`, which can hang while the Mac is busy. To keep the port across launches: `xcrun simctl spawn <UDID> defaults write rocks.grnyte.dev RCT_jsLocation localhost:<your port>`, then relaunch, and `defaults delete` it afterwards.
 
 ## The shared phone
 
-One real Android phone serves every session, and every checkout builds the same app id, so each handover replaces the installed app. Its data and login stay: before you return the phone, run `adb shell pm clear rocks.grnyte.dev` if you signed in against a stack of your own. Use it once for the first look at visible UI and once for the full matrix, after the code review is clean. Ask for it first each time.
+One real Android phone serves every session, and every checkout builds the same app id, so each handover replaces the installed app. Its data and login stay: before you return the phone, run `adb shell pm clear rocks.grnyte.dev` if you signed in against a stack of your own. Use it once for the first look at visible UI and once for the full matrix, after the code review is clean. Each time, `take phone` first ("Shared slots") and `release phone` after `phone.sh return`.
 
 ```sh
 .agents/skills/grnyte-verify-native/phone.sh take <metro port> [build.apk] [port...]
-.agents/skills/grnyte-verify-native/phone.sh return   # --force returns it for a session that is gone
+.agents/skills/grnyte-verify-native/phone.sh return   # --force: you hold the phone slot, and the session before you did not return it
 ```
 
-`take` refuses unless this checkout's Metro answers on the port. It saves display size, density, font scale, rotation, night mode, the screen-reader settings and the port mappings on the phone, points the phone's 8081 at your Metro, maps each further port to itself (API, auth, sync), installs the APK if you pass one and wakes the phone. `return` puts all of it back and switches the display off. Then say the phone is free.
+`take` refuses unless this checkout's Metro answers on the port. It saves display size, density, font scale, rotation, night mode, the screen-reader settings and the port mappings on the phone, points the phone's 8081 at your Metro, maps each further port to itself (API, auth, sync), installs the APK if you pass one and wakes the phone. `return` puts all of it back and switches the display off.
 
 - A build from before #1421 restarts the whole React app when density or font scale changes; a newer one keeps running.
 - The phone holds all background jobs ("Force all apps standby: true" in `dumpsys jobscheduler`): `cmd jobscheduler run -f` leaves a job waiting until the app is exempted for a moment with `cmd deviceidle tempwhitelist`. After `am kill`, WorkManager treats the first start as a force-stop and only reschedules, so run the job a second time in that process.
@@ -121,7 +139,7 @@ One real Android phone serves every session, and every checkout builds the same 
 
 ## Cleaning up
 
-Name what you create after the issue, or nobody can tell later whose it is: `grnyte-<issue>`, or `grnyte-<issue>-<role>` when there are several. That covers simulators (`xcrun simctl create grnyte-<issue> "<device type>"`), Docker containers, networks, volumes and image tags, and files in the temp folder. While an issue has two worktrees, use the worktree's name in place of the number.
+Name what you create after the issue, or nobody can tell later whose it is: `grnyte-<issue>`, or `grnyte-<issue>-<role>` when there are several. That covers simulators of your own (`xcrun simctl create grnyte-<issue> "<device type>"`), Docker containers, networks, volumes and image tags, and files in the temp folder. While an issue has two worktrees, use the worktree's name in place of the number.
 
 ```sh
 .agents/skills/grnyte-verify-native/cleanup.sh list <issue>     # what is there, with sizes; deletes nothing

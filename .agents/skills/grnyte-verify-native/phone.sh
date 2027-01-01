@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Take the shared Android phone for this checkout, and return it as it was.
+# First get the phone slot: node scripts/slots/cli.mjs take phone
 #   phone.sh take <metro-port> [build.apk] [port...]   phone.sh return [--force]
 set -euo pipefail
 
@@ -8,6 +9,7 @@ APP=rocks.grnyte.dev
 # The state lives on the phone, so any checkout can return it.
 STATE=/data/local/tmp/grnyte-phone.state
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+SLOTS='node scripts/slots/cli.mjs'
 
 die() { echo "phone: $*" >&2; exit 1; }
 # The one real device, never an emulator: its settings are someone's daily ones.
@@ -43,7 +45,7 @@ take() {
   [ "$served" = "$ROOT/apps/native" ] ||
     die "port $metro serves '${served:-nothing}', not $ROOT/apps/native. Start this checkout's Metro there."
 
-  if phone test -e "$STATE"; then die "taken by $(owner). Ask for it; do not return it for them."; fi
+  if phone test -e "$STATE"; then die "not returned by $(owner). If you hold the phone slot, run 'phone.sh return --force' first. If not: $SLOTS take phone"; fi
 
   # One assignment per read: a failed read stops here and never becomes saved state.
   local size density font rotation night services enabled reverse
@@ -72,7 +74,7 @@ take() {
 give_back() {
   phone test -e "$STATE" || die "nothing to return: no state on the phone"
   [ "$(owner)" = "$(basename "$ROOT")" ] || [ "${1:-}" = --force ] ||
-    die "taken by $(owner), not this checkout. 'phone.sh return --force' returns it for a session that is gone."
+    die "taken by $(owner), not this checkout. Only if you hold the phone slot: 'phone.sh return --force'."
   local state
   state=$(phone cat "$STATE")
   get() { echo "$state" | sed -n "s/^$1=//p"; }
@@ -89,7 +91,11 @@ give_back() {
   get reverse | while read -r from to; do adb reverse "$from" "$to" >/dev/null; done
   phone rm "$STATE"
   phone input keyevent KEYCODE_SLEEP
-  echo "phone: returned. Tell the coordinator the phone is free."
+  if [ "${1:-}" = --force ]; then
+    echo "phone: returned for $(get owner). Now take it: phone.sh take <metro-port>"
+  else
+    echo "phone: returned. When your session is done with it: $SLOTS release phone"
+  fi
 }
 
 case ${1:-} in

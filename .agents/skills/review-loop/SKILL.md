@@ -69,7 +69,8 @@ session does not know them, use `general-purpose`.
   check that functions and types the change adds side by side share shape, parameter types, naming and error
   behaviour. Then the module rules of the root AGENTS.md: report a module the change adds or grows that holds
   unrelated concerns, and modules merged to keep a folder under its limit.
-- **drive** (`drive-reviewer`): For `apps/native`, load `/grnyte-verify-native` and run its matrix on the simulators.
+- **drive** (`drive-reviewer`): For `apps/native`, load `/grnyte-verify-native` and run its matrix on `<device: slot name,
+  UDID or serial, Metro port>`, then report back for the next device (the session takes it first, "Shared slots" there).
   Otherwise load `/grnyte-verify` and drive every affected screen at 375x667 and 1280x800, both themes, en and de.
   Judge the design too: hierarchy, spacing and alignment consistent with neighbouring screens, and the AGENTS.md rules
   on transitions, layout shift and page chrome. In every round, save a screenshot of each screen or state whose UI the
