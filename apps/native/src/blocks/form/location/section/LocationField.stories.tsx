@@ -11,21 +11,28 @@ const SPOT: Spot = { estimated: false, lat: 47.9959, long: 7.8522 }
 const nothing = () => undefined
 
 const meta = {
-  args: { at: SPOT, imperial: false, locating: false, onChange: nothing, onLocate: nothing, onPick: nothing },
+  args: { imperial: false, locating: false, onChange: nothing, onLocate: nothing, onPick: nothing, value: SPOT },
   component: LocationField,
   decorators: [withMedia],
   // The rows work, as in the form.
   render: function Render(args) {
-    const [at, setAt] = useState(args.at)
+    const [at, setAt] = useState(args.value)
+    if (args.waiting) {
+      return (
+        <FormBody busy={false}>
+          <LocationField {...args} />
+        </FormBody>
+      )
+    }
     return (
       <FormBody busy={false} moves={at == null ? 0 : 1}>
         <LocationField
           {...args}
-          at={at}
           moves
           onChange={setAt}
           onLocate={() => setAt(SPOT)}
           onPick={() => setAt(SPOT)}
+          value={at ?? null}
         />
       </FormBody>
     )
@@ -36,9 +43,11 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Set: Story = {}
-export const RoughGuess: Story = { args: { at: { ...SPOT, estimated: true } } }
-export const None: Story = { args: { at: null } }
-export const Locating: Story = { args: { at: null, locating: true } }
+export const RoughGuess: Story = { args: { value: { ...SPOT, estimated: true } } }
+export const None: Story = { args: { value: null } }
+/** Not read yet. */
+export const Waiting: Story = { args: { value: undefined, waiting: true } }
+export const Locating: Story = { args: { locating: true, value: null } }
 export const Refused: Story = {
   decorators: [
     (Story) => (
@@ -68,7 +77,7 @@ export const Conflict: Story = {
     const [at, other] = side === 'mine' ? [SPOT, OTHER] : [OTHER, SPOT]
     return (
       <FormBody busy={false}>
-        <LocationField {...args} at={at} conflict={conflictOf(side, other, setSide)} moves />
+        <LocationField {...args} conflict={conflictOf(side, other, setSide)} moves value={at} waiting={false} />
       </FormBody>
     )
   },
@@ -87,7 +96,7 @@ export const ConflictLate: Story = {
     const [at, other] = side === 'mine' ? [SPOT, late] : [OTHER, SPOT]
     return (
       <FormBody busy={false}>
-        <LocationField {...args} at={at} conflict={conflictOf(side, other, setSide)} moves />
+        <LocationField {...args} conflict={conflictOf(side, other, setSide)} moves value={at} waiting={false} />
       </FormBody>
     )
   },

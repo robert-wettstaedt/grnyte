@@ -5,7 +5,7 @@ import { useCheck } from '../check/useCheck'
 import { FieldRow } from './FieldRow.android'
 
 /** As `ToggleField.tsx`: Material's checkbox, because a form applies it with its action. The whole row takes the tap. */
-export function ToggleField(props: FieldProps<boolean>) {
+export function ToggleField(props: FieldProps<boolean> & { value: boolean }) {
   const { label, name, onChange, value } = props
   const { failed, note } = useCheck(props)
   return (

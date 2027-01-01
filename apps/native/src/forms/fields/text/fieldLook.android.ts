@@ -28,6 +28,10 @@ export function useFieldLook(failed: boolean) {
       borderTopRightRadius: top,
     },
     colors: {
+      disabledContainerColor: NONE,
+      disabledIndicatorColor: NONE,
+      disabledLabelColor: onSurfaceVariant,
+      disabledSupportingTextColor: onSurfaceVariant,
       errorContainerColor: NONE,
       errorIndicatorColor: NONE,
       focusedContainerColor: NONE,

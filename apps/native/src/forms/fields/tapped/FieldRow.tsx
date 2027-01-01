@@ -25,12 +25,14 @@ export type FieldRowProps = {
   label?: string
   name: string
   note?: string
+  /** No control says the note as its hint, so the note is read itself. */
+  plain?: boolean
   /** The longest note there can be. Its height is kept free, but not in large text, where that would be a hole. */
   room?: string
 }
 
 /** A row of the form's group on iPhone: label, control, and the field's last line below them over the full width. */
-export function FieldRow({ below, children, failed, label, name, note, room }: FieldRowProps) {
+export function FieldRow({ below, children, failed, label, name, note, plain, room }: FieldRowProps) {
   const colors = useTheme()
   const { fontScale, height } = useWindowDimensions()
   const large = fontScale > LARGE_TEXT
@@ -76,7 +78,7 @@ export function FieldRow({ below, children, failed, label, name, note, room }: F
             modifiers={[
               accessibilityIdentifier(`${name}-note`),
               // The control says it as its hint.
-              accessibilityHidden(),
+              accessibilityHidden(!plain),
               // Large text loses its last line otherwise.
               fixedSize({ horizontal: false, vertical: true }),
               font({ textStyle: 'footnote' }),

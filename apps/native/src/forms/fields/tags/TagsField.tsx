@@ -1,11 +1,11 @@
 import { allTags } from '@grnyte/shared/entities/membership/region/tags'
 import { m } from '../../../paraglide/messages'
+import { heldOf, type Held } from '../check/fieldProps'
 import { PageField } from '../page/PageField'
 
-interface Props {
+type Props = Held<readonly string[]> & {
   /** Opens the page that `TagsPage` stands on. */
   onOpen: () => void
-  value: readonly string[]
   /** As `PageField`'s. */
   version?: string
 }
@@ -17,7 +17,7 @@ export const TagsField = ({ onOpen, value, version }: Props) => (
     name="tags"
     onOpen={onOpen}
     optional
-    value={allTags([value]).join(', ')}
     version={version}
+    {...heldOf(value, (tags) => allTags([tags]).join(', '))}
   />
 )

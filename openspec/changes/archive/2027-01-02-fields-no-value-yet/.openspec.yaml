@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1989
+x-paths:
+  - apps/native/src/ascents/form/**
+  - apps/native/src/blocks/form/**
+  - apps/native/src/forms/**
+  - apps/native/src/route/form/**

@@ -25,3 +25,5 @@ export const Filled: Story = {}
 export const Empty: Story = { args: { value: undefined } }
 export const EmptyInAConflict: Story = { args: { conflicting: true, value: undefined } }
 export const Required: Story = { args: { optional: false } }
+/** Not read yet. */
+export const Waiting: Story = { args: { spoken: '', value: undefined, waiting: true } }

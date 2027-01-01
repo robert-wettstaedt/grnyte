@@ -13,7 +13,7 @@ import { tileRows, type AscentTypeFieldProps } from './ascentTypes'
 
 /** As `AscentTypeField.tsx`. Material's segmented button swaps the icon of the chosen one for a check mark. */
 export function AscentTypeField(props: AscentTypeFieldProps) {
-  const { name, onChange, optional, value } = props
+  const { name, onChange, optional, value, waiting } = props
   const label = m.ascents_form_typeLabel()
   const colors = useTheme()
   const row = useRow(name)
@@ -50,6 +50,7 @@ export function AscentTypeField(props: AscentTypeFieldProps) {
                   accessibilityLabel={word}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: chosen }}
+                  disabled={waiting}
                   onPress={() => onChange(chosen && optional ? undefined : type)}
                   ripple={{ color }}
                   style={[styles.tile, rows.length === 4 && styles.wide]}

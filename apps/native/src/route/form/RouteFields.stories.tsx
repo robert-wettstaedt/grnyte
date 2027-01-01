@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
 import { useStoryConflicts } from '../../forms/conflict/story.harness'
+import { useLate } from '../../forms/edit/state/late.harness'
 import { FONT_LADDER } from '../../forms/fields/grade/fixture'
 import { FormBody } from '../../forms/FormBody'
 import type { RouteValues } from './device/values'
@@ -56,7 +57,7 @@ const meta = {
         <FormBody busy={false}>
           <RouteFields
             {...args}
-            onChange={(change) => setValues((current) => ({ ...current, ...change }))}
+            onChange={(change) => setValues((current) => current && { ...current, ...change })}
             onGuide={() => setGuide(true)}
             values={values}
           />
@@ -77,7 +78,7 @@ export const WithoutTags: Story = { args: { hasTags: false, values: EMPTY } }
 
 /** The form after a refused save. The choices work, and each version keeps what is changed. */
 const conflicting = (fields: Field[]): Story => ({
-  render: function Conflicting({ values: initial, ...args }) {
+  render: function Conflicting({ values: initial = FILLED, ...args }) {
     const { subtitle, ...form } = useStoryConflicts(initial, fields, THEIRS)
     return (
       <FormBody busy={false} subtitle={subtitle}>
@@ -88,3 +89,16 @@ const conflicting = (fields: Field[]): Story => ({
 })
 export const Conflicts = conflicting(['name', 'description', 'gradeFk', 'rating', 'firstAscentYear'])
 export const YearConflict = conflicting(['firstAscentYear'])
+/** Not read yet. */
+export const Waiting: Story = { args: { values: undefined } }
+/** Read after three seconds. */
+export const Arriving: Story = {
+  render: function Arriving(args) {
+    const values = useLate(FILLED)
+    return (
+      <FormBody busy={false}>
+        <RouteFields {...args} values={values} />
+      </FormBody>
+    )
+  },
+}

@@ -21,3 +21,7 @@ export const Hint: Story = { args: { hint: 'Beta, conditions, who you climbed wi
 /** The chosen one of two versions is empty. */
 export const EmptyVersion: Story = { args: { conflicting: true, other: LINES } }
 export const Missing: Story = { args: { optional: false }, decorators: [pressed] }
+/** Not read yet. */
+export const Waiting: Story = {
+  args: { hint: 'Beta, conditions, who you climbed with', value: undefined, waiting: true },
+}

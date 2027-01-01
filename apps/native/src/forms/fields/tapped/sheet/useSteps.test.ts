@@ -7,7 +7,7 @@ import { draw } from './hook.harness'
 import { useSteps } from './useSteps'
 
 /** A grade in a form that holds it. Each press is drawn before the next one, unless they are `fast`. */
-function grade(first: number | undefined, props: Partial<GradeFieldProps> = {}) {
+function grade(first: number | undefined, props: Partial<Pick<GradeFieldProps, 'grades' | 'scale' | 'start'>> = {}) {
   let value = first
   let steps!: ReturnType<typeof useSteps>
   const onChange = (id: number | undefined) => void (value = id)

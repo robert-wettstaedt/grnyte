@@ -49,7 +49,11 @@ const refusedFor = (...fields: string[]): Saved => ({
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /** A form on a row that the device and the server change under it. */
-function start(row: null | Row = { pending: null, values: FIRST }, refused?: Refused<Route>) {
+function start(
+  row: null | Row = { pending: null, values: FIRST },
+  refused?: Refused<Route>,
+  state: 'ready' | 'waiting' = 'ready',
+) {
   let live = row
   let seed = row?.values
   let form!: ReturnType<typeof useEditForm<Route>>
@@ -66,7 +70,7 @@ function start(row: null | Row = { pending: null, values: FIRST }, refused?: Ref
         ) as Partial<Route>,
       save,
       seed,
-      state: 'ready',
+      state,
     })
   })
   return {
@@ -180,4 +184,15 @@ it('asks nothing on leaving a reopened edit that only took something over', () =
   expect(guard.asks).toBe(false)
   change({ text: 'Mine' })
   expect(guard.asks).toBe(true)
+})
+
+it('shows a refusal only once it shows the values it is about', () => {
+  const at = { code: 'refused', field: 'name', known: true, message: 'Taken' }
+  const refused = {
+    form: { choices: [], seed: FIRST, values: FIRST },
+    reason: { at },
+    refusal: {},
+  } as unknown as Refused<Route>
+  expect(start(undefined, refused, 'waiting').form()).toMatchObject({ refusal: undefined, state: 'waiting' })
+  expect(start(undefined, refused).form()).toMatchObject({ refusal: at, state: 'ready' })
 })

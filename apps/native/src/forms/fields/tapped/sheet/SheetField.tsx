@@ -34,7 +34,7 @@ import { useSheet } from './useSheet'
 
 /** A row that shows a value and opens the sheet it is set and cleared in. */
 export function SheetField<Value>(props: SheetFieldProps<Value>) {
-  const { children, conflicting, label, name, picker, room, value } = props
+  const { children, conflicting, label, name, picker, room, value, waiting } = props
   const colors = useTheme()
   const { canClear, clear, failed, note, onPick, open, openings, setOpen, show, shown } = useSheet(props)
   const row = useRowKey(failed)
@@ -42,6 +42,27 @@ export function SheetField<Value>(props: SheetFieldProps<Value>) {
   // On its side an iPhone shows every sheet over the whole screen, and the calendar is higher than that.
   const low = useWindowSize().height === 'compact'
   const control = <Fragment key={openings}>{picker(onPick)}</Fragment>
+  const content = (
+    <FieldRow failed={failed} label={label} name={name} note={note} plain={waiting} room={room}>
+      {empty && !waiting && (
+        <Text modifiers={[foregroundStyle(conflicting ? colors.muted : colors.tint)]}>{shown}</Text>
+      )}
+      {!empty && children}
+      {!empty && children == null && (
+        // As the system draws the date of its compact picker.
+        <Text
+          modifiers={[
+            padding({ horizontal: 12, vertical: 6 }),
+            background(PlatformColor('tertiarySystemFill'), shapes.capsule()),
+          ]}
+        >
+          {shown}
+        </Text>
+      )}
+    </FieldRow>
+  )
+  // Not a disabled button, whose texts the system pales. There is nothing to open.
+  if (waiting) return content
   return (
     <BottomSheet
       anchor={
@@ -58,21 +79,7 @@ export function SheetField<Value>(props: SheetFieldProps<Value>) {
           ]}
           onPress={show}
         >
-          <FieldRow failed={failed} label={label} name={name} note={note} room={room}>
-            {empty && <Text modifiers={[foregroundStyle(conflicting ? colors.muted : colors.tint)]}>{shown}</Text>}
-            {!empty && children}
-            {!empty && children == null && (
-              // As the system draws the date of its compact picker.
-              <Text
-                modifiers={[
-                  padding({ horizontal: 12, vertical: 6 }),
-                  background(PlatformColor('tertiarySystemFill'), shapes.capsule()),
-                ]}
-              >
-                {shown}
-              </Text>
-            )}
-          </FieldRow>
+          {content}
         </Button>
       }
       fitToContents

@@ -18,3 +18,5 @@ export const Redpoint: Story = { args: { value: 'redpoint' } }
 export const Attempt: Story = { args: { value: 'attempt' } }
 export const Repeat: Story = { args: { value: 'repeat' } }
 export const Required: Story = { decorators: [pressed] }
+/** Not read yet. */
+export const Waiting: Story = { args: { value: undefined, waiting: true } }

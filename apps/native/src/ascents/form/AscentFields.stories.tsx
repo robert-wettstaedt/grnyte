@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
 import { useStoryConflicts } from '../../forms/conflict/story.harness'
+import { useLate } from '../../forms/edit/state/late.harness'
 import { FONT_LADDER } from '../../forms/fields/grade/fixture'
 import { FormBody } from '../../forms/FormBody'
 import { RouteLine } from '../../route/RouteLine'
@@ -46,7 +47,7 @@ const meta = {
       <FormBody about={ROUTE} busy={false}>
         <AscentFields
           {...args}
-          onChange={(change) => setValues((current) => ({ ...current, ...change }))}
+          onChange={(change) => setValues((current) => current && { ...current, ...change })}
           values={values}
         />
       </FormBody>
@@ -78,3 +79,16 @@ export const Conflicts = conflicting(['type', 'gradeFk', 'rating', 'dateTime', '
 export const GradeConflict = conflicting(['gradeFk'])
 export const TemperatureConflict = conflicting(['temperature'])
 export const EmptiedConflicts = conflicting(['gradeFk', 'rating', 'temperature', 'humidity'], EMPTIED)
+/** Not read yet. */
+export const Waiting: Story = { args: { values: undefined } }
+/** Read after three seconds. */
+export const Arriving: Story = {
+  render: function Arriving(args) {
+    const values = useLate(FILLED)
+    return (
+      <FormBody about={ROUTE} busy={false}>
+        <AscentFields {...args} values={values} />
+      </FormBody>
+    )
+  },
+}

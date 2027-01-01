@@ -6,7 +6,7 @@ import { emptyWord, type SheetFieldProps } from './sheet'
 
 /** What both platforms' `SheetField` does: what the row says, whether the sheet is open, and what it does to the field. */
 export function useSheet<Value>(props: SheetFieldProps<Value>) {
-  const { conflicting, onChange, onOpen, optional, spoken, value } = props
+  const { conflicting, onChange, onOpen, optional, spoken, value, waiting } = props
   const { failed, note } = useCheck(props)
   const [open, setOpen] = useState(false)
   useEntering(props.name, open)
@@ -29,6 +29,7 @@ export function useSheet<Value>(props: SheetFieldProps<Value>) {
     openings,
     setOpen,
     show: () => {
+      if (waiting) return
       // As in `Sheet`.
       Keyboard.dismiss()
       setCleared(false)
@@ -36,6 +37,6 @@ export function useSheet<Value>(props: SheetFieldProps<Value>) {
       onOpen?.()
       setOpen(true)
     },
-    shown: value == null ? emptyWord(conflicting) : spoken,
+    shown: waiting ? '' : value == null ? emptyWord(conflicting) : spoken,
   }
 }

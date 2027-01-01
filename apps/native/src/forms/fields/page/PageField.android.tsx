@@ -10,7 +10,7 @@ import { usePageField } from './usePageField'
 
 /** As `PageField.tsx`, in the look of Material's filled field. */
 export function PageField(props: PageFieldProps) {
-  const { label, name, onOpen } = props
+  const { label, name, onOpen, waiting } = props
   const colors = useTheme()
   // Compose drops its fades with the system's animations, which would leave a gap between the two texts.
   const { failed, hidden, note, room, text } = usePageField(props, !useReducedMotion())
@@ -19,7 +19,7 @@ export function PageField(props: PageFieldProps) {
       below={Boolean(text || room)}
       failed={failed}
       label={label}
-      modifiers={[clickable(onOpen), testID(name)]}
+      modifiers={[...(waiting ? [] : [clickable(onOpen)]), testID(name)]}
       name={name}
       note={note}
     >
@@ -44,7 +44,7 @@ export function PageField(props: PageFieldProps) {
             ))}
         </Box>
       )}
-      <Icon source={nativeIcon('chevron-right') as number} tint={colors.muted} />
+      {!waiting && <Icon source={nativeIcon('chevron-right') as number} tint={colors.muted} />}
     </FieldRow>
   )
 }

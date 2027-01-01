@@ -1,4 +1,4 @@
-import type { FieldProps } from '../check/fieldProps'
+import type { FieldProps, Held } from '../check/fieldProps'
 import type { SheetValueProps } from '../tapped/sheet/sheet'
 
 export type NumberFieldProps = PlainNumberProps | StepNumberProps
@@ -22,7 +22,8 @@ export type StepNumberProps = Shared &
     unit?: string
   }
 
-type Shared = FieldProps<number | undefined> & {
-  max: number
-  min: number
-}
+type Shared = FieldProps<number | undefined> &
+  Held<number | undefined> & {
+    max: number
+    min: number
+  }

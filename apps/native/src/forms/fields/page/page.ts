@@ -1,5 +1,5 @@
 import type { Ref } from 'react'
-import type { FieldProps } from '../check/fieldProps'
+import type { FieldProps, Held } from '../check/fieldProps'
 
 export type Clearing = { clear: () => void }
 
@@ -11,7 +11,7 @@ export type PageFieldProps = Omit<FieldProps<string>, 'onChange'> & {
   other?: string
   /** Which version `value` is: a change of it fades. */
   version?: string
-}
+} & Held<string>
 
 export type TextPageProps = {
   /** Empties the text, which only the first `value` is written to. */

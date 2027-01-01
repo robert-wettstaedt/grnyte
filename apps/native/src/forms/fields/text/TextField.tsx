@@ -52,7 +52,7 @@ const NO_INSETS = { bottom: 0, leading: 0, top: 0, trailing: 0 }
 
 /** A row of the form's group: the small label, the text below it and its note. A tap anywhere on it starts typing. */
 export function TextField(props: TextFieldProps) {
-  const { kind = 'text', label, name, value } = props
+  const { kind = 'text', label, name, value = '', waiting = false } = props
   const placeholder = promptOf(props)
   const colors = useTheme()
   const text = useNativeState(value)
@@ -90,6 +90,7 @@ export function TextField(props: TextFieldProps) {
         padding({ horizontal: ROW_INSET, vertical: 12 }),
         contentShape(shapes.rectangle()),
         onTapGesture(focus),
+        disabled(waiting),
         listRowInsets(NO_INSETS),
         id(name),
       ]}

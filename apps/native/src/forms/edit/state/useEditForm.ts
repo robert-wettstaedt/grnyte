@@ -101,6 +101,8 @@ export function useEditForm<Values extends Record<string, unknown>>({
     // Both: a field can have changed since an edit that was refused for another reason.
     subtitle: [reopened.subtitle, conflicts.subtitle].filter((line) => line != null).join('\n') || undefined,
     ...opened,
+    // It is about values: a form that shows none yet shows it with them.
+    refusal: opened.values == null ? undefined : reopened.refusal,
     versions: Object.fromEntries(
       Object.keys(values ?? {}).map((field) => [field, `${taken?.counts[field] ?? 0}-${conflicts.picks[field] ?? 0}`]),
     ) as Versions<Values>,

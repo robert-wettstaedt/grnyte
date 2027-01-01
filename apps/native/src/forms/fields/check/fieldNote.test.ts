@@ -35,6 +35,12 @@ test('once asked for, an empty required field says it is required until it is fi
   expect(fieldNote({ ...asked, optional: true }).failed).toBe(false)
 })
 
+test('a field that waits for its value keeps its hint and has no error, whatever was asked or refused', () => {
+  const waiting = { ...field, asked: true, name: 'password', refusal, refusedValue: undefined, value: undefined }
+  expect(fieldNote({ ...waiting, waiting: true })).toEqual({ failed: false, note: 'Your name.' })
+  expect(fieldNote({ ...waiting, optional: true, waiting: true }).note).toBe('Optional. Your name.')
+})
+
 test('no and zero are values', () => {
   expect(fieldNote({ ...field, asked: true, empty: false, value: false }).failed).toBe(false)
   expect(fieldNote({ ...field, asked: true, empty: false, value: 0 }).failed).toBe(false)

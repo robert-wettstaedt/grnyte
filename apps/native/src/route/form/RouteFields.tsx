@@ -2,6 +2,7 @@ import type { Grade, GradingScale } from '@grnyte/shared/entities/guidebook/grad
 import type { FieldConflicts } from '../../forms/conflict/choices'
 import { ConflictField } from '../../forms/conflict/ConflictField'
 import type { Versions } from '../../forms/edit/state/taken'
+import { heldOf } from '../../forms/fields/check/fieldProps'
 import { FirstAscensionistsField } from '../../forms/fields/firstAscensionists/FirstAscensionistsField'
 import { GradeField } from '../../forms/fields/grade/GradeField'
 import { FieldCards } from '../../forms/fields/group/FieldCards'
@@ -9,7 +10,7 @@ import { FieldGroup } from '../../forms/fields/group/FieldGroup'
 import { NumberField } from '../../forms/fields/number/NumberField'
 import { PageField } from '../../forms/fields/page/PageField'
 import { TagsField } from '../../forms/fields/tags/TagsField'
-import type { Stars } from '../../forms/fields/tapped/rating/rating'
+import { starsOf } from '../../forms/fields/tapped/rating/rating'
 import { RatingField } from '../../forms/fields/tapped/rating/RatingField'
 import { TextField } from '../../forms/fields/text/TextField'
 import { m } from '../../paraglide/messages'
@@ -30,7 +31,8 @@ interface Props {
   onGuide: () => void
   onOpen: (step: RouteStep) => void
   scale: GradingScale
-  values: RouteValues
+  /** None while they are not read yet. */
+  values: RouteValues | undefined
   versions?: Versions<RouteValues>
 }
 
@@ -67,7 +69,7 @@ export function RouteFields({
               name="name"
               onChangeText={(name) => onChange({ name })}
               optional
-              value={values.name}
+              {...heldOf(values, ({ name }) => name)}
               version={versions.name}
             />,
             choice('name', m.routes_form_nameLabel()),
@@ -82,7 +84,7 @@ export function RouteFields({
               onOpen={() => onOpen('description')}
               optional
               other={conflicts.description?.other}
-              value={values.description}
+              {...heldOf(values, ({ description }) => description)}
               version={versions.description}
             />,
             choice('description', m.routes_form_descriptionLabel()),
@@ -104,7 +106,7 @@ export function RouteFields({
               onChange={(gradeFk) => onChange({ gradeFk: gradeFk ?? null })}
               optional
               scale={scale}
-              value={values.gradeFk ?? undefined}
+              {...heldOf(values, ({ gradeFk }) => gradeFk ?? undefined)}
             />,
             choice('gradeFk', m.routes_form_gradeLabel()),
           ],
@@ -116,7 +118,7 @@ export function RouteFields({
               name="rating"
               onChange={(rating) => onChange({ rating: rating ?? null })}
               optional
-              value={(values.rating || undefined) as Stars | undefined}
+              {...heldOf(values, starsOf)}
             />,
             choice('rating', m.routes_form_ratingLabel()),
             <RatingGuide key="guide" onOpen={onGuide} />,
@@ -126,7 +128,12 @@ export function RouteFields({
       />
       {hasTags && (
         <FieldGroup moves={moves}>
-          <TagsField key="tags" onOpen={() => onOpen('tags')} value={values.tags} version={versions.tags} />
+          <TagsField
+            key="tags"
+            onOpen={() => onOpen('tags')}
+            {...heldOf(values, ({ tags }) => tags)}
+            version={versions.tags}
+          />
         </FieldGroup>
       )}
       <FieldCards
@@ -136,7 +143,7 @@ export function RouteFields({
             <FirstAscensionistsField
               key="firstAscensionists"
               onOpen={() => onOpen('first-ascensionists')}
-              value={values.firstAscensionists}
+              {...heldOf(values, ({ firstAscensionists }) => firstAscensionists)}
               version={versions.firstAscensionists}
             />,
           ],
@@ -152,7 +159,7 @@ export function RouteFields({
               name="firstAscentYear"
               onChange={(year) => onChange({ firstAscentYear: year ?? null })}
               optional
-              value={values.firstAscentYear ?? undefined}
+              {...heldOf(values, ({ firstAscentYear }) => firstAscentYear ?? undefined)}
               version={versions.firstAscentYear}
             />,
             choice('firstAscentYear', m.routes_form_faYearLabel()),

@@ -2,6 +2,7 @@ import type { Grade, GradingScale } from '@grnyte/shared/entities/guidebook/grad
 import type { FieldConflicts } from '../../forms/conflict/choices'
 import { ConflictField } from '../../forms/conflict/ConflictField'
 import type { Versions } from '../../forms/edit/state/taken'
+import { heldOf } from '../../forms/fields/check/fieldProps'
 import { AscentTypeField } from '../../forms/fields/choice/AscentTypeField'
 import { GradeField } from '../../forms/fields/grade/GradeField'
 import { FieldCards } from '../../forms/fields/group/FieldCards'
@@ -9,7 +10,7 @@ import { FieldGroup } from '../../forms/fields/group/FieldGroup'
 import { NumberField } from '../../forms/fields/number/NumberField'
 import { PageField } from '../../forms/fields/page/PageField'
 import { DateField } from '../../forms/fields/tapped/date/DateField'
-import type { Stars } from '../../forms/fields/tapped/rating/rating'
+import { starsOf } from '../../forms/fields/tapped/rating/rating'
 import { RatingField } from '../../forms/fields/tapped/rating/RatingField'
 import { m } from '../../paraglide/messages'
 import { TemperatureField } from './conditions/TemperatureField'
@@ -26,7 +27,8 @@ interface Props {
   routeGrade?: null | number
   scale: GradingScale
   today: string
-  values: AscentValues
+  /** None while they are not read yet. */
+  values: AscentValues | undefined
   versions?: Versions<AscentEdit>
 }
 
@@ -54,7 +56,12 @@ export function AscentFields({
         apart={conflicts.type != null || conflicts.gradeFk != null || conflicts.rating != null}
         fields={[
           [
-            <AscentTypeField key="type" name="type" onChange={(type) => onChange({ type })} value={values.type} />,
+            <AscentTypeField
+              key="type"
+              name="type"
+              onChange={(type) => onChange({ type })}
+              {...heldOf(values, ({ type }) => type)}
+            />,
             choice('type', m.ascents_form_typeLabel()),
           ],
           [
@@ -69,7 +76,7 @@ export function AscentFields({
               optional
               scale={scale}
               start={routeGrade ?? undefined}
-              value={values.gradeFk ?? undefined}
+              {...heldOf(values, ({ gradeFk }) => gradeFk ?? undefined)}
             />,
             choice('gradeFk', m.ascents_form_gradeLabel()),
           ],
@@ -81,7 +88,7 @@ export function AscentFields({
               name="rating"
               onChange={(rating) => onChange({ rating: rating ?? null })}
               optional
-              value={(values.rating || undefined) as Stars | undefined}
+              {...heldOf(values, starsOf)}
             />,
             choice('rating', m.ascents_form_ratingLabel()),
           ],
@@ -93,10 +100,10 @@ export function AscentFields({
           key="dateTime"
           label={m.ascents_form_dateLabel()}
           // One logged further east can be dated tomorrow: the picker must not start outside its range.
-          max={values.dateTime > today ? values.dateTime : today}
+          max={values && values.dateTime > today ? values.dateTime : today}
           name="dateTime"
           onChange={(dateTime) => dateTime && onChange({ dateTime })}
-          value={values.dateTime}
+          {...heldOf(values, ({ dateTime }) => dateTime)}
         />
         {choice('dateTime', m.ascents_form_dateLabel())}
       </FieldGroup>
@@ -109,7 +116,7 @@ export function AscentFields({
               imperial={imperial}
               key="temperature"
               onChange={(temperature) => onChange({ temperature })}
-              value={values.temperature}
+              {...heldOf(values, ({ temperature }) => temperature)}
             />,
             choice('temperature', m.ascents_form_temperatureLabel()),
           ],
@@ -126,7 +133,7 @@ export function AscentFields({
               optional
               step={5}
               unit="%"
-              value={values.humidity ?? undefined}
+              {...heldOf(values, ({ humidity }) => humidity ?? undefined)}
             />,
             choice('humidity', m.ascents_form_humidityLabel()),
           ],
@@ -142,7 +149,7 @@ export function AscentFields({
           onOpen={onOpenNotes}
           optional
           other={conflicts.notes?.other}
-          value={values.notes}
+          {...heldOf(values, ({ notes }) => notes)}
           version={versions.notes}
         />
         {choice('notes', m.ascents_form_notesLabel())}

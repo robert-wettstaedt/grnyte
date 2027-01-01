@@ -4,6 +4,7 @@ import { act, createElement, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EnteringContext } from '../../../edit/state/entering'
+import type { Held } from '../../check/fieldProps'
 import { useField } from './useField'
 
 /** What the UI thread and then JS still have to do, in order. */
@@ -24,11 +25,9 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 
 type Side = 'mine' | 'theirs' | undefined
 
-/** A field in a form that keeps a text for each side. */
-function start(first?: Side, tidy?: (text: string) => string) {
-  const form = { mine: 'North face', theirs: 'Northern face' }
-  let native = form.mine
-  const text = {
+/** The text that the system's field holds. */
+function nativeText(native: string) {
+  return {
     get: () => native,
     set: (now: string) => void (native = now),
     get value() {
@@ -38,6 +37,12 @@ function start(first?: Side, tidy?: (text: string) => string) {
       native = now
     },
   }
+}
+
+/** A field in a form that keeps a text for each side. */
+function start(first?: Side, tidy?: (text: string) => string) {
+  const form = { mine: 'North face', theirs: 'Northern face' }
+  const text = nativeText(form.mine)
   let field!: ReturnType<typeof useField>
   let side = first
   let atCommit: (() => void) | undefined
@@ -60,8 +65,8 @@ function start(first?: Side, tidy?: (text: string) => string) {
   }
   /** A key changes the native text at once, and tells JS when `arrives` is called. */
   const key = (letter: string) => {
-    native += letter
-    const said = native
+    text.value += letter
+    const said = text.value
     return () => {
       act(() => field.onChangeText(said))
       pick(side)
@@ -309,4 +314,36 @@ describe('useField with versions', () => {
     flush(queued.rn)
     expect(get).not.toHaveBeenCalled()
   })
+
+  it.each([
+    [undefined, undefined],
+    [undefined, '0'],
+    ['0', '1'],
+  ])(
+    'writes a value it waited for without a fade and reports nothing to the form, version %s then %s',
+    (before, version) => {
+      const text = nativeText('')
+      const onChangeText = vi.fn()
+      let field!: ReturnType<typeof useField>
+      function Field(held: Held<string> & { version?: string }) {
+        field = useField({ label: 'Name', name: 'name', onChangeText, ...held }, text)
+        return null
+      }
+      const root = createRoot(document.createElement('div'))
+      act(() => root.render(createElement(Field, { version: before, waiting: true })))
+      act(() => field.onChangeText(''))
+      act(() => root.render(createElement(Field, { value: 'North face', version })))
+      expect(field.hidden).toBe(false)
+      wait(0)
+      flush(queued.ui)
+      flush(queued.rn)
+      expect(text.value).toBe('North face')
+      expect(onChangeText).not.toHaveBeenCalled()
+
+      text.value += '!'
+      act(() => field.onChangeText(text.value))
+      expect(onChangeText.mock.calls).toEqual([['North face!']])
+      act(() => root.unmount())
+    },
+  )
 })

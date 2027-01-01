@@ -9,4 +9,5 @@ export type ChoiceFieldProps<Value extends string> = Omit<FieldProps<Value>, 'op
   /** Nothing can be chosen now. */
   disabled?: boolean
   options: readonly Option<Value>[]
+  value: Value
 }
