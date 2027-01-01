@@ -3,8 +3,7 @@ import type { MergeKind } from '../model/sides'
 
 type Reader = { getAll<T>(sql: string, params?: unknown[]): Promise<T[]> }
 
-/** What a merge would carry to the survivor, counted on the device as `preview.server.ts` counts it on the
- *  server (`preview.device.server.test.ts` holds the two together). Ids are device ids. */
+/** What a merge would carry to the survivor, counted on the device. Ids are device ids. */
 export async function devicePreview(
   db: Reader,
   { kind, sourceId, survivorId }: { kind: MergeKind; sourceId: number; survivorId: number },

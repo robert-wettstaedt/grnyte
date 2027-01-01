@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1641
+x-paths:
+  - apps/web/src/lib/entities/guidebook/merge/**
