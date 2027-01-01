@@ -153,10 +153,10 @@ Reviews an OpenSpec change that has a `design.md`, from the proposing session, b
 it when `review.md` says `stale`. Everything above applies, except:
 
 **Setup.** Only steps 3 and 4, on `openspec/changes/<change>/`. If the change alters visible UI and `design.md` has no
-Look section with the user's pick (or a small effort and no deviation), stop and ask first. The findings file is
-`openspec/changes/<change>/review.md`: a `Status: open | clean | stale` line, the snapshot SHA of each round, each
-round's paraphrases verbatim, the claim table, then the findings with ids `#P1..`. Any edit to the change after a
-clean review sets `Status: stale`, except apply notes.
+Look section with the user's pick, the option for a user who is away (`AGENTS.md`, "Look first"), or a small effort
+and no deviation, stop and ask first. The findings file is `openspec/changes/<change>/review.md`: a `Status: open |
+clean | stale` line, the snapshot SHA of each round, each round's paraphrases verbatim, the claim table, then the
+findings with ids `#P1..`. Any edit to the change after a clean review sets `Status: stale`, except apply notes.
 
 **Severity.** Measured against the plan, not the code that will follow it:
 

@@ -65,9 +65,10 @@ decisions file and an open design, stop and offer `/grill-with-decisions` instea
 
 If the change alters anything visible, `design.md` gets a **Look** section: the look in a sentence, effort
 (small/medium/large) and deviation (none/some/large) from HIG/Material and Expo UI, two or three
-alternatives, a recommendation, and a mockup or screenshot. Only a small fix with no deviation is built
-straight away; anything else stops here for the user's pick before the plan review runs, and the chosen
-option goes into the Look section so the plan review can see it.
+alternatives, a recommendation, and a mockup or screenshot. Only a small fix with no deviation is built straight
+away; anything else stops here for the user's pick, or takes the option for a user who is away (`AGENTS.md`,
+"Look first"), before the plan review runs, and the chosen option goes into the Look section so the plan review can
+see it.
 
 ## 6. Review the plan
 
@@ -97,7 +98,7 @@ so that no work is left only in prose.
 ## 9. Review before the pull request
 
 Before the first review round on code, the thread has posted the first screenshot of the changed UI for
-iPhone and Android and the user has answered, or the brief's when-I'm-away rule lets the look proceed.
+iPhone and Android and the user has answered, or is away and "Look first" lets the look proceed.
 Without that, post them and continue only on work that does not depend on the look.
 
 After the implementation, run `/review-loop +thermo +security`. Leave out one of the two flags only if it

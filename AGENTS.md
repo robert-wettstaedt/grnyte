@@ -9,8 +9,9 @@ npm workspaces. `apps/web` is the SvelteKit PWA: read `apps/web/AGENTS.md` befor
 
 - **Look first.** New or visibly changed UI gets a Look choice before any build: effort (small/medium/large)
   and deviation (none/some/large) from the HIG/Material and Expo UI, alternatives, and a recommended one.
-  Only a small fix with no deviation is built right away; anything else waits for the user's pick. For a
-  pending look, the first screenshot for iPhone and Android goes to the user before `/review-loop` runs on
+  Only a small fix with no deviation is built right away; anything else waits for the user's pick or, if the
+  user is away and the project instructions allow it, takes the option that stays within the guidelines and Expo UI.
+  For a pending look, the first screenshot for iPhone and Android goes to the user before `/review-loop` runs on
   code; work on parts that don't depend on the look may continue meanwhile.
 - **Plan, then one go-ahead.** Answering clarification or grilling questions is not a go-ahead: write the plan and
   stop until an explicit "start" / "do #1-#3". `/start-issue` is such a start and goes on after a clean plan review,
