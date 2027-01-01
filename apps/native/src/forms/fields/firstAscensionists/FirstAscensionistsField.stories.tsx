@@ -18,3 +18,5 @@ export const Several: Story = {
     value: ['Lena Vogel', 'Jonas Brandt', 'Amelie Koch', 'Ben Hartmann', 'Clara Weiss'].map((name) => ({ name })),
   },
 }
+/** Not read yet. */
+export const Waiting: Story = { args: { value: undefined, waiting: true } }

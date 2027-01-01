@@ -13,7 +13,7 @@ import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { nativeIcon } from '../../../icons/nativeIcon'
-import type { FieldProps } from '../check/fieldProps'
+import type { FieldProps, Held } from '../check/fieldProps'
 import { useRow } from '../check/rows.android'
 import { useCheck } from '../check/useCheck'
 import { useFieldLook } from '../text/fieldLook.android'
@@ -27,11 +27,11 @@ type OpensFieldProps = Omit<FieldProps<string | undefined>, 'onChange'> & {
   open: boolean
   /** The value as people read it. */
   shown: string
-}
+} & Held<string | undefined>
 
 /** Material's filled field that opens something instead of taking text. */
 export function OpensField(props: OpensFieldProps) {
-  const { children, icon, label, name, onOpenChange, open, shown } = props
+  const { children, icon, label, name, onOpenChange, open, shown, waiting } = props
   const ref = useRef<TextFieldRef>(null)
   const row = useRow(name)
   const { failed, note, onFocusChange } = useCheck(props, ref)
@@ -46,6 +46,7 @@ export function OpensField(props: OpensFieldProps) {
           <ExposedDropdownMenuBox expanded={open} modifiers={[fillMaxWidth()]} onExpandedChange={onOpenChange}>
             <MaterialField
               colors={colors}
+              enabled={!waiting}
               isError={failed}
               modifiers={[fillMaxWidth(), menuAnchor(), testID(name)]}
               onFocusChanged={(now) => {
@@ -62,7 +63,7 @@ export function OpensField(props: OpensFieldProps) {
                 <Text style={{ typography: focused || shown !== '' ? 'bodySmall' : 'bodyLarge' }}>{label}</Text>
               </MaterialField.Label>
               <MaterialField.TrailingIcon>
-                <Icon source={nativeIcon(icon) as number} />
+                {!waiting && <Icon source={nativeIcon(icon) as number} />}
               </MaterialField.TrailingIcon>
               <FieldNote note={note} />
             </MaterialField>

@@ -15,3 +15,5 @@ export const None: Story = {}
 export const Some: Story = { args: { value: ['high', 'SD'] } }
 /** More than the row's three lines hold. */
 export const Many: Story = { args: { value: Array.from({ length: 30 }, (_, i) => `tag ${i + 10}`) } }
+/** Not read yet. */
+export const Waiting: Story = { args: { value: undefined, waiting: true } }

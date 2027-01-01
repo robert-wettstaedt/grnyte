@@ -1,11 +1,14 @@
 import { m } from '../../../../paraglide/messages'
 import { fieldNote } from '../../check/fieldNote'
-import type { SheetValueProps } from '../sheet/sheet'
+import type { FieldProps, Held } from '../../check/fieldProps'
 
-export type RatingFieldProps = Omit<SheetValueProps<Stars>, 'hint'>
+export type RatingFieldProps = Held<Stars | undefined> & Omit<FieldProps<Stars | undefined>, 'hint'>
 export type Stars = 1 | 2 | 3
 
 export const STARS = [1, 2, 3] as const
+
+/** The stars of a stored rating, where 0 is none. */
+export const starsOf = ({ rating }: { rating: null | number }) => (rating || undefined) as Stars | undefined
 
 /** Each star's name, and what a rating of that many means. */
 export const starNames = (): { hint: string; name: string; stars: Stars }[] => [

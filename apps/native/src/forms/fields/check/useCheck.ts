@@ -8,19 +8,18 @@ import { keepFocusing, type Focusable } from './keepFocusing'
  * A field's note, and the wiring that brings it into view and gives it the focus when it is the first to fail.
  * A field without a `ref` takes no focus, so a screen reader is told what is wrong with it.
  */
-export function useCheck<Value>(
-  field: Omit<Checked<Value>, 'empty'> & { empty?: boolean; label: string },
-  ref?: RefObject<Focusable | null>,
-) {
+export function useCheck<Value>(field: Checked<Value> & { label: string }, ref?: RefObject<Focusable | null>) {
   const focused = useRef(false)
   const check = use(CheckContext)
   const { asked, refusal } = check
-  const [last, setLast] = useState({ refusal, value: field.value })
+  const waiting = field.waiting === true
+  // A refusal is about the value it meets, so one that comes before the value counts from the value's arrival.
+  const met = waiting ? undefined : refusal
+  const [last, setLast] = useState({ refusal: met, value: field.value })
   // Also in the render that brings a refusal: `useRowKey` decides in it.
-  const refused = last.refusal === refusal ? last : { refusal, value: field.value }
+  const refused = last.refusal === met ? last : { refusal: met, value: field.value }
   if (refused !== last) setLast(refused)
   const { failed, note } = fieldNote({
-    empty: field.value == null,
     ...field,
     asked: asked > 0,
     refusal,
@@ -50,7 +49,7 @@ export function useCheck<Value>(
       clearTimeout(telling)
       stopFocusing?.()
     }
-  }, [check, name, ref])
+  }, [check, name, ref, waiting])
   /** True when the field is left. Compose also reports no focus when a field first appears. */
   const onFocusChange = (now: boolean) => {
     const left = focused.current && !now

@@ -9,6 +9,7 @@ import {
   background,
   buttonStyle,
   contentShape,
+  disabled,
   font,
   foregroundStyle,
   frame,
@@ -33,7 +34,7 @@ const TILE = shapes.roundedRectangle({ cornerRadius: 12 })
 
 /** How an ascent went, as the web's tiles. SwiftUI's segmented control takes text or icons, not both. */
 export function AscentTypeField(props: AscentTypeFieldProps) {
-  const { name, onChange, optional, value } = props
+  const { name, onChange, optional, value, waiting = false } = props
   const label = m.ascents_form_typeLabel()
   const colors = useTheme()
   const rows = tileRows(useWindowDimensions().fontScale)
@@ -55,6 +56,7 @@ export function AscentTypeField(props: AscentTypeFieldProps) {
                     accessibilityAddTraits(chosen ? ['isSelected'] : []),
                     accessibilityHint(note ?? ''),
                     accessibilityIdentifier(`${name}-${type}`),
+                    disabled(waiting),
                   ]}
                   onPress={() => onChange(chosen && optional ? undefined : type)}
                 >

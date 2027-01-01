@@ -1,8 +1,8 @@
 import { ASCENT_STATUS_COLORS } from '@grnyte/shared/theme/colors'
 import { ASCENT_TYPES, TYPE_ORDER, type AscentType } from '../../../ascents/types'
-import type { FieldProps } from '../check/fieldProps'
+import type { FieldProps, Held } from '../check/fieldProps'
 
-export type AscentTypeFieldProps = Omit<FieldProps<AscentType | undefined>, 'label'>
+export type AscentTypeFieldProps = Held<AscentType | undefined> & Omit<FieldProps<AscentType | undefined>, 'label'>
 
 const COLUMNS = 4
 

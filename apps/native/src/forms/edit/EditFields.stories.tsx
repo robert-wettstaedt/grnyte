@@ -7,6 +7,7 @@ import { lineOf, picked, shown, typed, type Choice, type FieldConflicts, type Si
 import { CheckContext, createClaim } from '../fields/check/CheckContext'
 import { FormBody } from '../FormBody'
 import { EditFields, type NameField } from './EditFields'
+import { useLate } from './state/late.harness'
 
 const FILLED = {
   description: 'Park at the barrier, not in front of it.\nClosed from February to June for the eagle owl.',
@@ -42,7 +43,7 @@ const meta = {
       <FormBody busy={false}>
         <EditFields
           {...args}
-          onChange={(change) => setValues((current) => ({ ...current, ...change }))}
+          onChange={(change) => setValues((current) => current && { ...current, ...change })}
           values={values}
         />
       </FormBody>
@@ -78,7 +79,7 @@ const THEIRS = { description: 'Park at the mill and walk up from there.', name: 
 
 /** The form as it is after a refused save: each press on the button at the end brings the next conflict. */
 const conflicting = (start: (keyof typeof THEIRS)[]): Story => ({
-  render: function Conflicting({ name, onOpenDescription, values: initial }) {
+  render: function Conflicting({ name, onOpenDescription, values: initial = FILLED }) {
     const [values, setValues] = useState(initial)
     const choiceOf = (field: keyof typeof THEIRS): Choice => ({
       again: false,
@@ -115,7 +116,7 @@ const conflicting = (start: (keyof typeof THEIRS)[]): Story => ({
           name={name}
           onChange={(change) => {
             setHeld((current) => typed(current, change))
-            setValues((current) => ({ ...current, ...change }))
+            setValues((current) => current && { ...current, ...change })
           }}
           onOpenDescription={onOpenDescription}
           values={values}
@@ -131,4 +132,17 @@ export const ConflictArrives = conflicting([])
 export const ConflictWithoutName: Story = {
   ...conflicting(['name']),
   args: { name: BLOCK, values: { ...FILLED, name: '' } },
+}
+/** Not read yet. */
+export const Waiting: Story = { args: { values: undefined } }
+/** Read after three seconds. */
+export const Arriving: Story = {
+  render: function Arriving(args) {
+    const values = useLate(FILLED)
+    return (
+      <FormBody busy={false}>
+        <EditFields {...args} values={values} />
+      </FormBody>
+    )
+  },
 }

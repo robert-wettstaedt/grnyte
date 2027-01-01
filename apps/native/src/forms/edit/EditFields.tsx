@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { m } from '../../paraglide/messages'
 import type { FieldConflicts } from '../conflict/choices'
 import { ConflictField } from '../conflict/ConflictField'
+import { heldOf } from '../fields/check/fieldProps'
 import { FieldGroup } from '../fields/group/FieldGroup'
 import { PageField } from '../fields/page/PageField'
 import type { TextFieldProps } from '../fields/text/field'
@@ -19,7 +20,8 @@ interface Props {
   name: NameField
   onChange: (change: Partial<Edited>) => void
   onOpenDescription: () => void
-  values: Edited
+  /** None while they are not read yet. */
+  values: Edited | undefined
   versions?: Versions<Edited>
 }
 
@@ -47,7 +49,7 @@ export function EditFields({
       onOpen={onOpenDescription}
       optional
       other={conflicts.description?.other}
-      value={values.description}
+      {...heldOf(values, ({ description }) => description)}
       version={versions.description}
     />
   )
@@ -61,7 +63,7 @@ export function EditFields({
           kind="name"
           name="name"
           onChangeText={(text) => onChange({ name: text })}
-          value={values.name}
+          {...heldOf(values, ({ name }) => name)}
           version={versions.name}
         />
         {conflicts.name && <ConflictField key="name-conflict" label={name.label} {...conflicts.name.choice} />}

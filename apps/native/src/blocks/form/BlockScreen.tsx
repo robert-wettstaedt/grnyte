@@ -38,7 +38,6 @@ export function BlockScreen() {
           ? undefined
           : ({ moves, open }) => (
               <LocationField
-                at={pin}
                 conflict={
                   conflict && {
                     ...conflict,
@@ -61,6 +60,7 @@ export function BlockScreen() {
                   stop()
                   open(`/blocks/${id}/edit/location`)
                 }}
+                value={pin}
               />
             )
       }

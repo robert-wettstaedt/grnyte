@@ -105,12 +105,12 @@ export function RefusingForm() {
             <ToggleField label="Rough guess" name="rough" onChange={nothing} value={false} />
           </FieldGroup>
           <LocationField
-            at={located ? SPOT : null}
             imperial={false}
             locating={false}
             onChange={() => setLocated(false)}
             onLocate={() => setLocated(true)}
             onPick={nothing}
+            value={located ? SPOT : null}
           />
           <FieldGroup>
             <NumberField label="Year" max={2026} min={1950} name="year" onChange={nothing} value={1998} />

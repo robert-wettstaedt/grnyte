@@ -50,6 +50,19 @@ it('is being entered while the sheet is open', () => {
   expect(useEntering).toHaveBeenLastCalledWith('temperature', false)
 })
 
+it('says nothing and opens nothing while it waits for its value', () => {
+  const onOpen = vi.fn()
+  let sheet!: ReturnType<typeof useSheet<number>>
+  draw(() => {
+    const texts = { label: 'Temperature', name: 'temperature', spoken: '' }
+    sheet = useSheet<number>({ ...texts, onChange: () => undefined, onOpen, picker: () => null, waiting: true })
+  })
+  expect(sheet.shown).toBe('')
+  act(() => sheet.show())
+  expect(sheet.open).toBe(false)
+  expect(onOpen).not.toHaveBeenCalled()
+})
+
 it('closes the keyboard as it opens', () => {
   let sheet!: Pick<ReturnType<typeof useSheet>, 'open' | 'show'>
   const render = draw(() => {

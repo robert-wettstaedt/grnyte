@@ -22,3 +22,5 @@ export const Optional: Story = { args: { hint: 'Your own opinion.', optional: tr
 export const Required: Story = { decorators: [pressed] }
 /** The second of two Font grades that share a V grade. */
 export const VScale: Story = { args: { scale: 'V', value: 6 } }
+/** Not read yet. */
+export const Waiting: Story = { args: { hint: 'Your own opinion.', optional: true, value: undefined, waiting: true } }

@@ -34,5 +34,5 @@ export const middleOf = ({ max, min, step }: Steps) => min + Math.round((max - m
 /** One press of minus (-1) or plus (1). */
 export const stepped = (value: number, presses: -1 | 1, steps: Steps) => within(steps, value + presses * steps.step)
 
-export const withUnit = ({ unit, value }: { unit?: string; value: number | undefined }) =>
+export const withUnit = ({ unit, value }: { unit?: string; value?: number }) =>
   value == null ? '' : [numberText(value, getLocale()), unit].filter(Boolean).join('\u00a0')

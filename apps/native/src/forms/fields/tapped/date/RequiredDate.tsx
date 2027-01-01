@@ -14,7 +14,7 @@ import { noonOf, startDay, type DateFieldProps } from './day'
 
 /** A day, on the system's compact date picker. That one cannot be empty, so a button stands in for it until then. */
 export function RequiredDate(props: DateFieldProps) {
-  const { label, max, name, onChange, value } = props
+  const { label, max, name, onChange, value, waiting } = props
   const { failed, note } = useCheck(props)
   const hint = accessibilityHint(note ?? '')
   const day = value != null && (
@@ -27,8 +27,8 @@ export function RequiredDate(props: DateFieldProps) {
     />
   )
   return (
-    <FieldRow failed={failed} label={label} name={name} note={note}>
-      {value == null && (
+    <FieldRow failed={failed} label={label} name={name} note={note} plain={waiting}>
+      {value == null && !waiting && (
         <Button
           label={m.form_choose()}
           modifiers={[

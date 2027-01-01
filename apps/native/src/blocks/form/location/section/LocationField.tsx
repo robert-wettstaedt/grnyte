@@ -3,8 +3,10 @@ import { BlockMap } from '../../../../feed/place/map/BlockMap'
 import type { FieldConflicts } from '../../../../forms/conflict/choices'
 import { ConflictField } from '../../../../forms/conflict/ConflictField'
 import type { Edited, Spot } from '../../../../forms/edit/edited'
+import { heldOf, type Held } from '../../../../forms/fields/check/fieldProps'
 import { useCheck } from '../../../../forms/fields/check/useCheck'
 import { FieldGroup } from '../../../../forms/fields/group/FieldGroup'
+import { FieldRow } from '../../../../forms/fields/tapped/FieldRow'
 import { ToggleField } from '../../../../forms/fields/tapped/ToggleField'
 import { m } from '../../../../paraglide/messages'
 import { bothOf, saidOf } from './both/both'
@@ -12,8 +14,7 @@ import { BothMap } from './both/BothMap'
 import { LocationPicture } from './LocationPicture'
 import { LocationRow } from './LocationRow'
 
-interface Props {
-  at: null | Spot
+type Props = Held<null | Spot> & {
   conflict?: FieldConflicts<Edited>['pin']
   /** The reader's units, for a distance. */
   imperial: boolean
@@ -27,24 +28,33 @@ interface Props {
 
 /** Where the block is: the ways to say so, or a still map of it with what can be changed. One field of several rows. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its states have stories
-export function LocationField({ at, conflict, imperial, locating, moves, onChange, onLocate, onPick }: Props) {
-  const spot = JSON.stringify(at)
+export function LocationField(props: Props) {
+  const { conflict, imperial, locating, moves, onChange, onLocate, onPick, value: at, waiting } = props
   // As text: two spots of the same place are the same.
+  const held = heldOf(at, (spot) => JSON.stringify(spot))
+  const spot = held.value
   const { failed, note } = useCheck({
     empty: at == null,
     label: m.common_location(),
     name: 'pin',
     optional: true,
-    value: spot,
+    ...held,
   })
   // Not from the start: the groups of a form that opens would slide apart (`FieldGroup`).
-  const [first] = useState(spot)
+  const [first, setFirst] = useState(spot)
+  if (first == null && spot != null) setFirst(spot)
   const [changed, setChanged] = useState(false)
-  if (!changed && spot !== first) setChanged(true)
+  if (!changed && first != null && spot !== first) setChanged(true)
   const both = at && conflict?.other && bothOf(at, conflict.other, conflict.choice)
   return (
     <FieldGroup moves={moves || conflict != null || changed}>
-      {at == null && (
+      {/* The ways to set one, or the map, would say whether there is one. */}
+      {waiting && (
+        <FieldRow failed={failed} key="waiting" label={m.common_location()} name="pin" note={note} plain>
+          {null}
+        </FieldRow>
+      )}
+      {at === null && (
         <LocationRow
           busy={locating}
           icon="locate"
@@ -54,7 +64,7 @@ export function LocationField({ at, conflict, imperial, locating, moves, onChang
           onPress={onLocate}
         />
       )}
-      {at == null && (
+      {at === null && (
         <LocationRow
           failed={failed}
           field="pin"

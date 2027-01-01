@@ -17,3 +17,5 @@ export const One: Story = { args: { value: 1 } }
 export const Two: Story = { args: { optional: true, value: 2 } }
 export const Three: Story = { args: { value: 3 } }
 export const Required: Story = { decorators: [pressed] }
+/** Not read yet. */
+export const Waiting: Story = { args: { optional: true, value: undefined, waiting: true } }

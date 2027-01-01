@@ -42,7 +42,7 @@ export const PlainReplaced: Story = {
     const [version, setVersion] = useState(0)
     return (
       <>
-        <NumberField {...args} {...plain} onChange={setValue} value={value} version={String(version)} />
+        <NumberField {...args} {...plain} onChange={setValue} value={value} version={String(version)} waiting={false} />
         <Button
           onPress={() => {
             setValue(version % 2 === 0 ? 0.8 : 0.5)
@@ -54,3 +54,6 @@ export const PlainReplaced: Story = {
     )
   },
 }
+/** Not read yet. */
+export const Waiting: Story = { args: { optional: true, value: undefined, waiting: true } }
+export const PlainWaiting: Story = { args: { ...plain, optional: true, value: undefined, waiting: true } }

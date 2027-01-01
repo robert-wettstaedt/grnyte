@@ -1,6 +1,6 @@
 import type { Ref, RefObject } from 'react'
 import type { Refusal } from '../../../auth/api'
-import { emptyVersionOf, type FieldProps } from '../check/fieldProps'
+import { emptyVersionOf, type FieldProps, type Held } from '../check/fieldProps'
 
 /** What each kind tells the keyboard and the system's autofill. A password kind also hides its text. */
 export type FieldKind =
@@ -13,12 +13,14 @@ export const isClearable = ({ kind = 'text', optional = false }: TextFieldProps)
   optional && kind !== 'code' && !isSecret(kind)
 
 /** What the empty field reads. */
-export const promptOf = (props: TextFieldProps) => emptyVersionOf(props) ?? props.placeholder
+export const promptOf = (props: TextFieldProps) =>
+  props.waiting ? undefined : (emptyVersionOf(props) ?? props.placeholder)
 
 /** What takes the focus from the return key. */
 export type FieldRef = { focus: () => void }
 
-/** One line of text in a form. */
+/** One line of text in a form. Only the first `value` of a `version` is written to it: text written back by a slow JS thread
+ *  drops keys. */
 export type TextFieldProps = Omit<FieldProps<string>, 'onChange'> & {
   /** Takes the focus when its page opens: for a page with one thing to type. */
   autoFocus?: boolean
@@ -35,8 +37,6 @@ export type TextFieldProps = Omit<FieldProps<string>, 'onChange'> & {
   ref?: Ref<FieldRef>
   /** How the text reads once the field is left. */
   tidy?: (text: string) => string
-  /** The text it holds. Only the first one of a `version` is written to it: text written back by a slow JS thread drops keys. */
-  value: string
   /** Another version, such as someone else's or one that was taken over, writes its `value` into the field: the text fades over to it. */
   version?: string
-}
+} & Held<string>

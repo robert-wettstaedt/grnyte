@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { m } from '../../../../paraglide/messages'
-import type { FieldProps } from '../../check/fieldProps'
+import type { FieldProps, Held } from '../../check/fieldProps'
 
 export type SheetFieldProps<Value> = SheetValueProps<Value> & {
   /** The value as the row shows it, where that is not `spoken`. */
@@ -14,7 +14,7 @@ export type SheetFieldProps<Value> = SheetValueProps<Value> & {
   spoken: string
 }
 
-export type SheetValueProps<Value> = FieldProps<undefined | Value>
+export type SheetValueProps<Value> = FieldProps<undefined | Value> & Held<undefined | Value>
 
 /** Minus and plus with the value between them, over a whole-number range. */
 export type StepValueProps = {

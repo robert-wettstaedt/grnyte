@@ -30,7 +30,7 @@ import { useReveal } from './useReveal'
 // `@expo/ui` text takes no size from the field around it, so each one names Material's.
 /** Material's filled field, with the label and its note inside. */
 export function TextField(props: TextFieldProps) {
-  const { kind = 'text', label, name, value } = props
+  const { kind = 'text', label, name, value = '', waiting } = props
   const placeholder = promptOf(props)
   const row = useRow(name)
   const text = useNativeState(value)
@@ -64,6 +64,7 @@ export function TextField(props: TextFieldProps) {
       <Host matchContents={{ vertical: true }} seedColor={BRAND_COLORS.light.tint} style={{ width: '100%' }}>
         <MaterialField
           colors={colors}
+          enabled={!waiting}
           isError={failed}
           keyboardActions={{ onGo: submit, onNext: submit }}
           keyboardOptions={{
@@ -86,7 +87,7 @@ export function TextField(props: TextFieldProps) {
             <Text style={{ typography: focused || held !== '' ? 'bodySmall' : 'bodyLarge' }}>{label}</Text>
           </MaterialField.Label>
           {/* An optional one stays: a conflict gives it its words later, and a slot that comes later never shows. */}
-          {(props.optional || placeholder != null) && (
+          {(props.optional || props.placeholder != null) && (
             <MaterialField.Placeholder>
               {/* Large example digits in the usual tone read as a code that is already there. */}
               <Text

@@ -1,16 +1,16 @@
 import { temperatureField } from '@grnyte/shared/i18n/units'
 import { useState } from 'react'
+import { heldOf, type Held } from '../../../forms/fields/check/fieldProps'
 import { NumberField } from '../../../forms/fields/number/NumberField'
 import { m } from '../../../paraglide/messages'
 import { getLocale } from '../../../paraglide/runtime'
 import { draftOr, storedFrom } from './temperature'
 
-interface Props {
+/** Its value is in whole degrees Celsius. */
+type Props = Held<null | number> & {
   conflicting?: boolean
   imperial: boolean
   onChange: (celsius: null | number) => void
-  /** In whole degrees Celsius. */
-  value: null | number
 }
 
 export function TemperatureField({ conflicting, imperial, onChange, value }: Props) {
@@ -30,7 +30,7 @@ export function TemperatureField({ conflicting, imperial, onChange, value }: Pro
       optional
       step={field.step}
       unit={field.unit}
-      value={draftOr(field, value, typed)}
+      {...heldOf(value, (celsius) => draftOr(field, celsius, typed))}
     />
   )
 }

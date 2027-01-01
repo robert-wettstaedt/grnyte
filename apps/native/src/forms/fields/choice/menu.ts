@@ -5,6 +5,7 @@ export type MenuFieldProps<Value extends string> = FieldProps<undefined | Value>
   /** What an optional field calls its empty option, such as "No type". */
   none?: string
   options: readonly Option<Value>[]
+  value: undefined | Value
 }
 
 /** The options with the empty one first: always where the field is optional, else only until something is chosen. */

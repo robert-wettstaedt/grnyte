@@ -9,14 +9,14 @@ import { noonOf, pickedDay, type DateFieldProps } from './day'
 
 /** As `RequiredDate.tsx`: Material's field that opens the calendar. */
 export function RequiredDate(props: DateFieldProps) {
-  const { max, name, onChange, value } = props
+  const { max, name, onChange, value, waiting } = props
   const [open, setOpen] = useState(false)
   useEntering(name, open)
   return (
     <OpensField
       {...props}
       icon="calendar"
-      onOpenChange={setOpen}
+      onOpenChange={(now) => !waiting && setOpen(now)}
       open={open}
       shown={value == null ? '' : formatDate(Date.parse(value), getLocale())}
     >

@@ -13,10 +13,11 @@ export function useField<Field extends Focusable>(
   text: Pick<ObservableState<string>, 'get' | 'set' | 'value'>,
 ) {
   const ref = useRef<Field>(null)
+  const { value = '' } = props
   // State may not hold the last keys yet when the field is left or submitted.
-  const typed = useRef(props.value)
+  const typed = useRef(value)
   const [left, setLeft] = useState<string>()
-  const tidied = props.tidy?.(props.value) ?? props.value
+  const tidied = props.tidy?.(value) ?? value
   const check = useCheck({ ...props, empty: tidied.trim() === '', left }, ref)
   const form = use(EnteringContext)
   const { name } = props
@@ -26,12 +27,14 @@ export function useField<Field extends Focusable>(
   const { empty, isLate, ...fade } = useVersion({
     onLanded: () => tell(text.get()),
     onWrite: () => {
-      typed.current = props.value
-      setLeft((was) => was && props.value)
+      typed.current = value
+      setLeft((was) => was && value)
     },
     text,
-    value: props.value,
-    version: props.version,
+    value,
+    // A field that waits has no text of a version to fade out.
+    version: props.waiting ? undefined : props.version,
+    waiting: props.waiting,
   })
   const tell = (now: string) => {
     if (now === typed.current) return

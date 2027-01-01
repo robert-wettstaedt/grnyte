@@ -36,7 +36,9 @@ export const Refused: Story = {
 }
 /** With the focus the cross takes the error icon's place on Android. */
 export const OptionalRefused: Story = { args: { optional: true, value: 'N' }, decorators: Refused.decorators }
-export const OptionalFilled: Story = { args: { ...Optional.args, value: 'North Forest' } }
+export const OptionalFilled: Story = {
+  args: { hint: 'Everybody in the region sees it.', optional: true, value: 'North Forest' },
+}
 /** The chosen one of two versions is empty. */
 export const EmptyVersion: Story = { args: { ...Optional.args, conflicting: true } }
 export const Name: Story = { args: { kind: 'name', label: 'Area name', name: 'name', value: 'Nagoldtal' } }
@@ -45,7 +47,7 @@ export const Password: Story = {
   args: { kind: 'password', label: 'Password', name: 'password', placeholder: 'Your password', value: 'hunter12' },
 }
 export const NewPassword: Story = {
-  args: { ...Password.args, hint: 'At least 8 characters.', kind: 'newPassword', value: '' },
+  args: { ...Password.args, hint: 'At least 8 characters.', kind: 'newPassword', value: '', waiting: false },
 }
 /** The eye stays where Android would draw the error icon. */
 export const PasswordRefused: Story = {
@@ -63,3 +65,5 @@ export const PasswordRefused: Story = {
 export const Username: Story = { args: { kind: 'username', label: 'Username', name: 'username', placeholder: 'ada' } }
 export const Code: Story = { args: { kind: 'code', label: 'Code', name: 'code', placeholder: '12345678' } }
 export const LongLabel: Story = { args: { label: 'Beschreibung des Zustiegs', placeholder: 'So kommst du hin' } }
+/** Not read yet. */
+export const Waiting: Story = { args: { hint: 'Everybody in the region sees it.', value: undefined, waiting: true } }

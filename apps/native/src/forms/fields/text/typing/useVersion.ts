@@ -11,12 +11,14 @@ interface Swap {
   text: Text
   value: string
   version: string | undefined
+  /** `value` is not read yet. It is written once it is. */
+  waiting?: boolean
 }
 
 type Text = Pick<ObservableState<string>, 'value'>
 
 /** Writes another version's text into the native field once the last one's is out of sight, and an emptied one at once. */
-export function useVersion({ onLanded, onWrite, text, value, version }: Swap) {
+export function useVersion({ onLanded, onWrite, text, value, version, waiting }: Swap) {
   const [held, setHeld] = useState(version)
   const holds = useRef(version)
   const waits = useRef(false)
@@ -38,6 +40,10 @@ export function useVersion({ onLanded, onWrite, text, value, version }: Swap) {
   const delay = useEffectEvent(() => (hidden ? OUT : 0))
   // With the commit: a report that came before this ran would count for the version just chosen.
   useLayoutEffect(() => {
+    if (waiting) {
+      waits.current = true
+      return
+    }
     const was = holds.current
     if (was === version && !waits.current) return
     // A version that comes or goes belongs to the text that is there, unless a write was still to come.
@@ -50,7 +56,7 @@ export function useVersion({ onLanded, onWrite, text, value, version }: Swap) {
       clearTimeout(going)
       count.last++
     }
-  }, [version])
+  }, [version, waiting])
   useLayoutEffect(() => {
     if (emptied > 0 && emptied === writes.current.last) land()
   }, [emptied])

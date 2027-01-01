@@ -32,7 +32,7 @@ import { useSheet } from './useSheet'
 
 /** As `SheetField.tsx`. */
 export function SheetField<Value>(props: SheetFieldProps<Value>) {
-  const { children, conflicting, label, name, picker, room, value } = props
+  const { children, conflicting, label, name, picker, room, value, waiting } = props
   const colors = useTheme()
   const { surfaceContainerHigh } = useMaterialColors({ seedColor: BRAND_COLORS.light.tint })
   const sheet = useRef<ModalBottomSheetRef>(null)
@@ -43,7 +43,7 @@ export function SheetField<Value>(props: SheetFieldProps<Value>) {
       failed={failed}
       label={label}
       modifiers={[
-        clickable(show),
+        ...(waiting ? [] : [clickable(show)]),
         // TalkBack reads the row's texts too. Only a drawn value, as the stars, needs words of its own.
         ...(value != null && children != null ? [semantics({ contentDescription: `${label}, ${shown}` })] : []),
         testID(name),

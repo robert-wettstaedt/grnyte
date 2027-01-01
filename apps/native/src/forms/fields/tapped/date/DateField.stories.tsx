@@ -8,8 +8,9 @@ const meta = {
   args: { label: 'Date', max: '2026-12-24', name: 'date', onChange: nothing, value: undefined },
   component: DateField,
   decorators: [inForm],
-  render: function Kept({ value: initial, ...args }) {
-    const [value, setValue] = useState(initial)
+  render: function Kept(args) {
+    const [value, setValue] = useState(args.value)
+    if (args.waiting) return <DateField {...args} />
     return <DateField {...args} onChange={setValue} value={value} />
   },
 } satisfies Meta<typeof DateField>
@@ -23,3 +24,5 @@ export const Optional: Story = { args: { optional: true } }
 export const OptionalFilled: Story = { args: { optional: true, value: '2026-12-23' } }
 export const EmptyInAConflict: Story = { args: { conflicting: true, optional: true } }
 export const Required: Story = { decorators: [pressed] }
+/** Not read yet. */
+export const Waiting: Story = { args: { value: undefined, waiting: true } }
