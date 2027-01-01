@@ -5,15 +5,13 @@ import { whileDeleting } from '$lib/sync/resource/deleting.svelte'
 import { write } from '$lib/sync/write/write'
 import { undoOfQueued } from '$lib/sync/write/writeResult'
 import { mutators } from '$lib/sync/zero/mutators'
-import type { updateBlockSchema } from '@grnyte/shared/entities/guidebook/block/schema'
 import type {
-  BlockFormInput,
-  DeleteBlockSnapshot,
   mergeBlocksSchema,
   moveBlocksSchema,
-  restoreBlockSchema,
   setBlockGeolocationSchema,
-} from '../model/dto'
+  updateBlockSchema,
+} from '@grnyte/shared/entities/guidebook/block/schema'
+import type { BlockFormInput, DeleteBlockSnapshot, restoreBlockSchema } from '../model/dto'
 
 type Pin = { id: number; lat: number; long: number }
 

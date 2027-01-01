@@ -6,11 +6,11 @@ import { blocks, geolocations } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid, requireRow } from '$lib/infra/remote/access/require.server'
 import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
+import type { blockGeolocationSchema, setBlockGeolocationSchema } from '@grnyte/shared/entities/guidebook/block/schema'
 import { stringifyCoords } from '@grnyte/shared/geo/coords'
 import type { Conflict } from '@grnyte/shared/queue/queue'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
-import type { blockGeolocationSchema, setBlockGeolocationSchema } from '../model/dto'
 import { blockGeolocationFingerprint } from '../order/fingerprint'
 
 type Caller = Pick<Context, 'db' | 'user' | 'userRegions'>

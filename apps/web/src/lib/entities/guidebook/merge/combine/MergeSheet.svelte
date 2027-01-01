@@ -7,7 +7,6 @@
   import { blockMapList } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { mergeBlocks } from '$lib/entities/guidebook/block/write/writes'
   import type { MergePreview } from '$lib/entities/guidebook/merge/model/dto'
-  import { conflicts, stepAfterPick } from '$lib/entities/guidebook/merge/model/fields'
   import {
     areaSide,
     blockSide,
@@ -30,6 +29,7 @@
   import { notifyError } from '$lib/ui/context/toast/toast'
   import { nameCollator } from '$lib/ui/i18n/collator'
   import { resolveMessage } from '$lib/ui/i18n/message'
+  import { conflicts, stepAfterPick } from '@grnyte/shared/entities/device/mergeFields'
   import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
   import { untrack } from 'svelte'
   import type { PickerItem } from '../picker/GuidebookPicker.svelte'

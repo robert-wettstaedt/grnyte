@@ -1,7 +1,12 @@
 import { removableRowArgs } from '$lib/entities/moderation/moderation/model/dto'
-import { createRouteSchema, updateRouteSchema } from '@grnyte/shared/entities/guidebook/route/schema'
+import {
+  createRouteSchema,
+  mergeRoutesSchema,
+  moveRoutesSchema,
+  updateRouteSchema,
+} from '@grnyte/shared/entities/guidebook/route/schema'
 import { defineMutator } from '@rocicorp/zero'
-import { mergeRoutesSchema, moveRoutesSchema, restoreRouteSchema } from '../model/dto'
+import { restoreRouteSchema } from '../model/dto'
 
 // Each validates and writes nothing: a form, a create and a delete wait for the server, and ids are
 // serial, so a local row would show something the server then replaces.

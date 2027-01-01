@@ -1,9 +1,9 @@
-import { areaToken } from '@grnyte/shared/entities/guidebook/area/areaIds'
-import { refreshDeviceAreaType, removeOnDevice } from '@grnyte/shared/queue/deviceRemoval'
-import { rowWhere } from '@grnyte/shared/queue/queue'
-import type { Transaction } from '@powersync/web'
-import { resolved } from '../guidebook/merge/model/fields'
-import { liveBlocksIn, rechain, recountGrades, renumber } from './deviceMoves'
+import type { Transaction } from '@powersync/common'
+import { liveBlocksIn, rechain, recountGrades, renumber } from '#entities/device/deviceMoves'
+import { resolved } from '#entities/device/mergeFields'
+import { areaToken } from '#entities/guidebook/area/areaIds'
+import { refreshDeviceAreaType, removeOnDevice } from '#queue/deviceRemoval'
+import { rowWhere } from '#queue/queue'
 
 // A merge's optimistic write, as each `plan*Merge` and `repoint*Merge` writes it; `deviceMerges.server.test.ts`
 // holds each to its handler. Explicit per kind: `FOREIGN_KEYS` is server-only and its generic repoint has no dedupe.

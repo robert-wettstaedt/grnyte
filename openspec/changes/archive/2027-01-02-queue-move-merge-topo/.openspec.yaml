@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2013
+x-paths:
+  - packages/shared/src/entities/device/**
+  - packages/shared/src/entities/guidebook/**
+  - packages/shared/src/queue/queueable.ts
+  - apps/web/src/lib/entities/guidebook/**
+  - apps/web/src/lib/entities/device/**
+  - apps/web/src/lib/sync/powersync/queue/**
+  - apps/web/src/routes/(app)/blocks/**
+  - .fallow-health-baseline.json
+  - CONTEXT.md

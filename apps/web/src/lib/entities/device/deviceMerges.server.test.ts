@@ -1,13 +1,13 @@
-import { areaMergeQueue } from '$lib/entities/guidebook/area/write/queue'
-import { blockMergeQueue } from '$lib/entities/guidebook/block/write/queue'
 import { mergeTopoLines } from '$lib/entities/guidebook/route/model/offBlockLines'
-import { routeMergeQueue } from '$lib/entities/guidebook/route/write/queue'
 /**
  * Each merge's optimistic write against its server handler: one fixture on the throwaway DB, the maintainer's device
  * loaded from it, the merge applied on both, then every synced table the merge touches compared.
  */
 import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
+import { areaMergeQueue } from '@grnyte/shared/entities/guidebook/area/queue'
+import { blockMergeQueue } from '@grnyte/shared/entities/guidebook/block/queue'
+import { routeMergeQueue } from '@grnyte/shared/entities/guidebook/route/queue'
 import { afterAll, describe, expect, it } from 'vitest'
 import { deviceParity } from './deviceParity.fixture'
 

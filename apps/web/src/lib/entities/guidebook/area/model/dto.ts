@@ -3,7 +3,7 @@ import * as z from '$lib/components/forms/validation/zod'
 import type { Geolocation } from '$lib/entities/guidebook/attributes/geolocation/model/dto'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Area } from '$lib/infra/db/schema/schema'
-import { areaActionSchema, updateAreaSchema } from '@grnyte/shared/entities/guidebook/area/schema'
+import { areaActionSchema } from '@grnyte/shared/entities/guidebook/area/schema'
 import { boundedDegrees, rowIdFromString } from '@grnyte/shared/forms/fields'
 
 export interface AreaDetail extends AreaListItem {
@@ -71,29 +71,6 @@ export type DeleteAreaSnapshot =
     }
   // No `deletedAt`: read off the stored row rather than accepted from the client (see `softRestoreArea`).
   | { areaId: number | string; mode: 'soft' }
-
-/** `areas.merge`. `values` carries only what the person was asked about; strict, because the server writes it
- *  past RLS. */
-export const mergeAreasSchema = z.object({
-  sourceId: rowId,
-  survivorId: rowId,
-  values: z.strictObject({
-    description: z.optional(z.string()),
-    name: z.optional(z.string().check(z.trim(), z.minLength(1))),
-  }),
-  /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
-  was: updateAreaSchema.shape.was,
-})
-
-/** `areas.move`. `parentId` null moves the areas to the top level of their region. */
-export const moveAreasSchema = z.object({
-  areaIds: z.array(rowId).check(z.minLength(1)),
-  parentId: z.nullable(rowId),
-  /** The Undo of a queued move it cancels, by write id; the server ignores it. */
-  undoes: z.optional(z.string()),
-  /** Each area's parent as the device showed it (null: the top level), keyed as `areaIds` names it. */
-  was: z.record(z.string(), z.nullable(rowId)),
-})
 
 export const addParkingSchema = z.object({
   areaId: rowIdFromString,

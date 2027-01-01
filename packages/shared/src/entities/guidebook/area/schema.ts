@@ -1,4 +1,4 @@
-import { deviceUuid, intFromString, rowIdFromString, stringToIntOptional, wasText } from '#forms/fields'
+import { deviceUuid, intFromString, rowId, rowIdFromString, stringToIntOptional, wasText } from '#forms/fields'
 import { formError } from '#forms/formError'
 import * as z from '#forms/zod'
 
@@ -31,4 +31,27 @@ export const updateAreaSchema = z.extend(areaActionSchema, {
 export const createAreaSchema = z.extend(areaActionSchema, {
   parentFk: z.union([stringToIntOptional, z.uuid()]),
   uuid: deviceUuid,
+})
+
+/** `areas.merge`. `values` carries only what the person was asked about; strict, because the server writes it
+ *  past RLS. */
+export const mergeAreasSchema = z.object({
+  sourceId: rowId,
+  survivorId: rowId,
+  values: z.strictObject({
+    description: z.optional(z.string()),
+    name: z.optional(z.string().check(z.trim(), z.minLength(1))),
+  }),
+  /** The survivor's value of each field the patch overwrites, as the device showed it: refused when one changed. */
+  was: updateAreaSchema.shape.was,
+})
+
+/** `areas.move`. `parentId` null moves the areas to the top level of their region. */
+export const moveAreasSchema = z.object({
+  areaIds: z.array(rowId).check(z.minLength(1)),
+  parentId: z.nullable(rowId),
+  /** The Undo of a queued move it cancels, by write id; the server ignores it. */
+  undoes: z.optional(z.string()),
+  /** Each area's parent as the device showed it (null: the top level), keyed as `areaIds` names it. */
+  was: z.record(z.string(), z.nullable(rowId)),
 })
