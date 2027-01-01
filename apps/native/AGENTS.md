@@ -104,9 +104,9 @@ From the repo root:
   React Native core, and only then something custom. The `expo-ui`, `expo-native-ui`, `expo-router`,
   `expo-design-system` and `expo-animation` skills come before any new design. A custom control names in its
   hand-back the native one that did not fit.
-- **Compare with the PWA.** Before building a native screen, and again before hand-over, read its PWA
-  counterpart and list every difference in behaviour, texts, states, field order and styling as fixed, on
-  purpose or open.
+- **Compare with the PWA.** Every proposal or fix for native behaviour says what the PWA does: read its code first.
+  For a screen, list every difference in behaviour, texts, states, field order and styling as fixed, on purpose or
+  open, before building it and again before hand-over.
 - **Story first.** A reusable component gets `<Name>.stories.tsx` beside it, one story per state, before a
   screen uses it. `src/stories.test.ts` fails for a component without one. `src/app/` and `src/temp/` are exempt,
   and so is a part that only modules of its own folder import, once a story there shows it or its parent.
