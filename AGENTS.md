@@ -1,9 +1,9 @@
 # grnyte
 
 npm workspaces. `apps/web` is the SvelteKit PWA: read `apps/web/AGENTS.md` before touching anything under
-`apps/web/`. `apps/native` is the Expo app, with its own `apps/native/AGENTS.md`. The root holds what spans
-packages: `deployment/`, `ci/`, `scripts/issue-sync/`, `openspec/`, `brand/` and the lint config.
-`packages/shared` holds what both apps use, the message catalogue included.
+`apps/web/`. `apps/native` is the Expo app: read `apps/native/AGENTS.md` before touching anything under
+`apps/native/`. The root holds what spans packages: `deployment/`, `ci/`, `scripts/issue-sync/`, `openspec/`,
+`brand/` and the lint config. `packages/shared` holds what both apps use, the message catalogue included.
 
 ## Gates
 
