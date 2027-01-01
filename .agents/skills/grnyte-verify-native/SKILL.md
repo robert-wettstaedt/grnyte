@@ -27,6 +27,8 @@ Every run also covers the accessibility tree: each control has a role and a labe
 
 The app follows the system's language for it, so German is a switch per platform (below), with no rebuild. It follows the system's appearance too.
 
+`node apps/native/scripts/check-sheet.mjs` photographs a story or path on a simulator and the phone in both languages, orientations and appearances, and puts the 16 pictures on one labelled sheet. Use it for those variants instead of single steps; its first lines say how. Text sizes, tablet and foldable are not in it.
+
 ### iOS
 
 Prefer the `mcp__Claude_Code_iOS_Simulator__control` tool where a session has it: `attach` first, then `launch`, `screenshot`, `inspect` (accessibility tree with frames in points), `tap`, `rotate`, `set_appearance` (light or dark), and `set_posture` (closed, half_open, open) with `posture` on an iPhone Duo. Where it is absent, `idb` (`ui describe-all`, `ui tap`, `ui rotate`) and `hinge` (`close`/`half`/`open`, `rotate`, `orient`, `screenshot`) cover the same ground without desktop permissions; `AGENTS.md`, "Environment". `simctl` covers the rest:
