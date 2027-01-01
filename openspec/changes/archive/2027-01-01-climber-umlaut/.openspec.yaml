@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2027-01-01
+skip_specs: true
+x-issue: 1736
+x-paths:
+  - packages/shared/src/entities/guidebook/route/climbers.ts
+  - apps/web/src/lib/sync/powersync/queue/ops/queue.edits.server.test.ts
