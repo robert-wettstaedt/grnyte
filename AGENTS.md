@@ -12,27 +12,19 @@ packages: `deployment/`, `ci/`, `scripts/issue-sync/`, `openspec/`, `brand/` and
   Only a small fix with no deviation is built right away; anything else waits for the user's pick. For a
   pending look, the first screenshot for iPhone and Android goes to the user before `/review-loop` runs on
   code; work on parts that don't depend on the look may continue meanwhile.
+- **Plan, then one go-ahead.** Answering clarification or grilling questions is not a go-ahead: write the plan and
+  stop until an explicit "start" / "do #1-#3". `/start-issue` is such a start and goes on after a clean plan review,
+  unless the user asked to stop after planning. Wait once: then work through every task the go-ahead covers without
+  stopping between groups, until done or until nothing left can proceed without the user.
 - **Hand back whole.** A thread that has implemented a change hands back only when every `tasks.md` box is
   ticked, or the open one names an issue (`[later] #n`), `[blocks-PR]`, or `[you]` with what only the user
-  can resolve. The planning hand-back before apply (suggesting `/openspec-apply-change`) is the one
-  exception: its boxes are open by design.
+  can resolve. Only a plan that waits for its go-ahead is handed back with unmarked open boxes (suggest `/openspec-apply-change`).
 - **Issues the repo's way.** Every issue an agent creates goes through `npm run issues:followup -- <parent> "<title>"`
   (sub-issue, roadmap project) and is then filled with `gh issue edit --body-file`. Never `gh issue create`.
-  The `waiting-for-upstream` label goes on an issue that waits for a library (a fix or a version) or records
-  a workaround for its fault, as below; name the package and the issue, pull request or version it waits for.
-- **No desktop permissions.** Drive simulators with the CLI tools below; never ask for Screen Recording or
-  Accessibility.
-
-## Environment
-
-- Xcode 27: Simulator.app is gone; DeviceHub.app is the GUI and has no CLI for posture or rotation.
-- `/opt/homebrew/bin/idb`: `ui describe-all` (accessibility tree), `ui tap`, `ui rotate`, `ui text`; no
-  desktop permission needed.
-- `hinge` (`brew install artemnovichkov/tap/hinge`): iPhone Duo poses (`close`/`half`/`open`, `hinge <deg>`),
-  `rotate`, `orient`, `screenshot`, `posture`, and `hinge <deg>` sends the simulator a HID hinge event
-  through `simctl spawn`; no screen or Accessibility permission needed.
-- `expo start` rewrites `apps/native/tsconfig.json`'s `include`, dropping `.expo/types/**/*.ts` and
-  `expo-env.d.ts`. Restore it before committing; `apps/native/src/tsconfig.test.ts` fails when it is lost.
+  An issue that waits for a library (a fix or a version), or records a workaround for its fault, gets the
+  `waiting-for-upstream` label and names the package and the issue, pull request or version it waits for.
+- **No desktop permissions.** Drive simulators with command line tools (`idb`, `hinge`, `simctl`:
+  `.agents/skills/grnyte-verify-native/simulator.md`); never ask for Screen Recording or Accessibility.
 
 ## Commands
 
@@ -53,11 +45,13 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
   not a model. Reasoning goes here, in `CONTEXT.md`, or a `schema.ts` column comment.
 - One React component per module (lint: `grnyte/one-component-per-module`), private helpers, stories and tests included.
 - One concern per module: definitions that have nothing to do with each other sit in separate modules.
-- At most 7 modules per folder; `apps/web/AGENTS.md` says what counts as one and what is exempt, and so are a
-  package's `src` root and the native app's `src/app` and `src/temp`. Split a folder that gets
-  too full into subfolders by topic. Never merge modules, or keep a second component in one, to stay under the limit.
-- i18n: keys in BOTH `en.json` and `de.json` of `packages/shared/messages/` (`domain_camelCase`, sorted), one
-  prefix per domain (`areas_*`, never `area_*` beside it). No em-dashes anywhere.
+- At most 7 modules per folder: a source file with its tests, stories and fixtures is one module, a subfolder is one.
+  Exempt are a package's `src` root, the native app's `src/app` and `src/temp`, and what `apps/web/AGENTS.md` names.
+  Split a folder that gets too full into subfolders by topic. Never merge modules, or keep a second component in one,
+  to stay under the limit.
+- i18n: every text a user sees or hears, aria-labels included, is a key in BOTH `en.json` and `de.json` of
+  `packages/shared/messages/` (`domain_camelCase`, sorted), with a real translation in each and one prefix per domain
+  (`areas_*`, never `area_*` beside it). Look for an existing key first, above all in `common_*`. No em-dashes anywhere.
 - Check a value at its point of use, not a re-derivation of it: green means nothing until the probe
   is shown to reach the code that runs. In prose too: name the thing, don't count it.
 - Deploys are not atomic for open tabs. These break them silently:
@@ -73,9 +67,8 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
     table or column): it keeps answering until `app_versions.required` passes the last build that
     used it, not just one more release. A removal for privacy or security stops at once. Record the
     first and last build using a name on its `V1` entry, mutator or `schema.ts` column comment.
-  - The error ingest (`/api/1/envelope/`) is such a route but gets no `X-App-Version`: the native SDK sends
-    crash reports itself, so `app_update_required` never reaches its callers. The same holds for the update
-    check (`/api/updates`), which `expo-updates` sends on every start.
+  - The error ingest (`/api/1/envelope/`) and the update check (`/api/updates`) are such routes, but the native SDK and
+    `expo-updates` call them without `X-App-Version`, so `app_update_required` never reaches their callers.
   - Narrowing an `/api/app/v1/*` request or response: free until the first native build reaches
     testers outside the team. After that shapes only widen, and a narrowing ships as a new version
     prefix, except for the fixed answers `refused_for_security`, `app_update_required` and
@@ -87,10 +80,7 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
 - A new test is evidence only once seen red: make the one production edit that should break it, run,
   revert. Check the fixture for vacuity, and grep that the mutation applied. `npm run test:mutation -w @grnyte/web
 -- --mutate <file>` (`test:mutation:server` for DB tests) does it mechanically; read
-  `apps/web/stryker/README.md` first. The survivor list is the output.
-- Answering clarification or grilling questions is not a go-ahead. Write the plan and stop until an
-  explicit "start" / "do #1-#3". Wait once: after that go-ahead, work through every task it covers without
-  stopping between groups. Stop only when done or when nothing left can proceed without the user.
+  `apps/web/stryker/README.md` first.
 - Commit messages are one subject line, `type(scope): summary`: no body, no trailer. Reasoning goes in
   the code or docs.
 - Before handing back, over your paths only: `npx prettier --write`, `npx eslint`,
@@ -102,9 +92,10 @@ The root holds only repo-wide scripts. A web one runs as `npm run <script> -w @g
   has no baseline. The other two baselines only shrink: `npm run lint:baseline` removes stale
   entries, never accepts new ones. A deliberate finding gets
   `// fallow-ignore-next-line <kind> -- <reason>`, as do Svelte template reads fallow misses.
-- Before updating a dependency, Dependabot's pull requests included: `gh issue list --label waiting-for-upstream`, check
-  the issues that name an updated package and write the result in the pull request. An issue that waits for a library, or
-  records a workaround for its fault, gets the label and names the package and the pull request or version it waits for.
+- `expo start` drops `.expo/types/**/*.ts` and `expo-env.d.ts` from `include` in `apps/native/tsconfig.json`. Restore
+  them before committing; `apps/native/src/tsconfig.test.ts` fails without them.
+- Before updating a dependency, Dependabot's pull requests included: `gh issue list --label waiting-for-upstream`,
+  check the issues that name an updated package and write the result in the pull request.
 - `*-PLAN.md` files are agent scratch: never commit or reference one (nor a "Decision N" in it).
   Durable decisions go into `schema.ts`, `CONTEXT.md` or here.
 - Prefer the project skills in `.claude/skills/` over generic ones.
@@ -123,14 +114,12 @@ Several agents share this repo and one local dev stack.
   Write tool first and pass it as `--body-file`.
 - **Coordinate migration numbers** across branches before `generate:drizzle`; renumber on merge.
 - **Report your worktree and `ListAgents` name** unprompted. Don't edit another agent's worktree.
-- **Review the COMMITTED state** in a shared checkout: pin `git rev-parse HEAD` and
-  `git status --short`, read with `git show <rev>:<path>`.
+- **Review with `/review-loop`**: run it after an implementation and open the pull request only after a clean round;
+  offer it after other non-trivial work. Squash fixes into the commit they fix.
+- **A review outside that loop** reads the COMMITTED state: pin `git rev-parse HEAD` and `git status --short`, read
+  with `git show <rev>:<path>`. Touch no tracked file until every session that reviews has reported.
 - **Relay findings in full**: every finding with `file:line` and failure case, numbered, with the
   pinned HEAD and status.
-- **Review loops run through `/review-loop`**: run it after an implementation and open the pull request only
-  after a clean round (`/start-issue` step 9); offer it after other non-trivial work. A review fanned to
-  several sessions is one round: touch no tracked file until all have reported. Squash fixes into
-  the commit they fix.
 - **Shared slots come from `node scripts/slots/cli.mjs`** (alone it prints its usage) where your instructions name it, else
   from the coordinator, never from both: `phone`, `build`, `check` and the simulators. A full test run, type check or lint
   of a workspace or the repo is a full check: `node scripts/slots/cli.mjs run check -- npm test`, in the background.
@@ -141,8 +130,7 @@ Several agents share this repo and one local dev stack.
 - **Start roadmap work with `/start-issue <n>`** from the main checkout: it links the change to its
   issue (`x-issue`), whose comment then shows the change's open tasks (`scripts/issue-sync/README.md`).
 - **Record found work before acting on it**: in scope, under `## Discovered` in `tasks.md`, marked
-  `[blocks-PR]`, `[later] #n` or `[you]`; out of scope, `npm run issues:followup` (then `gh issue edit --body-file`
-  fills it in), never `gh issue create`.
+  `[blocks-PR]`, `[later] #n` or `[you]`; out of scope, as an issue ("Gates").
 - **Stay inside the change's `x-paths`**; widen them in `.openspec.yaml` first. `npm run issues:gate -- <change> --draft`
   decides when a pull request may open, as a draft: tasks may still be open. Without `--draft` it decides when the
   pull request may be marked ready for review: every task is done.

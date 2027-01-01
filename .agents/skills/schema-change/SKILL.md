@@ -7,7 +7,6 @@ description: Run this app's schema migration pipeline after any change to apps/w
 
 Drizzle is the source of truth (`apps/web/src/lib/infra/db/schema/schema.ts`); the ZQL schema (server reads and mutators) and the
 PowerSync client schema are generated from it.
-A schema change is a fixed sequence, not just a `schema.ts` edit.
 
 ## Steps
 
@@ -24,14 +23,12 @@ A schema change is a fixed sequence, not just a `schema.ts` edit.
    FROM "activities" "a"
    WHERE "a"."type" = 'uploaded' AND "a"."entity_type" = 'file' AND "a"."entity_id" = "files"."id";
    ```
-   Keeping the backfill in the migration makes `npm run migrate -w @grnyte/web` atomic.
 4. `npm run generate:zql -w @grnyte/web` → regenerates `apps/web/src/lib/sync/zero/zql-schema.gen.ts`; `npm run generate:powersync -w @grnyte/web` →
    regenerates `packages/shared/src/powersync/schema.ts`. A synced table also needs its stream query in
    `deployment/powersync/sync-config.yaml` (the tenancy boundary, pinned by `streams.server.test.ts`).
 5. `npm run migrate -w @grnyte/web` → applies the SQL migrations, then re-runs `setup-table-permissions`.
-   From a worktree, never run it against the shared dev DB: use the throwaway Postgres described in the root
-   AGENTS.md ("Worktrees and parallel agents").
-6. Typecheck until clean (beside a running dev server, `../../node_modules/.bin/svelte-check --tsconfig ./tsconfig.json` from `apps/web`, see its AGENTS.md).
+   From a worktree only against the throwaway Postgres (root `AGENTS.md`, "Worktrees and parallel agents").
+6. Typecheck until clean (beside a running dev server as `apps/web/AGENTS.md`, "Commands" says).
 
 `npm run generate -w @grnyte/web` runs 2 and 4 together; in the main checkout, `apps/web/.env` `DATABASE_URL` (supabase pooler) is the migration target.
 
@@ -40,9 +37,7 @@ A schema change is a fixed sequence, not just a `schema.ts` edit.
 While the feature is still on its branch and not deployed, its schema is **one** migration file, not
 one per work session. If a later phase changes what an earlier phase added (adds a column then
 drops it, renames it, tightens a constraint), fold the change back into the original `NNNN_*.sql`
-and delete the follow-up file, then regenerate the `apps/web/drizzle/meta` snapshot so it matches. Nobody has
-run the first version, so there is no history to preserve; a column that is added in 0099 and
-removed in 0101 is noise for every future reader.
+and delete the follow-up file, then regenerate the `apps/web/drizzle/meta` snapshot so it matches.
 
 Stop folding once the migration has run anywhere but a local/throwaway DB. From then on it is
 append-only.
@@ -69,20 +64,11 @@ your problem. Before dropping anything:
 
 - **`generate:zql` warns "Column X uses a database default the Zero client will not be able to use"
   for every defaulted column (benign).** The real consequence: a `NOT NULL DEFAULT` column becomes
-  **`T | null` in the row type**. Coerce it in the entity mapper (`row.createdAt ?? 0`), don't
-  fight the generated type.
-- New region-scoped tables must be added to `regionTables` in `apps/web/src/lib/sync/zero/query/permissions.ts` (see the
-  `scaffold-entity` skill). `tenancy.test.ts` sweeps that list, so a table left off it is both
-  unprotected and untested.
+  **`T | null` in the row type**. Coerce it in the entity mapper (`row.createdAt ?? 0`).
+- A new table with a `regionFk` also goes on `regionTables` (`/scaffold-entity`, "Wiring steps").
 - The generated migration + `apps/web/drizzle/meta/*` snapshot are part of the change; commit them.
 
 ## Verify
 
-Confirm the column/backfill landed with a DB query through the container, not the host port (:5433
-and :6543 intermittently wedge and hang):
-
-```
-docker exec -i supabase-db psql -U postgres -d postgres -c "select ..."
-```
-
-Then use `grnyte-verify` to check the app reads it.
+Query the column and the backfill, then check that the app reads it, both as `/grnyte-verify` says. In a
+worktree the throwaway Postgres is the container `grnyte-ci-local`, not `supabase-db`.
