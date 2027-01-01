@@ -1,6 +1,7 @@
 import { Button, HStack, Image, ProgressView, Text, VStack } from '@expo/ui/swift-ui'
 import { accessibilityIdentifier, disabled, font, foregroundStyle, frame, id } from '@expo/ui/swift-ui/modifiers'
 import { useWindowDimensions } from 'react-native'
+import { useRowKey } from '../../../../forms/fields/tapped/useRowKey'
 import { nativeIcon } from '../../../../icons/nativeIcon'
 import { useTheme } from '../../../../theme/useTheme'
 import type { LocationRowProps } from './row'
@@ -19,11 +20,13 @@ export function LocationRow({
   onPress,
 }: LocationRowProps) {
   const colors = useTheme()
+  const row = useRowKey(failed)
   // The icon grows with the text, so its column does too.
   const width = 24 * Math.max(useWindowDimensions().fontScale, 1)
   const ink = busy ? colors.muted : destructive ? colors.error : colors.tint
   return (
     <Button
+      key={row}
       modifiers={[accessibilityIdentifier(name), disabled(busy), id(field ?? name)]}
       onPress={onPress}
       role={destructive ? 'destructive' : undefined}

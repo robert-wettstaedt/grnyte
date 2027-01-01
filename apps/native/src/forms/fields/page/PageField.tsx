@@ -19,6 +19,7 @@ import {
 import { nativeIcon } from '../../../icons/nativeIcon'
 import { useTheme } from '../../../theme/useTheme'
 import { FieldRow } from '../tapped/FieldRow'
+import { useRowKey } from '../tapped/useRowKey'
 import { PREVIEW_LINES, type PageFieldProps } from './page'
 import { usePageField } from './usePageField'
 
@@ -27,8 +28,10 @@ export function PageField(props: PageFieldProps) {
   const { label, name, onOpen } = props
   const colors = useTheme()
   const { duration, failed, hidden: away, note, room, text } = usePageField(props)
+  const row = useRowKey(failed)
   return (
     <Button
+      key={row}
       modifiers={[
         // Else the button's tint colors the row's words.
         foregroundStyle(colors.text),

@@ -14,6 +14,7 @@ import type { ReactNode } from 'react'
 import { useWindowDimensions } from 'react-native'
 import { useTheme } from '../../../theme/useTheme'
 import { LARGE_TEXT } from '../../../ui/a11y/textScale'
+import { useRowKey } from './useRowKey'
 
 export type FieldRowProps = {
   /** The control stands below its label, as wide as the row, or beside it. Decided by the text size unless given. */
@@ -34,6 +35,7 @@ export function FieldRow({ below, children, failed, label, name, note, room }: F
   const { fontScale, height } = useWindowDimensions()
   const large = fontScale > LARGE_TEXT
   const stacked = below ?? large
+  const row = useRowKey(failed)
   // As in `TextField`: on a phone in landscape the keyboard covers what stands below.
   const beside = height < 500 && failed && label != null
   const control = (
@@ -52,7 +54,12 @@ export function FieldRow({ below, children, failed, label, name, note, room }: F
     </Text>
   )
   return (
-    <VStack alignment="leading" modifiers={[frame({ alignment: 'leading', maxWidth: Infinity }), id(name)]} spacing={4}>
+    <VStack
+      alignment="leading"
+      key={row}
+      modifiers={[frame({ alignment: 'leading', maxWidth: Infinity }), id(name)]}
+      spacing={4}
+    >
       {label == null && control}
       {label != null && stacked && title}
       {label != null && stacked && control}

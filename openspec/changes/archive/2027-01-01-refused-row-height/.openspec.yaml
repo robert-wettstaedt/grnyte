@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1965
+x-paths:
+  - apps/native/.claude/rules/forms.md
+  - apps/native/src/blocks/form/location/section/LocationRow.tsx
+  - apps/native/src/forms/fields/check/useCheck.ts
+  - apps/native/src/forms/fields/page/PageField.tsx
+  - apps/native/src/forms/fields/tapped/FieldRow.tsx
+  - apps/native/src/forms/fields/tapped/sheet/SheetField.tsx
+  - apps/native/src/forms/fields/tapped/useRowKey.test.ts
+  - apps/native/src/forms/fields/tapped/useRowKey.ts
+  - apps/native/src/forms/story.harness.tsx
