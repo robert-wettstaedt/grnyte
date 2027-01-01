@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1955
+x-paths:
+  - .fallowrc.jsonc
+  - apps/native/scripts/check-sheet.mjs
+  - .agents/skills/grnyte-verify-native/SKILL.md
+  - scripts/nativeCheckSheet.test.ts
+skip_specs: true
