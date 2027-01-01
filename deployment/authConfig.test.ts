@@ -175,16 +175,20 @@ describe('assertAssetLinks', () => {
 })
 
 describe('assertGotrueVersion', () => {
-  // `/auth/v1/health` as the second stack answers it.
+  // `/auth/v1/health` as GoTrue answers it.
   const health = { description: 'GoTrue is a user registration and authentication API', name: 'GoTrue' }
 
   it('passes the tested release', () => {
     expect(assertGotrueVersion({ ...health, version: GOTRUE_CONTRACT_VERSION })).toBeNull()
   })
 
-  it('names both versions and the runbook when hosted GoTrue moved', () => {
-    expect(assertGotrueVersion({ ...health, version: 'v2.199.0' })).toBe(
-      `GoTrue is v2.199.0, the contract was tested on ${GOTRUE_CONTRACT_VERSION}: see deployment/README.md "New GoTrue version"`,
+  it('passes an older release, compared by number', () => {
+    expect(assertGotrueVersion({ ...health, version: 'v2.99.0' })).toBeNull()
+  })
+
+  it('names both versions and the runbook when hosted GoTrue is newer', () => {
+    expect(assertGotrueVersion({ ...health, version: 'v2.1000.0' })).toBe(
+      `GoTrue is v2.1000.0, the contract was tested on ${GOTRUE_CONTRACT_VERSION}: see deployment/README.md "New GoTrue version"`,
     )
   })
 

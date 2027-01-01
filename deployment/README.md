@@ -141,9 +141,8 @@ Sign-up, codes and account changes depend on GoTrue switches as much as on code.
 asserts every row below but the templates (`deployment/authConfig.ts`), reading the Management API
 with `SUPABASE_PROJECT_REF` and a read-only `SUPABASE_ACCESS_TOKEN`; without them it fails.
 
-GoTrue version: `v2.201.0`, the version hosted prod ran on 2027-01-01, where `npm run test:gotrue -w @grnyte/web`
-passed on the second stack (`v2.200.0` before). Hosted projects run Supabase's own version; this pin
-is for self-hosted stacks.
+GoTrue version: `GOTRUE_CONTRACT_VERSION` in `deployment/authConfig.ts` is the newest release the tests passed on.
+Hosted projects run Supabase's own version; this pin is for self-hosted stacks.
 
 | Setting                          | Hosted (dashboard or Management API)                                                              | Self-hosted env                                                              |
 | -------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -197,21 +196,20 @@ second network then confirmed. Wrong passwords through `signIn` for one account 
 grnyte relies on GoTrue behaviours that no release promises (an admin password update mails nothing
 and ends every session, the email change order, the send-wait message, and more). They are pinned
 in `src/lib/auth/session/gotrue/gotrue.contract.server.test.ts`, each test naming the grnyte code that depends on
-it, and were last measured on `GOTRUE_CONTRACT_VERSION` in `deployment/authConfig.ts`. Hosted
-Supabase upgrades GoTrue without notice, so `npm run check:prod` reads `/auth/v1/health` and fails
-naming both versions when the hosted one differs from the pin. When it does:
+it. Hosted Supabase upgrades GoTrue without notice, so `.github/workflows/gotrue-release.yml` looks for a new release
+every day and runs every suite that needs GoTrue against it (`ci/gotrue.sh`, a throwaway stack in Docker):
 
-1. Point the second local stack (`<second stack>/`) at the hosted version: set
-   the `supabase/gotrue:<version>` image of its `auth` service and recreate that container. Never
-   the shared stack.
-2. With the worktree's `.env` on that stack, run `npm run test:gotrue -w @grnyte/web`. A test that skips means
-   GoTrue was not reachable, not that it passed.
-3. For each failure, fix the grnyte code its comment names (and the design note behind it), then
-   change the test to the new behaviour.
-4. Bump `GOTRUE_CONTRACT_VERSION`, and the version line above, in the same commit.
+- **They pass:** it opens a pull request that raises `GOTRUE_CONTRACT_VERSION`. Read the release notes and merge.
+- **They fail:** it opens an issue with the failing tests. For each one, fix the grnyte code its comment names (and the
+  design note behind it) and change the test. Until hosted GoTrue moves, both must hold on the old and the new release,
+  so run `ci/gotrue.sh` with the new version and with the hosted one. Once both pass, raise `GOTRUE_CONTRACT_VERSION` in
+  the same commit.
 
-Until then the hosted project runs code tested against the old release: treat the failures as
-live bugs.
+The workflow runs from `main`. It can open pull requests only while "Allow GitHub Actions to create and approve pull
+requests" is on (repository Settings > Actions > General). GitHub turns the schedule off after 60 days without a commit.
+
+`npm run check:prod` reads `/auth/v1/health` and fails only when hosted GoTrue is newer than the tested release. The
+hosted project then runs untested code: run `ci/gotrue.sh <version>` at once and treat failures as live bugs.
 
 ### Sign in with Apple and Google
 

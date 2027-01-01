@@ -110,7 +110,12 @@ const health = await fetch(`${supabaseUrl}/auth/v1/health`, { headers: { apikey:
   .then((r) => r.json())
   .catch(() => ({}))
 const versionFailure = assertGotrueVersion(health)
-check(versionFailure == null, versionFailure ?? `GoTrue is the tested ${GOTRUE_CONTRACT_VERSION}`)
+check(versionFailure == null, versionFailure ?? `GoTrue is ${health.version}, tested up to ${GOTRUE_CONTRACT_VERSION}`)
+if (versionFailure == null && health.version !== GOTRUE_CONTRACT_VERSION) {
+  console.log(
+    `warn  GoTrue is older than the tested release: after a fix for the newer one, run ci/gotrue.sh ${health.version}`,
+  )
+}
 
 // Each link file answers 404 until its switch is set (IOS_APP_ASSOCIATION_ENABLED, ANDROID_CERT_SHA256),
 // i.e. until a native app ships.

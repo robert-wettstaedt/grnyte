@@ -1,0 +1,147 @@
+# Tests every new GoTrue release before hosted Supabase moves to it, and proposes the version as a pull request
+# (deployment/README.md "New GoTrue version"). Holds no secrets: the stack is built on the runner.
+# Scheduled runs use the file on `main`, and test and change `develop`.
+name: GoTrue release
+
+permissions: {}
+
+# Spelled out, because only then GitHub adds `pipefail`.
+defaults:
+  run:
+    shell: bash
+
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+
+concurrency: gotrue-release
+
+jobs:
+  # Runs the new release's image and npm packages, so it may only read.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      failures: ${{ steps.contract.outputs.failures }}
+      result: ${{ steps.contract.outcome }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: develop
+
+      - name: Look for an untested release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest="$(gh release view --repo supabase/auth --json tagName --jq .tagName)"
+          [[ "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::unexpected release name"; exit 1; }
+          skip() { echo "::notice::$latest: $1"; exit 0; }
+
+          tested="$(sed -nE "s/^export const GOTRUE_CONTRACT_VERSION = '(.*)'$/\1/p" deployment/authConfig.ts)"
+          [ -n "$tested" ] || { echo "::error::no GOTRUE_CONTRACT_VERSION in deployment/authConfig.ts"; exit 1; }
+          [ "$(printf '%s\n' "$tested" "$latest" | sort -V | tail -1)" != "$tested" ] || skip "already tested"
+
+          # A closed pull request is an answer too. An issue blocks only while open: closing it runs the tests again.
+          # Only this workflow's own count: anyone can open one from a fork's branch of the same name.
+          prs="$(gh pr list --author app/github-actions --head "chore/gotrue-$latest" --state all --json number --jq length)"
+          [ "$prs" = 0 ] || skip "has a pull request"
+          issues="$(gh issue list --state open --search "\"GoTrue $latest\" in:title author:app/github-actions" --json number --jq length)"
+          [ "$issues" = 0 ] || skip "has an open issue"
+
+          docker manifest inspect "supabase/gotrue:$latest" > /dev/null || skip "its image is not published yet"
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        if: steps.release.outputs.version
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.release.outputs.version
+        run: npm ci
+
+      # A failure is a result here: the next job reports it as an issue.
+      - name: Run the GoTrue tests
+        id: contract
+        if: steps.release.outputs.version
+        continue-on-error: true
+        env:
+          NO_COLOR: '1'
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          ci/gotrue.sh "$VERSION" 2>&1 | tee gotrue.log && exit 0
+          end="$(openssl rand -hex 16)"
+          {
+            echo "failures<<$end"
+            grep -E '^ *FAIL ' gotrue.log | sort -u | head -40 || tail -40 gotrue.log
+            echo "$end"
+          } >> "$GITHUB_OUTPUT"
+          exit 1
+
+  report:
+    needs: test
+    if: needs.test.outputs.version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NOTES: https://github.com/supabase/auth/releases/tag/${{ needs.test.outputs.version }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      VERSION: ${{ needs.test.outputs.version }}
+    steps:
+      # The other job ran foreign code, so its outputs are not trusted.
+      - name: Check the version again
+        run: '[[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          ref: develop
+
+      # Needs "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings.
+      - name: Propose the tested version
+        if: needs.test.outputs.result == 'success'
+        run: |
+          branch="chore/gotrue-$VERSION"
+          title="chore(auth): raise the tested GoTrue version to $VERSION"
+          sed -i -E "s/^(export const GOTRUE_CONTRACT_VERSION = ).*/\1'$VERSION'/" deployment/authConfig.ts
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "$branch"
+          git commit --message "$title" deployment/authConfig.ts
+          # Forced: a run that pushed but could not open the pull request leaves the branch behind.
+          git push --force origin "$branch"
+          gh pr create --base develop --head "$branch" --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" --body-file - <<EOF
+          Every test that needs GoTrue passes on $VERSION ([run]($RUN)). Read the [release notes]($NOTES) for anything the tests do not cover, then merge.
+
+          CI does not start by itself on a pull request that a workflow opened. Close and reopen this one to run it.
+          EOF
+
+      - name: Report the failing tests
+        if: needs.test.outputs.result == 'failure'
+        env:
+          FAILURES: ${{ needs.test.outputs.failures }}
+        run: |
+          # Indented instead of fenced: log text cannot close an indented code block.
+          failures="$(sed 's/^/    /' <<< "$FAILURES")"
+          gh issue create --title "GoTrue $VERSION fails the GoTrue tests" --label bug --assignee "$GITHUB_REPOSITORY_OWNER" --body-file - <<EOF
+          Hosted Supabase upgrades GoTrue without notice, so fix this before it moves to $VERSION: [run]($RUN), [release notes]($NOTES).
+
+          $failures
+
+          Follow "New GoTrue version" in \`deployment/README.md\`. \`ci/gotrue.sh $VERSION\` runs the same tests locally. If the run failed for another reason, close this issue and the next daily run tries again.
+          EOF

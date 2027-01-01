@@ -5,12 +5,14 @@
  */
 type Json = Record<string, unknown>
 
-/** The GoTrue release `npm run test:gotrue -w @grnyte/web` last passed against; README "New GoTrue version" bumps it. */
+/** The newest GoTrue release `ci/gotrue.sh` passed against. `.github/workflows/gotrue-release.yml` rewrites this line. */
 export const GOTRUE_CONTRACT_VERSION = 'v2.201.0'
 
-/** A failure line when hosted GoTrue (its `/auth/v1/health` answer) is not the tested release, else null. */
+/** A failure line when hosted GoTrue (its `/auth/v1/health` answer) is newer than the tested release, else null.
+ *  Hosted may lag behind: releases are tested before Supabase moves to them. */
 export function assertGotrueVersion(health: Json): null | string {
-  if (health.version === GOTRUE_CONTRACT_VERSION) return null
+  const hosted = typeof health.version === 'string' && /^v\d/.test(health.version) ? health.version : null
+  if (hosted != null && hosted.localeCompare(GOTRUE_CONTRACT_VERSION, 'en', { numeric: true }) <= 0) return null
   return `GoTrue is ${String(health.version ?? 'unknown')}, the contract was tested on ${GOTRUE_CONTRACT_VERSION}: see deployment/README.md "New GoTrue version"`
 }
 
