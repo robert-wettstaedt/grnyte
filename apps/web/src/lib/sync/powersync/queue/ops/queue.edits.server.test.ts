@@ -207,6 +207,27 @@ describe('the route entry', () => {
     expect(zoe?.nid).toBeLessThan(0)
   })
 
+  it('finds the climber of the region by a name with a capital umlaut', async () => {
+    await db.execute(`insert into first_ascensionists (id, nid, name, region_fk) values ('25', 25, 'Örjan', 2)`)
+    await enqueue(db, 'routes.update', entry, { ...args, firstAscensionists: [{ name: 'Örjan' }] }, AUTH)
+
+    expect(await climbers()).toContainEqual({ name: 'Örjan', nid: 25 })
+    expect(await db.getAll(`select nid from first_ascensionists where name = 'Örjan'`)).toEqual([{ nid: 25 }])
+  })
+
+  it('keeps the link of the own account when it is chosen again under another name', async () => {
+    await db.execute('update first_ascensionists set user_fk = 3 where nid = 21')
+    await enqueue(
+      db,
+      'routes.update',
+      entry,
+      { ...args, firstAscensionists: [{ name: 'Ana B.', userFk: '3' }, { name: 'Cleo' }] },
+      AUTH,
+    )
+
+    expect((await climbers()).map((row) => row.nid)).toEqual([21, 22, 23])
+  })
+
   it('chains on the route, and reopens its form while it is on the device', async () => {
     expect(entry.subject?.(args)).toBe('routes:4')
     expect(await entry.reopen(args, db)).toBe('/routes/4/edit')
