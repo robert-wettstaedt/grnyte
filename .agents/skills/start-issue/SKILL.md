@@ -112,6 +112,6 @@ Before you call the work done, each of these holds:
 - Native UI went through the whole of `/grnyte-verify-native`, its "Errors and warnings" and "Screen readers"
   sections included.
 - Screenshots of every visible change are posted in the thread at hand-over (`/review-loop`, "Stop").
-- The shared phone was used only for the first look and for the full matrix after the clean review, and returned
-  (`/grnyte-verify-native`, "The shared phone").
+- The shared phone was used only for the first look, for the full matrix after the clean review and for other
+  apps the user asked to see (`/ux-research`), and returned (`/grnyte-verify-native`, "The shared phone").
 - After the merge, the worktree and its branch are gone (`/grnyte-verify-native`, "Cleaning up").

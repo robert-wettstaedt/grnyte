@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1969
+x-paths:
+  - .agents/skills/ux-research/**
+  - .claude/skills/ux-research
+  - apps/native/AGENTS.md
+  - .agents/skills/grnyte-verify-native/SKILL.md
+  - .agents/skills/start-issue/SKILL.md
+skip_specs: true

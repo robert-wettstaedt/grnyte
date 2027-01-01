@@ -1,0 +1,96 @@
+# Findings
+
+What past research found, by topic. Read only the sections that fit. Each says how an app was checked: **used** on a
+device, seen in a **store picture**, or **read** in its help. Apps change: look again when a finding is older than a
+year or carries the decision alone. What was decided is in the issue, pull request or file named with the topic.
+
+## Emptying an optional field (December 2026, #1867)
+
+- No platform has a rule for a whole form. Apple and Material describe a clear button only for
+  [text](https://developer.apple.com/design/human-interface-guidelines/text-fields)
+  [fields](https://m3.material.io/components/text-fields/guidelines).
+- A stepper assumes a value. [Apple's page](https://developer.apple.com/design/human-interface-guidelines/steppers)
+  names no empty state,
+  [Shopify's number field](https://shopify.dev/docs/api/pos-ui-extensions/latest/web-components/forms/number-field)
+  allows nothing extra (an "accessory") beside one and always holds a value, and
+  [NN/g](https://www.nngroup.com/articles/input-steppers/) advises against steppers for values far apart.
+- Most common: "Clear" inside the picker. Read: [Things](https://culturedcode.com/things/support/articles/2803579/),
+  [Todoist](https://www.todoist.com/help/todoist/features/schedule-a-date-and-time-for-your-todoist-tasks-q7VobO) ("No
+  date", only when there is one), [Notion](https://www.notion.com/help/database-properties),
+  [IMDb](https://help.imdb.com/article/imdb/track-movies-tv/how-do-i-change-or-delete-my-rating-on-a-title/GD9UAYG9EUUERMUH)
+  ("Remove rating", web).
+- Others: a switch per value (Apple Reminders, used), a remove button on the row (Apple Contacts at the start, Google
+  Calendar at the end, both used;
+  [Bearable](https://bearable.app/support/howto/configure-and-enter-data-into-bearable/), read).
+- Hidden ways fail as the only way: most people do not find
+  [swipe actions](https://www.nngroup.com/articles/contextual-swipe/), and a
+  [radio button's choice cannot be undone by tapping it again](https://www.nngroup.com/articles/radio-buttons-default-selection/).
+- Not found: a study that compares these ways, and any app that shows one for a free number such as a temperature.
+
+## Editing one value on a page of its own inside a form (December 2026, PR #1627)
+
+- A button applies, leaving drops. Apple Calendar and Contacts: X and a checkmark. Google Calendar: back arrow and
+  "Done". All used. None of them asks before it drops the change. Ours asks on purpose, on every such page:
+  `apps/native/.claude/rules/forms.md`.
+- A plain list of choices is the exception: back keeps the choice (Apple Contacts, used).
+
+## Feed of mixed entries (December 2026, #1899)
+
+- A shared ground or border holds an entry together
+  [better than closeness](https://www.nngroup.com/articles/common-region/), but its page also says that space alone is
+  often enough and looks calmer.
+- Cards suit [feeds with different kinds of content](https://www.nngroup.com/articles/cards-component/), lists suit
+  entries that are all alike. A [Material card](https://m3.material.io/components/cards/guidelines) holds the content
+  and actions of one subject. Apple warns against
+  [boxes inside boxes](https://developer.apple.com/design/human-interface-guidelines/boxes).
+- Store pictures, links not kept: cards in Apple Journal, Google Home's activity, Google Classroom, Untappd and
+  Goodreads. Grey bands in Facebook. Thin lines in Threads, Bluesky, Google News and AllTrails' reviews, where entries
+  are alike. Google Home gives small events a short row.
+- Untappd is closest to an ascent: a person, a thing, a rating, a note, photos, comments.
+
+## Opening a place from the feed, and the way back (December 2026, #1908)
+
+- Strava on Android, used: the map in an activity opens a page in the same tab, a map with a sheet that cannot be closed
+  and a back arrow. Back leads to the same entry. Search and filters are only in its Maps tab.
+- Apple: [never change tabs for someone](https://developer.apple.com/videos/play/wwdc2022/10001/), and keep the tab bar
+  on pages inside a tab. Strava hides it on that page.
+- Back leads to [what people see as the page before](https://baymard.com/blog/back-button-expectations), at the same
+  place in the list (web research).
+- [Sheets](https://www.nngroup.com/articles/bottom-sheet/): a visible way to close, never stacked, for short tasks.
+  Details over a map that stays usable are a good use. Apple too allows
+  [one sheet at a time](https://developer.apple.com/design/human-interface-guidelines/sheets).
+
+## Controls on a map (December 2026, PR #1472)
+
+- Search at the top with layers and location at the right: [Google Maps](https://apps.apple.com/us/app/id585027354),
+  [Strava](https://apps.apple.com/us/app/id426826309), [Komoot](https://apps.apple.com/us/app/id447374873), store
+  pictures. Apple Maps has search in its bottom sheet and no tab bar, used.
+- None of the four has + and - buttons. [Gaia GPS](https://apps.apple.com/us/app/id1201979492) does, store picture.
+
+## Actions of a place (December 2026, #1760)
+
+- Tiles, icon above the word: Apple Maps, used. [Mountain Project](https://apps.apple.com/us/app/id452308783),
+  [Organic Maps](https://apps.apple.com/us/app/id1567437057),
+  [Mapy](https://play.google.com/store/apps/details?id=cz.seznam.mapy) and
+  [OsmAnd](https://play.google.com/store/apps/details?id=net.osmand), store pictures.
+- A row of pills that scrolls, the main one filled, with Save and Share as icons at the top:
+  [Google Maps](https://play.google.com/store/apps/details?id=com.google.android.apps.maps), store picture.
+- Two large buttons with words at the bottom, Share at the top: [Komoot](https://apps.apple.com/us/app/id447374873) and
+  [AllTrails](https://apps.apple.com/us/app/id405075943), store pictures.
+- Material puts a button's icon in front of the word, so tiles deviate on Android.
+
+## Answer to a press (December 2026, #1887)
+
+- Apple Maps on iOS 27.3, used and measured frame by frame: a round button shrinks by 2.5 %, a card by 1.5 %, in 0.2 s.
+  Rows of a list do not shrink, they turn grey. Glass buttons have the system's own effect.
+
+## Waiting for content (December 2026, #1926)
+
+- Under 1 s show nothing: a flash
+  [makes people feel they cannot keep up](https://www.nngroup.com/articles/skeleton-screens/). Up to 10 s a skeleton for
+  a whole page or a spinner for one part. From 10 s on
+  [say how far it is](https://www.nngroup.com/articles/progress-indicators/). Never a still "Loading..." text.
+- A skeleton with only header, footer and an empty middle looks broken (same source).
+- Data on the device is [shown at once](https://developer.android.com/topic/architecture/data-layer/offline-first),
+  without waiting for the network.
+- Not found: guidance for a form that waits for its values.
