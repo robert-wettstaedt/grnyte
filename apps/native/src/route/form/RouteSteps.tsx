@@ -12,16 +12,6 @@ import { saveRoute } from './device/saveRoute'
 import { LISTS, replaced, type RouteValues } from './device/values'
 import { RouteContext } from './RouteContext'
 
-const NOTHING: RouteValues = {
-  description: '',
-  firstAscensionists: [],
-  firstAscentYear: null,
-  gradeFk: null,
-  name: '',
-  rating: null,
-  tags: [],
-}
-
 /** The form that edits a route. It holds the changes and the save for all its pages. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its read and save have tests, checked on devices
 export function RouteSteps() {
@@ -37,10 +27,11 @@ export function RouteSteps() {
     refused: row?.refused,
     replaced,
     save: (edit, saving) => saveRoute(db, { account, id, ...edit }, saving),
-    seed: row?.values ?? NOTHING,
+    seed: row?.values,
+    state,
   })
   return (
-    <RouteContext value={{ ...form, row, state }}>
+    <RouteContext value={{ ...form, row }}>
       <EnteringContext value={form.entering}>
         <Stack.Screen options={{ headerShown: false }} />
         <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }} />

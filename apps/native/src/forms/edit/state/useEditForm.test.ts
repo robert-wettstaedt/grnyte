@@ -40,7 +40,6 @@ const rest = () => act(() => vi.advanceTimersByTime(SLIDE))
 type Route = { grade: number; name: string; tags: string[]; text: string }
 type Row = { pending: null | number; values: Route }
 
-const EMPTY: Route = { grade: 0, name: '', tags: [], text: '' }
 const FIRST: Route = { grade: 5, name: 'Arete', tags: ['SD', 'high'], text: 'Old' }
 const THEIRS: Route = { grade: 8, name: 'Left Arete', tags: ['SD', 'high', 'benchmark'], text: 'New' }
 const refusedFor = (...fields: string[]): Saved => ({
@@ -50,16 +49,16 @@ const refusedFor = (...fields: string[]): Saved => ({
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /** A form on a row that the device and the server change under it. */
-function start(row: Row | undefined = { pending: null, values: FIRST }, refused?: Refused<Route>) {
+function start(row: null | Row = { pending: null, values: FIRST }, refused?: Refused<Route>) {
   let live = row
-  let seed = row?.values ?? EMPTY
+  let seed = row?.values
   let form!: ReturnType<typeof useEditForm<Route>>
   let answer: Saved = { waiting: false }
   const save = vi.fn(async (_edit: { values: Route; was: Partial<Route> }) => answer)
   const render = draw(() => {
     form = useEditForm<Route>({
       lists: { tags: String },
-      live,
+      live: live ?? undefined,
       refused,
       replaced: (from, to) =>
         Object.fromEntries(
@@ -67,6 +66,7 @@ function start(row: Row | undefined = { pending: null, values: FIRST }, refused?
         ) as Partial<Route>,
       save,
       seed,
+      state: 'ready',
     })
   })
   return {
@@ -91,7 +91,10 @@ function start(row: Row | undefined = { pending: null, values: FIRST }, refused?
 }
 
 it('opens before its row is read, and shows the row then', () => {
-  const { form, opens } = start({ pending: null, values: EMPTY })
+  const { form, opens } = start(null)
+  expect(form()).toMatchObject({ state: 'waiting', versions: {} })
+  expect(form().values).toBeUndefined()
+  expect(guard.asks).toBe(false)
   opens(FIRST)
   expect(form().values).toEqual(FIRST)
   expect(guard.asks).toBe(false)
@@ -133,7 +136,7 @@ it('takes over a copy that was on the device before the save, and a later one to
   rest()
   expect(form().values).toEqual({ ...THEIRS, grade: 6 })
   sync({ ...THEIRS, text: 'Newer' })
-  expect(form().values.text).toBe('Newer')
+  expect(form().values?.text).toBe('Newer')
   expect(form().versions.text).toBe('2-0')
 })
 
@@ -143,7 +146,7 @@ it('keeps a changed field for the server to refuse', async () => {
   await save(refusedFor('grade'))
   rest()
   sync(THEIRS)
-  expect(form().values.text).toBe('Mine')
+  expect(form().values?.text).toBe('Mine')
   expect(await save(refusedFor('text'))).toMatchObject({ was: { text: 'Old' } })
   expect(form().conflicts.text).toMatchObject({ other: 'New' })
 })
@@ -159,7 +162,7 @@ it('leaves a field alone while it is being entered, and only that one', async ()
   // Done hands over a list that started from the old one.
   change({ tags: ['SD', 'high', 'project'] })
   enter('tags', false)
-  expect(form().values.tags).toEqual(['SD', 'high', 'benchmark', 'project'])
+  expect(form().values?.tags).toEqual(['SD', 'high', 'benchmark', 'project'])
 })
 
 it('asks nothing on leaving a reopened edit that only took something over', () => {

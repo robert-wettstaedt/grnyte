@@ -24,10 +24,10 @@ interface EditForm<Values> {
   /** The conflicts of a refused edit that the form opened with. They may arrive after the first render. */
   opened: readonly Choice[]
   /** What the form opened with. */
-  seed: Values
+  seed: undefined | Values
   /** The row as it is on the device now. `undefined` while the server's copy is on its way. */
   stored: undefined | Values
-  values: Values
+  values: undefined | Values
 }
 
 /** An edit form's fields that someone else changed meanwhile, with the choice at each. */
@@ -47,7 +47,7 @@ export function useConflicts<Values extends Record<string, unknown>>({
     JSON.stringify(held.map(({ by }) => by)),
   ])
   const membersSynced = useSynced('members')
-  const sent = seedPast(held, seed)
+  const sent = seed && seedPast(held, seed)
   const pick = (field: string, side: Side) => {
     const { held: next, value } = picked(held, field, side)
     setHeld(next)
@@ -56,11 +56,12 @@ export function useConflicts<Values extends Record<string, unknown>>({
   const fields = held.map((choice) => {
     const { by, field } = choice
     const who = { author: authorOf(by, people.data, membersSynced), you: by != null && by === id }
-    return [field, shown(choice, values[field], who, (side) => pick(field, side))]
+    return [field, shown(choice, values?.[field], who, (side) => pick(field, side))]
   })
   return {
     /** Takes a refused save's conflicts, and says so wherever the form is scrolled to: the line may be out of view. */
     add: (conflicts: readonly Conflict[]) => {
+      if (sent == null || values == null) return
       const next = refused(held, conflicts, sent, values)
       setHeld(next)
       // Not an error: that would stay in front of the "Saved" of the next save.

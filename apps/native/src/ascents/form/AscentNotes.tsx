@@ -5,6 +5,7 @@ import { useAscentForm } from './AscentContext'
 /** The page of the form that the notes are typed on. */
 export function AscentNotes() {
   const { onChange, values } = useAscentForm()
+  if (values == null) return null
   return (
     <TextStep
       label={m.ascents_form_notesLabel()}

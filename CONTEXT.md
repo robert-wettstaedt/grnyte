@@ -294,6 +294,8 @@ changed since the device showed it (its `was`). Every
 queued write naming a refused create, and every later queued edit of a refused edit's subject, is refused with it,
 unsent, and shown under that one notice. A refused create of an area, block, route or ascent keeps that group until it is
 saved again from its add form (then the group is queued again, in order) or discarded.
+The rows it leaves with its values are named in `refused_rows`, also once it is dismissed: the native app's edit forms wait
+for the server's copy of those, and open at once after an accepted write.
 
 **conflict**
 A field, list entry, map layer or topo line a refused edit changed that someone else changed first: the stored value

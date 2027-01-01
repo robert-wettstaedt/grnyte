@@ -1,0 +1,15 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1988
+x-paths:
+  - CONTEXT.md
+  - apps/native/.claude/rules/forms.md
+  - apps/native/src/areas/form/**
+  - apps/native/src/ascents/form/**
+  - apps/native/src/blocks/form/**
+  - apps/native/src/forms/**
+  - apps/native/src/route/form/**
+  - apps/web/src/lib/entities/**/*.server.test.ts
+  - packages/shared/src/entities/**
+  - packages/shared/src/powersync/localTables.ts
+  - packages/shared/src/queue/**

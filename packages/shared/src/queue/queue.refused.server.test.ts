@@ -1,4 +1,4 @@
-import { createUploader, replaceRefusal, settle } from '#queue/queue'
+import { createUploader, markPending, replaceRefusal, settle } from '#queue/queue'
 import {
   closing,
   db,
@@ -7,6 +7,7 @@ import {
   outcomes,
   queueRow as queue,
   queued,
+  reopen,
   send,
   sent,
   state,
@@ -204,4 +205,65 @@ it('puts what waited on a refusal under the one that replaces it, or under what 
 
   await replaceRefusal(db, 'next', 'last')
   expect(await waiting()).toEqual({ edit: 'route', last: 'route', route: null })
+})
+
+describe('the rows a refusal left with refused values', () => {
+  const uuid = crypto.randomUUID()
+  const names = async () =>
+    (await db.getAll<{ id: string }>('select id from refused_rows order by id')).map((row) => row.id)
+  const route = (pending: null | number) =>
+    db.execute('insert or replace into routes (id, nid, pending) values (?, 7, ?)', [uuid, pending])
+  const editRoute = () => db.writeTransaction((tx) => markPending(tx, 'routes', 7))
+
+  it.each([
+    ['r.update', `rows:${uuid}`],
+    ['r.move', `rows:${uuid}`],
+    ['r.create', uuid],
+  ])('keeps the name of a refused %s, also after a restart', async (name, kept) => {
+    state.answers = [no]
+    await queue(name, { uuid })
+    await upload()
+    await reopen()
+
+    expect(await names()).toEqual([kept])
+  })
+
+  it('keeps no name of an accepted write', async () => {
+    await queue('r.update', { uuid })
+    await upload()
+
+    expect(await names()).toEqual([])
+  })
+
+  it('keeps the name of an edit refused unsent with the create of its row', async () => {
+    state.answers = [no]
+    await queue('r.create', { uuid })
+    await queue('r.update', { uuid })
+    await upload()
+
+    expect(await names()).toEqual([uuid, `rows:${uuid}`].sort())
+  })
+
+  it('forgets them once the create is queued again', async () => {
+    await db.execute(`insert into refused_rows (id) values (?), (?), ('routes:7')`, [uuid, `rows:${uuid}`])
+    await queue('r.create', { uuid })
+
+    expect(await names()).toEqual(['routes:7'])
+  })
+
+  it("forgets a row edited on top of the server's copy, by its number and its uuid", async () => {
+    await route(null)
+    await db.execute(`insert into refused_rows (id) values ('routes:7'), (?), ('routes:8')`, [`routes:${uuid}`])
+    await editRoute()
+
+    expect(await names()).toEqual(['routes:8'])
+  })
+
+  it('keeps a row edited while its refused values stand', async () => {
+    await route(1)
+    await db.execute(`insert into refused_rows (id) values ('routes:7')`)
+    await editRoute()
+
+    expect(await names()).toEqual(['routes:7'])
+  })
 })

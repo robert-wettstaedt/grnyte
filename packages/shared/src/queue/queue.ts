@@ -1,7 +1,7 @@
 import type { AbstractPowerSyncDatabase, Transaction } from '@powersync/common'
 import { formError } from '#forms/formError'
 import { DAY_MS } from '#i18n/relativeTime'
-import { placedSubject, type SubjectTable } from '#queue/keys'
+import { placedSubject, subjectKey, type SubjectTable } from '#queue/keys'
 import { isEmptiedBy } from '#queue/removedRows'
 
 /** Who last changed a field a refusal names, and when; null where no logged change says. */
@@ -87,10 +87,15 @@ export async function queuedSubjects(
   db: AbstractPowerSyncDatabase,
   entries: Record<string, QueueEntry<never>>,
 ): Promise<string[]> {
-  return (await queuedIntents(db))
-    .map((intent) => hooksOf(entries, intent))
-    .flatMap(({ creates, places, subject }) => [subject, creates, ...(places ?? []).map(placedSubject)])
-    .filter((name) => name != null)
+  return (await queuedIntents(db)).flatMap((intent) => subjectsOf(hooksOf(entries, intent)))
+}
+
+const subjectsOf = ({ creates, places, subject }: Hooks): string[] =>
+  [subject, creates, ...(places ?? []).map(placedSubject)].filter((name) => name != null)
+
+/** The rows that refused writes left with their values, named as `queuedSubjects` does: of use only while one is `pending`. */
+export async function refusedSubjects(db: AbstractPowerSyncDatabase): Promise<string[]> {
+  return (await db.getAll<{ id: string }>('select id from refused_rows')).map(({ id }) => id)
 }
 
 const now = () => new Date().toISOString()
@@ -209,13 +214,18 @@ export function createUploader({
   let tooOld = false
   const hooks = (intent: Intent) => hooksOf(entries, intent)
 
-  /** Stores how a write ended. A refusal marks the write and `rows` in the same step, so a retry never sends it again. */
+  /** Stores how a write ended. A refusal marks the write and `rows` in the same step, so a retry never sends it again,
+   *  and names the rows that keep its values. */
   const end = async (db: AbstractPowerSyncDatabase, ended: Ended & Intent, rows: string[] = []) => {
     const { args, cause, id, name, ...outcome } = ended
     const refusal = outcome.status === 'refused'
     await db.writeTransaction(async (tx) => {
       await keep(tx, ended)
-      if (refusal) for (const row of [id, ...rows]) await mark(tx, row, 'refused', cause ?? id, ended)
+      if (!refusal) return
+      for (const row of [id, ...rows]) await mark(tx, row, 'refused', cause ?? id, ended)
+      for (const subject of subjectsOf(hooks(ended))) {
+        await tx.execute('insert or replace into refused_rows (id, created_at) values (?, ?)', [subject, now()])
+      }
     })
     if (!refusal) return
     try {
@@ -518,6 +528,9 @@ export async function enqueue<Args>(
     // PowerSync adds uuid() (v4) to SQLite; React Native has no `crypto`.
     const { id } = await tx.get<{ id: string }>('select uuid() as id')
     await entry.apply(tx, args, account)
+    const made = entry.creates?.(args)
+    // Written anew: none of a refused row's values is left.
+    if (made != null) await tx.execute(`delete from refused_rows where id = ? or id like '%:' || ?`, [made, made])
     await tx.execute('insert into mutations (id, name, args, created_at) values (?, ?, ?, ?)', [
       id,
       name,
@@ -720,6 +733,15 @@ export async function writeEdit(
   const written = Object.entries(columns).filter(([field]) => field in was)
   const sets = [...written.map(([, [column]]) => `${column} = ?`), 'pending = 1']
   const [where, value] = rowWhere(id)
+  // Not pending: the server's copy has replaced what a refusal left.
+  const synced = await tx.getOptional<{ id: string; nid: number }>(
+    `select id, nid from ${table} where ${where} and pending is not 1`,
+    [value],
+  )
+  if (synced != null) {
+    const names = [subjectKey(table, synced.nid), subjectKey(table, synced.id)]
+    await tx.execute('delete from refused_rows where id in (?, ?)', names)
+  }
   await tx.execute(`update ${table} set ${sets.join(', ')} where ${where}`, [
     ...written.map(([, [, value]]) => value),
     value,

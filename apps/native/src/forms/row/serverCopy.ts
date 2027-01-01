@@ -1,5 +1,5 @@
 import { namesRow, type SubjectTable } from '@grnyte/shared/queue/keys'
-import { queuedSubjects } from '@grnyte/shared/queue/queue'
+import { queuedSubjects, refusedSubjects } from '@grnyte/shared/queue/queue'
 import { nativeQueueable } from '@grnyte/shared/queue/queueable'
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
 
@@ -9,7 +9,8 @@ interface Row {
   pending: null | number
 }
 
-/** Whether the row still holds a refused value and the server's copy is on its way: `pending`, with no write of it queued. */
+/** Whether the row still holds a refused value and the server's copy is on its way: `pending`, refused, and no write of it
+ *  queued. */
 export async function awaitsServer(
   db: AbstractPowerSyncDatabase,
   table: SubjectTable,
@@ -17,5 +18,7 @@ export async function awaitsServer(
   online: boolean,
 ): Promise<boolean> {
   if (!online || pending !== 1) return false
-  return !namesRow(await queuedSubjects(db, nativeQueueable), table, nid, id)
+  // In this order: a refusal is stored before its write leaves the queue.
+  if (namesRow(await queuedSubjects(db, nativeQueueable), table, nid, id)) return false
+  return namesRow(await refusedSubjects(db), table, nid, id)
 }

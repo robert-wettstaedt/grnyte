@@ -74,8 +74,9 @@ it('answers null for an ascent that is not on the device', async () => {
   expect(await readEditedAscent(db, '8', true)).toBeNull()
 })
 
-it("waits for the server's copy while the row holds a value that is no longer queued, but not offline", async () => {
+it("waits for the server's copy while the row holds a refused value, but not offline", async () => {
   await db.execute('update ascents set pending = 1')
+  await db.execute(`insert into refused_rows (id) values ('ascents:9')`)
 
   expect(await readEditedAscent(db, '9', true)).toBeUndefined()
   expect(await readEditedAscent(db, '9', false)).toMatchObject({ nid: 9 })
@@ -84,6 +85,7 @@ it("waits for the server's copy while the row holds a value that is no longer qu
 it('does not wait while an edit of it is queued', async () => {
   const args = { dateTime: '2026-04-12', id: '9', notes: 'Toe', routeId: '7', type: 'redpoint' } as const
   await enqueue(db, 'ascents.update', ascentEditQueue, { ...args, was: { notes: 'Left heel' } }, 'account')
+  await db.execute(`insert into refused_rows (id) values ('ascents:9')`)
 
   expect(await readEditedAscent(db, ASCENT, true)).toMatchObject({ values: { notes: 'Toe' } })
 })

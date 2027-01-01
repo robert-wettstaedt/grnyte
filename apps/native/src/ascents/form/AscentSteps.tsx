@@ -48,10 +48,9 @@ export function AscentSteps() {
         notesPage: `/routes/${id}/ascents/add/notes`,
         onChange: (change) => setChanges((current) => ({ ...current, ...change })),
         route: row?.route,
-        state: row == null ? (row === null ? 'missing' : 'waiting') : 'ready',
         title: m.ascents_form_newTitle(),
         today,
-        values,
+        ...(row == null ? { state: row === null ? 'missing' : 'waiting' } : { state: 'ready', values }),
       }}
     >
       <Stack.Screen options={{ headerShown: false }} />

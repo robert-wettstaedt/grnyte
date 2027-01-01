@@ -144,3 +144,20 @@ it('says that the ascent is gone, and queues nothing', async () => {
   expect(await save({ gradeFk: 12 }, seed)).toEqual({ refusal: { code: 'ascents_notFound' } })
   expect(await queued()).toEqual([])
 })
+
+// Each second save has to replace what the server stored after the first one, or it is refused as a conflict.
+it.each<[change: Partial<AscentEdit>, next: Partial<AscentEdit>, was: object]>([
+  [{ dateTime: '2026-04-11' }, { dateTime: '2026-04-10' }, { dateTime: '2026-04-11' }],
+  [{ type: 'flash' }, { type: 'attempt' }, { type: 'flash' }],
+  [{ notes: ' Toe ' }, { notes: 'Heel' }, { notes: 'Toe' }],
+  [{ notes: '' }, { notes: 'Heel' }, { notes: '' }],
+  [{ gradeFk: null }, { gradeFk: 12 }, { gradeFk: null }],
+  [{ rating: 1 }, { rating: null }, { rating: 1 }],
+  [{ humidity: 0 }, { humidity: 5 }, { humidity: 0 }],
+  [{ temperature: -4 }, { temperature: null }, { temperature: -4 }],
+])('replaces what was stored when a field is saved twice: %j', async (change, next, was) => {
+  await save(change)
+  await save(next)
+
+  expect((await queued())[1].args.was).toEqual(was)
+})

@@ -55,14 +55,16 @@ it('answers null for an area that is not on the device', async () => {
   expect(await readEditedArea(db, 'no-id', true)).toBeNull()
 })
 
-it("waits for the server's copy while the row still holds a value that is no longer queued", async () => {
+it("waits for the server's copy while the row still holds a refused value", async () => {
   await db.execute('update areas set pending = 1 where nid = 7')
+  await db.execute(`insert into refused_rows (id) values ('areas:7')`)
 
   expect(await readEditedArea(db, '7', true)).toBeUndefined()
 })
 
 it.each(['7', NORTH])('does not wait while an edit of it is queued by %s', async (id) => {
   await queueEdit(id)
+  await db.execute(`insert into refused_rows (id) values ('areas:7')`)
 
   expect(await readEditedArea(db, '7', true)).toMatchObject({ name: 'Norths' })
   expect(await readEditedArea(db, NORTH, true)).toMatchObject({ name: 'Norths' })
@@ -70,6 +72,7 @@ it.each(['7', NORTH])('does not wait while an edit of it is queued by %s', async
 
 it("waits although another area's edit is queued", async () => {
   await db.execute('update areas set pending = 1 where nid = 7')
+  await db.execute(`insert into refused_rows (id) values ('areas:7')`)
   await queueEdit(OFFLINE)
 
   expect(await readEditedArea(db, '7', true)).toBeUndefined()
@@ -77,6 +80,7 @@ it("waits although another area's edit is queued", async () => {
 
 it('does not wait offline, where no copy will come', async () => {
   await db.execute('update areas set pending = 1 where nid = 7')
+  await db.execute(`insert into refused_rows (id) values ('areas:7')`)
 
   expect(await readEditedArea(db, '7', false)).toMatchObject({ name: 'North' })
 })

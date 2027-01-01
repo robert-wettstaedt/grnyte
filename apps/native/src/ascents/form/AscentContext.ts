@@ -20,15 +20,13 @@ type AscentForm = ReturnType<typeof useQueuedSave> & {
   onChange: (change: Partial<AscentValues>) => void
   /** Missing until it is read, and where it is not on the device. */
   route: AscentRoute | null | undefined
-  state: EditState
   /** The line above the fields: on conflicts, or why the write was refused. */
   subtitle?: string
   title: string
   /** The day the form opened, `YYYY-MM-DD`. */
   today: string
-  values: AscentValues
   versions?: Versions<AscentEdit>
-}
+} & ({ state: 'ready'; values: AscentValues } | { state: Exclude<EditState, 'ready'>; values?: undefined })
 export const AscentContext = createContext<AscentForm | null>(null)
 
 /** What the pages of the form share. */
