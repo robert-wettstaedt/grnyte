@@ -13,10 +13,13 @@ import { m } from '../../../paraglide/messages'
 import { figureText } from '../../../profile/header/figureText'
 import { ProfileHeader } from '../../../profile/header/ProfileHeader'
 import { useNumbers } from '../../../profile/numbers/useNumbers'
+import { useProjectSections } from '../../../profile/projects/useProjectSections'
 import { SettingsButton } from '../../../settings/SettingsButton'
 import { useGradeOf } from '../../../settings/useGradeOf'
 import { useBarInset } from '../../../shell/barInset'
 import { useOwnName } from '../../../shell/ownName'
+import { GROUP } from '../../../ui/group'
+import { notYet } from '../../../ui/notYet'
 
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
 export default function Profile() {
@@ -29,6 +32,13 @@ export default function Profile() {
   const name = useOwnName()
   const logbook = useLogbook()
   const rowOf = useAscentRow(useReader(), 'logbook')
+  const sections = useProjectSections({
+    days: logbook.days,
+    // The page of all routes of a list comes with #1863.
+    onAll: () => notYet('profile-route-list'),
+    onOpen: (id) => openPage(`/routes/${id}`),
+    whole: logbook.whole,
+  })
   return (
     <>
       <Stack.Screen options={{ title: m.profile_title() }} />
@@ -37,7 +47,8 @@ export default function Profile() {
       <SafeAreaProvider>
         <LogbookList
           announce={focused}
-          bottom={barInset}
+          // A section's card would end on the bar.
+          bottom={barInset + GROUP.margin}
           days={logbook.days}
           header={
             <>
@@ -59,6 +70,7 @@ export default function Profile() {
             ...rowOf(ascent, ascent.route.name),
             onRoute: () => openPage(`/routes/${ascent.route.id}`),
           })}
+          sections={sections}
           state={logbook.state}
         />
       </SafeAreaProvider>

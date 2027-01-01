@@ -3,7 +3,7 @@ import { useState, type ComponentProps, type ReactElement } from 'react'
 import { m } from '../../../paraglide/messages'
 import { ProfileSection } from '../../../profile/ProfileSection'
 import type { RowsState } from '../../../sync/read/missing'
-import { AscentList } from '../../list/AscentList'
+import { AscentList, type FooterPart } from '../../list/AscentList'
 import type { LogbookAscent } from '../ascent'
 import { LogbookRow } from '../LogbookRow'
 import { dayItems, DAYS } from './days'
@@ -23,11 +23,24 @@ interface Props {
   onRetry: () => void
   /** What a row shows and does, except for its place and whether it is open. */
   rowOf: (ascent: LogbookAscent) => Omit<ComponentProps<typeof LogbookRow>, 'expanded' | 'first' | 'last' | 'onToggle'>
+  /** Below "Show more": what the whole logbook lists, each with its title. */
+  sections?: readonly Omit<FooterPart, 'leaves'>[]
   state: RowsState
 }
 
 /** One climber's ascents by day, the latest days first and more on request, or why there are none. */
-export function LogbookList({ announce, bottom, days, header, now, onExplore, onRetry, rowOf, state }: Props) {
+export function LogbookList({
+  announce,
+  bottom,
+  days,
+  header,
+  now,
+  onExplore,
+  onRetry,
+  rowOf,
+  sections = [],
+  state,
+}: Props) {
   const [count, setCount] = useState(DAYS)
   const [open, setOpen] = useState<readonly string[]>([])
   // From the latest state: a second quick tap comes before the first one is drawn.
@@ -37,9 +50,13 @@ export function LogbookList({ announce, bottom, days, header, now, onExplore, on
   return (
     <AscentList
       bottom={bottom}
-      footer={
-        days.length > count ? <MoreDays key={count} onPress={() => setCount((last) => last + DAYS)} /> : undefined
-      }
+      footer={[
+        // Its own key: after a press only the button is another one, and the sections slide down.
+        ...(days.length > count
+          ? [{ element: <MoreDays onPress={() => setCount((last) => last + DAYS)} />, key: `more-${count}` }]
+          : []),
+        ...sections.map((section) => ({ ...section, leaves: true })),
+      ]}
       header={
         <>
           {header}

@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1849
+x-paths:
+  - apps/native/src/profile/**
+  - apps/native/src/ascents/list/**
+  - apps/native/src/ascents/logbook/**
+  - apps/native/src/sync/native.ts
+  - apps/native/src/ui/gaps.ts
+  - apps/native/src/auth/ui/ActionButton.tsx
+  - apps/native/src/app/(tabs)/profile/index.tsx
+  - apps/native/.claude/rules/guidebook.md
+  - .agents/skills/ux-research/findings/**

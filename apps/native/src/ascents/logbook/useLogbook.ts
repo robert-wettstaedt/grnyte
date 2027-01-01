@@ -3,7 +3,7 @@ import { useStatus } from '@powersync/react'
 import { useMemo } from 'react'
 import { stateOf } from '../../profile/numbers/numbers'
 import { useSignedIn } from '../../sync/collections'
-import { rowsState } from '../../sync/read/missing'
+import { missing, rowsState } from '../../sync/read/missing'
 import { isOffline } from '../../sync/read/offline'
 import { useRead } from '../../sync/read/useRead'
 import { LOGBOOK_SQL, toLogbook, type LogbookRecord } from './logbook'
@@ -19,5 +19,12 @@ export function useLogbook() {
   const { data, retry, ...read } = useRead<LogbookRecord>(LOGBOOK_SQL, [account], synced, SAME_ROWS)
   // By hand, as the compiler does not hold it.
   const days = useMemo(() => groupByDay(toLogbook(data)), [data])
-  return { days, retry, state: rowsState({ offline: isOffline(status), read, shown: days.length, synced }) }
+  const offline = isOffline(status)
+  return {
+    days,
+    retry,
+    state: rowsState({ offline, read, shown: days.length, synced }),
+    /** Every ascent is among the days: what counts over all of them may show. */
+    whole: missing({ ...read, offline, synced }) === 'gone',
+  }
 }

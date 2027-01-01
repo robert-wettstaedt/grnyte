@@ -22,6 +22,8 @@ export const GAPS = [
   'log-ascent',
   // Profile pages
   'user-page',
+  // The page with all routes of one of the profile's lists (#1863)
+  'profile-route-list',
   // Route page (#1333)
   'route-page',
   // Moderation (#1318)

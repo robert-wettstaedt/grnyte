@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { Answer, Api } from '../auth/api'
+import type { Answer, Api } from '../../auth/api'
 import { createContributions } from './contributions'
 
 const setup = (answer: Answer<{ count: number }>, token: string | undefined = 'bearer-1') => {

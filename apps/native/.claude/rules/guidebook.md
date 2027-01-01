@@ -29,6 +29,12 @@ paths:
   unavailable.
 - What a section of the profile counts comes from the shared `entities/logbook/ascent/summary/`, which takes
   `countedOf` the logbook's days; the calendar's `dayCounts` takes the days themselves.
+- A section below the logbook is a part of the list's footer: hand it to `LogbookList` as one of `sections`, built like
+  `useProjectSections` (`src/profile/projects/`), which derives nothing until the whole logbook is read
+  (`useLogbook().whole`) and holds its rows while the next ones are read. Each part slides and fades by itself.
+- The order of the projects is `useProjectOrder()`, one for both sections and the page with all of them, and
+  `ProjectOrderMenu` is its control.
+- A hosted SwiftUI control inside a scrolling page takes `ignoreSafeArea="all"`, or it moves down inside its host under a bar.
 - `EntryCard` is the card around the whole of a feed entry, so nothing inside has a ground, corners or a margin of its
   own: a row is parted by `RowLine`, and an `OpeningRow` without a `ground` stands in a card.
 - Two changed texts are compared in the open sheet (`changeOf`), never for the list, since that takes time.
