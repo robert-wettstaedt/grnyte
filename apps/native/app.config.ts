@@ -61,7 +61,15 @@ export function appConfig(env: Env): ExpoConfig {
     },
     // What the system's prompts say in German. English is in the plugins' own options.
     // Under `ios`: a loose key would also become an Android string without a default.
-    locales: { de: { ios: { NSLocationWhenInUseUsageDescription: 'grnyte zeigt dir auf der Karte, wo du bist.' } } },
+    locales: {
+      de: {
+        ios: {
+          NSCameraUsageDescription: 'grnyte nutzt die Kamera für Fotos und Videos, die du hinzufügst.',
+          NSLocationWhenInUseUsageDescription: 'grnyte zeigt dir auf der Karte, wo du bist.',
+          NSMicrophoneUsageDescription: 'grnyte nimmt den Ton zu den Videos auf, die du aufnimmst.',
+        },
+      },
+    },
     name,
     orientation: 'default',
     plugins: [
@@ -80,6 +88,15 @@ export function appConfig(env: Env): ExpoConfig {
           locationFullAccuracyPermission: false,
           locationWhenInUsePermission: 'grnyte shows where you are on the map.',
           motionUsagePermission: false,
+        },
+      ],
+      // The systems' own pickers need no access to the photo library, so the app never asks for it.
+      [
+        'expo-image-picker',
+        {
+          cameraPermission: 'grnyte uses the camera for photos and videos you add.',
+          microphonePermission: 'grnyte records the sound of the videos you take.',
+          photosPermission: false,
         },
       ],
       // The logo where the welcome page's landing starts, on the page's background. Android's is Material's surface for

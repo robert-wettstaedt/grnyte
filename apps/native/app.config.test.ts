@@ -147,6 +147,25 @@ describe('the devices it runs on', () => {
   })
 })
 
+describe('picking photos and videos', () => {
+  it('says in both languages why it uses the camera and the microphone, and never asks for the library', () => {
+    const { locales, plugins } = appConfig({})
+    const options = plugins?.find((entry) => Array.isArray(entry) && entry[0] === 'expo-image-picker')?.[1]
+
+    expect(options).toEqual({
+      cameraPermission: expect.stringContaining('camera'),
+      microphonePermission: expect.stringContaining('sound'),
+      photosPermission: false,
+    })
+    expect(locales?.de).toMatchObject({
+      ios: {
+        NSCameraUsageDescription: expect.stringContaining('Kamera'),
+        NSMicrophoneUsageDescription: expect.stringContaining('Ton'),
+      },
+    })
+  })
+})
+
 describe('the Android Release build', () => {
   it('keeps the constructor WorkManager creates its database with, which R8 removes', () => {
     const extraProguardRules = '-keep class * extends androidx.room.RoomDatabase { <init>(); }'
