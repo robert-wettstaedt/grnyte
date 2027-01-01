@@ -114,4 +114,8 @@ Before you call the work done, each of these holds:
 - Screenshots of every visible change are posted in the thread at hand-over (`/review-loop`, "Stop").
 - The shared phone was used only for the first look, for the full matrix after the clean review and for other
   apps the user asked to see (`/ux-research`), and returned (`/grnyte-verify-native`, "The shared phone").
-- After the merge, the worktree and its branch are gone (`/grnyte-verify-native`, "Cleaning up").
+- From the moment the pull request is open, `.agents/skills/start-issue/wait-for-merge.sh <number>` runs in the
+  background. It ends on `MERGED` or `CLOSED`, so the user does not have to report a merge. After a pause of the
+  session or exit code 1, check the state once and start it again if the pull request is still open.
+- After `MERGED`, clean up without waiting for a word: the worktree and its branch are gone
+  (`/grnyte-verify-native`, "Cleaning up"). After `CLOSED`, ask before you delete anything.
