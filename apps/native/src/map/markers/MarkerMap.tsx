@@ -320,13 +320,14 @@ export function MarkerMap({
               <LocationLayers position={location.position} />
               {marked && (
                 <MarkerLayers
+                  map={map}
                   onDrawn={onDrawn}
                   places={places}
                   primary={BRAND_COLORS[scheme].tint}
                   scheme={scheme}
                   selected={selected}
+                  sight={view.sight}
                   zoom={zoom}
-                  zoomNow={view.getZoom}
                 />
               )}
             </>

@@ -1,13 +1,14 @@
 import { fade } from '@grnyte/shared/map/markers/fade'
 import { PREVIEW_DOT_SIZE, PREVIEW_OPACITY, type MapTheme } from '@grnyte/shared/map/markers/look'
-import { Layer } from '@maplibre/maplibre-react-native'
 import { Platform } from 'react-native'
-import { isWaiting, opacityOf, TURNS, type Fading } from '../fading/stages'
+import { opacityOf, TURNS, type Fading } from '../fading/stages'
 import { drawnRange, expression, filterOf, get, noPadding, onZoom, solidRange, steadyIn } from '../layout/bands'
-import type { LayerPlan, Scheme } from '../layout/features'
+import type { FadingBands, LayerPlan, Scheme } from '../layout/features'
 import { over } from './stack'
+import { StillLayer } from './StillLayer'
 
-/** Lays the tiles out again whenever it changes, and nothing else: a point ignores its spacing. */
+/** Lays the tiles out again whenever it changes, and nothing else: a point ignores its spacing. MapLibre lays a source
+ *  out as a whole, so one layer without a zoom range takes it. */
 interface Again {
   'symbol-spacing': number
 }
@@ -19,7 +20,7 @@ const clear = { 'icon-allow-overlap': true, 'icon-padding': expression(noPadding
 /** A block before its marker shows. */
 export const previewLayers = ({ previews }: LayerPlan, { theme }: { theme: MapTheme }) =>
   previews.map(({ band, zooms }) => (
-    <Layer
+    <StillLayer
       beforeId={over('preview')}
       filter={['==', ['get', 'preview'], band]}
       id={`preview-${band}`}
@@ -35,53 +36,59 @@ export const previewLayers = ({ previews }: LayerPlan, { theme }: { theme: MapTh
   ))
 
 /** The dots under the markers. */
-const PARTS = (['==', '!='] as const).flatMap((isDot) => TURNS.map((turn) => ({ ...turn, isDot })))
+const PARTS = (['==', '!='] as const).flatMap((isDot) =>
+  TURNS.map((turn) => ({ ...turn, id: `${turn.part}-${turn.of}${isDot === '==' ? '-dot' : ''}`, isDot })),
+)
+
+const dotId = (band: string) => `dot-${band}`
+const markerId = (band: string) => `marker-${band}`
 
 interface MarkerLook {
   again: Again
+  bands: FadingBands
   fading: Fading
   scheme: Scheme
 }
 
-/** Every marker, then those that fade. The open one stays under its ring: taken out, it is gone until the ring is in. */
-export function markerLayers({ dots, markers }: LayerPlan, { again, fading, scheme }: MarkerLook) {
+/** Every marker, then those that fade. The open one stays under its ring: taken out, it is gone until the ring is in.
+ *  A band that fades leaves its new markers out for good: after the fade the data marks none. */
+export function markerLayers({ dots, markers }: LayerPlan, { again, bands, fading, scheme }: MarkerLook) {
   const steady = (property: 'dot' | 'marker', band: string) =>
-    steadyIn(property, band, isWaiting(fading) ? fading.turn : undefined)
+    steadyIn(property, band, bands[property].has(band) ? fading.turn : undefined)
   return [
     ...dots.map(({ band, zooms }) => (
-      <Layer
+      <StillLayer
         beforeId={over('dot')}
         filter={steady('dot', band)}
-        id={`dot-${band}`}
-        key={`dot-${band}`}
-        layout={{ ...icon, ...again, 'icon-image': `dot-${scheme}` }}
+        id={dotId(band)}
+        key={dotId(band)}
+        layout={{ ...icon, 'icon-image': `dot-${scheme}` }}
         paint={{ 'icon-opacity': expression(onZoom(zooms, (z) => fade('marker', z, zooms))) }}
         type="symbol"
         {...drawnRange(zooms)}
       />
     )),
     ...markers.map(({ band, kind, zooms }) => (
-      <Layer
+      <StillLayer
         beforeId={over('marker', kind)}
         filter={steady('marker', band)}
-        id={`marker-${band}`}
-        key={`marker-${band}`}
-        layout={{ ...icon, ...again, 'icon-image': get('image') }}
+        id={markerId(band)}
+        key={markerId(band)}
+        layout={{ ...icon, 'icon-image': get('image') }}
         paint={{ 'icon-opacity': expression(onZoom(zooms, (z) => fade('marker', z, zooms))) }}
         type="symbol"
         {...drawnRange(zooms)}
       />
     )),
-    ...PARTS.map(({ isDot, of, part }) => {
-      const id = `${part}-${of}${isDot === '==' ? '-dot' : ''}`
+    ...PARTS.map(({ id, isDot, of, part }, i) => {
       const { duration, opacity } = opacityOf(fading, part, of)
       return (
-        <Layer
+        <StillLayer
           beforeId={over('clear')}
           filter={filterOf(['all', ['==', ['get', part], of], [isDot, ['get', 'fading'], `dot-${scheme}`]])}
           id={id}
           key={id}
-          layout={{ ...icon, ...again, 'icon-image': get('fading') }}
+          layout={{ ...icon, ...(i === 0 && again), 'icon-image': get('fading') }}
           paint={{ 'icon-opacity': opacity, 'icon-opacity-transition': { delay: 0, duration } }}
           type="symbol"
         />
@@ -92,26 +99,26 @@ export function markerLayers({ dots, markers }: LayerPlan, { again, fading, sche
 
 /** Unseen copies keep names off the markers: an icon blocks names at any opacity, so the drawn ones ignore placement and
  *  these are in range only while their marker is solid. */
-export const clearLayers = ({ dots, markers }: LayerPlan, { again, scheme }: Pick<MarkerLook, 'again' | 'scheme'>) => [
+export const clearLayers = ({ dots, markers }: LayerPlan, { scheme }: Pick<MarkerLook, 'scheme'>) => [
   ...dots.map(({ band, zooms }) => (
-    <Layer
+    <StillLayer
       beforeId={over('clear')}
       filter={['==', ['get', 'dot'], band]}
       id={`clear-dot-${band}`}
       key={`clear-dot-${band}`}
-      layout={{ ...clear, ...again, 'icon-image': `dot-${scheme}` }}
+      layout={{ ...clear, 'icon-image': `dot-${scheme}` }}
       paint={{ 'icon-opacity': 0 }}
       type="symbol"
       {...solidRange(zooms)}
     />
   )),
   ...markers.map(({ band, zooms }) => (
-    <Layer
+    <StillLayer
       beforeId={over('clear')}
       filter={['==', ['get', 'marker'], band]}
       id={`clear-${band}`}
       key={`clear-${band}`}
-      layout={{ ...clear, ...again, 'icon-image': get('image') }}
+      layout={{ ...clear, 'icon-image': get('image') }}
       paint={{ 'icon-opacity': 0 }}
       type="symbol"
       {...solidRange(zooms)}

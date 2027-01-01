@@ -153,3 +153,38 @@ describe('before the map has a view', () => {
     expect(done).toHaveBeenCalledWith(false)
   })
 })
+
+describe('sight', () => {
+  /** Metres from the middle to each edge of what the map shows: west, south, east, north. */
+  const edges = ({ box }: { box?: number[] }) =>
+    box && [...toMercator([box[0], box[1]]), ...toMercator([box[2], box[3]])].map((edge) => edge / metresAt(10))
+
+  it('is the screen around the centre with a margin of 100 points, once the map is framed', () => {
+    const { view } = setup()
+    expect(view.sight()).toEqual({ box: undefined, zoom: undefined })
+    view.seen({ byHand: false, center: [0, 0], zoom: 9 })
+    expect(view.sight().zoom).toBe(10)
+    expect(edges(view.sight())!.map(Math.round)).toEqual([-300, -500, 300, 500])
+  })
+
+  it('has no box while a move of its own runs: where the map looks is only known at its end', () => {
+    const { view } = setup()
+    view.animate({ center: [0, 0], duration: 300, zoom: 10 }, () => undefined)
+    expect(view.sight()).toEqual({ box: undefined, zoom: 10 })
+    vi.advanceTimersByTime(300)
+    expect(view.sight().box).toBeDefined()
+  })
+
+  it('has one again as soon as a hand takes the map', () => {
+    const { view } = setup()
+    view.animate({ center: [0, 0], duration: 300, zoom: 10 }, () => undefined)
+    view.seen({ byHand: true, center: [0, 0], zoom: 9 })
+    expect(view.sight().box).toBeDefined()
+  })
+
+  it('has none before the map has a size', () => {
+    const view = createView({ maxZoom: 23, move: () => undefined })
+    view.seen({ byHand: false, center: [0, 0], zoom: 9 })
+    expect(view.sight()).toEqual({ box: undefined, zoom: 10 })
+  })
+})

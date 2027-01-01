@@ -1,27 +1,32 @@
 import { fade, type Zooms } from '@grnyte/shared/map/markers/fade'
 import { HULL_TINT_OPACITY, PREVIEW_OPACITY, SHADOW_WIDTH, type MapTheme } from '@grnyte/shared/map/markers/look'
 import { markerZooms } from '@grnyte/shared/map/markers/tap'
-import { GeoJSONSource, Layer } from '@maplibre/maplibre-react-native'
-import { opacityOf, TURNS, type Fading } from '../fading/stages'
+import { GeoJSONSource } from '@maplibre/maplibre-react-native'
+import { opacityOf, RESTING, TURNS, type Fading } from '../fading/stages'
 import { expression, filterOf, onZoom, openAmong, othersIn, toNative, without, type Open } from '../layout/bands'
-import { bareFrom, type LayerPlan } from '../layout/features'
+import { bareFrom, type FadingBands, type LayerPlan } from '../layout/features'
 import type { Place } from '../places/places'
 import { over } from './stack'
+import { StillLayer } from './StillLayer'
 
 const HULL_SHADOW_OPACITY = 0.22
 
 interface OutlineLook {
+  bands: FadingBands
   fading: Fading
   open?: Open
   theme: MapTheme
 }
 
 /** The tint and line of every area and sector but the open one. */
-export function outlineLayers({ hulls }: LayerPlan, { fading, open, theme }: OutlineLook) {
+export function outlineLayers({ hulls }: LayerPlan, { bands, fading, open, theme }: OutlineLook) {
   /** An outline has a set of layers for good, and one for each part and turn that fades. */
-  const hullParts = [
+  const hullParts = (band: string) => [
     { by: 'steady', duration: 0, opacity: 1 },
-    ...TURNS.map(({ of, part }) => ({ ...opacityOf(fading, part, of), by: `${part}-${of}` })),
+    ...TURNS.map(({ of, part }) => ({
+      ...(bands.band.has(band) ? opacityOf(fading, part, of) : RESTING[part]),
+      by: `${part}-${of}`,
+    })),
   ]
   const drawnBy = (by: string, filter: unknown) => filterOf(['all', ['==', ['get', 'fades'], by], filter])
   // An outline under its own marker is a line nobody can place: it waits until it is larger, or the marker is gone.
@@ -29,8 +34,8 @@ export function outlineLayers({ hulls }: LayerPlan, { fading, open, theme }: Out
     without(openAmong('band', band, open), ['all', ['==', ['get', 'band'], band], showsBare(fullFrom)])
   return [
     ...hulls.flatMap(({ band, kind, zooms }) =>
-      hullParts.map(({ by, duration, opacity }) => (
-        <Layer
+      hullParts(band).map(({ by, duration, opacity }) => (
+        <StillLayer
           beforeId={over('tint', kind)}
           filter={drawnBy(by, othersIn('band', band, open))}
           id={`tint-${band}-${by}`}
@@ -49,12 +54,12 @@ export function outlineLayers({ hulls }: LayerPlan, { fading, open, theme }: Out
       const full = (z: number) => fade(lone ? 'tint' : 'outline', z, zooms)
       const line = (z: number) => full(z) + PREVIEW_OPACITY * fade('preview', z, zooms)
       const width = (z: number) => 1 + 0.25 * full(z)
-      return hullParts.flatMap(({ by, duration, opacity }) => [
+      return hullParts(band).flatMap(({ by, duration, opacity }) => [
         // A source takes elements only: no `false` among its layers.
         ...(theme.shadow == null
           ? []
           : [
-              <Layer
+              <StillLayer
                 beforeId={over('outline', kind)}
                 filter={drawnBy(by, bare(band, zooms))}
                 id={`outline-shadow-${band}-${by}`}
@@ -69,7 +74,7 @@ export function outlineLayers({ hulls }: LayerPlan, { fading, open, theme }: Out
                 type="line"
               />,
             ]),
-        <Layer
+        <StillLayer
           beforeId={over('outline', kind)}
           filter={drawnBy(by, bare(band, zooms))}
           id={`outline-${band}-${by}`}
@@ -94,7 +99,7 @@ export function SelectedOutline({ place, primary, theme }: { place?: Place; prim
   const open = place == null ? undefined : markerZooms(place, place.key)
   return (
     <GeoJSONSource data={openOutline(place)} id="selected-hull">
-      <Layer
+      <StillLayer
         beforeId={over('open')}
         id="selected-tint"
         paint={{
@@ -103,7 +108,7 @@ export function SelectedOutline({ place, primary, theme }: { place?: Place; prim
         }}
         type="fill"
       />
-      <Layer
+      <StillLayer
         beforeId={over('open')}
         filter={showsBare(open?.fullFrom ?? 0)}
         id="selected-outline"

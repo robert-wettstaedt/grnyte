@@ -1,5 +1,6 @@
 import { fromMercator, resolutionAt, toMercator } from '@grnyte/shared/geo/mercator'
 import type { CameraView, MapFocus } from '@grnyte/shared/map/camera'
+import type { LonLatBounds } from '@grnyte/shared/map/layers/stored'
 import type { LonLat } from '@grnyte/shared/map/markers/hull'
 import { TAP_SIZE } from '@grnyte/shared/map/markers/look'
 import { toNative, toShared } from '../markers/layout/bands'
@@ -16,6 +17,12 @@ export type MapView = Required<Pick<MapFocus, 'center' | 'zoom'>>
 /** Points of each edge that something covers. */
 export type Padding = [top: number, right: number, bottom: number, left: number]
 
+export interface Sight {
+  /** With a margin for a hand that moves it, in degrees: west, south, east, north. Absent while nobody knows. */
+  box?: LonLatBounds
+  zoom?: number
+}
+
 /** A move for MapLibre, in its own zoom. */
 export interface Stop {
   center: LonLat
@@ -25,6 +32,9 @@ export interface Stop {
 
 /** MapLibre shows nothing further out than its zoom 0. */
 const MIN_ZOOM = toShared(0)
+
+/** Points around the map's edges that still count as in sight. */
+const SIGHT_MARGIN = 100
 
 /** The length a box is fitted into. Where next to nothing stays free, on a phone held sideways, it is the whole side:
  *  fitted into the rest, an area would show half a country. */
@@ -50,6 +60,15 @@ export function createView({ maxZoom, move }: { maxZoom: number; move: (stop: St
       endMove = undefined
       done?.(true)
     }
+  }
+
+  /** Not during a move of its own: what is held then is where it ends. */
+  const boxNow = (): LonLatBounds | undefined => {
+    if (now == null || endMove != null || size[0] === 0) return undefined
+    const [x, y] = now.center
+    const perPoint = resolutionAt(now.zoom)
+    const [across, down] = size.map((length) => (length / 2 + SIGHT_MARGIN) * perPoint)
+    return [...fromMercator([x - across, y - down]), ...fromMercator([x + across, y + down])]
   }
 
   return {
@@ -86,5 +105,6 @@ export function createView({ maxZoom, move }: { maxZoom: number; move: (stop: St
       endMove?.()
       now = { center: toMercator(center), zoom: toShared(zoom) }
     },
+    sight: (): Sight => ({ box: boxNow(), zoom: now?.zoom }),
   } satisfies CameraView & Record<string, unknown>
 }

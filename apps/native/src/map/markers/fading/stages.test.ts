@@ -24,8 +24,8 @@ describe('begin', () => {
     expect(first.stage).toBe('done')
   })
 
-  it('fades to the next places on the other layer', () => {
-    expect([second.stage, second.turn, second.cut]).toEqual(['ready', 1, false])
+  it('fades to the next places on the other layer, and counts the set', () => {
+    expect([second.stage, second.turn, second.set, second.before]).toEqual(['ready', 1, 1, first.places])
   })
 
   it('keeps going when told of the same places again', () => {
@@ -37,14 +37,32 @@ describe('begin', () => {
     expect(begin(first, [block(2)], 'light', undefined).stage).toBe('done')
   })
 
+  it('has nothing to fade where only something out of view changed', () => {
+    expect(begin(first, [block(2)], 'light', 16, [20, 50, 21, 51])).toMatchObject({ places: [block(2)], stage: 'done' })
+  })
+
   it('goes on with a fade when the next places look the same', () => {
     const moving: Fading = { ...second, stage: 'moving' }
     const places = [block(2)]
     expect(begin(moving, places, 'light', 16)).toEqual({ ...moving, places })
   })
 
-  it('says so when it cuts a fade short', () => {
-    expect(begin(second, [block(1)], 'light', 16).cut).toBe(true)
+  it('puts a set in the place of one that still waits for its tiles, on the same layer', () => {
+    const third = begin(second, [block(3)], 'light', 16)
+    expect([third.stage, third.turn, third.set, third.before, third.wide]).toEqual(['ready', 1, 2, first.places, true])
+    expect([third.gone.map(({ key }) => key), [...third.fresh.keys()]]).toEqual([['block-1'], ['block-3']])
+  })
+
+  it('still waits for its tiles when the set that waited is followed by the one before it', () => {
+    const back = begin(second, [block(1)], 'light', 16)
+    expect(back).toMatchObject({ set: 2, stage: 'ready', turn: 1, wide: true })
+    expect(back.fresh.size + back.gone.length).toBe(0)
+  })
+
+  it('takes the other layer once a set has started to fade', () => {
+    const moving: Fading = { ...second, stage: 'moving' }
+    const third = begin(moving, [block(3)], 'light', 16)
+    expect([third.turn, third.before, third.gone.map(({ key }) => key)]).toEqual([0, second.places, ['block-2']])
   })
 })
 
@@ -56,14 +74,16 @@ describe('opacityOf', () => {
     expect(opacityOf(moving, 'fresh', 1).duration).toBeGreaterThan(0)
   })
 
-  it('keeps what a cut fade brought in view', () => {
-    const third = begin(second, [block(2), block(3)], 'light', 16)
-    expect(shown(third, 'fresh', 1)).toBe(1)
-    expect(shown(second, 'fresh', 0)).toBe(0)
+  it('keeps what the set before brought in view, in its layer or in the one for good', () => {
+    const moving: Fading = { ...second, stage: 'moving' }
+    const third = begin(moving, [block(2), block(3)], 'light', 16)
+    expect([shown(third, 'fresh', 1), shown(third, 'gone', 1)]).toEqual([1, 0])
+    expect([shown(third, 'fresh', 0), shown(third, 'gone', 0)]).toEqual([0, 1])
   })
 
-  it('leaves the map to its own layers in the end', () => {
-    const done: Fading = { ...second, cut: true, stage: 'done' }
-    expect([shown(done, 'fresh', 1), shown(done, 'fresh', 0), shown(done, 'gone', 1)]).toEqual([0, 0, 0])
+  it('keeps what came in view after the fade, until each tile draws it for good', () => {
+    const done: Fading = { ...second, stage: 'done' }
+    expect([shown(done, 'fresh', 1), shown(done, 'fresh', 0), shown(done, 'gone', 1)]).toEqual([1, 1, 0])
+    expect(opacityOf(done, 'fresh', 1).duration).toBe(0)
   })
 })

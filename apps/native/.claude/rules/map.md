@@ -30,6 +30,11 @@ as children.
 - A raster source without `minzoom` asks for every wider tile up to zoom 0 once a tile fails.
 - iOS asks again for every tile it has cached on the next start, and gets a 304: the tile server sends an `Expires` in
   the past, which MapLibre there prefers to `max-age`. The app cannot change that from JavaScript.
+- After new data MapLibre draws the tiles before until the new ones are laid out, up to 1.5 s in a large region and one
+  by one, and a paint change in that time is not seen. Wait with `waitFor` for the probe that the data carries
+  (`markers/fading/laidOut.tsx`); `onDidFinishRenderingFrameFully` arrives too early. Never wait for every tile: let
+  each tile draw a thing in one layer or the other by its data.
+- `queryRenderedFeatures` leaves out a symbol layer whose opacity is 0, and answers for a fill layer at opacity 0.
 
 ## Camera and filter
 

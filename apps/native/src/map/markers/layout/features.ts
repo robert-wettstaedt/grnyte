@@ -111,6 +111,35 @@ export function pointFeatures(
 /** Markers and names have no preview, so it sets no band apart. */
 const shownBand = ({ kind }: Place, { fullFrom, handover }: Zooms) => `${kind}_${bandOf({ fullFrom, handover })}`
 
+export interface FadingBands {
+  band: Bands
+  dot: Bands
+  marker: Bands
+}
+
+/** The bands in which something fades, by the property their layers filter by: all other layers stay as they are. */
+type Bands = Pick<ReadonlySet<string>, 'has'>
+
+const EVERY: Bands = { has: () => true }
+
+/** The bands whose layers take part in a fade: those of what changes, or with `wide` every one, also of places that
+ *  only a set before had: their layers stay. */
+export function fadingBands({
+  came,
+  fresh,
+  left,
+  places,
+  wide,
+}: Omit<Changes, 'gone'> & { places: Place[]; wide?: boolean }): FadingBands {
+  if (wide) return { band: EVERY, dot: EVERY, marker: EVERY }
+  const points = places.filter(({ key }) => fresh.has(key)).map(pointBands)
+  return {
+    band: new Set([...left, ...places.filter(({ key }) => came.has(key))].map(hullBand)),
+    dot: new Set(points.flatMap(({ dot }) => dot ?? [])),
+    marker: new Set(points.map(({ marker }) => marker)),
+  }
+}
+
 /** What the layers of its point filter by. */
 function pointBands(place: Place) {
   const dot = dotZooms(place)

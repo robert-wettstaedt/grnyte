@@ -52,14 +52,17 @@ is on. On iOS the system's own button to leave the search MAY take the filter bu
 
 ### Requirement: Markers fade when the map narrows
 
-When a search or a filter changes what the map draws, a marker that comes or goes SHALL fade in or out, and one whose
-number changes SHALL fade from the old number to the new. A marker that stays as it is SHALL NOT blink. An area's
+When a search or a filter changes what the map draws, a marker in view that comes or goes SHALL fade in or out, and one
+whose number changes SHALL fade from the old number to the new. A marker that stays as it is SHALL NOT blink. An area's
 outline SHALL NOT show before the marker that belongs over it.
+
+The change in view SHALL NOT wait for markers out of view. Those MAY change without a fade, and one with a new picture
+MAY get it after those in view have changed. While the map itself moves to another place, every marker SHALL count as in view.
 
 #### Scenario: Searching for one area
 
 - **WHEN** the reader types the name of one area
-- **THEN** the other markers SHALL fade out, and that area's marker SHALL stay in full view throughout
+- **THEN** the other markers in view SHALL fade out, and that area's marker SHALL stay in full view throughout
 
 #### Scenario: A filter changes a count
 
@@ -70,6 +73,16 @@ outline SHALL NOT show before the marker that belongs over it.
 
 - **WHEN** the reader clears the text with the button in the field
 - **THEN** the map SHALL draw everything again, as it does after deleting the text with the keyboard
+
+#### Scenario: A filter in a large region
+
+- **WHEN** the reader has zoomed in on a few areas of a region with hundreds and applies a filter
+- **THEN** the markers in view SHALL change before the map has the new pictures of all the others
+
+#### Scenario: Moving the map right after a filter
+
+- **WHEN** the reader applies a filter and then moves the map to an area that was out of view
+- **THEN** its marker SHALL show the filtered count once its picture is there, without another action
 
 ### Requirement: The row leaves for an open place unless something narrows the map
 
