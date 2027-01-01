@@ -1,13 +1,12 @@
 /**
- * The GoTrue behaviours grnyte relies on, measured on the release `GOTRUE_CONTRACT_VERSION` pins.
- * Each test names the grnyte code that breaks when it fails. `npm run test:gotrue`; skips without the stack.
+ * The GoTrue behaviours grnyte relies on, measured on releases up to `GOTRUE_CONTRACT_VERSION`.
+ * Each test names the grnyte code that breaks when it fails. `ci/gotrue.sh <version>` runs them; they skip without GoTrue.
  */
 import { addEmailIdentity } from '$lib/auth/methods/methods.server'
 import { supabaseAdmin } from '$lib/infra/db/connection/supabaseAdmin.server'
 import { sql } from '$lib/infra/db/connection/testDb'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterAll, describe, expect, it } from 'vitest'
-import { GOTRUE_CONTRACT_VERSION } from '../../../../../../../deployment/authConfig'
 import {
   codeSignedIn,
   createAccount,
@@ -69,7 +68,7 @@ afterAll(async () => {
 })
 
 describe.skipIf(!gotrueReachable)(
-  `GoTrue ${GOTRUE_CONTRACT_VERSION} behaviour contract (skipped without the branch's local GoTrue)`,
+  'GoTrue behaviour contract (skipped without a local GoTrue)',
   { timeout: 20_000 },
   () => {
     // Dependent: `changePassword` (settings/account.remote.ts) mails its own notice, `noticePasswordChanged`.

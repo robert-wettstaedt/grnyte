@@ -1,0 +1,85 @@
+# The throwaway GoTrue that `ci/gotrue.sh` runs the contract tests against. Settings: deployment/README.md
+# "Auth (GoTrue) settings", Self-hosted column, with higher rate limits because the tests send more mails.
+name: grnyte-gotrue-check
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '127.0.0.1:${GOTRUE_DB_PORT}:5432'
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # Over TCP: during init Postgres answers on the socket only.
+      test: ['CMD', 'pg_isready', '-U', 'postgres', '-h', '127.0.0.1']
+      interval: 2s
+      retries: 30
+
+  auth:
+    image: supabase/gotrue:${GOTRUE_VERSION}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://localhost:9999/health']
+      interval: 2s
+      retries: 30
+    environment:
+      API_EXTERNAL_URL: http://localhost:${GOTRUE_API_PORT}/auth/v1
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:postgres@db:5432/postgres
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_SITE_URL: http://localhost:3000
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      GOTRUE_SMTP_ADMIN_EMAIL: admin@example.test
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: 2500
+      GOTRUE_DISABLE_SIGNUP: 'false'
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: 'false'
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+      GOTRUE_EXTERNAL_PHONE_ENABLED: 'false'
+      GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED: 'true'
+      GOTRUE_HOOK_BEFORE_USER_CREATED_URI: pg-functions://postgres/public/before_user_created_hook
+      GOTRUE_MAILER_AUTOCONFIRM: 'false'
+      GOTRUE_MAILER_NOTIFICATIONS_EMAIL_CHANGED_ENABLED: 'true'
+      GOTRUE_MAILER_NOTIFICATIONS_IDENTITY_LINKED_ENABLED: 'true'
+      GOTRUE_MAILER_NOTIFICATIONS_IDENTITY_UNLINKED_ENABLED: 'true'
+      GOTRUE_MAILER_NOTIFICATIONS_PASSWORD_CHANGED_ENABLED: 'true'
+      GOTRUE_MAILER_OTP_EXP: 600
+      GOTRUE_MAILER_OTP_LENGTH: 8
+      GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED: 'true'
+      # The tests read the codes and notices from these subjects.
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: '{{ .Token }} is your grnyte sign-up code'
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: '{{ .Token }} is your grnyte email change code'
+      GOTRUE_MAILER_SUBJECTS_PASSWORD_CHANGED_NOTIFICATION: Your password changed
+      GOTRUE_MAILER_SUBJECTS_REAUTHENTICATION: '{{ .Token }} is your grnyte verification code'
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: '{{ .Token }} is your grnyte password reset code'
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 1000
+      GOTRUE_RATE_LIMIT_VERIFY: 1000
+      GOTRUE_SECURITY_MANUAL_LINKING_ENABLED: 'true'
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: 10
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: 'true'
+      GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_REAUTHENTICATION: 'true'
+
+  # Stands in for Supabase's gateway: supabase-js calls <url>/auth/v1/*.
+  proxy:
+    image: nginx:alpine
+    depends_on:
+      auth:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${GOTRUE_API_PORT}:80'
+    volumes:
+      - ./proxy.conf:/etc/nginx/conf.d/default.conf:ro
+
+  mail:
+    image: inbucket/inbucket:3.0.3
+    ports:
+      - '127.0.0.1:${GOTRUE_MAIL_PORT}:9000'
