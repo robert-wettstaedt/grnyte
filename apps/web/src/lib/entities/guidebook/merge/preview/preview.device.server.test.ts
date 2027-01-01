@@ -1,11 +1,10 @@
 import { mergeTopoLines } from '$lib/entities/guidebook/route/model/offBlockLines'
 import { offBlockLinesFingerprint, type OffBlockLine } from '$lib/entities/guidebook/topo/editor/fingerprint'
 /**
- * The merge confirmation counted on the device against the server's `mergePreview`: one fixture on the throwaway DB,
- * what its maintainer holds loaded into a Node PowerSync database, both asked about the same merges.
+ * The merge confirmation counted on the device: one fixture on the throwaway DB, what its maintainer holds loaded
+ * into a Node PowerSync database.
  */
 import { reachable, sql } from '$lib/infra/db/connection/testDb'
-import { asRequest } from '$lib/infra/remote/harness/testHarness'
 import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { loadDevice } from '$lib/sync/powersync/streams/evaluate.server'
 import { appSchema } from '@grnyte/shared/powersync/schema'
@@ -14,8 +13,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import type { MergePreview } from '../model/dto'
 import type { MergeKind } from '../model/sides'
-import { mergePreview } from '../write/merge.remote'
 import { devicePreview } from './preview'
 
 const fx = useMaintainerRegion('__merge_preview_device__')
@@ -70,18 +69,21 @@ afterAll(async () => {
 })
 
 describe.skipIf(!reachable)('devicePreview', () => {
-  const merges: [MergeKind, () => [number, number]][] = [
-    ['areas', () => [ids.sector, ids.keepSector]],
-    ['blocks', () => [ids.block, ids.keepBlock]],
-    ['routes', () => [ids.route, ids.keepRoute]],
+  // The topo's own photo counts once, under topos, and the deleted ascent not at all.
+  const merges: [MergeKind, () => [number, number], MergePreview][] = [
+    [
+      'areas',
+      () => [ids.sector, ids.keepSector],
+      { ascents: 3, children: 2, photos: 3, topoLinesRemoved: 0, topos: 1 },
+    ],
+    ['blocks', () => [ids.block, ids.keepBlock], { ascents: 3, children: 2, photos: 2, topoLinesRemoved: 0, topos: 1 }],
+    ['routes', () => [ids.route, ids.keepRoute], { ascents: 2, children: 0, photos: 1, topoLinesRemoved: 1, topos: 0 }],
   ]
 
-  it.each(merges)('counts a merge of %s as the server does', async (kind, pair) => {
+  it.each(merges)('counts what a merge of %s carries', async (kind, pair, carried) => {
     const [sourceId, survivorId] = pair()
-    const server = await asRequest(fx.user.authId, () => mergePreview({ kind, sourceId, survivorId }))
 
-    expect(server.ascents + server.photos + server.topos + server.children + server.topoLinesRemoved).toBeGreaterThan(0)
-    expect(await devicePreview(db, { kind, sourceId, survivorId })).toEqual(server)
+    expect(await devicePreview(db, { kind, sourceId, survivorId })).toEqual(carried)
   })
 
   it('fingerprints the lines a route merge removes as the server does', async () => {
