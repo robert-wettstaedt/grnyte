@@ -75,14 +75,18 @@ const openScrolled = async (target: Page, path: string) => {
   await visit(target, path)
   // A load can be quiet before the screen mounts; scrolling then finds no container.
   await target.locator('main').waitFor()
+  // `main` can be there before the content that makes it overflow, above all on a cold dev server.
+  const overflow = () => target.locator('main').evaluate((main) => main.scrollHeight - main.clientHeight)
+  await expect.poll(overflow, { message: 'the screen has to overflow the viewport' }).toBeGreaterThan(0)
   await markDocument(target)
   return scrollToBottom(target)
 }
 
-/** Follow `name` and wait for `url`, asserting the hop stayed in the same document. */
-const follow = async (target: Page, name: RegExp, url: string) => {
+/** Follow `name` and wait for the new screen: Kit changes the URL while the old one is still mounted. */
+const follow = async (target: Page, name: RegExp, url: string, arrived: Locator) => {
   await target.getByRole('link', { name }).first().click()
   await target.waitForURL(url)
+  await expect(arrived).toBeVisible()
 }
 
 /**
@@ -137,18 +141,18 @@ test.afterAll(async () => {
 test('a forward navigation starts at the top', async () => {
   const left = await openScrolled(page, `/routes/${fixture.richRouteId}`)
 
-  await follow(page, /Log ascent/, `**/routes/${fixture.richRouteId}/ascents/add`)
+  await follow(page, /Log ascent/, `**/routes/${fixture.richRouteId}/ascents/add`, onFormScreen(page))
   // A full load would rebuild the module under test and make this pass either way.
   await assertSameDocument(page, 'log ascent')
 
   expect(left).toBeGreaterThan(0)
-  expect(await offset(page)).toBe(0)
+  await expectOffset(page, 0, 'a push starts at the top')
 })
 
 test('going back restores where the reader was', async () => {
   const left = await openScrolled(page, `/routes/${fixture.richRouteId}`)
 
-  await follow(page, /Log ascent/, `**/routes/${fixture.richRouteId}/ascents/add`)
+  await follow(page, /Log ascent/, `**/routes/${fixture.richRouteId}/ascents/add`, onFormScreen(page))
   await hop(page, 'back', `**/routes/${fixture.richRouteId}`, onRouteScreen(page))
 
   await expectOffset(page, left, 'back returns the reader to where they left the route')
@@ -158,7 +162,7 @@ test('going forward again returns to the offset that entry was left at', async (
   await visit(page, `/routes/${fixture.richRouteId}`)
   await markDocument(page)
 
-  await follow(page, /Log ascent/, `**/routes/${fixture.richRouteId}/ascents/add`)
+  await follow(page, /Log ascent/, `**/routes/${fixture.richRouteId}/ascents/add`, onFormScreen(page))
   const onForm = await scrollToBottom(page)
 
   await hop(page, 'back', `**/routes/${fixture.richRouteId}`, onRouteScreen(page))
@@ -170,7 +174,7 @@ test('going forward again returns to the offset that entry was left at', async (
 test('two scrolled entries restore independently', async () => {
   const onRoute = await openScrolled(page, `/routes/${fixture.richRouteId}`)
 
-  await follow(page, /Log ascent/, `**/routes/${fixture.richRouteId}/ascents/add`)
+  await follow(page, /Log ascent/, `**/routes/${fixture.richRouteId}/ascents/add`, onFormScreen(page))
   const onForm = await scrollToBottom(page)
 
   // A third entry within the same layout, deliberately not the explore map: hopping there makes the
@@ -203,7 +207,7 @@ test('two scrolled entries restore independently', async () => {
 test('restores against a screen whose height arrives with the rows', async () => {
   const left = await openScrolled(page, `/routes/${fixture.richRouteId}`)
 
-  await follow(page, /Log ascent/, `**/routes/${fixture.richRouteId}/ascents/add`)
+  await follow(page, /Log ascent/, `**/routes/${fixture.richRouteId}/ascents/add`, onFormScreen(page))
   await page.reload()
   await expect(onFormScreen(page)).toBeVisible({ timeout: 30_000 })
 
