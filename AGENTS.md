@@ -120,11 +120,11 @@ Several agents share this repo and one local dev stack.
   with `git show <rev>:<path>`. Touch no tracked file until every session that reviews has reported.
 - **Relay findings in full**: every finding with `file:line` and failure case, numbered, with the
   pinned HEAD and status.
-- **Shared slots come from `node scripts/slots/cli.mjs`** (alone it prints its usage) where your instructions name it, else
-  from the coordinator, never from both: `phone`, `build`, `check` and the simulators. A full test run, type check or lint
-  of a workspace or the repo is a full check: `node scripts/slots/cli.mjs run check -- npm test`, in the background.
-- **Name simulators, containers and temp files `grnyte-<issue>`**, and clean up with `cleanup.sh`: builds stay until the
-  merge, "clean everything up" is `all` (`/grnyte-verify-native`, "Cleaning up").
+- **Shared slots come from `node scripts/slots/cli.mjs`** (alone it prints its usage): `phone`, `build`, `check` and the
+  simulators (`/grnyte-verify-native`, "Shared slots"). A full test run, type check or lint of a workspace or the repo is
+  a full check: `node scripts/slots/cli.mjs run check -- npm test`, in the background.
+- **Name simulators of your own, containers and temp files `grnyte-<issue>`**, and clean up with `cleanup.sh`: builds stay
+  until the merge, "clean everything up" is `all` (`/grnyte-verify-native`, "Cleaning up").
 - **The browser is exclusive**: close your pages and say "browser is free". If you could not drive,
   report a finding as read, not driven.
 - **Start roadmap work with `/start-issue <n>`** from the main checkout: it links the change to its

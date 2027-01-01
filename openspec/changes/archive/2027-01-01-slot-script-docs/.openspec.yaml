@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1957
+x-paths:
+  - AGENTS.md
+  - .agents/skills/grnyte-verify-native/SKILL.md
+  - .agents/skills/grnyte-verify-native/phone.sh
+  - .agents/skills/review-loop/SKILL.md
+skip_specs: true
