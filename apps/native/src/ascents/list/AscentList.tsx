@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import { Platform, StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LoadingText } from '../../loading/LoadingText'
 import type { RowLead } from '../../loading/row/Row'
 import { RowPlaceholders } from '../../loading/row/RowPlaceholders'
@@ -38,7 +38,7 @@ interface Props<A extends Ascent> {
 /** Android's content starts below its bar, and its end is padded. */
 const NO_BARS = { bottom: 0, top: 0 }
 
-/** Ascents under headings, or why there are none. */
+/** Ascents under headings, or why there are none. It stands inside a `SafeAreaProvider` of its page. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
 export function AscentList<A extends Ascent>({
   bottom = 0,
@@ -53,6 +53,7 @@ export function AscentList<A extends Ascent>({
 }: Props<A>) {
   const { group, heading, page } = useGroupColors()
   const room = useNoticeRoom()
+  // Inside the list: around it, iOS would end the blur of the header at the side edges too.
   const bars = useSafeAreaInsets()
   const { closeUp, fadeIn, fadeOut, spring } = useLayoutMotion()
   const items = loading || notice ? [] : lines
@@ -63,10 +64,18 @@ export function AscentList<A extends Ascent>({
   )
   return (
     <LoadingScreen>
-      {/* Measures itself: beside Android's rail nothing is left to keep clear of. */}
-      <SafeAreaView edges={['left', 'right']} style={[styles.page, { backgroundColor: page }]}>
+      <View style={[styles.page, { backgroundColor: page }]}>
         <Animated.FlatList
-          contentContainerStyle={[COLUMN, { paddingBottom: bottom }, notice && room]}
+          contentContainerStyle={[
+            COLUMN,
+            {
+              maxWidth: COLUMN.maxWidth + bars.left + bars.right,
+              paddingBottom: bottom,
+              paddingLeft: bars.left,
+              paddingRight: bars.right,
+            },
+            notice && room,
+          ]}
           contentInsetAdjustmentBehavior="automatic"
           data={items}
           itemLayoutAnimation={spring}
@@ -121,7 +130,7 @@ export function AscentList<A extends Ascent>({
           skipEnteringExitingAnimations
           {...bringIntoView.list}
         />
-      </SafeAreaView>
+      </View>
     </LoadingScreen>
   )
 }
