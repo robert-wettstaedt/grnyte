@@ -7,8 +7,7 @@ description: Start work on a roadmap issue in its own worktree, with an OpenSpec
 
 Creates a worktree and branch for one roadmap issue and an OpenSpec change that names the issue as
 `x-issue`. The issue sync then keeps the change's open tasks on the issue (`scripts/issue-sync/README.md`).
-It then carries the change through proposal, plan review, subtraction and test-first planning, and on into
-the implementation and steps 9 and 10 in the same session.
+It then carries the change through proposal, plan review, implementation, review and pull request in the same session.
 
 ## 1. Check where you are
 
@@ -28,7 +27,7 @@ worktree from inside one." Do nothing else.
 ## 3. Create the worktree
 
 1. `git fetch origin <base>`; `<base>` is the third argument (an open PR's branch the work builds on), else `develop`.
-2. Call `EnterWorktree` with the name `<n>-<change>`. It branches from `main`.
+2. Call `EnterWorktree` with the name `<n>-<change>`.
 3. In the new worktree, as separate commands:
    - `git reset --hard origin/<base>` (the new branch has no commits of its own yet).
    - `git branch feature/<n>-<change>`, then `git switch feature/<n>-<change>`. The sandbox cannot write
@@ -79,24 +78,21 @@ blocker stops the chain: ask it, then resume here.
 
 Once the review is clean, run `/principle-subtract-before-you-add` (removable CODE in what each task group
 touches, never scope) and `/tdd` (which tests each group writes first and sees red). Fold both results into
-the change's tasks and design, then mark it clean in `review.md` with the date. Continue into the
-implementation in this session.
+the change's tasks and design, then mark it clean in `review.md` with the date.
 
-## 8. Between plan and pull request
+## 8. Implement
 
-After a clean plan review the chain does not stop: build the tasks in this session, run the checks and
-verification, and carry on into step 9 without waiting for a go-ahead.
+Build the tasks in this session, run the checks and verification, and go on into step 9 without waiting for a
+go-ahead.
 
-Never end a turn with a summary of remaining work. Ending the turn is the hand-back, and it is allowed
-only when the work is done (pull request open and green, or merged and cleaned up), or when a named blocker
-or a decision only the user can make stops it, or when the user explicitly asked to stop after planning. A
-finished background reviewer, a clean plan review or a long session is not a stopping point: read the result
-and take the next step.
+Never end a turn with a summary of remaining work. Ending the turn is the hand-back, allowed only when the work is
+done (pull request open and green, or merged and cleaned up), when a named blocker or a decision only the user can
+make stops it, or when the user asked to stop after planning. A finished background reviewer, a clean plan review or
+a long session is not a stopping point: read the result and take the next step. `AGENTS.md`, "Hand back whole", says
+what may still be open then.
 
-The final hand-back needs every `tasks.md` box ticked, or the open one marked `[later] #n`, `[blocks-PR]`
-or `[you]` with what only the user can resolve. Anything an outside reviewer or the user raised that is not
-built here becomes an issue through `npm run issues:followup` (never `gh issue create`), so no work is left
-only in prose.
+Anything an outside reviewer or the user raised that is not built here becomes an issue (`AGENTS.md`, "Issues the repo's way"),
+so that no work is left only in prose.
 
 ## 9. Review before the pull request
 
@@ -105,19 +101,17 @@ iPhone and Android and the user has answered, or the brief's when-I'm-away rule 
 Without that, post them and continue only on work that does not depend on the look.
 
 After the implementation, run `/review-loop +thermo +security`. Leave out one of the two flags only if it
-is not applicable to the change. Open the pull request only after a clean round.
+is not applicable to the change. Open the pull request only after a clean round, from `feature/<n>-<change>` (step 3),
+not from a session's default branch, with the review's fixes squashed into the commits they fix.
 
 ## 10. Done
 
 Before you call the work done, each of these holds:
 
-- The review loop ended on a clean round before the pull request opened (step 9), and its fixes are squashed
-  into the commits they fix (`AGENTS.md`, "Worktrees and parallel agents").
-- The pull request comes from `feature/<n>-<change>` (step 3), not from a session's default branch.
 - CI is green on the last push. Watch it with `gh pr checks <number> --watch` and fix a failure yourself.
 - Native UI went through the whole of `/grnyte-verify-native`, its "Errors and warnings" and "Screen readers"
   sections included.
 - Screenshots of every visible change are posted in the thread at hand-over (`/review-loop`, "Stop").
+- The shared phone was used only for the first look and for the full matrix after the clean review, and returned
+  (`/grnyte-verify-native`, "The shared phone").
 - After the merge, the worktree and its branch are gone (`/grnyte-verify-native`, "Cleaning up").
-- The shared phone was used once, after the clean review, and returned (`/grnyte-verify-native`, "The shared
-  phone").

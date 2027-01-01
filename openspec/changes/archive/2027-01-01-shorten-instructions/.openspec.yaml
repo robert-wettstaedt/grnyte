@@ -1,0 +1,16 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1961
+x-paths:
+  - AGENTS.md
+  - apps/web/AGENTS.md
+  - packages/shared/AGENTS.md
+  - .agents/skills/add-i18n-keys/**
+  - .agents/skills/grnyte-verify/**
+  - .agents/skills/grnyte-verify-native/SKILL.md
+  - .agents/skills/grnyte-verify-native/simulator.md
+  - .agents/skills/scaffold-entity/**
+  - .agents/skills/schema-change/**
+  - .agents/skills/start-issue/**
+  - .claude/skills/add-i18n-keys
+skip_specs: true

@@ -34,11 +34,10 @@ Supabase, Drizzle ORM.
   `/api/app/v1/` endpoint through `appEndpoint`, over the same handler body.
 - A mutation on an existing row gates through `requireRow` / `requireRowForm`
   (`$lib/infra/remote/access/require.server`), so the permission check sees stored data, never request input.
-  Never hand-roll `findFirst` + 404 + `can*`. Exception: writers of `regions.settings`, which need a lock.
-- Every write to `regions.settings` goes through `entities/membership/region/settings/settings.server.ts` (locks, proves
-  the key read whole, merges). Read it first. Only `e2e/fixtures.ts` inserting a region skips it,
-  typing the blob as `RegionSettings` (a mistyped `attributions` is silently dropped on read), and
-  `split-region` copying the source's blob verbatim into new regions under its row lock.
+  Never hand-roll `findFirst` + 404 + `can*`. Exception: every write to `regions.settings` goes through
+  `entities/membership/region/settings/settings.server.ts`, which locks and merges: read it first. Only
+  `e2e/fixtures.ts` inserting a region, typed as `RegionSettings`, and `split-region` copying the blob verbatim under
+  its row lock skip it.
 - Form fields live in a per-mount `createFormStore` (`$lib/components/forms/core/store.svelte`). Only auth pages
   and sign-out use Kit remote forms.
 - Icons: `<Icon name="...">`, with a name from the shared list (`@grnyte/shared/theme/icons`), which the app draws
@@ -71,38 +70,34 @@ Supabase, Drizzle ORM.
   `QueryState`. Form screens get this from `Form`'s `waitFor`; one seeding at mount outside `Form`
   (`BlockForm`) is wrapped in `FormGate` by its caller.
 - A nested `Modal` must not unmount its opener in the same flush (zag throws, the app stays
-  `aria-hidden`): close, `await tick()`, then unmount (`topos/edit`'s `addRouteLine`).
-  `Modal.svelte` closes itself in `beforeNavigate` on a PATHNAME change only. Desktop-only
-  (`panel` + `backdrop={true}`); neither 375px nor jsdom can show it.
+  `aria-hidden`): close, `await tick()`, then unmount, or `openAfter` (`$lib/components/overlay/Modal/layout/nested`) to open another.
+  It fails on desktop only (`panel` + `backdrop={true}`); neither 375px nor jsdom can show it.
 - Reuse before building: grep first; refactor a near fit into `$lib` instead of copying. Prefer an
   entity DTO prop over many props. An entity lives in `src/lib/entities/<domain>/<name>/`: `model/` (dto,
   mapper, queries, resources), `write/` (writes, mutators, mutators.server, queue), then at most 5
   sub-feature folders, no loose files at its root. `entities/guidebook/area/` is the
   template. Its `can*` rules sit in `@grnyte/shared/entities/<domain>/<name>/permissions`.
-- At most 7 modules per folder under `src/lib`: a source file with its tests, stories and fixtures is one
-  module, a subfolder is one. Group by sub-feature, never by kind of file (no `server/` or `tests/` folders);
-  a component owned by one entity sits in that entity's folder. No barrel files. Exempt: `src/routes`,
+- Group a folder's modules by sub-feature, never by kind of file (no `server/` or `tests/` folders); a component
+  owned by one entity sits in that entity's folder. No barrel files. The limit of 7 modules holds under `src/lib`. Exempt:
   generated folders (`paraglide`), and list-like folders (`infra/db/scripts/migrations`, `entities/feed/event/cases`).
 - Display names come from the mapper only, typed as branded `DisplayName`
   (`entities/ref/displayName.ts`): `toDisplayName`, or an own helper only if it answers differently
   (`blockName`). Never inline `name ?? ''`; pass `locale` on the server; fixtures use the helpers.
 - Read `entities/guidebook/block/order/order.ts` before changing block ordering.
 - Schema changes go through `/schema-change`.
-- Joining `auth.users` and `public.users` needs `alias(authUsers, 'auth_user')`
-  (`drizzle-orm/pg-core`), or it throws `42P09` at runtime with nothing catching it earlier
-  (`adminRecipients.server.ts`).
+- Joining `auth.users` and `public.users` needs `alias(authUsers, 'auth_user')` (`adminRecipients.server.ts`), or it
+  throws `42P09` at runtime with nothing catching it earlier.
 - A PowerSync service or `@powersync/web` upgrade: every client syncs through the alpha `/sync/checkpoint-request`,
   and a broken one stops all syncing. Before it reaches production, check on the local stack that the app connects,
   reconnects after a reload and an offline/online toggle, a queued ascent uploads and confirms, and the service log
   shows `POST /sync/checkpoint-request` answered 200.
-- Verify by driving the running app at BOTH 375x667 and 1280x800, not just typechecking.
+- Verify by driving the running app at BOTH 375x667 and 1280x800 (`/grnyte-verify`), not just typechecking.
 - A screen reads live from the device's synced streams, or through a
   server read (`readQuery`) where no stream holds the rows, which is not live. e2e and drives need the local
   PowerSync service (`deployment/docker-compose.powersync.local.yml`).
 - Browser floor: check features against `build.target` pinned in `vite.config.ts`. It lowers syntax
   but never polyfills, so a missing JS built-in (`Object.groupBy`, `Set.prototype.union`) needs a
-  feature check and fallback. Raise the floor only as a product decision, never to `safari17.5`
-  (breaks Skeleton's `light-dark()`). The pin skips pre-bundled deps and `src/sw.ts`.
+  feature check and fallback. The pin skips pre-bundled deps and `src/sw.ts`. Raise it only as a product decision.
 - Server runtime: `engines.node` mirrors Vercel's newest runtime. Server files may use current-Node
   built-ins; anything under `src/lib/` a client can reach inherits the browser floor.
 

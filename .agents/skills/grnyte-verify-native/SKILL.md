@@ -1,128 +1,111 @@
 ---
 name: grnyte-verify-native
-description: Verify a new or changed screen or component of the native Expo app (apps/native) on iOS Simulator, Android emulator and devices. Use before handing back any native UI work, or when asked to test, verify or screenshot the Expo app, check dark mode, German, landscape, tablet, foldable, font scaling or accessibility (VoiceOver, TalkBack), or choose between a native and a custom component. The sibling of grnyte-verify, which covers the PWA.
+description: Verify a new or changed screen or component of the native Expo app (apps/native) on the iOS Simulator and a real Android phone. Use before handing back any native UI work, or when asked to test, verify or screenshot the Expo app, check dark mode, German, landscape, tablet, foldable, font scaling or accessibility (VoiceOver, TalkBack), or choose between a native and a custom component. The sibling of grnyte-verify, which covers the PWA.
 ---
 
 # Verify in the native app
 
-This applies to every new or changed screen and every new reusable component in `apps/native`, before handing back. Temporary screens under `src/temp/` are exempt. Conventions and build facts are in `AGENTS.md` and `apps/native/AGENTS.md`.
+Every new or changed screen and every new reusable component in `apps/native` goes through this before handing back. Temporary screens under `src/temp/` are exempt.
 
-## Before building
+Read `apps/native/AGENTS.md` first, because it does not load by itself. Its section "UI" says what comes before building: guidelines, native controls, a story per state. Verification walks those stories in the on-device Storybook, started with `npm run storybook -w @grnyte/native`.
 
-Follow "Guidelines first" and "Native first" in `apps/native/AGENTS.md`, section "UI".
+## Ground rules
 
-## Story first
-
-A reusable component gets `<Name>.stories.tsx` beside it, one story per state, before it is wired into a screen. Verification walks the stories in the on-device Storybook, started with `npm run storybook -w @grnyte/native` (see `apps/native/AGENTS.md`).
+- iOS: simulator first. Ask for a real iPhone only for what it cannot show.
+- Android is checked on a real phone, never on an emulator.
+- Simulators and phones are shared between agent sessions. Say when you are done with them.
+- A running app may be older than the source, so rebuild or reload before judging it.
+- Logins live in memory (`dev-test-login`), not here.
+- Use real interactions: taps and gestures through the tools, never injected events.
+- Never copy personal data off a device. Synthesize fixtures.
 
 ## The matrix
 
 Run at least this, on both iOS and Android. A layout-heavy screen deserves more.
 
 1. **Baseline:** English, light, portrait, phone, default text.
-2. **Each axis flipped once** from the baseline: dark, German, landscape, tablet, foldable (closed, half-open, open), smallest text, largest accessibility text.
+2. **Each axis flipped once** from the baseline: dark, German, landscape, tablet, foldable (closed, half-open, open; iPhone Duo only), smallest text, largest accessibility text.
 3. **One worst case:** German, dark, largest text, landscape, smallest phone.
 
 Every run also covers the accessibility tree: each control has a role and a label, the order makes sense, and touch targets are at least 44pt on iOS and 48dp on Android.
 
-The app follows the system's language for it, so German is a switch per platform (below), with no rebuild. It follows the system's appearance too.
+The app follows the system's language for it and the system's appearance, so neither needs a rebuild.
 
 `node apps/native/scripts/check-sheet.mjs` photographs a story or path on a simulator and the phone in both languages, orientations and appearances, and puts the 16 pictures on one labelled sheet. Use it for those variants instead of single steps; its first lines say how. Text sizes, tablet and foldable are not in it.
 
 ### iOS
 
-Prefer the `mcp__Claude_Code_iOS_Simulator__control` tool where a session has it: `attach` first, then `launch`, `screenshot`, `inspect` (accessibility tree with frames in points), `tap`, `rotate`, `set_appearance` (light or dark), and `set_posture` (closed, half_open, open) with `posture` on an iPhone Duo. Where it is absent, `idb` (`ui describe-all`, `ui tap`, `ui rotate`) and `hinge` (`close`/`half`/`open`, `rotate`, `orient`, `screenshot`) cover the same ground without desktop permissions; `AGENTS.md`, "Environment". `simctl` covers the rest:
+Prefer the `mcp__Claude_Code_iOS_Simulator__control` tool where a session has it: `attach` first, then its other actions, `set_posture` for an iPhone Duo included. Where it is absent, `simulator.md` beside this file covers the same ground. `simctl` does the rest:
 
 ```sh
 xcrun simctl list devicetypes                        # iPhone SE is the smallest phone; iPad and iPhone Duo are there too
-xcrun simctl ui <UDID> appearance dark               # or light
 xcrun simctl ui <UDID> content_size extra-small      # default: large; largest: accessibility-extra-extra-extra-large
 xcrun simctl launch --terminate-running-process <UDID> rocks.grnyte.dev -AppleLanguages "(de)" -AppleLocale de_DE
 ```
 
-The language arguments hold for that launch only; `"(fr, de)"` sets a list. Changing the language in the Settings app is a separate check, because the system then restarts the app itself. Without the tool, `idb` taps and types (memory: `idb-simulator-only`).
+The language arguments hold for that launch only; `"(fr, de)"` sets a list. Changing the language in the Settings app is a separate check, because the system then restarts the app itself.
 
 ### Android
 
-Use an emulator for every setting below, because a real phone is someone's daily device. Pass `-s <serial>` when more than one device is attached. The `adb` path and sandbox rules are in memory (`android-adb-under-sandbox`).
+Use the shared phone, taken with `phone.sh` ("The shared phone"). Pass `-s <serial>` when more than one device is attached. The `adb` path and sandbox rules are in memory (`android-adb-under-sandbox`).
 
 ```sh
-emulator -list-avds                                  # in the SDK's emulator folder; pick a small phone, a tablet and a foldable
 adb shell cmd uimode night yes                       # or no
-adb shell cmd locale set-app-locales rocks.grnyte.dev --locales de   # empty --locales resets; Android 13+
+adb shell cmd locale set-app-locales rocks.grnyte.dev --locales de   # empty --locales resets
 adb shell settings put system font_scale 2.0         # smallest 0.85, default 1.0
 adb shell wm user-rotation lock 1                    # landscape; 0 is portrait, `free` restores
-adb shell cmd device_state print-states              # foldable postures, then: cmd device_state state <id>
+adb shell wm size 1600x2560                          # a tablet's window, together with the next line
+adb shell wm density 320                             # dp = pixels / (density / 160); without a value it prints the current one
 adb shell uiautomator dump /sdcard/window_dump.xml   # accessibility tree, bounds in pixels
 adb shell cat /sdcard/window_dump.xml
-adb shell wm density                                 # dp = pixels / (density / 160)
 adb shell screencap -p /sdcard/verify.png            # then adb pull it and remove it
 adb shell input tap <x> <y>                          # pixels; also: input swipe x1 y1 x2 y2 ms
 ```
 
-The `font_scale` values that the Android settings screen offers, and whether the app's locale override takes effect without a declared locale list, are unverified: confirm on screen that the change arrived. Put every setting back when you are done.
+Confirm on screen that each change arrived, and put every setting back when you are done. `phone.sh return` does that for all of these except the app's language. `wm size reset` and `wm density reset` end the tablet window. Name the foldable postures as not checked on Android in the hand-back.
 
 ## Errors and warnings
 
-Read every error and warning the app shows as a toast or a red screen, and every `ERROR` and `WARN` line in the Metro
-log. Trace each to its cause and fix it. Hiding one, for example with `LogBox.ignoreLogs`, is not a fix. Report one
-that comes from outside your change with its text.
+Read every error and warning the app shows as a toast or a red screen, and every `ERROR` and `WARN` line in the Metro log. Trace each to its cause and fix it. Hiding one, for example with `LogBox.ignoreLogs`, is not a fix. Report one that comes from outside your change with its text.
 
 ## Screen readers
 
-The screen-reader pass is yours, not the human owner's. Never list it as open for them. You may switch TalkBack on
-for it on the owner's phone, and you switch it off again afterwards.
+The screen-reader pass is yours, not the human owner's. Never list it as open for them. You may switch TalkBack on for it on the owner's phone, and you switch it off again afterwards.
 
 Check the tree first with `inspect` or `uiautomator dump`: label, role, state and touch area.
 
-TalkBack, on a real Android phone over adb. It cannot be heard, so make it write what it says:
+**iOS:** VoiceOver does not run in the simulator and cannot be driven on a phone, so the tree is the check. Report it as "tree checked, speech not heard".
 
-```bash
+**Android:** TalkBack cannot be heard over adb, so make it write what it says. Start the app, then:
+
+```sh
 adb shell am start -n com.google.android.marvin.talkback/com.android.talkback.TalkBackPreferencesActivity
-# With TalkBack still off, tap through: Advanced settings, Developer settings, Display speech output.
+# With TalkBack still off, tap through: Advanced settings, Developer settings, Display speech output. Then open the app again.
 adb shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService
 adb shell settings put secure accessibility_enabled 1
-adb shell input keyevent KEYCODE_TAB     # moves focus to the next control; TalkBack says it
-adb shell input keyevent KEYCODE_ENTER   # activates the focused control
 ```
 
-- Each announcement shows for about a second as a dark box at the bottom of the screen, and the focused control gets a
-  green frame. Take the screenshot within a second of the key press.
-- `input tap` and `input swipe` reach the app directly while TalkBack is on. They do not explore by touch or move
-  TalkBack's focus, so move it with the Tab key.
-- On a form the first Tab can land in the password manager's autofill popup, and a volume panel can open over the
-  app. Close them with Back and check the green frame is on the app's control before you read the announcement.
-- `input text` loses characters while TalkBack is on: type with it off, then switch it on to listen. When the focus
-  enters or leaves a text field, a keyboard announcement replaces the control's line, so capture about 0.9 seconds
-  after the key press.
-- Check that each control says its label, role and state, that nothing decorative is read, and that activating it
-  does what a tap does.
-- Afterwards switch "Display speech output" off. `phone.sh return` puts both settings back (see "The shared phone").
-
-VoiceOver does not run in the iOS Simulator and cannot be driven on a phone. On iOS the tree from `inspect` is the
-check. Report it as "tree checked, speech not heard", and do not hand the rest to the owner.
-
-## Ground rules
-
-- Simulator or emulator first. Ask for a real phone only for what they cannot show.
-- Simulators and phones are shared between agent sessions. Say when you are done with them.
-- Build as `apps/native/AGENTS.md` describes. A running app may be older than the source, so rebuild or reload before judging it.
-- In a worktree the env comes from the shell, not a copied `.env`: start Metro and builds with `EXPO_NO_DOTENV=1`.
-- Logins live in memory (`dev-test-login`), not here.
-- Use real interactions: taps and gestures through the tools, never injected events.
-- Never copy personal data off a device. Synthesize fixtures.
+- Move the focus with a virtual touchscreen: memory (`talkback-hid-keyboard`) has a script that writes the touches to a file; `adb push` it to `/data/local/tmp` and run `adb shell hid <its path there>`. Rest about 1.2 seconds on a control to focus it, double-tap to activate it, and give every touch a new X and a new Y.
+- `input tap` and `input swipe` go past TalkBack, and the Tab key skips Compose content such as the Material snackbar.
+- Each announcement shows for about a second as a dark box at the bottom of the screen, and the focused control gets a green frame. Take the screenshot within that second.
+- The password manager's autofill popup or a volume panel can open over the app. Close it with Back and check the green frame is on the app's control before you read the announcement.
+- `input text` loses characters while TalkBack is on: type with it off, then switch it on to listen. When the focus enters or leaves a text field, a keyboard announcement replaces the control's line, so capture about 0.9 seconds after the focus moved.
+- Check that each control says its label, role and state, that nothing decorative is read, and that activating it does what a tap does.
+- Afterwards switch "Display speech output" off by hand and check that it is off. `phone.sh return` switches TalkBack itself off, but not this.
 
 ## Build and run
 
 - One native build runs at a time across agent sessions (Gradle, Xcode, `expo run`, `pod install`), and so does one full check. Metro, bundling and single test files run in parallel. Where your instructions name the slot script, `node scripts/slots/cli.mjs take build` in the background wakes you once the build is yours. Keep it with `keep build 30` in the background, start the build as a call of its own, then `release build`. The phone and the simulators work the same way (`take phone`, `take iphone`), but with a single `keep phone` at least every 10 minutes, and `phone.sh return --force` clears up after a phone holder that is gone. Otherwise ask the coordinator before you start and say when you are done.
-- Run `./gradlew app:assembleDebug …`, `adb install …`, `adb reverse …` and `phone.sh …` each as its own command, typed that way. A sandbox exception applies only when it covers every command in the call, and a permission rule matches the text as typed, so with `cd <dir> &&`, a pipe, a redirect or an env prefix the call stays sandboxed or stops on a prompt. Change folder in a call of its own, in a worktree shell with `builtin cd -q <absolute path>`.
+- Run `./gradlew app:assembleDebug …`, `npx expo run:ios …`, `adb install …`, `adb reverse …` and `phone.sh …` each as its own command, typed that way. A sandbox exception applies only when it covers every command in the call, and a permission rule matches the text as typed, so with `cd <dir> &&`, a pipe, a redirect or an env prefix the call stays sandboxed or stops on a prompt. Before `expo run:ios` an env prefix such as `CI=1` was fine. Change folder in a call of its own, in a worktree shell with `builtin cd -q <absolute path>`.
 - Android: in `apps/native/android`, `./gradlew app:assembleDebug -PreactNativeArchitectures=arm64-v8a --offline --no-daemon`. A reused Gradle daemon does not find `node`, and `--offline` works once the dependencies are cached. The APK lands in `app/build/outputs/apk/debug/`.
-- iOS: `npx expo run:ios --device <UDID> --no-bundler`, on a simulator of your own ("Cleaning up" has its name), as a bare call too: sandboxed, devicectl and the Swift package manager fail. An env prefix such as `CI=1` was fine for this one. Run it as a background task, which keeps the output a redirect would. The simulator tool's `build` action always refuses with "strict sandbox": expected, not a reason to stop.
-- A debug build loads its JavaScript from Metro, and its env with it, so a JavaScript-only change needs Metro restarted and the app relaunched, not a build, and only Metro needs `EXPO_NO_DOTENV=1`. Android asks the phone's port 8081: `adb reverse tcp:8081 tcp:<your port>`. iOS: `xcrun simctl launch --terminate-running-process <UDID> rocks.grnyte.dev -RCT_jsLocation localhost:<your port>`, which can hang while the Mac is busy. To keep the port across launches: `xcrun simctl spawn <UDID> defaults write rocks.grnyte.dev RCT_jsLocation localhost:<your port>`, then relaunch, and `defaults delete` it afterwards.
+- iOS: `npx expo run:ios --device <UDID> --no-bundler`, on a simulator of your own ("Cleaning up" has its name). Run it as a background task, which keeps the output a redirect would. Sandboxed, devicectl and the Swift package manager fail. The simulator tool's `build` action always refuses with "strict sandbox": expected, not a reason to stop.
+- A debug build loads its JavaScript from Metro, and its env with it, so a JavaScript-only change needs Metro restarted and the app relaunched, not a build, and only Metro needs `EXPO_NO_DOTENV=1`. Point the app at your Metro:
+  - Android asks the phone's port 8081: `adb reverse tcp:8081 tcp:<your port>`.
+  - iOS: `xcrun simctl launch --terminate-running-process <UDID> rocks.grnyte.dev -RCT_jsLocation localhost:<your port>`, which can hang while the Mac is busy. To keep the port across launches: `xcrun simctl spawn <UDID> defaults write rocks.grnyte.dev RCT_jsLocation localhost:<your port>`, then relaunch, and `defaults delete` it afterwards.
 
 ## The shared phone
 
-One real Android phone serves every session, and every checkout builds the same app id, so each handover replaces the installed app. Its data and login stay: before you return the phone, run `adb shell pm clear rocks.grnyte.dev` if you signed in against a stack of your own. Use it once, after the code review is clean, and ask for it first.
+One real Android phone serves every session, and every checkout builds the same app id, so each handover replaces the installed app. Its data and login stay: before you return the phone, run `adb shell pm clear rocks.grnyte.dev` if you signed in against a stack of your own. Use it once for the first look at visible UI and once for the full matrix, after the code review is clean. Ask for it first each time.
 
 ```sh
 .agents/skills/grnyte-verify-native/phone.sh take <metro port> [build.apk] [port...]
@@ -146,15 +129,13 @@ Name what you create after the issue, or nobody can tell later whose it is: `grn
 .agents/skills/grnyte-verify-native/cleanup.sh all <issue>      # those, bundlers, simulator, Docker, temp files; the branch once its worktree is gone
 ```
 
-- **While the owner is around, builds stay until the merge.** A rebuild costs more than the space.
-- **`builds`** is for overnight work or an owner who is away, once the pull request is open and its checks are done. The next iOS build runs `pod install` again. The packages Xcode downloaded stay.
-- **"Merged, clean everything up" means `all`.** Run `list` first and keep what is worth keeping: files git ignores, `docs/` for one, go with the worktree. Then, in this order:
-  1. Run `all` from your worktree. When it refuses, stop.
-  2. Leave with ExitWorktree (`remove`). A squash merge makes that tool ask for `discard_changes: true`: pass it only when `all` did not refuse. The tool refuses a worktree you left once and came back to: leave with `keep` instead. After that, or when you never were in it, run `git worktree remove .claude/worktrees/<name>` from the main checkout.
-  3. Run `all` once more from the main checkout, with the worktree's full name: that takes the branch.
-- **`git worktree remove` is a call of its own**: no `git -C`, no `&&`, never `--force`. The sandbox stops it halfway, with tracked files already deleted, unless the owner lists `git worktree remove *` under `sandbox.excludedCommands`. Check that before you run it; without the entry, give the owner the command. The script never removes the worktree itself for the same reason.
-- From outside a worktree, both deleting modes want its full name, because an issue can have two.
-- `all` refuses a worktree with uncommitted or unpushed work. Both refuse one that another session holds.
+- **While the owner is around, builds stay until the merge.** A rebuild costs more than the space. `builds` is for overnight work or an owner who is away, once the pull request is open and its checks are done. The next iOS build runs `pod install` again.
+- **"Merged, clean everything up" means `all`.** In this order:
+  1. Run `list` and keep what is worth keeping: files git ignores, `docs/` for one, go with the worktree.
+  2. Run `all` from your worktree. When it refuses, stop.
+  3. Leave with ExitWorktree (`remove`). A squash merge makes that tool ask for `discard_changes: true`: pass it only when `all` did not refuse. The tool refuses a worktree you left once and came back to: leave with `keep` instead. After that, or when you never were in it, run `git worktree remove .claude/worktrees/<name>` from the main checkout.
+  4. Run `all` once more from the main checkout, with the worktree's full name: that takes the branch.
+- **`git worktree remove` is a call of its own**: no `git -C`, no `&&`, never `--force`. The sandbox stops it halfway, with tracked files already deleted, unless the owner lists `git worktree remove *` under `sandbox.excludedCommands`. Check that before you run it; without the entry, give the owner the command.
 - **`Next:` lines are yours to do, not to pass on.** The one exception is `git worktree remove` without its settings entry (above).
 - **Processes:** the sandbox hides them from the script, so it names a `pgrep` call. Run it as printed, with no quotes, pipe or `&&`, and with no other command beside it.
   - It finds something: stop what you started yourself with TaskStop. Tell the owner about the rest, each with its `kill <pid>`. Leave out the shell lines (`/bin/zsh -c ...`) that only wrap a command.
@@ -165,11 +146,9 @@ Name what you create after the issue, or nobody can tell later whose it is: `grn
 
 ## Hand-back
 
-Report a short table of the runs, screenshots of anything that looked wrong, and what you did not check and why.
+Report a short table of the runs, your screen-reader pass included, screenshots of anything that looked wrong, and what you did not check and why.
 
 | Axis     | Platform | Result |
 | -------- | -------- | ------ |
 | baseline | iOS      | pass   |
 | dark     | Android  | pass   |
-
-The screen-reader pass belongs in the table, as a run of yours.
