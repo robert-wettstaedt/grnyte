@@ -15,8 +15,10 @@ export function useCheck<Value>(
   const focused = useRef(false)
   const check = use(CheckContext)
   const { asked, refusal } = check
-  const [refused, setRefused] = useState({ refusal, value: field.value })
-  if (refused.refusal !== refusal) setRefused({ refusal, value: field.value })
+  const [last, setLast] = useState({ refusal, value: field.value })
+  // Also in the render that brings a refusal: `useRowKey` decides in it.
+  const refused = last.refusal === refusal ? last : { refusal, value: field.value }
+  if (refused !== last) setLast(refused)
   const { failed, note } = fieldNote({
     empty: field.value == null,
     ...field,

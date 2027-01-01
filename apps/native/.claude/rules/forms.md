@@ -81,6 +81,8 @@ An exception needs their approval first.
 - A new kind of row needs `id(name)` on its outermost view, on the button where it is one, and on Android
   `useRow(name)` as the ref of its outermost view (`fields/check/rows.android.ts`), or the form cannot scroll to it.
   Expo UI's `scrollPosition` does nothing on a SwiftUI `Form`: `modules/scroll-to-row` does it.
+  On iOS that view also takes `key={useRowKey(failed)}` (`fields/tapped/`), or a row refused out of view keeps its old
+  height. Not one that is typed in: it would lose the keyboard, and `TextField` keeps no height.
 - A modifier that comes and goes on a SwiftUI field makes it a new field, which closes the keyboard: keep it in the list
   and change its value.
 - A field that keeps the focus behind a sheet or a dialog pulls its form back to itself. `Keyboard.dismiss()` before

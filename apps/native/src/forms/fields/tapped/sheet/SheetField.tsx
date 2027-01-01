@@ -28,6 +28,7 @@ import { m } from '../../../../paraglide/messages'
 import { useWindowSize } from '../../../../shell/useWindowSize'
 import { useTheme } from '../../../../theme/useTheme'
 import { FieldRow } from '../FieldRow'
+import { useRowKey } from '../useRowKey'
 import type { SheetFieldProps } from './sheet'
 import { useSheet } from './useSheet'
 
@@ -36,6 +37,7 @@ export function SheetField<Value>(props: SheetFieldProps<Value>) {
   const { children, conflicting, label, name, picker, room, value } = props
   const colors = useTheme()
   const { canClear, clear, failed, note, onPick, open, openings, setOpen, show, shown } = useSheet(props)
+  const row = useRowKey(failed)
   const empty = value == null
   // On its side an iPhone shows every sheet over the whole screen, and the calendar is higher than that.
   const low = useWindowSize().height === 'compact'
@@ -44,6 +46,7 @@ export function SheetField<Value>(props: SheetFieldProps<Value>) {
     <BottomSheet
       anchor={
         <Button
+          key={row}
           modifiers={[
             // Else the button's tint colors the row's words.
             foregroundStyle(colors.text),

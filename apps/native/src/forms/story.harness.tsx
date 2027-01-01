@@ -79,6 +79,10 @@ export function RefusingForm() {
             <RatingField label="Rating" name="rating" onChange={nothing} value={2} />
           </FieldGroup>
           <FieldGroup>
+            <AscentTypeField name="ascent" onChange={nothing} value="flash" />
+          </FieldGroup>
+          {/* From the form's end, this card is where iOS keeps the height of a row it has scrolled away. */}
+          <FieldGroup>
             <MenuField
               label="Type"
               name="type"
@@ -90,9 +94,6 @@ export function RefusingForm() {
               value="flash"
             />
             <NumberField label="Degrees" max={40} min={-10} name="degrees" onChange={nothing} step={2} value={8} />
-          </FieldGroup>
-          <FieldGroup>
-            <AscentTypeField name="ascent" onChange={nothing} value="flash" />
           </FieldGroup>
           {['Path', 'Middle', 'Start'].map((label) => (
             <FieldGroup key={label}>
