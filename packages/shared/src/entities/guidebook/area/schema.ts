@@ -1,4 +1,4 @@
-import { intFromString, rowIdFromString, stringToIntOptional, wasText } from '#forms/fields'
+import { deviceUuid, intFromString, rowIdFromString, stringToIntOptional, wasText } from '#forms/fields'
 import { formError } from '#forms/formError'
 import * as z from '#forms/zod'
 
@@ -25,4 +25,10 @@ export const areaActionSchema = z.object({
 /** `areas.update`: `was` holds the seeded values of the fields it changed, only the editable ones (design D1). */
 export const updateAreaSchema = z.extend(areaActionSchema, {
   was: z.strictObject({ description: wasText, name: wasText }),
+})
+
+/** `areas.create`: the parent may be a row made offline, named by its uuid. */
+export const createAreaSchema = z.extend(areaActionSchema, {
+  parentFk: z.union([stringToIntOptional, z.uuid()]),
+  uuid: deviceUuid,
 })

@@ -3,8 +3,8 @@ import { applyTextFilters, escapeLikeTerm } from '$lib/sync/zero/query/filters'
 import { regionMemberCan, relatedRegion } from '$lib/sync/zero/query/permissions'
 import type { Schema } from '$lib/sync/zero/zql-schema'
 import { zql } from '$lib/sync/zero/zql-schema.gen'
+import { areaToken } from '@grnyte/shared/entities/guidebook/area/areaIds'
 import { defineQuery, type Query } from '@rocicorp/zero'
-import { areaToken } from '../../area/model/areaIds'
 
 /** The filter keys `listRoutes` and `listRoutesForMap` share, spread into both query schemas. */
 const routeFilterShape = {

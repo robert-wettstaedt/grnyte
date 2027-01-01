@@ -7,17 +7,17 @@ import { regionTags } from '$lib/entities/membership/region/settings/tagVocabula
 import { blocks, routes, routesToFirstAscensionists, routesToTags, type Route } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid, insertOnce, madeBefore, requireRowForm } from '$lib/infra/remote/access/require.server'
+import { areaIdsOf } from '@grnyte/shared/entities/guidebook/area/areaIds'
 import { climberKey } from '@grnyte/shared/entities/guidebook/route/climbers'
 import { canAddRoute, canEditRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
-import type { updateRouteSchema } from '@grnyte/shared/entities/guidebook/route/schema'
+import type { createRouteSchema, updateRouteSchema } from '@grnyte/shared/entities/guidebook/route/schema'
 import type { Conflict } from '@grnyte/shared/queue/queue'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { goneParent } from '../../area/lifecycle/guards.server'
 import { areaAncestry } from '../../area/model/area.server'
-import { areaIdsOf } from '../../area/model/areaIds'
 import { recalcUserGradeAndRating } from '../attributes/user-grade.server'
 import { resolveFirstAscensionists } from '../form/firstAscensionist.server'
-import { type createRouteSchema, type RouteFormValue } from '../model/dto'
+import { type RouteFormValue } from '../model/dto'
 
 export type Refuse = (
   message: FormMessage,

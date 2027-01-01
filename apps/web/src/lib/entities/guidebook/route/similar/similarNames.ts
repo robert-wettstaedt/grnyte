@@ -1,4 +1,4 @@
-import { areaToken } from '../../area/model/areaIds'
+import { areaToken } from '@grnyte/shared/entities/guidebook/area/areaIds'
 
 export type SimilarKind = 'exact' | 'firstLetterTypo' | 'typo' | 'word'
 

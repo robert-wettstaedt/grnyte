@@ -1,10 +1,6 @@
 import { moveNames } from '$lib/entities/device/deviceMoves'
-import {
-  blockCreateQueue,
-  blockMergeQueue,
-  blockMoveQueue,
-  blockReorderQueue,
-} from '$lib/entities/guidebook/block/write/queue'
+import { blockMergeQueue, blockMoveQueue, blockReorderQueue } from '$lib/entities/guidebook/block/write/queue'
+import { blockCreateQueue } from '@grnyte/shared/entities/guidebook/block/queue'
 import { placeKey } from '@grnyte/shared/queue/keys'
 import { createUploader, enqueue, type QueueEntry } from '@grnyte/shared/queue/queue'
 import { db, outcomes, send, sent, state } from '@grnyte/shared/queue/queue.harness'

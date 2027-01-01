@@ -31,11 +31,11 @@ import {
   requireIssuedId,
   requireRow,
 } from '$lib/infra/remote/access/require.server'
+import { areaIdsOf } from '@grnyte/shared/entities/guidebook/area/areaIds'
 import { canAddRoute, canDeleteRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { areaAncestry, blockIsStranded, stampDeletedAt } from '../../area/model/area.server'
-import { areaIdsOf } from '../../area/model/areaIds'
 import { refuseMerged } from '../../merge/write/restore.server'
 import { recalcUserGradeAndRating } from '../attributes/user-grade.server'
 import { restoreRouteSchema, type DeleteRouteSnapshot } from '../model/dto'

@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 2008
+x-paths:
+  - packages/shared/src/entities/guidebook/**
+  - packages/shared/src/forms/fields.ts
+  - packages/shared/src/queue/queueable.ts
+  - apps/web/src/lib/entities/guidebook/**
+  - apps/web/src/lib/entities/device/**
+  - apps/web/src/lib/components/forms/validation/schemas.ts
+  - apps/web/src/lib/sync/powersync/queue/**
+  - apps/web/src/routes/(app)/areas/**
+  - apps/web/e2e/fixtures.ts

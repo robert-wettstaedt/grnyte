@@ -1,12 +1,10 @@
-import { deviceUuid, rowId } from '$lib/components/forms/validation/schemas'
+import { rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import type { DisplayName } from '$lib/entities/ref/displayName'
 import type { Route } from '$lib/infra/db/schema/schema'
 import { routeActionSchema } from '@grnyte/shared/entities/guidebook/route/schema'
 import { wasScalar } from '@grnyte/shared/forms/fields'
 import type { TopoPoint } from '@grnyte/shared/topo/path'
-
-export const createRouteSchema = z.extend(routeActionSchema, { uuid: deviceUuid })
 
 /** `routes.move`: one block for one or several routes. */
 export const moveRoutesSchema = z.object({

@@ -4,6 +4,7 @@ import { formError as sharedFormError } from '@grnyte/shared/forms/formError'
 import type { AuthError } from '@supabase/supabase-js'
 
 export { normalizePassword, passwordSchema, usernameSchema } from '@grnyte/shared/forms/account'
+export { rowId } from '@grnyte/shared/forms/fields'
 
 type MessageKey = keyof Messages
 // Derive paraglide's per-message key + param types so server-side error payloads stay type-safe.
@@ -64,10 +65,6 @@ export const mailedCodeSchema = z.object({
   code: z.string({ error: formError('form_required') }),
   email: z.email({ error: formError('form_required') }),
 })
-
-export const rowId = z.union([z.int(), z.uuid()])
-/** A create's device uuid; tabs from before the device ids send none. */
-export const deviceUuid = z.optional(z.uuid())
 
 const stringToNumber = z.codec(
   z.string({ error: formError('form_required') }).check(z.regex(z.regexes.number, formError('form_numInvalid'))),
