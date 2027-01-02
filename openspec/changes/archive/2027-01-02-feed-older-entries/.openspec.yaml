@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1616
+x-paths:
+  - .agents/skills/ux-research/findings.md
+  - apps/native/src/feed/data/**
+  - apps/native/src/feed/page/**
+  - apps/native/src/sync/native.ts
+  - apps/web/src/lib/entities/feed/event/model/queries.ts
+  - packages/shared/messages/de.json
+  - packages/shared/messages/en.json
+  - packages/shared/src/powersync/cardTree*
+  - packages/shared/src/powersync/rows*

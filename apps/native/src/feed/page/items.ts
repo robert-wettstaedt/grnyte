@@ -2,6 +2,7 @@ import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card
 import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
 import { dayAgo } from '../../i18n/ago'
 import type { FeedState } from '../data/feed'
+import type { useOlder } from '../data/older/useOlder'
 import type { FeedEntity } from '../rows/entity'
 
 export type Item = { day: number; key: string } | { key: string; view: EventCardView<FeedEntity> }
@@ -22,20 +23,31 @@ export const headingOf = (day: number, now: number) => dayName(Math.min(day, cal
 /** A day in words, as a heading starts. */
 export const dayName = (day: number, now: number) => dayAgo(day, now).replace(/^./, (first) => first.toUpperCase())
 
+/** The server's part of the list. */
+type Older = Pick<ReturnType<typeof useOlder>, 'asked' | 'more' | 'offline' | 'problem' | 'reading'>
+
 /** What stands below the last entry: a way to more, or why there is none. */
+// fallow-ignore-next-line complexity -- CRAP only: items.test.ts reads each end
 export function endOf({
   cut,
   failed,
   hasMore,
+  older,
   state,
 }: {
   cut: boolean
   failed: boolean
   hasMore: boolean
+  older: Older
   state: FeedState
 }) {
   if (state !== 'shown') return undefined
   if (failed) return 'failed'
-  if (hasMore) return 'older'
-  return cut ? 'recentOnly' : undefined
+  // Until the server is asked, the device's pages come first, and a list it holds whole ends there.
+  if (!older.asked && hasMore) return 'older'
+  if (!older.asked && !cut) return undefined
+  if (older.reading) return 'reading'
+  if (!older.more) return undefined
+  if (older.offline || older.problem === 'offline') return 'offline'
+  return older.problem === 'failed' ? 'failed' : 'older'
 }

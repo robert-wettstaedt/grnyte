@@ -1512,7 +1512,6 @@
   "feed_filterTitle": "Filter activity",
   "feed_justMe": "Only me",
   "feed_loadOlder": "Load older",
-  "feed_mostRecentOnly": "Only the most recent entries are stored on this device.",
   "feed_newActivity": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -1524,7 +1523,7 @@
     }
   ],
   "feed_notFound": "Activity not found",
-  "feed_olderNeedConnection": "Older entries need a connection",
+  "feed_olderNeedConnection": "You’re offline. Older entries need a connection.",
   "feed_person": "Person",
   "feed_region": "Region",
   "feed_segmentAll": "All",

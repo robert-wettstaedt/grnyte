@@ -59,6 +59,32 @@ describe('saveReaction', () => {
     expect(await own()).toEqual([])
   })
 
+  it('takes back what the feed shows on events the device does not hold, each its own', async () => {
+    const shown = (id: number) => ({ 900: '🔥', 901: '💪' })[id]
+    const ids = await saveReaction(db, 'account', 900, undefined, [901, 902], shown)
+    expect(await queued()).toEqual([
+      { args: { emoji: '🔥', eventId: 900, on: false }, name: 'reactions.toggle' },
+      { args: { emoji: '💪', eventId: 901, on: false }, name: 'reactions.toggle' },
+    ])
+    expect(ids).toHaveLength(2)
+    expect((await queuedIntents(db)).map(({ id }) => id)).toEqual(ids)
+  })
+
+  it('changes it on such an event, and takes back the one on another event of the row', async () => {
+    const ids = await saveReaction(db, 'account', 900, '👍', [901], () => '💪')
+    expect((await queued()).map(({ args }) => args)).toEqual([
+      { emoji: '👍', eventId: 900, on: true },
+      { emoji: '💪', eventId: 901, on: false },
+    ])
+    expect(ids).toHaveLength(2)
+  })
+
+  it('takes back the one the device holds, whatever the feed shows', async () => {
+    await saveReaction(db, 'account', 100, '🔥')
+    await saveReaction(db, 'account', 100, undefined, [], () => '💪')
+    expect((await queued())[1].args).toEqual({ emoji: '🔥', eventId: 100, on: false })
+  })
+
   it('does nothing when there is none to take back', async () => {
     await saveReaction(db, 'account', 100, undefined)
     expect(await queued()).toEqual([])

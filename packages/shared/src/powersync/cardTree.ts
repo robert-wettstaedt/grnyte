@@ -1,6 +1,6 @@
 // Nested rows read through raw SQL: one declaration per tree, from which `sql.ts` builds the statement and
 // `cardRow` maps its JSON back to Zero's rows, so the two cannot drift.
-import { json, toZeroRow } from '#powersync/rows'
+import { json, toStoredRow, toZeroRow } from '#powersync/rows'
 import { zeroShapes } from '#powersync/schema'
 
 // The related rows `toRouteListItem` reads, already in Zero's camelCase shape, over a route aliased `r`. `json()`
@@ -180,6 +180,18 @@ export function cardSql(node: CardNode, alias: string, aliases = { next: 0 }): s
     pairs.push(`'${child.key}', ${'text' in child ? child.text : relation(child, alias, aliases)}`)
   }
   return `json_object(${pairs.join(', ')})`
+}
+
+/** The reverse of {@link cardRow}: a server's row as the card a device reads, a missing row `null`, a text list as text. */
+export function storedCard(node: Exclude<CardNode, { text: string }>, row: Synced): Record<string, unknown> {
+  const out = toStoredRow(node.table, row)
+  for (const child of node.nested ?? []) {
+    const value = row[child.key]
+    if ('text' in child) out[child.key] = JSON.stringify(value ?? [])
+    else if (child.many != null) out[child.key] = ((value ?? []) as Synced[]).map((item) => storedCard(child, item))
+    else out[child.key] = value == null ? null : storedCard(child, value)
+  }
+  return out
 }
 
 function relation(node: Exclude<CardNode, { text: string }>, parent: string, aliases: { next: number }): string {

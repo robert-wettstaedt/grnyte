@@ -13,18 +13,18 @@ interface Props {
 export function FeedEnd({ end, onOlder, onRetry }: Props) {
   const { muted } = useTheme()
   if (end == null) return null
+  const older = { label: m.feed_loadOlder(), onPress: onOlder, testID: 'loadOlder' }
+  const retry = { label: m.common_retry(), onPress: onRetry, testID: 'feedRetry' }
   const { action, text } = {
-    failed: {
-      action: { label: m.common_retry(), onPress: onRetry, testID: 'feedRetry' },
-      text: m.error_generic_title(),
-    },
-    older: { action: { label: m.feed_loadOlder(), onPress: onOlder, testID: 'loadOlder' }, text: undefined },
-    recentOnly: { action: undefined, text: m.feed_mostRecentOnly() },
+    failed: { action: retry, text: m.error_generic_title() },
+    offline: { action: retry, text: m.feed_olderNeedConnection() },
+    older: { action: older, text: undefined },
+    reading: { action: { ...older, busy: true }, text: undefined },
   }[end]
   return (
     <View style={styles.end}>
       {text && <Text style={[styles.text, { color: muted }]}>{text}</Text>}
-      {action && <ActionButton {...action} inline outlined />}
+      <ActionButton {...action} inline outlined />
     </View>
   )
 }

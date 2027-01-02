@@ -1512,7 +1512,6 @@
   "feed_filterTitle": "Aktivität filtern",
   "feed_justMe": "Nur ich",
   "feed_loadOlder": "Ältere laden",
-  "feed_mostRecentOnly": "Auf diesem Gerät sind nur die neuesten Einträge gespeichert.",
   "feed_newActivity": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -1524,7 +1523,7 @@
     }
   ],
   "feed_notFound": "Aktivität nicht gefunden",
-  "feed_olderNeedConnection": "Ältere Einträge brauchen eine Verbindung",
+  "feed_olderNeedConnection": "Du bist offline. Ältere Einträge brauchen eine Verbindung.",
   "feed_person": "Person",
   "feed_region": "Region",
   "feed_segmentAll": "Alle",
